@@ -958,7 +958,7 @@ and the programme type "as an option with a switch in Music Widget / Other". The
 | R1 | `54e3aa938` Music widget: the bar's views let go with the bar's window; `abc356b76` Workspace: overlapping widgets loaded where they were left | 638 green |
 | R2 | `ab67788aa` App drawer: the tab chosen when the finger is lifted, a tap shows it at once; `8f8c718e9` Widgets: the list scrolls smoothly past an open app, its previews kept; `9ef314349` Widgets: the list's arrow as one picture turned; `0bf3c8a51` Widgets: the list's shortcuts three or six in a row, centred, fitted; `afa661459` Widgets: a drop from the list closes the open app | 639 green |
 | R3 | `eeb59d484` Widgets: no outline on the grid when an overlapping widget is dragged; `5609ff4f3` Bars: the vertical bar keeps its icons while the drawer opens; `92ed2b1bb` Badges: a tenth of the badge past the icon's edges | 640 green |
-| R4 | `76f9346af` Music widget: only the title and artist it has, on one centred line; `da2c16e73` Music widget: the radio's RDS text under the station; `5cc9bfa33` Music widget: the radio's programme type, if chosen | 641 (running when this was written) |
+| R4 | `76f9346af` Music widget: only the title and artist it has, on one centred line; `da2c16e73` Music widget: the radio's RDS text under the station; `5cc9bfa33` Music widget: the radio's programme type, if chosen | 641 green |
 
 Then the `Docs:` commits (README, this section and the library). At the end the suite had 1716 tests, all green (1695 at
 the start of the round).
