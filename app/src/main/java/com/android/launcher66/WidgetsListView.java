@@ -388,17 +388,19 @@ public final class WidgetsListView extends FrameLayout {
         LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         textLp.setMarginStart(dp(12));
         row.addView(text, textLp);
-        TextView arrow = new TextView(context);
-        arrow.setTextColor(Color.WHITE);
-        arrow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        row.addView(arrow, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+        // One small picture of an arrow pointing down, turned up while the row is open (the owner, 2026-11-28)
+        ImageView arrow = new ImageView(context);
+        arrow.setImageResource(R.drawable.list_arrow);
+        arrow.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int arrowSize = Math.round(rowHeight() * 0.3f);
+        row.addView(arrow, new LinearLayout.LayoutParams(arrowSize, arrowSize));
         return row;
     }
 
     private void bindApp(LinearLayout row, WidgetGroups.Group group) {
         ImageView icon = (ImageView) row.getChildAt(0);
         LinearLayout text = (LinearLayout) row.getChildAt(1);
-        TextView arrow = (TextView) row.getChildAt(2);
+        ImageView arrow = (ImageView) row.getChildAt(2);
         icon.setImageDrawable(mHost == null ? null : mHost.appIcon(group.packageName));
         ((TextView) text.getChildAt(0)).setText(group.appLabel);
         // "1 widget, 3 shortcuts": the plural form of each count in the language, a count of none left out (G1)
@@ -408,7 +410,7 @@ public final class WidgetsListView extends FrameLayout {
                 res.getQuantityString(R.plurals.shortcut_count, group.shortcutCount()),
                 getContext().getString(R.string.list_separator)));
         boolean open = group.packageName.equals(mExpanded);
-        arrow.setText(open ? "⌃" : "⌄");
+        arrow.setRotation(open ? 180f : 0f);
         row.setOnClickListener(v -> toggle(group.packageName));
     }
 

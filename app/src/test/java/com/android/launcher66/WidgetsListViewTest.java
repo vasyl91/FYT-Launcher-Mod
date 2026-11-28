@@ -200,4 +200,24 @@ public class WidgetsListViewTest {
         assertEquals("the same room on both sides", list.getPaddingLeft(), list.getPaddingRight());
         assertTrue("narrower than the field", list.getPaddingLeft() > 0);
     }
+
+    /** The arrow of an app's row after the list is laid out. */
+    private static android.widget.ImageView arrow(WidgetsListView view, int position) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 1080, 4000);
+        ShadowLooper.idleMainLooper();
+        RecyclerView.ViewHolder holder = view.list().findViewHolderForAdapterPosition(position);
+        assertNotNull(holder);
+        return (android.widget.ImageView) ((LinearLayout) holder.itemView).getChildAt(2);
+    }
+
+    @Test
+    public void theArrowIsOnePictureTurnedWhileTheRowIsOpen() {
+        WidgetsListView view = list();
+        assertEquals(0f, arrow(view, 0).getRotation(), 0f);
+        view.toggle("p.clock");
+        assertEquals(180f, arrow(view, 0).getRotation(), 0f);
+        assertNotNull(arrow(view, 0).getDrawable());
+    }
 }
