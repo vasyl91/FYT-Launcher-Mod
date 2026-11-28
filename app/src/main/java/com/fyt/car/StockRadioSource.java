@@ -36,11 +36,12 @@ import java.util.concurrent.Executors;
  * fields, see {@link Kind#overlay}.
  *
  * <pre>
- *   code 0  band            code 13 RDS text (strs)
+ *   code 0  band            code 13 RDS text, RT (strs)
  *   code 1  frequency       code 26 name, RDS PS (strs)
  *   code 2  region
  * </pre>
- * The name of a station, in this order: its RDS PS; on the 7862 a name the user keeps for it in
+ * The widget's two lines are the station's name and its RDS text (RadioLines). The name of a station, in this order:
+ * its RDS PS; on the 7862 a name the user keeps for it in
  * the files of com.syu.radio (/sdcard/radio_logo, /sdcard/fmbd); the frequency. The lists of
  * stations by city (content://com.syu.radio/city_station, radio_freqs.json) hold the stations of
  * Chinese cities, not what is tuned in here, and are not used. The names the user edited in
@@ -221,29 +222,11 @@ final class StockRadioSource {
     private StockTrack buildTrack() {
         boolean playing = CarStates.mAppID == Kind.RADIO.channel;
         Lookup lookup = lookupCache.get(freq);
-        String psName = ps.trim();
-        String title;
-        boolean named;
-        if (freq <= 0) {
-            title = app.getString(R.string.car_radio);
-            named = false;
-        } else if (!psName.isEmpty()) {
-            title = psName;
-            named = true;
-        } else if (lookup != null && lookup.name != null) {
-            title = lookup.name;
-            named = true;
-        } else {
-            title = StockFreq.title(freq);
-            named = false;
-        }
-        String artist;
-        if (freq > 0 && named) {
-            artist = StockFreq.titleWithUnit(freq);
-        } else {
-            String text = rds.trim();
-            artist = !text.isEmpty() ? text : (freq > 0 ? StockFreq.band(freq) : "");
-        }
+        // The station's RDS name above, its RDS text below (RadioLines)
+        String keptName = lookup != null ? lookup.name : null;
+        boolean named = RadioLines.named(freq, ps, keptName);
+        String title = RadioLines.first(freq, ps, keptName, app.getString(R.string.car_radio));
+        String artist = RadioLines.second(freq, named, rds);
         // The heart of FM on the 7870 shows what com.syu.media's app has; elsewhere the radio has none
         Boolean favorite = StockSources.isSyuMediaUnit() ? favorites.favoriteOf(freq) : null;
         return new StockTrack(Kind.RADIO, "stock-radio:/" + freq, title, artist, "",
