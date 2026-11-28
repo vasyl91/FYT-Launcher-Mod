@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28).
 
 ## How to read this file
 
@@ -139,6 +139,13 @@ entry that replaces it.
 | D-103 | The horizontal drawer's tabs as one row of pages | ACTIVE | Owner / Assistant |
 | D-104 | The list of widgets: the widgets themselves, the brief's texts, centred | ACTIVE | Owner |
 | D-105 | A widget's frame is the rectangle it is seen in | ACTIVE | Assistant (after the owner's test) |
+| D-106 | Widgets that may overlap hold no cells at the load, nor an outline in a drag | ACTIVE | Owner (the fault) / Assistant |
+| D-107 | The drawer's tab: chosen when the finger is lifted, a tap shows its first page at once | ACTIVE | Owner |
+| D-108 | The widget list's shortcuts, arrow and drop | ACTIVE | Owner |
+| D-109 | The vertical bar's window parks only when the drawer is wholly in | ACTIVE | Assistant (after the owner's report) |
+| D-110 | A badge stands a tenth of its height past the icon's edges | ACTIVE | Owner |
+| D-111 | The music widget: "Only the known title and artist" | ACTIVE | Owner |
+| D-112 | The radio's RDS in the music widget: PS above, RT below, PTY with a switch | ACTIVE | Owner |
 
 ---
 
@@ -1246,7 +1253,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   badge's height; a wider number makes the badge grow from its corner towards the icon's middle. The choice of three
   sizes and its key `badges_size` are gone, and a size chosen there is not taken over.
 - **Where:** `BadgeGeometry`, `VisibleBounds`, `IconBounds`, `BadgeDrawable`, `BadgeSizeSeekBarPreference`, key
-  `badges_size_percent`, `a016cc7f7`.
+  `badges_size_percent`, `a016cc7f7`. Since round 31 the badge stands past the icon's edges (D-110).
 
 ### D-96 Freeform and overlapping widgets land where they are let go
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-27 (the behaviour and the name "Freeform
@@ -1332,7 +1339,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   decides the tab; a tap on a tab slides to its first page. A search looks in the tab shown, with its own pages, as
   before. The vertical drawer is unchanged.
 - **Where:** `TabPages` (pure, tested), `AppsCustomizePagedView` (`mTabLists`, `syncAppsPageItems`, `screenScrolled`,
-  `onPageEndMoving`, `showTab`), `1435c468b`.
+  `onPageEndMoving`, `showTab`), `1435c468b`. Since round 31 the tab is chosen when the finger is lifted and a tap shows
+  the first page at once (D-107).
 
 ### D-104 The list of widgets: the widgets themselves, the brief's texts, centred
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-27, and G1's brief of round 28.
@@ -1358,3 +1366,69 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `updateSize`, `resizeTo`, `CellLayout.cellsVacantFor`, `AppWidgetResizeFrame.snapToWidget`, `resizeFreeform`,
   `b9b3df2d7`, `824f1f167`.
 
+### D-106 Widgets that may overlap hold no cells at the load, nor an outline in a drag
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28, with a log (after the settings a widget was
+  on the next page, icons under it gone; a picture of the widget on the grid when its drag began); the mechanism by the
+  assistant.
+- **Decision:** with "Allow widgets to overlap" an app widget holds no cells where they are counted, as on the page: at
+  the load (`LauncherModel.checkItemPlacement` neither marks nor checks its cells, so it stays where it was left and icons
+  under it load) and when a creator element takes its area (it is not moved away; only a drop keeps a widget off a PiP,
+  D-96). Its drag outlines no cells from the first moment (no outline is made, any still seen is dropped at once), and the
+  creator element's pass leaves the dragged item hidden. Without the setting nothing changes.
+- **Where:** `LoadPlacement` (pure, tested), `LauncherModel.checkItemPlacement`, `CellLayout.handleConflictingViews`,
+  `dropDragOutlinesNow`, `visualizeDropLocation`, `Workspace.startDrag`, `onDragOver`, `isDragSource`, `abc356b76`,
+  `eeb59d484`.
+
+### D-107 The drawer's tab: chosen when the finger is lifted, a tap shows its first page at once
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
+- **Decision:** with the tabs as one row of pages (D-103), the strip marks the tab of the page a swipe settles on as soon
+  as the finger is lifted (when the snap begins), not when the pages come to rest. A tap on a tab shows its first page at
+  once, without sliding through the pages between; the swipe still slides. This replaces D-103's "a tap slides".
+- **Where:** `AppsCustomizePagedView.snapToPage` (override), `showTab`, `ab67788aa`.
+
+### D-108 The widget list's shortcuts, arrow and drop
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
+- **Decision:** an open app's shortcuts stand at most three in a row in portrait and six in landscape, each the row's
+  share, every row centred (also one not full); the icon is 0.6 of its place and never larger than the home screen's app
+  icon, drawn whole (the preview is asked for at least an app icon's size and its seen part fitted into the place). A
+  row's arrow is one small white picture (`list_arrow.webp`, pointing down) turned 180° while the row is open. A widget or
+  shortcut dropped from the list on a page closes its app's row; a failed drop leaves it open. The list's scroll handle
+  follows the measured height of the open row (`ListScroll`), and a preview is loaded for the box the list gives, so it is
+  there again after the row was scrolled off and back.
+- **Where:** `ShortcutRows`, `ListScroll` (pure, tested), `WidgetsListView`, `AppsCustomizePagedView` (the list's host,
+  `onDropCompleted`), `WidgetPreviewLoader.appIconSize`, `8f8c718e9`, `9ef314349`, `0bf3c8a51`, `afa661459`.
+
+### D-109 The vertical bar's window parks only when the drawer is wholly in
+- **Status:** ACTIVE (not tried on a device). **By:** the assistant, after the owner's report of 2026-11-28 (the bar
+  showed more icons for a moment while the drawer came up from a swipe).
+- **Decision:** while the pages go to the drawer's state and its transition runs, the vertical bar's window is not parked;
+  it is parked when the transition ends (or at once without an animation), under the drawer, so the first page's own bar
+  never stands in its place where it can be seen. A removal never waits; the horizontal bar and every other reason to
+  park (a drag, a folder, the overview) are unchanged.
+- **Where:** `PersistentBarWindow.verticalAction` (pure, tested), `Workspace.drawerComing`, `updateVerticalBarWindow`,
+  `5609ff4f3`.
+
+### D-110 A badge stands a tenth of its height past the icon's edges
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
+- **Decision:** the badge lies on the chosen corner of the seen icon (D-95) and stands 10 % of its own height past both
+  of the corner's edges; a wider badge still grows towards the icon's middle. It is drawn within its view, so where a view
+  has no room beside its icon the few pixels past the edge can be cut.
+- **Where:** `BadgeGeometry.place`, `OUTSIDE_SHARE`, `92ed2b1bb`.
+
+### D-111 The music widget: "Only the known title and artist"
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
+- **Decision:** a switch at the bottom of "Music Widget" / "Other", off by default. On: what the player does not send is
+  left out instead of the placeholders "Song" / "Artist"; a single text stands alone on one line, centred, with no second
+  line (as in the one-line mode); with nothing known the title's placeholder alone. The one-line mode is unchanged.
+- **Where:** `MusicWidgetText.knownLines` (pure, tested), `LauncherMusicWidget.renderPair`, key `music_only_known_text`,
+  `76f9346af`.
+
+### D-112 The radio's RDS in the music widget: PS above, RT below, PTY with a switch
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28 ("Wybieram trzecią opcję, ale PYT dodaj jako
+  opcję że switchem w "Music Widget"/"Other"").
+- **Decision:** on the 7862 and the 7870 the first line is the station's name (its RDS PS, else the name the unit keeps,
+  else the frequency), the second its RDS text (RT) whenever there is one, else the frequency with its unit for a named
+  station and the band for one without a name. "Programme type of the radio" (off by default, hidden where the FYT
+  options are) puts the RDS programme type first on the second line ("Rock M · …"), with the names com.syu.radio shows,
+  untranslated; 0 and the app's own states are none. Both units read com.syu.ms module 1: codes 26 (PS), 13 (RT), 5 (PTY).
+- **Where:** `RadioLines`, `RdsPty` (pure, tested), `StockRadioSource`, key `music_radio_pty`, `da2c16e73`, `5cc9bfa33`.

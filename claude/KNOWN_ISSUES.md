@@ -47,7 +47,8 @@ file and named in the round's report.
 | KI-55 | Round 29 on a device: what the owner has not shown yet | unverified | watching | the owner's results for the points below that round 30 did not take up |
 | KI-57 | The drawer's changes of rounds 29 and 30 have no view test | unverified | watching | the owner's test of the drawer on the A55 and the 7862 |
 | KI-58 | R8 keeps every CAN bus callback in a release | limit | open (the owner's call) | — |
-| KI-59 | Round 30 on a device | unverified | watching | the owner's test on the A55 and the 7862 (the list below) |
+| KI-59 | Round 30 on a device | unverified | partial (the A55 confirmed, 2026-11-28) | the owner's test on the 7862 |
+| KI-60 | Round 31 on a device | unverified | watching | the owner's test on the A55 and the 7862, the tester's RDS on the 7870 |
 
 ## Problems
 
@@ -289,13 +290,16 @@ apps of a new tab after a swipe (`25c25f633`), the widgets' list with its drag (
 empty while a list covers it and filled when it is shown, with the fix of the pager showing under the widgets' list
 when the drawer opened on them (`77f440135`). Round 30 adds: the list's cells cropped to their previews and their texts
 (`096a78edd`), the gap above the apps (`cbf38e50a`), the letter bar's size (`dc77d55e3`) and every tab's pages in one
-pager (`1435c468b`). To look at: a switch of "Scrolling" between vertical and horizontal while the launcher runs, the
+pager (`1435c468b`). Round 31 adds: the tab chosen when the finger is lifted and the tap at once (`ab67788aa`), the list's
+scroll and previews (`8f8c718e9`), its arrow (`9ef314349`), its shortcuts (`0bf3c8a51`) and the drop that closes a row
+(`afa661459`). To look at: a switch of "Scrolling" between vertical and horizontal while the launcher runs, the
 widgets' tab, the drag of an app and of a widget to the home screen, and the swipe and the tap between tabs with
 horizontal pages.
 
 ### KI-59 Round 30 on a device
-Round 30 (2026-11-27, evening) is built, its tests are green and CI ran on every batch, but none of it was tried on a
-device [V: every commit says so]. What to look at:
+Round 30 (2026-11-27, evening) is built, its tests are green and CI ran on every batch. **The owner, 2026-11-28 [H]: "all
+the changes made work on the A55"; the 7862 is not tested yet.** Round 31 took up what the owner found next (KI-60). What
+to look at on the 7862:
 - the list of widgets: no crash while previews load (`ebe752b53`), the widgets without a card, their name, size and
   description, the shortcuts' "Shortcut", "1 widget, 3 shortcuts" in the language, the rows centred under the search
   field;
@@ -311,3 +315,20 @@ device [V: every commit says so]. What to look at:
 - the dialogs: the background selector, the colour picker and the lists of apps one size in landscape, as wide in
   portrait (`0c748c6a5`); their text as the settings' (`e42cbbd54`), also at 150 %.
 
+### KI-60 Round 31 on a device
+Round 31 (2026-11-28) is built, its tests are green and CI ran on every batch, but none of it was tried on a device
+[V: every commit says so]. What to look at:
+- LeakCanary on the A55: no leak of the bar's window through `LauncherMusicWidget` (`54e3aa938`);
+- "Allow widgets to overlap": back from the settings the widgets where they were left, the icons under them there
+  (`abc356b76`); no picture of the widget on the grid when a drag begins (`eeb59d484`: the log says which case it was,
+  `startDrag(): overlapping widget`, `onDragOver(): an outline was seen`, `the dragged ... stays hidden`). The cause of the
+  picture is not certain from the code: if it still shows, those lines decide the next step;
+- the drawer's tabs: marked when the finger is lifted, a tap shows the first page at once (`ab67788aa`);
+- the widget list: the scroll handle smooth past an open app, its previews there after it comes back, the arrow picture,
+  shortcuts three or six in a row, centred and whole, the row closed after a drop (`8f8c718e9` … `afa661459`);
+- the vertical bar keeping its icons while the drawer comes up from a swipe (`5609ff4f3`, the line `stays until the drawer
+  is in`); the cause is taken from the code and the log's frames, not seen;
+- the badges past the icon's edges, also on the bars, where the view may cut them (`92ed2b1bb`);
+- "Only the known title and artist" (`76f9346af`);
+- the radio on the 7862 and the 7870: PS above, RT below, "Programme type of the radio" (`da2c16e73`, `5cc9bfa33`). That
+  the 7870's com.syu.media sends codes 26, 13 and 5 through module 1 as the 7862 does is assumed [A] (`checks/7870.md`).

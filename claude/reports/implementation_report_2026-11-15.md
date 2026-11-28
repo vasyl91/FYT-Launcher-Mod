@@ -944,3 +944,54 @@ the start of the round).
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-59; the 7870's in
 `../checks/7870.md`.
 
+
+## Round 31 (2026-11-28): the owner's test of round 30 on the A55
+
+The owner's message of 2026-11-28 [H], with a LeakCanary trace and a log of a widget moved to another page: everything of
+round 30 works on the A55 (the 7862 not tested yet, KI-59); the leak of the bar's window, ten fixes and two new functions
+of the music widget (only the known title and artist; the radio's RDS). For the RDS the owner chose PS above and RT below,
+and the programme type "as an option with a switch in Music Widget / Other". The plan, in Polish:
+`../prompts/archive/plan-2026-11-28-round-31.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| R1 | `54e3aa938` Music widget: the bar's views let go with the bar's window; `abc356b76` Workspace: overlapping widgets loaded where they were left | 638 green |
+| R2 | `ab67788aa` App drawer: the tab chosen when the finger is lifted, a tap shows it at once; `8f8c718e9` Widgets: the list scrolls smoothly past an open app, its previews kept; `9ef314349` Widgets: the list's arrow as one picture turned; `0bf3c8a51` Widgets: the list's shortcuts three or six in a row, centred, fitted; `afa661459` Widgets: a drop from the list closes the open app | 639 green |
+| R3 | `eeb59d484` Widgets: no outline on the grid when an overlapping widget is dragged; `5609ff4f3` Bars: the vertical bar keeps its icons while the drawer opens; `92ed2b1bb` Badges: a tenth of the badge past the icon's edges | 640 green |
+| R4 | `76f9346af` Music widget: only the title and artist it has, on one centred line; `da2c16e73` Music widget: the radio's RDS text under the station; `5cc9bfa33` Music widget: the radio's programme type, if chosen | 641 (running when this was written) |
+
+Then the `Docs:` commits (README, this section and the library). At the end the suite had 1716 tests, all green (1695 at
+the start of the round).
+
+**What was found and built [V: code, logs and tests; none of it tried on a device]:**
+- **The leak:** `Launcher.clearBarWidgetReferences()` let go of the bar's buttons, but not of their four layouts, so
+  `LauncherMusicWidget` held the removed `BarSwipeFrame`. `releaseBarViews()` lets go of every view of the bar.
+- **Widgets after the settings (D-106):** the log showed `checkItemPlacement` counting a widget's cells at the load also
+  with "Allow widgets to overlap": an icon under a widget was refused, a widget loaded after icons moved to free cells and
+  then, by the creator element taking its area, to another page. `LoadPlacement` gives the load the page's rule.
+- **The tab (D-107):** chosen in the `snapToPage` the lift of the finger starts; a tap sets the first page at once.
+- **The widget list (D-108):** the handle followed `LinearLayoutManager`'s estimate, which jumps with one tall row; the
+  preview read the cell's laid-out size, 0 after a rebind. `ListScroll` counts from the measured rows, the host takes the
+  list's box. The arrow is a 282-byte WebP; the shortcuts' preview drew the icon at the app icon's size in the box's
+  corner, so a smaller box cut it.
+- **The outline of an overlapping widget:** the code shows two ways a picture of the widget can stand on the grid (its
+  outline faded over 900 ms, the creator element's pass showing the hidden dragged view); both are closed and logged, and
+  which one the owner saw is not certain.
+- **The vertical bar (D-109):** the drawer's change of state parks the window at its start and shows the first page's own
+  bar for the 300 ms of the swipe's slide; the window now waits for the end.
+- **Badges (D-110), "Only the known title and artist" (D-111), the radio (D-112):** pure rules with tests
+  (`BadgeGeometry.place`, `MusicWidgetText.knownLines`, `RadioLines`, `RdsPty`); code 5 (PTY) registered in
+  `StockRadioSource`. Four strings in the 51 language files.
+
+**Deviations from the plan:**
+- Commits 3 and 4 of the plan are one commit (`ab67788aa`): both change `AppsCustomizePagedView`'s choice of the tab.
+- Commit 9: the cause is not confirmed in the code (see above); both paths are closed and three log lines tell which one
+  ran. No Robolectric test of `dropDragOutlinesNow` (a `CellLayout` needs a `Launcher`); the rule is `LoadPlacement`'s.
+- Commit 10 takes the plan's second way (the window does not hand the bar to the page while the drawer comes in), not a
+  common list of icons: the log of 2026-11-28 shows the window and the page's bar in the same box.
+- Commit 12: with nothing known the title's placeholder stays alone, so the widget is never without text. Its commit
+  body names the row above it "Title source"; it is "FYT music title source".
+- Commit 14: the switch is hidden where the FYT options are, as "FYT music title source" is.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-60; the 7870's in
+`../checks/7870.md`.

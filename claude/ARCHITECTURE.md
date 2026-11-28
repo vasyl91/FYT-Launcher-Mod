@@ -209,14 +209,17 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `CellLayout.isPixelPlaced()` and `ShortcutAndWidgetContainer` lay out by pixels the
   elements of the user's layout and those widgets; since round 30 a widget's frame is the rectangle it is seen in, and
   `L/FreeformLayout` (plain Java) lays the widget out at the frame ÷ its scale and draws it scaled back, as in cells; with "Allow widgets to overlap" `CellLayout.takesCells()` is false
-  for an app widget, `PageFit.toMove(..., widgetsMayOverlap)` and `L/GridRefit` handle the rest. `Folder` has its own
+  for an app widget, and since round 31 `L/LoadPlacement` (plain Java) gives the load (`LauncherModel.checkItemPlacement`),
+  a creator element's area and the drag's outline the same rule; `PageFit.toMove(..., widgetsMayOverlap)` and
+  `L/GridRefit` handle the rest. `Folder` has its own
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
   (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow).
 - **Badges:** `NotificationListener` tells `L/BadgeModel`, which counts on a thread of its own (`L/BadgeCounts`, plain
   Java) and tells the views registered in `L/BadgeViews`; `L/BadgeDrawable` draws a badge in an icon's rectangle.
   Since round 29 its size is a slider of 15–35 % (`badges_size_percent`, `S/BadgeSizeSeekBarPreference`) of the icon
   as it is seen: `L/VisibleBounds` (plain Java) finds the opaque part of the picture, `L/IconBounds` keeps it per
-  bitmap; `L/BadgeGeometry` has the rules (the number at 85 %, a wider badge grows towards the icon's middle).
+  bitmap; `L/BadgeGeometry` has the rules (the number at 85 %, a wider badge grows towards the icon's middle; since
+  round 31 it stands a tenth of its height past the corner's edges).
 - **"Stock layout"** (D-85): `L/CreatorKeys` (every key of the creator's XML, checked by a test) and `L/CreatorPrefs`
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off.
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
@@ -246,6 +249,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   Since round 30 a cell of the list is its preview alone (`PagedViewWidget.useInList`, cropped by
   `VisibleBounds.pixels`), with its texts under it, the rows centred under the search field; each preview request
   carries its size (`WidgetPreviewLoader.getPreview(Object, w, h)`).
+  Since round 31 the scroll handle follows `L/ListScroll` (plain Java: fixed rows and the open row's measured height),
+  the host's `loadPreview(cell, info, w, h)` takes the box the list gives (not the cell's laid-out size), the arrow is
+  `drawable-nodpi/list_arrow.webp` turned, the shortcuts are laid out by `L/ShortcutRows` (plain Java: three or six in a
+  row, centred, the icon no larger than an app icon), and a drop from the list closes the open row
+  (`WidgetsListView.collapse` from `onDropCompleted`).
   Since round 29 `L/WidgetPreviewLoader` keeps the previews of both in an `LruCache` counted in bytes by
   `L/PreviewCachePolicy` (plain Java: a sixteenth of the process's memory, keyed by size and name, given back from
   "running low" on by `Launcher.onTrimMemory`); the old pool of reused bitmaps is gone.
@@ -300,7 +308,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     (`WidgetBarPlan.shares`) runs unchanged.
   - `L/HorizontalBarPlacement` and `L/VerticalBarPlacement` decide where each bar is drawn. A bar on every
     page is its window on every page, the first one too, moving or at rest (2026-11-16): the pages move
-    under it and nothing is swapped while they move (`PersistentBarWindow.action`). With the vertical bar on
+    under it and nothing is swapped while they move (`PersistentBarWindow.action`; the vertical window waits for
+    the drawer to be wholly in before it parks, `verticalAction`, since round 31). With the vertical bar on
     every page and the horizontal one on the first page only, `L/VerticalBarCorner` keeps the vertical window
     at the whole height and the bar inside it leaves the corner to the first page's horizontal bar while that
     lies across its strip (an animated inset, touches there handed to the launcher's window).
@@ -425,6 +434,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     online radio and BT on 7870; the radio on both.
   - The other pieces are `C/MusicService`, `C/StockRadioSource`, `C/StockBtSource`, `C/SyuMediaClient` and
     `C/SyuMediaFiles` (covers read directly or through the host).
+  - The radio's lines (round 31): `C/StockRadioSource` reads com.syu.ms module 1 (codes 1, 26 PS, 13 RT, 5 PTY);
+    `C/RadioLines` (plain Java) makes the widget's two lines (PS above, RT below) and `C/RdsPty` names the programme
+    type, put first on the second line with "Programme type of the radio".
   - The 7870's covers and position (2026-11-21): `C/StockBtCover` says when BT's cover file is this song's (the
     first song after a start takes any file, a cleared title is the same song, the change kept on the elapsed
     clock); `L/FileCover` reads a file's picture with `MediaMetadataRetriever` and `L/FileCoverRetry` reads once more
