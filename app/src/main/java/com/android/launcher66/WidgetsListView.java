@@ -52,8 +52,11 @@ public final class WidgetsListView extends FrameLayout {
         /** A cell for one widget ({@code AppWidgetProviderInfo}) or shortcut ({@code ResolveInfo}), as the pager makes it. */
         View makeCell(Object rawInfo, ViewGroup parent, int width, int height);
 
-        /** Loads the cell's preview off the main thread, once it is laid out. */
-        void loadPreview(View cell, Object rawInfo);
+        /**
+         * Loads the cell's preview off the main thread, for a box of this size: given, not read from the cell, which
+         * is not laid out yet when the open app is bound again after it was scrolled off (its previews stayed empty).
+         */
+        void loadPreview(View cell, Object rawInfo, int width, int height);
 
         /** The icon of an app, or null. */
         Drawable appIcon(String packageName);
@@ -231,11 +234,38 @@ public final class WidgetsListView extends FrameLayout {
         return mList;
     }
 
+    /** The open content's height with its margin, as it was last measured (ListScroll); a row's until then. */
+    private int mContentPitch;
+
+    private int rowPitch() {
+        return rowHeight() + dp(8);
+    }
+
+    private int openPosition() {
+        int open = mExpanded == null ? -1 : indexOf(mExpanded);
+        return open >= 0 ? open + 1 : -1;
+    }
+
+    /** {offset, range} of the list from its items' real heights (ListScroll), not RecyclerView's guess. */
+    private int[] scroll() {
+        int open = openPosition();
+        int contentPitch = mContentPitch > 0 ? mContentPitch : rowPitch();
+        int items = mAdapter.getItemCount();
+        int range = ListScroll.range(items, open, rowPitch(), contentPitch, mList.getPaddingTop(),
+                mList.getPaddingBottom());
+        int first = mManager.findFirstVisibleItemPosition();
+        View firstView = first >= 0 ? mManager.findViewByPosition(first) : null;
+        int firstTop = firstView == null ? mList.getPaddingTop() : mManager.getDecoratedTop(firstView);
+        int offset = ListScroll.offset(first, firstTop, open, rowPitch(), contentPitch, mList.getPaddingTop());
+        return new int[] {offset, range};
+    }
+
     private void followList() {
-        int range = mList.computeVerticalScrollRange();
-        int extent = mList.computeVerticalScrollExtent();
+        int[] scroll = scroll();
+        int range = scroll[1];
+        int extent = mList.getHeight();
         mScroller.setVisibility(ScrollFraction.scrolls(range, extent) && !mGroups.isEmpty() ? VISIBLE : GONE);
-        mScroller.setFraction(ScrollFraction.of(mList.computeVerticalScrollOffset(), range, extent));
+        mScroller.setFraction(ScrollFraction.of(scroll[0], range, extent));
         int first = mManager.findFirstVisibleItemPosition();
         int group = mAdapter.groupAt(first);
         if (group >= 0 && group < mGroups.size()) {
@@ -244,9 +274,10 @@ public final class WidgetsListView extends FrameLayout {
     }
 
     private void scrollToFraction(float fraction) {
-        int range = mList.computeVerticalScrollRange();
-        int extent = mList.computeVerticalScrollExtent();
-        int dy = ScrollFraction.offsetFor(fraction, range, extent) - mList.computeVerticalScrollOffset();
+        int[] scroll = scroll();
+        int range = scroll[1];
+        int extent = mList.getHeight();
+        int dy = ScrollFraction.offsetFor(fraction, range, extent) - scroll[0];
         if (dy != 0) {
             mList.scrollBy(0, dy);
         }
@@ -383,6 +414,19 @@ public final class WidgetsListView extends FrameLayout {
 
     /** The open app's widgets one under the other, centred, then its shortcuts in rows, six at most in a row. */
     private void bindContent(LinearLayout content, WidgetGroups.Group group) {
+        if (content.getTag(R.id.widget_preview) == null) {
+            // Its height, measured whenever it is laid out, for the scroll's arithmetic (ListScroll)
+            content.setTag(R.id.widget_preview, Boolean.TRUE);
+            content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t > 0) {
+                    android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+                    int margin = lp instanceof android.view.ViewGroup.MarginLayoutParams
+                            ? ((android.view.ViewGroup.MarginLayoutParams) lp).topMargin
+                            + ((android.view.ViewGroup.MarginLayoutParams) lp).bottomMargin : 0;
+                    mContentPitch = b - t + margin;
+                }
+            });
+        }
         content.removeAllViews();
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -402,7 +446,7 @@ public final class WidgetsListView extends FrameLayout {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, height);
             lp.gravity = Gravity.CENTER_HORIZONTAL;
             content.addView(cell, lp);
-            cell.post(() -> mHost.loadPreview(cell, entry.payload));
+            mHost.loadPreview(cell, entry.payload, width, height);
             addLine(content, mHost.entryLabel(entry.payload), Color.WHITE, 16, true);
             int[] span = mHost.entrySpan(entry.payload);
             if (span != null) {
@@ -439,7 +483,7 @@ public final class WidgetsListView extends FrameLayout {
                         LayoutParams.WRAP_CONTENT);
                 itemLp.bottomMargin = dp(12);
                 shortcuts.addView(item, itemLp);
-                cell.post(() -> mHost.loadPreview(cell, entry.payload));
+                mHost.loadPreview(cell, entry.payload, iconSize, iconSize);
             }
             content.addView(shortcuts, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,
                     LayoutParams.WRAP_CONTENT));

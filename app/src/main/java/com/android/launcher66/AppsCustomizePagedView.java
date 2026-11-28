@@ -1078,15 +1078,14 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
 
         @Override
-        public void loadPreview(View cell, Object rawInfo) {
-            if (!(cell instanceof PagedViewWidget) || mWidgetPreviewLoader == null) {
+        public void loadPreview(View cell, Object rawInfo, int boxWidth, int boxHeight) {
+            if (!(cell instanceof PagedViewWidget) || mWidgetPreviewLoader == null || boxWidth <= 0 || boxHeight <= 0) {
                 return;
             }
             final PagedViewWidget widget = (PagedViewWidget) cell;
-            int[] size = widget.getPreviewSize();
-            if (size[0] <= 0 || size[1] <= 0) {
-                return;
-            }
+            // The box the list gives, not the cell's laid-out size: it is 0 when the open app is bound again after it
+            // was scrolled off, and its previews stayed empty (the owner, 2026-11-28)
+            int[] size = {boxWidth, boxHeight};
             // The pager's widget pages are not shown while the list is: the loader takes the list's size
             mWidgetPreviewLoader.setPreviewSize(size[0], size[1], mWidgetSpacingLayout);
             final Object tag = widget.getTag();

@@ -43,7 +43,7 @@ public class WidgetsListViewTest {
         }
 
         @Override
-        public void loadPreview(View cell, Object rawInfo) {
+        public void loadPreview(View cell, Object rawInfo, int width, int height) {
         }
 
         @Override
