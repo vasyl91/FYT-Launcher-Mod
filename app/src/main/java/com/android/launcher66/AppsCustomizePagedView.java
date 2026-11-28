@@ -841,9 +841,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
         if (mTabPages != null && mTabLists != null && getVisibility() == View.VISIBLE) {
             // Every tab's pages are in the pager: the pages slide to the tab's first, as from page to page
+            // A tap shows the tab's first page at once; sliding there went through every page in between (the owner,
+            // 2026-11-28). A swipe between tabs still slides (TabPages)
             int index = mTabs.ids().indexOf(id);
             selectTab(index);
-            snapToPage(mTabPages.firstPage(index));
+            showTabPage(Math.min(getPageCount() - 1, mTabPages.firstPage(index)));
             return;
         }
         mTabId = id;
@@ -2426,6 +2428,21 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      */
     public int getPageContentWidth() {
         return mContentWidth;
+    }
+
+    /**
+     * The pages start to slide to a page (the finger lifted, or a tap): with every tab's pages in the pager the strip
+     * shows that page's tab at once, not only when they come to rest (the owner on the A55, 2026-11-28).
+     */
+    @Override
+    protected void snapToPage(int whichPage, int delta, int duration, boolean immediate) {
+        super.snapToPage(whichPage, delta, duration, immediate);
+        if (mTabPages != null && getChildCount() > 0) {
+            int index = mTabPages.tabOf(Math.max(0, Math.min(getChildCount() - 1, whichPage)));
+            if (index != currentTabIndex()) {
+                selectTab(index);
+            }
+        }
     }
 
     @Override
