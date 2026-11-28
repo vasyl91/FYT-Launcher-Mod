@@ -5212,7 +5212,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
         int count = mShortcutsAndWidgets.getChildCount();
         for (int i = 0; i < count; i++) {
             View child = mShortcutsAndWidgets.getChildAt(i);
-            if (!isMovableLauncherItem(child)) {
+            // A widget that may overlap holds no cells: a creator element does not move it away (LoadPlacement)
+            if (!isMovableLauncherItem(child) || !takesCells(child)) {
                 continue;
             }
             LayoutParams lp = (LayoutParams) child.getLayoutParams();

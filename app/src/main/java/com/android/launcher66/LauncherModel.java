@@ -1973,6 +1973,13 @@ public class LauncherModel extends BroadcastReceiver {
                 return true;
             }
 
+            // "Allow widgets to overlap": a widget holds no cells, so it is not refused for an icon's and does not refuse
+            // the icon under it (LoadPlacement); it stays where it was left
+            if (!LoadPlacement.takesCells(item instanceof LauncherAppWidgetInfo,
+                    FreeformWidgets.overlapOn(app.getContext()))) {
+                return true;
+            }
+
             if (!occupied.containsKey(item.screenId)) {
                 ItemInfo[][] items = new ItemInfo[countX + 1][countY + 1];
                 occupied.put(item.screenId, items);
