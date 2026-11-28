@@ -465,10 +465,12 @@ public final class WidgetsListView extends FrameLayout {
         if (!group.shortcuts.isEmpty()) {
             FlexboxLayout shortcuts = new FlexboxLayout(getContext());
             shortcuts.setFlexWrap(FlexWrap.WRAP);
-            shortcuts.setJustifyContent(JustifyContent.SPACE_EVENLY);
-            int cellWidth = Math.max(1, room / 6);
-            int cellHeight = Math.round(cellWidth * 1.3f);
-            int iconSize = Math.round(cellWidth * 0.7f);
+            // Three or six in a row, a row that is not full centred, the icon no larger than an app icon (ShortcutRows)
+            shortcuts.setJustifyContent(JustifyContent.CENTER);
+            boolean landscape = getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            int cellWidth = ShortcutRows.cellWidth(room, landscape);
+            int iconSize = ShortcutRows.iconSize(cellWidth, Launcher.workspaceIconAndFolderSize);
             for (WidgetGroups.Entry entry : group.shortcuts) {
                 // Its icon, its name and "Shortcut" in the accent colour (G1)
                 LinearLayout item = new LinearLayout(getContext());

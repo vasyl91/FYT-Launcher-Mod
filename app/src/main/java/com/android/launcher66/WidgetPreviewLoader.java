@@ -460,6 +460,11 @@ public class WidgetPreviewLoader {
         }
     }
 
+    /** The home screen's app icon in pixels, as a shortcut's preview draws it. */
+    int appIconSize() {
+        return mAppIconSize;
+    }
+
     public Bitmap generatePreview(Object info, Bitmap preview) {
         int[] size = previewSize();
         return generatePreview(info, preview, size[0], size[1]);

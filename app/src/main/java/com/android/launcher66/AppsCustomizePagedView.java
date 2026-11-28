@@ -1086,6 +1086,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             // The box the list gives, not the cell's laid-out size: it is 0 when the open app is bound again after it
             // was scrolled off, and its previews stayed empty (the owner, 2026-11-28)
             int[] size = {boxWidth, boxHeight};
+            if (rawInfo instanceof ResolveInfo) {
+                // The loader draws a shortcut's icon at the app icon's size in the box's corner: a smaller box cut the
+                // icon off (the owner, 2026-11-28). It is drawn whole, and the seen part is fitted into the box below.
+                int side = ShortcutRows.previewBox(Math.max(boxWidth, boxHeight), mWidgetPreviewLoader.appIconSize());
+                size = new int[] {side, side};
+            }
             // The pager's widget pages are not shown while the list is: the loader takes the list's size
             mWidgetPreviewLoader.setPreviewSize(size[0], size[1], mWidgetSpacingLayout);
             final Object tag = widget.getTag();
@@ -1106,7 +1112,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 final Bitmap seen = visiblePart(preview);
                 widget.post(() -> {
                     if (widget.getTag() == tag && widget.isAttachedToWindow()) {
-                        widget.applyListPreview(new FastBitmapDrawable(seen), width, height);
+                        widget.applyListPreview(new FastBitmapDrawable(seen), boxWidth, boxHeight);
                     }
                 });
             });
