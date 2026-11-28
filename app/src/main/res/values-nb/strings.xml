@@ -111,6 +111,8 @@
     <string name="fyt_file">Fra filbane</string>
     <string name="music_only_known_text">Bare kjent tittel og artist</string>
     <string name="music_only_known_text_summary">En manglende tittel eller artist utelates, og én tekst vises på én sentrert linje.</string>
+    <string name="music_radio_pty">Radioens programtype</string>
+    <string name="music_radio_pty_summary">Stasjonens RDS-programtype (News, Rock M …) foran RDS-teksten på andre linje.</string>
     <string name="stats_screen_summary">Angi skjermen som skal vise statistikken</string>
     <string name="date_widget">Dato- og klokkeslettwidget</string>
     <string name="music_widget">Musikkwidget</string>

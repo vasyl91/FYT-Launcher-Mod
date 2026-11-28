@@ -111,6 +111,8 @@
     <string name="fyt_file">파일 경로에서</string>
     <string name="music_only_known_text">알려진 제목과 아티스트만</string>
     <string name="music_only_known_text_summary">없는 제목이나 아티스트는 생략되고, 하나뿐인 텍스트는 가운데 정렬된 한 줄로 표시됩니다.</string>
+    <string name="music_radio_pty">라디오 프로그램 유형</string>
+    <string name="music_radio_pty_summary">방송국의 RDS 프로그램 유형(News, Rock M …)을 둘째 줄의 RDS 텍스트 앞에 표시합니다.</string>
     <string name="stats_screen_summary">통계를 표시할 화면 설정</string>
     <string name="date_widget">날짜 및 시간 위젯</string>
     <string name="music_widget">음악 위젯</string>

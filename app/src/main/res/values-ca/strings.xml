@@ -111,6 +111,8 @@
     <string name="fyt_file">Des de la ruta del fitxer</string>
     <string name="music_only_known_text">Només el títol i l’artista coneguts</string>
     <string name="music_only_known_text_summary">S’ometen el títol o l’artista que falten, i un sol text es mostra en una línia centrada.</string>
+    <string name="music_radio_pty">Tipus de programa de la ràdio</string>
+    <string name="music_radio_pty_summary">El tipus de programa RDS de l’emissora (News, Rock M …) davant del seu text RDS a la segona línia.</string>
     <string name="stats_screen_summary">Defineix la pantalla que mostrarà les estadístiques</string>
     <string name="date_widget">Widget de data i hora</string>
     <string name="music_widget">Widget de música</string>

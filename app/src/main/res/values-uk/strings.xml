@@ -111,6 +111,8 @@
     <string name="fyt_file">Зі шляху до файлу</string>
     <string name="music_only_known_text">Лише відомі назва й виконавець</string>
     <string name="music_only_known_text_summary">Відсутні назва чи виконавець пропускаються, а єдиний текст показується в одному рядку по центру.</string>
+    <string name="music_radio_pty">Тип програми радіо</string>
+    <string name="music_radio_pty_summary">Тип програми RDS станції (News, Rock M …) перед її текстом RDS у другому рядку.</string>
     <string name="stats_screen_summary">Виберіть екран, на якому показуватиметься статистика</string>
     <string name="date_widget">Віджет дати й часу</string>
     <string name="music_widget">Віджет музики</string>

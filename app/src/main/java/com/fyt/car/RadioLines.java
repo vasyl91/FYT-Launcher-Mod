@@ -11,6 +11,8 @@ package com.fyt.car;
  *       title.</li>
  *   <li>The second line is the station's RDS text (RT) whenever there is one. Without it, a named station shows its
  *       frequency with the unit and a station without a name its band, as before.</li>
+ *   <li>With "Programme type of the radio" on, the station's programme type (RdsPty), when it sends one, comes first on
+ *       the second line: "Rock M · " and the line as above, or the type alone when the line is empty.</li>
  * </ul>
  * The 7862 and the 7870 read PS and RT the same way (com.syu.ms, module 1, codes 26 and 13). Pure Java, so that it has a
  * test.
@@ -36,6 +38,17 @@ final class RadioLines {
             return keptName;
         }
         return StockFreq.title(freq);
+    }
+
+    static final String PTY_JOIN = " · ";
+
+    /** @param pty the programme type's name, or null when it is not shown or the station sends none */
+    static String second(int freq, boolean named, String rt, String pty) {
+        String line = second(freq, named, rt);
+        if (blank(pty)) {
+            return line;
+        }
+        return line.isEmpty() ? pty : pty + PTY_JOIN + line;
     }
 
     static String second(int freq, boolean named, String rt) {

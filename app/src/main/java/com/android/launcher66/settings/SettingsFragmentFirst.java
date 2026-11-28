@@ -322,6 +322,11 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         if (fytData != null && !LauncherApplication.showsFytOptions()) {
             fytData.setVisible(false);
         }
+        // The programme type comes from the FYT radio (com.syu.ms): there is none elsewhere
+        Preference radioPty = findPreference(Keys.MUSIC_RADIO_PTY);
+        if (radioPty != null && !LauncherApplication.showsFytOptions()) {
+            radioPty.setVisible(false);
+        }
 
         clientIdPreference = findPreference(Keys.SPOTIFY_CLIENT_ID);
         dialogClientIdEditText();

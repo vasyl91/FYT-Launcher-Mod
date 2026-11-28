@@ -111,6 +111,8 @@
     <string name="fyt_file">Dosya yolundan</string>
     <string name="music_only_known_text">Yalnızca bilinen başlık ve sanatçı</string>
     <string name="music_only_known_text_summary">Eksik başlık veya sanatçı gösterilmez, tek metin ortalanmış tek bir satırda gösterilir.</string>
+    <string name="music_radio_pty">Radyonun program türü</string>
+    <string name="music_radio_pty_summary">İstasyonun RDS program türü (News, Rock M …) ikinci satırda RDS metninden önce.</string>
     <string name="stats_screen_summary">İstatistiklerin görüntüleneceği ekranı ayarlayın</string>
     <string name="date_widget">Tarih ve saat widget\'ı</string>
     <string name="music_widget">Müzik widget\'ı</string>

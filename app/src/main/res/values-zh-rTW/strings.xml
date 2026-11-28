@@ -111,6 +111,8 @@
     <string name="fyt_file">來自檔案路徑</string>
     <string name="music_only_known_text">僅顯示已知的標題和演出者</string>
     <string name="music_only_known_text_summary">缺少的標題或演出者會被省略，只有一項文字時置中顯示在一行中。</string>
+    <string name="music_radio_pty">收音機節目類型</string>
+    <string name="music_radio_pty_summary">在第二行的 RDS 文字前顯示電台的 RDS 節目類型（News、Rock M …）。</string>
     <string name="stats_screen_summary">設定顯示統計資訊的螢幕</string>
     <string name="date_widget">時間日期小工具</string>
     <string name="music_widget">音樂小工具</string>

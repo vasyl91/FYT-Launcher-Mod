@@ -111,6 +111,8 @@
     <string name="fyt_file">Z cesty k súboru</string>
     <string name="music_only_known_text">Len známy názov a interpret</string>
     <string name="music_only_known_text_summary">Chýbajúci názov alebo interpret sa vynechá a jediný text sa zobrazí na jednom vycentrovanom riadku.</string>
+    <string name="music_radio_pty">Typ programu rádia</string>
+    <string name="music_radio_pty_summary">Typ programu RDS stanice (News, Rock M …) pred jej textom RDS na druhom riadku.</string>
     <string name="stats_screen_summary">Nastavte obrazovku, na ktorej sa zobrazia štatistiky</string>
     <string name="date_widget">Widget dátumu a času</string>
     <string name="music_widget">Widget hudby</string>

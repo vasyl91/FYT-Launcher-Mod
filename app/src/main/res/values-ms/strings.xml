@@ -111,6 +111,8 @@
     <string name="fyt_file">Daripada laluan fail</string>
     <string name="music_only_known_text">Hanya tajuk dan artis yang diketahui</string>
     <string name="music_only_known_text_summary">Tajuk atau artis yang tiada ditinggalkan, dan satu teks dipaparkan pada satu baris di tengah.</string>
+    <string name="music_radio_pty">Jenis rancangan radio</string>
+    <string name="music_radio_pty_summary">Jenis rancangan RDS stesen (News, Rock M …) sebelum teks RDS-nya pada baris kedua.</string>
     <string name="stats_screen_summary">Tetapkan skrin yang akan memaparkan statistik</string>
     <string name="date_widget">Widget tarikh dan masa</string>
     <string name="music_widget">Widget muzik</string>

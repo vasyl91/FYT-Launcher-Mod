@@ -111,6 +111,8 @@
     <string name="fyt_file">Từ đường dẫn tệp</string>
     <string name="music_only_known_text">Chỉ tên bài và nghệ sĩ đã biết</string>
     <string name="music_only_known_text_summary">Tên bài hoặc nghệ sĩ bị thiếu sẽ được bỏ qua, và một dòng chữ duy nhất hiển thị ở giữa.</string>
+    <string name="music_radio_pty">Loại chương trình của radio</string>
+    <string name="music_radio_pty_summary">Loại chương trình RDS của đài (News, Rock M …) trước văn bản RDS ở dòng thứ hai.</string>
     <string name="stats_screen_summary">Đặt màn hình sẽ hiển thị thống kê</string>
     <string name="date_widget">Widget ngày và giờ</string>
     <string name="music_widget">Widget nhạc</string>

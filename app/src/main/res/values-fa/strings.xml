@@ -111,6 +111,8 @@
     <string name="fyt_file">از مسیر فایل</string>
     <string name="music_only_known_text">فقط عنوان و هنرمند شناخته‌شده</string>
     <string name="music_only_known_text_summary">عنوان یا هنرمند ناموجود حذف می‌شود و یک متن تنها در یک خط وسط‌چین نمایش داده می‌شود.</string>
+    <string name="music_radio_pty">نوع برنامه رادیو</string>
+    <string name="music_radio_pty_summary">نوع برنامه RDS ایستگاه (News، Rock M …) پیش از متن RDS آن در خط دوم.</string>
     <string name="stats_screen_summary">صفحه‌ای را که آمار را نمایش می‌دهد تنظیم کنید</string>
     <string name="date_widget">ویجت تاریخ و ساعت</string>
     <string name="music_widget">ویجت موسیقی</string>

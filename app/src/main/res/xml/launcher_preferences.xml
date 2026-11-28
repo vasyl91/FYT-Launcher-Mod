@@ -121,6 +121,13 @@
                 android:summary="@string/music_only_known_text_summary"
                 android:maxLines="5"
                 app:layout="@layout/nested_preference_category_switch" />
+            <com.android.launcher66.settings.CustomSwitchPreference
+                android:key="music_radio_pty"
+                android:defaultValue="false"
+                android:title="@string/music_radio_pty"
+                android:summary="@string/music_radio_pty_summary"
+                android:maxLines="5"
+                app:layout="@layout/nested_preference_category_switch" />
             
         </com.android.launcher66.settings.CustomPreferenceCategory>
 

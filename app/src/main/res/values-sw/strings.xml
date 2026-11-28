@@ -111,6 +111,8 @@
     <string name="fyt_file">Kutoka kwenye njia ya faili</string>
     <string name="music_only_known_text">Kichwa na msanii wanaojulikana pekee</string>
     <string name="music_only_known_text_summary">Kichwa au msanii anayekosekana huachwa, na maandishi pekee huonyeshwa kwenye mstari mmoja katikati.</string>
+    <string name="music_radio_pty">Aina ya kipindi cha redio</string>
+    <string name="music_radio_pty_summary">Aina ya kipindi ya RDS ya kituo (News, Rock M …) kabla ya maandishi yake ya RDS kwenye mstari wa pili.</string>
     <string name="stats_screen_summary">Weka skrini itakayoonyesha takwimu</string>
     <string name="date_widget">Wijeti ya tarehe na saa</string>
     <string name="music_widget">Wijeti ya muziki</string>

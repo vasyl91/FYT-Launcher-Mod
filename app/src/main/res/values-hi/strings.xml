@@ -111,6 +111,8 @@
     <string name="fyt_file">फ़ाइल पाथ से</string>
     <string name="music_only_known_text">केवल ज्ञात शीर्षक और कलाकार</string>
     <string name="music_only_known_text_summary">अनुपलब्ध शीर्षक या कलाकार छोड़ दिया जाता है, और अकेला पाठ एक केंद्रित पंक्ति में दिखता है।</string>
+    <string name="music_radio_pty">रेडियो का कार्यक्रम प्रकार</string>
+    <string name="music_radio_pty_summary">स्टेशन का RDS कार्यक्रम प्रकार (News, Rock M …) दूसरी पंक्ति में उसके RDS पाठ से पहले।</string>
     <string name="stats_screen_summary">वह स्क्रीन सेट करें जो आँकड़े दिखाएगी</string>
     <string name="date_widget">दिनांक और समय विजेट</string>
     <string name="music_widget">संगीत विजेट</string>

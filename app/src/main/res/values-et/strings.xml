@@ -111,6 +111,8 @@
     <string name="fyt_file">Failiteelt</string>
     <string name="music_only_known_text">Ainult teadaolev pealkiri ja esitaja</string>
     <string name="music_only_known_text_summary">Puuduv pealkiri või esitaja jäetakse välja ja ainus tekst kuvatakse ühel keskjoondatud real.</string>
+    <string name="music_radio_pty">Raadio saatetüüp</string>
+    <string name="music_radio_pty_summary">Jaama RDS-saatetüüp (News, Rock M …) enne selle RDS-teksti teisel real.</string>
     <string name="stats_screen_summary">Määrake ekraan, kus statistikat kuvatakse</string>
     <string name="date_widget">Kuupäeva ja kellaaja vidin</string>
     <string name="music_widget">Muusika vidin</string>

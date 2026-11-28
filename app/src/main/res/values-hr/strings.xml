@@ -111,6 +111,8 @@
     <string name="fyt_file">Iz putanje datoteke</string>
     <string name="music_only_known_text">Samo poznati naslov i izvođač</string>
     <string name="music_only_known_text_summary">Naslov ili izvođač koji nedostaje izostavlja se, a jedini tekst prikazuje se u jednom centriranom retku.</string>
+    <string name="music_radio_pty">Vrsta programa radija</string>
+    <string name="music_radio_pty_summary">RDS vrsta programa postaje (News, Rock M …) ispred njezina RDS teksta u drugom retku.</string>
     <string name="stats_screen_summary">Postavite zaslon na kojem će se prikazivati statistika</string>
     <string name="date_widget">Widget datuma i vremena</string>
     <string name="music_widget">Widget glazbe</string>

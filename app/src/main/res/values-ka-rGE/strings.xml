@@ -111,6 +111,8 @@
     <string name="fyt_file">ფაილის გზიდან</string>
     <string name="music_only_known_text">მხოლოდ ცნობილი სათაური და შემსრულებელი</string>
     <string name="music_only_known_text_summary">გამოტოვებული სათაური ან შემსრულებელი არ ჩანს, ხოლო ერთადერთი ტექსტი ჩანს ერთ ცენტრირებულ ხაზზე.</string>
+    <string name="music_radio_pty">რადიოს გადაცემის ტიპი</string>
+    <string name="music_radio_pty_summary">სადგურის RDS გადაცემის ტიპი (News, Rock M …) მის RDS ტექსტამდე მეორე ხაზზე.</string>
     <string name="stats_screen_summary">აირჩიეთ ეკრანი, რომელიც სტატისტიკას აჩვენებს</string>
     <string name="date_widget">თარიღისა და დროის ვიჯეტი</string>
     <string name="music_widget">მუსიკის ვიჯეტი</string>

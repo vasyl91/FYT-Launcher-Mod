@@ -37,6 +37,7 @@ import java.util.concurrent.Executors;
  *
  * <pre>
  *   code 0  band            code 13 RDS text, RT (strs)
+ *   code 5  RDS programme type, PTY (ints, RdsPty)
  *   code 1  frequency       code 26 name, RDS PS (strs)
  *   code 2  region
  * </pre>
@@ -76,6 +77,8 @@ final class StockRadioSource {
     private int freq;
     private String ps = "";
     private String rds = "";
+    /** The RDS programme type's number (code 5), 0 for none (RdsPty). */
+    private int pty;
     private final Map<Integer, Lookup> lookupCache = new HashMap<>();
     private final java.util.Set<Integer> lookupsInFlight = new java.util.HashSet<>();
     private StockTrack lastPublished;
@@ -130,7 +133,7 @@ final class StockRadioSource {
     /** Registers for the radio's codes (on the main thread, like Callback delivers them). */
     void start(RemoteTools tools) {
         Callback.OnRefreshLisenter listener = this::onRadioUpdate;
-        tools.addRefreshLisenter(1, listener, 0, 1, 2, 13, 26);
+        tools.addRefreshLisenter(1, listener, 0, 1, 2, 5, 13, 26);
     }
 
     /** The station as the widget shows it; null while no frequency has been reported. */
@@ -146,7 +149,7 @@ final class StockRadioSource {
         if (tools != null) {
             // Registering again makes com.syu.ms report the current values; the radio may have
             // been tuned long before the launcher looked
-            tools.notify(1, 1, 26, 13);
+            tools.notify(1, 1, 26, 13, 5);
         }
         requestLookup(freq);
         refreshFavorites();
@@ -167,6 +170,7 @@ final class StockRadioSource {
                     // The name and text of the station left behind are not this one's
                     ps = "";
                     rds = "";
+                    pty = 0;
                     requestLookup(freq);
                     refreshFavorites();
                 }
@@ -176,6 +180,9 @@ final class StockRadioSource {
                 break;
             case 13:
                 rds = firstString(strs);
+                break;
+            case 5:
+                pty = ints != null && ints.length > 0 ? ints[0] : 0;
                 break;
             case 0:
             case 2:
@@ -218,6 +225,12 @@ final class StockRadioSource {
         Log.d(TAG, "radio " + t);
     }
 
+    /** "Programme type of the radio": the preferences are loaded by the launcher before any source runs. */
+    private boolean showsPty() {
+        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
+                .getBoolean(com.android.launcher66.settings.Keys.MUSIC_RADIO_PTY, false);
+    }
+
     /** The widget's view of the station as it is now. */
     private StockTrack buildTrack() {
         boolean playing = CarStates.mAppID == Kind.RADIO.channel;
@@ -226,7 +239,7 @@ final class StockRadioSource {
         String keptName = lookup != null ? lookup.name : null;
         boolean named = RadioLines.named(freq, ps, keptName);
         String title = RadioLines.first(freq, ps, keptName, app.getString(R.string.car_radio));
-        String artist = RadioLines.second(freq, named, rds);
+        String artist = RadioLines.second(freq, named, rds, showsPty() ? RdsPty.name(pty) : null);
         // The heart of FM on the 7870 shows what com.syu.media's app has; elsewhere the radio has none
         Boolean favorite = StockSources.isSyuMediaUnit() ? favorites.favoriteOf(freq) : null;
         return new StockTrack(Kind.RADIO, "stock-radio:/" + freq, title, artist, "",

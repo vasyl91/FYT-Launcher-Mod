@@ -111,6 +111,8 @@
     <string name="fyt_file">Tiedostopolusta</string>
     <string name="music_only_known_text">Vain tunnettu nimi ja esittäjä</string>
     <string name="music_only_known_text_summary">Puuttuva nimi tai esittäjä jätetään pois, ja ainoa teksti näytetään yhdellä keskitetyllä rivillä.</string>
+    <string name="music_radio_pty">Radion ohjelmatyyppi</string>
+    <string name="music_radio_pty_summary">Aseman RDS-ohjelmatyyppi (News, Rock M …) ennen sen RDS-tekstiä toisella rivillä.</string>
     <string name="stats_screen_summary">Aseta näyttö, jolla tilastot näytetään</string>
     <string name="date_widget">Päivämäärä- ja aika-widget</string>
     <string name="music_widget">Musiikki-widget</string>

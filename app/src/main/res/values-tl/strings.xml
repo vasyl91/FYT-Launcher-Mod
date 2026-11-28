@@ -111,6 +111,8 @@
     <string name="fyt_file">Mula sa path ng file</string>
     <string name="music_only_known_text">Ang alam na pamagat at artist lamang</string>
     <string name="music_only_known_text_summary">Inaalis ang kulang na pamagat o artist, at ang iisang teksto ay ipinapakita sa isang nakagitnang linya.</string>
+    <string name="music_radio_pty">Uri ng programa ng radyo</string>
+    <string name="music_radio_pty_summary">Ang uri ng programang RDS ng istasyon (News, Rock M …) bago ang RDS text nito sa ikalawang linya.</string>
     <string name="stats_screen_summary">Itakda ang screen na magpapakita ng mga istatistika</string>
     <string name="date_widget">Widget ng petsa at oras</string>
     <string name="music_widget">Widget ng musika</string>

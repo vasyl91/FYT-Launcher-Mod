@@ -111,6 +111,8 @@
     <string name="fyt_file">No faila ceļa</string>
     <string name="music_only_known_text">Tikai zināmais nosaukums un izpildītājs</string>
     <string name="music_only_known_text_summary">Trūkstošais nosaukums vai izpildītājs tiek izlaists, un vienīgais teksts tiek rādīts vienā centrētā rindā.</string>
+    <string name="music_radio_pty">Radio raidījuma veids</string>
+    <string name="music_radio_pty_summary">Stacijas RDS raidījuma veids (News, Rock M …) pirms tās RDS teksta otrajā rindā.</string>
     <string name="stats_screen_summary">Iestatiet ekrānu, kurā tiks rādīta statistika</string>
     <string name="date_widget">Datuma un laika logrīks</string>
     <string name="music_widget">Mūzikas logrīks</string>

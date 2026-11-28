@@ -111,6 +111,8 @@
     <string name="fyt_file">ຈາກເສັ້ນທາງໄຟລ໌</string>
     <string name="music_only_known_text">ສະເພາະຊື່ເພງ ແລະ ສິລະປິນທີ່ຮູ້</string>
     <string name="music_only_known_text_summary">ຊື່ເພງ ຫຼື ສິລະປິນທີ່ຂາດຈະຖືກຂ້າມ, ແລະ ຂໍ້ຄວາມດຽວຈະສະແດງໃນແຖວດຽວຢູ່ກາງ.</string>
+    <string name="music_radio_pty">ປະເພດລາຍການວິທະຍຸ</string>
+    <string name="music_radio_pty_summary">ປະເພດລາຍການ RDS ຂອງສະຖານີ (News, Rock M …) ກ່ອນຂໍ້ຄວາມ RDS ຂອງມັນໃນແຖວທີສອງ.</string>
     <string name="stats_screen_summary">ຕັ້ງໜ້າຈໍທີ່ຈະສະແດງສະຖິຕິ</string>
     <string name="date_widget">ວິດເຈັດວັນທີ ແລະ ເວລາ</string>
     <string name="music_widget">ວິດເຈັດເພງ</string>

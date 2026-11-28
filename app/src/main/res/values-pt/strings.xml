@@ -111,6 +111,8 @@
     <string name="fyt_file">Do caminho do arquivo</string>
     <string name="music_only_known_text">Apenas título e artista conhecidos</string>
     <string name="music_only_known_text_summary">Um título ou artista em falta é omitido, e um único texto aparece numa linha centralizada.</string>
+    <string name="music_radio_pty">Tipo de programa do rádio</string>
+    <string name="music_radio_pty_summary">O tipo de programa RDS da estação (News, Rock M …) antes do seu texto RDS na segunda linha.</string>
     <string name="stats_screen_summary">Defina a tela que exibirá as estatísticas</string>
     <string name="date_widget">Widget de data e hora</string>
     <string name="music_widget">Widget de música</string>

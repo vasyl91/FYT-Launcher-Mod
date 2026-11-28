@@ -111,6 +111,8 @@
     <string name="fyt_file">Kusuka endleleni yefayela</string>
     <string name="music_only_known_text">Isihloko nomculi abaziwayo kuphela</string>
     <string name="music_only_known_text_summary">Isihloko noma umculi ongekho uyashiywa, futhi umbhalo owodwa uboniswa emgqeni owodwa ophakathi.</string>
+    <string name="music_radio_pty">Uhlobo lohlelo lomsakazo</string>
+    <string name="music_radio_pty_summary">Uhlobo lohlelo lwe-RDS lwesiteshi (News, Rock M …) ngaphambi kombhalo wayo we-RDS emgqeni wesibili.</string>
     <string name="stats_screen_summary">Setha isikrini esizovula izibalo</string>
     <string name="date_widget">Iwijethi yedethi nesikhathi</string>
     <string name="music_widget">Iwijethi yomculo</string>

@@ -38,4 +38,12 @@ class RadioLinesTest {
         assertFalse(RadioLines.named(FM, "", null));
         assertFalse(RadioLines.named(0, "RMF", "Kept"));
     }
+
+    @Test
+    void theProgrammeTypeComesFirstOnTheSecondLineWhenShown() {
+        assertEquals("Rock M · Artist - Song", RadioLines.second(FM, true, "Artist - Song", "Rock M"));
+        assertEquals("News · FM 101.50 MHz", RadioLines.second(FM, true, "", "News"));
+        assertEquals("News", RadioLines.second(0, false, "", "News"), "the type alone where the line is empty");
+        assertEquals("Artist - Song", RadioLines.second(FM, true, "Artist - Song", null), "not shown, or none sent");
+    }
 }

@@ -111,6 +111,8 @@
     <string name="fyt_file">ファイルパスから</string>
     <string name="music_only_known_text">分かっている曲名とアーティストのみ</string>
     <string name="music_only_known_text_summary">不明な曲名またはアーティストは省かれ、1つだけの文字は中央揃えの1行で表示されます。</string>
+    <string name="music_radio_pty">ラジオの番組タイプ</string>
+    <string name="music_radio_pty_summary">局のRDS番組タイプ（News、Rock M …）を2行目のRDSテキストの前に表示します。</string>
     <string name="stats_screen_summary">統計を表示する画面を設定します</string>
     <string name="date_widget">日付と時刻のウィジェット</string>
     <string name="music_widget">ミュージックウィジェット</string>

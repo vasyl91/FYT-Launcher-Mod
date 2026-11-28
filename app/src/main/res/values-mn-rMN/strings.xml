@@ -111,6 +111,8 @@
     <string name="fyt_file">Файлын замаас</string>
     <string name="music_only_known_text">Зөвхөн мэдэгдэж буй нэр ба уран бүтээлч</string>
     <string name="music_only_known_text_summary">Байхгүй нэр эсвэл уран бүтээлчийг алгасаж, ганц бичвэрийг голлуулсан нэг мөрөнд харуулна.</string>
+    <string name="music_radio_pty">Радиогийн нэвтрүүлгийн төрөл</string>
+    <string name="music_radio_pty_summary">Станцын RDS нэвтрүүлгийн төрөл (News, Rock M …) хоёр дахь мөрөнд RDS бичвэрийн өмнө.</string>
     <string name="stats_screen_summary">Статистикийг харуулах дэлгэцийг тохируулах</string>
     <string name="date_widget">Огноо, цагийн виджет</string>
     <string name="music_widget">Хөгжмийн виджет</string>

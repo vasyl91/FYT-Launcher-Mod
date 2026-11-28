@@ -111,6 +111,8 @@
     <string name="fyt_file">Dal path da la datoteca</string>
     <string name="music_only_known_text">Mo il titel e l’artist enconuschents</string>
     <string name="music_only_known_text_summary">In titel u in artist che manca vegn laschà davent, ed in sulet text cumpara sin ina lingia centrada.</string>
+    <string name="music_radio_pty">Tip da program dal radio</string>
+    <string name="music_radio_pty_summary">Il tip da program RDS da la staziun (News, Rock M …) avant ses text RDS sin la segunda lingia.</string>
     <string name="stats_screen_summary">Fixescha l\'visur che duai mussar las statisticas</string>
     <string name="date_widget">Widget da data ed ura</string>
     <string name="music_widget">Widget da musica</string>
