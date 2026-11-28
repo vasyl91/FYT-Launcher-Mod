@@ -45,17 +45,17 @@ public class BadgeDrawableTest {
         assertTrue(drawable.isShown());
         float[] r = drawable.badgeRect();
         assertNotNull(r);
-        assertEquals("flush with the right edge", 200f, r[2], 0.01f);
-        assertEquals("flush with the top edge", 200f, r[1], 0.01f);
+        assertEquals("a tenth of its height past the right edge", 202.5f, r[2], 0.01f);
+        assertEquals("and past the top edge", 197.5f, r[1], 0.01f);
         assertEquals("a quarter of the icon's height", 25f, r[3] - r[1], 0.01f);
-        assertTrue("inside the icon", r[0] >= 100f && r[3] <= 300f);
+        assertTrue("on the icon's corner", r[0] >= 100f && r[3] <= 300f);
     }
 
     @Test
     public void theCornerFollowsTheSetting() {
         float[] bottomLeft = badge(4, style(true, BadgeGeometry.Position.BOTTOM_LEFT)).badgeRect();
-        assertEquals(100f, bottomLeft[0], 0.01f);
-        assertEquals(300f, bottomLeft[3], 0.01f);
+        assertEquals(97.5f, bottomLeft[0], 0.01f);
+        assertEquals(302.5f, bottomLeft[3], 0.01f);
     }
 
     @Test
@@ -71,7 +71,7 @@ public class BadgeDrawableTest {
         assertEquals("99+", BadgeCounts.label(150));
         float[] r = drawable.badgeRect();
         assertTrue("the badge is as high as for any number", Math.abs((r[3] - r[1]) - 25f) < 0.01f);
-        assertTrue("and inside the icon", r[0] >= 100f && r[2] <= 200f);
+        assertTrue("and on the icon's corner", r[0] >= 100f && r[2] <= 202.5f + 0.01f);
     }
 
     @Test
@@ -81,8 +81,8 @@ public class BadgeDrawableTest {
         drawable.setVisible(new float[] {0.2f, 0.2f, 0.8f, 0.8f});
         float[] r = drawable.badgeRect();
         assertEquals("a quarter of the 60 px the icon is seen", 15f, r[3] - r[1], 0.01f);
-        assertEquals("in the seen icon's corner", 180f, r[2], 0.01f);
-        assertEquals(220f, r[1], 0.01f);
+        assertEquals("on the seen icon's corner", 181.5f, r[2], 0.01f);
+        assertEquals(218.5f, r[1], 0.01f);
     }
 
     @Test

@@ -12,7 +12,8 @@ package com.android.launcher66;
  *   <li>Its width is the height, or the width of its text and its padding when that is more, so that "99+" is not
  *       squeezed: a wider badge grows from its corner towards the icon's middle, and the number is in its middle.</li>
  *   <li>The corner radius follows its slider, 0 a square and 100 a circle (a radius of half the height).</li>
- *   <li>The badge lies in a corner of the seen icon, inside it.</li>
+ *   <li>The badge lies on a corner of the seen icon and stands {@link #OUTSIDE_SHARE} of its own height past both of
+ *       the corner's edges (the owner, 2026-11-28), so that it sits on the icon's edge, not wholly within it.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -25,6 +26,8 @@ public final class BadgeGeometry {
     static final float TEXT_SHARE = 0.85f;
     /** The room each side of the number, as a share of the badge's height. */
     static final float PADDING_SHARE = 0.2f;
+    /** How far the badge stands past the icon's edges, as a share of its own height, in both directions. */
+    static final float OUTSIDE_SHARE = 0.1f;
 
     /** The slider's value held to its range. */
     public static int percent(int value) {
@@ -68,9 +71,9 @@ public final class BadgeGeometry {
     }
 
     /**
-     * The badge's rectangle {left, top, right, bottom} in a corner of the icon's rectangle, inside it: its outer edges on
-     * the corner's, so a wider badge reaches towards the icon's middle. A badge wider or higher than the icon is cut to
-     * it.
+     * The badge's rectangle {left, top, right, bottom} on a corner of the icon's rectangle: its outer edges
+     * {@link #OUTSIDE_SHARE} of its height past the corner's, so a wider badge reaches towards the icon's middle. A badge
+     * wider or higher than the icon is cut to the icon's size first.
      */
     static float[] place(Position position, float iconLeft, float iconTop, float iconRight, float iconBottom,
                          float widthPx, float heightPx) {
@@ -78,8 +81,9 @@ public final class BadgeGeometry {
         float h = Math.min(heightPx, Math.max(0f, iconBottom - iconTop));
         boolean left = position == Position.TOP_LEFT || position == Position.BOTTOM_LEFT;
         boolean top = position == Position.TOP_LEFT || position == Position.TOP_RIGHT;
-        float l = left ? iconLeft : iconRight - w;
-        float t = top ? iconTop : iconBottom - h;
+        float out = h * OUTSIDE_SHARE;
+        float l = left ? iconLeft - out : iconRight - w + out;
+        float t = top ? iconTop - out : iconBottom - h + out;
         return new float[] {l, t, l + w, t + h};
     }
 }

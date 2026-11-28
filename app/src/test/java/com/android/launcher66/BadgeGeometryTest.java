@@ -44,9 +44,9 @@ class BadgeGeometryTest {
         float[] narrow = BadgeGeometry.place(BadgeGeometry.Position.TOP_RIGHT, 0f, 0f, 100f, 100f, 25f, 25f);
         float[] wide = BadgeGeometry.place(BadgeGeometry.Position.TOP_RIGHT, 0f, 0f, 100f, 100f, 45f, 25f);
         assertEquals(narrow[2], wide[2], 0.001f);
-        assertEquals(55f, wide[0], 0.001f);
+        assertEquals(57.5f, wide[0], 0.001f);
         float[] left = BadgeGeometry.place(BadgeGeometry.Position.BOTTOM_LEFT, 0f, 0f, 100f, 100f, 45f, 25f);
-        assertArrayEquals(new float[] {0f, 75f, 45f, 100f}, left, 0.001f);
+        assertArrayEquals(new float[] {-2.5f, 77.5f, 42.5f, 102.5f}, left, 0.001f);
     }
 
     @Test
@@ -65,20 +65,21 @@ class BadgeGeometryTest {
     }
 
     @Test
-    void theBadgeLiesInTheChosenCornerInsideTheIcon() {
-        assertArrayEquals(new float[] {75f, 10f, 100f, 35f},
+    void theBadgeStandsATenthOfItsHeightPastTheChosenCornersEdges() {
+        // a badge 25 high: 2.5 past each edge of the corner
+        assertArrayEquals(new float[] {77.5f, 7.5f, 102.5f, 32.5f},
                 BadgeGeometry.place(BadgeGeometry.Position.TOP_RIGHT, 0f, 10f, 100f, 110f, 25f, 25f), 0.001f);
-        assertArrayEquals(new float[] {0f, 10f, 25f, 35f},
+        assertArrayEquals(new float[] {-2.5f, 7.5f, 22.5f, 32.5f},
                 BadgeGeometry.place(BadgeGeometry.Position.TOP_LEFT, 0f, 10f, 100f, 110f, 25f, 25f), 0.001f);
-        assertArrayEquals(new float[] {0f, 85f, 25f, 110f},
+        assertArrayEquals(new float[] {-2.5f, 87.5f, 22.5f, 112.5f},
                 BadgeGeometry.place(BadgeGeometry.Position.BOTTOM_LEFT, 0f, 10f, 100f, 110f, 25f, 25f), 0.001f);
-        assertArrayEquals(new float[] {58f, 85f, 100f, 110f},
+        assertArrayEquals(new float[] {60.5f, 87.5f, 102.5f, 112.5f},
                 BadgeGeometry.place(BadgeGeometry.Position.BOTTOM_RIGHT, 0f, 10f, 100f, 110f, 42f, 25f), 0.001f);
     }
 
     @Test
     void aBadgeLargerThanTheIconIsCutToIt() {
-        assertArrayEquals(new float[] {0f, 0f, 20f, 20f},
+        assertArrayEquals(new float[] {-2f, -2f, 18f, 18f},
                 BadgeGeometry.place(BadgeGeometry.Position.TOP_LEFT, 0f, 0f, 20f, 20f, 50f, 40f), 0.001f);
     }
 }
