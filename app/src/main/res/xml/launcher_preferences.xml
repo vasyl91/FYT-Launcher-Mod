@@ -114,6 +114,13 @@
                 android:summaryOff="@string/fyt_file"
                 android:maxLines="5"
                 app:layout="@layout/nested_preference_category_no_switch" />
+            <com.android.launcher66.settings.CustomSwitchPreference
+                android:key="music_only_known_text"
+                android:defaultValue="false"
+                android:title="@string/music_only_known_text"
+                android:summary="@string/music_only_known_text_summary"
+                android:maxLines="5"
+                app:layout="@layout/nested_preference_category_switch" />
             
         </com.android.launcher66.settings.CustomPreferenceCategory>
 

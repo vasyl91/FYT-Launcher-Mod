@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -68,5 +69,16 @@ class MusicWidgetTextTest {
         assertEquals("Song", MusicWidgetText.compactLine("Song", "", "Song?", true));
         assertEquals("Artist", MusicWidgetText.compactLine("", "Artist", "Song?", true));
         assertEquals("Song?", MusicWidgetText.compactLine("", "", "Song?", true));
+    }
+
+    @Test
+    void onlyWhatIsKnownIsShownAndASingleTextHasOneLine() {
+        assertArrayEquals(new String[] {"Song", "Band"}, MusicWidgetText.knownLines("Song", "Band", "?"));
+        assertArrayEquals(new String[] {"Song", null}, MusicWidgetText.knownLines("Song", "", "?"),
+                "no artist: the title alone, no placeholder under it");
+        assertArrayEquals(new String[] {"Band", null}, MusicWidgetText.knownLines("", "Band", "?"),
+                "no title: the artist alone");
+        assertArrayEquals(new String[] {"?", null}, MusicWidgetText.knownLines(null, null, "?"),
+                "nothing known: the title's placeholder alone");
     }
 }

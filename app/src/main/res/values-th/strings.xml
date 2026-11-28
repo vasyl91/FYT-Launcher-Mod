@@ -109,6 +109,8 @@
     <string name="fyt_title_source">แหล่งที่มาของชื่อเพลง FYT</string>
     <string name="fyt_metadata">จากเมทาดาตา</string>
     <string name="fyt_file">จากพาธของไฟล์</string>
+    <string name="music_only_known_text">เฉพาะชื่อเพลงและศิลปินที่ทราบ</string>
+    <string name="music_only_known_text_summary">ชื่อเพลงหรือศิลปินที่ไม่มีจะถูกละไว้ และข้อความเดียวจะแสดงในบรรทัดเดียวกึ่งกลาง</string>
     <string name="stats_screen_summary">ตั้งค่าหน้าจอที่จะแสดงสถิติ</string>
     <string name="date_widget">วิดเจ็ตวันที่และเวลา</string>
     <string name="music_widget">วิดเจ็ตเพลง</string>

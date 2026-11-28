@@ -109,6 +109,8 @@
     <string name="fyt_title_source">音乐标题来源</string>
     <string name="fyt_metadata">来自元数据</string>
     <string name="fyt_file">来自文件路径</string>
+    <string name="music_only_known_text">仅显示已知的标题和艺人</string>
+    <string name="music_only_known_text_summary">缺少的标题或艺人会被省略，只有一项文字时居中显示在一行中。</string>
     <string name="stats_screen_summary">设置显示统计信息的屏幕</string>
     <string name="date_widget">时间日期小部件</string>
     <string name="music_widget">音乐小部件</string>

@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Bron van FYT-musiektitel</string>
     <string name="fyt_metadata">Uit metadata</string>
     <string name="fyt_file">Uit lêerpad</string>
+    <string name="music_only_known_text">Slegs bekende titel en kunstenaar</string>
+    <string name="music_only_known_text_summary">’n Ontbrekende titel of kunstenaar word weggelaat, en ’n enkele teks word op een gesentreerde reël gewys.</string>
     <string name="stats_screen_summary">Stel die skerm wat die statistiek sal wys</string>
     <string name="date_widget">Datum- en tydlegstuk</string>
     <string name="music_widget">Musieklegstuk</string>

@@ -109,6 +109,8 @@
     <string name="fyt_title_source">ប្រភពចំណងជើងតន្ត្រី FYT</string>
     <string name="fyt_metadata">ពីទិន្នន័យមេតា</string>
     <string name="fyt_file">ពីផ្លូវឯកសារ</string>
+    <string name="music_only_known_text">តែចំណងជើង និងសិល្បករដែលដឹង</string>
+    <string name="music_only_known_text_summary">ចំណងជើង ឬសិល្បករដែលខ្វះត្រូវបានរំលង ហើយអត្ថបទតែមួយបង្ហាញលើបន្ទាត់មួយនៅកណ្ដាល។</string>
     <string name="stats_screen_summary">កំណត់អេក្រង់ដែលនឹងបង្ហាញស្ថិតិ</string>
     <string name="date_widget">ធាតុក្រាហ្វិកកាលបរិច្ឆេទ និងម៉ោង</string>
     <string name="music_widget">ធាតុក្រាហ្វិកតន្ត្រី</string>

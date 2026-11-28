@@ -109,6 +109,8 @@
     <string name="fyt_title_source">FYT संगीत शीर्षक का स्रोत</string>
     <string name="fyt_metadata">मेटाडेटा से</string>
     <string name="fyt_file">फ़ाइल पाथ से</string>
+    <string name="music_only_known_text">केवल ज्ञात शीर्षक और कलाकार</string>
+    <string name="music_only_known_text_summary">अनुपलब्ध शीर्षक या कलाकार छोड़ दिया जाता है, और अकेला पाठ एक केंद्रित पंक्ति में दिखता है।</string>
     <string name="stats_screen_summary">वह स्क्रीन सेट करें जो आँकड़े दिखाएगी</string>
     <string name="date_widget">दिनांक और समय विजेट</string>
     <string name="music_widget">संगीत विजेट</string>

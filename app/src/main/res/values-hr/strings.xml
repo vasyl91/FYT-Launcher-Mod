@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Izvor naslova glazbe FYT</string>
     <string name="fyt_metadata">Iz metapodataka</string>
     <string name="fyt_file">Iz putanje datoteke</string>
+    <string name="music_only_known_text">Samo poznati naslov i izvođač</string>
+    <string name="music_only_known_text_summary">Naslov ili izvođač koji nedostaje izostavlja se, a jedini tekst prikazuje se u jednom centriranom retku.</string>
     <string name="stats_screen_summary">Postavite zaslon na kojem će se prikazivati statistika</string>
     <string name="date_widget">Widget datuma i vremena</string>
     <string name="music_widget">Widget glazbe</string>

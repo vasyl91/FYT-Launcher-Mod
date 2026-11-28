@@ -43,6 +43,8 @@ public final class Keys {
     public static final String SPOTIFY_COPY_URI = "spotify_copy_uri";
     public static final String SPOTIFY_INSTRUCTION = "spotify_instruction";
     public static final String FYT_DATA = "fyt_data"; 
+    /** The music widget shows only the title and artist it has, a single one on one centred line (MusicWidgetText). */
+    public static final String MUSIC_ONLY_KNOWN_TEXT = "music_only_known_text";
 
     public static final String DEVICE_SETTINGS = "device_settings";
     public static final String NOTIFICATION_SETTINGS = "notification_settings";

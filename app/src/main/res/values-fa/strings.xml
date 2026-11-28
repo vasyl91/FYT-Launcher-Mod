@@ -109,6 +109,8 @@
     <string name="fyt_title_source">منبع عنوان موسیقی FYT</string>
     <string name="fyt_metadata">از فراداده</string>
     <string name="fyt_file">از مسیر فایل</string>
+    <string name="music_only_known_text">فقط عنوان و هنرمند شناخته‌شده</string>
+    <string name="music_only_known_text_summary">عنوان یا هنرمند ناموجود حذف می‌شود و یک متن تنها در یک خط وسط‌چین نمایش داده می‌شود.</string>
     <string name="stats_screen_summary">صفحه‌ای را که آمار را نمایش می‌دهد تنظیم کنید</string>
     <string name="date_widget">ویجت تاریخ و ساعت</string>
     <string name="music_widget">ویجت موسیقی</string>

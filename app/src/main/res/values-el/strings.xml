@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Πηγή τίτλου μουσικής FYT</string>
     <string name="fyt_metadata">Από τα μεταδεδομένα</string>
     <string name="fyt_file">Από τη διαδρομή του αρχείου</string>
+    <string name="music_only_known_text">Μόνο γνωστός τίτλος και καλλιτέχνης</string>
+    <string name="music_only_known_text_summary">Ο τίτλος ή ο καλλιτέχνης που λείπει παραλείπεται και ένα μόνο κείμενο εμφανίζεται σε μία κεντραρισμένη γραμμή.</string>
     <string name="stats_screen_summary">Ορίστε την οθόνη που θα εμφανίζει τα στατιστικά</string>
     <string name="date_widget">Γραφικό στοιχείο ημερομηνίας και ώρας</string>
     <string name="music_widget">Γραφικό στοιχείο μουσικής</string>

@@ -109,6 +109,8 @@
     <string name="fyt_title_source">FYT zenecímének forrása</string>
     <string name="fyt_metadata">Metaadatokból</string>
     <string name="fyt_file">Fájlútvonalból</string>
+    <string name="music_only_known_text">Csak az ismert cím és előadó</string>
+    <string name="music_only_known_text_summary">A hiányzó cím vagy előadó kimarad, az egyetlen szöveg egy középre igazított sorban jelenik meg.</string>
     <string name="stats_screen_summary">Állítsa be a statisztikát megjelenítő képernyőt</string>
     <string name="date_widget">Dátum- és időwidget</string>
     <string name="music_widget">Zenewidget</string>

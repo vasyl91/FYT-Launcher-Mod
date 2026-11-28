@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Nguồn tiêu đề nhạc FYT</string>
     <string name="fyt_metadata">Từ siêu dữ liệu</string>
     <string name="fyt_file">Từ đường dẫn tệp</string>
+    <string name="music_only_known_text">Chỉ tên bài và nghệ sĩ đã biết</string>
+    <string name="music_only_known_text_summary">Tên bài hoặc nghệ sĩ bị thiếu sẽ được bỏ qua, và một dòng chữ duy nhất hiển thị ở giữa.</string>
     <string name="stats_screen_summary">Đặt màn hình sẽ hiển thị thống kê</string>
     <string name="date_widget">Widget ngày và giờ</string>
     <string name="music_widget">Widget nhạc</string>

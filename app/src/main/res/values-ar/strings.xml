@@ -109,6 +109,8 @@
     <string name="fyt_title_source">مصدر عنوان موسيقى FYT</string>
     <string name="fyt_metadata">من البيانات الوصفية</string>
     <string name="fyt_file">من مسار الملف</string>
+    <string name="music_only_known_text">العنوان والفنان المعروفان فقط</string>
+    <string name="music_only_known_text_summary">يُحذف العنوان أو الفنان المفقود، ويظهر النص الوحيد في سطر واحد في المنتصف.</string>
     <string name="stats_screen_summary">اضبط الشاشة التي ستعرض الإحصاءات</string>
     <string name="date_widget">عنصر واجهة التاريخ والوقت</string>
     <string name="music_widget">عنصر واجهة الموسيقى</string>

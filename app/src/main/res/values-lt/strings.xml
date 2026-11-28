@@ -109,6 +109,8 @@
     <string name="fyt_title_source">FYT muzikos pavadinimo šaltinis</string>
     <string name="fyt_metadata">Iš metaduomenų</string>
     <string name="fyt_file">Iš failo kelio</string>
+    <string name="music_only_known_text">Tik žinomas pavadinimas ir atlikėjas</string>
+    <string name="music_only_known_text_summary">Trūkstamas pavadinimas ar atlikėjas praleidžiamas, o vienintelis tekstas rodomas vienoje centruotoje eilutėje.</string>
     <string name="stats_screen_summary">Nustatykite ekraną, kuriame bus rodoma statistika</string>
     <string name="date_widget">Datos ir laiko valdiklis</string>
     <string name="music_widget">Muzikos valdiklis</string>

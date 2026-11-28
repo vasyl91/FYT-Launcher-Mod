@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Sumber tajuk muzik FYT</string>
     <string name="fyt_metadata">Daripada metadata</string>
     <string name="fyt_file">Daripada laluan fail</string>
+    <string name="music_only_known_text">Hanya tajuk dan artis yang diketahui</string>
+    <string name="music_only_known_text_summary">Tajuk atau artis yang tiada ditinggalkan, dan satu teks dipaparkan pada satu baris di tengah.</string>
     <string name="stats_screen_summary">Tetapkan skrin yang akan memaparkan statistik</string>
     <string name="date_widget">Widget tarikh dan masa</string>
     <string name="music_widget">Widget muzik</string>

@@ -114,6 +114,8 @@
     <string name="fyt_title_source">FYT music title source</string> 
     <string name="fyt_metadata">From metadata</string> 
     <string name="fyt_file">From file path</string> 
+    <string name="music_only_known_text">Only the known title and artist</string>
+    <string name="music_only_known_text_summary">A missing title or artist is left out, and a single text is shown on one centred line.</string>
     <string name="stats_screen_summary">Set the screen that will display the stats</string>   
     <string name="date_widget">Date and time widget</string> 
     <string name="music_widget">Music widget</string> 

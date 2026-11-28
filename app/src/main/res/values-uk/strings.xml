@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Джерело назви музики FYT</string>
     <string name="fyt_metadata">З метаданих</string>
     <string name="fyt_file">Зі шляху до файлу</string>
+    <string name="music_only_known_text">Лише відомі назва й виконавець</string>
+    <string name="music_only_known_text_summary">Відсутні назва чи виконавець пропускаються, а єдиний текст показується в одному рядку по центру.</string>
     <string name="stats_screen_summary">Виберіть екран, на якому показуватиметься статистика</string>
     <string name="date_widget">Віджет дати й часу</string>
     <string name="music_widget">Віджет музики</string>

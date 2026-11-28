@@ -1225,6 +1225,11 @@ final class LauncherMusicWidget {
         if (compact) {
             firstText = MusicWidgetText.compactLine(mTitle, mSecond,
                     mLauncher.getString(R.string.music_name), titleFirst);
+        } else if (mLauncher.mPrefs != null && mLauncher.mPrefs.getBoolean(Keys.MUSIC_ONLY_KNOWN_TEXT, false)) {
+            // Only what is known, one text on one line (MusicWidgetText.knownLines)
+            String[] lines = MusicWidgetText.knownLines(mTitle, mSecond, mLauncher.getString(R.string.music_name));
+            firstText = lines[0];
+            secondText = lines[1];
         } else {
             firstText = mTitle.isEmpty() ? mLauncher.getString(R.string.music_name) : mTitle;
             secondText = mSecond.isEmpty() ? mLauncher.getString(R.string.music_author) : mSecond;
@@ -1240,7 +1245,7 @@ final class LauncherMusicWidget {
             first.setSelected(true);
         }
         if (second != null) {
-            if (compact) {
+            if (compact || secondText == null) {
                 second.setVisibility(View.GONE);
             } else {
                 second.setVisibility(View.VISIBLE);

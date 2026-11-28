@@ -52,6 +52,29 @@ final class MusicWidgetText {
     }
 
     /**
+     * The two lines with "Only the known title and artist" (the owner, 2026-11-28): what is not known is left out, not
+     * shown as a placeholder. Both known: the title and the artist on their lines. One known: it alone, on the first
+     * line, and no second line (null), so the widget shows one centred line as in its one-line mode. Neither known
+     * (nothing plays): the title's placeholder alone, so the widget is not left without any text.
+     *
+     * @return {first line, second line or null}
+     */
+    static String[] knownLines(String title, String second, String titlePlaceholder) {
+        boolean hasTitle = title != null && !title.isEmpty();
+        boolean hasSecond = second != null && !second.isEmpty();
+        if (hasTitle && hasSecond) {
+            return new String[] {title, second};
+        }
+        if (hasTitle) {
+            return new String[] {title, null};
+        }
+        if (hasSecond) {
+            return new String[] {second, null};
+        }
+        return new String[] {titlePlaceholder, null};
+    }
+
+    /**
      * The single line of the one-line mode. No artist placeholder here: "Artist – Song" would
      * say nothing.
      */

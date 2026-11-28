@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Origem do título da música FYT</string>
     <string name="fyt_metadata">Dos metadados</string>
     <string name="fyt_file">Do caminho do arquivo</string>
+    <string name="music_only_known_text">Apenas título e artista conhecidos</string>
+    <string name="music_only_known_text_summary">Um título ou artista em falta é omitido, e um único texto aparece numa linha centralizada.</string>
     <string name="stats_screen_summary">Defina a tela que exibirá as estatísticas</string>
     <string name="date_widget">Widget de data e hora</string>
     <string name="music_widget">Widget de música</string>

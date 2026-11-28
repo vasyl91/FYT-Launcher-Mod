@@ -109,6 +109,8 @@
     <string name="fyt_title_source">Källa för FYT-musiktitel</string>
     <string name="fyt_metadata">Från metadata</string>
     <string name="fyt_file">Från filsökväg</string>
+    <string name="music_only_known_text">Bara känd titel och artist</string>
+    <string name="music_only_known_text_summary">En saknad titel eller artist utelämnas, och en enda text visas på en centrerad rad.</string>
     <string name="stats_screen_summary">Ställ in skärmen som ska visa statistiken</string>
     <string name="date_widget">Datum- och tidswidget</string>
     <string name="music_widget">Musikwidget</string>

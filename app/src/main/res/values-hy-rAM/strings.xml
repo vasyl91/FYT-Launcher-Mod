@@ -109,6 +109,8 @@
     <string name="fyt_title_source">FYT երաժշտության վերնագրի աղբյուր</string>
     <string name="fyt_metadata">Մետատվյալներից</string>
     <string name="fyt_file">Ֆայլի ուղուց</string>
+    <string name="music_only_known_text">Միայն հայտնի վերնագիրն ու կատարողը</string>
+    <string name="music_only_known_text_summary">Բացակայող վերնագիրը կամ կատարողը բաց է թողնվում, իսկ միակ տեքստը ցուցադրվում է մեկ կենտրոնացված տողում։</string>
     <string name="stats_screen_summary">Սահմանեք էկրանը, որը կցուցադրի վիճակագրությունը</string>
     <string name="date_widget">Ամսաթվի և ժամի վիջեթ</string>
     <string name="music_widget">Երաժշտության վիջեթ</string>
