@@ -6887,10 +6887,23 @@ public class Workspace extends SmoothPagedView
         float widgetScaleFactor = ScreenScale.widgetScale();
         float widgetScale = isWidget ? widgetScaleFactor : 1.0f;
         
-        // Create scaled drag outline
-        mDragOutline = createDragOutline(child, canvas, DRAG_BITMAP_PADDING, widgetScale);
+        // Create scaled drag outline. A widget where widgets may overlap goes exactly where it is let go and holds no
+        // cells (LoadPlacement): no cells are outlined for it, from the first moment of the drag on
+        if (LoadPlacement.takesCells(child instanceof LauncherAppWidgetHostView, FreeformWidgets.overlapOn(mLauncher))) {
+            mDragOutline = createDragOutline(child, canvas, DRAG_BITMAP_PADDING, widgetScale);
+        } else {
+            mDragOutline = null;
+            boolean seen = layout.dropDragOutlinesNow();
+            Log.i(TAG, "startDrag(): overlapping widget " + child.getTag() + ", no outline"
+                    + (seen ? " (one was still seen, dropped)" : ""));
+        }
         
         beginDragShared(child, this, widgetScale);
+    }
+
+    /** Whether this view is the item of a page being dragged now (it is hidden until the drop). */
+    boolean isDragSource(View view) {
+        return view != null && mIsDragOccuring && mDragInfo != null && mDragInfo.cell == view;
     }
 
     public void beginDragShared(View child, DragSource source, float widgetScale) {
@@ -8033,7 +8046,9 @@ public class Workspace extends SmoothPagedView
             if (widgetOverlap) {
                 mReorderAlarm.cancelAlarm();
                 mDragTargetLayout.revertTempState();
-                mDragTargetLayout.clearDragOutlines();
+                if (mDragTargetLayout.dropDragOutlinesNow()) {
+                    Log.i(TAG, "onDragOver(): an outline was seen under an overlapping widget, dropped");
+                }
             } else if (!nearestDropOccupied) {
                 mDragTargetLayout.visualizeDropLocation(child, mDragOutline,
                         (int) mDragViewVisualCenter[0], (int) mDragViewVisualCenter[1],

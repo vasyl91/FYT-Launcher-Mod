@@ -1608,7 +1608,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         final int oldDragCellX = mDragCell[0];
         final int oldDragCellY = mDragCell[1];
 
-        if (dragOutline == null && v == null) {
+        // No outline, nothing to show: a widget dragged where widgets may overlap has none (LoadPlacement), and every
+        // way on below measures the outline
+        if (dragOutline == null) {
             return;
         }
 
@@ -1676,6 +1678,28 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         final int oldIndex = mDragOutlineCurrent;
         mDragOutlineAnims[oldIndex].animateOut();
         mDragCell[0] = mDragCell[1] = -1;
+    }
+
+    /**
+     * Every outline gone at once, without the fade of {@link #clearDragOutlines} (900 ms): a widget dragged where widgets
+     * may overlap shows no outline at all (the owner on the A55, 2026-11-28: a picture of the widget stayed on the grid
+     * for a second or two when its drag began).
+     *
+     * @return whether an outline was still seen
+     */
+    boolean dropDragOutlinesNow() {
+        boolean seen = false;
+        for (int i = 0; i < mDragOutlineAnims.length; i++) {
+            seen |= mDragOutlineAlphas[i] > 0f;
+            mDragOutlineAnims[i].cancel();
+            mDragOutlineAnims[i].setTag(null);
+            mDragOutlineAlphas[i] = 0f;
+        }
+        mDragCell[0] = mDragCell[1] = -1;
+        if (seen) {
+            invalidate();
+        }
+        return seen;
     }
 
     /**
@@ -5300,10 +5324,16 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             }
         }
 
-        // Every item of the page is shown again: nothing hides them while a custom element is added.
+        // Every item of the page is shown again: nothing hides them while a custom element is added. The item being
+        // dragged stays hidden: shown again, it stood on the grid as a picture of itself until the drop.
         int total = mShortcutsAndWidgets.getChildCount();
         for (int i = 0; i < total; i++) {
-            mShortcutsAndWidgets.getChildAt(i).setVisibility(View.VISIBLE);
+            View child = mShortcutsAndWidgets.getChildAt(i);
+            if (workspace.isDragSource(child)) {
+                Log.i(TAG, "handleConflictingViews: the dragged " + child.getTag() + " stays hidden");
+                continue;
+            }
+            child.setVisibility(View.VISIBLE);
         }
 
         // Keep rendering order correct
