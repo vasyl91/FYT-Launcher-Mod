@@ -139,6 +139,17 @@ public class WidgetsListViewTest {
     }
 
     @Test
+    public void aDropClosesTheOpenRow() {
+        WidgetsListView view = list();
+        view.collapse();
+        assertNull("nothing open, nothing to close", view.expanded());
+        view.toggle("p.clock");
+        view.collapse();
+        assertNull(view.expanded());
+        assertEquals(3, view.list().getAdapter().getItemCount());
+    }
+
+    @Test
     public void theSearchKeepsTheAppsAndTheEntriesThatMatch() {
         WidgetsListView view = list();
         view.setQuery("radio");

@@ -220,6 +220,17 @@ public final class WidgetsListView extends FrameLayout {
         }
     }
 
+    /**
+     * Closes the open app, if one is: a widget or a shortcut dropped from it on a page has been placed, and the list
+     * shown again after the drop starts closed (the owner, 2026-11-28).
+     */
+    void collapse() {
+        if (mExpanded != null) {
+            mExpanded = null;
+            mAdapter.notifyDataSetChanged();
+        }
+    }
+
     /** The app whose row is open, or null (a test asks). */
     String expanded() {
         return mExpanded;

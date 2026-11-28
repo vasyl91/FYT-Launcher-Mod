@@ -1029,6 +1029,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return Bitmap.createBitmap(preview, crop[0], crop[1], crop[2], crop[3]);
     }
 
+    /** The drag in progress began in the widget list: a drop that places it closes the open app there. */
+    private boolean mDraggingFromList;
+
     /** A long press of a widget or a shortcut of the list: dragged as from a page, without the pager's checks. */
     private boolean beginListDrag(View v) {
         DragController drag = mLauncher.getDragController();
@@ -1039,6 +1042,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
         cancelDragging();
         boolean started = beginDragging(v);
+        mDraggingFromList = started;
         Log.i(TAG, "Widget list: " + (started ? "dragging " : "no drag (no preview yet) of ") + v.getTag());
         return started;
     }
@@ -1777,6 +1781,14 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
         endDragging(target, false, success);
         helpers.setInOverviewMode(false);
+        if (mDraggingFromList) {
+            mDraggingFromList = false;
+            WidgetsListView list = success ? widgetsList() : null;
+            if (list != null) {
+                list.collapse();
+                Log.i(TAG, "Widget list: dropped, the open app closed");
+            }
+        }
         // Display an error message if the drag failed due to there not being enough space on the
         // target layout we were dropping on.
         if (!success) {
@@ -1818,6 +1830,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         endDragging(null, true, true);
         cleanupWidgetPreloading(false);
         mDraggingWidget = false;
+        mDraggingFromList = false;
     }
 
     @Override
