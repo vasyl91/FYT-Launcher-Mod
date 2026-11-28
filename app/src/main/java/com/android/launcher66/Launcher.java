@@ -4886,14 +4886,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void clearBarWidgetReferences() {
-        // Music bar
-        mMusicWidget.mPlayPauseButtonTwo = null;
-        mMusicWidget.mMusicPrevButtonTwo = null;
-        mMusicWidget.mMusicNextButtonTwo = null;
-        mMusicWidget.mMusicFavoriteButtonTwo = null;
-        mMusicWidget.ivALbumBgTwo = null;
-        mMusicWidget.releaseBarTexts();
-        mMusicWidget.releaseBarSizer();
+        // Music bar: every view of it, the layouts of its buttons too (they held the removed window, LeakCanary)
+        mMusicWidget.releaseBarViews();
         
         // Weather bar
         weatherCity1 = null;

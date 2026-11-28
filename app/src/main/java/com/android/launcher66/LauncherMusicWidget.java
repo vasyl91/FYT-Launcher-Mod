@@ -1173,6 +1173,26 @@ final class LauncherMusicWidget {
         mBarSizer = null;
     }
 
+    /**
+     * Lets go of every view of the bar that is bound (its cover, title and artist, buttons and their layouts, its sizer):
+     * the bar's window is removed while this object lives on with the launcher, and a view of the window it still held
+     * kept the whole window in memory (LeakCanary on the A55, 2026-11-28: favoriteLayoutTwo after the bar on every page
+     * was taken away). The page's own bar is bound again afterwards (Workspace.refreshWidgetBarAfterWake).
+     */
+    void releaseBarViews() {
+        releaseBarTexts();
+        releaseBarSizer();
+        ivALbumBgTwo = null;
+        mPlayPauseButtonTwo = null;
+        mMusicPrevButtonTwo = null;
+        mMusicNextButtonTwo = null;
+        mMusicFavoriteButtonTwo = null;
+        prevLayoutTwo = null;
+        playPauseLayoutTwo = null;
+        nextLayoutTwo = null;
+        favoriteLayoutTwo = null;
+    }
+
     /** Lets go of the bar's title and artist views; a bar that is no longer bound does not scroll (MarqueeRestart). */
     void releaseBarTexts() {
         MarqueeRestart.release(tvMusicNameTwo, null);
