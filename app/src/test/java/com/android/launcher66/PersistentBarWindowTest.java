@@ -102,4 +102,14 @@ class PersistentBarWindowTest {
         assertEquals(SHOWN, resting);
         assertEquals(NOTHING, PersistentBarWindow.action(resting, target(true, true, true, true), true));
     }
+
+    @Test
+    void theVerticalBarIsParkedOnlyWhenTheDrawerIsWhollyIn() {
+        assertEquals(NOTHING, PersistentBarWindow.verticalAction(SHOWN, STANDBY, false, true),
+                "while the drawer comes in the bar stays as it is");
+        assertEquals(PARK, PersistentBarWindow.verticalAction(SHOWN, STANDBY, false, false), "then it is parked");
+        assertEquals(REMOVE, PersistentBarWindow.verticalAction(SHOWN, NONE, false, true), "a removal never waits");
+        assertEquals(PersistentBarWindow.action(NONE, STANDBY, false),
+                PersistentBarWindow.verticalAction(NONE, STANDBY, false, true), "nothing else changes");
+    }
 }

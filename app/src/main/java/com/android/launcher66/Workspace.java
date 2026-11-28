@@ -3611,7 +3611,14 @@ public class Workspace extends SmoothPagedView
         boolean permitted = mode && mFirstPageLaidOut && !mVerticalWindowFailed && BarWindows.parentReady(mLauncher);
         PersistentBarWindow.State target = PersistentBarWindow.target(mode, permitted,
                 bar == VerticalBarPlacement.Bar.PERSISTENT_OVERLAY, mode && persistentBarFree());
-        PersistentBarWindow.Action action = PersistentBarWindow.action(verticalWindowState(), target, isPageMoving());
+        boolean drawerComing = drawerComing();
+        PersistentBarWindow.Action action = PersistentBarWindow.verticalAction(verticalWindowState(), target,
+                isPageMoving(), drawerComing);
+        if (drawerComing && action == PersistentBarWindow.Action.NOTHING
+                && verticalWindowState() == PersistentBarWindow.State.SHOWN && target != PersistentBarWindow.State.SHOWN) {
+            Log.d(TAG, "Persistent vertical bar: stays until the drawer is in (" + reason + ")");
+            return;
+        }
         switch (action) {
             case REMOVE:
                 removeVerticalWindow(reason);
@@ -3850,6 +3857,15 @@ public class Workspace extends SmoothPagedView
     }
 
     /** Whether nothing else the launcher shows is in the persistent bar's place now. */
+    /**
+     * The pages are going to the app drawer's state and the drawer is not wholly in yet: from the change of state
+     * (before the launcher's own state says all apps) to the end of the transition (PersistentBarWindow.verticalAction).
+     */
+    private boolean drawerComing() {
+        return mState == State.SMALL && mLauncher != null
+                && (mIsSwitchingState || mLauncher.mState != Launcher.State.APPS_CUSTOMIZE);
+    }
+
     private boolean persistentBarFree() {
         // Only at rest (PageBox.atRest): on the way back from the overview the state is normal at its start,
         // while the pages are still small; the window comes back at its end (onTransitionEnd()), at full size

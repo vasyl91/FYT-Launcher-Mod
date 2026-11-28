@@ -76,6 +76,24 @@ final class PersistentBarWindow {
      * @param pageMoving the pages are moving
      */
     static Action action(State current, State target, boolean pageMoving) {
+        return actionNow(current, target, pageMoving);
+    }
+
+    /**
+     * The vertical bar's window while the app drawer comes in (the owner on the A55, 2026-11-28: the bar showed more
+     * icons for a moment before the drawer was there): it is parked only when the drawer is wholly in, so the bar stays
+     * exactly as it was until the drawer covers it. Parking at the start of the drawer's transition showed the first
+     * page's own bar in its place for the length of the transition. The window lies over the drawer meanwhile, as it
+     * lay over the page; nothing else waits (a drag or a folder needs the window gone at once).
+     *
+     * @param drawerComing the pages are going to the drawer's state and the drawer is not wholly in yet
+     */
+    static Action verticalAction(State current, State target, boolean pageMoving, boolean drawerComing) {
+        Action action = actionNow(current, target, pageMoving);
+        return action == Action.PARK && drawerComing ? Action.NOTHING : action;
+    }
+
+    private static Action actionNow(State current, State target, boolean pageMoving) {
         switch (target) {
             case NONE:
                 return current == State.NONE ? Action.NOTHING : Action.REMOVE;
