@@ -162,6 +162,16 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **App drawer:** with horizontal pages and tabs, a swipe from one tab to the next slides like a swipe between pages, and a tap on a tab slides to it; the apps have a gap at the top of the screen; the letter bar is as thick on every screen (wider on the 7862).
 - **Settings:** the titles of the categories are in their own colour again; in landscape the background selector, the color picker and the lists of apps are one size (0.7 of the width, 0.9 of the height), in portrait all as wide as the background selector; the text of the dialogs is as large as the settings' own.
 
+**Round 31 (2026-11-28):**
+
+- **Music widget: "Only the known title and artist"** (settings, "Music Widget" / "Other", off by default): a title or artist the player does not send is left out instead of "Song" / "Artist"; a single text stands on one centred line.
+- **Radio (7862 and 7870):** the first line of the widget is the station's RDS name (PS), the second its RDS text (RT); without a text, the frequency or the band as before. **"Programme type of the radio"** (same place, off by default) puts the station's RDS programme type before it: "Rock M · …". The names are those of the unit's radio app.
+- **Widgets in the drawer's list:** the list scrolls smoothly past an open app and its previews stay when you scroll back; the arrow of a row is a small picture turned when the row opens; shortcuts stand three in a row in portrait and six in landscape, centred, their icons whole; a widget or shortcut dropped on the home screen closes its app's row.
+- **App drawer tabs:** the tab is marked as soon as you lift the finger after a swipe, and a tap on a tab shows its first page at once.
+- **"Allow widgets to overlap":** after a return from the settings the widgets are where you left them and the icons under them stay; no picture of the widget is left on the grid when its drag begins.
+- **Vertical bar:** it keeps its icons while the drawer comes up from a swipe.
+- **Notification badges** stand a tenth of their height past the icon's edges.
+
 ---
 
 **Night mode:**
