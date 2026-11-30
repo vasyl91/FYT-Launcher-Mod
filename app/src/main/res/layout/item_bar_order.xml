@@ -10,13 +10,13 @@
 
     <FrameLayout
         android:id="@+id/bar_order_handle"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
         android:background="@drawable/bar_order_tile">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_drag_handle" />
@@ -29,4 +29,10 @@
         android:layout_weight="1"
         android:layout_marginStart="16dp"
         android:textColor="@color/white" />
+
+    <CheckBox
+        android:id="@+id/bar_order_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp" />       
 </LinearLayout>

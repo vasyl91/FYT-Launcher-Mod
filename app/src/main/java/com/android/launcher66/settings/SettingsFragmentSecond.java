@@ -123,8 +123,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private Preference startPage;
     /** The sizes of the icon labels, which came here from the first screen with their keys (IconTextSizeRows). */
     private IconTextSizeRows iconTextSizeRows;
-    /** The order of the horizontal bar's elements: its row in "Bars" and its dialog. */
-    private BarOrderDialog barOrderDialog;
+    /** The row "Order of the bar's elements": opens BarOrderFragment. */
+    private Preference barOrderRow;
     private EditText startPageEditText;
     private AlertDialog alertStartPageDialog;
     private SwitchPreferenceCompat autoHidePreference;
@@ -207,7 +207,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private static final String[] TURN_DIALOGS = {
             Keys.START_PAGE, Keys.LAYOUT_MARGIN, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
             Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE,
-            Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE, Keys.HORIZONTAL_BAR_ORDER
+            Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE
     };
     private EditText skipCodesEditText;
     private AlertDialog alertPipDialog;
@@ -480,8 +480,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         Preference barTint = findPreference(Keys.BAR_TINT);
         iconTextSizeRows = new IconTextSizeRows(this, sharedPrefs, helpers);
         iconTextSizeRows.bind();
-        barOrderDialog = new BarOrderDialog(this, sharedPrefs, helpers);
-        barOrderDialog.bind();
+        bindBarOrder();
         bindGridSlider(GridSeekBarPreference.ROWS, "workspace_grid_rows_title", R.string.workspace_grid_rows);
         bindGridSlider(GridSeekBarPreference.COLUMNS, "workspace_grid_columns_title", R.string.workspace_grid_columns);
         bindAppsGridSlider(Keys.ALL_APPS_GRID_ROWS, "all_apps_grid_rows_title", R.string.workspace_grid_rows);
@@ -1035,9 +1034,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 // The rows that belong to the widget bar appear and disappear with it.
                 updateWidgetBarRows();
                 // The elements of the bar's order change with it
-                if (barOrderDialog != null) {
-                    barOrderDialog.updateSummary();
-                }
+                updateBarOrderSummary();
                 break;
             case Keys.HORIZONTAL_BAR_NO_DRAWER:
             case Keys.WIDGET_BAR_NO_MUSIC:
@@ -1053,9 +1050,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 // After the widget bar's rows: a bar that was just turned off hides them all
                 updateHorizontalBarRows();
                 updateBarIconSliders();
-                if (barOrderDialog != null) {
-                    barOrderDialog.updateSummary();
-                }
+                updateBarOrderSummary();
                 helpers.setBarSettingsChanged(true);
                 break;
             case Keys.WIDGET_BAR_BUTTONS_BESIDE:
@@ -1229,6 +1224,26 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 break;
         }
         return false;
+    }
+
+    private void bindBarOrder() {
+        barOrderRow = findPreference(Keys.HORIZONTAL_BAR_ORDER);
+        if (barOrderRow == null) {
+            return;
+        }
+        updateBarOrderSummary();
+        barOrderRow.setOnPreferenceClickListener(preference -> {
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new BarOrderFragment()).commit();
+            return true;
+        });
+    }
+
+    /** The row's summary: the elements shown, in their order (also after a change of what is shown). */
+    private void updateBarOrderSummary() {
+        if (barOrderRow != null && isAdded()) {
+            barOrderRow.setSummary(BarOrderFragment.summary(requireContext(), sharedPrefs));
+        }
     }
 
     /**
@@ -1485,9 +1500,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         // Also while the switch is off, so its summary is current when it is turned on.
         handler.post(updateBarHeightSummary);
         // The order is stored per orientation: show the new one's, in the row and in an open dialog
-        if (barOrderDialog != null) {
-            handler.post(barOrderDialog::onOrientationChanged);
-        }
+        handler.post(this::updateBarOrderSummary);
     }
 
     @Override
@@ -1818,8 +1831,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             case Keys.ALL_APPS_TEXT_SIZE:
             case Keys.WORKSPACE_TEXT_SIZE:
                 return iconTextSizeRows != null ? iconTextSizeRows.openDialog(key) : null;
-            case Keys.HORIZONTAL_BAR_ORDER:
-                return barOrderDialog != null ? barOrderDialog.openDialog() : null;
             default:
                 return null;
         }
@@ -1871,9 +1882,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         boolean turning = getActivity() != null && getActivity().isChangingConfigurations();
         if (iconTextSizeRows != null) {
             iconTextSizeRows.dismiss();
-        }
-        if (barOrderDialog != null) {
-            barOrderDialog.dismiss();
         }
         if (libraryImportDialog != null && libraryImportDialog.isShowing()) {
             // The work goes on without this screen (IMPORT, onDestroyView)
