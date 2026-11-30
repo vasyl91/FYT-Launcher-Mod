@@ -91,10 +91,8 @@ public class WidgetBarFitViewTest {
         assertEquals((int) (width * shares.music), width(page, R.id.rl_music_two), 2);
         assertEquals((int) (width * shares.weather), width(page, R.id.bar_widget_weather), 2);
         assertTrue(width(page, R.id.rl_music_two) > (int) (width * WidgetBarPlan.baseShare(portrait)));
-        if (!portrait) {
-            assertEquals((int) (width * shares.date), width(page, R.id.bar_widget_date), 2);
-            assertTrue(width(page, R.id.bar_widget_date) > (int) (width * 0.05f));
-        }
+        assertEquals((int) (width * shares.date), width(page, R.id.bar_widget_date), 2);
+        assertTrue(width(page, R.id.bar_widget_date) > (int) (width * 0.05f));
 
         // In the order, without overlapping, inside the bar
         List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
@@ -128,7 +126,7 @@ public class WidgetBarFitViewTest {
         View fitted = bar(true, 1080, 2116);
         assertEquals("the height of its usual width", usualHeight,
                 fitted.findViewById(R.id.recycler_view).getHeight(), 1);
-        int usualWeather = (int) (1080 * 0.15f * 0.95f);
+        int usualWeather = (int) (1080 * 0.13f * 0.95f);
         assertEquals("the weather too", usualWeather, fitted.findViewById(R.id.bar_widget_weather).getHeight(), 2);
     }
 
@@ -170,9 +168,7 @@ public class WidgetBarFitViewTest {
         assertEquals(View.GONE, WidgetBarLayout.appsListVisibility(prefs));
         assertEquals((int) (width * shares.music), width(page, R.id.rl_music_two), 2);
         assertEquals((int) (width * shares.weather), width(page, R.id.bar_widget_weather), 2);
-        if (!portrait) {
-            assertEquals((int) (width * shares.date), width(page, R.id.bar_widget_date), 2);
-        }
+        assertEquals((int) (width * shares.date), width(page, R.id.bar_widget_date), 2);
         List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
         assertTrue("no list in the order", !shown.contains(BarOrder.Element.APPS));
         shown.removeIf(e -> page.findViewById(BarOrderLayout.viewId(e)) == null);

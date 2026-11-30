@@ -88,9 +88,7 @@ public class WidgetBarHideViewTest {
         }
         assertEquals(what, (int) (width * r.share(BarShares.Element.APPS)), width(bar, R.id.recycler_view), 2);
         assertEquals(what, (int) (width * r.share(BarShares.Element.WEATHER)), width(bar, R.id.bar_widget_weather), 2);
-        if (!portrait) {
-            assertEquals(what, (int) (width * r.share(BarShares.Element.DATE)), width(bar, R.id.bar_widget_date), 2);
-        }
+        assertEquals(what, (int) (width * r.share(BarShares.Element.DATE)), width(bar, R.id.bar_widget_date), 2);
         assertEquals(what + ": the shares make the whole bar's usual total", 1f, r.total() / usualTotal(portrait), 0.001f);
 
         // In the order, without overlapping, inside the bar

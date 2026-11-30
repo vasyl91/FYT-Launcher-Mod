@@ -6,11 +6,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Looper;
 
-import androidx.appcompat.app.AlertDialog;
+import android.view.View;
+
+import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,19 +28,18 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowDialog;
 
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * The row "Order of the bar's elements" and its dialog (the owner, 2026-11-20): the row names the elements in their
- * order, the dialog lists those the settings leave, a move and OK store the order of this orientation, and
- * "Default" puts the old order back (nothing stored).
+ * The row "Order of the bar's elements" and its screen (the owner, 2026-11-20; a screen of its own instead of a dialog
+ * since 2026-11-30): the row names the elements in their order, the screen lists those the settings leave, a move and
+ * OK store the order of this orientation and go back to "Bars", and "Default" puts the old order back (nothing stored).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
-public class BarOrderDialogViewTest {
+public class BarOrderFragmentViewTest {
 
     @org.junit.After
     public void forget() {
@@ -50,11 +50,27 @@ public class BarOrderDialogViewTest {
         StringBuilder out = new StringBuilder();
         for (BarOrder.Element e : order) {
             if (out.length() > 0) {
-                out.append(" · ");
+                out.append(" \u00b7 ");
             }
-            out.append(activity.getString(BarOrderDialog.nameOf(e)));
+            out.append(activity.getString(BarOrderFragment.nameOf(e)));
         }
         return out.toString();
+    }
+
+    private static Fragment current(SettingsActivity activity) {
+        shadowOf(Looper.getMainLooper()).idle();
+        return activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+    }
+
+    private static BarOrderFragment.Adapter upper(Fragment screen) {
+        RecyclerView list = screen.requireView().findViewById(R.id.bar_order_list);
+        return (BarOrderFragment.Adapter) list.getAdapter();
+    }
+
+    private static void click(Fragment screen, int id) {
+        View button = screen.requireView().findViewById(id);
+        button.performClick();
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test
@@ -64,11 +80,12 @@ public class BarOrderDialogViewTest {
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).remove(Keys.HORIZONTAL_BAR_ORDER_LAND).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
-        SettingsFragmentSecond screen = new SettingsFragmentSecond();
-        activity.getSupportFragmentManager().beginTransaction().replace(android.R.id.content, screen).commitNow();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new SettingsFragmentSecond()).commitNow();
         shadowOf(Looper.getMainLooper()).idle();
 
-        Preference row = screen.findPreference(Keys.HORIZONTAL_BAR_ORDER);
+        SettingsFragmentSecond bars = (SettingsFragmentSecond) current(activity);
+        Preference row = bars.findPreference(Keys.HORIZONTAL_BAR_ORDER);
         assertNotNull(row);
         // Landscape, the weather hidden: four elements, in the old order
         List<BarOrder.Element> shown = Arrays.asList(BarOrder.Element.DRAWER, BarOrder.Element.APPS,
@@ -76,33 +93,30 @@ public class BarOrderDialogViewTest {
         assertEquals(names(activity, shown), String.valueOf(row.getSummary()));
 
         row.performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
-        assertNotNull(dialog);
-        RecyclerView list = dialog.findViewById(R.id.bar_order_list);
-        BarOrderDialog.Adapter adapter = (BarOrderDialog.Adapter) list.getAdapter();
-        assertEquals(shown, adapter.items());
+        Fragment screen = current(activity);
+        assertTrue(screen instanceof BarOrderFragment);
+        assertEquals(shown, upper(screen).items());
 
-        // The drawer button to the right end, then OK
-        adapter.move(0, 3);
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        // The drawer button to the right end, then OK: back to "Bars"
+        upper(screen).move(0, 3);
+        click(screen, R.id.bar_order_ok);
         // The hidden weather keeps its place, the last of the five
         assertEquals("apps,music,date,drawer,weather", prefs.getString(Keys.HORIZONTAL_BAR_ORDER_LAND, null));
-        assertEquals(names(activity, BarOrderLayout.shown(prefs, false)), String.valueOf(row.getSummary()));
+        SettingsFragmentSecond back = (SettingsFragmentSecond) current(activity);
+        Preference backRow = back.findPreference(Keys.HORIZONTAL_BAR_ORDER);
+        assertEquals(names(activity, BarOrderLayout.shown(prefs, false)), String.valueOf(backRow.getSummary()));
         assertEquals(BarOrder.Element.DRAWER, BarOrderLayout.shown(prefs, false).get(3));
 
         // "Default" and OK: nothing stored, the old order
-        row.performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog again = (AlertDialog) ShadowDialog.getLatestDialog();
-        again.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
-        assertEquals(shown, ((BarOrderDialog.Adapter) ((RecyclerView) again.findViewById(R.id.bar_order_list))
-                .getAdapter()).items());
-        again.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        backRow.performClick();
+        Fragment again = current(activity);
+        click(again, R.id.bar_order_default);
+        assertEquals(shown, upper(again).items());
+        click(again, R.id.bar_order_ok);
         assertFalse(prefs.contains(Keys.HORIZONTAL_BAR_ORDER_LAND));
-        assertEquals(names(activity, shown), String.valueOf(row.getSummary()));
+        SettingsFragmentSecond last = (SettingsFragmentSecond) current(activity);
+        assertEquals(names(activity, shown),
+                String.valueOf(last.findPreference(Keys.HORIZONTAL_BAR_ORDER).getSummary()));
 
         controller.pause().stop().destroy();
     }
@@ -115,39 +129,34 @@ public class BarOrderDialogViewTest {
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, false).putBoolean(Keys.WIDGET_BAR_NO_DATE, false)
                 .remove(Keys.HORIZONTAL_BAR_ORDER_LAND).remove(Keys.HORIZONTAL_BAR_ORDER_PORT).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
-        SettingsFragmentSecond screen = new SettingsFragmentSecond();
-        controller.get().getSupportFragmentManager().beginTransaction()
-                .replace(android.R.id.content, screen).commitNow();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new SettingsFragmentSecond()).commitNow();
         shadowOf(Looper.getMainLooper()).idle();
 
-        Preference row = screen.findPreference(Keys.HORIZONTAL_BAR_ORDER);
-        row.performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog landscape = (AlertDialog) ShadowDialog.getLatestDialog();
-        assertEquals("landscape: the five, the date among them", 5,
-                ((RecyclerView) landscape.findViewById(R.id.bar_order_list)).getAdapter().getItemCount());
+        ((SettingsFragmentSecond) current(activity)).findPreference(Keys.HORIZONTAL_BAR_ORDER).performClick();
+        Fragment landscape = current(activity);
+        assertEquals("landscape: the five, the date among them", 5, upper(landscape).getItemCount());
 
-        // The screen turns with the dialog open. On a phone the settings are created again for the other density
-        // (SettingsActivity.onConfigurationChanged calls recreate()), and the new screen opens the dialog again
+        // The screen turns with the screen open. On a phone the settings are created again for the other density
+        // (SettingsActivity.onConfigurationChanged calls recreate()), and the fragment manager brings the screen back
         RuntimeEnvironment.setQualifiers("w1200dp-h2000dp-port-mdpi");
         controller.recreate();
         shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog portrait = (AlertDialog) ShadowDialog.getLatestDialog();
-        assertFalse("the landscape list is gone", landscape.isShowing());
-        assertTrue("open again", portrait.isShowing());
-        assertEquals("portrait: four, no date", 4,
-                ((RecyclerView) portrait.findViewById(R.id.bar_order_list)).getAdapter().getItemCount());
-        SettingsFragmentSecond again = (SettingsFragmentSecond) controller.get().getSupportFragmentManager()
-                .findFragmentById(android.R.id.content);
-        assertEquals(names(controller.get(), BarOrderLayout.shown(prefs, true)),
-                String.valueOf(again.findPreference(Keys.HORIZONTAL_BAR_ORDER).getSummary()));
+        SettingsActivity turned = controller.get();
+        Fragment portrait = current(turned);
+        assertTrue("the screen is open again", portrait instanceof BarOrderFragment);
+        assertEquals("portrait: the five too, the date is in the portrait bar since 2026-11-30", 5,
+                upper(portrait).getItemCount());
 
         // OK stores the portrait order only
-        ((BarOrderDialog.Adapter) ((RecyclerView) portrait.findViewById(R.id.bar_order_list)).getAdapter()).move(0, 3);
-        portrait.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        upper(portrait).move(0, 3);
+        click(portrait, R.id.bar_order_ok);
         assertNotNull(prefs.getString(Keys.HORIZONTAL_BAR_ORDER_PORT, null));
         assertFalse(prefs.contains(Keys.HORIZONTAL_BAR_ORDER_LAND));
+        SettingsFragmentSecond back = (SettingsFragmentSecond) current(turned);
+        assertEquals(names(turned, BarOrderLayout.shown(prefs, true)),
+                String.valueOf(back.findPreference(Keys.HORIZONTAL_BAR_ORDER).getSummary()));
 
         controller.pause().stop().destroy();
     }

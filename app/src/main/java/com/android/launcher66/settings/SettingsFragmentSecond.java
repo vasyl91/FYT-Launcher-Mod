@@ -1710,7 +1710,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             widgetBarNoCoverPreference.setVisible(widgetBar && !noMusic);
         }
         if (widgetBarNoDatePreference != null) {
-            widgetBarNoDatePreference.setVisible(widgetBar && !portrait);
+            widgetBarNoDatePreference.setVisible(widgetBar);
         }
         if (widgetBarNoWeatherPreference != null) {
             widgetBarNoWeatherPreference.setVisible(widgetBar);

@@ -61,7 +61,7 @@ public final class BarCapacity {
 
     // Recycler width as a fraction of the screen, mirroring the values that
     // Workspace.forceOriginalSizesLayoutOne/Two() force onto the views.
-    public static final float RECYCLER_W_WIDGET_PORTRAIT  = 0.4385f;
+    public static final float RECYCLER_W_WIDGET_PORTRAIT  = 0.438f;
     public static final float RECYCLER_W_WIDGET_LANDSCAPE = 0.4395f;
     public static final float RECYCLER_W_PLAIN            = 0.8795f;
 

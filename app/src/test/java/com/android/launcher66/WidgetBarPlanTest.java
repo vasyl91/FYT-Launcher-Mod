@@ -18,13 +18,13 @@ class WidgetBarPlanTest {
 
     @Test
     void theMusicWidgetTakesTheRoomOfTheWeatherInPortrait() {
-        assertEquals(0.295f, WidgetBarPlan.musicShare(true, false, false), 0.0001f);
-        assertEquals(0.445f, WidgetBarPlan.musicShare(true, false, true), 0.0001f);
+        assertEquals(0.29f, WidgetBarPlan.musicShare(true, false, false), 0.0001f);
+        assertEquals(0.42f, WidgetBarPlan.musicShare(true, false, true), 0.0001f);
     }
 
     @Test
-    void thePortraitBarHasNoDateToHide() {
-        assertFalse(WidgetBarPlan.dateHidden(true, true));
+    void theDateCanBeHiddenInBothOrientations() {
+        assertTrue(WidgetBarPlan.dateHidden(true, true));
         assertTrue(WidgetBarPlan.dateHidden(true, false));
         assertFalse(WidgetBarPlan.dateHidden(false, false));
     }
@@ -68,7 +68,7 @@ class WidgetBarPlanTest {
     @Test
     void theBaseShareIsTheWidthWithNothingHidden() {
         assertEquals(0.28f, WidgetBarPlan.baseShare(false), 0.0001f);
-        assertEquals(0.295f, WidgetBarPlan.baseShare(true), 0.0001f);
+        assertEquals(0.29f, WidgetBarPlan.baseShare(true), 0.0001f);
         assertEquals(WidgetBarPlan.musicShare(false, false, false), WidgetBarPlan.baseShare(false), 0f);
         assertEquals(WidgetBarPlan.musicShare(true, false, false), WidgetBarPlan.baseShare(true), 0f);
     }
@@ -125,14 +125,14 @@ class WidgetBarPlanTest {
         assertEquals(0f, noDate.date, 0.0001f);
         assertEquals(0.12f + 0.1f * freed, noDate.weather, 0.0001f);
         assertEquals(0.28f + 0.05f + 0.9f * freed, noDate.music, 0.0001f);
-        // Portrait has no date: the weather 10%, the music 90%
+        // Portrait has the date too: the date 10%, the weather 10%, the music 80%
         float portraitApps = WidgetBarPlan.appsShare(true, false, true, 2, 4);
-        float portraitFreed = 0.4385f - portraitApps;
+        float portraitFreed = 0.438f - portraitApps;
         WidgetBarPlan.Shares portrait = WidgetBarPlan.shares(true, false, false, portraitApps);
-        assertEquals(0f, portrait.date, 0.0001f);
-        assertEquals(0.15f + 0.1f * portraitFreed, portrait.weather, 0.0001f);
-        assertEquals(0.295f + 0.9f * portraitFreed, portrait.music, 0.0001f);
-        assertEquals(0.4385f + 0.295f + 0.15f, total(portrait), 0.0001f);
+        assertEquals(0.05f + 0.1f * portraitFreed, portrait.date, 0.0001f);
+        assertEquals(0.13f + 0.1f * portraitFreed, portrait.weather, 0.0001f);
+        assertEquals(0.29f + 0.8f * portraitFreed, portrait.music, 0.0001f);
+        assertEquals(0.438f + 0.29f + 0.05f + 0.13f, total(portrait), 0.0001f);
         // Both hidden: all of it to the music
         WidgetBarPlan.Shares both = WidgetBarPlan.shares(false, true, true, apps);
         assertEquals(0.28f + 0.05f + 0.12f + freed, both.music, 0.0001f);
@@ -142,7 +142,7 @@ class WidgetBarPlanTest {
     void theListKeepsItsWidthWhenItShowsAllItHasRoomForOrIsNotFitted() {
         assertEquals(0.4395f, WidgetBarPlan.appsShare(false, false, true, 8, 8), 0.0001f);
         assertEquals(0.4395f, WidgetBarPlan.appsShare(false, false, false, 2, 8), 0.0001f, "the switch off");
-        assertEquals(0.4385f, WidgetBarPlan.appsShare(true, false, true, 0, 4), 0.0001f, "nothing counted yet");
+        assertEquals(0.438f, WidgetBarPlan.appsShare(true, false, true, 0, 4), 0.0001f, "nothing counted yet");
         WidgetBarPlan.Shares usual = WidgetBarPlan.shares(false, false, false, 0.4395f);
         assertFalse(usual.appsChanged);
         assertEquals(0.28f, usual.music, 0.0001f, "as before: nothing changes");
@@ -155,11 +155,11 @@ class WidgetBarPlanTest {
 
     @Test
     void anElementWhoseHeightComesFromItsWidthKeepsItsHeight() {
-        float ratio = WidgetBarPlan.keptRatio(0.295f, 0.4385f, 0.4385f / 2f);
+        float ratio = WidgetBarPlan.keptRatio(0.295f, 0.438f, 0.438f / 2f);
         assertEquals(0.295f * 2f, ratio, 0.0001f);
         // height = width x ratio, the same as at the usual width
-        assertEquals(1080 * 0.4385f * 0.295f, 1080 * (0.4385f / 2f) * ratio, 0.01f);
-        assertEquals(0.95f, WidgetBarPlan.keptRatio(0.95f, 0.15f, 0f), 0.0001f, "no width: the ratio as it is");
+        assertEquals(1080 * 0.438f * 0.295f, 1080 * (0.438f / 2f) * ratio, 0.01f);
+        assertEquals(0.95f, WidgetBarPlan.keptRatio(0.95f, 0.13f, 0f), 0.0001f, "no width: the ratio as it is");
     }
 
     @Test
@@ -172,7 +172,8 @@ class WidgetBarPlanTest {
         assertEquals(0.28f + 0.8f * 0.4395f, s.music, 0.0001f);
         assertEquals(0.4395f + 0.28f + 0.05f + 0.12f, total(s), 0.0001f);
         WidgetBarPlan.Shares portrait = WidgetBarPlan.shares(true, false, true, 0f);
-        assertEquals(0.295f + 0.15f + 0.4385f, portrait.music, 0.0001f, "the weather hidden too: all to the music");
+        assertEquals(0.29f + 0.13f + 0.438f * 0.9f, portrait.music, 0.0001f,
+                "the weather hidden: its room and the list's, less the date's tenth, to the music");
     }
 
     @Test

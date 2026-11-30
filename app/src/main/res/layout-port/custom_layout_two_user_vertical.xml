@@ -46,7 +46,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintHeight_percent="0.11"
-        app:layout_constraintWidth_percent="0.10"
+        app:layout_constraintWidth_percent="0.08"
         app:layout_constraintBottom_toBottomOf="@id/iv_list_bg"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintVertical_bias="0.5"
@@ -73,7 +73,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintDimensionRatio="H,0.295"
-        app:layout_constraintWidth_percent="0.4385"
+        app:layout_constraintWidth_percent="0.438"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintRight_toLeftOf="@id/rl_music_two"
@@ -85,10 +85,10 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintDimensionRatio="H,0.45"
-        app:layout_constraintWidth_percent="0.295"
+        app:layout_constraintWidth_percent="0.29"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
-        app:layout_constraintRight_toLeftOf="@id/bar_widget_weather"
+        app:layout_constraintRight_toRightOf="@id/bar_widget_date"
         app:layout_constraintLeft_toRightOf="@id/recycler_view"
         android:orientation="horizontal"
         android:gravity="center_vertical" >
@@ -96,17 +96,52 @@
         <include layout="@layout/music_bar_content" />
     </LinearLayout>
 
+    <!-- Horizontal Bar Date. Its height is the bar's own (top and bottom constraints), so it needs no ratio. -->
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/bar_widget_date"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintWidth_percent="0.05"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="@id/iv_list_bg"
+        app:layout_constraintRight_toRightOf="@id/bar_widget_weather"
+        app:layout_constraintLeft_toRightOf="@id/rl_music_two"
+        app:alignItems="center"
+        app:flexWrap="wrap"
+        app:flexDirection="column"
+        app:justifyContent="space_around" >
+
+        <com.fyt.widget.DateTwo
+            android:textSize="0sp"
+            android:textColor="@android:color/white"
+            android:id="@+id/date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:singleLine="true" />
+
+        <com.fyt.widget.WeekDayTwo
+            android:textSize="0sp"
+            android:textColor="@android:color/white"
+            android:id="@+id/curWeek"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:singleLine="true"/>
+
+    </com.google.android.flexbox.FlexboxLayout>
+
     <!-- Horizontal Bar Weather -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bar_widget_weather"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintDimensionRatio="H,0.95"
-        app:layout_constraintWidth_percent="0.15"
+        app:layout_constraintWidth_percent="0.13"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintLeft_toRightOf="@id/rl_music_two" >
+        app:layout_constraintLeft_toRightOf="@id/bar_widget_date" >
 
         <ImageView
             android:id="@+id/weather_imge1"

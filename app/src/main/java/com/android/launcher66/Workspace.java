@@ -2422,10 +2422,10 @@ public class Workspace extends SmoothPagedView
         int musicWidgetWidth, dateWidgetWidth, weatherWidgetWidth;
         
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            allAppsWidth = (int) (screenWidth * 0.1);
+            allAppsWidth = (int) (screenWidth * 0.08);
             allAppsHeight = (int) (horizontalBarHeight * 0.67);
             
-            recyclerWidth = (int) (screenWidth * 0.4385);
+            recyclerWidth = (int) (screenWidth * 0.438);
             recyclerHeight = (int) (recyclerWidth * 0.295);
             if (resizableHorizontalBar) {
                 // XML "H,0.295" is a share of the recycler's own width and would ignore the bar
@@ -2436,9 +2436,9 @@ public class Workspace extends SmoothPagedView
             showBarWidth = (int) (screenWidth * 0.06);
             showBarHeight = (int) (horizontalBarHeight * 0.67);
             
-            musicWidgetWidth = (int) (screenWidth * 0.295);
+            musicWidgetWidth = (int) (screenWidth * 0.29);
             dateWidgetWidth = (int) (screenWidth * 0.05);
-            weatherWidgetWidth = (int) (screenWidth * 0.15);
+            weatherWidgetWidth = (int) (screenWidth * 0.13);
         } else {
             allAppsWidth = (int) (screenWidth * 0.09);
             allAppsHeight = (int) (horizontalBarHeight * 0.67);
@@ -2550,7 +2550,7 @@ public class Workspace extends SmoothPagedView
         }
 
         // Force date widget size
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        {
             ViewGroup dateWidget = overlayHorizontalBar.findViewById(R.id.bar_widget_date);
             if (dateWidget != null) {
                 ViewGroup.LayoutParams dateParams = dateWidget.getLayoutParams();
@@ -4161,12 +4161,10 @@ public class Workspace extends SmoothPagedView
         }
         
         // Cleanup date widget
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            ViewGroup dateWidget = overlayHorizontalBar.findViewById(R.id.bar_widget_date);
-            if (dateWidget != null) {
-                cleanupViewGroupRecursively(dateWidget);
-            }
-        } 
+        ViewGroup dateWidgetToClean = overlayHorizontalBar.findViewById(R.id.bar_widget_date);
+        if (dateWidgetToClean != null) {
+            cleanupViewGroupRecursively(dateWidgetToClean);
+        }
     }
 
     private void cleanupViewGroupRecursively(ViewGroup viewGroup) {

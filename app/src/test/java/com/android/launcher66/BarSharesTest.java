@@ -38,12 +38,12 @@ class BarSharesTest {
         assertEquals(0.05f, land.share(DATE), EPS);
         assertEquals(0.12f, land.share(WEATHER), EPS);
         BarShares.Result port = nothingHidden(true);
-        assertEquals(0.10f, port.share(DRAWER), EPS);
-        assertEquals(0.4385f, port.share(APPS), EPS);
-        assertEquals(0.295f, port.share(MUSIC), EPS);
-        assertEquals(0f, port.share(DATE), EPS);
-        assertFalse(port.shown(DATE));
-        assertEquals(0.15f, port.share(WEATHER), EPS);
+        assertEquals(0.08f, port.share(DRAWER), EPS);
+        assertEquals(0.438f, port.share(APPS), EPS);
+        assertEquals(0.29f, port.share(MUSIC), EPS);
+        assertEquals(0.05f, port.share(DATE), EPS);
+        assertTrue(port.shown(DATE));
+        assertEquals(0.13f, port.share(WEATHER), EPS);
     }
 
     @Test
@@ -51,8 +51,8 @@ class BarSharesTest {
         BarShares.Result noDate = of(false, false, false, 0.4395f, false, true, false);
         assertEquals(0.28f + 0.05f, noDate.share(MUSIC), EPS);
         assertEquals(usualTotal(false), noDate.total(), EPS);
-        BarShares.Result noWeather = of(true, false, false, 0.4385f, false, false, true);
-        assertEquals(0.295f + 0.15f, noWeather.share(MUSIC), EPS);
+        BarShares.Result noWeather = of(true, false, false, 0.438f, false, false, true);
+        assertEquals(0.29f + 0.13f, noWeather.share(MUSIC), EPS);
         assertEquals(usualTotal(true), noWeather.total(), EPS);
     }
 
@@ -106,11 +106,12 @@ class BarSharesTest {
     @Test
     void aPartForAnElementThatIsNotThereGoesToTheRestOfTheRule() {
         // portrait, the music and the weather hidden. The weather's room is for the music alone, which is not
-        // there: equally to the drawer's button and the apps. The music's room: the date's and the weather's
-        // tenth have no element, so the rest of the rule, the apps, gets them with the eight tenths.
-        BarShares.Result r = of(true, false, false, 0.4385f, true, false, true);
-        assertEquals(0.4385f + 0.15f / 2f + 0.295f, r.share(APPS), EPS);
-        assertEquals(0.10f + 0.15f / 2f, r.share(DRAWER), EPS);
+        // there: equally to the drawer's button, the apps and the date. The music's room: the date gets its tenth,
+        // the weather's tenth has no element, so the rest of the rule, the apps, gets it with the eight tenths.
+        BarShares.Result r = of(true, false, false, 0.438f, true, false, true);
+        assertEquals(0.438f + 0.13f / 3f + 0.29f * 0.9f, r.share(APPS), EPS);
+        assertEquals(0.08f + 0.13f / 3f, r.share(DRAWER), EPS);
+        assertEquals(0.05f + 0.13f / 3f + 0.29f * 0.1f, r.share(DATE), EPS);
         assertEquals(usualTotal(true), r.total(), EPS);
     }
 
@@ -118,7 +119,7 @@ class BarSharesTest {
     void withNoElementOfTheRuleLeftTheRoomIsSharedEquallyByWhatIsShown() {
         // music hidden, the apps hidden: only the drawer button (and the weather/date) are left; the music's
         // room (apps is the rest) goes equally to what is shown
-        BarShares.Result r = of(true, false, true, 0f, true, false, true);
+        BarShares.Result r = of(true, false, true, 0f, true, true, true);
         assertTrue(r.shown(DRAWER));
         assertFalse(r.shown(APPS));
         assertFalse(r.shown(MUSIC));
@@ -140,7 +141,7 @@ class BarSharesTest {
         BarShares.Result onlyMusic = of(false, true, true, 0f, false, true, true);
         assertEquals(1, onlyMusic.shownCount());
         assertEquals(usualTotal(false), onlyMusic.share(MUSIC), EPS);
-        BarShares.Result onlyApps = of(true, true, false, 0.4385f, true, false, true);
+        BarShares.Result onlyApps = of(true, true, false, 0.438f, true, true, true);
         assertEquals(usualTotal(true), onlyApps.share(APPS), EPS);
     }
 

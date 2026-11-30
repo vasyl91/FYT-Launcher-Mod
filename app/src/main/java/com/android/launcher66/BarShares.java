@@ -4,7 +4,7 @@ package com.android.launcher66;
  * How the room of the widget bar is shared between its elements when some of them are hidden or smaller.
  *
  * <p>The elements are the app drawer's button {@code D}, the apps list {@code A}, the music widget {@code M}, the
- * date {@code T} (landscape only) and the weather {@code W}. Each has a usual share of the bar's width. An element
+ * date {@code T} and the weather {@code W}. Each has a usual share of the bar's width. An element
  * that is hidden, or an apps list that is fitted to its icons and so is narrower, gives its room away by the owner's
  * rules (2026-11-25, D-87), and a hidden element gets nothing:
  *
@@ -81,14 +81,15 @@ public final class BarShares {
     // are repeated here so that this class needs no other (BarSharesUsualTest holds them to BarCapacity and
     // WidgetBarPlan, which keep the figures the layouts are checked against).
     static final float DRAWER_LAND = 0.09f;
-    static final float DRAWER_PORT = 0.10f;
+    static final float DRAWER_PORT = 0.08f;
     static final float APPS_LAND = 0.4395f;
-    static final float APPS_PORT = 0.4385f;
+    static final float APPS_PORT = 0.438f;
     static final float MUSIC_LAND = 0.28f;
-    static final float MUSIC_PORT = 0.295f;
+    static final float MUSIC_PORT = 0.29f;
     static final float DATE_LAND = 0.05f;
+    static final float DATE_PORT = 0.05f;
     static final float WEATHER_LAND = 0.12f;
-    static final float WEATHER_PORT = 0.15f;
+    static final float WEATHER_PORT = 0.13f;
 
     /** The share an element has when nothing is hidden. */
     static float usual(Element element, boolean portrait) {
@@ -100,7 +101,7 @@ public final class BarShares {
             case MUSIC:
                 return portrait ? MUSIC_PORT : MUSIC_LAND;
             case DATE:
-                return portrait ? 0f : DATE_LAND;
+                return portrait ? DATE_PORT : DATE_LAND;
             default:
                 return portrait ? WEATHER_PORT : WEATHER_LAND;
         }
@@ -117,7 +118,7 @@ public final class BarShares {
         shown[Element.DRAWER.ordinal()] = !drawerHidden;
         shown[Element.APPS.ordinal()] = !appsHidden;
         shown[Element.MUSIC.ordinal()] = !musicHidden;
-        shown[Element.DATE.ordinal()] = !dateHidden && !portrait;
+        shown[Element.DATE.ordinal()] = !dateHidden;
         shown[Element.WEATHER.ordinal()] = !weatherHidden;
 
         float[] share = result.mShare;
@@ -125,7 +126,7 @@ public final class BarShares {
         for (Element e : Element.values()) {
             float usual = usual(e, portrait);
             if (!shown[e.ordinal()]) {
-                // hidden, or not in this orientation: all of its usual share is given away
+                // hidden: all of its usual share is given away
                 give[e.ordinal()] = usual;
             } else if (e == Element.APPS) {
                 float actual = Math.max(0f, Math.min(usual, appsActual));

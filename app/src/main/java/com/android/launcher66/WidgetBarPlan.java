@@ -22,10 +22,11 @@ public final class WidgetBarPlan {
 
     static final float MUSIC_LAND = 0.28f;
     static final float DATE_LAND = 0.05f;
+    static final float DATE_PORT = 0.05f;
     static final float WEATHER_LAND = 0.12f;
 
-    static final float MUSIC_PORT = 0.295f;
-    static final float WEATHER_PORT = 0.15f;
+    static final float MUSIC_PORT = 0.29f;
+    static final float WEATHER_PORT = 0.13f;
 
     /** The apps list's usual share: the one BarCapacity counts its room with. */
     static final float APPS_LAND = BarCapacity.RECYCLER_W_WIDGET_LANDSCAPE;
@@ -92,6 +93,10 @@ public final class WidgetBarPlan {
         return portrait ? APPS_PORT : APPS_LAND;
     }
 
+    static float usualDate(boolean portrait) {
+        return portrait ? DATE_PORT : DATE_LAND;
+    }
+
     static float usualWeather(boolean portrait) {
         return portrait ? WEATHER_PORT : WEATHER_LAND;
     }
@@ -120,11 +125,11 @@ public final class WidgetBarPlan {
     /** The widths of all the elements for an apps list of the share {@code apps} (see the class for the rule). */
     public static Shares shares(boolean portrait, boolean dateHidden, boolean weatherHidden, float apps) {
         float freed = Math.max(0f, usualApps(portrait) - apps);
-        boolean dateShown = !portrait && !dateHidden;
+        boolean dateShown = !dateHidden;
         float dateGain = dateShown ? freed * FREED_TO_DATE : 0f;
         float weatherGain = weatherHidden ? 0f : freed * FREED_TO_WEATHER;
         float music = musicShare(portrait, dateHidden, weatherHidden) + freed - dateGain - weatherGain;
-        float date = dateShown ? DATE_LAND + dateGain : 0f;
+        float date = dateShown ? usualDate(portrait) + dateGain : 0f;
         float weather = weatherHidden ? 0f : usualWeather(portrait) + weatherGain;
         return new Shares(apps, music, date, weather, freed > 0f);
     }
@@ -137,9 +142,9 @@ public final class WidgetBarPlan {
         return share > 0f ? ratio * usualShare / share : ratio;
     }
 
-    /** In portrait the bar has no date, so only the weather can be hidden there. */
+    /** The date is in the bar in both orientations (portrait too since 2026-11-30); the setting hides it in both. */
     public static boolean dateHidden(boolean noDate, boolean portrait) {
-        return noDate && !portrait;
+        return noDate;
     }
 
     /** The music widget's width share with nothing hidden: the width its cover is sized from. */
@@ -150,7 +155,7 @@ public final class WidgetBarPlan {
     /** The music widget's own width plus the widths of the hidden widgets. */
     static float musicShare(boolean portrait, boolean dateHidden, boolean weatherHidden) {
         if (portrait) {
-            return MUSIC_PORT + (weatherHidden ? WEATHER_PORT : 0f);
+            return MUSIC_PORT + (dateHidden ? DATE_PORT : 0f) + (weatherHidden ? WEATHER_PORT : 0f);
         }
         return MUSIC_LAND + (dateHidden ? DATE_LAND : 0f) + (weatherHidden ? WEATHER_LAND : 0f);
     }

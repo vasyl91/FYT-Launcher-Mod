@@ -196,7 +196,7 @@ public class BarOrderFragment extends Fragment {
 
     /**
      * Whether the settings and the orientation let the element be on the bar at all, its own "hide" option apart: the
-     * widgets need the widget bar, the date is not in portrait, the apps list has its rule (WidgetBarPlan). Such an
+     * widgets need the widget bar, the apps list has its rule (WidgetBarPlan). Such an
      * element is in neither list.
      */
     private boolean available(BarOrder.Element element, boolean portrait) {
