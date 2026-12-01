@@ -1839,7 +1839,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         fytData = mPrefs.getBoolean("fyt_data", true);   
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         verticalBar = mPrefs.getBoolean(Keys.VERTICAL_BAR, false);
-        widgetBar = mPrefs.getBoolean(Keys.WIDGET_BAR, false); 
+        widgetBar = mPrefs.getBoolean(Keys.USER_LAYOUT, false); 
 
         if (!userLayout) {
             WindowUtil.restartPinnedPipApp();

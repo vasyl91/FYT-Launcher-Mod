@@ -25,7 +25,7 @@ public final class BarIconLimits {
     public static int horizontalMax(@NonNull Context context, @NonNull SharedPreferences prefs) {
         int orientation = HorizontalBarDimensions.isPortrait(context)
                 ? Configuration.ORIENTATION_PORTRAIT : Configuration.ORIENTATION_LANDSCAPE;
-        return BarCapacity.bottomCapacity(prefs, orientation, true, prefs.getBoolean(Keys.WIDGET_BAR, false));
+        return BarCapacity.bottomCapacity(prefs, orientation, prefs.getBoolean(Keys.USER_LAYOUT, false));
     }
 
     /**

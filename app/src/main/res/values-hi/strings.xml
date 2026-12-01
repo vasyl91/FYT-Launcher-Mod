@@ -384,7 +384,6 @@
     <string name="bar_element_date">तारीख</string>
     <string name="bar_element_weather">मौसम</string>
     <string name="widget_configuration_unavailable">विजेट की सेटिंग नहीं खुल सकीं, इसलिए उसे जोड़ा नहीं गया।</string>
-    <string name="widget_bar">विजेट क्षैतिज बार</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">साफ़ आसमान</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: सफल, रिपोर्ट सहेजी नहीं जा सकी</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: विफल, रिपोर्ट सहेजी नहीं जा सकी</string>
     <string name="logcat_stop_button">logcat रोकें</string>
-    <string name="widget_bar_no_date">तारीख़ छिपाएँ</string>
-    <string name="widget_bar_no_weather">मौसम छिपाएँ</string>
-    <string name="widget_bar_hidden_on">उसकी जगह म्यूज़िक विजेट ले लेता है</string>
-    <string name="horizontal_bar_no_drawer">ऐप ड्रॉअर बटन छिपाएं</string>
-    <string name="horizontal_bar_no_drawer_on">बाकी तत्व उसकी जगह लेते हैं; ऊपर स्वाइप करने से ड्रॉअर खुलता है</string>
-    <string name="widget_bar_no_music">संगीत विजेट छिपाएं</string>
-    <string name="widget_bar_no_music_on">बाकी तत्व उसकी जगह लेते हैं</string>
     <string name="horizontal_bar_turned_off">क्षैतिज बार पर कुछ नहीं बचा: वह बंद कर दिया गया</string>
-    <string name="widget_bar_no_apps">ऐप्स छिपाएँ</string>
-    <string name="widget_bar_no_apps_on">बार कोई ऐप नहीं दिखाता; उनकी जगह विजेट को मिलती है</string>
-    <string name="widget_bar_no_apps_off">बार ऐप्स दिखाता है</string>
     <string name="widget_bar_fit_apps">ऐप्स को उनके आइकन के अनुसार करें</string>
     <string name="widget_bar_fit_apps_on">ऐप्स केवल अपने आइकन की जगह लेते हैं; बाकी विजेट को मिलती है</string>
     <string name="widget_bar_fit_apps_off">ऐप्स अपनी सामान्य चौड़ाई रखते हैं</string>

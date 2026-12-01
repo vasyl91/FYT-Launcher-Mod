@@ -454,7 +454,6 @@
     <string name="bar_element_date">Date</string>
     <string name="bar_element_weather">Weather</string>
     <string name="widget_configuration_unavailable">The widget\'s settings could not be opened, so it was not added.</string>
-    <string name="widget_bar">Widget horizontal bar</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Clear sky</string>
@@ -513,17 +512,7 @@
     <string name="volcanic_ash">Volcanic ash</string>
     <string name="squalls">Squalls</string>
     <string name="tornado">Tornado</string>
-    <string name="widget_bar_no_date">Hide the date</string>
-    <string name="widget_bar_no_weather">Hide the weather</string>
-    <string name="widget_bar_hidden_on">The music widget takes its place</string>
-    <string name="horizontal_bar_no_drawer">Hide the app drawer button</string>
-    <string name="horizontal_bar_no_drawer_on">The other elements take its place; a swipe up opens the drawer</string>
-    <string name="widget_bar_no_music">Hide the music widget</string>
-    <string name="widget_bar_no_music_on">The other elements take its place</string>
     <string name="horizontal_bar_turned_off">Nothing is left on the horizontal bar: it is turned off</string>
-    <string name="widget_bar_no_apps">Hide the apps</string>
-    <string name="widget_bar_no_apps_on">The bar shows no apps; their room goes to the widgets</string>
-    <string name="widget_bar_no_apps_off">The bar shows the apps</string>
     <string name="widget_bar_fit_apps">Fit the apps to their icons</string>
     <string name="widget_bar_fit_apps_on">The apps take only the room of their icons; the rest goes to the widgets</string>
     <string name="widget_bar_fit_apps_off">The apps keep their usual width</string>

@@ -384,7 +384,6 @@
     <string name="bar_element_date">Fecha</string>
     <string name="bar_element_weather">Tiempo</string>
     <string name="widget_configuration_unavailable">No se pudieron abrir los ajustes del widget, así que no se ha añadido.</string>
-    <string name="widget_bar">Barra horizontal de widgets</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Cielo despejado</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: correcto, no se pudo guardar el informe</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: error, no se pudo guardar el informe</string>
     <string name="logcat_stop_button">Detener logcat</string>
-    <string name="widget_bar_no_date">Ocultar la fecha</string>
-    <string name="widget_bar_no_weather">Ocultar el tiempo</string>
-    <string name="widget_bar_hidden_on">El widget de música ocupa su lugar</string>
-    <string name="horizontal_bar_no_drawer">Ocultar el botón del cajón de aplicaciones</string>
-    <string name="horizontal_bar_no_drawer_on">Los demás elementos ocupan su lugar; deslizar hacia arriba abre el cajón</string>
-    <string name="widget_bar_no_music">Ocultar el widget de música</string>
-    <string name="widget_bar_no_music_on">Los demás elementos ocupan su lugar</string>
     <string name="horizontal_bar_turned_off">No queda nada en la barra horizontal: se ha desactivado</string>
-    <string name="widget_bar_no_apps">Ocultar las aplicaciones</string>
-    <string name="widget_bar_no_apps_on">La barra no muestra aplicaciones; su espacio es para los widgets</string>
-    <string name="widget_bar_no_apps_off">La barra muestra las aplicaciones</string>
     <string name="widget_bar_fit_apps">Ajustar las aplicaciones a sus iconos</string>
     <string name="widget_bar_fit_apps_on">Las aplicaciones solo ocupan el espacio de sus iconos; el resto es para los widgets</string>
     <string name="widget_bar_fit_apps_off">Las aplicaciones mantienen su ancho habitual</string>

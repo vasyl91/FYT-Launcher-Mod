@@ -179,13 +179,11 @@ class MusicWidgetPlanTest {
     }
 
     @Test
-    void theUsualWidthIsWorkedOutFromTheSharesOfTheBar() {
-        // landscape, the date and the weather hidden: 0.45 of the bar instead of 0.28
-        assertEquals(359, MusicWidgetPlan.usualWidth(577, WidgetBarPlan.baseShare(false),
-                WidgetBarPlan.musicShare(false, true, true)), 1);
-        // nothing hidden: the width itself
-        assertEquals(359, MusicWidgetPlan.usualWidth(359, WidgetBarPlan.baseShare(false),
-                WidgetBarPlan.musicShare(false, false, false)));
+    void theUsualWidthIsWorkedOutFromTheWidthTheUserGaveTheWidget() {
+        // the list fitted to its icons gave the widget room: 0.45 of the bar instead of the 0.28 the user gave it
+        assertEquals(359, MusicWidgetPlan.usualWidth(577, 0.28f, 0.45f), 1);
+        // nothing given: the width itself
+        assertEquals(359, MusicWidgetPlan.usualWidth(359, 0.28f, 0.28f));
         assertEquals(400, MusicWidgetPlan.usualWidth(400, 0f, 0.5f));
     }
 

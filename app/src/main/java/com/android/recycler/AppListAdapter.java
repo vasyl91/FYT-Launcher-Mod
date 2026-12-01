@@ -440,12 +440,11 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
 
         mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
-        boolean widgetBar = mPrefs.getBoolean(Keys.WIDGET_BAR, false);
         boolean portrait = mLauncher.getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_PORTRAIT;
-        boolean widgetMode = userLayout && widgetBar;
+        boolean widgetMode = userLayout;
 
-        int recyclerWidth = BarCapacity.bottomRecyclerWidth(portrait, widgetMode);
+        int recyclerWidth = BarCapacity.bottomRecyclerWidth(mPrefs, portrait, widgetMode);
         if (recyclerWidth <= 0) {
             return;
         }
@@ -453,7 +452,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         // With the widget bar's list fitted to its icons, a tile keeps the width it has with the most icons
         // (BarCapacity.bottomTiles): the list is as wide as its tiles
         int tiles = BarCapacity.bottomTiles(mPrefs, portrait ? Configuration.ORIENTATION_PORTRAIT
-                : Configuration.ORIENTATION_LANDSCAPE, userLayout, widgetBar, itemCount);
+                : Configuration.ORIENTATION_LANDSCAPE, userLayout, itemCount);
         int tileWidth = recyclerWidth / tiles;
         if (tileWidth <= 0) {
             return;

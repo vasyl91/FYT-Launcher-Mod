@@ -8,32 +8,41 @@ import org.junit.jupiter.api.Test;
 
 class BarWindowWidthsTest {
 
-    @Test
-    void withTheButtonShownTheUsualWidthsStay() {
-        assertArrayEquals(new int[] {118, 950}, BarWindowWidths.plain(118, 950, false));
+    private static BarShares.Result usual(boolean portrait, BarOrder.Element... hidden) {
+        BarOrder.Element[] all = BarOrder.Element.values();
+        float[] widths = new float[all.length];
+        boolean[] off = new boolean[all.length];
+        for (BarOrder.Element e : all) {
+            widths[e.ordinal()] = BarShares.usual(e, portrait);
+        }
+        for (BarOrder.Element e : hidden) {
+            off[e.ordinal()] = true;
+        }
+        return BarShares.of(widths, off);
     }
 
     @Test
-    void aHiddenButtonHasNoRoomAndTheAppsGetIt() {
-        assertArrayEquals(new int[] {0, 1068}, BarWindowWidths.plain(118, 950, true));
+    void theWindowTakesTheWidthsOfThePagesBar() {
+        BarShares.Result shares = usual(false);
+        int[] widths = BarWindowWidths.of(2000, shares);
+        assertArrayEquals(new int[] {180, 879, 601, 100, 240}, widths);
     }
 
     @Test
-    void theWidgetBarsWindowTakesThePagesShares() {
-        // Landscape, the drawer button hidden: BarShares gives its room to the apps and the music widget
-        BarShares.Result shares = BarShares.of(false, true, false, WidgetBarPlan.usualApps(false), false, false, false);
-        int[] widths = BarWindowWidths.shared(2000, shares);
+    void aHiddenDrawerButtonHasNoRoomAndNobodyTakesIt() {
+        BarShares.Result shares = usual(false, BarOrder.Element.DRAWER);
+        int[] widths = BarWindowWidths.of(2000, shares);
         assertEquals(0, widths[0], "the button has no room");
-        assertEquals(Math.round(2000 * shares.share(BarShares.Element.APPS)), widths[1]);
-        assertEquals(Math.round(2000 * shares.share(BarShares.Element.MUSIC)), widths[2]);
-        assertTrue(widths[1] > Math.round(2000 * WidgetBarPlan.usualApps(false)), "the apps list is wider than usual");
+        assertEquals(Math.round(2000 * BarShares.usual(BarOrder.Element.APPS, false)), widths[1],
+                "the apps list keeps the width it was given");
     }
 
     @Test
     void aHiddenMusicWidgetHasNoRoomInTheWindow() {
-        BarShares.Result shares = BarShares.of(true, false, false, WidgetBarPlan.usualApps(true), true, false, false);
-        int[] widths = BarWindowWidths.shared(1080, shares);
+        BarShares.Result shares = usual(true, BarOrder.Element.MUSIC);
+        int[] widths = BarWindowWidths.of(1080, shares);
         assertEquals(0, widths[2]);
         assertTrue(widths[0] > 0, "the button stays");
+        assertTrue(widths[3] > 0, "the date is in the portrait bar too");
     }
 }

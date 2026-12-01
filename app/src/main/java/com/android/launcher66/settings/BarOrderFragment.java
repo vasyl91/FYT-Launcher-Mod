@@ -32,7 +32,7 @@ import com.android.launcher66.BarOrderLayout;
 import com.android.launcher66.BarShares;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
-import com.android.launcher66.WidgetBarPlan;
+import com.android.launcher66.WidgetBarLayout;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,14 +50,13 @@ import java.util.Map;
  * are off (the "hide ..." option of the element is true): they never leave the screen, they are grey (the handle and
  * the name), they cannot be dragged. The check box stores its option at once ({@link #toggle}) and the element goes to
  * the other list, back to the place it had in the upper one when it was on in this visit, else to the place of the
- * order stored. An element the settings or the orientation leave for other reasons (the widget bar is off, the date in
- * portrait) is in neither list.
+ * order stored.
  *
  * <p>Under the lists, above the buttons, the bar is drawn to scale ({@link BarWidthsView}): a rectangle for every element
  * that is on, in the order of the upper list, each in the colour of its row's marker; the bar follows the list at once.
  * The slider at the right edge of a rectangle (the last one has none) is the border between its element and the next
  * one: it changes both widths, neither below 90% of its default; every change is stored at once under the element's
- * width key of this orientation ({@link #widthKey}) and the widths are given back as they were stored. An element
+ * width key of this orientation ({@link BarShares#widthKey}) and the widths are given back as they were stored. An element
  * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}); one turned on again
  * comes back with the width it had, the last elements narrowed if the bar has no room for it.
  *
@@ -90,18 +89,6 @@ public class BarOrderFragment extends Fragment {
     private List<BarOrder.Element> fullOrder = new ArrayList<>();
     /** The place an element had in the upper list when it was turned off in this visit. */
     private final Map<BarOrder.Element, Integer> memory = new HashMap<>();
-
-    // The default widths of the elements, as shares of the bar's width (they need not add up to 1.0)
-    private static final float DRAWER_LAND = 0.09f;
-    private static final float DRAWER_PORT = 0.08f;
-    private static final float APPS_LAND = 0.4395f;
-    private static final float APPS_PORT = 0.438f;
-    private static final float MUSIC_LAND = 0.28f;
-    private static final float MUSIC_PORT = 0.29f;
-    private static final float DATE_LAND = 0.05f;
-    private static final float DATE_PORT = 0.05f;
-    private static final float WEATHER_LAND = 0.12f;
-    private static final float WEATHER_PORT = 0.13f;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -215,32 +202,6 @@ public class BarOrderFragment extends Fragment {
 
     // ------------------------------------------------------------------ the elements and their options
 
-    /** The "hide ..." option of an element: true when the element is off (the rows of "Bars"). */
-    private static String hideKey(BarOrder.Element element) {
-        switch (element) {
-            case DRAWER: return Keys.HORIZONTAL_BAR_NO_DRAWER;
-            case APPS: return Keys.WIDGET_BAR_NO_APPS;
-            case MUSIC: return Keys.WIDGET_BAR_NO_MUSIC;
-            case DATE: return Keys.WIDGET_BAR_NO_DATE;
-            default: return Keys.WIDGET_BAR_NO_WEATHER;
-        }
-    }
-
-    /**
-     * Whether the settings and the orientation let the element be on the bar at all, its own "hide" option apart: the
-     * widgets need the widget bar, the apps list has its rule (WidgetBarPlan). Such an
-     * element is in neither list.
-     */
-    private boolean available(BarOrder.Element element, boolean portrait) {
-        boolean widgetBar = prefs.getBoolean(Keys.WIDGET_BAR, false);
-        switch (element) {
-            case DRAWER: return true;
-            case APPS: return !WidgetBarPlan.appsHidden(true, widgetBar, false);
-            case DATE: return widgetBar && !WidgetBarPlan.dateHidden(false, portrait);
-            default: return widgetBar;   // the music and the weather
-        }
-    }
-
     /** The colour of an element: its marker on the row and its rectangle in the bar. */
     static int colorOf(BarOrder.Element element) {
         switch (element) {
@@ -252,40 +213,13 @@ public class BarOrderFragment extends Fragment {
         }
     }
 
-    private static float defaultWidth(BarOrder.Element element, boolean portrait) {
-        switch (element) {
-            case DRAWER: return portrait ? DRAWER_PORT : DRAWER_LAND;
-            case APPS: return portrait ? APPS_PORT : APPS_LAND;
-            case MUSIC: return portrait ? MUSIC_PORT : MUSIC_LAND;
-            case DATE: return portrait ? DATE_PORT : DATE_LAND;
-            default: return portrait ? WEATHER_PORT : WEATHER_LAND;
-        }
-    }
-
-    /** The key under which the width of an element is stored, for the orientation. */
-    private static String widthKey(BarOrder.Element element, boolean portrait) {
-        switch (element) {
-            case DRAWER: return portrait ? Keys.DRAWER_PORT_WIDTH : Keys.DRAWER_LAND_WIDTH;
-            case APPS: return portrait ? Keys.APPS_PORT_WIDTH : Keys.APPS_LAND_WIDTH;
-            case MUSIC: return portrait ? Keys.MUSIC_PORT_WIDTH : Keys.MUSIC_LAND_WIDTH;
-            case DATE: return portrait ? Keys.DATE_PORT_WIDTH : Keys.DATE_LAND_WIDTH;
-            default: return portrait ? Keys.WEATHER_PORT_WIDTH : Keys.WEATHER_LAND_WIDTH;
-        }
-    }
-
     /** The stored width of an element in this orientation; the default where nothing (usable) is stored. */
     private float storedWidth(BarOrder.Element element, boolean portrait) {
-        float fallback = defaultWidth(element, portrait);
-        try {
-            float stored = prefs.getFloat(widthKey(element, portrait), fallback);
-            return stored > 0 ? stored : fallback;
-        } catch (ClassCastException e) {
-            return fallback;
-        }
+        return WidgetBarLayout.storedWidth(prefs, element, portrait);
     }
 
     private void storeWidth(BarOrder.Element element, float width) {
-        prefs.edit().putFloat(widthKey(element, portrait()), width).apply();
+        prefs.edit().putFloat(BarShares.widthKey(element, portrait()), width).apply();
         helpers.setBarSettingsChanged(true);
     }
 
@@ -341,7 +275,7 @@ public class BarOrderFragment extends Fragment {
             float width = storedWidth(e, portrait);
             total += width;
             segments.add(new BarWidthsView.Segment(e, colorOf(e), getString(nameOf(e)), width,
-                    defaultWidth(e, portrait) * BarWidthsView.MIN_OF_DEFAULT));
+                    BarShares.usual(e, portrait) * BarWidthsView.MIN_OF_DEFAULT));
         }
         float overflow = total - 1f;
         for (int i = segments.size() - 1; i >= 0 && overflow > 0.0001f; i--) {
@@ -363,13 +297,16 @@ public class BarOrderFragment extends Fragment {
         fullOrder = new ArrayList<>(BarOrderLayout.order(prefs, portrait));
         List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
         List<BarOrder.Element> off = new ArrayList<>();
+        List<BarOrder.Element> on = new ArrayList<>();
         for (BarOrder.Element e : fullOrder) {
-            if (!shown.contains(e) && available(e, portrait) && prefs.getBoolean(hideKey(e), false)) {
+            if (prefs.getBoolean(BarOrderLayout.hideKey(e), false)) {
                 off.add(e);
+            } else if (shown.contains(e)) {
+                on.add(e);
             }
         }
         memory.clear();
-        active.reload(shown);
+        active.reload(on);
         disabled.reload(off);
         updateDisabledVisibility();
     }
@@ -382,7 +319,7 @@ public class BarOrderFragment extends Fragment {
 
     /** The check box of an element was changed: its option is stored and it goes to the other list. */
     private void toggle(BarOrder.Element element, boolean on) {
-        prefs.edit().putBoolean(hideKey(element), !on).apply();
+        prefs.edit().putBoolean(BarOrderLayout.hideKey(element), !on).apply();
         if (on) {
             disabled.remove(element);
             active.insert(placeInActive(element), element);
@@ -430,18 +367,17 @@ public class BarOrderFragment extends Fragment {
 
     /**
      * A bar with every part hidden (its drawer button too) is no bar: "Display horizontal bar" is turned off and a
-     * toast says so, as in "Bars" (SettingsFragmentSecond.turnOffEmptyBar).
+     * toast says so (BarShares.empty).
      */
     private void turnOffEmptyBar() {
-        if (!prefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)
-                || !prefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false)
-                || !prefs.getBoolean(Keys.WIDGET_BAR, false)) {
-            return;   // the bar is off already, or its button or its apps list (without widgets) is there
+        if (!prefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)) {
+            return;
         }
-        boolean empty = BarShares.empty(portrait(), true,
-                WidgetBarPlan.appsHidden(true, true, prefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false)),
+        boolean empty = BarShares.empty(
+                prefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false),
+                prefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false),
                 prefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false),
-                WidgetBarPlan.dateHidden(prefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false), portrait()),
+                prefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false),
                 prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
         if (!empty) {
             return;

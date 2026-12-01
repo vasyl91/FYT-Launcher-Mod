@@ -9,42 +9,6 @@ import org.junit.jupiter.api.Test;
 class WidgetBarPlanTest {
 
     @Test
-    void theMusicWidgetTakesTheRoomOfTheHiddenWidgetsInLandscape() {
-        assertEquals(0.28f, WidgetBarPlan.musicShare(false, false, false), 0.0001f);
-        assertEquals(0.33f, WidgetBarPlan.musicShare(false, true, false), 0.0001f);
-        assertEquals(0.40f, WidgetBarPlan.musicShare(false, false, true), 0.0001f);
-        assertEquals(0.45f, WidgetBarPlan.musicShare(false, true, true), 0.0001f);
-    }
-
-    @Test
-    void theMusicWidgetTakesTheRoomOfTheWeatherInPortrait() {
-        assertEquals(0.29f, WidgetBarPlan.musicShare(true, false, false), 0.0001f);
-        assertEquals(0.42f, WidgetBarPlan.musicShare(true, false, true), 0.0001f);
-    }
-
-    @Test
-    void theDateCanBeHiddenInBothOrientations() {
-        assertTrue(WidgetBarPlan.dateHidden(true, true));
-        assertTrue(WidgetBarPlan.dateHidden(true, false));
-        assertFalse(WidgetBarPlan.dateHidden(false, false));
-    }
-
-    @Test
-    void theWideLayoutIsUsedWhenAnyWidgetIsHidden() {
-        assertFalse(WidgetBarPlan.widensMusic(false, false));
-        assertTrue(WidgetBarPlan.widensMusic(true, false));
-        assertTrue(WidgetBarPlan.widensMusic(false, true));
-        assertTrue(WidgetBarPlan.widensMusic(true, true));
-        // the cover is no widget of the bar: it does not widen the music widget
-        assertFalse(WidgetBarPlan.widensMusic(false, false));
-        assertFalse(WidgetBarPlan.wide(false, false, false));
-        assertTrue(WidgetBarPlan.wide(true, false, false));
-        assertTrue(WidgetBarPlan.wide(false, true, false));
-        assertTrue(WidgetBarPlan.wide(false, false, true));
-        assertTrue(WidgetBarPlan.wide(true, true, true));
-    }
-
-    @Test
     void theLargeWeatherSharesDependOnlyOnTheSharesOfTheLayoutFile() {
         float[] once = WidgetBarPlan.largeWeatherShares(0.2f, 0.4f);
         // The rows grow by 15%, the icon gives way twice that growth
@@ -66,25 +30,6 @@ class WidgetBarPlanTest {
     }
 
     @Test
-    void theBaseShareIsTheWidthWithNothingHidden() {
-        assertEquals(0.28f, WidgetBarPlan.baseShare(false), 0.0001f);
-        assertEquals(0.29f, WidgetBarPlan.baseShare(true), 0.0001f);
-        assertEquals(WidgetBarPlan.musicShare(false, false, false), WidgetBarPlan.baseShare(false), 0f);
-        assertEquals(WidgetBarPlan.musicShare(true, false, false), WidgetBarPlan.baseShare(true), 0f);
-    }
-
-    @Test
-    void theButtonsGoBesideTheTextOnlyWhenSomethingIsHiddenAndTheSwitchIsOn() {
-        assertTrue(WidgetBarPlan.buttonsBeside(true, false, false, true));
-        assertTrue(WidgetBarPlan.buttonsBeside(false, true, false, true));
-        assertTrue(WidgetBarPlan.buttonsBeside(true, true, false, true));
-        assertFalse(WidgetBarPlan.buttonsBeside(true, true, false, false));
-        assertFalse(WidgetBarPlan.buttonsBeside(false, true, false, false));
-        assertFalse(WidgetBarPlan.buttonsBeside(false, false, false, true));
-        assertFalse(WidgetBarPlan.buttonsBeside(false, false, false, false));
-    }
-
-    @Test
     void theBlockOfButtonsBesideTheTextTakesItsShareOfTheRoom() {
         assertEquals(0.35f, WidgetBarPlan.besideButtonsShare(false, false), 0f);
         assertEquals(0.35f, WidgetBarPlan.besideButtonsShare(true, false), 0f);
@@ -93,64 +38,23 @@ class WidgetBarPlanTest {
     }
 
     @Test
-    void aHiddenCoverAloneLetsTheButtonsGoBesideTheText() {
-        assertTrue(WidgetBarPlan.buttonsBeside(false, false, true, true));
-        assertFalse(WidgetBarPlan.buttonsBeside(false, false, true, false));
-    }
-
-    private static float total(WidgetBarPlan.Shares s) {
-        return s.apps + s.music + s.date + s.weather;
-    }
-
-    @Test
-    void aFittedListGivesItsRoomTenPercentToTheDateAndTheWeatherAndTheRestToTheMusic() {
-        // Landscape, 2 of 8 icons: the list keeps a quarter of its usual share
-        float apps = WidgetBarPlan.appsShare(false, false, true, 2, 8);
-        assertEquals(0.4395f / 4f, apps, 0.0001f);
-        WidgetBarPlan.Shares s = WidgetBarPlan.shares(false, false, false, apps);
-        float freed = 0.4395f - apps;
-        assertTrue(s.appsChanged);
-        assertEquals(0.05f + 0.1f * freed, s.date, 0.0001f);
-        assertEquals(0.12f + 0.1f * freed, s.weather, 0.0001f);
-        assertEquals(0.28f + 0.8f * freed, s.music, 0.0001f);
-        assertEquals(0.4395f + 0.28f + 0.05f + 0.12f, total(s), 0.0001f, "the bar's width does not change");
-    }
-
-    @Test
-    void aWidgetThatIsNotShownGetsNothingAndItsTenPercentGoesToTheMusic() {
-        float apps = WidgetBarPlan.appsShare(false, false, true, 1, 5);
-        float freed = 0.4395f - apps;
-        // The date hidden: its own share and its 10% to the music
-        WidgetBarPlan.Shares noDate = WidgetBarPlan.shares(false, true, false, apps);
-        assertEquals(0f, noDate.date, 0.0001f);
-        assertEquals(0.12f + 0.1f * freed, noDate.weather, 0.0001f);
-        assertEquals(0.28f + 0.05f + 0.9f * freed, noDate.music, 0.0001f);
-        // Portrait has the date too: the date 10%, the weather 10%, the music 80%
-        float portraitApps = WidgetBarPlan.appsShare(true, false, true, 2, 4);
-        float portraitFreed = 0.438f - portraitApps;
-        WidgetBarPlan.Shares portrait = WidgetBarPlan.shares(true, false, false, portraitApps);
-        assertEquals(0.05f + 0.1f * portraitFreed, portrait.date, 0.0001f);
-        assertEquals(0.13f + 0.1f * portraitFreed, portrait.weather, 0.0001f);
-        assertEquals(0.29f + 0.8f * portraitFreed, portrait.music, 0.0001f);
-        assertEquals(0.438f + 0.29f + 0.05f + 0.13f, total(portrait), 0.0001f);
-        // Both hidden: all of it to the music
-        WidgetBarPlan.Shares both = WidgetBarPlan.shares(false, true, true, apps);
-        assertEquals(0.28f + 0.05f + 0.12f + freed, both.music, 0.0001f);
+    void aFittedListIsAsWideAsItsIconsOfTheWidthTheUserGaveIt() {
+        // 2 of 8 icons: the list keeps a quarter of the width it was given
+        assertEquals(0.4395f / 4f, WidgetBarPlan.appsShare(0.4395f, false, true, 2, 8), 0.0001f);
+        assertEquals(0.30f / 2f, WidgetBarPlan.appsShare(0.30f, false, true, 4, 8), 0.0001f);
     }
 
     @Test
     void theListKeepsItsWidthWhenItShowsAllItHasRoomForOrIsNotFitted() {
-        assertEquals(0.4395f, WidgetBarPlan.appsShare(false, false, true, 8, 8), 0.0001f);
-        assertEquals(0.4395f, WidgetBarPlan.appsShare(false, false, false, 2, 8), 0.0001f, "the switch off");
-        assertEquals(0.438f, WidgetBarPlan.appsShare(true, false, true, 0, 4), 0.0001f, "nothing counted yet");
-        WidgetBarPlan.Shares usual = WidgetBarPlan.shares(false, false, false, 0.4395f);
-        assertFalse(usual.appsChanged);
-        assertEquals(0.28f, usual.music, 0.0001f, "as before: nothing changes");
-        assertEquals(0.05f, usual.date, 0.0001f);
-        assertEquals(0.12f, usual.weather, 0.0001f);
-        // A hidden weather widens the music as it always did
-        assertEquals(WidgetBarPlan.musicShare(false, false, true),
-                WidgetBarPlan.shares(false, false, true, 0.4395f).music, 0.0001f);
+        assertEquals(0.4395f, WidgetBarPlan.appsShare(0.4395f, false, true, 8, 8), 0.0001f);
+        assertEquals(0.4395f, WidgetBarPlan.appsShare(0.4395f, false, false, 2, 8), 0.0001f, "the switch off");
+        assertEquals(0.438f, WidgetBarPlan.appsShare(0.438f, false, true, 0, 4), 0.0001f, "nothing counted yet");
+    }
+
+    @Test
+    void aHiddenListHasNoWidthWhetherOrNotItIsFitted() {
+        assertEquals(0f, WidgetBarPlan.appsShare(0.4395f, true, true, 3, 8), 0.0001f, "hidden wins over fitted");
+        assertEquals(0f, WidgetBarPlan.appsShare(0.4395f, true, false, 3, 8), 0.0001f);
     }
 
     @Test
@@ -163,24 +67,9 @@ class WidgetBarPlanTest {
     }
 
     @Test
-    void aHiddenListGivesAllItsRoomTheSameWay() {
-        float apps = WidgetBarPlan.appsShare(false, true, true, 3, 8);
-        assertEquals(0f, apps, 0.0001f, "hidden wins over fitted");
-        WidgetBarPlan.Shares s = WidgetBarPlan.shares(false, false, false, apps);
-        assertEquals(0.05f + 0.1f * 0.4395f, s.date, 0.0001f);
-        assertEquals(0.12f + 0.1f * 0.4395f, s.weather, 0.0001f);
-        assertEquals(0.28f + 0.8f * 0.4395f, s.music, 0.0001f);
-        assertEquals(0.4395f + 0.28f + 0.05f + 0.12f, total(s), 0.0001f);
-        WidgetBarPlan.Shares portrait = WidgetBarPlan.shares(true, false, true, 0f);
-        assertEquals(0.29f + 0.13f + 0.438f * 0.9f, portrait.music, 0.0001f,
-                "the weather hidden: its room and the list's, less the date's tenth, to the music");
-    }
-
-    @Test
-    void theListIsHiddenOnlyInTheUserLayoutsWidgetBar() {
-        assertTrue(WidgetBarPlan.appsHidden(true, true, true));
-        assertFalse(WidgetBarPlan.appsHidden(true, false, true), "the widget bar off: the list is always shown");
-        assertFalse(WidgetBarPlan.appsHidden(false, true, true));
-        assertFalse(WidgetBarPlan.appsHidden(true, true, false));
+    void theListIsHiddenOnlyInTheUserLayout() {
+        assertTrue(WidgetBarPlan.appsHidden(true, true));
+        assertFalse(WidgetBarPlan.appsHidden(false, true), "the stock layout: the list is always shown");
+        assertFalse(WidgetBarPlan.appsHidden(true, false));
     }
 }

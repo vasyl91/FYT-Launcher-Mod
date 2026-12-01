@@ -14,8 +14,8 @@ import java.util.List;
  *   <li>The stored order holds every element once; one the settings hide keeps its place in it, so it comes back
  *       where it was ({@link #merge}).</li>
  *   <li>The bar shows the elements its settings and orientation leave ({@link #shown}): without the widget bar
- *       only the app drawer button and the apps, no date, weather or
- *       apps where they are hidden (the apps only with the widget bar).</li>
+ *       only the app drawer button and the apps; with it, the date, the weather and the music unless they are hidden, and the apps
+ *       unless they are hidden.</li>
  *   <li>The first element shown lies at the bar's left edge; each next one is chained between the one before it
  *       and the one after it, the last to the bar's right edge ({@link #anchors}). That is exactly how the bar's
  *       window laid out the old order (Workspace.forceOriginalSizesLayoutTwo), so the default order lies where it
@@ -108,23 +108,16 @@ public final class BarOrder {
     /**
      * The elements the bar shows, in their order.
      *
-     * @param widgetBar the widget bar is on (else the bar holds only the app drawer button and the apps)
-     * @param portrait  the portrait bar (it has the date too since 2026-11-30)
+     * @param widgetBar the widget bar is on, which is the user layout (else the bar holds only the app drawer button
+     *                  and the apps)
      * @param noDate    "hide the date"
      * @param noWeather "hide the weather"
      * @param noApps    "hide the apps", which counts only with the widget bar
+     * @param noMusic   "hide the music widget", which counts only with the widget bar. A hidden drawer button stays in
+     *                  the order at no width (WidgetBarLayout.hidden): the others are tied to it.
      */
-    public static List<Element> shown(List<Element> order, boolean widgetBar, boolean portrait, boolean noDate,
-                                      boolean noWeather, boolean noApps) {
-        return shown(order, widgetBar, portrait, noDate, noWeather, noApps, false);
-    }
-
-    /**
-     * As above; {@code noMusic}: "Hide the music widget" (round 29), which counts only with the widget bar. A hidden
-     * drawer button stays in the order at no width (WidgetBarLayout.drawerHidden): the others are tied to it.
-     */
-    public static List<Element> shown(List<Element> order, boolean widgetBar, boolean portrait, boolean noDate,
-                                      boolean noWeather, boolean noApps, boolean noMusic) {
+    public static List<Element> shown(List<Element> order, boolean widgetBar, boolean noDate, boolean noWeather,
+                                      boolean noApps, boolean noMusic) {
         List<Element> shown = new ArrayList<>();
         for (Element e : order) {
             if (e == Element.DRAWER || e == Element.APPS && !(widgetBar && noApps)

@@ -26,7 +26,8 @@ import java.util.List;
 
 /**
  * The widget bar with the app drawer button or the music widget hidden (E2, E3 of round 28, built in round 29): the
- * hidden one takes no room, every other element is as wide as the one rule says (BarShares), they lie in their order
+ * hidden one takes no room and its room is not given away (the order screen has done that), every other element is as
+ * wide as the user made it (BarShares), they lie in their order
  * without overlapping, inside the bar, the same on the page and in the window (both are made by WidgetBarLayout.apply).
  */
 @RunWith(RobolectricTestRunner.class)
@@ -40,7 +41,7 @@ public class WidgetBarHideViewTest {
 
     private static SharedPreferences prefs(boolean portrait, boolean noDrawer, boolean noMusic) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true)
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, noDrawer).putBoolean(Keys.WIDGET_BAR_NO_MUSIC, noMusic)
                 .remove(BarOrderLayout.key(portrait)).commit();
         return prefs;
@@ -66,6 +67,14 @@ public class WidgetBarHideViewTest {
         return view.getVisibility() == View.GONE ? 0 : view.getRight() - view.getLeft();
     }
 
+    private static float usualTotal(boolean portrait) {
+        float sum = 0f;
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            sum += BarShares.usual(e, portrait);
+        }
+        return sum;
+    }
+
     private static void check(boolean portrait, boolean noDrawer, boolean noMusic) {
         int width = portrait ? 1080 : 2000;
         int height = portrait ? 2340 : 1200;
@@ -79,17 +88,19 @@ public class WidgetBarHideViewTest {
             assertEquals(what + ": the drawer button takes no room", 0, width(bar, R.id.rl_allapps));
             assertFalse(bar.findViewById(R.id.rl_allapps).isClickable());
         } else {
-            assertEquals(what, (int) (width * r.share(BarShares.Element.DRAWER)), width(bar, R.id.rl_allapps), 2);
+            assertEquals(what, (int) (width * r.share(BarOrder.Element.DRAWER)), width(bar, R.id.rl_allapps), 2);
         }
         if (noMusic) {
             assertEquals(what + ": no music widget", View.GONE, bar.findViewById(R.id.rl_music_two).getVisibility());
         } else {
-            assertEquals(what, (int) (width * r.share(BarShares.Element.MUSIC)), width(bar, R.id.rl_music_two), 2);
+            assertEquals(what, (int) (width * r.share(BarOrder.Element.MUSIC)), width(bar, R.id.rl_music_two), 2);
         }
-        assertEquals(what, (int) (width * r.share(BarShares.Element.APPS)), width(bar, R.id.recycler_view), 2);
-        assertEquals(what, (int) (width * r.share(BarShares.Element.WEATHER)), width(bar, R.id.bar_widget_weather), 2);
-        assertEquals(what, (int) (width * r.share(BarShares.Element.DATE)), width(bar, R.id.bar_widget_date), 2);
-        assertEquals(what + ": the shares make the whole bar's usual total", 1f, r.total() / usualTotal(portrait), 0.001f);
+        assertEquals(what, (int) (width * r.share(BarOrder.Element.APPS)), width(bar, R.id.recycler_view), 2);
+        assertEquals(what, (int) (width * r.share(BarOrder.Element.WEATHER)), width(bar, R.id.bar_widget_weather), 2);
+        assertEquals(what, (int) (width * r.share(BarOrder.Element.DATE)), width(bar, R.id.bar_widget_date), 2);
+        assertEquals(what + ": a hidden element's room is not given away", usualTotal(portrait)
+                - (noDrawer ? BarShares.usual(BarOrder.Element.DRAWER, portrait) : 0f)
+                - (noMusic ? BarShares.usual(BarOrder.Element.MUSIC, portrait) : 0f), r.total(), 0.001f);
 
         // In the order, without overlapping, inside the bar
         List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
@@ -105,17 +116,9 @@ public class WidgetBarHideViewTest {
         assertTrue(what + ": inside the bar: " + end, end <= width + 1);
     }
 
-    private static float usualTotal(boolean portrait) {
-        float sum = 0f;
-        for (BarShares.Element e : BarShares.Element.values()) {
-            sum += BarShares.usual(e, portrait);
-        }
-        return sum;
-    }
-
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
-    public void inLandscapeTheHiddenElementsRoomIsShared() {
+    public void inLandscapeTheHiddenElementsTakeNoRoom() {
         check(false, true, false);
         check(false, false, true);
         check(false, true, true);
@@ -123,7 +126,7 @@ public class WidgetBarHideViewTest {
 
     @Test
     @Config(qualifiers = "w1080dp-h2340dp-port-mdpi")
-    public void inPortraitTheHiddenElementsRoomIsShared() {
+    public void inPortraitTheHiddenElementsTakeNoRoom() {
         check(true, true, false);
         check(true, false, true);
         check(true, true, true);
@@ -133,23 +136,39 @@ public class WidgetBarHideViewTest {
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
     public void withNeitherHiddenTheBarIsAsBefore() {
         SharedPreferences prefs = prefs(false, false, false);
-        assertEquals(1f, WidgetBarLayout.appsWidthFactor(prefs, false), 0f);
         assertFalse(WidgetBarLayout.drawerHidden(prefs));
         assertFalse(WidgetBarLayout.musicHidden(prefs));
     }
 
     @Test
     public void aBarWithEverythingHiddenIsEmpty() {
-        assertTrue(BarShares.empty(false, true, true, true, true, true));
-        assertFalse("the drawer button alone is a bar", BarShares.empty(false, false, true, true, true, true));
-        assertFalse(BarShares.empty(true, true, false, true, true, true));
+        assertTrue(BarShares.empty(true, true, true, true, true));
+        assertFalse("the drawer button alone is a bar", BarShares.empty(false, true, true, true, true));
+        assertFalse(BarShares.empty(true, true, false, true, true));
     }
 
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
-    public void withTheMusicHiddenTheListHasRoomForMoreIcons() {
+    public void everyElementHasTheWidthTheUserGaveIt() {
         Launcher.screenWidth = 2000;
-        SharedPreferences prefs = prefs(false, false, true);
-        assertTrue(WidgetBarLayout.appsWidthFactor(prefs, false) > 1f);
+        SharedPreferences prefs = prefs(false, false, false);
+        prefs.edit().putFloat(Keys.DRAWER_LAND_WIDTH, 0.10f).putFloat(Keys.APPS_LAND_WIDTH, 0.30f)
+                .putFloat(Keys.MUSIC_LAND_WIDTH, 0.30f).putFloat(Keys.DATE_LAND_WIDTH, 0.10f)
+                .putFloat(Keys.WEATHER_LAND_WIDTH, 0.20f).commit();
+        View bar = bar(prefs, false, 2000, 1200);
+        assertEquals(200, width(bar, R.id.rl_allapps), 2);
+        assertEquals(600, width(bar, R.id.recycler_view), 2);
+        assertEquals(600, width(bar, R.id.rl_music_two), 2);
+        assertEquals(200, width(bar, R.id.bar_widget_date), 2);
+        assertEquals(400, width(bar, R.id.bar_widget_weather), 2);
+    }
+
+    @Test
+    @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
+    public void aWidthOfTheStockLayoutIsIgnored() {
+        SharedPreferences prefs = prefs(false, false, false);
+        prefs.edit().putFloat(Keys.APPS_LAND_WIDTH, 0.2f).putBoolean(Keys.USER_LAYOUT, false).commit();
+        assertEquals(BarShares.usual(BarOrder.Element.APPS, false),
+                WidgetBarLayout.storedWidth(prefs, BarOrder.Element.APPS, false), 0f);
     }
 }

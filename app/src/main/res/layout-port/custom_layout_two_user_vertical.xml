@@ -101,7 +101,7 @@
         android:id="@+id/bar_widget_date"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintWidth_percent="0.05"
+        app:layout_constraintWidth_percent="0.062"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintRight_toRightOf="@id/bar_widget_weather"

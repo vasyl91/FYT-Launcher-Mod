@@ -902,7 +902,8 @@ public class Workspace extends SmoothPagedView
         mBarSidesAgree = sides.sidesAgree();
         mCollapsedButton = sides.buttonShown();
         mVerticalEveryPage = verticalBar && BarLayouts.verticalEveryPage(mPrefs);
-        widgetBar = mPrefs.getBoolean(Keys.WIDGET_BAR, false);
+        // The widget bar is the bar of the user layout; the stock layout has none (D-85)
+        widgetBar = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         mHorizontalShown = CreatorPrefs.of(mPrefs).getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true);
         if (!mHorizontalShown) {
             widgetBar = false;   // no bar, so no widgets in it
@@ -953,10 +954,6 @@ public class Workspace extends SmoothPagedView
                 mLauncher.initMusicBarView(mBarMusicWidget);
                 mLauncher.preSetMusicWidgets();
                 mBarWeatherWidget = workspaceView.findViewById(R.id.bar_widget_weather);
-            }
-            if (!widgetBar) {
-                // The bar without the widgets: the apps get a hidden drawer button's room (WidgetBarLayout.applyPlain)
-                WidgetBarLayout.applyPlain(workspaceView, mPrefs);
             }
             // The elements in the order chosen in the settings, tied as the window ties them (BarOrderLayout)
             BarOrderLayout.apply(workspaceView, mPrefs, orientation == Configuration.ORIENTATION_PORTRAIT);
@@ -1618,9 +1615,7 @@ public class Workspace extends SmoothPagedView
         if (mPrefs == null) {
             mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
         }
-        if (!widgetBar
-                || !mPrefs.getBoolean(Keys.USER_LAYOUT, false)
-                || !mPrefs.getBoolean(Keys.WIDGET_BAR, false)) {
+        if (!widgetBar) {
             return;
         }
         // With auto-hide the texts live in the overlay window; setupOverlayWidgetBar() owns them.
@@ -2076,9 +2071,6 @@ public class Workspace extends SmoothPagedView
                 WidgetBarLayout.apply(barContent, inflater, mPrefs,
                         orientation == Configuration.ORIENTATION_PORTRAIT);
                 WidgetBarLayout.arrangeLines(barContent, mPrefs);
-            } else {
-                // The bar without the widgets: the apps get a hidden drawer button's room, as on the page
-                WidgetBarLayout.applyPlain(barContent, mPrefs);
             }
             applyBarConstraints(barContent, false);
             final BarSwipeFrame barFrame = new BarSwipeFrame(getContext(), mBarSwipeHost);
@@ -2350,11 +2342,6 @@ public class Workspace extends SmoothPagedView
             showBarWidth = (int) (screenWidth * 0.06);
             showBarHeight = (int) (horizontalBarHeight * 0.67);
         }
-        // "Hide the app drawer button": no room for it, the apps get it, as on the page's bar (BarWindowWidths); the
-        // list keeps the height of its usual width, worked out above
-        int[] plain = BarWindowWidths.plain(allAppsWidth, recyclerWidth, WidgetBarLayout.drawerHidden(mPrefs));
-        allAppsWidth = plain[0];
-        recyclerWidth = plain[1];
             
         // Apply forced dimensions
         ImageView overlayAllApps = overlayHorizontalBar.findViewById(R.id.rl_allapps);
@@ -2416,77 +2403,34 @@ public class Workspace extends SmoothPagedView
 
     private void forceOriginalSizesLayoutTwo(int screenWidth, int horizontalBarHeight,
                                              boolean resizableHorizontalBar, float barScale) {
-        int allAppsWidth, allAppsHeight;
-        int recyclerWidth, recyclerHeight;
-        int showBarWidth, showBarHeight;
-        int musicWidgetWidth, dateWidgetWidth, weatherWidgetWidth;
-        
-        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            allAppsWidth = (int) (screenWidth * 0.08);
-            allAppsHeight = (int) (horizontalBarHeight * 0.67);
-            
-            recyclerWidth = (int) (screenWidth * 0.438);
-            recyclerHeight = (int) (recyclerWidth * 0.295);
+        final boolean portraitBar = orientation == Configuration.ORIENTATION_PORTRAIT;
+        // Every element has the width the user gave it, as on the page's bar (WidgetBarLayout.apply); the window set the
+        // usual widths again once, and a hidden drawer button came back in it
+        final BarShares.Result shares = WidgetBarLayout.barShares(mPrefs, portraitBar);
+        final int[] widths = BarWindowWidths.of(screenWidth, shares);
+        int allAppsWidth = widths[0];
+        int allAppsHeight = (int) (horizontalBarHeight * 0.67);
+        int recyclerWidth = widths[1];
+        int recyclerHeight;
+        int showBarWidth = (int) (screenWidth * 0.06);
+        int showBarHeight = (int) (horizontalBarHeight * 0.67);
+        int musicWidgetWidth = widths[2];
+        int dateWidgetWidth = widths[3];
+        int weatherWidgetWidth = widths[4];
+
+        if (portraitBar) {
+            // The list keeps the height of its usual width, whatever width the user gave it (WidgetBarPlan.keptRatio)
+            int usualRecyclerWidth = (int) (screenWidth * BarShares.usual(BarOrder.Element.APPS, true));
+            recyclerHeight = (int) (usualRecyclerWidth * 0.295);
             if (resizableHorizontalBar) {
                 // XML "H,0.295" is a share of the recycler's own width and would ignore the bar
                 // height - keep that share of the (resized) bar instead.
-                recyclerHeight = Math.min(horizontalBarHeight, (int) (recyclerWidth * 0.295 * barScale));
+                recyclerHeight = Math.min(horizontalBarHeight, (int) (usualRecyclerWidth * 0.295 * barScale));
             }
-            
-            showBarWidth = (int) (screenWidth * 0.06);
-            showBarHeight = (int) (horizontalBarHeight * 0.67);
-            
-            musicWidgetWidth = (int) (screenWidth * 0.29);
-            dateWidgetWidth = (int) (screenWidth * 0.05);
-            weatherWidgetWidth = (int) (screenWidth * 0.13);
         } else {
-            allAppsWidth = (int) (screenWidth * 0.09);
-            allAppsHeight = (int) (horizontalBarHeight * 0.67);
-            
-            recyclerWidth = (int) (screenWidth * 0.4395);
             recyclerHeight = horizontalBarHeight;
-            
-            showBarWidth = (int) (screenWidth * 0.06);
-            showBarHeight = (int) (horizontalBarHeight * 0.67);
-            
-            musicWidgetWidth = (int) (screenWidth * 0.28);
-            dateWidgetWidth = (int) (screenWidth * 0.05);
-            weatherWidgetWidth = (int) (screenWidth * 0.12);
         }
-
-        // A hidden date or weather (WidgetBarLayout): the music widget takes their room. The apps list fitted
-        // to its icons: its room goes to the widgets, as on the page's bar (WidgetBarPlan.shares); the list keeps
-        // the height of its usual width, worked out above.
-        final boolean portraitBar = orientation == Configuration.ORIENTATION_PORTRAIT;
-        final boolean noDate = WidgetBarLayout.dateHidden(mPrefs, portraitBar);
-        final boolean noWeather = WidgetBarLayout.weatherHidden(mPrefs);
-        final WidgetBarPlan.Shares shares = WidgetBarLayout.shares(mPrefs, portraitBar);
-        if (WidgetBarPlan.widensMusic(noDate, noWeather) || shares.appsChanged) {
-            musicWidgetWidth = (int) (screenWidth * shares.music);
-        }
-        // The list hidden: not shown in the window either, its room to the widgets (the shares)
         final boolean noApps = WidgetBarLayout.appsHidden(mPrefs);
-        if (shares.appsChanged) {
-            recyclerWidth = (int) (screenWidth * shares.apps);
-            dateWidgetWidth = (int) (screenWidth * shares.date);
-            weatherWidgetWidth = (int) (screenWidth * shares.weather);
-        }
-        // The drawer button or the music widget hidden: every width by the one rule (BarShares), as the page's bar has
-        // it (WidgetBarLayout.applyShared); the window set the usual widths again and the button came back in it
-        if (WidgetBarLayout.drawerHidden(mPrefs) || WidgetBarLayout.musicHidden(mPrefs)) {
-            int[] widths = BarWindowWidths.shared(screenWidth, WidgetBarLayout.barShares(mPrefs, portraitBar));
-            allAppsWidth = widths[0];
-            if (!noApps) {
-                recyclerWidth = widths[1];
-            }
-            musicWidgetWidth = widths[2];
-            if (widths[3] > 0) {
-                dateWidgetWidth = widths[3];
-            }
-            if (widths[4] > 0) {
-                weatherWidgetWidth = widths[4];
-            }
-        }
         
         // Apply forced dimensions
         ImageView overlayAllApps = overlayHorizontalBar.findViewById(R.id.rl_allapps);

@@ -34,8 +34,8 @@ import java.util.List;
 
 /**
  * The row "Order of the bar's elements" and its screen (the owner, 2026-11-20; a screen of its own instead of a dialog
- * since 2026-11-30): the row names the elements in their order, the screen lists those the settings leave, a move and
- * OK store the order of this orientation and go back to "Bars", and "Default" puts the old order back (nothing stored).
+ * since 2026-11-30): the row names the elements in their order, the screen lists those the settings leave, a move is stored
+ * for this orientation as the screen is left (Back), and "Default" puts the old order back (nothing stored).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
@@ -67,6 +67,12 @@ public class BarOrderFragmentViewTest {
         return (BarOrderFragment.Adapter) list.getAdapter();
     }
 
+    /** Back: the screen stores the order of its upper list as it is left and goes back to "Bars". */
+    private static void back(SettingsActivity activity) {
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
     private static void click(Fragment screen, int id) {
         View button = screen.requireView().findViewById(id);
         button.performClick();
@@ -76,7 +82,7 @@ public class BarOrderFragmentViewTest {
     @Test
     public void aMoveAndOkStoreTheOrderAndDefaultPutsTheOldOneBack() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true)
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).remove(Keys.HORIZONTAL_BAR_ORDER_LAND).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
@@ -97,9 +103,9 @@ public class BarOrderFragmentViewTest {
         assertTrue(screen instanceof BarOrderFragment);
         assertEquals(shown, upper(screen).items());
 
-        // The drawer button to the right end, then OK: back to "Bars"
+        // The drawer button to the right end, then back to "Bars": the order is stored as the screen is left
         upper(screen).move(0, 3);
-        click(screen, R.id.bar_order_ok);
+        back(activity);
         // The hidden weather keeps its place, the last of the five
         assertEquals("apps,music,date,drawer,weather", prefs.getString(Keys.HORIZONTAL_BAR_ORDER_LAND, null));
         SettingsFragmentSecond back = (SettingsFragmentSecond) current(activity);
@@ -107,12 +113,12 @@ public class BarOrderFragmentViewTest {
         assertEquals(names(activity, BarOrderLayout.shown(prefs, false)), String.valueOf(backRow.getSummary()));
         assertEquals(BarOrder.Element.DRAWER, BarOrderLayout.shown(prefs, false).get(3));
 
-        // "Default" and OK: nothing stored, the old order
+        // "Default" and back: nothing stored, the old order
         backRow.performClick();
         Fragment again = current(activity);
         click(again, R.id.bar_order_default);
         assertEquals(shown, upper(again).items());
-        click(again, R.id.bar_order_ok);
+        back(activity);
         assertFalse(prefs.contains(Keys.HORIZONTAL_BAR_ORDER_LAND));
         SettingsFragmentSecond last = (SettingsFragmentSecond) current(activity);
         assertEquals(names(activity, shown),
@@ -125,7 +131,7 @@ public class BarOrderFragmentViewTest {
     public void oneRowOpensTheListOfTheOrientationTheScreenIsInAlsoAfterATurn() {
         // The owner, 2026-11-20: one row, the list of the orientation the screen is in now
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true)
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, false).putBoolean(Keys.WIDGET_BAR_NO_DATE, false)
                 .remove(Keys.HORIZONTAL_BAR_ORDER_LAND).remove(Keys.HORIZONTAL_BAR_ORDER_PORT).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
@@ -149,9 +155,9 @@ public class BarOrderFragmentViewTest {
         assertEquals("portrait: the five too, the date is in the portrait bar since 2026-11-30", 5,
                 upper(portrait).getItemCount());
 
-        // OK stores the portrait order only
+        // Leaving the screen stores the portrait order only
         upper(portrait).move(0, 3);
-        click(portrait, R.id.bar_order_ok);
+        back(turned);
         assertNotNull(prefs.getString(Keys.HORIZONTAL_BAR_ORDER_PORT, null));
         assertFalse(prefs.contains(Keys.HORIZONTAL_BAR_ORDER_LAND));
         SettingsFragmentSecond back = (SettingsFragmentSecond) current(turned);

@@ -384,7 +384,6 @@
     <string name="bar_element_date">Data</string>
     <string name="bar_element_weather">Pogoda</string>
     <string name="widget_configuration_unavailable">Nie udało się otworzyć ustawień widżetu, więc nie został dodany.</string>
-    <string name="widget_bar">Pasek poziomy z widgetami</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Bezchmurne niebo</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: sukces, nie udało się zapisać raportu</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: niepowodzenie, nie udało się zapisać raportu</string>
     <string name="logcat_stop_button">Zatrzymaj logcat</string>
-    <string name="widget_bar_no_date">Ukryj datę</string>
-    <string name="widget_bar_no_weather">Ukryj pogodę</string>
-    <string name="widget_bar_hidden_on">Jego miejsce zajmuje widżet muzyki</string>
-    <string name="horizontal_bar_no_drawer">Ukryj przycisk szuflady aplikacji</string>
-    <string name="horizontal_bar_no_drawer_on">Jego miejsce zajmują pozostałe elementy; przesunięcie w górę otwiera szufladę</string>
-    <string name="widget_bar_no_music">Ukryj widżet muzyki</string>
-    <string name="widget_bar_no_music_on">Jego miejsce zajmują pozostałe elementy</string>
     <string name="horizontal_bar_turned_off">Na pasku poziomym nic nie zostało: pasek wyłączono</string>
-    <string name="widget_bar_no_apps">Ukryj aplikacje</string>
-    <string name="widget_bar_no_apps_on">Pasek nie pokazuje aplikacji; ich miejsce zajmują widżety</string>
-    <string name="widget_bar_no_apps_off">Pasek pokazuje aplikacje</string>
     <string name="widget_bar_fit_apps">Dopasuj aplikacje do ich ikon</string>
     <string name="widget_bar_fit_apps_on">Aplikacje zajmują tylko miejsce swoich ikon; reszta przypada widżetom</string>
     <string name="widget_bar_fit_apps_off">Aplikacje zachowują zwykłą szerokość</string>

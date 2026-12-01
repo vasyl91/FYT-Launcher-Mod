@@ -384,7 +384,6 @@
     <string name="bar_element_date">Dato</string>
     <string name="bar_element_weather">Vejr</string>
     <string name="widget_configuration_unavailable">Widgettens indstillinger kunne ikke åbnes, så den blev ikke tilføjet.</string>
-    <string name="widget_bar">Vandret widgetbjælke</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Klar himmel</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: lykkedes, rapporten kunne ikke gemmes</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: mislykkedes, rapporten kunne ikke gemmes</string>
     <string name="logcat_stop_button">Stop logcat</string>
-    <string name="widget_bar_no_date">Skjul datoen</string>
-    <string name="widget_bar_no_weather">Skjul vejret</string>
-    <string name="widget_bar_hidden_on">Musikwidgetten tager dens plads</string>
-    <string name="horizontal_bar_no_drawer">Skjul knappen til appskuffen</string>
-    <string name="horizontal_bar_no_drawer_on">De andre elementer tager dens plads; et stryg opad åbner skuffen</string>
-    <string name="widget_bar_no_music">Skjul musikwidgetten</string>
-    <string name="widget_bar_no_music_on">De andre elementer tager dens plads</string>
     <string name="horizontal_bar_turned_off">Der er intet tilbage på den vandrette bjælke: den er slået fra</string>
-    <string name="widget_bar_no_apps">Skjul apps</string>
-    <string name="widget_bar_no_apps_on">Bjælken viser ingen apps; deres plads går til widgets</string>
-    <string name="widget_bar_no_apps_off">Bjælken viser apps</string>
     <string name="widget_bar_fit_apps">Tilpas apps til deres ikoner</string>
     <string name="widget_bar_fit_apps_on">Apps fylder kun deres ikoners plads; resten går til widgets</string>
     <string name="widget_bar_fit_apps_off">Apps beholder deres normale bredde</string>

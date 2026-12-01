@@ -39,7 +39,14 @@ public final class CreatorKeys {
             "vertical_bar_width_port", "vertical_bar_width_land",
             "horizontal_bar_icons_port", "horizontal_bar_icons_land",
             "vertical_bar_icons_port", "vertical_bar_icons_land",
-            "horizontal_bar_order_port", "horizontal_bar_order_land"
+            "horizontal_bar_order_port", "horizontal_bar_order_land",
+            // what the order screen (BarOrderFragment, "horizontal_bar_order") stores: which elements are hidden
+            // and the widths the user gave the elements, per orientation (BarShares.widthKey)
+            "horizontal_bar_no_drawer", "widget_bar_no_apps", "widget_bar_no_music", "widget_bar_no_date",
+            "widget_bar_no_weather",
+            "drawer_land_width", "drawer_port_width", "apps_land_width", "apps_port_width",
+            "music_land_width", "music_port_width", "date_land_width", "date_port_width",
+            "weather_land_width", "weather_port_width"
     )));
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
@@ -54,12 +61,12 @@ public final class CreatorKeys {
             "choose_widgets_background", "choose_widgets_tint", "layout_margin", "horizontal_bar_top",
             "bottom_bar_every_page", "auto_hide_bottom_bar", "auto_hide_timeout", "edge_handle_right",
             "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title", "horizontal_bar_icons",
-            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "widget_bar", "widget_bar_no_cover",
-            "widget_bar_no_date", "widget_bar_no_weather", "widget_bar_no_apps", "widget_bar_fit_apps",
+            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "widget_bar_no_cover",
+            "widget_bar_fit_apps",
             "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
             "widget_bar_large_text", "left_bar", "vertical_bar_right", "vertical_bar_every_page",
             "resizable_vertical_bar", "vertical_bar_width", "vertical_bar_icons_title", "vertical_bar_icons",
-            "choose_vertical_bar_background", "display_horizontal_bar", "widget_bar_separator", "horizontal_bar_no_drawer", "widget_bar_no_music", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
+            "choose_vertical_bar_background", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
             "main_screen_stats", "choose_stats_background", "color_picker", "app_list", "app_stats_coordinates",
             "display_canbus_reader", "codes_guide", "skip_codes", "canbus_library_import", "canbus_library_export",
             "canbus_library_reset", "code_inspector", "code_inspector_data", "skip_zero_codes"

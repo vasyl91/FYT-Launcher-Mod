@@ -1,38 +1,43 @@
 package com.android.launcher66;
 
+import com.android.launcher66.BarOrder.Element;
+import com.android.launcher66.settings.Keys;
+
 /**
- * How the room of the widget bar is shared between its elements when some of them are hidden or smaller.
+ * The widths of the widget bar's elements: the app drawer's button {@code DRAWER}, the apps list {@code APPS}, the
+ * music widget {@code MUSIC}, the date {@code DATE} and the weather {@code WEATHER}, each a share of the bar's width.
  *
- * <p>The elements are the app drawer's button {@code D}, the apps list {@code A}, the music widget {@code M}, the
- * date {@code T} and the weather {@code W}. Each has a usual share of the bar's width. An element
- * that is hidden, or an apps list that is fitted to its icons and so is narrower, gives its room away by the owner's
- * rules (2026-11-25, D-87), and a hidden element gets nothing:
- *
- * <table>
- *   <caption>who gets the room</caption>
- *   <tr><td>T (date)</td><td>M, all of it</td></tr>
- *   <tr><td>W (weather)</td><td>M, all of it</td></tr>
- *   <tr><td>A (hidden, or the room a fitted list leaves)</td><td>T 10 %, W 10 %, M the rest</td></tr>
- *   <tr><td>D (the drawer's button)</td><td>T 10 %, W 10 %, A 40 %, M 40 %</td></tr>
- *   <tr><td>M (music)</td><td>T 10 %, W 10 %, A 80 %</td></tr>
- * </table>
- *
- * The donors are taken in the order T, W, A, M, D, each giving the share it had. A part meant for an element that
- * is not there goes to the "rest" of the same rule when that is there (M for the rules of T, W and A, A for the
- * rule of M, M and A equally for the rule of D); when no element of the rule is there, equally to every element
- * that is. A share that no rule names goes equally to the elements that are shown. The total does not change.
- * One element left gets the whole bar; none left is {@link Result#empty()}. Pure Java, so that it has a test.
+ * <p>The rule (the owner, 2026-12-01, replacing the sharing of D-87): <b>the user sets every width</b>, per
+ * orientation, with the sliders under "Order of the bar's elements" (BarOrderFragment, BarWidthsView), and it is
+ * stored under {@link #widthKey}. Nothing is worked out for an element that is not there: a hidden element has no
+ * width, and the screen that hides it has given its width to its neighbours already. Where nothing is stored an
+ * element has its {@linkplain #usual usual} width, the {@code constraintWidth_percent} of custom_layout_two_user in
+ * layout-land and layout-port. The usual widths of an orientation add up to exactly 1.0 (BarSharesTest). Pure Java, so
+ * that it has a test.
  */
 public final class BarShares {
 
-    enum Element { DRAWER, APPS, MUSIC, DATE, WEATHER }
+    // The usual shares are the constraintWidth_percent of custom_layout_two_user in layout-land and layout-port; they
+    // are repeated here so that this class needs no other (BarSharesUsualTest holds them to BarCapacity and the layouts'
+    // sizes in Workspace). Landscape and portrait each add up to 1.0: the room the owner's first figures left over
+    // went to the music (landscape) and the date (portrait), 2026-12-01.
+    static final float DRAWER_LAND = 0.09f;
+    static final float DRAWER_PORT = 0.08f;
+    static final float APPS_LAND = 0.4395f;
+    static final float APPS_PORT = 0.438f;
+    static final float MUSIC_LAND = 0.3005f;
+    static final float MUSIC_PORT = 0.29f;
+    static final float DATE_LAND = 0.05f;
+    static final float DATE_PORT = 0.062f;
+    static final float WEATHER_LAND = 0.12f;
+    static final float WEATHER_PORT = 0.13f;
 
-    private static final Element[] DONORS = {Element.DATE, Element.WEATHER, Element.APPS, Element.MUSIC, Element.DRAWER};
+    private static final int COUNT = Element.values().length;
 
-    /** The widths of the elements after the sharing; 0 for one that is not shown. */
+    /** The widths of the elements; 0 for one that is not shown. */
     static final class Result {
-        private final float[] mShare = new float[Element.values().length];
-        private final boolean[] mShown = new boolean[Element.values().length];
+        private final float[] mShare = new float[COUNT];
+        private final boolean[] mShown = new boolean[COUNT];
 
         float share(Element element) {
             return mShare[element.ordinal()];
@@ -68,31 +73,16 @@ public final class BarShares {
     }
 
     /**
-     * Whether the widget bar has nothing left to show with these hidden (the settings then turn "Display horizontal
-     * bar" off and say so, round 29).
+     * Whether the widget bar has nothing left to show with these hidden (the order screen then turns "Display
+     * horizontal bar" off and says so).
      */
-    public static boolean empty(boolean portrait, boolean drawerHidden, boolean appsHidden, boolean musicHidden,
-                                boolean dateHidden, boolean weatherHidden) {
-        return of(portrait, drawerHidden, appsHidden, appsHidden ? 0f : usual(Element.APPS, portrait), musicHidden,
-                dateHidden, weatherHidden).empty();
+    public static boolean empty(boolean drawerHidden, boolean appsHidden, boolean musicHidden, boolean dateHidden,
+                                boolean weatherHidden) {
+        return drawerHidden && appsHidden && musicHidden && dateHidden && weatherHidden;
     }
 
-    // The usual shares are the constraintWidth_percent of custom_layout_two_user in layout-land and layout-port; they
-    // are repeated here so that this class needs no other (BarSharesUsualTest holds them to BarCapacity and
-    // WidgetBarPlan, which keep the figures the layouts are checked against).
-    static final float DRAWER_LAND = 0.09f;
-    static final float DRAWER_PORT = 0.08f;
-    static final float APPS_LAND = 0.4395f;
-    static final float APPS_PORT = 0.438f;
-    static final float MUSIC_LAND = 0.28f;
-    static final float MUSIC_PORT = 0.29f;
-    static final float DATE_LAND = 0.05f;
-    static final float DATE_PORT = 0.05f;
-    static final float WEATHER_LAND = 0.12f;
-    static final float WEATHER_PORT = 0.13f;
-
-    /** The share an element has when nothing is hidden. */
-    static float usual(Element element, boolean portrait) {
+    /** The share an element has when the user has not changed it. */
+    public static float usual(Element element, boolean portrait) {
         switch (element) {
             case DRAWER:
                 return portrait ? DRAWER_PORT : DRAWER_LAND;
@@ -107,131 +97,33 @@ public final class BarShares {
         }
     }
 
-    /**
-     * @param appsActual the apps list's own width: its usual share, a smaller one when it is fitted to its icons,
-     *                   ignored when it is hidden
-     */
-    static Result of(boolean portrait, boolean drawerHidden, boolean appsHidden, float appsActual,
-                     boolean musicHidden, boolean dateHidden, boolean weatherHidden) {
-        Result result = new Result();
-        boolean[] shown = result.mShown;
-        shown[Element.DRAWER.ordinal()] = !drawerHidden;
-        shown[Element.APPS.ordinal()] = !appsHidden;
-        shown[Element.MUSIC.ordinal()] = !musicHidden;
-        shown[Element.DATE.ordinal()] = !dateHidden;
-        shown[Element.WEATHER.ordinal()] = !weatherHidden;
+    /** The key under which the user's width of an element is stored, for the orientation. */
+    public static String widthKey(Element element, boolean portrait) {
+        switch (element) {
+            case DRAWER:
+                return portrait ? Keys.DRAWER_PORT_WIDTH : Keys.DRAWER_LAND_WIDTH;
+            case APPS:
+                return portrait ? Keys.APPS_PORT_WIDTH : Keys.APPS_LAND_WIDTH;
+            case MUSIC:
+                return portrait ? Keys.MUSIC_PORT_WIDTH : Keys.MUSIC_LAND_WIDTH;
+            case DATE:
+                return portrait ? Keys.DATE_PORT_WIDTH : Keys.DATE_LAND_WIDTH;
+            default:
+                return portrait ? Keys.WEATHER_PORT_WIDTH : Keys.WEATHER_LAND_WIDTH;
+        }
+    }
 
-        float[] share = result.mShare;
-        float[] give = new float[share.length];
+    /**
+     * @param widths the width of every element, indexed by {@code Element.ordinal()}; ignored for a hidden one
+     * @param hidden whether the element is hidden, indexed the same way
+     */
+    static Result of(float[] widths, boolean[] hidden) {
+        Result result = new Result();
         for (Element e : Element.values()) {
-            float usual = usual(e, portrait);
-            if (!shown[e.ordinal()]) {
-                // hidden: all of its usual share is given away
-                give[e.ordinal()] = usual;
-            } else if (e == Element.APPS) {
-                float actual = Math.max(0f, Math.min(usual, appsActual));
-                share[e.ordinal()] = actual;
-                give[e.ordinal()] = usual - actual;
-            } else {
-                share[e.ordinal()] = usual;
-            }
-        }
-        if (result.shownCount() == 0) {
-            for (int i = 0; i < share.length; i++) {
-                share[i] = 0f;
-            }
-            return result;
-        }
-        for (Element donor : DONORS) {
-            float amount = give[donor.ordinal()];
-            if (amount > 0f) {
-                distribute(donor, amount, shown, share);
-            }
+            int i = e.ordinal();
+            result.mShown[i] = !hidden[i];
+            result.mShare[i] = hidden[i] ? 0f : Math.max(0f, widths[i]);
         }
         return result;
-    }
-
-    /** One part of a rule: an element and its share of what the donor gives, in parts of one. */
-    private static void distribute(Element donor, float amount, boolean[] shown, float[] share) {
-        switch (donor) {
-            case DATE:
-            case WEATHER:
-                toRest(amount, new Element[] {Element.MUSIC}, shown, share);
-                break;
-            case APPS:
-                part(amount * 0.10f, Element.DATE, new Element[] {Element.MUSIC}, shown, share);
-                part(amount * 0.10f, Element.WEATHER, new Element[] {Element.MUSIC}, shown, share);
-                toRest(amount * 0.80f, new Element[] {Element.MUSIC}, shown, share);
-                break;
-            case DRAWER:
-                part(amount * 0.10f, Element.DATE, new Element[] {Element.MUSIC, Element.APPS}, shown, share);
-                part(amount * 0.10f, Element.WEATHER, new Element[] {Element.MUSIC, Element.APPS}, shown, share);
-                toRest(amount * 0.40f, new Element[] {Element.APPS}, new Element[] {Element.MUSIC, Element.APPS},
-                        shown, share);
-                toRest(amount * 0.40f, new Element[] {Element.MUSIC}, new Element[] {Element.MUSIC, Element.APPS},
-                        shown, share);
-                break;
-            default:   // MUSIC
-                part(amount * 0.10f, Element.DATE, new Element[] {Element.APPS}, shown, share);
-                part(amount * 0.10f, Element.WEATHER, new Element[] {Element.APPS}, shown, share);
-                toRest(amount * 0.80f, new Element[] {Element.APPS}, shown, share);
-                break;
-        }
-    }
-
-    /** A named part: to its element if it is shown, else to the rest of the rule. */
-    private static void part(float amount, Element to, Element[] rest, boolean[] shown, float[] share) {
-        if (shown[to.ordinal()]) {
-            share[to.ordinal()] += amount;
-        } else {
-            toRest(amount, rest, shown, share);
-        }
-    }
-
-    private static void toRest(float amount, Element[] rest, boolean[] shown, float[] share) {
-        toRest(amount, rest, rest, shown, share);
-    }
-
-    /**
-     * The part {@code to} (of an element of the rule) that is given to {@code to} if it is shown, else equally to
-     * the elements of {@code rest} that are, else equally to every element that is shown.
-     */
-    private static void toRest(float amount, Element[] to, Element[] rest, boolean[] shown, float[] share) {
-        int n = 0;
-        for (Element e : to) {
-            n += shown[e.ordinal()] ? 1 : 0;
-        }
-        if (n > 0) {
-            for (Element e : to) {
-                if (shown[e.ordinal()]) {
-                    share[e.ordinal()] += amount / n;
-                }
-            }
-            return;
-        }
-        n = 0;
-        for (Element e : rest) {
-            n += shown[e.ordinal()] ? 1 : 0;
-        }
-        if (n > 0) {
-            for (Element e : rest) {
-                if (shown[e.ordinal()]) {
-                    share[e.ordinal()] += amount / n;
-                }
-            }
-            return;
-        }
-        int all = 0;
-        for (boolean s : shown) {
-            all += s ? 1 : 0;
-        }
-        if (all == 0) {
-            return;
-        }
-        for (Element e : Element.values()) {
-            if (shown[e.ordinal()]) {
-                share[e.ordinal()] += amount / all;
-            }
-        }
     }
 }

@@ -37,7 +37,9 @@ public class HorizontalBarSizesViewTest {
 
     private static View inflateBar(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        prefs.edit().putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).commit();
+        // The weather hidden, its room given to the music widget as the order screen does it
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true)
+                .putFloat(Keys.MUSIC_PORT_WIDTH, 0.29f + 0.13f).commit();
         LayoutInflater inflater = LayoutInflater.from(context);
         FrameLayout parent = new FrameLayout(context);
         View bar = inflater.inflate(R.layout.custom_layout_two_user, parent, false);

@@ -60,7 +60,7 @@ final class LauncherWeather {
     boolean weatherNeeded() {
         android.content.SharedPreferences prefs = mLauncher.mPrefs;
         return WeatherNeed.needed(prefs.getBoolean(Keys.USER_LAYOUT, false),
-                prefs.getBoolean(Keys.WIDGET_BAR, false), prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false),
+                prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false),
                 LauncherApplication.sApp.getResources().getBoolean(R.bool.weather_show));
     }
 

@@ -384,7 +384,6 @@
     <string name="bar_element_date">Ngày</string>
     <string name="bar_element_weather">Thời tiết</string>
     <string name="widget_configuration_unavailable">Không mở được cài đặt của tiện ích nên tiện ích chưa được thêm.</string>
-    <string name="widget_bar">Thanh ngang của widget</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Trời quang</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: Thành công, không thể lưu báo cáo</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: Thất bại, không thể lưu báo cáo</string>
     <string name="logcat_stop_button">Dừng logcat</string>
-    <string name="widget_bar_no_date">Ẩn ngày</string>
-    <string name="widget_bar_no_weather">Ẩn thời tiết</string>
-    <string name="widget_bar_hidden_on">Tiện ích nhạc sẽ chiếm chỗ của nó</string>
-    <string name="horizontal_bar_no_drawer">Ẩn nút ngăn ứng dụng</string>
-    <string name="horizontal_bar_no_drawer_on">Các phần khác chiếm chỗ của nó; vuốt lên để mở ngăn</string>
-    <string name="widget_bar_no_music">Ẩn widget nhạc</string>
-    <string name="widget_bar_no_music_on">Các phần khác chiếm chỗ của nó</string>
     <string name="horizontal_bar_turned_off">Thanh ngang không còn gì: đã tắt</string>
-    <string name="widget_bar_no_apps">Ẩn ứng dụng</string>
-    <string name="widget_bar_no_apps_on">Thanh không hiển thị ứng dụng; chỗ của chúng dành cho tiện ích</string>
-    <string name="widget_bar_no_apps_off">Thanh hiển thị ứng dụng</string>
     <string name="widget_bar_fit_apps">Vừa ứng dụng với biểu tượng của chúng</string>
     <string name="widget_bar_fit_apps_on">Ứng dụng chỉ chiếm chỗ của biểu tượng; phần còn lại dành cho tiện ích</string>
     <string name="widget_bar_fit_apps_off">Ứng dụng giữ chiều rộng thông thường</string>

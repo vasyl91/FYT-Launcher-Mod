@@ -71,14 +71,14 @@ public class BarOrderViewTest {
         List<BarOrder.Element> reversed = new ArrayList<>(BarOrder.DEFAULT);
         Collections.reverse(reversed);
         for (List<BarOrder.Element> order : List.of(BarOrder.DEFAULT, reversed)) {
-            prefs.edit().putBoolean(Keys.WIDGET_BAR, widgetBar)
+            prefs.edit().putBoolean(Keys.USER_LAYOUT, widgetBar)
                     .putString(BarOrderLayout.key(portrait), BarOrder.format(order)).commit();
             View page = inflate(context, layout, portrait);
             BarOrderLayout.apply(page, prefs, portrait);
             layOut(page, width, height);
             List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
             shown.removeIf(e -> page.findViewById(BarOrderLayout.viewId(e)) == null);
-            assertEquals("elements shown " + shown, widgetBar ? (portrait ? 4 : 5) : 2, shown.size());
+            assertEquals("elements shown " + shown, widgetBar ? 5 : 2, shown.size());
             List<int[]> places = places(page, shown);
             for (int i = 0; i < places.size(); i++) {
                 int[] p = places.get(i);

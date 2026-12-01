@@ -384,7 +384,6 @@
     <string name="bar_element_date">Дата</string>
     <string name="bar_element_weather">Надвор\'е</string>
     <string name="widget_configuration_unavailable">Не ўдалося адкрыць налады віджэта, таму ён не дададзены.</string>
-    <string name="widget_bar">Гарызантальная панэль віджэтаў</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Ясна</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: паспяхова, не ўдалося захаваць звестку</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: збой, не ўдалося захаваць звестку</string>
     <string name="logcat_stop_button">Спыніць logcat</string>
-    <string name="widget_bar_no_date">Схаваць дату</string>
-    <string name="widget_bar_no_weather">Схаваць надвор\'е</string>
-    <string name="widget_bar_hidden_on">Яго месца займае віджэт музыкі</string>
-    <string name="horizontal_bar_no_drawer">Схаваць кнопку спісу праграм</string>
-    <string name="horizontal_bar_no_drawer_on">Іншыя элементы займаюць яе месца; свайп уверх адкрывае спіс</string>
-    <string name="widget_bar_no_music">Схаваць музычны віджэт</string>
-    <string name="widget_bar_no_music_on">Іншыя элементы займаюць яго месца</string>
     <string name="horizontal_bar_turned_off">На гарызантальнай панэлі нічога не засталося: яна выключана</string>
-    <string name="widget_bar_no_apps">Схаваць праграмы</string>
-    <string name="widget_bar_no_apps_on">Панэль не паказвае праграм; іх месца аддаецца віджэтам</string>
-    <string name="widget_bar_no_apps_off">Панэль паказвае праграмы</string>
     <string name="widget_bar_fit_apps">Падагнаць праграмы пад іх значкі</string>
     <string name="widget_bar_fit_apps_on">Праграмы займаюць толькі месца сваіх значкоў; астатняе аддаецца віджэтам</string>
     <string name="widget_bar_fit_apps_off">Праграмы захоўваюць звычайную шырыню</string>

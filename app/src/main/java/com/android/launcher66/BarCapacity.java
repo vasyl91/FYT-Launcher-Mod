@@ -105,15 +105,23 @@ public final class BarCapacity {
         return portrait ? 7 : 8;
     }
 
-    /** Width of the horizontal bar's recycler in px, as the layouts force it. */
-    public static int bottomRecyclerWidth(boolean portrait, boolean widgetMode) {
+    /**
+     * Width of the horizontal bar's recycler in px, as the layouts force it: in the widget bar the width the user gave
+     * the apps list (BarShares), else the plain bar's.
+     */
+    public static int bottomRecyclerWidth(SharedPreferences prefs, boolean portrait, boolean widgetMode) {
         float fraction;
         if (widgetMode) {
-            fraction = portrait ? RECYCLER_W_WIDGET_PORTRAIT : RECYCLER_W_WIDGET_LANDSCAPE;
+            fraction = WidgetBarLayout.storedWidth(prefs, BarOrder.Element.APPS, portrait);
         } else {
             fraction = RECYCLER_W_PLAIN;
         }
         return (int) (Launcher.screenWidth * fraction);
+    }
+
+    /** The reference width of the widget bar's list (its usual share): the icon size is counted from it. */
+    private static int referenceRecyclerWidth(boolean portrait) {
+        return (int) (Launcher.screenWidth * (portrait ? RECYCLER_W_WIDGET_PORTRAIT : RECYCLER_W_WIDGET_LANDSCAPE));
     }
 
     /**
@@ -123,7 +131,7 @@ public final class BarCapacity {
      * AppListAdapter and bottomCapacity() both read it from here, so they cannot disagree.
      */
     public static int bottomIconSize(SharedPreferences prefs, boolean portrait, boolean userLayout) {
-        int widgetRecyclerWidth = bottomRecyclerWidth(portrait, true);
+        int widgetRecyclerWidth = referenceRecyclerWidth(portrait);
         int widgetTileWidth = widgetRecyclerWidth
                 / (portrait ? ICON_REFERENCE_SLOTS_PORTRAIT : ICON_REFERENCE_SLOTS_LANDSCAPE);
         int widgetRecyclerHeight = portrait
@@ -147,17 +155,12 @@ public final class BarCapacity {
      *
      * @param orientation Configuration.ORIENTATION_*; anything but portrait counts as landscape
      */
-    public static int bottomCapacity(SharedPreferences prefs, int orientation,
-                                     boolean userLayout, boolean widgetBar) {
+    public static int bottomCapacity(SharedPreferences prefs, int orientation, boolean userLayout) {
         boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT;
-        boolean widgetMode = userLayout && widgetBar;
+        boolean widgetMode = userLayout;   // the user layout's bar is the widget bar
         int min = minBottomSlots(portrait, widgetMode);
 
-        int available = bottomRecyclerWidth(portrait, widgetMode);
-        if (widgetMode && prefs != null) {
-            // Wider with the drawer button or the music widget hidden (BarShares): room for more icons
-            available = Math.round(available * WidgetBarLayout.appsWidthFactor(prefs, portrait));
-        }
+        int available = bottomRecyclerWidth(prefs, portrait, widgetMode);
         int iconSize = bottomIconSize(prefs, portrait, userLayout);
         int capacity = min;
         if (available > 0 && iconSize > 0) {
@@ -175,12 +178,11 @@ public final class BarCapacity {
      * widget bar's apps list fitted to its icons, the most it has room for, so that a tile keeps the width it has
      * at the maximum (WidgetBarPlan). The list is then exactly as wide as its tiles.
      */
-    public static int bottomTiles(SharedPreferences prefs, int orientation, boolean userLayout, boolean widgetBar,
-                                  int itemCount) {
-        if (!userLayout || !widgetBar || prefs == null || !prefs.getBoolean(Keys.WIDGET_BAR_FIT_APPS, false)) {
+    public static int bottomTiles(SharedPreferences prefs, int orientation, boolean userLayout, int itemCount) {
+        if (!userLayout || prefs == null || !prefs.getBoolean(Keys.WIDGET_BAR_FIT_APPS, false)) {
             return itemCount;
         }
-        int room = bottomCapacity(prefs, orientation, true, true);
+        int room = bottomCapacity(prefs, orientation, true);
         return itemCount > 0 && itemCount < room ? room : itemCount;
     }
 

@@ -68,7 +68,7 @@ public class ColorPickerTurnViewTest {
     @Test
     public void theTintPickerStoresItsColourAfterATurn() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true)
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putInt(Keys.BAR_TINT_COLOR, Color.rgb(10, 20, 30)).commit();
         ActivityController<SettingsActivity> controller = secondScreen();
         shown(controller).findPreference(Keys.BAR_TINT).performClick();
@@ -98,7 +98,7 @@ public class ColorPickerTurnViewTest {
     @Test
     public void defaultForgetsTheTintAfterATurn() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true)
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putInt(Keys.WIDGETS_TINT_COLOR, Color.rgb(10, 20, 30)).commit();
         ActivityController<SettingsActivity> controller = secondScreen();
         shown(controller).findPreference(Keys.WIDGETS_TINT).performClick();

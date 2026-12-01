@@ -12,11 +12,10 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import com.android.launcher66.settings.Keys;
 
 /**
- * Hides the date and the weather of the widget bar when the settings say so, and gives their room
- * to the music widget; fits the apps list to its icons and gives its room to the widgets
- * (WidgetBarPlan has the rules). With the app drawer button or the music widget hidden (round 29) every element's
- * width comes from the one rule of BarShares instead; without them hidden nothing of that path runs, so the bar is as
- * it was. One piece of code for the four layouts (custom_layout_two_user and
+ * Builds the widget bar from the user's settings: the elements that are hidden are out of the way, and every other one
+ * has the width the user gave it (BarShares; nothing is worked out for a hidden element, the order screen gave its
+ * width to the neighbours when it was hidden). The apps list fitted to its icons gives the room it does not need to
+ * the music widget (WidgetBarPlan). One piece of code for the four layouts (custom_layout_two_user and
  * custom_layout_two_user_vertical, in layout-land and layout-port), for the bar of the first page and
  * for the overlay of the auto-hide bar.
  *
@@ -25,60 +24,77 @@ import com.android.launcher66.settings.Keys;
  * (music_bar_content_wide), whose views have the same ids. A change of the settings rebuilds the
  * bar anyway. Main thread only.
  */
-final class WidgetBarLayout {
+public final class WidgetBarLayout {
 
     private WidgetBarLayout() {
     }
 
-    static boolean dateHidden(SharedPreferences prefs, boolean portrait) {
-        return WidgetBarPlan.dateHidden(prefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false), portrait);
+    /**
+     * Whether the user hid the element ("hide" check box of the order screen; a creator setting, so it counts only
+     * in the user layout). The drawer's button stays VISIBLE at no width, since the auto-hide bar tells by it whether
+     * the bar is shown, and the order of the bar ties the elements to it.
+     */
+    static boolean hidden(SharedPreferences prefs, BarOrder.Element element) {
+        return prefs != null && prefs.getBoolean(Keys.USER_LAYOUT, false)
+                && CreatorPrefs.of(prefs).getBoolean(BarOrderLayout.hideKey(element), false);
+    }
+
+    static boolean drawerHidden(SharedPreferences prefs) {
+        return hidden(prefs, BarOrder.Element.DRAWER);
+    }
+
+    static boolean musicHidden(SharedPreferences prefs) {
+        return hidden(prefs, BarOrder.Element.MUSIC);
+    }
+
+    static boolean dateHidden(SharedPreferences prefs) {
+        return hidden(prefs, BarOrder.Element.DATE);
     }
 
     static boolean weatherHidden(SharedPreferences prefs) {
-        return prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false);
+        return hidden(prefs, BarOrder.Element.WEATHER);
     }
 
     /**
-     * "Hide the app drawer button" (round 29, E2 of round 28; a creator setting): the button takes no room and no tap,
-     * and its room is shared by BarShares. It stays VISIBLE at no width, since the auto-hide bar tells by it whether the
-     * bar is shown, and the order of the bar ties the elements to it.
+     * The width the user gave an element in this orientation (BarWidthsView); its usual width where nothing usable is
+     * stored, and in the stock layout, where the creator's settings do not apply.
      */
-    static boolean drawerHidden(SharedPreferences prefs) {
-        return prefs != null && prefs.getBoolean(Keys.USER_LAYOUT, false)
-                && CreatorPrefs.of(prefs).getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false);
-    }
-
-    /** "Hide the music widget" (round 29, E3 of round 28): the widget bar shows no music widget, its room shared. */
-    static boolean musicHidden(SharedPreferences prefs) {
-        return prefs != null && prefs.getBoolean(Keys.USER_LAYOUT, false) && prefs.getBoolean(Keys.WIDGET_BAR, false)
-                && CreatorPrefs.of(prefs).getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
-    }
-
-    /** The elements' shares by the one rule (BarShares), with what is hidden now. */
-    static BarShares.Result barShares(SharedPreferences prefs, boolean portrait) {
-        int[] icons = appIcons(prefs, portrait);
-        boolean noApps = appsHidden(prefs);
-        float apps = WidgetBarPlan.appsShare(portrait, noApps, fitApps(prefs), icons[0], icons[1]);
-        return BarShares.of(portrait, drawerHidden(prefs), noApps, apps, musicHidden(prefs), dateHidden(prefs, portrait),
-                weatherHidden(prefs));
-    }
-
-    /**
-     * How much wider than usual the apps list is with the drawer button or the music widget hidden (BarShares), for the
-     * number of icons it has room for (BarCapacity); 1 otherwise. Counted at the list's usual width, not fitted: the
-     * room is what decides the fitting.
-     */
-    static float appsWidthFactor(SharedPreferences prefs, boolean portrait) {
-        if (!(drawerHidden(prefs) || musicHidden(prefs)) || appsHidden(prefs)) {
-            return 1f;
+    public static float storedWidth(SharedPreferences prefs, BarOrder.Element element, boolean portrait) {
+        float usual = BarShares.usual(element, portrait);
+        if (prefs == null || !prefs.getBoolean(Keys.USER_LAYOUT, false)) {
+            return usual;
         }
-        float usual = WidgetBarPlan.usualApps(portrait);
-        BarShares.Result r = BarShares.of(portrait, drawerHidden(prefs), false, usual, musicHidden(prefs),
-                dateHidden(prefs, portrait), weatherHidden(prefs));
-        return usual > 0f ? Math.max(1f, r.share(BarShares.Element.APPS) / usual) : 1f;
+        try {
+            float stored = prefs.getFloat(BarShares.widthKey(element, portrait), usual);
+            return stored > 0f ? stored : usual;
+        } catch (ClassCastException e) {
+            return usual;
+        }
     }
 
-    /** The drawer button out of the way: no width, no tap (see drawerHidden). */
+    /**
+     * The elements' widths now: the user's, none for a hidden element, and the apps list's room that it does not need
+     * (fitted to its icons) added to the music widget's.
+     */
+    static BarShares.Result barShares(SharedPreferences prefs, boolean portrait) {
+        BarOrder.Element[] elements = BarOrder.Element.values();
+        float[] widths = new float[elements.length];
+        boolean[] hidden = new boolean[elements.length];
+        for (BarOrder.Element e : elements) {
+            widths[e.ordinal()] = storedWidth(prefs, e, portrait);
+            hidden[e.ordinal()] = hidden(prefs, e);
+        }
+        int apps = BarOrder.Element.APPS.ordinal();
+        if (!hidden[apps] && fitApps(prefs)) {
+            int[] icons = appIcons(prefs, portrait);
+            float fitted = WidgetBarPlan.appsShare(widths[apps], false, true, icons[0], icons[1]);
+            widths[BarOrder.Element.MUSIC.ordinal()] += widths[apps] - fitted;
+            widths[apps] = fitted;
+        }
+        return BarShares.of(widths, hidden);
+    }
+
+    /** The drawer button out of the way: no width, no tap (see hidden). */
     private static void hideDrawer(ConstraintLayout root, ConstraintSet set) {
         View drawer = root.findViewById(R.id.rl_allapps);
         if (drawer == null) {
@@ -92,108 +108,9 @@ final class WidgetBarLayout {
         set.constrainWidth(R.id.rl_allapps, 0);
     }
 
-    /**
-     * The bar without the widgets (custom_layout_one_user) with "Hide the app drawer button": the apps list gets the
-     * button's room as well.
-     */
-    static void applyPlain(View bar, SharedPreferences prefs) {
-        if (!drawerHidden(prefs) || !(bar instanceof ConstraintLayout)) {
-            return;
-        }
-        ConstraintLayout root = (ConstraintLayout) bar;
-        View drawer = root.findViewById(R.id.rl_allapps);
-        View apps = root.findViewById(R.id.recycler_view);
-        if (drawer == null || apps == null
-                || !(drawer.getLayoutParams() instanceof ConstraintLayout.LayoutParams)
-                || !(apps.getLayoutParams() instanceof ConstraintLayout.LayoutParams)) {
-            return;
-        }
-        float total = ((ConstraintLayout.LayoutParams) drawer.getLayoutParams()).matchConstraintPercentWidth
-                + ((ConstraintLayout.LayoutParams) apps.getLayoutParams()).matchConstraintPercentWidth;
-        ConstraintSet set = new ConstraintSet();
-        set.clone(root);
-        hideDrawer(root, set);
-        set.constrainPercentWidth(R.id.recycler_view, Math.min(1f, total));
-        set.applyTo(root);
-    }
-
-    /**
-     * The widget bar with the drawer button or the music widget hidden: every element's width by the one rule
-     * (BarShares), the hidden ones out of the way.
-     */
-    private static boolean applyShared(ConstraintLayout root, LayoutInflater inflater, SharedPreferences prefs,
-                                       boolean portrait) {
-        boolean noDate = dateHidden(prefs, portrait);
-        boolean noWeather = weatherHidden(prefs);
-        boolean noApps = appsHidden(prefs);
-        boolean noMusic = musicHidden(prefs);
-        BarShares.Result r = barShares(prefs, portrait);
-        View date = root.findViewById(R.id.bar_widget_date);
-        View weather = root.findViewById(R.id.bar_widget_weather);
-        View apps = root.findViewById(R.id.recycler_view);
-        ViewGroup music = root.findViewById(R.id.rl_music_two);
-        if (noDate && date != null) {
-            date.setVisibility(View.GONE);
-        }
-        if (noWeather && weather != null) {
-            weather.setVisibility(View.GONE);
-        }
-        if (noApps && apps != null) {
-            apps.setVisibility(View.GONE);
-        }
-        if (music != null) {
-            if (noMusic) {
-                music.setVisibility(View.GONE);
-            } else {
-                if (buttonsBeside(prefs, portrait)) {
-                    music.removeAllViews();
-                    inflater.inflate(R.layout.music_bar_content_wide, music, true);
-                }
-                View cover = music.findViewById(R.id.iv_album_bg_two);
-                if (prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false) && cover != null) {
-                    cover.setVisibility(View.GONE);
-                }
-            }
-        }
-        ConstraintSet set = new ConstraintSet();
-        set.clone(root);
-        if (r.shown(BarShares.Element.DRAWER)) {
-            set.constrainPercentWidth(R.id.rl_allapps, r.share(BarShares.Element.DRAWER));
-        } else {
-            hideDrawer(root, set);
-        }
-        if (!noApps && apps != null) {
-            set.constrainPercentWidth(R.id.recycler_view, r.share(BarShares.Element.APPS));
-        }
-        if (!noMusic && music != null) {
-            set.constrainPercentWidth(R.id.rl_music_two, r.share(BarShares.Element.MUSIC));
-        }
-        if (date != null && r.shown(BarShares.Element.DATE)) {
-            set.constrainPercentWidth(R.id.bar_widget_date, r.share(BarShares.Element.DATE));
-        }
-        if (weather != null && r.shown(BarShares.Element.WEATHER)) {
-            set.constrainPercentWidth(R.id.bar_widget_weather, r.share(BarShares.Element.WEATHER));
-        }
-        if (portrait) {
-            // As high as at their usual width ("H,"), so the bar and the icons keep their height
-            if (!noApps && apps != null) {
-                set.setDimensionRatio(R.id.recycler_view, "H," + WidgetBarPlan.keptRatio(
-                        WidgetBarPlan.APPS_RATIO_PORT, WidgetBarPlan.usualApps(true), r.share(BarShares.Element.APPS)));
-            }
-            if (weather != null && r.shown(BarShares.Element.WEATHER)) {
-                set.setDimensionRatio(R.id.bar_widget_weather, "H," + WidgetBarPlan.keptRatio(
-                        WidgetBarPlan.WEATHER_RATIO_PORT, WidgetBarPlan.usualWeather(true),
-                        r.share(BarShares.Element.WEATHER)));
-            }
-        }
-        set.applyTo(root);
-        return true;
-    }
-
-    /** "Hide the apps": the bar shows no apps list (WidgetBarPlan.appsHidden: only in the user layout's widget bar). */
+    /** "Hide the apps": the bar shows no apps list (only in the user layout). */
     static boolean appsHidden(SharedPreferences prefs) {
-        return prefs != null && WidgetBarPlan.appsHidden(prefs.getBoolean(Keys.USER_LAYOUT, false),
-                prefs.getBoolean(Keys.WIDGET_BAR, false), prefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
+        return hidden(prefs, BarOrder.Element.APPS);
     }
 
     /**
@@ -221,16 +138,9 @@ final class WidgetBarLayout {
     /** The apps list's icons now: {shown, room}, as the launcher counts them (BarCapacity, BarIconCount). */
     static int[] appIcons(SharedPreferences prefs, boolean portrait) {
         int room = BarCapacity.bottomCapacity(prefs,
-                portrait ? Configuration.ORIENTATION_PORTRAIT : Configuration.ORIENTATION_LANDSCAPE, true, true);
+                portrait ? Configuration.ORIENTATION_PORTRAIT : Configuration.ORIENTATION_LANDSCAPE, true);
         int shown = BarIconCount.shown(BarCapacity.chosen(prefs, true, portrait), room);
         return new int[] {shown, room};
-    }
-
-    /** The widths of the bar's elements with these settings, for the page's bar and for the window. */
-    static WidgetBarPlan.Shares shares(SharedPreferences prefs, boolean portrait) {
-        int[] icons = appIcons(prefs, portrait);
-        float apps = WidgetBarPlan.appsShare(portrait, appsHidden(prefs), fitApps(prefs), icons[0], icons[1]);
-        return WidgetBarPlan.shares(portrait, dateHidden(prefs, portrait), weatherHidden(prefs), apps);
     }
 
     static boolean buttonsBeside(SharedPreferences prefs, boolean portrait) {
@@ -277,82 +187,77 @@ final class WidgetBarLayout {
                 buttonsBeside(prefs, portrait));
     }
 
-    /** @return whether the bar was changed (some widget or the cover is hidden, or the apps list fitted) */
+    /**
+     * The bar with the user's settings: the hidden elements out of the way, every other one at the width the user gave
+     * it (and, in portrait, as high as its width at the usual share says), the music widget in its wide variant where
+     * the buttons go beside the text.
+     *
+     * @return whether the bar was changed
+     */
     static boolean apply(View bar, LayoutInflater inflater, SharedPreferences prefs, boolean portrait) {
-        if ((drawerHidden(prefs) || musicHidden(prefs)) && bar instanceof ConstraintLayout) {
-            // The drawer button or the music widget hidden: the one rule for every element (BarShares)
-            return applyShared((ConstraintLayout) bar, inflater, prefs, portrait);
-        }
-        boolean noDate = dateHidden(prefs, portrait);
-        boolean noWeather = weatherHidden(prefs);
-        boolean noCover = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
-        WidgetBarPlan.Shares shares = shares(prefs, portrait);
-        if (!(WidgetBarPlan.wide(noDate, noWeather, noCover) || shares.appsChanged)
-                || !(bar instanceof ConstraintLayout)) {
+        if (!(bar instanceof ConstraintLayout)) {
             return false;
         }
         ConstraintLayout root = (ConstraintLayout) bar;
+        BarShares.Result r = barShares(prefs, portrait);
         View date = root.findViewById(R.id.bar_widget_date);
         View weather = root.findViewById(R.id.bar_widget_weather);
+        View apps = root.findViewById(R.id.recycler_view);
         ViewGroup music = root.findViewById(R.id.rl_music_two);
-        if (music == null) {
-            return false;
-        }
-        if (noDate && date != null) {
+        if (!r.shown(BarOrder.Element.DATE) && date != null) {
             date.setVisibility(View.GONE);
         }
-        if (noWeather && weather != null) {
+        if (!r.shown(BarOrder.Element.WEATHER) && weather != null) {
             weather.setVisibility(View.GONE);
         }
-        View apps = root.findViewById(R.id.recycler_view);
-        boolean noApps = appsHidden(prefs);
-        if (noApps && apps != null) {
+        if (!r.shown(BarOrder.Element.APPS) && apps != null) {
             apps.setVisibility(View.GONE);
         }
-
-        // With the buttons beside the text the wide variant of the music widget replaces the
-        // usual one. Otherwise the usual layout stays and has the whole width the widget has.
-        if (buttonsBeside(prefs, portrait)) {
-            music.removeAllViews();
-            inflater.inflate(R.layout.music_bar_content_wide, music, true);
+        if (music != null) {
+            if (!r.shown(BarOrder.Element.MUSIC)) {
+                music.setVisibility(View.GONE);
+            } else {
+                // With the buttons beside the text the wide variant of the music widget replaces the usual one
+                if (buttonsBeside(prefs, portrait)) {
+                    music.removeAllViews();
+                    inflater.inflate(R.layout.music_bar_content_wide, music, true);
+                }
+                View cover = music.findViewById(R.id.iv_album_bg_two);
+                if (prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false) && cover != null) {
+                    cover.setVisibility(View.GONE);
+                }
+            }
         }
-        // The cover is gone in either layout. The width of the music widget does not change: the
-        // cover is no widget of the bar, its room goes to the text and the buttons inside it.
-        View cover = music.findViewById(R.id.iv_album_bg_two);
-        if (noCover && cover != null) {
-            cover.setVisibility(View.GONE);
-        }
-        if (!WidgetBarPlan.widensMusic(noDate, noWeather) && !shares.appsChanged) {
-            return true;
-        }
-
-        // The music widget gets the room of the widgets that are hidden, and the apps list's room goes to the
-        // widgets. Where they lie, and what they are tied to, is the order of the bar's elements (BarOrderLayout,
-        // after this).
         ConstraintSet set = new ConstraintSet();
         set.clone(root);
-        set.constrainPercentWidth(R.id.rl_music_two, shares.music);
-        if (shares.appsChanged) {
-            if (!noApps) {
-                set.constrainPercentWidth(R.id.recycler_view, shares.apps);
+        if (r.shown(BarOrder.Element.DRAWER)) {
+            set.constrainPercentWidth(R.id.rl_allapps, r.share(BarOrder.Element.DRAWER));
+        } else {
+            hideDrawer(root, set);
+        }
+        if (apps != null && r.shown(BarOrder.Element.APPS)) {
+            set.constrainPercentWidth(R.id.recycler_view, r.share(BarOrder.Element.APPS));
+        }
+        if (music != null && r.shown(BarOrder.Element.MUSIC)) {
+            set.constrainPercentWidth(R.id.rl_music_two, r.share(BarOrder.Element.MUSIC));
+        }
+        if (date != null && r.shown(BarOrder.Element.DATE)) {
+            set.constrainPercentWidth(R.id.bar_widget_date, r.share(BarOrder.Element.DATE));
+        }
+        if (weather != null && r.shown(BarOrder.Element.WEATHER)) {
+            set.constrainPercentWidth(R.id.bar_widget_weather, r.share(BarOrder.Element.WEATHER));
+        }
+        if (portrait) {
+            // As high as at their usual width ("H,"), so the bar and the icons keep their height
+            if (apps != null && r.shown(BarOrder.Element.APPS)) {
+                set.setDimensionRatio(R.id.recycler_view, "H," + WidgetBarPlan.keptRatio(
+                        WidgetBarPlan.APPS_RATIO_PORT, BarShares.usual(BarOrder.Element.APPS, true),
+                        r.share(BarOrder.Element.APPS)));
             }
-            if (date != null && !noDate) {
-                set.constrainPercentWidth(R.id.bar_widget_date, shares.date);
-            }
-            if (weather != null && !noWeather) {
-                set.constrainPercentWidth(R.id.bar_widget_weather, shares.weather);
-            }
-            if (portrait) {
-                // The list and the weather are as high as their own width says ("H,"): the height of their usual
-                // width, so the bar and the icons keep their height (HorizontalBarDimensions reads the ratio)
-                if (!noApps) {
-                    set.setDimensionRatio(R.id.recycler_view, "H," + WidgetBarPlan.keptRatio(
-                            WidgetBarPlan.APPS_RATIO_PORT, WidgetBarPlan.usualApps(true), shares.apps));
-                }
-                if (weather != null && !noWeather) {
-                    set.setDimensionRatio(R.id.bar_widget_weather, "H," + WidgetBarPlan.keptRatio(
-                            WidgetBarPlan.WEATHER_RATIO_PORT, WidgetBarPlan.usualWeather(true), shares.weather));
-                }
+            if (weather != null && r.shown(BarOrder.Element.WEATHER)) {
+                set.setDimensionRatio(R.id.bar_widget_weather, "H," + WidgetBarPlan.keptRatio(
+                        WidgetBarPlan.WEATHER_RATIO_PORT, BarShares.usual(BarOrder.Element.WEATHER, true),
+                        r.share(BarOrder.Element.WEATHER)));
             }
         }
         set.applyTo(root);

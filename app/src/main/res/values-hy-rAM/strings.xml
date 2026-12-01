@@ -384,7 +384,6 @@
     <string name="bar_element_date">Ամսաթիվ</string>
     <string name="bar_element_weather">Եղանակ</string>
     <string name="widget_configuration_unavailable">Վիջեթի կարգավորումները չհաջողվեց բացել, ուստի այն չավելացվեց։</string>
-    <string name="widget_bar">Վիջեթների հորիզոնական գոտի</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Պարզ երկինք</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus․ հաջողվեց, հաշվետվությունը չհաջողվեց պահպանել</string>
     <string name="canbus_library_toast_failed_no_report">Canbus․ ձախողվեց, հաշվետվությունը չհաջողվեց պահպանել</string>
     <string name="logcat_stop_button">Կանգնեցնել logcat-ը</string>
-    <string name="widget_bar_no_date">Թաքցնել ամսաթիվը</string>
-    <string name="widget_bar_no_weather">Թաքցնել եղանակը</string>
-    <string name="widget_bar_hidden_on">Նրա տեղը զբաղեցնում է երաժշտության վիջեթը</string>
-    <string name="horizontal_bar_no_drawer">Թաքցնել հավելվածների ցանկի կոճակը</string>
-    <string name="horizontal_bar_no_drawer_on">Մյուս տարրերը զբաղեցնում են դրա տեղը, վերև սահեցնելը բացում է ցանկը</string>
-    <string name="widget_bar_no_music">Թաքցնել երաժշտության վիջեթը</string>
-    <string name="widget_bar_no_music_on">Մյուս տարրերը զբաղեցնում են դրա տեղը</string>
     <string name="horizontal_bar_turned_off">Հորիզոնական գոտում ոչինչ չմնաց․ այն անջատված է</string>
-    <string name="widget_bar_no_apps">Թաքցնել հավելվածները</string>
-    <string name="widget_bar_no_apps_on">Վահանակը հավելվածներ չի ցույցադրում, նրանց տեղը տրվում է վիջեթներին</string>
-    <string name="widget_bar_no_apps_off">Վահանակը ցույցադրում է հավելվածները</string>
     <string name="widget_bar_fit_apps">Հարմարեցնել հավելվածները իրենց պատկերակներին</string>
     <string name="widget_bar_fit_apps_on">Հավելվածները զբաղեցնում են միայն իրենց պատկերակների տեղը, մնացածը տրվում է վիջեթներին</string>
     <string name="widget_bar_fit_apps_off">Հավելվածները պահպանում են իրենց սովորական լայնությունը</string>

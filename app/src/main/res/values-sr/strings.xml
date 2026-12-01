@@ -384,7 +384,6 @@
     <string name="bar_element_date">Датум</string>
     <string name="bar_element_weather">Време</string>
     <string name="widget_configuration_unavailable">Подешавања виџета нису могла да се отворе, па није додат.</string>
-    <string name="widget_bar">Хоризонтална трака виџета</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Ведро</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: успех, извештај није могао бити сачуван</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: неуспех, извештај није могао бити сачуван</string>
     <string name="logcat_stop_button">Заустави logcat</string>
-    <string name="widget_bar_no_date">Сакриј датум</string>
-    <string name="widget_bar_no_weather">Сакриј време</string>
-    <string name="widget_bar_hidden_on">Његово место заузима музички виџет</string>
-    <string name="horizontal_bar_no_drawer">Сакриј дугме фиоке апликација</string>
-    <string name="horizontal_bar_no_drawer_on">Његово место заузимају остали елементи; превлачење нагоре отвара фиоку</string>
-    <string name="widget_bar_no_music">Сакриј музички виџет</string>
-    <string name="widget_bar_no_music_on">Његово место заузимају остали елементи</string>
     <string name="horizontal_bar_turned_off">На хоризонталној траци ништа није остало: искључена је</string>
-    <string name="widget_bar_no_apps">Сакриј апликације</string>
-    <string name="widget_bar_no_apps_on">Трака не приказује апликације; њихов простор иде виџетима</string>
-    <string name="widget_bar_no_apps_off">Трака приказује апликације</string>
     <string name="widget_bar_fit_apps">Прилагоди апликације њиховим иконама</string>
     <string name="widget_bar_fit_apps_on">Апликације заузимају само простор својих икона; остатак иде виџетима</string>
     <string name="widget_bar_fit_apps_off">Апликације задржавају уобичајену ширину</string>

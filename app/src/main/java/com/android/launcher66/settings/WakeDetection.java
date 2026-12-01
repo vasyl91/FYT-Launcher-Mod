@@ -393,7 +393,7 @@ public final class WakeDetection implements WakeSignals.Listener {
                     frontBefore, () -> wakeGen == wakeGeneration), WakeAutostartPlan.FIRST_MS);
         }
 
-        boolean widgetBar = prefs.getBoolean(Keys.WIDGET_BAR, false);
+        boolean widgetBar = prefs.getBoolean(Keys.USER_LAYOUT, false);
         // The weather is asked for only when the bar shows it (LauncherWeather checks the same
         // rule again, and creates no manager otherwise)
         boolean weatherShown = !prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false);

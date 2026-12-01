@@ -384,7 +384,6 @@
     <string name="bar_element_date">Data</string>
     <string name="bar_element_weather">Temps</string>
     <string name="widget_configuration_unavailable">No s\'han pogut obrir els paràmetres del widget, així que no s\'ha afegit.</string>
-    <string name="widget_bar">Barra horitzontal de widgets</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Cel serè</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: correcte, no s’ha pogut desar l’informe</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: error, no s’ha pogut desar l’informe</string>
     <string name="logcat_stop_button">Atura logcat</string>
-    <string name="widget_bar_no_date">Amaga la data</string>
-    <string name="widget_bar_no_weather">Amaga el temps</string>
-    <string name="widget_bar_hidden_on">El giny de música ocupa el seu lloc</string>
-    <string name="horizontal_bar_no_drawer">Amaga el botó del calaix d’aplicacions</string>
-    <string name="horizontal_bar_no_drawer_on">Els altres elements n’ocupen el lloc; lliscar amunt obre el calaix</string>
-    <string name="widget_bar_no_music">Amaga el giny de música</string>
-    <string name="widget_bar_no_music_on">Els altres elements n’ocupen el lloc</string>
     <string name="horizontal_bar_turned_off">No queda res a la barra horitzontal: s’ha desactivat</string>
-    <string name="widget_bar_no_apps">Amaga les aplicacions</string>
-    <string name="widget_bar_no_apps_on">La barra no mostra aplicacions; el seu espai és per als ginys</string>
-    <string name="widget_bar_no_apps_off">La barra mostra les aplicacions</string>
     <string name="widget_bar_fit_apps">Ajusta les aplicacions a les seves icones</string>
     <string name="widget_bar_fit_apps_on">Les aplicacions només ocupen l\'espai de les seves icones; la resta és per als ginys</string>
     <string name="widget_bar_fit_apps_off">Les aplicacions mantenen la seva amplada habitual</string>

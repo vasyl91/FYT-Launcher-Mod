@@ -87,45 +87,45 @@ public class PreferenceScreensTest {
     }
 
     @Test
-    public void theBarsAreThreeSectionsWithADividerBetweenThem() {
+    public void theBarsAreTwoSectionsWithADividerBetweenThem() {
         PreferenceCategory bars = inflate(R.xml.creator_preferences).findPreference("bars_category");
         assertNotNull(bars);
         StringBuilder sections = new StringBuilder();
+        int verticalBar = -1;
         for (int i = 0; i < bars.getPreferenceCount(); i++) {
             androidx.preference.Preference row = bars.getPreference(i);
             if (isDivider(row)) {
                 sections.append('|');
             } else if ("horizontal_bar_top".equals(row.getKey())) {
                 sections.append('H');
-            } else if ("widget_bar".equals(row.getKey())) {
-                sections.append('W');
             } else if ("left_bar".equals(row.getKey())) {
                 sections.append('V');
+                verticalBar = i;
             }
         }
-        assertEquals("H|W|V", sections.toString());
-        int widgetBar = -1;
-        int verticalBar = -1;
-        for (int i = 0; i < bars.getPreferenceCount(); i++) {
-            if ("widget_bar".equals(bars.getPreference(i).getKey())) widgetBar = i;
-            if ("left_bar".equals(bars.getPreference(i).getKey())) verticalBar = i;
-        }
-        assertTrue("a divider directly above the widget bar", isDivider(bars.getPreference(widgetBar - 1)));
-        assertTrue("a divider directly above the vertical bar", isDivider(bars.getPreference(widgetBar - 1)));
+        assertEquals("H|V", sections.toString());
+        assertTrue("a divider directly above the vertical bar", isDivider(bars.getPreference(verticalBar - 1)));
     }
 
     @Test
-    public void theAppsListRowsStandWithTheWidgetBarsHiddenWidgets() {
+    public void theWidgetBarsRowsStandUnderTheBarsColours() {
         PreferenceCategory bars = inflate(R.xml.creator_preferences).findPreference("bars_category");
         java.util.List<String> keys = new java.util.ArrayList<>();
         for (int i = 0; i < bars.getPreferenceCount(); i++) {
             keys.add(bars.getPreference(i).getKey());
         }
-        int weather = keys.indexOf("widget_bar_no_weather");
-        assertEquals("widget_bar_no_apps", keys.get(weather + 1));
-        assertEquals("widget_bar_fit_apps", keys.get(weather + 2));
-        assertEquals(true, keys.indexOf("widget_bar") < weather);
-        assertEquals(true, weather + 2 < keys.indexOf("left_bar"));
+        // The widget bar is the user layout's bar: no switch of its own, and the hiding of its elements is on the order's
+        // screen, so none of those rows is here
+        assertEquals(false, keys.contains("widget_bar"));
+        assertEquals(false, keys.contains("widget_bar_no_apps"));
+        assertEquals(false, keys.contains("widget_bar_no_date"));
+        assertEquals(false, keys.contains("widget_bar_no_weather"));
+        assertEquals(false, keys.contains("widget_bar_no_music"));
+        assertEquals(false, keys.contains("horizontal_bar_no_drawer"));
+        int tint = keys.indexOf("choose_bar_tint");
+        assertEquals("widget_bar_no_cover", keys.get(tint + 1));
+        assertEquals("widget_bar_fit_apps", keys.get(tint + 2));
+        assertEquals(true, keys.indexOf("widget_bar_large_text") < keys.indexOf("left_bar"));
     }
 
     @Test

@@ -213,12 +213,11 @@ public final class Keys {
     // The horizontal and vertical bars were the bottom bar and the left bar: the stored values of their
     // preferences are those former names (users' data), only the names in the code changed.
     public static final String VERTICAL_BAR = "left_bar";
-    public static final String WIDGET_BAR = "widget_bar";
     /** The album cover is not shown in the widget bar and the title, artist and buttons take its room. */
     public static final String WIDGET_BAR_NO_COVER = "widget_bar_no_cover";
-    /** The date is not shown in the widget bar and the music widget takes its room (landscape only). */
+    /** The date is not shown in the widget bar (the check box of the order screen, BarOrderFragment). */
     public static final String WIDGET_BAR_NO_DATE = "widget_bar_no_date";
-    /** The weather is not shown in the widget bar and the music widget takes its room. */
+    /** The weather is not shown in the widget bar (the check box of the order screen). */
     public static final String WIDGET_BAR_NO_WEATHER = "widget_bar_no_weather";
     /** The widget bar shows no apps list, its room to the widgets; only with the widget bar (WidgetBarPlan). */
     public static final String WIDGET_BAR_NO_APPS = "widget_bar_no_apps";
@@ -294,9 +293,9 @@ public final class Keys {
     public static final String VERTICAL_BAR_EVERY_PAGE = "vertical_bar_every_page";
     /** "Display horizontal bar" (a creator setting, true by default): off, the user layout has no horizontal bar. */
     public static final String DISPLAY_HORIZONTAL_BAR = "display_horizontal_bar";
-    /** "Hide the app drawer button" (a creator setting, off by default; WidgetBarLayout.drawerHidden). */
+    /** The app drawer button is not shown (the check box of the order screen; WidgetBarLayout.hidden). */
     public static final String HORIZONTAL_BAR_NO_DRAWER = "horizontal_bar_no_drawer";
-    /** "Hide the music widget" of the widget bar (a creator setting, off by default; WidgetBarLayout.musicHidden). */
+    /** The music widget is not shown in the widget bar (the check box of the order screen). */
     public static final String WIDGET_BAR_NO_MUSIC = "widget_bar_no_music";
     public static final String HORIZONTAL_BAR_EVERY_PAGE = "bottom_bar_every_page";
     /** The box of the first page last measured, "WIDTHxHEIGHT", per orientation (HorizontalBarDimensions). */

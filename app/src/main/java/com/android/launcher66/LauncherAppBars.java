@@ -226,9 +226,9 @@ final class LauncherAppBars {
      * the bar showed before, or fewer where the user chose fewer (BarIconCount). Pure, so it can be asked
      * before anything is measured.
      */
-    int bottomCapacity(boolean currentUserLayout, boolean currentWidgetBar) {
+    int bottomCapacity(boolean currentUserLayout) {
         int room = BarCapacity.bottomCapacity(mLauncher.mPrefs, mLauncher.orientation,
-                currentUserLayout, currentWidgetBar);
+                currentUserLayout);
         boolean portrait = mLauncher.orientation == Configuration.ORIENTATION_PORTRAIT;
         int chosen = currentUserLayout ? BarCapacity.chosen(mLauncher.mPrefs, true, portrait) : BarIconCount.UNSET;
         return BarIconCount.shown(chosen, room);
@@ -391,8 +391,7 @@ final class LauncherAppBars {
         mLastPostResumeAppDataRefreshMs = SystemClock.uptimeMillis();
         mPostResumeRefreshInFlight = true;
         mLauncher.bg.execute(() -> {
-            int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false),
-                    mLauncher.mPrefs.getBoolean(Keys.WIDGET_BAR, false));
+            int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false));
             List<AppMultiple> data = ensureBottomRows(BarRows.bottom(), capacity);
             List<LeftAppMultiple> left = BarRows.left(BarCapacity.LEFT_MEMORY);
             mLauncher.runOnUiThread(() -> {
@@ -1011,12 +1010,12 @@ final class LauncherAppBars {
         }
         final Context appContext = mLauncher.getApplicationContext();
         final boolean currentUserLayout = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
-        final boolean currentWidgetBar = mLauncher.mPrefs.getBoolean(Keys.WIDGET_BAR, false);
+        final boolean currentWidgetBar = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         final boolean currentVerticalBar = mLauncher.mPrefs.getBoolean(Keys.VERTICAL_BAR, false);
         final int currentOrientation = mLauncher.orientation;
         // On the main thread, before the thread starts: both read the preferences and the screen
         // size the way the bars will when they are built.
-        final int currentBottomCapacity = bottomCapacity(currentUserLayout, currentWidgetBar);
+        final int currentBottomCapacity = bottomCapacity(currentUserLayout);
         final int currentLeftCapacity = leftCapacity();
         Thread prefetch = new Thread(() -> {
             List<AppMultiple> bottomRows = null;
@@ -1504,11 +1503,11 @@ final class LauncherAppBars {
         Log.d(Launcher.TAG, "initializeAppList");
 
         mLauncher.userLayout = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
-        mLauncher.widgetBar = mLauncher.mPrefs.getBoolean(Keys.WIDGET_BAR, false);
+        mLauncher.widgetBar = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
 
         // Worked out once for this rebuild: the rows to add, the visible slots, the regression
         // guard and the signatures all go by the same number.
-        final int capacity = bottomCapacity(mLauncher.userLayout, mLauncher.widgetBar);
+        final int capacity = bottomCapacity(mLauncher.userLayout);
         List<AppMultiple> appData = ensureBottomRows(queryBottomAppRows(), capacity);
         migrateMissingSyuSettingsRow(appData);
 
@@ -1644,9 +1643,9 @@ final class LauncherAppBars {
 
     public void refreshCycle(List<AppMultiple> data) {
         mLauncher.userLayout = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
-        mLauncher.widgetBar = mLauncher.mPrefs.getBoolean(Keys.WIDGET_BAR, false);
+        mLauncher.widgetBar = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
 
-        final int capacity = bottomCapacity(mLauncher.userLayout, mLauncher.widgetBar);
+        final int capacity = bottomCapacity(mLauncher.userLayout);
         data = ensureBottomRows(data, capacity);
         long sourceSignature = calculateAppRowsSignature(data, mLauncher.userLayout,
                 mLauncher.widgetBar, capacity);
@@ -2373,8 +2372,7 @@ final class LauncherAppBars {
             }
             Log.d(Launcher.TAG, "Bar icons loaded off the main thread: " + batch.size()
                     + " (" + missing + " not found) in " + (SystemClock.uptimeMillis() - start) + " ms");
-            int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false),
-                    mLauncher.mPrefs.getBoolean(Keys.WIDGET_BAR, false));
+            int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false));
             List<AppMultiple> data = ensureBottomRows(BarRows.bottom(), capacity);
             List<LeftAppMultiple> left = BarRows.left(BarCapacity.LEFT_MEMORY);
             mLauncher.runOnUiThread(() -> {

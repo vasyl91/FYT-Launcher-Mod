@@ -146,11 +146,11 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                     == android.content.res.Configuration.ORIENTATION_PORTRAIT;
             boolean oneLine = WidgetBarLayout.lineText(prefs).oneLine();
             boolean coverHidden = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
-            // The cover and the space behind it are sized from the widget's usual width, the one it
-            // has with the date and the weather shown, so they do not move when those are hidden.
-            // Its share with the apps list's room too, when the list is fitted to its icons (WidgetBarPlan)
-            int baseW = MusicWidgetPlan.usualWidth(w, WidgetBarPlan.baseShare(portraitBar),
-                    WidgetBarLayout.shares(prefs, portraitBar).music);
+            // The cover and the space behind it are sized from the width the user gave the widget, so they do not
+            // move when the apps list is fitted to its icons and gives its room to it (WidgetBarLayout.barShares)
+            int baseW = MusicWidgetPlan.usualWidth(w,
+                    WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portraitBar),
+                    WidgetBarLayout.barShares(prefs, portraitBar).share(BarOrder.Element.MUSIC));
             if (buttons instanceof FlexboxLayout) {
                 // The wide layout (WidgetBarLayout): the buttons are a block beside the text.
                 plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, largeText, oneLine,

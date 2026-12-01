@@ -36,12 +36,12 @@ class BarOrderTest {
         List<BarOrder.Element> order = Arrays.asList(WEATHER, DATE, MUSIC, APPS, DRAWER);
         assertEquals(Arrays.asList(WEATHER, DATE, MUSIC, APPS, DRAWER),
                 BarOrder.shown(order, true, false, false, false, false));
-        assertEquals(Arrays.asList(WEATHER, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, true, true, false, false),
-                "the date hidden, in portrait too");
-        assertEquals(Arrays.asList(WEATHER, DATE, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, true, false,
-                false, false), "portrait has the date");
-        assertEquals(Arrays.asList(DATE, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, false, false, true, false));
-        assertEquals(Arrays.asList(WEATHER, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, false, true, false, false));
+        assertEquals(Arrays.asList(WEATHER, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, true, false, false, false),
+                "the date hidden");
+        assertEquals(Arrays.asList(DATE, MUSIC, APPS, DRAWER), BarOrder.shown(order, true, false, true, false, false),
+                "the weather hidden");
+        assertEquals(Arrays.asList(WEATHER, DATE, APPS, DRAWER), BarOrder.shown(order, true, false, false, false, true),
+                "the music hidden");
         assertEquals(Arrays.asList(APPS, DRAWER), BarOrder.shown(order, false, false, false, false, false),
                 "without the widget bar");
     }
@@ -53,7 +53,7 @@ class BarOrderTest {
         List<BarOrder.Element> reordered = Arrays.asList(WEATHER, MUSIC, APPS, DRAWER);
         assertEquals(Arrays.asList(WEATHER, MUSIC, APPS, DATE, DRAWER), BarOrder.merge(full, reordered));
         // Nothing moved: nothing changes
-        assertEquals(full, BarOrder.merge(full, BarOrder.shown(full, true, false, true, false, false)));
+        assertEquals(full, BarOrder.merge(full, BarOrder.shown(full, true, true, false, false, false)));
     }
 
     @Test
@@ -88,11 +88,9 @@ class BarOrderTest {
     void theHiddenAppsListIsNotShownAndOnlyWithTheWidgetBar() {
         // "Hide the apps": the elements without the list, in their order; the drawer button stays
         assertEquals(Arrays.asList(DRAWER, MUSIC, DATE, WEATHER), BarOrder.shown(BarOrder.DEFAULT, true, false,
-                false, false, true));
-        assertEquals(Arrays.asList(DRAWER, MUSIC, DATE, WEATHER), BarOrder.shown(BarOrder.DEFAULT, true, true,
-                false, false, true));
+                false, true, false));
         // Without the widget bar the list is always there
-        assertEquals(Arrays.asList(DRAWER, APPS), BarOrder.shown(BarOrder.DEFAULT, false, false, false, false, true));
+        assertEquals(Arrays.asList(DRAWER, APPS), BarOrder.shown(BarOrder.DEFAULT, false, false, false, true, false));
         // The order dialog moves what it shows; the hidden list keeps its place
         assertEquals(Arrays.asList(WEATHER, APPS, MUSIC, DATE, DRAWER),
                 BarOrder.merge(BarOrder.DEFAULT, Arrays.asList(WEATHER, MUSIC, DATE, DRAWER)));

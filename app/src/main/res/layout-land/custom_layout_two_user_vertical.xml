@@ -86,7 +86,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintHeight_percent="0.1638"
-        app:layout_constraintWidth_percent="0.28"
+        app:layout_constraintWidth_percent="0.3005"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintRight_toRightOf="@id/bar_widget_date"

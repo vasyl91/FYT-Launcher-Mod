@@ -260,7 +260,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             return;
         }
         // Without its apps list the horizontal bar has no icons to count (WidgetBarPlan.appsHidden)
-        boolean horizontal = true; // bindBarIcons NEEDS REVISION
+        boolean horizontal = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
+                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
         boolean vertical = sharedPrefs.getBoolean(Keys.VERTICAL_BAR, false);
         bindBarIcons(horizontalIconsSlider, horizontalIconsTitle, true, horizontal);
         bindBarIcons(verticalIconsSlider, verticalIconsTitle, false, vertical);
@@ -1008,16 +1009,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 updateVerticalBarWidthRows();
                 helpers.setBarSettingsChanged(true);
                 break;
-            case Keys.HORIZONTAL_BAR_NO_DRAWER:
-            case Keys.WIDGET_BAR_NO_MUSIC:
             case Keys.WIDGET_BAR_NO_COVER:
-            case Keys.WIDGET_BAR_NO_DATE:
-            case Keys.WIDGET_BAR_NO_WEATHER:
-            case Keys.WIDGET_BAR_NO_APPS:
             case Keys.WIDGET_BAR_FIT_APPS:
-                // The layout row below appears (or goes) at once with the first hidden widget; with the apps
-                // hidden, their fitting and their number of icons go too
-                turnOffEmptyBar();
                 updateWidgetBarRows();
                 // After the widget bar's rows: a bar that was just turned off hides them all
                 updateHorizontalBarRows();
@@ -1596,34 +1589,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
      * of the widget bar is hidden; on, each comes back as it was. Without the bar the swipe up is the way to the drawer
      * (DrawerAccess): its row is on and cannot be turned off, and says why.
      */
-    /**
-     * A bar with every part hidden (its drawer button too) is no bar: "Display horizontal bar" is turned off and a toast
-     * says so (the owner's rule for E3 of round 28, BarShares.empty).
-     */
-    private void turnOffEmptyBar() {
-        if (!sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)
-                || !sharedPrefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false)
-                || !sharedPrefs.getBoolean(Keys.WIDGET_BAR, false)) {
-            return;   // the bar is off already, or its button or its apps list (without widgets) is there
-        }
-        boolean portrait = getResources().getConfiguration().orientation
-                == android.content.res.Configuration.ORIENTATION_PORTRAIT;
-        boolean empty = com.android.launcher66.BarShares.empty(portrait, true,
-                WidgetBarPlan.appsHidden(true, true, sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false)),
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false),
-                WidgetBarPlan.dateHidden(sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false), portrait),
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
-        if (!empty) {
-            return;
-        }
-        sharedPrefs.edit().putBoolean(Keys.DISPLAY_HORIZONTAL_BAR, false).apply();
-        Preference display = findPreference(Keys.DISPLAY_HORIZONTAL_BAR);
-        if (display instanceof TwoStatePreference) {
-            ((TwoStatePreference) display).setChecked(false);
-        }
-        Toast.makeText(requireContext().getApplicationContext(), R.string.horizontal_bar_turned_off,
-                Toast.LENGTH_LONG).show();
-    }
 
     private void updateHorizontalBarRows() {
         boolean shown = sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true);
@@ -1650,7 +1615,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             if (swipeUpSummaryOn == null) {
                 swipeUpSummaryOn = row.getSummaryOn();
             }
-            if (DrawerAccess.swipeUpRequired(shown, false)) {
+            if (DrawerAccess.swipeUpRequired(shown, sharedPrefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false))) {
                 row.setChecked(true);
                 row.setEnabled(false);
                 row.setSummaryOn(R.string.swipe_up_app_drawer_required);

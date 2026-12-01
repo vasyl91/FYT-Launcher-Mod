@@ -384,7 +384,6 @@
     <string name="bar_element_date">Data</string>
     <string name="bar_element_weather">Orai</string>
     <string name="widget_configuration_unavailable">Nepavyko atidaryti valdiklio nustatymų, todėl jis nepridėtas.</string>
-    <string name="widget_bar">Valdiklių horizontalioji juosta</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Giedras dangus</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: pavyko, ataskaitos išsaugoti nepavyko</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: nepavyko, ataskaitos išsaugoti nepavyko</string>
     <string name="logcat_stop_button">Sustabdyti logcat</string>
-    <string name="widget_bar_no_date">Slėpti datą</string>
-    <string name="widget_bar_no_weather">Slėpti orus</string>
-    <string name="widget_bar_hidden_on">Jo vietą užima muzikos valdiklis</string>
-    <string name="horizontal_bar_no_drawer">Slėpti programų stalčiaus mygtuką</string>
-    <string name="horizontal_bar_no_drawer_on">Jo vietą užima kiti elementai; perbraukus aukštyn atsidaro stalčius</string>
-    <string name="widget_bar_no_music">Slėpti muzikos valdiklį</string>
-    <string name="widget_bar_no_music_on">Jo vietą užima kiti elementai</string>
     <string name="horizontal_bar_turned_off">Horizontaliojoje juostoje nieko neliko: ji išjungta</string>
-    <string name="widget_bar_no_apps">Slėpti programas</string>
-    <string name="widget_bar_no_apps_on">Juosta nerodo programų; jų vieta atitenka valdikliams</string>
-    <string name="widget_bar_no_apps_off">Juosta rodo programas</string>
     <string name="widget_bar_fit_apps">Pritaikyti programas prie jų piktogramų</string>
     <string name="widget_bar_fit_apps_on">Programos užima tik savo piktogramų vietą; likusi atitenka valdikliams</string>
     <string name="widget_bar_fit_apps_off">Programos išlaiko įprastą plotį</string>

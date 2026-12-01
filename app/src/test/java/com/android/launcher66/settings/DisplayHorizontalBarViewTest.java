@@ -44,25 +44,22 @@ public class DisplayHorizontalBarViewTest {
 
     @Test
     public void offHidesTheBarsRowsAndLocksTheSwipeUpOnAndOnBringsThemBack() {
-        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR, true).commit();
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
         TwoStatePreference display = screen.findPreference(Keys.DISPLAY_HORIZONTAL_BAR);
         assertNotNull(display);
         assertTrue("on by default", display.isChecked());
         Preference top = screen.findPreference(Keys.HORIZONTAL_BAR_TOP);
-        Preference widgetBar = screen.findPreference(Keys.WIDGET_BAR);
-        Preference noWeather = screen.findPreference(Keys.WIDGET_BAR_NO_WEATHER);
+        Preference noCover = screen.findPreference(Keys.WIDGET_BAR_NO_COVER);
         assertTrue(top.isVisible());
-        assertTrue(widgetBar.isVisible());
-        assertTrue("the widget bar is on: its rows are there", noWeather.isVisible());
+        assertTrue("the widget bar is the user layout's bar: its rows are there", noCover.isVisible());
 
         display.performClick();
         ShadowLooper.idleMainLooper();
         assertFalse(prefs().getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true));
         assertFalse(top.isVisible());
-        assertFalse(widgetBar.isVisible());
-        assertFalse(noWeather.isVisible());
+        assertFalse(noCover.isVisible());
         TwoStatePreference swipe = screen.findPreference(Keys.SWIPE_UP_APP_DRAWER);
         if (swipe != null) {
             assertTrue("the swipe up is the way to the drawer now", swipe.isChecked());
@@ -72,8 +69,7 @@ public class DisplayHorizontalBarViewTest {
         display.performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(top.isVisible());
-        assertTrue(widgetBar.isVisible());
-        assertTrue("back as it was", noWeather.isVisible());
+        assertTrue("back as it was", noCover.isVisible());
         if (swipe != null) {
             assertTrue(swipe.isEnabled());
         }

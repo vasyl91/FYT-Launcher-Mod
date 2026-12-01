@@ -384,7 +384,6 @@
     <string name="bar_element_date">Datum</string>
     <string name="bar_element_weather">Weer</string>
     <string name="widget_configuration_unavailable">De instellingen van de widget konden niet worden geopend, dus is hij niet toegevoegd.</string>
-    <string name="widget_bar">Horizontale widgetbalk</string>
 
     <string name="weather_not_available">N/A</string>
     <string name="clear_sky">Heldere lucht</string>
@@ -503,17 +502,7 @@
     <string name="canbus_library_toast_success_no_report">Canbus: gelukt, het rapport kon niet worden opgeslagen</string>
     <string name="canbus_library_toast_failed_no_report">Canbus: mislukt, het rapport kon niet worden opgeslagen</string>
     <string name="logcat_stop_button">Logcat stoppen</string>
-    <string name="widget_bar_no_date">Datum verbergen</string>
-    <string name="widget_bar_no_weather">Weer verbergen</string>
-    <string name="widget_bar_hidden_on">De muziekwidget neemt zijn plaats in</string>
-    <string name="horizontal_bar_no_drawer">Knop van de app-lade verbergen</string>
-    <string name="horizontal_bar_no_drawer_on">De andere elementen nemen zijn plaats in; omhoog vegen opent de lade</string>
-    <string name="widget_bar_no_music">Muziekwidget verbergen</string>
-    <string name="widget_bar_no_music_on">De andere elementen nemen zijn plaats in</string>
     <string name="horizontal_bar_turned_off">Er staat niets meer op de horizontale balk: hij is uitgeschakeld</string>
-    <string name="widget_bar_no_apps">Apps verbergen</string>
-    <string name="widget_bar_no_apps_on">De balk toont geen apps; hun ruimte gaat naar de widgets</string>
-    <string name="widget_bar_no_apps_off">De balk toont de apps</string>
     <string name="widget_bar_fit_apps">Apps aanpassen aan hun pictogrammen</string>
     <string name="widget_bar_fit_apps_on">De apps nemen alleen de ruimte van hun pictogrammen in; de rest gaat naar de widgets</string>
     <string name="widget_bar_fit_apps_off">De apps houden hun gewone breedte</string>
