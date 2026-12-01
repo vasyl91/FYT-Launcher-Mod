@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Valdikliai lieka laisvuose langeliuose</string>
     <string name="widget_overlap_off_title">Pritaikyti valdiklius prie tinklelio?</string>
     <string name="widget_overlap_off_message">Kai kurie valdikliai gali netilpti tinklelyje. Valdikliai, kurių nepavyks išdėstyti, bus pašalinti iš pagrindinio ekrano.</string>
+    <string name="bar_order_reset_title">Atkurti numatytąsias reikšmes?</string>
+    <string name="bar_order_reset_message">Šios padėties juostos elementų tvarka ir plotis bei paslėpti elementai bus grąžinti į numatytąsias reikšmes. Šio veiksmo atšaukti negalima.</string>
+    <string name="bar_order_reset_confirm">Atkurti</string>
 </resources>

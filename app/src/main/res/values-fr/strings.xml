@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Les widgets restent dans les cellules libres</string>
     <string name="widget_overlap_off_title">Aligner les widgets sur la grille ?</string>
     <string name="widget_overlap_off_message">Certains widgets risquent de ne pas tenir dans la grille. Les widgets qui ne peuvent pas être placés seront supprimés de l\'écran d\'accueil.</string>
+    <string name="bar_order_reset_title">Rétablir les paramètres par défaut ?</string>
+    <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis par défaut. Cette action est irréversible.</string>
+    <string name="bar_order_reset_confirm">Rétablir</string>
 </resources>

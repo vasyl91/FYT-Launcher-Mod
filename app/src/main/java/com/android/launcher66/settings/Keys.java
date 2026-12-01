@@ -327,6 +327,11 @@ public final class Keys {
     /** The order of the horizontal bar's elements, per orientation (BarOrder.format); absent = the default order. */
     public static final String HORIZONTAL_BAR_ORDER_PORT = "horizontal_bar_order_port";
     public static final String HORIZONTAL_BAR_ORDER_LAND = "horizontal_bar_order_land";
+    /**
+     * The date's "hide" option in portrait. The date is off by default in portrait only (BarShares.hiddenByDefault),
+     * so its option is stored apart for the two orientations: Keys.WIDGET_BAR_NO_DATE is the landscape one.
+     */
+    public static final String NO_DATE_PORT = "widget_bar_no_date_port";
     /** Keys for elements of the bar whose widths have been manually changed. */
     public static final String DRAWER_LAND_WIDTH = "drawer_land_width";
     public static final String DRAWER_PORT_WIDTH = "drawer_port_width";

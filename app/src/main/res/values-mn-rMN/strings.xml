@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Виджетүүд чөлөөтэй нүдэнд үлдэнэ</string>
     <string name="widget_overlap_off_title">Виджетийг торонд тохируулах уу?</string>
     <string name="widget_overlap_off_message">Зарим виджет торонд багтахгүй байж магадгүй. Байрлуулах боломжгүй виджетүүд нүүр дэлгэцээс хасагдана.</string>
+    <string name="bar_order_reset_title">Үндсэн тохиргоог сэргээх үү?</string>
+    <string name="bar_order_reset_message">Энэ чиглэл дэх самбарын элементүүдийн дараалал, өргөн болон нуусан элементүүдийг үндсэн тохиргоонд буцаана. Үүнийг буцаах боломжгүй.</string>
+    <string name="bar_order_reset_confirm">Сэргээх</string>
 </resources>

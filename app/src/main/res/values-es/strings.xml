@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Los widgets se quedan en celdas libres</string>
     <string name="widget_overlap_off_title">¿Ajustar los widgets a la cuadrícula?</string>
     <string name="widget_overlap_off_message">Es posible que algunos widgets no quepan en la cuadrícula. Los widgets que no se puedan colocar se quitarán de la pantalla de inicio.</string>
+    <string name="bar_order_reset_title">¿Restablecer valores predeterminados?</string>
+    <string name="bar_order_reset_message">El orden y el ancho de los elementos de la barra en esta orientación, así como los elementos ocultos, volverán a sus valores predeterminados. Esta acción no se puede deshacer.</string>
+    <string name="bar_order_reset_confirm">Restablecer</string>
 </resources>

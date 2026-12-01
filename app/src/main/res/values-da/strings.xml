@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgets holder sig til frie felter</string>
     <string name="widget_overlap_off_title">Tilpas widgets til gitteret?</string>
     <string name="widget_overlap_off_message">Nogle widgets passer muligvis ikke til gitteret. Widgets, der ikke kan placeres, fjernes fra startskærmen.</string>
+    <string name="bar_order_reset_title">Gendan standardindstillinger?</string>
+    <string name="bar_order_reset_message">Rækkefølgen og bredden af bjælkens elementer i denne retning samt de skjulte elementer gendannes til standardindstillingerne. Dette kan ikke fortrydes.</string>
+    <string name="bar_order_reset_confirm">Gendan</string>
 </resources>

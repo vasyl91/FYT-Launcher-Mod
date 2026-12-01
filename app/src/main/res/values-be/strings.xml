@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Віджэты застаюцца ў вольных ячэйках</string>
     <string name="widget_overlap_off_title">Падагнаць віджэты пад сетку?</string>
     <string name="widget_overlap_off_message">Некаторыя віджэты могуць не змясціцца ў сетцы. Віджэты, якія нельга размясціць, будуць выдалены з галоўнага экрана.</string>
+    <string name="bar_order_reset_title">Аднавіць налады па змаўчанні?</string>
+    <string name="bar_order_reset_message">Парадак і шырыня элементаў панэлі ў гэтай арыентацыі, а таксама схаваныя элементы будуць вернуты да значэнняў па змаўчанні. Гэта дзеянне нельга будзе скасаваць.</string>
+    <string name="bar_order_reset_confirm">Аднавіць</string>
 </resources>

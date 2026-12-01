@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">I widget restano nelle celle libere</string>
     <string name="widget_overlap_off_title">Adattare i widget alla griglia?</string>
     <string name="widget_overlap_off_message">Alcuni widget potrebbero non entrare nella griglia. I widget che non possono essere posizionati verranno rimossi dalla schermata Home.</string>
+    <string name="bar_order_reset_title">Ripristinare le impostazioni predefinite?</string>
+    <string name="bar_order_reset_message">L’ordine e la larghezza degli elementi della barra in questo orientamento, insieme agli elementi nascosti, verranno ripristinati ai valori predefiniti. Questa operazione non può essere annullata.</string>
+    <string name="bar_order_reset_confirm">Ripristina</string>
 </resources>

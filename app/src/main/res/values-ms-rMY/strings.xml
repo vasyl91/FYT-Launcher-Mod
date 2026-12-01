@@ -88,4 +88,7 @@
     <string name="openweather_key_title">Kunci API OpenWeather sendiri (pilihan)</string>
     <string name="openweather_key_summary">Kosong: kunci terbina dalam digunakan. Dengan kunci percuma anda sendiri daripada openweathermap.org, cuaca tidak bergantung pada kunci kongsi.</string>
     <string name="openweather_key_invalid">Itu bukan kunci OpenWeather (32 huruf dan digit).</string>
+    <string name="bar_order_reset_title">Pulihkan tetapan lalai?</string>
+    <string name="bar_order_reset_message">Susunan dan lebar elemen bar dalam orientasi ini, serta elemen tersembunyi, akan dikembalikan kepada tetapan lalai. Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="bar_order_reset_confirm">Pulihkan</string>
 </resources>

@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">위젯은 비어 있는 칸에만 놓입니다</string>
     <string name="widget_overlap_off_title">위젯을 격자에 맞출까요?</string>
     <string name="widget_overlap_off_message">일부 위젯은 격자에 맞지 않을 수 있습니다. 배치할 수 없는 위젯은 홈 화면에서 제거됩니다.</string>
+    <string name="bar_order_reset_title">기본값으로 복원할까요?</string>
+    <string name="bar_order_reset_message">이 방향에서 바의 요소 순서와 너비 및 숨겨진 요소가 기본값으로 복원됩니다. 이 작업은 취소할 수 없습니다.</string>
+    <string name="bar_order_reset_confirm">복원</string>
 </resources>

@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Віджети залишаються у вільних клітинках</string>
     <string name="widget_overlap_off_title">Підігнати віджети під сітку?</string>
     <string name="widget_overlap_off_message">Деякі віджети можуть не поміститися в сітці. Віджети, які неможливо розмістити, буде видалено з головного екрана.</string>
+    <string name="bar_order_reset_title">Відновити налаштування за замовчуванням?</string>
+    <string name="bar_order_reset_message">Порядок і ширина елементів панелі в цій орієнтації, а також приховані елементи, повернуться до налаштувань за замовчуванням. Цю дію не можна скасувати.</string>
+    <string name="bar_order_reset_confirm">Відновити</string>
 </resources>

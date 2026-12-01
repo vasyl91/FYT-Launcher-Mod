@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Վիջեթները մնում են ազատ վանդակներում</string>
     <string name="widget_overlap_off_title">Տեղավորե՞լ վիջեթները ցանցում</string>
     <string name="widget_overlap_off_message">ոմանք վիջեթներ կարող է չտեղավորվեն ցանցում։ Վիջեթները, որոնք հնարավոր չէ տեղադրել, կհեռացվեն գլխավոր էկրանից։</string>
+    <string name="bar_order_reset_title">Վերականգնե՞լ լռելյայն կարգավորումները:</string>
+    <string name="bar_order_reset_message">Այս դիրքում վահանակի տարրերի հերթականությունն ու լայնությունները, ինչպես նաև թաքնված տարրերը կվերականգնվեն լռելյայն արժեքներին։ Այս գործողությունը հնարավոր չէ չեղարկել։</string>
+    <string name="bar_order_reset_confirm">Վերականգնել</string>
 </resources>

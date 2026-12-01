@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">ویجت‌ها در خانه‌های آزاد می‌مانند</string>
     <string name="widget_overlap_off_title">ویجت‌ها با شبکه تنظیم شوند؟</string>
     <string name="widget_overlap_off_message">ممکن است برخی ویجت‌ها در شبکه جا نشوند. ویجت‌هایی که نتوان جایشان داد از صفحهٔ اصلی حذف می‌شوند.</string>
+    <string name="bar_order_reset_title">بازیابی پیش‌فرض‌ها؟</string>
+    <string name="bar_order_reset_message">ترتیب و عرض عناصر نوار در این جهت، و همچنین عناصر پنهان، به حالت پیش‌فرض بازگردانده می‌شوند. این کار قابل بازگشت نیست.</string>
+    <string name="bar_order_reset_confirm">بازیابی</string>
 </resources>

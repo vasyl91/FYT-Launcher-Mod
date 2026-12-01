@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">ធាតុក្រាហ្វិកនៅក្នុងក្រឡាទំនេរ</string>
     <string name="widget_overlap_off_title">តម្រឹមធាតុក្រាហ្វិកទៅក្រឡាចត្រង្គ?</string>
     <string name="widget_overlap_off_message">ធាតុក្រាហ្វិកខ្លះប្រហែលជាមិនសមនឹងក្រឡាចត្រង្គទេ។ ធាតុក្រាហ្វិកដែលមិនអាចដាក់បានត្រូវបានយកចេញពីអេក្រង់ដើម។</string>
+    <string name="bar_order_reset_title">ស្ដារតម្លៃលំនាំដើមឬ?</string>
+    <string name="bar_order_reset_message">លំដាប់ និងទទឹងរបស់ធាតុនៅលើរបារក្នុងទិសនេះ ព្រមទាំងធាតុដែលបានលាក់ នឹងត្រូវបានកំណត់ត្រឡប់ទៅតម្លៃលំនាំដើម។ មិនអាចត្រឡប់សកម្មភាពនេះវិញបានទេ។</string>
+    <string name="bar_order_reset_confirm">ស្ដារ</string>
 </resources>

@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgeter holder seg til ledige ruter</string>
     <string name="widget_overlap_off_title">Tilpasse widgeter til rutenettet?</string>
     <string name="widget_overlap_off_message">Noen widgeter passer kanskje ikke i rutenettet. Widgeter som ikke kan plasseres, fjernes fra startskjermen.</string>
+    <string name="bar_order_reset_title">Gjenopprett standardinnstillinger?</string>
+    <string name="bar_order_reset_message">Rekkefølgen og breddene på linjens elementer i denne retningen, samt de skjulte elementene, tilbakestilles til standardinnstillingene. Dette kan ikke angres.</string>
+    <string name="bar_order_reset_confirm">Gjenopprett</string>
 </resources>

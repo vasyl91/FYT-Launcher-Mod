@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">小工具保持在空閒格線內</string>
     <string name="widget_overlap_off_title">讓小工具配合格線？</string>
     <string name="widget_overlap_off_message">部分小工具可能無法放入格線。無法放置的小工具將從主畫面中移除。</string>
+    <string name="bar_order_reset_title">還原預設值？</string>
+    <string name="bar_order_reset_message">此螢幕方向下工具列元素的順序和寬度，以及隱藏的元素，都會還原為預設值。此操作無法復原。</string>
+    <string name="bar_order_reset_confirm">還原</string>
 </resources>

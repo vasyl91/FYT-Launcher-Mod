@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Legstukke hou by vrye selle</string>
     <string name="widget_overlap_off_title">Pas legstukke by die rooster?</string>
     <string name="widget_overlap_off_message">Sommige legstukke pas dalk nie by die rooster nie. Legstukke wat nie geplaas kan word nie, sal van die tuisskerm verwyder word.</string>
+    <string name="bar_order_reset_title">Verstekwaardes herstel?</string>
+    <string name="bar_order_reset_message">Die volgorde en breedtes van die balk se elemente in hierdie oriëntasie, asook die versteekte elemente, sal na die verstekwaardes teruggestel word. Dit kan nie ongedaan gemaak word nie.</string>
+    <string name="bar_order_reset_confirm">Herstel</string>
 </resources>

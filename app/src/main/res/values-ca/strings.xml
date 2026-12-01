@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Els ginys es queden a les cel·les lliures</string>
     <string name="widget_overlap_off_title">Voleu ajustar els ginys a la quadrícula?</string>
     <string name="widget_overlap_off_message">Alguns ginys potser no cabran a la quadrícula. Els ginys que no es puguin col·locar se suprimiran de la pantalla d\'inici.</string>
+    <string name="bar_order_reset_title">Voleu restaurar els valors predeterminats?</string>
+    <string name="bar_order_reset_message">L’ordre i l’amplada dels elements de la barra en aquesta orientació, així com els elements ocults, es restabliran als valors predeterminats. Aquesta acció no es pot desfer.</string>
+    <string name="bar_order_reset_confirm">Restaura</string>
 </resources>

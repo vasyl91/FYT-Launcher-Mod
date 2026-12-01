@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">ວິດເຈັດຢູ່ໃນຊ່ອງວ່າງ</string>
     <string name="widget_overlap_off_title">ປັບວິດເຈັດໃຫ້ພໍດີກັບຕາຕະລາງບໍ?</string>
     <string name="widget_overlap_off_message">ວິດເຈັດບາງອັນອາດບໍ່ພໍດີກັບຕາຕະລາງ. ວິດເຈັດທີ່ວາງບໍ່ໄດ້ຈະຖືກລຶບອອກຈາກໜ້າຈໍຫຼັກ.</string>
+    <string name="bar_order_reset_title">ກູ້ຄືນຄ່າເລີ່ມຕົ້ນບໍ?</string>
+    <string name="bar_order_reset_message">ລຳດັບ ແລະ ຄວາມກວ້າງຂອງອົງປະກອບແຖບໃນທິດທາງນີ້ ລວມທັງອົງປະກອບທີ່ເຊື່ອງໄວ້ ຈະຖືກຕັ້ງຄ່າກັບເປັນຄ່າເລີ່ມຕົ້ນ. ບໍ່ສາມາດຍົກເລີກໄດ້.</string>
+    <string name="bar_order_reset_confirm">ກູ້ຄືນ</string>
 </resources>

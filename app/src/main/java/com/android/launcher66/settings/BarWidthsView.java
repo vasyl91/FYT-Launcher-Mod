@@ -25,17 +25,31 @@ import java.util.List;
  *
  * <p>At the right edge of every rectangle but the last there is a slider (colorAccent) that is dragged sideways. It is
  * the border between the element on its left and the one on its right: what one gains the other loses, and the border
- * of the next slider does not move. An element is narrowed down to 90% of its default width
- * ({@link #MIN_OF_DEFAULT}) and widened as far as its neighbour can give. The last element has no slider at its end:
+ * of the next slider does not move. An element is narrowed down to a share of its default width
+ * ({@link #minOfDefault}: 85% for the narrow elements, the app drawer button, the date and the weather; 70% for the
+ * wide ones, the apps and the music) and widened as far as its neighbour can give. The last element has no slider at its end:
  * its width changes with the slider before it. Every change of a width is reported at once
  * ({@link OnWidthChanged}), for both elements of a pair.
  */
 public class BarWidthsView extends View {
 
-    /** The narrowest an element gets, as a share of its default width. */
-    static final float MIN_OF_DEFAULT = 0.9f;
+    /** The narrowest a narrow element (the app drawer button, the date, the weather) gets, as a share of its default width. */
+    static final float MIN_OF_DEFAULT_NARROW = 0.85f;
+    /** The narrowest a wide element (the apps, the music) gets, as a share of its default width. */
+    static final float MIN_OF_DEFAULT_WIDE = 0.7f;
     /** The height of the view as a share of the screen's shorter side. */
     private static final float HEIGHT_OF_SHORT_SIDE = 0.15f;
+
+    /** The narrowest an element gets, as a share of its default width. */
+    static float minOfDefault(BarOrder.Element element) {
+        switch (element) {
+            case APPS:
+            case MUSIC:
+                return MIN_OF_DEFAULT_WIDE;
+            default:
+                return MIN_OF_DEFAULT_NARROW;
+        }
+    }
 
     /** An element's width has been changed to {@code width} (a share of the bar's width). */
     interface OnWidthChanged {

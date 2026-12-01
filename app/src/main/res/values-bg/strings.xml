@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Джаджите остават в свободни клетки</string>
     <string name="widget_overlap_off_title">Нагласяване на джаджите към мрежата?</string>
     <string name="widget_overlap_off_message">Някои джаджи може да не се поберат в мрежата. Джаджите, които не могат да бъдат поставени, ще бъдат премахнати от началния екран.</string>
+    <string name="bar_order_reset_title">Възстановяване на настройките по подразбиране?</string>
+    <string name="bar_order_reset_message">Редът и ширината на елементите на лентата в тази ориентация, както и скритите елементи, ще бъдат върнати към настройките по подразбиране. Това действие не може да бъде отменено.</string>
+    <string name="bar_order_reset_confirm">Възстанови</string>
 </resources>

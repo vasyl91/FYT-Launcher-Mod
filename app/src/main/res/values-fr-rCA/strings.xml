@@ -95,4 +95,7 @@
     <string name="openweather_key_title">Clé API OpenWeather personnelle (facultatif)</string>
     <string name="openweather_key_summary">Vide : la clé intégrée est utilisée. Avec votre propre clé gratuite d\'openweathermap.org, la météo ne dépend pas de la clé partagée.</string>
     <string name="openweather_key_invalid">Ce n\'est pas une clé OpenWeather (32 lettres et chiffres).</string>
+    <string name="bar_order_reset_title">Rétablir les valeurs par défaut?</string>
+    <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis aux valeurs par défaut. Cette action est irréversible.</string>
+    <string name="bar_order_reset_confirm">Rétablir</string>
 </resources>

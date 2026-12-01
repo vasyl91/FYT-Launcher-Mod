@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Mananatili ang mga widget sa mga bakanteng cell</string>
     <string name="widget_overlap_off_title">I-fit ang mga widget sa grid?</string>
     <string name="widget_overlap_off_message">Maaaring hindi magkasya sa grid ang ilang widget. Aalisin sa home screen ang mga widget na hindi mailalagay.</string>
+    <string name="bar_order_reset_title">Ibalik sa mga default?</string>
+    <string name="bar_order_reset_message">Ibabalik sa mga default ang pagkakasunod-sunod at mga lapad ng mga elemento ng bar sa oryentasyong ito, pati na ang mga nakatagong elemento. Hindi na ito maa-undo.</string>
+    <string name="bar_order_reset_confirm">Ibalik</string>
 </resources>

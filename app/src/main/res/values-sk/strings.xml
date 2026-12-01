@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Widgety zostávajú vo voľných bunkách</string>
     <string name="widget_overlap_off_title">Prispôsobiť widgety mriežke?</string>
     <string name="widget_overlap_off_message">Niektoré widgety sa do mriežky nemusia zmestiť. Widgety, ktoré nemožno umiestniť, sa z domovskej obrazovky odstránia.</string>
+    <string name="bar_order_reset_title">Obnoviť predvolené nastavenia?</string>
+    <string name="bar_order_reset_message">Poradie a šírky prvkov panela v tejto orientácii, ako aj skryté prvky, sa obnovia na predvolené hodnoty. Túto akciu nemožno vrátiť späť.</string>
+    <string name="bar_order_reset_confirm">Obnoviť</string>
 </resources>

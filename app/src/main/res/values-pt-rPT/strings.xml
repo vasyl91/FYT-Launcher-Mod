@@ -201,4 +201,7 @@
     <string name="openweather_key_title">Chave própria da API OpenWeather (opcional)</string>
     <string name="openweather_key_summary">Vazio: é utilizada a chave incorporada. Com a sua própria chave gratuita do openweathermap.org, a meteorologia não depende da chave partilhada.</string>
     <string name="openweather_key_invalid">Isso não é uma chave do OpenWeather (32 letras e algarismos).</string>
+    <string name="bar_order_reset_title">Restaurar predefinições?</string>
+    <string name="bar_order_reset_message">A ordem e as larguras dos elementos da barra nesta orientação, bem como os elementos ocultos, serão repostas para os valores predefinidos. Esta ação não pode ser desfeita.</string>
+    <string name="bar_order_reset_confirm">Restaurar</string>
 </resources>

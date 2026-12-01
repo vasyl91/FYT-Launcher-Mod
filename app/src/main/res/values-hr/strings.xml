@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Widgeti ostaju u slobodnim ćelijama</string>
     <string name="widget_overlap_off_title">Prilagoditi widgete mreži?</string>
     <string name="widget_overlap_off_message">Neki se widgeti možda neće uklopiti u mrežu. Widgeti koji se ne mogu smjestiti bit će uklonjeni s početnog zaslona.</string>
+    <string name="bar_order_reset_title">Vratiti zadane postavke?</string>
+    <string name="bar_order_reset_message">Redoslijed i širine elemenata trake u ovoj orijentaciji, kao i skriveni elementi, vratit će se na zadane postavke. Ovu radnju nije moguće poništiti.</string>
+    <string name="bar_order_reset_confirm">Vrati</string>
 </resources>

@@ -669,4 +669,7 @@
     <string name="widget_overlap_off">تبقى الأدوات في الخلايا الحرة</string>
     <string name="widget_overlap_off_title">ملاءمة الأدوات مع الشبكة؟</string>
     <string name="widget_overlap_off_message">قد لا تناسب بعض الأدوات الشبكة. ستُزال الأدوات التي لا يمكن وضعها من الشاشة الرئيسية.</string>
+    <string name="bar_order_reset_title">استعادة الإعدادات الافتراضية؟</string>
+    <string name="bar_order_reset_message">ستُعاد إلى الإعدادات الافتراضية مواضع عناصر الشريط وعروضها في هذا الاتجاه، وكذلك العناصر المخفية. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="bar_order_reset_confirm">استعادة</string>
 </resources>

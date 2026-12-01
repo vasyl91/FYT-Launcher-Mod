@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">विजेट खाली खानों में ही रहते हैं</string>
     <string name="widget_overlap_off_title">विजेट को ग्रिड में बैठाएँ?</string>
     <string name="widget_overlap_off_message">कुछ विजेट ग्रिड में न आ पाएँ। जिन विजेट को रखा नहीं जा सकेगा, उन्हें होम स्क्रीन से हटा दिया जाएगा।</string>
+    <string name="bar_order_reset_title">डिफ़ॉल्ट सेटिंग बहाल करें?</string>
+    <string name="bar_order_reset_message">इस ओरिएंटेशन में बार के एलिमेंट का क्रम और चौड़ाई, साथ ही छिपे हुए एलिमेंट, डिफ़ॉल्ट पर वापस सेट हो जाएंगे। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="bar_order_reset_confirm">बहाल करें</string>
 </resources>

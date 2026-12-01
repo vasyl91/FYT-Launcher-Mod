@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Logrīki paliek brīvās šūnās</string>
     <string name="widget_overlap_off_title">Pielāgot logrīkus režģim?</string>
     <string name="widget_overlap_off_message">Daži logrīki var neiekļauties režģī. Logrīki, kurus nevar novietot, tiks noņemti no sākuma ekrāna.</string>
+    <string name="bar_order_reset_title">Atjaunot noklusējuma iestatījumus?</string>
+    <string name="bar_order_reset_message">Joslas elementu secība un platums šajā orientācijā, kā arī paslēptie elementi, tiks atjaunoti uz noklusējuma iestatījumiem. Šo darbību nevar atsaukt.</string>
+    <string name="bar_order_reset_confirm">Atjaunot</string>
 </resources>

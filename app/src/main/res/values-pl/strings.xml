@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Widżety pozostają w wolnych komórkach</string>
     <string name="widget_overlap_off_title">Dopasować widżety do siatki?</string>
     <string name="widget_overlap_off_message">Niektóre widżety mogą nie zmieścić się w siatce. Widżety, których nie da się umieścić, zostaną usunięte z ekranu głównego.</string>
+    <string name="bar_order_reset_title">Przywrócić ustawienia domyślne?</string>
+    <string name="bar_order_reset_message">Kolejność i szerokości elementów paska w tej orientacji oraz ukryte elementy zostaną przywrócone do ustawień domyślnych. Tej operacji nie można cofnąć.</string>
+    <string name="bar_order_reset_confirm">Przywróć</string>
 </resources>

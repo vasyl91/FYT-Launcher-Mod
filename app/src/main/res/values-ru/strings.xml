@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Виджеты остаются в свободных ячейках</string>
     <string name="widget_overlap_off_title">Подогнать виджеты под сетку?</string>
     <string name="widget_overlap_off_message">Некоторые виджеты могут не поместиться в сетку. Виджеты, которые нельзя разместить, будут удалены с главного экрана.</string>
+    <string name="bar_order_reset_title">Восстановить настройки по умолчанию?</string>
+    <string name="bar_order_reset_message">Порядок и ширина элементов панели в этой ориентации, а также скрытые элементы будут возвращены к настройкам по умолчанию. Это действие нельзя отменить.</string>
+    <string name="bar_order_reset_confirm">Восстановить</string>
 </resources>

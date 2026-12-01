@@ -88,4 +88,7 @@
     <string name="openweather_key_title">Own OpenWeather API key (optional)</string>
     <string name="openweather_key_summary">Empty: the built-in key is used. With your own free key from openweathermap.org the weather does not depend on the shared one.</string>
     <string name="openweather_key_invalid">That is not an OpenWeather key (32 letters and digits).</string>
+    <string name="bar_order_reset_title">Restore defaults?</string>
+    <string name="bar_order_reset_message">The order and widths of the bar\'s elements in this orientation, and the hidden elements, will be set back to the defaults. This cannot be undone.</string>
+    <string name="bar_order_reset_confirm">Restore</string>
 </resources>

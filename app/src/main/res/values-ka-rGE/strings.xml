@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">ვიჯეტები რჩება თავისუფალ უჯრედებში</string>
     <string name="widget_overlap_off_title">მოვარგოთ ვიჯეტები ბადეს?</string>
     <string name="widget_overlap_off_message">ზოგი ვიჯეტი შეიძლება ბადეში ვერ დაეტიოს. ვიჯეტები, რომლებიც ვერ განთავსდება, მთავარი ეკრანიდან წაიშლება.</string>
+    <string name="bar_order_reset_title">ნაგულისხმევი პარამეტრების აღდგენა?</string>
+    <string name="bar_order_reset_message">ამ ორიენტაციაში ზოლის ელემენტების მიმდევრობა და სიგანეები, ასევე დამალული ელემენტები, ნაგულისხმევ მნიშვნელობებს დაუბრუნდება. ამ მოქმედების გაუქმება შეუძლებელია.</string>
+    <string name="bar_order_reset_confirm">აღდგენა</string>
 </resources>

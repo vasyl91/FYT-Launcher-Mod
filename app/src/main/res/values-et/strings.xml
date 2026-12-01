@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Vidinad jäävad vabadesse lahtritesse</string>
     <string name="widget_overlap_off_title">Kas sobitada vidinad ruudustikuga?</string>
     <string name="widget_overlap_off_message">Mõned vidinad ei pruugi ruudustikku mahtuda. Vidinad, mida ei saa paigutada, eemaldatakse avakuvalt.</string>
+    <string name="bar_order_reset_title">Taasta vaikeväärtused?</string>
+    <string name="bar_order_reset_message">Riba elementide järjekord ja laiused selles paigutuses ning peidetud elemendid taastatakse vaikeväärtustele. Seda ei saa tagasi võtta.</string>
+    <string name="bar_order_reset_confirm">Taasta</string>
 </resources>

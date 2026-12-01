@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgets blijven in vrije cellen</string>
     <string name="widget_overlap_off_title">Widgets aan het raster aanpassen?</string>
     <string name="widget_overlap_off_message">Sommige widgets passen mogelijk niet in het raster. Widgets die niet geplaatst kunnen worden, worden van het startscherm verwijderd.</string>
+    <string name="bar_order_reset_title">Standaardwaarden herstellen?</string>
+    <string name="bar_order_reset_message">De volgorde en breedte van de elementen op de balk in deze stand, evenals de verborgen elementen, worden teruggezet naar de standaardwaarden. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="bar_order_reset_confirm">Herstellen</string>
 </resources>

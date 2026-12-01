@@ -34,41 +34,46 @@ public final class WidgetBarLayout {
      * in the user layout). The drawer's button stays VISIBLE at no width, since the auto-hide bar tells by it whether
      * the bar is shown, and the order of the bar ties the elements to it.
      */
-    static boolean hidden(SharedPreferences prefs, BarOrder.Element element) {
+    static boolean hidden(SharedPreferences prefs, BarOrder.Element element, boolean portrait) {
         return prefs != null && prefs.getBoolean(Keys.USER_LAYOUT, false)
-                && CreatorPrefs.of(prefs).getBoolean(BarOrderLayout.hideKey(element), false);
+                && CreatorPrefs.of(prefs).getBoolean(BarOrderLayout.hideKey(element, portrait),
+                BarShares.hiddenByDefault(element, portrait));
     }
 
+    // The orientation counts only for the date (off by default in portrait); the others' options are the same in both.
+
     static boolean drawerHidden(SharedPreferences prefs) {
-        return hidden(prefs, BarOrder.Element.DRAWER);
+        return hidden(prefs, BarOrder.Element.DRAWER, false);
     }
 
     static boolean musicHidden(SharedPreferences prefs) {
-        return hidden(prefs, BarOrder.Element.MUSIC);
+        return hidden(prefs, BarOrder.Element.MUSIC, false);
     }
 
-    static boolean dateHidden(SharedPreferences prefs) {
-        return hidden(prefs, BarOrder.Element.DATE);
+    static boolean dateHidden(SharedPreferences prefs, boolean portrait) {
+        return hidden(prefs, BarOrder.Element.DATE, portrait);
     }
 
     static boolean weatherHidden(SharedPreferences prefs) {
-        return hidden(prefs, BarOrder.Element.WEATHER);
+        return hidden(prefs, BarOrder.Element.WEATHER, false);
     }
 
     /**
-     * The width the user gave an element in this orientation (BarWidthsView); its usual width where nothing usable is
-     * stored, and in the stock layout, where the creator's settings do not apply.
+     * The width the user gave an element in this orientation (BarWidthsView); where nothing usable is stored its
+     * initial width (BarShares.initial: the usual one, the date's neighbours having its width in portrait while it is
+     * off), and in the stock layout, where the creator's settings do not apply, its usual width.
      */
     public static float storedWidth(SharedPreferences prefs, BarOrder.Element element, boolean portrait) {
         float usual = BarShares.usual(element, portrait);
         if (prefs == null || !prefs.getBoolean(Keys.USER_LAYOUT, false)) {
             return usual;
         }
+        float initial = BarShares.initial(element, portrait, dateHidden(prefs, portrait));
         try {
-            float stored = prefs.getFloat(BarShares.widthKey(element, portrait), usual);
-            return stored > 0f ? stored : usual;
+            float stored = prefs.getFloat(BarShares.widthKey(element, portrait), initial);
+            return stored > 0f ? stored : initial;
         } catch (ClassCastException e) {
-            return usual;
+            return initial;
         }
     }
 
@@ -82,7 +87,7 @@ public final class WidgetBarLayout {
         boolean[] hidden = new boolean[elements.length];
         for (BarOrder.Element e : elements) {
             widths[e.ordinal()] = storedWidth(prefs, e, portrait);
-            hidden[e.ordinal()] = hidden(prefs, e);
+            hidden[e.ordinal()] = hidden(prefs, e, portrait);
         }
         int apps = BarOrder.Element.APPS.ordinal();
         if (!hidden[apps] && fitApps(prefs)) {
@@ -110,7 +115,7 @@ public final class WidgetBarLayout {
 
     /** "Hide the apps": the bar shows no apps list (only in the user layout). */
     static boolean appsHidden(SharedPreferences prefs) {
-        return hidden(prefs, BarOrder.Element.APPS);
+        return hidden(prefs, BarOrder.Element.APPS, false);
     }
 
     /**

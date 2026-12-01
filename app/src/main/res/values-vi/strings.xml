@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">Widget nằm trong các ô trống</string>
     <string name="widget_overlap_off_title">Căn widget theo lưới?</string>
     <string name="widget_overlap_off_message">Một số widget có thể không vừa với lưới. Widget không thể đặt vào sẽ bị xóa khỏi màn hình chính.</string>
+    <string name="bar_order_reset_title">Khôi phục mặc định?</string>
+    <string name="bar_order_reset_message">Thứ tự và chiều rộng của các thành phần trên thanh trong hướng này, cùng với các thành phần bị ẩn, sẽ được đặt lại về mặc định. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="bar_order_reset_confirm">Khôi phục</string>
 </resources>

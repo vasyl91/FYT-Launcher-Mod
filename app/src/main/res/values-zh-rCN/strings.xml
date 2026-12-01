@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">小部件保持在空闲网格内</string>
     <string name="widget_overlap_off_title">让小部件适应网格？</string>
     <string name="widget_overlap_off_message">部分小部件可能无法放入网格。无法放置的小部件将从主屏幕中移除。</string>
+    <string name="bar_order_reset_title">恢复默认设置？</string>
+    <string name="bar_order_reset_message">此屏幕方向下工具栏元素的顺序和宽度，以及隐藏的元素，都将恢复为默认设置。此操作无法撤销。</string>
+    <string name="bar_order_reset_confirm">恢复</string>
 </resources>

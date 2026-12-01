@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Amawijethi ahlala emaseli akhululekile</string>
     <string name="widget_overlap_off_title">Lungisa amawijethi egridini?</string>
     <string name="widget_overlap_off_message">Amanye amawijethi angase angangeni egridini. Amawijethi angeke abekwe azosuswa esikrinini sasekhaya.</string>
+    <string name="bar_order_reset_title">Buyisela okumisiwe?</string>
+    <string name="bar_order_reset_message">Ukuhleleka nobubanzi bezinto zebha kule ndlela, kanye nezinto ezifihliwe, kuzobuyiselwa kokumisiwe. Lokhu ngeke kuhlehliswe.</string>
+    <string name="bar_order_reset_confirm">Buyisela</string>
 </resources>

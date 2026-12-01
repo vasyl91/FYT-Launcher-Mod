@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Wijeti hubaki katika seli huru</string>
     <string name="widget_overlap_off_title">Pangilia wijeti kwenye gridi?</string>
     <string name="widget_overlap_off_message">Baadhi ya wijeti huenda zisitoshee kwenye gridi. Wijeti zisizoweza kuwekwa zitaondolewa kwenye skrini ya kwanza.</string>
+    <string name="bar_order_reset_title">Rejesha mipangilio chaguomsingi?</string>
+    <string name="bar_order_reset_message">Mpangilio na upana wa vipengele vya upau katika mwelekeo huu, pamoja na vipengele vilivyofichwa, vitarejeshwa kwenye mipangilio chaguomsingi. Kitendo hiki hakiwezi kutenduliwa.</string>
+    <string name="bar_order_reset_confirm">Rejesha</string>
 </resources>

@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgetit pysyvät vapaissa ruuduissa</string>
     <string name="widget_overlap_off_title">Sovitetaanko widgetit ruudukkoon?</string>
     <string name="widget_overlap_off_message">Kaikki widgetit eivät välttämättä mahdu ruudukkoon. Widgetit, joita ei voi sijoittaa, poistetaan aloitusnäytöltä.</string>
+    <string name="bar_order_reset_title">Palautetaanko oletukset?</string>
+    <string name="bar_order_reset_message">Palkin osien järjestys ja leveydet tässä suunnassa sekä piilotetut osat palautetaan oletusarvoihin. Tätä toimintoa ei voi kumota.</string>
+    <string name="bar_order_reset_confirm">Palauta</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -55,7 +56,8 @@ import java.util.Map;
  * <p>Under the lists, above the buttons, the bar is drawn to scale ({@link BarWidthsView}): a rectangle for every element
  * that is on, in the order of the upper list, each in the colour of its row's marker; the bar follows the list at once.
  * The slider at the right edge of a rectangle (the last one has none) is the border between its element and the next
- * one: it changes both widths, neither below 90% of its default; every change is stored at once under the element's
+ * one: it changes both widths, neither below its minimum (85% of its default for the drawer, the date and the weather,
+ * 70% for the apps and the music, {@link BarWidthsView#minOfDefault}); every change is stored at once under the element's
  * width key of this orientation ({@link BarShares#widthKey}) and the widths are given back as they were stored. An element
  * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}); one turned on again
  * comes back with the width it had, the last elements narrowed if the bar has no room for it.
@@ -67,8 +69,9 @@ import java.util.Map;
  *
  * <p>There is no OK: the order of the upper list is stored whenever the screen is left, by Back, by Home, by a turn
  * of the screen ({@link #onPause}, {@link #onConfigurationChanged}), for the orientation the lists were loaded for
- * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Default" puts the old order back
- * in the upper list; it is stored with the rest. Back goes to "Bars". The bar is built again when the settings are
+ * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Default" asks first
+ * ({@link #confirmDefaults}); on a yes it puts the order, the widths and the "hide ..." options back to the defaults
+ * ({@link #resetToDefaults}). Back goes to "Bars". The bar is built again when the settings are
  * left (Helpers.setBarSettingsChanged).
  */
 public class BarOrderFragment extends Fragment {
@@ -89,6 +92,8 @@ public class BarOrderFragment extends Fragment {
     private List<BarOrder.Element> fullOrder = new ArrayList<>();
     /** The place an element had in the upper list when it was turned off in this visit. */
     private final Map<BarOrder.Element, Integer> memory = new HashMap<>();
+    /** The "Default" question while it is on the screen. */
+    private AlertDialog confirmDialog;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -141,13 +146,22 @@ public class BarOrderFragment extends Fragment {
 
         loadLists();
 
-        // "Default" sets the upper list back; it is stored when the screen is left
+        // "Default" asks first; on a yes everything of this orientation goes back to the defaults
         view.findViewById(R.id.bar_order_default)
-                .setOnClickListener(v -> active.setItems(defaultShown(), true));
+                .setOnClickListener(v -> confirmDefaults());
 
         if (!LauncherApplication.isFytDevice()) {
             SettingsSystemBars.pad(view);
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (confirmDialog != null) {
+            confirmDialog.dismiss();
+            confirmDialog = null;
+        }
+        super.onDestroyView();
     }
 
     /** The screen turned (a FYT unit keeps the screen): the new orientation's lists, moves not confirmed dropped. */
@@ -275,7 +289,7 @@ public class BarOrderFragment extends Fragment {
             float width = storedWidth(e, portrait);
             total += width;
             segments.add(new BarWidthsView.Segment(e, colorOf(e), getString(nameOf(e)), width,
-                    BarShares.usual(e, portrait) * BarWidthsView.MIN_OF_DEFAULT));
+                    BarShares.usual(e, portrait) * BarWidthsView.minOfDefault(e)));
         }
         float overflow = total - 1f;
         for (int i = segments.size() - 1; i >= 0 && overflow > 0.0001f; i--) {
@@ -299,7 +313,7 @@ public class BarOrderFragment extends Fragment {
         List<BarOrder.Element> off = new ArrayList<>();
         List<BarOrder.Element> on = new ArrayList<>();
         for (BarOrder.Element e : fullOrder) {
-            if (prefs.getBoolean(BarOrderLayout.hideKey(e), false)) {
+            if (isOff(e, portrait)) {
                 off.add(e);
             } else if (shown.contains(e)) {
                 on.add(e);
@@ -317,10 +331,17 @@ public class BarOrderFragment extends Fragment {
         divider.setVisibility(visibility);
     }
 
+    /** Whether an element is off: its "hide" option as stored, else as it is by default (the date in portrait). */
+    private boolean isOff(BarOrder.Element element, boolean portrait) {
+        return prefs.getBoolean(BarOrderLayout.hideKey(element, portrait),
+                BarShares.hiddenByDefault(element, portrait));
+    }
+
     /** The check box of an element was changed: its option is stored and it goes to the other list. */
     private void toggle(BarOrder.Element element, boolean on) {
-        prefs.edit().putBoolean(BarOrderLayout.hideKey(element), !on).apply();
+        String hideKey = BarOrderLayout.hideKey(element, portrait());
         if (on) {
+            prefs.edit().putBoolean(hideKey, false).apply();
             disabled.remove(element);
             active.insert(placeInActive(element), element);
         } else {
@@ -328,7 +349,9 @@ public class BarOrderFragment extends Fragment {
             if (index >= 0) {
                 memory.put(element, index);
             }
+            // before the option is stored: the neighbours' widths are worked out while the element is still on
             giveWidthToNeighbours(element);
+            prefs.edit().putBoolean(hideKey, true).apply();
             active.remove(element);
             disabled.insert(placeInDisabled(element), element);
         }
@@ -373,12 +396,13 @@ public class BarOrderFragment extends Fragment {
         if (!prefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)) {
             return;
         }
+        boolean portrait = portrait();
         boolean empty = BarShares.empty(
-                prefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false),
-                prefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false),
-                prefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false),
-                prefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false),
-                prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
+                isOff(BarOrder.Element.DRAWER, portrait),
+                isOff(BarOrder.Element.APPS, portrait),
+                isOff(BarOrder.Element.MUSIC, portrait),
+                isOff(BarOrder.Element.DATE, portrait),
+                isOff(BarOrder.Element.WEATHER, portrait));
         if (!empty) {
             return;
         }
@@ -389,16 +413,40 @@ public class BarOrderFragment extends Fragment {
 
     // ------------------------------------------------------------------ storing
 
-    /** The default order of the elements that are on now. */
-    private List<BarOrder.Element> defaultShown() {
-        List<BarOrder.Element> now = active.items();
-        List<BarOrder.Element> shown = new ArrayList<>();
-        for (BarOrder.Element e : BarOrder.DEFAULT) {
-            if (now.contains(e)) {
-                shown.add(e);
-            }
+    /** "Default" was pressed: nothing changes until the user says yes. */
+    private void confirmDefaults() {
+        if (confirmDialog != null && confirmDialog.isShowing()) {
+            return;
         }
-        return shown;
+        confirmDialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.bar_order_reset_title)
+                .setMessage(R.string.bar_order_reset_message)
+                .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> resetToDefaults())
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        confirmDialog.show();
+    }
+
+    /**
+     * The order, the widths and the "hide ..." options go back to the defaults: their keys are removed (nothing
+     * stored is the default: the date is off in portrait, every element is on otherwise) and both lists and the bar
+     * are loaded again from the preferences. The "hide ..." options are the same in both orientations, the date's
+     * excepted.
+     */
+    private void resetToDefaults() {
+        if (active == null || prefs == null || !isAdded()) {
+            return;
+        }
+        boolean portrait = portrait();
+        SharedPreferences.Editor edit = prefs.edit();
+        edit.remove(BarOrderLayout.key(portrait));
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            edit.remove(BarShares.widthKey(e, portrait));
+            edit.remove(BarOrderLayout.hideKey(e, portrait));
+        }
+        edit.apply();
+        helpers.setBarSettingsChanged(true);
+        loadLists();
     }
 
     /** The order of the upper list is stored for the orientation the lists were loaded for. */
@@ -406,16 +454,15 @@ public class BarOrderFragment extends Fragment {
         if (active == null || prefs == null) {
             return;
         }
-        save(loadedPortrait, active.items(), active.reset);
+        save(loadedPortrait, active.items());
     }
 
     /**
      * Stores the order of this orientation; nothing stored where it is the default order, and nothing at all (the bar
      * is not built again) where it is the order stored already.
      */
-    private void save(boolean portrait, List<BarOrder.Element> shown, boolean fromDefault) {
-        List<BarOrder.Element> base = fromDefault ? BarOrder.DEFAULT : BarOrderLayout.order(prefs, portrait);
-        List<BarOrder.Element> order = BarOrder.merge(base, shown);
+    private void save(boolean portrait, List<BarOrder.Element> shown) {
+        List<BarOrder.Element> order = BarOrder.merge(BarOrderLayout.order(prefs, portrait), shown);
         if (order.equals(BarOrderLayout.order(prefs, portrait))) {
             return;
         }
@@ -446,8 +493,6 @@ public class BarOrderFragment extends Fragment {
         private final boolean on;
         private final OnToggle onToggle;
         ItemTouchHelper dragger;
-        /** "Default" was pressed: the order is the default one with this list's moves. */
-        boolean reset;
         /** Called after every change of the list (the bar under the lists follows the upper one). */
         Runnable onChanged;
 
@@ -469,10 +514,9 @@ public class BarOrderFragment extends Fragment {
         }
 
         @SuppressLint("NotifyDataSetChanged")
-        void setItems(List<BarOrder.Element> order, boolean fromDefault) {
+        void setItems(List<BarOrder.Element> order) {
             items.clear();
             items.addAll(order);
-            reset = reset || fromDefault;
             notifyDataSetChanged();
             changed();
         }
@@ -483,10 +527,9 @@ public class BarOrderFragment extends Fragment {
             }
         }
 
-        /** A new list from what is stored (a turn of the screen): nothing of "Default" or of the moves is kept. */
+        /** A new list from what is stored (a turn of the screen, "Default"): no move is kept. */
         void reload(List<BarOrder.Element> order) {
-            reset = false;
-            setItems(order, false);
+            setItems(order);
         }
 
         void insert(int position, BarOrder.Element element) {

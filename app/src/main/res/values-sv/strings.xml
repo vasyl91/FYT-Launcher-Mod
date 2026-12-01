@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgets håller sig till lediga rutor</string>
     <string name="widget_overlap_off_title">Anpassa widgets till rutnätet?</string>
     <string name="widget_overlap_off_message">Vissa widgets kanske inte ryms i rutnätet. Widgets som inte kan placeras tas bort från startskärmen.</string>
+    <string name="bar_order_reset_title">Återställa standardinställningarna?</string>
+    <string name="bar_order_reset_message">Ordningen och bredden på fältets element i den här orienteringen, samt dolda element, återställs till standardinställningarna. Det går inte att ångra.</string>
+    <string name="bar_order_reset_confirm">Återställ</string>
 </resources>

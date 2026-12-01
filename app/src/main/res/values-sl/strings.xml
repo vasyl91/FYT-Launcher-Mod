@@ -665,4 +665,7 @@
     <string name="widget_overlap_off">Pripomočki ostanejo v prostih celicah</string>
     <string name="widget_overlap_off_title">Prilagodim pripomočke mreži?</string>
     <string name="widget_overlap_off_message">Nekateri pripomočki se morda ne bodo prilegali mreži. Pripomočki, ki jih ni mogoče postaviti, bodo odstranjeni z domačega zaslona.</string>
+    <string name="bar_order_reset_title">Obnovi privzete nastavitve?</string>
+    <string name="bar_order_reset_message">Vrstni red in širine elementov vrstice v tej usmeritvi ter skriti elementi bodo ponastavljeni na privzete vrednosti. Tega dejanja ni mogoče razveljaviti.</string>
+    <string name="bar_order_reset_confirm">Obnovi</string>
 </resources>

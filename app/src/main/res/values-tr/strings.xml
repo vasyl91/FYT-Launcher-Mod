@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widget\'lar boş hücrelerde kalır</string>
     <string name="widget_overlap_off_title">Widget\'lar ızgaraya uydurulsun mu?</string>
     <string name="widget_overlap_off_message">Bazı widget\'lar ızgaraya sığmayabilir. Yerleştirilemeyen widget\'lar ana ekrandan kaldırılır.</string>
+    <string name="bar_order_reset_title">Varsayılanlar geri yüklensin mi?</string>
+    <string name="bar_order_reset_message">Bu yöndeki çubuk öğelerinin sırası ve genişlikleri ile gizli öğeler varsayılan ayarlara döndürülecek. Bu işlem geri alınamaz.</string>
+    <string name="bar_order_reset_confirm">Geri yükle</string>
 </resources>

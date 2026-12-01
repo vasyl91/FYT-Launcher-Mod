@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">ምግብሮች በነጻ ህዋሶች ውስጥ ይቆያሉ</string>
     <string name="widget_overlap_off_title">ምግብሮችን ከፍርግርጉ ጋር ልታስማማ?</string>
     <string name="widget_overlap_off_message">አንዳንድ ምግብሮች ከፍርግርጉ ጋር ላይስማሙ ይችላሉ። ሊቀመጡ የማይችሉ ምግብሮች ከመነሻ ማያ ገጹ ይወገዳሉ።</string>
+    <string name="bar_order_reset_title">ነባሪ ቅንብሮችን ይመልሱ?</string>
+    <string name="bar_order_reset_message">በዚህ አቅጣጫ ያሉት የአሞሌው ክፍሎች ቅደም ተከተልና ስፋት፣ እንዲሁም የተደበቁ ክፍሎች፣ ወደ ነባሪ ቅንብራቸው ይመለሳሉ። ይህን መቀልበስ አይቻልም።</string>
+    <string name="bar_order_reset_confirm">መልስ</string>
 </resources>

@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">วิดเจ็ตอยู่ในช่องที่ว่าง</string>
     <string name="widget_overlap_off_title">จัดวิดเจ็ตให้พอดีกับตารางหรือไม่</string>
     <string name="widget_overlap_off_message">วิดเจ็ตบางรายการอาจไม่พอดีกับตาราง วิดเจ็ตที่วางไม่ได้จะถูกลบออกจากหน้าจอหลัก</string>
+    <string name="bar_order_reset_title">คืนค่าเริ่มต้นหรือไม่</string>
+    <string name="bar_order_reset_message">ลำดับและความกว้างขององค์ประกอบในแถบสำหรับการวางแนวนี้ รวมถึงองค์ประกอบที่ซ่อนอยู่ จะถูกคืนค่าเป็นค่าเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
+    <string name="bar_order_reset_confirm">คืนค่า</string>
 </resources>

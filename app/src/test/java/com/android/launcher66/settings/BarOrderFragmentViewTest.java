@@ -33,9 +33,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The row "Order of the bar's elements" and its screen (the owner, 2026-11-20; a screen of its own instead of a dialog
- * since 2026-11-30): the row names the elements in their order, the screen lists those the settings leave, a move is stored
- * for this orientation as the screen is left (Back), and "Default" puts the old order back (nothing stored).
+ * The row "Order of the bar's elements" and its screen: the row names the elements in their order, the screen 
+ * lists those the settings leave, a move is stored for this orientation as the screen is left (Back), 
+ * and "Default" puts the old order back (nothing stored).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
@@ -71,6 +71,11 @@ public class BarOrderFragmentViewTest {
     private static void back(SettingsActivity activity) {
         activity.getOnBackPressedDispatcher().onBackPressed();
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static BarOrderFragment.Adapter lower(Fragment screen) {
+        RecyclerView list = screen.requireView().findViewById(R.id.bar_order_disabled_list);
+        return (BarOrderFragment.Adapter) list.getAdapter();
     }
 
     private static void click(Fragment screen, int id) {
@@ -129,7 +134,7 @@ public class BarOrderFragmentViewTest {
 
     @Test
     public void oneRowOpensTheListOfTheOrientationTheScreenIsInAlsoAfterATurn() {
-        // The owner, 2026-11-20: one row, the list of the orientation the screen is in now
+        // One row, the list of the orientation the screen is in now
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, false).putBoolean(Keys.WIDGET_BAR_NO_DATE, false)
@@ -152,8 +157,11 @@ public class BarOrderFragmentViewTest {
         SettingsActivity turned = controller.get();
         Fragment portrait = current(turned);
         assertTrue("the screen is open again", portrait instanceof BarOrderFragment);
-        assertEquals("portrait: the five too, the date is in the portrait bar since 2026-11-30", 5,
-                upper(portrait).getItemCount());
+        // The date is off by default in portrait: in the lower list, nothing stored for it
+        assertEquals("portrait: four, the date is off by default", 4, upper(portrait).getItemCount());
+        assertFalse(upper(portrait).items().contains(BarOrder.Element.DATE));
+        assertEquals(Arrays.asList(BarOrder.Element.DATE), lower(portrait).items());
+        assertFalse(prefs.contains(Keys.NO_DATE_PORT));
 
         // Leaving the screen stores the portrait order only
         upper(portrait).move(0, 3);

@@ -116,4 +116,7 @@
     <string name="openweather_key_title">Clave propia de la API de OpenWeather (opcional)</string>
     <string name="openweather_key_summary">Vacío: se usa la clave integrada. Con tu propia clave gratuita de openweathermap.org, el clima no depende de la compartida.</string>
     <string name="openweather_key_invalid">Eso no es una clave de OpenWeather (32 letras y números).</string>
+    <string name="bar_order_reset_title">¿Restablecer valores predeterminados?</string>
+    <string name="bar_order_reset_message">El orden y el ancho de los elementos de la barra en esta orientación, así como los elementos ocultos, volverán a sus valores predeterminados. Esta acción no se puede deshacer.</string>
+    <string name="bar_order_reset_confirm">Restablecer</string>
 </resources>

@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Widgeturile rămân în celule libere</string>
     <string name="widget_overlap_off_title">Potriviți widgeturile în grilă?</string>
     <string name="widget_overlap_off_message">Este posibil ca unele widgeturi să nu încapă în grilă. Widgeturile care nu pot fi plasate vor fi eliminate de pe ecranul principal.</string>
+    <string name="bar_order_reset_title">Restabiliți valorile implicite?</string>
+    <string name="bar_order_reset_message">Ordinea și lățimile elementelor barei în această orientare, precum și elementele ascunse, vor fi readuse la valorile implicite. Această acțiune nu poate fi anulată.</string>
+    <string name="bar_order_reset_confirm">Restabiliți</string>
 </resources>

@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Widgets bleiben in freien Zellen</string>
     <string name="widget_overlap_off_title">Widgets am Raster ausrichten?</string>
     <string name="widget_overlap_off_message">Einige Widgets passen möglicherweise nicht ins Raster. Widgets, die nicht platziert werden können, werden vom Startbildschirm entfernt.</string>
+    <string name="bar_order_reset_title">Standardeinstellungen wiederherstellen?</string>
+    <string name="bar_order_reset_message">Die Reihenfolge und Breite der Leistenelemente in dieser Ausrichtung sowie die ausgeblendeten Elemente werden auf die Standardeinstellungen zurückgesetzt. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="bar_order_reset_confirm">Wiederherstellen</string>
 </resources>

@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Τα widget μένουν σε ελεύθερα κελιά</string>
     <string name="widget_overlap_off_title">Προσαρμογή των widget στο πλέγμα;</string>
     <string name="widget_overlap_off_message">Ορισμένα widget μπορεί να μην χωρούν στο πλέγμα. Τα widget που δεν μπορούν να τοποθετηθούν θα αφαιρεθούν από την αρχική οθόνη.</string>
+    <string name="bar_order_reset_title">Επαναφορά προεπιλογών;</string>
+    <string name="bar_order_reset_message">Η σειρά και τα πλάτη των στοιχείων της γραμμής σε αυτόν τον προσανατολισμό, καθώς και τα κρυφά στοιχεία, θα επανέλθουν στις προεπιλεγμένες τιμές. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="bar_order_reset_confirm">Επαναφορά</string>
 </resources>

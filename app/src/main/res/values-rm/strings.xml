@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">Ils widgets restan en cellas libras</string>
     <string name="widget_overlap_off_title">Adattar ils widgets a la rasté?</string>
     <string name="widget_overlap_off_message">Intgins widgets na pon forsa betg star en la rasté. Ils widgets che na pon betg vegnir messs vegnan allontanads da la surfatscha da partenza.</string>
+    <string name="bar_order_reset_title">Restabilir ils parameters da standard?</string>
+    <string name="bar_order_reset_message">L’urden e la ladezza dals elements da la trav en questa orientaziun, sco er ils elements zuppentads, vegnan restabilids als parameters da standard. Questa acziun na po betg vegnir revocada.</string>
+    <string name="bar_order_reset_confirm">Restabilir</string>
 </resources>

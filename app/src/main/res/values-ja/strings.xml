@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">ウィジェットは空いているマスに収まります</string>
     <string name="widget_overlap_off_title">ウィジェットをグリッドに合わせますか？</string>
     <string name="widget_overlap_off_message">グリッドに収まらないウィジェットがある場合があります。配置できないウィジェットはホーム画面から削除されます。</string>
+    <string name="bar_order_reset_title">デフォルトに戻しますか？</string>
+    <string name="bar_order_reset_message">この向きでのバーの各要素の順序と幅、および非表示の要素がデフォルトに戻ります。この操作は元に戻せません。</string>
+    <string name="bar_order_reset_confirm">戻す</string>
 </resources>

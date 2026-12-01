@@ -12,8 +12,11 @@ import com.android.launcher66.settings.Keys;
  * stored under {@link #widthKey}. Nothing is worked out for an element that is not there: a hidden element has no
  * width, and the screen that hides it has given its width to its neighbours already. Where nothing is stored an
  * element has its {@linkplain #usual usual} width, the {@code constraintWidth_percent} of custom_layout_two_user in
- * layout-land and layout-port. The usual widths of an orientation add up to exactly 1.0 (BarSharesTest). Pure Java, so
- * that it has a test.
+ * layout-land and layout-port. The usual widths of an orientation add up to exactly 1.0 (BarSharesTest).
+ *
+ * <p>The date is off by default in portrait ({@link #hiddenByDefault}). Where it is off and nothing is stored, its
+ * neighbours in the default order have its usual width between them, half each, as if the order screen had turned it
+ * off ({@link #initial}). Pure Java, so that it has a test.
  */
 public final class BarShares {
 
@@ -95,6 +98,48 @@ public final class BarShares {
             default:
                 return portrait ? WEATHER_PORT : WEATHER_LAND;
         }
+    }
+
+    /** Whether an element's "hide" option is true where nothing is stored: the date in portrait. */
+    public static boolean hiddenByDefault(Element element, boolean portrait) {
+        return portrait && element == Element.DATE;
+    }
+
+    /**
+     * The width an element has where the user has stored none. It is the usual one, except in portrait while the date
+     * is off: the date's usual width then goes to its neighbours in the default order, half to each (all to the only
+     * one there is), the way the order screen does it when the date is turned off. The date itself keeps its usual
+     * width, for the time it is turned on again.
+     *
+     * @param dateHidden whether the date is off now (its option as stored, else {@link #hiddenByDefault})
+     */
+    public static float initial(Element element, boolean portrait, boolean dateHidden) {
+        float usual = usual(element, portrait);
+        if (!portrait || !dateHidden || element == Element.DATE) {
+            return usual;
+        }
+        java.util.List<Element> order = BarOrder.DEFAULT;
+        int at = order.indexOf(Element.DATE);
+        Element before = at > 0 ? order.get(at - 1) : null;
+        Element after = at + 1 < order.size() ? order.get(at + 1) : null;
+        float date = usual(Element.DATE, true);
+        float toBefore = 0f;
+        float toAfter = 0f;
+        if (before != null && after != null) {
+            toBefore = Math.round(date / 2f * 10000f) / 10000f;
+            toAfter = date - toBefore;
+        } else if (before != null) {
+            toBefore = date;
+        } else if (after != null) {
+            toAfter = date;
+        }
+        if (element == before) {
+            return Math.round((usual + toBefore) * 10000f) / 10000f;
+        }
+        if (element == after) {
+            return Math.round((usual + toAfter) * 10000f) / 10000f;
+        }
+        return usual;
     }
 
     /** The key under which the user's width of an element is stored, for the orientation. */

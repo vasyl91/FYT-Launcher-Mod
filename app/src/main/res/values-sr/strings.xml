@@ -663,4 +663,7 @@
     <string name="widget_overlap_off">Виџети остају у слободним ћелијама</string>
     <string name="widget_overlap_off_title">Прилагодити виџете мрежи?</string>
     <string name="widget_overlap_off_message">Неки виџети се можда неће уклопити у мрежу. Виџети који не могу да се поставе биће уклоњени са почетног екрана.</string>
+    <string name="bar_order_reset_title">Вратити подразумевана подешавања?</string>
+    <string name="bar_order_reset_message">Редослед и ширине елемената траке у овој оријентацији, као и скривени елементи, биће враћени на подразумеване вредности. Ова радња се не може опозвати.</string>
+    <string name="bar_order_reset_confirm">Врати</string>
 </resources>

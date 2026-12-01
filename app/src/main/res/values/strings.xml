@@ -673,4 +673,7 @@
     <string name="widget_overlap_off">Widgets keep to free cells</string>
     <string name="widget_overlap_off_title">Fit widgets to the grid?</string>
     <string name="widget_overlap_off_message">Some widgets may not fit the grid. Widgets that cannot be placed will be removed from the home screen.</string>
+    <string name="bar_order_reset_title">Restore defaults?</string>
+    <string name="bar_order_reset_message">The order and widths of the bar\'s elements in this orientation, and the hidden elements, will be set back to the defaults. This cannot be undone.</string>
+    <string name="bar_order_reset_confirm">Restore</string>
 </resources>

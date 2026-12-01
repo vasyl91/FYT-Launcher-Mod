@@ -33,17 +33,21 @@ public final class BarOrderLayout {
     /** The elements the bar shows with these settings, in their order. */
     public static List<BarOrder.Element> shown(SharedPreferences prefs, boolean portrait) {
         return BarOrder.shown(order(prefs, portrait), prefs.getBoolean(Keys.USER_LAYOUT, false),
-                WidgetBarLayout.dateHidden(prefs), WidgetBarLayout.weatherHidden(prefs),
+                WidgetBarLayout.dateHidden(prefs, portrait), WidgetBarLayout.weatherHidden(prefs),
                 WidgetBarLayout.appsHidden(prefs), WidgetBarLayout.musicHidden(prefs));
     }
 
-    /** The key of an element's "hide" option, true when the element is off (the check boxes of BarOrderFragment). */
-    public static String hideKey(BarOrder.Element element) {
+    /**
+     * The key of an element's "hide" option, true when the element is off (the check boxes of BarOrderFragment). Where
+     * nothing is stored the option is {@link BarShares#hiddenByDefault}. Only the date's key depends on the
+     * orientation.
+     */
+    public static String hideKey(BarOrder.Element element, boolean portrait) {
         switch (element) {
             case DRAWER: return Keys.HORIZONTAL_BAR_NO_DRAWER;
             case APPS: return Keys.WIDGET_BAR_NO_APPS;
             case MUSIC: return Keys.WIDGET_BAR_NO_MUSIC;
-            case DATE: return Keys.WIDGET_BAR_NO_DATE;
+            case DATE: return portrait ? Keys.NO_DATE_PORT : Keys.WIDGET_BAR_NO_DATE;
             default: return Keys.WIDGET_BAR_NO_WEATHER;
         }
     }

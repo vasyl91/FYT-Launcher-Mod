@@ -659,4 +659,7 @@
     <string name="widget_overlap_off">Widget tetap di sel yang kosong</string>
     <string name="widget_overlap_off_title">Sesuaikan widget dengan grid?</string>
     <string name="widget_overlap_off_message">Beberapa widget mungkin tidak muat di grid. Widget yang tidak dapat ditempatkan akan dihapus dari layar utama.</string>
+    <string name="bar_order_reset_title">Pulihkan setelan default?</string>
+    <string name="bar_order_reset_message">Urutan dan lebar elemen bilah dalam orientasi ini, serta elemen yang tersembunyi, akan dikembalikan ke setelan default. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="bar_order_reset_confirm">Pulihkan</string>
 </resources>

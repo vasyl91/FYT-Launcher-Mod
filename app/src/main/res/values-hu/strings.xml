@@ -661,4 +661,7 @@
     <string name="widget_overlap_off">A widgetek a szabad cellákban maradnak</string>
     <string name="widget_overlap_off_title">Rácshoz igazítja a widgeteket?</string>
     <string name="widget_overlap_off_message">Egyes widgetek nem biztos, hogy elférnek a rácsban. Az el nem helyezhető widgetek törlődnek a kezdőképernyőről.</string>
+    <string name="bar_order_reset_title">Visszaállítja az alapértelmezett értékeket?</string>
+    <string name="bar_order_reset_message">A sáv elemeinek sorrendje és szélessége ebben a tájolásban, valamint a rejtett elemek visszaállnak az alapértelmezett értékekre. Ez a művelet nem vonható vissza.</string>
+    <string name="bar_order_reset_confirm">Visszaállítás</string>
 </resources>
