@@ -64,21 +64,25 @@ public class BarOrderViewTest {
         return places;
     }
 
-    private static void check(boolean portrait, boolean widgetBar, int width, int height) {
+    /**
+     * @param portraitDate whether the date is turned on in portrait (it is off by default there); landscape ignores it
+     */
+    private static void check(boolean portrait, boolean widgetBar, int width, int height, boolean portraitDate) {
         Context context = RuntimeEnvironment.getApplication();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         int layout = widgetBar ? R.layout.custom_layout_two_user : R.layout.custom_layout_one_user;
         List<BarOrder.Element> reversed = new ArrayList<>(BarOrder.DEFAULT);
         Collections.reverse(reversed);
         for (List<BarOrder.Element> order : List.of(BarOrder.DEFAULT, reversed)) {
-            prefs.edit().putBoolean(Keys.USER_LAYOUT, widgetBar)
+            prefs.edit().putBoolean(Keys.USER_LAYOUT, widgetBar).putBoolean(Keys.NO_DATE_PORT, !portraitDate)
                     .putString(BarOrderLayout.key(portrait), BarOrder.format(order)).commit();
             View page = inflate(context, layout, portrait);
             BarOrderLayout.apply(page, prefs, portrait);
             layOut(page, width, height);
             List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
             shown.removeIf(e -> page.findViewById(BarOrderLayout.viewId(e)) == null);
-            assertEquals("elements shown " + shown, widgetBar ? 5 : 2, shown.size());
+            int expected = !widgetBar ? 2 : portrait && !portraitDate ? 4 : 5;
+            assertEquals("elements shown " + shown, expected, shown.size());
             List<int[]> places = places(page, shown);
             for (int i = 0; i < places.size(); i++) {
                 int[] p = places.get(i);
@@ -113,14 +117,15 @@ public class BarOrderViewTest {
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
     public void inLandscapeTheElementsLieInTheChosenOrder() {
-        check(false, true, 2000, 1200);
-        check(false, false, 2000, 1200);
+        check(false, true, 2000, 1200, true);
+        check(false, false, 2000, 1200, true);
     }
 
     @Test
     @Config(qualifiers = "w1080dp-h2340dp-port-mdpi")
     public void inPortraitTheElementsLieInTheChosenOrder() {
-        check(true, true, 1080, 2116);
-        check(true, false, 1080, 2116);
+        check(true, true, 1080, 2116, true);
+        check(true, true, 1080, 2116, false);   // the date off, as it is by default in portrait
+        check(true, false, 1080, 2116, true);
     }
 }

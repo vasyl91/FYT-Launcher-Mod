@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Looper;
 
@@ -28,6 +29,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.util.Arrays;
 import java.util.List;
@@ -35,7 +37,8 @@ import java.util.List;
 /**
  * The row "Order of the bar's elements" and its screen: the row names the elements in their order, the screen 
  * lists those the settings leave, a move is stored for this orientation as the screen is left (Back), 
- * and "Default" puts the old order back (nothing stored).
+ * and "Default" asks first and then puts everything back: the old order, every element on (the date off in portrait),
+ * nothing stored.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
@@ -118,15 +121,32 @@ public class BarOrderFragmentViewTest {
         assertEquals(names(activity, BarOrderLayout.shown(prefs, false)), String.valueOf(backRow.getSummary()));
         assertEquals(BarOrder.Element.DRAWER, BarOrderLayout.shown(prefs, false).get(3));
 
-        // "Default" and back: nothing stored, the old order
+        // "Default" asks first: Cancel changes nothing
         backRow.performClick();
         Fragment again = current(activity);
+        List<BarOrder.Element> moved = upper(again).items();
         click(again, R.id.bar_order_default);
-        assertEquals(shown, upper(again).items());
+        AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertNotNull(question);
+        assertTrue(question.isShowing());
+        question.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(moved, upper(again).items());
+        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
+
+        // ... and the confirmation puts everything back: the old order, every element on again, nothing stored
+        click(again, R.id.bar_order_default);
+        question = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(question.isShowing());
+        question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(BarOrder.DEFAULT, upper(again).items());
+        assertTrue(lower(again).items().isEmpty());
         back(activity);
         assertFalse(prefs.contains(Keys.HORIZONTAL_BAR_ORDER_LAND));
+        assertFalse(prefs.contains(Keys.WIDGET_BAR_NO_WEATHER));
         SettingsFragmentSecond last = (SettingsFragmentSecond) current(activity);
-        assertEquals(names(activity, shown),
+        assertEquals(names(activity, BarOrder.DEFAULT),
                 String.valueOf(last.findPreference(Keys.HORIZONTAL_BAR_ORDER).getSummary()));
 
         controller.pause().stop().destroy();

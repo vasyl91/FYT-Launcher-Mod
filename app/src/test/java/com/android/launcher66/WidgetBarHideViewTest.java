@@ -41,7 +41,8 @@ public class WidgetBarHideViewTest {
 
     private static SharedPreferences prefs(boolean portrait, boolean noDrawer, boolean noMusic) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true)
+        // The date is turned on in portrait (it is off by default there): these tests are about the other elements
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.NO_DATE_PORT, false)
                 .putBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, noDrawer).putBoolean(Keys.WIDGET_BAR_NO_MUSIC, noMusic)
                 .remove(BarOrderLayout.key(portrait)).commit();
         return prefs;
@@ -138,6 +139,41 @@ public class WidgetBarHideViewTest {
         SharedPreferences prefs = prefs(false, false, false);
         assertFalse(WidgetBarLayout.drawerHidden(prefs));
         assertFalse(WidgetBarLayout.musicHidden(prefs));
+    }
+
+    @Test
+    @Config(qualifiers = "w1080dp-h2340dp-port-mdpi")
+    public void inPortraitTheDateIsOffByDefaultAndItsNeighboursTakeItsRoom() {
+        int width = 1080;
+        Launcher.screenWidth = width;
+        SharedPreferences prefs = prefs(true, false, false);
+        prefs.edit().remove(Keys.NO_DATE_PORT).commit();   // nothing stored: the default
+        assertTrue(WidgetBarLayout.dateHidden(prefs, true));
+        assertFalse("landscape has its own option", WidgetBarLayout.dateHidden(prefs, false));
+        BarShares.Result r = WidgetBarLayout.barShares(prefs, true);
+        assertFalse(r.shown(BarOrder.Element.DATE));
+        assertEquals("no empty stretch without the date", 1f, r.total(), 0.001f);
+        View bar = bar(prefs, true, width, 2340);
+        assertEquals(0, width(bar, R.id.bar_widget_date));
+        assertEquals((int) (width * r.share(BarOrder.Element.DRAWER)), width(bar, R.id.rl_allapps), 2);
+        assertEquals((int) (width * r.share(BarOrder.Element.APPS)), width(bar, R.id.recycler_view), 2);
+        assertEquals((int) (width * r.share(BarOrder.Element.MUSIC)), width(bar, R.id.rl_music_two), 2);
+        assertEquals((int) (width * r.share(BarOrder.Element.WEATHER)), width(bar, R.id.bar_widget_weather), 2);
+    }
+
+    @Test
+    @Config(qualifiers = "w1080dp-h2340dp-port-mdpi")
+    public void inPortraitTheDateCanBeTurnedOn() {
+        int width = 1080;
+        Launcher.screenWidth = width;
+        SharedPreferences prefs = prefs(true, false, false);   // the date on
+        assertFalse(WidgetBarLayout.dateHidden(prefs, true));
+        BarShares.Result r = WidgetBarLayout.barShares(prefs, true);
+        assertTrue(r.shown(BarOrder.Element.DATE));
+        assertEquals("with the date the usual widths", 1f, r.total(), 0.001f);
+        assertEquals(BarShares.usual(BarOrder.Element.MUSIC, true), r.share(BarOrder.Element.MUSIC), 0.0001f);
+        View bar = bar(prefs, true, width, 2340);
+        assertEquals((int) (width * r.share(BarOrder.Element.DATE)), width(bar, R.id.bar_widget_date), 2);
     }
 
     @Test
