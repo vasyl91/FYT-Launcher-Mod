@@ -120,7 +120,7 @@ entry that replaces it.
 | D-84 | A stop of the logcat ends within seconds | ACTIVE | Owner |
 | D-85 | "Stock layout" turns off everything of the layout creator | ACTIVE | Owner |
 | D-86 | One accent colour for the settings, chosen in "Set global theme color" | ACTIVE | Owner |
-| D-87 | The room of the widget bar goes to the other elements by one rule | ACTIVE (round 29) | Owner / Assistant |
+| D-87 | The room of the widget bar goes to the other elements by one rule | SUPERSEDED by D-113 | Owner / Assistant |
 | D-88 | The app drawer: vertical by default, a search bar, a grid of its own, tabs | ACTIVE (D-94 changed the keep rule) | Owner |
 | D-89 | The widget list | ACTIVE (round 29) | Owner / Assistant |
 | D-90 | Notification badges | ACTIVE (D-95 changed the size) | Owner |
@@ -146,6 +146,7 @@ entry that replaces it.
 | D-110 | A badge stands a tenth of its height past the icon's edges | ACTIVE | Owner |
 | D-111 | The music widget: "Only the known title and artist" | ACTIVE | Owner |
 | D-112 | The radio's RDS in the music widget: PS above, RT below, PTY with a switch | ACTIVE | Owner |
+| D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1142,7 +1143,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `AccentSettingsViewTest`, `e2efbd02`, `6abbcbbb`.
 
 ### D-87 The room of the widget bar goes to the other elements by one rule
-- **Status:** ACTIVE since round 29 (2026-11-27, `a149a178c`; not tried on a device); before it only the model was
+- **Status:** SUPERSEDED by D-113 (2026-12-01); ACTIVE from round 29 (2026-11-27, `a149a178c`; not tried on a device); before it only the model was
   built. **By:** the owner, 2026-11-25 (the table), the model and its use by the assistant.
 - **Decision:** when an element of the widget bar is hidden, or the apps list is fitted, its room goes by this table: the
   date and the weather to the music widget; the apps list 10 % each to the date and the weather and the rest to the
@@ -1432,3 +1433,22 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   options are) puts the RDS programme type first on the second line ("Rock M · …"), with the names com.syu.radio shows,
   untranslated; 0 and the app's own states are none. Both units read com.syu.ms module 1: codes 26 (PS), 13 (RT), 5 (PTY).
 - **Where:** `RadioLines`, `RdsPty` (pure, tested), `StockRadioSource`, key `music_radio_pty`, `da2c16e73`, `5cc9bfa33`.
+
+### D-113 The user sets the widths of the bar's elements; the widget bar is the user layout's bar
+- **Status:** ACTIVE (2026-12-01, not tried on a device). **By:** the owner (the keys and the order screen with its
+  sliders, the figures, the request); the assistant (the code that follows).
+- **Decision:** the widths are the user's, per orientation: the sliders under "Order of the bar's elements"
+  (`BarOrderFragment`, `BarWidthsView`) store them under `drawer_land_width` ... `weather_port_width`
+  (`BarShares.widthKey`); where nothing is stored an element has its usual share (`BarShares.usual`: land 0.09, 0.4395,
+  0.3005, 0.05, 0.12; port 0.08, 0.438, 0.29, 0.062, 0.13, each orientation adding up to 1.0). Nothing is worked out for a
+  hidden element: it has no width and the order screen gave its width to its neighbours when it was hidden. This
+  replaces the table of D-87. The one room still given away is the apps list's under "Fit the apps to their icons": the
+  music widget gets it.
+- **The widget bar** has no switch (`widget_bar` is gone): it is the bar of the user layout, the stock layout has none
+  (`USER_LAYOUT`). Which elements are hidden is stored by the order screen's check boxes (`horizontal_bar_no_drawer`,
+  `widget_bar_no_apps`, `_music`, `_date`, `_weather`), which are creator keys stored elsewhere (`CreatorKeys`). The
+  date is in the portrait bar too (usual width 0.062).
+- **Where:** `BarShares` (pure), `WidgetBarLayout.barShares/storedWidth/apply`, `BarWindowWidths`, `BarCapacity`
+  (`bottomRecyclerWidth` counts the icons for the width the user gave the list), `BarOrder.shown`, tests `BarSharesTest`,
+  `BarWindowWidthsTest`, `WidgetBarHideViewTest`, `WidgetBarFitViewTest`. Gone: `WidgetBarPlan.shares`, `applyShared`,
+  `applyPlain`, `appsWidthFactor`, `BarWindowWidths.plain`.
