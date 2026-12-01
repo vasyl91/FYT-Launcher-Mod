@@ -75,7 +75,7 @@ public class WidgetBarFitViewTest {
         int room = WidgetBarLayout.appIcons(prefs, portrait)[1];
         assertTrue("fewer icons than room: " + icons + " < " + room, icons < room);
         BarShares.Result shares = WidgetBarLayout.barShares(prefs, portrait);
-        assertTrue(shares.appsChanged);
+        assertTrue(shares.share(BarOrder.Element.APPS) < BarShares.usual(BarOrder.Element.APPS, portrait));
         View page = bar(portrait, width, height);
 
         // The list: as wide as its tiles, each as wide as with the most icons
