@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One element of the horizontal bar in BarOrderDialog: its drag handle on a tile, and its name -->
+<!-- One element of the horizontal bar in BarOrderFragment: its drag handle on a tile, the marker in its colour in the
+     bar to scale, its name and its check box -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -22,17 +23,25 @@
             android:src="@drawable/ic_drag_handle" />
     </FrameLayout>
 
+    <!-- The colour of the element's rectangle in the bar (grey while the element is off); painted by the adapter -->
+    <View
+        android:id="@+id/bar_order_color"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="14dp"
+        android:importantForAccessibility="no" />
+
     <TextView
         android:id="@+id/bar_order_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="10dp"
         android:textColor="@color/white" />
 
     <CheckBox
         android:id="@+id/bar_order_check"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp" />       
+        android:layout_marginEnd="16dp" />
 </LinearLayout>

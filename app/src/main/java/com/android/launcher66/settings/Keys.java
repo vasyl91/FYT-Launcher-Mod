@@ -328,6 +328,17 @@ public final class Keys {
     /** The order of the horizontal bar's elements, per orientation (BarOrder.format); absent = the default order. */
     public static final String HORIZONTAL_BAR_ORDER_PORT = "horizontal_bar_order_port";
     public static final String HORIZONTAL_BAR_ORDER_LAND = "horizontal_bar_order_land";
+    /** Keys for elements of the bar whose widths have been manually changed. */
+    public static final String DRAWER_LAND_WIDTH = "drawer_land_width";
+    public static final String DRAWER_PORT_WIDTH = "drawer_port_width";
+    public static final String APPS_LAND_WIDTH = "apps_land_width";
+    public static final String APPS_PORT_WIDTH = "apps_port_width";
+    public static final String MUSIC_LAND_WIDTH = "music_land_width";
+    public static final String MUSIC_PORT_WIDTH = "music_port_width";
+    public static final String DATE_LAND_WIDTH = "date_land_width";
+    public static final String DATE_PORT_WIDTH = "date_port_width";
+    public static final String WEATHER_LAND_WIDTH = "weather_land_width";
+    public static final String WEATHER_PORT_WIDTH = "weather_port_width";
 
     public static final String PIP_DUAL = "pip_dual";
     public static final String PIP_FIRST = "pip_first";

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -52,16 +53,24 @@ import java.util.Map;
  * order stored. An element the settings or the orientation leave for other reasons (the widget bar is off, the date in
  * portrait) is in neither list.
  *
+ * <p>Under the lists, above the buttons, the bar is drawn to scale ({@link BarWidthsView}): a rectangle for every element
+ * that is on, in the order of the upper list, each in the colour of its row's marker; the bar follows the list at once.
+ * The slider at the right edge of a rectangle (the last one has none) is the border between its element and the next
+ * one: it changes both widths, neither below 90% of its default; every change is stored at once under the element's
+ * width key of this orientation ({@link #widthKey}) and the widths are given back as they were stored. An element
+ * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}); one turned on again
+ * comes back with the width it had, the last elements narrowed if the bar has no room for it.
+ *
  * <p>The rule (the owner, 2026-11-20): <b>one list, the one of the orientation the screen is in now.</b> A turn of
- * the screen shows the new orientation's lists; moves not yet confirmed with OK are dropped (the check boxes were
- * stored when they were changed). On a FYT unit the settings stay through the turn (configChanges) and
+ * the screen shows the new orientation's lists. On a FYT unit the settings stay through the turn (configChanges) and
  * {@link #onConfigurationChanged} loads the lists again; on a phone or a tablet the activity is created again and
  * so is this screen.
  *
- * <p>"OK" stores the order of the orientation the screen is shown in (BarOrder.merge: an element that is off keeps
- * its place) and goes back to "Bars"; "Default" puts the old order back in the upper list without leaving (it is
- * stored with OK); "Cancel" and Back go back to "Bars" and store no order. The bar is built again when the settings
- * are left (Helpers.setBarSettingsChanged).
+ * <p>There is no OK: the order of the upper list is stored whenever the screen is left, by Back, by Home, by a turn
+ * of the screen ({@link #onPause}, {@link #onConfigurationChanged}), for the orientation the lists were loaded for
+ * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Default" puts the old order back
+ * in the upper list; it is stored with the rest. Back goes to "Bars". The bar is built again when the settings are
+ * left (Helpers.setBarSettingsChanged).
  */
 public class BarOrderFragment extends Fragment {
 
@@ -73,10 +82,26 @@ public class BarOrderFragment extends Fragment {
     private Adapter disabled;
     private View disabledList;
     private View divider;
+    /** The bar to scale under the lists. */
+    private BarWidthsView bar;
+    /** The orientation the lists were loaded for: the one their order is stored for. */
+    private boolean loadedPortrait;
     /** All the elements in the stored order of this orientation: the places elements come back to. */
     private List<BarOrder.Element> fullOrder = new ArrayList<>();
     /** The place an element had in the upper list when it was turned off in this visit. */
     private final Map<BarOrder.Element, Integer> memory = new HashMap<>();
+
+    // The default widths of the elements, as shares of the bar's width (they need not add up to 1.0)
+    private static final float DRAWER_LAND = 0.09f;
+    private static final float DRAWER_PORT = 0.08f;
+    private static final float APPS_LAND = 0.4395f;
+    private static final float APPS_PORT = 0.438f;
+    private static final float MUSIC_LAND = 0.28f;
+    private static final float MUSIC_PORT = 0.29f;
+    private static final float DATE_LAND = 0.05f;
+    private static final float DATE_PORT = 0.05f;
+    private static final float WEATHER_LAND = 0.12f;
+    private static final float WEATHER_PORT = 0.13f;
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -107,7 +132,11 @@ public class BarOrderFragment extends Fragment {
 
         RecyclerView list = view.findViewById(R.id.bar_order_list);
         list.setLayoutManager(new LinearLayoutManager(context));
+        bar = view.findViewById(R.id.bar_order_widths);
+        bar.setOnWidthChanged(this::widthChanged);
         active = new Adapter(true, this::toggle);
+        // the bar follows every change of the upper list: a move, an element turned on or off, "Default"
+        active.onChanged = this::refreshBar;
         list.setAdapter(active);
         ItemTouchHelper touch = new ItemTouchHelper(new Moves(active));
         touch.attachToRecyclerView(list);
@@ -125,14 +154,9 @@ public class BarOrderFragment extends Fragment {
 
         loadLists();
 
-        // "Default" sets the upper list back without leaving; OK stores it
+        // "Default" sets the upper list back; it is stored when the screen is left
         view.findViewById(R.id.bar_order_default)
                 .setOnClickListener(v -> active.setItems(defaultShown(), true));
-        view.findViewById(R.id.bar_order_cancel).setOnClickListener(v -> close());
-        view.findViewById(R.id.bar_order_ok).setOnClickListener(v -> {
-            save(portrait(), active.items(), active.reset);
-            close();
-        });
 
         if (!LauncherApplication.isFytDevice()) {
             SettingsSystemBars.pad(view);
@@ -144,8 +168,16 @@ public class BarOrderFragment extends Fragment {
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (active != null && isAdded()) {
+            saveOrder();   // for the orientation the lists were loaded for, before they are loaded for the new one
             loadLists();
         }
+    }
+
+    /** Back, Home, a turn of the screen that makes this screen again: the order is stored as OK did. */
+    @Override
+    public void onPause() {
+        saveOrder();
+        super.onPause();
     }
 
     /** Back to "Bars"; the screen keeps the place it was left at (SettingsScrollMemory). */
@@ -209,9 +241,125 @@ public class BarOrderFragment extends Fragment {
         }
     }
 
+    /** The colour of an element: its marker on the row and its rectangle in the bar. */
+    static int colorOf(BarOrder.Element element) {
+        switch (element) {
+            case DRAWER: return 0xFF8E24AA;
+            case APPS: return 0xFF00897B;
+            case MUSIC: return 0xFFF4511E;
+            case DATE: return 0xFF558B2F;
+            default: return 0xFFB8860B;   // the weather
+        }
+    }
+
+    private static float defaultWidth(BarOrder.Element element, boolean portrait) {
+        switch (element) {
+            case DRAWER: return portrait ? DRAWER_PORT : DRAWER_LAND;
+            case APPS: return portrait ? APPS_PORT : APPS_LAND;
+            case MUSIC: return portrait ? MUSIC_PORT : MUSIC_LAND;
+            case DATE: return portrait ? DATE_PORT : DATE_LAND;
+            default: return portrait ? WEATHER_PORT : WEATHER_LAND;
+        }
+    }
+
+    /** The key under which the width of an element is stored, for the orientation. */
+    private static String widthKey(BarOrder.Element element, boolean portrait) {
+        switch (element) {
+            case DRAWER: return portrait ? Keys.DRAWER_PORT_WIDTH : Keys.DRAWER_LAND_WIDTH;
+            case APPS: return portrait ? Keys.APPS_PORT_WIDTH : Keys.APPS_LAND_WIDTH;
+            case MUSIC: return portrait ? Keys.MUSIC_PORT_WIDTH : Keys.MUSIC_LAND_WIDTH;
+            case DATE: return portrait ? Keys.DATE_PORT_WIDTH : Keys.DATE_LAND_WIDTH;
+            default: return portrait ? Keys.WEATHER_PORT_WIDTH : Keys.WEATHER_LAND_WIDTH;
+        }
+    }
+
+    /** The stored width of an element in this orientation; the default where nothing (usable) is stored. */
+    private float storedWidth(BarOrder.Element element, boolean portrait) {
+        float fallback = defaultWidth(element, portrait);
+        try {
+            float stored = prefs.getFloat(widthKey(element, portrait), fallback);
+            return stored > 0 ? stored : fallback;
+        } catch (ClassCastException e) {
+            return fallback;
+        }
+    }
+
+    private void storeWidth(BarOrder.Element element, float width) {
+        prefs.edit().putFloat(widthKey(element, portrait()), width).apply();
+        helpers.setBarSettingsChanged(true);
+    }
+
+    /**
+     * An element is turned off: its width goes to its neighbours in the bar, half to each (all to the only one there
+     * is), so that the rest of the bar does not move and no empty stretch grows. Their new widths are stored.
+     */
+    private void giveWidthToNeighbours(BarOrder.Element element) {
+        int index = active.indexOf(element);
+        if (index < 0) {
+            return;
+        }
+        boolean portrait = portrait();
+        float width = storedWidth(element, portrait);
+        BarOrder.Element before = index > 0 ? active.at(index - 1) : null;
+        BarOrder.Element after = index + 1 < active.getItemCount() ? active.at(index + 1) : null;
+        float toBefore = 0;
+        float toAfter = 0;
+        if (before != null && after != null) {
+            toBefore = Math.round(width / 2f * 10000f) / 10000f;
+            toAfter = width - toBefore;
+        } else if (before != null) {
+            toBefore = width;
+        } else if (after != null) {
+            toAfter = width;
+        }
+        if (before != null) {
+            storeWidth(before, Math.round((storedWidth(before, portrait) + toBefore) * 10000f) / 10000f);
+        }
+        if (after != null) {
+            storeWidth(after, Math.round((storedWidth(after, portrait) + toAfter) * 10000f) / 10000f);
+        }
+    }
+
+    /** A slider of the bar was moved: the width of each of the two elements it changed is stored at once. */
+    private void widthChanged(BarOrder.Element element, float width) {
+        storeWidth(element, width);
+    }
+
+    /**
+     * The bar from the upper list, in its order, with the widths stored. Where the elements together are wider than
+     * the bar (an element turned on again after the others had grown) the last ones are narrowed, none below its
+     * minimum, and their new widths are stored.
+     */
+    private void refreshBar() {
+        if (bar == null || active == null || !isAdded()) {
+            return;
+        }
+        boolean portrait = portrait();
+        List<BarWidthsView.Segment> segments = new ArrayList<>();
+        float total = 0;
+        for (BarOrder.Element e : active.items()) {
+            float width = storedWidth(e, portrait);
+            total += width;
+            segments.add(new BarWidthsView.Segment(e, colorOf(e), getString(nameOf(e)), width,
+                    defaultWidth(e, portrait) * BarWidthsView.MIN_OF_DEFAULT));
+        }
+        float overflow = total - 1f;
+        for (int i = segments.size() - 1; i >= 0 && overflow > 0.0001f; i--) {
+            BarWidthsView.Segment s = segments.get(i);
+            float take = Math.min(Math.max(0f, s.width - s.min), overflow);
+            if (take > 0) {
+                s.width = Math.round((s.width - take) * 10000f) / 10000f;
+                overflow -= take;
+                storeWidth(s.element, s.width);
+            }
+        }
+        bar.setSegments(segments);
+    }
+
     /** Both lists from what is stored, for the orientation the screen is in. */
     private void loadLists() {
         boolean portrait = portrait();
+        loadedPortrait = portrait;
         fullOrder = new ArrayList<>(BarOrderLayout.order(prefs, portrait));
         List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
         List<BarOrder.Element> off = new ArrayList<>();
@@ -243,6 +391,7 @@ public class BarOrderFragment extends Fragment {
             if (index >= 0) {
                 memory.put(element, index);
             }
+            giveWidthToNeighbours(element);
             active.remove(element);
             disabled.insert(placeInDisabled(element), element);
         }
@@ -316,10 +465,24 @@ public class BarOrderFragment extends Fragment {
         return shown;
     }
 
-    /** Stores the order of this orientation; nothing stored where it is the default order. */
+    /** The order of the upper list is stored for the orientation the lists were loaded for. */
+    private void saveOrder() {
+        if (active == null || prefs == null) {
+            return;
+        }
+        save(loadedPortrait, active.items(), active.reset);
+    }
+
+    /**
+     * Stores the order of this orientation; nothing stored where it is the default order, and nothing at all (the bar
+     * is not built again) where it is the order stored already.
+     */
     private void save(boolean portrait, List<BarOrder.Element> shown, boolean fromDefault) {
         List<BarOrder.Element> base = fromDefault ? BarOrder.DEFAULT : BarOrderLayout.order(prefs, portrait);
         List<BarOrder.Element> order = BarOrder.merge(base, shown);
+        if (order.equals(BarOrderLayout.order(prefs, portrait))) {
+            return;
+        }
         SharedPreferences.Editor edit = prefs.edit();
         if (order.equals(BarOrder.DEFAULT)) {
             edit.remove(BarOrderLayout.key(portrait));
@@ -349,6 +512,8 @@ public class BarOrderFragment extends Fragment {
         ItemTouchHelper dragger;
         /** "Default" was pressed: the order is the default one with this list's moves. */
         boolean reset;
+        /** Called after every change of the list (the bar under the lists follows the upper one). */
+        Runnable onChanged;
 
         Adapter(boolean on, OnToggle onToggle) {
             this.on = on;
@@ -373,6 +538,13 @@ public class BarOrderFragment extends Fragment {
             items.addAll(order);
             reset = reset || fromDefault;
             notifyDataSetChanged();
+            changed();
+        }
+
+        private void changed() {
+            if (onChanged != null) {
+                onChanged.run();
+            }
         }
 
         /** A new list from what is stored (a turn of the screen): nothing of "Default" or of the moves is kept. */
@@ -384,6 +556,7 @@ public class BarOrderFragment extends Fragment {
         void insert(int position, BarOrder.Element element) {
             items.add(position, element);
             notifyItemInserted(position);
+            changed();
         }
 
         void remove(BarOrder.Element element) {
@@ -391,6 +564,7 @@ public class BarOrderFragment extends Fragment {
             if (position >= 0) {
                 items.remove(position);
                 notifyItemRemoved(position);
+                changed();
             }
         }
 
@@ -405,6 +579,7 @@ public class BarOrderFragment extends Fragment {
                 }
             }
             notifyItemMoved(from, to);
+            changed();
         }
 
         @NonNull
@@ -419,6 +594,12 @@ public class BarOrderFragment extends Fragment {
             BarOrder.Element element = items.get(position);
             holder.name.setText(nameOf(element));
             DialogText.body(holder.name);
+            // the marker: the colour of the element's rectangle in the bar, grey while the element is off
+            GradientDrawable marker = new GradientDrawable();
+            marker.setCornerRadius(3 * holder.itemView.getResources().getDisplayMetrics().density);
+            marker.setColor(on ? colorOf(element)
+                    : ContextCompat.getColor(holder.itemView.getContext(), R.color.gray_medium));
+            holder.color.setBackground(marker);
             holder.check.setOnCheckedChangeListener(null);
             holder.check.setChecked(on);
             holder.check.setContentDescription(holder.name.getText());
@@ -456,12 +637,14 @@ public class BarOrderFragment extends Fragment {
 
         static final class Holder extends RecyclerView.ViewHolder {
             final View handle;
+            final View color;
             final TextView name;
             final CheckBox check;
 
             Holder(View item) {
                 super(item);
                 handle = item.findViewById(R.id.bar_order_handle);
+                color = item.findViewById(R.id.bar_order_color);
                 name = item.findViewById(R.id.bar_order_name);
                 check = item.findViewById(R.id.bar_order_check);
             }

@@ -229,14 +229,11 @@
             android:key="display_horizontal_bar"
             android:defaultValue="true"
             android:title="@string/display_horizontal_bar" />
-        <!-- The bar without its app drawer button: the swipe up opens the drawer then (DrawerAccess). A switch of the
-             bar like the rows around it (the owner's style of c79d4cb) -->
-        <SwitchPreferenceCompat
-            app:singleLineTitle="false"
-            android:key="horizontal_bar_no_drawer"
-            android:defaultValue="false"
-            android:title="@string/horizontal_bar_no_drawer"
-            android:summaryOn="@string/horizontal_bar_no_drawer_on" />
+        <!-- Opens the fragment of the order of the bar's elements (BarOrderFragment); stored per orientation -->
+        <Preference
+            android:key="horizontal_bar_order"
+            android:persistent="false"
+            android:title="@string/horizontal_bar_order" />
         <com.android.launcher66.settings.CustomNoSwitchPreference
             android:key="horizontal_bar_top"
             android:defaultValue="false"
@@ -293,88 +290,42 @@
             android:key="choose_bar_tint"
             android:persistent="false"
             android:title="@string/black_bar"/>
-        <!-- Opens the dialog of the order of the bar's elements (BarOrderDialog); stored per orientation -->
-        <Preference
-            android:key="horizontal_bar_order"
-            android:persistent="false"
-            android:title="@string/horizontal_bar_order" />
-        <Preference
-            android:key="widget_bar_separator"
-            android:layout="@layout/preference_separator_within"
-            android:selectable="false" />
         <SwitchPreferenceCompat
-            app:singleLineTitle="false"
-            android:key="widget_bar"
-            android:defaultValue="false"
-            android:title="@string/widget_bar" />
-        <com.android.launcher66.settings.CustomSwitchPreference
-            android:key="widget_bar_no_music"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_no_music"
-            android:summaryOn="@string/widget_bar_no_music_on"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
             android:key="widget_bar_no_cover"
             android:defaultValue="false"
             android:title="@string/widget_bar_no_cover"
-            android:summaryOn="@string/widget_bar_no_cover_on"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
-            android:key="widget_bar_no_date"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_no_date"
-            android:summaryOn="@string/widget_bar_hidden_on"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
-            android:key="widget_bar_no_weather"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_no_weather"
-            android:summaryOn="@string/widget_bar_hidden_on"
-            app:layout="@layout/nested_preference_category_switch" />
-        <!-- The apps list hidden or fitted to its icons, its room to the widgets; only with the widget bar
-             (WidgetBarPlan) -->
-        <com.android.launcher66.settings.CustomSwitchPreference
-            android:key="widget_bar_no_apps"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_no_apps"
-            android:summaryOn="@string/widget_bar_no_apps_on"
-            android:summaryOff="@string/widget_bar_no_apps_off"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
+            android:summaryOn="@string/widget_bar_no_cover_on" />
+        <SwitchPreferenceCompat
             android:key="widget_bar_fit_apps"
             android:defaultValue="false"
             android:title="@string/widget_bar_fit_apps"
             android:summaryOn="@string/widget_bar_fit_apps_on"
-            android:summaryOff="@string/widget_bar_fit_apps_off"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
+            android:summaryOff="@string/widget_bar_fit_apps_off" />
+        <SwitchPreferenceCompat
             android:key="widget_bar_buttons_beside"
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:title="@string/widget_bar_buttons_beside"
             android:summaryOn="@string/widget_bar_buttons_beside_on"
-            android:summaryOff="@string/widget_bar_buttons_beside_off"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
+            android:summaryOff="@string/widget_bar_buttons_beside_off" />
+        <SwitchPreferenceCompat
             android:key="widget_bar_buttons_one_line"
             android:defaultValue="false"
             android:title="@string/widget_bar_buttons_one_line"
             android:summaryOn="@string/widget_bar_buttons_one_line_on"
-            android:summaryOff="@string/widget_bar_buttons_one_line_off"
-            app:layout="@layout/nested_preference_category_switch" />
-        <com.android.launcher66.settings.CustomNestedThreePreference
+            android:summaryOff="@string/widget_bar_buttons_one_line_off" />
+        <com.android.launcher66.settings.CustomThreePreference
             android:key="widget_bar_line_mode"
             android:defaultValue="two"
             android:title="@string/widget_bar_line_mode"
             android:entries="@array/widget_bar_line_mode_entries"
             android:entryValues="@array/widget_bar_line_mode_values"
-            app:layout="@layout/nested_preference_category_no_switch" />
-        <com.android.launcher66.settings.CustomSwitchPreference
+            app:layout="@layout/preference_no_switch" />
+        <SwitchPreferenceCompat
             android:key="widget_bar_large_text"
             android:defaultValue="false"
             android:title="@string/widget_bar_large_text"
             android:summaryOn="@string/widget_bar_large_text_on"
-            android:summaryOff="@string/widget_bar_large_text_off"
-            app:layout="@layout/nested_preference_category_switch" />
+            android:summaryOff="@string/widget_bar_large_text_off" />
         <Preference
             android:layout="@layout/preference_separator_within"
             android:selectable="false" />

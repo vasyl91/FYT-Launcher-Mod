@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
+import com.android.launcher66.settings.Keys;
 import com.google.android.flexbox.FlexboxLayout;
 
 /**
@@ -144,7 +145,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
             boolean portraitBar = mRoot.getResources().getConfiguration().orientation
                     == android.content.res.Configuration.ORIENTATION_PORTRAIT;
             boolean oneLine = WidgetBarLayout.lineText(prefs).oneLine();
-            boolean coverHidden = WidgetBarLayout.coverHidden(prefs);
+            boolean coverHidden = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
             // The cover and the space behind it are sized from the widget's usual width, the one it
             // has with the date and the weather shown, so they do not move when those are hidden.
             // Its share with the apps list's room too, when the list is fitted to its icons (WidgetBarPlan)

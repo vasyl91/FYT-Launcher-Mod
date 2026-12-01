@@ -150,7 +150,7 @@ final class WidgetBarLayout {
                     inflater.inflate(R.layout.music_bar_content_wide, music, true);
                 }
                 View cover = music.findViewById(R.id.iv_album_bg_two);
-                if (coverHidden(prefs) && cover != null) {
+                if (prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false) && cover != null) {
                     cover.setVisibility(View.GONE);
                 }
             }
@@ -188,10 +188,6 @@ final class WidgetBarLayout {
         }
         set.applyTo(root);
         return true;
-    }
-
-    static boolean coverHidden(SharedPreferences prefs) {
-        return prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
     }
 
     /** "Hide the apps": the bar shows no apps list (WidgetBarPlan.appsHidden: only in the user layout's widget bar). */
@@ -238,8 +234,7 @@ final class WidgetBarLayout {
     }
 
     static boolean buttonsBeside(SharedPreferences prefs, boolean portrait) {
-        return WidgetBarPlan.buttonsBeside(dateHidden(prefs, portrait), weatherHidden(prefs),
-                coverHidden(prefs), prefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, true));
+        return prefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, false);
     }
 
     /** The title and artist as the user arranged them, in whichever layout the bar has. */
@@ -290,7 +285,7 @@ final class WidgetBarLayout {
         }
         boolean noDate = dateHidden(prefs, portrait);
         boolean noWeather = weatherHidden(prefs);
-        boolean noCover = coverHidden(prefs);
+        boolean noCover = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
         WidgetBarPlan.Shares shares = shares(prefs, portrait);
         if (!(WidgetBarPlan.wide(noDate, noWeather, noCover) || shares.appsChanged)
                 || !(bar instanceof ConstraintLayout)) {

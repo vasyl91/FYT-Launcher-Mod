@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import com.android.launcher66.DoubleTapActions;
+import com.android.launcher66.DrawerAccess;
 import com.android.launcher66.SysCalls;
 import android.Manifest;
 import android.app.AppOpsManager;
@@ -131,16 +132,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private AutoHideSeekBarPreference autoHideSeekBar;
     private Preference everyPagePreference;
     private Preference verticalEveryPagePreference;
-    private CustomSwitchPreference widgetBarNoCoverPreference;
-    private CustomSwitchPreference widgetBarNoDatePreference;
-    private CustomSwitchPreference widgetBarNoWeatherPreference;
-    /** "Hide the apps" and "Fit the apps to their icons": with the widget bar only (WidgetBarPlan). */
-    private CustomSwitchPreference widgetBarNoAppsPreference;
-    private CustomSwitchPreference widgetBarFitAppsPreference;
-    private CustomSwitchPreference widgetBarLargeTextPreference;
+    private Preference widgetBarNoCoverPreference;
+    private Preference widgetBarFitAppsPreference;
+    private Preference widgetBarLargeTextPreference;
     private Preference widgetBarLineModePreference;
-    private CustomSwitchPreference widgetBarButtonsOneLinePreference;
-    private CustomSwitchPreference widgetBarButtonsBesidePreference;
+    private Preference widgetBarButtonsOneLinePreference;
+    private Preference widgetBarButtonsBesidePreference;
     private SwitchPreferenceCompat resizableBarPreference;
     private HorizontalBarHeightSeekBarPreference barHeightSeekBar;
     private SwitchPreferenceCompat resizableVerticalBarPreference;
@@ -241,11 +238,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     /** The options the most icons of a bar depends on (BarIconLimits): the sliders' ends follow them at once. */
     private static final java.util.Set<String> BAR_ICON_INPUTS = new java.util.HashSet<>(java.util.Arrays.asList(
             Keys.HORIZONTAL_BAR_HEIGHT_PORT, Keys.HORIZONTAL_BAR_HEIGHT_LAND, Keys.RESIZABLE_HORIZONTAL_BAR,
-            Keys.VERTICAL_BAR_WIDTH_PORT, Keys.VERTICAL_BAR_WIDTH_LAND, Keys.RESIZABLE_VERTICAL_BAR,
-            Keys.WIDGET_BAR, Keys.VERTICAL_BAR, Keys.AUTO_HIDE_HORIZONTAL_BAR, Keys.HORIZONTAL_BAR_TOP,
+            Keys.VERTICAL_BAR_WIDTH_PORT, Keys.VERTICAL_BAR_WIDTH_LAND, Keys.RESIZABLE_VERTICAL_BAR, 
+            Keys.VERTICAL_BAR, Keys.AUTO_HIDE_HORIZONTAL_BAR, Keys.HORIZONTAL_BAR_TOP,
             Keys.VERTICAL_BAR_RIGHT, Keys.EDGE_HANDLE_RIGHT, Keys.USER_LAYOUT, Keys.HORIZONTAL_BAR_EVERY_PAGE,
-            Keys.VERTICAL_BAR_EVERY_PAGE, Keys.BAR_ROOT_BOX_PORTRAIT, Keys.BAR_ROOT_BOX_LANDSCAPE,
-            Keys.WIDGET_BAR_NO_APPS));
+            Keys.VERTICAL_BAR_EVERY_PAGE, Keys.BAR_ROOT_BOX_PORTRAIT, Keys.BAR_ROOT_BOX_LANDSCAPE));
 
     private final SharedPreferences.OnSharedPreferenceChangeListener barIconsListener = (prefs, key) -> {
         if (key != null && BAR_ICON_INPUTS.contains(key)) {
@@ -264,8 +260,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             return;
         }
         // Without its apps list the horizontal bar has no icons to count (WidgetBarPlan.appsHidden)
-        boolean horizontal = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR, false), sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
+        boolean horizontal = true; // bindBarIcons NEEDS REVISION
         boolean vertical = sharedPrefs.getBoolean(Keys.VERTICAL_BAR, false);
         bindBarIcons(horizontalIconsSlider, horizontalIconsTitle, true, horizontal);
         bindBarIcons(verticalIconsSlider, verticalIconsTitle, false, vertical);
@@ -506,11 +501,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         verticalIconsTitle = findPreference(Keys.VERTICAL_BAR_ICONS + "_title");
 
         Preference verticalBar = findPreference(Keys.VERTICAL_BAR);
-        Preference widgetBar = findPreference(Keys.WIDGET_BAR);
         widgetBarNoCoverPreference = findPreference(Keys.WIDGET_BAR_NO_COVER);
-        widgetBarNoDatePreference = findPreference(Keys.WIDGET_BAR_NO_DATE);
-        widgetBarNoWeatherPreference = findPreference(Keys.WIDGET_BAR_NO_WEATHER);
-        widgetBarNoAppsPreference = findPreference(Keys.WIDGET_BAR_NO_APPS);
         widgetBarFitAppsPreference = findPreference(Keys.WIDGET_BAR_FIT_APPS);
         widgetBarLargeTextPreference = findPreference(Keys.WIDGET_BAR_LARGE_TEXT);
         widgetBarLineModePreference = findPreference(Keys.WIDGET_BAR_LINE_MODE);
@@ -779,23 +770,11 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (verticalBar != null) {
             verticalBar.setOnPreferenceClickListener(this);
         }
-        if (widgetBar != null) {
-            widgetBar.setOnPreferenceClickListener(this);
-        }
         if (widgetBarNoCoverPreference != null) {
             widgetBarNoCoverPreference.setOnPreferenceClickListener(this);
         }
-        if (widgetBarNoDatePreference != null) {
-            widgetBarNoDatePreference.setOnPreferenceClickListener(this);
-        }
-        if (widgetBarNoAppsPreference != null) {
-            widgetBarNoAppsPreference.setOnPreferenceClickListener(this);
-        }
         if (widgetBarFitAppsPreference != null) {
             widgetBarFitAppsPreference.setOnPreferenceClickListener(this);
-        }
-        if (widgetBarNoWeatherPreference != null) {
-            widgetBarNoWeatherPreference.setOnPreferenceClickListener(this);
         }
         if (widgetBarLargeTextPreference != null) {
             widgetBarLargeTextPreference.setOnPreferenceClickListener(this);
@@ -810,8 +789,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             widgetBarButtonsBesidePreference.setOnPreferenceClickListener(this);
         }
         updateWidgetBarRows();
-        for (String key : new String[] {Keys.DISPLAY_HORIZONTAL_BAR, Keys.HORIZONTAL_BAR_NO_DRAWER,
-                Keys.WIDGET_BAR_NO_MUSIC}) {
+        for (String key : new String[] {Keys.DISPLAY_HORIZONTAL_BAR}) {
             Preference row = findPreference(key);
             if (row != null) {
                 row.setOnPreferenceClickListener(this);
@@ -1029,12 +1007,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 }
                 updateVerticalBarWidthRows();
                 helpers.setBarSettingsChanged(true);
-                break;
-            case Keys.WIDGET_BAR:
-                // The rows that belong to the widget bar appear and disappear with it.
-                updateWidgetBarRows();
-                // The elements of the bar's order change with it
-                updateBarOrderSummary();
                 break;
             case Keys.HORIZONTAL_BAR_NO_DRAWER:
             case Keys.WIDGET_BAR_NO_MUSIC:
@@ -1564,10 +1536,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         everyPagePreference = null;
         verticalEveryPagePreference = null;
         widgetBarNoCoverPreference = null;
-        widgetBarNoDatePreference = null;
-        widgetBarNoAppsPreference = null;
         widgetBarFitAppsPreference = null;
-        widgetBarNoWeatherPreference = null;
         widgetBarLargeTextPreference = null;
         widgetBarLineModePreference = null;
         widgetBarButtonsOneLinePreference = null;
@@ -1605,8 +1574,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     /**
-     * The rows under "Widget horizontal bar" are shown only while it is on. The date is hidden in
-     * landscape only: the portrait bar has no date. "Buttons beside the title" is shown only
+     * The rows under "Widget horizontal bar" are shown only while it is on. "Buttons beside the title" is shown only
      * while something (the cover, the date or the weather) is hidden (that is when the music widget has room to put them there), and
      * "Buttons in one line" only while the buttons are beside. "Title and artist arrangement"
      * and "Large text" are always shown. Their order is the order in creator_preferences.xml.
@@ -1616,10 +1584,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             Keys.HORIZONTAL_BAR_TOP, Keys.HORIZONTAL_BAR_EVERY_PAGE, Keys.AUTO_HIDE_HORIZONTAL_BAR, "auto_hide_timeout",
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
             "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER,
-            "widget_bar_separator", Keys.WIDGET_BAR, Keys.WIDGET_BAR_NO_COVER, Keys.WIDGET_BAR_NO_DATE,
-            Keys.WIDGET_BAR_NO_WEATHER, Keys.WIDGET_BAR_NO_APPS, "widget_bar_fit_apps", Keys.WIDGET_BAR_BUTTONS_BESIDE,
-            "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text",
-            Keys.HORIZONTAL_BAR_NO_DRAWER, Keys.WIDGET_BAR_NO_MUSIC};
+            Keys.WIDGET_BAR_NO_COVER, "widget_bar_fit_apps", Keys.WIDGET_BAR_BUTTONS_BESIDE,
+            "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text"};
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();
@@ -1684,8 +1650,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             if (swipeUpSummaryOn == null) {
                 swipeUpSummaryOn = row.getSummaryOn();
             }
-            if (com.android.launcher66.DrawerAccess.swipeUpRequired(shown,
-                    sharedPrefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false))) {
+            if (DrawerAccess.swipeUpRequired(shown, false)) {
                 row.setChecked(true);
                 row.setEnabled(false);
                 row.setSummaryOn(R.string.swipe_up_app_drawer_required);
@@ -1697,50 +1662,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     private void updateWidgetBarRows() {
-        boolean widgetBar = sharedPrefs.getBoolean(Keys.WIDGET_BAR, false);
-        boolean portrait = getResources().getConfiguration().orientation
-                == android.content.res.Configuration.ORIENTATION_PORTRAIT;
-        boolean noMusic = sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
-        Preference noMusicRow = findPreference(Keys.WIDGET_BAR_NO_MUSIC);
-        if (noMusicRow != null) {
-            noMusicRow.setVisible(widgetBar);
-        }
-        if (widgetBarNoCoverPreference != null) {
-            // Without the music widget there is no cover to hide
-            widgetBarNoCoverPreference.setVisible(widgetBar && !noMusic);
-        }
-        if (widgetBarNoDatePreference != null) {
-            widgetBarNoDatePreference.setVisible(widgetBar);
-        }
-        if (widgetBarNoWeatherPreference != null) {
-            widgetBarNoWeatherPreference.setVisible(widgetBar);
-        }
-        boolean appsHidden = WidgetBarPlan.appsHidden(true, widgetBar,
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
-        if (widgetBarNoAppsPreference != null) {
-            widgetBarNoAppsPreference.setVisible(widgetBar);
-        }
-        if (widgetBarFitAppsPreference != null) {
-            widgetBarFitAppsPreference.setVisible(widgetBar && !appsHidden);
-        }
-        boolean dateHidden = WidgetBarPlan.dateHidden(
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_DATE, false), portrait);
-        boolean weatherHidden = sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false);
-        boolean coverHidden = sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
-        boolean wide = WidgetBarPlan.wide(dateHidden, weatherHidden, coverHidden);
-        if (widgetBarButtonsBesidePreference != null) {
-            widgetBarButtonsBesidePreference.setVisible(widgetBar && wide);
-        }
-        if (widgetBarLargeTextPreference != null) {
-            widgetBarLargeTextPreference.setVisible(widgetBar);
-        }
-        boolean beside = WidgetBarPlan.buttonsBeside(dateHidden, weatherHidden, coverHidden,
-                sharedPrefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, true));
-        if (widgetBarLineModePreference != null) {
-            widgetBarLineModePreference.setVisible(widgetBar);
-        }
+        boolean beside = sharedPrefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, false);
         if (widgetBarButtonsOneLinePreference != null) {
-            widgetBarButtonsOneLinePreference.setVisible(widgetBar && beside);
+            widgetBarButtonsOneLinePreference.setVisible(beside);
         }
     }
 

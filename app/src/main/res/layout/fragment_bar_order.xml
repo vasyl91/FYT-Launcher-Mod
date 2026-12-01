@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The order of the horizontal bar's elements (BarOrderFragment): the title, a hint, the list to drag, the buttons -->
+<!-- The order of the horizontal bar's elements (BarOrderFragment): the title, a hint, the list to drag, the elements that are off, the bar to scale, "Default" -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bar_order_root"
     android:layout_width="match_parent"
@@ -61,7 +61,15 @@
         android:overScrollMode="never"
         android:visibility="gone" />
 
-    <!-- "Default" at the left, "Cancel" and "OK" at the right -->
+    <!-- The bar to scale, edge to edge: a rectangle for every element that is on, a slider between neighbours; its
+         height (15% of the screen's shorter side) is set by the view -->
+    <com.android.launcher66.settings.BarWidthsView
+        android:id="@+id/bar_order_widths"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+
+    <!-- Only "Default": what is changed here is stored when the screen is left (Back, Home) -->
     <LinearLayout
         style="?android:attr/buttonBarStyle"
         android:layout_width="match_parent"
@@ -78,24 +86,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/color_picker_default" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/bar_order_cancel"
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@android:string/cancel" />
-
-        <Button
-            android:id="@+id/bar_order_ok"
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@android:string/ok" />
     </LinearLayout>
 </LinearLayout>
