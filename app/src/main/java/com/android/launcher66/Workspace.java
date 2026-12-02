@@ -2130,6 +2130,7 @@ public class Workspace extends SmoothPagedView
                     // Built and laid out in advance, invisible: showing it is a change of alpha
                     // (activatePersistentOverlay()).
                     overlayHorizontalBar.setAlpha(0f);
+                    BarWindows.applyRootVisibility(overlayHorizontalBar);
                     overlayHorizontalBar.setTranslationY(0f);
                     primeStandbyWindowAfterLayout(addedBar);
                 } else if (mOverlayPersistent) {
@@ -2980,6 +2981,32 @@ public class Workspace extends SmoothPagedView
 
     /** The alpha the first page's button was last sent to (a fade under way is not cut short for the same one). */
     private float mPageButtonAlpha = -1f;
+
+    /**
+     * The keyboard came or went (DragLayer): the bars' windows that show nothing are made invisible to the system over
+     * it, or visible again (BarWindows.applyRootVisibility, HiddenWindows). One line says which of the launcher's windows
+     * lie where, to see on the A55 what is over the keyboard.
+     */
+    void onImeShown(boolean shown) {
+        if (mVerticalWindow != null) {
+            mVerticalWindow.applyRootVisibility();
+        }
+        BarWindows.applyRootVisibility(overlayHorizontalBar);
+        Log.i(TAG, "Keyboard " + (shown ? "shown" : "hidden") + ": vertical bar window "
+                + windowLine(mVerticalWindow == null ? null : mVerticalWindow.view()) + ", horizontal bar window "
+                + windowLine(overlayHorizontalBar));
+    }
+
+    /** A window's view for the log: none, or its visibility, its alpha and its place on the screen. */
+    private static String windowLine(View root) {
+        if (root == null || !root.isAttachedToWindow()) {
+            return "none";
+        }
+        int[] at = new int[2];
+        root.getLocationOnScreen(at);
+        return (root.getVisibility() == View.VISIBLE ? "visible" : "invisible") + " alpha " + root.getAlpha() + " at "
+                + at[0] + "," + at[1] + " " + root.getWidth() + "x" + root.getHeight();
+    }
 
     /** One arrow for the hidden horizontal bar: the page's own only while the window draws none (HorizontalBarPlacement). */
     private boolean pageButtonShown() {
@@ -3944,6 +3971,7 @@ public class Workspace extends SmoothPagedView
             }
             bar.setTranslationY(0f);
             bar.setAlpha(1f);
+            BarWindows.applyRootVisibility(bar);
             setOverlayTouchable(true);
             hidePageBarUnderWindow(true, bar);
             Log.d(TAG, "Persistent horizontal bar shown (" + reason + ") on page " + getCurrentPage()
@@ -3976,6 +4004,7 @@ public class Workspace extends SmoothPagedView
                         return;   // activated again, or the window is gone
                     }
                     bar.setAlpha(0f);
+                    BarWindows.applyRootVisibility(bar);
                     mPersistentShown = false;
                     mPersistentParking = false;
                 }
@@ -3985,6 +4014,7 @@ public class Workspace extends SmoothPagedView
             // The launcher not in front: nothing is seen until it comes back, so at once (PageBarSwap)
             if (!bar.isAttachedToWindow() || !mEdgeHandleHostVisible || !inNextFrame(workspaceView, false, end)) {
                 bar.setAlpha(0f);
+                BarWindows.applyRootVisibility(bar);
                 mainHandler.post(end);
             }
         }

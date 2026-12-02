@@ -90,6 +90,22 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return mDragController.dispatchKeyEvent(event) || super.dispatchKeyEvent(event);
     }
 
+    /**
+     * Tells the bars' windows when the keyboard comes or goes (BarWindows, HiddenWindows: from Android 12 a bar's window
+     * that shows nothing must not be counted over it). Only looks: the insets go on as before.
+     */
+    @Override
+    public android.view.WindowInsets onApplyWindowInsets(android.view.WindowInsets insets) {
+        android.view.WindowInsets result = super.onApplyWindowInsets(insets);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && insets != null) {
+            boolean ime = insets.isVisible(android.view.WindowInsets.Type.ime());
+            if (BarWindows.setImeShown(ime) && mLauncher != null && mLauncher.getWorkspace() != null) {
+                mLauncher.getWorkspace().onImeShown(ime);
+            }
+        }
+        return result;
+    }
+
     @Override
     protected boolean fitSystemWindows(Rect insets) {
         final int n = getChildCount();

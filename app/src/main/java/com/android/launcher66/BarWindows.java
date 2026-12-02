@@ -27,7 +27,10 @@ import android.view.WindowManager;
  * window takes the next one down ({@link #addEveryPageBar}) and the log says so.
  *
  * <p>The keyboard is kept above the bars by ImeAnchor, a window of one pixel above them that is the keyboard's target
- * (Android 10 and older; the owner on the 7862, 2026-11-27).
+ * (Android 10 and older; the owner on the 7862, 2026-11-27). From Android 12, while the keyboard is shown, a bar's
+ * window that shows nothing has its view INVISIBLE, so that the system does not block the keyboard's touches through it
+ * ({@link HiddenWindows}, round 32; {@link #applyRootVisibility} after every change of a window's alpha, and for every
+ * window when the keyboard comes or goes).
  *
  * <p>A sub-window needs the launcher's window to be there (its token), and nothing else: no permission to
  * draw over other apps. It goes with the launcher's window. The coordinates stay the screen's: the windows keep
@@ -53,6 +56,35 @@ public final class BarWindows {
     private static final int[] EVERY_PAGE_TYPES = {EVERY_PAGE_TYPE, HOME_STATS_TYPE, TYPE};
 
     private BarWindows() {
+    }
+
+    /** Whether the keyboard is shown over the launcher's window (DragLayer.onApplyWindowInsets). Main thread. */
+    private static boolean sImeShown;
+
+    static boolean imeShown() {
+        return sImeShown;
+    }
+
+    /** @return whether it changed */
+    static boolean setImeShown(boolean shown) {
+        boolean changed = sImeShown != shown;
+        sImeShown = shown;
+        return changed;
+    }
+
+    /**
+     * The view of a bar's window INVISIBLE while it shows nothing (its alpha is 0) and the keyboard is shown, from
+     * Android 12; VISIBLE otherwise (HiddenWindows).
+     */
+    static void applyRootVisibility(View root) {
+        if (root == null) {
+            return;
+        }
+        int visibility = HiddenWindows.rootVisibility(root.getAlpha() > 0f, sImeShown,
+                android.os.Build.VERSION.SDK_INT) == HiddenWindows.VISIBLE ? View.VISIBLE : View.INVISIBLE;
+        if (root.getVisibility() != visibility) {
+            root.setVisibility(visibility);
+        }
     }
 
     /**

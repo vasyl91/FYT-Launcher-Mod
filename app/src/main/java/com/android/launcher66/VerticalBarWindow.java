@@ -194,6 +194,7 @@ final class VerticalBarWindow {
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::checkPlacement);
         params.setTitle(TAG);
         root.setAlpha(standby ? 0f : 1f);
+        BarWindows.applyRootVisibility(root);
         shown = !standby;
         try {
             BarWindows.addEveryPageBar(windowManager, root, params, "Vertical bar window");
@@ -493,7 +494,13 @@ final class VerticalBarWindow {
         shown = value;
         root.animate().cancel();
         root.setAlpha(value ? 1f : 0f);
+        BarWindows.applyRootVisibility(root);
         setTouchable(value);
+    }
+
+    /** The window's view: visible or not over the keyboard (BarWindows.applyRootVisibility). */
+    void applyRootVisibility() {
+        BarWindows.applyRootVisibility(root);
     }
 
     /**
@@ -516,6 +523,7 @@ final class VerticalBarWindow {
         }
         root.animate().cancel();
         root.setAlpha(0f);
+        BarWindows.applyRootVisibility(root);
     }
 
     /** Fades the button part (not the bar) with the bar's reveal and return. */
