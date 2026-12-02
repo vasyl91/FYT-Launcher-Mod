@@ -99,6 +99,11 @@ final class VerticalBarWindow {
         return root != null && shown;
     }
 
+    /** Whether the window is shown with the hidden horizontal bar's button in its corner (HorizontalBarPlacement). */
+    boolean drawsButton() {
+        return isShown() && corner != null && corner.getVisibility() == View.VISIBLE;
+    }
+
     /**
      * Adds the window. In standby it is invisible and takes no touch.
      *

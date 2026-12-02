@@ -347,6 +347,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     happens only then, at rest: the page's bar is shown first, the window goes after the page has drawn
     it, and back the other way; at once both ways while the launcher is not in front, and (round 32) the vertical
     bar's window at once when it is parked under the wholly open drawer (`PersistentBarWindow.parkWaitsForPage`).
+    The hidden horizontal bar has one arrow (round 32, `HorizontalBarPlacement.pageButtonShown`): the first page's
+    `show_bar` is hidden while the vertical bar's window draws the button in its corner (`VerticalBarWindow.drawsButton`,
+    `Workspace.syncPageButton` after every change of the window).
   - `L/BarGhostRule` and `L/PageBarGhost`: while the bars' windows step aside and the pages are seen (the
     overview, a drag of any kind, an open folder, the list of apps of a bar; 2026-11-19 also at full size) every
     page after the first draws a recording of the bars' windows in their strips (`Canvas.drawPicture`, no bitmap on

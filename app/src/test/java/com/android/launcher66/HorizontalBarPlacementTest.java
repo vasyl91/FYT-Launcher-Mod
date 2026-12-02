@@ -163,4 +163,12 @@ class HorizontalBarPlacementTest {
         // on, as before
         assertEquals(PERSISTENT_OVERLAY, HorizontalBarPlacement.bar(1, true, false, true, true, false, true, true));
     }
+
+    @Test
+    void oneArrowForTheHiddenBar() {
+        assertEquals(true, HorizontalBarPlacement.pageButtonShown(true, false), "the page's own, alone");
+        assertEquals(false, HorizontalBarPlacement.pageButtonShown(true, true), "the window's in its corner");
+        assertEquals(false, HorizontalBarPlacement.pageButtonShown(false, false), "the bar is shown: no arrow");
+        assertEquals(false, HorizontalBarPlacement.pageButtonShown(false, true));
+    }
 }

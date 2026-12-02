@@ -94,4 +94,16 @@ public final class HorizontalBarPlacement {
         }
         return autoHide ? Reserve.CELL : Reserve.ROW;
     }
+
+    /**
+     * Whether the first page shows its own button of the hidden (auto-hide) horizontal bar. One arrow at a time (the
+     * owner, 2026-12-02: two arrows with auto-hide and the vertical bar on every page): while the vertical bar's window
+     * draws the button in its corner, the page's own button, which moves with the page, is not shown as well.
+     *
+     * @param barHidden          the horizontal bar is hidden, so there is a button to show
+     * @param windowDrawsButton  the vertical bar's window is shown and draws the button in its corner
+     */
+    public static boolean pageButtonShown(boolean barHidden, boolean windowDrawsButton) {
+        return barHidden && !windowDrawsButton;
+    }
 }

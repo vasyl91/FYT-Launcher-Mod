@@ -1944,6 +1944,7 @@ public class Workspace extends SmoothPagedView
             horizontalBarAllApps.setVisibility(View.INVISIBLE);
             fadeView(horizontalBarBg, 0f, 0);
             fadeView(showBarIcon, 0f, 0);
+            mPageButtonAlpha = 0f;
             hideInlineBarWidgets();
             return;
         }
@@ -1953,11 +1954,14 @@ public class Workspace extends SmoothPagedView
                 .setDuration(0)
                 .withEndAction(() -> {
                     horizontalBarAllApps.setVisibility(View.INVISIBLE);
+                    // One arrow: not when the vertical bar's window draws it in its corner (pageButtonShown)
+                    mCollapsedButtonWanted = true;
+                    mPageButtonAlpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
                     showBarIcon.setAlpha(0f);
-                    showBarIcon.setVisibility(View.VISIBLE);
+                    showBarIcon.setVisibility(mPageButtonAlpha > 0f ? View.VISIBLE : View.INVISIBLE);
                     barTint = WidgetStyler.barTint(mPrefs);
                     ViewTint.tintImage(showBarIcon, barTint);
-                    showBarIcon.animate().alpha(0.5f).setDuration(0).start();
+                    showBarIcon.animate().alpha(mPageButtonAlpha).setDuration(0).start();
                 })
                 .start();
 
@@ -2939,10 +2943,14 @@ public class Workspace extends SmoothPagedView
      * Shows or hides what stands for the hidden bar: the edge handle without the vertical bar, the
      * collapsed bar background and its show_bar button with it. Auto-hide only.
      */
+    /** The hidden horizontal bar's button is to be shown (setCollapsedBarShown): the bar is hidden. */
+    private boolean mCollapsedButtonWanted;
+
     private void setCollapsedBarShown(boolean shown, long durationMs) {
         if (!autoHideHorizontalBar) {
             return;
         }
+        mCollapsedButtonWanted = shown;
         if (mVerticalWindow != null) {
             // The button of the other pages, in the corner of the vertical bar's window
             mVerticalWindow.setButtonShown(shown, durationMs);
@@ -2966,7 +2974,34 @@ public class Workspace extends SmoothPagedView
             ViewTint.tintImage(showBarIcon, barTint);
         }
         fadeView(horizontalBarBg, shown ? 1f : 0f, durationMs);
-        fadeView(showBarIcon, shown ? COLLAPSED_BUTTON_ALPHA : 0f, durationMs);
+        mPageButtonAlpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
+        fadeView(showBarIcon, mPageButtonAlpha, durationMs);
+    }
+
+    /** The alpha the first page's button was last sent to (a fade under way is not cut short for the same one). */
+    private float mPageButtonAlpha = -1f;
+
+    /** One arrow for the hidden horizontal bar: the page's own only while the window draws none (HorizontalBarPlacement). */
+    private boolean pageButtonShown() {
+        return HorizontalBarPlacement.pageButtonShown(mCollapsedButtonWanted,
+                mVerticalWindow != null && mVerticalWindow.drawsButton());
+    }
+
+    /**
+     * The first page's button again after the vertical bar's window was shown, parked or placed: it takes the
+     * button's place in its corner, or gives it back to the page.
+     */
+    private void syncPageButton() {
+        if (!autoHideHorizontalBar || (mEdgeHandleMode && !mCollapsedButton) || showBarIcon == null) {
+            return;
+        }
+        float alpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
+        if (alpha != mPageButtonAlpha) {
+            mPageButtonAlpha = alpha;
+            fadeView(showBarIcon, alpha, 0);
+            Log.d(TAG, "Hidden horizontal bar's button on the first page " + (alpha > 0f ? "shown" : "hidden")
+                    + (mVerticalWindow != null && mVerticalWindow.drawsButton() ? ": the vertical bar draws it" : ""));
+        }
     }
 
     /** Fades a view to the given alpha; INVISIBLE once it reaches 0. */
@@ -3268,6 +3303,7 @@ public class Workspace extends SmoothPagedView
             default:
                 break;
         }
+        syncPageButton();
         // The first page's own bar is hidden from the moment the page is built (createUserPage()); with no
         // window to be the bar - the option off, or the window could not be added - it is the bar again.
         if (persistentState() == PersistentBarWindow.State.NONE && mHorizontalSwap.pageBarHidden()
@@ -3617,6 +3653,7 @@ public class Workspace extends SmoothPagedView
                 }
                 break;
         }
+        syncPageButton();
         // The first page's own bar is hidden from the moment the page is built (createUserPage()); with no
         // window to be the bar - the option off, or the window could not be added - it is the bar again.
         if (verticalWindowState() == PersistentBarWindow.State.NONE && mVerticalSwap.pageBarHidden()
@@ -4170,6 +4207,7 @@ public class Workspace extends SmoothPagedView
         horizontalBarRecycler = null;
         horizontalBarBg = null;
         showBarIcon = null;
+        mPageButtonAlpha = -1f;   // a new page's button is set anew
         absoluteLayout = null;
     }
 
