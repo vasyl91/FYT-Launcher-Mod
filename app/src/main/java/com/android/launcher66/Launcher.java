@@ -8434,9 +8434,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             boolean ownPipRestart = "com.lsec.pipdie".equals(intent.getAction())
                     && WindowUtil.pipDieFromOwnForceStop();
+            String reason = intent.getStringExtra(Keys.SYSTEM_DIALOG_REASON_KEY);
             if (ownPipRestart) {
                 Log.i(TAG, "com.lsec.pipdie after the launcher's own restart of the pinned PiP app,"
                         + " staying on the page");
+            } else if (!SystemDialogs.movesToDefaultPage(intent.getAction(), reason, false)) {
+                // The recents open from the page they were pressed on (SystemDialogs)
+                Log.i(TAG, "System dialogs closed for " + reason + ": staying on page "
+                        + (mWorkspace == null ? -1 : mWorkspace.getCurrentPage()));
             } else if (mWorkspace != null) {
                 mWorkspace.moveToDefaultScreen(true);
             }
