@@ -546,6 +546,25 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private final Runnable mStartWidgetSortRunnable = () -> startWidgetSort("scheduled");
 
     /**
+     * Every HealthLine.INTERVAL_MS one line of the process's health in the log, from counters in memory only (round
+     * 32: the launcher got slower after hours; the lines before a restart show what grew).
+     */
+    private final Runnable mHealthLine = new Runnable() {
+        @Override
+        public void run() {
+            Runtime runtime = Runtime.getRuntime();
+            WidgetPreviewLoader previews = mAppsCustomizeContent != null
+                    ? mAppsCustomizeContent.mWidgetPreviewLoader : null;
+            Log.i(TAG, HealthLine.format(
+                    android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime(),
+                    runtime.totalMemory() - runtime.freeMemory(), runtime.maxMemory(),
+                    android.os.Debug.getNativeHeapAllocatedSize(), Thread.activeCount(),
+                    previews != null ? previews.cachedBytes() : -1, mAppBars.mAppIconBitmapCache.size()));
+            mHandler.postDelayed(this, HealthLine.INTERVAL_MS);
+        }
+    };
+
+    /**
      * Sorts the widgets and shortcuts on a thread of its own, once per instance. Only the widget
      * picker needs the list; when packages change, bindPackagesUpdated() delivers it anyway.
      * Started right at onCreate() it was costly: getInstalledProviders() unparcels hundreds of
@@ -1905,6 +1924,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         markStartup("widgetUpdate");
 		
         onBackPressedX();
+        mHandler.postDelayed(mHealthLine, HealthLine.INTERVAL_MS);
         markStartup("onCreateEnd");
     }
 
@@ -3276,6 +3296,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         super.onDestroy();
         mHandler.removeCallbacks(mStartWidgetSortRunnable);
+        mHandler.removeCallbacks(mHealthLine);
         // This activity's worker thread ends with it: what was handed to it still runs, nothing new is
         // (the only user is onStart(), which does not come after this)
         if (bg instanceof java.util.concurrent.ExecutorService) {

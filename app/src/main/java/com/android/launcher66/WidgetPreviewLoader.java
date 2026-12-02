@@ -162,6 +162,11 @@ public class WidgetPreviewLoader {
         };
     }
 
+    /** The bytes the previews in memory take now (for HealthLine). */
+    public int cachedBytes() {
+        return mLoadedPreviews.size();
+    }
+
     /** Gives back memory as onTrimMemory() asks (PreviewCachePolicy.keepAfterTrim). */
     public void trimMemory(int level) {
         int before = mLoadedPreviews.size();

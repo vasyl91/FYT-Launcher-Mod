@@ -589,7 +589,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - The full log needs uid 1000 or a host (`S/HostProcess`).
 - **Reports** in `Download/Launcher66_Logs`: `crash_pid_<time>.txt` (`S/CrashLogger`) and
   `compat_pid_<time>.txt` (`S/FytCompat`).
-- **Debug only:** `L/MediaDebugDump.kt`, `L/MemoryTracker`/`L/MemoryDumpActivity`, LeakCanary.
+- **Health line (round 32):** every 30 minutes the Launcher logs one line built by `L/HealthLine` (plain Java):
+  process uptime, Java heap used/max, native heap, threads, the widget previews' cache
+  (`WidgetPreviewLoader.cachedBytes`) and the bars' icon cache. Only counters in memory, so it runs on the main
+  thread.
+- **Debug only:** `L/MediaDebugDump.kt`, `L/MemoryTracker`/`L/MemoryDumpActivity`, LeakCanary. Since round 32
+  `LeakCanaryInit` also marks the framework's `AccessibilityService$IAccessibilityServiceClientWrapper` references
+  (`mContext`, `mCallback`) as not the app's, as it did for the notification listener's wrapper.
 
 ## 13. Settings, updater, skins, performance
 
