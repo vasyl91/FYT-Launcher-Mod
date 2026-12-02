@@ -35,6 +35,14 @@ import java.util.List;
 public class WidgetsListViewTest {
 
     private static final class FakeHost implements WidgetsListView.Host {
+        /** The sizes the cells' previews had, as the launcher's host remembers them. */
+        final java.util.Map<Object, int[]> shown = new java.util.HashMap<>();
+
+        @Override
+        public int[] knownPreviewSize(Object rawInfo, int boxWidth, int boxHeight) {
+            return shown.get(rawInfo);
+        }
+
         @Override
         public View makeCell(Object rawInfo, ViewGroup parent, int width, int height) {
             TextView cell = new TextView(parent.getContext());
@@ -86,9 +94,13 @@ public class WidgetsListViewTest {
     }
 
     private static WidgetsListView list() {
+        return list(new FakeHost());
+    }
+
+    private static WidgetsListView list(FakeHost host) {
         Context context = RuntimeEnvironment.getApplication();
         WidgetsListView view = new WidgetsListView(context);
-        view.setHost(new FakeHost());
+        view.setHost(host);
         List<Object> raw = new ArrayList<>(Arrays.asList("p.weather/Forecast/w", "p.clock/Alarm/s", "p.clock/Analog/w",
                 "p.clock/Digital/w", "p.music/Player/w", "p.music/Playlist/s", "p.music/Radio/s", "p.music/Album/s"));
         view.setWidgets(raw);
@@ -293,6 +305,65 @@ public class WidgetsListViewTest {
         RecyclerView.ViewHolder again = view.list().findViewHolderForAdapterPosition(1);
         assertNotNull(again);
         org.junit.Assert.assertSame(firstCell, ((ViewGroup) again.itemView).getChildAt(0));
+    }
+
+    private static void layOutTall(WidgetsListView view) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 1080, 4000);
+        ShadowLooper.idleMainLooper();
+    }
+
+    /**
+     * A cell made again (the app opened again) starts at the size its preview had, not at the box's: the content does
+     * not shrink under the scroll handle when the preview arrives (the owner's report from the A55, 2026-12-02).
+     */
+    @Test
+    public void aCellMadeAgainStartsAtTheSizeItsPreviewHad() {
+        FakeHost host = new FakeHost();
+        host.shown.put("p.clock/Analog/w", new int[] {300, 120});
+        WidgetsListView view = list(host);
+        view.toggle("p.clock");
+        layOutTall(view);
+        RecyclerView.ViewHolder content = view.list().findViewHolderForAdapterPosition(1);
+        assertNotNull(content);
+        ViewGroup cells = (ViewGroup) content.itemView;
+        View analog = null;
+        View digital = null;
+        for (int i = 0; i < cells.getChildCount(); i++) {
+            View child = cells.getChildAt(i);
+            if (child instanceof TextView && "p.clock/Analog/w".equals(((TextView) child).getText().toString())) {
+                analog = child;
+            } else if (child instanceof TextView && "p.clock/Digital/w".equals(((TextView) child).getText().toString())) {
+                digital = child;
+            }
+        }
+        assertNotNull(analog);
+        assertNotNull(digital);
+        assertEquals(300, analog.getLayoutParams().width);
+        assertEquals(120, analog.getLayoutParams().height);
+        // A preview not shown yet: the box
+        assertTrue(digital.getLayoutParams().height > 120);
+    }
+
+    /**
+     * The scroll handle counts an app opened again with its own content's height from the start, not with that of the
+     * app opened before it: the range does not jump once the content is laid out (the owner's report from the A55).
+     */
+    @Test
+    public void anAppOpenedAgainCountsWithItsOwnHeight() {
+        WidgetsListView view = list();
+        view.toggle("p.clock");
+        layOutTall(view);
+        int clockRange = view.scroll()[1];
+        view.toggle("p.music");
+        layOutTall(view);
+        int musicRange = view.scroll()[1];
+        assertTrue("two widgets are taller than one", clockRange != musicRange);
+        view.toggle("p.clock");
+        assertEquals("before it is laid out", clockRange, view.scroll()[1]);
+        layOutTall(view);
+        assertEquals("after", clockRange, view.scroll()[1]);
     }
 
     /** The first item wholly on the screen. */

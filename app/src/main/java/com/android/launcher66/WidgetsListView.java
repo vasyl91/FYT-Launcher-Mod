@@ -78,7 +78,18 @@ public final class WidgetsListView extends FrameLayout {
 
         /** A widget's description (Android 12 and later), or null. */
         CharSequence entryDescription(Object rawInfo);
+
+        /**
+         * The size {width, height} the cell took when its preview was last shown in a box of this size, or null when
+         * it has not been shown yet: a cell made again starts at that size, so the content does not shrink under the
+         * scroll handle when the preview arrives.
+         */
+        default int[] knownPreviewSize(Object rawInfo, int boxWidth, int boxHeight) {
+            return null;
+        }
     }
+
+    private static final String TAG = "WidgetsListView";
 
     /** The rows' width against the search field's (the owner, 2026-11-27). */
     static final float LIST_SHARE = 0.9f;
@@ -278,8 +289,11 @@ public final class WidgetsListView extends FrameLayout {
         return mList;
     }
 
-    /** The open content's height with its margin, as it was last measured (ListScroll); a row's until then. */
-    private int mContentPitch;
+    /**
+     * Each app's content height with its margin, as it was last measured (ListScroll); a row's until it is. Kept per
+     * app, so that an app opened again counts with its own height from the start, not with the one opened before.
+     */
+    private final java.util.Map<String, Integer> mContentPitches = new java.util.HashMap<>();
 
     private int rowPitch() {
         return rowHeight() + dp(8);
@@ -291,9 +305,10 @@ public final class WidgetsListView extends FrameLayout {
     }
 
     /** {offset, range} of the list from its items' real heights (ListScroll), not RecyclerView's guess. */
-    private int[] scroll() {
+    int[] scroll() {
         int open = openPosition();
-        int contentPitch = mContentPitch > 0 ? mContentPitch : rowPitch();
+        Integer measured = mExpanded == null ? null : mContentPitches.get(mExpanded);
+        int contentPitch = measured != null && measured > 0 ? measured : rowPitch();
         int items = mAdapter.getItemCount();
         int range = ListScroll.range(items, open, rowPitch(), contentPitch, mList.getPaddingTop(),
                 mList.getPaddingBottom());
@@ -499,12 +514,24 @@ public final class WidgetsListView extends FrameLayout {
             // Its height, measured whenever it is laid out, for the scroll's arithmetic (ListScroll)
             content.setTag(R.id.widget_preview, Boolean.TRUE);
             content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (b - t > 0) {
-                    android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
-                    int margin = lp instanceof android.view.ViewGroup.MarginLayoutParams
-                            ? ((android.view.ViewGroup.MarginLayoutParams) lp).topMargin
-                            + ((android.view.ViewGroup.MarginLayoutParams) lp).bottomMargin : 0;
-                    mContentPitch = b - t + margin;
+                if (b - t <= 0) {
+                    return;
+                }
+                RecyclerView.ViewHolder owner = v.getParent() == mList ? mList.getChildViewHolder(v) : null;
+                Object built = owner instanceof Holder ? ((Holder) owner).built : null;
+                if (!(built instanceof List) || ((List<?>) built).isEmpty()) {
+                    return;
+                }
+                String pkg = String.valueOf(((List<?>) built).get(0));
+                android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+                int margin = lp instanceof android.view.ViewGroup.MarginLayoutParams
+                        ? ((android.view.ViewGroup.MarginLayoutParams) lp).topMargin
+                        + ((android.view.ViewGroup.MarginLayoutParams) lp).bottomMargin : 0;
+                int pitch = b - t + margin;
+                Integer before = mContentPitches.put(pkg, pitch);
+                if (before != null && before != pitch) {
+                    // Expected while the previews of an app opened the first time arrive; later it moves the handle
+                    android.util.Log.d(TAG, "Content of " + pkg + " from " + before + " to " + pitch + " px high");
                 }
             });
         }
@@ -529,7 +556,10 @@ public final class WidgetsListView extends FrameLayout {
             // The preview alone (at most the box; the cell takes the preview's own size once it is loaded), then its name,
             // its size in cells and its description, each centred on its line
             View cell = mHost.makeCell(entry.payload, content, width, height);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, height);
+            // At the size it took when its preview was last shown, the box until then
+            int[] known = mHost.knownPreviewSize(entry.payload, width, height);
+            LinearLayout.LayoutParams lp = known != null ? new LinearLayout.LayoutParams(known[0], known[1])
+                    : new LinearLayout.LayoutParams(width, height);
             lp.gravity = Gravity.CENTER_HORIZONTAL;
             content.addView(cell, lp);
             mHost.loadPreview(cell, entry.payload, width, height);
@@ -561,7 +591,9 @@ public final class WidgetsListView extends FrameLayout {
                 item.setOrientation(LinearLayout.VERTICAL);
                 item.setGravity(Gravity.CENTER_HORIZONTAL);
                 View cell = mHost.makeCell(entry.payload, item, iconSize, iconSize);
-                LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+                int[] known = mHost.knownPreviewSize(entry.payload, iconSize, iconSize);
+                LinearLayout.LayoutParams cellLp = known != null ? new LinearLayout.LayoutParams(known[0], known[1])
+                        : new LinearLayout.LayoutParams(iconSize, iconSize);
                 cellLp.gravity = Gravity.CENTER_HORIZONTAL;
                 item.addView(cell, cellLp);
                 addLine(item, mHost.entryLabel(entry.payload), Color.WHITE, 14, false);

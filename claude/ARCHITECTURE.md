@@ -257,7 +257,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   Since round 32 a tap keeps the tapped row where it is (`L/ListToggle`, plain Java: the row's top kept with
   `scrollToPositionWithOffset`, and only the rows and contents that change are told to the list), a cell of the list
   keeps its preview off the window (`PagedViewWidget.useInList`) and the open content bound again for the same app keeps
-  its cells (`WidgetsListView.contentKey`).
+  its cells (`WidgetsListView.contentKey`). A cell made again starts at the size its preview had
+  (`Host.knownPreviewSize`, remembered by `AppsCustomizePagedView` per widget and box), and the scroll handle counts each
+  app with its own content's last measured height (`WidgetsListView.mContentPitches`).
   Since round 29 `L/WidgetPreviewLoader` keeps the previews of both in an `LruCache` counted in bytes by
   `L/PreviewCachePolicy` (plain Java: a sixteenth of the process's memory, keyed by size and name, given back from
   "running low" on by `Launcher.onTrimMemory`); the old pool of reused bitmaps is gone.

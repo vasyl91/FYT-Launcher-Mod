@@ -1047,7 +1047,21 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return started;
     }
 
+    /**
+     * The size each widget's or shortcut's cell of the list took when its preview was last shown, with the box it was
+     * shown in: {boxWidth, boxHeight, width, height}, keyed by its info (weakly: a new list of widgets lets the old
+     * ones go). Main thread.
+     */
+    private final java.util.Map<Object, int[]> mListPreviewSizes = new java.util.WeakHashMap<>();
+
     private final WidgetsListView.Host mWidgetsListHost = new WidgetsListView.Host() {
+        @Override
+        public int[] knownPreviewSize(Object rawInfo, int boxWidth, int boxHeight) {
+            int[] known = mListPreviewSizes.get(rawInfo);
+            return known != null && known[0] == boxWidth && known[1] == boxHeight
+                    ? new int[] {known[2], known[3]} : null;
+        }
+
         @Override
         public View makeCell(Object rawInfo, ViewGroup parent, int width, int height) {
             PagedViewWidget widget = (PagedViewWidget) mLayoutInflater.inflate(R.layout.apps_customize_widget, parent,
@@ -1117,6 +1131,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 widget.post(() -> {
                     if (widget.getTag() == tag && widget.isAttachedToWindow()) {
                         widget.applyListPreview(new FastBitmapDrawable(seen), boxWidth, boxHeight);
+                        // The cell made again for it starts at this size (WidgetsListView.Host.knownPreviewSize)
+                        int[] fitted = WidgetGroups.fitIn(seen.getWidth(), seen.getHeight(), boxWidth, boxHeight);
+                        mListPreviewSizes.put(rawInfo, new int[] {boxWidth, boxHeight, fitted[0], fitted[1]});
                     }
                 });
             });
