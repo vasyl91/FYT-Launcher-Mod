@@ -89,4 +89,19 @@ public class PositionSliderLookTest {
         PositionSliderLook.size(slider, 80);
         assertEquals(0, slider.getThumb().getAlpha());
     }
+
+    /**
+     * Round 32: the played colour lies only on the played part. ProgressBar cuts only a bitmap to the progress by
+     * itself; a plain shape lay over the whole line, so the part not played yet was not greyer.
+     */
+    @Test
+    public void thePlayedPartIsClippedToTheProgress() {
+        SeekBar slider = slider(60);
+        android.graphics.drawable.Drawable track = slider.getProgressDrawable();
+        assertTrue(track instanceof android.graphics.drawable.LayerDrawable);
+        android.graphics.drawable.Drawable played = ((android.graphics.drawable.LayerDrawable) track)
+                .findDrawableByLayerId(android.R.id.progress);
+        assertTrue("a clip: " + played, played instanceof android.graphics.drawable.ClipDrawable);
+        assertEquals(400 * 10000 / PositionSlider.MAX, played.getLevel());
+    }
 }
