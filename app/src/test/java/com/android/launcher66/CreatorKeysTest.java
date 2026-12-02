@@ -84,6 +84,20 @@ class CreatorKeysTest {
                 countAll());
     }
 
+    /**
+     * Every option the order screen stores is the creator's (round 32's review: the portrait date's "hide" option was
+     * missing, so "Stock layout" did not turn it off).
+     */
+    @Test
+    void everyHideAndWidthKeyOfTheBarsElementsIsTheCreators() {
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            for (boolean portrait : new boolean[] {false, true}) {
+                assertTrue(CreatorKeys.contains(BarOrderLayout.hideKey(e, portrait)), e + " hide, portrait " + portrait);
+                assertTrue(CreatorKeys.contains(BarShares.widthKey(e, portrait)), e + " width, portrait " + portrait);
+            }
+        }
+    }
+
     private static int countAll() {
         Set<String> all = new HashSet<>(CreatorKeys.XML_KEYS);
         all.addAll(CreatorKeys.STORED_ELSEWHERE);

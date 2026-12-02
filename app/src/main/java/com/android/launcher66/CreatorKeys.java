@@ -41,9 +41,10 @@ public final class CreatorKeys {
             "vertical_bar_icons_port", "vertical_bar_icons_land",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
             // what the order screen (BarOrderFragment, "horizontal_bar_order") stores: which elements are hidden
-            // and the widths the user gave the elements, per orientation (BarShares.widthKey)
+            // (BarOrderLayout.hideKey; the date has a key of its own in portrait) and the widths the user gave the
+            // elements, per orientation (BarShares.widthKey)
             "horizontal_bar_no_drawer", "widget_bar_no_apps", "widget_bar_no_music", "widget_bar_no_date",
-            "widget_bar_no_weather",
+            "widget_bar_no_date_port", "widget_bar_no_weather",
             "drawer_land_width", "drawer_port_width", "apps_land_width", "apps_port_width",
             "music_land_width", "music_port_width", "date_land_width", "date_port_width",
             "weather_land_width", "weather_port_width"
