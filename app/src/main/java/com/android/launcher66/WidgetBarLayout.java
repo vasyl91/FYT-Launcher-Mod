@@ -78,17 +78,19 @@ public final class WidgetBarLayout {
     }
 
     /**
-     * The elements' widths now: the user's, none for a hidden element, and the apps list's room that it does not need
-     * (fitted to its icons) added to the music widget's.
+     * The elements' widths now: the user's, none for a hidden element, fitted to the bar (BarShares.fit: the last
+     * elements of the order narrowed where together they are wider than the bar), and the apps list's room that it does
+     * not need (fitted to its icons) added to the music widget's.
      */
     static BarShares.Result barShares(SharedPreferences prefs, boolean portrait) {
         BarOrder.Element[] elements = BarOrder.Element.values();
-        float[] widths = new float[elements.length];
+        float[] stored = new float[elements.length];
         boolean[] hidden = new boolean[elements.length];
         for (BarOrder.Element e : elements) {
-            widths[e.ordinal()] = storedWidth(prefs, e, portrait);
+            stored[e.ordinal()] = storedWidth(prefs, e, portrait);
             hidden[e.ordinal()] = hidden(prefs, e, portrait);
         }
+        float[] widths = BarShares.fit(BarOrderLayout.order(prefs, portrait), stored, hidden, portrait);
         int apps = BarOrder.Element.APPS.ordinal();
         if (!hidden[apps] && fitApps(prefs)) {
             int[] icons = appIcons(prefs, portrait);

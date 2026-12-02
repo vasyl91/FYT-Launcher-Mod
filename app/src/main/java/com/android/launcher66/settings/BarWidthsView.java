@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.android.launcher66.BarOrder;
+import com.android.launcher66.BarShares;
 import com.android.launcher66.R;
 
 import java.util.ArrayList;
@@ -33,22 +34,15 @@ import java.util.List;
  */
 public class BarWidthsView extends View {
 
-    /** The narrowest a narrow element (the app drawer button, the date, the weather) gets, as a share of its default width. */
-    static final float MIN_OF_DEFAULT_NARROW = 0.85f;
-    /** The narrowest a wide element (the apps, the music) gets, as a share of its default width. */
-    static final float MIN_OF_DEFAULT_WIDE = 0.7f;
     /** The height of the view as a share of the screen's shorter side. */
     private static final float HEIGHT_OF_SHORT_SIDE = 0.15f;
 
-    /** The narrowest an element gets, as a share of its default width. */
+    /**
+     * The narrowest an element gets, as a share of its default width: BarShares.minOfUsual, the same minimum the bar
+     * itself keeps when it narrows elements that do not fit (BarShares.fit).
+     */
     static float minOfDefault(BarOrder.Element element) {
-        switch (element) {
-            case APPS:
-            case MUSIC:
-                return MIN_OF_DEFAULT_WIDE;
-            default:
-                return MIN_OF_DEFAULT_NARROW;
-        }
+        return BarShares.minOfUsual(element);
     }
 
     /** An element's width has been changed to {@code width} (a share of the bar's width). */

@@ -152,6 +152,61 @@ public class BarOrderFragmentViewTest {
         controller.pause().stop().destroy();
     }
 
+    /** The width each element of one orientation's bar has now, added up for those the bar shows. */
+    private static float shownTotal(SharedPreferences prefs, boolean portrait) {
+        float sum = 0f;
+        for (BarOrder.Element e : BarOrderLayout.shown(prefs, portrait)) {
+            sum += com.android.launcher66.WidgetBarLayout.storedWidth(prefs, e, portrait);
+        }
+        return sum;
+    }
+
+    /** The check box of an element of the upper list, clicked. */
+    private static void turnOff(Fragment screen, BarOrder.Element element) {
+        RecyclerView list = screen.requireView().findViewById(R.id.bar_order_list);
+        list.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+        list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
+        RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(upper(screen).indexOf(element));
+        assertNotNull(holder);
+        holder.itemView.findViewById(R.id.bar_order_check).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /**
+     * Round 32's review: the "hide ..." options but the date's are the same in both orientations, so an element turned
+     * off in landscape leaves the portrait bar too; its width goes to its neighbours there as well, and "Default" in
+     * landscape, which turns it on again in both, puts the portrait widths back too. The portrait bar's elements add up
+     * to the whole bar all along, with no gap and no element past its end.
+     */
+    @Test
+    public void hideAndDefaultInOneOrientationKeepTheOtherBarWhole() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
+        clean.commit();
+        assertEquals(1f, shownTotal(prefs, true), 0.0002f);
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new BarOrderFragment()).commitNow();
+        Fragment screen = current(activity);
+
+        turnOff(screen, BarOrder.Element.WEATHER);
+        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
+        assertEquals("landscape", 1f, shownTotal(prefs, false), 0.0002f);
+        assertEquals("portrait, the weather gone there too", 1f, shownTotal(prefs, true), 0.0002f);
+
+        click(screen, R.id.bar_order_default);
+        AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
+        question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(prefs.contains(Keys.WIDGET_BAR_NO_WEATHER));
+        assertEquals("landscape", 1f, shownTotal(prefs, false), 0.0002f);
+        assertEquals("portrait, the weather back there too", 1f, shownTotal(prefs, true), 0.0002f);
+
+        controller.pause().stop().destroy();
+    }
+
     @Test
     public void oneRowOpensTheListOfTheOrientationTheScreenIsInAlsoAfterATurn() {
         // One row, the list of the orientation the screen is in now

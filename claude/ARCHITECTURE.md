@@ -301,8 +301,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     `SettingsFragmentSecond.updateHorizontalBarRows` hides the bar's rows. Since 2026-12-01 (D-113) the widget bar is the
     user layout's bar (no `widget_bar` key) and every element has the width the user gave it with the sliders of
     `BarOrderFragment` (`L/BarShares`, `WidgetBarLayout.storedWidth`; nothing is shared out for a hidden element, a hidden
-    drawer button stays at no width). `WidgetBarLayout.apply` builds the bar of the page and of the window from
-    `WidgetBarLayout.barShares`; the window sets the same widths in pixels (`Workspace.forceOriginalSizes`, `L/BarWindowWidths`,
+    drawer button stays at no width). Since round 32 the widths always fit the bar (`BarShares.fit`: the last elements
+    of the order narrowed, none below its minimum), and an element turned off gives its width to its neighbours in both
+    orientations when its "hide" option is shared (`BarShares.withoutElement`). `WidgetBarLayout.apply` builds the bar
+    of the page and of the window from `WidgetBarLayout.barShares`; the window sets the same widths in pixels (`Workspace.forceOriginalSizes`, `L/BarWindowWidths`,
     plain Java), the hidden button gets no listener there, and `BarCapacity.bottomRecyclerWidth` counts the icons for the
     list's width. A bar with nothing left turns "Display horizontal bar" off (`BarShares.empty`).
   - `L/HorizontalBarPlacement` and `L/VerticalBarPlacement` decide where each bar is drawn. A bar on every

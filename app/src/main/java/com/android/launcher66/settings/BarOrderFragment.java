@@ -59,8 +59,10 @@ import java.util.Map;
  * one: it changes both widths, neither below its minimum (85% of its default for the drawer, the date and the weather,
  * 70% for the apps and the music, {@link BarWidthsView#minOfDefault}); every change is stored at once under the element's
  * width key of this orientation ({@link BarShares#widthKey}) and the widths are given back as they were stored. An element
- * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}); one turned on again
- * comes back with the width it had, the last elements narrowed if the bar has no room for it.
+ * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}), in this orientation and,
+ * since its "hide ..." option is the same in both (the date's excepted), in the other one as well; one turned on again
+ * comes back with the width it had, the last elements narrowed if the bar has no room for it (BarShares.fit, which the
+ * bar itself keeps as well).
  *
  * <p>The rule (the owner, 2026-11-20): <b>one list, the one of the orientation the screen is in now.</b> A turn of
  * the screen shows the new orientation's lists. On a FYT unit the settings stay through the turn (configChanges) and
@@ -71,7 +73,8 @@ import java.util.Map;
  * of the screen ({@link #onPause}, {@link #onConfigurationChanged}), for the orientation the lists were loaded for
  * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Default" asks first
  * ({@link #confirmDefaults}); on a yes it puts the order, the widths and the "hide ..." options back to the defaults
- * ({@link #resetToDefaults}). Back goes to "Bars". The bar is built again when the settings are
+ * ({@link #resetToDefaults}); an element it turns on again there is turned on in the other orientation too, whose widths
+ * then go back to the defaults as well. Back goes to "Bars". The bar is built again when the settings are
  * left (Helpers.setBarSettingsChanged).
  */
 public class BarOrderFragment extends Fragment {
@@ -233,38 +236,51 @@ public class BarOrderFragment extends Fragment {
     }
 
     private void storeWidth(BarOrder.Element element, float width) {
-        prefs.edit().putFloat(BarShares.widthKey(element, portrait()), width).apply();
+        storeWidth(element, width, portrait());
+    }
+
+    private void storeWidth(BarOrder.Element element, float width, boolean portrait) {
+        prefs.edit().putFloat(BarShares.widthKey(element, portrait), width).apply();
         helpers.setBarSettingsChanged(true);
+    }
+
+    /** The stored widths of every element in one orientation, indexed by {@code Element.ordinal()}. */
+    private float[] storedWidths(boolean portrait) {
+        BarOrder.Element[] all = BarOrder.Element.values();
+        float[] widths = new float[all.length];
+        for (BarOrder.Element e : all) {
+            widths[e.ordinal()] = storedWidth(e, portrait);
+        }
+        return widths;
+    }
+
+    /** Stores the widths of one orientation that differ from what is stored. */
+    private void storeChangedWidths(float[] widths, boolean portrait) {
+        float[] before = storedWidths(portrait);
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            if (widths[e.ordinal()] != before[e.ordinal()]) {
+                storeWidth(e, widths[e.ordinal()], portrait);
+            }
+        }
     }
 
     /**
      * An element is turned off: its width goes to its neighbours in the bar, half to each (all to the only one there
-     * is), so that the rest of the bar does not move and no empty stretch grows. Their new widths are stored.
+     * is), so that the rest of the bar does not move and no empty stretch grows (BarShares.withoutElement). Their new
+     * widths are stored. Its "hide ..." option is the same in both orientations (the date's excepted), so it leaves
+     * the other orientation's bar as well, and its neighbours there get its width there; else that bar kept the room
+     * of an element it no longer shows (round 32's review).
      */
     private void giveWidthToNeighbours(BarOrder.Element element) {
-        int index = active.indexOf(element);
-        if (index < 0) {
+        if (active.indexOf(element) < 0) {
             return;
         }
         boolean portrait = portrait();
-        float width = storedWidth(element, portrait);
-        BarOrder.Element before = index > 0 ? active.at(index - 1) : null;
-        BarOrder.Element after = index + 1 < active.getItemCount() ? active.at(index + 1) : null;
-        float toBefore = 0;
-        float toAfter = 0;
-        if (before != null && after != null) {
-            toBefore = Math.round(width / 2f * 10000f) / 10000f;
-            toAfter = width - toBefore;
-        } else if (before != null) {
-            toBefore = width;
-        } else if (after != null) {
-            toAfter = width;
-        }
-        if (before != null) {
-            storeWidth(before, Math.round((storedWidth(before, portrait) + toBefore) * 10000f) / 10000f);
-        }
-        if (after != null) {
-            storeWidth(after, Math.round((storedWidth(after, portrait) + toAfter) * 10000f) / 10000f);
+        storeChangedWidths(BarShares.withoutElement(active.items(), element, storedWidths(portrait)), portrait);
+        if (BarOrderLayout.hideKey(element, portrait).equals(BarOrderLayout.hideKey(element, !portrait))) {
+            // Before the option is stored: the element is still among those the other bar shows
+            List<BarOrder.Element> other = BarOrderLayout.shown(prefs, !portrait);
+            storeChangedWidths(BarShares.withoutElement(other, element, storedWidths(!portrait)), !portrait);
         }
     }
 
@@ -283,23 +299,22 @@ public class BarOrderFragment extends Fragment {
             return;
         }
         boolean portrait = portrait();
-        List<BarWidthsView.Segment> segments = new ArrayList<>();
-        float total = 0;
-        for (BarOrder.Element e : active.items()) {
-            float width = storedWidth(e, portrait);
-            total += width;
-            segments.add(new BarWidthsView.Segment(e, colorOf(e), getString(nameOf(e)), width,
-                    BarShares.usual(e, portrait) * BarWidthsView.minOfDefault(e)));
+        List<BarOrder.Element> shown = active.items();
+        float[] stored = storedWidths(portrait);
+        boolean[] hidden = new boolean[stored.length];
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            hidden[e.ordinal()] = !shown.contains(e);
         }
-        float overflow = total - 1f;
-        for (int i = segments.size() - 1; i >= 0 && overflow > 0.0001f; i--) {
-            BarWidthsView.Segment s = segments.get(i);
-            float take = Math.min(Math.max(0f, s.width - s.min), overflow);
-            if (take > 0) {
-                s.width = Math.round((s.width - take) * 10000f) / 10000f;
-                overflow -= take;
-                storeWidth(s.element, s.width);
+        // The same narrowing as the bar's own (BarShares.fit), stored so that the sliders start from it
+        float[] fitted = BarShares.fit(shown, stored, hidden, portrait);
+        List<BarWidthsView.Segment> segments = new ArrayList<>();
+        for (BarOrder.Element e : shown) {
+            float width = fitted[e.ordinal()];
+            if (width != stored[e.ordinal()]) {
+                storeWidth(e, width, portrait);
             }
+            segments.add(new BarWidthsView.Segment(e, colorOf(e), getString(nameOf(e)), width,
+                    BarShares.minimum(e, portrait)));
         }
         bar.setSegments(segments);
     }
@@ -431,18 +446,30 @@ public class BarOrderFragment extends Fragment {
      * The order, the widths and the "hide ..." options go back to the defaults: their keys are removed (nothing
      * stored is the default: the date is off in portrait, every element is on otherwise) and both lists and the bar
      * are loaded again from the preferences. The "hide ..." options are the same in both orientations, the date's
-     * excepted.
+     * excepted: an element they turn on again comes back in the other orientation too, whose bar had given its width
+     * to the neighbours, so the other orientation's widths go back to the defaults as well (else they added up to more
+     * than the bar, round 32's review). The other orientation's order and widths stay where no element comes back.
      */
     private void resetToDefaults() {
         if (active == null || prefs == null || !isAdded()) {
             return;
         }
         boolean portrait = portrait();
+        boolean sharedComesBack = false;
+        for (BarOrder.Element e : BarOrder.Element.values()) {
+            String key = BarOrderLayout.hideKey(e, portrait);
+            if (key.equals(BarOrderLayout.hideKey(e, !portrait)) && prefs.getBoolean(key, false)) {
+                sharedComesBack = true;
+            }
+        }
         SharedPreferences.Editor edit = prefs.edit();
         edit.remove(BarOrderLayout.key(portrait));
         for (BarOrder.Element e : BarOrder.Element.values()) {
             edit.remove(BarShares.widthKey(e, portrait));
             edit.remove(BarOrderLayout.hideKey(e, portrait));
+            if (sharedComesBack) {
+                edit.remove(BarShares.widthKey(e, !portrait));
+            }
         }
         edit.apply();
         helpers.setBarSettingsChanged(true);
