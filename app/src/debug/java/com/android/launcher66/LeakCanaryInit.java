@@ -19,6 +19,16 @@ final class LeakCanaryInit {
     private static final String NLS_WRAPPER =
             "android.service.notification.NotificationListenerService$NotificationListenerWrapper";
 
+    /**
+     * The binder stub the framework creates in AccessibilityService.onBind() and passes to
+     * AccessibilityManagerService (StateAccessibilityService). system_server holds it by a
+     * native global reference after the service is destroyed; its mContext is the service,
+     * and its mCallback, an anonymous Callbacks of AccessibilityService, points back to it
+     * as well. The app cannot release either.
+     */
+    private static final String ACCESSIBILITY_WRAPPER =
+            "android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper";
+
     static void init() {
         List<ReferenceMatcher> matchers =
                 new ArrayList<>(AndroidReferenceMatchers.Companion.getAppDefaults());
@@ -33,6 +43,19 @@ final class LeakCanaryInit {
                         + "in NotificationManagerService. The framework, not the app.",
                 buildMirror -> true
         ));
+
+        // The same for the accessibility service: only the two edges from the framework's
+        // wrapper. The static instance of StateAccessibilityService and anything else of
+        // the app that keeps the service is still reported.
+        for (String field : new String[] {"mContext", "mCallback"}) {
+            matchers.add(AndroidReferenceMatchers.Companion.instanceFieldLeak(
+                    ACCESSIBILITY_WRAPPER,
+                    field,
+                    "AOSP: IAccessibilityServiceClientWrapper is held by a native global reference "
+                            + "in AccessibilityManagerService. The framework, not the app.",
+                    buildMirror -> true
+            ));
+        }
 
         LeakCanary.setConfig(
                 LeakCanary.getConfig().newBuilder()

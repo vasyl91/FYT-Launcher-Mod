@@ -14,7 +14,8 @@ public class StateAccessibilityService extends AccessibilityService {
 
     /**
      * The running service, for the launcher's own actions through it (the home screen's swipe down opens the shade,
-     * the double tap locks the screen); null while it is off. Set when it connects, cleared when it unbinds.
+     * the double tap locks the screen); null while it is off. Set when it connects, cleared when it unbinds or is
+     * destroyed.
      */
     private static volatile StateAccessibilityService sInstance;
 
@@ -105,5 +106,17 @@ public class StateAccessibilityService extends AccessibilityService {
             sInstance = null;
         }
         return super.onUnbind(intent);
+    }
+
+    /**
+     * Cleared here too: a service the system destroys without an unbind first (its process kept, the service stopped)
+     * would stay in the static field, and LeakCanary rightly reports that path.
+     */
+    @Override
+    public void onDestroy() {
+        if (sInstance == this) {
+            sInstance = null;
+        }
+        super.onDestroy();
     }
 }
