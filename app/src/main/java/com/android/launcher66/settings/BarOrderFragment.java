@@ -57,8 +57,8 @@ import java.util.Map;
  * that is on, in the order of the upper list, each in the colour of its row's marker; the bar follows the list at once.
  * The slider at the right edge of a rectangle (the last one has none) is the border between its element and the next
  * one: it changes both widths, neither below its minimum (85% of its default for the drawer, the date and the weather,
- * 70% for the apps and the music, {@link BarWidthsView#minOfDefault}); every change is stored at once under the element's
- * width key of this orientation ({@link BarShares#widthKey}) and the widths are given back as they were stored. An element
+ * 70% for the apps and the music, {@link BarWidthsView#minOfDefault}); the change is stored when the finger is lifted,
+ * under the element's width key of this orientation ({@link BarShares#widthKey}) and the widths are given back as they were stored. An element
  * turned off gives its width to its neighbours in the bar ({@link #giveWidthToNeighbours}), in this orientation and,
  * since its "hide ..." option is the same in both (the date's excepted), in the other one as well; one turned on again
  * comes back with the width it had, the last elements narrowed if the bar has no room for it (BarShares.fit, which the
@@ -284,7 +284,7 @@ public class BarOrderFragment extends Fragment {
         }
     }
 
-    /** A slider of the bar was moved: the width of each of the two elements it changed is stored at once. */
+    /** A slider of the bar was let go: the width of each element it changed is stored. */
     private void widthChanged(BarOrder.Element element, float width) {
         storeWidth(element, width);
     }

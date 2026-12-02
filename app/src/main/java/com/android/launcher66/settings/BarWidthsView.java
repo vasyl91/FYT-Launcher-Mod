@@ -29,8 +29,12 @@ import java.util.List;
  * of the next slider does not move. An element is narrowed down to a share of its default width
  * ({@link #minOfDefault}: 85% for the narrow elements, the app drawer button, the date and the weather; 70% for the
  * wide ones, the apps and the music) and widened as far as its neighbour can give. The last element has no slider at its end:
- * its width changes with the slider before it. Every change of a width is reported at once
- * ({@link OnWidthChanged}), for both elements of a pair.
+ * its width changes with the slider before it.
+ *
+ * <p>While a slider is dragged the bar is only drawn anew. The widths are reported ({@link OnWidthChanged}) once, when
+ * the finger is lifted (or the gesture is cancelled), for every element whose width differs from what it was when the
+ * finger came down ({@link #changedSince}): each report is a write of the preferences and a rebuild of the bar later,
+ * which a report at every move did dozens of times a second (round 32's review).
  */
 public class BarWidthsView extends View {
 
@@ -73,6 +77,8 @@ public class BarWidthsView extends View {
     private OnWidthChanged listener;
     /** The slider being dragged (the index of its segment), -1 when none. */
     private int dragged = -1;
+    /** The widths of the segments when the finger came down, in their order; null when no slider is dragged. */
+    private float[] widthsAtDown;
     /** How far the finger was from the slider's centre when it touched it. */
     private float grab;
 
@@ -118,6 +124,7 @@ public class BarWidthsView extends View {
         segments.clear();
         segments.addAll(list);
         dragged = -1;
+        widthsAtDown = null;
         invalidate();
     }
 
@@ -183,6 +190,7 @@ public class BarWidthsView extends View {
                     return false;
                 }
                 grab = event.getX() - edge(dragged);
+                widthsAtDown = widths(segments);
                 if (getParent() != null) {
                     getParent().requestDisallowInterceptTouchEvent(true);
                 }
@@ -197,12 +205,10 @@ public class BarWidthsView extends View {
                 if (dragged >= 0) {
                     performClick();
                 }
-                dragged = -1;
-                invalidate();
+                endDrag();
                 return true;
             case MotionEvent.ACTION_CANCEL:
-                dragged = -1;
-                invalidate();
+                endDrag();
                 return true;
             default:
                 return super.onTouchEvent(event);
@@ -212,6 +218,46 @@ public class BarWidthsView extends View {
     @Override
     public boolean performClick() {
         return super.performClick();
+    }
+
+    /** The drag is over: the widths that changed since the finger came down are reported, once each. */
+    private void endDrag() {
+        float[] before = widthsAtDown;
+        dragged = -1;
+        widthsAtDown = null;
+        invalidate();
+        if (before == null || listener == null) {
+            return;
+        }
+        for (int i : changedSince(before, widths(segments))) {
+            Segment s = segments.get(i);
+            listener.widthChanged(s.element, s.width);
+        }
+    }
+
+    private static float[] widths(List<Segment> list) {
+        float[] widths = new float[list.size()];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = list.get(i).width;
+        }
+        return widths;
+    }
+
+    /**
+     * The indexes of the segments whose width is not what it was when the finger came down; none when the segments
+     * changed meanwhile (a list of another length). Plain Java, so that it has a test.
+     */
+    static List<Integer> changedSince(float[] before, float[] now) {
+        List<Integer> changed = new ArrayList<>();
+        if (before.length != now.length) {
+            return changed;
+        }
+        for (int i = 0; i < now.length; i++) {
+            if (before[i] != now[i]) {
+                changed.add(i);
+            }
+        }
+        return changed;
     }
 
     private int nearestSlider(float x) {
@@ -256,9 +302,5 @@ public class BarWidthsView extends View {
         a.width = width;
         b.width = Math.round((b.width - moved) * 10000f) / 10000f;
         invalidate();
-        if (listener != null) {
-            listener.widthChanged(a.element, a.width);
-            listener.widthChanged(b.element, b.width);
-        }
     }
 }
