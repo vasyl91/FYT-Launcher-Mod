@@ -330,33 +330,20 @@ public class DateTwo extends AppCompatTextView implements SharedPreferences.OnSh
         // Use a reasonable safety multiplier to allow multi-line spacing
         maxSpFromHeight = maxSpFromHeight * 0.9f; // keep a little headroom
 
-        // Binary search for best size (in SP units)
+        // Search from 1 sp up to the bound, starting from a reasonable default
         float minSize = 1f;
         float maxSize = Math.min(500f, maxSpFromHeight);
-        float bestSize = Math.max(minSize, Math.min((float) Launcher.widgetTextSizeBasic, maxSize)); // start from reasonable default
+        float startSize = Math.max(minSize, Math.min((float) Launcher.widgetTextSizeBasic, maxSize));
 
         String text = getText().toString();
         TextPaint paint = new TextPaint(getPaint());
         int width = getAvailableTextWidth(parent);
 
-        // Narrow the binary search tolerance a bit for stability
-        while (maxSize - minSize > 0.25f) {
-            float testSize = (minSize + maxSize) / 2f;
-            // convert SP to px for paint
-            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, testSize, dm));
-
-            StaticLayout layout = new StaticLayout(text, paint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-
-            if (layout.getHeight() <= targetHeight) {
-                bestSize = testSize;
-                minSize = testSize;
-            } else {
-                maxSize = testSize;
-            }
-        }
-
-        // Clamp final size to safe bounds; the floor also applies in a parent too small for it.
-        final float finalBestSize = Math.max(MIN_TEXT_SP, Math.min(bestSize, maxSize));
+        // The floor also applies in a parent too small for it.
+        final float finalBestSize = TextSizeSearch.largest(minSize, maxSize, startSize, targetHeight, sp -> {
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm));
+            return new StaticLayout(text, paint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false).getHeight();
+        }, MIN_TEXT_SP);
         final float finalBestPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, finalBestSize, dm);
 
         // Never clamp below what the chosen size needs - a tiny maxHeight hid the text as well.

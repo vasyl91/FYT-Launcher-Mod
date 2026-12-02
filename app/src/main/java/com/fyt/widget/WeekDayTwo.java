@@ -7,6 +7,7 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,9 @@ import com.syu.widget.util.TimeUtil;
  * of another size. The parent's layout listener is the one listener, added on attach and removed on detach together
  * with the runnable and the preference listener. The parent's size does not follow the text (the bar layouts give it
  * 0dp and constraints), so a fit cannot set off another one.
+ *
+ * <p>The size is the largest whose layout fits this view's share of the parent height ('Large text' gives a larger
+ * share), searched by {@link TextSizeSearch} in the parent's width (see {@link #getAvailableTextWidth}).
  */
 public class WeekDayTwo extends AppCompatTextView implements SharedPreferences.OnSharedPreferenceChangeListener {
     /** Parent size changes up to this many px are layout noise, not a reason to refit. */
@@ -252,47 +256,45 @@ public class WeekDayTwo extends AppCompatTextView implements SharedPreferences.O
             setMaxHeight(targetHeight);
         }
 
+        DisplayMetrics dm = getResources().getDisplayMetrics();
         // Prepare density-based upper bound (in SP) so we don't pick absurdly large fonts
-        float scaledDensity = getResources().getDisplayMetrics().scaledDensity;
+        float scaledDensity = dm.scaledDensity;
         float maxSpFromHeight = Math.max(MIN_TEXT_SP, targetHeight / Math.max(1f, scaledDensity));
         maxSpFromHeight = maxSpFromHeight * 0.9f;
 
-        // Binary search for best size (in SP units)
-        float minSize = MIN_TEXT_SP; // Minimum size to prevent too small text
         float maxSize = Math.min(500f, maxSpFromHeight);
-        float bestSize = Math.max(minSize, Math.min((float)getTextSize() / scaledDensity, maxSize));
-
+        float startSize = Math.max(MIN_TEXT_SP, Math.min(getTextSize() / scaledDensity, maxSize));
         TextPaint paint = new TextPaint(getPaint());
-        int width = getWidth() - getPaddingLeft() - getPaddingRight();
-        if (width <= 0) {
-            width = parentWidth - getPaddingLeft() - getPaddingRight();
-        }
-        if (width <= 0) {
-            width = getResources().getDisplayMetrics().widthPixels / 3;
-        }
-
-        while (maxSize - minSize > 0.25f) {
-            float testSize = (minSize + maxSize) / 2f;
-            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, testSize, getResources().getDisplayMetrics()));
-
-            StaticLayout layout = new StaticLayout(text, paint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-
-            if (layout.getHeight() <= targetHeight) {
-                bestSize = testSize;
-                minSize = testSize;
-            } else {
-                maxSize = testSize;
-            }
-        }
-
-        final float finalBestSize = Math.max(MIN_TEXT_SP, Math.min(bestSize, maxSize));
-        final float finalBestPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, finalBestSize,
-                getResources().getDisplayMetrics());
+        int width = getAvailableTextWidth(parentWidth);
+        final float finalBestSize = TextSizeSearch.largest(MIN_TEXT_SP, maxSize, startSize, targetHeight, sp -> {
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm));
+            return new StaticLayout(text, paint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false).getHeight();
+        }, MIN_TEXT_SP);
+        final float finalBestPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, finalBestSize, dm);
         if (Math.abs(getTextSize() - finalBestPx) > 0.5f) {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, finalBestSize);
         }
         mFittedParentWidth = parentWidth;
         mFittedParentHeight = parentHeight;
+    }
+
+    /**
+     * Width the text may use. The bar layouts give the week day a wrap_content width, which follows the text size:
+     * a search within it could only keep the text as small as it already was (on the 7862 a first fit in a transient
+     * parent left it small for good). The parent's width is the real limit then, as in {@link DateTwo}.
+     */
+    private int getAvailableTextWidth(int parentWidth) {
+        int horizontalPadding = getPaddingLeft() + getPaddingRight();
+        ViewGroup.LayoutParams lp = getLayoutParams();
+        boolean wrapsWidth = lp != null && lp.width == ViewGroup.LayoutParams.WRAP_CONTENT;
+        int width = wrapsWidth ? 0 : getWidth() - horizontalPadding;
+        if (width <= 0) {
+            width = parentWidth - horizontalPadding;
+        }
+        if (width <= 0) {
+            width = getResources().getDisplayMetrics().widthPixels / 3;
+        }
+        return width;
     }
 
     /**
