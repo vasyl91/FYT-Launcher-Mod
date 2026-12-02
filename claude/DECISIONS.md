@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02).
 
 ## How to read this file
 
@@ -121,7 +121,7 @@ entry that replaces it.
 | D-85 | "Stock layout" turns off everything of the layout creator | ACTIVE | Owner |
 | D-86 | One accent colour for the settings, chosen in "Set global theme color" | ACTIVE | Owner |
 | D-87 | The room of the widget bar goes to the other elements by one rule | SUPERSEDED by D-113 | Owner / Assistant |
-| D-88 | The app drawer: vertical by default, a search bar, a grid of its own, tabs | ACTIVE (D-94 changed the keep rule) | Owner |
+| D-88 | The app drawer: vertical by default, a search bar, a grid of its own, tabs | ACTIVE (D-94 changed the keep rule, D-114 the main tab's place, D-116 the strip's height) | Owner |
 | D-89 | The widget list | ACTIVE (round 29) | Owner / Assistant |
 | D-90 | Notification badges | ACTIVE (D-95 changed the size) | Owner |
 | D-91 | Gestures on the home screen, and the double tap | ACTIVE | Owner |
@@ -146,7 +146,12 @@ entry that replaces it.
 | D-110 | A badge stands a tenth of its height past the icon's edges | ACTIVE | Owner |
 | D-111 | The music widget: "Only the known title and artist" | ACTIVE | Owner |
 | D-112 | The radio's RDS in the music widget: PS above, RT below, PTY with a switch | ACTIVE | Owner |
-| D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (not tried on a device) | Owner |
+| D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (not tried on a device; round 32: the widths always fit) | Owner |
+| D-114 | The drawer's main tab moves like any other | ACTIVE (not tried on a device) | Owner |
+| D-115 | Recents leaves the home screen on its page | ACTIVE (not tried on a device) | Owner |
+| D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
+| D-117 | The bar's music cover keeps a gap from the screen's left edge | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
+| D-118 | The position slider's unplayed part in its own, greyer colour | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1169,7 +1174,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   of apps and the flag "keep apps in the main tab". A hidden app is in no tab. The main tab shows the apps that are not
   hidden and in no other tab; with the rule "allow in all tabs" the apps of tabs that keep them are in the main tab as
   well, with the other two rules the flag does nothing (its checkbox is dimmed). **Changed by D-94 (2026-11-27):** the
-  flag now works the other way round. "Apps in several tabs": all tabs, all
+  flag now works the other way round. **Changed by D-114 (2026-12-02):** the main tab may stand anywhere in the order;
+  **by D-116:** the strip's height is a part of the drawer's one unit, no longer 14 % of the shorter side. "Apps in several tabs": all tabs, all
   but the main tab, or one tab at most (then the list an app is picked from leaves out the other tabs' apps). With one
   tab the drawer has no strip. The strip is above or below the apps, 14 % of the shorter side high; two tabs show side by
   side in portrait and four in landscape; a swipe longer than 25 % of the width, or a fling, changes the tab. The model is
@@ -1413,8 +1419,14 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
 - **Decision:** the badge lies on the chosen corner of the seen icon (D-95) and stands 10 % of its own height past both
   of the corner's edges; a wider badge still grows towards the icon's middle. It is drawn within its view, so where a view
-  has no room beside its icon the few pixels past the edge can be cut.
-- **Where:** `BadgeGeometry.place`, `OUTSIDE_SHARE`, `92ed2b1bb`.
+  has no room beside its icon the few pixels past the edge can be cut. **Changed in round 32 (2026-12-02, the owner saw
+  it cut on the screen and in the preview; the rule is the assistant's):** the badge is always drawn whole. Every host
+  gives the room it can draw in and the badge moves inside it as little as it takes, so it stands past the icon only
+  where the view has room: a bar's tile (no clipping since round 32) and the settings' preview (a margin round its icon)
+  have it; an icon that reaches the edge of its cell loses the few pixels past that edge. The cells' container also
+  holds widgets, so its clipping stays, and padding would move every cell's icon and name.
+- **Where:** `BadgeGeometry.place`, `OUTSIDE_SHARE`, `92ed2b1bb`; since round 32 `BadgeGeometry.within`, `maxOutside`,
+  `BadgeDrawable.setRoom`, `BadgeViews.roomOf`, `BadgePreview.marginPx`, `a08d7a774`.
 
 ### D-111 The music widget: "Only the known title and artist"
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
@@ -1452,3 +1464,61 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   (`bottomRecyclerWidth` counts the icons for the width the user gave the list), `BarOrder.shown`, tests `BarSharesTest`,
   `BarWindowWidthsTest`, `WidgetBarHideViewTest`, `WidgetBarFitViewTest`. Gone: `WidgetBarPlan.shares`, `applyShared`,
   `applyPlain`, `appsWidthFactor`, `BarWindowWidths.plain`.
+- **Since `ae6de543a` (2026-12-02, the owner's commit):** the date is hidden by default in portrait only, its usual width
+  given to its neighbours; "Restore defaults" asks first and works for the current orientation (the order, the widths,
+  the hidden elements); a slider stops at a minimum, 85 % of the usual width for a narrow element and 70 % for a wide
+  one.
+- **Round 32 (the assistant, from the review of those commits):** the widths always fill the bar exactly, in both
+  orientations. `BarShares.fit` narrows the last elements of the order, none below its minimum, wherever the widths are
+  used (the page's bar, the bar's window, the order screen's preview); hiding an element whose hide key both
+  orientations share gives its width to its neighbours in both (`BarShares.withoutElement`); "Restore defaults" also
+  removes the other orientation's widths when an element comes back there. A slider's widths are stored once, when the
+  finger is lifted (`BarWidthsView.changedSince`). `widget_bar_no_date_port` is a creator key, so "Stock layout" covers
+  it (D-85). Commits `bc0ee3588`, `29f23adef`, `3d5a9a4e7`.
+
+### D-114 The drawer's main tab moves like any other
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 ("the Apps tab cannot be moved", reported as
+  a fault); the stored form by the assistant.
+- **Decision:** the main tab may be dragged by its handle to any place in the list of tabs and keeps it. It still cannot
+  be deleted and keeps its role: it shows the apps of no other tab. Its place is stored as a line `main\t<place>` in the
+  string of `drawer_tabs`, written only when it is not first; a string without that line, as every string before round
+  32, has it first, so nothing stored is lost.
+- **Where:** `DrawerTabs` (`mainAt`, `ids`, `move`, `reorder`, `serialize`, `parse`; pure, tested), `DrawerTabsFragment`
+  (`Moves.movable`), `8b221192a`.
+
+### D-115 Recents leaves the home screen on its page
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (recents moved the pages to the first one,
+  reported as a fault).
+- **Decision:** `ACTION_CLOSE_SYSTEM_DIALOGS` with the reason `recentapps` does not move the pages to the default page.
+  Every other reason, the home button and the launcher's own restart after a PiP closes do as before. A line in the log
+  names the reason and the page.
+- **Where:** `SystemDialogs.movesToDefaultPage` (pure, tested), `Launcher.CloseSystemDialogsIntentReceiver`,
+  `96ab2d85e`. That FYT's SystemUI on the 7862 sends `recentapps` as AOSP does is assumed [A]; the log line tells.
+
+### D-116 The drawer's top in one unit: the search field, the tab strip and the gaps
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (the 7862's drawer top looked wrong: a tall
+  strip and a small search field); the unit by the assistant, in the plan the owner approved.
+- **Decision:** the search field, the tab strip, the gap between the parts and the search text are parts of one unit,
+  `max(density, longer side / 832 dp)`. The longer side is the same in both orientations of a unit, and 832 dp is the
+  A55's longer side, so a phone like it looks as before (field 135 px, strip 151 px, gap 23 px on the A55 in portrait).
+  On the 7862 (2000 px) the field is about 115 px and the strip about 129 px. The field and the text are the same in the
+  widget list's search bar.
+- **Where:** `DrawerTopGeometry` (pure, tested), `AppSearchBar.topGeometry`, `DrawerTabStrip`, `DrawerSpacing`,
+  `AppsCustomizePagedView.applySpacing` (the log line "Drawer top: ..."), `a6efba771`. Gone: `DrawerTabGeometry.HEIGHT_SHARE`
+  and `stripHeight`, `DrawerSpacing.GAP_DP`.
+
+### D-117 The bar's music cover keeps a gap from the screen's left edge
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (the cover touched the screen's edge); the
+  rule by the assistant.
+- **Decision:** on the horizontal bar, when the music widget's left edge is at the screen's left edge, its cover has a
+  left margin of the column's gap (`coverGapPx`), taken from the room of the texts. Elsewhere, and in the other layouts,
+  the cover is placed as before.
+- **Where:** `MusicWidgetPlan` (`Plan.coverLeftPx`, `placeCover`, `planBar`, `planBarWide` with `atLeftEdge`; pure,
+  tested), `MusicWidgetSizer` (the widget's place on the screen), `daeb6c0d5`.
+
+### D-118 The position slider's unplayed part in its own, greyer colour
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02.
+- **Decision:** the played part of the music widget's position slider is in the played colour up to the position only;
+  the rest shows the track's unplayed colour (`music_track_unplayed`, 30 % white). The progress layer is a `<clip>`
+  drawable: a ProgressBar clips only bitmaps by itself, so a plain shape had covered the whole track.
+- **Where:** `res/drawable/music_position_track.xml`, `PositionSliderLookTest`, `b1cffc20f`.

@@ -995,3 +995,72 @@ the start of the round).
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-60; the 7870's in
 `../checks/7870.md`.
+
+## Round 32 (2026-12-02): the owner's test of round 31 on the A55, eleven new faults, a review
+
+The owner's message of 2026-12-02 [H], with a bug report of the widget list (A55, Android 17) and a picture of the
+keyboard: round 31 works on the A55 but for three points (the vertical bar goes 1–2 s after the drawer is in and the
+drawer opens slowly; the widget list unchanged, and an app opened moves to the top; the part of a badge past the icon
+cut), eleven new faults, and a review of the commits after round 31 (`ba47462ef` … `a12c1d89d`, the bar's order and
+widths). The plan, in Polish: `../prompts/archive/plan-2026-12-02-round-32.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| R1 | `bc0ee3588` Bars: the bar's widths always fit, in both orientations; `29f23adef` Bars: the widths stored when the finger is lifted; `3d5a9a4e7` Creator: the portrait date's hide key follows "Stock layout" | 649 green |
+| R2 | `a8646cf72` Widgets: an app opened in the list stays where it was tapped; `db7853004` Widgets: the list keeps its previews while an app is off the screen; `822e2f437` Widgets: the list's cells at their final size from the start; `36463ae0f` Widgets: each item of the list keeps its own holder | 650 red (`theOpenContentBoundAgainKeepsItsCells`), 651 green after `36463ae0f` |
+| R3 | `f17438b92` Bars: the vertical bar gone the moment the drawer is in; `3baf6af5f` App drawer: less work before it slides in; `8b221192a` App drawer: the Apps tab moves like any other; `a6efba771` App drawer: one measure for the search bar, the tabs and the gaps | 652 green |
+| R4 | `96ab2d85e` Launcher: recents opens from the page it was pressed on; `8e1839f2b` Bars: one arrow for the hidden horizontal bar; `891b864c1` Drag: one picture of the dragged item; `51866f9b7` Bars: hidden bar windows let the keyboard's touches through; `daeb6c0d5` Music widget: the bar's cover off the screen's left edge | 653 (running when this section was written) |
+| R5 | `b1cffc20f` Music widget: the slider's unplayed part greyer; `b800bc0dc` Bars: the week day leaves no listener behind; `41f10fade` Bars: the week day as large as its line allows; `a08d7a774` Badges: the part past the icon drawn on every view; `c3b8a6420` Debug: the accessibility service's framework reference known to LeakCanary; `7d911a1a9` Launcher: a health line in the log every 30 minutes | pushed after 653 (recorded by the commit after this section) |
+
+Then the `Docs:` commits (README, this section and the library).
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **The review (D-113):** the hide options are shared by both orientations and the widths are not, so hiding an element
+  or "Restore defaults" in one orientation left the other one's widths summing to less or more than the bar; nothing
+  checked the sum, and every move of a width slider wrote the preferences; the portrait date's hide key was missing from
+  `CreatorKeys`. `BarShares.fit` and `withoutElement`, `BarWidthsView.changedSince`.
+- **The widget list:** `toggle()` scrolled the opened app to the top; `PagedViewWidget` cleared its picture when
+  detached, and RecyclerView reattaches a cached item without binding it; the cells were built at the box's size and
+  shrank when the preview came, so the measured height changed after the layout. `ListToggle` (the tapped row's new
+  place and the exact changes instead of `notifyDataSetChanged`), the list's previews kept (`useInList`), cells at the size their preview had and a height per app. The fix of run 650: without
+  stable ids `notifyDataSetChanged` moved an app's content into another holder.
+- **The vertical bar and the drawer:** the park under the drawer waited for a frame of the page, which the drawer
+  covers (`PersistentBarWindow.parkWaitsForPage`); the vertical list was rebuilt and the pager's pages loaded at every
+  opening (`SameItems`, `pagerShown`), a log line gives the times.
+- **The Apps tab (D-114), the drawer's top (D-116), recents (D-115), the cover (D-117), the slider (D-118):** pure rules
+  with tests (`DrawerTabs`, `DrawerTopGeometry`, `SystemDialogs`, `MusicWidgetPlan`); the slider's progress layer had
+  been a plain shape, which a ProgressBar does not clip.
+- **Two arrows:** the window's corner button and the first page's `show_bar` were both shown
+  (`HorizontalBarPlacement.pageButtonShown`). **The doubled drag picture:** the drag drew in the `DragLayer` and in an
+  overlay window that follows it a frame or two later (`DragImages.inLayerDrawn`).
+- **The keyboard [A]:** a hidden bar window is still a visible window over the keyboard, with alpha 0 on its view only;
+  Android 12+ blocks touches through another app's window. While the keyboard is shown, such a window's root is
+  INVISIBLE (`HiddenWindows`, `BarWindows.applyRootVisibility`, the insets of `DragLayer`).
+- **The week day and the slowdown [A for "the only cause"]:** `WeekDayTwo` added an `OnPreDrawListener` at every time
+  tick and removed only the last; while nothing was drawn they piled up and then each ran a size search on every frame.
+  It searched within its own `wrap_content` width, so it could never grow. One fit runnable, the parent's width
+  (`TextSizeSearch`, shared with `DateTwo` with the same result).
+- **Badges (D-110):** each host is clipped to its bounds by its parent; `BadgeGeometry.within` keeps the badge in the
+  room its view can draw in; the bars' tiles no longer clip, the preview has a margin.
+- **LeakCanary:** `IAccessibilityServiceClientWrapper` (`mContext`, `mCallback`) is held by system_server, as the
+  notification listener's wrapper is; `StateAccessibilityService` clears its static instance in `onDestroy` too.
+- **The health line:** `HealthLine` every 30 minutes, counters in memory only.
+
+**Deviations from the plan:**
+- Commit 6 has no `peekPreview` from the `LruCache`: a cell starts at the size its preview had (kept per item) and the
+  list keeps the measured height of each app's content. A fourth widget commit, not in the plan (`36463ae0f`, stable
+  ids), fixed the red run 650.
+- Commit 10 adds no inset of its own for the status bar: the drawer already gets the window's insets (`setInsets`). The
+  line `Drawer top: ...` tells whether the 7862's drawer lies under the status bar.
+- Commit 12 applies the arrow's rule also where the horizontal bar is hidden (`hideNormalHorizontalBar`).
+- Commit 14 makes a window INVISIBLE only while the keyboard is shown and only on API 31+, so the bars' swaps stay
+  changes of alpha and the 7862 (API 29) is unchanged.
+- Commit 15 takes "at the screen's left edge" from the widget's place on the screen, not from `BarOrder` and the
+  vertical bar's settings.
+- Commit 19 does not give the cells padding: a cell's container holds widgets, so its clipping stays, and padding would
+  move every icon and name. The badge moves inside its view instead; it stands past the icon where the view has room.
+- Commit 20 also marks `mCallback` of the wrapper: it leads to the service as well, and LeakCanary would report that path
+  once `mContext` is marked.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-61, with the log
+lines that decide the four assumed causes.

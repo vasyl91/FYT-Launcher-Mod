@@ -1,7 +1,17 @@
 # Project state
 
-**Snapshot: 2026-11-27, evening, `testBranch` after round 30 (planned and implemented in one session from the plan
-`prompts/archive/plan-2026-11-27-round-30.md`; 14 code commits `ebe752b53` … `e42cbbd54` in five batches, CI runs 633 to
+**Snapshot: 2026-12-02, `testBranch` after round 32 (planned and implemented in one session from the plan
+`prompts/archive/plan-2026-12-02-round-32.md`; 22 code commits `bc0ee3588` … `7d911a1a9` in five batches, CI runs 649
+to 653 for the first four and one for the fifth, recorded in the report; one red run fixed by the commit after it). After the owner's A55 test of round 31 (all works but three
+points) and the owner's commits on the bar's order and widths (D-113): the bar's widths fill it in both orientations;
+the widget list opens an app in place, keeps its previews and a steady handle; the vertical bar gone as the drawer is
+in, less work before the drawer opens, the Apps tab movable (D-114), the drawer's top in one unit (D-116); recents
+keeps the page (D-115); one arrow for the hidden bar; one picture in a drag; hidden bar windows let the keyboard's
+touches through; the bar's cover off the screen's edge (D-117) and the slider's unplayed part greyer (D-118); the week
+day without piling listeners and as large as its line; badges drawn whole (D-110); LeakCanary's accessibility wrapper;
+a health line every 30 minutes. None of it was tried on a device; four causes are assumed (KI-61). Round 31
+(2026-11-28) and the commits after it are in the table below. Before them, round 30 (2026-11-27, evening; planned
+and implemented in one session from the plan `prompts/archive/plan-2026-11-27-round-30.md`; 14 code commits `ebe752b53` … `e42cbbd54` in five batches, CI runs 633 to
 637). After the owner's test of round 29: the crash of the widget list's previews (each request carries its size); the
 category titles in their colour; "Hide the app drawer button" in the bar's window too (`BarWindowWidths`) and styled as
 the bar's switches; "Display horizontal bar" off leaves no list and no corner for the vertical bar; a freely placed
@@ -79,6 +89,7 @@ What the owner wants from it, as the briefs and chat reports show [H]:
 | Active brief | **None.** Round 28's brief is archived (`prompts/archive/sonnet-prompt-2026-11-25-round-28.md`); round 29 had a plan of the session, not a brief [V]. |
 | Last code change | **Round 22, 2026-11-18/19:** Robolectric for tests of views (D-68); the bar's music buttons, title and artist bound while its window stays (KI-35); the bar's title and artist sized the same with "Resizable horizontal bar" off; the guides below the app bar and the settings list keeping its place (D-73); "Transparent status bar" moved (D-72); the statistics window in landscape where the creator puts it, and on the home screen under the bars and over the panes (D-69); the vertical bar's width (D-70) and the number of icons on each bar (D-71) may be set; 10 code commits `62fc51126` … `5a6272396` [V]. **The owner, 2026-11-19 on the 7862 [H]: all work**, except a jump of the second settings screen scrolled up after a return; `16f256ee8` sizes the settings rows when they are bound. **The owner confirmed that fix too (2026-11-19).** Then `660b032e6`: a widget's configuration opened by the system (KI-41), waiting for the owner's test. Report: `reports/implementation_report_2026-11-15.md`, section "Round 22". |
 | Round 27 | **2026-11-22:** after the owner's A55 test of round 26 ("everything works"). The position slider on every unit (`PositionSlider.Mode` SEEK / SHOW / GREY), a session's own app moved where its session allows it (`MediaTransportController.canSeek`, `seekToPosition`); "Start on wake" (`WakeAutostartPlan`, `ColdStart.startForWake`, the dialog's list argument); `canbus_library/README.md` on unpacking the zips for `--launcher`. 4 code commits `7ec71e8dc` … `58b5c3365` [V]. **Waiting for the owner's test (A55, 7862).** Report: `reports/implementation_report_2026-11-15.md`, section "Round 27". |
+| Round 32 | **2026-12-02:** after the owner's A55 test of round 31 (all works but the vertical bar's late going and the slow drawer, the widget list, the badges' cut part), eleven new faults (recents, the Apps tab, the drawer's top on the 7862, the bar's cover, two arrows, a doubled drag picture, the keyboard's keys and Samsung's toast, a LeakCanary trace, the 7862's small week day, a launcher slower after hours, the slider's colour) and a review of the owner's commits `ba47462ef` … `a12c1d89d`. 22 code commits in five batches (runs 649 to 653 and the fifth batch's run; run 650 red, fixed by `36463ae0f`); see `reports/implementation_report_2026-11-15.md`, section "Round 32". Decisions D-114 … D-118 new, D-88, D-110 and D-113 changed; KI-61 new; KI-60 partly confirmed. **Waiting for the owner's test (A55, 7862).** |
 | Round 31 | **2026-11-28:** after the owner's A55 test of round 30 ("all the changes work on the A55"; the 7862 not tested yet), a LeakCanary trace and a log of a widget moved to another page. 13 code commits in four batches (runs 638 to 641); see `reports/implementation_report_2026-11-15.md`, section "Round 31". Decisions D-106 … D-112, D-95 and D-103 changed; KI-60 new; KI-59 partly confirmed. **Waiting for the owner's test (A55, 7862) and the tester's RDS check (7870).** |
 | Round 30 | **2026-11-27, evening:** after the owner's test of round 29 on the A55 and the 7862 (logs of freeform and overlap widgets, of a restart, a crash). 14 code commits in five batches, every batch green (runs 633 to 637); see `reports/implementation_report_2026-11-15.md`, section "Round 30". Decisions D-101 … D-105, D-89, D-96, D-99, D-100 changed; KI-59 new; KI-54, KI-56 closed. **Waiting for the owner's test (A55, 7862).** |
 | Round 29 | **2026-11-27:** after the owner's A55 test of rounds 27 and 28, a crash log of the debug build after a restart, the owner's fixes and requests, the 7862's keyboard under the bars. 27 code commits in nine batches, every batch green (runs 624 to 632); see `reports/implementation_report_2026-11-15.md`, section "Round 29", for the list, the deviations and what was not tested. Decisions D-93 … D-100, D-25, D-87 … D-92 changed; KI-55 … KI-58 new; KI-22, KI-28, KI-37, KI-50, KI-52 closed. **Waiting for the owner's test (A55, 7862).** |
@@ -179,18 +190,36 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
-**Round 31 (2026-11-28), waiting for the owner's test (KI-60):** nothing of it was tried on a device. The list:
+**Round 32 (2026-12-02), waiting for the owner's test (KI-61):** nothing of it was tried on a device. The log lines that
+decide the assumed causes are named in KI-61. The list:
 
 On the A55:
-- [ ] LeakCanary: no leak of the bar's window through the music widget
-- [ ] "Allow widgets to overlap": back from the settings the widgets where they were left and the icons under them; no
+- [ ] the keyboard in both search fields (the drawer's, the widget list's): every key answers, no toast
+- [ ] the widget list: an app opens where it was tapped, previews there after scrolling back, a steady handle
+- [ ] the drawer: the vertical bar gone as soon as the drawer is in, the line `Drawer opened: ...`; the Apps tab dragged
+  and kept; the top as before in portrait
+- [ ] recents from another page than the first; one arrow with auto-hide and the vertical bar; a fast drag with one
+  picture
+- [ ] the bar's widths after hiding an element or "Restore defaults" in the other orientation
+- [ ] badges whole on the pages, the drawer, folders, the bars and the preview; LeakCanary without the accessibility
+  service; the music cover at the left edge, the slider's unplayed part
+
+On the 7862: the drawer's top (the line `Drawer top: ...`), the week day's size, recents, and after some hours with
+another app in front: smooth, with the `Health: ...` lines; that nothing else changed.
+
+**Round 31 (2026-11-28), KI-60:** the owner, 2026-12-02 [H]: all of it works on the A55 but the three points round 32
+took up; the 7862 and the 7870 are not tried yet. The list:
+
+On the A55 ([x] = works, the owner, 2026-12-02; "round 32" = taken up there):
+- [x] LeakCanary: no leak of the bar's window through the music widget
+- [x] "Allow widgets to overlap": back from the settings the widgets where they were left and the icons under them; no
   picture of the widget on the grid when a drag begins (if it shows, the log lines of `eeb59d484` say which case)
-- [ ] the drawer: the tab marked when the finger is lifted, a tap on a tab shows its first page at once; the vertical
-  bar keeps its icons while the drawer comes up from a swipe
-- [ ] the widget list: a smooth handle past an open app, the previews there after scrolling back, the arrow picture,
-  shortcuts three (portrait) or six (landscape) in a row, centred and whole, the row closed after a drop
-- [ ] badges a tenth of their height past the icon's edges (also on the bars and in folders)
-- [ ] "Only the known title and artist" (settings, "Music Widget" / "Other")
+- [x] the drawer: the tab marked when the finger is lifted, a tap on a tab shows its first page at once; the vertical
+  bar keeps its icons while the drawer comes up from a swipe (but it goes 1–2 s late: round 32)
+- round 32: the widget list: a smooth handle past an open app, the previews there after scrolling back (no change seen;
+  the arrow, the shortcuts and the drop not reported apart)
+- round 32: badges a tenth of their height past the icon's edges (the part past the icon cut)
+- [x] "Only the known title and artist" (settings, "Music Widget" / "Other")
 
 On the 7862: the radio's PS and RT, "Programme type of the radio"; the vertical bar while the drawer comes up; that
 nothing else changed. On the 7870 (the tester): `checks/7870.md`, "Round 31".
@@ -251,7 +280,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of round 31 (KI-60), round 30 on the 7862 (KI-59), and what they find.
+- The owner's test of round 32 (KI-61), rounds 31 and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
   standard flavor.
@@ -264,7 +293,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Rules, commands, Opus/Sonnet workflow |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | What exists and where: modules, subsystems, data, services, privileges |
-| [`DECISIONS.md`](DECISIONS.md) | Why: 105 decisions with status, who decided and the source |
+| [`DECISIONS.md`](DECISIONS.md) | Why: 118 decisions with status, who decided and the source |
 | [`ROADMAP.md`](ROADMAP.md) | History in milestones, confirmed plans, recommendations |
 | [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) | One current list: problems, accepted limits, unverified reports |
 | [`prompts/README.md`](prompts/README.md) | Catalogue of all briefs → commits → status |

@@ -14,9 +14,9 @@ Move an item to "Completed" when it ships; do not delete it.
 The owner runs short device-driven rounds on `testBranch`: logs → Opus brief → Sonnet commits → device test.
 Each round fixes what the last test found and adds the features the owner asks for. The work since `v1.2.1`
 (536 commits at `ee8e4f91`, 26 more with round 13, 31 with round 14) is unreleased. **No brief is active.**
-Since round 24 most rounds were planned and implemented in one session from a plan agreed with the owner; round 29
-(2026-11-27) **waits for its device review** (`KNOWN_ISSUES.md` KI-55), and the owner's results for rounds 27 and 28
-on the A55 are in KI-51.
+Since round 24 most rounds were planned and implemented in one session from a plan agreed with the owner; round 32
+(2026-12-02) **waits for its device review** (`KNOWN_ISSUES.md` KI-61), round 31 for the 7862's (KI-60). Before them,
+round 29 waited for its review (KI-55), and the owner's results for rounds 27 and 28 on the A55 are in KI-51.
 
 ## Completed milestones
 
@@ -38,6 +38,7 @@ on the A55 are in KI-51.
 | 2026-11-12 → 11-13 | Round 13, the owner's 19 tasks: rows and columns of the home screen with the bars cut out of the grid; a colour of one's own and any text colour for the widgets, the bars and the stats window; the wallpaper from one source; fixes to the bar windows, the settings and the stats window. Tested by the owner on 2026-11-15: 12 of 19 work, the rest fixed in round 14 | `4e73d1178` … `ca27a7637`; `reports/implementation_report_2026-11-13.md` |
 | 2026-11-15 | Round 14: the round-13 fixes (Restart text, keyboard, colour tile, wallpaper and night mode, icon size, the bars in the overview), the open `KNOWN_ISSUES.md` items, and the 7862's second test (one bar while the pages move, the vertical bar's edge and width, play/pause, "Unknown" titles, the stats window's alpha). **Implemented, CI green, not yet tested on a device** | `6fbd5605b` … `c7ed19880`; `reports/implementation_report_2026-11-15.md` |
 | 2026-11-15 → 11-27 | Rounds 15–29, each after the owner's test on the 7862 or the A55: the bars on every page and their windows, the statistics window, the home screen's check without timers, the GPS only while needed, the order of the bar's elements, the settings through a turn, the 7870's media, the position slider for every player, "Start on wake"; round 28's crashes, accent colour, gestures, app drawer, badges; round 29's widgets by pixels, the drawer's list of widgets, the bars' switches, the settings' text size and the memory work | `prompts/README.md`; `reports/implementation_report_2026-11-15.md`, sections "Round 15" … "Round 29" |
+| 2026-11-27 → 12-02 | Rounds 30–32, each after the owner's test on the A55: the widget list as the widgets themselves, freely placed and overlapping widgets, the radio's RDS, the user's widths of the bar's elements (D-113, with the owner's own commits), the drawer's movable Apps tab and its top in one unit, recents keeping the page, the keyboard under hidden bars, the week day's listeners, whole badges, a health line | `prompts/README.md`; `reports/implementation_report_2026-11-15.md`, sections "Round 30" … "Round 32" |
 
 ## Next: confirmed
 

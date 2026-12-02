@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-11-27, evening (`testBranch` after round 30, none of which was tried on a device; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-02 (`testBranch` after round 32, none of which was tried on a device; the owner's A55 result for round 31 is in KI-60, what round 32 asks of the devices in KI-61. Before it, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -48,7 +48,8 @@ file and named in the round's report.
 | KI-57 | The drawer's changes of rounds 29 and 30 have no view test | unverified | watching | the owner's test of the drawer on the A55 and the 7862 |
 | KI-58 | R8 keeps every CAN bus callback in a release | limit | open (the owner's call) | — |
 | KI-59 | Round 30 on a device | unverified | partial (the A55 confirmed, 2026-11-28) | the owner's test on the 7862 |
-| KI-60 | Round 31 on a device | unverified | watching | the owner's test on the A55 and the 7862, the tester's RDS on the 7870 |
+| KI-60 | Round 31 on a device | unverified | partial (the A55 confirmed, 2026-12-02, but for three points taken up by round 32) | the owner's test on the 7862, the tester's RDS on the 7870 |
+| KI-61 | Round 32 on a device, with four causes assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 
 ## Problems
 
@@ -317,7 +318,11 @@ to look at on the 7862:
 
 ### KI-60 Round 31 on a device
 Round 31 (2026-11-28) is built, its tests are green and CI ran on every batch, but none of it was tried on a device
-[V: every commit says so]. What to look at:
+[V: every commit says so]. **The owner, 2026-12-02, on the A55 [H]: round 31 works but for three points, which round 32
+took up (KI-61):** the vertical bar keeps its icons but goes only 1–2 s after the drawer is in, and the drawer still
+opens slowly; nothing changed in the widget list (the handle jumps, the previews go after an app comes back, and an
+app opened moves to the top of the screen); the part of a badge past the icon is cut, in the preview and on the
+screen. The 7862 and the 7870's RDS are still to be tried. What to look at:
 - LeakCanary on the A55: no leak of the bar's window through `LauncherMusicWidget` (`54e3aa938`);
 - "Allow widgets to overlap": back from the settings the widgets where they were left, the icons under them there
   (`abc356b76`); no picture of the widget on the grid when a drag begins (`eeb59d484`: the log says which case it was,
@@ -332,3 +337,41 @@ Round 31 (2026-11-28) is built, its tests are green and CI ran on every batch, b
 - "Only the known title and artist" (`76f9346af`);
 - the radio on the 7862 and the 7870: PS above, RT below, "Programme type of the radio" (`da2c16e73`, `5cc9bfa33`). That
   the 7870's com.syu.media sends codes 26, 13 and 5 through module 1 as the 7862 does is assumed [A] (`checks/7870.md`).
+
+### KI-61 Round 32 on a device
+Round 32 (2026-12-02) is built and CI ran on every batch of code, but none of it was tried on a device [V: every commit
+says so]. Four causes were taken from the code and the rules of Android, not seen [A]; the log lines below decide them.
+- **The keyboard's keys blocked, with Samsung's toast that the app "isn't optimized ... touches may be delayed"** (A55):
+  assumed to be Android 12's untrusted touch occlusion. A hidden bar is still a visible window of another uid over the
+  keyboard (alpha 0 on the view only, `FLAG_NOT_FOCUSABLE`). Round 32 makes such a window's root INVISIBLE while the
+  keyboard is shown, on API 31+ only (`HiddenWindows`, `51866f9b7`). The line `Keyboard shown: ...` names the
+  launcher's windows and their frames. If the toast stays: `adb shell dumpsys window windows`, `dumpsys input` and a
+  logcat with "Untrusted touch" after the keyboard comes up.
+- **The launcher slower after hours** (the 7862): `WeekDayTwo` piled up one draw listener a minute while nothing was
+  drawn, and each one ran a size search on every frame afterwards (`b800bc0dc`). That this was the only cause is
+  assumed. A `Health: ...` line every 30 minutes (`7d911a1a9`) shows what grows; before a restart, also
+  `dumpsys meminfo com.android.launcher66`.
+- **The vertical bar's 1–2 s** was assumed to be the park waiting for a frame of the page under the drawer
+  (`f17438b92`); the line `Persistent vertical bar: gone at once (under the drawer)` should follow the drawer's
+  transition.
+- **What is left of the drawer's slowness:** two costs are gone (`3baf6af5f`); the line `Drawer opened: prepared in ...`
+  gives the times of the rest.
+What else to look at:
+- the bar's widths after hiding an element, or "Restore defaults", in the other orientation; a slider's width kept
+  after the finger is lifted; "Stock layout" with the portrait date hidden (`bc0ee3588` … `3d5a9a4e7`);
+- the widget list (A55): an app opens where it was tapped, its previews are there after it scrolls back, the handle
+  does not jump (`a8646cf72` … `36463ae0f`; the line `Content of <package> from ... to ... px high` when a height changed
+  after the layout);
+- the Apps tab dragged to another place and kept after a restart (`8b221192a`);
+- the drawer's top on the 7862: the search field, the strip and the gaps; whether the drawer lies under the status bar
+  (`a6efba771`, the line `Drawer top: inset ..., search ..., strip ..., apps from ...`). A phone in portrait should look
+  as before;
+- recents from a page other than the first: the pages stay (`96ab2d85e`, the line `System dialogs closed for ...:
+  staying on page ...`). That FYT's SystemUI sends the reason `recentapps` is assumed [A];
+- the auto-hide bar with the vertical bar: one arrow (`8e1839f2b`);
+- a fast drag of an icon or a widget: one picture (`891b864c1`). The picture is now only the overlay window, which may
+  lag a little behind the finger [A];
+- the bar's music cover at the screen's left edge, and the slider's unplayed part (`daeb6c0d5`, `b1cffc20f`);
+- the week day's size on the 7862 (`41f10fade`);
+- the badges: whole on the pages, in the drawer, in folders, on the bars and in the preview (`a08d7a774`);
+- LeakCanary on the A55: no leak of `StateAccessibilityService` (`c3b8a6420`).
