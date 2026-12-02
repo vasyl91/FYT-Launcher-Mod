@@ -112,4 +112,11 @@ class PersistentBarWindowTest {
         assertEquals(PersistentBarWindow.action(NONE, STANDBY, false),
                 PersistentBarWindow.verticalAction(NONE, STANDBY, false, true), "nothing else changes");
     }
+
+    @Test
+    void parkingWaitsForThePageOnlyWhenThePageIsSeen() {
+        assertEquals(true, PersistentBarWindow.parkWaitsForPage(true, false), "over the page: its frame first");
+        assertEquals(false, PersistentBarWindow.parkWaitsForPage(true, true), "under the drawer: at once");
+        assertEquals(false, PersistentBarWindow.parkWaitsForPage(false, false), "launcher not in front: at once");
+    }
 }

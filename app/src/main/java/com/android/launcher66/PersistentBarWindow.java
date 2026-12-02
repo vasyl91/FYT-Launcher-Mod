@@ -93,6 +93,20 @@ final class PersistentBarWindow {
         return action == Action.PARK && drawerComing ? Action.NOTHING : action;
     }
 
+    /**
+     * Whether parking the vertical bar's window waits for the page to draw its own bar first (PageBarSwap), so that no
+     * frame shows neither. Only when the page can be seen: with the launcher not in front nothing is seen until it
+     * comes back, and under the app drawer the page draws nothing at all, so the window waited for the next frame of
+     * anything else (the owner on the A55, 2026-12-02: the bar went 1-2 s after the drawer was in). Then it goes at
+     * once.
+     *
+     * @param launcherInFront the launcher's window is the one seen
+     * @param drawerIn the app drawer is wholly in
+     */
+    static boolean parkWaitsForPage(boolean launcherInFront, boolean drawerIn) {
+        return launcherInFront && !drawerIn;
+    }
+
     private static Action actionNow(State current, State target, boolean pageMoving) {
         switch (target) {
             case NONE:

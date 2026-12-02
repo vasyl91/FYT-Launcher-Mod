@@ -3590,13 +3590,20 @@ public class Workspace extends SmoothPagedView
                 final int swap = mVerticalSwap.windowLeaving();
                 final VerticalBarWindow window = mVerticalWindow;
                 window.park();
-                // The launcher not in front: nothing is seen until it comes back, so at once (PageBarSwap)
-                if (!mEdgeHandleHostVisible || !inNextFrame(workspaceView, false, () -> {
+                // Under the drawer or with the launcher not in front: at once (PersistentBarWindow.parkWaitsForPage)
+                boolean drawerIn = mLauncher != null && mLauncher.mState == Launcher.State.APPS_CUSTOMIZE;
+                final long parkedAt = SystemClock.uptimeMillis();
+                if (!PersistentBarWindow.parkWaitsForPage(mEdgeHandleHostVisible, drawerIn)
+                        || !inNextFrame(workspaceView, false, () -> {
                     if (mVerticalSwap.current(swap)) {
                         window.finishPark();
+                        Log.d(TAG, "Persistent vertical bar: gone " + (SystemClock.uptimeMillis() - parkedAt)
+                                + " ms after it was parked, with the page's frame");
                     }
                 })) {
                     window.finishPark();
+                    Log.d(TAG, "Persistent vertical bar: gone at once (" + (drawerIn ? "under the drawer" : "launcher "
+                            + "not in front") + ")");
                 }
                 Log.d(TAG, "Persistent vertical bar: parked (" + reason + ")");
                 break;
