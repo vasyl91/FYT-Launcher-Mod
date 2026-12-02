@@ -14,9 +14,11 @@ import java.util.Set;
  *
  * <p>The rules (the owner's, 2026-11-25), all of them held here and tested:
  * <ul>
- *   <li>There is always the main tab, id {@link #MAIN}: first in the list, never deleted, never moved; it may be
- *       renamed. The other tabs have an order of their own, a name (blank means the default "Tab&lt;n&gt;", n being the
- *       tab's place in the list, the main tab being 1), a set of apps and the flag "keep apps in the main tab".</li>
+ *   <li>There is always the main tab, id {@link #MAIN}: never deleted; it may be renamed, and since round 32 moved
+ *       like any other tab (the owner, 2026-12-02; first until it is moved). The tabs have an order, the main tab's
+ *       place in it included; the other tabs have a name (blank means the default "Tab&lt;n&gt;", n being the tab's
+ *       place in the list), a set of apps and the flag "keep apps in the main tab". Wherever it is, the main tab
+ *       shows what the rules below say.</li>
  *   <li>A hidden app is in no tab of the drawer.</li>
  *   <li>With {@link Repeat#ALL} the main tab shows every app that is not hidden, whatever other tabs have it: the apps
  *       repeat everywhere, and "keep apps in the main tab" does nothing ({@link #keepApplies}). With
@@ -30,8 +32,9 @@ import java.util.Set;
  *   <li>Deleting a tab gives its apps back to where the rules put them (the main tab, if they are in no other tab);
  *       an app that is no longer installed leaves the model at the next {@link #prune}.</li>
  * </ul>
- * The model is kept as one string in the preferences ({@link #serialize}, {@link #parse}). Pure Java, so that it has
- * a test.
+ * The model is kept as one string in the preferences ({@link #serialize}, {@link #parse}); the main tab's place is a line
+ * of its own, written only when it is not first, so a string stored before round 32 is read as before and an older
+ * launcher reading a newer string leaves the line out (the main tab first). Pure Java, so that it has a test.
  */
 public final class DrawerTabs {
 
@@ -74,6 +77,8 @@ public final class DrawerTabs {
 
     private final Tab main = new Tab(MAIN);
     private final List<Tab> others = new ArrayList<>();
+    /** The main tab's place in the list of all the tabs: 0 (first) to {@code others.size()} (last). */
+    private int mainAt;
     private final Set<String> hidden = new LinkedHashSet<>();
     private Repeat repeat = Repeat.ALL;
     private int nextId = 1;
@@ -115,17 +120,10 @@ public final class DrawerTabs {
         return trimmed.substring(0, end).trim();
     }
 
-    /** The tab's place in the list, 1 for the main tab. */
+    /** The tab's place in the list, from 1; -1 for no such tab. */
     public int positionOf(int id) {
-        if (id == MAIN) {
-            return 1;
-        }
-        for (int i = 0; i < others.size(); i++) {
-            if (others.get(i).id == id) {
-                return i + 2;
-            }
-        }
-        return -1;
+        int index = ids().indexOf(id);
+        return index < 0 ? -1 : index + 1;
     }
 
     /**
@@ -160,14 +158,27 @@ public final class DrawerTabs {
         return null;
     }
 
-    /** The ids of the tabs in their order, the main tab first. */
+    /** The ids of the tabs in their order, the main tab at its place. */
     public List<Integer> ids() {
         List<Integer> ids = new ArrayList<>();
-        ids.add(MAIN);
         for (Tab tab : others) {
             ids.add(tab.id);
         }
+        ids.add(Math.min(mainAt, others.size()), MAIN);
         return ids;
+    }
+
+    /** The order of {@code ids} (all the tabs, each once) made the model's. */
+    private void reorder(List<Integer> ids) {
+        List<Tab> ordered = new ArrayList<>();
+        for (int id : ids) {
+            if (id != MAIN) {
+                ordered.add(find(id));
+            }
+        }
+        others.clear();
+        others.addAll(ordered);
+        mainAt = ids.indexOf(MAIN);
     }
 
     public int count() {
@@ -218,31 +229,27 @@ public final class DrawerTabs {
 
     /** Deletes a tab but the main one. Its apps are in the tabs the rules put them in (see the class). */
     public boolean delete(int id) {
-        if (id == MAIN) {
+        if (id == MAIN || find(id) == null) {
             return false;
         }
-        for (int i = 0; i < others.size(); i++) {
-            if (others.get(i).id == id) {
-                others.remove(i);
-                return true;
-            }
-        }
-        return false;
+        List<Integer> ids = ids();
+        ids.remove(Integer.valueOf(id));
+        reorder(ids);
+        return true;
     }
 
-    /**
-     * Moves a tab in the list of all the tabs (the main tab is at 0): the main tab does not move and nothing
-     * moves to before it.
-     */
+    /** Moves a tab in the list of all the tabs (indices from 0), the main tab like any other. */
     public boolean move(int from, int to) {
-        if (from <= 0 || from > others.size() || to <= 0) {
+        List<Integer> ids = ids();
+        if (from < 0 || from >= ids.size() || to < 0) {
             return false;
         }
-        int target = Math.min(to, others.size());
+        int target = Math.min(to, ids.size() - 1);
         if (target == from) {
             return false;
         }
-        others.add(target - 1, others.remove(from - 1));
+        ids.add(target, ids.remove(from));
+        reorder(ids);
         return true;
     }
 
@@ -409,7 +416,10 @@ public final class DrawerTabs {
         }
     }
 
-    /** One line for the rule and the main tab's name, one for the hidden apps and one for each other tab. */
+    /**
+     * One line for the rule and the main tab's name, one for the hidden apps, one for each other tab, and one for the
+     * main tab's place when it is not first.
+     */
     public String serialize() {
         StringBuilder sb = new StringBuilder();
         sb.append("v1\t").append(repeat.value()).append('\t').append(nextId).append('\t')
@@ -426,6 +436,10 @@ public final class DrawerTabs {
                 sb.append('\t').append(enc(pkg));
             }
             sb.append('\n');
+        }
+        int at = Math.min(mainAt, others.size());
+        if (at > 0) {
+            sb.append("main\t").append(at).append('\n');
         }
         return sb.toString();
     }
@@ -465,6 +479,8 @@ public final class DrawerTabs {
                     }
                     model.others.add(tab);
                     model.nextId = Math.max(model.nextId, tab.id + 1);
+                } else if (f[0].equals("main") && f.length >= 2) {
+                    model.mainAt = Math.max(0, Integer.parseInt(f[1]));
                 }
             } catch (NumberFormatException e) {
                 // a damaged line is left out
@@ -473,6 +489,7 @@ public final class DrawerTabs {
         if (model.repeat == Repeat.NONE) {
             model.setRepeat(Repeat.NONE);   // an old multiple membership is cut to the first tab
         }
+        model.mainAt = Math.min(model.mainAt, model.others.size());   // a place past the tabs: last
         return model;
     }
 }

@@ -201,7 +201,7 @@ public class DrawerTabsFragmentTest {
     }
 
     @Test
-    public void aDragMovesATabAndTheMainTabStaysFirst() {
+    public void aDragMovesATabTheMainTabToo() {
         addTab("One");
         addTab("Two");
         addTab("Three");
@@ -210,10 +210,12 @@ public class DrawerTabsFragmentTest {
         // the third tab (position 4 in the list) is dragged over the second one (position 3)
         assertTrue(screen.moveTab(4, 3));
         assertEquals(Arrays.asList(ids.get(0), ids.get(1), ids.get(3), ids.get(2)), screen.tabIds());
-        // nothing is dragged over the main tab (position 1), and it is not moved itself
-        assertFalse(screen.moveTab(3, 1));
-        assertFalse(screen.moveTab(1, 3));
-        assertEquals(DrawerTabs.MAIN, (int) screen.tabIds().get(0));
+        // the main tab (position 1) is moved like the others (round 32), and a tab goes before it
+        assertTrue(screen.moveTab(1, 3));
+        assertEquals(Arrays.asList(ids.get(1), ids.get(3), DrawerTabs.MAIN, ids.get(2)), screen.tabIds());
+        assertTrue(screen.moveTab(4, 1));
+        assertEquals(Arrays.asList(ids.get(2), ids.get(1), ids.get(3), DrawerTabs.MAIN), screen.tabIds());
+        assertFalse(screen.moveTab(2, 2));
     }
 
     @Test

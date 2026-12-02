@@ -208,9 +208,9 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
     }
 
     /**
-     * A drag moves the tab at the adapter position {@code from} to {@code to}; false when the rules do not allow it
-     * (the main tab does not move and nothing goes before it). The list of all the tabs starts with the main tab at 0,
-     * the adapter's list has the category's title before it.
+     * A drag moves the tab at the adapter position {@code from} to {@code to}, the main tab like any other (round 32);
+     * false when nothing moves. The list of all the tabs starts at 0, the adapter's list has the category's title
+     * before it.
      */
     boolean moveTab(int from, int to) {
         if (!model.move(from - 1, to - 1)) {
@@ -221,7 +221,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
         return true;
     }
 
-    /** The ids of the tabs in the order the list shows them, the main tab first. */
+    /** The ids of the tabs in the order the list shows them. */
     List<Integer> tabIds() {
         return new ArrayList<>(model.ids());
     }
@@ -359,8 +359,9 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
             row.delete.setEnabled(!main);
             row.delete.setOnClickListener(v -> openDelete(id));
             row.edit.setOnClickListener(v -> openEdit(id));
+            // The main tab is dragged by its star (round 32), the others by their handle
             row.handle.setOnTouchListener((v, event) -> {
-                if (!main && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     touch.startDrag(row);
                 }
                 return false;
@@ -410,8 +411,8 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
     }
 
     /**
-     * Up and down only, by the handle at once. Only the tabs after the main one are dragged, and only over each other:
-     * nothing goes before the main tab. The order is stored when the finger is lifted.
+     * Up and down only, by the handle at once. Every tab is dragged, the main one too (the owner, 2026-12-02), and only
+     * over the other tabs. The order is stored when the finger is lifted.
      */
     private final class Moves extends ItemTouchHelper.SimpleCallback {
         Moves() {
@@ -425,7 +426,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
 
         private boolean movable(RecyclerView.ViewHolder holder) {
             int position = holder.getBindingAdapterPosition();
-            return holder instanceof TabHolder && position > 1;   // position 1 is the main tab
+            return holder instanceof TabHolder && position >= 1;   // position 0 is the category's title
         }
 
         @Override

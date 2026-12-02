@@ -274,7 +274,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   sees a key of the tabs. Since round 30 the horizontal drawer with two tabs or more (and no search typed) holds every
   tab's pages one after another (`L/TabPages`, plain Java): a swipe between tabs is a page's scroll, the strip follows
   it (`screenScrolled`), the tab is set where the pages stop (`onPageEndMoving`), and a tap on a tab slides to its
-  first page.
+  first page. Since round 32 the main tab ("Apps") moves like any other: its place is a `main <index>` line of the
+  stored string, written only when it is not first (a string without it: first, as before).
 - **Settings:** "App drawer" is a category of the creator's second screen. "Tabs" opens `S/DrawerTabsFragment` (the tab
   creator, one `RecyclerView` with the categories "Tabs" and "Miscellaneous"; the dragging as `S/BarOrderDialog`'s);
   `S/DrawerTabDialogs` has the add / edit / delete dialogs and is used by the drawer too; `S/DrawerAppsFragment` is the

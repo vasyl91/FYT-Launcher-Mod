@@ -78,21 +78,50 @@ class DrawerTabsTest {
     // ---------------------------------------------------------------- the list of tabs
 
     @Test
-    void theMainTabCannotBeDeletedOrMovedAndNothingMovesBeforeIt() {
+    void theMainTabCannotBeDeletedButMovesLikeAnyOther() {
         DrawerTabs m = model();
         int x = m.add("X", false);
         int y = m.add("Y", false);
         int z = m.add("Z", false);
         assertFalse(m.delete(DrawerTabs.MAIN));
-        assertFalse(m.move(0, 2));
-        assertFalse(m.move(2, 0));
         assertEquals(Arrays.asList(DrawerTabs.MAIN, x, y, z), m.ids());
         assertTrue(m.move(3, 1));
         assertEquals(Arrays.asList(DrawerTabs.MAIN, z, x, y), m.ids());
         assertTrue(m.move(1, 3));
         assertEquals(Arrays.asList(DrawerTabs.MAIN, x, y, z), m.ids());
-        assertTrue(m.delete(y));
-        assertEquals(Arrays.asList(DrawerTabs.MAIN, x, z), m.ids());
+        // The owner, 2026-12-02: the Apps tab is moved like the others, and others go before it
+        assertTrue(m.move(0, 2));
+        assertEquals(Arrays.asList(x, y, DrawerTabs.MAIN, z), m.ids());
+        assertEquals(3, m.positionOf(DrawerTabs.MAIN));
+        assertTrue(m.move(3, 0));
+        assertEquals(Arrays.asList(z, x, y, DrawerTabs.MAIN), m.ids());
+        assertFalse(m.move(3, 9), "past the end is the end, where it is");
+        assertFalse(m.move(4, 0));
+        assertFalse(m.move(-1, 0));
+        // A tab added goes to the end, after the main tab when it is last; one deleted before it moves it up
+        int w = m.add("W", false);
+        assertEquals(Arrays.asList(z, x, y, DrawerTabs.MAIN, w), m.ids());
+        assertTrue(m.delete(x));
+        assertEquals(Arrays.asList(z, y, DrawerTabs.MAIN, w), m.ids());
+        assertEquals(3, m.positionOf(DrawerTabs.MAIN));
+        assertEquals(-1, m.positionOf(x));
+    }
+
+    @Test
+    void theMainTabsPlaceIsStoredAndAStringWithoutItHasTheMainTabFirst() {
+        DrawerTabs m = model();
+        int x = m.add("X", false);
+        int y = m.add("Y", false);
+        String first = m.serialize();
+        assertFalse(first.contains("main\t"), "first: stored as before round 32");
+        m.move(0, 2);
+        DrawerTabs back = DrawerTabs.parse(m.serialize());
+        assertEquals(Arrays.asList(x, y, DrawerTabs.MAIN), back.ids());
+        assertEquals(Arrays.asList(DrawerTabs.MAIN, x, y), DrawerTabs.parse(first).ids());
+        // A place past the tabs (a tab deleted by an older launcher) is the end
+        assertEquals(Arrays.asList(x, y, DrawerTabs.MAIN), DrawerTabs.parse(first + "main\t7\n").ids());
+        assertEquals(Arrays.asList(DrawerTabs.MAIN, x, y), DrawerTabs.parse(first + "main\tx\n").ids(),
+                "a damaged line is left out");
     }
 
     @Test
