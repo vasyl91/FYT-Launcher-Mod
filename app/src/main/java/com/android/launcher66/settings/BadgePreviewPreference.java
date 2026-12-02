@@ -16,9 +16,9 @@ import com.android.launcher66.R;
 
 /**
  * The preview of the notification badge: the launcher's own icon, in the size of the icons of the home screen and without a
- * name, centred between two separators, with a badge of "4" made from the settings below it, and in the icon text
- * colour of the home screen. Every change of a badge setting, of the accent or of the icon text colour shows at once:
- * the row listens to the preferences while it is on a screen.
+ * name, with room round it for the part of the badge past the icon, centred between two separators, with a badge of "4"
+ * made from the settings below it, and in the icon text colour of the home screen. Every change of a badge setting, of
+ * the accent or of the icon text colour shows at once: the row listens to the preferences while it is on a screen.
  */
 public class BadgePreviewPreference extends Preference {
 
@@ -48,10 +48,13 @@ public class BadgePreviewPreference extends Preference {
         super.onBindViewHolder(holder);
         ImageView icon = (ImageView) holder.findViewById(R.id.badge_preview_icon);
         int size = BadgePreview.iconSizePx(getContext());
+        // larger than the icon by the room a badge may stand past it, so that the badge is seen whole
+        int margin = BadgePreview.marginPx(getContext(), size);
         ViewGroup.LayoutParams lp = icon.getLayoutParams();
-        lp.width = size;
-        lp.height = size;
+        lp.width = size + 2 * margin;
+        lp.height = size + 2 * margin;
         icon.setLayoutParams(lp);
-        BadgePreview.show(icon, size);
+        icon.setPadding(margin, margin, margin, margin);
+        BadgePreview.show(icon, size, margin);
     }
 }

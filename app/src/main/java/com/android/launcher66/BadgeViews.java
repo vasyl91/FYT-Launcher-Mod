@@ -112,8 +112,26 @@ public final class BadgeViews {
                 drawable.setBounds(0, 0, icon.getWidth(), icon.getHeight());
                 drawable.setVisible(null);
             }
+            roomOf(icon, drawable);
             // the text colour of the bars' icons is the home screen's (the icon text colour)
             drawable.set(count, model.style(icon.getContext()), BadgeModel.iconTextColor(icon.getContext()));
+        }
+    }
+
+    /**
+     * The room a badge in a view's overlay can be drawn in, in the view's coordinates: the parent's area when the parent
+     * does not clip its children (a bar's tile: item_app_list, item_left_app_list, which hold the icon alone), else the
+     * view's own bounds. What lies past it would be cut off (BadgeGeometry.within).
+     */
+    static void roomOf(View view, BadgeDrawable drawable) {
+        android.view.ViewParent parent = view.getParent();
+        if (parent instanceof android.view.ViewGroup && !((android.view.ViewGroup) parent).getClipChildren()) {
+            android.view.ViewGroup group = (android.view.ViewGroup) parent;
+            float left = group.getScrollX() - view.getLeft();
+            float top = group.getScrollY() - view.getTop();
+            drawable.setRoom(left, top, left + group.getWidth(), top + group.getHeight());
+        } else {
+            drawable.setRoom(0, 0, view.getWidth(), view.getHeight());
         }
     }
 

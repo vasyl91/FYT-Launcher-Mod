@@ -5,8 +5,8 @@ import android.widget.ImageView;
 
 /**
  * What the badge settings' preview needs of the launcher: the size of the icons of the home screen (the grid's icon size
- * in pixels, a plain size where the launcher has not made its grid yet) and the badge over the preview icon, made with
- * {@link BadgeStyle} like the real ones. Public, as the settings are another package.
+ * in pixels, a plain size where the launcher has not made its grid yet), the margin round it, and the badge over the
+ * preview icon, made with {@link BadgeStyle} like the real ones. Public, as the settings are another package.
  */
 public final class BadgePreview {
 
@@ -32,15 +32,27 @@ public final class BadgePreview {
         return Math.round(56f * context.getResources().getDisplayMetrics().density);
     }
 
-    /** Puts the badge of "4" over the icon image of the preview, in the colour of the home screen's icon text. */
-    public static void show(ImageView icon, int sizePx) {
+    /**
+     * The room the preview leaves round its icon of this size, in pixels: the farthest a badge stands past the icon
+     * (BadgeGeometry.maxOutside) and 1 dp for its outline, so that the largest badge is drawn whole (round 32).
+     */
+    public static int marginPx(Context context, int sizePx) {
+        return (int) Math.ceil(BadgeGeometry.maxOutside(sizePx) + context.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Puts the badge of "4" over the icon image of the preview, in the colour of the home screen's icon text. The view
+     * is the icon's size and {@code marginPx} more on each side, its padding: the badge may stand past the icon into it.
+     */
+    public static void show(ImageView icon, int sizePx, int marginPx) {
         Context context = icon.getContext();
         Object old = icon.getTag(R.id.badge_host);
         if (old instanceof BadgeDrawable) {
             icon.getOverlay().remove((BadgeDrawable) old);
         }
         BadgeDrawable drawable = new BadgeDrawable(context);
-        drawable.setBounds(0, 0, sizePx, sizePx);
+        drawable.setBounds(marginPx, marginPx, marginPx + sizePx, marginPx + sizePx);
+        drawable.setRoom(0, 0, sizePx + 2 * marginPx, sizePx + 2 * marginPx);
         // sized by the picture as it is seen, as on the home screen
         drawable.setVisible(IconBounds.of(icon.getDrawable()));
         drawable.set(NUMBER, BadgeStyle.load(context), BadgeModel.iconTextColor(context));

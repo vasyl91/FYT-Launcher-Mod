@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- No clipping: the icon is alone in its tile, so a notification badge may stand past the icon's edges into the
+     tile (BadgeViews.roomOf, BadgeGeometry.within) -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:clipChildren="false"
     android:layout_width="wrap_content"
     android:layout_height="match_parent" >
 

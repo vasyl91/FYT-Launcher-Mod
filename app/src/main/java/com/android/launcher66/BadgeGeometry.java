@@ -14,6 +14,10 @@ package com.android.launcher66;
  *   <li>The corner radius follows its slider, 0 a square and 100 a circle (a radius of half the height).</li>
  *   <li>The badge lies on a corner of the seen icon and stands {@link #OUTSIDE_SHARE} of its own height past both of
  *       the corner's edges (the owner, 2026-11-28), so that it sits on the icon's edge, not wholly within it.</li>
+ *   <li>The badge is drawn whole (round 32): what stands past the room its view can draw in would be cut off by the
+ *       view's parent, so the badge moves inside that room as little as it takes ({@link #within}). Where the room
+ *       reaches past the icon (a cell wider than its icon, a bar's tile with clipping off, the settings' preview with
+ *       its margin of {@link #maxOutside}) it keeps its place past the edges.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -85,5 +89,31 @@ public final class BadgeGeometry {
         float l = left ? iconLeft - out : iconRight - w + out;
         float t = top ? iconTop - out : iconBottom - h + out;
         return new float[] {l, t, l + w, t + h};
+    }
+
+    /**
+     * The badge's rectangle {left, top, right, bottom} moved, as little as it takes, into the room {@code [roomLeft,
+     * roomRight] x [roomTop, roomBottom]} its view can draw in. A badge inside the room keeps its place; one wider or
+     * higher than the room starts at the room's left or top edge.
+     */
+    static float[] within(float[] badge, float roomLeft, float roomTop, float roomRight, float roomBottom) {
+        float dx = shift(badge[0], badge[2], roomLeft, roomRight);
+        float dy = shift(badge[1], badge[3], roomTop, roomBottom);
+        return new float[] {badge[0] + dx, badge[1] + dy, badge[2] + dx, badge[3] + dy};
+    }
+
+    private static float shift(float start, float end, float roomStart, float roomEnd) {
+        if (start < roomStart || end - start > roomEnd - roomStart) {
+            return roomStart - start;
+        }
+        if (end > roomEnd) {
+            return roomEnd - end;
+        }
+        return 0f;
+    }
+
+    /** The farthest a badge stands past the edges of an icon seen this high (at the largest size of the slider). */
+    static float maxOutside(float iconHeightPx) {
+        return height(MAX_PERCENT, iconHeightPx) * OUTSIDE_SHARE;
     }
 }

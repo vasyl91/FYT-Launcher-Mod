@@ -221,7 +221,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   Since round 29 its size is a slider of 15–35 % (`badges_size_percent`, `S/BadgeSizeSeekBarPreference`) of the icon
   as it is seen: `L/VisibleBounds` (plain Java) finds the opaque part of the picture, `L/IconBounds` keeps it per
   bitmap; `L/BadgeGeometry` has the rules (the number at 85 %, a wider badge grows towards the icon's middle; since
-  round 31 it stands a tenth of its height past the corner's edges).
+  round 31 it stands a tenth of its height past the corner's edges). Since round 32 every host gives the drawable the
+  room it can draw in (`BadgeDrawable.setRoom`) and `BadgeGeometry.within` moves the badge inside it, so it is never
+  cut off: icon views give their own bounds, a bar's tile (`item_app_list`, `item_left_app_list`, with
+  `clipChildren="false"`) gives the tile (`BadgeViews.roomOf`), and the settings' preview is larger than its icon by
+  `BadgePreview.marginPx`.
 - **"Stock layout"** (D-85): `L/CreatorKeys` (every key of the creator's XML, checked by a test) and `L/CreatorPrefs`
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off.
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first

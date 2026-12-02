@@ -391,6 +391,8 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         int y = getScrollY() + getPaddingTop();
         mBadge.setBounds(x, y, x + w, y + h);
         mBadge.setVisible(IconBounds.of(icon));
+        // the parent cuts off what is drawn past this view: the badge stays inside it (BadgeGeometry.within)
+        mBadge.setRoom(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
         mBadge.set(count, model.style(getContext()), BadgeModel.iconTextColor(getContext()));
         mBadge.draw(canvas);
     }

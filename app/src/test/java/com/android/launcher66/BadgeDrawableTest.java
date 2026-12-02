@@ -125,4 +125,57 @@ public class BadgeDrawableTest {
         assertEquals("opaque", 0xffff0000, chosen.color);
         assertTrue(chosen.outline);
     }
+
+    @Test
+    public void anIconThatFillsItsViewHasItsBadgeWholeInsideTheView() {
+        // the icon at the view's top edge: the 2.5 px past it would be cut off by the parent
+        BadgeDrawable drawable = badge(4, style(true, BadgeGeometry.Position.TOP_RIGHT));
+        drawable.setRoom(100, 200, 260, 400);
+        float[] r = drawable.badgeRect();
+        assertEquals("on the view's top edge", 200f, r[1], 0.01f);
+        assertEquals("still past the icon's right edge, where the view has room", 202.5f, r[2], 0.01f);
+    }
+
+    @Test
+    public void anOutlinedBadgeKeepsItsOutlineInsideTheRoom() {
+        BadgeDrawable drawable = badge(4, new BadgeStyle(true, BadgeGeometry.Position.TOP_RIGHT, 25, 50, 0xff4285f4,
+                true));
+        drawable.setRoom(100, 200, 200, 300);
+        float half = RuntimeEnvironment.getApplication().getResources().getDisplayMetrics().density / 2f;
+        float[] r = drawable.badgeRect();
+        assertEquals(200f + half, r[1], 0.01f);
+        assertEquals(200f - half, r[2], 0.01f);
+    }
+
+    private static android.widget.ImageView tile(boolean clipChildren) {
+        Context context = RuntimeEnvironment.getApplication();
+        android.widget.FrameLayout tile = new android.widget.FrameLayout(context);
+        tile.setClipChildren(clipChildren);
+        android.widget.ImageView icon = new android.widget.ImageView(context);
+        tile.addView(icon, new android.widget.FrameLayout.LayoutParams(100, 100, android.view.Gravity.CENTER));
+        tile.measure(android.view.View.MeasureSpec.makeMeasureSpec(140, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(120, android.view.View.MeasureSpec.EXACTLY));
+        tile.layout(0, 0, 140, 120);
+        return icon;
+    }
+
+    @Test
+    public void aBarsIconMayHaveItsBadgePastItsEdgesWhereItsTileDoesNotClip() {
+        BadgeStyle style = style(true, BadgeGeometry.Position.TOP_RIGHT);
+        BadgeDrawable open = new BadgeDrawable(RuntimeEnvironment.getApplication());
+        open.setBounds(0, 0, 100, 100);
+        open.set(4, style, 0xffffffff);
+        BadgeViews.roomOf(tile(false), open);
+        float[] past = open.badgeRect();
+        assertEquals("in the tile's room past the icon", -2.5f, past[1], 0.01f);
+        assertEquals(102.5f, past[2], 0.01f);
+
+        BadgeDrawable clipped = new BadgeDrawable(RuntimeEnvironment.getApplication());
+        clipped.setBounds(0, 0, 100, 100);
+        clipped.set(4, style, 0xffffffff);
+        BadgeViews.roomOf(tile(true), clipped);
+        float[] inside = clipped.badgeRect();
+        assertEquals("inside the icon's own view", 0f, inside[1], 0.01f);
+        assertEquals(100f, inside[2], 0.01f);
+    }
 }

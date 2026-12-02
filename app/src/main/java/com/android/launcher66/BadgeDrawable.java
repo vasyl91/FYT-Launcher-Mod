@@ -14,7 +14,7 @@ import android.graphics.drawable.Drawable;
  * are {@link BadgeGeometry}'s, the text is {@link BadgeCounts#label}. It draws nothing for no notifications, and nothing while
  * the badges are off. One drawable serves one icon view: the view sets the count, the style and the colour of the number (the
  * colour of the icon's own text: the home screen's, the drawer's) and draws it over its content (or adds it to its overlay).
- * Main thread.
+ * The view also gives the room it can draw in ({@link #setRoom}), so that the badge is drawn whole. Main thread.
  */
 final class BadgeDrawable extends Drawable {
 
@@ -28,6 +28,8 @@ final class BadgeDrawable extends Drawable {
     private int mTextColor = 0xffffffff;
     /** The seen part of the icon's picture (VisibleBounds); null for the whole bounds. */
     private float[] mVisible;
+    /** The room the view can draw the badge in, {left, top, right, bottom} in the bounds' coordinates; null: no limit. */
+    private float[] mRoom;
 
     BadgeDrawable(Context context) {
         mDensity = context.getResources().getDisplayMetrics().density;
@@ -58,6 +60,20 @@ final class BadgeDrawable extends Drawable {
         mVisible = fractions;
     }
 
+    /**
+     * The room the view can draw in without its parent cutting it off, in the coordinates of the bounds (BadgeGeometry's
+     * rule: the badge moves inside it as little as it takes).
+     */
+    void setRoom(float left, float top, float right, float bottom) {
+        if (mRoom == null) {
+            mRoom = new float[4];
+        }
+        mRoom[0] = left;
+        mRoom[1] = top;
+        mRoom[2] = right;
+        mRoom[3] = bottom;
+    }
+
     /** Whether it draws anything now. */
     boolean isShown() {
         return mCount > 0 && mStyle != null && mStyle.enabled && !getBounds().isEmpty();
@@ -77,7 +93,13 @@ final class BadgeDrawable extends Drawable {
         mText.setTextSize(height * BadgeGeometry.TEXT_SHARE);
         float width = BadgeGeometry.width(height, mText.measureText(BadgeCounts.label(mCount)),
                 height * BadgeGeometry.PADDING_SHARE);
-        return BadgeGeometry.place(mStyle.position, seen[0], seen[1], seen[2], seen[3], width, height);
+        float[] rect = BadgeGeometry.place(mStyle.position, seen[0], seen[1], seen[2], seen[3], width, height);
+        if (mRoom == null) {
+            return rect;
+        }
+        // the outline is drawn on the edge: half of its 1 dp lies outside the rectangle
+        float stroke = mStyle.outline ? mDensity / 2f : 0f;
+        return BadgeGeometry.within(rect, mRoom[0] + stroke, mRoom[1] + stroke, mRoom[2] - stroke, mRoom[3] - stroke);
     }
 
     @Override
