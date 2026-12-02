@@ -129,9 +129,23 @@ public class DragView extends View {
         setMeasuredDimension(this.mBitmap.getWidth(), this.mBitmap.getHeight());
     }
 
+    /** Whether the picture is drawn here (DragImages): not while the drag's overlay window shows it. */
+    private boolean mPictureDrawn = true;
+
+    /** Draws the picture, or nothing while the drag's overlay window shows it (DragImages). */
+    void setPictureDrawn(boolean drawn) {
+        if (mPictureDrawn != drawn) {
+            mPictureDrawn = drawn;
+            invalidate();
+        }
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         this.mHasDrawn = true;
+        if (!mPictureDrawn) {
+            return;
+        }
         boolean crossFade = this.mCrossFadeProgress > 0.0f && this.mCrossFadeBitmap != null;
         if (crossFade) {
             int alpha = crossFade ? (int) ((1.0f - this.mCrossFadeProgress) * 255.0f) : 255;

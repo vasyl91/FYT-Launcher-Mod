@@ -156,6 +156,10 @@ public class DragController {
 
                 // Apply transforms by updating layout/size and letting the overlay ImageView render
                 mWindowManager.updateViewLayout(mOverlayView, mOverlayParams);
+                // Placed on the in-layer view: from now on the only picture (DragImages)
+                if (dragView instanceof DragView) {
+                    ((DragView) dragView).setPictureDrawn(DragImages.inLayerDrawn(true, mDragging));
+                }
 
                 // Requeue while overlay exists
                 if (mOverlayView != null) {
@@ -502,6 +506,8 @@ public class DragController {
             clearScrollRunnable();
             boolean isDeferred = false;
             if (mDragObject.dragView != null) {
+                // The overlay goes now: the drop's animation is the in-layer view's (DragImages)
+                mDragObject.dragView.setPictureDrawn(DragImages.inLayerDrawn(mOverlayView != null, false));
                 isDeferred = mDragObject.deferDragViewCleanupPostAnimation;
                 if (!isDeferred) {
                     mDragObject.dragView.remove();
