@@ -377,7 +377,30 @@ public final class WidgetsListView extends FrameLayout {
         return card;
     }
 
+    /** Each app's number in the list's ids, given once and kept (Adapter.getItemId). */
+    private final java.util.Map<String, Long> mAppIds = new java.util.HashMap<>();
+
+    /**
+     * The items have stable ids (each app's row and its content: one id each), so that a change told as a whole (a
+     * search, a new list of widgets) gives each item back to its own holder: the open content is bound again in the
+     * holder that has its cells (contentKey) and keeps them and their previews.
+     */
     private final class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        Adapter() {
+            setHasStableIds(true);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            String pkg = mGroups.get(groupAt(position)).packageName;
+            Long app = mAppIds.get(pkg);
+            if (app == null) {
+                app = (long) mAppIds.size();
+                mAppIds.put(pkg, app);
+            }
+            return app * 2 + (getItemViewType(position) == TYPE_CONTENT ? 1 : 0);
+        }
 
         @Override
         public int getItemCount() {
