@@ -9,7 +9,6 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -64,6 +63,8 @@ public final class DrawerTabStrip extends LinearLayout {
     private boolean mOnTop = true;
     private int mAccent = 0xff4285f4;
     private int mTabWidth;
+    /** The measure of the drawer's top: the strip's height and its names as the search bar's (round 32). */
+    private final DrawerTopGeometry mTop;
 
     public DrawerTabStrip(Context context) {
         this(context, null);
@@ -73,6 +74,7 @@ public final class DrawerTabStrip extends LinearLayout {
         super(context, attrs);
         setOrientation(VERTICAL);
         mDensity = context.getResources().getDisplayMetrics().density;
+        mTop = AppSearchBar.topGeometry(context);
         mScroll = new HorizontalScrollView(context);
         mScroll.setHorizontalScrollBarEnabled(false);
         mScroll.setOverScrollMode(OVER_SCROLL_NEVER);
@@ -125,8 +127,7 @@ public final class DrawerTabStrip extends LinearLayout {
     }
 
     private int stripHeight() {
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        return DrawerTabGeometry.stripHeight(dm.widthPixels, dm.heightPixels);
+        return mTop.strip();
     }
 
     private boolean portrait() {
@@ -149,8 +150,9 @@ public final class DrawerTabStrip extends LinearLayout {
             view.setEllipsize(TextUtils.TruncateAt.MARQUEE);
             view.setMarqueeRepeatLimit(-1);
             view.setSelected(true);   // a marquee runs on a view that is selected or focused
-            view.setPadding(Math.round(8 * mDensity), 0, Math.round(8 * mDensity), 0);
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            view.setPadding(mTop.px(8f), 0, mTop.px(8f), 0);
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    mTop.textPx(getResources().getConfiguration().fontScale));
             view.setOnClickListener(v -> tapped(index));
             mViews.add(view);
             mRow.addView(view, new LinearLayout.LayoutParams(Math.max(1, mTabWidth), ViewGroup.LayoutParams.MATCH_PARENT));

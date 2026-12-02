@@ -789,7 +789,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
         boolean search = mSearch != null && mSearch.getVisibility() == View.VISIBLE;
         boolean strip = mStrip != null && mStrip.getVisibility() == View.VISIBLE;
-        int gap = Math.round(DrawerSpacing.GAP_DP * getResources().getDisplayMetrics().density);
+        // The gap of the drawer's top: as on the A55 on every screen (DrawerTopGeometry)
+        int gap = AppSearchBar.topGeometry(getContext()).gap();
         DrawerSpacing spacing = DrawerSpacing.of(search, strip, mStripOnTop, gap);
         if (mSearch != null) {
             mSearch.setPadding(mSearch.getPaddingLeft(), mSearch.getPaddingTop(), mSearch.getPaddingRight(),
@@ -799,6 +800,39 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             margins(mStrip, spacing.stripTop, spacing.stripBottom);
         }
         margins(content, spacing.appsTop, spacing.appsBottom);
+        logTop(content);
+    }
+
+    private String mTopLogged;
+
+    /**
+     * One line with where the drawer's top lies once it is laid out (the status bar's inset, the search bar, the strip,
+     * the apps), when it changed: to see on the 7862 whether the drawer lies under its status bar (round 32).
+     */
+    private void logTop(View content) {
+        content.post(() -> {
+            AppsCustomizeTabHost host = getTabHost();
+            String line = "Drawer top: inset " + (host == null ? "?" : host.insetTop())
+                    + ", search " + frame(mSearch) + ", strip " + frame(mStrip) + ", apps from " + onScreenTop(content)
+                    + " (screen unit " + AppSearchBar.topGeometry(getContext()).unit + " px)";
+            if (!line.equals(mTopLogged)) {
+                mTopLogged = line;
+                Log.i(TAG, line);
+            }
+        });
+    }
+
+    private static String frame(View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE) {
+            return "none";
+        }
+        return onScreenTop(view) + "+" + view.getHeight();
+    }
+
+    private static int onScreenTop(View view) {
+        int[] at = new int[2];
+        view.getLocationOnScreen(at);
+        return at[1];
     }
 
     private static void margins(View view, int top, int bottom) {

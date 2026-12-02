@@ -10,13 +10,6 @@ import org.junit.jupiter.api.Test;
 class DrawerTabGeometryTest {
 
     @Test
-    void theStripIsFourteenPercentOfTheShorterSide() {
-        assertEquals(140, DrawerTabGeometry.stripHeight(1000, 2000));
-        assertEquals(140, DrawerTabGeometry.stripHeight(2000, 1000));
-        assertEquals(168, DrawerTabGeometry.stripHeight(1200, 1920));
-    }
-
-    @Test
     void twoTabsShowInPortraitAndFourInLandscape() {
         assertEquals(2, DrawerTabGeometry.visibleTabs(true));
         assertEquals(4, DrawerTabGeometry.visibleTabs(false));

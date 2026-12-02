@@ -38,25 +38,39 @@ public final class AppSearchBar extends FrameLayout {
         this(context, null);
     }
 
+    /**
+     * The measure of the drawer's top on this screen (DrawerTopGeometry): from the display's real size, the same in both
+     * orientations, or a unit of one dp when it is not known.
+     */
+    static DrawerTopGeometry topGeometry(Context context) {
+        android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        android.graphics.Point real = LauncherApplication.getRealScreenSize();
+        int width = real.x > 0 && real.y > 0 ? real.x : dm.widthPixels;
+        int height = real.x > 0 && real.y > 0 ? real.y : dm.heightPixels;
+        return DrawerTopGeometry.of(width, height, dm.density);
+    }
+
     public AppSearchBar(Context context, AttributeSet attrs) {
         super(context, attrs);
         float density = context.getResources().getDisplayMetrics().density;
-        int pad = Math.round(8f * density);
-        setPadding(pad * 2, pad, pad * 2, pad);
+        // Every size in the units of the drawer's top: as on the A55 on every screen (the owner, 2026-12-02)
+        DrawerTopGeometry top = topGeometry(context);
+        int pad = top.gap();
+        setPadding(top.px(16f), pad, top.px(16f), pad);
         GradientDrawable background = new GradientDrawable();
         background.setColor(ContextCompat.getColor(context, R.color.dark_surface));
         background.setStroke(Math.max(1, Math.round(density)), ContextCompat.getColor(context, R.color.gray_medium));
-        background.setCornerRadius(24f * density);
+        background.setCornerRadius(top.box() / 2f);
         FrameLayout box = new FrameLayout(context);
         box.setBackground(background);
-        addView(box, new LayoutParams(LayoutParams.MATCH_PARENT, Math.round(48f * density)));
+        addView(box, new LayoutParams(LayoutParams.MATCH_PARENT, top.box()));
 
         ImageView glass = new ImageView(context);
         glass.setImageResource(R.drawable.ic_search);
         glass.setColorFilter(ContextCompat.getColor(context, R.color.gray_medium));
-        LayoutParams glassParams = new LayoutParams(Math.round(24f * density), Math.round(24f * density),
-                Gravity.CENTER_VERTICAL | Gravity.START);
-        glassParams.setMarginStart(Math.round(14f * density));
+        LayoutParams glassParams = new LayoutParams(top.px(DrawerTopGeometry.BOX / 2f),
+                top.px(DrawerTopGeometry.BOX / 2f), Gravity.CENTER_VERTICAL | Gravity.START);
+        glassParams.setMarginStart(top.px(14f));
         box.addView(glass, glassParams);
 
         mField = new EditText(context);
@@ -65,7 +79,8 @@ public final class AppSearchBar extends FrameLayout {
         mField.setHint(R.string.search_apps_hint);
         mField.setHintTextColor(ContextCompat.getColor(context, R.color.gray_medium));
         mField.setTextColor(Color.WHITE);
-        mField.setTextSize(16f);
+        mField.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                top.textPx(context.getResources().getConfiguration().fontScale));
         mField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         mField.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         // No focus, and so no keyboard, until the field is touched
@@ -102,8 +117,8 @@ public final class AppSearchBar extends FrameLayout {
             }
         });
         LayoutParams fieldParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
-        fieldParams.setMarginStart(Math.round(46f * density));
-        fieldParams.setMarginEnd(Math.round(14f * density));
+        fieldParams.setMarginStart(top.px(46f));
+        fieldParams.setMarginEnd(top.px(14f));
         box.addView(mField, fieldParams);
     }
 

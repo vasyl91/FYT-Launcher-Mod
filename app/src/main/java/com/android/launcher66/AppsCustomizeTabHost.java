@@ -63,6 +63,11 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         setOnTabChangedListener(this);
     }
 
+    /** The top of the system's insets the drawer's content lies under (for a log line). */
+    int insetTop() {
+        return mInsets.top;
+    }
+
     @Override
     public void setInsets(Rect insets) {
         this.mInsets.set(insets);

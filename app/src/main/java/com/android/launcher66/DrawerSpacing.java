@@ -6,7 +6,8 @@ package com.android.launcher66;
  * <p>The rules (the owner on the A55, 2026-11-27: with the tabs on top the gap under the search bar was too large and the
  * apps had none above them):
  * <ul>
- *   <li>One gap, {@link #GAP_DP}, between each two of them, and none twice: the search bar keeps its gap above it and
+ *   <li>One gap ({@link DrawerTopGeometry#GAP} units, since round 32; 8 dp before) between each two of them, and none
+ *       twice: the search bar keeps its gap above it and
  *       has none below it; what follows it (the strip or the apps) has the gap above it.</li>
  *   <li>The strip on top: the gap above it (under the search bar, or from the top), its line, the gap, the apps.</li>
  *   <li>The strip at the bottom, mirrored: the apps, the gap, its line, the strip, the gap to the bottom.</li>
@@ -17,8 +18,6 @@ package com.android.launcher66;
  * Pure Java, so that it has a test.
  */
 final class DrawerSpacing {
-
-    static final int GAP_DP = 8;
 
     /** The gaps, in pixels. */
     final int searchBottom;

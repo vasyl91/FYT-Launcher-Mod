@@ -6,7 +6,8 @@ package com.android.launcher66;
  *
  * <p>The rules (the owner's, 2026-11-25):
  * <ul>
- *   <li>The strip is 14% of the shorter side of the screen high. At most 2 tabs show side by side in portrait, 4 in
+ *   <li>The strip's height is the drawer's top's ({@link DrawerTopGeometry#STRIP}, since round 32: it was 14% of the
+ *       shorter side, too tall on the 7862). At most 2 tabs show side by side in portrait, 4 in
  *       landscape; a tab is that part of the bar wide (with fewer tabs than that the tabs share the bar, so that two tabs
  *       are not squeezed to a quarter each). More tabs scroll the bar sideways; scrolling changes no selection.</li>
  *   <li>The underline of the selected tab is 80% of the tab, centred, and moves smoothly: it is drawn at a
@@ -17,8 +18,6 @@ package com.android.launcher66;
  */
 public final class DrawerTabGeometry {
 
-    /** The strip's height as a part of the shorter side of the screen. */
-    public static final float HEIGHT_SHARE = 0.14f;
     /** The underline's width as a part of the tab's. */
     public static final float UNDERLINE_SHARE = 0.8f;
     /** How far a swipe must go, as a part of the width, to change the tab. */
@@ -30,10 +29,6 @@ public final class DrawerTabGeometry {
     /** How many tabs show side by side at most. */
     public static int visibleTabs(boolean portrait) {
         return portrait ? 2 : 4;
-    }
-
-    public static int stripHeight(int screenWidth, int screenHeight) {
-        return Math.round(Math.min(screenWidth, screenHeight) * HEIGHT_SHARE);
     }
 
     /**
