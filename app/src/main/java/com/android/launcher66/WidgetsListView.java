@@ -392,8 +392,7 @@ public final class WidgetsListView extends FrameLayout {
                     viewType == TYPE_APP ? rowHeight() : LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = dp(8);
             view.setLayoutParams(lp);
-            return new RecyclerView.ViewHolder(view) {
-            };
+            return new Holder(view);
         }
 
         @Override
@@ -402,9 +401,39 @@ public final class WidgetsListView extends FrameLayout {
             if (getItemViewType(position) == TYPE_APP) {
                 bindApp((LinearLayout) holder.itemView, group);
             } else {
-                bindContent((LinearLayout) holder.itemView, group);
+                bindContent((Holder) holder, group);
             }
         }
+    }
+
+    /** An item of the list; a content remembers what it was built for. */
+    private static final class Holder extends RecyclerView.ViewHolder {
+        /** What the content's cells were built for ({@link #contentKey}), or null. */
+        Object built;
+
+        Holder(View view) {
+            super(view);
+        }
+    }
+
+    /**
+     * What an open app's content is built from: the app, its entries and the boxes of its cells. The same content bound
+     * again (the list changed elsewhere) keeps its cells and their previews.
+     */
+    private Object contentKey(WidgetGroups.Group group, int room, int width, int height) {
+        List<Object> key = new ArrayList<>();
+        key.add(group.packageName);
+        for (WidgetGroups.Entry entry : group.widgets) {
+            key.add(entry.payload);
+        }
+        for (WidgetGroups.Entry entry : group.shortcuts) {
+            key.add(entry.payload);
+        }
+        key.add(room);
+        key.add(width);
+        key.add(height);
+        key.add(getResources().getConfiguration().orientation);
+        return key;
     }
 
     private LinearLayout appRow(Context context) {
@@ -458,8 +487,14 @@ public final class WidgetsListView extends FrameLayout {
         row.setOnClickListener(v -> toggle(group.packageName));
     }
 
-    /** The open app's widgets one under the other, centred, then its shortcuts in rows, six at most in a row. */
-    private void bindContent(LinearLayout content, WidgetGroups.Group group) {
+    /**
+     * The open app's widgets one under the other, centred, then its shortcuts in rows, six at most in a row. Built only
+     * when the content is bound for something else than it shows ({@link #contentKey}): building it again made new cells
+     * whose previews were loaded anew, empty meanwhile and smaller once loaded, so the list's height moved under the
+     * scroll handle.
+     */
+    private void bindContent(Holder holder, WidgetGroups.Group group) {
+        LinearLayout content = (LinearLayout) holder.itemView;
         if (content.getTag(R.id.widget_preview) == null) {
             // Its height, measured whenever it is laid out, for the scroll's arithmetic (ListScroll)
             content.setTag(R.id.widget_preview, Boolean.TRUE);
@@ -473,6 +508,15 @@ public final class WidgetsListView extends FrameLayout {
                 }
             });
         }
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int room = Math.max(1, mList.getWidth() - mList.getPaddingLeft() - mList.getPaddingRight() - dp(16));
+        int width = Math.min(room, Math.round(dm.widthPixels * 0.7f));
+        int height = Math.round(dm.heightPixels * 0.4f);
+        Object key = mHost == null ? null : contentKey(group, room, width, height);
+        if (key != null && key.equals(holder.built) && content.getChildCount() > 0) {
+            return;
+        }
+        holder.built = key;
         content.removeAllViews();
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -481,10 +525,6 @@ public final class WidgetsListView extends FrameLayout {
         if (mHost == null) {
             return;
         }
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int room = Math.max(1, mList.getWidth() - mList.getPaddingLeft() - mList.getPaddingRight() - dp(16));
-        int width = Math.min(room, Math.round(dm.widthPixels * 0.7f));
-        int height = Math.round(dm.heightPixels * 0.4f);
         for (WidgetGroups.Entry entry : group.widgets) {
             // The preview alone (at most the box; the cell takes the preview's own size once it is loaded), then its name,
             // its size in cells and its description, each centred on its line

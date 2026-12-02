@@ -270,6 +270,31 @@ public class WidgetsListViewTest {
         assertEquals("closed in place", beforeSwitch, topOf(view, tapped));
     }
 
+    /**
+     * The open content bound again for the same app (the list told of a change elsewhere: here a search for nothing)
+     * keeps its cells, so their previews stay and its height does not move under the scroll handle.
+     */
+    @Test
+    public void theOpenContentBoundAgainKeepsItsCells() {
+        WidgetsListView view = list();
+        view.toggle("p.clock");
+        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 1080, 4000);
+        ShadowLooper.idleMainLooper();
+        RecyclerView.ViewHolder content = view.list().findViewHolderForAdapterPosition(1);
+        assertNotNull(content);
+        View firstCell = ((ViewGroup) content.itemView).getChildAt(0);
+        view.setQuery("");
+        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 1080, 4000);
+        ShadowLooper.idleMainLooper();
+        RecyclerView.ViewHolder again = view.list().findViewHolderForAdapterPosition(1);
+        assertNotNull(again);
+        org.junit.Assert.assertSame(firstCell, ((ViewGroup) again.itemView).getChildAt(0));
+    }
+
     /** The first item wholly on the screen. */
     private static final class LinearLayoutManagerAccess {
         private final RecyclerView list;

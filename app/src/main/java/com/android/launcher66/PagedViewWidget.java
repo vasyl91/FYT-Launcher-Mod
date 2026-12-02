@@ -32,6 +32,13 @@ public class PagedViewWidget extends LinearLayout {
     private final Rect mOriginalImagePadding = new Rect();
     private Object mInfo;
     private WidgetPreviewLoader mWidgetPreviewLoader;
+    /**
+     * A cell of the widget list ({@link #useInList}) keeps its preview when it leaves the window: the list
+     * (RecyclerView) takes the open app's content off the window when it is scrolled off and puts the same views back,
+     * without binding them again, when it comes back; cleared on the way out, the previews stayed empty (the owner on
+     * the A55, 2026-12-02). The pager's cells still follow the static switch below.
+     */
+    private boolean mKeepPreviewWhenDetached;
 
     public PagedViewWidget(Context context) {
         this(context, null);
@@ -86,7 +93,7 @@ public class PagedViewWidget extends LinearLayout {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
 
-        if (sDeletePreviewsWhenDetachedFromWindow) {
+        if (sDeletePreviewsWhenDetachedFromWindow && !mKeepPreviewWhenDetached) {
             final ImageView image = (ImageView) findViewById(R.id.widget_preview);
             if (image != null) {
                 FastBitmapDrawable preview = (FastBitmapDrawable) image.getDrawable();
@@ -146,9 +153,11 @@ public class PagedViewWidget extends LinearLayout {
     /**
      * A cell of the list of widgets (WidgetsListView): no card and no frame of the pager round the preview, and none of the
      * pager's own labels (the list writes its lines under the cell). The cell stays this class, so that it is pressed and
-     * dragged to the home screen as a cell of a page.
+     * dragged to the home screen as a cell of a page. It keeps its preview when it leaves the window
+     * ({@link #mKeepPreviewWhenDetached}).
      */
     void useInList() {
+        mKeepPreviewWhenDetached = true;
         setBackground(null);
         ImageView image = (ImageView) findViewById(R.id.widget_preview);
         image.setBackground(null);
