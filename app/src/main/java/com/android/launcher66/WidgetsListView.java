@@ -116,6 +116,11 @@ public final class WidgetsListView extends FrameLayout {
         mManager = new LinearLayoutManager(context);
         mList.setLayoutManager(mManager);
         mList.setAdapter(mAdapter);
+        // A row bound again for its arrow is not cross-faded with its old self (ListToggle tells the list each change)
+        if (mList.getItemAnimator() instanceof androidx.recyclerview.widget.SimpleItemAnimator) {
+            ((androidx.recyclerview.widget.SimpleItemAnimator) mList.getItemAnimator())
+                    .setSupportsChangeAnimations(false);
+        }
         mList.setClipToPadding(false);
         int pad = Math.round(8 * mDensity);
         // The sides are set from the search field's width once it is laid out (alignToSearch)
@@ -210,13 +215,36 @@ public final class WidgetsListView extends FrameLayout {
         return -1;
     }
 
-    /** A tap on an app's row: it opens, and the one open closes; a tap on the open one closes it. */
+    /**
+     * A tap on an app's row: it opens, and the one open closes; a tap on the open one closes it. The tapped row keeps its
+     * place on the screen and only what changes is told to the list (ListToggle).
+     */
     void toggle(String packageName) {
-        mExpanded = packageName.equals(mExpanded) ? null : packageName;
-        mAdapter.notifyDataSetChanged();
-        int index = indexOf(packageName);
-        if (mExpanded != null && index >= 0) {
-            mManager.scrollToPositionWithOffset(index, 0);
+        int tapped = indexOf(packageName);
+        if (tapped < 0) {
+            return;
+        }
+        int oldOpen = mExpanded == null ? -1 : indexOf(mExpanded);
+        int newOpen = ListToggle.openAfter(tapped, oldOpen);
+        // Where the tapped row's top is now, from the list's padding (scrollToPositionWithOffset counts from there)
+        View row = mManager.findViewByPosition(ListToggle.rowPosition(tapped, oldOpen));
+        Integer top = row == null ? null : mManager.getDecoratedTop(row) - mList.getPaddingTop();
+        mExpanded = newOpen < 0 ? null : packageName;
+        tell(ListToggle.changes(oldOpen, newOpen));
+        if (top != null) {
+            mManager.scrollToPositionWithOffset(ListToggle.rowPosition(tapped, newOpen), top);
+        }
+    }
+
+    private void tell(List<ListToggle.Change> changes) {
+        for (ListToggle.Change change : changes) {
+            if (change.kind == ListToggle.Change.REMOVED) {
+                mAdapter.notifyItemRemoved(change.position);
+            } else if (change.kind == ListToggle.Change.INSERTED) {
+                mAdapter.notifyItemInserted(change.position);
+            } else {
+                mAdapter.notifyItemChanged(change.position);
+            }
         }
     }
 
@@ -226,8 +254,13 @@ public final class WidgetsListView extends FrameLayout {
      */
     void collapse() {
         if (mExpanded != null) {
+            int oldOpen = indexOf(mExpanded);
             mExpanded = null;
-            mAdapter.notifyDataSetChanged();
+            if (oldOpen >= 0) {
+                tell(ListToggle.changes(oldOpen, -1));
+            } else {
+                mAdapter.notifyDataSetChanged();
+            }
         }
     }
 

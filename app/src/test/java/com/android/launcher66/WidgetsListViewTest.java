@@ -53,6 +53,9 @@ public class WidgetsListViewTest {
 
         @Override
         public String appLabel(String packageName) {
+            if (packageName.startsWith("p.a")) {
+                return "App " + packageName.substring(3);   // the many apps of anOpenedRowStaysWhereItWasTapped
+            }
             return packageName.equals("p.clock") ? "Clock" : packageName.equals("p.music") ? "Music" : "Weather";
         }
 
@@ -210,6 +213,75 @@ public class WidgetsListViewTest {
         RecyclerView list = view.list();
         assertEquals("the same room on both sides", list.getPaddingLeft(), list.getPaddingRight());
         assertTrue("narrower than the field", list.getPaddingLeft() > 0);
+    }
+
+    /** A list of {@code apps} apps with two widgets each, laid out at 1080 x 2340. */
+    private static WidgetsListView manyApps(int apps) {
+        WidgetsListView view = new WidgetsListView(RuntimeEnvironment.getApplication());
+        view.setHost(new FakeHost());
+        List<Object> raw = new ArrayList<>();
+        for (int i = 0; i < apps; i++) {
+            String pkg = String.format(java.util.Locale.ROOT, "p.a%02d", i);
+            raw.add(pkg + "/Small/w");
+            raw.add(pkg + "/Large/w");
+        }
+        view.setWidgets(raw);
+        layOut(view);
+        ShadowLooper.idleMainLooper();
+        return view;
+    }
+
+    /** The top of the item at a position, after the list has been laid out again. */
+    private static int topOf(WidgetsListView view, int position) {
+        layOut(view);
+        ShadowLooper.idleMainLooper();
+        RecyclerView.ViewHolder holder = view.list().findViewHolderForAdapterPosition(position);
+        assertNotNull("position " + position + " is on the screen", holder);
+        return holder.itemView.getTop();
+    }
+
+    /**
+     * The owner on the A55, 2026-12-02: opening an app moved its row to the top of the screen. The tapped row keeps its
+     * place, also when the app open above it closes and its content leaves the list (ListToggle).
+     */
+    @Test
+    public void anOpenedRowStaysWhereItWasTapped() {
+        WidgetsListView view = manyApps(40);
+        RecyclerView list = view.list();
+        list.scrollBy(0, 700);
+        LinearLayoutManagerAccess first = new LinearLayoutManagerAccess(list);
+        int group = first.firstFullyVisible() + 3;
+        int before = topOf(view, group);
+        view.toggle(view.groups().get(group).packageName);
+        assertEquals("opened in place", before, topOf(view, group));
+
+        // Its content scrolled off above the screen, a row further down is tapped: the content above leaves the list
+        list.scrollBy(0, 4000);
+        layOut(view);
+        int position = first.firstFullyVisible() + 2;
+        int tapped = position - 1;   // under the open content: one position lower than its group
+        int beforeSwitch = topOf(view, position);
+        view.toggle(view.groups().get(tapped).packageName);
+        assertEquals(view.groups().get(tapped).packageName, view.expanded());
+        assertEquals("opened in place with the content above it gone", beforeSwitch, topOf(view, tapped));
+
+        // Closed in place as well
+        view.toggle(view.groups().get(tapped).packageName);
+        assertEquals("closed in place", beforeSwitch, topOf(view, tapped));
+    }
+
+    /** The first item wholly on the screen. */
+    private static final class LinearLayoutManagerAccess {
+        private final RecyclerView list;
+
+        LinearLayoutManagerAccess(RecyclerView list) {
+            this.list = list;
+        }
+
+        int firstFullyVisible() {
+            return ((androidx.recyclerview.widget.LinearLayoutManager) list.getLayoutManager())
+                    .findFirstCompletelyVisibleItemPosition();
+        }
     }
 
     /** The arrow of an app's row after the list is laid out. */
