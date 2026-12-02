@@ -125,9 +125,13 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         DisplayMetrics dm = mRoot.getResources().getDisplayMetrics();
         int maxText = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 Launcher.textSizeTitle, dm));
-        if (!force && w == mLastW && h == mLastH && barH == mLastBarH && maxText == mLastMaxText) {
+        // Within the gap behind the cover (3% of the width) of the screen's left edge: the cover touched it
+        boolean edge = mBar && atScreensLeftEdge(Math.round(w * MusicWidgetPlan.BAR_COLUMN_GAP));
+        if (!force && w == mLastW && h == mLastH && barH == mLastBarH && maxText == mLastMaxText
+                && edge == mLastAtEdge) {
             return;
         }
+        mLastAtEdge = edge;
         mLastW = w;
         mLastH = h;
         mLastBarH = barH;
@@ -151,14 +155,16 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
             int baseW = MusicWidgetPlan.usualWidth(w,
                     WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portraitBar),
                     WidgetBarLayout.barShares(prefs, portraitBar).share(BarOrder.Element.MUSIC));
+            // At the screen's left edge (first on the bar, no vertical bar on the left): the cover off the edge
+            boolean atLeftEdge = edge;
             if (buttons instanceof FlexboxLayout) {
                 // The wide layout (WidgetBarLayout): the buttons are a block beside the text.
                 plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, largeText, oneLine,
-                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden);
+                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden, atLeftEdge);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBarWide(plan, w);
             } else {
-                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden);
+                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden, atLeftEdge);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBar(plan, w);
             }
@@ -221,6 +227,22 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                 R.id.music_favorite);
     }
 
+    /** Whether the bar's widget was at the screen's left edge when it was last planned. */
+    private boolean mLastAtEdge;
+
+    /**
+     * Whether the widget's content starts within {@code gapPx} of the screen's left edge, where its cover touched it
+     * (MusicWidgetPlan.placeCover): the music widget first on the bar, and the bar at the edge.
+     */
+    private boolean atScreensLeftEdge(int gapPx) {
+        if (!mRoot.isAttachedToWindow()) {
+            return false;
+        }
+        int[] at = new int[2];
+        mRoot.getLocationOnScreen(at);
+        return at[0] + mRoot.getPaddingLeft() < Math.max(1, gapPx);
+    }
+
     private void applyBar(MusicWidgetPlan.Plan plan, int w) {
         View cover = mRoot.findViewById(R.id.iv_album_bg_two);
         View column = mRoot.findViewById(R.id.music_bar_column);
@@ -231,6 +253,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         if (cover != null) {
             setVisibility(cover, plan.cover ? View.VISIBLE : View.GONE);
             setBox(cover, plan.coverPx, plan.coverPx, 0, 0);
+            setLeftMargin(cover, plan.coverLeftPx);
         }
         if (column != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) column.getLayoutParams();
@@ -264,6 +287,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         if (cover != null) {
             setVisibility(cover, plan.cover ? View.VISIBLE : View.GONE);
             setBox(cover, plan.coverPx, plan.coverPx, 0, 0);
+            setLeftMargin(cover, plan.coverLeftPx);
         }
         if (column != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) column.getLayoutParams();
@@ -373,6 +397,17 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     }
 
     /** Size and top margin (and the same margin on both sides) of a child of a LinearLayout. */
+    /** The left margin alone (the bar's cover off the screen's left edge); setBox sets both sides first. */
+    private static void setLeftMargin(View view, int leftMargin) {
+        if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+            if (lp.leftMargin != leftMargin) {
+                lp.leftMargin = leftMargin;
+                view.setLayoutParams(lp);
+            }
+        }
+    }
+
     private static void setBox(View view, int width, int height, int topMargin, int sideMargin) {
         setBox(view, width, height, topMargin, sideMargin, 0);
     }

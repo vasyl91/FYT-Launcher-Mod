@@ -440,7 +440,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 ## 8. Media widgets
 
 - **Views:** `L/LauncherMusicWidget`, `L/LauncherRadioWidget`. Sizing and text: `L/MusicWidgetPlan`,
-  `L/MusicWidgetSizer`, `L/MusicWidgetText`, `L/RadioWidgetPlan`, `L/RadioWidgetSizer`. Look:
+  `L/MusicWidgetSizer`, `L/MusicWidgetText`, `L/RadioWidgetPlan`, `L/RadioWidgetSizer` (since round 32 the bar's
+  cover at the screen's left edge has the gap behind it in front of it too, `Plan.coverLeftPx`, the sizer finding the
+  edge on the screen). Look:
   `L/WidgetStyle` + `L/WidgetStyler` + `L/ViewTint`. Colors are view tints, never color filters on shared
   drawables (rule R2, 2026-11-08). Since 2026-11-13 the tint is any colour or none ("Default"), chosen in
   `L/colorpicker/ColorPicker` (a text mode, and a background mode with an alpha slider; `L/ColorAlpha`).

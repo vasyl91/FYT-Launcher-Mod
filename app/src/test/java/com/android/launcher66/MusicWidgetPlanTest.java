@@ -639,4 +639,29 @@ class MusicWidgetPlanTest {
             }
         }
     }
+
+    /** Round 32: the bar's cover at the screen's left edge gets the gap behind it in front of it as well. */
+    @Test
+    void theCoverAtTheScreensLeftEdgeHasTheGapInFrontOfIt() {
+        MusicWidgetPlan.Plan inside = MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false, false, false);
+        MusicWidgetPlan.Plan edge = MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false, false, true);
+        assertEquals(0, inside.coverLeftPx);
+        assertEquals(edge.coverGapPx, edge.coverLeftPx);
+        assertEquals(inside.coverPx, edge.coverPx, "the cover keeps its size");
+        assertEquals(inside.restPx - edge.coverGapPx, edge.restPx, "taken from the text and the buttons");
+        assertEquals(600, edge.coverLeftPx + edge.coverPx + edge.coverGapPx + edge.restPx);
+
+        MusicWidgetPlan.Plan wide = MusicWidgetPlan.planBarWide(800, 100, 800, 2f, false, false, false, false, false,
+                true);
+        assertEquals(wide.coverGapPx, wide.coverLeftPx);
+        assertEquals(800, wide.coverLeftPx + wide.coverPx + wide.coverGapPx + wide.restPx);
+        assertEquals(wide.restPx, wide.columnPx + wide.buttonBlockPx);
+    }
+
+    @Test
+    void aHiddenCoverNeedsNoMarginAtTheEdge() {
+        MusicWidgetPlan.Plan edge = MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false, true, true);
+        assertEquals(0, edge.coverLeftPx);
+        assertEquals(MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false, true, false).restPx, edge.restPx);
+    }
 }
