@@ -309,6 +309,7 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
 
     @Override
     public void onLauncherTransitionPrepare(Launcher l, boolean animated, boolean toWorkspace) {
+        long started = android.os.SystemClock.uptimeMillis();
         this.mAppsCustomizePane.onLauncherTransitionPrepare(l, animated, toWorkspace);
         this.mInTransition = true;
         this.mTransitioningToWorkspace = toWorkspace;
@@ -316,7 +317,13 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
             setVisibilityOfSiblingsWithLowerZOrder(0);
         } else {
             this.mContent.setVisibility(View.VISIBLE);
-            this.mAppsCustomizePane.loadAssociatedPages(this.mAppsCustomizePane.getCurrentPage(), true);
+            // The pages only when the pager shows them: under a list they stay empty frames (syncPageItems), and
+            // going through them is work done before the drawer slides in
+            if (this.mAppsCustomizePane.pagerShown()) {
+                this.mAppsCustomizePane.loadAssociatedPages(this.mAppsCustomizePane.getCurrentPage(), true);
+            }
+            mOpenPreparedAt = started;
+            mOpenPreparedIn = android.os.SystemClock.uptimeMillis() - started;
         }
         if (this.mResetAfterTransition) {
             this.mAppsCustomizePane.reset();
@@ -329,7 +336,15 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         if (animated) {
             enableAndBuildHardwareLayer();
         }
+        if (!toWorkspace && mOpenPreparedAt > 0) {
+            mOpenStartedAfter = android.os.SystemClock.uptimeMillis() - mOpenPreparedAt;
+        }
     }
+
+    /** When the drawer's opening was prepared, how long that took, and when its animation started after that. */
+    private long mOpenPreparedAt;
+    private long mOpenPreparedIn;
+    private long mOpenStartedAfter = -1;
 
     @Override
     public void onLauncherTransitionStep(Launcher l, float t) {
@@ -343,8 +358,18 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
             setLayerType(View.LAYER_TYPE_NONE, null);
         }
         if (!toWorkspace) {
-            this.mAppsCustomizePane.loadAssociatedPages(this.mAppsCustomizePane.getCurrentPage());
+            if (this.mAppsCustomizePane.pagerShown()) {
+                this.mAppsCustomizePane.loadAssociatedPages(this.mAppsCustomizePane.getCurrentPage());
+            }
             setVisibilityOfSiblingsWithLowerZOrder(4);
+            if (mOpenPreparedAt > 0) {
+                // To measure on the A55 what is left of the slow opening (the owner, 2026-12-02)
+                android.util.Log.d(LOG_TAG, "Drawer opened: prepared in " + mOpenPreparedIn + " ms, animation from "
+                        + mOpenStartedAfter + " ms, in at " + (android.os.SystemClock.uptimeMillis() - mOpenPreparedAt)
+                        + " ms" + (animated ? "" : " (not animated)"));
+                mOpenPreparedAt = 0;
+                mOpenStartedAfter = -1;
+            }
         }
     }
 

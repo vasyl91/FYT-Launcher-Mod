@@ -239,6 +239,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   An icon of the list is dragged through `AppsCustomizePagedView.beginVerticalDrag` (round 29, `L/VerticalDrag`),
   not through the pager's long-press checks.
   The grid is `L/AppsGrid` (plain Java) through `DeviceProfile.updateAllAppsGrid` and the keys `all_apps_grid_*`.
+  Since round 32 the list is not built again when it is given the same apps (`L/SameItems`: the same infos, icons,
+  titles and names' colour), the pager's pages are loaded at the drawer's opening only when the pager is shown, and
+  `AppsCustomizeTabHost` logs the opening's times ("Drawer opened: …").
 - **Widgets (round 29, G1 of round 28):** `L/WidgetsListView` in `apps_customize_pane.xml` shows the widgets as a list
   of apps (search, rows that open one at a time, the letter scroller) instead of the pager's widget pages;
   `L/WidgetGroups` (plain Java) groups, orders and filters; the cells are the pager's own `PagedViewWidget`s made by

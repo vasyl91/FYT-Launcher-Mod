@@ -268,7 +268,27 @@ public final class AppsVerticalView extends FrameLayout {
     }
 
     /** The apps of the drawer, sorted as the pager keeps them; the letters of the scroller follow. */
+    /**
+     * What the list shows (SameItems): each app's info, icon and title, then the names' colour. Opening the drawer gave
+     * the list its apps again each time, which built the alphabet and bound every icon in view again while the drawer
+     * was to slide in (the owner on the A55, 2026-12-02: the drawer opens slowly); the same apps are not built again.
+     */
+    private List<Object> mShown = new ArrayList<>();
+
     void setApps(List<AppInfo> apps) {
+        List<Object> shown = new ArrayList<>(apps.size() * 3 + 1);
+        for (AppInfo info : apps) {
+            shown.add(info);
+            shown.add(info.iconBitmap);
+            shown.add(info.title == null ? "" : info.title.toString());
+        }
+        // The names' colour is read when an icon is bound: a colour changed in the settings binds them again
+        shown.add(IconTextColor.drawer(androidx.preference.PreferenceManager.getDefaultSharedPreferences(getContext()),
+                0xffffffff));
+        if (SameItems.of(mShown, shown)) {
+            return;
+        }
+        mShown = shown;
         mApps.clear();
         mTitles.clear();
         for (AppInfo info : apps) {

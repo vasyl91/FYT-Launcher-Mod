@@ -66,6 +66,50 @@ public class AppsVerticalViewTest {
         return view;
     }
 
+    /**
+     * Round 32: opening the drawer gives the list its apps again; the same apps are not bound again (less work before
+     * the drawer slides in), an app whose title changed is.
+     */
+    @Test
+    public void theSameAppsGivenAgainAreNotBoundAgain() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppsVerticalView view = new AppsVerticalView(context);
+        final int[] binds = {0};
+        view.setBinder(new AppsVerticalView.IconBinder() {
+            @Override
+            public View create(ViewGroup parent) {
+                return new TextView(parent.getContext());
+            }
+
+            @Override
+            public void bind(View icon, AppInfo info, AppsVerticalView.Host host) {
+                binds[0]++;
+                ((TextView) icon).setText(info.title);
+            }
+        });
+        view.setGrid(4, 7);
+        List<AppInfo> apps = apps();
+        view.setApps(apps);
+        layOut(view);
+        int first = binds[0];
+        assertTrue(first > 0);
+
+        view.setApps(new ArrayList<>(apps));
+        layOut(view);
+        assertEquals("the same apps: nothing bound", first, binds[0]);
+
+        apps.get(0).title = "Alarm clock";
+        view.setApps(apps);
+        layOut(view);
+        assertTrue("a title changed: bound again", binds[0] > first);
+    }
+
+    private static void layOut(AppsVerticalView view) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 800, 1400);
+    }
+
     @Test
     public void everyAppIsInTheListInTheColumnsOfTheSetting() {
         AppsVerticalView view = view(4, 7);

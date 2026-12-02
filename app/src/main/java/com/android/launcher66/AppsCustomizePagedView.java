@@ -1276,6 +1276,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return getVisibility() == View.INVISIBLE;
     }
 
+    /** Whether the pager shows the content (no list covers it), as syncVertical decided it last. */
+    boolean pagerShown() {
+        return !pagerCovered();
+    }
+
     @Override
     public void onClick(View v) {
         // When we have exited all apps or are in transition, disregard clicks
