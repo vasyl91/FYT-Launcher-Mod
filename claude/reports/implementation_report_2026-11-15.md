@@ -1139,7 +1139,7 @@ to hit; the drawer's scroll bar lies on the names of the icons. The plan, in Pol
 |---|---|---|
 | R1 | `15e9061d9` Settings: the bar order's Default dialog in the settings' colours; `902d64684` Settings: the bar order's check box taken in a finger's area | 658 green |
 | R2 | `db60dc1fc` App drawer: the top a fifth smaller on large car screens; `dc9153431` App drawer: the names clear of the letter scroller; `ac7982612` App drawer: rows never lower than an icon with its name | 659 green |
-| R3 | `c71a99875` Floating buttons: down to the screen's edge, or to a visible bar's | 660 (running when this was written) |
+| R3 | `c71a99875` Floating buttons: down to the screen's edge, or to a visible bar's | 660 green |
 
 Then the `Docs:` commits (README, this section and the library).
 

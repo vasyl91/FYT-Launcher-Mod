@@ -1,7 +1,7 @@
 # Project state
 
 **Snapshot: 2026-12-03, `testBranch` after round 34 (planned and implemented in one session from the plan
-`prompts/archive/plan-2026-12-03-round-34.md`; 6 code commits `15e9061d9` … `c71a99875` in three batches, CI runs 658 to 660).
+`prompts/archive/plan-2026-12-03-round-34.md`; 6 code commits `15e9061d9` … `c71a99875` in three batches, CI runs 658 to 660, every batch green).
 After the owner's test of round 33 on the A55 and the 7862 (all of it works; KI-62 closed) and five new faults: the bar
 order's "Default" question in the settings' colours, with a test that guards the rule (D-78); a finger-sized area round
 the order screen's check boxes; the floating buttons down to the screen's edge, or to a visible navigation bar's
