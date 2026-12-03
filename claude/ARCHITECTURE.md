@@ -270,6 +270,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`Host.knownPreviewSize`, remembered by `AppsCustomizePagedView` per widget and box), and the scroll handle counts each
   app with its own content's last measured height (`WidgetsListView.mContentPitches`). The adapter has stable ids (an
   app's number, twice, plus one for its content), so a change of the groups keeps each item in its own holder.
+  Since round 33 the list has no item animator: an app opens and closes at once, and no row is moved in from above the
+  screen.
   Since round 29 `L/WidgetPreviewLoader` keeps the previews of both in an `LruCache` counted in bytes by
   `L/PreviewCachePolicy` (plain Java: a sixteenth of the process's memory, keyed by size and name, given back from
   "running low" on by `Launcher.onTrimMemory`); the old pool of reused bitmaps is gone.

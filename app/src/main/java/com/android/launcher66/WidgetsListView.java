@@ -44,6 +44,11 @@ import java.util.Locale;
  * PendingAddWidgetInfo or PendingAddShortcutInfo, its press and long press as on a page of the pager, so they are dragged
  * to the home screen as from there; their previews are loaded off the main thread ({@link Host#loadPreview}). The
  * grouping, the order and the search are {@link WidgetGroups}'s. Main thread.
+ *
+ * <p><b>Rule: the rows are not animated</b> (the owner on the A55, 2026-12-03). An app opened or closed is there at once,
+ * like the bars' lists. With the RecyclerView's default animator, opening an app below an open one moved every row above
+ * it down by the height of the content that closed, from where they had been above the screen, while the tapped row was
+ * held in its place: they were seen flying in from the top over the rows above it.
  */
 public final class WidgetsListView extends FrameLayout {
 
@@ -127,11 +132,8 @@ public final class WidgetsListView extends FrameLayout {
         mManager = new LinearLayoutManager(context);
         mList.setLayoutManager(mManager);
         mList.setAdapter(mAdapter);
-        // A row bound again for its arrow is not cross-faded with its old self (ListToggle tells the list each change)
-        if (mList.getItemAnimator() instanceof androidx.recyclerview.widget.SimpleItemAnimator) {
-            ((androidx.recyclerview.widget.SimpleItemAnimator) mList.getItemAnimator())
-                    .setSupportsChangeAnimations(false);
-        }
+        // No animation of the rows (the rule in the class's Javadoc)
+        mList.setItemAnimator(null);
         mList.setClipToPadding(false);
         int pad = Math.round(8 * mDensity);
         // The sides are set from the search field's width once it is laid out (alignToSearch)

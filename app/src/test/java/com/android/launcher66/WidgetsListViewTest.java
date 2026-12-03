@@ -283,6 +283,31 @@ public class WidgetsListViewTest {
     }
 
     /**
+     * The rows are not animated (the owner on the A55, 2026-12-03): with the content of an app above leaving the list,
+     * the rows above the tapped one were moved down from above the screen and seen flying in. Every row is at its place
+     * in the frame after the tap.
+     */
+    @Test
+    public void noRowFliesWhenAnAppBelowAnOpenOneOpens() {
+        WidgetsListView view = manyApps(40);
+        RecyclerView list = view.list();
+        assertNull("no animator", list.getItemAnimator());
+        view.toggle(view.groups().get(2).packageName);
+        layOut(view);
+        list.scrollBy(0, 1500);
+        layOut(view);
+        LinearLayoutManagerAccess first = new LinearLayoutManagerAccess(list);
+        int tapped = first.firstFullyVisible() + 2 - 1;   // a group under the open content
+        view.toggle(view.groups().get(tapped).packageName);
+        layOut(view);
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View row = list.getChildAt(i);
+            assertEquals("row " + i + " not moved by an animation", 0f, row.getTranslationY(), 0f);
+            assertEquals("row " + i + " not faded", 1f, row.getAlpha(), 0f);
+        }
+    }
+
+    /**
      * The open content bound again for the same app (the list told of a change elsewhere: here a search for nothing)
      * keeps its cells, so their previews stay and its height does not move under the scroll handle.
      */
