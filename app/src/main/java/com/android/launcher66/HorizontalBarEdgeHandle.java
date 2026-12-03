@@ -30,8 +30,9 @@ import java.util.List;
  * the middle of the screen slightly rounded. A swipe to the right, or a tap on the strip itself,
  * reveals the bar.
  *
- * <p>It lives in its own window, a panel of the launcher's window like the bar's (BarWindows), so it stays
- * above the widgets and the PiP panes and under every floating button. Vertically the window is framed
+ * <p>It lives in its own window, in the top layer of the launcher's sub-windows like the bar's (BarWindows,
+ * WindowLayers since round 33), added again after the bars on every page ({@link #raise}), so it stays above the
+ * widgets, the PiP panes and the vertical bar, and under every floating button. Vertically the window is framed
  * exactly like the bar's window (same type, flags, gravity and height), so the strip is level with the bar. The
  * window is as wide as the vertical bar (computed as a share of the screen like the bar, see
  * {@link EdgeHandleGeometry}), so that a swipe to the right is easy to start: a transparent
@@ -317,7 +318,7 @@ final class HorizontalBarEdgeHandle {
         params = new WindowManager.LayoutParams(
                 touchWidth,
                 barHeight,
-                BarWindows.TYPE,
+                WindowLayers.type(WindowLayers.Window.EDGE_HANDLE),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -337,7 +338,7 @@ final class HorizontalBarEdgeHandle {
         view.setAlpha(0f);
         view.setVisibility(View.VISIBLE);
         try {
-            windowManager.addView(view, params);
+            BarWindows.addEveryPageBar(windowManager, view, params, "Edge handle");
             attached = true;
         } catch (RuntimeException e) {
             // Typically the launcher's window is not there yet. Retried on the next show, but the stack
@@ -351,6 +352,24 @@ final class HorizontalBarEdgeHandle {
             params = null;
         }
         return attached;
+    }
+
+    /**
+     * Adds the window again, so that it lies above a window of its layer added since (WindowLayers.handleRaisedAfter):
+     * the vertical bar's window, built after it, covered it. What it shows and its size stay as they were.
+     */
+    void raise(String why) {
+        if (!attached || windowManager == null || params == null) {
+            return;
+        }
+        try {
+            windowManager.removeViewImmediate(view);
+            BarWindows.addEveryPageBar(windowManager, view, params, "Edge handle");
+            Log.d(TAG, "Edge handle raised above the " + why);
+        } catch (RuntimeException e) {
+            attached = false;
+            Log.w(TAG, "Raising the edge handle failed; it is added again at its next showing: " + e);
+        }
     }
 
     private void applyWindowSize() {

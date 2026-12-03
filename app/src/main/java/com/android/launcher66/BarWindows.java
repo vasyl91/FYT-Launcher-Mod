@@ -23,8 +23,11 @@ import android.view.WindowManager;
  * them. A layer decides whatever the order the windows were added in; within one layer the one added later lies
  * higher, and the panes are added again at every start of the PiPs, the bars once. Before 2026-11-18 the
  * statistics window was an overlay above every window of the launcher and passed over the vertical bar during a
- * swipe (the owner, 7862). The auto-hide bar and the edge handle stay panels. If the system refuses a type, the
- * window takes the next one down ({@link #addEveryPageBar}) and the log says so.
+ * swipe (the owner, 7862). Since round 33 the auto-hide bar and the edge handle are in the top layer as well, the
+ * handle added again after the bars on every page and the bar at each reveal, so both lie above everything of the
+ * launcher (WindowLayers, the owner on the A55, 2026-12-03); before, as panels, the revealed bar lay under the
+ * vertical bar and the handle under the panes. If the system refuses a type, the window takes the next one down
+ * ({@link #addEveryPageBar}) and the log says so.
  *
  * <p>The keyboard is kept above the bars by ImeAnchor, a window of one pixel above them that is the keyboard's target
  * (Android 10 and older; the owner on the 7862, 2026-11-27). From Android 12, while the keyboard is shown, a bar's
@@ -40,7 +43,7 @@ public final class BarWindows {
 
     private static final String TAG = "BarWindows";
 
-    /** The window type of the auto-hide bar and the edge handle: a panel of the launcher's window. */
+    /** A panel of the launcher's window: the lowest layer a bar's window falls back to (EVERY_PAGE_TYPES). */
     static final int TYPE = WindowManager.LayoutParams.TYPE_APPLICATION_PANEL;
 
     /**
@@ -100,8 +103,8 @@ public final class BarWindows {
     }
 
     /**
-     * Adds the window of a bar on every page in the layer above the sub-panels, else in the next one down that the
-     * system takes (EVERY_PAGE_TYPES).
+     * Adds a bar's window (a bar on every page, the auto-hide bar, the edge handle) in the layer above the sub-panels,
+     * else in the next one down that the system takes (EVERY_PAGE_TYPES).
      *
      * @throws RuntimeException what adding it as a panel threw: the launcher's window is not there
      */

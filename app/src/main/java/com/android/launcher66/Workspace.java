@@ -2013,9 +2013,10 @@ public class Workspace extends SmoothPagedView
             overlayWindowParams = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     horizontalBarHeight,
-                    // A sub-window of the launcher's window, under every floating button; the bar on
-                    // every page over the panes too (BarWindows)
-                    mOverlayPersistent ? BarWindows.EVERY_PAGE_TYPE : BarWindows.TYPE,
+                    // A sub-window of the launcher's window, under every floating button and over the panes; the
+                    // auto-hide bar above everything else of the launcher, the vertical bar too (WindowLayers)
+                    WindowLayers.type(mOverlayPersistent ? WindowLayers.Window.BAR_ON_EVERY_PAGE
+                            : WindowLayers.Window.AUTO_HIDE_BAR),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
@@ -2106,11 +2107,11 @@ public class Workspace extends SmoothPagedView
 
             // Add to window manager
             try {
+                // Both in the top layer (WindowLayers): the auto-hide bar, added at each reveal, lies highest
+                BarWindows.addEveryPageBar(overlayWindowManager, overlayHorizontalBar, overlayWindowParams,
+                        mOverlayPersistent ? "Persistent horizontal bar window" : "Auto-hide horizontal bar window");
                 if (mOverlayPersistent) {
-                    BarWindows.addEveryPageBar(overlayWindowManager, overlayHorizontalBar, overlayWindowParams,
-                            "Persistent horizontal bar window");
-                } else {
-                    overlayWindowManager.addView(overlayHorizontalBar, overlayWindowParams);
+                    raiseEdgeHandle(WindowLayers.Window.BAR_ON_EVERY_PAGE, "horizontal bar on every page");
                 }
                 isOverlayShowing = true;
                 final View addedBar = overlayHorizontalBar;
@@ -3862,8 +3863,16 @@ public class Workspace extends SmoothPagedView
             return;
         }
         updateVerticalCorner(false, "built");
+        raiseEdgeHandle(WindowLayers.Window.VERTICAL_BAR, "vertical bar's window");
         Log.d(TAG, (standby ? "Persistent vertical bar: window built, in standby (" : "Persistent vertical bar: shown (")
                 + reason + ")" + (standby ? "" : " on page " + getCurrentPage()));
+    }
+
+    /** The edge handle above a window of its layer just added (WindowLayers.handleRaisedAfter). */
+    private void raiseEdgeHandle(WindowLayers.Window added, String what) {
+        if (mEdgeHandle != null && WindowLayers.handleRaisedAfter(added)) {
+            mEdgeHandle.raise(what);
+        }
     }
 
     private void removeVerticalWindow(String reason) {

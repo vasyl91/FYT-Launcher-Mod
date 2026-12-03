@@ -350,8 +350,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     overlay, no permission to draw over other apps needed (D-64). Layers from the bottom (2026-11-18): the
     panes of the PiPs (panels), the statistics window on the home screen (`BarWindows.HOME_STATS_TYPE`, a
     sub-panel added by `CanbusService.addHomeStatsWindow`), the bars on every page (`EVERY_PAGE_TYPE`, the
-    layer above sub-panels, falling back to lower layers if refused); the auto-hide bar and the edge handle
-    are panels. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
+    layer above sub-panels, falling back to lower layers if refused). Since round 33 the auto-hide bar and the edge
+    handle are in that top layer too (`L/WindowLayers`, plain Java: the types and the order): the handle is added again
+    after the bars on every page (`HorizontalBarEdgeHandle.raise`), the bar at each reveal, so both lie above the
+    vertical bar and the panes; before, as panels, they lay under them. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
     the top of those layers: a one-pixel window that may take the input method, added again after every bar and the
     statistics window, so the keyboard (drawn above its target window) is above all of them. From Android 12, while
     the keyboard is shown, a bar's window that shows nothing (alpha 0, parked or in standby) has its view INVISIBLE, so
