@@ -281,8 +281,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/DrawerSpacing`, plain Java since round 29, gives one gap between the search bar, the strip and the apps). Since
   round 32 the search bar (`L/AppSearchBar`, also the widget list's), the strip's height and names, and the gap are one
   measure, `L/DrawerTopGeometry` (plain Java: units of the A55's dp scaled by the screen's longer side, never below the
-  screen's dp; the A55 keeps its pixels, the 7862 gets the same shares); `AppsCustomizePagedView` logs where the top lies
-  ("Drawer top: inset …").
+  screen's dp; the A55 keeps its pixels; since round 34 a large screen such as the 7862 gets four fifths of the A55's
+  shares, `SHARE`); `AppsCustomizePagedView` logs where the top lies ("Drawer top: inset …").
   `AppsCustomizePagedView.syncTabs()` reads the tabs when the drawer opens and when `Launcher`'s preference listener
   sees a key of the tabs. Since round 30 the horizontal drawer with two tabs or more (and no search typed) holds every
   tab's pages one after another (`L/TabPages`, plain Java): a swipe between tabs is a page's scroll, the strip follows

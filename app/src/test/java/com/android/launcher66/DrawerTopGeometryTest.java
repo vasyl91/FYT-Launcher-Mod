@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The drawer's top looks on every screen as on the A55 in portrait (the owner, 2026-12-02): the A55 keeps the pixels it
  * had (the box 48 dp, the strip 14% of its shorter side, the gap 8 dp, the text 16 sp), in both orientations; the 7862
- * gets the same shares of its screen.
+ * gets four fifths of the A55's shares of its screen (the owner, 2026-12-03: 25 % too large with the whole shares).
  */
 class DrawerTopGeometryTest {
 
@@ -27,15 +27,18 @@ class DrawerTopGeometryTest {
     }
 
     @Test
-    void the7862GetsTheA55sSharesOfItsScreen() {
+    void the7862GetsFourFifthsOfTheA55sSharesOfItsScreen() {
         DrawerTopGeometry g = DrawerTopGeometry.of(2000, 1200, 1.5f);
-        assertEquals(115, g.box());
-        assertEquals(129, g.strip());
-        assertEquals(19, g.gap());
-        assertEquals(g.box() / 2000f, 135f / 2340f, 0.001f);
-        assertEquals(g.strip() / 2000f, 151f / 2340f, 0.001f);
-        assertTrue(g.strip() < Math.round(1200 * 0.14f), "lower than the strip was");
-        assertTrue(g.box() > Math.round(48 * 1.5f), "taller than the box was");
+        assertEquals(92, g.box());
+        assertEquals(103, g.strip());
+        assertEquals(15, g.gap());
+        assertEquals(16 * 2000f / (2340f / 2.8125f / 0.8f), g.textPx(1f), 0.01f);
+        assertEquals(0.8f * 135f / 2340f, g.box() / 2000f, 0.001f);
+        assertEquals(0.8f * 151f / 2340f, g.strip() / 2000f, 0.001f);
+        // a fifth smaller than with the A55's whole shares (115, 129 and 19 px)
+        assertEquals(0.8f * 115, g.box(), 1f);
+        assertEquals(0.8f * 129, g.strip(), 1f);
+        assertTrue(g.box() > Math.round(48 * 1.5f), "still taller than its dp");
     }
 
     @Test
