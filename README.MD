@@ -197,6 +197,12 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **"Fit the apps to their icons"** packs the icons of the bar's list as close as icons may stand and makes the list as wide as they are, also when it shows all it has room for; the room goes to the music widget, or, without it, to the date and the weather. The row is shown only while the bar shows apps.
 - **Music options of the bar** ("Hide the album cover", "Buttons beside the title", "Buttons in one line", "Title and artist arrangement") are shown only while the bar shows the music widget.
 
+**Round 34 (2026-12-03):**
+
+- **"Order of the bar's elements":** the "Default" question is dark with white text like the other dialogs of the settings (it was white on white on the 7862); a tap anywhere in a finger-sized area round a check box ticks it.
+- **Floating buttons** can be moved down to the screen's bottom edge, or, where a navigation bar is visible, to its top edge (they stopped above the bottom on the 7862 and went onto the bar on the A55). The same holds for a navigation bar at the side.
+- **App drawer:** on large car screens such as the 7862 the search bar and the tabs are a fifth smaller (a phone like the A55 keeps its sizes); the names of the icons stay clear of the letter bar, with the same room on both sides of the grid.
+
 ---
 
 **Night mode:**
