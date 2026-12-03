@@ -436,6 +436,8 @@ class NotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        // The item menu and the notifications dialog drop what they show (the access taken away, the service stopped)
+        BadgeModel.get().onListenerDisconnected()
         cleanupResources()
     }
 

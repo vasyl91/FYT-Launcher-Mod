@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -30,6 +31,12 @@ import java.util.concurrent.Executors;
  * ({@link BadgeViews}). With the badges off nothing is counted and nothing is kept: the map is empty and the views draw
  * nothing. The look ({@link BadgeStyle}) is made again when a badge setting, the accent or "Stock layout" changes, and then
  * every view is drawn again. The access to notifications is the launcher's own step of the permission flow. Singleton.
+ *
+ * <p>Since round 35 the same reading also keeps the notifications themselves ({@link AppNotifications}) for the item menu
+ * and the notifications dialog, only while the badges and "Notifications in popup menu" are both on (the owner,
+ * 2026-12-03): in memory, never written down or logged. Their listeners hear of each new snapshot on the main thread. When
+ * the listener service disconnects (the access taken away, the service stopped) the notifications are dropped; the
+ * numbers stay as they were, as before round 35.
  */
 final class BadgeModel {
 
@@ -38,6 +45,9 @@ final class BadgeModel {
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private final ExecutorService mWorker = Executors.newSingleThreadExecutor(r -> new Thread(r, "BadgeModel"));
     private volatile Map<String, Integer> mCounts = Collections.emptyMap();
+    private volatile AppNotifications mNotifications = AppNotifications.EMPTY;
+    /** Told on the main thread of every new snapshot of the notifications. */
+    private final List<Runnable> mListeners = new CopyOnWriteArrayList<>();
     private BadgeStyle mStyle;
     private WeakReference<NotificationListenerService> mService;
     private SharedPreferences.OnSharedPreferenceChangeListener mPrefListener;
@@ -55,21 +65,61 @@ final class BadgeModel {
         return n == null ? 0 : n;
     }
 
+    /** The notifications of every app now, for the item menu and the dialog; empty unless both switches are on. */
+    AppNotifications notifications() {
+        return mNotifications;
+    }
+
+    /** Told on the main thread of every new snapshot of the notifications. Main thread. */
+    void addListener(Runnable listener) {
+        if (!mListeners.contains(listener)) {
+            mListeners.add(listener);
+        }
+    }
+
+    void removeListener(Runnable listener) {
+        mListeners.remove(listener);
+    }
+
     /** The look of the badges now. Main thread. */
     BadgeStyle style(Context context) {
         if (mStyle == null) {
             Context app = context.getApplicationContext();
             mStyle = BadgeStyle.load(app);
-            if (mPrefListener == null) {
-                mPrefListener = (prefs, key) -> {
-                    if (BadgeStyle.isBadgeSetting(key)) {
-                        onSettingsChanged(app);
-                    }
-                };
-                PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(mPrefListener);
-            }
+            listenToSettings(app);
         }
         return mStyle;
+    }
+
+    /**
+     * The settings are heard from the first reading on, not only from the first badge drawn: with no badge on the screen,
+     * "Notifications in popup menu" turned on must still bring the notifications. Main thread.
+     */
+    private void listenToSettings(Context app) {
+        if (mPrefListener == null) {
+            mPrefListener = (prefs, key) -> {
+                if (BadgeStyle.isBadgeSetting(key)) {
+                    onSettingsChanged(app);
+                } else if (Keys.BADGES_POPUP_NOTIFICATIONS.equals(key)) {
+                    NotificationListenerService service = mService == null ? null : mService.get();
+                    if (service != null) {
+                        refresh(service);
+                    } else {
+                        publish(AppNotifications.EMPTY);
+                    }
+                }
+            };
+            PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(mPrefListener);
+        }
+    }
+
+    /**
+     * The listener service disconnected: the notifications go (the menu hides them, the dialog shows none, its actions do
+     * nothing); the numbers of the badges stay as they were. After any reading already queued.
+     */
+    void onListenerDisconnected() {
+        mService = null;
+        mWorker.execute(() -> publish(AppNotifications.EMPTY));
     }
 
     /** The colour of the numbers on the icons of the home screen, the folders and the bars (D1: the icon text colour). */
@@ -81,6 +131,9 @@ final class BadgeModel {
     void refresh(NotificationListenerService service) {
         mService = new WeakReference<>(service);
         final Context app = service.getApplicationContext();
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            listenToSettings(app);
+        }
         mWorker.execute(() -> compute(service, app));
     }
 
@@ -92,15 +145,19 @@ final class BadgeModel {
             refresh(service);
         } else if (!mStyle.enabled) {
             mCounts = Collections.emptyMap();
+            publish(AppNotifications.EMPTY);
         }
         BadgeViews.refreshAll(null);
     }
 
     private void compute(NotificationListenerService service, Context app) {
         Map<String, Integer> next;
-        if (!PreferenceManager.getDefaultSharedPreferences(app).getBoolean(Keys.BADGES_ENABLED, true)) {
+        AppNotifications notifications = AppNotifications.EMPTY;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        if (!prefs.getBoolean(Keys.BADGES_ENABLED, true)) {
             next = Collections.emptyMap();
         } else {
+            boolean keepNotifications = prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true);
             StatusBarNotification[] active;
             NotificationListenerService.RankingMap ranking;
             try {
@@ -110,6 +167,7 @@ final class BadgeModel {
                 return;   // not connected (any more): the numbers stay as they were
             }
             List<BadgeCounts.Entry> entries = new ArrayList<>();
+            List<AppNotifications.Row> rows = new ArrayList<>();
             NotificationListenerService.Ranking one = new NotificationListenerService.Ranking();
             if (active != null) {
                 for (StatusBarNotification sbn : active) {
@@ -118,18 +176,37 @@ final class BadgeModel {
                     if (ranking != null && ranking.getRanking(sbn.getKey(), one)) {
                         canShowBadge = one.canShowBadge();
                     }
-                    entries.add(new BadgeCounts.Entry(sbn.getPackageName(), n.number,
+                    BadgeCounts.Entry entry = new BadgeCounts.Entry(sbn.getPackageName(), n.number,
                             (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0,
                             (n.flags & Notification.FLAG_ONGOING_EVENT) != 0,
-                            (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, canShowBadge));
+                            (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, canShowBadge);
+                    entries.add(entry);
+                    if (keepNotifications) {
+                        rows.add(NotificationExtras.row(sbn, entry));
+                    }
                 }
             }
             next = BadgeCounts.count(entries);
+            notifications = AppNotifications.of(rows);
         }
         final Set<String> changed = BadgeCounts.changed(mCounts, next);
         mCounts = next;
         if (!changed.isEmpty()) {
             mMain.post(() -> BadgeViews.refreshAll(changed));
         }
+        publish(notifications);
+    }
+
+    /** A new snapshot of the notifications, and its listeners told on the main thread (none told of empty after empty). */
+    private void publish(AppNotifications notifications) {
+        if (notifications.isEmpty() && mNotifications.isEmpty()) {
+            return;
+        }
+        mNotifications = notifications;
+        mMain.post(() -> {
+            for (Runnable listener : mListeners) {
+                listener.run();
+            }
+        });
     }
 }

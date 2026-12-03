@@ -111,6 +111,11 @@ public final class Keys {
     /** The badge's colour (an opaque int); none means the settings' accent (ThemeAccent). */
     public static final String BADGES_COLOR = "badges_color";
     public static final String BADGES_OUTLINE = "badges_outline";
+    /**
+     * "Notifications in popup menu" (round 35, on by default): the item menu of a long press shows the app's notifications.
+     * Only with the badges on (the owner, 2026-12-03); BadgeModel keeps the notifications only then.
+     */
+    public static final String BADGES_POPUP_NOTIFICATIONS = "badges_popup_notifications";
     /** Before it was split into LAUNCHER_HOME_WAKE and LAUNCHER_HOME_COLD_START; only migrated. */
     public static final String LAUNCHER_HOME = "launcher_home";
     public static final String LAUNCHER_HOME_WAKE = "launcher_home_wake";
