@@ -1194,7 +1194,7 @@ The plan, in Polish: `../prompts/archive/plan-2026-12-03-round-35.md`.
 | R1 | `024a98bde` Badges: the notifications of each app kept for the item menu; `431098f4f` Settings: Notifications in popup menu | 661 green |
 | R2 | `7b3507e17` Home: the item menu's placement and sizes; `7429d937d` Home: a menu at a long press on an icon, a widget or a folder | 662 green |
 | R2 | `21d1b5d6a` Home: the item menu's Widgets opens the app in the widget list; `a9fad4002` Home: the app's notifications in the item menu | 663 green |
-| R3 | `d3260aa3f` Home: the app's notifications in a dialog; `d1261b23b` Home: a notification opened or swiped away in the dialog | 664 (running when this was written) |
+| R3 | `d3260aa3f` Home: the app's notifications in a dialog; `d1261b23b` Home: a notification opened or swiped away in the dialog | 664 green |
 
 Then the `Docs:` commits (README, this section and the library).
 
