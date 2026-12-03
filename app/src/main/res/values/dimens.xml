@@ -59,4 +59,7 @@
     <dimen name="settings_row_handle">50dp</dimen>
     <dimen name="settings_row_handle_icon">38dp</dimen>
     <dimen name="settings_row_check">27.5dp</dimen>
+    <!-- The area around that box that takes a finger's tap: wider and as high as the handle, since the box alone was
+         hard to hit (the owner, 2026-12-03, on the A55 and the 7862) -->
+    <dimen name="settings_row_check_area">60dp</dimen>
 </resources>

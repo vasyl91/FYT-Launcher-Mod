@@ -226,6 +226,50 @@ public class BarOrderFragmentViewTest {
     }
 
     /**
+     * The owner, 2026-12-03 (A55 and 7862): the check box was hard to hit. It sits in the middle of an area a finger hits,
+     * at least 48 dp each way, and a tap in that area beside the box turns the element off as a tap on the box does.
+     */
+    @Test
+    public void aTapBesideTheCheckBoxTurnsTheElementOff() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
+        clean.commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new BarOrderFragment()).commitNow();
+        Fragment screen = current(activity);
+        RecyclerView list = screen.requireView().findViewById(R.id.bar_order_list);
+        list.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+        list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
+        BarOrder.Element weather = BarOrder.Element.WEATHER;
+        RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(upper(screen).indexOf(weather));
+        assertNotNull(holder);
+        View area = holder.itemView.findViewById(R.id.bar_order_check_area);
+        CompoundButton check = holder.itemView.findViewById(R.id.bar_order_check);
+        float density = activity.getResources().getDisplayMetrics().density;
+        assertTrue("wide enough for a finger", area.getWidth() >= 48 * density);
+        assertTrue("high enough for a finger", area.getHeight() >= 48 * density);
+        assertTrue("the box inside it", check.getWidth() < area.getWidth() && check.getLeft() > 0);
+
+        // A corner of the area, beside the box
+        long now = android.os.SystemClock.uptimeMillis();
+        float x = 2f;
+        float y = 2f;
+        assertTrue(x < check.getLeft() && y < check.getTop());
+        area.dispatchTouchEvent(android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+        area.dispatchTouchEvent(android.view.MotionEvent.obtain(now, now + 50, android.view.MotionEvent.ACTION_UP, x, y, 0));
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertFalse(upper(screen).items().contains(weather));
+        assertTrue(lower(screen).items().contains(weather));
+        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false));
+
+        controller.pause().stop().destroy();
+    }
+
+    /**
      * The owner, 2026-12-03: the row's summary named "App drawer button" even with its check box off. The hidden drawer
      * button stays in the bar's chain of anchors, so BarOrder.shown keeps it; the summary names only what is seen. Nor is
      * it a neighbour that gets width in the other orientation: the apps turned off after it give all their portrait

@@ -620,6 +620,8 @@ public class BarOrderFragment extends Fragment {
                     button.post(() -> onToggle.toggled(changed, checked));
                 }
             });
+            // The box alone was hard to hit (the owner, 2026-12-03): a tap around it clicks it
+            holder.checkArea.setOnClickListener(v -> holder.check.performClick());
             if (on) {
                 holder.handle.setOnTouchListener((v, event) -> {
                     if (event.getActionMasked() == MotionEvent.ACTION_DOWN && dragger != null) {
@@ -649,6 +651,8 @@ public class BarOrderFragment extends Fragment {
             final View color;
             final TextView name;
             final CheckBox check;
+            /** The area of a finger's tap around the box. */
+            final View checkArea;
 
             Holder(View item) {
                 super(item);
@@ -656,6 +660,7 @@ public class BarOrderFragment extends Fragment {
                 color = item.findViewById(R.id.bar_order_color);
                 name = item.findViewById(R.id.bar_order_name);
                 check = item.findViewById(R.id.bar_order_check);
+                checkArea = item.findViewById(R.id.bar_order_check_area);
             }
         }
     }
