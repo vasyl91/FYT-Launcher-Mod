@@ -131,6 +131,23 @@ public final class BarOrder {
     }
 
     /**
+     * The elements the user sees on the bar, in their order: {@link #shown} without a hidden drawer button. That one
+     * stays in the bar's chain of anchors at no width, so it is in {@code shown}, but it is not seen: the order's summary
+     * named it whatever its check box said (the owner, 2026-12-03), and the other orientation's widths gave it half the
+     * width of an element turned off beside it, which was lost.
+     *
+     * @param shown        {@link #shown}
+     * @param drawerHidden "hide the app drawer button"
+     */
+    public static List<Element> seen(List<Element> shown, boolean drawerHidden) {
+        List<Element> seen = new ArrayList<>(shown);
+        if (drawerHidden) {
+            seen.remove(Element.DRAWER);
+        }
+        return seen;
+    }
+
+    /**
      * The whole order after the shown elements were put in a new order: they take the places the shown elements had,
      * in their new order; the hidden ones stay where they were.
      */

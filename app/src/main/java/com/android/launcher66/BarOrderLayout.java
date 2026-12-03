@@ -37,6 +37,11 @@ public final class BarOrderLayout {
                 WidgetBarLayout.appsHidden(prefs), WidgetBarLayout.musicHidden(prefs));
     }
 
+    /** The elements the user sees on the bar, in their order: {@link #shown} without a hidden drawer button (BarOrder.seen). */
+    public static List<BarOrder.Element> seen(SharedPreferences prefs, boolean portrait) {
+        return BarOrder.seen(shown(prefs, portrait), WidgetBarLayout.drawerHidden(prefs));
+    }
+
     /**
      * The key of an element's "hide" option, true when the element is off (the check boxes of BarOrderFragment). Where
      * nothing is stored the option is {@link BarShares#hiddenByDefault}. Only the date's key depends on the

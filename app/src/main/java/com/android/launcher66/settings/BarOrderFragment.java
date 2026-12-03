@@ -196,12 +196,12 @@ public class BarOrderFragment extends Fragment {
 
     // ------------------------------------------------------------------ used by SettingsFragmentSecond
 
-    /** The row's summary: the names of the elements shown, in their order. */
+    /** The row's summary: the names of the elements seen on the bar, in their order (not a hidden drawer button). */
     static String summary(Context context, SharedPreferences prefs) {
         boolean portrait = context.getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_PORTRAIT;
         List<String> names = new ArrayList<>();
-        for (BarOrder.Element e : BarOrderLayout.shown(prefs, portrait)) {
+        for (BarOrder.Element e : BarOrderLayout.seen(prefs, portrait)) {
             names.add(context.getString(nameOf(e)));
         }
         return String.join(" · ", names);
@@ -278,8 +278,9 @@ public class BarOrderFragment extends Fragment {
         boolean portrait = portrait();
         storeChangedWidths(BarShares.withoutElement(active.items(), element, storedWidths(portrait)), portrait);
         if (BarOrderLayout.hideKey(element, portrait).equals(BarOrderLayout.hideKey(element, !portrait))) {
-            // Before the option is stored: the element is still among those the other bar shows
-            List<BarOrder.Element> other = BarOrderLayout.shown(prefs, !portrait);
+            // Before the option is stored: the element is still among those the other bar shows; a hidden drawer button
+            // is no neighbour (BarOrder.seen)
+            List<BarOrder.Element> other = BarOrderLayout.seen(prefs, !portrait);
             storeChangedWidths(BarShares.withoutElement(other, element, storedWidths(!portrait)), !portrait);
         }
     }

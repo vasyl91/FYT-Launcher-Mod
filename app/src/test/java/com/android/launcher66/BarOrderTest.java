@@ -95,4 +95,13 @@ class BarOrderTest {
         assertEquals(Arrays.asList(WEATHER, APPS, MUSIC, DATE, DRAWER),
                 BarOrder.merge(BarOrder.DEFAULT, Arrays.asList(WEATHER, MUSIC, DATE, DRAWER)));
     }
+
+    @Test
+    void theUserSeesTheBarWithoutAHiddenDrawerButton() {
+        // The hidden drawer button stays in the chain of anchors at no width, but the order's summary does not name it
+        List<BarOrder.Element> shown = BarOrder.shown(BarOrder.DEFAULT, true, false, false, false, false);
+        assertEquals(Arrays.asList(APPS, MUSIC, DATE, WEATHER), BarOrder.seen(shown, true));
+        assertEquals(BarOrder.DEFAULT, BarOrder.seen(shown, false), "the drawer button on: everything is seen");
+        assertEquals(BarOrder.DEFAULT, shown, "the anchors are not changed");
+    }
 }

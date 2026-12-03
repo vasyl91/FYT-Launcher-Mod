@@ -152,10 +152,13 @@ public class BarOrderFragmentViewTest {
         controller.pause().stop().destroy();
     }
 
-    /** The width each element of one orientation's bar has now, added up for those the bar shows. */
+    /**
+     * The width each element of one orientation's bar has now, added up for those the user sees on it (a hidden drawer
+     * button keeps its stored width but the bar gives it none).
+     */
     private static float shownTotal(SharedPreferences prefs, boolean portrait) {
         float sum = 0f;
-        for (BarOrder.Element e : BarOrderLayout.shown(prefs, portrait)) {
+        for (BarOrder.Element e : BarOrderLayout.seen(prefs, portrait)) {
             sum += com.android.launcher66.WidgetBarLayout.storedWidth(prefs, e, portrait);
         }
         return sum;
@@ -171,6 +174,42 @@ public class BarOrderFragmentViewTest {
         assertNotNull(holder);
         holder.itemView.findViewById(R.id.bar_order_check).performClick();
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /**
+     * The owner, 2026-12-03: the row's summary named "App drawer button" even with its check box off. The hidden drawer
+     * button stays in the bar's chain of anchors, so BarOrder.shown keeps it; the summary names only what is seen. Nor is
+     * it a neighbour that gets width in the other orientation: the apps turned off after it give all their portrait
+     * width to the music, and the portrait bar stays whole.
+     */
+    @Test
+    public void aHiddenDrawerButtonIsNotInTheSummaryNorGivenWidth() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
+        clean.commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new BarOrderFragment()).commitNow();
+        Fragment screen = current(activity);
+        String drawer = activity.getString(BarOrderFragment.nameOf(BarOrder.Element.DRAWER));
+        assertTrue(BarOrderFragment.summary(activity, prefs).contains(drawer));
+
+        turnOff(screen, BarOrder.Element.DRAWER);
+        assertTrue("still an anchor", BarOrderLayout.shown(prefs, false).contains(BarOrder.Element.DRAWER));
+        assertFalse(BarOrderFragment.summary(activity, prefs).contains(drawer));
+        assertEquals(names(activity, BarOrderLayout.seen(prefs, false)), BarOrderFragment.summary(activity, prefs));
+
+        float portraitMusic = com.android.launcher66.WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, true);
+        float portraitApps = com.android.launcher66.WidgetBarLayout.storedWidth(prefs, BarOrder.Element.APPS, true);
+        turnOff(screen, BarOrder.Element.APPS);
+        assertEquals("the music, the apps' only neighbour seen in portrait",
+                portraitMusic + portraitApps,
+                com.android.launcher66.WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, true), 0.0002f);
+        assertEquals("landscape", 1f, shownTotal(prefs, false), 0.0002f);
+        assertEquals("portrait", 1f, shownTotal(prefs, true), 0.0002f);
+
+        controller.pause().stop().destroy();
     }
 
     /**
