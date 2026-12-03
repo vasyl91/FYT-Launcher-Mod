@@ -30,6 +30,7 @@ Features:
 - Night Mode that determines sunrise and sunset based on location (also allows the user to manually adjust sunrise/sunset times, and set the wallpaper and brightness for day/night mode). 
 - App drawer that scrolls vertically by default, with a letter bar and bubble, an optional search bar, a grid of your own (rows and columns), its own text size and color, and tabs you make yourself (the apps of a tab, apps hidden everywhere, tabs above or below the apps, a swipe between tabs).
 - Notification badges with the number of notifications on the icons of the home screen and the drawer (requires Notification Listener permission): corner, size (15-35 % of the icon), corner radius, color and outline of your own.
+- A menu at a long press on an icon, a shortcut, a widget or a folder of the home screen: remove it, open the app's widgets or its app info, and see the app's newest notifications; a tap on one shows all of them, to open or swipe away.
 - Gestures on the home screen: swipe up opens the app drawer, swipe down opens the notifications (quick settings on an FYT unit), and a double tap on an empty place does nothing, locks the screen or turns it off.
 - Widgets that you place and size freely, independent of the grid, and may let lie over icons and other widgets; the drawer's widgets as a list of apps with a search; folders with a background of their own and, if you choose, the home screen's grid, icons and names inside.
 - One accent color for the whole of the settings (the thumbs of the switches, the checkboxes, the sliders, the headings), a color for the names under the icons, and "Stock layout", which turns off everything the layout creator sets.
@@ -202,6 +203,21 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **"Order of the bar's elements":** the "Default" question is dark with white text like the other dialogs of the settings (it was white on white on the 7862); a tap anywhere in a finger-sized area round a check box ticks it.
 - **Floating buttons** can be moved down to the screen's bottom edge, or, where a navigation bar is visible, to its top edge (they stopped above the bottom on the 7862 and went onto the bar on the A55). The same holds for a navigation bar at the side.
 - **App drawer:** on large car screens such as the 7862 the search bar and the tabs are a fifth smaller (a phone like the A55 keeps its sizes); the names of the icons stay clear of the letter bar, with the same room on both sides of the grid; a row is never lower than an icon with its name and a gap below it, so where "Rows" leaves too little room (as on the 7862) fewer rows are in view and the list scrolls further.
+
+**Round 35 (2026-12-03):**
+
+- **A menu at a long press** on an icon, a shortcut, a widget or a folder of the home screen. Its arrow points at what you hold; it opens above, below, right or left of it, wherever it fits first, lined up with the grid and clear of the system bars. It is half the screen wide in portrait and a quarter in landscape; when it is higher than half the screen, it scrolls.
+  - Move the finger and the menu closes: you drag the item as before. Lift the finger without moving and the menu stays (a widget also shows its resize frame, as before). A tap outside the menu or Back closes it.
+  - **Remove** takes the item off the home screen; it does not uninstall the app.
+  - **Widgets** opens the drawer's widget list with the app's row open at the top. It is shown when the app has widgets or shortcuts in that list (in the first seconds after a start it may not be shown yet).
+  - **App info** opens the system's page of the app. There is none for a folder or for the launcher itself.
+- **The app's notifications in the menu:** below the actions, "Notifications: N" (the badge's number) and the two newest notifications. A tap on one opens a dialog with all of the app's notifications: its name on top, "Clear" at the bottom.
+  - A tap on a notification opens it as in the system's panel, and the dialog closes.
+  - A swipe to the right takes one away; one that cannot be cleared (an ongoing one) does not move.
+  - "Clear" takes away all that can be cleared.
+  - The list follows new and removed notifications while the dialog is open.
+  - Nothing is asked for: without the Notification Listener permission there is no section.
+- **"Notifications in popup menu"** (the "Notification badges" screen, the last row, on by default) shows or hides that section. With the badges off there is no section, and the row is dimmed with the other badge rows. A folder's menu has no section.
 
 ---
 
