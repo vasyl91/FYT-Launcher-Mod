@@ -113,6 +113,8 @@ public final class WidgetsListView extends FrameLayout {
     private List<WidgetGroups.Group> mGroups = Collections.emptyList();
     private String mQuery = "";
     private String mExpanded;
+    /** The app the item menu's Widgets asked for before the list had it (round 35): opened when it comes. */
+    private String mPendingOpen;
 
     public WidgetsListView(Context context) {
         this(context, null);
@@ -192,6 +194,7 @@ public final class WidgetsListView extends FrameLayout {
         mSearch.clear();
         mQuery = "";
         mExpanded = null;
+        mPendingOpen = null;
         regroup();
         mList.scrollToPosition(0);
     }
@@ -217,6 +220,43 @@ public final class WidgetsListView extends FrameLayout {
             mExpanded = null;
         }
         mAdapter.notifyDataSetChanged();
+        if (mPendingOpen != null && indexOf(mPendingOpen) >= 0) {
+            String pending = mPendingOpen;
+            mPendingOpen = null;
+            openAtTop(pending);
+        }
+    }
+
+    /**
+     * Opens an app's row at the top of the list with the search empty: the item menu's Widgets (round 35, the owner:
+     * the whole list, the app's row open and at the top). While the list does not have the app yet (the widgets are
+     * still being loaded) the row opens when they come, unless the list is reset first.
+     */
+    void openApp(String packageName) {
+        if (packageName == null) {
+            return;
+        }
+        if (!mQuery.isEmpty()) {
+            mSearch.clear();
+            mQuery = "";
+            regroup();
+        }
+        if (indexOf(packageName) < 0) {
+            mPendingOpen = packageName;
+            return;
+        }
+        mPendingOpen = null;
+        openAtTop(packageName);
+    }
+
+    private void openAtTop(String packageName) {
+        int group = indexOf(packageName);
+        if (group < 0) {
+            return;
+        }
+        mExpanded = packageName;
+        mAdapter.notifyDataSetChanged();
+        mManager.scrollToPositionWithOffset(ListToggle.rowPosition(group, group), 0);
     }
 
     private int indexOf(String packageName) {

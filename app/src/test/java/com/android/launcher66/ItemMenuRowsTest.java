@@ -16,27 +16,41 @@ class ItemMenuRowsTest {
     @Test
     void aFolderHasOnlyRemove() {
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
-                ItemMenuRows.actions(ItemMenuRows.Kind.FOLDER, null, LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.FOLDER, null, LAUNCHER, false));
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
-                ItemMenuRows.actions(ItemMenuRows.Kind.FOLDER, "com.app", LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.FOLDER, "com.app", LAUNCHER, true));
     }
 
     @Test
     void anAppOrAWidgetHasRemoveThenAppInfo() {
         assertEquals(Arrays.asList(ItemMenuRows.Action.REMOVE, ItemMenuRows.Action.APP_INFO),
-                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, "com.app", LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, "com.app", LAUNCHER, false));
         assertEquals(Arrays.asList(ItemMenuRows.Action.REMOVE, ItemMenuRows.Action.APP_INFO),
-                ItemMenuRows.actions(ItemMenuRows.Kind.WIDGET, "com.clock", LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.WIDGET, "com.clock", LAUNCHER, false));
+    }
+
+    @Test
+    void anAppWithWidgetsHasWidgetsBetweenRemoveAndAppInfo() {
+        assertEquals(Arrays.asList(ItemMenuRows.Action.REMOVE, ItemMenuRows.Action.WIDGETS,
+                ItemMenuRows.Action.APP_INFO), ItemMenuRows.actions(ItemMenuRows.Kind.ICON, "com.app", LAUNCHER, true));
+        assertEquals(Arrays.asList(ItemMenuRows.Action.REMOVE, ItemMenuRows.Action.WIDGETS,
+                ItemMenuRows.Action.APP_INFO),
+                ItemMenuRows.actions(ItemMenuRows.Kind.WIDGET, "com.clock", LAUNCHER, true));
+        // Never for the launcher itself, an unknown app or a folder
+        assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
+                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, LAUNCHER, LAUNCHER, true));
+        assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
+                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, null, LAUNCHER, true));
     }
 
     @Test
     void anUnknownAppOrTheLauncherHasNoAppInfo() {
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
-                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, null, LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, null, LAUNCHER, false));
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
-                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, "", LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.ICON, "", LAUNCHER, false));
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
-                ItemMenuRows.actions(ItemMenuRows.Kind.WIDGET, LAUNCHER, LAUNCHER));
+                ItemMenuRows.actions(ItemMenuRows.Kind.WIDGET, LAUNCHER, LAUNCHER, false));
         assertTrue(ItemMenuRows.ownApp("com.app", LAUNCHER));
         assertFalse(ItemMenuRows.ownApp(LAUNCHER, LAUNCHER));
     }

@@ -7751,6 +7751,29 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    /**
+     * Whether an app has widgets or shortcuts to add, for the item menu's Widgets; null while the list of widgets is not
+     * loaded, which is then started.
+     */
+    Boolean offersWidgets(String packageName) {
+        if (mAppsCustomizeContent == null) {
+            return null;
+        }
+        Boolean offers = mAppsCustomizeContent.offersWidgets(packageName);
+        if (offers == null) {
+            startWidgetSort("item menu");
+        }
+        return offers;
+    }
+
+    /** "Widgets" of the item menu: the widget picker of the widget button, with the app's row open at its top. */
+    void showWidgetsFor(String packageName) {
+        showAllApps(true, AppsCustomizePagedView.ContentType.Widgets, true);
+        if (mAppsCustomizeContent != null && mState == State.APPS_CUSTOMIZE) {
+            mAppsCustomizeContent.openWidgetsOf(packageName);
+        }
+    }
+
     /** "Remove" of the item menu: the item leaves the home screen as it does when dropped on Remove. */
     void removeFromItemMenu(View cell, ItemInfo item) {
         if (cell.getParent() == null || cell.getTag() != item) {

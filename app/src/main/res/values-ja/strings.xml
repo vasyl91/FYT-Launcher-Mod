@@ -669,4 +669,5 @@
     <string name="badges_popup_notifications_summary">ホーム画面のアイテムを長押しすると開くメニューにアプリの通知を表示します</string>
     <string name="item_menu_remove">削除</string>
     <string name="item_menu_app_info">アプリ情報</string>
+    <string name="item_menu_widgets">ウィジェット</string>
 </resources>

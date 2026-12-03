@@ -101,4 +101,5 @@
     <string name="badges_popup_notifications_summary">Näitab rakenduse teavitusi menüüs, mis avaneb avakuva üksuse pikal vajutamisel</string>
     <string name="item_menu_remove">Eemalda</string>
     <string name="item_menu_app_info">Rakenduse teave</string>
+    <string name="item_menu_widgets">Vidinad</string>
 </resources>

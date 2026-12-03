@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Показва известията на приложението в менюто, което се отваря с продължително докосване на елемент от началния екран</string>
     <string name="item_menu_remove">Премахване</string>
     <string name="item_menu_app_info">Информация за приложението</string>
+    <string name="item_menu_widgets">Приспособления</string>
 </resources>

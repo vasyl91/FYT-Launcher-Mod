@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Ցույց է տալիս հավելվածի ծանուցումները ընտրացանկում, որը բացվում է հիմնական էկրանի տարրի վրա երկար սեղմելիս</string>
     <string name="item_menu_remove">Հեռացնել</string>
     <string name="item_menu_app_info">Հավելվածի մասին</string>
+    <string name="item_menu_widgets">Վիջեթներ</string>
 </resources>

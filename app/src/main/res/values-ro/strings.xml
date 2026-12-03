@@ -673,4 +673,5 @@
     <string name="badges_popup_notifications_summary">Afișează notificările aplicației în meniul care se deschide la apăsarea lungă a unui element de pe ecranul de pornire</string>
     <string name="item_menu_remove">Eliminați</string>
     <string name="item_menu_app_info">Informații despre aplicație</string>
+    <string name="item_menu_widgets">Widgeturi</string>
 </resources>

@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Viser appens varsler i menyen som åpnes med et langt trykk på et element på startskjermen</string>
     <string name="item_menu_remove">Fjern</string>
     <string name="item_menu_app_info">Appinfo</string>
+    <string name="item_menu_widgets">Moduler</string>
 </resources>

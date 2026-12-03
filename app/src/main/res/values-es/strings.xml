@@ -673,4 +673,5 @@
     <string name="badges_popup_notifications_summary">Muestra las notificaciones de la aplicación en el menú que se abre al mantener pulsado un elemento de la pantalla de inicio</string>
     <string name="item_menu_remove">Eliminar</string>
     <string name="item_menu_app_info">Información de la aplicación</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

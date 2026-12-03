@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Zeigt die Benachrichtigungen der App im Menü, das sich bei langem Drücken auf ein Element des Startbildschirms öffnet</string>
     <string name="item_menu_remove">Entfernen</string>
     <string name="item_menu_app_info">App-Info</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

@@ -673,4 +673,5 @@
     <string name="badges_popup_notifications_summary">Rāda lietotnes paziņojumus izvēlnē, kas tiek atvērta, ilgi nospiežot sākuma ekrāna vienumu</string>
     <string name="item_menu_remove">Noņemt</string>
     <string name="item_menu_app_info">Lietotnes informācija</string>
+    <string name="item_menu_widgets">Logrīki</string>
 </resources>

@@ -669,4 +669,5 @@
     <string name="badges_popup_notifications_summary">แสดงการแจ้งเตือนของแอปในเมนูที่เปิดขึ้นเมื่อกดรายการบนหน้าจอหลักค้างไว้</string>
     <string name="item_menu_remove">ลบ</string>
     <string name="item_menu_app_info">ข้อมูลแอป</string>
+    <string name="item_menu_widgets">วิดเจ็ต</string>
 </resources>

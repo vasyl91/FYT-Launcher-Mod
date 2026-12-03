@@ -669,4 +669,5 @@
     <string name="badges_popup_notifications_summary">បង្ហាញការជូនដំណឹងរបស់កម្មវិធីក្នុងម៉ឺនុយដែលបើកដោយការចុចឱ្យយូរលើធាតុមួយនៃអេក្រង់ដើម</string>
     <string name="item_menu_remove">លុប​ចេញ</string>
     <string name="item_menu_app_info">ព័ត៌មានកម្មវិធី</string>
+    <string name="item_menu_widgets">ធាតុ​ក្រាហ្វិក</string>
 </resources>

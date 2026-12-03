@@ -114,7 +114,10 @@ final class ItemMenu {
         }
         Context context = mLauncher;
         String pkg = packageOf(tag);
-        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(kind, pkg, context.getPackageName());
+        // Widgets only for an app the widget picker has; asked only for an app of its own, as the row needs one
+        boolean offersWidgets = kind != ItemMenuRows.Kind.FOLDER && ItemMenuRows.ownApp(pkg, context.getPackageName())
+                && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
+        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(kind, pkg, context.getPackageName(), offersWidgets);
 
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
         Point real = LauncherApplication.getRealScreenSize();
@@ -345,6 +348,11 @@ final class ItemMenu {
         switch (action) {
             case REMOVE:
                 mLauncher.removeFromItemMenu(cell, item);
+                break;
+            case WIDGETS:
+                if (pkg != null) {
+                    mLauncher.showWidgetsFor(pkg);
+                }
                 break;
             case APP_INFO:
                 if (pkg != null) {

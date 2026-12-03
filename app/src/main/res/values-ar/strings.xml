@@ -679,4 +679,5 @@
     <string name="badges_popup_notifications_summary">يعرض إشعارات التطبيق في القائمة التي تفتحها ضغطة طويلة على عنصر في الشاشة الرئيسية</string>
     <string name="item_menu_remove">إزالة</string>
     <string name="item_menu_app_info">معلومات التطبيق</string>
+    <string name="item_menu_widgets">الأدوات</string>
 </resources>

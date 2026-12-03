@@ -153,6 +153,48 @@ public class WidgetsListViewTest {
         assertEquals(3, view.list().getAdapter().getItemCount());
     }
 
+    /**
+     * Round 35, the item menu's Widgets: the whole list with the app's row open at its top and the search empty; an app
+     * the list does not have yet opens when its widgets come, unless the list was reset (the drawer closed) first.
+     */
+    @Test
+    public void theItemMenusWidgetsOpensTheAppsRowAtTheTop() {
+        WidgetsListView view = manyApps(40);
+        view.setQuery("App 3");
+        view.openApp("p.a30");
+        assertEquals("p.a30", view.expanded());
+        assertEquals("the search is empty again", 40, view.groups().size());
+        int group = -1;
+        for (int i = 0; i < view.groups().size(); i++) {
+            if (view.groups().get(i).packageName.equals("p.a30")) {
+                group = i;
+            }
+        }
+        layOut(view);
+        ShadowLooper.idleMainLooper();
+        RecyclerView.ViewHolder top = view.list().findViewHolderForAdapterPosition(group);
+        assertNotNull(top);
+        assertEquals("its row at the top of the list", view.list().getPaddingTop(), top.itemView.getTop());
+    }
+
+    @Test
+    public void anAppNotYetListedOpensWhenItsWidgetsComeUnlessTheListIsReset() {
+        Context context = RuntimeEnvironment.getApplication();
+        WidgetsListView view = new WidgetsListView(context);
+        view.setHost(new FakeHost());
+        view.openApp("p.music");
+        assertNull(view.expanded());
+        view.setWidgets(new ArrayList<>(Arrays.asList("p.clock/Analog/w", "p.music/Player/w")));
+        assertEquals("p.music", view.expanded());
+
+        WidgetsListView reset = new WidgetsListView(context);
+        reset.setHost(new FakeHost());
+        reset.openApp("p.music");
+        reset.reset();
+        reset.setWidgets(new ArrayList<>(Arrays.asList("p.clock/Analog/w", "p.music/Player/w")));
+        assertNull(reset.expanded());
+    }
+
     @Test
     public void aDropClosesTheOpenRow() {
         WidgetsListView view = list();

@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Mussa las notificaziuns da l\'applicaziun en il menu che s\'avra cun smatgar ditg sin in element dal visur da partenza</string>
     <string name="item_menu_remove">Allontanar</string>
     <string name="item_menu_app_info">Infurmaziuns davart l\'applicaziun</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

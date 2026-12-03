@@ -97,6 +97,10 @@ final class ItemMenuContent {
         int icon;
         int text;
         switch (action) {
+            case WIDGETS:
+                icon = R.drawable.ic_menu_widgets;
+                text = R.string.item_menu_widgets;
+                break;
             case APP_INFO:
                 icon = R.drawable.ic_menu_info;
                 text = R.string.item_menu_app_info;

@@ -673,4 +673,5 @@
     <string name="badges_popup_notifications_summary">Приказује обавештења апликације у менију који се отвара дугим притиском на ставку почетног екрана</string>
     <string name="item_menu_remove">Уклони</string>
     <string name="item_menu_app_info">Информације о апликацији</string>
+    <string name="item_menu_widgets">Виџети</string>
 </resources>

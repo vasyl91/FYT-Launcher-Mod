@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Näyttää sovelluksen ilmoitukset valikossa, joka avautuu, kun aloitusnäytön kohdetta painetaan pitkään</string>
     <string name="item_menu_remove">Poista</string>
     <string name="item_menu_app_info">Sovelluksen tiedot</string>
+    <string name="item_menu_widgets">Widgetit</string>
 </resources>

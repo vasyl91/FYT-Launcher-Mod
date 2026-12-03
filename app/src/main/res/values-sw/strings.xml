@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Huonyesha arifa za programu kwenye menyu inayofunguka kwa kubonyeza kwa muda mrefu kipengee cha skrini ya kwanza</string>
     <string name="item_menu_remove">Ondoa</string>
     <string name="item_menu_app_info">Maelezo ya programu</string>
+    <string name="item_menu_widgets">Wijeti</string>
 </resources>

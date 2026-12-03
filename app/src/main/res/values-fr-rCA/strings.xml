@@ -105,4 +105,5 @@
     <string name="badges_popup_notifications_summary">Affiche les notifications de l\'application dans le menu qui s\'ouvre lorsqu\'on maintient le doigt sur un élément de l\'écran d\'accueil</string>
     <string name="item_menu_remove">Retirer</string>
     <string name="item_menu_app_info">Info sur l\'application</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

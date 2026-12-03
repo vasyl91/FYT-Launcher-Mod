@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">აჩვენებს აპის შეტყობინებებს მენიუში, რომელიც მთავარი ეკრანის ელემენტზე ხანგრძლივი დაჭერით იხსნება</string>
     <string name="item_menu_remove">წაშლა</string>
     <string name="item_menu_app_info">აპის ინფორმაცია</string>
+    <string name="item_menu_widgets">ვიჯეტები</string>
 </resources>

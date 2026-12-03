@@ -669,4 +669,5 @@
     <string name="badges_popup_notifications_summary">Menunjukkan pemberitahuan apl dalam menu yang dibuka dengan tekan lama pada item skrin utama</string>
     <string name="item_menu_remove">Alih keluar</string>
     <string name="item_menu_app_info">Maklumat apl</string>
+    <string name="item_menu_widgets">Widget</string>
 </resources>

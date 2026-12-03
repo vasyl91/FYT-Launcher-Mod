@@ -518,6 +518,30 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         updatePageCountsAndInvalidateData();
     }
 
+    /**
+     * Whether an app has a widget or a shortcut in the drawer's list of widgets (the item menu's Widgets, round 35);
+     * null while that list has not been loaded yet.
+     */
+    Boolean offersWidgets(String packageName) {
+        if (!mWidgetsListed || packageName == null) {
+            return mWidgetsListed ? Boolean.FALSE : null;
+        }
+        for (Object widget : mWidgets) {
+            if (packageName.equals(mWidgetsListHost.packageOf(widget))) {
+                return Boolean.TRUE;
+            }
+        }
+        return Boolean.FALSE;
+    }
+
+    /** Opens an app's row in the list of widgets (the item menu's Widgets); a layout without that list keeps its pages. */
+    void openWidgetsOf(String packageName) {
+        WidgetsListView list = widgetsList();
+        if (list != null) {
+            list.openApp(packageName);
+        }
+    }
+
     /** The same providers and shortcut activities in the same order. */
     static boolean sameWidgets(java.util.List<Object> current, java.util.List<Object> next) {
         if (current.size() != next.size()) return false;

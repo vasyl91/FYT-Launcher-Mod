@@ -211,4 +211,5 @@
     <string name="badges_popup_notifications_summary">Mostra as notificações da app no menu que se abre ao premir longamente um item do ecrã principal</string>
     <string name="item_menu_remove">Remover</string>
     <string name="item_menu_app_info">Informações da app</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

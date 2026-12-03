@@ -673,4 +673,5 @@
     <string name="badges_popup_notifications_summary">Prikazuje obavijesti aplikacije u izborniku koji se otvara dugim pritiskom na stavku početnog zaslona</string>
     <string name="item_menu_remove">Ukloni</string>
     <string name="item_menu_app_info">Informacije o aplikaciji</string>
+    <string name="item_menu_widgets">Widgeti</string>
 </resources>

@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Mostra les notificacions de l\'aplicació al menú que s\'obre en mantenir premut un element de la pantalla d\'inici</string>
     <string name="item_menu_remove">Suprimeix</string>
     <string name="item_menu_app_info">Informació de l\'aplicació</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

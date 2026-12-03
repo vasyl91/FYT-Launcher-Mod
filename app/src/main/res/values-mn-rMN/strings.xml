@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Нүүр дэлгэцийн зүйлийг удаан дарахад нээгдэх цэсэнд аппын мэдэгдлийг харуулна</string>
     <string name="item_menu_remove">Устгах</string>
     <string name="item_menu_app_info">Аппын мэдээлэл</string>
+    <string name="item_menu_widgets">Виджет</string>
 </resources>

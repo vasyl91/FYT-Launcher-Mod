@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">اعلان‌های برنامه را در منویی نشان می‌دهد که با فشار طولانی روی یک مورد از صفحه اصلی باز می‌شود</string>
     <string name="item_menu_remove">حذف</string>
     <string name="item_menu_app_info">اطلاعات برنامه</string>
+    <string name="item_menu_widgets">ابزارک‌ها</string>
 </resources>

@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Εμφανίζει τις ειδοποιήσεις της εφαρμογής στο μενού που ανοίγει με παρατεταμένο πάτημα ενός στοιχείου της αρχικής οθόνης</string>
     <string name="item_menu_remove">Κατάργηση</string>
     <string name="item_menu_app_info">Πληροφορίες εφαρμογής</string>
+    <string name="item_menu_widgets">Γραφικά στοιχεία</string>
 </resources>

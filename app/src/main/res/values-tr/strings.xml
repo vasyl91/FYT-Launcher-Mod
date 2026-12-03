@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Ana ekrandaki bir öğeye uzun basıldığında açılan menüde uygulamanın bildirimlerini gösterir</string>
     <string name="item_menu_remove">Kaldır</string>
     <string name="item_menu_app_info">Uygulama bilgileri</string>
+    <string name="item_menu_widgets">Widget\'lar</string>
 </resources>

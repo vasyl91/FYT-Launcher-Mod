@@ -669,4 +669,5 @@
     <string name="badges_popup_notifications_summary">在长按主屏幕项目时打开的菜单中显示应用的通知</string>
     <string name="item_menu_remove">移除</string>
     <string name="item_menu_app_info">应用信息</string>
+    <string name="item_menu_widgets">小部件</string>
 </resources>

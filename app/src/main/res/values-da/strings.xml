@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">Viser appens notifikationer i den menu, der åbnes ved et langt tryk på et element på startskærmen</string>
     <string name="item_menu_remove">Fjern</string>
     <string name="item_menu_app_info">Appinfo</string>
+    <string name="item_menu_widgets">Widgets</string>
 </resources>

@@ -671,4 +671,5 @@
     <string name="badges_popup_notifications_summary">በመነሻ ማያ ገጹ ላይ ያለን ንጥል በረጅሙ ሲጫኑ በሚከፈተው ምናሌ ውስጥ የመተግበሪያውን ማሳወቂያዎች ያሳያል</string>
     <string name="item_menu_remove">አስወግድ</string>
     <string name="item_menu_app_info">የመተግበሪያ መረጃ</string>
+    <string name="item_menu_widgets">ፍርግሞች</string>
 </resources>
