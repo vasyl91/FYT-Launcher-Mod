@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03).
 
 ## How to read this file
 
@@ -102,7 +102,7 @@ entry that replaces it.
 | D-66 | A widget that cannot be shown shows its preview, and its app is told to update it | ACTIVE | Owner |
 | D-67 | A bar on every page stands still: one window, no swap while the pages move | ACTIVE | Owner (requirement) / Assistant |
 | D-68 | Robolectric for the tests of views | ACTIVE | Owner |
-| D-69 | The statistics window on the home screen lies under the bars, over the panes | ACTIVE | Owner (requirement) / Assistant |
+| D-69 | The statistics window on the home screen lies under the bars, over the panes | ACTIVE (D-119 put the auto-hide bar and the edge handle above the bars) | Owner (requirement) / Assistant |
 | D-70 | The vertical bar's width may be set, 4–10 % of the longer edge | ACTIVE | Owner |
 | D-71 | The number of app icons on each bar may be set | ACTIVE | Owner |
 | D-72 | "Transparent status bar" in "Home screen layout" | ACTIVE | Owner |
@@ -113,7 +113,7 @@ entry that replaces it.
 | D-77 | The order of the horizontal bar's elements may be chosen, per orientation | ACTIVE | Owner |
 | D-78 | The dialogs of the settings have the settings' colours | ACTIVE | Owner |
 | D-79 | "Bars" has three sections; no blank summaries above dividers | ACTIVE | Owner |
-| D-80 | The apps list may be fitted to its icons or hidden, its room to the widgets | ACTIVE | Owner |
+| D-80 | The apps list may be fitted to its icons or hidden, its room to the widgets | ACTIVE (D-122 changed the fitting) | Owner |
 | D-81 | A position slider on the 7870's home music widget | ACTIVE | Owner (tester's request) / Assistant |
 | D-82 | An open dialog and work in progress come back after a turn of the screen | ACTIVE | Owner |
 | D-83 | "Start on wake", a list of its own; "Start on boot" only at a cold start | ACTIVE | Owner |
@@ -142,16 +142,22 @@ entry that replaces it.
 | D-106 | Widgets that may overlap hold no cells at the load, nor an outline in a drag | ACTIVE | Owner (the fault) / Assistant |
 | D-107 | The drawer's tab: chosen when the finger is lifted, a tap shows its first page at once | ACTIVE | Owner |
 | D-108 | The widget list's shortcuts, arrow and drop | ACTIVE | Owner |
-| D-109 | The vertical bar's window parks only when the drawer is wholly in | ACTIVE | Assistant (after the owner's report) |
+| D-109 | The vertical bar's window parks only when the drawer is wholly in | ACTIVE (round 33: it fades out with the drawer) | Assistant (after the owner's report) |
 | D-110 | A badge stands a tenth of its height past the icon's edges | ACTIVE | Owner |
 | D-111 | The music widget: "Only the known title and artist" | ACTIVE | Owner |
 | D-112 | The radio's RDS in the music widget: PS above, RT below, PTY with a switch | ACTIVE | Owner |
-| D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (not tried on a device; round 32: the widths always fit) | Owner |
-| D-114 | The drawer's main tab moves like any other | ACTIVE (not tried on a device) | Owner |
-| D-115 | Recents leaves the home screen on its page | ACTIVE (not tried on a device) | Owner |
-| D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
-| D-117 | The bar's music cover keeps a gap from the screen's left edge | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
-| D-118 | The position slider's unplayed part in its own, greyer colour | ACTIVE (not tried on a device) | Owner |
+| D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (round 32: the widths always fit; the A55 confirmed, 2026-12-03; D-122: the fitted list's room) | Owner |
+| D-114 | The drawer's main tab moves like any other | ACTIVE (the A55, 2026-12-03) | Owner |
+| D-115 | Recents leaves the home screen on its page | ACTIVE (the A55, 2026-12-03; the 7862 not tried) | Owner |
+| D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (the A55 as before, 2026-12-03; the 7862 not tried) | Owner (the fault) / Assistant |
+| D-117 | The bar's music cover keeps a gap from the screen's left edge | ACTIVE (the A55, 2026-12-03) | Owner (the fault) / Assistant |
+| D-118 | The position slider's unplayed part in its own, greyer colour | ACTIVE (the A55, 2026-12-03) | Owner |
+| D-119 | The auto-hide bar and its edge handle in the top layer of the launcher's windows | ACTIVE (not tried on a device) | Owner (requirement) / Assistant |
+| D-120 | The drawer opens on the first tab of the list; a switch opens it on the main tab | ACTIVE (not tried on a device) | Owner |
+| D-121 | A liked heart's outline in the buttons' colour, its inside red | ACTIVE (not tried on a device) | Owner |
+| D-122 | "Fit the apps to their icons": the tiles as close as icons may stand | ACTIVE (not tried on a device) | Owner (the choice) / Assistant |
+| D-123 | The widget list opens and closes an app without animation | ACTIVE (not tried on a device) | Owner |
+| D-124 | The widget bar's rows in "Bars" only for what the bar shows | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -950,6 +956,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Consequence:** the system's opacity limit for overlays does not apply to the window on the home screen.
 - **Updates:** D-16 (it lies under the bars), D-64 (the bars on every page are no longer plain panels).
 - **Risk [A]:** that Android 10 and 16 accept the hidden layer; the fallback keeps the old order.
+- **Changed in round 33 (D-119):** the auto-hide bar and the edge handle are no longer panels; they lie in the bars'
+  layer, above the bars' windows.
 - **Where:** `cbd7c10cf`.
 
 ### D-70 The vertical bar's width may be set, 4–10 % of the longer edge
@@ -1062,6 +1070,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   list keeps its place in it. Without the widget bar the list is always shown at its usual width.
 - **Where:** `WidgetBarPlan`, `WidgetBarLayout`, `BarCapacity.bottomTiles`, keys `widget_bar_fit_apps`,
   `widget_bar_no_apps`, `d1a5118b0`, `c97c6423d`, `08453d95d`.
+- **Changed:** the split of the room went with D-113 (2026-12-01); the fitting itself with D-122 (round 33): the tiles
+  stand as close as icons may, and the row is hidden while the list is (D-124).
 
 ### D-81 A position slider on the home music widget
 - **Status:** ACTIVE. **By:** the 7870 tester's request through the owner, 2026-11-21 ("track position slider on big
@@ -1414,6 +1424,13 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   park (a drag, a folder, the overview) are unchanged.
 - **Where:** `PersistentBarWindow.verticalAction` (pure, tested), `Workspace.drawerComing`, `updateVerticalBarWindow`,
   `5609ff4f3`.
+- **Round 33 (the owner on the A55, 2026-12-03: the bar still went "a moment after" the drawer was open; the means by
+  the assistant):** the window lies above the launcher's window, so the drawer cannot cover it, and the transition ends
+  100 to 150 ms after the drawer looks complete. While the drawer comes in, the window's alpha follows the drawer's fade
+  (`PersistentBarWindow.drawerFade`: 1 − the drawer's step) and it takes no touch; it still counts as shown, so the first
+  page's own bar stays hidden, and it is parked at the end as before. A transition that ends without the drawer gives the
+  window its alpha and touch back. `VerticalBarWindow.fadeForDrawer`, `endDrawerFade`,
+  `Workspace.onLauncherTransitionStep`, `cbc225680`.
 
 ### D-110 A badge stands a tenth of its height past the icon's edges
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
@@ -1447,7 +1464,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Where:** `RadioLines`, `RdsPty` (pure, tested), `StockRadioSource`, key `music_radio_pty`, `da2c16e73`, `5cc9bfa33`.
 
 ### D-113 The user sets the widths of the bar's elements; the widget bar is the user layout's bar
-- **Status:** ACTIVE (2026-12-01, not tried on a device). **By:** the owner (the keys and the order screen with its
+- **Status:** ACTIVE (2026-12-01; the A55, 2026-12-03). **By:** the owner (the keys and the order screen with its
   sliders, the figures, the request); the assistant (the code that follows).
 - **Decision:** the widths are the user's, per orientation: the sliders under "Order of the bar's elements"
   (`BarOrderFragment`, `BarWidthsView`) store them under `drawer_land_width` ... `weather_port_width`
@@ -1455,7 +1472,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   0.3005, 0.05, 0.12; port 0.08, 0.438, 0.29, 0.062, 0.13, each orientation adding up to 1.0). Nothing is worked out for a
   hidden element: it has no width and the order screen gave its width to its neighbours when it was hidden. This
   replaces the table of D-87. The one room still given away is the apps list's under "Fit the apps to their icons": the
-  music widget gets it.
+  music widget gets it (since round 33 the date and the weather when the music is hidden, D-122).
 - **The widget bar** has no switch (`widget_bar` is gone): it is the bar of the user layout, the stock layout has none
   (`USER_LAYOUT`). Which elements are hidden is stored by the order screen's check boxes (`horizontal_bar_no_drawer`,
   `widget_bar_no_apps`, `_music`, `_date`, `_weather`), which are creator keys stored elsewhere (`CreatorKeys`). The
@@ -1477,7 +1494,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   it (D-85). Commits `bc0ee3588`, `29f23adef`, `3d5a9a4e7`.
 
 ### D-114 The drawer's main tab moves like any other
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 ("the Apps tab cannot be moved", reported as
+- **Status:** ACTIVE (the A55, 2026-12-03). **By:** the owner, 2026-12-02 ("the Apps tab cannot be moved", reported as
   a fault); the stored form by the assistant.
 - **Decision:** the main tab may be dragged by its handle to any place in the list of tabs and keeps it. It still cannot
   be deleted and keeps its role: it shows the apps of no other tab. Its place is stored as a line `main\t<place>` in the
@@ -1487,7 +1504,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   (`Moves.movable`), `8b221192a`.
 
 ### D-115 Recents leaves the home screen on its page
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (recents moved the pages to the first one,
+- **Status:** ACTIVE (the A55, 2026-12-03; the 7862 not tried). **By:** the owner, 2026-12-02 (recents moved the pages to the first one,
   reported as a fault).
 - **Decision:** `ACTION_CLOSE_SYSTEM_DIALOGS` with the reason `recentapps` does not move the pages to the default page.
   Every other reason, the home button and the launcher's own restart after a PiP closes do as before. A line in the log
@@ -1496,7 +1513,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `96ab2d85e`. That FYT's SystemUI on the 7862 sends `recentapps` as AOSP does is assumed [A]; the log line tells.
 
 ### D-116 The drawer's top in one unit: the search field, the tab strip and the gaps
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (the 7862's drawer top looked wrong: a tall
+- **Status:** ACTIVE (the A55 as before, 2026-12-03; the 7862 not tried). **By:** the owner, 2026-12-02 (the 7862's drawer top looked wrong: a tall
   strip and a small search field); the unit by the assistant, in the plan the owner approved.
 - **Decision:** the search field, the tab strip, the gap between the parts and the search text are parts of one unit,
   `max(density, longer side / 832 dp)`. The longer side is the same in both orientations of a unit, and 832 dp is the
@@ -1508,7 +1525,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   and `stripHeight`, `DrawerSpacing.GAP_DP`.
 
 ### D-117 The bar's music cover keeps a gap from the screen's left edge
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02 (the cover touched the screen's edge); the
+- **Status:** ACTIVE (the A55, 2026-12-03). **By:** the owner, 2026-12-02 (the cover touched the screen's edge); the
   rule by the assistant.
 - **Decision:** on the horizontal bar, when the music widget's left edge is at the screen's left edge, its cover has a
   left margin of the column's gap (`coverGapPx`), taken from the room of the texts. Elsewhere, and in the other layouts,
@@ -1517,8 +1534,80 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   tested), `MusicWidgetSizer` (the widget's place on the screen), `daeb6c0d5`.
 
 ### D-118 The position slider's unplayed part in its own, greyer colour
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-02.
+- **Status:** ACTIVE (the A55, 2026-12-03). **By:** the owner, 2026-12-02.
 - **Decision:** the played part of the music widget's position slider is in the played colour up to the position only;
   the rest shows the track's unplayed colour (`music_track_unplayed`, 30 % white). The progress layer is a `<clip>`
   drawable: a ProgressBar clips only bitmaps by itself, so a plain shape had covered the whole track.
 - **Where:** `res/drawable/music_position_track.xml`, `PositionSliderLookTest`, `b1cffc20f`.
+
+## Added on 2026-12-03 (round 33: the owner's test of round 32 on the A55)
+
+### D-119 The auto-hide bar and its edge handle in the top layer of the launcher's windows
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (the pulled-out bar lay under the vertical
+  bar, and the handle under a PiP, where it could not be used: "the handle, the area that extends it and the pulled-out
+  bar should always be above everything, whatever their position"); the means by the assistant.
+- **Decision:** the auto-hide bar's window and the edge handle are added as the bars on every page are
+  (`BarWindows.addEveryPageBar`: the hidden layer above sub-panels, lower ones as a fallback with a log, the keyboard's
+  anchor raised after them, D-100), so they lie above the PiP panes (panels) and the statistics (a sub-panel). Within
+  the layer the window added last is on top: the auto-hide bar is added at every pull, so it is always last; the handle
+  is removed and added again (`HorizontalBarEdgeHandle.raise`) after the vertical bar's window and the bar on every page
+  are added. From the bottom: the panes, the statistics, the vertical bar's and the bar on every page's windows, the
+  handle, the auto-hide bar; the keyboard's anchor above them. A PiP that FYT's framework pins on the 7862 is a task of
+  its own above the launcher and stays above (D-34).
+- **Changes:** D-69 (the two windows were panels, under the panes added after them).
+- **Risk [A]:** that the 7862's keyboard of a PiP's app stays above them (D-100).
+- **Where:** `WindowLayers` (pure, tested), `BarWindows.addEveryPageBar`, `HorizontalBarEdgeHandle.raise`,
+  `Workspace.raiseEdgeHandle`, `bd4f26066`.
+
+### D-120 The drawer opens on the first tab of the list; a switch opens it on the main tab
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("by default the drawer should open the first
+  tab of the list"; a switch under "Tab bar placement", off by default, for the main tab).
+- **Decision:** every opening of the drawer shows the first tab of the list (the main tab where it is first, D-114).
+  "Always open the main tab" (`drawer_open_on_main`, a creator key stored elsewhere, D-85) opens it on the main tab.
+  Until round 33 the drawer opened on the tab shown last, the main tab after a start. Within an opening the tabs change
+  as before.
+- **Where:** `DrawerTabs.openingTab` (pure, tested), `AppsCustomizePagedView.syncTabs(opening)`, `DrawerTabsFragment`
+  (the row under "Tab bar placement"), `1469b1327`.
+
+### D-121 A liked heart's outline in the buttons' colour, its inside red
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("the colour of the outline changes, the
+  inside keeps the colour it has now for a liked track").
+- **Decision:** "Widget text and button color" and "Horizontal bar text and button color" colour a liked heart's outline;
+  its inside stays red. Without a colour the outline is white, as before; a heart not liked is tinted whole, as before; a
+  skin's own picture without the layers is left as it is. Replaces the rule of 2026-11-27 (round 29: a liked heart kept
+  its own colours whole).
+- **Where:** `music_favorite_p` (a layer-list of `heart_fill` and `heart_outline`), `music_favorite_fill`,
+  `HeartTint.viewTint` and `outlineTint` (pure, tested), `ViewTint.tintBackgroundLayer` (a filter on one layer of a
+  mutated copy: the one exception to R2, because the view's tint is handed to every layer), `LauncherMusicWidget.tintHeart`,
+  `05a5c7694`.
+
+### D-122 "Fit the apps to their icons": the tiles as close as icons may stand
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("it does practically nothing; make it do
+  its job"; of the choices offered, "tight to the icons"); the rules by the assistant.
+- **Decision:** a fitted tile is `BarCapacity.MIN_SLOT_PITCH` (1.25) times the icon, rounded up, and never wider than the
+  user's width of the list over its icons; the list is as wide as its tiles and a pixel, never wider than the user's
+  width. It applies also when the list shows all it has room for (then it gains less than a tile, sometimes nothing).
+  The room goes to the music widget when it is shown, else to the date and the weather in proportion to their widths;
+  with none of them shown the list is not fitted. The stored widths and the sliders do not change; the order screen's
+  bar shows the user's widths, since its sliders store what they show.
+- **Changes:** D-80 (a tile kept its width at the maximum, so a list showing all it had room for did not change), D-113
+  (the room always went to the music, also a hidden one).
+- **Where:** `WidgetBarPlan.fittedTilePx`, `fittedAppsShare`, `giveUpAppsRoom`, `fitHasTaker` (pure, tested),
+  `WidgetBarLayout.fittedTilePx` and `barShares`, `AppListAdapter.applyTileMetrics`, `36964fac9`. Gone:
+  `WidgetBarPlan.appsShare`, `BarCapacity.bottomTiles`.
+
+### D-123 The widget list opens and closes an app without animation
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (rows flew in from the top over the rows
+  above; of the choices offered, "without animation").
+- **Decision:** the widget list has no item animator: an app's row opens and closes at once, as the bars' lists do. The
+  tapped row stays where it was tapped (round 32).
+- **Where:** `WidgetsListView` (`setItemAnimator(null)`), `44d7c3850`.
+
+### D-124 The widget bar's rows in "Bars" only for what the bar shows
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("Hide the album cover", "Buttons beside the
+  title", "Buttons in one line" and "Title and artist arrangement" only with the music widget on the bar; "Fit the apps
+  to their icons" only with apps on it).
+- **Decision:** the four music rows are shown while the bar shows the music widget ("Buttons in one line" with the
+  buttons beside the title as well); "Fit the apps to their icons" while it shows the apps list. Without the bar all of
+  the bar's rows are hidden as before, and they come back for what it shows.
+- **Where:** `WidgetBarRows` (pure, tested), `SettingsFragmentSecond.updateWidgetBarRows`, `0bd558a31`.

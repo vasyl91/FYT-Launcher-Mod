@@ -1064,3 +1064,64 @@ Then the `Docs:` commits (README, this section and the library).
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-61, with the log
 lines that decide the four assumed causes.
+
+## Round 33 (2026-12-03): the owner's test of round 32 on the A55, seven new faults
+
+The owner's message of 2026-12-03 [H]: round 32 works on the A55 but for four points (the vertical bar still goes a
+moment after the drawer is open, rows fly in the widget list, the drawer still opens on the Apps tab, two arrows with the
+auto-hide bar and the vertical bar), the leak and the slowness after hours need a longer watch, the 7862 is not tried;
+and seven new faults. The owner chose "tight to the icons" for Fit and no animation for the widget list. The plan, in
+Polish: `../prompts/archive/plan-2026-12-03-round-33.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| R1 | `cbc225680` Bars: the vertical bar fades out as the drawer comes in; `44d7c3850` Widgets: the list opens an app with no rows flying; `1469b1327` App drawer: it opens on the first tab, or on the main one when chosen | 655 green |
+| R2 | `7cda5dd69` Bars: one collapsed horizontal bar beside the vertical bar's window; `e4b275b25` Bars: the bar's date hidden with the auto-hide bar in portrait too; `bd4f26066` Bars: the auto-hide bar and its handle above every window of the launcher | 656 green |
+| R3 | `52765280e` Settings: the bar order's summary without the hidden elements; `ebacb6591` Settings: the bar order's check boxes at 55 % of the handle; `6244cbc90` Settings: the Tabs rows' handle and buttons as large as the order's; `05a5c7694` Music widget: a liked heart's outline in the buttons' colour; `36964fac9` Bars: "Fit the apps to their icons" packs the tiles to the icons; `0bd558a31` Settings: the music and Fit rows only for what the bar shows | 657 green |
+
+Then the `Docs:` commits (README, this section and the library).
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **The vertical bar and the drawer (D-109):** its window lies above the launcher's window, so the drawer cannot cover
+  it, and it was parked only when the whole transition ended, 100 to 150 ms after the drawer looked complete. It now
+  fades with the drawer's alpha step (`PersistentBarWindow.drawerFade`) and takes no touch meanwhile; the park stays at
+  the end, so the first page's own bar is never seen.
+- **Flying rows (D-123):** the list's `DefaultItemAnimator` moved the rows above a tapped app from above the screen. No
+  animator, as in the bars' lists.
+- **The opening tab (D-120):** `mTabId` was never reset, so the drawer opened on the tab shown last, the main one after a
+  start. `DrawerTabs.openingTab` at every opening, and the switch under "Tab bar placement".
+- **Two arrows [A]:** the first page's collapsed strip had no rule, and its arrow followed the window's corner, which is
+  shown per page; both now follow the first page alone (`HorizontalBarPlacement.pageCollapsedShown`).
+- **The date:** `hideInlineBarWidgets` hid it in landscape only, from before the portrait bar had a date
+  (`WidgetBarLayout.hideWidgetsForCollapse`).
+- **Layers (D-119):** the auto-hide bar and the edge handle were panels, under the vertical bar's window and under the
+  PiP panes added after the handle. They are added in the bars' layer, and the handle is raised after the other bars'
+  windows (`WindowLayers`, `HorizontalBarEdgeHandle.raise`).
+- **The order screen:** `BarOrder.shown` keeps a hidden drawer button as the chain's anchor, and the summary and the
+  other orientation's widths used it (`BarOrder.seen`); the check box has its own drawable at 55 % of the handle. The
+  Tabs rows take the order's dimensions.
+- **The heart (D-121):** one path with a red fill and a white stroke, tinted whole or not at all. A layer-list of the red
+  inside and the outline, the outline coloured alone.
+- **Fit (D-122):** a tile kept its width at the most icons, so a list showing all it had room for did not change, and the
+  room went to the music even when it was hidden. Tiles at the tightest pitch, the list as wide as they are, the room to
+  the music or to the date and the weather.
+- **The rows (D-124):** the music rows and Fit had no rule tied to their element (`WidgetBarRows`).
+
+**Deviations from the plan:**
+- Commit 2 has a test of its own (`noRowFliesWhenAnAppBelowAnOpenOneOpens`) beside the existing one.
+- Commit 4 removes `VerticalBarWindow.drawsButton`, which had no caller left.
+- Commit 8 draws the box from Material's outlined and filled check box icons (vectors), not from the theme's animated
+  drawable.
+- Commit 10 colours the outline layer with a colour filter, not a tint: the view's background tint is handed to every
+  layer of a LayerDrawable each time it is set and would undo a tint of one layer. The filter is on a mutated copy of one
+  button. `HeartTint.of` became `viewTint`. The view test checks the filter of each layer, not pixels.
+- Commit 11 does not fit the order screen's bar: its sliders store the widths they show, so fitted widths would become the
+  user's and feed the next fitting. A tile is rounded up so that the icon keeps its size, and is never wider than the
+  user's list over its icons; the list is a pixel wider than its tiles. `BarCapacity.bottomTiles` had no other caller and
+  is gone.
+- Commit 12: `updateWidgetBarRows` does nothing while the bar is hidden, so the visibility kept for its return is not
+  overwritten. The rule got a decision of its own, D-124, beside the plan's D-119 … D-123.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-62, with the log
+line that decides the assumed cause of the two arrows.
+

@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-02 (`testBranch` after round 32, none of which was tried on a device; the owner's A55 result for round 31 is in KI-60, what round 32 asks of the devices in KI-61. Before it, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-03 (`testBranch` after round 33, none of which was tried on a device; the owner's A55 result for round 32 is in KI-61, what round 33 asks of the devices in KI-62. Before it, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -49,7 +49,8 @@ file and named in the round's report.
 | KI-58 | R8 keeps every CAN bus callback in a release | limit | open (the owner's call) | — |
 | KI-59 | Round 30 on a device | unverified | partial (the A55 confirmed, 2026-11-28) | the owner's test on the 7862 |
 | KI-60 | Round 31 on a device | unverified | partial (the A55 confirmed, 2026-12-02, but for three points taken up by round 32) | the owner's test on the 7862, the tester's RDS on the 7870 |
-| KI-61 | Round 32 on a device, with four causes assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
+| KI-61 | Round 32 on a device, with four causes assumed [A] | unverified | partial (the A55 confirmed, 2026-12-03, but for the points round 33 took up; the leak and the slowness after hours under watch) | the owner's longer watch on the A55, the test on the 7862, with the log lines named below |
+| KI-62 | Round 33 on a device, with one cause assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 
 ## Problems
 
@@ -341,6 +342,12 @@ screen. The 7862 and the 7870's RDS are still to be tried. What to look at:
 ### KI-61 Round 32 on a device
 Round 32 (2026-12-02) is built and CI ran on every batch of code, but none of it was tried on a device [V: every commit
 says so]. Four causes were taken from the code and the rules of Android, not seen [A]; the log lines below decide them.
+**The owner, 2026-12-03, on the A55 [H]: what was not named works; round 33 took up the rest (KI-62).** Taken up: the
+vertical bar still goes "a moment after" the drawer is open (the drawer itself opens quickly now); the widget list's rows
+fly in from the top when the next app is opened; the Apps tab moves, but the drawer still opens on it; two arrows with
+the auto-hide bar and the vertical bar are still there (on a swipe only the page's arrow under the window's goes, the
+rest stays, and the arrow is back on the first page). The leak (LeakCanary) and the slowness after hours need a longer
+watch; the 7862 is not tried yet.
 - **The keyboard's keys blocked, with Samsung's toast that the app "isn't optimized ... touches may be delayed"** (A55):
   assumed to be Android 12's untrusted touch occlusion. A hidden bar is still a visible window of another uid over the
   keyboard (alpha 0 on the view only, `FLAG_NOT_FOCUSABLE`). Round 32 makes such a window's root INVISIBLE while the
@@ -375,3 +382,27 @@ What else to look at:
 - the week day's size on the 7862 (`41f10fade`);
 - the badges: whole on the pages, in the drawer, in folders, on the bars and in the preview (`a08d7a774`);
 - LeakCanary on the A55: no leak of `StateAccessibilityService` (`c3b8a6420`).
+
+### KI-62 Round 33 on a device
+Round 33 (2026-12-03) is built and CI ran on every batch of code (runs 655 to 657), but none of it was tried on a device
+[V: every commit says so]. One cause was taken from the code, not seen [A]: the two arrows of KI-61. The first page's
+collapsed strip (`iv_list_bg`) had no rule at all, and its arrow (`show_bar`) followed the vertical bar's corner, which is
+shown or not per page, so it changed during a swipe and came back with the first page. Both now follow one rule of the
+first page alone (`HorizontalBarPlacement.pageCollapsedShown`, `7cda5dd69`). If two arrows stay: the line `Hidden
+horizontal bar on the first page: strip and arrow ...` after swiping away and back. What else to look at:
+- the vertical bar fading out with the drawer, by a swipe and by the button, and not coming back; the line `Persistent
+  vertical bar: faded with the drawer, transition ended ...` (`cbc225680`);
+- the widget list: the next app opened with no row flying (`44d7c3850`);
+- the drawer on the first tab of the list, with "Always open the main tab" on the main tab; the line `Drawer opens on the
+  tab ...` (`1469b1327`);
+- the date hidden with the auto-hide bar in portrait (`e4b275b25`);
+- the handle on the right and the vertical bar on the left: the pulled-out bar above the vertical bar, the handle above a
+  PiP and usable; the line `Edge handle raised above the ...` (`bd4f26066`). On the 7862 the keyboard of a PiP's app should
+  stay above them (D-100) [A];
+- the order screen: the summary without unchecked elements, the larger check boxes; the Tabs rows' handles and buttons
+  (`52765280e`, `ebacb6591`, `6244cbc90`);
+- the liked heart's outline in the buttons' colour, its inside red (`05a5c7694`);
+- "Fit the apps to their icons": the list as wide as its icons, the room to the music, without it to the date and the
+  weather (`36964fac9`). With every icon the list has room for the gain is less than a tile, sometimes none (the owner's
+  choice, D-122);
+- the music rows and Fit hidden with their element in the order screen (`0bd558a31`).
