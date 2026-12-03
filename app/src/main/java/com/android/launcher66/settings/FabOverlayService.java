@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
+import android.graphics.Point;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.IBinder;
@@ -22,6 +23,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewOutlineProvider;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.ImageView;
 
@@ -122,6 +124,10 @@ public class FabOverlayService extends Service {
     private int statusBarHeight;
     private int fabSizePx;
     private int touchSlopPx;
+    /** Where the buttons may lie: the real screen below the status bar, less a visible navigation bar (FabBounds). */
+    private FabBounds bounds = FabBounds.of(0, 0, 0, 0, 0, 0);
+    /** The last line logged about the area, so that it is logged once per change. */
+    private String boundsLogged;
 
     /** Uptime (ms) until which clicks are ignored, see {@link #blockFor(long)}. */
     private long blockedUntilUptimeMs = 0L;
@@ -275,11 +281,11 @@ public class FabOverlayService extends Service {
     /**
      * Reads the current screen metrics. Called on creation and on every configuration change.
      * <p>
-     * The DisplayMetrics of the service describe the area available to application windows
-     * (full height including the status bar, minus the navigation bar). That matches the
-     * coordinate space of these overlays (TOP|START gravity, FLAG_LAYOUT_IN_SCREEN), and the
-     * values are already updated when onConfigurationChanged() runs, unlike values cached once
-     * at application start.
+     * The DisplayMetrics of the service are the app area, already updated when
+     * onConfigurationChanged() runs, unlike values cached once at application start. They give the
+     * button's size and the old default's check; where a button may lie is the real screen
+     * (refreshBounds()), since the app area differs from it by a navigation bar that may not be
+     * shown (Android 10) or holds a visible one (Android 15 and later).
      */
     private void refreshScreenMetrics() {
         DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -289,6 +295,90 @@ public class FabOverlayService extends Service {
         statusBarHeight = getStatusBarHeight();
         touchSlopPx = ViewConfiguration.get(this).getScaledTouchSlop();
         fabSizePx = computeFabSizePx();
+        refreshBounds();
+    }
+
+    /**
+     * The area the buttons may lie in (FabBounds): the real screen with its bars, below the status bar, less the
+     * navigation bar on each side where it is visible (the owner, 2026-12-03). The service's display metrics above are no
+     * measure of it: on Android 10 they leave out the navigation bar's strip even when no bar is shown (the 7862's
+     * buttons stopped above the bottom edge), and from Android 15 on they hold the bars (the A55's went onto the bar).
+     * Read again whenever a button may be placed or dragged; the area is logged once each time it changes.
+     */
+    private void refreshBounds() {
+        Point real = realScreenSize();
+        Rect shown = new Rect();
+        Rect whenShown = new Rect();
+        String source = navigationBar(shown, whenShown);
+        bounds = FabBounds.of(real.x, real.y, statusBarHeight, shown.left, shown.right, shown.bottom);
+        String line = "Floating buttons' area: screen " + real.x + "x" + real.y + ", app area " + screenWidth + "x"
+                + screenHeight + ", status bar " + statusBarHeight + ", visible navigation bar " + shown.left + "/"
+                + shown.right + "/" + shown.bottom + " (left/right/bottom, " + whenShown.left + "/" + whenShown.right
+                + "/" + whenShown.bottom + " when shown, from " + source + ") -> " + bounds + ", button " + fabSizePx;
+        if (!line.equals(boundsLogged)) {
+            boundsLogged = line;
+            Log.i(TAG, line);
+        }
+    }
+
+    /** The real screen in pixels, with its bars, as HorizontalBarDimensions reads it; the app area when unknown. */
+    @SuppressWarnings("deprecation") // getDefaultDisplay()/getRealSize() only below API 30
+    private Point realScreenSize() {
+        Point size = new Point();
+        if (windowManager != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Rect max = windowManager.getMaximumWindowMetrics().getBounds();
+                    size.set(max.width(), max.height());
+                } else {
+                    windowManager.getDefaultDisplay().getRealSize(size);
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "No real screen size, the buttons keep to the app area", e);
+            }
+        }
+        if (size.x <= 0 || size.y <= 0) {
+            size.set(screenWidth, screenHeight);
+        }
+        return size;
+    }
+
+    /**
+     * The navigation bar where it is visible ({@code shown}: left, right and bottom; empty where none is) and its size
+     * when it is shown ({@code whenShown}, for the log only). From Android 11 on the window metrics tell the bars that
+     * are visible. Below, the launcher's window tells them: the buttons are on the screen only over its PiP panes, and
+     * with adjustPan the keyboard is not in its insets. Without that window no bar counts, so the screen's edge does.
+     *
+     * @return where the bar was read, for the log
+     */
+    @SuppressWarnings("deprecation") // the system window insets only below API 30
+    private String navigationBar(Rect shown, Rect whenShown) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (windowManager == null) {
+                return "nothing";
+            }
+            try {
+                WindowInsets insets = windowManager.getCurrentWindowMetrics().getWindowInsets();
+                android.graphics.Insets bar = insets.getInsets(WindowInsets.Type.navigationBars());
+                android.graphics.Insets any = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars());
+                shown.set(bar.left, 0, bar.right, bar.bottom);
+                whenShown.set(any.left, 0, any.right, any.bottom);
+                return "the window metrics";
+            } catch (RuntimeException e) {
+                Log.w(TAG, "No window insets, the buttons go to the screen's edges", e);
+                return "nothing";
+            }
+        }
+        Launcher launcher = Launcher.getLauncher();
+        View decor = launcher != null && launcher.getWindow() != null ? launcher.getWindow().peekDecorView() : null;
+        WindowInsets insets = decor != null ? decor.getRootWindowInsets() : null;
+        if (insets == null) {
+            return "no launcher window";
+        }
+        shown.set(insets.getSystemWindowInsetLeft(), 0, insets.getSystemWindowInsetRight(),
+                insets.getSystemWindowInsetBottom());
+        whenShown.set(insets.getStableInsetLeft(), 0, insets.getStableInsetRight(), insets.getStableInsetBottom());
+        return "the launcher's window";
     }
 
     /**
@@ -352,6 +442,9 @@ public class FabOverlayService extends Service {
             applyFlatStyle(fab.view);
             fab.view.invalidate();
             fab.view.requestLayout();
+            // The bars are surely known now: the button is kept inside the area, nothing is saved
+            refreshBounds();
+            placeAgain(fab);
         });
     }
 
@@ -462,23 +555,36 @@ public class FabOverlayService extends Service {
         int count = Math.max(1, activeFabs.size());
         int slot = Math.max(0, activeFabs.indexOf(fab));
 
-        int top = statusBarHeight;
-        int usableHeight = Math.max(0, screenHeight - top);
+        int top = bounds.top;
+        int usableHeight = Math.max(0, bounds.height());
         float gap = Math.max(0f, (usableHeight - count * fabSizePx) / (float) (count + 1));
 
-        // Flush with the right edge: the right side of the button is the right side of the screen.
-        fab.params.x = clampX(screenWidth - fabSizePx);
+        // Flush with the right edge: the right side of the button is the right side of the area.
+        fab.params.x = clampX(bounds.right - fabSizePx);
         fab.params.y = clampY(Math.round(top + gap + slot * (fabSizePx + gap)));
     }
 
-    /** Keeps the button horizontally inside the screen. */
+    /** Keeps the button horizontally inside the area (FabBounds). */
     private int clampX(int x) {
-        return Math.max(0, Math.min(x, screenWidth - fabSizePx));
+        return bounds.clampX(x, fabSizePx);
     }
 
-    /** Keeps the button below the status bar and above the bottom edge of the usable area. */
+    /** Keeps the button below the status bar and above the screen's bottom edge, or a visible bar's (FabBounds). */
     private int clampY(int y) {
-        return Math.max(statusBarHeight, Math.min(y, screenHeight - fabSizePx));
+        return bounds.clampY(y, fabSizePx);
+    }
+
+    /** Places a button again in the area as it is now (not while a finger moves it); nothing is saved. */
+    private void placeAgain(OverlayFab fab) {
+        if (!fab.added || fab.dragging) {
+            return;
+        }
+        int x = fab.params.x;
+        int y = fab.params.y;
+        resolvePosition(fab);
+        if (x != fab.params.x || y != fab.params.y) {
+            updateViewLayoutSafely(fab);
+        }
     }
 
     private void savePosition(OverlayFab fab) {
@@ -532,6 +638,8 @@ public class FabOverlayService extends Service {
         fab.view.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    // A bar may have come or gone since the button was placed: the drag keeps to the area as it is now
+                    refreshBounds();
                     fab.downRawX = event.getRawX();
                     fab.downRawY = event.getRawY();
                     fab.downWindowX = fab.params.x;
@@ -668,6 +776,11 @@ public class FabOverlayService extends Service {
      */
     public void showFab() {
         setOverlayVisibility(View.VISIBLE);
+        // The buttons come back over the panes: inside the area as it is now (a bar may have come or gone)
+        refreshBounds();
+        for (OverlayFab fab : activeFabs) {
+            placeAgain(fab);
+        }
     }
 
     /**
