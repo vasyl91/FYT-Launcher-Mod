@@ -675,4 +675,6 @@
     <string name="item_menu_app_info">Informații despre aplicație</string>
     <string name="item_menu_widgets">Widgeturi</string>
     <string name="item_menu_notifications">Notificări: %1$d</string>
+    <string name="notifications_clear">Ștergeți</string>
+    <string name="notifications_none">Nicio notificare</string>
 </resources>

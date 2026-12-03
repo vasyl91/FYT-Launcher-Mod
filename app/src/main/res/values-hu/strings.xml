@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Alkalmazásinformáció</string>
     <string name="item_menu_widgets">Modulok</string>
     <string name="item_menu_notifications">Értesítések: %1$d</string>
+    <string name="notifications_clear">Törlés</string>
+    <string name="notifications_none">Nincsenek értesítések</string>
 </resources>

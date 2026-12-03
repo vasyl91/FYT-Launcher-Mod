@@ -677,4 +677,6 @@
     <string name="item_menu_app_info">Podatki o aplikaciji</string>
     <string name="item_menu_widgets">Pripomočki</string>
     <string name="item_menu_notifications">Obvestila: %1$d</string>
+    <string name="notifications_clear">Počisti</string>
+    <string name="notifications_none">Ni obvestil</string>
 </resources>

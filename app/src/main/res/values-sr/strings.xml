@@ -675,4 +675,6 @@
     <string name="item_menu_app_info">Информације о апликацији</string>
     <string name="item_menu_widgets">Виџети</string>
     <string name="item_menu_notifications">Обавештења: %1$d</string>
+    <string name="notifications_clear">Обриши</string>
+    <string name="notifications_none">Нема обавештења</string>
 </resources>

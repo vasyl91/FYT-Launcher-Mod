@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Infurmaziuns davart l\'applicaziun</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificaziuns: %1$d</string>
+    <string name="notifications_clear">Stizzar</string>
+    <string name="notifications_none">Naginas notificaziuns</string>
 </resources>

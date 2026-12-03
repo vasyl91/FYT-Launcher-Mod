@@ -545,9 +545,9 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        // Round 35: the item menu was placed for the old size
+        // Round 35: the item menu and the notifications dialog were placed for the old size
         if (mLauncher != null && (oldw != 0 || oldh != 0)) {
-            mLauncher.closeItemMenu();
+            mLauncher.onHomeSizeChanged();
         }
     }
 

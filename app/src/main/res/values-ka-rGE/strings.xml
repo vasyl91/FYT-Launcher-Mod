@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">აპის ინფორმაცია</string>
     <string name="item_menu_widgets">ვიჯეტები</string>
     <string name="item_menu_notifications">შეტყობინებები: %1$d</string>
+    <string name="notifications_clear">გასუფთავება</string>
+    <string name="notifications_none">შეტყობინებები არ არის</string>
 </resources>

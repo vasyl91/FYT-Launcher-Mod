@@ -534,6 +534,22 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return Boolean.FALSE;
     }
 
+    /**
+     * An app's name as the drawer shows it, or null when the drawer does not have the app: no call to the package
+     * manager, so the main thread reads nothing from the disk (the notifications dialog, round 35).
+     */
+    CharSequence appTitle(String packageName) {
+        if (packageName == null) {
+            return null;
+        }
+        for (AppInfo app : mAllApps) {
+            if (packageName.equals(app.getPackageName()) && app.title != null && app.title.length() > 0) {
+                return app.title;
+            }
+        }
+        return null;
+    }
+
     /** Opens an app's row in the list of widgets (the item menu's Widgets); a layout without that list keeps its pages. */
     void openWidgetsOf(String packageName) {
         WidgetsListView list = widgetsList();

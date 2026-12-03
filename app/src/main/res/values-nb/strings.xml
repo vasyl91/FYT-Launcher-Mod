@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Appinfo</string>
     <string name="item_menu_widgets">Moduler</string>
     <string name="item_menu_notifications">Varsler: %1$d</string>
+    <string name="notifications_clear">Tøm</string>
+    <string name="notifications_none">Ingen varsler</string>
 </resources>

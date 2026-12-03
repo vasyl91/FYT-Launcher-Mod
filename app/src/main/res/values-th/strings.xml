@@ -671,4 +671,6 @@
     <string name="item_menu_app_info">ข้อมูลแอป</string>
     <string name="item_menu_widgets">วิดเจ็ต</string>
     <string name="item_menu_notifications">การแจ้งเตือน: %1$d</string>
+    <string name="notifications_clear">ล้าง</string>
+    <string name="notifications_none">ไม่มีการแจ้งเตือน</string>
 </resources>

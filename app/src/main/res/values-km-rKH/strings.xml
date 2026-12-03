@@ -671,4 +671,6 @@
     <string name="item_menu_app_info">ព័ត៌មានកម្មវិធី</string>
     <string name="item_menu_widgets">ធាតុ​ក្រាហ្វិក</string>
     <string name="item_menu_notifications">ការជូនដំណឹង៖ %1$d</string>
+    <string name="notifications_clear">សម្អាត</string>
+    <string name="notifications_none">គ្មានការជូនដំណឹងទេ</string>
 </resources>

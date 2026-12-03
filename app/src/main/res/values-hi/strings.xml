@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">ऐप की जानकारी</string>
     <string name="item_menu_widgets">विजेट</string>
     <string name="item_menu_notifications">सूचनाएं: %1$d</string>
+    <string name="notifications_clear">साफ़ करें</string>
+    <string name="notifications_none">कोई सूचना नहीं</string>
 </resources>

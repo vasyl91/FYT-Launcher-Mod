@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Πληροφορίες εφαρμογής</string>
     <string name="item_menu_widgets">Γραφικά στοιχεία</string>
     <string name="item_menu_notifications">Ειδοποιήσεις: %1$d</string>
+    <string name="notifications_clear">Διαγραφή</string>
+    <string name="notifications_none">Δεν υπάρχουν ειδοποιήσεις</string>
 </resources>

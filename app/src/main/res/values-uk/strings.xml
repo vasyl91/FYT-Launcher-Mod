@@ -677,4 +677,6 @@
     <string name="item_menu_app_info">Про додаток</string>
     <string name="item_menu_widgets">Віджети</string>
     <string name="item_menu_notifications">Сповіщення: %1$d</string>
+    <string name="notifications_clear">Очистити</string>
+    <string name="notifications_none">Немає сповіщень</string>
 </resources>

@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Sovelluksen tiedot</string>
     <string name="item_menu_widgets">Widgetit</string>
     <string name="item_menu_notifications">Ilmoitukset: %1$d</string>
+    <string name="notifications_clear">Tyhjennä</string>
+    <string name="notifications_none">Ei ilmoituksia</string>
 </resources>

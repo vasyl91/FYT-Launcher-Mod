@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">App-Info</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Benachrichtigungen: %1$d</string>
+    <string name="notifications_clear">Löschen</string>
+    <string name="notifications_none">Keine Benachrichtigungen</string>
 </resources>

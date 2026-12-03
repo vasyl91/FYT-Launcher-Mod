@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">የመተግበሪያ መረጃ</string>
     <string name="item_menu_widgets">ፍርግሞች</string>
     <string name="item_menu_notifications">ማሳወቂያዎች፦ %1$d</string>
+    <string name="notifications_clear">አጽዳ</string>
+    <string name="notifications_none">ምንም ማሳወቂያዎች የሉም</string>
 </resources>

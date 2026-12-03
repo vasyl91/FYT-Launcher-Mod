@@ -107,4 +107,6 @@
     <string name="item_menu_app_info">Info sur l\'application</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notifications : %1$d</string>
+    <string name="notifications_clear">Effacer</string>
+    <string name="notifications_none">Aucune notification</string>
 </resources>

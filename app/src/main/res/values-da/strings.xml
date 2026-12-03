@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Appinfo</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notifikationer: %1$d</string>
+    <string name="notifications_clear">Ryd</string>
+    <string name="notifications_none">Ingen notifikationer</string>
 </resources>

@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Impormasyon ng app</string>
     <string name="item_menu_widgets">Mga Widget</string>
     <string name="item_menu_notifications">Mga notification: %1$d</string>
+    <string name="notifications_clear">I-clear</string>
+    <string name="notifications_none">Walang notification</string>
 </resources>

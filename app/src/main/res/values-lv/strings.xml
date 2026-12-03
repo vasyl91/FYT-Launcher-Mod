@@ -675,4 +675,6 @@
     <string name="item_menu_app_info">Lietotnes informācija</string>
     <string name="item_menu_widgets">Logrīki</string>
     <string name="item_menu_notifications">Paziņojumi: %1$d</string>
+    <string name="notifications_clear">Notīrīt</string>
+    <string name="notifications_none">Nav paziņojumu</string>
 </resources>

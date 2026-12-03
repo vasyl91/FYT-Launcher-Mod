@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Аппын мэдээлэл</string>
     <string name="item_menu_widgets">Виджет</string>
     <string name="item_menu_notifications">Мэдэгдэл: %1$d</string>
+    <string name="notifications_clear">Цэвэрлэх</string>
+    <string name="notifications_none">Мэдэгдэл алга</string>
 </resources>

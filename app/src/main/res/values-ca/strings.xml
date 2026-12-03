@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Informació de l\'aplicació</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificacions: %1$d</string>
+    <string name="notifications_clear">Esborra</string>
+    <string name="notifications_none">No hi ha notificacions</string>
 </resources>

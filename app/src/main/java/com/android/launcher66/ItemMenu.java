@@ -475,8 +475,13 @@ final class ItemMenu {
         }
     }
 
-    /** A tap on a notification of the menu: the menu goes (the dialog with all of them comes with NotificationsDialog). */
+    /** A tap on a notification of the menu: the menu goes, and the dialog with all of the app's notifications comes. */
     private void onNotification(String key) {
+        String pkg = mPackage;
+        CharSequence title = mItem != null ? mItem.title : null;
         close();
+        if (pkg != null) {
+            mLauncher.showNotificationsOf(pkg, title);
+        }
     }
 }

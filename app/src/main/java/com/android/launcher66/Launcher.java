@@ -337,6 +337,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     DragLayer mDragLayer;
     /** Round 35: the menu of a long-pressed item; made at the first long press. */
     private ItemMenu mItemMenu;
+    /** Round 35: the dialog with all of an app's notifications, while it is open. */
+    private NotificationsDialog mNotificationsDialog;
     private ImageView mDynamicTrailView;
     private Bitmap mFolderIconBitmap;
     private Canvas mFolderIconCanvas;
@@ -3237,6 +3239,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        closeNotificationsDialog();
         super.onStop();
         Log.d(TAG, "---->>> onStop");
         if (mWorkspace != null) {
@@ -3301,6 +3304,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        closeNotificationsDialog();
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(mWidgetStyleListener);
         }
@@ -6200,6 +6204,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        closeNotificationsDialog();
         long startTime = 0;
         if (DEBUG_RESUME_TIME) {
             startTime = System.currentTimeMillis();
@@ -7771,6 +7776,42 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         showAllApps(true, AppsCustomizePagedView.ContentType.Widgets, true);
         if (mAppsCustomizeContent != null && mState == State.APPS_CUSTOMIZE) {
             mAppsCustomizeContent.openWidgetsOf(packageName);
+        }
+    }
+
+    /**
+     * A notification of the item menu was tapped: the dialog with all of the app's notifications, under the app's name
+     * (the drawer's, else the item's, else the package's).
+     */
+    void showNotificationsOf(String packageName, CharSequence itemTitle) {
+        closeNotificationsDialog();
+        CharSequence title = mAppsCustomizeContent != null ? mAppsCustomizeContent.appTitle(packageName) : null;
+        if (title == null) {
+            title = itemTitle != null && itemTitle.length() > 0 ? itemTitle : packageName;
+        }
+        NotificationsDialog dialog = new NotificationsDialog(this, packageName);
+        if (dialog.show(title)) {
+            mNotificationsDialog = dialog;
+        }
+    }
+
+    void closeNotificationsDialog() {
+        NotificationsDialog dialog = mNotificationsDialog;
+        mNotificationsDialog = null;
+        if (dialog != null) {
+            dialog.close();
+        }
+    }
+
+    /** The launcher's window has a new size: the menu goes, the dialog is placed again. */
+    void onHomeSizeChanged() {
+        closeItemMenu();
+        if (mNotificationsDialog != null) {
+            if (mNotificationsDialog.isShowing()) {
+                mNotificationsDialog.relayout();
+            } else {
+                mNotificationsDialog = null;
+            }
         }
     }
 

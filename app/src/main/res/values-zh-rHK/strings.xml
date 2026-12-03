@@ -110,4 +110,6 @@
     <string name="item_menu_app_info">應用程式資料</string>
     <string name="item_menu_widgets">小工具</string>
     <string name="item_menu_notifications">通知：%1$d</string>
+    <string name="notifications_clear">清除</string>
+    <string name="notifications_none">沒有通知</string>
 </resources>

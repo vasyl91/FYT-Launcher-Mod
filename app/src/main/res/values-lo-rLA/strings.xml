@@ -671,4 +671,6 @@
     <string name="item_menu_app_info">ຂໍ້ມູນແອັບ</string>
     <string name="item_menu_widgets">ວິດເຈັດ</string>
     <string name="item_menu_notifications">ການແຈ້ງເຕືອນ: %1$d</string>
+    <string name="notifications_clear">ລຶບລ້າງ</string>
+    <string name="notifications_none">ບໍ່ມີການແຈ້ງເຕືອນ</string>
 </resources>

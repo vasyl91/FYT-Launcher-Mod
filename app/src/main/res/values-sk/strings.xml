@@ -677,4 +677,6 @@
     <string name="item_menu_app_info">Informácie o aplikácii</string>
     <string name="item_menu_widgets">Miniaplikácie</string>
     <string name="item_menu_notifications">Upozornenia: %1$d</string>
+    <string name="notifications_clear">Vymazať</string>
+    <string name="notifications_none">Žiadne upozornenia</string>
 </resources>

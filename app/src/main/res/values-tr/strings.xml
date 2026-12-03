@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Uygulama bilgileri</string>
     <string name="item_menu_widgets">Widget\'lar</string>
     <string name="item_menu_notifications">Bildirimler: %1$d</string>
+    <string name="notifications_clear">Temizle</string>
+    <string name="notifications_none">Bildirim yok</string>
 </resources>

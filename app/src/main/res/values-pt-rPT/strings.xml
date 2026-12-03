@@ -213,4 +213,6 @@
     <string name="item_menu_app_info">Informações da app</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificações: %1$d</string>
+    <string name="notifications_clear">Limpar</string>
+    <string name="notifications_none">Sem notificações</string>
 </resources>

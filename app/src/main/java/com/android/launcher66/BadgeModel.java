@@ -122,6 +122,20 @@ final class BadgeModel {
         mWorker.execute(() -> publish(AppNotifications.EMPTY));
     }
 
+    /** Work with the notification listener service, done on the model's thread (no binder call on the main thread). */
+    interface ServiceTask {
+        /** @param service the connected service, or null when there is none (access revoked, not connected yet) */
+        void run(NotificationListenerService service);
+    }
+
+    /**
+     * Runs a task of the notifications dialog (round 35: cancel, open) on the model's thread with the service as it is
+     * then, after any reading already queued. Any thread.
+     */
+    void withService(ServiceTask task) {
+        mWorker.execute(() -> task.run(mService == null ? null : mService.get()));
+    }
+
     /** The colour of the numbers on the icons of the home screen, the folders and the bars (D1: the icon text colour). */
     static int iconTextColor(Context context) {
         return IconTextColor.workspace(PreferenceManager.getDefaultSharedPreferences(context), context);

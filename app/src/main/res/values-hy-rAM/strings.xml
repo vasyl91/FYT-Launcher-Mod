@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Հավելվածի մասին</string>
     <string name="item_menu_widgets">Վիջեթներ</string>
     <string name="item_menu_notifications">Ծանուցումներ՝ %1$d</string>
+    <string name="notifications_clear">Մաքրել</string>
+    <string name="notifications_none">Ծանուցումներ չկան</string>
 </resources>

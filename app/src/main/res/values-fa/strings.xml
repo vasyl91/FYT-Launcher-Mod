@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">اطلاعات برنامه</string>
     <string name="item_menu_widgets">ابزارک‌ها</string>
     <string name="item_menu_notifications">اعلان‌ها: %1$d</string>
+    <string name="notifications_clear">پاک کردن</string>
+    <string name="notifications_none">اعلانی وجود ندارد</string>
 </resources>

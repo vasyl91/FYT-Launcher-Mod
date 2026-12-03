@@ -677,4 +677,6 @@
     <string name="item_menu_app_info">О приложении</string>
     <string name="item_menu_widgets">Виджеты</string>
     <string name="item_menu_notifications">Уведомления: %1$d</string>
+    <string name="notifications_clear">Очистить</string>
+    <string name="notifications_none">Нет уведомлений</string>
 </resources>

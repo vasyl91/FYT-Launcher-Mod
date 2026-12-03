@@ -671,4 +671,6 @@
     <string name="item_menu_app_info">アプリ情報</string>
     <string name="item_menu_widgets">ウィジェット</string>
     <string name="item_menu_notifications">通知: %1$d</string>
+    <string name="notifications_clear">消去</string>
+    <string name="notifications_none">通知はありません</string>
 </resources>

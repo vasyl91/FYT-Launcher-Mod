@@ -671,4 +671,6 @@
     <string name="item_menu_app_info">앱 정보</string>
     <string name="item_menu_widgets">위젯</string>
     <string name="item_menu_notifications">알림: %1$d</string>
+    <string name="notifications_clear">지우기</string>
+    <string name="notifications_none">알림 없음</string>
 </resources>

@@ -673,4 +673,6 @@
     <string name="item_menu_app_info">Maelezo ya programu</string>
     <string name="item_menu_widgets">Wijeti</string>
     <string name="item_menu_notifications">Arifa: %1$d</string>
+    <string name="notifications_clear">Futa</string>
+    <string name="notifications_none">Hakuna arifa</string>
 </resources>
