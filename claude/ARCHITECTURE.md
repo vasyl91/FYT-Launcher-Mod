@@ -324,7 +324,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - "Display horizontal bar" (round 29, `display_horizontal_bar`, a creator setting): off, `HorizontalBarPlacement`
     gives no bar and no reserved cell on any page, `Workspace.createUserPage` takes the layout without the widget bar
     and hides the bar's views, and `DrawerAccess` makes the swipe up the way to the drawer;
-    `SettingsFragmentSecond.updateHorizontalBarRows` hides the bar's rows. Since 2026-12-01 (D-113) the widget bar is the
+    `SettingsFragmentSecond.updateHorizontalBarRows` hides the bar's rows; with the bar, `updateWidgetBarRows` shows
+    the music widget's options only with the music widget and "Fit the apps to their icons" only with the apps list
+    (`S/WidgetBarRows`, pure, tested; round 33). Since 2026-12-01 (D-113) the widget bar is the
     user layout's bar (no `widget_bar` key) and every element has the width the user gave it with the sliders of
     `BarOrderFragment` (`L/BarShares`, `WidgetBarLayout.storedWidth`; nothing is shared out for a hidden element, a hidden
     drawer button stays at no width). Since round 32 the widths always fit the bar (`BarShares.fit`: the last elements

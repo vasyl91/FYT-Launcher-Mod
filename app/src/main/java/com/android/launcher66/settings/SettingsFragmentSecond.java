@@ -1626,10 +1626,32 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         }
     }
 
+    /**
+     * The widget bar's rows for what the bar shows (WidgetBarRows): the music widget's options only with the music
+     * widget, "Buttons in one line" with the buttons beside the title too, "Fit the apps to their icons" only with the
+     * apps list. Without the bar nothing is done here: updateHorizontalBarRows hides them all, keeps what they were, and
+     * calls this again when the bar comes back. The order screen, where the music and the apps are turned off, is left
+     * through a new copy of this screen, which asks again.
+     */
     private void updateWidgetBarRows() {
+        if (sharedPrefs == null || !sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)) {
+            return;
+        }
+        boolean music = !sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
+        boolean apps = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
+                sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
         boolean beside = sharedPrefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, false);
+        for (Preference row : new Preference[] {widgetBarNoCoverPreference, widgetBarButtonsBesidePreference,
+                widgetBarLineModePreference}) {
+            if (row != null) {
+                row.setVisible(WidgetBarRows.musicRow(music));
+            }
+        }
         if (widgetBarButtonsOneLinePreference != null) {
-            widgetBarButtonsOneLinePreference.setVisible(beside);
+            widgetBarButtonsOneLinePreference.setVisible(WidgetBarRows.oneLineRow(music, beside));
+        }
+        if (widgetBarFitAppsPreference != null) {
+            widgetBarFitAppsPreference.setVisible(WidgetBarRows.fitRow(apps));
         }
     }
 
