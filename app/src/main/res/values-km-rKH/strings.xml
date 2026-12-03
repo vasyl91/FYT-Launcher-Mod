@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">ទីតាំងរបារផ្ទាំង</string>
     <string name="drawer_tab_bar_top">ខាងលើ</string>
     <string name="drawer_tab_bar_bottom">ខាងក្រោម</string>
+    <string name="drawer_open_on_main">បើកផ្ទាំងមេជានិច្ច</string>
+    <string name="drawer_open_on_main_on">ថតបើកនៅលើ %1$s</string>
+    <string name="drawer_open_on_main_off">ថតបើកនៅលើផ្ទាំងទីមួយនៃបញ្ជី</string>
     <string name="display_horizontal_bar">បង្ហាញរបារផ្ដេក</string>
     <string name="display_vertical_bar">បង្ហាញរបារបញ្ឈរ</string>
     <string name="folder_follow_grid_on">ថតរៀបរូបតំណាងតាមជួរដេក និងជួរឈរនៃអេក្រង់ដើម</string>

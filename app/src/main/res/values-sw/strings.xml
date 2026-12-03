@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Mahali pa upau wa vichupo</string>
     <string name="drawer_tab_bar_top">Juu</string>
     <string name="drawer_tab_bar_bottom">Chini</string>
+    <string name="drawer_open_on_main">Fungua kichupo kikuu kila wakati</string>
+    <string name="drawer_open_on_main_on">Droo inafunguka kwenye %1$s</string>
+    <string name="drawer_open_on_main_off">Droo inafunguka kwenye kichupo cha kwanza cha orodha</string>
     <string name="display_horizontal_bar">Onyesha upau mlalo</string>
     <string name="display_vertical_bar">Onyesha upau wima</string>
     <string name="folder_follow_grid_on">Folda hupanga aikoni katika safu mlalo na safu wima za skrini ya kwanza</string>

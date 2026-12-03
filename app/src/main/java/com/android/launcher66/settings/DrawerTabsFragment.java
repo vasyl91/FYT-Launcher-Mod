@@ -15,6 +15,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -37,14 +38,16 @@ import java.util.List;
  * The tab creator of the app drawer (F5), opened from "App drawer": "Tabs".
  *
  * <p>One list with two categories. "Tabs" holds the tabs, each on a row, and a "+" button at the right of its title (it
- * adds a tab, {@link DrawerTabDialogs#showAdd}). The main tab is first: a star on the tile where the others have their
- * three bars, it cannot be dragged or deleted. The others are dragged by their handle (up and down, nothing moves before
- * the main tab: {@link DrawerTabs#move}), deleted with the bin after a question, and edited with the gear at the right
- * end of the row ({@link DrawerTabDialogs#showEdit}). The handles, the names and the gears are in the same columns on
+ * adds a tab, {@link DrawerTabDialogs#showAdd}). The main tab has a star on the tile where the others have their three
+ * bars and cannot be deleted. Every tab, the main one too (round 32), is dragged by its handle (up and down,
+ * {@link DrawerTabs#move}); the others are deleted with the bin after a question, and every tab is edited with the gear
+ * at the right end of the row ({@link DrawerTabDialogs#showEdit}). The handles, the names and the gears are in the same columns on
  * every row, and the margins are those of the settings (16 dp). A name that does not fit runs as a marquee.
  *
  * <p>"Miscellaneous" holds "Apps in several tabs" (a tap steps through the three rules; under the chosen one a line for
- * each tab that keeps its apps in the main tab, where the flag applies) and "Tab bar placement" (top or bottom). Every
+ * each tab that keeps its apps in the main tab, where the flag applies), "Tab bar placement" (top or bottom) and "Always
+ * open the main tab" (a switch, off by default: the drawer opens on the first tab of the list, DrawerTabs.openingTab).
+ * Every
  * change is stored at once ({@link DrawerTabsStore}). Back goes to "App drawer" in the creator.
  */
 public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Host {
@@ -54,6 +57,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
     private static final int TYPE_HEADER_MISC = 2;
     private static final int TYPE_REPEAT = 3;
     private static final int TYPE_POSITION = 4;
+    private static final int TYPE_OPEN_ON_MAIN = 5;
 
     private SharedPreferences prefs;
     private DrawerTabs model;
@@ -232,6 +236,11 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
         return model.nameOf(id, getString(R.string.drawer_tab_main), getString(R.string.drawer_tab_default));
     }
 
+    /** "Always open the main tab" (Keys.DRAWER_OPEN_ON_MAIN): off, the drawer opens on the first tab of the list. */
+    private boolean opensOnMain() {
+        return CreatorPrefs.of(prefs).getBoolean(Keys.DRAWER_OPEN_ON_MAIN, false);
+    }
+
     private boolean barAtTop() {
         return !"bottom".equals(CreatorPrefs.of(prefs).getString(Keys.DRAWER_TAB_BAR_POSITION, "top"));
     }
@@ -280,7 +289,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
             notifyDataSetChanged();
         }
 
-        // position 0: the category "Tabs"; then the tabs; then "Miscellaneous", the rule, the placement
+        // position 0: the category "Tabs"; then the tabs; then "Miscellaneous", the rule, the placement, the main tab
         @Override
         public int getItemViewType(int position) {
             if (position == 0) {
@@ -294,7 +303,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
 
         @Override
         public int getItemCount() {
-            return tabs.size() + 4;
+            return tabs.size() + 5;
         }
 
         @NonNull
@@ -307,6 +316,8 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
                     return new HeaderHolder(inflater.inflate(R.layout.item_drawer_tabs_header, parent, false));
                 case TYPE_TAB:
                     return new TabHolder(inflater.inflate(R.layout.item_drawer_tab, parent, false));
+                case TYPE_OPEN_ON_MAIN:
+                    return new SwitchHolder(inflater.inflate(R.layout.item_drawer_tabs_switch, parent, false));
                 default:
                     return new SettingHolder(inflater.inflate(R.layout.item_drawer_tabs_setting, parent, false));
             }
@@ -325,6 +336,17 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
                 header.add.setOnClickListener(v -> openAdd());
             } else if (holder instanceof TabHolder) {
                 bindTab((TabHolder) holder, tabs.get(position - 1));
+            } else if (holder instanceof SwitchHolder) {
+                SwitchHolder row = (SwitchHolder) holder;
+                boolean onMain = opensOnMain();
+                row.title.setText(R.string.drawer_open_on_main);
+                row.summary.setText(onMain ? getString(R.string.drawer_open_on_main_on, tabName(DrawerTabs.MAIN))
+                        : getString(R.string.drawer_open_on_main_off));
+                row.toggle.setChecked(onMain);
+                row.itemView.setOnClickListener(v -> {
+                    prefs.edit().putBoolean(Keys.DRAWER_OPEN_ON_MAIN, !opensOnMain()).apply();
+                    rebuild();
+                });
             } else {
                 SettingHolder row = (SettingHolder) holder;
                 if (type == TYPE_REPEAT) {
@@ -407,6 +429,19 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
             super(item);
             title = item.findViewById(R.id.setting_title);
             summary = item.findViewById(R.id.setting_summary);
+        }
+    }
+
+    private static final class SwitchHolder extends RecyclerView.ViewHolder {
+        final TextView title;
+        final TextView summary;
+        final SwitchCompat toggle;
+
+        SwitchHolder(View item) {
+            super(item);
+            title = item.findViewById(R.id.setting_title);
+            summary = item.findViewById(R.id.setting_summary);
+            toggle = item.findViewById(R.id.setting_switch);
         }
     }
 

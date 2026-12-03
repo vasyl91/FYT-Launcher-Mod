@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Cilņu joslas novietojums</string>
     <string name="drawer_tab_bar_top">Augšā</string>
     <string name="drawer_tab_bar_bottom">Apakšā</string>
+    <string name="drawer_open_on_main">Vienmēr atvērt galveno cilni</string>
+    <string name="drawer_open_on_main_on">Atvilktne atveras cilnē %1$s</string>
+    <string name="drawer_open_on_main_off">Atvilktne atveras saraksta pirmajā cilnē</string>
     <string name="display_horizontal_bar">Rādīt horizontālo joslu</string>
     <string name="display_vertical_bar">Rādīt vertikālo joslu</string>
     <string name="folder_follow_grid_on">Mapes izkārto ikonas sākuma ekrāna rindās un kolonnās</string>

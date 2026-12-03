@@ -655,6 +655,9 @@
     <string name="drawer_tab_bar_position">Розташування панелі вкладок</string>
     <string name="drawer_tab_bar_top">Угорі</string>
     <string name="drawer_tab_bar_bottom">Унизу</string>
+    <string name="drawer_open_on_main">Завжди відкривати головну вкладку</string>
+    <string name="drawer_open_on_main_on">Шухляда відкривається на вкладці %1$s</string>
+    <string name="drawer_open_on_main_off">Шухляда відкривається на першій вкладці списку</string>
     <string name="display_horizontal_bar">Показувати горизонтальну панель</string>
     <string name="display_vertical_bar">Показувати вертикальну панель</string>
     <string name="folder_follow_grid_on">Папки розташовують значки за рядками й стовпцями головного екрана</string>

@@ -91,4 +91,7 @@
     <string name="bar_order_reset_title">Pulihkan tetapan lalai?</string>
     <string name="bar_order_reset_message">Susunan dan lebar elemen bar dalam orientasi ini, serta elemen tersembunyi, akan dikembalikan kepada tetapan lalai. Tindakan ini tidak boleh dibuat asal.</string>
     <string name="bar_order_reset_confirm">Pulihkan</string>
+    <string name="drawer_open_on_main">Sentiasa buka tab utama</string>
+    <string name="drawer_open_on_main_on">Laci dibuka pada %1$s</string>
+    <string name="drawer_open_on_main_off">Laci dibuka pada tab pertama senarai</string>
 </resources>

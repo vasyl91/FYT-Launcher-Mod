@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Placering af fanelinjen</string>
     <string name="drawer_tab_bar_top">Øverst</string>
     <string name="drawer_tab_bar_bottom">Nederst</string>
+    <string name="drawer_open_on_main">Åbn altid hovedfanen</string>
+    <string name="drawer_open_on_main_on">Skuffen åbner på %1$s</string>
+    <string name="drawer_open_on_main_off">Skuffen åbner på den første fane på listen</string>
     <string name="display_horizontal_bar">Vis vandret bjælke</string>
     <string name="display_vertical_bar">Vis lodret bjælke</string>
     <string name="folder_follow_grid_on">Mapper placerer ikoner i startskærmens rækker og kolonner</string>

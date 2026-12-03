@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">Vị trí thanh tab</string>
     <string name="drawer_tab_bar_top">Trên cùng</string>
     <string name="drawer_tab_bar_bottom">Dưới cùng</string>
+    <string name="drawer_open_on_main">Luôn mở thẻ chính</string>
+    <string name="drawer_open_on_main_on">Ngăn kéo mở ở %1$s</string>
+    <string name="drawer_open_on_main_off">Ngăn kéo mở ở thẻ đầu tiên của danh sách</string>
     <string name="display_horizontal_bar">Hiện thanh ngang</string>
     <string name="display_vertical_bar">Hiện thanh dọc</string>
     <string name="folder_follow_grid_on">Thư mục sắp xếp biểu tượng theo hàng và cột của màn hình chính</string>

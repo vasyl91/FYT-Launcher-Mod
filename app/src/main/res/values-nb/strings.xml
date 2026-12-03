@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Plassering av fanelinjen</string>
     <string name="drawer_tab_bar_top">Øverst</string>
     <string name="drawer_tab_bar_bottom">Nederst</string>
+    <string name="drawer_open_on_main">Åpne alltid hovedfanen</string>
+    <string name="drawer_open_on_main_on">Skuffen åpnes på %1$s</string>
+    <string name="drawer_open_on_main_off">Skuffen åpnes på den første fanen i listen</string>
     <string name="display_horizontal_bar">Vis horisontalt felt</string>
     <string name="display_vertical_bar">Vis vertikalt felt</string>
     <string name="folder_follow_grid_on">Mapper ordner ikoner i startskjermens rader og kolonner</string>

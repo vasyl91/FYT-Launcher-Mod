@@ -84,8 +84,8 @@ public class DrawerTabsFragmentTest {
 
     @Test
     public void theMainTabIsAloneAtFirstWithAStarAndNoBin() {
-        // the category, the main tab, "Miscellaneous", the rule and the placement
-        assertEquals(5, list.getAdapter().getItemCount());
+        // the category, the main tab, "Miscellaneous", the rule, the placement and "Always open the main tab"
+        assertEquals(6, list.getAdapter().getItemCount());
         View main = row(1);
         assertEquals("Apps", ((TextView) main.findViewById(R.id.tab_name)).getText().toString());
         assertEquals(View.VISIBLE, main.findViewById(R.id.tab_handle_star).getVisibility());
@@ -100,7 +100,7 @@ public class DrawerTabsFragmentTest {
         addTab("   ");
         assertEquals(1, stored().count());
         addTab("Tools");
-        assertEquals(6, list.getAdapter().getItemCount());
+        assertEquals(7, list.getAdapter().getItemCount());
         assertEquals(2, stored().count());
         int id = stored().ids().get(1);
         assertEquals("Tools", stored().nameOf(id, "Apps", "Tab%1$d"));
@@ -289,5 +289,29 @@ public class DrawerTabsFragmentTest {
         assertEquals("Bottom", ((TextView) row(4).findViewById(R.id.setting_summary)).getText().toString());
         row(4).performClick();
         assertEquals("top", prefs.getString(Keys.DRAWER_TAB_BAR_POSITION, "top"));
+    }
+
+    /**
+     * "Always open the main tab" (the owner, 2026-12-03), under "Tab bar placement": off at first, the drawer opening on
+     * the first tab of the list; a tap turns it on and stores it, a second tap off.
+     */
+    @Test
+    public void theSwitchUnderThePlacementOpensTheDrawerOnTheMainTab() {
+        assertEquals("Tab bar placement",
+                ((TextView) row(4).findViewById(R.id.setting_title)).getText().toString());
+        View open = row(5);
+        assertEquals("Always open the main tab",
+                ((TextView) open.findViewById(R.id.setting_title)).getText().toString());
+        assertEquals("The drawer opens on the first tab of the list",
+                ((TextView) open.findViewById(R.id.setting_summary)).getText().toString());
+        assertFalse(((android.widget.CompoundButton) open.findViewById(R.id.setting_switch)).isChecked());
+        open.performClick();
+        assertTrue(prefs.getBoolean(Keys.DRAWER_OPEN_ON_MAIN, false));
+        View on = row(5);
+        assertTrue(((android.widget.CompoundButton) on.findViewById(R.id.setting_switch)).isChecked());
+        assertEquals("The drawer opens on Apps",
+                ((TextView) on.findViewById(R.id.setting_summary)).getText().toString());
+        on.performClick();
+        assertFalse(prefs.getBoolean(Keys.DRAWER_OPEN_ON_MAIN, true));
     }
 }

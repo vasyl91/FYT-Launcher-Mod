@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Posição da barra de separadores</string>
     <string name="drawer_tab_bar_top">Em cima</string>
     <string name="drawer_tab_bar_bottom">Em baixo</string>
+    <string name="drawer_open_on_main">Abrir sempre a guia principal</string>
+    <string name="drawer_open_on_main_on">A gaveta abre em %1$s</string>
+    <string name="drawer_open_on_main_off">A gaveta abre na primeira guia da lista</string>
     <string name="display_horizontal_bar">Mostrar barra horizontal</string>
     <string name="display_vertical_bar">Mostrar barra vertical</string>
     <string name="folder_follow_grid_on">As pastas organizam os ícones nas linhas e colunas do ecrã principal</string>

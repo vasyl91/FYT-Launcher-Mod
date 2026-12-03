@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">标签栏位置</string>
     <string name="drawer_tab_bar_top">顶部</string>
     <string name="drawer_tab_bar_bottom">底部</string>
+    <string name="drawer_open_on_main">始终打开主标签页</string>
+    <string name="drawer_open_on_main_on">抽屉打开时显示%1$s</string>
+    <string name="drawer_open_on_main_off">抽屉打开时显示列表中的第一个标签页</string>
     <string name="display_horizontal_bar">显示横栏</string>
     <string name="display_vertical_bar">显示纵栏</string>
     <string name="folder_follow_grid_on">文件夹按主屏幕的行和列排列图标</string>

@@ -101,4 +101,7 @@
     <string name="bar_order_reset_title">還原預設值？</string>
     <string name="bar_order_reset_message">此螢幕方向下工具列元素的次序和寬度，以及隱藏的元素，都會還原為預設值。此操作無法復原。</string>
     <string name="bar_order_reset_confirm">還原</string>
+    <string name="drawer_open_on_main">總是開啟主分頁</string>
+    <string name="drawer_open_on_main_on">抽屜開啟時顯示%1$s</string>
+    <string name="drawer_open_on_main_off">抽屜開啟時顯示清單中的第一個分頁</string>
 </resources>

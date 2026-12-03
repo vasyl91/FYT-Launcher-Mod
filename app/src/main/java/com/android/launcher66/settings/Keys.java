@@ -89,6 +89,11 @@ public final class Keys {
     /** Where the drawer's strip of tabs is: "top" (the default) or "bottom" (the tab creator, DrawerTabsFragment). */
     public static final String DRAWER_TAB_BAR_POSITION = "drawer_tab_bar_position";
     /**
+     * "Always open the main tab" (the tab creator, DrawerTabsFragment; off by default): the drawer opens on the main tab
+     * each time; off, on the first tab of the list (DrawerTabs.openingTab, the owner, 2026-12-03).
+     */
+    public static final String DRAWER_OPEN_ON_MAIN = "drawer_open_on_main";
+    /**
      * "Notification badges" (BadgeModel, BadgeStyle): the settings of the number of notifications on an icon. They are
      * the launcher's own, not the creator's (CreatorKeys has none of them): they work with the stock layout too.
      */

@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Položaj trake s karticama</string>
     <string name="drawer_tab_bar_top">Gore</string>
     <string name="drawer_tab_bar_bottom">Dolje</string>
+    <string name="drawer_open_on_main">Uvijek otvori glavnu karticu</string>
+    <string name="drawer_open_on_main_on">Ladica se otvara na kartici %1$s</string>
+    <string name="drawer_open_on_main_off">Ladica se otvara na prvoj kartici popisa</string>
     <string name="display_horizontal_bar">Prikaži vodoravnu traku</string>
     <string name="display_vertical_bar">Prikaži okomitu traku</string>
     <string name="folder_follow_grid_on">Mape raspoređuju ikone u redcima i stupcima početnog zaslona</string>

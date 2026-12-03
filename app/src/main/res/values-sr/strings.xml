@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Положај траке картица</string>
     <string name="drawer_tab_bar_top">Горе</string>
     <string name="drawer_tab_bar_bottom">Доле</string>
+    <string name="drawer_open_on_main">Увек отвори главну картицу</string>
+    <string name="drawer_open_on_main_on">Фиока се отвара на картици %1$s</string>
+    <string name="drawer_open_on_main_off">Фиока се отвара на првој картици листе</string>
     <string name="display_horizontal_bar">Прикажи хоризонталну траку</string>
     <string name="display_vertical_bar">Прикажи вертикалну траку</string>
     <string name="folder_follow_grid_on">Фасцикле распоређују иконе у редове и колоне почетног екрана</string>

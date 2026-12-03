@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">分頁列位置</string>
     <string name="drawer_tab_bar_top">頂部</string>
     <string name="drawer_tab_bar_bottom">底部</string>
+    <string name="drawer_open_on_main">一律開啟主分頁</string>
+    <string name="drawer_open_on_main_on">抽屜開啟時顯示%1$s</string>
+    <string name="drawer_open_on_main_off">抽屜開啟時顯示清單中的第一個分頁</string>
     <string name="display_horizontal_bar">顯示橫欄</string>
     <string name="display_vertical_bar">顯示縱欄</string>
     <string name="folder_follow_grid_on">資料夾依主畫面的列與欄排列圖示</string>

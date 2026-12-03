@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Position der Tab-Leiste</string>
     <string name="drawer_tab_bar_top">Oben</string>
     <string name="drawer_tab_bar_bottom">Unten</string>
+    <string name="drawer_open_on_main">Immer den Haupttab öffnen</string>
+    <string name="drawer_open_on_main_on">Die App-Übersicht öffnet sich auf %1$s</string>
+    <string name="drawer_open_on_main_off">Die App-Übersicht öffnet sich auf dem ersten Tab der Liste</string>
     <string name="display_horizontal_bar">Horizontale Leiste anzeigen</string>
     <string name="display_vertical_bar">Vertikale Leiste anzeigen</string>
     <string name="folder_follow_grid_on">Ordner ordnen Symbole in den Zeilen und Spalten des Startbildschirms an</string>

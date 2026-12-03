@@ -663,6 +663,9 @@
     <string name="drawer_tab_bar_position">Tab bar placement</string>
     <string name="drawer_tab_bar_top">Top</string>
     <string name="drawer_tab_bar_bottom">Bottom</string>
+    <string name="drawer_open_on_main">Always open the main tab</string>
+    <string name="drawer_open_on_main_on">The drawer opens on %1$s</string>
+    <string name="drawer_open_on_main_off">The drawer opens on the first tab of the list</string>
     <string name="display_horizontal_bar">Display horizontal bar</string>
     <string name="display_vertical_bar">Display vertical bar</string>
     <string name="folder_follow_grid_on">Folders arrange icons in the home screen\'s rows and columns</string>

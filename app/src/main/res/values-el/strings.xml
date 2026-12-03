@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Θέση γραμμής καρτελών</string>
     <string name="drawer_tab_bar_top">Επάνω</string>
     <string name="drawer_tab_bar_bottom">Κάτω</string>
+    <string name="drawer_open_on_main">Πάντα άνοιγμα της κύριας καρτέλας</string>
+    <string name="drawer_open_on_main_on">Το συρτάρι ανοίγει στην καρτέλα %1$s</string>
+    <string name="drawer_open_on_main_off">Το συρτάρι ανοίγει στην πρώτη καρτέλα της λίστας</string>
     <string name="display_horizontal_bar">Εμφάνιση οριζόντιας γραμμής</string>
     <string name="display_vertical_bar">Εμφάνιση κάθετης γραμμής</string>
     <string name="folder_follow_grid_on">Οι φάκελοι τακτοποιούν τα εικονίδια στις γραμμές και στήλες της αρχικής οθόνης</string>

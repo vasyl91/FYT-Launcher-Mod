@@ -306,4 +306,15 @@ class DrawerTabsTest {
         // a tab with the main tab's id or the id of another is left out
         assertEquals(2, DrawerTabs.parse("v1\tall\t3\t\ntab\t0\t0\tx\ntab\t2\t0\tA\ntab\t2\t0\tB\n").count());
     }
+
+    @Test
+    void theDrawerOpensOnTheFirstTabOrOnTheMainOneWhenChosen() {
+        assertEquals(DrawerTabs.MAIN, DrawerTabs.openingTab(Arrays.asList(DrawerTabs.MAIN, 3, 5), false),
+                "the main tab first: the main tab");
+        assertEquals(3, DrawerTabs.openingTab(Arrays.asList(3, DrawerTabs.MAIN, 5), false), "moved: the first of the list");
+        assertEquals(DrawerTabs.MAIN, DrawerTabs.openingTab(Arrays.asList(3, DrawerTabs.MAIN, 5), true),
+                "\"Always open the main tab\"");
+        assertEquals(DrawerTabs.MAIN, DrawerTabs.openingTab(Collections.<Integer>emptyList(), false));
+        assertEquals(DrawerTabs.MAIN, DrawerTabs.openingTab(null, false));
+    }
 }

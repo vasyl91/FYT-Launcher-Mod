@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Indawo yebha yamathebhu</string>
     <string name="drawer_tab_bar_top">Phezulu</string>
     <string name="drawer_tab_bar_bottom">Phansi</string>
+    <string name="drawer_open_on_main">Njalo vula ithebhu eyinhloko</string>
+    <string name="drawer_open_on_main_on">Idrowa ivuleka ku-%1$s</string>
+    <string name="drawer_open_on_main_off">Idrowa ivuleka kuthebhu yokuqala yohlu</string>
     <string name="display_horizontal_bar">Bonisa ibha evundlile</string>
     <string name="display_vertical_bar">Bonisa ibha eqondile</string>
     <string name="folder_follow_grid_on">Amafolda ahlela izithonjana emigqeni nasemakholomu esikrini sasekhaya</string>

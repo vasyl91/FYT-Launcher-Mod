@@ -655,6 +655,9 @@
     <string name="drawer_tab_bar_position">Umiestnenie panela kariet</string>
     <string name="drawer_tab_bar_top">Hore</string>
     <string name="drawer_tab_bar_bottom">Dole</string>
+    <string name="drawer_open_on_main">Vždy otvoriť hlavnú kartu</string>
+    <string name="drawer_open_on_main_on">Zásuvka sa otvorí na karte %1$s</string>
+    <string name="drawer_open_on_main_off">Zásuvka sa otvorí na prvej karte zoznamu</string>
     <string name="display_horizontal_bar">Zobraziť vodorovný panel</string>
     <string name="display_vertical_bar">Zobraziť zvislý panel</string>
     <string name="folder_follow_grid_on">Priečinky usporadúvajú ikony do riadkov a stĺpcov domovskej obrazovky</string>

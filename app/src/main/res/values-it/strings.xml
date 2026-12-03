@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Posizione della barra delle schede</string>
     <string name="drawer_tab_bar_top">In alto</string>
     <string name="drawer_tab_bar_bottom">In basso</string>
+    <string name="drawer_open_on_main">Apri sempre la scheda principale</string>
+    <string name="drawer_open_on_main_on">Il cassetto si apre su %1$s</string>
+    <string name="drawer_open_on_main_off">Il cassetto si apre sulla prima scheda dell\'elenco</string>
     <string name="display_horizontal_bar">Mostra la barra orizzontale</string>
     <string name="display_vertical_bar">Mostra la barra verticale</string>
     <string name="folder_follow_grid_on">Le cartelle dispongono le icone nelle righe e colonne della schermata Home</string>

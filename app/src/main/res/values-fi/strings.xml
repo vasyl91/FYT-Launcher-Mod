@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Välilehtipalkin sijainti</string>
     <string name="drawer_tab_bar_top">Ylhäällä</string>
     <string name="drawer_tab_bar_bottom">Alhaalla</string>
+    <string name="drawer_open_on_main">Avaa aina päävälilehti</string>
+    <string name="drawer_open_on_main_on">Laatikko avautuu välilehdelle %1$s</string>
+    <string name="drawer_open_on_main_off">Laatikko avautuu luettelon ensimmäiselle välilehdelle</string>
     <string name="display_horizontal_bar">Näytä vaakapalkki</string>
     <string name="display_vertical_bar">Näytä pystypalkki</string>
     <string name="folder_follow_grid_on">Kansiot järjestävät kuvakkeet aloitusnäytön riveihin ja sarakkeisiin</string>

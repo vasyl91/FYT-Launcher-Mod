@@ -98,4 +98,7 @@
     <string name="bar_order_reset_title">Rétablir les valeurs par défaut?</string>
     <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis aux valeurs par défaut. Cette action est irréversible.</string>
     <string name="bar_order_reset_confirm">Rétablir</string>
+    <string name="drawer_open_on_main">Toujours ouvrir l\'onglet principal</string>
+    <string name="drawer_open_on_main_on">Le tiroir s\'ouvre sur %1$s</string>
+    <string name="drawer_open_on_main_off">Le tiroir s\'ouvre sur le premier onglet de la liste</string>
 </resources>

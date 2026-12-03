@@ -655,6 +655,9 @@
     <string name="drawer_tab_bar_position">Skirtukų juostos vieta</string>
     <string name="drawer_tab_bar_top">Viršuje</string>
     <string name="drawer_tab_bar_bottom">Apačioje</string>
+    <string name="drawer_open_on_main">Visada atidaryti pagrindinį skirtuką</string>
+    <string name="drawer_open_on_main_on">Stalčius atsidaro skirtuke %1$s</string>
+    <string name="drawer_open_on_main_off">Stalčius atsidaro pirmame sąrašo skirtuke</string>
     <string name="display_horizontal_bar">Rodyti horizontaliąją juostą</string>
     <string name="display_vertical_bar">Rodyti vertikaliąją juostą</string>
     <string name="folder_follow_grid_on">Aplankai išdėsto piktogramas pagrindinio ekrano eilutėmis ir stulpeliais</string>

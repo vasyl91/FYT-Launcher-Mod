@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Plasing van oortjiebalk</string>
     <string name="drawer_tab_bar_top">Bo</string>
     <string name="drawer_tab_bar_bottom">Onder</string>
+    <string name="drawer_open_on_main">Maak altyd die hoofoortjie oop</string>
+    <string name="drawer_open_on_main_on">Die laai maak oop op %1$s</string>
+    <string name="drawer_open_on_main_off">Die laai maak oop op die eerste oortjie van die lys</string>
     <string name="display_horizontal_bar">Wys horisontale balk</string>
     <string name="display_vertical_bar">Wys vertikale balk</string>
     <string name="folder_follow_grid_on">Vouers rangskik ikone in die tuisskerm se rye en kolomme</string>

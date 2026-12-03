@@ -94,4 +94,7 @@
     <string name="bar_order_reset_title">Taasta vaikeväärtused?</string>
     <string name="bar_order_reset_message">Riba elementide järjekord ja laiused selles paigutuses ning peidetud elemendid taastatakse vaikeväärtustele. Seda ei saa tagasi võtta.</string>
     <string name="bar_order_reset_confirm">Taasta</string>
+    <string name="drawer_open_on_main">Ava alati põhivahekaart</string>
+    <string name="drawer_open_on_main_on">Sahtel avaneb vahekaardil %1$s</string>
+    <string name="drawer_open_on_main_off">Sahtel avaneb loendi esimesel vahekaardil</string>
 </resources>

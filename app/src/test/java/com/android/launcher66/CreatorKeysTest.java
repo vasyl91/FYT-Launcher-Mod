@@ -80,6 +80,7 @@ class CreatorKeysTest {
         assertTrue(CreatorKeys.contains("workspace_grid_long"));
         assertTrue(CreatorKeys.contains("bar_tint_color"));
         assertTrue(CreatorKeys.contains("horizontal_bar_top"));
+        assertTrue(CreatorKeys.contains("drawer_open_on_main"), "the tab creator's \"Always open the main tab\"");
         assertEquals(CreatorKeys.XML_KEYS.size() + CreatorKeys.STORED_ELSEWHERE.size(),
                 countAll());
     }

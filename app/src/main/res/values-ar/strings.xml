@@ -659,6 +659,9 @@
     <string name="drawer_tab_bar_position">موضع شريط علامات التبويب</string>
     <string name="drawer_tab_bar_top">أعلى</string>
     <string name="drawer_tab_bar_bottom">أسفل</string>
+    <string name="drawer_open_on_main">افتح علامة التبويب الرئيسية دائمًا</string>
+    <string name="drawer_open_on_main_on">يُفتح الدرج على %1$s</string>
+    <string name="drawer_open_on_main_off">يُفتح الدرج على أول علامة تبويب في القائمة</string>
     <string name="display_horizontal_bar">عرض الشريط الأفقي</string>
     <string name="display_vertical_bar">عرض الشريط العمودي</string>
     <string name="folder_follow_grid_on">ترتّب المجلدات الأيقونات في صفوف وأعمدة الشاشة الرئيسية</string>

@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Sekme çubuğu konumu</string>
     <string name="drawer_tab_bar_top">Üstte</string>
     <string name="drawer_tab_bar_bottom">Altta</string>
+    <string name="drawer_open_on_main">Her zaman ana sekmeyi aç</string>
+    <string name="drawer_open_on_main_on">Çekmece %1$s sekmesinde açılır</string>
+    <string name="drawer_open_on_main_off">Çekmece listenin ilk sekmesinde açılır</string>
     <string name="display_horizontal_bar">Yatay çubuğu göster</string>
     <string name="display_vertical_bar">Dikey çubuğu göster</string>
     <string name="folder_follow_grid_on">Klasörler simgeleri ana ekranın satır ve sütunlarına göre düzenler</string>

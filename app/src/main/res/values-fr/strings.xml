@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Emplacement de la barre d\'onglets</string>
     <string name="drawer_tab_bar_top">En haut</string>
     <string name="drawer_tab_bar_bottom">En bas</string>
+    <string name="drawer_open_on_main">Toujours ouvrir l\'onglet principal</string>
+    <string name="drawer_open_on_main_on">Le tiroir s\'ouvre sur %1$s</string>
+    <string name="drawer_open_on_main_off">Le tiroir s\'ouvre sur le premier onglet de la liste</string>
     <string name="display_horizontal_bar">Afficher la barre horizontale</string>
     <string name="display_vertical_bar">Afficher la barre verticale</string>
     <string name="folder_follow_grid_on">Les dossiers rangent les icônes selon les lignes et colonnes de l\'écran d\'accueil</string>

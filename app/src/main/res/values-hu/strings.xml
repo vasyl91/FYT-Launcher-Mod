@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Lapsáv elhelyezése</string>
     <string name="drawer_tab_bar_top">Fent</string>
     <string name="drawer_tab_bar_bottom">Lent</string>
+    <string name="drawer_open_on_main">Mindig a fő lap megnyitása</string>
+    <string name="drawer_open_on_main_on">A fiók ezen a lapon nyílik meg: %1$s</string>
+    <string name="drawer_open_on_main_off">A fiók a lista első lapján nyílik meg</string>
     <string name="display_horizontal_bar">Vízszintes sáv megjelenítése</string>
     <string name="display_vertical_bar">Függőleges sáv megjelenítése</string>
     <string name="folder_follow_grid_on">A mappák a kezdőképernyő sorai és oszlopai szerint rendezik az ikonokat</string>

@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">Penempatan bilah tab</string>
     <string name="drawer_tab_bar_top">Atas</string>
     <string name="drawer_tab_bar_bottom">Bawah</string>
+    <string name="drawer_open_on_main">Selalu buka tab utama</string>
+    <string name="drawer_open_on_main_on">Laci terbuka di %1$s</string>
+    <string name="drawer_open_on_main_off">Laci terbuka di tab pertama daftar</string>
     <string name="display_horizontal_bar">Tampilkan bilah horizontal</string>
     <string name="display_vertical_bar">Tampilkan bilah vertikal</string>
     <string name="folder_follow_grid_on">Folder menata ikon sesuai baris dan kolom layar utama</string>

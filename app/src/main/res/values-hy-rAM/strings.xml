@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Ներդիրների գոտու դիրքը</string>
     <string name="drawer_tab_bar_top">Վերևում</string>
     <string name="drawer_tab_bar_bottom">Ներքևում</string>
+    <string name="drawer_open_on_main">Միշտ բացել հիմնական ներդիրը</string>
+    <string name="drawer_open_on_main_on">Դարակը բացվում է %1$s ներդիրում</string>
+    <string name="drawer_open_on_main_off">Դարակը բացվում է ցանկի առաջին ներդիրում</string>
     <string name="display_horizontal_bar">Ցուցադրել հորիզոնական գոտին</string>
     <string name="display_vertical_bar">Ցուցադրել ուղղահայաց գոտին</string>
     <string name="folder_follow_grid_on">Թղթապանակները պատկերակները դասավորում են գլխավոր էկրանի տողերով և սյունակներով</string>

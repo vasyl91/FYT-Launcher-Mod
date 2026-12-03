@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Разположение на лентата с раздели</string>
     <string name="drawer_tab_bar_top">Горе</string>
     <string name="drawer_tab_bar_bottom">Долу</string>
+    <string name="drawer_open_on_main">Винаги отваряй главния раздел</string>
+    <string name="drawer_open_on_main_on">Чекмеджето се отваря на %1$s</string>
+    <string name="drawer_open_on_main_off">Чекмеджето се отваря на първия раздел от списъка</string>
     <string name="display_horizontal_bar">Показване на хоризонталната лента</string>
     <string name="display_vertical_bar">Показване на вертикалната лента</string>
     <string name="folder_follow_grid_on">Папките подреждат иконите в редовете и колоните на началния екран</string>

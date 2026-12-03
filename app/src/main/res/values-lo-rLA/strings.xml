@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">ຕຳແໜ່ງແຖບແຖບ</string>
     <string name="drawer_tab_bar_top">ເທິງ</string>
     <string name="drawer_tab_bar_bottom">ລຸ່ມ</string>
+    <string name="drawer_open_on_main">ເປີດແຖບຫຼັກສະເໝີ</string>
+    <string name="drawer_open_on_main_on">ລິ້ນຊັກເປີດຢູ່ %1$s</string>
+    <string name="drawer_open_on_main_off">ລິ້ນຊັກເປີດຢູ່ແຖບທຳອິດຂອງລາຍການ</string>
     <string name="display_horizontal_bar">ສະແດງແຖບແນວນອນ</string>
     <string name="display_vertical_bar">ສະແດງແຖບແນວຕັ້ງ</string>
     <string name="folder_follow_grid_on">ແຟ້ມຈັດໄອຄອນຕາມແຖວ ແລະ ຖັນຂອງໜ້າຈໍຫຼັກ</string>

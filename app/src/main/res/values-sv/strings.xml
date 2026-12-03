@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Placering av flikfältet</string>
     <string name="drawer_tab_bar_top">Överst</string>
     <string name="drawer_tab_bar_bottom">Nederst</string>
+    <string name="drawer_open_on_main">Öppna alltid huvudfliken</string>
+    <string name="drawer_open_on_main_on">Lådan öppnas på %1$s</string>
+    <string name="drawer_open_on_main_off">Lådan öppnas på listans första flik</string>
     <string name="display_horizontal_bar">Visa horisontellt fält</string>
     <string name="display_vertical_bar">Visa vertikalt fält</string>
     <string name="folder_follow_grid_on">Mappar ordnar ikoner i startskärmens rader och kolumner</string>

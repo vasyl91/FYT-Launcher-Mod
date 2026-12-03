@@ -655,6 +655,9 @@
     <string name="drawer_tab_bar_position">Położenie paska kart</string>
     <string name="drawer_tab_bar_top">Na górze</string>
     <string name="drawer_tab_bar_bottom">Na dole</string>
+    <string name="drawer_open_on_main">Zawsze otwieraj główną kartę</string>
+    <string name="drawer_open_on_main_on">Szuflada otwiera się na karcie %1$s</string>
+    <string name="drawer_open_on_main_off">Szuflada otwiera się na pierwszej karcie z listy</string>
     <string name="display_horizontal_bar">Wyświetlaj pasek poziomy</string>
     <string name="display_vertical_bar">Wyświetlaj pasek pionowy</string>
     <string name="folder_follow_grid_on">Foldery układają ikony w wierszach i kolumnach ekranu głównego</string>

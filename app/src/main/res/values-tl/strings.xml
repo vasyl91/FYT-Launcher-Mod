@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Lokasyon ng tab bar</string>
     <string name="drawer_tab_bar_top">Itaas</string>
     <string name="drawer_tab_bar_bottom">Ibaba</string>
+    <string name="drawer_open_on_main">Laging buksan ang pangunahing tab</string>
+    <string name="drawer_open_on_main_on">Bumubukas ang drawer sa %1$s</string>
+    <string name="drawer_open_on_main_off">Bumubukas ang drawer sa unang tab ng listahan</string>
     <string name="display_horizontal_bar">Ipakita ang pahalang na bar</string>
     <string name="display_vertical_bar">Ipakita ang patayong bar</string>
     <string name="folder_follow_grid_on">Inaayos ng mga folder ang mga icon sa mga row at column ng home screen</string>

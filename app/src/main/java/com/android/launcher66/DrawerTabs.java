@@ -168,6 +168,21 @@ public final class DrawerTabs {
         return ids;
     }
 
+    /**
+     * The tab the drawer opens on, each time it is opened (the owner, 2026-12-03): the first tab of the list, wherever the
+     * main tab is; with "Always open the main tab" on, the main tab. With the main tab first, as by default, both are the
+     * main tab, as before round 33.
+     *
+     * @param ids the tabs in their order ({@link #ids()})
+     * @param onMain "Always open the main tab" ({@code drawer_open_on_main})
+     */
+    public static int openingTab(List<Integer> ids, boolean onMain) {
+        if (onMain || ids == null || ids.isEmpty()) {
+            return MAIN;
+        }
+        return ids.get(0);
+    }
+
     /** The order of {@code ids} (all the tabs, each once) made the model's. */
     private void reorder(List<Integer> ids) {
         List<Tab> ordered = new ArrayList<>();

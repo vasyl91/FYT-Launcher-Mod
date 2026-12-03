@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">ჩანართების ზოლის განლაგება</string>
     <string name="drawer_tab_bar_top">ზემოთ</string>
     <string name="drawer_tab_bar_bottom">ქვემოთ</string>
+    <string name="drawer_open_on_main">ყოველთვის მთავარი ჩანართის გახსნა</string>
+    <string name="drawer_open_on_main_on">უჯრა იხსნება ჩანართზე %1$s</string>
+    <string name="drawer_open_on_main_off">უჯრა იხსნება სიის პირველ ჩანართზე</string>
     <string name="display_horizontal_bar">ჰორიზონტალური ზოლის ჩვენება</string>
     <string name="display_vertical_bar">ვერტიკალური ზოლის ჩვენება</string>
     <string name="folder_follow_grid_on">საქაღალდეები ხატულებს მთავარი ეკრანის რიგებსა და სვეტებში აწყობს</string>

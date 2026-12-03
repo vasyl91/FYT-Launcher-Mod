@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Vahelehtede riba asukoht</string>
     <string name="drawer_tab_bar_top">Ülal</string>
     <string name="drawer_tab_bar_bottom">All</string>
+    <string name="drawer_open_on_main">Ava alati põhivahekaart</string>
+    <string name="drawer_open_on_main_on">Sahtel avaneb vahekaardil %1$s</string>
+    <string name="drawer_open_on_main_off">Sahtel avaneb loendi esimesel vahekaardil</string>
     <string name="display_horizontal_bar">Kuva horisontaalne riba</string>
     <string name="display_vertical_bar">Kuva vertikaalne riba</string>
     <string name="folder_follow_grid_on">Kaustad paigutavad ikoonid avakuva ridadesse ja veergudesse</string>

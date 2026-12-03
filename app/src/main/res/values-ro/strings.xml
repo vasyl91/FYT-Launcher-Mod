@@ -653,6 +653,9 @@
     <string name="drawer_tab_bar_position">Poziția barei de file</string>
     <string name="drawer_tab_bar_top">Sus</string>
     <string name="drawer_tab_bar_bottom">Jos</string>
+    <string name="drawer_open_on_main">Deschide întotdeauna fila principală</string>
+    <string name="drawer_open_on_main_on">Sertarul se deschide pe %1$s</string>
+    <string name="drawer_open_on_main_off">Sertarul se deschide pe prima filă din listă</string>
     <string name="display_horizontal_bar">Afișează bara orizontală</string>
     <string name="display_vertical_bar">Afișează bara verticală</string>
     <string name="folder_follow_grid_on">Dosarele aranjează pictogramele în rândurile și coloanele ecranului principal</string>

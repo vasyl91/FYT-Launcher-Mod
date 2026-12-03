@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Табын самбарын байрлал</string>
     <string name="drawer_tab_bar_top">Дээд</string>
     <string name="drawer_tab_bar_bottom">Доод</string>
+    <string name="drawer_open_on_main">Үргэлж үндсэн табыг нээх</string>
+    <string name="drawer_open_on_main_on">Шургуулга %1$s дээр нээгдэнэ</string>
+    <string name="drawer_open_on_main_off">Шургуулга жагсаалтын эхний таб дээр нээгдэнэ</string>
     <string name="display_horizontal_bar">Хэвтээ самбар харуулах</string>
     <string name="display_vertical_bar">Босоо самбар харуулах</string>
     <string name="folder_follow_grid_on">Хавтсууд дүрсийг нүүр дэлгэцийн мөр, баганад зохион байгуулна</string>

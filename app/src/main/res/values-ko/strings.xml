@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">탭 바 위치</string>
     <string name="drawer_tab_bar_top">위쪽</string>
     <string name="drawer_tab_bar_bottom">아래쪽</string>
+    <string name="drawer_open_on_main">항상 기본 탭 열기</string>
+    <string name="drawer_open_on_main_on">서랍이 %1$s 탭에서 열립니다</string>
+    <string name="drawer_open_on_main_off">서랍이 목록의 첫 번째 탭에서 열립니다</string>
     <string name="display_horizontal_bar">가로 바 표시</string>
     <string name="display_vertical_bar">세로 바 표시</string>
     <string name="folder_follow_grid_on">폴더는 아이콘을 홈 화면의 행과 열에 맞춰 배치합니다</string>

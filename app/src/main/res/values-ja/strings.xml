@@ -649,6 +649,9 @@
     <string name="drawer_tab_bar_position">タブバーの位置</string>
     <string name="drawer_tab_bar_top">上</string>
     <string name="drawer_tab_bar_bottom">下</string>
+    <string name="drawer_open_on_main">常にメインタブを開く</string>
+    <string name="drawer_open_on_main_on">ドロワーは%1$sで開きます</string>
+    <string name="drawer_open_on_main_off">ドロワーはリストの最初のタブで開きます</string>
     <string name="display_horizontal_bar">横バーを表示</string>
     <string name="display_vertical_bar">縦バーを表示</string>
     <string name="folder_follow_grid_on">フォルダはアイコンをホーム画面の行と列に合わせて並べます</string>

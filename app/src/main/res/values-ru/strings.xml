@@ -655,6 +655,9 @@
     <string name="drawer_tab_bar_position">Расположение панели вкладок</string>
     <string name="drawer_tab_bar_top">Сверху</string>
     <string name="drawer_tab_bar_bottom">Снизу</string>
+    <string name="drawer_open_on_main">Всегда открывать главную вкладку</string>
+    <string name="drawer_open_on_main_on">Меню приложений открывается на вкладке %1$s</string>
+    <string name="drawer_open_on_main_off">Меню приложений открывается на первой вкладке списка</string>
     <string name="display_horizontal_bar">Показывать горизонтальную панель</string>
     <string name="display_vertical_bar">Показывать вертикальную панель</string>
     <string name="folder_follow_grid_on">Папки располагают значки по строкам и столбцам главного экрана</string>

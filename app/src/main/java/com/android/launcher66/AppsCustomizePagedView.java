@@ -734,8 +734,25 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      * apps are those of the tab. Nothing is made again when nothing of the tabs changed since the last time.
      */
     void syncTabs() {
+        syncTabs(false);
+    }
+
+    /**
+     * As {@link #syncTabs()}; {@code opening}: the drawer is being opened, and opens on the first tab of the list, or on
+     * the main tab with "Always open the main tab" (DrawerTabs.openingTab, the owner, 2026-12-03), not on the tab shown
+     * last.
+     */
+    private void syncTabs(boolean opening) {
         loadTabs();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        if (opening) {
+            int tab = DrawerTabs.openingTab(mTabs.ids(),
+                    CreatorPrefs.of(prefs).getBoolean(Keys.DRAWER_OPEN_ON_MAIN, false));
+            if (tab != mTabId) {
+                Log.d(TAG, "Drawer opens on the tab " + tab + " (shown last: " + mTabId + ")");
+                mTabId = tab;
+            }
+        }
         boolean top = !"bottom".equals(CreatorPrefs.of(prefs).getString(Keys.DRAWER_TAB_BAR_POSITION, "top"));
         DrawerTabStrip strip = strip();
         boolean wanted = strip != null && mContentType == ContentType.Applications && !DISABLE_ALL_APPS && mTabs.hasStrip();
@@ -763,7 +780,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             updatePageCountsAndInvalidateData();
         }
         if (mTabPages != null && getPageCount() > 0 && mTabPages.tabOf(getCurrentPage()) != currentTabIndex()) {
-            // The drawer opens on the tab shown last, at its first page
+            // The tab shown is on its first page: the one the drawer opens on, or one chosen in the settings
             setCurrentPage(Math.min(getPageCount() - 1, mTabPages.firstPage(currentTabIndex())));
         }
     }
@@ -1801,8 +1818,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             // closing the drawer empties the search field
             clearSearch();
         } else {
-            // opening it: the settings of the list, of the search field and of the tabs as they are now
-            syncTabs();
+            // opening it: the settings of the list, of the search field and of the tabs as they are now, on the tab it
+            // opens on
+            syncTabs(true);
             syncVertical();
         }
     }

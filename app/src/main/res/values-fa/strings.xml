@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">جای نوار زبانه‌ها</string>
     <string name="drawer_tab_bar_top">بالا</string>
     <string name="drawer_tab_bar_bottom">پایین</string>
+    <string name="drawer_open_on_main">همیشه زبانه اصلی باز شود</string>
+    <string name="drawer_open_on_main_on">کشو روی %1$s باز می‌شود</string>
+    <string name="drawer_open_on_main_off">کشو روی اولین زبانه فهرست باز می‌شود</string>
     <string name="display_horizontal_bar">نمایش نوار افقی</string>
     <string name="display_vertical_bar">نمایش نوار عمودی</string>
     <string name="folder_follow_grid_on">پوشه‌ها نمادها را در ردیف‌ها و ستون‌های صفحهٔ اصلی می‌چینند</string>

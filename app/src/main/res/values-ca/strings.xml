@@ -651,6 +651,9 @@
     <string name="drawer_tab_bar_position">Ubicació de la barra de pestanyes</string>
     <string name="drawer_tab_bar_top">A dalt</string>
     <string name="drawer_tab_bar_bottom">A baix</string>
+    <string name="drawer_open_on_main">Obre sempre la pestanya principal</string>
+    <string name="drawer_open_on_main_on">El calaix s\'obre a %1$s</string>
+    <string name="drawer_open_on_main_off">El calaix s\'obre a la primera pestanya de la llista</string>
     <string name="display_horizontal_bar">Mostra la barra horitzontal</string>
     <string name="display_vertical_bar">Mostra la barra vertical</string>
     <string name="folder_follow_grid_on">Les carpetes ordenen les icones en les files i columnes de la pantalla d\'inici</string>
