@@ -115,6 +115,27 @@ public final class WidgetBarLayout {
         set.constrainWidth(R.id.rl_allapps, 0);
     }
 
+    /**
+     * The bar's widgets out of sight while the first page's bar is collapsed (auto-hide): the music widget, the weather
+     * and the date become INVISIBLE, keeping their places; one hidden in the settings (GONE) stays GONE. In both
+     * orientations: the portrait bar has its date too since 9a102cb, and the date stayed over the collapsed bar there
+     * (the owner on the A55, 2026-12-03).
+     *
+     * @return {music, weather, date}, each null where the page has none
+     */
+    static View[] hideWidgetsForCollapse(View page) {
+        View[] widgets = {
+                page.findViewById(R.id.rl_music_two),
+                page.findViewById(R.id.bar_widget_weather),
+                page.findViewById(R.id.bar_widget_date)};
+        for (View widget : widgets) {
+            if (widget != null && widget.getVisibility() == View.VISIBLE) {
+                widget.setVisibility(View.INVISIBLE);
+            }
+        }
+        return widgets;
+    }
+
     /** "Hide the apps": the bar shows no apps list (only in the user layout). */
     static boolean appsHidden(SharedPreferences prefs) {
         return hidden(prefs, BarOrder.Element.APPS, false);

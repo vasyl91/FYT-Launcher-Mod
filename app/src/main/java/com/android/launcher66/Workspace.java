@@ -1905,21 +1905,11 @@ public class Workspace extends SmoothPagedView
         if (!widgetBar || workspaceView == null) {
             return;
         }
-        mBarMusicWidget = workspaceView.findViewById(R.id.rl_music_two);
-        mBarWeatherWidget = workspaceView.findViewById(R.id.bar_widget_weather);
-        // A widget hidden in the settings (WidgetBarLayout) is GONE and stays so.
-        if (mBarMusicWidget != null && mBarMusicWidget.getVisibility() == View.VISIBLE) {
-            mBarMusicWidget.setVisibility(View.INVISIBLE);
-        }
-        if (mBarWeatherWidget != null && mBarWeatherWidget.getVisibility() == View.VISIBLE) {
-            mBarWeatherWidget.setVisibility(View.INVISIBLE);
-        }
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            mBarDateWidget = workspaceView.findViewById(R.id.bar_widget_date);
-            if (mBarDateWidget != null && mBarDateWidget.getVisibility() == View.VISIBLE) {
-                mBarDateWidget.setVisibility(View.INVISIBLE);
-            }
-        }
+        // In both orientations; a widget hidden in the settings (GONE) stays so (WidgetBarLayout.hideWidgetsForCollapse)
+        View[] widgets = WidgetBarLayout.hideWidgetsForCollapse(workspaceView);
+        mBarMusicWidget = widgets[0];
+        mBarWeatherWidget = widgets[1];
+        mBarDateWidget = widgets[2];
     }
 
     private void hideNormalHorizontalBar(int collapsedWidth) {
@@ -4128,9 +4118,7 @@ public class Workspace extends SmoothPagedView
         if (workspaceView != null && widgetBar) {
             mBarMusicWidget = workspaceView.findViewById(R.id.rl_music_two);
             mBarWeatherWidget = workspaceView.findViewById(R.id.bar_widget_weather);
-            if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                mBarDateWidget = workspaceView.findViewById(R.id.bar_widget_date);
-            }            
+            mBarDateWidget = workspaceView.findViewById(R.id.bar_widget_date);
             
             // Re-initialize text views
             setWidgetBarTextView(workspaceView);
