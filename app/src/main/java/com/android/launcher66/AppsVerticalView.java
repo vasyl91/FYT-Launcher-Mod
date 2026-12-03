@@ -21,7 +21,8 @@ import java.util.List;
 /**
  * The app drawer scrolling vertically (the owner, 2026-11-25, the default): the apps in the columns of "App drawer: Columns",
  * as many rows in view as "Rows" says, in one list that scrolls, with the fast scroller of the letters ({@link LetterScroller})
- * on its right.
+ * on its right. A row is never lower than an icon with its name and the drawer's gap below it ({@link DrawerRows}): where
+ * "Rows" leaves less, fewer rows are in view and the list scrolls further (the owner, 2026-12-03, on the 7862).
  *
  * <p>It shows what the pager shows, the same icons ({@code apps_customize_application}, {@code PagedViewIcon}) in the same
  * look and text size, from the same list (AppsCustomizePagedView keeps the one source, sorted). A tap and a long press are
@@ -58,6 +59,12 @@ public final class AppsVerticalView extends FrameLayout {
     private IconBinder mBinder = new PagerIcons();
     private int mColumns = 4;
     private int mRows = 7;
+    /** An icon with its name as it is drawn, measured on the first icon bound; 0 until then. */
+    private int mContentHeight;
+    /** The drawer's gap (DrawerTopGeometry), below the name of each row. */
+    private final int mRowGap;
+    /** The last line logged about raised rows, so that it is logged once per change. */
+    private String mRowsLogged;
 
     public AppsVerticalView(Context context) {
         this(context, null);
@@ -66,6 +73,7 @@ public final class AppsVerticalView extends FrameLayout {
     public AppsVerticalView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setClipChildren(false);
+        mRowGap = AppSearchBar.topGeometry(context).gap();
         mList = new RecyclerView(context);
         mManager = new GridLayoutManager(context, mColumns);
         mList.setLayoutManager(mManager);
@@ -258,6 +266,7 @@ public final class AppsVerticalView extends FrameLayout {
         if (c != mColumns || r != mRows) {
             mColumns = c;
             mRows = r;
+            mContentHeight = 0;
             mManager.setSpanCount(c);
             mAdapter.notifyDataSetChanged();
         }
@@ -302,6 +311,8 @@ public final class AppsVerticalView extends FrameLayout {
             mTitles.add(info.title == null ? "" : info.title.toString());
         }
         mScroller.setAlphabet(LetterIndex.alphabet(mTitles));
+        // Measured again on the next icon bound (a text size or colour changed with the settings)
+        mContentHeight = 0;
         mAdapter.notifyDataSetChanged();
     }
 
@@ -373,7 +384,29 @@ public final class AppsVerticalView extends FrameLayout {
 
     private int itemHeight() {
         int room = mList.getHeight() - mList.getPaddingTop() - mList.getPaddingBottom();
-        return room > 0 ? Math.max(1, room / mRows) : ViewGroup.LayoutParams.WRAP_CONTENT;
+        int height = DrawerRows.height(room, mRows, mContentHeight, mRowGap);
+        if (height <= 0) {
+            return ViewGroup.LayoutParams.WRAP_CONTENT;
+        }
+        if (DrawerRows.raised(room, mRows, mContentHeight, mRowGap)) {
+            String line = "Drawer rows: " + mRows + " rows of " + Math.max(1, room / mRows) + " px in " + room
+                    + " px would put the icons on the names above; rows of " + height + " px (an icon with its name "
+                    + mContentHeight + " px, a gap of " + mRowGap + " px), the list scrolls";
+            if (!line.equals(mRowsLogged)) {
+                mRowsLogged = line;
+                android.util.Log.i("AppsVerticalView", line);
+            }
+        }
+        return height;
+    }
+
+    /** The height of a bound icon with its name, as it is drawn in a column of the list. */
+    private int contentHeight(View icon) {
+        int width = (mList.getWidth() - mList.getPaddingLeft() - mList.getPaddingRight()) / Math.max(1, mColumns);
+        int widthSpec = width > 0 ? MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
+                : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        icon.measure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+        return icon.getMeasuredHeight();
     }
 
     private final class Holder extends RecyclerView.ViewHolder {
@@ -393,13 +426,17 @@ public final class AppsVerticalView extends FrameLayout {
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
+            mBinder.bind(holder.itemView, mApps.get(position), mHost);
+            if (mContentHeight <= 0) {
+                // Every icon of the list has the same size and one line of name: the first one bound gives the height
+                mContentHeight = contentHeight(holder.itemView);
+            }
             ViewGroup.LayoutParams lp = holder.itemView.getLayoutParams();
             int height = itemHeight();
             if (lp != null && lp.height != height) {
                 lp.height = height;
                 holder.itemView.setLayoutParams(lp);
             }
-            mBinder.bind(holder.itemView, mApps.get(position), mHost);
         }
 
         @Override

@@ -242,7 +242,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   tab) and `L/LetterScroller` (the handle and the bubble, `L/LetterIndex`; since round 29 the handle is the list's
   fraction of its way, `L/ScrollFraction`, and the scroller is hidden when the list does not scroll; since round 30 its dp
   are at least the A55's share of the shorter side, `L/ScrollerSize`; since round 34 the list keeps the scroller's band,
-  `ScrollerSize.BAND`, free on both sides, so the names stay clear of the handle); the pager is the horizontal choice.
+  `ScrollerSize.BAND`, free on both sides, so the names stay clear of the handle; a row is never lower than an icon with
+  its name and the drawer's gap, `L/DrawerRows`, so where "Rows" leaves less the list scrolls further); the pager is the
+  horizontal choice.
   An icon of the list is dragged through `AppsCustomizePagedView.beginVerticalDrag` (round 29, `L/VerticalDrag`),
   not through the pager's long-press checks.
   The grid is `L/AppsGrid` (plain Java) through `DeviceProfile.updateAllAppsGrid` and the keys `all_apps_grid_*`.

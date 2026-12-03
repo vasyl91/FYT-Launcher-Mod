@@ -233,6 +233,44 @@ public class AppsVerticalViewTest {
         assertEquals(100, list.getPaddingRight());
     }
 
+    /**
+     * The owner, 2026-12-03, on the 7862: the icons ran into the names of the row above. An icon with its name taller than
+     * the setting's share of the list gets a row of its height and the drawer's gap; the list scrolls further.
+     */
+    @Test
+    public void iconsTallerThanTheSettingsRowsGetHigherRowsAndTheListScrolls() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppsVerticalView view = new AppsVerticalView(context);
+        view.setBinder(new AppsVerticalView.IconBinder() {
+            @Override
+            public View create(ViewGroup parent) {
+                TextView icon = new TextView(parent.getContext());
+                // an icon with its name 300 px high, more than the 200 px of seven rows in 1400 px
+                icon.setMinHeight(300);
+                return icon;
+            }
+
+            @Override
+            public void bind(View icon, AppInfo info, AppsVerticalView.Host host) {
+                ((TextView) icon).setText(info.title);
+            }
+        });
+        view.setGrid(4, 7);
+        view.setApps(apps());
+        view.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 800, 1400);
+
+        RecyclerView list = view.list();
+        int gap = AppSearchBar.topGeometry(context).gap();
+        assertTrue(gap > 0);
+        View first = list.getChildAt(0);
+        assertEquals(300 + gap, first.getLayoutParams().height);
+        assertEquals("the next row starts below the name and the gap", first.getBottom(), list.getChildAt(4).getTop());
+        // five rows of 18 apps in four columns: higher than the list, so it scrolls
+        assertTrue("the list scrolls further", list.computeVerticalScrollRange() > list.computeVerticalScrollExtent());
+    }
+
     @Test
     public void theRowsInViewAreWhatTheSettingSays() {
         AppsVerticalView view = view(4, 7);
