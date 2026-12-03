@@ -1,0 +1,107 @@
+package com.android.launcher66;
+
+/**
+ * The sizes of the menu of a long press on a home-screen item ({@code ItemMenu}) and of the dialog with an app's
+ * notifications ({@code NotificationsDialog}).
+ *
+ * <p>The rules (the owner, 2026-12-03, round 35):
+ * <ul>
+ *   <li>The menu is half the screen's real width in portrait ({@link #PORTRAIT_WIDTH}) and a quarter in landscape
+ *       ({@link #LANDSCAPE_WIDTH}); a screen at least as tall as it is wide is portrait.</li>
+ *   <li>The menu's body is as tall as its rows, at most half the safe area's height ({@link #MAX_HEIGHT}); beyond that its
+ *       content scrolls.</li>
+ *   <li>The texts are bold and sized on the label of a grid icon: the actions 130 % of it ({@link #ACTION_TEXT}), the
+ *       notifications 115 % ({@link #NOTIFICATION_TEXT}), each times the user's font scale. The label itself does not
+ *       follow the font scale, so at 100 % they are exactly those shares of it.</li>
+ *   <li>The panel looks like the search field of the app drawer and of the widget list, with squarer corners: its corner
+ *       radius, the arrow's length and the arrow's base are units of {@link DrawerTopGeometry} ({@link #RADIUS},
+ *       {@link #ARROW_LENGTH}, {@link #ARROW_BASE}; the search field's ends are a radius of 24).</li>
+ *   <li>The dialog is 90 % of the screen's width with 5 % on each side ({@link #DIALOG_MARGIN}), both kept in the safe
+ *       area. Its top is the safe area's top (under the status bar) plus 5 % of the screen's shorter side
+ *       ({@link #DIALOG_GAP}). Its height is its content's, at least half and at most 70 % of the safe area's height
+ *       ({@link #DIALOG_MIN}, {@link #DIALOG_MAX}), and never past the safe area's bottom.</li>
+ * </ul>
+ * Pure Java, so that it has a test.
+ */
+final class ItemMenuSize {
+
+    static final float PORTRAIT_WIDTH = 0.5f;
+    static final float LANDSCAPE_WIDTH = 0.25f;
+    static final float MAX_HEIGHT = 0.5f;
+
+    static final float ACTION_TEXT = 1.30f;
+    static final float NOTIFICATION_TEXT = 1.15f;
+
+    /** The panel's corner radius, in {@link DrawerTopGeometry} units. */
+    static final float RADIUS = 8f;
+    /** How far the arrow stands out of the panel, in {@link DrawerTopGeometry} units. */
+    static final float ARROW_LENGTH = 10f;
+    /** The arrow's width where it meets the panel, in {@link DrawerTopGeometry} units. */
+    static final float ARROW_BASE = 20f;
+
+    static final float DIALOG_MARGIN = 0.05f;
+    static final float DIALOG_GAP = 0.05f;
+    static final float DIALOG_MIN = 0.5f;
+    static final float DIALOG_MAX = 0.7f;
+
+    private ItemMenuSize() {
+    }
+
+    /** The menu's width on a screen of this real size. */
+    static int menuWidth(int screenWidth, int screenHeight) {
+        boolean portrait = screenHeight >= screenWidth;
+        return Math.max(1, Math.round(screenWidth * (portrait ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH)));
+    }
+
+    /** The tallest the menu's body may be in a safe area of this height. */
+    static int maxBodyHeight(int safeHeight) {
+        return Math.max(1, (int) (safeHeight * MAX_HEIGHT));
+    }
+
+    /** The menu body's height for content of this height. */
+    static int bodyHeight(int contentHeight, int safeHeight) {
+        return Math.max(1, Math.min(contentHeight, maxBodyHeight(safeHeight)));
+    }
+
+    /** A text's size in pixels: a share of the icon label's size times the font scale (1 when unknown). */
+    static float textPx(float labelPx, float share, float fontScale) {
+        return labelPx * share * (fontScale > 0f ? fontScale : 1f);
+    }
+
+    /** Where the dialog lies and how tall it may be. */
+    static final class Dialog {
+        final int x;
+        final int y;
+        final int width;
+        final int minHeight;
+        final int maxHeight;
+
+        Dialog(int x, int y, int width, int minHeight, int maxHeight) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.minHeight = minHeight;
+            this.maxHeight = maxHeight;
+        }
+
+        /** The dialog's height for content of this height. */
+        int height(int contentHeight) {
+            return Math.max(minHeight, Math.min(maxHeight, contentHeight));
+        }
+    }
+
+    /**
+     * The dialog on a screen of this real size with this safe area (left, top, right, bottom in screen pixels).
+     */
+    static Dialog dialog(int screenWidth, int screenHeight, int safeLeft, int safeTop, int safeRight, int safeBottom) {
+        int margin = Math.round(screenWidth * DIALOG_MARGIN);
+        int left = Math.max(safeLeft, margin);
+        int right = Math.min(safeRight, screenWidth - margin);
+        int top = safeTop + Math.round(Math.min(screenWidth, screenHeight) * DIALOG_GAP);
+        int safeHeight = Math.max(0, safeBottom - safeTop);
+        int room = Math.max(1, safeBottom - top);
+        int max = Math.max(1, Math.min(room, Math.round(safeHeight * DIALOG_MAX)));
+        int min = Math.min(max, Math.round(safeHeight * DIALOG_MIN));
+        return new Dialog(left, top, Math.max(1, right - left), min, max);
+    }
+}
