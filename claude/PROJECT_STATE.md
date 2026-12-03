@@ -1,15 +1,22 @@
 # Project state
 
-**Snapshot: 2026-12-03, `testBranch` after round 33 (planned and implemented in one session from the plan
-`prompts/archive/plan-2026-12-03-round-33.md`; 12 code commits `cbc225680` … `0bd558a31` in three batches, CI runs 655
+**Snapshot: 2026-12-03, `testBranch` after round 34 (planned and implemented in one session from the plan
+`prompts/archive/plan-2026-12-03-round-34.md`; 6 code commits `15e9061d9` … `c71a99875` in three batches, CI runs 658 to 660).
+After the owner's test of round 33 on the A55 and the 7862 (all of it works; KI-62 closed) and five new faults: the bar
+order's "Default" question in the settings' colours, with a test that guards the rule (D-78); a finger-sized area round
+the order screen's check boxes; the floating buttons down to the screen's edge, or to a visible navigation bar's
+(D-125); the drawer's top four fifths of the A55's share on large car screens (D-116); the drawer's names clear of the
+letter bar (D-126); the drawer's rows never lower than an icon with its name (D-127, a sixth fault the owner sent
+during the round). None of it was tried on a device; two inputs are assumed (KI-63). Before it, round 33 (planned and
+implemented in one session from the plan `prompts/archive/plan-2026-12-03-round-33.md`; 12 code commits `cbc225680` … `0bd558a31` in three batches, CI runs 655
 to 657, every batch green). After the owner's A55 test of round 32 (all works but four points; the leak and the slowness
 after hours under a longer watch, KI-61): the vertical bar fades out with the drawer (D-109); the widget list without
 animation (D-123); the drawer opens on the first tab, a switch for the main one (D-120); one collapsed bar and one arrow
 with auto-hide and the vertical bar; the date hidden with the auto-hide bar in portrait; the auto-hide bar and its
 handle above every window of the launcher (D-119); the order screen's summary without hidden elements and larger check
 boxes; the Tabs rows' sizes; the liked heart's outline in the buttons' colour (D-121); "Fit the apps to their icons"
-packed to the icons (D-122); the music and Fit rows only for what the bar shows (D-124). None of it was tried on a
-device; one cause is assumed (KI-62). Before it, round 32 (2026-12-02, planned and implemented in one session from the plan
+packed to the icons (D-122); the music and Fit rows only for what the bar shows (D-124). The owner confirmed it on the
+A55 and the 7862, 2026-12-03. Before it, round 32 (2026-12-02, planned and implemented in one session from the plan
 `prompts/archive/plan-2026-12-02-round-32.md`; 22 code commits `bc0ee3588` … `7d911a1a9` in five batches, CI runs 649
 to 654, the last of each batch green; run 650 red, fixed by the commit after it). After the owner's A55 test of round 31 (all works but three
 points) and the owner's commits on the bar's order and widths (D-113): the bar's widths fill it in both orientations;
@@ -94,12 +101,13 @@ What the owner wants from it, as the briefs and chat reports show [H]:
 | Last release | **v1.2.1**, 2026-10-06 [V]. `versionName` in `app/build.gradle.kts` is still 1.2.1 [V]. |
 | Unreleased work | At `ee8e4f91`: 536 commits since `v1.2.1`, and `testBranch` 141 commits ahead of `main` (last merge: PR #33, 2026-11-01) [V]. Round 13 added 26 more, round 14 31 (29 of code). |
 | Next version | 1.2.2. README, the updater and `release-assets.yml` already describe `system_release_1.2.2.apk` [V]. **No release date is recorded** [U]. |
-| Development phase | Short feature and fix rounds on `testBranch`, driven by device logs (Opus brief → Sonnet commits → owner test). 33 briefs since 2026-10-27, all implemented [V]. |
+| Development phase | Short feature and fix rounds on `testBranch`, driven by device logs (Opus brief → Sonnet commits → owner test). 33 briefs since 2026-10-27, all implemented [V]; since round 29 most rounds are a plan of one session. |
 | Active brief | **None.** Round 28's brief is archived (`prompts/archive/sonnet-prompt-2026-11-25-round-28.md`); round 29 had a plan of the session, not a brief [V]. |
 | Last code change | **Round 22, 2026-11-18/19:** Robolectric for tests of views (D-68); the bar's music buttons, title and artist bound while its window stays (KI-35); the bar's title and artist sized the same with "Resizable horizontal bar" off; the guides below the app bar and the settings list keeping its place (D-73); "Transparent status bar" moved (D-72); the statistics window in landscape where the creator puts it, and on the home screen under the bars and over the panes (D-69); the vertical bar's width (D-70) and the number of icons on each bar (D-71) may be set; 10 code commits `62fc51126` … `5a6272396` [V]. **The owner, 2026-11-19 on the 7862 [H]: all work**, except a jump of the second settings screen scrolled up after a return; `16f256ee8` sizes the settings rows when they are bound. **The owner confirmed that fix too (2026-11-19).** Then `660b032e6`: a widget's configuration opened by the system (KI-41), waiting for the owner's test. Report: `reports/implementation_report_2026-11-15.md`, section "Round 22". |
 | Round 27 | **2026-11-22:** after the owner's A55 test of round 26 ("everything works"). The position slider on every unit (`PositionSlider.Mode` SEEK / SHOW / GREY), a session's own app moved where its session allows it (`MediaTransportController.canSeek`, `seekToPosition`); "Start on wake" (`WakeAutostartPlan`, `ColdStart.startForWake`, the dialog's list argument); `canbus_library/README.md` on unpacking the zips for `--launcher`. 4 code commits `7ec71e8dc` … `58b5c3365` [V]. **Waiting for the owner's test (A55, 7862).** Report: `reports/implementation_report_2026-11-15.md`, section "Round 27". |
 | Round 32 | **2026-12-02:** after the owner's A55 test of round 31 (all works but the vertical bar's late going and the slow drawer, the widget list, the badges' cut part), eleven new faults (recents, the Apps tab, the drawer's top on the 7862, the bar's cover, two arrows, a doubled drag picture, the keyboard's keys and Samsung's toast, a LeakCanary trace, the 7862's small week day, a launcher slower after hours, the slider's colour) and a review of the owner's commits `ba47462ef` … `a12c1d89d`. 22 code commits in five batches (runs 649 to 654, every batch green; run 650 red, fixed by `36463ae0f`); see `reports/implementation_report_2026-11-15.md`, section "Round 32". Decisions D-114 … D-118 new, D-88, D-110 and D-113 changed; KI-61 new; KI-60 partly confirmed. **Waiting for the owner's test (A55, 7862).** |
-| Round 33 | **2026-12-03:** after the owner's A55 test of round 32 (all works but four points: the vertical bar still going late, rows flying in the widget list, the drawer still opening on Apps, two arrows; the leak and the slowness after hours under watch) and seven new faults (the order's summary and check boxes, the liked heart's outline, the date with auto-hide, the layers of the auto-hide bar and its handle, Fit doing nothing, the music rows, the Tabs rows' sizes). 12 code commits in three batches (runs 655 to 657, every batch green); see `reports/implementation_report_2026-11-15.md`, section "Round 33". Decisions D-119 … D-124 new, D-69, D-80, D-109 and D-113 changed; KI-62 new; KI-61 partly confirmed. **Waiting for the owner's test (A55, 7862).** |
+| Round 33 | **2026-12-03:** after the owner's A55 test of round 32 (all works but four points: the vertical bar still going late, rows flying in the widget list, the drawer still opening on Apps, two arrows; the leak and the slowness after hours under watch) and seven new faults (the order's summary and check boxes, the liked heart's outline, the date with auto-hide, the layers of the auto-hide bar and its handle, Fit doing nothing, the music rows, the Tabs rows' sizes). 12 code commits in three batches (runs 655 to 657, every batch green); see `reports/implementation_report_2026-11-15.md`, section "Round 33". Decisions D-119 … D-124 new, D-69, D-80, D-109 and D-113 changed; KI-62 new; KI-61 partly confirmed. **The owner confirmed it on the A55 and the 7862 (2026-12-03); KI-62 closed.** |
+| Round 34 | **2026-12-03:** after the owner's test of round 33 on the A55 and the 7862 (all works) and five new faults (the "Default" question white on white on the 7862, the floating buttons kept off the 7862's bottom edge and over the A55's bar, the drawer's top too large on the 7862, the order screen's check boxes hard to hit, the letter bar over the names; during the round the 7862's icons running into the names above). 6 code commits in three batches (runs 658 to 660); see `reports/implementation_report_2026-11-15.md`, section "Round 34". Decisions D-125 … D-127 new, D-116 and D-78 changed; KI-63 new; KI-62 closed. **Waiting for the owner's test (A55, 7862).** |
 | Round 31 | **2026-11-28:** after the owner's A55 test of round 30 ("all the changes work on the A55"; the 7862 not tested yet), a LeakCanary trace and a log of a widget moved to another page. 13 code commits in four batches (runs 638 to 641); see `reports/implementation_report_2026-11-15.md`, section "Round 31". Decisions D-106 … D-112, D-95 and D-103 changed; KI-60 new; KI-59 partly confirmed. **Waiting for the owner's test (A55, 7862) and the tester's RDS check (7870).** |
 | Round 30 | **2026-11-27, evening:** after the owner's test of round 29 on the A55 and the 7862 (logs of freeform and overlap widgets, of a restart, a crash). 14 code commits in five batches, every batch green (runs 633 to 637); see `reports/implementation_report_2026-11-15.md`, section "Round 30". Decisions D-101 … D-105, D-89, D-96, D-99, D-100 changed; KI-59 new; KI-54, KI-56 closed. **Waiting for the owner's test (A55, 7862).** |
 | Round 29 | **2026-11-27:** after the owner's A55 test of rounds 27 and 28, a crash log of the debug build after a restart, the owner's fixes and requests, the 7862's keyboard under the bars. 27 code commits in nine batches, every batch green (runs 624 to 632); see `reports/implementation_report_2026-11-15.md`, section "Round 29", for the list, the deviations and what was not tested. Decisions D-93 … D-100, D-25, D-87 … D-92 changed; KI-55 … KI-58 new; KI-22, KI-28, KI-37, KI-50, KI-52 closed. **Waiting for the owner's test (A55, 7862).** |
@@ -200,27 +208,26 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
-**Round 33 (2026-12-03), waiting for the owner's test (KI-62):** nothing of it was tried on a device. The log lines are
-named in KI-62. The list:
+**Round 34 (2026-12-03), waiting for the owner's test (KI-63):** nothing of it was tried on a device. The log lines are
+named in KI-63. The list:
+
+On the 7862:
+- [ ] the order screen's "Default": a dark question with white text
+- [ ] a floating button dragged down: its bottom edge on the screen's (the line `Floating buttons' area: ...`)
+- [ ] the drawer's search bar and tabs smaller (the line `Drawer top: ... (screen unit ... px)`)
+- [ ] the order screen's check boxes ticked by a tap beside the box
+- [ ] the drawer's names clear of the letter bar
+- [ ] the drawer's rows: no icon on the name above, the list scrolls further (the line `Drawer rows: ...`)
 
 On the A55:
-- [ ] the drawer by a swipe and by the button: the vertical bar fades out with it and does not come back; the drawer on
-  the first tab of the list, with "Always open the main tab" on the main tab
-- [ ] the widget list: the next app opened with no row flying
-- [ ] auto-hide with the vertical bar: one collapsed bar and one arrow on the first page, during a swipe and after the
-  return; the date hidden in portrait; with the handle right and the vertical bar left, the pulled-out bar above the
-  vertical bar and the handle above a PiP, usable
-- [ ] the order screen: the summary without unchecked elements, check boxes at 55 % of the handle; the Tabs rows' handles,
-  bins and gears
-- [ ] a liked heart: the outline in the buttons' colour, the inside red
-- [ ] "Fit the apps to their icons": the list as wide as its icons, the room to the music (without it to the date and the
-  weather); the row and the four music rows hidden with their element
+- [ ] a floating button stops on the navigation bar's top edge, in portrait and in landscape
+- [ ] the check boxes; the names clear of the letter bar; the drawer's top as before
 
-On the 7862: the auto-hide bar and its handle above the bars, the keyboard of a PiP's app still above them, the drawer's
-opening tab; that nothing else changed.
+**Round 33 (2026-12-03), KI-62 closed:** the owner, 2026-12-03 [H]: all of it works on the A55 and the 7862.
 
 **Round 32 (2026-12-02), KI-61:** the owner, 2026-12-03 [H]: all of it works on the A55 but the four points round 33
-took up; the leak and the slowness after hours need a longer watch, the 7862 is not tried yet. The log lines that
+took up; the leak and the slowness after hours need a longer watch. With round 33 the 7862 works too (the owner,
+2026-12-03), but for the drawer's top, which round 34 made smaller. The log lines that
 decide the assumed causes are named in KI-61. The list:
 
 On the A55 ([x] = works, the owner, 2026-12-03; "round 33" = taken up there):
@@ -312,8 +319,8 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of round 33 (KI-62), the longer watch of the leak and the slowness after hours (KI-61), rounds 32, 31
-  and 30 on the 7862 (KI-61, KI-60, KI-59), and what they find.
+- The owner's test of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+  and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
   standard flavor.

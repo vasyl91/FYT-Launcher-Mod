@@ -1125,3 +1125,52 @@ Then the `Docs:` commits (README, this section and the library).
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-62, with the log
 line that decides the assumed cause of the two arrows.
 
+
+## Round 34 (2026-12-03): the owner's test of round 33 on both devices, five new faults
+
+The owner's message of 2026-12-03 [H]: all of round 33 works on the A55 and the 7862 (KI-62 closed), and five new faults:
+the "Default" question of the bar's order is white on white on the 7862; the floating buttons cannot reach the 7862's
+bottom edge and go onto the A55's bottom bar by as much (the rule: the bottom edge on the screen's, or on a visible bar's
+top edge); the drawer's search bar and tabs are about 25 % too large on the 7862; the order screen's check boxes are hard
+to hit; the drawer's scroll bar lies on the names of the icons. The plan, in Polish:
+`../prompts/archive/plan-2026-12-03-round-34.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| R1 | `15e9061d9` Settings: the bar order's Default dialog in the settings' colours; `902d64684` Settings: the bar order's check box taken in a finger's area | 658 green |
+| R2 | `db60dc1fc` App drawer: the top a fifth smaller on large car screens; `dc9153431` App drawer: the names clear of the letter scroller; `ac7982612` App drawer: rows never lower than an icon with its name | 659 green |
+| R3 | `c71a99875` Floating buttons: down to the screen's edge, or to a visible bar's | 660 (running when this was written) |
+
+Then the `Docs:` commits (README, this section and the library).
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **The "Default" question (D-78):** the owner's commit `ae6de54` built it with `android.app.AlertDialog.Builder`, which
+  missed `SettingsDialogs` and gave the system's light dialog. It goes through `SettingsDialogs` now, its test checks the
+  colours, and `SettingsDialogsGuardTest` reads the settings' sources for any other dialog builder.
+- **The check boxes:** since round 33 the box is its own 27.5 dp drawable, and the check box took touches on those 27.5 dp
+  only. It sits in the middle of a 60 dp area as high as the handle now; a tap in the area clicks the box.
+- **The drawer's top (D-116):** a unit was the screen's longer side over the A55's (832 dp), so the 7862 got the A55's
+  share of its screen. "25 % too large" read as 125 % of the right size: the reference is 1040 dp, four fifths of the
+  share; the A55 keeps its dp.
+- **The letter bar (D-126):** the list had no side padding, so the last column reached under the handle (11 of the
+  scroller's dp from the edge). The scroller's sizes moved to `ScrollerSize`, and the list keeps its band (15) free on
+  both sides.
+- **The drawer's rows (D-127, the owner's sixth fault, sent during the round):** a row was the list's height over "Rows",
+  whatever an icon with its name needed, so on the 7862 the rows met. Asked, the owner chose higher rows and a list that
+  scrolls further, in the vertical list. `DrawerRows` keeps the setting's share where it fits, and otherwise the icon with
+  its name (measured on the first icon bound) and the drawer's gap.
+- **The floating buttons (D-125):** they were bounded by the service's display metrics, the app area: on Android 10
+  without the navigation bar's strip even when no bar is shown, from Android 15 on (targetSdk 36) with the bars.
+  `FabBounds` takes the real screen below the status bar, less the navigation bar where it is visible: from the window
+  metrics' insets on Android 11 and later, from the launcher's window below [A]. One log line gives what was read.
+
+**Deviations from the plan:**
+- The drawer's rows were not in the plan: the owner sent the fault during the round and answered two questions on it. The
+  commit went into R2 before its push, so the unpushed FAB and README commits were placed after it again (new hashes;
+  nothing pushed was changed).
+- Commit 6 (the floating buttons) also places the buttons again when they are shown (`showFab`), since a bar may have come or gone while they
+  were hidden; the plan named creation, configuration changes, the first layout and the start of a drag.
+- The guard test of commit 1 looks for `MaterialAlertDialogBuilder` as well as `AlertDialog.Builder`.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-63, with the log
+lines that decide the two assumed inputs.

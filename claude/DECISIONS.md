@@ -142,22 +142,25 @@ entry that replaces it.
 | D-106 | Widgets that may overlap hold no cells at the load, nor an outline in a drag | ACTIVE | Owner (the fault) / Assistant |
 | D-107 | The drawer's tab: chosen when the finger is lifted, a tap shows its first page at once | ACTIVE | Owner |
 | D-108 | The widget list's shortcuts, arrow and drop | ACTIVE | Owner |
-| D-109 | The vertical bar's window parks only when the drawer is wholly in | ACTIVE (round 33: it fades out with the drawer) | Assistant (after the owner's report) |
+| D-109 | The vertical bar's window parks only when the drawer is wholly in | ACTIVE (round 33: it fades out with the drawer; the A55 and the 7862, 2026-12-03) | Assistant (after the owner's report) |
 | D-110 | A badge stands a tenth of its height past the icon's edges | ACTIVE | Owner |
 | D-111 | The music widget: "Only the known title and artist" | ACTIVE | Owner |
 | D-112 | The radio's RDS in the music widget: PS above, RT below, PTY with a switch | ACTIVE | Owner |
 | D-113 | The user sets the widths of the bar's elements; the widget bar is the user layout's bar | ACTIVE (round 32: the widths always fit; the A55 confirmed, 2026-12-03; D-122: the fitted list's room) | Owner |
 | D-114 | The drawer's main tab moves like any other | ACTIVE (the A55, 2026-12-03) | Owner |
 | D-115 | Recents leaves the home screen on its page | ACTIVE (the A55, 2026-12-03; the 7862 not tried) | Owner |
-| D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (the A55 as before, 2026-12-03; the 7862 not tried) | Owner (the fault) / Assistant |
+| D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (changed 2026-12-03: four fifths of the A55's share, the 7862 not tried since; the A55 as before) | Owner (the fault) / Assistant |
 | D-117 | The bar's music cover keeps a gap from the screen's left edge | ACTIVE (the A55, 2026-12-03) | Owner (the fault) / Assistant |
 | D-118 | The position slider's unplayed part in its own, greyer colour | ACTIVE (the A55, 2026-12-03) | Owner |
-| D-119 | The auto-hide bar and its edge handle in the top layer of the launcher's windows | ACTIVE (not tried on a device) | Owner (requirement) / Assistant |
-| D-120 | The drawer opens on the first tab of the list; a switch opens it on the main tab | ACTIVE (not tried on a device) | Owner |
-| D-121 | A liked heart's outline in the buttons' colour, its inside red | ACTIVE (not tried on a device) | Owner |
-| D-122 | "Fit the apps to their icons": the tiles as close as icons may stand | ACTIVE (not tried on a device) | Owner (the choice) / Assistant |
-| D-123 | The widget list opens and closes an app without animation | ACTIVE (not tried on a device) | Owner |
-| D-124 | The widget bar's rows in "Bars" only for what the bar shows | ACTIVE (not tried on a device) | Owner |
+| D-119 | The auto-hide bar and its edge handle in the top layer of the launcher's windows | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner (requirement) / Assistant |
+| D-120 | The drawer opens on the first tab of the list; a switch opens it on the main tab | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner |
+| D-121 | A liked heart's outline in the buttons' colour, its inside red | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner |
+| D-122 | "Fit the apps to their icons": the tiles as close as icons may stand | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner (the choice) / Assistant |
+| D-123 | The widget list opens and closes an app without animation | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner |
+| D-124 | The widget bar's rows in "Bars" only for what the bar shows | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner |
+| D-125 | The floating buttons reach the screen's edges, or a visible navigation bar's | ACTIVE (not tried on a device) | Owner |
+| D-126 | The drawer's vertical list keeps the letter scroller's band free on both sides | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
+| D-127 | A row of the drawer's vertical list is never lower than an icon with its name and the gap | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1049,7 +1052,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   blue for the buttons and the active field, a frame in the dividers' grey): the text and field dialogs, the
   progress and loading dialogs, the colour picker, the background selector's frame. The background selectors keep
   the wallpaper behind their tiles, the lists of apps their transparency over it. They were light AppCompat dialogs.
-- **Where:** `SettingsDialogs`, `R.style.SettingsDialog`, `fdf25b8e9`.
+- **Where:** `SettingsDialogs`, `R.style.SettingsDialog`, `fdf25b8e9`. Round 34: the bar order's "Default" question was
+  built with the framework's own builder and showed white text on white on the 7862 (the owner, 2026-12-03); it goes
+  through `SettingsDialogs` now, and `SettingsDialogsGuardTest` fails on any other dialog builder in the settings
+  (`15e9061d9`).
 
 ### D-79 "Bars" has three sections; no blank summaries above dividers
 - **Status:** ACTIVE. **By:** owner, 2026-11-20 (the request and the answer "three sections").
@@ -1513,13 +1519,17 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `96ab2d85e`. That FYT's SystemUI on the 7862 sends `recentapps` as AOSP does is assumed [A]; the log line tells.
 
 ### D-116 The drawer's top in one unit: the search field, the tab strip and the gaps
-- **Status:** ACTIVE (the A55 as before, 2026-12-03; the 7862 not tried). **By:** the owner, 2026-12-02 (the 7862's drawer top looked wrong: a tall
-  strip and a small search field); the unit by the assistant, in the plan the owner approved.
+- **Status:** ACTIVE (changed 2026-12-03; the A55 as before, the 7862 not tried since). **By:** the owner, 2026-12-02 (the 7862's drawer top looked wrong: a tall
+  strip and a small search field); the unit by the assistant, in the plan the owner approved. Changed by the owner,
+  2026-12-03: on the 7862 the search field and the tabs were about 25 % too large.
 - **Decision:** the search field, the tab strip, the gap between the parts and the search text are parts of one unit,
   `max(density, longer side / 832 dp)`. The longer side is the same in both orientations of a unit, and 832 dp is the
   A55's longer side, so a phone like it looks as before (field 135 px, strip 151 px, gap 23 px on the A55 in portrait).
-  On the 7862 (2000 px) the field is about 115 px and the strip about 129 px. The field and the text are the same in the
-  widget list's search bar.
+  On the 7862 (2000 px) the field was about 115 px and the strip about 129 px. **Since round 34** the top takes four
+  fifths of the A55's share ("25 % too large": the size was 125 % of the right one): the unit is
+  `max(density, longer side / 1040 dp)` (`DrawerTopGeometry.SHARE` 0.8), so the A55 keeps its dp and the 7862 at an
+  assumed density of 1.5 gets a 92 px field, a 103 px strip and a 15 px gap (`db60dc1fc`). The field and the text are the
+  same in the widget list's search bar.
 - **Where:** `DrawerTopGeometry` (pure, tested), `AppSearchBar.topGeometry`, `DrawerTabStrip`, `DrawerSpacing`,
   `AppsCustomizePagedView.applySpacing` (the log line "Drawer top: ..."), `a6efba771`. Gone: `DrawerTabGeometry.HEIGHT_SHARE`
   and `stripHeight`, `DrawerSpacing.GAP_DP`.
@@ -1543,7 +1553,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 ## Added on 2026-12-03 (round 33: the owner's test of round 32 on the A55)
 
 ### D-119 The auto-hide bar and its edge handle in the top layer of the launcher's windows
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (the pulled-out bar lay under the vertical
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 (the pulled-out bar lay under the vertical
   bar, and the handle under a PiP, where it could not be used: "the handle, the area that extends it and the pulled-out
   bar should always be above everything, whatever their position"); the means by the assistant.
 - **Decision:** the auto-hide bar's window and the edge handle are added as the bars on every page are
@@ -1560,7 +1570,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `Workspace.raiseEdgeHandle`, `bd4f26066`.
 
 ### D-120 The drawer opens on the first tab of the list; a switch opens it on the main tab
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("by default the drawer should open the first
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 ("by default the drawer should open the first
   tab of the list"; a switch under "Tab bar placement", off by default, for the main tab).
 - **Decision:** every opening of the drawer shows the first tab of the list (the main tab where it is first, D-114).
   "Always open the main tab" (`drawer_open_on_main`, a creator key stored elsewhere, D-85) opens it on the main tab.
@@ -1570,7 +1580,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   (the row under "Tab bar placement"), `1469b1327`.
 
 ### D-121 A liked heart's outline in the buttons' colour, its inside red
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("the colour of the outline changes, the
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 ("the colour of the outline changes, the
   inside keeps the colour it has now for a liked track").
 - **Decision:** "Widget text and button color" and "Horizontal bar text and button color" colour a liked heart's outline;
   its inside stays red. Without a colour the outline is white, as before; a heart not liked is tinted whole, as before; a
@@ -1582,7 +1592,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `05a5c7694`.
 
 ### D-122 "Fit the apps to their icons": the tiles as close as icons may stand
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("it does practically nothing; make it do
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 ("it does practically nothing; make it do
   its job"; of the choices offered, "tight to the icons"); the rules by the assistant.
 - **Decision:** a fitted tile is `BarCapacity.MIN_SLOT_PITCH` (1.25) times the icon, rounded up, and never wider than the
   user's width of the list over its icons; the list is as wide as its tiles and a pixel, never wider than the user's
@@ -1597,17 +1607,51 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `WidgetBarPlan.appsShare`, `BarCapacity.bottomTiles`.
 
 ### D-123 The widget list opens and closes an app without animation
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (rows flew in from the top over the rows
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 (rows flew in from the top over the rows
   above; of the choices offered, "without animation").
 - **Decision:** the widget list has no item animator: an app's row opens and closes at once, as the bars' lists do. The
   tapped row stays where it was tapped (round 32).
 - **Where:** `WidgetsListView` (`setItemAnimator(null)`), `44d7c3850`.
 
 ### D-124 The widget bar's rows in "Bars" only for what the bar shows
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 ("Hide the album cover", "Buttons beside the
+- **Status:** ACTIVE (the A55 and the 7862, 2026-12-03). **By:** the owner, 2026-12-03 ("Hide the album cover", "Buttons beside the
   title", "Buttons in one line" and "Title and artist arrangement" only with the music widget on the bar; "Fit the apps
   to their icons" only with apps on it).
 - **Decision:** the four music rows are shown while the bar shows the music widget ("Buttons in one line" with the
   buttons beside the title as well); "Fit the apps to their icons" while it shows the apps list. Without the bar all of
   the bar's rows are hidden as before, and they come back for what it shows.
 - **Where:** `WidgetBarRows` (pure, tested), `SettingsFragmentSecond.updateWidgetBarRows`, `0bd558a31`.
+
+### D-125 The floating buttons reach the screen's edges, or a visible navigation bar's
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (on the 7862 the buttons could not be put at
+  the bottom of the screen; on the A55 they went onto the bottom bar by as much): "the bottom edge of a button may lie on
+  the bottom edge of the screen, unless a system bar is visible there; then on the bar's top edge".
+- **Decision:** a floating button lies anywhere in the real screen below the status bar, less the navigation bar on each
+  side where that bar is visible (the bottom, and the side a phone's bar takes in landscape). The service's display
+  metrics are not used for it: on Android 10 they leave out the bar's strip even when no bar is shown, from Android 15 on
+  they hold the bars. The visible bar comes from the window metrics' insets from Android 11 on, and from the launcher's
+  window below (the buttons show only over its panes) [A: that a hidden bar gives that window no inset on the 7862]. The
+  button's size, the saved positions and the top below the status bar are unchanged.
+- **Where:** `FabBounds` (pure, tested), `FabOverlayService.refreshBounds` (the log line "Floating buttons' area: ..."),
+  `c71a99875`.
+
+### D-126 The drawer's vertical list keeps the letter scroller's band free on both sides
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (the fault: the scroll bar lies on the names
+  of the icons, A55 and 7862); both sides by the assistant, in the plan the owner approved.
+- **Decision:** the vertical list keeps the scroller's band free (the handle's reach from the edge and a gap, 15 of the
+  scroller's dp: 42 px on the A55, about 47 px on the 7862) on its right and the same on its left, so the grid stays in
+  the middle under the search bar and the tabs; a wider side of its own stays. The scroller's look does not change. The
+  widget list keeps its own padding.
+- **Where:** `ScrollerSize.BAND` and `sidePadding` (pure, tested), `LetterScroller.band`,
+  `AppsVerticalView.setContentPadding`, `dc9153431`.
+
+### D-127 A row of the drawer's vertical list is never lower than an icon with its name and the gap
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (on the 7862 the icons ran into the names of
+  the row above; "make larger gaps between the rows"; asked, the owner chose higher rows and a list that scrolls further
+  over smaller icons, and the vertical list as the place).
+- **Decision:** a row is the list's height over the rows of "App drawer: Rows" where that fits, and otherwise an icon with
+  its name and the drawer's gap below it (`DrawerTopGeometry.gap`, the gap between the search bar, the tabs and the
+  apps). Then fewer rows are in view and the list scrolls further; the icons keep their size. Where the rows fit, as on
+  the A55, nothing changes. The horizontal pages are not touched.
+- **Where:** `DrawerRows` (pure, tested), `AppsVerticalView.itemHeight` and `contentHeight` (the log line "Drawer rows:
+  ..."), `ac7982612`.
