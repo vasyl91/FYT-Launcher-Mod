@@ -314,4 +314,34 @@ public class DrawerTabsFragmentTest {
         on.performClick();
         assertFalse(prefs.getBoolean(Keys.DRAWER_OPEN_ON_MAIN, true));
     }
+
+    /** A row laid out at the width of the screen. */
+    private static void layOut(View row) {
+        row.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        row.layout(0, 0, row.getMeasuredWidth(), row.getMeasuredHeight());
+    }
+
+    /**
+     * The owner, 2026-12-03: a tab's handle as large as the one of "Order of the bar's elements", and the bin and the
+     * gear as high as the handle.
+     */
+    @Test
+    public void theHandleIsTheBarOrdersAndTheButtonsAreAsHigh() {
+        addTab("Tools");
+        View tab = row(2);
+        layOut(tab);
+        View order = android.view.LayoutInflater.from(activity)
+                .inflate(R.layout.item_bar_order, new android.widget.FrameLayout(activity), false);
+        layOut(order);
+        int handle = order.findViewById(R.id.bar_order_handle).getHeight();
+        assertTrue(handle > 0);
+        assertEquals(handle, tab.findViewById(R.id.tab_handle).getHeight());
+        assertEquals(handle, tab.findViewById(R.id.tab_handle).getWidth());
+        assertEquals(order.findViewById(R.id.bar_order_handle).getWidth(), tab.findViewById(R.id.tab_handle).getWidth());
+        assertEquals(handle, tab.findViewById(R.id.tab_delete).getHeight());
+        assertEquals(handle, tab.findViewById(R.id.tab_edit).getHeight());
+        assertEquals(tab.findViewById(R.id.tab_handle).getTop(), tab.findViewById(R.id.tab_delete).getTop());
+        assertEquals(tab.findViewById(R.id.tab_handle).getTop(), tab.findViewById(R.id.tab_edit).getTop());
+    }
 }
