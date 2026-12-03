@@ -18,7 +18,9 @@ import com.android.launcher66.ThemeAccent;
  * dark surface ({@code dark_surface}) in a frame of the dividers' grey, white text, grey secondary text and hints,
  * and the settings' blue ({@code colorAccent}) for the buttons and the active field. The theme is
  * {@code R.style.SettingsDialog}; every dialog is built with {@link #builder(Context)} (or that theme, for a plain
- * Dialog), so there is one place for it. They were light AppCompat dialogs over the dark settings before.
+ * Dialog), so there is one place for it. They were light AppCompat dialogs over the dark settings before. A dialog
+ * built with a builder of its own is the system's light one: the bar order's "Default" question had white text on white
+ * on the 7862 (the owner, 2026-12-03); {@code SettingsDialogsGuardTest} finds such a builder in the settings' sources.
  *
  * <p>A field made with the settings' own context (not the dialog's) takes its colours from
  * {@link #styleField(EditText)}, since that context's theme is not the dialog's.

@@ -1,7 +1,6 @@
 package com.android.launcher66.settings;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -20,6 +19,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
@@ -434,7 +434,9 @@ public class BarOrderFragment extends Fragment {
         if (confirmDialog != null && confirmDialog.isShowing()) {
             return;
         }
-        confirmDialog = new AlertDialog.Builder(requireContext())
+        // Through SettingsDialogs like every dialog of the settings (D-78): a plain builder gave the system's light
+        // dialog, whose white text was not to be seen on the 7862 (the owner, 2026-12-03)
+        confirmDialog = SettingsDialogs.builder(requireContext())
                 .setTitle(R.string.bar_order_reset_title)
                 .setMessage(R.string.bar_order_reset_message)
                 .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> resetToDefaults())

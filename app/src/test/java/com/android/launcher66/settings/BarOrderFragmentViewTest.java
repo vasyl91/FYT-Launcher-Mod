@@ -6,13 +6,16 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Looper;
-
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.CompoundButton;
+import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.CompoundButtonCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
@@ -131,6 +134,15 @@ public class BarOrderFragmentViewTest {
         AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
         assertNotNull(question);
         assertTrue(question.isShowing());
+        // In the settings' colours (D-78): on the 7862 the system's light dialog had white text on white
+        TypedValue surface = new TypedValue();
+        question.getContext().getTheme().resolveAttribute(android.R.attr.colorBackgroundFloating, surface, true);
+        assertEquals(ContextCompat.getColor(activity, R.color.dark_surface), surface.data);
+        TextView message = question.findViewById(android.R.id.message);
+        assertNotNull(message);
+        assertEquals(ContextCompat.getColor(activity, R.color.white), message.getCurrentTextColor());
+        assertEquals(ContextCompat.getColor(activity, R.color.colorAccent),
+                question.getButton(DialogInterface.BUTTON_POSITIVE).getCurrentTextColor());
         question.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(moved, upper(again).items());
