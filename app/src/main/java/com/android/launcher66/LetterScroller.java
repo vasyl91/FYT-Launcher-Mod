@@ -126,7 +126,12 @@ final class LetterScroller extends View {
 
     /** The width of the strip of the track that takes touches. */
     private float strip() {
-        return 32f * mDensity;
+        return ScrollerSize.TOUCH_STRIP * mDensity;
+    }
+
+    /** What a list under it keeps free on its right, in pixels (ScrollerSize.BAND). */
+    int band() {
+        return ScrollerSize.bandPx(mDensity);
     }
 
     @Override
@@ -179,14 +184,14 @@ final class LetterScroller extends View {
         }
         float top = getPaddingTop();
         float bottom = getHeight() - getPaddingBottom();
-        float right = getWidth() - 6f * mDensity;
-        float trackWidth = 2f * mDensity;
+        float right = getWidth() - ScrollerSize.TRACK_INSET * mDensity;
+        float trackWidth = ScrollerSize.TRACK * mDensity;
         mRect.set(right - trackWidth, top, right, bottom);
         canvas.drawRoundRect(mRect, trackWidth / 2f, trackWidth / 2f, mTrack);
         int accent = ThemeAccent.color(getContext());
         mHandle.setColor(accent);
-        float handleHeight = 36f * mDensity;
-        float handleWidth = 6f * mDensity;
+        float handleHeight = ScrollerSize.HANDLE_HEIGHT * mDensity;
+        float handleWidth = ScrollerSize.HANDLE_WIDTH * mDensity;
         float cy = top + mFraction * (bottom - top);
         cy = Math.max(top + handleHeight / 2f, Math.min(bottom - handleHeight / 2f, cy));
         mRect.set(right - handleWidth + trackWidth / 2f, cy - handleHeight / 2f, right + trackWidth / 2f, cy + handleHeight / 2f);

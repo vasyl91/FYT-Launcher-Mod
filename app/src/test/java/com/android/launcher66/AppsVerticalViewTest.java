@@ -212,6 +212,27 @@ public class AppsVerticalViewTest {
         view.layout(0, 0, 800, 1400);
     }
 
+    /**
+     * The owner, 2026-12-03 (A55 and 7862): the scroller lay on the names of the icons. The list keeps the scroller's band
+     * free on its right, and the same on its left so the grid stays in the middle; a wider side of its own stays.
+     */
+    @Test
+    public void theNamesOfTheLastColumnStayClearOfTheScroller() {
+        AppsVerticalView view = view(4, 7);
+        RecyclerView list = view.list();
+        int band = view.scroller().band();
+        assertTrue(band > 0);
+        assertEquals(band, list.getPaddingRight());
+        assertEquals(band, list.getPaddingLeft());
+        View last = list.getChildAt(3);
+        assertTrue("the last column ends before the band", last.getRight() <= list.getWidth() - band);
+        assertTrue("the first starts after it", list.getChildAt(0).getLeft() >= band);
+
+        view.setContentPadding(100, 0, 20, 0);
+        assertEquals(100, list.getPaddingLeft());
+        assertEquals(100, list.getPaddingRight());
+    }
+
     @Test
     public void theRowsInViewAreWhatTheSettingSays() {
         AppsVerticalView view = view(4, 7);

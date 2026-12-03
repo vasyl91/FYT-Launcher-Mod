@@ -85,6 +85,7 @@ public final class AppsVerticalView extends FrameLayout {
         mScroller = new LetterScroller(context);
         mScroller.setListener(this::scrollToFraction);
         addView(mScroller, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.END));
+        setContentPadding(0, 0, 0, 0);
     }
 
     void setHost(Host host) {
@@ -262,9 +263,14 @@ public final class AppsVerticalView extends FrameLayout {
         }
     }
 
-    /** The padding of the list, as the pages of the pager have theirs. */
+    /**
+     * The padding of the list, as the pages of the pager have theirs, but its sides never narrower than the scroller's band
+     * and the same on both (ScrollerSize.sidePadding): the scroller lay on the names of the last column (the owner,
+     * 2026-12-03), and the grid stays in the middle under the search bar and the tabs.
+     */
     void setContentPadding(int left, int top, int right, int bottom) {
-        mList.setPadding(left, top, right, bottom);
+        int side = ScrollerSize.sidePadding(left, right, mScroller.band());
+        mList.setPadding(side, top, side, bottom);
     }
 
     /** The apps of the drawer, sorted as the pager keeps them; the letters of the scroller follow. */
