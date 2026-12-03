@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">ស្ដារតម្លៃលំនាំដើមឬ?</string>
     <string name="bar_order_reset_message">លំដាប់ និងទទឹងរបស់ធាតុនៅលើរបារក្នុងទិសនេះ ព្រមទាំងធាតុដែលបានលាក់ នឹងត្រូវបានកំណត់ត្រឡប់ទៅតម្លៃលំនាំដើម។ មិនអាចត្រឡប់សកម្មភាពនេះវិញបានទេ។</string>
     <string name="bar_order_reset_confirm">ស្ដារ</string>
+    <string name="badges_popup_notifications">ការជូនដំណឹងក្នុងម៉ឺនុយលោតឡើង</string>
+    <string name="badges_popup_notifications_summary">បង្ហាញការជូនដំណឹងរបស់កម្មវិធីក្នុងម៉ឺនុយដែលបើកដោយការចុចឱ្យយូរលើធាតុមួយនៃអេក្រង់ដើម</string>
 </resources>

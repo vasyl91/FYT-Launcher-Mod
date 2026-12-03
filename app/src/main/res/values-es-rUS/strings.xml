@@ -122,4 +122,6 @@
     <string name="drawer_open_on_main">Abrir siempre la pestaña principal</string>
     <string name="drawer_open_on_main_on">El cajón se abre en %1$s</string>
     <string name="drawer_open_on_main_off">El cajón se abre en la primera pestaña de la lista</string>
+    <string name="badges_popup_notifications">Notificaciones en el menú emergente</string>
+    <string name="badges_popup_notifications_summary">Muestra las notificaciones de la app en el menú que se abre al mantener presionado un elemento de la pantalla principal</string>
 </resources>

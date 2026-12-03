@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Taasta vaikeväärtused?</string>
     <string name="bar_order_reset_message">Riba elementide järjekord ja laiused selles paigutuses ning peidetud elemendid taastatakse vaikeväärtustele. Seda ei saa tagasi võtta.</string>
     <string name="bar_order_reset_confirm">Taasta</string>
+    <string name="badges_popup_notifications">Teavitused hüpikmenüüs</string>
+    <string name="badges_popup_notifications_summary">Näitab rakenduse teavitusi menüüs, mis avaneb avakuva üksuse pikal vajutamisel</string>
 </resources>

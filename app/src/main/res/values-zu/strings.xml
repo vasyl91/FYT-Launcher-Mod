@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Buyisela okumisiwe?</string>
     <string name="bar_order_reset_message">Ukuhleleka nobubanzi bezinto zebha kule ndlela, kanye nezinto ezifihliwe, kuzobuyiselwa kokumisiwe. Lokhu ngeke kuhlehliswe.</string>
     <string name="bar_order_reset_confirm">Buyisela</string>
+    <string name="badges_popup_notifications">Izaziso kumenyu evelayo</string>
+    <string name="badges_popup_notifications_summary">Ibonisa izaziso zohlelo lokusebenza kumenyu evuleka uma ucindezela isikhathi eside into esikrinini sasekhaya</string>
 </resources>

@@ -671,4 +671,6 @@
     <string name="bar_order_reset_title">Atkurti numatytąsias reikšmes?</string>
     <string name="bar_order_reset_message">Šios padėties juostos elementų tvarka ir plotis bei paslėpti elementai bus grąžinti į numatytąsias reikšmes. Šio veiksmo atšaukti negalima.</string>
     <string name="bar_order_reset_confirm">Atkurti</string>
+    <string name="badges_popup_notifications">Pranešimai iššokančiajame meniu</string>
+    <string name="badges_popup_notifications_summary">Rodo programos pranešimus meniu, kuris atidaromas ilgai paspaudus pagrindinio ekrano elementą</string>
 </resources>

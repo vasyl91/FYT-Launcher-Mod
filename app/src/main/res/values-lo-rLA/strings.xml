@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">ກູ້ຄືນຄ່າເລີ່ມຕົ້ນບໍ?</string>
     <string name="bar_order_reset_message">ລຳດັບ ແລະ ຄວາມກວ້າງຂອງອົງປະກອບແຖບໃນທິດທາງນີ້ ລວມທັງອົງປະກອບທີ່ເຊື່ອງໄວ້ ຈະຖືກຕັ້ງຄ່າກັບເປັນຄ່າເລີ່ມຕົ້ນ. ບໍ່ສາມາດຍົກເລີກໄດ້.</string>
     <string name="bar_order_reset_confirm">ກູ້ຄືນ</string>
+    <string name="badges_popup_notifications">ການແຈ້ງເຕືອນໃນເມນູປັອບອັບ</string>
+    <string name="badges_popup_notifications_summary">ສະແດງການແຈ້ງເຕືອນຂອງແອັບໃນເມນູທີ່ເປີດເມື່ອກົດຄ້າງໄວ້ໃສ່ລາຍການໃນໜ້າຈໍຫຼັກ</string>
 </resources>

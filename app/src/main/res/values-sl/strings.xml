@@ -671,4 +671,6 @@
     <string name="bar_order_reset_title">Obnovi privzete nastavitve?</string>
     <string name="bar_order_reset_message">Vrstni red in širine elementov vrstice v tej usmeritvi ter skriti elementi bodo ponastavljeni na privzete vrednosti. Tega dejanja ni mogoče razveljaviti.</string>
     <string name="bar_order_reset_confirm">Obnovi</string>
+    <string name="badges_popup_notifications">Obvestila v pojavnem meniju</string>
+    <string name="badges_popup_notifications_summary">Prikaže obvestila aplikacije v meniju, ki se odpre z dolgim pritiskom elementa na začetnem zaslonu</string>
 </resources>

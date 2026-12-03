@@ -97,4 +97,6 @@
     <string name="drawer_open_on_main">Ava alati põhivahekaart</string>
     <string name="drawer_open_on_main_on">Sahtel avaneb vahekaardil %1$s</string>
     <string name="drawer_open_on_main_off">Sahtel avaneb loendi esimesel vahekaardil</string>
+    <string name="badges_popup_notifications">Teavitused hüpikmenüüs</string>
+    <string name="badges_popup_notifications_summary">Näitab rakenduse teavitusi menüüs, mis avaneb avakuva üksuse pikal vajutamisel</string>
 </resources>

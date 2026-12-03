@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Үндсэн тохиргоог сэргээх үү?</string>
     <string name="bar_order_reset_message">Энэ чиглэл дэх самбарын элементүүдийн дараалал, өргөн болон нуусан элементүүдийг үндсэн тохиргоонд буцаана. Үүнийг буцаах боломжгүй.</string>
     <string name="bar_order_reset_confirm">Сэргээх</string>
+    <string name="badges_popup_notifications">Гарч ирэх цэсэн дэх мэдэгдэл</string>
+    <string name="badges_popup_notifications_summary">Нүүр дэлгэцийн зүйлийг удаан дарахад нээгдэх цэсэнд аппын мэдэгдлийг харуулна</string>
 </resources>

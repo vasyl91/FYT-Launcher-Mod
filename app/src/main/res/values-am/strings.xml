@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">ነባሪ ቅንብሮችን ይመልሱ?</string>
     <string name="bar_order_reset_message">በዚህ አቅጣጫ ያሉት የአሞሌው ክፍሎች ቅደም ተከተልና ስፋት፣ እንዲሁም የተደበቁ ክፍሎች፣ ወደ ነባሪ ቅንብራቸው ይመለሳሉ። ይህን መቀልበስ አይቻልም።</string>
     <string name="bar_order_reset_confirm">መልስ</string>
+    <string name="badges_popup_notifications">ማሳወቂያዎች በብቅ-ባይ ምናሌ ውስጥ</string>
+    <string name="badges_popup_notifications_summary">በመነሻ ማያ ገጹ ላይ ያለን ንጥል በረጅሙ ሲጫኑ በሚከፈተው ምናሌ ውስጥ የመተግበሪያውን ማሳወቂያዎች ያሳያል</string>
 </resources>

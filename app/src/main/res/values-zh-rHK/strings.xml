@@ -104,4 +104,6 @@
     <string name="drawer_open_on_main">總是開啟主分頁</string>
     <string name="drawer_open_on_main_on">抽屜開啟時顯示%1$s</string>
     <string name="drawer_open_on_main_off">抽屜開啟時顯示清單中的第一個分頁</string>
+    <string name="badges_popup_notifications">彈出式選單中的通知</string>
+    <string name="badges_popup_notifications_summary">在長按主畫面項目時開啟的選單中顯示應用程式的通知</string>
 </resources>

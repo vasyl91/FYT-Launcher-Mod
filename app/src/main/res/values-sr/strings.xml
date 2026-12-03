@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Вратити подразумевана подешавања?</string>
     <string name="bar_order_reset_message">Редослед и ширине елемената траке у овој оријентацији, као и скривени елементи, биће враћени на подразумеване вредности. Ова радња се не може опозвати.</string>
     <string name="bar_order_reset_confirm">Врати</string>
+    <string name="badges_popup_notifications">Обавештења у искачућем менију</string>
+    <string name="badges_popup_notifications_summary">Приказује обавештења апликације у менију који се отвара дугим притиском на ставку почетног екрана</string>
 </resources>

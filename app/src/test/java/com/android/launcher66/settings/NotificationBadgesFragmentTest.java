@@ -49,10 +49,16 @@ public class NotificationBadgesFragmentTest {
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_PREVIEW, Keys.BADGES_POSITION,
                 Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER, Keys.BADGES_COLOR,
-                Keys.BADGES_OUTLINE}) {
+                Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
             assertNotNull(key + " is a row of the screen", screen.findPreference(key));
         }
         assertTrue(prefs().getBoolean(Keys.BADGES_ENABLED, true));
+        // "Notifications in popup menu" (round 35): a switch, on by default, the last row of the section
+        androidx.preference.TwoStatePreference popup = screen.findPreference(Keys.BADGES_POPUP_NOTIFICATIONS);
+        assertTrue(popup.isChecked());
+        androidx.preference.PreferenceGroup section = popup.getParent();
+        assertEquals(Keys.BADGES_POPUP_NOTIFICATIONS,
+                section.getPreference(section.getPreferenceCount() - 1).getKey());
         androidx.preference.ListPreference position = screen.findPreference(Keys.BADGES_POSITION);
         assertEquals("top_right", position.getValue());
         assertEquals(4, position.getEntries().length);
@@ -68,7 +74,7 @@ public class NotificationBadgesFragmentTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
-                Keys.BADGES_COLOR, Keys.BADGES_OUTLINE}) {
+                Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
             Preference row = screen.findPreference(key);
             assertNotNull(row);
             assertTrue(row.isVisible());
@@ -82,7 +88,7 @@ public class NotificationBadgesFragmentTest {
     public void theBadgeSettingsAreNotTheCreators() {
         // CreatorKeys has none of them: the badges work with the stock layout too
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT,
-                Keys.BADGES_CORNER, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE}) {
+                Keys.BADGES_CORNER, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
             assertFalse(key, com.android.launcher66.CreatorKeys.contains(key));
         }
     }

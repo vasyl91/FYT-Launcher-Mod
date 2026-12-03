@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Vratiti zadane postavke?</string>
     <string name="bar_order_reset_message">Redoslijed i širine elemenata trake u ovoj orijentaciji, kao i skriveni elementi, vratit će se na zadane postavke. Ovu radnju nije moguće poništiti.</string>
     <string name="bar_order_reset_confirm">Vrati</string>
+    <string name="badges_popup_notifications">Obavijesti u skočnom izborniku</string>
+    <string name="badges_popup_notifications_summary">Prikazuje obavijesti aplikacije u izborniku koji se otvara dugim pritiskom na stavku početnog zaslona</string>
 </resources>

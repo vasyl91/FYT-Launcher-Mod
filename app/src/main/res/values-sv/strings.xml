@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Återställa standardinställningarna?</string>
     <string name="bar_order_reset_message">Ordningen och bredden på fältets element i den här orienteringen, samt dolda element, återställs till standardinställningarna. Det går inte att ångra.</string>
     <string name="bar_order_reset_confirm">Återställ</string>
+    <string name="badges_popup_notifications">Aviseringar i popup-menyn</string>
+    <string name="badges_popup_notifications_summary">Visar appens aviseringar i menyn som öppnas med en lång tryckning på ett objekt på startskärmen</string>
 </resources>

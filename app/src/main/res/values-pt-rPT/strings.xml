@@ -207,4 +207,6 @@
     <string name="drawer_open_on_main">Abrir sempre o separador principal</string>
     <string name="drawer_open_on_main_on">A gaveta abre em %1$s</string>
     <string name="drawer_open_on_main_off">A gaveta abre no primeiro separador da lista</string>
+    <string name="badges_popup_notifications">Notificações no menu pop-up</string>
+    <string name="badges_popup_notifications_summary">Mostra as notificações da app no menu que se abre ao premir longamente um item do ecrã principal</string>
 </resources>

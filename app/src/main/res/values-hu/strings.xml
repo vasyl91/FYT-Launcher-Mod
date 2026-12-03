@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Visszaállítja az alapértelmezett értékeket?</string>
     <string name="bar_order_reset_message">A sáv elemeinek sorrendje és szélessége ebben a tájolásban, valamint a rejtett elemek visszaállnak az alapértelmezett értékekre. Ez a művelet nem vonható vissza.</string>
     <string name="bar_order_reset_confirm">Visszaállítás</string>
+    <string name="badges_popup_notifications">Értesítések a felugró menüben</string>
+    <string name="badges_popup_notifications_summary">Megjeleníti az alkalmazás értesítéseit abban a menüben, amely a kezdőképernyő egy elemének hosszú megnyomására nyílik meg</string>
 </resources>

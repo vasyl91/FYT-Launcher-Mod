@@ -94,4 +94,6 @@
     <string name="drawer_open_on_main">Sentiasa buka tab utama</string>
     <string name="drawer_open_on_main_on">Laci dibuka pada %1$s</string>
     <string name="drawer_open_on_main_off">Laci dibuka pada tab pertama senarai</string>
+    <string name="badges_popup_notifications">Pemberitahuan dalam menu timbul</string>
+    <string name="badges_popup_notifications_summary">Menunjukkan pemberitahuan apl dalam menu yang dibuka dengan tekan lama pada item skrin utama</string>
 </resources>

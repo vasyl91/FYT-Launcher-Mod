@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">डिफ़ॉल्ट सेटिंग बहाल करें?</string>
     <string name="bar_order_reset_message">इस ओरिएंटेशन में बार के एलिमेंट का क्रम और चौड़ाई, साथ ही छिपे हुए एलिमेंट, डिफ़ॉल्ट पर वापस सेट हो जाएंगे। इसे पूर्ववत नहीं किया जा सकता।</string>
     <string name="bar_order_reset_confirm">बहाल करें</string>
+    <string name="badges_popup_notifications">पॉप-अप मेनू में सूचनाएं</string>
+    <string name="badges_popup_notifications_summary">होम स्क्रीन के किसी आइटम को देर तक दबाने पर खुलने वाले मेनू में ऐप की सूचनाएं दिखाता है</string>
 </resources>

@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">デフォルトに戻しますか？</string>
     <string name="bar_order_reset_message">この向きでのバーの各要素の順序と幅、および非表示の要素がデフォルトに戻ります。この操作は元に戻せません。</string>
     <string name="bar_order_reset_confirm">戻す</string>
+    <string name="badges_popup_notifications">ポップアップ メニューの通知</string>
+    <string name="badges_popup_notifications_summary">ホーム画面のアイテムを長押しすると開くメニューにアプリの通知を表示します</string>
 </resources>

@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">¿Restablecer valores predeterminados?</string>
     <string name="bar_order_reset_message">El orden y el ancho de los elementos de la barra en esta orientación, así como los elementos ocultos, volverán a sus valores predeterminados. Esta acción no se puede deshacer.</string>
     <string name="bar_order_reset_confirm">Restablecer</string>
+    <string name="badges_popup_notifications">Notificaciones en el menú emergente</string>
+    <string name="badges_popup_notifications_summary">Muestra las notificaciones de la aplicación en el menú que se abre al mantener pulsado un elemento de la pantalla de inicio</string>
 </resources>

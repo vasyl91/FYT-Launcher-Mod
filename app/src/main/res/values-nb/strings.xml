@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Gjenopprett standardinnstillinger?</string>
     <string name="bar_order_reset_message">Rekkefølgen og breddene på linjens elementer i denne retningen, samt de skjulte elementene, tilbakestilles til standardinnstillingene. Dette kan ikke angres.</string>
     <string name="bar_order_reset_confirm">Gjenopprett</string>
+    <string name="badges_popup_notifications">Varsler i popup-menyen</string>
+    <string name="badges_popup_notifications_summary">Viser appens varsler i menyen som åpnes med et langt trykk på et element på startskjermen</string>
 </resources>

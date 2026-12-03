@@ -671,4 +671,6 @@
     <string name="bar_order_reset_title">Obnovit výchozí nastavení?</string>
     <string name="bar_order_reset_message">Pořadí a šířky prvků lišty v této orientaci i skryté prvky budou obnoveny na výchozí hodnoty. Tuto akci nelze vrátit zpět.</string>
     <string name="bar_order_reset_confirm">Obnovit</string>
+    <string name="badges_popup_notifications">Oznámení ve vyskakovací nabídce</string>
+    <string name="badges_popup_notifications_summary">Zobrazí oznámení aplikace v nabídce, která se otevře dlouhým stisknutím položky na domovské obrazovce</string>
 </resources>

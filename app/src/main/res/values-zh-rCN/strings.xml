@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">恢复默认设置？</string>
     <string name="bar_order_reset_message">此屏幕方向下工具栏元素的顺序和宽度，以及隐藏的元素，都将恢复为默认设置。此操作无法撤销。</string>
     <string name="bar_order_reset_confirm">恢复</string>
+    <string name="badges_popup_notifications">弹出菜单中的通知</string>
+    <string name="badges_popup_notifications_summary">在长按主屏幕项目时打开的菜单中显示应用的通知</string>
 </resources>

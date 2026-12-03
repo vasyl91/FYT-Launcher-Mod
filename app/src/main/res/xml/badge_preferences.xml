@@ -54,6 +54,13 @@
             android:title="@string/badges_outline"
             android:summaryOn="@string/badges_outline_on"
             android:summaryOff="@string/badges_outline_off" />
+        <!-- Round 35: the app's notifications in the item menu of a long press; only with the badges on, so it is dimmed
+             with the rows above it (NotificationBadgesFragment.BELOW). Last row of the screen. -->
+        <SwitchPreferenceCompat
+            android:key="badges_popup_notifications"
+            android:defaultValue="true"
+            android:title="@string/badges_popup_notifications"
+            android:summary="@string/badges_popup_notifications_summary" />
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -671,4 +671,6 @@
     <string name="bar_order_reset_title">Аднавіць налады па змаўчанні?</string>
     <string name="bar_order_reset_message">Парадак і шырыня элементаў панэлі ў гэтай арыентацыі, а таксама схаваныя элементы будуць вернуты да значэнняў па змаўчанні. Гэта дзеянне нельга будзе скасаваць.</string>
     <string name="bar_order_reset_confirm">Аднавіць</string>
+    <string name="badges_popup_notifications">Апавяшчэнні ва ўсплывальным меню</string>
+    <string name="badges_popup_notifications_summary">Паказвае апавяшчэнні праграмы ў меню, якое адкрываецца доўгім націсканнем на элемент галоўнага экрана</string>
 </resources>

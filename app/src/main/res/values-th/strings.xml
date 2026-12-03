@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">คืนค่าเริ่มต้นหรือไม่</string>
     <string name="bar_order_reset_message">ลำดับและความกว้างขององค์ประกอบในแถบสำหรับการวางแนวนี้ รวมถึงองค์ประกอบที่ซ่อนอยู่ จะถูกคืนค่าเป็นค่าเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
     <string name="bar_order_reset_confirm">คืนค่า</string>
+    <string name="badges_popup_notifications">การแจ้งเตือนในเมนูป๊อปอัป</string>
+    <string name="badges_popup_notifications_summary">แสดงการแจ้งเตือนของแอปในเมนูที่เปิดขึ้นเมื่อกดรายการบนหน้าจอหลักค้างไว้</string>
 </resources>

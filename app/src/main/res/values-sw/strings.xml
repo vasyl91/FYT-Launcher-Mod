@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Rejesha mipangilio chaguomsingi?</string>
     <string name="bar_order_reset_message">Mpangilio na upana wa vipengele vya upau katika mwelekeo huu, pamoja na vipengele vilivyofichwa, vitarejeshwa kwenye mipangilio chaguomsingi. Kitendo hiki hakiwezi kutenduliwa.</string>
     <string name="bar_order_reset_confirm">Rejesha</string>
+    <string name="badges_popup_notifications">Arifa kwenye menyu ibukizi</string>
+    <string name="badges_popup_notifications_summary">Huonyesha arifa za programu kwenye menyu inayofunguka kwa kubonyeza kwa muda mrefu kipengee cha skrini ya kwanza</string>
 </resources>

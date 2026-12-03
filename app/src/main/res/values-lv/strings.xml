@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Atjaunot noklusējuma iestatījumus?</string>
     <string name="bar_order_reset_message">Joslas elementu secība un platums šajā orientācijā, kā arī paslēptie elementi, tiks atjaunoti uz noklusējuma iestatījumiem. Šo darbību nevar atsaukt.</string>
     <string name="bar_order_reset_confirm">Atjaunot</string>
+    <string name="badges_popup_notifications">Paziņojumi uznirstošajā izvēlnē</string>
+    <string name="badges_popup_notifications_summary">Rāda lietotnes paziņojumus izvēlnē, kas tiek atvērta, ilgi nospiežot sākuma ekrāna vienumu</string>
 </resources>

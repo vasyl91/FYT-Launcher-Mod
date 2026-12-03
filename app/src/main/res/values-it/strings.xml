@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Ripristinare le impostazioni predefinite?</string>
     <string name="bar_order_reset_message">L’ordine e la larghezza degli elementi della barra in questo orientamento, insieme agli elementi nascosti, verranno ripristinati ai valori predefiniti. Questa operazione non può essere annullata.</string>
     <string name="bar_order_reset_confirm">Ripristina</string>
+    <string name="badges_popup_notifications">Notifiche nel menu popup</string>
+    <string name="badges_popup_notifications_summary">Mostra le notifiche dell\'app nel menu che si apre con una pressione prolungata su un elemento della schermata Home</string>
 </resources>

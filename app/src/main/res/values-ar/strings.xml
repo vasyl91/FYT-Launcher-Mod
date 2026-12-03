@@ -675,4 +675,6 @@
     <string name="bar_order_reset_title">استعادة الإعدادات الافتراضية؟</string>
     <string name="bar_order_reset_message">ستُعاد إلى الإعدادات الافتراضية مواضع عناصر الشريط وعروضها في هذا الاتجاه، وكذلك العناصر المخفية. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="bar_order_reset_confirm">استعادة</string>
+    <string name="badges_popup_notifications">الإشعارات في القائمة المنبثقة</string>
+    <string name="badges_popup_notifications_summary">يعرض إشعارات التطبيق في القائمة التي تفتحها ضغطة طويلة على عنصر في الشاشة الرئيسية</string>
 </resources>

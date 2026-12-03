@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Restabiliți valorile implicite?</string>
     <string name="bar_order_reset_message">Ordinea și lățimile elementelor barei în această orientare, precum și elementele ascunse, vor fi readuse la valorile implicite. Această acțiune nu poate fi anulată.</string>
     <string name="bar_order_reset_confirm">Restabiliți</string>
+    <string name="badges_popup_notifications">Notificări în meniul pop-up</string>
+    <string name="badges_popup_notifications_summary">Afișează notificările aplicației în meniul care se deschide la apăsarea lungă a unui element de pe ecranul de pornire</string>
 </resources>

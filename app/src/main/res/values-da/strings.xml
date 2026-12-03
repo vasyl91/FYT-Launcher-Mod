@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Gendan standardindstillinger?</string>
     <string name="bar_order_reset_message">Rækkefølgen og bredden af bjælkens elementer i denne retning samt de skjulte elementer gendannes til standardindstillingerne. Dette kan ikke fortrydes.</string>
     <string name="bar_order_reset_confirm">Gendan</string>
+    <string name="badges_popup_notifications">Notifikationer i pop op-menuen</string>
+    <string name="badges_popup_notifications_summary">Viser appens notifikationer i den menu, der åbnes ved et langt tryk på et element på startskærmen</string>
 </resources>

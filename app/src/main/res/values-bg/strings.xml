@@ -667,4 +667,6 @@
     <string name="bar_order_reset_title">Възстановяване на настройките по подразбиране?</string>
     <string name="bar_order_reset_message">Редът и ширината на елементите на лентата в тази ориентация, както и скритите елементи, ще бъдат върнати към настройките по подразбиране. Това действие не може да бъде отменено.</string>
     <string name="bar_order_reset_confirm">Възстанови</string>
+    <string name="badges_popup_notifications">Известия в изскачащото меню</string>
+    <string name="badges_popup_notifications_summary">Показва известията на приложението в менюто, което се отваря с продължително докосване на елемент от началния екран</string>
 </resources>

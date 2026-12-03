@@ -665,4 +665,6 @@
     <string name="bar_order_reset_title">기본값으로 복원할까요?</string>
     <string name="bar_order_reset_message">이 방향에서 바의 요소 순서와 너비 및 숨겨진 요소가 기본값으로 복원됩니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="bar_order_reset_confirm">복원</string>
+    <string name="badges_popup_notifications">팝업 메뉴의 알림</string>
+    <string name="badges_popup_notifications_summary">홈 화면의 항목을 길게 누르면 열리는 메뉴에 앱의 알림을 표시합니다</string>
 </resources>

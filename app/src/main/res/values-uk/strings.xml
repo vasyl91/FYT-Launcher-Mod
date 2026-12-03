@@ -671,4 +671,6 @@
     <string name="bar_order_reset_title">Відновити налаштування за замовчуванням?</string>
     <string name="bar_order_reset_message">Порядок і ширина елементів панелі в цій орієнтації, а також приховані елементи, повернуться до налаштувань за замовчуванням. Цю дію не можна скасувати.</string>
     <string name="bar_order_reset_confirm">Відновити</string>
+    <string name="badges_popup_notifications">Сповіщення у спливаючому меню</string>
+    <string name="badges_popup_notifications_summary">Показує сповіщення додатка в меню, яке відкривається довгим натисканням елемента головного екрана</string>
 </resources>

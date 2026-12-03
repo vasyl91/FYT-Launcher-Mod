@@ -669,4 +669,6 @@
     <string name="bar_order_reset_title">Rétablir les paramètres par défaut ?</string>
     <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis par défaut. Cette action est irréversible.</string>
     <string name="bar_order_reset_confirm">Rétablir</string>
+    <string name="badges_popup_notifications">Notifications dans le menu contextuel</string>
+    <string name="badges_popup_notifications_summary">Affiche les notifications de l\'application dans le menu qui s\'ouvre par un appui long sur un élément de l\'écran d\'accueil</string>
 </resources>
