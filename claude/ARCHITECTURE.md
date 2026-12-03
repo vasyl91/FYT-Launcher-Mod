@@ -458,7 +458,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   cover at the screen's left edge has the gap behind it in front of it too, `Plan.coverLeftPx`, the sizer finding the
   edge on the screen). Look:
   `L/WidgetStyle` + `L/WidgetStyler` + `L/ViewTint`. Colors are view tints, never color filters on shared
-  drawables (rule R2, 2026-11-08). Since 2026-11-13 the tint is any colour or none ("Default"), chosen in
+  drawables (rule R2, 2026-11-08). The one exception (round 33): a liked heart (`music_favorite_p`, a layer-list of
+  `heart_fill` and `heart_outline`) has only its outline coloured, by a filter on that layer of a mutated copy
+  (`ViewTint.tintBackgroundLayer`, `L/HeartTint`, `LauncherMusicWidget.tintHeart`); its red inside stays. Since 2026-11-13 the tint is any colour or none ("Default"), chosen in
   `L/colorpicker/ColorPicker` (a text mode, and a background mode with an alpha slider; `L/ColorAlpha`).
 - **Any player:** `L/NotificationListener.kt` (media sessions) and `L/MediaTransportController`. With no
   cover the player's app icon is shown; with no session a widget button opens the last player.

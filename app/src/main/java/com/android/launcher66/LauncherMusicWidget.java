@@ -1634,7 +1634,7 @@ final class LauncherMusicWidget {
         updateFavoriteButtonState(favoriteState, true);
     }
 
-    /** The track shown is liked: its heart keeps its own red (HeartTint). */
+    /** The track shown is liked: its heart keeps its red inside, its outline takes the buttons' colour (HeartTint). */
     private boolean mHeartLiked;
 
     void updateFavoriteButtonState(int favoriteState, boolean enabled) {
@@ -1655,11 +1655,21 @@ final class LauncherMusicWidget {
         button.setBackground(SkinUtils.getDrawable(drawable));
         if (barView) {
             barTint = WidgetStyler.barTint(mLauncher.mPrefs);
-            ViewTint.tintBackground(button, HeartTint.of(mHeartLiked, barTint));
+            tintHeart(button, mHeartLiked, barTint);
         } else {
             widgetTint = WidgetStyler.widgetsTint(mLauncher.mPrefs);
-            ViewTint.tintBackground(button, HeartTint.of(mHeartLiked, widgetTint));
+            tintHeart(button, mHeartLiked, widgetTint);
         }
+    }
+
+    /**
+     * The heart in the buttons' colour (HeartTint): the heart not liked tinted whole, a liked one only on its outline
+     * layer, after the view's tint, which is handed to every layer. Again after every new background: the layer's
+     * colour is not carried to the next one.
+     */
+    static void tintHeart(View button, boolean liked, int tint) {
+        ViewTint.tintBackground(button, HeartTint.viewTint(liked, tint));
+        ViewTint.tintBackgroundLayer(button, R.id.heart_outline, HeartTint.outlineTint(liked, tint));
     }
 
     /**
@@ -1876,9 +1886,9 @@ final class LauncherMusicWidget {
             ViewTint.tintBackground(button, barTint);
             count[0] += button != null ? 1 : 0;
         }
-        // A liked heart keeps its own red whatever the buttons' colour (HeartTint)
-        ViewTint.tintBackground(mMusicFavoriteButton, HeartTint.of(mHeartLiked, widgetTint));
-        ViewTint.tintBackground(mMusicFavoriteButtonTwo, HeartTint.of(mHeartLiked, barTint));
+        // A liked heart keeps its red inside; its outline takes the buttons' colour (HeartTint)
+        tintHeart(mMusicFavoriteButton, mHeartLiked, widgetTint);
+        tintHeart(mMusicFavoriteButtonTwo, mHeartLiked, barTint);
         count[0] += (mMusicFavoriteButton != null ? 1 : 0) + (mMusicFavoriteButtonTwo != null ? 1 : 0);
         ViewTint.tintProgress(musicProgress, style.tint(WidgetStyle.Role.WIDGET_PROGRESS));
         // The slider's played part and its knob take the same colour (the knob is not a progress layer)

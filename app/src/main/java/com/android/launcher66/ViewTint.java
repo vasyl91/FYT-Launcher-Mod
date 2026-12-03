@@ -2,6 +2,9 @@ package com.android.launcher66;
 
 import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -40,6 +43,30 @@ public final class ViewTint {
         }
         ViewCompat.setBackgroundTintList(view, list(tint));
         ViewCompat.setBackgroundTintMode(view, PorterDuff.Mode.SRC_IN);
+    }
+
+    /**
+     * One layer of a view's background, a layer-list with that id: the colour, or its own colours. The one place where a
+     * colour is a filter and not a tint, for two reasons. The view's own background tint is handed to every layer of a
+     * LayerDrawable whenever it is set (setBackground, setBackgroundTintList), so it would undo a tint of one layer; a
+     * filter wins over a tint. And the filter is on a mutated copy that only this view has, so it does not show on
+     * other drawables of the resource (the class's rule). Unlike a tint, it is not carried to the next background: the
+     * caller sets it again after each setBackground. A background without that layer (a skin's own picture) is left as
+     * it is.
+     *
+     * @return whether the background has the layer
+     */
+    public static boolean tintBackgroundLayer(View view, int layerId, int tint) {
+        Drawable background = view != null ? view.getBackground() : null;
+        if (!(background instanceof LayerDrawable)) {
+            return false;
+        }
+        Drawable layer = ((LayerDrawable) background.mutate()).findDrawableByLayerId(layerId);
+        if (layer == null) {
+            return false;
+        }
+        layer.setColorFilter(tint == NONE ? null : new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN));
+        return true;
     }
 
     /** The image of an ImageView: the colour, or its own colours. */
