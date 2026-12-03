@@ -55,6 +55,8 @@ final class VerticalBarWindow {
     private ImageView arrow;
     private WindowManager.LayoutParams params;
     private boolean shown;
+    /** The window is fading with the app drawer coming in (fadeForDrawer), until the end of its transition. */
+    private boolean drawerFading;
     /** {x, y, w, h} the window was put at, on the screen, and whether that is the right edge. */
     private int[] expected;
     private boolean expectedRight;
@@ -492,6 +494,7 @@ final class VerticalBarWindow {
             return;
         }
         shown = value;
+        drawerFading = false;
         root.animate().cancel();
         root.setAlpha(value ? 1f : 0f);
         BarWindows.applyRootVisibility(root);
@@ -514,6 +517,47 @@ final class VerticalBarWindow {
         }
         shown = false;
         setTouchable(false);
+    }
+
+    /**
+     * The window fades with the app drawer coming in (PersistentBarWindow.drawerFade): still shown, so that the first
+     * page's own bar stays hidden under it, but takes no touch from the first step on. Only while it is shown; a park
+     * or a removal ends it.
+     *
+     * @return whether this was the first step of the fade
+     */
+    boolean fadeForDrawer(float alpha) {
+        if (root == null || !shown) {
+            return false;
+        }
+        boolean first = !drawerFading;
+        if (first) {
+            drawerFading = true;
+            root.animate().cancel();
+            setTouchable(false);
+        }
+        root.setAlpha(alpha);
+        BarWindows.applyRootVisibility(root);
+        return first;
+    }
+
+    /**
+     * The end of the drawer's transition: a window still shown (the drawer did not come in after all) is whole again
+     * and takes touches; a parked one stays as the park left it.
+     *
+     * @return whether the window had faded with the drawer
+     */
+    boolean endDrawerFade() {
+        if (!drawerFading) {
+            return false;
+        }
+        drawerFading = false;
+        if (root != null && shown) {
+            root.setAlpha(1f);
+            BarWindows.applyRootVisibility(root);
+            setTouchable(true);
+        }
+        return true;
     }
 
     /** The second step: the window is invisible, unless it was shown again since {@link #park()}. */
@@ -579,6 +623,7 @@ final class VerticalBarWindow {
         cornerBackground = null;
         params = null;
         shown = false;
+        drawerFading = false;
     }
 
     private void setTouchable(boolean touchable) {

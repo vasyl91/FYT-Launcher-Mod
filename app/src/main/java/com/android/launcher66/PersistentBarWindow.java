@@ -94,6 +94,23 @@ final class PersistentBarWindow {
     }
 
     /**
+     * The vertical bar window's alpha while the app drawer comes in. The window lies above the launcher's window, so
+     * the drawer cannot slide over it, and it was parked only when the whole transition ended: the bar stood over a
+     * drawer that looked complete for 100 to 150 ms (the owner on the A55, 2026-12-03: "the vertical bar still
+     * disappears a moment after the drawer opens"). It fades out as the drawer fades in, one frame for the other, and
+     * is gone the moment the drawer is wholly seen; the window still counts as shown, so the first page's own bar stays
+     * hidden under it (D-109) until the park at the end.
+     *
+     * @param drawerShown how much of the drawer is seen: the step of its fade, 0 to 1
+     */
+    static float drawerFade(float drawerShown) {
+        if (Float.isNaN(drawerShown)) {
+            return 1f;
+        }
+        return Math.max(0f, Math.min(1f, 1f - drawerShown));
+    }
+
+    /**
      * Whether parking the vertical bar's window waits for the page to draw its own bar first (PageBarSwap), so that no
      * frame shows neither. Only when the page can be seen: with the launcher not in front nothing is seen until it
      * comes back, and under the app drawer the page draws nothing at all, so the window waited for the next frame of

@@ -331,7 +331,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - `L/HorizontalBarPlacement` and `L/VerticalBarPlacement` decide where each bar is drawn. A bar on every
     page is its window on every page, the first one too, moving or at rest (2026-11-16): the pages move
     under it and nothing is swapped while they move (`PersistentBarWindow.action`; the vertical window waits for
-    the drawer to be wholly in before it parks, `verticalAction`, since round 31). With the vertical bar on
+    the drawer to be wholly in before it parks, `verticalAction`, since round 31, and meanwhile fades out as the drawer
+    fades in, `drawerFade` from `Workspace.onLauncherTransitionStep`, since round 33). With the vertical bar on
     every page and the horizontal one on the first page only, `L/VerticalBarCorner` keeps the vertical window
     at the whole height and the bar inside it leaves the corner to the first page's horizontal bar while that
     lies across its strip (an animated inset, touches there handed to the launcher's window).

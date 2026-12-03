@@ -304,6 +304,8 @@ public class Workspace extends SmoothPagedView
     private float[] mNewBackgroundAlphas;
     private float[] mNewAlphas;
     private float mTransitionProgress;
+    /** When the vertical bar's window began to fade with the drawer coming in (for the log). */
+    private long mVerticalFadeStart;
 
     private Runnable mDeferredAction;
     private boolean mDeferDropAfterUninstall;
@@ -6758,6 +6760,12 @@ public class Workspace extends SmoothPagedView
     @Override
     public void onLauncherTransitionStep(Launcher l, float t) {
         mTransitionProgress = t;
+        // The vertical bar's window fades out as the drawer fades in, so it is gone the moment the drawer is seen
+        // (PersistentBarWindow.drawerFade); it is parked at the end of the transition as before (D-109)
+        if (mVerticalWindow != null && drawerComing()
+                && mVerticalWindow.fadeForDrawer(PersistentBarWindow.drawerFade(t))) {
+            mVerticalFadeStart = SystemClock.uptimeMillis();
+        }
     }
 
     @Override
@@ -6806,6 +6814,12 @@ public class Workspace extends SmoothPagedView
         // The bars' windows waited for the end (persistentBarFree()); the page is measured at rest again first
         barBoxOnScreen();
         updatePersistentBar("transition end");
+        // A vertical bar that faded with the drawer: parked by now, or whole again if the drawer did not come in
+        if (mVerticalWindow != null && mVerticalWindow.endDrawerFade()) {
+            Log.d(TAG, "Persistent vertical bar: faded with the drawer, transition ended "
+                    + (SystemClock.uptimeMillis() - mVerticalFadeStart) + " ms after the fade began"
+                    + (mVerticalWindow.isShown() ? "; shown again, the drawer did not come in" : ""));
+        }
         // A check of the home screen that waited for the end judges now (HomeLayoutRecovery)
         if (mLauncher != null) {
             mLauncher.mHomeRecovery.onHomeChanged();
