@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -36,6 +37,9 @@ import java.util.List;
  *       {@code gray_medium}, up to {@link #TEXT_LINES} lines (the whole text of a conversation, a long text or an
  *       inbox). The notifications are parted like the menu's actions.</li>
  *   <li>Without notifications the list says so ("No notifications") and "Clear" does nothing.</li>
+ *   <li>A tap on a notification asks the dialog to open it ({@link Listener#onOpen}).</li>
+ *   <li>A notification the user may clear goes with a swipe to the right, as in the system's panel; one that cannot be
+ *       cleared (ongoing, "no clear") does not move ({@link #swipeDirs}) and stays.</li>
  * </ul>
  */
 final class NotificationsPanel extends LinearLayout {
@@ -44,6 +48,12 @@ final class NotificationsPanel extends LinearLayout {
     interface Listener {
         /** "Clear": every notification of the app that can be cleared. */
         void onClear();
+
+        /** A tap on the notification with this key. */
+        void onOpen(String key);
+
+        /** The notification with this key was swiped away; the panel no longer shows it. */
+        void onSwiped(String key);
     }
 
     static final int TEXT_LINES = 10;
@@ -102,6 +112,7 @@ final class NotificationsPanel extends LinearLayout {
         mList.setVerticalScrollBarEnabled(false);
         mList.setOverScrollMode(OVER_SCROLL_NEVER);
         mList.addItemDecoration(new Dividers(divider, line));
+        new ItemTouchHelper(new Swipe()).attachToRecyclerView(mList);
         middle.addView(mList, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         mEmpty = ItemMenuContent.text(context, context.getString(R.string.notifications_none), mNotificationPx,
@@ -141,9 +152,43 @@ final class NotificationsPanel extends LinearLayout {
     void setRows(List<AppNotifications.Row> rows) {
         mAdapter.rows = new ArrayList<>(rows);
         mAdapter.notifyDataSetChanged();
-        mEmpty.setVisibility(rows.isEmpty() ? VISIBLE : GONE);
-        mClear.setEnabled(!rows.isEmpty());
-        mClear.setAlpha(rows.isEmpty() ? 0.5f : 1f);
+        showState();
+    }
+
+    private void showState() {
+        boolean none = mAdapter.rows.isEmpty();
+        mEmpty.setVisibility(none ? VISIBLE : GONE);
+        mClear.setEnabled(!none);
+        mClear.setAlpha(none ? 0.5f : 1f);
+    }
+
+    /** The directions the notification at this position can be swiped in: right when it can be cleared, else none. */
+    int swipeDirs(int position) {
+        if (position < 0 || position >= mAdapter.rows.size() || !mAdapter.rows.get(position).clearable) {
+            return 0;
+        }
+        return ItemTouchHelper.RIGHT;
+    }
+
+    /** Takes the notification at this position away after a swipe; false (nothing changes) for one that stays. */
+    boolean swipe(int position) {
+        if (swipeDirs(position) == 0) {
+            return false;
+        }
+        AppNotifications.Row row = mAdapter.rows.remove(position);
+        mAdapter.notifyItemRemoved(position);
+        showState();
+        if (mListener != null) {
+            mListener.onSwiped(row.key);
+        }
+        return true;
+    }
+
+    /** A tap on the notification at this position. */
+    void open(int position) {
+        if (position >= 0 && position < mAdapter.rows.size() && mListener != null) {
+            mListener.onOpen(mAdapter.rows.get(position).key);
+        }
     }
 
     List<AppNotifications.Row> rows() {
@@ -245,7 +290,10 @@ final class NotificationsPanel extends LinearLayout {
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(notificationView(parent.getContext(), mNotificationPx));
+            Holder holder = new Holder(notificationView(parent.getContext(), mNotificationPx));
+            holder.itemView.setBackground(ItemMenuContent.pressed());
+            holder.itemView.setOnClickListener(v -> open(holder.getBindingAdapterPosition()));
+            return holder;
         }
 
         @Override
@@ -267,6 +315,33 @@ final class NotificationsPanel extends LinearLayout {
         @Override
         public int getItemCount() {
             return rows.size();
+        }
+    }
+
+    /** Swipes to the right only, and only a notification that can be cleared ({@link #swipeDirs}). */
+    private final class Swipe extends ItemTouchHelper.SimpleCallback {
+        Swipe() {
+            super(0, ItemTouchHelper.RIGHT);
+        }
+
+        @Override
+        public int getSwipeDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder holder) {
+            return swipeDirs(holder.getBindingAdapterPosition());
+        }
+
+        @Override
+        public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder holder,
+                @NonNull RecyclerView.ViewHolder target) {
+            return false;
+        }
+
+        @Override
+        public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
+            int position = holder.getBindingAdapterPosition();
+            if (!swipe(position) && position != RecyclerView.NO_POSITION) {
+                // The model changed under the finger: the row comes back
+                mAdapter.notifyItemChanged(position);
+            }
         }
     }
 

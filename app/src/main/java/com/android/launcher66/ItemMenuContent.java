@@ -224,7 +224,7 @@ final class ItemMenuContent {
     }
 
     /** The touch feedback of a row: a light ripple, as the settings' rows have on a dark background. */
-    private static RippleDrawable pressed() {
+    static RippleDrawable pressed() {
         return new RippleDrawable(ColorStateList.valueOf(0x33ffffff), null, new ColorDrawable(Color.WHITE));
     }
 

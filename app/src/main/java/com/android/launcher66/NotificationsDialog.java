@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -36,6 +37,11 @@ import java.util.List;
  *   <li>"Clear" takes away every notification of the app that can be cleared, with the summaries of the groups it
  *       empties ({@link AppNotifications#keysToCancel}), then closes the dialog. Notifications that cannot be cleared
  *       stay, as in the system's shade.</li>
+ *   <li>A swipe to the right takes one notification away by the same rule; the dialog stays open, also when it is
+ *       then empty.</li>
+ *   <li>A tap opens what the notification opens ({@link NotificationClick}, {@link NotificationActions#open}); the
+ *       dialog closes only when that worked. One tap at a time: a second tap while the first is on its way does
+ *       nothing.</li>
  *   <li>Without the notification listener the list is empty and nothing is asked for.</li>
  * </ul>
  * Main thread only.
@@ -52,6 +58,8 @@ final class NotificationsDialog {
     private final Runnable mOnModel = this::refresh;
     private Dialog mDialog;
     private NotificationsPanel mPanel;
+    /** A tap is on its way to the listener service. */
+    private boolean mOpening;
 
     NotificationsDialog(Launcher launcher, String packageName) {
         mLauncher = launcher;
@@ -70,7 +78,22 @@ final class NotificationsDialog {
     boolean show(CharSequence title) {
         mPanel = new NotificationsPanel(mLauncher);
         mPanel.setTitle(title);
-        mPanel.setListener(this::clear);
+        mPanel.setListener(new NotificationsPanel.Listener() {
+            @Override
+            public void onClear() {
+                clear();
+            }
+
+            @Override
+            public void onOpen(String key) {
+                open(key);
+            }
+
+            @Override
+            public void onSwiped(String key) {
+                swiped(key);
+            }
+        });
         mPanel.setRows(rows());
 
         Dialog dialog = new Dialog(mLauncher, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
@@ -200,6 +223,40 @@ final class NotificationsDialog {
         close();
     }
 
+    /** A tap on a notification: what it opens is opened, then the dialog closes. */
+    private void open(final String key) {
+        if (mOpening || mDialog == null) {
+            return;
+        }
+        mOpening = true;
+        Collection<String> cancel = BadgeModel.get().notifications().keysToCancel(mPackage,
+                Collections.singletonList(key));
+        NotificationActions.open(mLauncher, key, cancel, result -> {
+            mOpening = false;
+            if (mDialog == null) {
+                return;
+            }
+            if (NotificationClick.closesDialog(result)) {
+                close();
+            } else if (NotificationClick.dropsRow(result)) {
+                mDismissed.add(Collections.singletonList(key));
+                refresh();
+            }
+        });
+    }
+
+    /** A notification was swiped away: it goes from the system's panel too, and with it a group's emptied summary. */
+    private void swiped(String key) {
+        Collection<String> cancel = BadgeModel.get().notifications().keysToCancel(mPackage,
+                Collections.singletonList(key));
+        Log.i(TAG, "Swiped away: " + cancel.size() + " to cancel");
+        mDismissed.add(cancel);
+        NotificationActions.cancel(cancel);
+        // A row the model no longer lets go comes back here; the height follows the shorter list
+        refresh();
+        relayout();
+    }
+
     void close() {
         Dialog dialog = mDialog;
         forget();
@@ -215,5 +272,6 @@ final class NotificationsDialog {
     private void forget() {
         BadgeModel.get().removeListener(mOnModel);
         mDialog = null;
+        mOpening = false;
     }
 }
