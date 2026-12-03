@@ -14,6 +14,10 @@ import java.util.List;
  *   <li>{@link Action#APP_INFO} for an icon or a widget whose app is known and is not the launcher; never for a
  *       folder.</li>
  *   <li>The actions come in that order: Remove, Widgets, App info.</li>
+ *   <li>Under them the app's notifications ({@link #showsNotifications}): only for an icon or a widget, only with the
+ *       notification badges and "Notifications in popup menu" both on (owner's answer: none without the badges), and
+ *       only when the app has at least one notification the badge counts. The section is a header with the number, the
+ *       badge's own, and at most {@link #PREVIEWS} of the newest notifications.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -33,7 +37,19 @@ final class ItemMenuRows {
         APP_INFO
     }
 
+    /** The notifications the menu shows at most; the dialog shows them all. */
+    static final int PREVIEWS = 2;
+
     private ItemMenuRows() {
+    }
+
+    /**
+     * Whether the menu has the notifications' section.
+     *
+     * @param count the app's number of notifications as its badge counts them
+     */
+    static boolean showsNotifications(Kind kind, boolean badges, boolean popup, int count) {
+        return kind != Kind.FOLDER && badges && popup && count > 0;
     }
 
     /**

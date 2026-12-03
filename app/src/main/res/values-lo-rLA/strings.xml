@@ -670,4 +670,5 @@
     <string name="item_menu_remove">ລຶບ</string>
     <string name="item_menu_app_info">ຂໍ້ມູນແອັບ</string>
     <string name="item_menu_widgets">ວິດເຈັດ</string>
+    <string name="item_menu_notifications">ການແຈ້ງເຕືອນ: %1$d</string>
 </resources>

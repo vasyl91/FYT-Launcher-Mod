@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Премахване</string>
     <string name="item_menu_app_info">Информация за приложението</string>
     <string name="item_menu_widgets">Приспособления</string>
+    <string name="item_menu_notifications">Известия: %1$d</string>
 </resources>

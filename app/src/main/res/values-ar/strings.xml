@@ -680,4 +680,5 @@
     <string name="item_menu_remove">إزالة</string>
     <string name="item_menu_app_info">معلومات التطبيق</string>
     <string name="item_menu_widgets">الأدوات</string>
+    <string name="item_menu_notifications">الإشعارات: %1$d</string>
 </resources>

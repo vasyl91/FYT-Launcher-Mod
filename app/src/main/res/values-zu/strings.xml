@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Susa</string>
     <string name="item_menu_app_info">Ulwazi lohlelo lokusebenza</string>
     <string name="item_menu_widgets">Amawijethi</string>
+    <string name="item_menu_notifications">Izaziso: %1$d</string>
 </resources>

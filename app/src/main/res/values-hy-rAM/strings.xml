@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Հեռացնել</string>
     <string name="item_menu_app_info">Հավելվածի մասին</string>
     <string name="item_menu_widgets">Վիջեթներ</string>
+    <string name="item_menu_notifications">Ծանուցումներ՝ %1$d</string>
 </resources>

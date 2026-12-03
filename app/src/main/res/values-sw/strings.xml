@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Ondoa</string>
     <string name="item_menu_app_info">Maelezo ya programu</string>
     <string name="item_menu_widgets">Wijeti</string>
+    <string name="item_menu_notifications">Arifa: %1$d</string>
 </resources>

@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Fjern</string>
     <string name="item_menu_app_info">Appinfo</string>
     <string name="item_menu_widgets">Moduler</string>
+    <string name="item_menu_notifications">Varsler: %1$d</string>
 </resources>

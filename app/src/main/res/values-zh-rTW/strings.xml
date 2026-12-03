@@ -670,4 +670,5 @@
     <string name="item_menu_remove">移除</string>
     <string name="item_menu_app_info">應用程式資訊</string>
     <string name="item_menu_widgets">小工具</string>
+    <string name="item_menu_notifications">通知：%1$d</string>
 </resources>

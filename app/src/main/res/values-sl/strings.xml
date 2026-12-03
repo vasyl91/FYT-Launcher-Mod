@@ -676,4 +676,5 @@
     <string name="item_menu_remove">Odstrani</string>
     <string name="item_menu_app_info">Podatki o aplikaciji</string>
     <string name="item_menu_widgets">Pripomočki</string>
+    <string name="item_menu_notifications">Obvestila: %1$d</string>
 </resources>

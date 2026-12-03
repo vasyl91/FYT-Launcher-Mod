@@ -676,4 +676,5 @@
     <string name="item_menu_remove">Удалить</string>
     <string name="item_menu_app_info">О приложении</string>
     <string name="item_menu_widgets">Виджеты</string>
+    <string name="item_menu_notifications">Уведомления: %1$d</string>
 </resources>

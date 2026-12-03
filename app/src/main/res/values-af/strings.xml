@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Verwyder</string>
     <string name="item_menu_app_info">Programinligting</string>
     <string name="item_menu_widgets">Legstukke</string>
+    <string name="item_menu_notifications">Kennisgewings: %1$d</string>
 </resources>

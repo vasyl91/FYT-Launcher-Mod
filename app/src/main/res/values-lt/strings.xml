@@ -676,4 +676,5 @@
     <string name="item_menu_remove">Pašalinti</string>
     <string name="item_menu_app_info">Programos informacija</string>
     <string name="item_menu_widgets">Valdikliai</string>
+    <string name="item_menu_notifications">Pranešimai: %1$d</string>
 </resources>

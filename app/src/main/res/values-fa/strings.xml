@@ -672,4 +672,5 @@
     <string name="item_menu_remove">حذف</string>
     <string name="item_menu_app_info">اطلاعات برنامه</string>
     <string name="item_menu_widgets">ابزارک‌ها</string>
+    <string name="item_menu_notifications">اعلان‌ها: %1$d</string>
 </resources>

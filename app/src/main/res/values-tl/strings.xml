@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Alisin</string>
     <string name="item_menu_app_info">Impormasyon ng app</string>
     <string name="item_menu_widgets">Mga Widget</string>
+    <string name="item_menu_notifications">Mga notification: %1$d</string>
 </resources>

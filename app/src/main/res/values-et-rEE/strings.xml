@@ -102,4 +102,5 @@
     <string name="item_menu_remove">Eemalda</string>
     <string name="item_menu_app_info">Rakenduse teave</string>
     <string name="item_menu_widgets">Vidinad</string>
+    <string name="item_menu_notifications">Teavitused: %1$d</string>
 </resources>

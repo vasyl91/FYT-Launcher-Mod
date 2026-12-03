@@ -44,6 +44,17 @@ class ItemMenuRowsTest {
     }
 
     @Test
+    void theNotificationsOnlyWithBothSwitchesAndOneTheBadgeCounts() {
+        assertTrue(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, true, 1));
+        assertTrue(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.WIDGET, true, true, 3));
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.FOLDER, true, true, 3));
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, false, true, 3), "not without the badges");
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, false, 3));
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, true, 0));
+        assertEquals(2, ItemMenuRows.PREVIEWS);
+    }
+
+    @Test
     void anUnknownAppOrTheLauncherHasNoAppInfo() {
         assertEquals(Collections.singletonList(ItemMenuRows.Action.REMOVE),
                 ItemMenuRows.actions(ItemMenuRows.Kind.ICON, null, LAUNCHER, false));

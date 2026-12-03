@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Eltávolítás</string>
     <string name="item_menu_app_info">Alkalmazásinformáció</string>
     <string name="item_menu_widgets">Modulok</string>
+    <string name="item_menu_notifications">Értesítések: %1$d</string>
 </resources>

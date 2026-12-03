@@ -670,4 +670,5 @@
     <string name="item_menu_remove">Hapus</string>
     <string name="item_menu_app_info">Info aplikasi</string>
     <string name="item_menu_widgets">Widget</string>
+    <string name="item_menu_notifications">Notifikasi: %1$d</string>
 </resources>

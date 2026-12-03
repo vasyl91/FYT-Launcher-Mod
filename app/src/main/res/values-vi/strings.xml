@@ -670,4 +670,5 @@
     <string name="item_menu_remove">Xóa</string>
     <string name="item_menu_app_info">Thông tin ứng dụng</string>
     <string name="item_menu_widgets">Tiện ích</string>
+    <string name="item_menu_notifications">Thông báo: %1$d</string>
 </resources>

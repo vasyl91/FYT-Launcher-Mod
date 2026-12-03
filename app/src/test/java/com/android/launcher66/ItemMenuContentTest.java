@@ -68,6 +68,51 @@ public class ItemMenuContentTest {
         assertEquals(Arrays.asList(ItemMenuRows.Action.APP_INFO, ItemMenuRows.Action.REMOVE), taps);
     }
 
+    private static AppNotifications.Row note(String key, long time, String title, String text) {
+        return new AppNotifications.Row(key, "p.mail", time, null, true,
+                new BadgeCounts.Entry("p.mail", 1, false, false, false, true),
+                NotificationText.of(null, title, text, null, null, null, null));
+    }
+
+    /**
+     * Three notifications: the header has the badge's whole number, the two newest are shown, each under a line, and
+     * the section starts with the thick line across the whole menu. Texts at the size asked for (115 %), bold.
+     */
+    @Test
+    public void theSectionHasTheWholeNumberAndTheTwoNewest() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppNotifications notes = AppNotifications.of(Arrays.asList(note("a", 1, "Old", "first"),
+                note("b", 3, "New", "third"), note("c", 2, "", "")));
+        LinearLayout rows = ItemMenuContent.actions(context,
+                Collections.singletonList(ItemMenuRows.Action.REMOVE), 39f, action -> { });
+        List<String> taps = new ArrayList<>();
+        ItemMenuContent.addNotifications(rows, notes.count("p.mail"), notes.previews("p.mail", ItemMenuRows.PREVIEWS),
+                34.5f, "Mail", taps::add);
+        assertEquals(1 + 2 + 2 * 2, rows.getChildCount());
+        ItemMenuContent.Divider thick = (ItemMenuContent.Divider) rows.getChildAt(1);
+        assertEquals(1f, thick.share, 0.0001f);
+        TextView header = (TextView) rows.getChildAt(2);
+        assertEquals(ItemMenuContent.SECTION_HEADER, header.getTag());
+        assertEquals(context.getString(R.string.item_menu_notifications, 3), header.getText().toString());
+        assertEquals(34.5f, header.getTextSize(), 0.01f);
+        assertEquals(0.9f, ((ItemMenuContent.Divider) rows.getChildAt(3)).share, 0.0001f);
+        ViewGroup newest = (ViewGroup) rows.getChildAt(4);
+        assertEquals("b", newest.getTag());
+        assertEquals("New", ((TextView) newest.getChildAt(0)).getText().toString());
+        assertEquals("third", ((TextView) newest.getChildAt(1)).getText().toString());
+        for (int i = 0; i < newest.getChildCount(); i++) {
+            TextView text = (TextView) newest.getChildAt(i);
+            assertEquals(34.5f, text.getTextSize(), 0.01f);
+            assertTrue(text.getTypeface() == Typeface.DEFAULT_BOLD || text.getTypeface().isBold());
+        }
+        // Neither a title nor a text: the item's name stands for it
+        ViewGroup empty = (ViewGroup) rows.getChildAt(6);
+        assertEquals("c", empty.getTag());
+        assertEquals("Mail", ((TextView) empty.getChildAt(0)).getText().toString());
+        empty.performClick();
+        assertEquals(Collections.singletonList("c"), taps);
+    }
+
     @Test
     public void theActionTextIs130PercentOfTheLabelTimesTheFontScale() {
         Context context = RuntimeEnvironment.getApplication();

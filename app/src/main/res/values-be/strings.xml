@@ -676,4 +676,5 @@
     <string name="item_menu_remove">Выдаліць</string>
     <string name="item_menu_app_info">Звесткі пра праграму</string>
     <string name="item_menu_widgets">Віджэты</string>
+    <string name="item_menu_notifications">Апавяшчэнні: %1$d</string>
 </resources>

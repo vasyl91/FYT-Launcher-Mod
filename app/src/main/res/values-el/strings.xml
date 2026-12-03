@@ -672,4 +672,5 @@
     <string name="item_menu_remove">Κατάργηση</string>
     <string name="item_menu_app_info">Πληροφορίες εφαρμογής</string>
     <string name="item_menu_widgets">Γραφικά στοιχεία</string>
+    <string name="item_menu_notifications">Ειδοποιήσεις: %1$d</string>
 </resources>

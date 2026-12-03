@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -22,6 +23,9 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
+
+import com.android.launcher66.settings.Keys;
 
 import java.util.List;
 
@@ -40,6 +44,8 @@ import java.util.List;
  *       window the bar works. Back closes it. So do leaving the home screen, the drawer, the overview, a folder, a page
  *       moving, a new size of the screen and a new loading of the items.</li>
  *   <li>An action closes the menu, then acts.</li>
+ *   <li>The app's notifications ({@link ItemMenuRows#showsNotifications}) follow the badges' model while the menu is
+ *       open: a notification that comes or goes changes the section, and the menu is measured and placed again.</li>
  * </ul>
  *
  * <p>The window is a dialog of the launcher's activity that takes no focus: it lies over the launcher's window and the
@@ -51,11 +57,22 @@ final class ItemMenu {
     private static final String TAG = "ItemMenu";
 
     private final Launcher mLauncher;
+    private final Runnable mOnNotifications = this::onNotificationsChanged;
+
     private Dialog mDialog;
+    private FrameLayout mRoot;
+    private ItemMenuContent.Scroll mScroll;
+    private ItemMenuPanelDrawable mPanel;
     private CellLayout.CellInfo mCellInfo;
     private ItemInfo mItem;
     private ItemMenuRows.Kind mKind;
     private String mPackage;
+    private boolean mOffersWidgets;
+    /** What the notifications' section shows, so that an unchanged model does not lay the menu out again. */
+    private String mShownNotifications;
+    /** What the system put the window off by (correctPlace), kept for the menu's later places. */
+    private int mShiftX;
+    private int mShiftY;
     private long mOutsideDownTime = Long.MIN_VALUE;
 
     ItemMenu(Launcher launcher) {
@@ -114,54 +131,24 @@ final class ItemMenu {
         }
         Context context = mLauncher;
         String pkg = packageOf(tag);
+        mCellInfo = cellInfo;
+        mItem = (ItemInfo) tag;
+        mKind = kind;
+        mPackage = pkg;
         // Widgets only for an app the widget picker has; asked only for an app of its own, as the row needs one
-        boolean offersWidgets = kind != ItemMenuRows.Kind.FOLDER && ItemMenuRows.ownApp(pkg, context.getPackageName())
+        mOffersWidgets = kind != ItemMenuRows.Kind.FOLDER && ItemMenuRows.ownApp(pkg, context.getPackageName())
                 && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
-        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(kind, pkg, context.getPackageName(), offersWidgets);
+        mShiftX = 0;
+        mShiftY = 0;
 
-        DisplayMetrics dm = context.getResources().getDisplayMetrics();
-        Point real = LauncherApplication.getRealScreenSize();
-        int screenWidth = real.x > 0 && real.y > 0 ? real.x : dm.widthPixels;
-        int screenHeight = real.x > 0 && real.y > 0 ? real.y : dm.heightPixels;
-        ItemMenuPlacement.Area safe = safeArea(screenWidth, screenHeight);
-        DrawerTopGeometry units = AppSearchBar.topGeometry(context);
-        int radius = units.px(ItemMenuSize.RADIUS);
-        int arrowLength = units.px(ItemMenuSize.ARROW_LENGTH);
-        int arrowBase = units.px(ItemMenuSize.ARROW_BASE);
-        int stroke = Math.max(1, Math.round(dm.density));
-        int width = Math.min(ItemMenuSize.menuWidth(screenWidth, screenHeight), safe.width());
-
-        float textPx = ItemMenuSize.textPx(ItemMenuContent.labelPx(context), ItemMenuSize.ACTION_TEXT,
-                ItemMenuContent.fontScale(context));
-        LinearLayout rows = ItemMenuContent.actions(context, actions, textPx, this::onAction);
-        rows.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, width - 2 * stroke), View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int content = rows.getMeasuredHeight() + 2 * stroke;
-        int firstRow = rows.getChildCount() > 0 ? rows.getChildAt(0).getMeasuredHeight() + 2 * stroke : content;
-        int bodyHeight = ItemMenuSize.bodyHeight(content, safe.height());
-
-        int[] at = new int[2];
-        cell.getLocationOnScreen(at);
-        ItemMenuPlacement.Area item = new ItemMenuPlacement.Area(at[0], at[1], at[0] + cell.getWidth(),
-                at[1] + cell.getHeight());
-        ItemMenuPlacement placement = ItemMenuPlacement.place(item, gridLines(cell), safe, width, bodyHeight,
-                firstRow, arrowLength, arrowBase, radius);
-
-        ItemMenuPanelDrawable panel = new ItemMenuPanelDrawable(ContextCompat.getColor(context, R.color.dark_surface),
-                ContextCompat.getColor(context, R.color.gray_medium), stroke, radius);
-        panel.setShape(placement.side, new Rect(placement.bodyX, placement.bodyY,
-                placement.bodyX + placement.bodyWidth, placement.bodyY + placement.bodyHeight), placement.arrowAt,
-                arrowLength, arrowBase);
-        FrameLayout root = new FrameLayout(context);
-        root.setBackground(panel);
-        root.setPadding(placement.bodyX + stroke, placement.bodyY + stroke,
-                placement.windowWidth - placement.bodyX - placement.bodyWidth + stroke,
-                placement.windowHeight - placement.bodyY - placement.bodyHeight + stroke);
-        ItemMenuContent.Scroll scroll = new ItemMenuContent.Scroll(context, Math.max(0, radius - stroke));
-        scroll.addView(rows, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        mPanel = new ItemMenuPanelDrawable(ContextCompat.getColor(context, R.color.dark_surface),
+                ContextCompat.getColor(context, R.color.gray_medium), stroke(context), radius(context));
+        mRoot = new FrameLayout(context);
+        mRoot.setBackground(mPanel);
+        mScroll = new ItemMenuContent.Scroll(context, Math.max(0, radius(context) - stroke(context)));
+        mRoot.addView(mScroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+        ItemMenuPlacement placement = layOut();
 
         Dialog dialog = new Dialog(context, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar) {
             @Override
@@ -174,10 +161,11 @@ final class ItemMenu {
             }
         };
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(root);
+        dialog.setContentView(mRoot);
         dialog.setCanceledOnTouchOutside(false);
         Window window = dialog.getWindow();
         if (window == null) {
+            forget();
             return false;
         }
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -191,10 +179,6 @@ final class ItemMenu {
                 | (fingerDown ? WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : 0));
         WindowManager.LayoutParams params = window.getAttributes();
         params.gravity = Gravity.TOP | Gravity.LEFT;
-        params.x = placement.windowX;
-        params.y = placement.windowY;
-        params.width = placement.windowWidth;
-        params.height = placement.windowHeight;
         params.windowAnimations = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             params.setFitInsetsTypes(0);
@@ -202,27 +186,143 @@ final class ItemMenu {
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
+        place(params, placement);
         window.setAttributes(params);
 
         mDialog = dialog;
-        mCellInfo = cellInfo;
-        mItem = (ItemInfo) tag;
-        mKind = kind;
-        mPackage = pkg;
         try {
             dialog.show();
         } catch (RuntimeException e) {
             // The activity's window is going away (a bad token): no menu, the item is dragged as before
             Log.w(TAG, "The menu could not be shown: " + e);
-            mDialog = null;
-            mCellInfo = null;
-            mItem = null;
+            forget();
             return false;
         }
+        BadgeModel.get().addListener(mOnNotifications);
         Log.i(TAG, "Menu of a " + kind + " " + placement.side + " at " + placement.windowX + "," + placement.windowY
-                + " " + placement.windowWidth + "x" + placement.windowHeight + " in " + safe);
-        root.post(() -> correctPlace(dialog, root, placement.windowX, placement.windowY));
+                + " " + placement.windowWidth + "x" + placement.windowHeight);
+        View root = mRoot;
+        root.post(() -> correctPlace(dialog, root, params.x, params.y));
         return true;
+    }
+
+    private static int stroke(Context context) {
+        return Math.max(1, Math.round(context.getResources().getDisplayMetrics().density));
+    }
+
+    private static int radius(Context context) {
+        return AppSearchBar.topGeometry(context).px(ItemMenuSize.RADIUS);
+    }
+
+    /**
+     * Builds the rows for the item and the model as they are now, measures them and places the menu: the panel's shape
+     * and the content's padding are set here, the window's place is returned.
+     */
+    private ItemMenuPlacement layOut() {
+        Context context = mLauncher;
+        View cell = mCellInfo.cell;
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        Point real = LauncherApplication.getRealScreenSize();
+        int screenWidth = real.x > 0 && real.y > 0 ? real.x : dm.widthPixels;
+        int screenHeight = real.x > 0 && real.y > 0 ? real.y : dm.heightPixels;
+        ItemMenuPlacement.Area safe = safeArea(screenWidth, screenHeight);
+        DrawerTopGeometry units = AppSearchBar.topGeometry(context);
+        int radius = units.px(ItemMenuSize.RADIUS);
+        int arrowLength = units.px(ItemMenuSize.ARROW_LENGTH);
+        int arrowBase = units.px(ItemMenuSize.ARROW_BASE);
+        int stroke = stroke(context);
+        int width = Math.min(ItemMenuSize.menuWidth(screenWidth, screenHeight), safe.width());
+
+        float label = ItemMenuContent.labelPx(context);
+        float scale = ItemMenuContent.fontScale(context);
+        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(mKind, mPackage, context.getPackageName(),
+                mOffersWidgets);
+        LinearLayout rows = ItemMenuContent.actions(context, actions,
+                ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, scale), this::onAction);
+        mShownNotifications = addNotifications(rows, ItemMenuSize.textPx(label, ItemMenuSize.NOTIFICATION_TEXT, scale));
+        mScroll.removeAllViews();
+        mScroll.addView(rows, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        rows.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, width - 2 * stroke), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int content = rows.getMeasuredHeight() + 2 * stroke;
+        int firstRow = rows.getChildCount() > 0 ? rows.getChildAt(0).getMeasuredHeight() + 2 * stroke : content;
+        int bodyHeight = ItemMenuSize.bodyHeight(content, safe.height());
+
+        int[] at = new int[2];
+        cell.getLocationOnScreen(at);
+        ItemMenuPlacement.Area item = new ItemMenuPlacement.Area(at[0], at[1], at[0] + cell.getWidth(),
+                at[1] + cell.getHeight());
+        ItemMenuPlacement placement = ItemMenuPlacement.place(item, gridLines(cell), safe, width, bodyHeight,
+                firstRow, arrowLength, arrowBase, radius);
+        mPanel.setShape(placement.side, new Rect(placement.bodyX, placement.bodyY,
+                placement.bodyX + placement.bodyWidth, placement.bodyY + placement.bodyHeight), placement.arrowAt,
+                arrowLength, arrowBase);
+        mRoot.setPadding(placement.bodyX + stroke, placement.bodyY + stroke,
+                placement.windowWidth - placement.bodyX - placement.bodyWidth + stroke,
+                placement.windowHeight - placement.bodyY - placement.bodyHeight + stroke);
+        return placement;
+    }
+
+    /** The app's number of notifications when the menu has the section, else 0. */
+    private int notificationCount(AppNotifications notes) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mLauncher);
+        int count = mPackage == null ? 0 : notes.count(mPackage);
+        return ItemMenuRows.showsNotifications(mKind, prefs.getBoolean(Keys.BADGES_ENABLED, true),
+                prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true), count) ? count : 0;
+    }
+
+    /** What the section shows (null: no section), so that a model that changed nothing for this app leaves the menu. */
+    private static String shown(int count, List<AppNotifications.Row> previews) {
+        if (count <= 0) {
+            return null;
+        }
+        StringBuilder shown = new StringBuilder().append(count);
+        for (AppNotifications.Row row : previews) {
+            shown.append('\n').append(row.key).append('\n').append(row.text.title).append('\n').append(row.text.text);
+        }
+        return shown.toString();
+    }
+
+    /** Adds the app's notifications when the menu has them, and returns what they are ({@link #shown}). */
+    private String addNotifications(LinearLayout rows, float textPx) {
+        AppNotifications notes = BadgeModel.get().notifications();
+        int count = notificationCount(notes);
+        if (count <= 0) {
+            return null;
+        }
+        List<AppNotifications.Row> previews = notes.previews(mPackage, ItemMenuRows.PREVIEWS);
+        CharSequence fallback = mItem != null && mItem.title != null ? mItem.title : mPackage;
+        ItemMenuContent.addNotifications(rows, count, previews, textPx, fallback, this::onNotification);
+        return shown(count, previews);
+    }
+
+    /** The badges' model changed: the section follows it, and the menu is measured and placed again if it changed. */
+    private void onNotificationsChanged() {
+        Dialog dialog = mDialog;
+        if (dialog == null || dialog.getWindow() == null || mCellInfo == null
+                || !mCellInfo.cell.isAttachedToWindow()) {
+            return;
+        }
+        String before = mShownNotifications;
+        AppNotifications notes = BadgeModel.get().notifications();
+        int count = notificationCount(notes);
+        String now = shown(count, count > 0 ? notes.previews(mPackage, ItemMenuRows.PREVIEWS)
+                : java.util.Collections.<AppNotifications.Row>emptyList());
+        if (before == null ? now == null : before.equals(now)) {
+            return;
+        }
+        WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+        place(params, layOut());
+        dialog.getWindow().setAttributes(params);
+    }
+
+    private void place(WindowManager.LayoutParams params, ItemMenuPlacement placement) {
+        params.x = placement.windowX + mShiftX;
+        params.y = placement.windowY + mShiftY;
+        params.width = placement.windowWidth;
+        params.height = placement.windowHeight;
     }
 
     /**
@@ -241,6 +341,8 @@ final class ItemMenu {
         if ((dx == 0 && dy == 0) || window == null) {
             return;
         }
+        mShiftX += dx;
+        mShiftY += dy;
         WindowManager.LayoutParams params = window.getAttributes();
         params.x += dx;
         params.y += dy;
@@ -317,11 +419,7 @@ final class ItemMenu {
 
     void close() {
         Dialog dialog = mDialog;
-        mDialog = null;
-        mCellInfo = null;
-        mItem = null;
-        mKind = null;
-        mPackage = null;
+        forget();
         DragLayer dragLayer = mLauncher.getDragLayer();
         if (dragLayer != null) {
             dragLayer.disarmMenuDrag();
@@ -334,6 +432,19 @@ final class ItemMenu {
                 Log.w(TAG, "The menu could not be dismissed: " + e);
             }
         }
+    }
+
+    private void forget() {
+        BadgeModel.get().removeListener(mOnNotifications);
+        mDialog = null;
+        mRoot = null;
+        mScroll = null;
+        mPanel = null;
+        mCellInfo = null;
+        mItem = null;
+        mKind = null;
+        mPackage = null;
+        mShownNotifications = null;
     }
 
     private void onAction(ItemMenuRows.Action action) {
@@ -362,5 +473,10 @@ final class ItemMenu {
             default:
                 break;
         }
+    }
+
+    /** A tap on a notification of the menu: the menu goes (the dialog with all of them comes with NotificationsDialog). */
+    private void onNotification(String key) {
+        close();
     }
 }

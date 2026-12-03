@@ -674,4 +674,5 @@
     <string name="item_menu_remove">Noņemt</string>
     <string name="item_menu_app_info">Lietotnes informācija</string>
     <string name="item_menu_widgets">Logrīki</string>
+    <string name="item_menu_notifications">Paziņojumi: %1$d</string>
 </resources>

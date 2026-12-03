@@ -38,6 +38,9 @@ import java.util.List;
  *   <li>The actions are parted by a line of one dp in {@code settings_divider}, 90 % of the menu's width and
  *       centred.</li>
  *   <li>The rows scroll in a box with the panel's rounded corners and the menu's scroll bar ({@link MenuScrollbar}).</li>
+ *   <li>The notifications' section starts with a line of 3 dp across the whole menu, then "Notifications: N" and the
+ *       newest notifications, each its title in white and its text in {@code gray_medium} on one line, all at 115 % of
+ *       the label times the font scale and parted like the actions. A tap on one opens all of them.</li>
  * </ul>
  */
 final class ItemMenuContent {
@@ -46,6 +49,13 @@ final class ItemMenuContent {
     interface Listener {
         void onAction(ItemMenuRows.Action action);
     }
+
+    /** What a tap on a notification of the menu does. */
+    interface NotificationListener {
+        void onNotification(String key);
+    }
+
+    static final float SECTION_DIVIDER_DP = 3f;
 
     static final float ACTION_DIVIDER_SHARE = 0.9f;
     static final float ICON_SHARE = 1.25f;
@@ -90,6 +100,65 @@ final class ItemMenuContent {
             column.addView(actionRow(context, action, textPx, v -> listener.onAction(action)));
         }
         return column;
+    }
+
+    /**
+     * Adds the notifications' section under the actions: the thick line, the header with the number and the previews.
+     *
+     * @param fallbackTitle the title of a notification that has neither a title nor a text (the item's name)
+     */
+    static void addNotifications(LinearLayout column, int count, java.util.List<AppNotifications.Row> previews,
+            float textPx, CharSequence fallbackTitle, NotificationListener listener) {
+        Context context = column.getContext();
+        int divider = ContextCompat.getColor(context, R.color.settings_divider);
+        column.addView(divider(context, 1f, Math.max(1, dp(context, SECTION_DIVIDER_DP)), divider));
+        TextView header = text(context, context.getString(R.string.item_menu_notifications, count), textPx,
+                Color.WHITE);
+        header.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
+        header.setSingleLine(true);
+        header.setTag(SECTION_HEADER);
+        column.addView(header);
+        for (AppNotifications.Row row : previews) {
+            column.addView(divider(context, ACTION_DIVIDER_SHARE, Math.max(1, dp(context, 1f)), divider));
+            column.addView(notificationRow(context, row, textPx, fallbackTitle, v -> listener.onNotification(row.key)));
+        }
+    }
+
+    /** The tag of the section's header (a test finds it). */
+    static final String SECTION_HEADER = "notifications";
+
+    /** One notification of the menu: its title and, under it, its text on one line. */
+    static View notificationRow(Context context, AppNotifications.Row row, float textPx, CharSequence fallbackTitle,
+            View.OnClickListener click) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
+        box.setBackground(pressed());
+        box.setClickable(true);
+        box.setFocusable(false);
+        box.setOnClickListener(click);
+        box.setTag(row.key);
+        CharSequence title = row.text.title;
+        CharSequence body = row.text.text;
+        if (title.length() == 0 && body.length() == 0) {
+            title = fallbackTitle == null ? "" : fallbackTitle;
+        }
+        if (title.length() > 0) {
+            TextView titleView = text(context, title, textPx, Color.WHITE);
+            titleView.setSingleLine(true);
+            titleView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            box.addView(titleView);
+        }
+        if (body.length() > 0) {
+            TextView bodyView = text(context, body, textPx, ContextCompat.getColor(context, R.color.gray_medium));
+            bodyView.setSingleLine(true);
+            bodyView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if (title.length() > 0) {
+                bodyView.setPadding(0, dp(context, 4f), 0, 0);
+            }
+            box.addView(bodyView);
+        }
+        return box;
     }
 
     /** One action: its icon and its text. */
