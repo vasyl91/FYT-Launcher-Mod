@@ -201,7 +201,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 
 - **"Order of the bar's elements":** the "Default" question is dark with white text like the other dialogs of the settings (it was white on white on the 7862); a tap anywhere in a finger-sized area round a check box ticks it.
 - **Floating buttons** can be moved down to the screen's bottom edge, or, where a navigation bar is visible, to its top edge (they stopped above the bottom on the 7862 and went onto the bar on the A55). The same holds for a navigation bar at the side.
-- **App drawer:** on large car screens such as the 7862 the search bar and the tabs are a fifth smaller (a phone like the A55 keeps its sizes); the names of the icons stay clear of the letter bar, with the same room on both sides of the grid.
+- **App drawer:** on large car screens such as the 7862 the search bar and the tabs are a fifth smaller (a phone like the A55 keeps its sizes); the names of the icons stay clear of the letter bar, with the same room on both sides of the grid; a row is never lower than an icon with its name and a gap below it, so where "Rows" leaves too little room (as on the 7862) fewer rows are in view and the list scrolls further.
 
 ---
 
