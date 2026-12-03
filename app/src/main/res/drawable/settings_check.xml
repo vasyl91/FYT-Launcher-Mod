@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The check box of a settings row that is dragged (item_bar_order): the theme's box is about 18dp and cannot be sized,
+     so the row has its own, the box edge to edge at @dimen/settings_row_check. AccentPainter tints it: the accent when
+     checked, colorControlNormal when not. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:drawable="@drawable/settings_check_on" />
+    <item android:drawable="@drawable/settings_check_off" />
+</selector>

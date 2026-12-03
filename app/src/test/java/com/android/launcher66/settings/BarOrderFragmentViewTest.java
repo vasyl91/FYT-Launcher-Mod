@@ -11,7 +11,9 @@ import android.content.SharedPreferences;
 import android.os.Looper;
 
 import android.view.View;
+import android.widget.CompoundButton;
 
+import androidx.core.widget.CompoundButtonCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
@@ -174,6 +176,41 @@ public class BarOrderFragmentViewTest {
         assertNotNull(holder);
         holder.itemView.findViewById(R.id.bar_order_check).performClick();
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /**
+     * The owner, 2026-12-03: a row's check box at 55 % of its handle. The theme's box (about 18dp) cannot be sized, so
+     * the row has its own drawable (settings_check), the box edge to edge, checked or not.
+     */
+    @Test
+    public void theCheckBoxIsFiftyFivePercentOfTheHandle() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
+        clean.commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new BarOrderFragment()).commitNow();
+        Fragment screen = current(activity);
+        RecyclerView list = screen.requireView().findViewById(R.id.bar_order_list);
+        list.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
+        list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
+        RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(0);
+        assertNotNull(holder);
+        View handle = holder.itemView.findViewById(R.id.bar_order_handle);
+        CompoundButton check = holder.itemView.findViewById(R.id.bar_order_check);
+        assertTrue(handle.getWidth() > 0);
+        assertTrue(check.isChecked());
+        android.graphics.drawable.Drawable box = CompoundButtonCompat.getButtonDrawable(check);
+        assertNotNull(box);
+        assertEquals("checked, wide", 0.55f * handle.getWidth(), box.getIntrinsicWidth(), 1f);
+        assertEquals("checked, high", 0.55f * handle.getHeight(), box.getIntrinsicHeight(), 1f);
+        box.setState(new int[0]);
+        assertEquals("not checked, wide", 0.55f * handle.getWidth(), box.getIntrinsicWidth(), 1f);
+        assertTrue("the whole box can be seen", check.getHeight() >= box.getIntrinsicHeight());
+
+        controller.pause().stop().destroy();
     }
 
     /**

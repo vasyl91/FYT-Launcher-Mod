@@ -54,4 +54,9 @@
     <dimen name="y30">36.0px</dimen>
     <dimen name="y37">44.399994px</dimen>
     <dimen name="y134">160.79999px</dimen>
+    <!-- The rows of the settings' lists that are dragged (the bar's order, the drawer's tabs): the handle's tile, its
+         picture, and the box of a row's check box at 55 % of the handle (the owner, 2026-12-03) -->
+    <dimen name="settings_row_handle">50dp</dimen>
+    <dimen name="settings_row_handle_icon">38dp</dimen>
+    <dimen name="settings_row_check">27.5dp</dimen>
 </resources>

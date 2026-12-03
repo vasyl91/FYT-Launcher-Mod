@@ -11,13 +11,13 @@
 
     <FrameLayout
         android:id="@+id/bar_order_handle"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="@dimen/settings_row_handle"
+        android:layout_height="@dimen/settings_row_handle"
         android:background="@drawable/bar_order_tile">
 
         <ImageView
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="@dimen/settings_row_handle_icon"
+            android:layout_height="@dimen/settings_row_handle_icon"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_drag_handle" />
@@ -39,9 +39,11 @@
         android:layout_marginStart="10dp"
         android:textColor="@color/white" />
 
+    <!-- Its box at 55 % of the handle (settings_check) -->
     <CheckBox
         android:id="@+id/bar_order_check"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp" />
+        android:layout_marginEnd="16dp"
+        android:button="@drawable/settings_check" />
 </LinearLayout>
