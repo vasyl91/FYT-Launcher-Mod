@@ -1947,6 +1947,7 @@ public class Workspace extends SmoothPagedView
             fadeView(horizontalBarBg, 0f, 0);
             fadeView(showBarIcon, 0f, 0);
             mPageButtonAlpha = 0f;
+            mPageStripAlpha = 0f;
             hideInlineBarWidgets();
             return;
         }
@@ -1956,14 +1957,11 @@ public class Workspace extends SmoothPagedView
                 .setDuration(0)
                 .withEndAction(() -> {
                     horizontalBarAllApps.setVisibility(View.INVISIBLE);
-                    // One arrow: not when the vertical bar's window draws it in its corner (pageButtonShown)
+                    // One collapsed bar: not the page's while the vertical bar's window draws it (pageCollapsedShown)
                     mCollapsedButtonWanted = true;
-                    mPageButtonAlpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
-                    showBarIcon.setAlpha(0f);
-                    showBarIcon.setVisibility(mPageButtonAlpha > 0f ? View.VISIBLE : View.INVISIBLE);
                     barTint = WidgetStyler.barTint(mPrefs);
                     ViewTint.tintImage(showBarIcon, barTint);
-                    showBarIcon.animate().alpha(mPageButtonAlpha).setDuration(0).start();
+                    syncPageCollapsedBar(0, true);
                 })
                 .start();
 
@@ -2976,13 +2974,13 @@ public class Workspace extends SmoothPagedView
             barTint = WidgetStyler.barTint(mPrefs);
             ViewTint.tintImage(showBarIcon, barTint);
         }
-        fadeView(horizontalBarBg, shown ? 1f : 0f, durationMs);
-        mPageButtonAlpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
-        fadeView(showBarIcon, mPageButtonAlpha, durationMs);
+        syncPageCollapsedBar(durationMs, true);
     }
 
     /** The alpha the first page's button was last sent to (a fade under way is not cut short for the same one). */
     private float mPageButtonAlpha = -1f;
+    /** The alpha the first page's collapsed strip (iv_list_bg) was last sent to, as {@link #mPageButtonAlpha}. */
+    private float mPageStripAlpha = -1f;
 
     /**
      * The keyboard came or went (DragLayer): the bars' windows that show nothing are made invisible to the system over
@@ -3010,30 +3008,60 @@ public class Workspace extends SmoothPagedView
                 + at[0] + "," + at[1] + " " + root.getWidth() + "x" + root.getHeight();
     }
 
-    /** One arrow for the hidden horizontal bar: the page's own only while the window draws none (HorizontalBarPlacement). */
-    private boolean pageButtonShown() {
-        return HorizontalBarPlacement.pageButtonShown(mCollapsedButtonWanted,
-                mVerticalWindow != null && mVerticalWindow.drawsButton());
+    /**
+     * One collapsed bar for the hidden horizontal bar: the first page's own (strip and arrow) only while the vertical bar's
+     * window does not draw it in its corner (HorizontalBarPlacement.pageCollapsedShown), whatever page is shown.
+     */
+    private boolean pageCollapsedShown() {
+        return HorizontalBarPlacement.pageCollapsedShown(mCollapsedButtonWanted,
+                mVerticalWindow != null && mVerticalWindow.isShown(), buttonOnFirstPage());
+    }
+
+    /** The first page's hidden bar is the button in the vertical bar's corner (at rest, whatever page is shown). */
+    private boolean buttonOnFirstPage() {
+        return HorizontalBarPlacement.bar(0, mEveryPage, autoHideHorizontalBar, true, mBarSidesAgree, false, true,
+                mHorizontalShown) == HorizontalBarPlacement.Bar.BUTTON;
     }
 
     /**
-     * The first page's button again after the vertical bar's window was shown, parked or placed: it takes the
-     * button's place in its corner, or gives it back to the page.
+     * The first page's collapsed bar again after the vertical bar's window was shown, parked or placed: the window takes
+     * the button's place in its corner, or gives it back to the page.
      */
     private void syncPageButton() {
-        if (!autoHideHorizontalBar || (mEdgeHandleMode && !mCollapsedButton) || showBarIcon == null) {
+        syncPageCollapsedBar(0, false);
+    }
+
+    /**
+     * Sets the first page's collapsed strip and arrow by {@link #pageCollapsedShown()}.
+     *
+     * @param always set them even where they were last sent to the same alpha (a new collapse, a reveal's return)
+     */
+    private void syncPageCollapsedBar(long durationMs, boolean always) {
+        if (!autoHideHorizontalBar || (mEdgeHandleMode && !mCollapsedButton) || workspaceView == null) {
             return;
         }
-        float alpha = pageButtonShown() ? COLLAPSED_BUTTON_ALPHA : 0f;
-        if (alpha != mPageButtonAlpha) {
-            mPageButtonAlpha = alpha;
-            fadeView(showBarIcon, alpha, 0);
-            Log.d(TAG, "Hidden horizontal bar's button on the first page " + (alpha > 0f ? "shown" : "hidden")
-                    + (mVerticalWindow != null && mVerticalWindow.drawsButton() ? ": the vertical bar draws it" : ""));
+        if (showBarIcon == null) {
+            showBarIcon = workspaceView.findViewById(R.id.show_bar);
+        }
+        boolean shown = pageCollapsedShown();
+        float button = shown ? COLLAPSED_BUTTON_ALPHA : 0f;
+        float strip = shown ? 1f : 0f;
+        if (!always && button == mPageButtonAlpha && strip == mPageStripAlpha) {
+            return;
+        }
+        boolean changed = button != mPageButtonAlpha || strip != mPageStripAlpha;
+        mPageButtonAlpha = button;
+        mPageStripAlpha = strip;
+        fadeView(showBarIcon, button, durationMs);
+        fadeView(horizontalBarBg, strip, durationMs);
+        if (changed) {
+            Log.d(TAG, "Hidden horizontal bar on the first page: strip and arrow " + (shown ? "shown" : "hidden")
+                    + " (bar hidden " + mCollapsedButtonWanted + ", vertical bar window shown "
+                    + (mVerticalWindow != null && mVerticalWindow.isShown()) + ", its corner the button "
+                    + buttonOnFirstPage() + ", page " + getCurrentPage() + ")");
         }
     }
 
-    /** Fades a view to the given alpha; INVISIBLE once it reaches 0. */
     private static void fadeView(View view, float alpha, long durationMs) {
         if (view == null) return;
         view.animate().cancel();
@@ -4240,6 +4268,7 @@ public class Workspace extends SmoothPagedView
         horizontalBarBg = null;
         showBarIcon = null;
         mPageButtonAlpha = -1f;   // a new page's button is set anew
+        mPageStripAlpha = -1f;
         absoluteLayout = null;
     }
 

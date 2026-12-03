@@ -96,14 +96,21 @@ public final class HorizontalBarPlacement {
     }
 
     /**
-     * Whether the first page shows its own button of the hidden (auto-hide) horizontal bar. One arrow at a time (the
-     * owner, 2026-12-02: two arrows with auto-hide and the vertical bar on every page): while the vertical bar's window
-     * draws the button in its corner, the page's own button, which moves with the page, is not shown as well.
+     * Whether the first page shows its own collapsed bar (the strip and the arrow) of the hidden (auto-hide) horizontal
+     * bar. One collapsed bar at a time (the owner, 2026-12-02 and 2026-12-03: two arrows with auto-hide and the vertical bar
+     * on every page): while the vertical bar's window is shown and the first page's bar is a button, the window draws
+     * the button in its corner, and the page's own, which moves with the page, is not shown at all. The rule does not
+     * ask whether the window's corner is drawn now: the corner is set for the page at rest, so it was gone on the other
+     * pages and the page's own arrow came back with the first page (round 32's rule, on the corner, missed that and the
+     * strip). Only while the window steps aside (a drag, a folder, the drawer, the overview) the page's collapsed bar is
+     * seen, with the page's own vertical bar (PageBarSwap).
      *
-     * @param barHidden          the horizontal bar is hidden, so there is a button to show
-     * @param windowDrawsButton  the vertical bar's window is shown and draws the button in its corner
+     * @param barHidden            the horizontal bar is hidden, so there is a collapsed bar to show
+     * @param verticalWindowShown  the vertical bar's window is shown (not parked, not removed)
+     * @param buttonOnFirstPage    the hidden bar of the first page is a button in the vertical bar's corner
+     *                             ({@link #bar} for page 0 at rest is {@link Bar#BUTTON})
      */
-    public static boolean pageButtonShown(boolean barHidden, boolean windowDrawsButton) {
-        return barHidden && !windowDrawsButton;
+    public static boolean pageCollapsedShown(boolean barHidden, boolean verticalWindowShown, boolean buttonOnFirstPage) {
+        return barHidden && !(verticalWindowShown && buttonOnFirstPage);
     }
 }

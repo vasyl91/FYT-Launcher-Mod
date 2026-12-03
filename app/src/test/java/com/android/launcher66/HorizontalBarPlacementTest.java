@@ -165,10 +165,21 @@ class HorizontalBarPlacementTest {
     }
 
     @Test
-    void oneArrowForTheHiddenBar() {
-        assertEquals(true, HorizontalBarPlacement.pageButtonShown(true, false), "the page's own, alone");
-        assertEquals(false, HorizontalBarPlacement.pageButtonShown(true, true), "the window's in its corner");
-        assertEquals(false, HorizontalBarPlacement.pageButtonShown(false, false), "the bar is shown: no arrow");
-        assertEquals(false, HorizontalBarPlacement.pageButtonShown(false, true));
+    void oneCollapsedBarForTheHiddenBar() {
+        assertEquals(true, HorizontalBarPlacement.pageCollapsedShown(true, false, true), "no window: the page's own");
+        assertEquals(false, HorizontalBarPlacement.pageCollapsedShown(true, true, true),
+                "the window draws the button: not the page's, on any page");
+        assertEquals(true, HorizontalBarPlacement.pageCollapsedShown(true, true, false),
+                "the first page's bar is no button (the handle): the window draws none");
+        assertEquals(false, HorizontalBarPlacement.pageCollapsedShown(false, false, true), "the bar is shown: none");
+        assertEquals(false, HorizontalBarPlacement.pageCollapsedShown(false, true, true));
+    }
+
+    @Test
+    void theButtonOnTheFirstPageIsTheSameOnEveryPage() {
+        // with the horizontal bar on the first page only the window's corner is set for page 0 alone, but the rule
+        // asks for page 0 whatever page is shown, so nothing changes in a swipe
+        assertEquals(BUTTON, HorizontalBarPlacement.bar(0, false, true, true, true, false, true, true));
+        assertEquals(NONE, HorizontalBarPlacement.bar(1, false, true, true, true, false, true, true));
     }
 }
