@@ -27,6 +27,7 @@ import com.android.launcher66.AppInfo;
 import com.android.launcher66.BarCapacity;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.R;
+import com.android.launcher66.WidgetBarLayout;
 import com.android.launcher66.settings.Helpers;
 import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.SettingsActivity;
@@ -449,11 +450,10 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
             return;
         }
 
-        // With the widget bar's list fitted to its icons, a tile keeps the width it has with the most icons
-        // (BarCapacity.bottomTiles): the list is as wide as its tiles
-        int tiles = BarCapacity.bottomTiles(mPrefs, portrait ? Configuration.ORIENTATION_PORTRAIT
-                : Configuration.ORIENTATION_LANDSCAPE, userLayout, itemCount);
-        int tileWidth = recyclerWidth / tiles;
+        // "Fit the apps to their icons": the tiles stand as close as two icons may, and the widget bar makes the list
+        // as wide as they are (WidgetBarLayout.fittedTilePx); otherwise the tiles share the list's width
+        int fitted = widgetMode ? WidgetBarLayout.fittedTilePx(mPrefs, portrait) : 0;
+        int tileWidth = fitted > 0 ? fitted : recyclerWidth / itemCount;
         if (tileWidth <= 0) {
             return;
         }

@@ -38,23 +38,75 @@ class WidgetBarPlanTest {
     }
 
     @Test
-    void aFittedListIsAsWideAsItsIconsOfTheWidthTheUserGaveIt() {
-        // 2 of 8 icons: the list keeps a quarter of the width it was given
-        assertEquals(0.4395f / 4f, WidgetBarPlan.appsShare(0.4395f, false, true, 2, 8), 0.0001f);
-        assertEquals(0.30f / 2f, WidgetBarPlan.appsShare(0.30f, false, true, 4, 8), 0.0001f);
+    void aFittedTileIsTheTightestPitchOfTwoIcons() {
+        // 140 px icons: 175 px tiles, the icon a quarter apart, and the icon keeps its size in it (80 % of the tile)
+        assertEquals(175, WidgetBarPlan.fittedTilePx(140, 879, 2));
+        assertEquals(140, (int) (175 * BarCapacity.ICON_FILL));
+        // Rounded up: 94 px icons in 118 px tiles, not 117, where the icon would lose a pixel
+        assertEquals(118, WidgetBarPlan.fittedTilePx(94, 473, 4));
+        assertTrue((int) (118 * BarCapacity.ICON_FILL) >= 94);
+        // Never wider than the list the user gave it over its icons (the fewest a bar shows exceed its width)
+        assertEquals(100, WidgetBarPlan.fittedTilePx(140, 500, 5));
+        assertEquals(175, WidgetBarPlan.fittedTilePx(140, 0, 3), "the list's width not known");
+        assertEquals(0, WidgetBarPlan.fittedTilePx(0, 879, 3), "nothing to count from");
+        assertEquals(0, WidgetBarPlan.fittedTilePx(140, 879, 0));
     }
 
     @Test
-    void theListKeepsItsWidthWhenItShowsAllItHasRoomForOrIsNotFitted() {
-        assertEquals(0.4395f, WidgetBarPlan.appsShare(0.4395f, false, true, 8, 8), 0.0001f);
-        assertEquals(0.4395f, WidgetBarPlan.appsShare(0.4395f, false, false, 2, 8), 0.0001f, "the switch off");
-        assertEquals(0.438f, WidgetBarPlan.appsShare(0.438f, false, true, 0, 4), 0.0001f, "nothing counted yet");
+    void aFittedListIsAsWideAsItsTilesNeverWiderThanTheUserGaveIt() {
+        // 2 tiles of 175 px and a pixel, of a 2000 px screen
+        assertEquals(351f / 2000f, WidgetBarPlan.fittedAppsShare(0.4395f, 2, 175, 2000), 0.00001f);
+        // All the icons it has room for: still as wide as they are, which can be less than the width given
+        assertEquals(876f / 2000f, WidgetBarPlan.fittedAppsShare(0.4395f, 5, 175, 2000), 0.00001f);
+        assertEquals(0.30f, WidgetBarPlan.fittedAppsShare(0.30f, 5, 175, 2000), 0.00001f, "never wider");
+        assertEquals(0.4395f, WidgetBarPlan.fittedAppsShare(0.4395f, 2, 175, 0), 0f, "the screen not known yet");
+        assertEquals(0.4395f, WidgetBarPlan.fittedAppsShare(0.4395f, 0, 175, 2000), 0f, "nothing counted yet");
+    }
+
+    private static float[] widths(float drawer, float apps, float music, float date, float weather) {
+        return new float[] {drawer, apps, music, date, weather};
+    }
+
+    private static boolean[] hidden(boolean music, boolean date, boolean weather) {
+        return new boolean[] {false, false, music, date, weather};
     }
 
     @Test
-    void aHiddenListHasNoWidthWhetherOrNotItIsFitted() {
-        assertEquals(0f, WidgetBarPlan.appsShare(0.4395f, true, true, 3, 8), 0.0001f, "hidden wins over fitted");
-        assertEquals(0f, WidgetBarPlan.appsShare(0.4395f, true, false, 3, 8), 0.0001f);
+    void theRoomAFittedListGivesUpGoesToTheMusic() {
+        float[] widths = widths(0.09f, 0.4395f, 0.3005f, 0.05f, 0.12f);
+        WidgetBarPlan.giveUpAppsRoom(widths, hidden(false, false, false), 0.2f);
+        assertEquals(0.2f, widths[BarOrder.Element.APPS.ordinal()], 0.00001f);
+        assertEquals(0.3005f + 0.2395f, widths[BarOrder.Element.MUSIC.ordinal()], 0.00001f);
+        assertEquals(0.05f, widths[BarOrder.Element.DATE.ordinal()], 0f);
+        assertEquals(0.12f, widths[BarOrder.Element.WEATHER.ordinal()], 0f);
+    }
+
+    @Test
+    void withoutTheMusicTheRoomGoesToTheDateAndTheWeatherInProportion() {
+        float[] widths = widths(0.09f, 0.4395f, 0f, 0.05f, 0.15f);
+        WidgetBarPlan.giveUpAppsRoom(widths, hidden(true, false, false), 0.2395f);
+        assertEquals(0.05f + 0.05f, widths[BarOrder.Element.DATE.ordinal()], 0.00001f);
+        assertEquals(0.15f + 0.15f, widths[BarOrder.Element.WEATHER.ordinal()], 0.00001f);
+        assertEquals(0f, widths[BarOrder.Element.MUSIC.ordinal()], 0f);
+        // Only the weather shown: all to it
+        float[] alone = widths(0.09f, 0.4395f, 0f, 0f, 0.15f);
+        WidgetBarPlan.giveUpAppsRoom(alone, hidden(true, true, false), 0.2395f);
+        assertEquals(0.35f, alone[BarOrder.Element.WEATHER.ordinal()], 0.00001f);
+        assertEquals(0f, alone[BarOrder.Element.DATE.ordinal()], 0f);
+    }
+
+    @Test
+    void withNoWidgetShownTheListIsNotFitted() {
+        assertFalse(WidgetBarPlan.fitHasTaker(hidden(true, true, true)));
+        assertTrue(WidgetBarPlan.fitHasTaker(hidden(true, true, false)));
+        float[] widths = widths(0.09f, 0.4395f, 0f, 0f, 0f);
+        WidgetBarPlan.giveUpAppsRoom(widths, hidden(true, true, true), 0.2f);
+        assertEquals(0.4395f, widths[BarOrder.Element.APPS.ordinal()], 0f, "nothing would take the room");
+        // A list as wide as its tiles already: nothing changes either
+        float[] full = widths(0.09f, 0.2f, 0.3f, 0.05f, 0.12f);
+        WidgetBarPlan.giveUpAppsRoom(full, hidden(false, false, false), 0.25f);
+        assertEquals(0.2f, full[BarOrder.Element.APPS.ordinal()], 0f);
+        assertEquals(0.3f, full[BarOrder.Element.MUSIC.ordinal()], 0f);
     }
 
     @Test

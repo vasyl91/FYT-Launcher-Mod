@@ -79,26 +79,53 @@ public final class WidgetBarLayout {
 
     /**
      * The elements' widths now: the user's, none for a hidden element, fitted to the bar (BarShares.fit: the last
-     * elements of the order narrowed where together they are wider than the bar), and the apps list's room that it does
-     * not need (fitted to its icons) added to the music widget's.
+     * elements of the order narrowed where together they are wider than the bar), and, with "Fit the apps to their
+     * icons", the apps list as wide as its tiles and the room it gives up handed to the widgets (WidgetBarPlan).
      */
     static BarShares.Result barShares(SharedPreferences prefs, boolean portrait) {
-        BarOrder.Element[] elements = BarOrder.Element.values();
-        float[] stored = new float[elements.length];
-        boolean[] hidden = new boolean[elements.length];
-        for (BarOrder.Element e : elements) {
+        boolean[] hidden = hiddenElements(prefs, portrait);
+        float[] stored = new float[hidden.length];
+        for (BarOrder.Element e : BarOrder.Element.values()) {
             stored[e.ordinal()] = storedWidth(prefs, e, portrait);
-            hidden[e.ordinal()] = hidden(prefs, e, portrait);
         }
         float[] widths = BarShares.fit(BarOrderLayout.order(prefs, portrait), stored, hidden, portrait);
-        int apps = BarOrder.Element.APPS.ordinal();
-        if (!hidden[apps] && fitApps(prefs)) {
-            int[] icons = appIcons(prefs, portrait);
-            float fitted = WidgetBarPlan.appsShare(widths[apps], false, true, icons[0], icons[1]);
-            widths[BarOrder.Element.MUSIC.ordinal()] += widths[apps] - fitted;
-            widths[apps] = fitted;
+        int tile = fittedTilePx(prefs, portrait, hidden);
+        if (tile > 0) {
+            int apps = BarOrder.Element.APPS.ordinal();
+            float fitted = WidgetBarPlan.fittedAppsShare(widths[apps], appIcons(prefs, portrait)[0], tile,
+                    Launcher.screenWidth);
+            WidgetBarPlan.giveUpAppsRoom(widths, hidden, fitted);
         }
         return BarShares.of(widths, hidden);
+    }
+
+    /** Which elements the bar does not show, by {@code Element.ordinal()} (see hidden). */
+    private static boolean[] hiddenElements(SharedPreferences prefs, boolean portrait) {
+        BarOrder.Element[] elements = BarOrder.Element.values();
+        boolean[] hidden = new boolean[elements.length];
+        for (BarOrder.Element e : elements) {
+            hidden[e.ordinal()] = hidden(prefs, e, portrait);
+        }
+        return hidden;
+    }
+
+    /**
+     * The width of a tile of the widget bar's apps list in px when "Fit the apps to their icons" fits it
+     * (WidgetBarPlan.fittedTilePx), or 0 where it does not: the switch off, not the user layout, the list hidden, or no
+     * widget shown to take the room it gives up. AppListAdapter makes its tiles this wide, and barShares makes the
+     * list as wide as they are, from the same count of icons.
+     */
+    public static int fittedTilePx(SharedPreferences prefs, boolean portrait) {
+        return prefs == null ? 0 : fittedTilePx(prefs, portrait, hiddenElements(prefs, portrait));
+    }
+
+    private static int fittedTilePx(SharedPreferences prefs, boolean portrait, boolean[] hidden) {
+        if (!prefs.getBoolean(Keys.USER_LAYOUT, false) || !fitApps(prefs)
+                || hidden[BarOrder.Element.APPS.ordinal()] || !WidgetBarPlan.fitHasTaker(hidden)) {
+            return 0;
+        }
+        return WidgetBarPlan.fittedTilePx(BarCapacity.bottomIconSize(prefs, portrait, true),
+                BarCapacity.bottomRecyclerWidth(prefs, portrait, true), appIcons(prefs, portrait)[0]);
     }
 
     /** The drawer button out of the way: no width, no tap (see hidden). */

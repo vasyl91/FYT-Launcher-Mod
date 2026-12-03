@@ -397,14 +397,19 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   orientation, what is shown and how each element is tied; `L/BarOrderLayout` ties the elements of the page's bar
   (`Workspace.createUserPage`, after `WidgetBarLayout`) and of the bar's window (`Workspace.forceOriginalSizes`,
   after the sizes) from that one source. `WidgetBarLayout` only widens the music widget.
-- **The apps list fitted or hidden** (2026-11-21, D-80): `L/WidgetBarPlan.shares` (pure, tested) gives every
-  element's width share: the list fitted to its icons (`appsShare`: usual × shown / room) or hidden (`appsHidden`:
-  only in the user layout's widget bar), its freed room 10% to the date, 10% to the weather, the rest to the music.
-  `L/WidgetBarLayout.shares` counts the icons as the launcher does and feeds the page's bar, the window
-  (`forceOriginalSizesLayoutTwo`) and the music cover (`MusicWidgetSizer`). The portrait list and weather keep the
-  height of their usual width (`keptRatio`). A fitted tile keeps its width at the maximum (`BarCapacity.bottomTiles`,
-  `AppListAdapter`). A hidden list is GONE; every place that shows the list again asks
-  `WidgetBarLayout.appsListVisibility`, and `HomeLayoutRecovery.snapshot` does not judge it.
+- **The apps list fitted or hidden** (2026-11-21, D-80; Fit tight to the icons since round 33):
+  `L/WidgetBarLayout.barShares` gives every element's width share: the user's (`BarShares.fit`), none for a hidden
+  element (`appsHidden`: only in the user layout's widget bar), and with "Fit the apps to their icons" the list as wide
+  as its tiles. The rules are pure in `L/WidgetBarPlan` (tested): a fitted tile is the tightest pitch,
+  `BarCapacity.MIN_SLOT_PITCH` × the icon (`fittedTilePx`); the list is as wide as its tiles plus a pixel, never wider
+  than the user's width (`fittedAppsShare`); the room it gives up goes to the music, else to the date and the weather in
+  proportion (`giveUpAppsRoom`); with none of them shown the list is not fitted (`fitHasTaker`).
+  `WidgetBarLayout.fittedTilePx` is the one place both sides ask: `AppListAdapter.applyTileMetrics` makes its tiles
+  that wide, `barShares` the list. `barShares` feeds the page's bar, the window (`forceOriginalSizesLayoutTwo`) and the
+  music cover (`MusicWidgetSizer`). The order screen's bar shows the user's widths, not the fitted ones (its sliders
+  store what they show). The portrait list and weather keep the height of their usual width (`keptRatio`). A hidden
+  list is GONE; every place that shows the list again asks `WidgetBarLayout.appsListVisibility`, and
+  `HomeLayoutRecovery.snapshot` does not judge it.
 
 ## 6. Layout creator
 

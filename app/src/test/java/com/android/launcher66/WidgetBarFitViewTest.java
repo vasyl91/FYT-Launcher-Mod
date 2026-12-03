@@ -5,7 +5,6 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,10 +24,12 @@ import org.robolectric.annotation.Config;
 import java.util.List;
 
 /**
- * "Fit the apps to their icons" (the owner, 2026-11-21; WidgetBarPlan): the widget bar's apps list is as wide as the
- * tiles it shows at their width with the most icons, the music widget is wider by the room the list gives up, nothing
+ * "Fit the apps to their icons" (WidgetBarPlan; the owner's choice of 2026-12-03, "tight to the icons"): the widget bar's
+ * tiles stand as close as two icons may, the list is as wide as its tiles, also with every icon it has room for, the
+ * music widget is wider by the room the list gives up (the date and the weather when the music is hidden), nothing
  * overlaps, and the window's widths (WidgetBarLayout.barShares, as forceOriginalSizes uses them) are the page's. In
- * portrait the list keeps its height. "Hide the apps": no list, and nothing else changes its width.
+ * portrait the list keeps its height. With the switch off, or no widget shown to take the room, nothing changes. "Hide
+ * the apps": no list, and nothing else changes its width.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class)
@@ -72,32 +73,44 @@ public class WidgetBarFitViewTest {
     private static void check(boolean portrait, int width, int height, int icons) {
         Launcher.screenWidth = width;
         SharedPreferences prefs = prefs(portrait, true, icons);
-        int room = WidgetBarLayout.appIcons(prefs, portrait)[1];
-        assertTrue("fewer icons than room: " + icons + " < " + room, icons < room);
+        int[] counted = WidgetBarLayout.appIcons(prefs, portrait);
+        int shown = counted[0];
+        int room = counted[1];
+        assertTrue("no more icons than room: " + shown + " <= " + room, shown <= room);
+
+        // A tile: the tightest pitch of two icons, the icon keeping its size in it
+        int icon = BarCapacity.bottomIconSize(prefs, portrait, true);
+        int tile = WidgetBarLayout.fittedTilePx(prefs, portrait);
+        assertEquals("the tightest pitch", (int) Math.ceil(icon * BarCapacity.MIN_SLOT_PITCH), tile);
+        assertTrue("the icon keeps its size", (int) (tile * BarCapacity.ICON_FILL) >= icon);
+
         BarShares.Result shares = WidgetBarLayout.barShares(prefs, portrait);
-        assertTrue(shares.share(BarOrder.Element.APPS) < BarShares.usual(BarOrder.Element.APPS, portrait));
+        float usual = BarShares.usual(BarOrder.Element.APPS, portrait);
+        assertTrue(shares.share(BarOrder.Element.APPS) <= usual);
+        if (icons > 0) {
+            assertTrue(shares.share(BarOrder.Element.APPS) < usual);
+        }
         View page = bar(portrait, width, height);
 
-        // The list: as wide as its tiles, each as wide as with the most icons
-        int usualList = BarCapacity.bottomRecyclerWidth(prefs, portrait, true);
-        int tile = usualList / BarCapacity.bottomTiles(prefs, portrait ? Configuration.ORIENTATION_PORTRAIT
-                : Configuration.ORIENTATION_LANDSCAPE, true, icons);
-        assertEquals("a tile keeps its width at the maximum", usualList / room, tile);
+        // The list: as wide as its tiles, and no more than a pixel or two
         int list = width(page, R.id.recycler_view);
-        assertTrue("the list holds its " + icons + " tiles: " + list + " >= " + icons * tile, list >= icons * tile);
-        assertTrue("and no more than a pixel or two: " + list, list <= icons * tile + icons + 2);
+        assertTrue("the list holds its " + shown + " tiles: " + list + " >= " + shown * tile, list >= shown * tile);
+        assertTrue("and no more than a pixel or two: " + list, list <= shown * tile + 2);
 
         // The widgets: wider by their parts; the page as the window
         assertEquals((int) (width * shares.share(BarOrder.Element.MUSIC)), width(page, R.id.rl_music_two), 2);
         assertEquals((int) (width * shares.share(BarOrder.Element.WEATHER)), width(page, R.id.bar_widget_weather), 2);
-        assertTrue(width(page, R.id.rl_music_two) > (int) (width * WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portrait)));
+        if (icons > 0) {
+            assertTrue(width(page, R.id.rl_music_two)
+                    > (int) (width * WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portrait)));
+        }
         assertEquals((int) (width * shares.share(BarOrder.Element.DATE)), width(page, R.id.bar_widget_date), 2);
 
         // In the order, without overlapping, inside the bar
-        List<BarOrder.Element> shown = BarOrderLayout.shown(prefs, portrait);
-        shown.removeIf(e -> page.findViewById(BarOrderLayout.viewId(e)) == null);
+        List<BarOrder.Element> order = BarOrderLayout.shown(prefs, portrait);
+        order.removeIf(e -> page.findViewById(BarOrderLayout.viewId(e)) == null);
         int end = 0;
-        for (BarOrder.Element e : shown) {
+        for (BarOrder.Element e : order) {
             View view = page.findViewById(BarOrderLayout.viewId(e));
             assertTrue(e + " right of the one before: " + view.getLeft() + " >= " + end, view.getLeft() >= end - 1);
             end = view.getRight();
@@ -110,6 +123,8 @@ public class WidgetBarFitViewTest {
     public void inLandscapeTheListIsAsWideAsItsIcons() {
         check(false, 2000, 1200, 1);
         check(false, 2000, 1200, 3);
+        // No "App icons" chosen: every icon it has room for, still as close as icons may stand
+        check(false, 2000, 1200, 0);
     }
 
     @Test
@@ -117,6 +132,7 @@ public class WidgetBarFitViewTest {
     public void inPortraitTheListIsAsWideAsItsIconsAndKeepsItsHeight() {
         check(true, 1080, 2116, 1);
         check(true, 1080, 2116, 3);
+        check(true, 1080, 2116, 0);
 
         Launcher.screenWidth = 1080;
         prefs(true, false, 2);
@@ -131,17 +147,52 @@ public class WidgetBarFitViewTest {
 
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
-    public void withAllTheIconsOrTheSwitchOffNothingChanges() {
+    public void withTheSwitchOffOrNoWidgetToTakeTheRoomNothingChanges() {
         Launcher.screenWidth = 2000;
         SharedPreferences prefs = prefs(false, false, 2);
         assertEquals(0.4395f, WidgetBarLayout.barShares(prefs, false).share(BarOrder.Element.APPS), 0.0001f);
-        int room = WidgetBarLayout.appIcons(prefs, false)[1];
-        prefs(false, true, room);
+        assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
+
+        // The music, the date and the weather all hidden: nothing would take the room
+        prefs(false, true, 2);
+        prefs.edit().putBoolean(BarOrderLayout.hideKey(BarOrder.Element.MUSIC, false), true)
+                .putBoolean(BarOrderLayout.hideKey(BarOrder.Element.DATE, false), true)
+                .putBoolean(BarOrderLayout.hideKey(BarOrder.Element.WEATHER, false), true).commit();
+        assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
         assertEquals(0.4395f, WidgetBarLayout.barShares(prefs, false).share(BarOrder.Element.APPS), 0.0001f);
-        assertEquals(room, BarCapacity.bottomTiles(prefs, Configuration.ORIENTATION_LANDSCAPE, true, room));
+
         // Without the widget bar the switch does nothing
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).putInt(Keys.HORIZONTAL_BAR_ICONS_LAND, 2).commit();
-        assertEquals(2, BarCapacity.bottomTiles(prefs, Configuration.ORIENTATION_LANDSCAPE, false, 2));
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).commit();
+        assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
+    }
+
+    /**
+     * The music hidden: the room the fitted list gives up goes to the date and the weather in proportion to their
+     * widths; before, it went to the hidden music and was lost.
+     */
+    @Test
+    @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
+    public void withTheMusicHiddenTheDateAndTheWeatherTakeTheRoom() {
+        Launcher.screenWidth = 2000;
+        SharedPreferences prefs = prefs(false, false, 2);
+        prefs.edit().putBoolean(BarOrderLayout.hideKey(BarOrder.Element.MUSIC, false), true).commit();
+        BarShares.Result off = WidgetBarLayout.barShares(prefs, false);
+        prefs.edit().putBoolean(Keys.WIDGET_BAR_FIT_APPS, true).commit();
+        BarShares.Result on = WidgetBarLayout.barShares(prefs, false);
+
+        float freed = off.share(BarOrder.Element.APPS) - on.share(BarOrder.Element.APPS);
+        assertTrue("the list fitted: " + freed, freed > 0.1f);
+        assertEquals(0f, on.share(BarOrder.Element.MUSIC), 0f);
+        float date = on.share(BarOrder.Element.DATE);
+        float weather = on.share(BarOrder.Element.WEATHER);
+        assertEquals("all the room taken", off.share(BarOrder.Element.DATE) + off.share(BarOrder.Element.WEATHER) + freed,
+                date + weather, 0.0001f);
+        assertEquals("in proportion", off.share(BarOrder.Element.DATE) / off.share(BarOrder.Element.WEATHER),
+                date / weather, 0.0001f);
+
+        View page = bar(false, 2000, 1200);
+        assertEquals((int) (2000 * date), width(page, R.id.bar_widget_date), 2);
+        assertEquals((int) (2000 * weather), width(page, R.id.bar_widget_weather), 2);
     }
 
     @Test
