@@ -99,4 +99,6 @@
     <string name="drawer_open_on_main_off">Sahtel avaneb loendi esimesel vahekaardil</string>
     <string name="badges_popup_notifications">Teavitused hüpikmenüüs</string>
     <string name="badges_popup_notifications_summary">Näitab rakenduse teavitusi menüüs, mis avaneb avakuva üksuse pikal vajutamisel</string>
+    <string name="item_menu_remove">Eemalda</string>
+    <string name="item_menu_app_info">Rakenduse teave</string>
 </resources>

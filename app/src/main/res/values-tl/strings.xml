@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Ibalik</string>
     <string name="badges_popup_notifications">Mga notification sa pop-up menu</string>
     <string name="badges_popup_notifications_summary">Ipinapakita ang mga notification ng app sa menu na bumubukas kapag pinindot nang matagal ang isang item sa home screen</string>
+    <string name="item_menu_remove">Alisin</string>
+    <string name="item_menu_app_info">Impormasyon ng app</string>
 </resources>

@@ -667,4 +667,6 @@
     <string name="bar_order_reset_confirm">ກູ້ຄືນ</string>
     <string name="badges_popup_notifications">ການແຈ້ງເຕືອນໃນເມນູປັອບອັບ</string>
     <string name="badges_popup_notifications_summary">ສະແດງການແຈ້ງເຕືອນຂອງແອັບໃນເມນູທີ່ເປີດເມື່ອກົດຄ້າງໄວ້ໃສ່ລາຍການໃນໜ້າຈໍຫຼັກ</string>
+    <string name="item_menu_remove">ລຶບ</string>
+    <string name="item_menu_app_info">ຂໍ້ມູນແອັບ</string>
 </resources>

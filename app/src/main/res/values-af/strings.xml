@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Herstel</string>
     <string name="badges_popup_notifications">Kennisgewings in opspringkieslys</string>
     <string name="badges_popup_notifications_summary">Wys die program se kennisgewings in die kieslys wat \'n lang druk op \'n item van die tuisskerm oopmaak</string>
+    <string name="item_menu_remove">Verwyder</string>
+    <string name="item_menu_app_info">Programinligting</string>
 </resources>

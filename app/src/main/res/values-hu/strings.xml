@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Visszaállítás</string>
     <string name="badges_popup_notifications">Értesítések a felugró menüben</string>
     <string name="badges_popup_notifications_summary">Megjeleníti az alkalmazás értesítéseit abban a menüben, amely a kezdőképernyő egy elemének hosszú megnyomására nyílik meg</string>
+    <string name="item_menu_remove">Eltávolítás</string>
+    <string name="item_menu_app_info">Alkalmazásinformáció</string>
 </resources>

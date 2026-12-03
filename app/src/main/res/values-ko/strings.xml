@@ -667,4 +667,6 @@
     <string name="bar_order_reset_confirm">복원</string>
     <string name="badges_popup_notifications">팝업 메뉴의 알림</string>
     <string name="badges_popup_notifications_summary">홈 화면의 항목을 길게 누르면 열리는 메뉴에 앱의 알림을 표시합니다</string>
+    <string name="item_menu_remove">삭제</string>
+    <string name="item_menu_app_info">앱 정보</string>
 </resources>

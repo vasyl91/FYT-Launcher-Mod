@@ -667,4 +667,6 @@
     <string name="bar_order_reset_confirm">還原</string>
     <string name="badges_popup_notifications">彈出式選單中的通知</string>
     <string name="badges_popup_notifications_summary">在長按主畫面項目時開啟的選單中顯示應用程式的通知</string>
+    <string name="item_menu_remove">移除</string>
+    <string name="item_menu_app_info">應用程式資訊</string>
 </resources>

@@ -667,4 +667,6 @@
     <string name="bar_order_reset_confirm">恢复</string>
     <string name="badges_popup_notifications">弹出菜单中的通知</string>
     <string name="badges_popup_notifications_summary">在长按主屏幕项目时打开的菜单中显示应用的通知</string>
+    <string name="item_menu_remove">移除</string>
+    <string name="item_menu_app_info">应用信息</string>
 </resources>

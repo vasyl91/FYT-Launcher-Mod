@@ -74,10 +74,18 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     public void onFinishInflate() {
         super.onFinishInflate();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        int iWorkspaceTextSize = Integer.parseInt(CreatorPrefs.of(prefs).getString("workspace_textSize", String.valueOf(Launcher.textSizeWorkspace)));
-        setTextSize(0, iWorkspaceTextSize);
+        setTextSize(0, labelTextPx(prefs));
         // White, or the colour chosen in "Set icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.workspace(prefs, getContext()));
+    }
+
+    /**
+     * The size in pixels of the label of a grid icon ("workspace_textSize", a creator setting), without the user's font
+     * scale. The item menu (round 35) sizes its texts on it.
+     */
+    static int labelTextPx(SharedPreferences prefs) {
+        return Integer.parseInt(CreatorPrefs.of(prefs).getString("workspace_textSize",
+                String.valueOf(Launcher.textSizeWorkspace)));
     }
 
     private void init() {

@@ -103,4 +103,6 @@
     <string name="drawer_open_on_main_off">Le tiroir s\'ouvre sur le premier onglet de la liste</string>
     <string name="badges_popup_notifications">Notifications dans le menu contextuel</string>
     <string name="badges_popup_notifications_summary">Affiche les notifications de l\'application dans le menu qui s\'ouvre lorsqu\'on maintient le doigt sur un élément de l\'écran d\'accueil</string>
+    <string name="item_menu_remove">Retirer</string>
+    <string name="item_menu_app_info">Info sur l\'application</string>
 </resources>

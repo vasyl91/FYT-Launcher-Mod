@@ -5394,6 +5394,8 @@ public class Workspace extends SmoothPagedView
     protected void onPageBeginMoving() {
         super.onPageBeginMoving();
         Log.i(TAG, "onPageBeginMoving()");
+        // Round 35: the item menu points at an item of the page that moves away
+        if (mLauncher != null) mLauncher.closeItemMenu();
         WindowUtil.onPagesBeginMoving();
         postPaneFrame();
         if (getChildCount() > 1) {
@@ -6394,6 +6396,8 @@ public class Workspace extends SmoothPagedView
     public boolean enterOverviewMode() {
         // Do not allow to enter if widget has been long clicked
         if (helpers.isWidgetClickedBool()) return false;
+        // Round 35: the item menu belongs to the normal home screen
+        if (mLauncher != null) mLauncher.closeItemMenu();
         // Refused while the pages are held, before anything says the overview is open. Pages
         // caught again while they snap take the down themselves (TOUCH_STATE_SCROLLING), so the
         // Workspace's own long press is armed, and holding them fires it. This check used to come
@@ -8745,17 +8749,10 @@ public class Workspace extends SmoothPagedView
 
         if (success && !(beingCalledAfterUninstall && !mUninstallSuccessful)) {
             if (target != this && mDragInfo != null) {
-                CellLayout parentCell = getParentCellLayoutForView(mDragInfo.cell);
-                if (parentCell != null) {
-                    parentCell.removeView(mDragInfo.cell);
-                }
-                if (mDragInfo.cell instanceof DropTarget) {
-                    mDragController.removeDropTarget((DropTarget) mDragInfo.cell);
-                }
                 // If we move the item to anything not on the Workspace, check if any empty
                 // screens need to be removed. If we dropped back on the workspace, this will
                 // be done post drop animation.
-                triggerStripEmptyScreens("Workspace, onDropCompleted()", true);
+                removeHomeItemView(mDragInfo.cell, "Workspace, onDropCompleted()");
             }
         } else if (mDragInfo != null) {
             CellLayout cellLayout;
@@ -8781,6 +8778,21 @@ public class Workspace extends SmoothPagedView
             mDragInfo.cell = null;
         }
         mDragInfo = null;
+    }
+
+    /**
+     * Takes an item's view off its page, as when it was dropped somewhere else (on Remove, in a folder): the view, its
+     * drop target, and a page left empty by it. The item menu's Remove uses it too (round 35).
+     */
+    void removeHomeItemView(View cell, String reason) {
+        CellLayout parentCell = getParentCellLayoutForView(cell);
+        if (parentCell != null) {
+            parentCell.removeView(cell);
+        }
+        if (cell instanceof DropTarget) {
+            mDragController.removeDropTarget((DropTarget) cell);
+        }
+        triggerStripEmptyScreens(reason, true);
     }
 
     public void deferCompleteDropAfterUninstallActivity() {

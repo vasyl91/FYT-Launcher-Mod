@@ -681,4 +681,6 @@
     <string name="bar_order_reset_confirm">Restore</string>
     <string name="badges_popup_notifications">Notifications in popup menu</string>
     <string name="badges_popup_notifications_summary">Shows the app\'s notifications in the menu that a long press on an item of the home screen opens</string>
+    <string name="item_menu_remove">Remove</string>
+    <string name="item_menu_app_info">App info</string>
 </resources>

@@ -96,4 +96,6 @@
     <string name="drawer_open_on_main_off">The drawer opens on the first tab of the list</string>
     <string name="badges_popup_notifications">Notifications in pop-up menu</string>
     <string name="badges_popup_notifications_summary">Shows the app\'s notifications in the menu that a long press on an item of the home screen opens</string>
+    <string name="item_menu_remove">Remove</string>
+    <string name="item_menu_app_info">App info</string>
 </resources>

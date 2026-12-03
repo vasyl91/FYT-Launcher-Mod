@@ -209,4 +209,6 @@
     <string name="drawer_open_on_main_off">A gaveta abre no primeiro separador da lista</string>
     <string name="badges_popup_notifications">Notificações no menu pop-up</string>
     <string name="badges_popup_notifications_summary">Mostra as notificações da app no menu que se abre ao premir longamente um item do ecrã principal</string>
+    <string name="item_menu_remove">Remover</string>
+    <string name="item_menu_app_info">Informações da app</string>
 </resources>

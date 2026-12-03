@@ -673,4 +673,6 @@
     <string name="bar_order_reset_confirm">Аднавіць</string>
     <string name="badges_popup_notifications">Апавяшчэнні ва ўсплывальным меню</string>
     <string name="badges_popup_notifications_summary">Паказвае апавяшчэнні праграмы ў меню, якое адкрываецца доўгім націсканнем на элемент галоўнага экрана</string>
+    <string name="item_menu_remove">Выдаліць</string>
+    <string name="item_menu_app_info">Звесткі пра праграму</string>
 </resources>

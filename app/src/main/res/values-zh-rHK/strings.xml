@@ -106,4 +106,6 @@
     <string name="drawer_open_on_main_off">抽屜開啟時顯示清單中的第一個分頁</string>
     <string name="badges_popup_notifications">彈出式選單中的通知</string>
     <string name="badges_popup_notifications_summary">在長按主畫面項目時開啟的選單中顯示應用程式的通知</string>
+    <string name="item_menu_remove">移除</string>
+    <string name="item_menu_app_info">應用程式資料</string>
 </resources>

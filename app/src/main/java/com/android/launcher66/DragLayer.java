@@ -15,6 +15,7 @@ import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
@@ -61,6 +62,16 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
     private TouchCompleteListener mTouchCompleteListener;
 
     private final Rect mInsets = new Rect();
+
+    /**
+     * Round 35: the rest of the gesture whose long press opened the item menu (ItemMenu). While it is armed this layer
+     * takes the gesture from its children (no page scrolls, no click), and a move past the touch slop closes the menu
+     * and starts the item's drag with that move (MenuDragGate).
+     */
+    private final MenuDragGate mMenuGate = new MenuDragGate();
+    private boolean mFingerDown;
+    private float mFingerDownX;
+    private float mFingerDownY;
 
     /**
      * Used to create a new DragLayer from XML.
@@ -147,6 +158,10 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         int x = (int) ev.getX();
         int y = (int) ev.getY();
 
+        // Round 35: a touch outside the item menu closes it and does nothing else; only a widget's resize handle,
+        // shown with the menu, still starts a resize
+        boolean menuClosed = intercept && mLauncher.closeItemMenuForTouch(ev.getDownTime());
+
         for (AppWidgetResizeFrame child: mResizeFrames) {
             child.getHitRect(hitRect);
             if (hitRect.contains(x, y)) {
@@ -164,6 +179,10 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
                     return true;
                 }
             }
+        }
+        if (menuClosed) {
+            clearAllResizeFrames();
+            return true;
         }
 
         Folder currentFolder = mLauncher.getWorkspace().getOpenFolder();
@@ -189,17 +208,84 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         int action = ev.getAction();
 
         if (action == MotionEvent.ACTION_DOWN) {
+            mFingerDown = true;
+            mFingerDownX = ev.getX();
+            mFingerDownY = ev.getY();
+            mMenuGate.disarm();
             if (handleTouchDown(ev, true)) {
                 return true;
             }
         } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            mFingerDown = false;
             if (mTouchCompleteListener != null) {
                 mTouchCompleteListener.onTouchComplete();
             }
             mTouchCompleteListener = null;
         }
+        if (mMenuGate.armed()) {
+            // The event that is taken from the children is not given to onTouchEvent(): it is handled here
+            handleMenuGesture(ev);
+            return true;
+        }
         clearAllResizeFrames();
         return mDragController.onInterceptTouchEvent(ev);
+    }
+
+    /**
+     * Arms the deferred drag of the item whose long press opened the menu (round 35), from where the finger went down.
+     *
+     * @return false when no finger is down (a long press of a key): the menu then simply stays
+     */
+    boolean armMenuDrag(View item) {
+        if (!mFingerDown) {
+            return false;
+        }
+        mMenuGate.arm(item, mFingerDownX, mFingerDownY, ViewConfiguration.get(getContext()).getScaledTouchSlop());
+        return true;
+    }
+
+    /** Whether the gesture that long-pressed this item opened its menu and is still going on. */
+    boolean menuDragArmedFor(View item) {
+        return mMenuGate.armedFor(item);
+    }
+
+    /** Whether a finger is on the launcher's window. */
+    boolean isFingerDown() {
+        return mFingerDown;
+    }
+
+    void disarmMenuDrag() {
+        mMenuGate.disarm();
+    }
+
+    /** One event of the gesture whose long press opened the item menu: wait, drag, keep or close. */
+    private boolean handleMenuGesture(MotionEvent ev) {
+        if (!mMenuGate.armed()) {
+            return false;
+        }
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_MOVE:
+                if (mMenuGate.move(ev.getX(), ev.getY()) == MenuDragGate.Step.DRAG) {
+                    mLauncher.dragFromItemMenu();
+                    if (mDragController.isDragging()) {
+                        mDragController.onTouchEvent(ev);
+                    }
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+                if (mMenuGate.up() == MenuDragGate.Step.KEEP) {
+                    mLauncher.onItemMenuGestureKept();
+                }
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                if (mMenuGate.cancel() == MenuDragGate.Step.CANCEL) {
+                    mLauncher.closeItemMenu();
+                }
+                break;
+            default:
+                break;
+        }
+        return true;
     }
 
     @Override
@@ -303,6 +389,13 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
 
         int x = (int) ev.getX();
         int y = (int) ev.getY();
+
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            mFingerDown = false;
+        }
+        if (handleMenuGesture(ev)) {
+            return true;
+        }
 
         if (action == MotionEvent.ACTION_DOWN) {
             if (handleTouchDown(ev, false)) {
@@ -446,6 +539,15 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
 
         public int getY() {
             return y;
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        // Round 35: the item menu was placed for the old size
+        if (mLauncher != null && (oldw != 0 || oldh != 0)) {
+            mLauncher.closeItemMenu();
         }
     }
 

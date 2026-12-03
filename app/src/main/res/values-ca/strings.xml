@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Restaura</string>
     <string name="badges_popup_notifications">Notificacions al menú emergent</string>
     <string name="badges_popup_notifications_summary">Mostra les notificacions de l\'aplicació al menú que s\'obre en mantenir premut un element de la pantalla d\'inici</string>
+    <string name="item_menu_remove">Suprimeix</string>
+    <string name="item_menu_app_info">Informació de l\'aplicació</string>
 </resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An "i" in a circle: "App info" in the menu of a long press on a home-screen item (ItemMenu, round 35) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M12,2.75a9.25,9.25 0,1 1,0 18.5a9.25,9.25 0,1 1,0 -18.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,6.2a1.45,1.45 0,1 1,0 2.9a1.45,1.45 0,1 1,0 -2.9z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M12,11.3L12,17.2" />
+</vector>

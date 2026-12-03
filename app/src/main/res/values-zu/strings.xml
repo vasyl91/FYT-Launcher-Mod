@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Buyisela</string>
     <string name="badges_popup_notifications">Izaziso kumenyu evelayo</string>
     <string name="badges_popup_notifications_summary">Ibonisa izaziso zohlelo lokusebenza kumenyu evuleka uma ucindezela isikhathi eside into esikrinini sasekhaya</string>
+    <string name="item_menu_remove">Susa</string>
+    <string name="item_menu_app_info">Ulwazi lohlelo lokusebenza</string>
 </resources>

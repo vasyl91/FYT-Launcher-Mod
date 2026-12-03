@@ -96,4 +96,6 @@
     <string name="drawer_open_on_main_off">Laci dibuka pada tab pertama senarai</string>
     <string name="badges_popup_notifications">Pemberitahuan dalam menu timbul</string>
     <string name="badges_popup_notifications_summary">Menunjukkan pemberitahuan apl dalam menu yang dibuka dengan tekan lama pada item skrin utama</string>
+    <string name="item_menu_remove">Alih keluar</string>
+    <string name="item_menu_app_info">Maklumat apl</string>
 </resources>

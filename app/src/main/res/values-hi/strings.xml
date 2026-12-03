@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">बहाल करें</string>
     <string name="badges_popup_notifications">पॉप-अप मेनू में सूचनाएं</string>
     <string name="badges_popup_notifications_summary">होम स्क्रीन के किसी आइटम को देर तक दबाने पर खुलने वाले मेनू में ऐप की सूचनाएं दिखाता है</string>
+    <string name="item_menu_remove">निकालें</string>
+    <string name="item_menu_app_info">ऐप की जानकारी</string>
 </resources>

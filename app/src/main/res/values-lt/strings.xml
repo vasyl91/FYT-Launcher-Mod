@@ -673,4 +673,6 @@
     <string name="bar_order_reset_confirm">Atkurti</string>
     <string name="badges_popup_notifications">Pranešimai iššokančiajame meniu</string>
     <string name="badges_popup_notifications_summary">Rodo programos pranešimus meniu, kuris atidaromas ilgai paspaudus pagrindinio ekrano elementą</string>
+    <string name="item_menu_remove">Pašalinti</string>
+    <string name="item_menu_app_info">Programos informacija</string>
 </resources>

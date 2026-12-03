@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">بازیابی</string>
     <string name="badges_popup_notifications">اعلان‌ها در منوی بازشو</string>
     <string name="badges_popup_notifications_summary">اعلان‌های برنامه را در منویی نشان می‌دهد که با فشار طولانی روی یک مورد از صفحه اصلی باز می‌شود</string>
+    <string name="item_menu_remove">حذف</string>
+    <string name="item_menu_app_info">اطلاعات برنامه</string>
 </resources>

@@ -669,4 +669,6 @@
     <string name="bar_order_reset_confirm">Herstellen</string>
     <string name="badges_popup_notifications">Meldingen in pop-upmenu</string>
     <string name="badges_popup_notifications_summary">Toont de meldingen van de app in het menu dat opent als je lang op een item van het startscherm drukt</string>
+    <string name="item_menu_remove">Verwijderen</string>
+    <string name="item_menu_app_info">App-info</string>
 </resources>

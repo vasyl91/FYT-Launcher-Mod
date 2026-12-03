@@ -673,4 +673,6 @@
     <string name="bar_order_reset_confirm">Восстановить</string>
     <string name="badges_popup_notifications">Уведомления во всплывающем меню</string>
     <string name="badges_popup_notifications_summary">Показывает уведомления приложения в меню, которое открывается долгим нажатием на элемент главного экрана</string>
+    <string name="item_menu_remove">Удалить</string>
+    <string name="item_menu_app_info">О приложении</string>
 </resources>

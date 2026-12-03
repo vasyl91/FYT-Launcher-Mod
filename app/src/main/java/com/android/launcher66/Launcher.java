@@ -335,6 +335,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private TextView mCurSpeedView;
     public DragController mDragController;
     DragLayer mDragLayer;
+    /** Round 35: the menu of a long-pressed item; made at the first long press. */
+    private ItemMenu mItemMenu;
     private ImageView mDynamicTrailView;
     private Bitmap mFolderIconBitmap;
     private Canvas mFolderIconCanvas;
@@ -2253,6 +2255,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             @Override
             public void handleOnBackPressed() {
                 Log.d(TAG, "onBackPressed----->");
+                // Round 35: the item menu lies over everything, so Back closes it first
+                if (isItemMenuShowing()) {
+                    closeItemMenu();
+                    return;
+                }
                 // Android 11+ panes: Back meant for the app the user is working in (see there).
                 if (com.syu.util.WindowHostVdView.forwardBackToFocusedPane()) return;
                 if (isAllAppsVisible()) {
@@ -3157,6 +3164,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onPause();
             return;
         }
+        closeItemMenu();
         AppListDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListPipDialogFragment.dismissListDialog(getSupportFragmentManager());
@@ -3228,6 +3236,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onStop();
             return;
         }
+        closeItemMenu();
         super.onStop();
         Log.d(TAG, "---->>> onStop");
         if (mWorkspace != null) {
@@ -3291,6 +3300,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onDestroy();
             return;
         }
+        closeItemMenu();
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(mWidgetStyleListener);
         }
@@ -6189,6 +6199,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onNewIntent(intent);
             return;
         }
+        closeItemMenu();
         long startTime = 0;
         if (DEBUG_RESUME_TIME) {
             startTime = System.currentTimeMillis();
@@ -7159,7 +7170,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void startApplicationDetailsActivity(ComponentName componentName) {
-        String packageName = componentName.getPackageName();
+        startApplicationDetailsActivity(componentName.getPackageName());
+    }
+
+    /** The system's page of an app (its "App info"). */
+    void startApplicationDetailsActivity(String packageName) {
         Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.fromParts("package", packageName, null));
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         startActivitySafely(null, intent, "startApplicationDetailsActivity");
@@ -7538,6 +7553,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void openFolder(FolderIcon folderIcon) {
+        closeItemMenu();
         Folder folder = folderIcon.getFolder();
         FolderInfo info = folder.mInfo;
         info.opened = true;
@@ -7626,6 +7642,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // The hotseat touch handling does not go through Workspace, and we always allow long press
         // on hotseat items.
         final View itemUnderLongClick = longClickCellInfo.cell;
+        // Round 35: the long-press check calls this twice in one gesture; the second call of the gesture that opened
+        // the item's menu opens nothing
+        if (itemUnderLongClick != null && mDragLayer.menuDragArmedFor(itemUnderLongClick)) {
+            return true;
+        }
         boolean allowLongPress = isHotseatLayout(v) || mWorkspace.allowLongPress();
         if (allowLongPress && !mDragController.isDragging()) {
             if (itemUnderLongClick == null) {
@@ -7640,7 +7661,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             } else {
                 if (!(itemUnderLongClick instanceof Folder)) {
-                    // User long pressed on an item
+                    // User long pressed on an item. Round 35: on the home screen it gets its menu, and the drag
+                    // starts only when the finger moves on (DragLayer, MenuDragGate)
+                    if (!mWorkspace.isInOverviewMode() && openItemMenu(longClickCellInfo)) {
+                        return true;
+                    }
                     mWorkspace.startDrag(longClickCellInfo);
                     hideHotseat(true, true);
                 }
@@ -7652,6 +7677,107 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     boolean isHotseatLayout(View layout) {
         return false;
+    }
+
+    // ------------------------------------------------------------------ round 35: the item menu (ItemMenu)
+
+    /** Opens the menu of a long-pressed item; false when it has none (the item is then dragged as before). */
+    private boolean openItemMenu(CellLayout.CellInfo longClickCellInfo) {
+        if (mItemMenu == null) {
+            mItemMenu = new ItemMenu(this);
+        }
+        // A copy: the page reuses its cell info for every touch
+        CellLayout.CellInfo info = new CellLayout.CellInfo();
+        info.cell = longClickCellInfo.cell;
+        info.cellX = longClickCellInfo.cellX;
+        info.cellY = longClickCellInfo.cellY;
+        info.spanX = longClickCellInfo.spanX;
+        info.spanY = longClickCellInfo.spanY;
+        info.screenId = longClickCellInfo.screenId;
+        info.container = longClickCellInfo.container;
+        boolean fingerDown = mDragLayer.isFingerDown();
+        if (!mItemMenu.show(info, fingerDown)) {
+            return false;
+        }
+        info.cell.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        if (fingerDown) {
+            mDragLayer.armMenuDrag(info.cell);
+        }
+        return true;
+    }
+
+    boolean isItemMenuShowing() {
+        return mItemMenu != null && mItemMenu.isShowing();
+    }
+
+    void closeItemMenu() {
+        if (mItemMenu != null) {
+            mItemMenu.close();
+        }
+    }
+
+    /**
+     * A touch went down on the launcher's window: closes the item menu. True when the touch closed it, here or as a
+     * touch outside its window, so that it does nothing else.
+     */
+    boolean closeItemMenuForTouch(long downTime) {
+        if (mItemMenu == null) {
+            return false;
+        }
+        boolean closes = mItemMenu.isShowing() || mItemMenu.closedByTouch(downTime);
+        mItemMenu.close();
+        return closes;
+    }
+
+    /** The finger of the menu's long press moved on: the menu goes, the item is dragged as before. */
+    void dragFromItemMenu() {
+        CellLayout.CellInfo info = mItemMenu != null ? mItemMenu.cellInfo() : null;
+        closeItemMenu();
+        if (info == null || info.cell == null || info.cell.getParent() == null) {
+            return;
+        }
+        if (mState != State.WORKSPACE || mDragController.isDragging() || mWorkspace.isInOverviewMode()) {
+            return;
+        }
+        mWorkspace.startDrag(info);
+        hideHotseat(true, true);
+    }
+
+    /** The finger of the menu's long press was lifted where it went down: the menu stays. */
+    void onItemMenuGestureKept() {
+        if (mItemMenu != null) {
+            mItemMenu.onGestureKept();
+        }
+    }
+
+    /** "Remove" of the item menu: the item leaves the home screen as it does when dropped on Remove. */
+    void removeFromItemMenu(View cell, ItemInfo item) {
+        if (cell.getParent() == null || cell.getTag() != item) {
+            return;
+        }
+        removeHomeItem(item);
+        mWorkspace.removeHomeItemView(cell, "Launcher, item menu Remove");
+    }
+
+    /**
+     * Takes an item of the home screen or of a folder out of the model and the database: a shortcut, a folder with its
+     * contents, or a widget with its id (deleted on a thread, with what the launcher keeps for it). The app is not
+     * uninstalled. Used by the Remove drop target and by the item menu.
+     */
+    void removeHomeItem(ItemInfo item) {
+        if (item instanceof ShortcutInfo) {
+            LauncherModel.deleteItemFromDatabase(this, item);
+        } else if (item instanceof FolderInfo) {
+            FolderInfo folderInfo = (FolderInfo) item;
+            removeFolder(folderInfo);
+            LauncherModel.deleteFolderContentsFromDatabase(this, folderInfo);
+        } else if (item instanceof LauncherAppWidgetInfo) {
+            LauncherAppWidgetInfo widget = (LauncherAppWidgetInfo) item;
+            removeAppWidget(widget);
+            LauncherModel.deleteItemFromDatabase(this, widget);
+            deleteAppWidgetIdAsync(widget.appWidgetId);
+        }
     }
 
     Hotseat getHotseat() {
@@ -8060,6 +8186,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showOverviewMode(boolean animated) {
+        closeItemMenu();
         mWorkspace.setVisibility(android.view.View.VISIBLE);
         hideAppsCustomizeHelper(Workspace.State.OVERVIEW, false, false, null);
         mState = State.WORKSPACE;
@@ -8079,6 +8206,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showAllApps(boolean animated, AppsCustomizePagedView.ContentType contentType, boolean resetPageToZero) {
+        closeItemMenu();
         if (contentType == AppsCustomizePagedView.ContentType.Widgets) {
             startWidgetSort("widget picker opened");
         }
@@ -8541,6 +8669,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override
     public void startBinding() {
+        // Round 35: the items are bound anew, the long-pressed one with them
+        closeItemMenu();
         // The screens are torn down here and rebuilt piece by piece until finishBindingItems(),
         // so the workspace is loading for the whole bind, whoever started it. Only binds started
         // through requestWorkspaceLoader() used to set this; a rebind from mModel.forceReload()
@@ -9190,6 +9320,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override
     public void bindComponentsRemoved(final ArrayList<String> packageNames, final ArrayList<AppInfo> appInfos, final boolean packageRemoved) {
+        // Round 35: the long-pressed item may be one of them
+        closeItemMenu();
         FytPackage.invalidatePackageCache();
         mAppBars.clearAppIconBitmapCache();
         Runnable r = new Runnable() {
