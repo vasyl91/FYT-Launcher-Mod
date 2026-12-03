@@ -228,6 +228,35 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `BadgePreview.marginPx`.
 - **"Stock layout"** (D-85): `L/CreatorKeys` (every key of the creator's XML, checked by a test) and `L/CreatorPrefs`
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off.
+- **The item menu (round 35, D-128 … D-130):** a long press on an icon, a shortcut, a widget or a folder of a page
+  (not in the overview, not in an open folder) no longer starts a drag. `Launcher.onLongClick` calls `openItemMenu`, which
+  shows `L/ItemMenu` and arms `L/MenuDragGate` (plain Java) in `DragLayer` (`armMenuDrag`). The gate takes the rest of
+  the touch: a move past the touch slop closes the menu and starts the old drag (`Launcher.dragFromItemMenu`, the event
+  handed to `DragController`); a lift keeps the menu (`onItemMenuGestureKept`; a widget gets its resize frame as after
+  a drop in place); a cancel closes it. The second `performLongClick` of `CheckLongPressHelper` is ignored
+  (`menuDragArmedFor`). The menu is a non-focusable `Dialog` window of the activity (above the bars' sub-windows) that
+  takes no touch while the finger that opened it is down; a touch outside it comes as `ACTION_OUTSIDE`, and
+  `DragLayer.handleTouchDown` eats the same touch (`Launcher.closeItemMenuForTouch(downTime)`). `Launcher.closeItemMenu`
+  runs on Back, pause, stop, Home, a page move, the overview, a folder, the drawer, a new binding and a new size.
+  `L/ItemMenuPlacement` (plain Java) puts it above, below, right or left of the item on the grid's lines
+  (`CellLayout.cellToRect`) inside the safe area (system bars and cutout); `L/ItemMenuSize` (plain Java) has the sizes
+  (half or a quarter of the screen's width, at most half the safe height, text at 130 % and 115 % of
+  `BubbleTextView.labelTextPx` times the font scale, the dialog's box); `L/ItemMenuRows` (plain Java) the rows;
+  `L/ItemMenuContent` builds them, `L/ItemMenuPanelDrawable` draws the panel with its arrow and `L/MenuScrollbar` the
+  scroll bar in `ScrollerSize` units. Remove is `Launcher.removeHomeItem` (also `DeleteDropTarget.completeDrop`'s) and
+  `Workspace.removeHomeItemView` (also `onDropCompleted`'s); Widgets is `Launcher.showWidgetsFor` →
+  `AppsCustomizePagedView.openWidgetsOf` → `WidgetsListView.openApp` (the row open at the top, kept until the list is
+  filled); App info is `Launcher.startApplicationDetailsActivity(String)`.
+- **The app's notifications (round 35, D-129):** `L/BadgeModel.compute` keeps, from the same reading as the counts and
+  only with the badges and `Keys.BADGES_POPUP_NOTIFICATIONS` on, a snapshot `L/AppNotifications` (plain Java: the rows
+  the badge counts, newest first, `previews`, `keysToCancel`) with each row's texts from `L/NotificationExtras` (the
+  Bundle, on the model's thread) and `L/NotificationText` (plain Java); it lives in memory only and tells the listeners
+  of `BadgeModel.addListener`. `NotificationListener.onListenerDisconnected` empties it. The menu's section
+  (`ItemMenuContent.addNotifications`) follows the model; a preview opens `L/NotificationsDialog` with
+  `L/NotificationsPanel` (the name from `AppsCustomizePagedView.appTitle`, a `RecyclerView` with an `ItemTouchHelper`
+  swipe, "Clear"), placed by `ItemMenuSize.dialog`. `L/DismissedKeys` (plain Java) keeps what the user took away out of
+  the list until the model drops it. Every call to the listener service runs on the model's thread
+  (`BadgeModel.withService`, `L/NotificationActions`: cancel, and open by `L/NotificationClick`'s rules, plain Java).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers

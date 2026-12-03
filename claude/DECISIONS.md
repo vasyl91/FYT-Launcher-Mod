@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03).
 
 ## How to read this file
 
@@ -161,6 +161,9 @@ entry that replaces it.
 | D-125 | The floating buttons reach the screen's edges, or a visible navigation bar's | ACTIVE (not tried on a device) | Owner |
 | D-126 | The drawer's vertical list keeps the letter scroller's band free on both sides | ACTIVE (not tried on a device) | Owner (the fault) / Assistant |
 | D-127 | A row of the drawer's vertical list is never lower than an icon with its name and the gap | ACTIVE (not tried on a device) | Owner |
+| D-128 | A long press on an item of the home screen opens a menu; a move hands over to the drag | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-129 | The app's notifications in the item menu and in a dialog, only with the badges | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-130 | The menu's Widgets opens the app's row at the top of the whole widget list | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1655,3 +1658,74 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   the A55, nothing changes. The horizontal pages are not touched.
 - **Where:** `DrawerRows` (pure, tested), `AppsVerticalView.itemHeight` and `contentHeight` (the log line "Drawer rows:
   ..."), `ac7982612`.
+
+## Added on 2026-12-03 (round 35: the item menu and the app's notifications)
+
+### D-128 A long press on an item of the home screen opens a menu; a move hands over to the drag
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (the task of round 35, points 1 and 2; asked
+  in the session, the owner chose a new X for Remove); the window, the gate and the order of the sides by the assistant,
+  in the plan the owner approved.
+- **Decision:** a long press on an icon, a shortcut, a widget or a folder of a page (not in the overview, not in an open
+  folder; the launcher's own elements have no long press) opens a menu instead of starting a drag.
+  - **The gesture:** a move past the system's touch slop closes the menu and starts the drag as before (`DragController`
+    is unchanged, so its own haptic comes too); a lift without a move keeps the menu, and a widget also gets its resize
+    frame as after a drop in place; a tap outside the menu, Back, Home, a page move, the drawer, a folder, the overview,
+    a new size or a new binding close it. A tap outside is eaten; a tap on a widget's resize handle starts the resize.
+    The menu takes no touch while the finger that opened it is down, so an action and a drag never happen together.
+  - **The place:** above, below, right or left of the item, the first side it fits on whole, else the side with the most
+    room (and it scrolls). Above or below, the arrow points at the item's middle and the menu's edge lies on a line of
+    the grid where one fits; at the side, the edge near the arrow lies on the grid line beyond the item. It stays in the
+    safe area (the system bars and the cutout) and the arrow never leaves the panel's straight edge.
+  - **The size:** half the screen's width in portrait, a quarter in landscape; at most half the safe area's height,
+    then it scrolls with a scroll bar like the drawer's in `gray_medium`.
+  - **The look:** the drawer's search field (`dark_surface`, a 1 dp `gray_medium` outline) with squarer corners (8 of
+    the drawer's units against 24), an arrow 10 long on a base of 20; all text bold, the actions at 130 % and the
+    notifications at 115 % of the grid icon's label, times the system's font scale; an icon on the left; lines of 90 %
+    between rows, a 3 dp line of the full width above the notifications.
+  - **The rows:** Remove always (the item leaves the home screen only, nothing is uninstalled; the same code as a drop
+    on Remove); Widgets (D-130) and App info for an app, a shortcut or a widget whose package is known and not the
+    launcher's; a folder has Remove only.
+- **Where:** `ItemMenu`, `ItemMenuPlacement`, `ItemMenuSize`, `ItemMenuRows`, `MenuDragGate` (pure, tested),
+  `ItemMenuContent`, `ItemMenuPanelDrawable`, `MenuScrollbar`, `DragLayer.armMenuDrag` / `handleMenuGesture`,
+  `Launcher.openItemMenu` / `closeItemMenu` / `removeHomeItem`, `Workspace.removeHomeItemView`, `7b3507e17`,
+  `7429d937d`.
+
+### D-129 The app's notifications in the item menu and in a dialog, only with the badges
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (points 3 to 6; asked in the session: with the
+  badges off the menu shows no notifications, and the new switch is dimmed with the other badge rows); the cancel of a
+  group's emptied summary, the dim of 0.6 and the snapshot in the badges' model by the assistant, in the plan the owner
+  approved.
+- **Decision:**
+  - **The section** of the menu is shown for an app, a shortcut or a widget (never a folder) while the badges and
+    "Notifications in popup menu" (`badges_popup_notifications`, on by default, the last row of the badge screen) are
+    on and the app has notifications. "Notifications: N" has the badge's number; under it the two newest notifications
+    (by their post time), the rows the badge counts (no group summary, nothing ongoing or of a channel without badges).
+    The section follows the notifications while the menu is open. A tap on one opens the dialog.
+  - **The dialog:** 90 % of the screen's width, its top the safe area's top plus 5 % of the shorter side, at least half
+    and at most 70 % of the safe area tall; the app's name on top, every notification, "Clear" at the bottom right in
+    the accent; only the list scrolls; a tap outside or Back closes it; it follows new and removed notifications, and
+    what the user took away stays out until the system has dropped it.
+  - **A tap** reads the notification again and sends its content intent with the launcher's permission to start an
+    activity (as a widget's configuration); only when that worked does the dialog close, and then a notification with
+    `FLAG_AUTO_CANCEL` is taken away. One that has gone leaves the list; one without an intent does nothing.
+  - **A swipe to the right** takes away a notification that can be cleared; one that cannot does not move. **"Clear"**
+    takes away every one that can be cleared and closes the dialog. Both also take a group's summary that none of its
+    members would keep, as the system's panel does.
+  - **Android:** the launcher's one listener service, every call to it on the badges' model's thread; no request for a
+    permission; without the service (access revoked, not connected) there is no section, the dialog is empty and
+    nothing fails; no notification's content is logged or written anywhere, it lives in memory only.
+- **Where:** `AppNotifications`, `NotificationText`, `DismissedKeys`, `NotificationClick` (pure, tested),
+  `NotificationExtras`, `BadgeModel` (snapshot, listeners, `withService`, `onListenerDisconnected`),
+  `ItemMenuContent.addNotifications`, `NotificationsDialog`, `NotificationsPanel`, `NotificationActions`,
+  `Keys.BADGES_POPUP_NOTIFICATIONS`, `NotificationBadgesFragment.BELOW`, `024a98bde`, `431098f4f`, `a9fad4002`,
+  `d3260aa3f`, `d1261b23b`.
+
+### D-130 The menu's Widgets opens the app's row at the top of the whole widget list
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (asked in the session: the whole list with
+  the app's row open at the top, not a picker of the app's widgets alone).
+- **Decision:** Widgets opens the drawer on the widget list with the search empty and the app's row open, scrolled to
+  the top. The row is offered only when the list has the app (widgets or shortcuts); until the list has been loaded
+  after a start it is not offered and the load is started. When the list is still being filled, the app waits until it
+  is there; leaving the drawer forgets it.
+- **Where:** `WidgetsListView.openApp`, `AppsCustomizePagedView.offersWidgets` / `openWidgetsOf`,
+  `Launcher.showWidgetsFor`, `21d1b5d6a`.

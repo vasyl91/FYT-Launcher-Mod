@@ -1174,3 +1174,85 @@ Then the `Docs:` commits (README, this section and the library).
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-63, with the log
 lines that decide the two assumed inputs.
+
+## Round 35 (2026-12-03): the item menu and the app's notifications
+
+The owner's task of 2026-12-03 [H], in Polish: "the context menu of the launcher grid's items and the notifications'
+preview". A long press on an icon, a shortcut, a widget or a folder opens a menu with an arrow on the item, lined up
+with the grid; a move hands over to the drag. Its actions are Remove, Widgets and App info, and the app's notifications
+show in it and in a large dialog. A switch "Notifications in popup menu" goes in the badge settings; Android's edge
+cases are covered. Point 7 (the folders' badges) was left out at the owner's word: they work since round 28 (D-90).
+The owner's answers in the session:
+- with the badges off there are no notifications in the menu;
+- Remove gets a new vector X;
+- Widgets opens the whole list with the app's row open at the top.
+
+The plan, in Polish: `../prompts/archive/plan-2026-12-03-round-35.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| R1 | `024a98bde` Badges: the notifications of each app kept for the item menu; `431098f4f` Settings: Notifications in popup menu | 661 green |
+| R2 | `7b3507e17` Home: the item menu's placement and sizes; `7429d937d` Home: a menu at a long press on an icon, a widget or a folder | 662 green |
+| R2 | `21d1b5d6a` Home: the item menu's Widgets opens the app in the widget list; `a9fad4002` Home: the app's notifications in the item menu | 663 green |
+| R3 | `d3260aa3f` Home: the app's notifications in a dialog; `d1261b23b` Home: a notification opened or swiped away in the dialog | 664 (running when this was written) |
+
+Then the `Docs:` commits (README, this section and the library).
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **The gesture (D-128).** `CheckLongPressHelper` calls `performLongClick` twice in one hold, and `Launcher.onLongClick`
+  started the drag at once (`DragController.startDrag` has no threshold).
+  - The long press now opens `ItemMenu` and arms `MenuDragGate` in `DragLayer`. A move past the touch slop closes the
+    menu and starts the same drag; a lift keeps it; the second long click is ignored.
+  - Events taken at the first move or lift are handled inside `onInterceptTouchEvent`, since they never reach
+    `onTouchEvent`.
+  - A touch outside comes to the menu's window as `ACTION_OUTSIDE`. `DragLayer.handleTouchDown` eats the same touch by
+    its down time, after the widget frame's handles.
+- **The window.** It is a non-focusable `Dialog` of the activity, so it lies above the bars' sub-windows.
+  - It is `FLAG_NOT_TOUCHABLE` while the opening finger is down, so the menu's actions and the drag cannot meet.
+  - It is laid out over the whole screen (no fitted insets, the cutout allowed) and placed by `ItemMenuPlacement` in the
+    safe area, on the grid lines of `CellLayout.cellToRect`.
+  - If the system puts it a little elsewhere, `correctPlace` moves it once.
+- **The rows.**
+  - Remove shares `Launcher.removeHomeItem` with the drop on Remove (`DeleteDropTarget`), and
+    `Workspace.removeHomeItemView` with `onDropCompleted`.
+  - Widgets shows only when the widget list (loaded lazily) has the app; until the list is loaded the load is started
+    and the row left out.
+  - App info uses a new `startApplicationDetailsActivity(String)`.
+- **The notifications (D-129).** `BadgeModel` read the active notifications and kept only the counts. It now keeps, from
+  the same reading, a snapshot `AppNotifications` of the rows the badge counts:
+  - the texts are read by `NotificationExtras` on the model's thread and chosen by `NotificationText`;
+  - the snapshot is in memory only, and empty with the badges or the new switch off;
+  - `NotificationListener.onListenerDisconnected` now empties it.
+
+  Every call to the service runs on the model's thread (`BadgeModel.withService`). The dialog's title comes from the
+  drawer's own app list, so there is no package manager call on the main thread.
+- **The dialog.**
+  - `NotificationsPanel`: a `RecyclerView` with the menu's scroll bar, the menu's dividers and an `ItemTouchHelper`
+    swipe to the right for clearable rows.
+  - `NotificationsDialog` follows the model; `DismissedKeys` keeps a swiped or cleared key out until the model drops it.
+  - A tap reads the notification again and sends its content intent with the launcher's background start mode
+    (`WidgetConfigure.backgroundStartMode`, as for a widget's configuration). Auto-cancel and the dialog's closing
+    happen only after a send that worked (`NotificationClick`).
+
+**Deviations from the plan:**
+- **Widgets' icon and string** came with commit 5, which adds the row, not with commit 4, so commit 4 has no string it
+  does not use.
+- **"Clear"** works from commit 7, not commit 8, so no commit has a button that does nothing.
+- **The resize frame of a widget held and let go** is added by `ItemMenu` through `DragLayer.addResizeFrame`; the planned
+  `Workspace.showResizeFrame`, shared with the drop, was not needed.
+- **The plan named `BubbleTextView.labelTextPx(Context)`**; it takes the preferences (`labelTextPx(SharedPreferences)`).
+- **Remove of a widget now also forgets its free frame** (`WidgetFrames.remove`, through `deleteAppWidgetIdAsync`). This
+  applies to a drop on Remove too: before, that path left the frame's entry behind.
+- **Not extended:**
+  - `SettingsRowDimViewTest`: `NotificationBadgesFragmentTest` checks that the new key is in `BELOW`, dimmed with the
+    badge rows.
+  - A Robolectric test that Remove removes the view: Remove is the code of the drop on Remove, and `ItemMenuRowsTest`
+    checks the rows.
+  - The swipe through `ItemTouchHelper` itself: the panel's test calls the same `swipeDirs`/`swipe` the callback calls,
+    and the tap the same `open`.
+- **R2 went out in two pushes** (CI 662 and 663), each green, instead of one.
+- **A tap without the listener service** drops the row (`GONE`) instead of doing nothing; the model is empty then
+  anyway.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-64, with the four
+points assumed and the log lines that decide them.

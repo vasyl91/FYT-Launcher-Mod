@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-03 (`testBranch` after round 34, none of which was tried on a device; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-03 (`testBranch` after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -51,6 +51,7 @@ file and named in the round's report.
 | KI-60 | Round 31 on a device | unverified | partial (the A55 confirmed, 2026-12-02, but for three points taken up by round 32) | the owner's test on the 7862, the tester's RDS on the 7870 |
 | KI-61 | Round 32 on a device, with four causes assumed [A] | unverified | watching (the A55, 2026-12-03, and the 7862 with round 33, 2026-12-03, confirmed; the leak and the slowness after hours under watch) | the owner's longer watch on the A55 and the 7862, with the log lines named below |
 | KI-63 | Round 34 on a device, with two inputs assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
+| KI-64 | Round 35 on a device: the item menu and the app's notifications, with four points assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 
 ## Problems
 
@@ -401,3 +402,34 @@ What else to look at:
 - the drawer's names clear of the letter bar, the grid in the middle (`dc9153431`);
 - the drawer's rows on the 7862: no icon on the name above, the list scrolls further; the line `Drawer rows: ...` gives the
   setting's share, the icon with its name and the gap (`ac7982612`, D-127).
+
+### KI-64 Round 35 on a device
+Round 35 (2026-12-03) is built and CI ran on every batch of code (runs 661 to 664), but none of it was tried on a device
+[V: every commit says so]. It is a new feature on every unit, the 7862 included, since the task is about it (D-128 …
+D-130). Four points were taken from the code and the rules of Android, not seen [A]:
+- **The menu's window** is a non-focusable `Dialog` of the activity, so it lies above the bars' sub-windows. That this
+  holds on One UI and on FYT's framework is assumed; on the 7862 a pinned PiP (a window of its own) may still cover it.
+  The line `Menu of a ... at x,y wxh` gives the place asked for; `The menu's window was off by ...: moved` says the
+  system put it elsewhere.
+- **A notification opened from the dialog** on Android 14 and later: its intent is sent with the launcher's permission to
+  start an activity (`WidgetConfigure.backgroundStartMode`, as a widget's configuration). The line `Open: OPENED, ...`
+  only says the intent was sent; if nothing comes up, the system's log has a line about a blocked background activity
+  start for the launcher's uid. `Open: FAILED` comes with the reason.
+- **The summary of a group** is taken away with its last member (Clear, a swipe, an auto-cancel), as the system's panel
+  does; that apps expect this is assumed. The line `Cancelled n of m notifications` gives the counts.
+- **A widget's resize frame with the menu:** a lift without a move shows both; a tap on a handle resizes and closes the
+  menu, any other tap outside closes both.
+What else to look at:
+- an icon, a shortcut, a widget and a folder in the middle and at each edge of a page, in portrait and in landscape: the
+  arrow on the item, the menu on a grid line, clear of the status bar, the navigation bar and a cutout;
+- a hold and a move: the menu goes and the item moves as before (two haptics: one for the menu, one for the drag); a
+  hold and a lift: the menu stays; a tap beside it: it closes and nothing else happens;
+- Remove (the item goes, the app stays), Widgets (the drawer's widget list with the app's row open at the top; in the
+  first seconds after a start the row may be missing), App info (none for a folder);
+- the section: "Notifications: N" equal to the badge, the two newest; gone with "Notifications in popup menu" off and
+  with the badges off (the row dimmed then);
+- the dialog: its width, top and height, the list scrolling alone, a tap outside closing it, a swipe to the right taking
+  a notification out of the system's panel too, an ongoing one staying, a tap opening the app, "Clear", a new
+  notification appearing while it is open, the access revoked in the system's settings with the dialog or menu open
+  (no crash, the list empty);
+- regressions: the badges, the drag of every kind of item, the drop on Remove, the widget list, the folders.
