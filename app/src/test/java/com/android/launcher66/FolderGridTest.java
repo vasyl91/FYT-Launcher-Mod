@@ -34,18 +34,34 @@ class FolderGridTest {
     }
 
     @Test
-    void theHomeGridHasTheHomeScreensColumnsAndTheRowsTheIconsNeed() {
-        assertArrayEquals(new int[] {10, 1}, FolderGrid.followGrid(1, 10));
-        assertArrayEquals(new int[] {10, 1}, FolderGrid.followGrid(5, 10));
-        assertArrayEquals(new int[] {10, 1}, FolderGrid.followGrid(10, 10));
-        assertArrayEquals(new int[] {10, 2}, FolderGrid.followGrid(11, 10));
-        assertArrayEquals(new int[] {10, 4}, FolderGrid.followGrid(40, 10));
-        assertArrayEquals(new int[] {6, 7}, FolderGrid.followGrid(40, 6));
+    void theHomeGridSizesTheFolderAsItsOwnGridDoes() {
+        // the size and the order of filling are those of own(), not the whole width of the screen
+        assertArrayEquals(new int[] {1, 1}, FolderGrid.followGrid(1, 1, 1, 10, 6));
+        assertArrayEquals(new int[] {2, 1}, FolderGrid.followGrid(2, 1, 1, 10, 6));
+        assertArrayEquals(new int[] {2, 2}, FolderGrid.followGrid(3, 2, 1, 10, 6));
+        assertArrayEquals(new int[] {3, 2}, FolderGrid.followGrid(5, 2, 2, 10, 6));
+        assertArrayEquals(new int[] {3, 3}, FolderGrid.followGrid(9, 3, 2, 10, 6));
+        assertArrayEquals(FolderGrid.own(40, 6, 6, 10, 6), FolderGrid.followGrid(40, 6, 6, 10, 6));
     }
 
     @Test
-    void anEmptyFolderAndABrokenColumnCountAreOneCellAtLeast() {
-        assertArrayEquals(new int[] {10, 1}, FolderGrid.followGrid(0, 10));
-        assertArrayEquals(new int[] {1, 5}, FolderGrid.followGrid(5, 0));
+    void theHomeGridShrinksWhenIconsLeave() {
+        assertArrayEquals(new int[] {2, 2}, FolderGrid.followGrid(4, 4, 4, 10, 6));
+        assertArrayEquals(new int[] {1, 1}, FolderGrid.followGrid(1, 3, 3, 10, 6));
+    }
+
+    @Test
+    void theHomeGridStopsAtTheHomeScreensColumnsAndRows() {
+        // landscape: 10 columns, 6 rows
+        assertArrayEquals(new int[] {10, 6}, FolderGrid.followGrid(99, 10, 6, 10, 6));
+        // portrait: 6 columns, 10 rows
+        assertArrayEquals(new int[] {3, 3}, FolderGrid.followGrid(7, 3, 2, 6, 10));
+        // a small home screen: the folder never gets larger than it
+        assertArrayEquals(new int[] {4, 4}, FolderGrid.followGrid(40, 4, 4, 4, 4));
+    }
+
+    @Test
+    void aBrokenHomeGridIsOneCellAtLeast() {
+        assertArrayEquals(new int[] {1, 1}, FolderGrid.followGrid(5, 1, 1, 0, 0));
     }
 }

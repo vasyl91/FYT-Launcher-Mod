@@ -47,10 +47,13 @@ final class FolderGrid {
         return new int[] {countX, countY};
     }
 
-    /** The home screen's columns, and the rows the icons need. Returns {columns, rows}; at least 1 x 1. */
-    static int[] followGrid(int count, int homeColumns) {
-        int columns = Math.max(1, homeColumns);
-        int rows = Math.max(1, (Math.max(0, count) + columns - 1) / columns);
-        return new int[] {columns, rows};
+    /**
+     * The grid of a folder that follows the home screen: the size and the order of filling are those of {@link #own}
+     * (nearly square, growing and shrinking with the number of icons, row by row), and the home screen's grid, without
+     * the bars, is only the limit: at most {@code homeColumns} columns and {@code homeRows} rows.
+     * Returns {columns, rows}.
+     */
+    static int[] followGrid(int count, int countX, int countY, int homeColumns, int homeRows) {
+        return own(count, countX, countY, Math.max(1, homeColumns), Math.max(1, homeRows));
     }
 }

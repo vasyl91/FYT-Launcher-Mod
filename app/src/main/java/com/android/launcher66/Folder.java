@@ -126,7 +126,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     private boolean mDeferDropAfterUninstall;
     private boolean mUninstallSuccessful;
 
-     private ShortcutInfo mDelayRemoveItem;
+    private ShortcutInfo mDelayRemoveItem;
 
     /**
      * Used to inflate the Workspace from XML.
@@ -561,8 +561,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         if (followsHomeGrid() != mFollowApplied) {
             setupContentDimensions(getItemCount());   // the setting was changed since the folder was arranged
         } else if (mFollowApplied) {
-            // The page may have been measured, or its grid changed, since the folder was arranged: its cells and icons now
-            sizeCellsToPage(mContent.getCountX());
+            sizeCellsToHomeGrid();
         }
         positionAndSizeAsIcon();
 
@@ -1018,31 +1017,30 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     /**
-     * The width of the folder's cells in the home screen's grid: the page's cell width, narrowed when the columns would
-     * be wider than the page (the folder is never wider than the page; above its height the content scrolls).
+     * The folder's cell is the cell of the home screen's grid without the bars: the whole page over the home
+     * screen's columns and rows (as CellLayout.onMeasure, but with no strips of the bars), so that the icons of
+     * the folder sit on the cells of the page.
      */
-    private void sizeCellsToPage(int columns) {
-        int cellWidth = mOwnCell[0];
+    private void sizeCellsToHomeGrid() {
+        DeviceProfile grid = LauncherAppState.getInstance().getDynamicGrid().getDeviceProfile();
+        // The fallback is the folder's own cell with the page's picture; 0 means the standard picture, not "no picture"
+        int iconPx = pageIconPx();
+        int[] cell = itemCellSize(grid, iconPx > 0 ? iconPx : Utilities.sIconTextureWidth);
+        int cellWidth = cell[0];
+        int cellHeight = cell[1];
+
         Workspace workspace = mLauncher.getWorkspace();
         if (workspace != null && workspace.getCurrentPage() >= 0
                 && workspace.getCurrentPage() < workspace.getChildCount()
-                && workspace.getChildAt(workspace.getCurrentPage()) instanceof CellLayout) {
+                && workspace.getChildAt(workspace.getCurrentPage()) instanceof CellLayout
+                && mMaxCountX > 0 && mMaxCountY > 0) {
             CellLayout page = (CellLayout) workspace.getChildAt(workspace.getCurrentPage());
-            if (page.getCellWidth() > 0) {
-                cellWidth = page.getCellWidth();
-                int room = workspace.getWidth() - getPaddingLeft() - getPaddingRight()
-                        - mContent.getPaddingLeft() - mContent.getPaddingRight();
-                if (room > 0 && columns > 0) {
-                    cellWidth = Math.min(cellWidth, room / columns);
-                }
+            int pageWidth = page.getWidth() - page.getPaddingLeft() - page.getPaddingRight();
+            int pageHeight = page.getHeight() - page.getPaddingTop() - page.getPaddingBottom();
+            if (pageWidth > 0 && pageHeight > 0) {
+                cellWidth = grid.calculateCellWidth(pageWidth, mMaxCountX);
+                cellHeight = grid.calculateCellHeight(pageHeight, mMaxCountY);
             }
-        }
-        // As tall as an item with the page's picture needs (FolderItemLook), not more
-        int iconPx = pageIconPx();
-        int cellHeight = mOwnCell[1];
-        if (iconPx > 0) {
-            DeviceProfile grid = LauncherAppState.getInstance().getDynamicGrid().getDeviceProfile();
-            cellHeight = itemCellSize(grid, iconPx)[1];
         }
         mContent.setCellDimensions(cellWidth, cellHeight);
     }
@@ -1053,8 +1051,8 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         refreshGridLimits();
         int[] grid;
         if (follow) {
-            grid = FolderGrid.followGrid(count, mMaxCountX);
-            sizeCellsToPage(grid[0]);
+            grid = FolderGrid.followGrid(count, mContent.getCountX(), mContent.getCountY(), mMaxCountX, mMaxCountY);
+            sizeCellsToHomeGrid();
         } else {
             grid = FolderGrid.own(count, mContent.getCountX(), mContent.getCountY(), mMaxCountX, mMaxCountY);
             if (mFollowApplied && mOwnCell != null) {
@@ -1065,6 +1063,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         applyItemLook();
         mContent.setGridSize(grid[0], grid[1]);
         arrangeChildren(list);
+        Log.d(TAG, "follow=" + follow + " count=" + count + " grid=" + grid[0] + "x" + grid[1]
+                + " max=" + mMaxCountX + "x" + mMaxCountY + " children=" + getItemCount()
+                + " desiredW=" + mContent.getDesiredWidth() + " desiredH=" + mContent.getDesiredHeight());
     }
 
     public boolean isFull() {
