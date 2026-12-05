@@ -7,3 +7,6 @@ vdhost/tools/*.sh text eol=lf
 
 # The canbus library build script for Windows: a batch file with LF endings misbehaves in cmd.exe.
 canbus_library/*.bat text eol=crlf
+
+# The library is hashed byte for byte (CRC32 in the footer): it must stay LF on every OS.
+app/src/main/assets/canbus_library.txt text eol=lf
