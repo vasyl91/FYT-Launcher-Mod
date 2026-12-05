@@ -108,4 +108,43 @@ class AppNotificationsTest {
         assertTrue(AppNotifications.of(Collections.singletonList(row("a", "p", 1, 1))).hasShown("p", "a"));
         assertFalse(AppNotifications.of(Collections.singletonList(row("a", "p", 1, 1))).hasShown("p", "b"));
     }
+
+    @Test
+    void severalAppsHaveTheSumOfTheirNumbersAndTheNewestTogether() {
+        AppNotifications notes = AppNotifications.of(Arrays.asList(
+                row("a1", "a", 100, 1), row("a2", "a", 300, 1),
+                row("b1", "b", 200, 1), row("b2", "b", 250, 1)));
+        List<String> apps = Arrays.asList("a", "b", "none");
+        assertEquals(4, notes.count(apps));
+        assertEquals(0, notes.count(Collections.<String>emptyList()));
+        assertEquals(Arrays.asList("a2", "b2"), keys(notes.previews(apps, 2)));
+        assertEquals(Arrays.asList("a2", "b2", "b1", "a1"), keys(notes.previews(apps, 10)));
+    }
+
+    @Test
+    void theNewestOfEachAppIsOneForEveryAppThatHasOne() {
+        AppNotifications notes = AppNotifications.of(Arrays.asList(
+                row("a1", "a", 100, 1), row("a2", "a", 300, 1), row("b1", "b", 200, 1),
+                // a notification the badge does not count is no notification of the app
+                new AppNotifications.Row("z1", "z", 999, null, true,
+                        new BadgeCounts.Entry("z", 1, false, false, false, false), NotificationText.EMPTY)));
+        assertEquals(Arrays.asList("a2", "b1"), keys(notes.newestPerApp(Arrays.asList("a", "b", "z", "none"))));
+        assertTrue(notes.newestPerApp(Collections.<String>emptyList()).isEmpty());
+    }
+
+    @Test
+    void theNewestOfEachAppKeepTheOrderOfTheirKeysAtTheSameTime() {
+        AppNotifications notes = AppNotifications.of(Arrays.asList(row("z", "a", 7, 1), row("m", "b", 7, 1)));
+        assertEquals(Arrays.asList("m", "z"), keys(notes.newestPerApp(Arrays.asList("a", "b"))));
+    }
+
+    @Test
+    void theAppOfAShownNotificationIsFoundByItsKey() {
+        AppNotifications notes = AppNotifications.of(Arrays.asList(row("a1", "a", 1, 1), row("b1", "b", 2, 1)));
+        List<String> apps = Arrays.asList("a", "b");
+        assertEquals("b", notes.packageOfShown(apps, "b1"));
+        assertEquals("a", notes.packageOfShown(apps, "a1"));
+        assertEquals(null, notes.packageOfShown(apps, "missing"));
+        assertEquals(null, notes.packageOfShown(Collections.<String>emptyList(), "a1"));
+    }
 }

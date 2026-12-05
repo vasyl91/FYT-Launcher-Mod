@@ -47,7 +47,9 @@ class ItemMenuRowsTest {
     void theNotificationsOnlyWithBothSwitchesAndOneTheBadgeCounts() {
         assertTrue(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, true, 1));
         assertTrue(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.WIDGET, true, true, 3));
-        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.FOLDER, true, true, 3));
+        assertTrue(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.FOLDER, true, true, 3), "a folder: the sum of its apps");
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.FOLDER, true, true, 0));
+        assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.FOLDER, false, true, 3), "not without the badges");
         assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, false, true, 3), "not without the badges");
         assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, false, 3));
         assertFalse(ItemMenuRows.showsNotifications(ItemMenuRows.Kind.ICON, true, true, 0));

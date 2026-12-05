@@ -11,8 +11,7 @@ import java.util.List;
  *   <li>{@link Action#REMOVE} for every item: it takes the item off the home screen and uninstalls nothing.</li>
  *   <li>{@link Action#WIDGETS} for an icon or a widget whose app is not the launcher and has a widget or a shortcut in
  *       the widget picker; never for a folder.</li>
- *   <li>{@link Action#APP_INFO} for an icon or a widget whose app is known and is not the launcher; never for a
- *       folder.</li>
+ *   <li>{@link Action#APP_INFO} for an icon, a widget or a folder whose app is known and is not the launcher.</li>
  *   <li>The actions come in that order: Remove, Widgets, App info.</li>
  *   <li>Under them the app's notifications ({@link #showsNotifications}): only for an icon or a widget, only with the
  *       notification badges and "Notifications in popup menu" both on (owner's answer: none without the badges), and
@@ -49,7 +48,7 @@ final class ItemMenuRows {
      * @param count the app's number of notifications as its badge counts them
      */
     static boolean showsNotifications(Kind kind, boolean badges, boolean popup, int count) {
-        return kind != Kind.FOLDER && badges && popup && count > 0;
+        return badges && popup && count > 0;
     }
 
     /**

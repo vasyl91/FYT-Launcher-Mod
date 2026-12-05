@@ -27,6 +27,8 @@ import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -67,6 +69,8 @@ final class ItemMenu {
     private ItemInfo mItem;
     private ItemMenuRows.Kind mKind;
     private String mPackage;
+    /** The apps whose notifications the menu shows: the item's own, or those inside a folder. */
+    private List<String> mPackages = Collections.emptyList();
     private boolean mOffersWidgets;
     /** What the notifications' section shows, so that an unchanged model does not lay the menu out again. */
     private String mShownNotifications;
@@ -114,6 +118,32 @@ final class ItemMenu {
         return null;
     }
 
+    /** The apps whose notifications an item stands for: its own, or each app inside a folder. */
+    static List<String> packagesOf(Object tag) {
+        List<String> pkgs = new ArrayList<>();
+        if (tag instanceof FolderInfo) {
+            for (ShortcutInfo child : ((FolderInfo) tag).contents) {
+                String p = BadgeViews.packageOf(child.getIntent());
+                if (p != null && !pkgs.contains(p)) {
+                    pkgs.add(p);
+                }
+            }
+        } else {
+            String p = packageOf(tag);
+            if (p != null) {
+                pkgs.add(p);
+            }
+        }
+        return pkgs;
+    }
+
+    /** What the section previews: for a folder the newest of each app inside, else the newest few of the app. */
+    private List<AppNotifications.Row> previewsOf(AppNotifications notes) {
+        return mKind == ItemMenuRows.Kind.FOLDER
+                ? notes.newestPerApp(mPackages)
+                : notes.previews(mPackages, ItemMenuRows.PREVIEWS);
+    } 
+
     /**
      * Opens the menu of the cell's item.
      *
@@ -135,6 +165,7 @@ final class ItemMenu {
         mItem = (ItemInfo) tag;
         mKind = kind;
         mPackage = pkg;
+        mPackages = packagesOf(tag);
         // Widgets only for an app the widget picker has; asked only for an app of its own, as the row needs one
         mOffersWidgets = kind != ItemMenuRows.Kind.FOLDER && ItemMenuRows.ownApp(pkg, context.getPackageName())
                 && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
@@ -268,7 +299,7 @@ final class ItemMenu {
     /** The app's number of notifications when the menu has the section, else 0. */
     private int notificationCount(AppNotifications notes) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mLauncher);
-        int count = mPackage == null ? 0 : notes.count(mPackage);
+        int count = notes.count(mPackages);
         return ItemMenuRows.showsNotifications(mKind, prefs.getBoolean(Keys.BADGES_ENABLED, true),
                 prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true), count) ? count : 0;
     }
@@ -292,9 +323,10 @@ final class ItemMenu {
         if (count <= 0) {
             return null;
         }
-        List<AppNotifications.Row> previews = notes.previews(mPackage, ItemMenuRows.PREVIEWS);
+        List<AppNotifications.Row> previews = previewsOf(notes);
         CharSequence fallback = mItem != null && mItem.title != null ? mItem.title : mPackage;
-        ItemMenuContent.addNotifications(rows, count, previews, textPx, fallback, this::onNotification);
+        ItemMenuContent.AppNames appNames = mKind == ItemMenuRows.Kind.FOLDER ? mLauncher::appNameOf : null;
+        ItemMenuContent.addNotifications(rows, count, previews, textPx, fallback, appNames, this::onNotification);
         return shown(count, previews);
     }
 
@@ -308,8 +340,8 @@ final class ItemMenu {
         String before = mShownNotifications;
         AppNotifications notes = BadgeModel.get().notifications();
         int count = notificationCount(notes);
-        String now = shown(count, count > 0 ? notes.previews(mPackage, ItemMenuRows.PREVIEWS)
-                : java.util.Collections.<AppNotifications.Row>emptyList());
+        String now = shown(count, count > 0 ? previewsOf(notes)
+                : Collections.<AppNotifications.Row>emptyList());
         if (before == null ? now == null : before.equals(now)) {
             return;
         }
@@ -444,6 +476,7 @@ final class ItemMenu {
         mItem = null;
         mKind = null;
         mPackage = null;
+        mPackages = Collections.emptyList();
         mShownNotifications = null;
     }
 
@@ -477,8 +510,11 @@ final class ItemMenu {
 
     /** A tap on a notification of the menu: the menu goes, and the dialog with all of the app's notifications comes. */
     private void onNotification(String key) {
-        String pkg = mPackage;
-        CharSequence title = mItem != null ? mItem.title : null;
+        String pkg = BadgeModel.get().notifications().packageOfShown(mPackages, key);
+        if (pkg == null) {
+            pkg = mPackage;
+        }
+        CharSequence title = mKind == ItemMenuRows.Kind.FOLDER ? null : (mItem != null ? mItem.title : null);
         close();
         if (pkg != null) {
             mLauncher.showNotificationsOf(pkg, title);

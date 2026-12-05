@@ -55,6 +55,11 @@ final class ItemMenuContent {
         void onNotification(String key);
     }
 
+    /** The name an app's notification is prefixed with (a folder's rows). */
+    interface AppNames {
+        CharSequence nameOf(String packageName);
+    }
+
     static final float SECTION_DIVIDER_DP = 3f;
 
     static final float ACTION_DIVIDER_SHARE = 0.9f;
@@ -108,7 +113,7 @@ final class ItemMenuContent {
      * @param fallbackTitle the title of a notification that has neither a title nor a text (the item's name)
      */
     static void addNotifications(LinearLayout column, int count, java.util.List<AppNotifications.Row> previews,
-            float textPx, CharSequence fallbackTitle, NotificationListener listener) {
+            float textPx, CharSequence fallbackTitle, AppNames appNames, NotificationListener listener) {
         Context context = column.getContext();
         int divider = ContextCompat.getColor(context, R.color.settings_divider);
         column.addView(divider(context, 1f, Math.max(1, dp(context, SECTION_DIVIDER_DP)), divider));
@@ -120,7 +125,8 @@ final class ItemMenuContent {
         column.addView(header);
         for (AppNotifications.Row row : previews) {
             column.addView(divider(context, ACTION_DIVIDER_SHARE, Math.max(1, dp(context, 1f)), divider));
-            column.addView(notificationRow(context, row, textPx, fallbackTitle, v -> listener.onNotification(row.key)));
+            column.addView(notificationRow(context, row, textPx, fallbackTitle, appNames,
+                    v -> listener.onNotification(row.key)));
         }
     }
 
@@ -129,7 +135,7 @@ final class ItemMenuContent {
 
     /** One notification of the menu: its title and, under it, its text on one line. */
     static View notificationRow(Context context, AppNotifications.Row row, float textPx, CharSequence fallbackTitle,
-            View.OnClickListener click) {
+            AppNames appNames, View.OnClickListener click) {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
@@ -140,7 +146,11 @@ final class ItemMenuContent {
         box.setTag(row.key);
         CharSequence title = row.text.title;
         CharSequence body = row.text.text;
-        if (title.length() == 0 && body.length() == 0) {
+        CharSequence app = appNames != null ? appNames.nameOf(row.packageName) : null;
+        if (app != null && app.length() > 0) {
+            // a folder's row: "App: title", or just "App" when the notification has no title
+            title = title.length() > 0 ? app + ": " + title : app;
+        } else if (title.length() == 0 && body.length() == 0) {
             title = fallbackTitle == null ? "" : fallbackTitle;
         }
         if (title.length() > 0) {

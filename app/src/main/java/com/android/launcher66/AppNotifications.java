@@ -123,6 +123,61 @@ final class AppNotifications {
         return sum;
     }
 
+    /** The number of several apps: the sum of what their badges show. */
+    int count(Collection<String> packageNames) {
+        int sum = 0;
+        for (String pkg : packageNames) {
+            sum += count(pkg);
+        }
+        return sum;
+    }
+
+    /** At most {@code max} of the newest notifications of all these apps together. */
+    List<Row> previews(Collection<String> packageNames, int max) {
+        List<Row> all = new ArrayList<>();
+        for (String pkg : packageNames) {
+            all.addAll(previews(pkg, max));   // no app can have more than max in the top max
+        }
+        Collections.sort(all, (a, b) -> {
+            if (a.postTime != b.postTime) {
+                return a.postTime > b.postTime ? -1 : 1;
+            }
+            return a.key.compareTo(b.key);
+        });
+        return all.size() <= max ? all : new ArrayList<>(all.subList(0, max));
+    }
+
+    /** The package among these that has a shown notification with this key, or null. */
+    String packageOfShown(Collection<String> packageNames, String key) {
+        for (String pkg : packageNames) {
+            if (hasShown(pkg, key)) {
+                return pkg;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The newest shown notification of each of these apps (none for an app without one), the newest first, two of the
+     * same time by their keys.
+     */
+    List<Row> newestPerApp(Collection<String> packageNames) {
+        List<Row> newest = new ArrayList<>();
+        for (String pkg : packageNames) {
+            List<Row> shown = shown(pkg);
+            if (!shown.isEmpty()) {
+                newest.add(shown.get(0));   // the list is already the newest first
+            }
+        }
+        Collections.sort(newest, (a, b) -> {
+            if (a.postTime != b.postTime) {
+                return a.postTime > b.postTime ? -1 : 1;
+            }
+            return a.key.compareTo(b.key);
+        });
+        return newest;
+    }
+
     /**
      * What to cancel when the user dismisses these notifications of the app: those of them that can be swiped away, and
      * the summary (if it can be swiped away) of each of their groups that would have no other member left.

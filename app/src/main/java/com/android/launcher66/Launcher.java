@@ -7795,6 +7795,20 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    /** The name of an app as the drawer shows it, else its label, else the package's name. */
+    CharSequence appNameOf(String packageName) {
+        CharSequence title = mAppsCustomizeContent != null ? mAppsCustomizeContent.appTitle(packageName) : null;
+        if (title == null || title.length() == 0) {
+            try {
+                android.content.pm.PackageManager pm = getPackageManager();
+                title = pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0));
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                title = packageName;
+            }
+        }
+        return title;
+    }
+
     void closeNotificationsDialog() {
         NotificationsDialog dialog = mNotificationsDialog;
         mNotificationsDialog = null;

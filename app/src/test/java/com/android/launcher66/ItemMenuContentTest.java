@@ -75,8 +75,9 @@ public class ItemMenuContentTest {
     }
 
     /**
-     * Three notifications: the header has the badge's whole number, the two newest are shown, each under a line, and
-     * the section starts with the thick line across the whole menu. Texts at the size asked for (115 %), bold.
+     * Three notifications: the header has the badge's whole number, the two newest are shown, each under a line, in 
+     * a folder, the title is prefixed with the app's name and a colon and the section starts with the thick line across 
+     * the whole menu. Texts at the size asked for (115 %), bold.
      */
     @Test
     public void theSectionHasTheWholeNumberAndTheTwoNewest() {
@@ -87,7 +88,7 @@ public class ItemMenuContentTest {
                 Collections.singletonList(ItemMenuRows.Action.REMOVE), 39f, action -> { });
         List<String> taps = new ArrayList<>();
         ItemMenuContent.addNotifications(rows, notes.count("p.mail"), notes.previews("p.mail", ItemMenuRows.PREVIEWS),
-                34.5f, "Mail", taps::add);
+                34.5f, "Mail", null, taps::add);
         assertEquals(1 + 2 + 2 * 2, rows.getChildCount());
         ItemMenuContent.Divider thick = (ItemMenuContent.Divider) rows.getChildAt(1);
         assertEquals(1f, thick.share, 0.0001f);
@@ -121,5 +122,52 @@ public class ItemMenuContentTest {
         float scale = ItemMenuContent.fontScale(context);
         assertEquals(label * 1.3f * scale,
                 ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, scale), 0.01f);
+    }
+
+    private static AppNotifications.Row noteOf(String key, String pkg, long time, String title, String text) {
+        return new AppNotifications.Row(key, pkg, time, null, true,
+                new BadgeCounts.Entry(pkg, 1, false, false, false, true),
+                NotificationText.of(null, title, text, null, null, null, null));
+    }
+
+    /**
+     * A folder's rows: the app's name, a colon and the title on the first line, the text under it; a notification without
+     * a title has the app's name alone; the newest app first.
+     */
+    @Test
+    public void aFoldersRowsStartWithTheNameOfTheirApp() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppNotifications notes = AppNotifications.of(Arrays.asList(
+                noteOf("m", "p.mail", 3, "OpenAi", "New sign-in"),
+                noteOf("c", "p.chat", 2, "", "hi")));
+        LinearLayout rows = ItemMenuContent.actions(context,
+                Collections.singletonList(ItemMenuRows.Action.REMOVE), 39f, action -> { });
+        List<String> taps = new ArrayList<>();
+        ItemMenuContent.AppNames names = pkg -> "p.mail".equals(pkg) ? "Gmail" : "Chat";
+        ItemMenuContent.addNotifications(rows, 2, notes.newestPerApp(Arrays.asList("p.mail", "p.chat")),
+                34.5f, "Folder", names, taps::add);
+        assertEquals(1 + 2 + 2 * 2, rows.getChildCount());
+        ViewGroup mail = (ViewGroup) rows.getChildAt(4);
+        assertEquals("m", mail.getTag());
+        assertEquals("Gmail: OpenAi", ((TextView) mail.getChildAt(0)).getText().toString());
+        assertEquals("New sign-in", ((TextView) mail.getChildAt(1)).getText().toString());
+        ViewGroup chat = (ViewGroup) rows.getChildAt(6);
+        assertEquals("Chat", ((TextView) chat.getChildAt(0)).getText().toString());
+        assertEquals("hi", ((TextView) chat.getChildAt(1)).getText().toString());
+        chat.performClick();
+        assertEquals(Collections.singletonList("c"), taps);
+    }
+
+    /** An app without a name leaves the row as it was: the folder's name stands for an empty notification. */
+    @Test
+    public void anAppWithoutANameLeavesTheRowAsItWas() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppNotifications notes = AppNotifications.of(Collections.singletonList(noteOf("m", "p.mail", 1, "", "")));
+        LinearLayout rows = ItemMenuContent.actions(context,
+                Collections.singletonList(ItemMenuRows.Action.REMOVE), 39f, action -> { });
+        ItemMenuContent.addNotifications(rows, 1, notes.newestPerApp(Collections.singletonList("p.mail")),
+                34.5f, "Folder", pkg -> null, key -> { });
+        ViewGroup row = (ViewGroup) rows.getChildAt(4);
+        assertEquals("Folder", ((TextView) row.getChildAt(0)).getText().toString());
     }
 }
