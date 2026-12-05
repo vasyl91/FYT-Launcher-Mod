@@ -1,5 +1,11 @@
 package com.android.launcher66;
 
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
+
+import com.android.launcher66.settings.Keys;
+
 /**
  * The shape and the place of a notification badge on an icon.
  *
@@ -23,15 +29,19 @@ package com.android.launcher66;
  */
 public final class BadgeGeometry {
 
-    public static final int MIN_PERCENT = 15;
-    public static final int MAX_PERCENT = 35;
-    public static final int DEFAULT_PERCENT = 25;
+    public static final int MIN_PERCENT = 20;
+    public static final int MAX_PERCENT = 40;
+    public static final int DEFAULT_PERCENT = 30;
     /** The number's text size, as a share of the badge's height. */
-    static final float TEXT_SHARE = 0.85f;
+    static final float TEXT_SHARE = 0.80f;
     /** The room each side of the number, as a share of the badge's height. */
     static final float PADDING_SHARE = 0.2f;
     /** How far the badge stands past the icon's edges, as a share of its own height, in both directions. */
-    static final float OUTSIDE_SHARE = 0.1f;
+    public static final float OUTSIDE_SHARE = 0.25f;
+    public static final float MIN_OUTSIDE_SHARE = 0.05f;
+    public static final float MAX_OUTSIDE_SHARE = 0.5f;
+
+    private static SharedPreferences prefs;
 
     /** The slider's value held to its range. */
     public static int percent(int value) {
@@ -81,14 +91,32 @@ public final class BadgeGeometry {
      */
     static float[] place(Position position, float iconLeft, float iconTop, float iconRight, float iconBottom,
                          float widthPx, float heightPx) {
+        return place(position, iconLeft, iconTop, iconRight, iconBottom, widthPx, heightPx, OUTSIDE_SHARE);
+    }
+
+    static float[] place(Position position, float iconLeft, float iconTop, float iconRight, float iconBottom,
+                         float widthPx, float heightPx, float outsideShare) {
         float w = Math.min(widthPx, Math.max(0f, iconRight - iconLeft));
         float h = Math.min(heightPx, Math.max(0f, iconBottom - iconTop));
         boolean left = position == Position.TOP_LEFT || position == Position.BOTTOM_LEFT;
         boolean top = position == Position.TOP_LEFT || position == Position.TOP_RIGHT;
-        float out = h * OUTSIDE_SHARE;
+        float out = h * outsideShare(outsideShare);
         float l = left ? iconLeft - out : iconRight - w + out;
         float t = top ? iconTop - out : iconBottom - h + out;
         return new float[] {l, t, l + w, t + h};
+    }
+
+    /** The share the owner chose, held to its range. */
+    static float outsideShare(float value) {
+        return Math.max(MIN_OUTSIDE_SHARE, Math.min(MAX_OUTSIDE_SHARE, value));
+    }
+
+    static float maxOutside(float iconHeightPx) {
+        return maxOutside(iconHeightPx, OUTSIDE_SHARE);
+    }
+
+    static float maxOutside(float iconHeightPx, float outsideShare) {
+        return height(MAX_PERCENT, iconHeightPx) * outsideShare(outsideShare);
     }
 
     /**
@@ -110,10 +138,5 @@ public final class BadgeGeometry {
             return roomEnd - end;
         }
         return 0f;
-    }
-
-    /** The farthest a badge stands past the edges of an icon seen this high (at the largest size of the slider). */
-    static float maxOutside(float iconHeightPx) {
-        return height(MAX_PERCENT, iconHeightPx) * OUTSIDE_SHARE;
     }
 }

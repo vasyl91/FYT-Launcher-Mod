@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">Thông báo: %1$d</string>
     <string name="notifications_clear">Xóa hết</string>
     <string name="notifications_none">Không có thông báo</string>
+    <string name="badges_offset">Độ lệch</string>
 </resources>

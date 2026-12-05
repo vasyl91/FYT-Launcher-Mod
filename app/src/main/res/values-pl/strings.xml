@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Powiadomienia: %1$d</string>
     <string name="notifications_clear">Wyczyść</string>
     <string name="notifications_none">Brak powiadomień</string>
+    <string name="badges_offset">Przesunięcie</string>
 </resources>

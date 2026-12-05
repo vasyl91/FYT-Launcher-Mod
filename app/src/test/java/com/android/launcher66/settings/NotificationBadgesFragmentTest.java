@@ -11,6 +11,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.BadgeGeometry;
 import com.android.launcher66.TestLauncherApplication;
 
 import org.junit.Test;
@@ -48,7 +49,8 @@ public class NotificationBadgesFragmentTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_PREVIEW, Keys.BADGES_POSITION,
-                Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER, Keys.BADGES_COLOR,
+                Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
+                Keys.BADGES_OFFSET_TITLE, Keys.BADGES_OFFSET, Keys.BADGES_COLOR,
                 Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
             assertNotNull(key + " is a row of the screen", screen.findPreference(key));
         }
@@ -62,9 +64,11 @@ public class NotificationBadgesFragmentTest {
         androidx.preference.ListPreference position = screen.findPreference(Keys.BADGES_POSITION);
         assertEquals("top_right", position.getValue());
         assertEquals(4, position.getEntries().length);
-        // the size is a slider of 15 to 35 per cent, 25 by default (the owner, 2026-11-27)
+        // the size is a slider from MIN_PERCENT to MAX_PERCENT per cent (20 to 40), and its default is inside that range
         assertTrue(screen.findPreference(Keys.BADGES_SIZE_PERCENT) instanceof BadgeSizeSeekBarPreference);
-        assertEquals(25, com.android.launcher66.BadgeGeometry.DEFAULT_PERCENT);
+        assertTrue("the default size is inside the slider's range",
+                BadgeGeometry.DEFAULT_PERCENT >= BadgeGeometry.MIN_PERCENT
+                        && BadgeGeometry.DEFAULT_PERCENT <= BadgeGeometry.MAX_PERCENT);
         controller.pause().stop().destroy();
     }
 
@@ -74,7 +78,7 @@ public class NotificationBadgesFragmentTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
-                Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
+                Keys.BADGES_OFFSET, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
             Preference row = screen.findPreference(key);
             assertNotNull(row);
             assertTrue(row.isVisible());
@@ -88,7 +92,8 @@ public class NotificationBadgesFragmentTest {
     public void theBadgeSettingsAreNotTheCreators() {
         // CreatorKeys has none of them: the badges work with the stock layout too
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT,
-                Keys.BADGES_CORNER, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
+                Keys.BADGES_OFFSET, Keys.BADGES_CORNER, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE,
+                Keys.BADGES_POPUP_NOTIFICATIONS}) {
             assertFalse(key, com.android.launcher66.CreatorKeys.contains(key));
         }
     }

@@ -10,6 +10,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.launcher66.BadgeGeometry;
 import com.android.launcher66.R;
 
 /**
@@ -33,10 +34,10 @@ public class BadgeSizeSeekBarPreference extends Preference {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
         SeekBar seekBar = (SeekBar) holder.findViewById(R.id.autohide_seekbar);
         seekBar.setOnSeekBarChangeListener(null);
-        seekBar.setMin(com.android.launcher66.BadgeGeometry.MIN_PERCENT);
-        seekBar.setMax(com.android.launcher66.BadgeGeometry.MAX_PERCENT);
+        seekBar.setMin(BadgeGeometry.MIN_PERCENT);
+        seekBar.setMax(BadgeGeometry.MAX_PERCENT);
         seekBar.setProgress(com.android.launcher66.BadgeGeometry.percent(
-                prefs.getInt(Keys.BADGES_SIZE_PERCENT, com.android.launcher66.BadgeGeometry.DEFAULT_PERCENT)));
+                prefs.getInt(Keys.BADGES_SIZE_PERCENT, BadgeGeometry.DEFAULT_PERCENT)));
         seekBar.setEnabled(isEnabled());
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override

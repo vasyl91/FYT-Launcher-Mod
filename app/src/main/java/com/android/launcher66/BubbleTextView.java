@@ -10,6 +10,8 @@ import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
@@ -355,6 +357,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
 
     @Override
     public void draw(Canvas canvas) {
+        super.draw(canvas);
         drawContent(canvas);
         drawBadge(canvas);
     }
@@ -400,7 +403,9 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         mBadge.setBounds(x, y, x + w, y + h);
         mBadge.setVisible(IconBounds.of(icon));
         // the parent cuts off what is drawn past this view: the badge stays inside it (BadgeGeometry.within)
-        mBadge.setRoom(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
+        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(icon.getBounds().height()));
+        mBadge.setRoom(getScrollX(), getScrollY() - overhang,
+                getScrollX() + getWidth(), getScrollY() + getHeight());
         mBadge.set(count, model.style(getContext()), BadgeModel.iconTextColor(getContext()));
         mBadge.draw(canvas);
     }
@@ -453,6 +458,13 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         BadgeViews.register(mBadgeHost);
+        ViewParent p = getParent();
+        for (int i = 0; i < 4 && p instanceof ViewGroup; i++) {
+            ViewGroup g = (ViewGroup) p;
+            g.setClipChildren(false);
+            g.setClipToPadding(false);
+            p = g.getParent();
+        }
         if (mBackground != null) mBackground.setCallback(this);
     }
 

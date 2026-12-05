@@ -130,4 +130,5 @@
     <string name="item_menu_notifications">Notificaciones: %1$d</string>
     <string name="notifications_clear">Borrar</string>
     <string name="notifications_none">No hay notificaciones</string>
+    <string name="badges_offset">Desplazamiento</string>
 </resources>

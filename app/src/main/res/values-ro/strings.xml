@@ -677,4 +677,5 @@
     <string name="item_menu_notifications">Notificări: %1$d</string>
     <string name="notifications_clear">Ștergeți</string>
     <string name="notifications_none">Nicio notificare</string>
+    <string name="badges_offset">Deplasare</string>
 </resources>

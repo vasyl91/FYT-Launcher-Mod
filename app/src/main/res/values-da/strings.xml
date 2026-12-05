@@ -675,4 +675,5 @@
     <string name="item_menu_notifications">Notifikationer: %1$d</string>
     <string name="notifications_clear">Ryd</string>
     <string name="notifications_none">Ingen notifikationer</string>
+    <string name="badges_offset">Forskydning</string>
 </resources>

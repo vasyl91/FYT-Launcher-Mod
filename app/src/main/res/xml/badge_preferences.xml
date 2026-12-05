@@ -44,6 +44,12 @@
             android:selectable="false" />
         <com.android.launcher66.settings.BadgeCornerSeekBarPreference
             android:key="badges_corner" />
+        <Preference
+            android:key="badges_offset_title"
+            android:title="@string/badges_offset"
+            android:selectable="false" />
+        <com.android.launcher66.settings.BadgeOffsetSeekBarPreference
+            android:key="badges_offset" />
         <!-- Opens the colour picker (text mode, with "Default": the accent); stored under badges_color -->
         <Preference
             android:key="badges_color"

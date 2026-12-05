@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Апавяшчэнні: %1$d</string>
     <string name="notifications_clear">Ачысціць</string>
     <string name="notifications_none">Няма апавяшчэнняў</string>
+    <string name="badges_offset">Зрушэнне</string>
 </resources>

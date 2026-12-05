@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">알림: %1$d</string>
     <string name="notifications_clear">지우기</string>
     <string name="notifications_none">알림 없음</string>
+    <string name="badges_offset">오프셋</string>
 </resources>

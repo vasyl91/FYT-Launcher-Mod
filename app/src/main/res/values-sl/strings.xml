@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Obvestila: %1$d</string>
     <string name="notifications_clear">Počisti</string>
     <string name="notifications_none">Ni obvestil</string>
+    <string name="badges_offset">Odmik</string>
 </resources>

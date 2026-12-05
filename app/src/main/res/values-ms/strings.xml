@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">Pemberitahuan: %1$d</string>
     <string name="notifications_clear">Kosongkan</string>
     <string name="notifications_none">Tiada pemberitahuan</string>
+    <string name="badges_offset">Anjakan</string>
 </resources>

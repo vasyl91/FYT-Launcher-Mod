@@ -17,6 +17,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
@@ -89,6 +90,11 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     private PreviewItemDrawingParams mParams = new PreviewItemDrawingParams(0, 0, 0, 0);
     private PreviewItemDrawingParams mAnimParams = new PreviewItemDrawingParams(0, 0, 0, 0);
     private ArrayList<ShortcutInfo> mHiddenItems = new ArrayList<ShortcutInfo>();
+
+    /** The folder's picture is seen smaller than an app's icon (132.6 / 151 px, measured): its badge is sized as if it were not. */
+    private static final float BADGE_SCALE = 151f / 132.6f;
+    private static final float LIFT_EXTRA_TOP = 0.02f;      // share of the seen height, was 0.05: the top corners a little lower
+    private static final float LIFT_EXTRA_BOTTOM = 0.05f;   // as it was: the bottom corners are right
 
     public FolderIcon(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -627,19 +633,42 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         if (mBadge == null) {
             mBadge = new BadgeDrawable(getContext());
         }
-        mBadge.setBounds(mPreviewBackground.getLeft(), mPreviewBackground.getTop(), mPreviewBackground.getRight(),
-                mPreviewBackground.getBottom());
-        mBadge.setVisible(IconBounds.of(mPreviewBackground.getDrawable()));
-        // the parent cuts off what is drawn past this view: the badge stays inside it (BadgeGeometry.within)
-        mBadge.setRoom(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
-        mBadge.set(count, model.style(getContext()), BadgeModel.iconTextColor(getContext()));
+        float[] f = IconBounds.of(mPreviewBackground.getDrawable());
+        float seen = mPreviewBackground.getHeight() * (f == null ? 1f : f[3] - f[1]);
+        int lift = Math.round(seen * (BADGE_SCALE - 1f) / 2f);
+
+        BadgeStyle style = model.style(getContext());
+        boolean top = style.position == BadgeGeometry.Position.TOP_LEFT
+                || style.position == BadgeGeometry.Position.TOP_RIGHT;
+        int dy = top ? -(lift + Math.round(seen * LIFT_EXTRA_TOP))
+                     : (lift - Math.round(seen * LIFT_EXTRA_BOTTOM));
+
+        mBadge.setBounds(mPreviewBackground.getLeft(), mPreviewBackground.getTop(),
+                mPreviewBackground.getRight(), mPreviewBackground.getBottom());
+        mBadge.setVisible(f);
+        mBadge.setSizeScale(BADGE_SCALE);
+        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(mPreviewBackground.getHeight() * BADGE_SCALE, style.outsideShare));
+        // the badge is moved by dy after it is placed: the room moves the other way, so that it is still whole
+        mBadge.setRoom(getScrollX(), getScrollY() - overhang - dy,
+                getScrollX() + getWidth(), getScrollY() + getHeight() - dy);
+        mBadge.set(count, style, BadgeModel.iconTextColor(getContext()));
+        canvas.save();
+        canvas.translate(0, dy);
         mBadge.draw(canvas);
+        canvas.restore();
     }
 
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         BadgeViews.register(mBadgeHost);
+        ViewParent p = getParent();
+        for (int i = 0; i < 4 && p instanceof ViewGroup; i++) {
+            ViewGroup g = (ViewGroup) p;
+            g.setClipChildren(false);
+            g.setClipToPadding(false);
+            p = g.getParent();
+        }
     }
 
     @Override

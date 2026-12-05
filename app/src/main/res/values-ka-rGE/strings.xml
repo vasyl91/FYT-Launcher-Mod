@@ -675,4 +675,5 @@
     <string name="item_menu_notifications">შეტყობინებები: %1$d</string>
     <string name="notifications_clear">გასუფთავება</string>
     <string name="notifications_none">შეტყობინებები არ არის</string>
+    <string name="badges_offset">წანაცვლება</string>
 </resources>

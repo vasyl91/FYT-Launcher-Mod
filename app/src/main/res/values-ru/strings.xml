@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Уведомления: %1$d</string>
     <string name="notifications_clear">Очистить</string>
     <string name="notifications_none">Нет уведомлений</string>
+    <string name="badges_offset">Смещение</string>
 </resources>

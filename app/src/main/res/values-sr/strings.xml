@@ -677,4 +677,5 @@
     <string name="item_menu_notifications">Обавештења: %1$d</string>
     <string name="notifications_clear">Обриши</string>
     <string name="notifications_none">Нема обавештења</string>
+    <string name="badges_offset">Померај</string>
 </resources>

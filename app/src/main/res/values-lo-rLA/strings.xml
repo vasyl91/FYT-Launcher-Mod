@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">ການແຈ້ງເຕືອນ: %1$d</string>
     <string name="notifications_clear">ລຶບລ້າງ</string>
     <string name="notifications_none">ບໍ່ມີການແຈ້ງເຕືອນ</string>
+    <string name="badges_offset">ການເລື່ອນ</string>
 </resources>

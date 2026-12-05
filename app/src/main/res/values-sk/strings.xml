@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Upozornenia: %1$d</string>
     <string name="notifications_clear">Vymazať</string>
     <string name="notifications_none">Žiadne upozornenia</string>
+    <string name="badges_offset">Posun</string>
 </resources>

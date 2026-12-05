@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Сповіщення: %1$d</string>
     <string name="notifications_clear">Очистити</string>
     <string name="notifications_none">Немає сповіщень</string>
+    <string name="badges_offset">Зсув</string>
 </resources>

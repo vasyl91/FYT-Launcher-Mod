@@ -3,8 +3,11 @@ package com.android.launcher66;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 
 import androidx.core.content.ContextCompat;
 
@@ -92,6 +95,7 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
 
     @Override
     public void draw(Canvas canvas) {
+        super.draw(canvas);
         drawContent(canvas);
         drawBadge(canvas);
     }
@@ -120,7 +124,7 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     private void drawBadge(Canvas canvas) {
         BadgeModel model = BadgeModel.get();
         int count = model.count(badgePackage());
-        android.graphics.drawable.Drawable icon = getCompoundDrawables()[1];
+        Drawable icon = getCompoundDrawables()[1];
         if (count <= 0 || icon == null) {
             return;
         }
@@ -135,7 +139,10 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         mBadge.setBounds(x, y, x + w, y + h);
         mBadge.setVisible(IconBounds.of(icon));
         // the parent cuts off what is drawn past this view: the badge stays inside it (BadgeGeometry.within)
-        mBadge.setRoom(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
+        BadgeStyle style = model.style(getContext());
+        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(icon.getBounds().height(), style.outsideShare));
+        mBadge.setRoom(getScrollX(), getScrollY() - overhang,
+                getScrollX() + getWidth(), getScrollY() + getHeight());
         // the colour of the number is the drawer's own text colour
         mBadge.set(count, model.style(getContext()), getCurrentTextColor());
         mBadge.draw(canvas);
@@ -145,6 +152,13 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         BadgeViews.register(mBadgeHost);
+        ViewParent p = getParent();
+        for (int i = 0; i < 4 && p instanceof ViewGroup; i++) {
+            ViewGroup g = (ViewGroup) p;
+            g.setClipChildren(false);
+            g.setClipToPadding(false);
+            p = g.getParent();
+        }
     }
 
     @Override

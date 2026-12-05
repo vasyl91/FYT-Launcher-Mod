@@ -102,4 +102,5 @@
     <string name="item_menu_notifications">Notifications: %1$d</string>
     <string name="notifications_clear">Clear</string>
     <string name="notifications_none">No notifications</string>
+    <string name="badges_offset">Offset</string>
 </resources>

@@ -1063,9 +1063,6 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         applyItemLook();
         mContent.setGridSize(grid[0], grid[1]);
         arrangeChildren(list);
-        Log.d(TAG, "follow=" + follow + " count=" + count + " grid=" + grid[0] + "x" + grid[1]
-                + " max=" + mMaxCountX + "x" + mMaxCountY + " children=" + getItemCount()
-                + " desiredW=" + mContent.getDesiredWidth() + " desiredH=" + mContent.getDesiredHeight());
     }
 
     public boolean isFull() {

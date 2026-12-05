@@ -105,4 +105,5 @@
     <string name="item_menu_notifications">Teavitused: %1$d</string>
     <string name="notifications_clear">Tühjenda</string>
     <string name="notifications_none">Teavitusi pole</string>
+    <string name="badges_offset">Nihe</string>
 </resources>

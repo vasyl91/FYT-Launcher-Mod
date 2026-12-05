@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">Notifikasi: %1$d</string>
     <string name="notifications_clear">Bersihkan</string>
     <string name="notifications_none">Tidak ada notifikasi</string>
+    <string name="badges_offset">Pergeseran</string>
 </resources>

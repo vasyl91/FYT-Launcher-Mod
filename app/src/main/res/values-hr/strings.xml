@@ -677,4 +677,5 @@
     <string name="item_menu_notifications">Obavijesti: %1$d</string>
     <string name="notifications_clear">Izbriši</string>
     <string name="notifications_none">Nema obavijesti</string>
+    <string name="badges_offset">Pomak</string>
 </resources>

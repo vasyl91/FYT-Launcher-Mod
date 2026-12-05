@@ -675,4 +675,5 @@
     <string name="item_menu_notifications">Benachrichtigungen: %1$d</string>
     <string name="notifications_clear">Löschen</string>
     <string name="notifications_none">Keine Benachrichtigungen</string>
+    <string name="badges_offset">Versatz</string>
 </resources>

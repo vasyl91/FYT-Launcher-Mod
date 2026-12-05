@@ -102,12 +102,14 @@ public final class Keys {
     public static final String BADGES_ENABLED = "badges_enabled";
     /** The rows of the badge screen that have no value of their own. */
     public static final String BADGES_PREVIEW = "badges_preview";
-    public static final String BADGES_CORNER_TITLE = "badges_corner_title";
     public static final String BADGES_POSITION = "badges_position";
     /** The badge's height, per cent of the seen icon (15..35, 25 by default); "badges_size" (small, medium, large) before. */
-    public static final String BADGES_SIZE_PERCENT = "badges_size_percent";
     public static final String BADGES_SIZE_TITLE = "badges_size_title";
+    public static final String BADGES_SIZE_PERCENT = "badges_size_percent";
+    public static final String BADGES_CORNER_TITLE = "badges_corner_title";
     public static final String BADGES_CORNER = "badges_corner";
+    public static final String BADGES_OFFSET_TITLE = "badges_offset_title";
+    public static final String BADGES_OFFSET = "badges_offset";
     /** The badge's colour (an opaque int); none means the settings' accent (ThemeAccent). */
     public static final String BADGES_COLOR = "badges_color";
     public static final String BADGES_OUTLINE = "badges_outline";

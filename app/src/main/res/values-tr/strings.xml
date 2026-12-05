@@ -675,4 +675,5 @@
     <string name="item_menu_notifications">Bildirimler: %1$d</string>
     <string name="notifications_clear">Temizle</string>
     <string name="notifications_none">Bildirim yok</string>
+    <string name="badges_offset">Kaydırma</string>
 </resources>

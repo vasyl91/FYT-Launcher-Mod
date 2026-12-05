@@ -677,4 +677,5 @@
     <string name="item_menu_notifications">Paziņojumi: %1$d</string>
     <string name="notifications_clear">Notīrīt</string>
     <string name="notifications_none">Nav paziņojumu</string>
+    <string name="badges_offset">Nobīde</string>
 </resources>

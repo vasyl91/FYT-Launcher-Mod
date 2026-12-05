@@ -675,4 +675,5 @@
     <string name="item_menu_notifications">Ծանուցումներ՝ %1$d</string>
     <string name="notifications_clear">Մաքրել</string>
     <string name="notifications_none">Ծանուցումներ չկան</string>
+    <string name="badges_offset">Շեղում</string>
 </resources>

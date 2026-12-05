@@ -24,15 +24,22 @@ final class BadgeStyle {
     final int corner;
     final int color;
     final boolean outline;
+    final float outsideShare;
 
     BadgeStyle(boolean enabled, BadgeGeometry.Position position, int sizePercent, int corner, int color,
                boolean outline) {
+        this(enabled, position, sizePercent, corner, color, outline, BadgeGeometry.OUTSIDE_SHARE);
+    }
+
+    BadgeStyle(boolean enabled, BadgeGeometry.Position position, int sizePercent, int corner, int color,
+               boolean outline, float outsideShare) {
         this.enabled = enabled;
         this.position = position;
         this.sizePercent = BadgeGeometry.percent(sizePercent);
         this.corner = Math.max(0, Math.min(100, corner));
         this.color = color;
         this.outline = outline;
+        this.outsideShare = BadgeGeometry.outsideShare(outsideShare);
     }
 
     static BadgeStyle load(Context context) {
@@ -42,13 +49,14 @@ final class BadgeStyle {
         return new BadgeStyle(prefs.getBoolean(Keys.BADGES_ENABLED, true),
                 BadgeGeometry.Position.parse(prefs.getString(Keys.BADGES_POSITION, "top_right")),
                 prefs.getInt(Keys.BADGES_SIZE_PERCENT, BadgeGeometry.DEFAULT_PERCENT),
-                prefs.getInt(Keys.BADGES_CORNER, DEFAULT_CORNER), color, prefs.getBoolean(Keys.BADGES_OUTLINE, false));
+                prefs.getInt(Keys.BADGES_CORNER, DEFAULT_CORNER), color, prefs.getBoolean(Keys.BADGES_OUTLINE, false),
+                prefs.getFloat(Keys.BADGES_OFFSET, BadgeGeometry.OUTSIDE_SHARE));
     }
 
     /** Whether a key is one of the badge settings. */
     static boolean isBadgeSetting(String key) {
         return Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key) || Keys.BADGES_SIZE_PERCENT.equals(key)
-                || Keys.BADGES_CORNER.equals(key) || Keys.BADGES_COLOR.equals(key) || Keys.BADGES_OUTLINE.equals(key)
-                || ThemeAccent.KEY.equals(key) || Keys.USER_LAYOUT.equals(key);
+                || Keys.BADGES_CORNER.equals(key) || Keys.BADGES_OFFSET.equals(key) || Keys.BADGES_COLOR.equals(key)
+                || Keys.BADGES_OUTLINE.equals(key) || ThemeAccent.KEY.equals(key) || Keys.USER_LAYOUT.equals(key);
     }
 }

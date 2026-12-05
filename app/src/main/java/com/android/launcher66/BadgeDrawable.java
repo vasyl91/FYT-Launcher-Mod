@@ -30,6 +30,12 @@ final class BadgeDrawable extends Drawable {
     private float[] mVisible;
     /** The room the view can draw the badge in, {left, top, right, bottom} in the bounds' coordinates; null: no limit. */
     private float[] mRoom;
+    /** A factor for the badge's size, 1 for an icon seen as large as it is. */
+    private float mSizeScale = 1f;
+
+    void setSizeScale(float scale) {
+        mSizeScale = scale > 0f ? scale : 1f;
+    }
 
     BadgeDrawable(Context context) {
         mDensity = context.getResources().getDisplayMetrics().density;
@@ -89,11 +95,11 @@ final class BadgeDrawable extends Drawable {
         }
         float[] seen = VisibleBounds.in(getBounds().left, getBounds().top, getBounds().right, getBounds().bottom,
                 mVisible);
-        float height = BadgeGeometry.height(mStyle.sizePercent, seen[3] - seen[1]);
+        float height = BadgeGeometry.height(mStyle.sizePercent, (seen[3] - seen[1]) * mSizeScale);
         mText.setTextSize(height * BadgeGeometry.TEXT_SHARE);
         float width = BadgeGeometry.width(height, mText.measureText(BadgeCounts.label(mCount)),
                 height * BadgeGeometry.PADDING_SHARE);
-        float[] rect = BadgeGeometry.place(mStyle.position, seen[0], seen[1], seen[2], seen[3], width, height);
+        float[] rect = BadgeGeometry.place(mStyle.position, seen[0], seen[1], seen[2], seen[3], width, height, mStyle.outsideShare);
         if (mRoom == null) {
             return rect;
         }

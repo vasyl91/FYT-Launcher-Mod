@@ -673,4 +673,5 @@
     <string name="item_menu_notifications">ការជូនដំណឹង៖ %1$d</string>
     <string name="notifications_clear">សម្អាត</string>
     <string name="notifications_none">គ្មានការជូនដំណឹងទេ</string>
+    <string name="badges_offset">ការរំកិល</string>
 </resources>

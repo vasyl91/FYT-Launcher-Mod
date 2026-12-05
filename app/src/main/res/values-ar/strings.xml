@@ -683,4 +683,5 @@
     <string name="item_menu_notifications">الإشعارات: %1$d</string>
     <string name="notifications_clear">محو</string>
     <string name="notifications_none">لا توجد إشعارات</string>
+    <string name="badges_offset">إزاحة</string>
 </resources>

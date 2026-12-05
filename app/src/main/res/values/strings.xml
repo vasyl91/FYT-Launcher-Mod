@@ -611,6 +611,7 @@
     <string name="badges_bottom_right">Bottom right corner</string>
     <string name="badges_size">Size</string>
     <string name="badges_corner">Corner radius</string>
+    <string name="badges_offset">Offset</string>
     <string name="badges_color">Badge color</string>
     <string name="badges_outline">Outline</string>
     <string name="badges_outline_on">A thin outline in the color of the number</string>

@@ -21,12 +21,21 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * The badge of an icon (H1): an icon with the number 4 has it in its corner, inside the icon's rectangle; with the
- * badges off, or no notifications, nothing is drawn. The look comes from the settings.
+ * The badge of an icon (H1): an icon with the number 4 has it in its corner, standing past the icon's edges by
+ * {@link BadgeGeometry#OUTSIDE_SHARE} of its own height; with the badges off, or no notifications, nothing is drawn. The
+ * look comes from the settings.
+ *
+ * <p>The expectations are worked out from the constants of {@link BadgeGeometry}, so that a change of the default
+ * offset or of the slider's range does not need the numbers here to be written again.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class)
 public class BadgeDrawableTest {
+
+    /** The badge's height on the 100 px icon of these tests, at the size of 25 per cent. */
+    private static final float HEIGHT = 25f;
+    /** How far it stands past the icon's edges. */
+    private static final float OUT = HEIGHT * BadgeGeometry.OUTSIDE_SHARE;
 
     private static BadgeStyle style(boolean enabled, BadgeGeometry.Position position) {
         return new BadgeStyle(enabled, position, 25, 50, 0xff4285f4, false);
@@ -45,17 +54,17 @@ public class BadgeDrawableTest {
         assertTrue(drawable.isShown());
         float[] r = drawable.badgeRect();
         assertNotNull(r);
-        assertEquals("a tenth of its height past the right edge", 202.5f, r[2], 0.01f);
-        assertEquals("and past the top edge", 197.5f, r[1], 0.01f);
-        assertEquals("a quarter of the icon's height", 25f, r[3] - r[1], 0.01f);
+        assertEquals("its share of its height past the right edge", 200f + OUT, r[2], 0.01f);
+        assertEquals("and past the top edge", 200f - OUT, r[1], 0.01f);
+        assertEquals("a quarter of the icon's height", HEIGHT, r[3] - r[1], 0.01f);
         assertTrue("on the icon's corner", r[0] >= 100f && r[3] <= 300f);
     }
 
     @Test
     public void theCornerFollowsTheSetting() {
         float[] bottomLeft = badge(4, style(true, BadgeGeometry.Position.BOTTOM_LEFT)).badgeRect();
-        assertEquals(97.5f, bottomLeft[0], 0.01f);
-        assertEquals(302.5f, bottomLeft[3], 0.01f);
+        assertEquals(100f - OUT, bottomLeft[0], 0.01f);
+        assertEquals(300f + OUT, bottomLeft[3], 0.01f);
     }
 
     @Test
@@ -70,19 +79,33 @@ public class BadgeDrawableTest {
         BadgeDrawable drawable = badge(150, style(true, BadgeGeometry.Position.TOP_RIGHT));
         assertEquals("99+", BadgeCounts.label(150));
         float[] r = drawable.badgeRect();
-        assertTrue("the badge is as high as for any number", Math.abs((r[3] - r[1]) - 25f) < 0.01f);
-        assertTrue("and on the icon's corner", r[0] >= 100f && r[2] <= 202.5f + 0.01f);
+        assertTrue("the badge is as high as for any number", Math.abs((r[3] - r[1]) - HEIGHT) < 0.01f);
+        assertTrue("and on the icon's corner", r[0] >= 100f && r[2] <= 200f + OUT + 0.01f);
     }
 
     @Test
     public void theBadgeIsSizedAndPlacedByTheSeenIconNotByThePicturesSquare() {
-        // a round icon that fills the middle 60 % of its square (20 % margin each side)
+        // a round icon that fills the middle 60 % of its square (20 % margin each side): seen 120..180 x 220..280
         BadgeDrawable drawable = badge(4, style(true, BadgeGeometry.Position.TOP_RIGHT));
         drawable.setVisible(new float[] {0.2f, 0.2f, 0.8f, 0.8f});
         float[] r = drawable.badgeRect();
-        assertEquals("a quarter of the 60 px the icon is seen", 15f, r[3] - r[1], 0.01f);
-        assertEquals("on the seen icon's corner", 181.5f, r[2], 0.01f);
-        assertEquals(218.5f, r[1], 0.01f);
+        float seenHeight = 60f;
+        float height = seenHeight * 0.25f;
+        assertEquals("a quarter of the 60 px the icon is seen", height, r[3] - r[1], 0.01f);
+        float out = height * BadgeGeometry.OUTSIDE_SHARE;
+        assertEquals("on the seen icon's corner", 180f + out, r[2], 0.01f);
+        assertEquals(220f - out, r[1], 0.01f);
+    }
+
+    @Test
+    public void theSizeScaleEnlargesTheBadgeNotTheSeenIcon() {
+        BadgeDrawable drawable = badge(4, style(true, BadgeGeometry.Position.TOP_RIGHT));
+        drawable.setSizeScale(1.5f);
+        float[] r = drawable.badgeRect();
+        float height = HEIGHT * 1.5f;
+        assertEquals("a quarter of one and a half times the icon's height", height, r[3] - r[1], 0.01f);
+        assertEquals("still on the icon's own corner", 200f + height * BadgeGeometry.OUTSIDE_SHARE, r[2], 0.01f);
+        assertEquals(200f - height * BadgeGeometry.OUTSIDE_SHARE, r[1], 0.01f);
     }
 
     @Test
@@ -110,7 +133,7 @@ public class BadgeDrawableTest {
         BadgeStyle defaults = BadgeStyle.load(context);
         assertTrue(defaults.enabled);
         assertEquals(BadgeGeometry.Position.TOP_RIGHT, defaults.position);
-        assertEquals(25, defaults.sizePercent);
+        assertEquals(BadgeGeometry.DEFAULT_PERCENT, defaults.sizePercent);
         assertEquals(50, defaults.corner);
         assertFalse(defaults.outline);
         assertEquals("the accent while no colour was chosen", ThemeAccent.color(context), defaults.color);
@@ -128,12 +151,12 @@ public class BadgeDrawableTest {
 
     @Test
     public void anIconThatFillsItsViewHasItsBadgeWholeInsideTheView() {
-        // the icon at the view's top edge: the 2.5 px past it would be cut off by the parent
+        // the icon at the view's top edge: what stands past it would be cut off by the parent
         BadgeDrawable drawable = badge(4, style(true, BadgeGeometry.Position.TOP_RIGHT));
         drawable.setRoom(100, 200, 260, 400);
         float[] r = drawable.badgeRect();
         assertEquals("on the view's top edge", 200f, r[1], 0.01f);
-        assertEquals("still past the icon's right edge, where the view has room", 202.5f, r[2], 0.01f);
+        assertEquals("still past the icon's right edge, where the view has room", 200f + OUT, r[2], 0.01f);
     }
 
     @Test
@@ -161,14 +184,16 @@ public class BadgeDrawableTest {
 
     @Test
     public void aBarsIconMayHaveItsBadgePastItsEdgesWhereItsTileDoesNotClip() {
+        // the tile leaves 10 px above the icon and 20 at its sides: room enough for the default offset
+        assertTrue("the test's tile has room for the badge", OUT <= 10f);
         BadgeStyle style = style(true, BadgeGeometry.Position.TOP_RIGHT);
         BadgeDrawable open = new BadgeDrawable(RuntimeEnvironment.getApplication());
         open.setBounds(0, 0, 100, 100);
         open.set(4, style, 0xffffffff);
         BadgeViews.roomOf(tile(false), open);
         float[] past = open.badgeRect();
-        assertEquals("in the tile's room past the icon", -2.5f, past[1], 0.01f);
-        assertEquals(102.5f, past[2], 0.01f);
+        assertEquals("in the tile's room past the icon", -OUT, past[1], 0.01f);
+        assertEquals(100f + OUT, past[2], 0.01f);
 
         BadgeDrawable clipped = new BadgeDrawable(RuntimeEnvironment.getApplication());
         clipped.setBounds(0, 0, 100, 100);

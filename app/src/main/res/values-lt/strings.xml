@@ -679,4 +679,5 @@
     <string name="item_menu_notifications">Pranešimai: %1$d</string>
     <string name="notifications_clear">Išvalyti</string>
     <string name="notifications_none">Pranešimų nėra</string>
+    <string name="badges_offset">Poslinkis</string>
 </resources>
