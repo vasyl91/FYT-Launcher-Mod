@@ -9,6 +9,7 @@ import java.util.List;
  * <p>The rules (the owner, 2026-12-03, round 35):
  * <ul>
  *   <li>{@link Action#REMOVE} for every item: it takes the item off the home screen and uninstalls nothing.</li>
+ *   <li>{@link Action#UNINSTALL} for an icon in the app drawer: it uninstalls an app if the system allows it.</li>
  *   <li>{@link Action#WIDGETS} for an icon or a widget whose app is not the launcher and has a widget or a shortcut in
  *       the widget picker; never for a folder.</li>
  *   <li>{@link Action#APP_INFO} for an icon, a widget or a folder whose app is known and is not the launcher.</li>
@@ -26,12 +27,15 @@ final class ItemMenuRows {
     enum Kind {
         /** An app or a shortcut. */
         ICON,
+        /** An app in the app drawer. */
+        ICON_DRAWER,
         WIDGET,
         FOLDER
     }
 
     enum Action {
         REMOVE,
+        UNINSTALL,
         WIDGETS,
         APP_INFO
     }
@@ -60,7 +64,11 @@ final class ItemMenuRows {
      */
     static List<Action> actions(Kind kind, String pkg, String launcherPkg, boolean offersWidgets) {
         List<Action> actions = new ArrayList<>();
-        actions.add(Action.REMOVE);
+        if (kind == Kind.ICON_DRAWER) {
+            actions.add(Action.UNINSTALL);
+        } else {
+            actions.add(Action.REMOVE);
+        }
         if (kind != Kind.FOLDER && ownApp(pkg, launcherPkg) && offersWidgets) {
             actions.add(Action.WIDGETS);
         }

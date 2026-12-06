@@ -619,6 +619,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
                     @Override
                     public boolean onIconLongClick(View icon) {
+                        // The item menu first; the drag starts when the finger moves on (dragFromItemMenu)
+                        mMenuFromVertical = true;
+                        if (mLauncher.openDrawerItemMenu(icon)) {
+                            return true;
+                        }
                         return beginVerticalDrag(icon);
                     }
 
@@ -1811,8 +1816,37 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return true;
     }
 
+    /** The menu of the long-pressed icon was opened from the vertical list (else from a page of the pager). */
+    private boolean mMenuFromVertical;
+    /** A drag is begun by the item menu (the finger moved on): the long press must not open the menu again. */
+    private boolean mBeginningFromMenu;
+
+    /**
+     * The finger of an item menu's long press moved on: the menu is gone, the icon is dragged to the home screen as it
+     * is without a menu ({@link Launcher#dragFromItemMenu}).
+     */
+    void beginDraggingFromMenu(View icon) {
+        if (mMenuFromVertical) {
+            beginVerticalDrag(icon);
+            return;
+        }
+        mBeginningFromMenu = true;
+        try {
+            beginDragging(icon);
+        } finally {
+            mBeginningFromMenu = false;
+        }
+    }
+
     @Override
     protected boolean beginDragging(final View v) {
+        if (v instanceof PagedViewIcon && !mBeginningFromMenu) {
+            // A long press of a page's icon opens the item menu; no drag yet
+            mMenuFromVertical = false;
+            if (mLauncher.openDrawerItemMenu(v)) {
+                return true;
+            }
+        }
         if (!super.beginDragging(v)) return false;
 
         if (v instanceof PagedViewIcon) {

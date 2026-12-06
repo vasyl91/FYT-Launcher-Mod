@@ -7393,7 +7393,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Toast.makeText(getApplicationContext(), R.string.activity_not_found, Toast.LENGTH_LONG).show();
             return success;
         }
-        if (intent.getComponent() == null && ((v == getCustomView(Config.WS_Dvr) || v == getCustomView(Config.DVR)) && !Utils.getNameToBool("iscamera360"))) {
+        if (intent.getComponent() == null && v != null
+                && ((v == getCustomView(Config.WS_Dvr) || v == getCustomView(Config.DVR))
+                && !Utils.getNameToBool("iscamera360"))) {
             Toast.makeText(getApplicationContext(), R.string.dvr_switch, android.widget.Toast.LENGTH_LONG).show();
             return success;
         }
@@ -7712,6 +7714,23 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return true;
     }
 
+    /** Opens the menu of a long-pressed icon of the app drawer; false when it has none. */
+    boolean openDrawerItemMenu(View icon) {
+        if (mItemMenu == null) {
+            mItemMenu = new ItemMenu(this);
+        }
+        boolean fingerDown = mDragLayer.isFingerDown();
+        if (!mItemMenu.showForDrawer(icon, fingerDown)) {
+            return false;
+        }
+        icon.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        if (fingerDown) {
+            mDragLayer.armMenuDrag(icon);
+        }
+        return true;
+    }
+
     boolean isItemMenuShowing() {
         return mItemMenu != null && mItemMenu.isShowing();
     }
@@ -7737,6 +7756,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** The finger of the menu's long press moved on: the menu goes, the item is dragged as before. */
     void dragFromItemMenu() {
+        if (mItemMenu != null && mItemMenu.isFromDrawer()) {
+            View icon = mItemMenu.anchor();
+            closeItemMenu();
+            if (icon != null && icon.getParent() != null && mState == State.APPS_CUSTOMIZE
+                    && !mDragController.isDragging() && mAppsCustomizeContent != null) {
+                mAppsCustomizeContent.beginDraggingFromMenu(icon);
+            }
+            return;
+        }
         CellLayout.CellInfo info = mItemMenu != null ? mItemMenu.cellInfo() : null;
         closeItemMenu();
         if (info == null || info.cell == null || info.cell.getParent() == null) {

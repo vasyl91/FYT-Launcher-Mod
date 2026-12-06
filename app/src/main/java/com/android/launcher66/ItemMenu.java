@@ -1,8 +1,11 @@
 package com.android.launcher66;
 
 import android.app.Dialog;
+import android.appwidget.AppWidgetHostView;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -16,8 +19,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.AdapterView;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -66,6 +72,10 @@ final class ItemMenu {
     private ItemMenuContent.Scroll mScroll;
     private ItemMenuPanelDrawable mPanel;
     private CellLayout.CellInfo mCellInfo;
+    /** The view the menu points at: the home screen's cell, or an icon of the app drawer. */
+    private View mAnchor;
+    /** Whether the menu is of an icon of the app drawer (no cell, no grid; "Remove" is "Uninstall"). */
+    private boolean mFromDrawer;
     private ItemInfo mItem;
     private ItemMenuRows.Kind mKind;
     private String mPackage;
@@ -92,6 +102,16 @@ final class ItemMenu {
         return mCellInfo;
     }
 
+    /** The view the menu points at (a cell of the home screen or an icon of the drawer); null without a menu. */
+    View anchor() {
+        return mAnchor;
+    }
+
+    /** Whether the menu is of an icon of the app drawer; false without a menu. */
+    boolean isFromDrawer() {
+        return mFromDrawer;
+    }
+
     /** What a long-pressed view is, or null when it has no menu. */
     static ItemMenuRows.Kind kindOf(Object tag) {
         if (tag instanceof FolderInfo) {
@@ -102,6 +122,9 @@ final class ItemMenu {
         }
         if (tag instanceof ShortcutInfo) {
             return ItemMenuRows.Kind.ICON;
+        }
+        if (tag instanceof AppInfo) {
+            return ItemMenuRows.Kind.ICON_DRAWER;
         }
         return null;
     }
@@ -114,6 +137,9 @@ final class ItemMenu {
         }
         if (tag instanceof ShortcutInfo) {
             return BadgeViews.packageOf(((ShortcutInfo) tag).getIntent());
+        }
+        if (tag instanceof AppInfo) {
+            return BadgeViews.packageOf(((AppInfo) tag).intent);
         }
         return null;
     }
@@ -152,16 +178,31 @@ final class ItemMenu {
      * @return false when the item has no menu (the caller drags it as before)
      */
     boolean show(CellLayout.CellInfo cellInfo, boolean fingerDown) {
+        return open(cellInfo.cell, cellInfo, false, fingerDown);
+    }
+
+    /**
+     * Opens the menu of an icon of the app drawer ({@link PagedViewIcon}); its "Remove" is "Uninstall" there, and it has no grid
+     * lines to keep to. Same rules as for {@link #show}.
+     *
+     * @return false when the icon has no menu (the caller drags it as before)
+     */
+    boolean showForDrawer(View icon, boolean fingerDown) {
+        return open(icon, null, true, fingerDown);
+    }
+
+    private boolean open(View cell, CellLayout.CellInfo cellInfo, boolean fromDrawer, boolean fingerDown) {
         close();
-        View cell = cellInfo.cell;
         Object tag = cell != null ? cell.getTag() : null;
         ItemMenuRows.Kind kind = kindOf(tag);
-        if (kind == null || !cell.isAttachedToWindow() || mLauncher.isFinishing()) {
+        if (kind == null || !(tag instanceof ItemInfo) || !cell.isAttachedToWindow() || mLauncher.isFinishing()) {
             return false;
         }
         Context context = mLauncher;
         String pkg = packageOf(tag);
         mCellInfo = cellInfo;
+        mAnchor = cell;
+        mFromDrawer = fromDrawer;
         mItem = (ItemInfo) tag;
         mKind = kind;
         mPackage = pkg;
@@ -171,6 +212,11 @@ final class ItemMenu {
                 && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
         mShiftX = 0;
         mShiftY = 0;
+        if (mFromDrawer && actionsFor().isEmpty() && notificationCount(BadgeModel.get().notifications()) <= 0) {
+            // Nothing the drawer's menu could offer: the icon is dragged as before
+            forget();
+            return false;
+        }
 
         mPanel = new ItemMenuPanelDrawable(ContextCompat.getColor(context, R.color.dark_surface),
                 ContextCompat.getColor(context, R.color.gray_medium), stroke(context), radius(context));
@@ -251,7 +297,7 @@ final class ItemMenu {
      */
     private ItemMenuPlacement layOut() {
         Context context = mLauncher;
-        View cell = mCellInfo.cell;
+        View cell = mAnchor;
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
         Point real = LauncherApplication.getRealScreenSize();
         int screenWidth = real.x > 0 && real.y > 0 ? real.x : dm.widthPixels;
@@ -266,8 +312,7 @@ final class ItemMenu {
 
         float label = ItemMenuContent.labelPx(context);
         float scale = ItemMenuContent.fontScale(context);
-        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(mKind, mPackage, context.getPackageName(),
-                mOffersWidgets);
+        List<ItemMenuRows.Action> actions = actionsFor();
         LinearLayout rows = ItemMenuContent.actions(context, actions,
                 ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, scale), this::onAction);
         mShownNotifications = addNotifications(rows, ItemMenuSize.textPx(label, ItemMenuSize.NOTIFICATION_TEXT, scale));
@@ -283,10 +328,16 @@ final class ItemMenu {
 
         int[] at = new int[2];
         cell.getLocationOnScreen(at);
-        ItemMenuPlacement.Area item = new ItemMenuPlacement.Area(at[0], at[1], at[0] + cell.getWidth(),
-                at[1] + cell.getHeight());
-        ItemMenuPlacement placement = ItemMenuPlacement.place(item, gridLines(cell), safe, width, bodyHeight,
-                firstRow, arrowLength, arrowBase, radius);
+        // The part of the cell the item is shown in: a scaled widget is smaller than its view (same as its resize frame)
+        float shown = shownScale(cell);
+        int shownWidth = (int) (cell.getWidth() * shown);
+        int shownHeight = (int) (cell.getHeight() * shown);
+        ItemMenuPlacement.Area item = new ItemMenuPlacement.Area(at[0], at[1], at[0] + shownWidth, at[1] + shownHeight);
+        // The arrow of a menu below ends at the icon's own bottom edge, not under its label; a widget has no label
+        int anchorBottom = cell instanceof AppWidgetHostView ? item.bottom : iconBottom(cell, at[1]);
+        ItemMenuPlacement placement = ItemMenuPlacement.place(item, anchorBottom,
+                mFromDrawer ? new int[0] : gridLines(cell), safe, width, bodyHeight, firstRow, arrowLength,
+                arrowBase, radius);
         mPanel.setShape(placement.side, new Rect(placement.bodyX, placement.bodyY,
                 placement.bodyX + placement.bodyWidth, placement.bodyY + placement.bodyHeight), placement.arrowAt,
                 arrowLength, arrowBase);
@@ -294,6 +345,65 @@ final class ItemMenu {
                 placement.windowWidth - placement.bodyX - placement.bodyWidth + stroke,
                 placement.windowHeight - placement.bodyY - placement.bodyHeight + stroke);
         return placement;
+    }
+
+    /**
+     * The menu's actions for the item as it is now. In the drawer the first of them, {@link ItemMenuRows.Action#REMOVE},
+     * is "Uninstall" (its label is delete_target_uninstall_label there, see {@link #onAction}).
+     */
+    private List<ItemMenuRows.Action> actionsFor() {
+        return new ArrayList<>(ItemMenuRows.actions(mKind, mPackage, mLauncher.getPackageName(), mOffersWidgets));
+    }
+
+    /**
+     * The bottom edge of the icon / folder preview / widget on the screen, without the label under it. Falls back to
+     * the cell's bottom when the view has no such part.
+     */
+    private static int iconBottom(View cell, int cellTop) {
+        int bottom = cellTop + cell.getHeight();
+        if (cell instanceof TextView) {
+            // A shortcut or a drawer icon: the icon is the drawable above the text, drawn at the top padding
+            TextView text = (TextView) cell;
+            android.graphics.drawable.Drawable icon = text.getCompoundDrawables()[1];
+            if (icon != null) {
+                Rect bounds = icon.getBounds();
+                int height = bounds.height() > 0 ? bounds.height() : icon.getIntrinsicHeight();
+                if (height > 0) {
+                    return Math.min(bottom, cellTop + text.getPaddingTop() + height);
+                }
+            }
+        } else if (cell instanceof ViewGroup) {
+            // A folder: the preview is the child that is not the label
+            ViewGroup group = (ViewGroup) cell;
+            int found = -1;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (!(child instanceof TextView) && child.getVisibility() == View.VISIBLE) {
+                    found = Math.max(found, child.getBottom());
+                }
+            }
+            if (found > 0) {
+                return Math.min(bottom, cellTop + found);
+            }
+        }
+        return bottom;
+    }
+
+    /**
+     * How much smaller than its cell a widget is shown (a widget fitted to its cells is drawn scaled down from the view's
+     * top left corner, as the resize frame does it, AppWidgetResizeFrame#snapToWidget); 1 for everything else.
+     */
+    private static float shownScale(View cell) {
+        if (cell instanceof LauncherAppWidgetHostView) {
+            LauncherAppWidgetHostView host = (LauncherAppWidgetHostView) cell;
+            if (LauncherAppWidgetHostView.isScaled(host)) {
+                float scale = host.getScaleToFit();
+                if (scale > 0f) {
+                    return scale;
+                }
+            }
+        }
+        return 1f;
     }
 
     /** The app's number of notifications when the menu has the section, else 0. */
@@ -333,8 +443,7 @@ final class ItemMenu {
     /** The badges' model changed: the section follows it, and the menu is measured and placed again if it changed. */
     private void onNotificationsChanged() {
         Dialog dialog = mDialog;
-        if (dialog == null || dialog.getWindow() == null || mCellInfo == null
-                || !mCellInfo.cell.isAttachedToWindow()) {
+        if (dialog == null || dialog.getWindow() == null || mAnchor == null || !mAnchor.isAttachedToWindow()) {
             return;
         }
         String before = mShownNotifications;
@@ -473,6 +582,8 @@ final class ItemMenu {
         mScroll = null;
         mPanel = null;
         mCellInfo = null;
+        mAnchor = null;
+        mFromDrawer = false;
         mItem = null;
         mKind = null;
         mPackage = null;
@@ -481,17 +592,38 @@ final class ItemMenu {
     }
 
     private void onAction(ItemMenuRows.Action action) {
-        View cell = mCellInfo != null ? mCellInfo.cell : null;
+        View cell = mAnchor;
         ItemInfo item = mItem;
         String pkg = mPackage;
+        boolean fromDrawer = mFromDrawer;
         close();
         if (cell == null || item == null) {
             return;
         }
+        // A widget's resize frame (added when the finger of the long press was lifted) is put away before the action acts:
+        // it commits the widget's size while the widget is still there, and does not stay over a place that is empty
+        DragLayer dragLayer = mLauncher.getDragLayer();
+        if (dragLayer != null) {
+            dragLayer.clearAllResizeFrames();
+        }
         Log.i(TAG, "Action " + action);
         switch (action) {
             case REMOVE:
-                mLauncher.removeFromItemMenu(cell, item);
+                if (fromDrawer) {
+                    // The drawer's icon is not on a screen: its item is "Uninstall"
+                    if (item instanceof AppInfo) {
+                        AppInfo appInfo = (AppInfo) item;
+                        mLauncher.startApplicationUninstallActivity(appInfo.componentName, appInfo.flags);
+                    }
+                } else {
+                    mLauncher.removeFromItemMenu(cell, item);
+                }
+                break;
+            case UNINSTALL:
+                if (pkg != null) {
+                    AppInfo appInfo = (AppInfo) item;
+                    mLauncher.startApplicationUninstallActivity(appInfo.componentName, appInfo.flags);
+                }
                 break;
             case WIDGETS:
                 if (pkg != null) {

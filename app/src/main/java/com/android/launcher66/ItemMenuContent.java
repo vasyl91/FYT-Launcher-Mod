@@ -184,6 +184,10 @@ final class ItemMenuContent {
                 icon = R.drawable.ic_menu_info;
                 text = R.string.item_menu_app_info;
                 break;
+            case UNINSTALL:
+                icon = R.drawable.ic_menu_uninstall;
+                text = R.string.delete_target_uninstall_label;
+                break;
             default:
                 icon = R.drawable.ic_menu_remove;
                 text = R.string.item_menu_remove;

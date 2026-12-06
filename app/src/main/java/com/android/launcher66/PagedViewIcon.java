@@ -153,11 +153,9 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         super.onAttachedToWindow();
         BadgeViews.register(mBadgeHost);
         ViewParent p = getParent();
-        for (int i = 0; i < 4 && p instanceof ViewGroup; i++) {
-            ViewGroup g = (ViewGroup) p;
-            g.setClipChildren(false);
-            g.setClipToPadding(false);
-            p = g.getParent();
+        if (p instanceof ViewGroup) {
+            ((ViewGroup) p).setClipChildren(false);
+            ((ViewGroup) p).setClipToPadding(false);
         }
     }
 

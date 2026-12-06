@@ -143,12 +143,22 @@ final class ItemMenuPlacement {
      */
     static ItemMenuPlacement place(Area item, int[] gridLines, Area safe, int width, int bodyHeight, int minBody,
             int arrowLength, int arrowBase, int radius) {
+        return place(item, item.bottom, gridLines, safe, width, bodyHeight, minBody, arrowLength, arrowBase, radius);
+    }
+
+    /**
+     * @param anchorBottom the bottom edge of the icon / widget / folder itself (without its label); the arrow of a
+     *                     menu below the item ends here. Clamped to the item's top..bottom.
+     */
+    static ItemMenuPlacement place(Area item, int anchorBottom, int[] gridLines, Area safe, int width,
+            int bodyHeight, int minBody, int arrowLength, int arrowBase, int radius) {
         int[] lines = gridLines == null ? new int[0] : gridLines.clone();
         Arrays.sort(lines);
         int w = Math.max(1, Math.min(width, safe.width()));
         int h = Math.max(1, bodyHeight);
-        ItemMenuPlacement p = placeAt(item, lines, safe, w, h, Math.max(1, Math.min(minBody, h)), arrowLength,
-                arrowBase, radius, false);
+        int below = clamp(anchorBottom, item.top, item.bottom);
+        ItemMenuPlacement p = placeAt(item, below, lines, safe, w, h, Math.max(1, Math.min(minBody, h)),
+                arrowLength, arrowBase, radius, false);
         if (p != null) {
             return p;
         }
@@ -157,11 +167,11 @@ final class ItemMenuPlacement {
         int top = Math.max(item.top, safe.top);
         int bottom = Math.min(item.bottom, safe.bottom);
         int cy = top <= bottom ? (top + bottom) / 2 : clamp((item.top + item.bottom) / 2, safe.top, safe.bottom);
-        return placeAt(new Area(cx, cy, cx, cy), lines, safe, w, h, 1, arrowLength, arrowBase, radius, true);
+        return placeAt(new Area(cx, cy, cx, cy), cy, lines, safe, w, h, 1, arrowLength, arrowBase, radius, true);
     }
 
-    private static ItemMenuPlacement placeAt(Area item, int[] lines, Area safe, int w, int h, int minBody,
-            int arrowLength, int arrowBase, int radius, boolean always) {
+    private static ItemMenuPlacement placeAt(Area item, int below, int[] lines, Area safe, int w, int h,
+            int minBody, int arrowLength, int arrowBase, int radius, boolean always) {
         Side[] order = Side.values();
         int[] room = new int[order.length];
         int[] edge = new int[order.length];
@@ -172,7 +182,7 @@ final class ItemMenuPlacement {
                     room[i] = item.top - arrowLength - safe.top;
                     break;
                 case BELOW:
-                    room[i] = safe.bottom - item.bottom - arrowLength;
+                    room[i] = safe.bottom - below - arrowLength;
                     break;
                 case RIGHT:
                     edge[i] = lineAtOrAfter(lines, item.right);
@@ -184,7 +194,7 @@ final class ItemMenuPlacement {
                     break;
             }
             if (room[i] >= h) {
-                return build(side, item, lines, safe, w, h, edge[i], arrowLength, arrowBase, radius);
+                return build(side, item, below, lines, safe, w, h, edge[i], arrowLength, arrowBase, radius);
             }
         }
         int best = -1;
@@ -200,12 +210,12 @@ final class ItemMenuPlacement {
             // A screen too small for anything: below the point, as tall as it can be
             best = Side.BELOW.ordinal();
         }
-        return build(order[best], item, lines, safe, w, Math.max(1, Math.min(h, room[best])), edge[best], arrowLength,
-                arrowBase, radius);
+        return build(order[best], item, below, lines, safe, w, Math.max(1, Math.min(h, room[best])), edge[best],
+                arrowLength, arrowBase, radius);
     }
 
-    private static ItemMenuPlacement build(Side side, Area item, int[] lines, Area safe, int w, int h, int edge,
-            int arrowLength, int arrowBase, int radius) {
+    private static ItemMenuPlacement build(Side side, Area item, int below, int[] lines, Area safe, int w, int h,
+            int edge, int arrowLength, int arrowBase, int radius) {
         int cx = (item.left + item.right) / 2;
         int cy = (item.top + item.bottom) / 2;
         if (side.onTopOrBottom()) {
@@ -215,7 +225,7 @@ final class ItemMenuPlacement {
                 int top = item.top - arrowLength - h;
                 return new ItemMenuPlacement(side, left, top, w, h + arrowLength, 0, 0, w, h, arrow);
             }
-            return new ItemMenuPlacement(side, left, item.bottom, w, h + arrowLength, 0, arrowLength, w, h, arrow);
+            return new ItemMenuPlacement(side, left, below, w, h + arrowLength, 0, arrowLength, w, h, arrow);
         }
         int top = clamp(cy - h / 2, safe.top, safe.bottom - h);
         int arrow = arrowOn(top, top + h, cy, arrowBase, radius) - top;
