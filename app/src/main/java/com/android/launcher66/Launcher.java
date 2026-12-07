@@ -7582,6 +7582,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void closeFolder() {
+        // A touch that only closed the menu of an icon of the folder does not close the folder as well
+        if (mItemMenu != null && mItemMenu.justClosedFromFolderByTouch()) {
+            return;
+        }
         Folder folder = mWorkspace.getOpenFolder();
         if (folder != null) {
             if (folder.isEditingName()) {
@@ -7592,6 +7596,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void closeFolder(Folder folder) {
+        if (mItemMenu != null && mItemMenu.isFromFolder()) {
+            // The menu of an icon of the folder does not outlive it
+            mItemMenu.close();
+        }
         folder.getInfo().opened = false;
         ViewGroup parent = (ViewGroup) folder.getParent().getParent();
         if (parent != null) {
@@ -7731,6 +7739,29 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return true;
     }
 
+    /**
+     * Opens the menu of a long-pressed icon inside an open folder: the rows of an icon of the home screen. The folder
+     * stays open. False when the icon has none (it is then dragged as before).
+     */
+    boolean openFolderItemMenu(View icon) {
+        if (mItemMenu == null) {
+            mItemMenu = new ItemMenu(this);
+        }
+        if (mDragLayer.menuDragArmedFor(icon)) {
+            return true;
+        }
+        boolean fingerDown = mDragLayer.isFingerDown();
+        if (!mItemMenu.showForFolder(icon, fingerDown)) {
+            return false;
+        }
+        icon.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        if (fingerDown) {
+            mDragLayer.armMenuDrag(icon);
+        }
+        return true;
+    }
+
     boolean isItemMenuShowing() {
         return mItemMenu != null && mItemMenu.isShowing();
     }
@@ -7756,6 +7787,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** The finger of the menu's long press moved on: the menu goes, the item is dragged as before. */
     void dragFromItemMenu() {
+        if (mItemMenu != null && mItemMenu.isFromFolder()) {
+            // An icon of an open folder: it is dragged as a long press alone dragged it before
+            View icon = mItemMenu.anchor();
+            closeItemMenu();
+            Folder folder = icon != null ? Folder.containing(icon) : null;
+            if (folder != null && icon.getParent() != null && !mDragController.isDragging()) {
+                folder.startDragFromMenu(icon);
+            }
+            return;
+        }
         if (mItemMenu != null && mItemMenu.isFromDrawer()) {
             View icon = mItemMenu.anchor();
             closeItemMenu();
@@ -7820,6 +7861,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         NotificationsDialog dialog = new NotificationsDialog(this, packageName);
         if (dialog.show(title)) {
             mNotificationsDialog = dialog;
+            // The open folder stays. Its overlay window (over the other windows) would cover the dialog, so it
+            // gives way while the dialog is shown
+            Folder openFolder = mWorkspace != null ? mWorkspace.getOpenFolder() : null;
+            if (openFolder != null) {
+                final NotificationsDialog shown = dialog;
+                openFolder.yieldOverlayTo(new FolderOverlayWindow.Condition() {
+                    @Override
+                    public boolean holds() {
+                        return mNotificationsDialog == shown && shown.isShowing();
+                    }
+                });
+            }
         }
     }
 
@@ -7860,6 +7913,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** "Remove" of the item menu: the item leaves the home screen as it does when dropped on Remove. */
     void removeFromItemMenu(View cell, ItemInfo item) {
         if (cell.getParent() == null || cell.getTag() != item) {
+            return;
+        }
+        Folder folder = Folder.containing(cell);
+        if (folder != null && item instanceof ShortcutInfo) {
+            // An icon of an open folder: out of the folder, out of the database, as when it is dropped on Remove
+            folder.removeItemFromMenu(cell, (ShortcutInfo) item);
             return;
         }
         removeHomeItem(item);

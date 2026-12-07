@@ -76,6 +76,11 @@ final class ItemMenu {
     private View mAnchor;
     /** Whether the menu is of an icon of the app drawer (no cell, no grid; "Remove" is "Uninstall"). */
     private boolean mFromDrawer;
+    /**
+     * Whether the menu is of an icon inside an open folder: the same rows as for an icon of the home screen, no
+     * cell and no grid. It does not close the folder, and the folder does not close with a touch that closes the menu.
+     */
+    private boolean mFromFolder;
     private ItemInfo mItem;
     private ItemMenuRows.Kind mKind;
     private String mPackage;
@@ -88,6 +93,9 @@ final class ItemMenu {
     private int mShiftX;
     private int mShiftY;
     private long mOutsideDownTime = Long.MIN_VALUE;
+    /** When a touch outside closed a menu of an icon of a folder (uptime), see {@link #justClosedFromFolderByTouch}. */
+    private long mOutsideFromFolderAt;   // 0: never
+    private static final long FOLDER_KEEP_AFTER_OUTSIDE_MS = 300;
 
     ItemMenu(Launcher launcher) {
         mLauncher = launcher;
@@ -110,6 +118,20 @@ final class ItemMenu {
     /** Whether the menu is of an icon of the app drawer; false without a menu. */
     boolean isFromDrawer() {
         return mFromDrawer;
+    }
+
+    /** Whether the menu is of an icon inside an open folder; false without a menu. */
+    boolean isFromFolder() {
+        return mFromFolder;
+    }
+
+    /**
+     * Whether a touch outside closed the menu of an icon of a folder an instant ago. That touch must not close the
+     * folder too, whatever the order in which the windows get it ({@link Launcher#closeFolder()} asks).
+     */
+    boolean justClosedFromFolderByTouch() {
+        long at = mOutsideFromFolderAt;
+        return at != 0 && android.os.SystemClock.uptimeMillis() - at < FOLDER_KEEP_AFTER_OUTSIDE_MS;
     }
 
     /** What a long-pressed view is, or null when it has no menu. */
@@ -178,7 +200,7 @@ final class ItemMenu {
      * @return false when the item has no menu (the caller drags it as before)
      */
     boolean show(CellLayout.CellInfo cellInfo, boolean fingerDown) {
-        return open(cellInfo.cell, cellInfo, false, fingerDown);
+        return open(cellInfo.cell, cellInfo, false, false, fingerDown);
     }
 
     /**
@@ -188,10 +210,21 @@ final class ItemMenu {
      * @return false when the icon has no menu (the caller drags it as before)
      */
     boolean showForDrawer(View icon, boolean fingerDown) {
-        return open(icon, null, true, fingerDown);
+        return open(icon, null, true, false, fingerDown);
     }
 
-    private boolean open(View cell, CellLayout.CellInfo cellInfo, boolean fromDrawer, boolean fingerDown) {
+    /**
+     * Opens the menu of an icon inside an open folder: the rows of an icon of the home screen ("Remove" takes the icon
+     * out of the folder and uninstalls nothing). The folder stays open. Same rules as for {@link #show}.
+     *
+     * @return false when the icon has no menu (the caller drags it as before)
+     */
+    boolean showForFolder(View icon, boolean fingerDown) {
+        return open(icon, null, false, true, fingerDown);
+    }
+
+    private boolean open(View cell, CellLayout.CellInfo cellInfo, boolean fromDrawer, boolean fromFolder,
+            boolean fingerDown) {
         close();
         Object tag = cell != null ? cell.getTag() : null;
         ItemMenuRows.Kind kind = kindOf(tag);
@@ -203,6 +236,7 @@ final class ItemMenu {
         mCellInfo = cellInfo;
         mAnchor = cell;
         mFromDrawer = fromDrawer;
+        mFromFolder = fromFolder;
         mItem = (ItemInfo) tag;
         mKind = kind;
         mPackage = pkg;
@@ -245,6 +279,16 @@ final class ItemMenu {
             forget();
             return false;
         }
+        if (fromFolder) {
+            // The open folder is shown over the other windows (FolderOverlayWindow, a system overlay): the menu of
+            // its icon must lie over that, and an application window would be under it
+            Folder folder = Folder.containing(cell);
+            if (folder != null && folder.isOverlayShown()) {
+                window.setType(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE);
+            }
+        }
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.setElevation(0f);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
@@ -267,6 +311,14 @@ final class ItemMenu {
         window.setAttributes(params);
 
         mDialog = dialog;
+        // Not seen until the system has put the window where it was asked (correctPlace) : it then grows out of the
+        // item, instead of showing up and jumping
+        mRoot.setAlpha(0f);
+        final int[] itemAt = new int[2];
+        cell.getLocationOnScreen(itemAt);
+        final float shownScale = shownScale(cell);
+        final float itemX = itemAt[0] + cell.getWidth() * shownScale / 2f;
+        final float itemY = itemAt[1] + (iconBottom(cell, itemAt[1]) - itemAt[1]) / 2f;
         try {
             dialog.show();
         } catch (RuntimeException e) {
@@ -279,8 +331,30 @@ final class ItemMenu {
         Log.i(TAG, "Menu of a " + kind + " " + placement.side + " at " + placement.windowX + "," + placement.windowY
                 + " " + placement.windowWidth + "x" + placement.windowHeight);
         View root = mRoot;
-        root.post(() -> correctPlace(dialog, root, params.x, params.y));
+        root.post(() -> {
+            correctPlace(dialog, root, params.x, params.y);
+            revealMenu(dialog, root, itemX, itemY);
+        });
         return true;
+    }
+
+    private static final long REVEAL_MS = 170;
+    private static final float REVEAL_FROM_SCALE = 0.85f;
+
+    /** The menu grows and fades in from the item it points at. */
+    private void revealMenu(Dialog dialog, View root, float itemX, float itemY) {
+        if (dialog != mDialog || !root.isAttachedToWindow()) {
+            root.setAlpha(1f);
+            return;
+        }
+        int[] at = new int[2];
+        root.getLocationOnScreen(at);
+        root.setPivotX(Math.max(0f, Math.min(root.getWidth(), itemX - at[0])));
+        root.setPivotY(Math.max(0f, Math.min(root.getHeight(), itemY - at[1])));
+        root.setScaleX(REVEAL_FROM_SCALE);
+        root.setScaleY(REVEAL_FROM_SCALE);
+        root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(REVEAL_MS)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();
     }
 
     private static int stroke(Context context) {
@@ -336,7 +410,7 @@ final class ItemMenu {
         // The arrow of a menu below ends at the icon's own bottom edge, not under its label; a widget has no label
         int anchorBottom = cell instanceof AppWidgetHostView ? item.bottom : iconBottom(cell, at[1]);
         ItemMenuPlacement placement = ItemMenuPlacement.place(item, anchorBottom,
-                mFromDrawer ? new int[0] : gridLines(cell), safe, width, bodyHeight, firstRow, arrowLength,
+                mFromDrawer || mFromFolder ? new int[0] : gridLines(cell), safe, width, bodyHeight, firstRow, arrowLength,
                 arrowBase, radius);
         mPanel.setShape(placement.side, new Rect(placement.bodyX, placement.bodyY,
                 placement.bodyX + placement.bodyWidth, placement.bodyY + placement.bodyHeight), placement.arrowAt,
@@ -547,6 +621,9 @@ final class ItemMenu {
 
     private void onOutsideTouch(MotionEvent event) {
         mOutsideDownTime = event.getDownTime();
+        if (mFromFolder) {
+            mOutsideFromFolderAt = android.os.SystemClock.uptimeMillis();
+        }
         close();
     }
 
@@ -584,6 +661,7 @@ final class ItemMenu {
         mCellInfo = null;
         mAnchor = null;
         mFromDrawer = false;
+        mFromFolder = false;
         mItem = null;
         mKind = null;
         mPackage = null;
@@ -591,13 +669,22 @@ final class ItemMenu {
         mShownNotifications = null;
     }
 
+    /** The menu of an icon of an open folder closes the folder too, at once, whatever row was tapped. */
+    private void closeFolderAfterTap(Folder folder) {
+        if (folder != null && folder.getParent() != null && folder.getInfo() != null && folder.getInfo().opened) {
+            mLauncher.closeFolder(folder);
+        }
+    }
+
     private void onAction(ItemMenuRows.Action action) {
         View cell = mAnchor;
         ItemInfo item = mItem;
         String pkg = mPackage;
         boolean fromDrawer = mFromDrawer;
+        Folder folder = mFromFolder && cell != null ? Folder.containing(cell) : null;
         close();
         if (cell == null || item == null) {
+            closeFolderAfterTap(folder);
             return;
         }
         // A widget's resize frame (added when the finger of the long press was lifted) is put away before the action acts:
@@ -638,6 +725,7 @@ final class ItemMenu {
             default:
                 break;
         }
+        closeFolderAfterTap(folder);
     }
 
     /** A tap on a notification of the menu: the menu goes, and the dialog with all of the app's notifications comes. */
@@ -647,7 +735,9 @@ final class ItemMenu {
             pkg = mPackage;
         }
         CharSequence title = mKind == ItemMenuRows.Kind.FOLDER ? null : (mItem != null ? mItem.title : null);
+        Folder folder = mFromFolder && mAnchor != null ? Folder.containing(mAnchor) : null;
         close();
+        closeFolderAfterTap(folder);
         if (pkg != null) {
             mLauncher.showNotificationsOf(pkg, title);
         }

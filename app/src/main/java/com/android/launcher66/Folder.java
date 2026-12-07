@@ -29,6 +29,10 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.inputmethod.EditorInfo;
@@ -111,6 +115,48 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     private boolean mIsEditingName = false;
     private InputMethodManager mInputMethodManager;
 
+    /** The window that shows the open folder over every other window. */
+    private FolderOverlayWindow mOverlayWindow;
+
+    /**
+     * Room at the top of the scroll view, over the first row of icons, for what an icon draws above its own
+     * bounds (the notification badge) and for its first pixels, so that the scroll view does not cut them. The
+     * folder's own top padding is made smaller by as much, so that the gap from the folder's edge to the first row
+     * is the side padding (see applyTopSpacing).
+     */
+    private int mTopRoom;
+    private static final int TOP_ROOM_MIN_DP = 6;
+
+    // ---- Keyboard: the window stays where it is, only the folder moves out of the keyboard's way ----
+    private static final int NO_SAVED_MODE = Integer.MIN_VALUE;
+    private static final int KEYBOARD_POLL_MS = 100;
+    private static final int KEYBOARD_ASSUME_AFTER_MS = 400;
+    private static final float KEYBOARD_FALLBACK_SHARE = 0.45f;
+    private static final float MAX_HEIGHT_SHARE = 0.75f;
+    private static final int KEYBOARD_MARGIN_DP = 8;
+    /** The keyboard's height the folder was last fitted to (0: none). */
+    private int mKeyboardHeight;
+    private int mSavedSoftInputMode = NO_SAVED_MODE;
+    private boolean mImeReported;
+    private long mEditingStartedAt;
+    private float mAppliedLift;
+    private final Handler mKeyboardHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mKeyboardPoll = new Runnable() {
+        @Override
+        public void run() {
+            updateKeyboardLift();
+            if (mIsEditingName) {
+                mKeyboardHandler.postDelayed(this, KEYBOARD_POLL_MS);
+            }
+        }
+    };
+    private final Runnable mRestoreSoftInputMode = new Runnable() {
+        @Override
+        public void run() {
+            restoreWindowSoftInputMode();
+        }
+    };
+
     private static String sDefaultFolderName;
     private static String sHintText;
 
@@ -182,6 +228,15 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mContent.setGridSize(0, 0);
         mContent.getShortcutsAndWidgets().setMotionEventSplittingEnabled(false);
         mContent.setInvertIfRtl(true);
+        // What an icon draws over its own top (the badge) is not cut by its parents; the scroll view
+        // (as the folder clips it) still cuts it at the folder's edge and at the name.
+        // Many icons are scrolled by a swipe up and down, without a scroll bar
+        mScrollView.setVerticalScrollBarEnabled(false);
+        mScrollView.setHorizontalScrollBarEnabled(false);
+        mScrollView.setClipChildren(false);
+        mScrollView.setClipToPadding(false);
+        mContent.setClipChildren(false);
+        mContent.getShortcutsAndWidgets().setClipChildren(false);
         mFolderName = (FolderEditText) findViewById(R.id.folder_name);
         mFolderName.setFolder(this);
         mFolderName.setOnFocusChangeListener(this);
@@ -198,6 +253,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mFolderName.setSelectAllOnFocus(true);
         mFolderName.setInputType(mFolderName.getInputType() |
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        // In landscape the keyboard may take over the whole screen (extract UI), hiding the app behind it.
+        mFolderName.setImeOptions(mFolderName.getImeOptions()
+                | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         mAutoScrollHelper = new FolderAutoScrollHelper(mScrollView);
         applyOwnBackground();
     }
@@ -259,6 +317,41 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         }
         // The container gives its icons this size when it measures them (ShortcutAndWidgetContainer.measureChild)
         items.setFitIconPx(look.iconPx);
+        applyTopSpacing(look);
+    }
+
+    /** What the badge of an icon draws over the icon's top, 0 where the badges are at the bottom. */
+    private int badgeOverhangTop(FolderItemLook look) {
+        BadgeStyle style = BadgeModel.get().style(getContext());
+        boolean top = style.position == BadgeGeometry.Position.TOP_LEFT
+                || style.position == BadgeGeometry.Position.TOP_RIGHT;
+        if (!top) {
+            return 0;
+        }
+        float iconPx = look.iconPx > 0 ? look.iconPx : Utilities.sIconTextureWidth;
+        return (int) Math.ceil(BadgeGeometry.maxOutside(iconPx, style.outsideShare));
+    }
+
+    /**
+     * The gap above the first row of icons is the one at the sides: the folder's left padding. It is made of
+     * the room in the scroll view over the first row (mTopRoom: the badge and the icon's first pixels are
+     * drawn there, not cut) and of the folder's top padding, which is what is left of it. The folder's background
+     * gives the padding when it is set, so this comes after it.
+     */
+    private void applyTopSpacing(FolderItemLook look) {
+        if (mScrollView == null) {
+            return;
+        }
+        int min = Math.round(getResources().getDisplayMetrics().density * TOP_ROOM_MIN_DP);
+        mTopRoom = Math.max(min, badgeOverhangTop(look));
+        if (mScrollView.getPaddingTop() != mTopRoom) {
+            mScrollView.setPadding(mScrollView.getPaddingLeft(), mTopRoom,
+                    mScrollView.getPaddingRight(), mScrollView.getPaddingBottom());
+        }
+        int top = Math.max(0, getPaddingLeft() - mTopRoom);
+        if (getPaddingTop() != top) {
+            setPadding(getPaddingLeft(), top, getPaddingRight(), getPaddingBottom());
+        }
     }
 
     private static void applyItemLook(BubbleTextView item, FolderItemLook look) {
@@ -330,21 +423,122 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
                 return false;
             }
 
-            mLauncher.getWorkspace().onDragStartedWithItem(v);
-            mLauncher.getWorkspace().beginDragShared(v, this, 1.0f);
-            mIconDrawable = ((TextView) v).getCompoundDrawables()[1];
-
-            mCurrentDragInfo = item;
-            mEmptyCell[0] = item.cellX;
-            mEmptyCell[1] = item.cellY;
-            mCurrentDragView = v;
-
-            mContent.removeView(mCurrentDragView);
-            mInfo.remove(mCurrentDragInfo);
-            mDragInProgress = true;
-            mItemAddedBackToSelfViaIcon = false;
+            // As on the home screen: the long press opens the menu of the icon, the folder stays open, and the
+            // drag starts when the finger moves on (Launcher.dragFromItemMenu -> startDragFromMenu)
+            if (mIsEditingName) {
+                // The keyboard goes away with a long press, as with every gesture but a swipe up or down. The folder
+                // gets back its height and its place first, the menu then points at the icon where it is.
+                dismissEditingName();
+                final View icon = v;
+                final ShortcutInfo info = item;
+                mKeyboardHandler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (icon.getParent() == null || mInfo == null || !mInfo.opened
+                                || !(getParent() instanceof DragLayer)) {
+                            return;
+                        }
+                        if (!mLauncher.openFolderItemMenu(icon) && mLauncher.getDragLayer().isFingerDown()) {
+                            beginDragOf(icon, info);
+                        }
+                    }
+                }, KEYBOARD_SETTLE_MS);
+                return true;
+            }
+            if (mLauncher.openFolderItemMenu(v)) {
+                return true;
+            }
+            beginDragOf(v, item);
         }
         return true;
+    }
+
+    private static final int KEYBOARD_SETTLE_MS = 250;
+    private float mGestureDownX;
+    private float mGestureDownY;
+    /** A touch of the open folder, while the name is edited, that has not yet turned out to be a swipe up or down. */
+    private boolean mGestureUndecided;
+
+    /**
+     * While the name is edited only a swipe up or down (scrolling the icons) leaves the keyboard on the screen: a tap,
+     * a swipe sideways and a long press put it away. The DragLayer does not do it (getEditTextRegion is the whole
+     * folder then, so that it does not end the editing as the finger goes down), the folder does.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            float x = ev.getX();
+            float y = ev.getY();
+            boolean onName = mFolderName != null && x >= mFolderName.getLeft() && x < mFolderName.getRight()
+                    && y >= mFolderName.getTop() && y < mFolderName.getBottom();
+            mGestureUndecided = mIsEditingName && !onName;
+            mGestureDownX = x;
+            mGestureDownY = y;
+        } else if (action == MotionEvent.ACTION_MOVE && mGestureUndecided && mIsEditingName) {
+            float dx = ev.getX() - mGestureDownX;
+            float dy = ev.getY() - mGestureDownY;
+            float slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+            if (dx * dx + dy * dy > slop * slop) {
+                mGestureUndecided = false;
+                if (Math.abs(dy) <= Math.abs(dx)) {
+                    dismissEditingName();   // not a swipe up or down
+                }
+            }
+        }
+        boolean handled = super.dispatchTouchEvent(ev);
+        if (action == MotionEvent.ACTION_UP) {
+            if (mGestureUndecided && mIsEditingName) {
+                dismissEditingName();   // a tap
+            }
+            mGestureUndecided = false;
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            mGestureUndecided = false;
+        }
+        return handled;
+    }
+
+    /** The finger of the menu's long press moved on: the icon is dragged out of its place, as a long press alone did before. */
+    void startDragFromMenu(View v) {
+        if (v.getParent() == null || !(v.getTag() instanceof ShortcutInfo) || mDragInProgress) {
+            return;
+        }
+        beginDragOf(v, (ShortcutInfo) v.getTag());
+    }
+
+    private void beginDragOf(View v, ShortcutInfo item) {
+        mLauncher.getWorkspace().onDragStartedWithItem(v);
+        mLauncher.getWorkspace().beginDragShared(v, this, 1.0f);
+        mIconDrawable = ((TextView) v).getCompoundDrawables()[1];
+
+        mCurrentDragInfo = item;
+        mEmptyCell[0] = item.cellX;
+        mEmptyCell[1] = item.cellY;
+        mCurrentDragView = v;
+
+        mContent.removeView(mCurrentDragView);
+        mInfo.remove(mCurrentDragInfo);
+        mDragInProgress = true;
+        mItemAddedBackToSelfViaIcon = false;
+    }
+
+    /** "Remove" of the menu of an icon of this folder: out of the folder and the database; nothing is uninstalled. */
+    void removeItemFromMenu(View v, ShortcutInfo item) {
+        if (v.getParent() == null || v.getTag() != item || mInfo == null || mDragInProgress) {
+            return;
+        }
+        LauncherModel.deleteItemFromDatabase(mLauncher, item);
+        mInfo.remove(item);   // onRemove: the icon goes, the folder is arranged again (and goes with its last icon)
+    }
+
+    /** The open folder an icon is in, or null. */
+    static Folder containing(View v) {
+        for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof Folder) {
+                return (Folder) p;
+            }
+        }
+        return null;
     }
 
     public boolean isEditingName() {
@@ -357,6 +551,13 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         // The pinned PiP does take it, from the whole launcher window: there PinnedPipFocus's
         // window has the input method for this field, and this call goes through it.
         mIsEditingName = true;
+        // The activity window must not be resized or panned by the keyboard (that is what pushed the
+        // elements of the app up): the keyboard comes over it, the folder gets out of its way (updateKeyboardLift).
+        freezeWindowForKeyboard();
+        mImeReported = false;
+        mEditingStartedAt = SystemClock.uptimeMillis();
+        mKeyboardHandler.removeCallbacks(mKeyboardPoll);
+        mKeyboardHandler.post(mKeyboardPoll);
         mFolderName.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -391,7 +592,12 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         requestFocus();
 
         Selection.setSelection((Spannable) mFolderName.getText(), 0, 0);
-        mIsEditingName = false;  
+        mIsEditingName = false;
+        // The keyboard goes away: the folder comes back, and the window gets its mode back once the keyboard is gone
+        mKeyboardHandler.removeCallbacks(mKeyboardPoll);
+        updateKeyboardLift();
+        mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
+        mKeyboardHandler.postDelayed(mRestoreSoftInputMode, 350);
 
         Helpers helpers = new Helpers();
         new Handler(Looper.getMainLooper()).postDelayed(()-> {
@@ -421,8 +627,14 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         return false;
     }
 
+    /**
+     * The region the DragLayer treats as the name field: a touch outside it ends the editing of the name and puts the
+     * keyboard away. While the name is edited it is the whole folder, so that a swipe over the icons (scrolling a
+     * folder that is longer than it is high) or a tap on them leaves the keyboard on the screen; a touch outside the
+     * folder still ends the editing.
+     */
     public View getEditTextRegion() {
-        return mFolderName;
+        return mIsEditingName ? this : mFolderName;
     }
 
     public Drawable getDragDrawable() {
@@ -567,6 +779,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
 
         if (!(getParent() instanceof DragLayer)) return;
         centerAboutIcon();
+        showOverlay();
         PropertyValuesHolder alpha = PropertyValuesHolder.ofFloat("alpha", 1);
         PropertyValuesHolder scaleX = PropertyValuesHolder.ofFloat("scaleX", 1.0f);
         PropertyValuesHolder scaleY = PropertyValuesHolder.ofFloat("scaleY", 1.0f);
@@ -768,7 +981,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         final int scrollOffset = mScrollView.getScrollY();
         final float[] r = getDragViewVisualCenter(d.x, d.y, d.xOffset, d.yOffset, dragView, null);
         r[0] -= getPaddingLeft();
-        r[1] -= getPaddingTop();
+        r[1] -= getPaddingTop() + mTopRoom;
 
         final long downTime = SystemClock.uptimeMillis();
         final MotionEvent translatedEv = MotionEvent.obtain(
@@ -1142,6 +1355,167 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         lp.y = top;
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Overlay
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * The open folder is also shown in a window of its own over every other window (FolderOverlayWindow). The
+     * folder itself stays where it is, in the DragLayer, and works as before; without the permission to draw over
+     * other apps nothing is added.
+     */
+    private void showOverlay() {
+        if (mOverlayWindow == null) {
+            mOverlayWindow = new FolderOverlayWindow(mLauncher, this);
+        }
+        if (getParent() instanceof DragLayer) {
+            mOverlayWindow.show((DragLayer) getParent());
+        }
+    }
+
+    private void hideOverlay() {
+        mKeyboardHandler.removeCallbacks(mOverlayYield);
+        if (mOverlayWindow != null) {
+            mOverlayWindow.hide();
+        }
+    }
+
+    /** Whether the overlay window of the folder is there (over the other windows). */
+    boolean isOverlayShown() {
+        return mOverlayWindow != null && mOverlayWindow.isShowing();
+    }
+
+    /**
+     * A window of the launcher's own (the dialog of an app's notifications) is shown over the folder: the overlay
+     * window, which lies over all of them, gives way until it is gone. The folder itself stays open.
+     */
+    void yieldOverlayTo(FolderOverlayWindow.Condition stillShown) {
+        if (!isOverlayShown()) {
+            return;
+        }
+        mYieldTo = stillShown;
+        mOverlayWindow.suspend();
+        mKeyboardHandler.removeCallbacks(mOverlayYield);
+        mKeyboardHandler.postDelayed(mOverlayYield, 150);
+    }
+
+    private FolderOverlayWindow.Condition mYieldTo;
+    private final Runnable mOverlayYield = new Runnable() {
+        @Override
+        public void run() {
+            if (mYieldTo != null && mYieldTo.holds()) {
+                mKeyboardHandler.postDelayed(this, 150);
+                return;
+            }
+            mYieldTo = null;
+            if (mInfo != null && mInfo.opened && getParent() instanceof DragLayer && mOverlayWindow != null) {
+                mOverlayWindow.resume();
+            }
+        }
+    };
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        // The folder can be taken from the DragLayer by someone else (the launcher being recreated, say)
+        mKeyboardHandler.removeCallbacks(mKeyboardPoll);
+        mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
+        restoreWindowSoftInputMode();
+        hideOverlay();
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Keyboard
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * While the name is edited the launcher's window does not react to the keyboard at all (ADJUST_NOTHING),
+     * neither resized nor panned, so that nothing of the app is pushed up. The previous mode comes back after.
+     */
+    private void freezeWindowForKeyboard() {
+        mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
+        Window window = mLauncher == null ? null : mLauncher.getWindow();
+        if (window == null) return;
+        if (mSavedSoftInputMode == NO_SAVED_MODE) {
+            mSavedSoftInputMode = window.getAttributes().softInputMode;
+        }
+        window.setSoftInputMode((mSavedSoftInputMode & ~WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+    }
+
+    private void restoreWindowSoftInputMode() {
+        if (mSavedSoftInputMode == NO_SAVED_MODE) return;
+        Window window = mLauncher == null ? null : mLauncher.getWindow();
+        if (window != null) {
+            window.setSoftInputMode(mSavedSoftInputMode);
+        }
+        mSavedSoftInputMode = NO_SAVED_MODE;
+    }
+
+    /**
+     * The height of the keyboard over the bottom of the window. From the window insets where the system
+     * reports it (Android 11+). Where it does not (older, or no report), once the keyboard has been
+     * asked for a moment ago, an usual share of the window's height.
+     */
+    private int currentKeyboardHeight(int windowHeight) {
+        if (!mIsEditingName) return 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsets insets = getRootWindowInsets();
+            if (insets != null) {
+                int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                if (ime > 0) {
+                    mImeReported = true;
+                    return ime;
+                }
+                if (mImeReported) return 0;   // it was shown and is gone
+            }
+        }
+        if (SystemClock.uptimeMillis() - mEditingStartedAt < KEYBOARD_ASSUME_AFTER_MS) return 0;
+        return (int) (windowHeight * KEYBOARD_FALLBACK_SHARE);
+    }
+
+    /** The folder is measured and placed again for the height it can have now. */
+    private void refitToKeyboard() {
+        if (!(getParent() instanceof DragLayer) || mLauncher.getWorkspace() == null) {
+            return;
+        }
+        centerAboutIcon();
+        requestLayout();
+    }
+
+    /** Moves the folder up, no more than it has to, so that its name stays over the keyboard; back down without it. */
+    private void updateKeyboardLift() {
+        View root = getRootView();
+        float lift = 0f;
+        if (root != null && root.getHeight() > 0 && getHeight() > 0) {
+            int keyboard = currentKeyboardHeight(root.getHeight());
+            if (keyboard != mKeyboardHeight) {
+                // A keyboard came, changed or went: the folder gets the height that fits over it (maxFolderHeight)
+                // and is lifted by what it is still under it, at the next look
+                mKeyboardHeight = keyboard;
+                refitToKeyboard();
+                if (keyboard > 0) {
+                    return;
+                }
+            }
+            if (keyboard > 0) {
+                int[] rootPos = new int[2];
+                int[] pos = new int[2];
+                root.getLocationOnScreen(rootPos);
+                getLocationOnScreen(pos);
+                float top = pos[1] - getTranslationY();               // where the folder is without the lift
+                float bottom = top + getHeight() * getScaleY();
+                float margin = keyboardMargin();
+                float limit = rootPos[1] + root.getHeight() - keyboard - margin;
+                // up as far as it is under the keyboard, but never out of the top of the window
+                lift = Math.max(0f, Math.min(bottom - limit, top - rootPos[1] - margin));
+            }
+        }
+        if (Math.abs(lift - mAppliedLift) < 1f) return;
+        mAppliedLift = lift;
+        animate().translationY(-lift).setDuration(150).start();
+    }
+
     float getPivotXForIconAnimation() {
         return mFolderIconPivotX;
     }
@@ -1162,22 +1536,51 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     private int getContentAreaHeight() {
-        LauncherAppState app = LauncherAppState.getInstance();
-        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
-        Rect workspacePadding = grid.getWorkspacePadding(grid.isLandscape ?
-                CellLayout.LANDSCAPE : CellLayout.PORTRAIT);
-        int maxContentAreaHeight = grid.availableHeightPx -
-                4 * grid.edgeMarginPx -
-                workspacePadding.top - workspacePadding.bottom -
-                getPaddingTop() - getPaddingBottom() -
-                mFolderNameHeight;
-        return Math.min(maxContentAreaHeight,
-                mContent.getDesiredHeight());
+        int maxContentAreaHeight = maxFolderHeight()
+                - getPaddingTop() - getPaddingBottom()
+                - mTopRoom
+                - mFolderNameHeight;
+        // At least a row of icons, however small the room: the name stays under it, whatever the height
+        int oneRow = mOwnCell != null ? mOwnCell[1] : 0;
+        return Math.max(0, Math.min(Math.max(maxContentAreaHeight, oneRow), mContent.getDesiredHeight()));
+    }
+
+    /**
+     * The highest the folder can be, with its name field and its paddings: {@link #MAX_HEIGHT_SHARE} of the
+     * screen's height, and with the keyboard up what is left over it, less a margin over the folder and under it.
+     * Icons that do not fit in what is left under the name field are scrolled with a swipe up or down.
+     */
+    private int maxFolderHeight() {
+        int screen = screenHeight();
+        int max = Math.round(screen * MAX_HEIGHT_SHARE);
+        if (mKeyboardHeight > 0) {
+            max = Math.min(max, screen - mKeyboardHeight - 2 * keyboardMargin());
+        }
+        return max;
+    }
+
+    /** The height of the window the folder is shown in. */
+    private int screenHeight() {
+        if (isAttachedToWindow()) {
+            View root = getRootView();
+            if (root != null && root.getHeight() > 0) {
+                return root.getHeight();
+            }
+        }
+        DragLayer dragLayer = mLauncher.getDragLayer();
+        if (dragLayer != null && dragLayer.getHeight() > 0) {
+            return dragLayer.getHeight();
+        }
+        return LauncherAppState.getInstance().getDynamicGrid().getDeviceProfile().availableHeightPx;
+    }
+
+    private int keyboardMargin() {
+        return Math.round(getResources().getDisplayMetrics().density * KEYBOARD_MARGIN_DP);
     }
 
     private int getFolderHeight() {
         int height = getPaddingTop() + getPaddingBottom()
-                + getContentAreaHeight() + mFolderNameHeight;
+                + getContentAreaHeight() + mTopRoom + mFolderNameHeight;
         return height;
     }
 
@@ -1188,10 +1591,13 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
                 MeasureSpec.EXACTLY);
         int contentAreaHeightSpec = MeasureSpec.makeMeasureSpec(getContentAreaHeight(),
                 MeasureSpec.EXACTLY);
+        // the scroll view is taller by the room over the first row, which is its padding
+        int scrollHeightSpec = MeasureSpec.makeMeasureSpec(getContentAreaHeight() + mTopRoom,
+                MeasureSpec.EXACTLY);
         mContent.setFixedSize(mContent.getDesiredWidth(), mContent.getDesiredHeight());
-        mScrollView.measure(contentAreaWidthSpec, contentAreaHeightSpec);
+        mScrollView.measure(contentAreaWidthSpec, scrollHeightSpec);
         if (getItemCount() != 0){
-            mScrollView.measure(contentAreaWidthSpec, contentAreaHeightSpec);
+            mScrollView.measure(contentAreaWidthSpec, scrollHeightSpec);
         }
         mFolderName.measure(contentAreaWidthSpec,
                 MeasureSpec.makeMeasureSpec(mFolderNameHeight, MeasureSpec.EXACTLY));
@@ -1234,6 +1640,13 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
 
     private void onCloseComplete() {
         DragLayer parent = (DragLayer) getParent();
+        hideOverlay();
+        mKeyboardHandler.removeCallbacks(mKeyboardPoll);
+        mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
+        restoreWindowSoftInputMode();
+        mAppliedLift = 0f;
+        mKeyboardHeight = 0;
+        setTranslationY(0f);
         if (parent != null) {
             parent.removeView(this);
         }
