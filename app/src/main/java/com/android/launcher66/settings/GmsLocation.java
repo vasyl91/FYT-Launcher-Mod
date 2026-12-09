@@ -43,20 +43,34 @@ final class GmsLocation {
                 .setMinUpdateIntervalMillis(minTimeMs)
                 .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
                 .build();
-        final LocationCallback callback = new LocationCallback() {
-            @Override
-            public void onLocationResult(@NonNull LocationResult result) {
-                for (Location location : result.getLocations()) {
-                    receiver.onLocation(location);
-                }
-            }
-        };
+        final LocationRelay relay = new LocationRelay(receiver);
+        final RelayCallback callback = new RelayCallback(relay);
         try {
             client.requestLocationUpdates(request, callback, looper);
         } catch (RuntimeException e) {
             Log.w(TAG, "requestLocationUpdates failed: " + e);
             return null;
         }
-        return () -> client.removeLocationUpdates(callback);
+        return () -> {
+            // First: Play services may hold the callback after the removal, as the platform does (LocationRelay)
+            relay.detach();
+            client.removeLocationUpdates(callback);
+        };
+    }
+
+    /** Static, and it reaches the receiver only through the relay (LocationRelay). */
+    private static final class RelayCallback extends LocationCallback {
+        private final LocationRelay relay;
+
+        RelayCallback(LocationRelay relay) {
+            this.relay = relay;
+        }
+
+        @Override
+        public void onLocationResult(@NonNull LocationResult result) {
+            for (Location location : result.getLocations()) {
+                relay.onLocation(location);
+            }
+        }
     }
 }

@@ -91,27 +91,12 @@ public final class DeviceLocation {
         switch (LocationChoice.forUpdates(hasGps, playServicesInstalled(app))) {
             case PLATFORM:
                 try {
-                    final LocationListener listener = new LocationListener() {
-                        @Override
-                        public void onLocationChanged(Location location) {
-                            receiver.onLocation(location);
-                        }
-
-                        // abstract before Android 11
-                        @Override
-                        public void onStatusChanged(String provider, int status, Bundle extras) {
-                        }
-
-                        @Override
-                        public void onProviderEnabled(String provider) {
-                        }
-
-                        @Override
-                        public void onProviderDisabled(String provider) {
-                        }
-                    };
+                    final LocationRelay relay = new LocationRelay(receiver);
+                    final PlatformListener listener = new PlatformListener(relay);
                     manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, minTimeMs, 0f, listener, looper);
                     return () -> {
+                        // First: the system may hold the listener long after the removal (LocationRelay)
+                        relay.detach();
                         try {
                             manager.removeUpdates(listener);
                         } catch (RuntimeException e) {
@@ -131,6 +116,37 @@ public final class DeviceLocation {
             default:
                 Log.i(TAG, "No GPS provider and no Google Play services");
                 return null;
+        }
+    }
+
+    /**
+     * The platform's listener. Static, and it reaches the receiver only through the relay, which the request's removal
+     * empties: an anonymous class kept the receiver (and with it CanbusService) for as long as the system held the
+     * listener (LocationRelay).
+     */
+    private static final class PlatformListener implements LocationListener {
+        private final LocationRelay relay;
+
+        PlatformListener(LocationRelay relay) {
+            this.relay = relay;
+        }
+
+        @Override
+        public void onLocationChanged(Location location) {
+            relay.onLocation(location);
+        }
+
+        // abstract before Android 11
+        @Override
+        public void onStatusChanged(String provider, int status, Bundle extras) {
+        }
+
+        @Override
+        public void onProviderEnabled(String provider) {
+        }
+
+        @Override
+        public void onProviderDisabled(String provider) {
         }
     }
 

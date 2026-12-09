@@ -87,6 +87,12 @@ public class CanbusService extends Service implements PropertyChangeListener {
     public static final String APP_STATS_PREFS = "AppStatsPrefs";
     private AccessibilityManager accessibilityManager;
     private DeviceLocation.Handle locationUpdates;
+    /**
+     * Set first in onDestroy: no GPS request is made after it. Work posted before the end (a speed code from the
+     * binder thread, a fix still queued, the code check stopping) could otherwise ask for updates that nothing would
+     * ever remove, and the system would keep the service with them.
+     */
+    private boolean destroyed;
     private AccessibilityManager.AccessibilityStateChangeListener accessibilityListener;
     private SharedPreferences prefs;
     /** The window's class of the last such broadcast, when the accessibility service sent it (for the log only). */
@@ -312,19 +318,21 @@ public class CanbusService extends Service implements PropertyChangeListener {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        destroyed = true;
         sRunning = false;
         if (sInstance == this) {
             sInstance = null;
             sPairInfo = null;
         }
         uiHandler.removeCallbacks(fuelTick);
+        // Before the code check stops: its last phase change asks for the GPS (updateLocationNeed), which is refused now
+        removeLocationUpdates();
         saveFuelModel();
         if (autoCheck != null) {
             autoCheck.destroy();
             autoCheck = null;
         }
         Log.d(TAG, "Service destroyed");
-        removeLocationUpdates();
         unregisterBarometer();
         unregisterAccessibilityEventListener();
         if (hostWait != null) {
@@ -2140,6 +2148,10 @@ public class CanbusService extends Service implements PropertyChangeListener {
      * only when the rate changes. Main thread.
      */
     private void updateLocationNeed(String reason) {
+        if (destroyed) {
+            Log.d(TAG, "GPS: not asked for after the service's end (" + reason + ")");
+            return;
+        }
         LocationNeed.Decision decision = LocationNeed.decide(locationInputs());
         boolean running = locationUpdates != null;
         if (decision.rate == locationRate && running == (decision.rate != LocationNeed.Rate.NONE)) {
