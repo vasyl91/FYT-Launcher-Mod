@@ -47,7 +47,9 @@ public final class HorizontalBarPlacement {
      *                   its button in the corner of the vertical bar. On different sides the handle
      *                   stands for the bar, with no button, whatever the vertical bar does
      * @param userLayout whether the user layout is on: the persistent overlay and the handles of the
-     *                   other pages exist only there, so without it 'every page' means nothing
+     *                   other pages exist only there, so without it 'every page' means nothing; auto-hide is the
+     *                   creator's too, so without it the stock layout's first page keeps its bar (D-85, round 36:
+     *                   the stock bar lost its apps to an auto-hide left on in the creator)
      */
     public static Bar bar(int page, boolean everyPage, boolean autoHide, boolean verticalBar, boolean buttonSide,
                    boolean pageMoving, boolean userLayout) {
@@ -61,6 +63,7 @@ public final class HorizontalBarPlacement {
             return Bar.NONE;
         }
         everyPage &= userLayout;
+        autoHide &= userLayout;
         if (!everyPage && page != 0) {
             return Bar.NONE;
         }
@@ -77,7 +80,8 @@ public final class HorizontalBarPlacement {
 
     /**
      * Without the user layout there is no bar on the other pages (see {@link #bar}), so they must
-     * not lose their last row or cell to one that is never there.
+     * not lose their last row or cell to one that is never there; nor is there auto-hide, so the first page keeps the
+     * row of its bar.
      */
     public static Reserve reserve(int page, boolean everyPage, boolean autoHide, boolean userLayout) {
         return reserve(page, everyPage, autoHide, userLayout, true);
@@ -89,6 +93,7 @@ public final class HorizontalBarPlacement {
             return Reserve.NONE;
         }
         everyPage &= userLayout;
+        autoHide &= userLayout;
         if (!everyPage && page != 0) {
             return Reserve.NONE;
         }

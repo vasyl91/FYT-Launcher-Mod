@@ -287,7 +287,7 @@ final class HomeLayoutRecovery {
         s.dragLayer = mLauncher.mDragLayer != null ? size(mLauncher.mDragLayer) : null;
         s.hotseatShown = shouldValidateHotseatForHealth();
         s.hotseat = size(mLauncher.mHotseat);
-        boolean autoHide = mLauncher.mPrefs.getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
+        boolean autoHide = CreatorPrefs.of(mLauncher.mPrefs).getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
         RecyclerView bottom = (RecyclerView) workspace.findViewById(R.id.recycler_view);
         // A bar whose apps list is hidden (WidgetBarPlan.appsHidden) has no list to judge: not a missing one
         bar(s.horizontalBar, bottom, bottom != null && !autoHide && !WidgetBarLayout.appsHidden(mLauncher.mPrefs),
@@ -430,7 +430,7 @@ final class HomeLayoutRecovery {
         if (recycler != null) {
             mLauncher.mAppBars.mRecyclerView = recycler;
             mLauncher.mAppBars.ensureResizableHorizontalBar("restore:" + source);
-            boolean autoHideHorizontalBar = mLauncher.mPrefs.getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
+            boolean autoHideHorizontalBar = CreatorPrefs.of(mLauncher.mPrefs).getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
             if (mLauncher.mAppBars.mAppListAdapter != null && recycler.getAdapter() != mLauncher.mAppBars.mAppListAdapter) {
                 recycler.setAdapter(mLauncher.mAppBars.mAppListAdapter);
             }

@@ -106,10 +106,17 @@ class HorizontalBarPlacementTest {
     @Test
     void withoutTheUserLayoutTheFirstPageIsAsToday() {
         assertEquals(EMBEDDED, HorizontalBarPlacement.bar(0, true, false, false, true, false, false));
-        assertEquals(HANDLE, HorizontalBarPlacement.bar(0, true, true, false, true, false, false));
-        assertEquals(BUTTON, HorizontalBarPlacement.bar(0, true, true, true, true, false, false));
         assertEquals(ROW, HorizontalBarPlacement.reserve(0, true, false, false));
-        assertEquals(CELL, HorizontalBarPlacement.reserve(0, true, true, false));
+    }
+
+    @Test
+    void theCreatorsAutoHideLeavesTheStockLayoutsBarAsItIs() {
+        // round 36: auto-hide left on in the creator hid the stock bar's apps; it is the creator's setting (D-85)
+        assertEquals(EMBEDDED, HorizontalBarPlacement.bar(0, true, true, false, true, false, false));
+        assertEquals(EMBEDDED, HorizontalBarPlacement.bar(0, false, true, true, true, false, false));
+        assertEquals(EMBEDDED, HorizontalBarPlacement.bar(0, false, true, true, true, true, false));
+        assertEquals(ROW, HorizontalBarPlacement.reserve(0, true, true, false));
+        assertEquals(ROW, HorizontalBarPlacement.reserve(0, false, true, false));
     }
 
     @Test

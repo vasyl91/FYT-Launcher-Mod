@@ -1001,6 +1001,8 @@ public class Workspace extends SmoothPagedView
         } else {
             mEdgeHandleMode = false;
             mEveryPage = false;
+            // The creator's auto-hide: the field stays from a user layout this workspace was built with before
+            autoHideHorizontalBar = false;
             workspaceView = this.mLauncher.getLayoutInflater().inflate(R.layout.custom_layout_one, workspaceLayout, false);
             customScreen[0].addView(workspaceView);
             applyBarConstraints(workspaceView, true);

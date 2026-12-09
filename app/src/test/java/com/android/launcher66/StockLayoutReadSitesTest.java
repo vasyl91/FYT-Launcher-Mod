@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config;
 
 /**
  * The places where the launcher reads the creator's settings (D-85): with "Stock layout" a stored bar colour, a grid
- * of 12 x 8, a bar at the top and a chosen background do not apply, and with the creator on they do.
+ * of 12 x 8, a bar at the top, a chosen background and auto-hide do not apply, and with the creator on they do.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class)
@@ -38,6 +38,7 @@ public class StockLayoutReadSitesTest {
                 .putBoolean(Keys.VERTICAL_BAR_RIGHT, true)
                 .putString(Keys.WIDGETS_SELECTED_BACKGROUND, BackgroundChoice.CUSTOM)
                 .putInt(BackgroundChoice.colorKey(Keys.WIDGETS_SELECTED_BACKGROUND), 0xff123456)
+                .putBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, true)
                 .commit();
         return prefs;
     }
@@ -56,6 +57,8 @@ public class StockLayoutReadSitesTest {
         BackgroundChoice choice = BarBackground.choice(prefs, Keys.WIDGETS_SELECTED_BACKGROUND, BarBackground.WIDGETS_DEFAULT);
         assertEquals(BackgroundChoice.Kind.PICTURE, choice.kind);
         assertEquals(BarBackground.WIDGETS_DEFAULT, choice.picture);
+        // round 36: the creator's auto-hide hid the stock bar's apps, and the first page lost the bar's row to it
+        assertEquals(HorizontalBarPlacement.Reserve.ROW, WorkspaceGrids.reserve(prefs, true));
     }
 
     @Test
@@ -71,5 +74,6 @@ public class StockLayoutReadSitesTest {
         BackgroundChoice choice = BarBackground.choice(prefs, Keys.WIDGETS_SELECTED_BACKGROUND, BarBackground.WIDGETS_DEFAULT);
         assertEquals(BackgroundChoice.Kind.CUSTOM, choice.kind);
         assertEquals(0xff123456, choice.color);
+        assertEquals(HorizontalBarPlacement.Reserve.CELL, WorkspaceGrids.reserve(prefs, true));
     }
 }

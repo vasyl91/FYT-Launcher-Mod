@@ -1347,13 +1347,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     private int getStartPageIndex() {
-        try {
-            int startPage = Integer.parseInt(mPrefs.getString(Keys.START_PAGE, "1"));
-            return Math.max(0, startPage - 1);
-        } catch (NumberFormatException e) {
-            Log.w(TAG, "Invalid start_page preference, falling back to first page", e);
-            return 0;
-        }
+        // The creator's setting (the stock layout starts on its first page, D-85), and the page the workspace starts on
+        // (StartPageRule): a page that does not exist is the first, or the home screen was never "the main one"
+        int pages = mWorkspace != null ? mWorkspace.getChildCount() : 0;
+        return com.android.launcher66.settings.StartPageRule.effective(
+                CreatorPrefs.of(mPrefs).getString(Keys.START_PAGE, "1"), pages) - 1;
     }
 
     boolean isAppsCustomizeVisibleOrOpening() {

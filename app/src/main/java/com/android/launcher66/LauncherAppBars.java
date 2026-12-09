@@ -696,7 +696,8 @@ final class LauncherAppBars {
         // One call instead of two — each one adds an OnGlobalLayoutListener + 2 postDelayed
         refreshRecyclerDecorationsAfterLayout(recyclerView);
 
-        boolean autoHideHorizontalBar = mLauncher.mPrefs.getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
+        // The creator's setting: left on, it hid the stock layout's apps with nothing to show them again (round 36)
+        boolean autoHideHorizontalBar = CreatorPrefs.of(mLauncher.mPrefs).getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
         if (autoHideHorizontalBar) {
             disableRecycler();
         }
