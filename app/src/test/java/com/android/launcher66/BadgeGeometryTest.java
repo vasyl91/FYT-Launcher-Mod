@@ -136,4 +136,31 @@ class BadgeGeometryTest {
         assertEquals(0f, badge[0], 0.001f);
         assertEquals(0f, badge[1], 0.001f);
     }
+
+    @Test
+    void anIconsRoomAtTheChosenOffsetKeepsTheBadgesPlace() {
+        float icon = 100f;
+        float h = BadgeGeometry.height(BadgeGeometry.MAX_PERCENT, icon);
+        float share = BadgeGeometry.MAX_OUTSIDE_SHARE;
+        float[] badge = BadgeGeometry.place(BadgeGeometry.Position.TOP_RIGHT, 0f, 0f, icon, icon, h, h, share);
+        // room above the icon as far as the chosen offset: the badge keeps its place (round 36)
+        float room = BadgeGeometry.maxOutside(icon, share);
+        assertArrayEquals(badge, BadgeGeometry.within(badge, -room, -room, icon + room, icon), 0.001f);
+        // room only for the default offset, as before: the badge was moved down to it
+        float old = BadgeGeometry.maxOutside(icon);
+        float[] cut = BadgeGeometry.within(badge, -room, -old, icon + room, icon);
+        assertEquals(-old, cut[1], 0.001f);
+    }
+
+    @Test
+    void thePreviewsMarginHoldsTheLargestBadgeAtTheLargestOffset() {
+        float icon = 168f;
+        float margin = BadgeGeometry.maxOutside(icon, BadgeGeometry.MAX_OUTSIDE_SHARE);
+        float h = BadgeGeometry.height(BadgeGeometry.MAX_PERCENT, icon);
+        float[] badge = BadgeGeometry.place(BadgeGeometry.Position.TOP_LEFT, margin, margin, margin + icon,
+                margin + icon, h, h, BadgeGeometry.MAX_OUTSIDE_SHARE);
+        assertArrayEquals(badge, BadgeGeometry.within(badge, 0f, 0f, icon + 2 * margin, icon + 2 * margin), 0.001f);
+        assertEquals(0f, badge[0], 0.001f);
+        assertEquals(0f, badge[1], 0.001f);
+    }
 }

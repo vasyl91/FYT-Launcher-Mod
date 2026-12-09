@@ -91,9 +91,6 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     private PreviewItemDrawingParams mAnimParams = new PreviewItemDrawingParams(0, 0, 0, 0);
     private ArrayList<ShortcutInfo> mHiddenItems = new ArrayList<ShortcutInfo>();
 
-    /** The folder's picture is seen smaller than an app's icon (132.6 / 151 px, measured): its badge is sized as if it were not. */
-    private static final float BADGE_SCALE = 151f / 132.6f;
-
     public FolderIcon(Context context, AttributeSet attrs) {
         super(context, attrs);
         init();
@@ -641,10 +638,10 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         mBadge.setVisible(null);
         mBadge.setSizeScale(1f);
 
-        // The room is the icons' own, so that OUTSIDE_SHARE acts the same on a folder and on the icons beside it:
-        // above the picture as far as their room goes (at the default share, not at the chosen one), and sideways
+        // The room is the icons' own, so that the offset acts the same on a folder and on the icons beside it:
+        // above the picture as far as their room goes (at the share chosen now, as BubbleTextView), and sideways
         // as wide as a cell (the folder's view is wider than a cell).
-        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(bottom - top));
+        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(bottom - top, style.outsideShare));
         float halfCell = cellWidth() / 2f;
         float centerX = (left + right) / 2f;
         mBadge.setRoom(centerX - halfCell, top - overhang, centerX + halfCell, getScrollY() + getHeight());

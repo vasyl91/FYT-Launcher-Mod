@@ -1,11 +1,5 @@
 package com.android.launcher66;
 
-import android.content.SharedPreferences;
-
-import androidx.preference.PreferenceManager;
-
-import com.android.launcher66.settings.Keys;
-
 /**
  * The shape and the place of a notification badge on an icon.
  *
@@ -18,12 +12,17 @@ import com.android.launcher66.settings.Keys;
  *   <li>Its width is the height, or the width of its text and its padding when that is more, so that "99+" is not
  *       squeezed: a wider badge grows from its corner towards the icon's middle, and the number is in its middle.</li>
  *   <li>The corner radius follows its slider, 0 a square and 100 a circle (a radius of half the height).</li>
- *   <li>The badge lies on a corner of the seen icon and stands {@link #OUTSIDE_SHARE} of its own height past both of
- *       the corner's edges (the owner, 2026-11-28), so that it sits on the icon's edge, not wholly within it.</li>
+ *   <li>The badge lies on a corner of the seen icon and stands a share of its own height past both of the corner's
+ *       edges, so that it sits on the icon's edge, not wholly within it: {@link #OUTSIDE_SHARE} by default (the owner,
+ *       2026-11-28), set with a slider from {@link #MIN_OUTSIDE_SHARE} to {@link #MAX_OUTSIDE_SHARE} (956e5ae).</li>
  *   <li>The badge is drawn whole (round 32): what stands past the room its view can draw in would be cut off by the
  *       view's parent, so the badge moves inside that room as little as it takes ({@link #within}). Where the room
  *       reaches past the icon (a cell wider than its icon, a bar's tile with clipping off, the settings' preview with
  *       its margin of {@link #maxOutside}) it keeps its place past the edges.</li>
+ *   <li>A view that gives its badge room above or beside the icon gives it {@link #maxOutside} at the share chosen
+ *       now (the style's), not at the default one: else a share past the default is cut back to it by
+ *       {@link #within} (round 36). The settings' preview gives the room of the largest share, so that every value of
+ *       the slider is shown as it will be and the preview keeps its size.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -40,8 +39,6 @@ public final class BadgeGeometry {
     public static final float OUTSIDE_SHARE = 0.25f;
     public static final float MIN_OUTSIDE_SHARE = 0.05f;
     public static final float MAX_OUTSIDE_SHARE = 0.5f;
-
-    private static SharedPreferences prefs;
 
     /** The slider's value held to its range. */
     public static int percent(int value) {

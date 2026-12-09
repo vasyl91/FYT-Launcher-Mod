@@ -34,10 +34,12 @@ public final class BadgePreview {
 
     /**
      * The room the preview leaves round its icon of this size, in pixels: the farthest a badge stands past the icon
-     * (BadgeGeometry.maxOutside) and 1 dp for its outline, so that the largest badge is drawn whole (round 32).
+     * (BadgeGeometry.maxOutside at the largest offset the slider gives) and 1 dp for its outline, so that the largest
+     * badge is drawn whole at every offset (rounds 32 and 36) and the preview keeps its size while the slider moves.
      */
     public static int marginPx(Context context, int sizePx) {
-        return (int) Math.ceil(BadgeGeometry.maxOutside(sizePx) + context.getResources().getDisplayMetrics().density);
+        return (int) Math.ceil(BadgeGeometry.maxOutside(sizePx, BadgeGeometry.MAX_OUTSIDE_SHARE)
+                + context.getResources().getDisplayMetrics().density);
     }
 
     /**
