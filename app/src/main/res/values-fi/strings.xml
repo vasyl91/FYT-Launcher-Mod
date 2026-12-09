@@ -676,4 +676,6 @@
     <string name="notifications_clear">Tyhjennä</string>
     <string name="notifications_none">Ei ilmoituksia</string>
     <string name="badges_offset">Siirtymä</string>
+    <string name="display_badges_horizontal">Näytä ilmoitusmerkit vaakapalkissa</string>
+    <string name="display_badges_vertical">Näytä ilmoitusmerkit pystypalkissa</string>
 </resources>

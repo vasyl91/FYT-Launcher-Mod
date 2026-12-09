@@ -103,4 +103,6 @@
     <string name="notifications_clear">Kosongkan</string>
     <string name="notifications_none">Tiada pemberitahuan</string>
     <string name="badges_offset">Anjakan</string>
+    <string name="display_badges_horizontal">Paparkan lencana pemberitahuan pada bar mendatar</string>
+    <string name="display_badges_vertical">Paparkan lencana pemberitahuan pada bar menegak</string>
 </resources>

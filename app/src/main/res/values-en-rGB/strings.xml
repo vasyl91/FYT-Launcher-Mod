@@ -103,4 +103,6 @@
     <string name="notifications_clear">Clear</string>
     <string name="notifications_none">No notifications</string>
     <string name="badges_offset">Offset</string>
+    <string name="display_badges_horizontal">Show notification badges in horizontal bar</string>
+    <string name="display_badges_vertical">Show notification badges in vertical bar</string>
 </resources>

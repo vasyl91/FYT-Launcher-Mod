@@ -680,4 +680,6 @@
     <string name="notifications_clear">Очистити</string>
     <string name="notifications_none">Немає сповіщень</string>
     <string name="badges_offset">Зсув</string>
+    <string name="display_badges_horizontal">Показувати значки сповіщень на горизонтальній панелі</string>
+    <string name="display_badges_vertical">Показувати значки сповіщень на вертикальній панелі</string>
 </resources>

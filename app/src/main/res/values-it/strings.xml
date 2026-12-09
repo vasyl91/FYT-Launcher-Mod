@@ -678,4 +678,6 @@
     <string name="notifications_clear">Cancella</string>
     <string name="notifications_none">Nessuna notifica</string>
     <string name="badges_offset">Scostamento</string>
+    <string name="display_badges_horizontal">Mostra i badge di notifica nella barra orizzontale</string>
+    <string name="display_badges_vertical">Mostra i badge di notifica nella barra verticale</string>
 </resources>

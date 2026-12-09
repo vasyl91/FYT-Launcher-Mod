@@ -216,4 +216,6 @@
     <string name="notifications_clear">Limpar</string>
     <string name="notifications_none">Sem notificações</string>
     <string name="badges_offset">Deslocamento</string>
+    <string name="display_badges_horizontal">Mostrar emblemas de notificação na barra horizontal</string>
+    <string name="display_badges_vertical">Mostrar emblemas de notificação na barra vertical</string>
 </resources>

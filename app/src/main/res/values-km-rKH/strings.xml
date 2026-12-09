@@ -674,4 +674,6 @@
     <string name="notifications_clear">សម្អាត</string>
     <string name="notifications_none">គ្មានការជូនដំណឹងទេ</string>
     <string name="badges_offset">ការរំកិល</string>
+    <string name="display_badges_horizontal">បង្ហាញស្លាកជូនដំណឹងនៅក្នុងរបារផ្ដេក</string>
+    <string name="display_badges_vertical">បង្ហាញស្លាកជូនដំណឹងនៅក្នុងរបារបញ្ឈរ</string>
 </resources>

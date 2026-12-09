@@ -676,4 +676,6 @@
     <string name="notifications_clear">Vee uit</string>
     <string name="notifications_none">Geen kennisgewings nie</string>
     <string name="badges_offset">Verskuiwing</string>
+    <string name="display_badges_horizontal">Wys kennisgewingskentekens in horisontale balk</string>
+    <string name="display_badges_vertical">Wys kennisgewingskentekens in vertikale balk</string>
 </resources>

@@ -616,6 +616,8 @@
     <string name="badges_outline">Outline</string>
     <string name="badges_outline_on">A thin outline in the color of the number</string>
     <string name="badges_outline_off">No outline</string>
+    <string name="display_badges_horizontal">Show notification badges in horizontal bar</string>
+    <string name="display_badges_vertical">Show notification badges in vertical bar</string>
     <string name="all_apps_category">App drawer</string>
     <string name="all_apps_search">Search bar</string>
     <string name="all_apps_search_on">A search bar is shown above the apps</string>

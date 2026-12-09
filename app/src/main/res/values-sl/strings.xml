@@ -680,4 +680,6 @@
     <string name="notifications_clear">Počisti</string>
     <string name="notifications_none">Ni obvestil</string>
     <string name="badges_offset">Odmik</string>
+    <string name="display_badges_horizontal">Prikaži značke obvestil v vodoravni vrstici</string>
+    <string name="display_badges_vertical">Prikaži značke obvestil v navpični vrstici</string>
 </resources>

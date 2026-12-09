@@ -676,4 +676,6 @@
     <string name="notifications_clear">Tøm</string>
     <string name="notifications_none">Ingen varsler</string>
     <string name="badges_offset">Forskyvning</string>
+    <string name="display_badges_horizontal">Vis varslingsmerker i den horisontale linjen</string>
+    <string name="display_badges_vertical">Vis varslingsmerker i den vertikale linjen</string>
 </resources>

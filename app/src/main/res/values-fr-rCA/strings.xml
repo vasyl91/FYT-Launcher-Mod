@@ -110,4 +110,6 @@
     <string name="notifications_clear">Effacer</string>
     <string name="notifications_none">Aucune notification</string>
     <string name="badges_offset">Décalage</string>
+    <string name="display_badges_horizontal">Afficher les badges de notification dans la barre horizontale</string>
+    <string name="display_badges_vertical">Afficher les badges de notification dans la barre verticale</string>
 </resources>

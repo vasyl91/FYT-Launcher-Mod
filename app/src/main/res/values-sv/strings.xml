@@ -676,4 +676,6 @@
     <string name="notifications_clear">Rensa</string>
     <string name="notifications_none">Inga aviseringar</string>
     <string name="badges_offset">Förskjutning</string>
+    <string name="display_badges_horizontal">Visa aviseringsbrickor i det horisontella fältet</string>
+    <string name="display_badges_vertical">Visa aviseringsbrickor i det vertikala fältet</string>
 </resources>

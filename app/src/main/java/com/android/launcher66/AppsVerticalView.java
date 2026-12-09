@@ -134,6 +134,74 @@ public final class AppsVerticalView extends FrameLayout {
         mTabSwipe = swipe;
     }
 
+    // ---- a swipe down with the list at its top closes the drawer
+
+    private Runnable mDismiss;
+    private boolean mDismissArmed;
+    private float mDismissDownX;
+    private float mDismissDownY;
+    private long mDismissDownTime;
+
+    /** What a swipe down from the top of the list does: the drawer closes (the pager decides if it may). */
+    void setDismissListener(Runnable dismiss) {
+        mDismiss = dismiss;
+    }
+
+    /**
+     * Watches the touch without taking it (the list scrolls, the icons click as before). A swipe closes the drawer only if
+     * the list was at its top when the finger came down: a swipe that scrolled the list up to its top does not, the next
+     * one does. A touch on the letters, a second finger and a sideways swipe never do.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (mDismiss == null) {
+            return super.dispatchTouchEvent(ev);
+        }
+        int action = ev.getActionMasked();
+        boolean atTop = false;
+        if (action == MotionEvent.ACTION_DOWN) {
+            // before the list gets the touch: a fling it is in goes on until then
+            atTop = !mList.canScrollVertically(-1);
+        }
+        boolean handled = super.dispatchTouchEvent(ev);
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+                boolean onLetters = mScroller.isTouching() || (mScroller.getVisibility() == VISIBLE
+                        && ev.getX() >= getWidth() - (int) mScroller.band());
+                mDismissArmed = atTop && !onLetters;
+                mDismissDownX = ev.getX();
+                mDismissDownY = ev.getY();
+                mDismissDownTime = ev.getEventTime();
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                mDismissArmed = false;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (mSwiping || mList.canScrollVertically(-1)) {
+                    mDismissArmed = false;
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+                if (mDismissArmed) {
+                    mDismissArmed = false;
+                    if (mSlop < 0) {
+                        mSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+                    }
+                    if (DrawerSwipeDismiss.isDownSwipe(ev.getX() - mDismissDownX, ev.getY() - mDismissDownY,
+                            ev.getEventTime() - mDismissDownTime, mSlop, getResources().getDisplayMetrics().density)) {
+                        mDismiss.run();
+                    }
+                }
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                mDismissArmed = false;
+                break;
+            default:
+                break;
+        }
+        return handled;
+    }
+
     private void track(MotionEvent ev) {
         if (mVelocity == null) {
             mVelocity = VelocityTracker.obtain();

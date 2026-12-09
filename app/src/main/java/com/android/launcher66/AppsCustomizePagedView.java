@@ -611,6 +611,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             if (found instanceof AppsVerticalView) {
                 mVertical = (AppsVerticalView) found;
                 mVertical.setTabSwipe(mTabSwipe);
+                mVertical.setDismissListener(this::dismissBySwipe);
                 mVertical.setHost(new AppsVerticalView.Host() {
                     @Override
                     public void onIconClick(View icon) {
@@ -1056,8 +1057,30 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     };
 
     private float mDownX;
+    private float mDownY;
     private long mDownTime;
     private int mDownPage;
+    /** The touch began on the pager showing the apps (the horizontal drawer): a swipe down may close the drawer. */
+    private boolean mDismissArmed;
+
+    /**
+     * A swipe down closed the drawer: from the top of the vertical list (AppsVerticalView), or anywhere on the pager (the
+     * horizontal drawer). Not while an icon is dragged or its menu is open, or the drawer is moving.
+     */
+    private void dismissBySwipe() {
+        if (mLauncher == null || !mLauncher.isAllAppsVisible() || mContentType != ContentType.Applications) {
+            return;
+        }
+        if (mLauncher.getWorkspace() == null || mLauncher.getWorkspace().isSwitchingState()) {
+            return;
+        }
+        DragController drag = mLauncher.getDragController();
+        if ((drag != null && drag.isDragging()) || mLauncher.isItemMenuShowing()) {
+            return;
+        }
+        Log.i(TAG, "Swipe down: the drawer closes");
+        mLauncher.closeAllAppsBySwipe();
+    }
 
     /**
      * With the pager (the horizontal drawer) the next tab comes after the last page and the previous one before the first:
@@ -1068,10 +1091,25 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         int action = ev.getActionMasked();
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             mDownX = ev.getX();
+            mDownY = ev.getY();
             mDownTime = ev.getEventTime();
             mDownPage = getCurrentPage();
+            mDismissArmed = getVisibility() == View.VISIBLE && mContentType == ContentType.Applications
+                    && !DISABLE_ALL_APPS;
+        } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN
+                || action == android.view.MotionEvent.ACTION_CANCEL) {
+            mDismissArmed = false;
         }
         boolean handled = super.dispatchTouchEvent(ev);
+        if (action == android.view.MotionEvent.ACTION_UP && mDismissArmed) {
+            mDismissArmed = false;
+            if (DrawerSwipeDismiss.isDownSwipe(ev.getX() - mDownX, ev.getY() - mDownY, ev.getEventTime() - mDownTime,
+                    android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop(),
+                    getResources().getDisplayMetrics().density)) {
+                dismissBySwipe();
+                return handled;
+            }
+        }
         if (action == android.view.MotionEvent.ACTION_UP && getVisibility() == View.VISIBLE && mTabPages == null
                 && mStrip != null && mStrip.getVisibility() == View.VISIBLE && mStrip.count() >= 2) {
             float dx = ev.getX() - mDownX;

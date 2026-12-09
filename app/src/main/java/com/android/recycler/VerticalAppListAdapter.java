@@ -1,5 +1,6 @@
 package com.android.recycler;
 
+import com.android.launcher66.BadgeViews;
 import com.android.launcher66.SysCalls;
 import static android.content.Context.MODE_PRIVATE;
 
@@ -38,7 +39,9 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
     private List<AppListBean> mData;
     private final Launcher mLauncher;
     private final Helpers helpers = new Helpers();
+    private SharedPreferences mPrefs;
     private long mDataSignature;
+    private boolean userLayout;
 
     public VerticalAppListAdapter(Launcher launcher, List<AppListBean> data) {
         this.mData = data;
@@ -100,8 +103,16 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
     public void onBindViewHolder(final LeftAppListHolder appListHolder, int position) {
         final AppListBean appListBean = this.mData.get(position);
         BarIconImage.show(appListHolder.mAppIcon, appListBean.icon);
-        // The number of notifications of the app, over its icon (H1)
-        com.android.launcher66.BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName);
+        
+        if (mPrefs == null) {
+            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+        }
+        boolean displayBadges = mPrefs.getBoolean(Keys.DISPLAY_BADGES_VERTICAL, false);
+        userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (displayBadges && userLayout) {
+            // The number of notifications of the app, over its icon (H1)
+            BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName);
+        }
 
         appListHolder.itemView.setOnClickListener(view -> {
             final String packageName = appListBean.packageName;
@@ -151,8 +162,10 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         WindowUtil.removePip();
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
-        SharedPreferences mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
-        boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (mPrefs == null) {
+            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+        }
+        userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {
             helpers.setForegroundAppOpened(true);
             helpers.setInAllApps(false);

@@ -676,4 +676,6 @@
     <string name="notifications_clear">Изчистване</string>
     <string name="notifications_none">Няма известия</string>
     <string name="badges_offset">Отместване</string>
+    <string name="display_badges_horizontal">Показване на значките за известия в хоризонталната лента</string>
+    <string name="display_badges_vertical">Показване на значките за известия във вертикалната лента</string>
 </resources>

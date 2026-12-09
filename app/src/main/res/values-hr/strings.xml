@@ -678,4 +678,6 @@
     <string name="notifications_clear">Izbriši</string>
     <string name="notifications_none">Nema obavijesti</string>
     <string name="badges_offset">Pomak</string>
+    <string name="display_badges_horizontal">Prikaži oznake obavijesti na vodoravnoj traci</string>
+    <string name="display_badges_vertical">Prikaži oznake obavijesti na okomitoj traci</string>
 </resources>

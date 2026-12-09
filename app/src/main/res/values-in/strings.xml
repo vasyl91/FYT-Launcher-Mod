@@ -674,4 +674,6 @@
     <string name="notifications_clear">Bersihkan</string>
     <string name="notifications_none">Tidak ada notifikasi</string>
     <string name="badges_offset">Pergeseran</string>
+    <string name="display_badges_horizontal">Tampilkan lencana notifikasi di bilah horizontal</string>
+    <string name="display_badges_vertical">Tampilkan lencana notifikasi di bilah vertikal</string>
 </resources>

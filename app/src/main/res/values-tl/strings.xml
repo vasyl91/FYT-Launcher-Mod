@@ -676,4 +676,6 @@
     <string name="notifications_clear">I-clear</string>
     <string name="notifications_none">Walang notification</string>
     <string name="badges_offset">Paglilipat</string>
+    <string name="display_badges_horizontal">Ipakita ang mga badge ng notification sa pahalang na bar</string>
+    <string name="display_badges_vertical">Ipakita ang mga badge ng notification sa patayong bar</string>
 </resources>

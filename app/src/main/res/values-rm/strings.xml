@@ -676,4 +676,6 @@
     <string name="notifications_clear">Stizzar</string>
     <string name="notifications_none">Naginas notificaziuns</string>
     <string name="badges_offset">Spostament</string>
+    <string name="display_badges_horizontal">Mussar ils simbols da notificaziun en la trav horizontal</string>
+    <string name="display_badges_vertical">Mussar ils simbols da notificaziun en la trav vertical</string>
 </resources>

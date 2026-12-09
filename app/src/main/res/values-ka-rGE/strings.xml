@@ -676,4 +676,6 @@
     <string name="notifications_clear">გასუფთავება</string>
     <string name="notifications_none">შეტყობინებები არ არის</string>
     <string name="badges_offset">წანაცვლება</string>
+    <string name="display_badges_horizontal">შეტყობინებების ნიშნულების ჩვენება ჰორიზონტალურ ზოლში</string>
+    <string name="display_badges_vertical">შეტყობინებების ნიშნულების ჩვენება ვერტიკალურ ზოლში</string>
 </resources>

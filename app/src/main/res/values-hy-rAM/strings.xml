@@ -676,4 +676,6 @@
     <string name="notifications_clear">Մաքրել</string>
     <string name="notifications_none">Ծանուցումներ չկան</string>
     <string name="badges_offset">Շեղում</string>
+    <string name="display_badges_horizontal">Ցուցադրել ծանուցումների նշանները հորիզոնական վահանակում</string>
+    <string name="display_badges_vertical">Ցուցադրել ծանուցումների նշանները ուղղահայաց վահանակում</string>
 </resources>

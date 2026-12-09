@@ -676,4 +676,6 @@
     <string name="notifications_clear">Löschen</string>
     <string name="notifications_none">Keine Benachrichtigungen</string>
     <string name="badges_offset">Versatz</string>
+    <string name="display_badges_horizontal">Benachrichtigungs-Badges in der horizontalen Leiste anzeigen</string>
+    <string name="display_badges_vertical">Benachrichtigungs-Badges in der vertikalen Leiste anzeigen</string>
 </resources>

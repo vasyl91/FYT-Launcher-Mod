@@ -676,4 +676,6 @@
     <string name="notifications_clear">Цэвэрлэх</string>
     <string name="notifications_none">Мэдэгдэл алга</string>
     <string name="badges_offset">Шилжилт</string>
+    <string name="display_badges_horizontal">Хэвтээ мөрөнд мэдэгдлийн тэмдэг харуулах</string>
+    <string name="display_badges_vertical">Босоо мөрөнд мэдэгдлийн тэмдэг харуулах</string>
 </resources>

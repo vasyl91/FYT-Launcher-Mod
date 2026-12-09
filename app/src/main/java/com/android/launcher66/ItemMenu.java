@@ -92,6 +92,21 @@ final class ItemMenu {
     /** What the system put the window off by (correctPlace), kept for the menu's later places. */
     private int mShiftX;
     private int mShiftY;
+    /**
+     * What the system put the window off by, learned per kind of window (the menu of an icon of a folder is a system
+     * overlay, the other menus are application windows), so that the next menu is asked for the place that is right
+     * and does not have to be moved after it shows.
+     */
+    private int mLearnedAppX;
+    private int mLearnedAppY;
+    private int mLearnedOverlayX;
+    private int mLearnedOverlayY;
+    private boolean mOverlayWindow;
+    /** Whether the window still has FLAG_NOT_TOUCHABLE (the finger of the long press is down). */
+    private boolean mNotTouchable;
+    /** Where the menu's window is meant to be on the screen, without any shift. */
+    private int mTargetX;
+    private int mTargetY;
     private long mOutsideDownTime = Long.MIN_VALUE;
     /** When a touch outside closed a menu of an icon of a folder (uptime), see {@link #justClosedFromFolderByTouch}. */
     private long mOutsideFromFolderAt;   // 0: never
@@ -246,6 +261,7 @@ final class ItemMenu {
                 && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
         mShiftX = 0;
         mShiftY = 0;
+        mOverlayWindow = false;
         if (mFromDrawer && actionsFor().isEmpty() && notificationCount(BadgeModel.get().notifications()) <= 0) {
             // Nothing the drawer's menu could offer: the icon is dragged as before
             forget();
@@ -287,8 +303,18 @@ final class ItemMenu {
                 window.setType(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                         : WindowManager.LayoutParams.TYPE_PHONE);
+                mOverlayWindow = true;
             }
         }
+        mShiftX = mOverlayWindow ? mLearnedOverlayX : mLearnedAppX;
+        mShiftY = mOverlayWindow ? mLearnedOverlayY : mLearnedAppY;
+        mTargetX = placement.windowX;
+        mTargetY = placement.windowY;
+        // The menu of an icon of a folder (a system overlay window) is touchable from the start. A window of that kind
+        // that is not touchable was not shown whole until the flag went, as the finger of the long press was lifted
+        // (onGestureKept). The gesture that is on is the folder's own: the new window does not get it either way.
+        final boolean notTouchable = fingerDown && !fromFolder;
+        mNotTouchable = notTouchable;
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.setElevation(0f);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
@@ -297,7 +323,7 @@ final class ItemMenu {
                 | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
                 | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                | (fingerDown ? WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : 0));
+                | (notTouchable ? WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : 0));
         WindowManager.LayoutParams params = window.getAttributes();
         params.gravity = Gravity.TOP | Gravity.LEFT;
         params.windowAnimations = 0;
@@ -331,15 +357,44 @@ final class ItemMenu {
         Log.i(TAG, "Menu of a " + kind + " " + placement.side + " at " + placement.windowX + "," + placement.windowY
                 + " " + placement.windowWidth + "x" + placement.windowHeight);
         View root = mRoot;
+        final int targetX = placement.windowX;
+        final int targetY = placement.windowY;
         root.post(() -> {
-            correctPlace(dialog, root, params.x, params.y);
-            revealMenu(dialog, root, itemX, itemY);
+            correctPlace(dialog, root, targetX, targetY);
+            if (dialog.getWindow() != null) {
+                // The window is laid out again once the menu is on the screen, as it was when the finger was lifted
+                dialog.getWindow().setAttributes(dialog.getWindow().getAttributes());
+            }
+            revealWhenPlaced(dialog, root, targetX, targetY, itemX, itemY, REVEAL_WAIT_FRAMES);
         });
         return true;
     }
 
     private static final long REVEAL_MS = 170;
     private static final float REVEAL_FROM_SCALE = 0.85f;
+
+    private static final int REVEAL_WAIT_FRAMES = 10;
+
+    /**
+     * The menu is shown when its window is where it was asked to be: a window the system moved after correctPlace
+     * is still on its way for a frame or two, and showing the menu then is what looked like a jump.
+     */
+    private void revealWhenPlaced(Dialog dialog, View root, int targetX, int targetY, float itemX, float itemY,
+            int framesLeft) {
+        root.postOnAnimation(() -> {
+            if (dialog != mDialog || !root.isAttachedToWindow()) {
+                root.setAlpha(1f);
+                return;
+            }
+            int[] at = new int[2];
+            root.getLocationOnScreen(at);
+            if ((at[0] == targetX && at[1] == targetY) || framesLeft <= 0) {
+                revealMenu(dialog, root, itemX, itemY);
+            } else {
+                revealWhenPlaced(dialog, root, targetX, targetY, itemX, itemY, framesLeft - 1);
+            }
+        });
+    }
 
     /** The menu grows and fades in from the item it points at. */
     private void revealMenu(Dialog dialog, View root, float itemX, float itemY) {
@@ -558,6 +613,13 @@ final class ItemMenu {
         }
         mShiftX += dx;
         mShiftY += dy;
+        if (mOverlayWindow) {
+            mLearnedOverlayX = mShiftX;
+            mLearnedOverlayY = mShiftY;
+        } else {
+            mLearnedAppX = mShiftX;
+            mLearnedAppY = mShiftY;
+        }
         WindowManager.LayoutParams params = window.getAttributes();
         params.x += dx;
         params.y += dy;
@@ -607,7 +669,10 @@ final class ItemMenu {
         if (dialog == null || dialog.getWindow() == null) {
             return;
         }
-        dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        if (mNotTouchable) {
+            mNotTouchable = false;
+            dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        }
         // A widget also gets its resize frame, as after a drop where it was
         View cell = mCellInfo != null ? mCellInfo.cell : null;
         if (cell instanceof LauncherAppWidgetHostView && mItem instanceof LauncherAppWidgetInfo
@@ -662,6 +727,7 @@ final class ItemMenu {
         mAnchor = null;
         mFromDrawer = false;
         mFromFolder = false;
+        mNotTouchable = false;
         mItem = null;
         mKind = null;
         mPackage = null;
@@ -672,6 +738,9 @@ final class ItemMenu {
     /** The menu of an icon of an open folder closes the folder too, at once, whatever row was tapped. */
     private void closeFolderAfterTap(Folder folder) {
         if (folder != null && folder.getParent() != null && folder.getInfo() != null && folder.getInfo().opened) {
+            if (folder.isEditingName()) {
+                folder.dismissEditingName();   // the keyboard of the name goes with the folder
+            }
             mLauncher.closeFolder(folder);
         }
     }

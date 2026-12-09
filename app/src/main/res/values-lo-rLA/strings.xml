@@ -674,4 +674,6 @@
     <string name="notifications_clear">ລຶບລ້າງ</string>
     <string name="notifications_none">ບໍ່ມີການແຈ້ງເຕືອນ</string>
     <string name="badges_offset">ການເລື່ອນ</string>
+    <string name="display_badges_horizontal">ສະແດງປ້າຍແຈ້ງເຕືອນໃນແຖບແນວນອນ</string>
+    <string name="display_badges_vertical">ສະແດງປ້າຍແຈ້ງເຕືອນໃນແຖບແນວຕັ້ງ</string>
 </resources>

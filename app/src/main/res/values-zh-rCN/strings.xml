@@ -674,4 +674,6 @@
     <string name="notifications_clear">清除</string>
     <string name="notifications_none">没有通知</string>
     <string name="badges_offset">偏移量</string>
+    <string name="display_badges_horizontal">在水平栏中显示通知角标</string>
+    <string name="display_badges_vertical">在垂直栏中显示通知角标</string>
 </resources>

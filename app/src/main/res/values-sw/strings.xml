@@ -676,4 +676,6 @@
     <string name="notifications_clear">Futa</string>
     <string name="notifications_none">Hakuna arifa</string>
     <string name="badges_offset">Uhamisho</string>
+    <string name="display_badges_horizontal">Onyesha beji za arifa kwenye upau wa mlalo</string>
+    <string name="display_badges_vertical">Onyesha beji za arifa kwenye upau wa wima</string>
 </resources>

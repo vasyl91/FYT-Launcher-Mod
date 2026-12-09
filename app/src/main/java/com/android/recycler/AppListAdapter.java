@@ -1,5 +1,6 @@
 package com.android.recycler;
 
+import com.android.launcher66.BadgeViews;
 import com.android.launcher66.SysCalls;
 import static android.content.Context.MODE_PRIVATE;
 
@@ -54,6 +55,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
     private SharedPreferences mPrefs;
     private Bitmap mSettingsIconBitmap;
     private long mDataSignature;
+    private boolean userLayout;
 
     /**
      * Slot the picker was opened for. Set BEFORE the dialog is shown and consumed exactly
@@ -289,8 +291,16 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         } else {
             BarIconImage.show(appListHolder.mAppIcon, appListBean.icon);
         }
-        // The number of notifications of the app, over its icon (H1)
-        com.android.launcher66.BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName);
+
+        if (mPrefs == null) {
+            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+        }
+        boolean displayBadges = mPrefs.getBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, false);
+        userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (displayBadges && userLayout) {
+            // The number of notifications of the app, over its icon (H1)
+            BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName);
+        }
 
         appListHolder.itemView.setOnClickListener(view -> {
             if (!isComponentAvailable(appListBean.packageName, appListBean.className)) {
@@ -352,8 +362,10 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         WindowUtil.removePip();
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
-        boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (mPrefs == null) {
+            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+        }
+        userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         AppListAdapter.this.mLauncher.refreshLeftCycle(appListBean);
         if (userLayout) {
             helpers.setForegroundAppOpened(true);
@@ -439,8 +451,10 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
             return;
         }
 
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
-        boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (mPrefs == null) {
+            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+        }
+        userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean portrait = mLauncher.getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_PORTRAIT;
         boolean widgetMode = userLayout;

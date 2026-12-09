@@ -676,4 +676,6 @@
     <string name="notifications_clear">Esborra</string>
     <string name="notifications_none">No hi ha notificacions</string>
     <string name="badges_offset">Desplaçament</string>
+    <string name="display_badges_horizontal">Mostra les insígnies de notificació a la barra horitzontal</string>
+    <string name="display_badges_vertical">Mostra les insígnies de notificació a la barra vertical</string>
 </resources>

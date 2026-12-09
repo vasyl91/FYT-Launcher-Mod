@@ -684,4 +684,6 @@
     <string name="notifications_clear">محو</string>
     <string name="notifications_none">لا توجد إشعارات</string>
     <string name="badges_offset">إزاحة</string>
+    <string name="display_badges_horizontal">إظهار شارات الإشعارات في الشريط الأفقي</string>
+    <string name="display_badges_vertical">إظهار شارات الإشعارات في الشريط العمودي</string>
 </resources>

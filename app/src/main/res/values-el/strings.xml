@@ -676,4 +676,6 @@
     <string name="notifications_clear">Διαγραφή</string>
     <string name="notifications_none">Δεν υπάρχουν ειδοποιήσεις</string>
     <string name="badges_offset">Μετατόπιση</string>
+    <string name="display_badges_horizontal">Εμφάνιση σημάτων ειδοποιήσεων στην οριζόντια γραμμή</string>
+    <string name="display_badges_vertical">Εμφάνιση σημάτων ειδοποιήσεων στην κάθετη γραμμή</string>
 </resources>

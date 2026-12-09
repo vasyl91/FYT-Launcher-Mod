@@ -83,11 +83,38 @@ final class FolderOverlayWindow {
     };
 
     private boolean mWanted;
+    /** The bottom of the screen the window leaves free, for the keyboard: the keyboard's touches are its own. */
+    private int mBottomInset;
+
+    /**
+     * The window, which lies over the whole screen, would take the touches meant for the keyboard (and hand them to
+     * the DragLayer as touches outside the folder, which end the editing of the name). So while the keyboard is up
+     * it ends over it.
+     */
+    void setBottomInset(int px) {
+        px = Math.max(0, px);
+        if (px == mBottomInset) {
+            return;
+        }
+        mBottomInset = px;
+        Mirror mirror = mMirror;
+        DragLayer dragLayer = mDragLayer;
+        if (mirror != null && dragLayer != null && mirror.isAttachedToWindow()) {
+            WindowManager.LayoutParams lp = (WindowManager.LayoutParams) mirror.getLayoutParams();
+            lp.height = Math.max(1, dragLayer.getHeight() - mBottomInset);
+            try {
+                windowManager().updateViewLayout(mirror, lp);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "the overlay window could not be resized", e);
+            }
+        }
+    }
 
     /** @return whether the window is there; false where the permission to draw over other apps is missing. */
     boolean show(DragLayer dragLayer) {
         mDragLayer = dragLayer;
         mWanted = true;
+        mHidePending = false;
         mLauncher.getApplication().registerActivityLifecycleCallbacks(mLifecycle);
         return attach();
     }
@@ -107,11 +134,45 @@ final class FolderOverlayWindow {
         }
     }
 
+    /**
+     * The folder is closed and its window goes. Not while a finger is down on it: the gesture belongs to this window,
+     * and when the window is gone the system ends the gesture and what the finger drags (an icon taken out of the
+     * folder, which closes as the icon leaves it) stops where it is. The window then draws and hands on what the
+     * DragLayer drags, over everything, until the finger is lifted.
+     */
     void hide() {
+        mBottomInset = 0;
+        if (mMirror != null && mMirror.gestureActive()) {
+            mHidePending = true;
+            return;
+        }
+        hideNow();
+    }
+
+    private void hideNow() {
+        mHidePending = false;
         mWanted = false;
         mLauncher.getApplication().unregisterActivityLifecycleCallbacks(mLifecycle);
         detach();
     }
+
+    /** The finger was lifted (or the gesture was cancelled): a window that was to go goes, after the drop's animation. */
+    private void onGestureEnded() {
+        final Mirror mirror = mMirror;
+        if (mHidePending && mirror != null) {
+            mirror.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mHidePending && mMirror == mirror) {
+                        hideNow();
+                    }
+                }
+            }, DROP_ANIMATION_MS);
+        }
+    }
+
+    private static final long DROP_ANIMATION_MS = 400;
+    private boolean mHidePending;
 
     private boolean attach() {
         if (mMirror != null) return true;
@@ -128,7 +189,7 @@ final class FolderOverlayWindow {
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                dragLayer.getWidth(), dragLayer.getHeight(), type,
+                dragLayer.getWidth(), Math.max(1, dragLayer.getHeight() - mBottomInset), type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -140,7 +201,7 @@ final class FolderOverlayWindow {
         lp.y = pos[1];
         lp.setTitle("FolderOverlay");
 
-        Mirror mirror = new Mirror(mLauncher, dragLayer, mFolder);
+        Mirror mirror = new Mirror(mLauncher, dragLayer, mFolder, this);
         try {
             windowManager().addView(mirror, lp);
         } catch (RuntimeException e) {   // BadTokenException, SecurityException
@@ -185,9 +246,13 @@ final class FolderOverlayWindow {
         private final Folder mFolder;
         /** The touch that went down closed the menu of an icon of the folder: it does nothing else. */
         private boolean mSwallow;
+        private final FolderOverlayWindow mOwner;
+        /** A finger is down on the window (its touch is handed to the DragLayer). */
+        private boolean mGestureActive;
 
-        Mirror(Launcher launcher, DragLayer dragLayer, Folder folder) {
+        Mirror(Launcher launcher, DragLayer dragLayer, Folder folder, FolderOverlayWindow owner) {
             super(launcher);
+            mOwner = owner;
             mLauncher = launcher;
             mDragLayer = dragLayer;
             mFolder = folder;
@@ -234,6 +299,9 @@ final class FolderOverlayWindow {
                 }
                 return true;
             }
+            if (action == MotionEvent.ACTION_DOWN) {
+                mGestureActive = true;
+            }
             // The window and the DragLayer have the same origin: the event is as the DragLayer would get it
             MotionEvent copy = MotionEvent.obtain(event);
             try {
@@ -241,7 +309,15 @@ final class FolderOverlayWindow {
             } finally {
                 copy.recycle();
             }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                mGestureActive = false;
+                mOwner.onGestureEnded();
+            }
             return true;
+        }
+
+        boolean gestureActive() {
+            return mGestureActive;
         }
     }
 }

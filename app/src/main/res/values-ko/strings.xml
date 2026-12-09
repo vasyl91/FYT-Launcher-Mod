@@ -674,4 +674,6 @@
     <string name="notifications_clear">지우기</string>
     <string name="notifications_none">알림 없음</string>
     <string name="badges_offset">오프셋</string>
+    <string name="display_badges_horizontal">가로 막대에 알림 배지 표시</string>
+    <string name="display_badges_vertical">세로 막대에 알림 배지 표시</string>
 </resources>

@@ -7766,6 +7766,24 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mItemMenu != null && mItemMenu.isShowing();
     }
 
+    /** A swipe down closes the app drawer: the same as Back there (onBackPressedX), so the home screen, the PiP and the rest follow. */
+    void closeAllAppsBySwipe() {
+        if (!isAllAppsVisible()) {
+            return;
+        }
+        // Back runs showWorkspace -> hideAppsCustomizeHelper at once, which takes the flag: the drawer slides down
+        mHideAppsFromSwipe = true;
+        try {
+            getOnBackPressedDispatcher().onBackPressed();
+        } finally {
+            mHideAppsFromSwipe = false;
+        }
+    }
+
+    /** The drawer goes away from a swipe down: it slides down off the screen and fades (closeAllAppsBySwipe). */
+    private boolean mHideAppsFromSwipe;
+    private static final long SWIPE_CLOSE_MS = 260L;
+
     void closeItemMenu() {
         if (mItemMenu != null) {
             mItemMenu.close();
@@ -8186,13 +8204,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     
-    public void hideAppsCustomizeHelper(Workspace.State toState, final boolean animated, boolean springLoaded, Runnable onCompleteRunnable) {
+    public void hideAppsCustomizeHelper(Workspace.State toState, final boolean animatedRequested, boolean springLoaded, final Runnable onCompleteRunnable) {
         if (mStateAnimation != null) {
             mStateAnimation.setDuration(0L);
             mStateAnimation.cancel();
             mStateAnimation = null;
         }
         Resources res = getResources();
+        // Only a close to the home screen slides; any other way out keeps its own animation. showWorkspace asks for
+        // animated = false always, so the swipe turns the animated way on itself
+        final boolean fromSwipe = mHideAppsFromSwipe && toState == Workspace.State.NORMAL;
+        mHideAppsFromSwipe = false;
+        final boolean animated = animatedRequested || fromSwipe;
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomOutTime);
         int fadeOutDuration = res.getInteger(R.integer.config_appsCustomizeFadeOutTime);
         float scaleFactor = res.getInteger(R.integer.config_appsCustomizeZoomScaleFactor);
@@ -8210,12 +8233,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         setPivotsForZoom(fromView, scaleFactor);
         showHotseat(animated);
         if (animated) {
-            workspace.setScaleX(scale);
-            workspace.setScaleY(scale);
+            // From a swipe the home screen does not zoom: it fades in under the drawer that slides away
+            workspace.setScaleX(fromSwipe ? 1.0f : scale);
+            workspace.setScaleY(fromSwipe ? 1.0f : scale);
             LauncherViewPropertyAnimator scaleAnim = new LauncherViewPropertyAnimator(workspace);
-            scaleAnim.scaleX(1.0f).scaleY(1.0f).setDuration(duration).setInterpolator(new Workspace.ZoomOutInterpolator());
+            scaleAnim.scaleX(1.0f).scaleY(1.0f).setDuration(fromSwipe ? SWIPE_CLOSE_MS : duration)
+                    .setInterpolator(new Workspace.ZoomOutInterpolator());
             workspace.setAlpha(0.0f);
-            ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", 0.0f, 1.0f).setDuration(fadeOutDuration);
+            ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", 0.0f, 1.0f)
+                    .setDuration(fromSwipe ? SWIPE_CLOSE_MS : fadeOutDuration);
             alphaAnim.setInterpolator(new DecelerateInterpolator(1.5f));
             alphaAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { 
                 @Override
@@ -8233,12 +8259,41 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mStateAnimation = LauncherAnimUtils.createAnimatorSet();
             mStateAnimation.play(scaleAnim).after(startDelay);
             mStateAnimation.play(alphaAnim).after(startDelay);
+            if (fromSwipe) {
+                // The way the swipe open came from the bottom, back: down and out, speeding up as a thing let go does.
+                // The drawer fades late, so that it is seen all the way down
+                final float travel = Math.max(fromView.getHeight(), res.getDisplayMetrics().heightPixels);
+                ObjectAnimator slide = LauncherAnimUtils.ofFloat(fromView, "translationY", 0.0f, travel);
+                slide.setDuration(SWIPE_CLOSE_MS);
+                slide.setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f));
+                ObjectAnimator fade = LauncherAnimUtils.ofFloat(fromView, "alpha", 1.0f, 0.0f);
+                fade.setDuration(SWIPE_CLOSE_MS);
+                fade.setInterpolator(new android.view.animation.AccelerateInterpolator(2.5f));
+                mStateAnimation.play(slide);
+                mStateAnimation.play(fade);
+            }
             mStateAnimation.addListener(new AnimatorListenerAdapter() { 
                 @Override
                 public void onAnimationStart(Animator animation) {
-                    fromView.setVisibility(android.view.View.GONE);
+                    if (!fromSwipe) {
+                        fromView.setVisibility(android.view.View.GONE);
+                    }
                     workspace.setTranslationX(0.0f);
                     workspace.setTranslationY(0.0f);
+                }
+
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    if (fromSwipe) {
+                        // Also when the slide is cut short (the drawer opens again): the next opening starts clean
+                        fromView.setVisibility(android.view.View.GONE);
+                        fromView.setTranslationY(0.0f);
+                        fromView.setAlpha(1.0f);
+                        fromView.setLayerType(android.view.View.LAYER_TYPE_NONE, null);
+                        if (onCompleteRunnable != null) {
+                            onCompleteRunnable.run();
+                        }
+                    }
                 }
             });
             dispatchOnLauncherTransitionEnd(fromView, animated, true);

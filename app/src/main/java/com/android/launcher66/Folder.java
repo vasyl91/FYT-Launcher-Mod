@@ -425,26 +425,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
 
             // As on the home screen: the long press opens the menu of the icon, the folder stays open, and the
             // drag starts when the finger moves on (Launcher.dragFromItemMenu -> startDragFromMenu)
-            if (mIsEditingName) {
-                // The keyboard goes away with a long press, as with every gesture but a swipe up or down. The folder
-                // gets back its height and its place first, the menu then points at the icon where it is.
-                dismissEditingName();
-                final View icon = v;
-                final ShortcutInfo info = item;
-                mKeyboardHandler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (icon.getParent() == null || mInfo == null || !mInfo.opened
-                                || !(getParent() instanceof DragLayer)) {
-                            return;
-                        }
-                        if (!mLauncher.openFolderItemMenu(icon) && mLauncher.getDragLayer().isFingerDown()) {
-                            beginDragOf(icon, info);
-                        }
-                    }
-                }, KEYBOARD_SETTLE_MS);
-                return true;
-            }
+            // A long press is not a swipe up or down, but it leaves the keyboard where it is: the menu of the icon
+            // is over it, and the keyboard goes with the folder (or with the next tap)
+            mGestureUndecided = false;
             if (mLauncher.openFolderItemMenu(v)) {
                 return true;
             }
@@ -453,7 +436,6 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         return true;
     }
 
-    private static final int KEYBOARD_SETTLE_MS = 250;
     private float mGestureDownX;
     private float mGestureDownY;
     /** A touch of the open folder, while the name is edited, that has not yet turned out to be a swipe up or down. */
@@ -507,6 +489,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     private void beginDragOf(View v, ShortcutInfo item) {
+        final boolean editing = mIsEditingName;
         mLauncher.getWorkspace().onDragStartedWithItem(v);
         mLauncher.getWorkspace().beginDragShared(v, this, 1.0f);
         mIconDrawable = ((TextView) v).getCompoundDrawables()[1];
@@ -520,7 +503,38 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mInfo.remove(mCurrentDragInfo);
         mDragInProgress = true;
         mItemAddedBackToSelfViaIcon = false;
+        if (editing) {
+            // Moving an icon in the folder leaves the keyboard of the name on the screen
+            mKeyboardWantedDuringDrag = true;
+            mKeyboardHandler.removeCallbacks(mDragKeyboardGuard);
+            mKeyboardHandler.postDelayed(mDragKeyboardGuard, 150);
+        }
     }
+
+    private boolean mKeyboardWantedDuringDrag;
+    /**
+     * While an icon is dragged and the keyboard was up when it was taken, the name field keeps its focus and the
+     * keyboard stays: whatever takes the focus from the name during the drag (the drag starting, the icons being
+     * arranged), the name gets it back, and with it the keyboard. It ends with the drag, or when the folder closes
+     * (an icon taken out of it), which takes the keyboard with it.
+     */
+    private final Runnable mDragKeyboardGuard = new Runnable() {
+        @Override
+        public void run() {
+            if (!mDragInProgress || !mKeyboardWantedDuringDrag || mInfo == null || !mInfo.opened
+                    || !(getParent() instanceof DragLayer)) {
+                mKeyboardWantedDuringDrag = false;
+                return;
+            }
+            if (!mIsEditingName || !mFolderName.hasFocus()) {
+                // its focus change starts the editing again, and the keyboard with it
+                mFolderName.requestFocus();
+            } else {
+                mInputMethodManager.showSoftInput(mFolderName, InputMethodManager.SHOW_IMPLICIT);
+            }
+            mKeyboardHandler.postDelayed(this, 300);
+        }
+    };
 
     /** "Remove" of the menu of an icon of this folder: out of the folder and the database; nothing is uninstalled. */
     void removeItemFromMenu(View v, ShortcutInfo item) {
@@ -568,6 +582,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     public void dismissEditingName() {
+        if (mDragInProgress && mKeyboardWantedDuringDrag && mInfo != null && mInfo.opened) {
+            Log.d("Folder", "The name's editing was ended during a drag", new Throwable());
+        }
         // PinnedPipFocus: does nothing while the pinned PiP is shown, the input method's window is
         // PinnedPipFocus's then, not this one. It closes the keyboard itself when the
         // requestFocus() in doneEditingFolderName() takes the focus from the name.
@@ -833,6 +850,10 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
 
     public void animateClosed() {
         if (!(getParent() instanceof DragLayer)) return;
+        if (mIsEditingName) {
+            // The keyboard of the name goes with the folder, whoever closes it (an icon being dragged out of it, say)
+            dismissEditingName();
+        }
         PropertyValuesHolder alpha = PropertyValuesHolder.ofFloat("alpha", 0);
         PropertyValuesHolder scaleX = PropertyValuesHolder.ofFloat("scaleX", 0.9f);
         PropertyValuesHolder scaleY = PropertyValuesHolder.ofFloat("scaleY", 0.9f);
@@ -1493,6 +1514,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
                 // A keyboard came, changed or went: the folder gets the height that fits over it (maxFolderHeight)
                 // and is lifted by what it is still under it, at the next look
                 mKeyboardHeight = keyboard;
+                if (mOverlayWindow != null) {
+                    mOverlayWindow.setBottomInset(keyboard);
+                }
                 refitToKeyboard();
                 if (keyboard > 0) {
                     return;
@@ -1644,6 +1668,8 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mKeyboardHandler.removeCallbacks(mKeyboardPoll);
         mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
         restoreWindowSoftInputMode();
+        mKeyboardWantedDuringDrag = false;
+        mKeyboardHandler.removeCallbacks(mDragKeyboardGuard);
         mAppliedLift = 0f;
         mKeyboardHeight = 0;
         setTranslationY(0f);

@@ -36,7 +36,8 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
     private static final String[] BELOW = {
             Keys.BADGES_PREVIEW, Keys.BADGES_POSITION, Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT,
             Keys.BADGES_CORNER_TITLE, Keys.BADGES_CORNER, Keys.BADGES_OFFSET_TITLE, Keys.BADGES_OFFSET,
-            Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS
+            Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS, Keys.DISPLAY_BADGES_HORIZONTAL,
+            Keys.DISPLAY_BADGES_VERTICAL
     };
 
     private SharedPreferences sharedPrefs;

@@ -676,4 +676,6 @@
     <string name="notifications_clear">አጽዳ</string>
     <string name="notifications_none">ምንም ማሳወቂያዎች የሉም</string>
     <string name="badges_offset">ማንሸራተት</string>
+    <string name="display_badges_horizontal">በአግድም አሞሌ ውስጥ የማሳወቂያ ምልክቶችን አሳይ</string>
+    <string name="display_badges_vertical">በቁመት አሞሌ ውስጥ የማሳወቂያ ምልክቶችን አሳይ</string>
 </resources>

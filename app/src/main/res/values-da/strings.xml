@@ -676,4 +676,6 @@
     <string name="notifications_clear">Ryd</string>
     <string name="notifications_none">Ingen notifikationer</string>
     <string name="badges_offset">Forskydning</string>
+    <string name="display_badges_horizontal">Vis notifikationsbadges i den vandrette bjælke</string>
+    <string name="display_badges_vertical">Vis notifikationsbadges i den lodrette bjælke</string>
 </resources>

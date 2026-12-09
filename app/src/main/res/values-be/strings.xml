@@ -680,4 +680,6 @@
     <string name="notifications_clear">Ачысціць</string>
     <string name="notifications_none">Няма апавяшчэнняў</string>
     <string name="badges_offset">Зрушэнне</string>
+    <string name="display_badges_horizontal">Паказваць значкі апавяшчэнняў на гарызантальнай панэлі</string>
+    <string name="display_badges_vertical">Паказваць значкі апавяшчэнняў на вертыкальнай панэлі</string>
 </resources>

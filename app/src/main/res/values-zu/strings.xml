@@ -676,4 +676,6 @@
     <string name="notifications_clear">Sula</string>
     <string name="notifications_none">Azikho izaziso</string>
     <string name="badges_offset">Ukugudluzwa</string>
+    <string name="display_badges_horizontal">Bonisa amabheji ezaziso kubha evundlile</string>
+    <string name="display_badges_vertical">Bonisa amabheji ezaziso kubha eqondile</string>
 </resources>

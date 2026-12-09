@@ -676,4 +676,6 @@
     <string name="notifications_clear">پاک کردن</string>
     <string name="notifications_none">اعلانی وجود ندارد</string>
     <string name="badges_offset">جابه‌جایی</string>
+    <string name="display_badges_horizontal">نمایش نشان‌های اعلان در نوار افقی</string>
+    <string name="display_badges_vertical">نمایش نشان‌های اعلان در نوار عمودی</string>
 </resources>

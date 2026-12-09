@@ -106,4 +106,6 @@
     <string name="notifications_clear">Tühjenda</string>
     <string name="notifications_none">Teavitusi pole</string>
     <string name="badges_offset">Nihe</string>
+    <string name="display_badges_horizontal">Kuva teavitusmärke horisontaalsel ribal</string>
+    <string name="display_badges_vertical">Kuva teavitusmärke vertikaalsel ribal</string>
 </resources>

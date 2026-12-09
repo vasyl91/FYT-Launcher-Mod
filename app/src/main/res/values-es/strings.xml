@@ -678,4 +678,6 @@
     <string name="notifications_clear">Borrar</string>
     <string name="notifications_none">No hay notificaciones</string>
     <string name="badges_offset">Desplazamiento</string>
+    <string name="display_badges_horizontal">Mostrar insignias de notificación en la barra horizontal</string>
+    <string name="display_badges_vertical">Mostrar insignias de notificación en la barra vertical</string>
 </resources>

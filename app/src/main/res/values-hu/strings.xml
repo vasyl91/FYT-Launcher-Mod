@@ -676,4 +676,6 @@
     <string name="notifications_clear">Törlés</string>
     <string name="notifications_none">Nincsenek értesítések</string>
     <string name="badges_offset">Eltolás</string>
+    <string name="display_badges_horizontal">Értesítési jelvények megjelenítése a vízszintes sávban</string>
+    <string name="display_badges_vertical">Értesítési jelvények megjelenítése a függőleges sávban</string>
 </resources>

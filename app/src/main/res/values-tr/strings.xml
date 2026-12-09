@@ -676,4 +676,6 @@
     <string name="notifications_clear">Temizle</string>
     <string name="notifications_none">Bildirim yok</string>
     <string name="badges_offset">Kaydırma</string>
+    <string name="display_badges_horizontal">Yatay çubukta bildirim rozetlerini göster</string>
+    <string name="display_badges_vertical">Dikey çubukta bildirim rozetlerini göster</string>
 </resources>

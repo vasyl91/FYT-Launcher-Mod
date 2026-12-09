@@ -680,4 +680,6 @@
     <string name="notifications_clear">Wyczyść</string>
     <string name="notifications_none">Brak powiadomień</string>
     <string name="badges_offset">Przesunięcie</string>
+    <string name="display_badges_horizontal">Wyświetlaj oznaczenia powiadomień na pasku poziomym</string>
+    <string name="display_badges_vertical">Wyświetlaj oznaczenia powiadomień na pasku pionowym</string>
 </resources>

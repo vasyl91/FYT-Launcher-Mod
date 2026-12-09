@@ -67,6 +67,14 @@
             android:defaultValue="true"
             android:title="@string/badges_popup_notifications"
             android:summary="@string/badges_popup_notifications_summary" />
+        <SwitchPreferenceCompat
+            android:key="display_badges_horizontal"
+            android:defaultValue="false"
+            android:title="@string/display_badges_horizontal" />
+        <SwitchPreferenceCompat
+            android:key="display_badges_vertical"
+            android:defaultValue="false"
+            android:title="@string/display_badges_vertical" />
     </PreferenceCategory>
 
 </PreferenceScreen>

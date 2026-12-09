@@ -674,4 +674,6 @@
     <string name="notifications_clear">ล้าง</string>
     <string name="notifications_none">ไม่มีการแจ้งเตือน</string>
     <string name="badges_offset">การเลื่อน</string>
+    <string name="display_badges_horizontal">แสดงป้ายแจ้งเตือนในแถบแนวนอน</string>
+    <string name="display_badges_vertical">แสดงป้ายแจ้งเตือนในแถบแนวตั้ง</string>
 </resources>

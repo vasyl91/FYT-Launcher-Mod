@@ -680,4 +680,6 @@
     <string name="notifications_clear">Išvalyti</string>
     <string name="notifications_none">Pranešimų nėra</string>
     <string name="badges_offset">Poslinkis</string>
+    <string name="display_badges_horizontal">Rodyti pranešimų ženklelius horizontalioje juostoje</string>
+    <string name="display_badges_vertical">Rodyti pranešimų ženklelius vertikalioje juostoje</string>
 </resources>

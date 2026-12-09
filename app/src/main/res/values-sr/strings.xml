@@ -678,4 +678,6 @@
     <string name="notifications_clear">Обриши</string>
     <string name="notifications_none">Нема обавештења</string>
     <string name="badges_offset">Померај</string>
+    <string name="display_badges_horizontal">Прикажи ознаке обавештења на хоризонталној траци</string>
+    <string name="display_badges_vertical">Прикажи ознаке обавештења на вертикалној траци</string>
 </resources>

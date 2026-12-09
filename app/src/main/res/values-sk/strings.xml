@@ -680,4 +680,6 @@
     <string name="notifications_clear">Vymazať</string>
     <string name="notifications_none">Žiadne upozornenia</string>
     <string name="badges_offset">Posun</string>
+    <string name="display_badges_horizontal">Zobrazovať odznaky upozornení na vodorovnom paneli</string>
+    <string name="display_badges_vertical">Zobrazovať odznaky upozornení na zvislom paneli</string>
 </resources>

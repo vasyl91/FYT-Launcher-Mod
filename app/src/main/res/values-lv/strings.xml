@@ -678,4 +678,6 @@
     <string name="notifications_clear">Notīrīt</string>
     <string name="notifications_none">Nav paziņojumu</string>
     <string name="badges_offset">Nobīde</string>
+    <string name="display_badges_horizontal">Rādīt paziņojumu emblēmas horizontālajā joslā</string>
+    <string name="display_badges_vertical">Rādīt paziņojumu emblēmas vertikālajā joslā</string>
 </resources>

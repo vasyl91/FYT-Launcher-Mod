@@ -674,4 +674,6 @@
     <string name="notifications_clear">Xóa hết</string>
     <string name="notifications_none">Không có thông báo</string>
     <string name="badges_offset">Độ lệch</string>
+    <string name="display_badges_horizontal">Hiển thị huy hiệu thông báo trên thanh ngang</string>
+    <string name="display_badges_vertical">Hiển thị huy hiệu thông báo trên thanh dọc</string>
 </resources>

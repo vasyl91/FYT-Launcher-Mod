@@ -93,8 +93,6 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     /** The folder's picture is seen smaller than an app's icon (132.6 / 151 px, measured): its badge is sized as if it were not. */
     private static final float BADGE_SCALE = 151f / 132.6f;
-    private static final float LIFT_EXTRA_TOP = 0.02f;      // share of the seen height, was 0.05: the top corners a little lower
-    private static final float LIFT_EXTRA_BOTTOM = 0.05f;   // as it was: the bottom corners are right
 
     public FolderIcon(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -633,29 +631,38 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         if (mBadge == null) {
             mBadge = new BadgeDrawable(getContext());
         }
-        float[] f = IconBounds.of(mPreviewBackground.getDrawable());
-        float seen = mPreviewBackground.getHeight() * (f == null ? 1f : f[3] - f[1]);
-        int lift = Math.round(seen * (BADGE_SCALE - 1f) / 2f);
-
         BadgeStyle style = model.style(getContext());
-        boolean top = style.position == BadgeGeometry.Position.TOP_LEFT
-                || style.position == BadgeGeometry.Position.TOP_RIGHT;
-        int dy = top ? -(lift + Math.round(seen * LIFT_EXTRA_TOP))
-                     : (lift - Math.round(seen * LIFT_EXTRA_BOTTOM));
 
-        mBadge.setBounds(mPreviewBackground.getLeft(), mPreviewBackground.getTop(),
-                mPreviewBackground.getRight(), mPreviewBackground.getBottom());
-        mBadge.setVisible(f);
-        mBadge.setSizeScale(BADGE_SCALE);
-        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(mPreviewBackground.getHeight() * BADGE_SCALE, style.outsideShare));
-        // the badge is moved by dy after it is placed: the room moves the other way, so that it is still whole
-        mBadge.setRoom(getScrollX(), getScrollY() - overhang - dy,
-                getScrollX() + getWidth(), getScrollY() + getHeight() - dy);
+        int left = mPreviewBackground.getLeft();
+        int top = mPreviewBackground.getTop();
+        int right = mPreviewBackground.getRight();
+        int bottom = mPreviewBackground.getBottom();
+        mBadge.setBounds(left, top, right, bottom);
+        mBadge.setVisible(null);
+        mBadge.setSizeScale(1f);
+
+        // The room is the icons' own, so that OUTSIDE_SHARE acts the same on a folder and on the icons beside it:
+        // above the picture as far as their room goes (at the default share, not at the chosen one), and sideways
+        // as wide as a cell (the folder's view is wider than a cell).
+        int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(bottom - top));
+        float halfCell = cellWidth() / 2f;
+        float centerX = (left + right) / 2f;
+        mBadge.setRoom(centerX - halfCell, top - overhang, centerX + halfCell, getScrollY() + getHeight());
         mBadge.set(count, style, BadgeModel.iconTextColor(getContext()));
-        canvas.save();
-        canvas.translate(0, dy);
         mBadge.draw(canvas);
-        canvas.restore();
+    }
+
+    /** The width of a cell of the page the folder is on; its own width when it is not on one. */
+    private int cellWidth() {
+        ViewParent children = getParent();
+        ViewParent layout = children == null ? null : children.getParent();
+        if (layout instanceof CellLayout) {
+            int w = ((CellLayout) layout).getCellWidth();
+            if (w > 0) {
+                return w;
+            }
+        }
+        return getWidth();
     }
 
     @Override

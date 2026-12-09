@@ -51,7 +51,8 @@ public class NotificationBadgesFragmentTest {
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_PREVIEW, Keys.BADGES_POSITION,
                 Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
                 Keys.BADGES_OFFSET_TITLE, Keys.BADGES_OFFSET, Keys.BADGES_COLOR,
-                Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
+                Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS, Keys.DISPLAY_BADGES_HORIZONTAL,
+                Keys.DISPLAY_BADGES_VERTICAL}) {
             assertNotNull(key + " is a row of the screen", screen.findPreference(key));
         }
         assertTrue(prefs().getBoolean(Keys.BADGES_ENABLED, true));
@@ -59,7 +60,7 @@ public class NotificationBadgesFragmentTest {
         androidx.preference.TwoStatePreference popup = screen.findPreference(Keys.BADGES_POPUP_NOTIFICATIONS);
         assertTrue(popup.isChecked());
         androidx.preference.PreferenceGroup section = popup.getParent();
-        assertEquals(Keys.BADGES_POPUP_NOTIFICATIONS,
+        assertEquals(Keys.DISPLAY_BADGES_VERTICAL,
                 section.getPreference(section.getPreferenceCount() - 1).getKey());
         androidx.preference.ListPreference position = screen.findPreference(Keys.BADGES_POSITION);
         assertEquals("top_right", position.getValue());
@@ -78,7 +79,8 @@ public class NotificationBadgesFragmentTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
-                Keys.BADGES_OFFSET, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS}) {
+                Keys.BADGES_OFFSET, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS, 
+                Keys.DISPLAY_BADGES_HORIZONTAL, Keys.DISPLAY_BADGES_VERTICAL}) {
             Preference row = screen.findPreference(key);
             assertNotNull(row);
             assertTrue(row.isVisible());
@@ -93,7 +95,8 @@ public class NotificationBadgesFragmentTest {
         // CreatorKeys has none of them: the badges work with the stock layout too
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT,
                 Keys.BADGES_OFFSET, Keys.BADGES_CORNER, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE,
-                Keys.BADGES_POPUP_NOTIFICATIONS}) {
+                Keys.BADGES_POPUP_NOTIFICATIONS, Keys.DISPLAY_BADGES_HORIZONTAL, 
+                Keys.DISPLAY_BADGES_VERTICAL}) {
             assertFalse(key, com.android.launcher66.CreatorKeys.contains(key));
         }
     }

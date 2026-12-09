@@ -674,4 +674,6 @@
     <string name="notifications_clear">消去</string>
     <string name="notifications_none">通知はありません</string>
     <string name="badges_offset">オフセット</string>
+    <string name="display_badges_horizontal">横方向のバーに通知バッジを表示</string>
+    <string name="display_badges_vertical">縦方向のバーに通知バッジを表示</string>
 </resources>

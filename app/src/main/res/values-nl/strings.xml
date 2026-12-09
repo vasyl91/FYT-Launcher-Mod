@@ -676,4 +676,6 @@
     <string name="notifications_clear">Wissen</string>
     <string name="notifications_none">Geen meldingen</string>
     <string name="badges_offset">Verschuiving</string>
+    <string name="display_badges_horizontal">Meldingsbadges op de horizontale balk weergeven</string>
+    <string name="display_badges_vertical">Meldingsbadges op de verticale balk weergeven</string>
 </resources>

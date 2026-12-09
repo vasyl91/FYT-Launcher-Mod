@@ -676,4 +676,6 @@
     <string name="notifications_clear">साफ़ करें</string>
     <string name="notifications_none">कोई सूचना नहीं</string>
     <string name="badges_offset">विस्थापन</string>
+    <string name="display_badges_horizontal">क्षैतिज बार में सूचना बैज दिखाएं</string>
+    <string name="display_badges_vertical">लंबवत बार में सूचना बैज दिखाएं</string>
 </resources>
