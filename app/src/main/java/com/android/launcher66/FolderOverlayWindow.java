@@ -64,17 +64,22 @@ final class FolderOverlayWindow {
 
     /**
      * The launcher is not what the person sees (another app is in front of it): the window must not stay over
-     * that app. It is shown again when the launcher is.
+     * that app. It is shown again when the launcher is, unless it was to go (FolderOverlayState's rules).
      */
     private final Application.ActivityLifecycleCallbacks mLifecycle = new Application.ActivityLifecycleCallbacks() {
         @Override public void onActivityStopped(Activity activity) {
-            if (activity == mLauncher) detach();
+            if (activity != mLauncher) return;
+            if (mState.onStopped() == FolderOverlayState.OnStop.HIDE) {
+                hideNow();
+            } else {
+                detach();
+            }
         }
         @Override public void onActivityStarted(Activity activity) {
-            if (activity == mLauncher && mWanted) attach();
+            if (activity == mLauncher && mState.attachOnStart()) attach();
         }
         @Override public void onActivityDestroyed(Activity activity) {
-            if (activity == mLauncher) hide();
+            if (activity == mLauncher) hideNow();
         }
         @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
         @Override public void onActivityResumed(Activity activity) { }
@@ -82,7 +87,7 @@ final class FolderOverlayWindow {
         @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) { }
     };
 
-    private boolean mWanted;
+    private final FolderOverlayState mState = new FolderOverlayState();
     /** The bottom of the screen the window leaves free, for the keyboard: the keyboard's touches are its own. */
     private int mBottomInset;
 
@@ -113,9 +118,9 @@ final class FolderOverlayWindow {
     /** @return whether the window is there; false where the permission to draw over other apps is missing. */
     boolean show(DragLayer dragLayer) {
         mDragLayer = dragLayer;
-        mWanted = true;
-        mHidePending = false;
-        mLauncher.getApplication().registerActivityLifecycleCallbacks(mLifecycle);
+        if (mState.show()) {
+            mLauncher.getApplication().registerActivityLifecycleCallbacks(mLifecycle);
+        }
         return attach();
     }
 
@@ -129,7 +134,7 @@ final class FolderOverlayWindow {
     }
 
     void resume() {
-        if (mWanted) {
+        if (mState.wanted()) {
             attach();
         }
     }
@@ -143,27 +148,27 @@ final class FolderOverlayWindow {
     void hide() {
         mBottomInset = 0;
         if (mMirror != null && mMirror.gestureActive()) {
-            mHidePending = true;
+            mState.hideLater();
             return;
         }
         hideNow();
     }
 
     private void hideNow() {
-        mHidePending = false;
-        mWanted = false;
-        mLauncher.getApplication().unregisterActivityLifecycleCallbacks(mLifecycle);
+        if (mState.hideNow()) {
+            mLauncher.getApplication().unregisterActivityLifecycleCallbacks(mLifecycle);
+        }
         detach();
     }
 
     /** The finger was lifted (or the gesture was cancelled): a window that was to go goes, after the drop's animation. */
     private void onGestureEnded() {
         final Mirror mirror = mMirror;
-        if (mHidePending && mirror != null) {
+        if (mState.hidePending() && mirror != null) {
             mirror.postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (mHidePending && mMirror == mirror) {
+                    if (mState.hidePending() && mMirror == mirror) {
                         hideNow();
                     }
                 }
@@ -172,7 +177,6 @@ final class FolderOverlayWindow {
     }
 
     private static final long DROP_ANIMATION_MS = 400;
-    private boolean mHidePending;
 
     private boolean attach() {
         if (mMirror != null) return true;
