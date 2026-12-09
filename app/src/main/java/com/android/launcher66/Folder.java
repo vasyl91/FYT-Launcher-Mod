@@ -489,7 +489,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     private void beginDragOf(View v, ShortcutInfo item) {
-        final boolean editing = mIsEditingName;
+        // The keyboard of the name stays while the icon moves in the folder: DragController leaves it (DragKeyboard)
         mLauncher.getWorkspace().onDragStartedWithItem(v);
         mLauncher.getWorkspace().beginDragShared(v, this, 1.0f);
         mIconDrawable = ((TextView) v).getCompoundDrawables()[1];
@@ -503,38 +503,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mInfo.remove(mCurrentDragInfo);
         mDragInProgress = true;
         mItemAddedBackToSelfViaIcon = false;
-        if (editing) {
-            // Moving an icon in the folder leaves the keyboard of the name on the screen
-            mKeyboardWantedDuringDrag = true;
-            mKeyboardHandler.removeCallbacks(mDragKeyboardGuard);
-            mKeyboardHandler.postDelayed(mDragKeyboardGuard, 150);
-        }
     }
-
-    private boolean mKeyboardWantedDuringDrag;
-    /**
-     * While an icon is dragged and the keyboard was up when it was taken, the name field keeps its focus and the
-     * keyboard stays: whatever takes the focus from the name during the drag (the drag starting, the icons being
-     * arranged), the name gets it back, and with it the keyboard. It ends with the drag, or when the folder closes
-     * (an icon taken out of it), which takes the keyboard with it.
-     */
-    private final Runnable mDragKeyboardGuard = new Runnable() {
-        @Override
-        public void run() {
-            if (!mDragInProgress || !mKeyboardWantedDuringDrag || mInfo == null || !mInfo.opened
-                    || !(getParent() instanceof DragLayer)) {
-                mKeyboardWantedDuringDrag = false;
-                return;
-            }
-            if (!mIsEditingName || !mFolderName.hasFocus()) {
-                // its focus change starts the editing again, and the keyboard with it
-                mFolderName.requestFocus();
-            } else {
-                mInputMethodManager.showSoftInput(mFolderName, InputMethodManager.SHOW_IMPLICIT);
-            }
-            mKeyboardHandler.postDelayed(this, 300);
-        }
-    };
 
     /** "Remove" of the menu of an icon of this folder: out of the folder and the database; nothing is uninstalled. */
     void removeItemFromMenu(View v, ShortcutInfo item) {
@@ -582,9 +551,6 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     public void dismissEditingName() {
-        if (mDragInProgress && mKeyboardWantedDuringDrag && mInfo != null && mInfo.opened) {
-            Log.d("Folder", "The name's editing was ended during a drag", new Throwable());
-        }
         // PinnedPipFocus: does nothing while the pinned PiP is shown, the input method's window is
         // PinnedPipFocus's then, not this one. It closes the keyboard itself when the
         // requestFocus() in doneEditingFolderName() takes the focus from the name.
@@ -1668,8 +1634,6 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mKeyboardHandler.removeCallbacks(mKeyboardPoll);
         mKeyboardHandler.removeCallbacks(mRestoreSoftInputMode);
         restoreWindowSoftInputMode();
-        mKeyboardWantedDuringDrag = false;
-        mKeyboardHandler.removeCallbacks(mDragKeyboardGuard);
         mAppliedLift = 0f;
         mKeyboardHeight = 0;
         setTranslationY(0f);

@@ -271,15 +271,18 @@ public class DragController {
             android.os.Debug.startMethodTracing("Launcher");
         }
 
-        // Hide soft keyboard, if visible
+        // Hide soft keyboard, if visible, but not the keyboard of a folder's name while one of its icons is moved
+        // (DragKeyboard): the folder ends the editing itself when it closes, an icon taken out of it included.
         // PinnedPipFocus: does nothing while the pinned PiP is shown (the input method's window is
-        // PinnedPipFocus's, not this token's). A drag out of a folder ends the name's editing first
-        // (DragLayer), and PinnedPipFocus closes the keyboard when the name loses the focus.
-        if (mInputMethodManager == null) {
-            mInputMethodManager = (InputMethodManager)
-                    mLauncher.getSystemService(Context.INPUT_METHOD_SERVICE);
+        // PinnedPipFocus's, not this token's); PinnedPipFocus closes the keyboard when the name loses the focus.
+        boolean fromFolder = source instanceof Folder;
+        if (DragKeyboard.hidesOnDragStart(fromFolder, fromFolder && ((Folder) source).isEditingName())) {
+            if (mInputMethodManager == null) {
+                mInputMethodManager = (InputMethodManager)
+                        mLauncher.getSystemService(Context.INPUT_METHOD_SERVICE);
+            }
+            mInputMethodManager.hideSoftInputFromWindow(mWindowToken, 0);
         }
-        mInputMethodManager.hideSoftInputFromWindow(mWindowToken, 0);
 
         for (DragListener listener : mListeners) {
             listener.onDragStart(source, dragInfo, dragAction);
