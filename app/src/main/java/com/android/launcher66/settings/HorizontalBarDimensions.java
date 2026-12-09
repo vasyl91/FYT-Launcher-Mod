@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 
 import java.util.WeakHashMap;
@@ -258,7 +259,7 @@ public final class HorizontalBarDimensions {
             return;
         }
         String key = width > height ? Keys.BAR_ROOT_BOX_LANDSCAPE : Keys.BAR_ROOT_BOX_PORTRAIT;
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).edit()
+        HomePrefs.of(app).edit()
                 .putString(key, width + "x" + height).apply();
     }
 
@@ -270,7 +271,7 @@ public final class HorizontalBarDimensions {
             return null;
         }
         boolean landscape = app.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        String value = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
+        String value = HomePrefs.of(app)
                 .getString(landscape ? Keys.BAR_ROOT_BOX_LANDSCAPE : Keys.BAR_ROOT_BOX_PORTRAIT, null);
         if (value == null) {
             return null;

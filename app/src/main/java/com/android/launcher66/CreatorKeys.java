@@ -47,7 +47,12 @@ public final class CreatorKeys {
             "widget_bar_no_date_port", "widget_bar_no_weather",
             "drawer_land_width", "drawer_port_width", "apps_land_width", "apps_port_width",
             "music_land_width", "music_port_width", "date_land_width", "date_port_width",
-            "weather_land_width", "weather_port_width"
+            "weather_land_width", "weather_port_width",
+            // the PiP rows (pip_dual … pip_fourth): the app each chose, how it is shown, and the page it is on
+            "pip_first_package", "pip_second_package", "pip_third_package", "pip_fourth_package",
+            "pip_first_mode", "pip_second_mode", "pip_third_mode", "pip_fourth_mode",
+            "pip_dual_screen", "pip_first_screen", "pip_second_screen", "pip_third_screen", "pip_fourth_screen",
+            "pinned_pip_screen"
     )));
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
@@ -56,7 +61,7 @@ public final class CreatorKeys {
             "workspace_grid_columns_title", "workspace_grid_columns", "workspace_grid_columns_note",
             "transparent_statusbar", "start_page", "all_apps_textSize", "workspace_textSize", "workspace_text_color", "theme_accent_color",
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap", "all_apps_grid_rows_title", "all_apps_grid_rows", "all_apps_grid_columns_title", "all_apps_grid_columns", "all_apps_text_color", "all_apps_search", "all_apps_scroll", "drawer_tabs",
-            "display_pip",
+            "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",
             "extended_divider", "cover_splash_mode", "swipe_detector", "user_date", "user_music", "user_radio",
             "choose_widgets_background", "choose_widgets_tint", "layout_margin", "horizontal_bar_top",
@@ -70,7 +75,10 @@ public final class CreatorKeys {
             "choose_vertical_bar_background", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
             "main_screen_stats", "choose_stats_background", "color_picker", "app_list", "app_stats_coordinates",
             "display_canbus_reader", "codes_guide", "skip_codes", "canbus_library_import", "canbus_library_export",
-            "canbus_library_reset", "code_inspector", "code_inspector_data", "skip_zero_codes"
+            "canbus_library_reset", "code_inspector", "code_inspector_data", "skip_zero_codes",
+            // the categories (app:key): they store nothing
+            "home_layout_category", "widgets_category", "bars_category", "all_apps_category", "stats_category",
+            "canbus_reader", "inspector_category"
     )));
 
     private CreatorKeys() {

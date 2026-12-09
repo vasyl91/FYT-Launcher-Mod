@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
 import com.syu.log.LogPreview;
 import com.syu.util.FytPackage;
@@ -75,7 +74,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     @Override
     public void onFinishInflate() {
         super.onFinishInflate();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         setTextSize(0, labelTextPx(prefs));
         // White, or the colour chosen in "Set icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.workspace(prefs, getContext()));

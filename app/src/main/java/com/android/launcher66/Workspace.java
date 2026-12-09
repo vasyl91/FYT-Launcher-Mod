@@ -74,7 +74,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -551,7 +550,7 @@ public class Workspace extends SmoothPagedView
 
         mLauncher = (Launcher) context;
         // The settings are in the field before the first touch: a touch can come before the first page is built.
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        mPrefs = HomePrefs.of(context);
         mUserLayout = new UserLayoutFlag(mPrefs);
         mHomeGestures = new HomeGestures(this);
         final Resources res = getResources();
@@ -881,7 +880,7 @@ public class Workspace extends SmoothPagedView
         );
         addView(newScreen, insertIndex, lp);
         
-        if (createdHere && PreferenceManager.getDefaultSharedPreferences(getContext())
+        if (createdHere && HomePrefs.of(getContext())
                 .getBoolean(Keys.USER_LAYOUT, false)) {
             mLauncher.getModel().updateWorkspaceScreenOrder(mLauncher, mScreenOrder);
         }
@@ -896,7 +895,7 @@ public class Workspace extends SmoothPagedView
         helpers.setInAllApps(false);
         helpers.setInWidgets(false);
         helpers.setInOverviewMode(false);
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(this.getContext());
+        mPrefs = HomePrefs.of(this.getContext());
         mUserLayout.refresh();
         boolean verticalBar = mPrefs.getBoolean(Keys.VERTICAL_BAR, false);
         mVerticalBar = verticalBar;
@@ -1469,7 +1468,7 @@ public class Workspace extends SmoothPagedView
      */
     private int getHorizontalBarHeight(int screenWidth, int screenHeight) {
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            mPrefs = HomePrefs.of(getContext());
         }
         boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT;
         boolean resizableHorizontalBar = mPrefs.getBoolean(Keys.RESIZABLE_HORIZONTAL_BAR, false);
@@ -1525,7 +1524,7 @@ public class Workspace extends SmoothPagedView
             return false;
         }
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            mPrefs = HomePrefs.of(getContext());
         }
         // With "Resizable horizontal bar" off too, at the default height (HorizontalBarDimensions.applyBarSizes)
         if (!mPrefs.getBoolean(Keys.USER_LAYOUT, false)) {
@@ -1617,7 +1616,7 @@ public class Workspace extends SmoothPagedView
             return;
         }
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            mPrefs = HomePrefs.of(getContext());
         }
         if (!widgetBar) {
             return;
@@ -3155,7 +3154,7 @@ public class Workspace extends SmoothPagedView
 
     private void applyEdgeHandleGeometry() {
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            mPrefs = HomePrefs.of(getContext());
         }
         int screenWidth = Launcher.screenWidth;
         int screenHeight = Launcher.screenHeight;
@@ -4273,7 +4272,7 @@ public class Workspace extends SmoothPagedView
 
     private void setupAutoHideForOverlay() {
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            mPrefs = HomePrefs.of(getContext());
         }
         autoHideHorizontalBar = mPrefs.getBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false);
         if (autoHideHorizontalBar) {
@@ -4655,7 +4654,7 @@ public class Workspace extends SmoothPagedView
             mStripScreensOnPageStopMoving = true;
             return;
         }
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        mPrefs = HomePrefs.of(getContext());
         if (!mPrefs.getBoolean(Keys.USER_LAYOUT, false)) {
             // The screens are not bound to the table without the user layout.
             return;
@@ -4752,7 +4751,7 @@ public class Workspace extends SmoothPagedView
         }
 
         // The numbers change in the same step as the pages.
-        CustomElementPrefs.apply(PreferenceManager.getDefaultSharedPreferences(getContext()),
+        CustomElementPrefs.apply(HomePrefs.of(getContext()),
                 plan.prefChanges);
         mLauncher.getModel().updateWorkspaceScreenOrder(mLauncher, mScreenOrder);
         setCurrentPage(Math.max(0, currentPage - pageShift));
@@ -6372,7 +6371,7 @@ public class Workspace extends SmoothPagedView
         newPages.addAll(getRealScreenOrder());
 
         // The elements, the start page and the pinned PiP go with their screens.
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         LinkedHashMap<String, Integer> refs = new LinkedHashMap<>();
         for (Map.Entry<CustomElement, Integer> entry : CustomElementPrefs.requestedPages(prefs).entrySet()) {
             refs.put(entry.getKey().screenKey, entry.getValue());
@@ -6413,7 +6412,7 @@ public class Workspace extends SmoothPagedView
 
         helpers.setInOverviewMode(true);
         helpers.setListOpen(false);
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        mPrefs = HomePrefs.of(getContext());
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean userStats = mPrefs.getBoolean(Keys.USER_STATS, false);
         if (userLayout && userStats)  { 
@@ -6440,7 +6439,7 @@ public class Workspace extends SmoothPagedView
     public void exitOverviewMode(int snapPage, boolean animated) {
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        mPrefs = HomePrefs.of(getContext());
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean userStats = mPrefs.getBoolean(Keys.USER_STATS, false);
         if (userLayout && userStats)  {        
@@ -7714,7 +7713,7 @@ public class Workspace extends SmoothPagedView
         Point largestSize = new Point();
         display.getCurrentSizeRange(smallestSize, largestSize);
         // The cells of a page without bars, as the user set them (WorkspaceGrid)
-        final SharedPreferences gridPrefs = PreferenceManager.getDefaultSharedPreferences(launcher);
+        final SharedPreferences gridPrefs = HomePrefs.of(launcher);
         int countX = WorkspaceGrids.columns(gridPrefs, orientation == CellLayout.LANDSCAPE);
         int countY = WorkspaceGrids.rows(gridPrefs, orientation == CellLayout.LANDSCAPE);
         int gridSetting = WorkspaceGrids.longCells(gridPrefs) * 100 + WorkspaceGrids.shortCells(gridPrefs);
@@ -9372,7 +9371,7 @@ public class Workspace extends SmoothPagedView
     }
 
     void moveToDefaultScreen(boolean animate) {
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        mPrefs = HomePrefs.of(LauncherApplication.sApp);
         int startPage = StartPageRule.parse(mPrefs.getString(Keys.START_PAGE, "1"));
         if (StartPageRule.accepts(startPage, getChildCount())) {
             moveToScreen(startPage - 1, animate);

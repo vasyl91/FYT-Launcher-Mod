@@ -20,9 +20,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
 import com.android.async.AsyncTask;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.settings.DeviceLocation;
@@ -52,7 +52,7 @@ public class WeatherManager {
 
     /** The address of the current weather, with the user's own key if one is set, else the built-in one (WeatherKey). */
     private static String currentWeatherUrl() {
-        String own = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp)
+        String own = HomePrefs.of(LauncherApplication.sApp)
                 .getString(com.android.launcher66.settings.Keys.OPENWEATHER_API_KEY, "");
         return currentWeatherUrl(WeatherKey.use(own, OPEN_WEATHER_APPID));
     }
@@ -504,7 +504,7 @@ public class WeatherManager {
     @Nullable
     private double[] readFallbackLocation() {
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            mPrefs = HomePrefs.of(LauncherApplication.sApp);
         }
         String latStr = mPrefs.getString("latiude", null);
         String lngStr = mPrefs.getString("longitude", null);
@@ -531,7 +531,7 @@ public class WeatherManager {
         mLastSavedLat = lat;
         mLastSavedLon = lon;
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            mPrefs = HomePrefs.of(LauncherApplication.sApp);
         }
         mPrefs.edit()
                 .putString("latiude", String.valueOf(lat))

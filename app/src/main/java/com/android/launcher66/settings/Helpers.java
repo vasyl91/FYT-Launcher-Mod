@@ -17,12 +17,12 @@ import android.widget.Button;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.CreatorPrefs;
 import com.android.launcher66.CustomElement;
 import com.android.launcher66.CustomElementPrefs;
 import com.android.launcher66.CustomLayoutDb;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.VerticalBarPlacement;
 import com.android.launcher66.LauncherApplication;
@@ -579,7 +579,7 @@ public class Helpers {
      * @return true if any corner was changed or any element reset
      */
     public boolean checkAndResetIfOverlappingOnScreen(int screenToCompare) {
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        mPrefs = HomePrefs.of(LauncherApplication.sApp);
         ensureUserRects(mPrefs);
 
         String[] rectangleKeys = RECTANGLE_KEYS;

@@ -40,7 +40,6 @@ import android.view.animation.LayoutAnimationController;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.FolderIcon.FolderRingAnimator;
 import com.android.launcher66.settings.BarLayouts;
@@ -416,7 +415,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
      *                  on every page
      */
     public void useWorkspaceGrid(boolean firstPage) {
-        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences p = HomePrefs.of(getContext());
         // The orientation as the loader reads it (LauncherModel), so that a page and its items agree
         boolean landscape = WorkspaceGrids.landscape(LauncherApplication.sApp);
         WorkspaceGrid.Cells cells = WorkspaceGrids.cells(p, landscape, firstPage);
@@ -1373,7 +1372,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             // conflict handling sees them all.
             return;
         }
-        prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        prefs = HomePrefs.of(getContext());
         if (!prefs.getBoolean(Keys.USER_LAYOUT, false)) {
             clearDetachedCustomElementRefs();
             return;
@@ -1859,7 +1858,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         // Only the corner cell of an auto-hide bar is left out; a bar's row is not in the grid. The
         // preferences are looked up once: this runs hundreds of times for one move of a reorder
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            prefs = HomePrefs.of(getContext());
         }
         boolean shouldExcludeFirstCell = shouldExcludeFirstBottomCell();
 
@@ -2019,7 +2018,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         // Only the corner cell of an auto-hide bar is left out; a bar's row is not in the grid. The
         // preferences are looked up once: this runs hundreds of times for one move of a reorder
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            prefs = HomePrefs.of(getContext());
         }
         boolean shouldExcludeFirstCell = shouldExcludeFirstBottomCell();
 
@@ -3450,7 +3449,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         markCellsAsUnoccupiedForView(ignoreView, occupied);
 
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            prefs = HomePrefs.of(getContext());
         }
         boolean shouldExcludeFirstCell = shouldExcludeFirstBottomCell();
         final int excludedCornerX = cornerCellX();
@@ -3611,7 +3610,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         // Always assume we're working with the smallest span to make sure we
         // reserve enough space in both orientations.
         // The cells of a page of the home screen without bars, as the user set them (WorkspaceGrid)
-        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        SharedPreferences p = HomePrefs.of(LauncherApplication.sApp);
         int parentWidth = grid.calculateCellWidth(grid.widthPx
                 - padding.left - padding.right, WorkspaceGrids.columns(p, grid.isLandscape));
         int parentHeight = grid.calculateCellHeight(grid.heightPx
@@ -4136,7 +4135,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
         if (mLauncher == null || mLauncher.getWorkspace() == null) {
             return true;
         }
-        SharedPreferences currentPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences currentPrefs = HomePrefs.of(getContext());
         if (!currentPrefs.getBoolean(Keys.USER_LAYOUT, false)) {
             return true;
         }
@@ -4528,7 +4527,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
         try {
             if (!(getContext() instanceof Launcher)) return null;
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+                prefs = HomePrefs.of(getContext());
             }
 
             String pipKey = getPipPreferenceKey(pipType);
@@ -4601,7 +4600,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
     }
 
     public void addStatsPlaceholder(String screenKey) {
-        prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        prefs = HomePrefs.of(getContext());
         if (!prefs.getBoolean(Keys.USER_LAYOUT, false) || !prefs.getBoolean(Keys.USER_STATS, false)) {
             clearDetachedCustomElementRefs();
             return;
@@ -4702,7 +4701,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
     private boolean isVerticalBarOffsetActive(int currentScreen) {
         SharedPreferences p = (prefs != null)
                 ? prefs
-                : PreferenceManager.getDefaultSharedPreferences(getContext());
+                : HomePrefs.of(getContext());
         verticalBar = p.getBoolean(Keys.VERTICAL_BAR, false);
         // The page is shifted by the bar's width only when the bar is on its left. The bar is on the first
         // page, and with 'Vertical bar on every page' on the others
@@ -4734,7 +4733,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             if (mLauncher == null || !mAssignedElements.contains(CustomElement.STATS)) {
                 return null;
             }
-            SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(getContext());
+            SharedPreferences p = HomePrefs.of(getContext());
             if (!p.getBoolean(Keys.USER_LAYOUT, false) || !p.getBoolean(Keys.USER_STATS, false)) {
                 return null;
             }
@@ -5251,7 +5250,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
 
         // Items in the corner cell of an auto-hide bar. (The row of a bar that does not hide is not in
         // the grid; an item that had it was given another cell when the grid changed, GridOverflow.)
-        prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        prefs = HomePrefs.of(getContext());
         boolean excludeFirstCell = isFirstBottomCellExcluded(pageIndex);
         if (excludeFirstCell) {
             for (int i = 0; i < count; i++) {

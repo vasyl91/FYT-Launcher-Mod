@@ -17,7 +17,6 @@ import android.widget.LinearLayout;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 import com.android.recycler.VerticalAppListAdapter;
@@ -85,7 +84,7 @@ final class VerticalBarWindow {
         this.launcher = launcher;
         this.onButton = onButton;
         this.prefs = launcher.mPrefs != null ? launcher.mPrefs
-                : PreferenceManager.getDefaultSharedPreferences(launcher);
+                : HomePrefs.of(launcher);
     }
 
     boolean exists() {

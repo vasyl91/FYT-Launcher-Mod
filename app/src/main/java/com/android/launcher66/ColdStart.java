@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.AppListAutostartDialogFragment;
 import com.android.launcher66.settings.Keys;
@@ -373,7 +372,7 @@ public final class ColdStart {
         Log.i(TAG, "Wake autostart of " + packages + ", " + WakeAutostartPlan.GAP_MS + " ms apart");
         PackageManager pm = app.getPackageManager();
         // The switch as it is now, not as it was at the boot: a wake can come hours after it was changed
-        final boolean bootSetting = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
+        final boolean bootSetting = HomePrefs.of(app)
                 .getBoolean(Keys.AUTOSTART_APPS_BY_BOOT_COMPLETED, true);
         List<String> started = new ArrayList<>();
         for (String pkg : packages) {
@@ -820,7 +819,7 @@ public final class ColdStart {
     }
 
     private static boolean isPipPackage(Context context, String pkg) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         if (!prefs.getBoolean(Keys.DISPLAY_PIP, true)) {
             return false;
         }

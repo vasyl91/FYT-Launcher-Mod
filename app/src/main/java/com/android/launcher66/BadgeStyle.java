@@ -3,7 +3,6 @@ package com.android.launcher66;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
@@ -43,7 +42,7 @@ final class BadgeStyle {
     }
 
     static BadgeStyle load(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         int color = prefs.contains(Keys.BADGES_COLOR) ? (0xff000000 | prefs.getInt(Keys.BADGES_COLOR, 0))
                 : ThemeAccent.color(context);
         return new BadgeStyle(prefs.getBoolean(Keys.BADGES_ENABLED, true),

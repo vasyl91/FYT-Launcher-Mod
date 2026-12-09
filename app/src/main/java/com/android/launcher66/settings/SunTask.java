@@ -15,7 +15,6 @@ import android.net.NetworkCapabilities;
 import android.text.format.DateUtils;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.async.AsyncTask;
 
@@ -53,6 +52,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import share.ResValue;
+import com.android.launcher66.HomePrefs;
 
 public class SunTask extends AsyncTask<String, Void, String> {
     private final Context mContext;
@@ -121,7 +121,7 @@ public class SunTask extends AsyncTask<String, Void, String> {
         this.mLongitude = longitude;
         this.mOnlyGetTimes = onlyGetTimes;
         mWallpaperManager = WallpaperManager.getInstance(context);
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        mPrefs = HomePrefs.of(context);
         sunriseCorrectionValue = mPrefs.getInt("sunrise_correction", 0) * 60000L;
         sunsetCorrectionValue = mPrefs.getInt("sunset_correction", 0) * 60000L;
         editor = mPrefs.edit();
@@ -431,7 +431,7 @@ public class SunTask extends AsyncTask<String, Void, String> {
      * and the next check sets the very same image again.
      */
     private boolean alreadyApplied(String state, String source, String signature) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this.mContext);
+        SharedPreferences prefs = HomePrefs.of(this.mContext);
         return state.equals(prefs.getString(KEY_STATE, "null"))
                 && source.equals(prefs.getString(KEY_SOURCE, "null"))
                 && signature.equals(prefs.getString(KEY_SIGNATURE, ""))
@@ -440,7 +440,7 @@ public class SunTask extends AsyncTask<String, Void, String> {
     }
 
     private void rememberApplied(String state, String source, String signature, int wallpaperId) {
-        PreferenceManager.getDefaultSharedPreferences(this.mContext).edit()
+        HomePrefs.of(this.mContext).edit()
                 .putString(KEY_STATE, state)
                 .putString(KEY_SOURCE, source)
                 .putString(KEY_SIGNATURE, signature)

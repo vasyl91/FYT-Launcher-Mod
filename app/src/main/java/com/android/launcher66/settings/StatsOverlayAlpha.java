@@ -14,13 +14,13 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.WindowManager;
 
-import androidx.preference.PreferenceManager;
 
 import com.syu.util.WindowHostVdClient;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import com.android.launcher66.HomePrefs;
 
 /**
  * Full alpha of the stats window, its background and its text.
@@ -334,7 +334,7 @@ public final class StatsOverlayAlpha {
                 }
             }
             ContentResolver cr = app.getContentResolver();
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+            SharedPreferences prefs = HomePrefs.of(app);
             boolean raised = prefs.getBoolean(Keys.STATS_OBSCURING_RAISED, false);
             String current = Settings.Global.getString(cr, LIMIT_KEY);
             LimitAction action = limitAction(shown, raised, current);

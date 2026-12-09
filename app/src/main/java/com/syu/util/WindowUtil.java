@@ -1,5 +1,6 @@
 package com.syu.util;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import com.android.launcher66.settings.BarLayouts;
 import com.android.launcher66.settings.CrashLoopGuard;
@@ -31,7 +32,6 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.lifecycle.Lifecycle;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.CellLayout;
 import com.android.launcher66.DefaultDisplayTask;
@@ -339,7 +339,7 @@ public class WindowUtil {
             AppPackageName = SystemProperties.get("persist.launcher.packagename", "");
             if (AppPackageName == null || AppPackageName.isEmpty()) {
                 if (prefs == null) {
-                    prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);  
+                    prefs = HomePrefs.of(LauncherApplication.sApp);  
                 }
                 String pipFirstPackage = prefs.getString(Keys.PIP_FIRST_PACKAGE, "");
                 if (Helpers.isPackageInstalled(FytPackage.GMAPS)) {
@@ -657,7 +657,7 @@ public class WindowUtil {
                     pipRetryPending = false;
 
                     if (prefs == null) {
-                        prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp); 
+                        prefs = HomePrefs.of(LauncherApplication.sApp); 
                     }
 
                     // A repeated trigger (onResume / startMapPip / retry) can enter here again
@@ -816,7 +816,7 @@ public class WindowUtil {
             delayMillis = 0;
         }
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);  
+            prefs = HomePrefs.of(LauncherApplication.sApp);  
         }
         boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean userStats = prefs.getBoolean(Keys.USER_STATS, false);
@@ -995,7 +995,7 @@ public class WindowUtil {
     private static Set<String> sourceStealers() {
         try {
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
             String raw = prefs.getString(KEY_SOURCE_STEALERS, null);
             if (raw == null || raw.trim().isEmpty()) return DEFAULT_SOURCE_STEALERS;
@@ -1413,7 +1413,7 @@ public class WindowUtil {
         if (ctx == null) return;
         try {
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
             prewarmPipPackages(ctx,
                     prefs.getString(Keys.PIP_FIRST_PACKAGE, ""),
@@ -1749,7 +1749,7 @@ public class WindowUtil {
             if (host == null) return;
 
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
 
             lastRequestedScrollOffset = scrollOffset;
@@ -2036,7 +2036,7 @@ public class WindowUtil {
             return;
         }
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            prefs = HomePrefs.of(LauncherApplication.sApp);
         }
 
         final List<String> pkgs = pipPackages();
@@ -2263,7 +2263,7 @@ public class WindowUtil {
             || (!helpers.userWasInRecents() && helpers.isListOpen())) {
 
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
 
             if (!checkIfPinned()) return;
@@ -2309,7 +2309,7 @@ public class WindowUtil {
 
     public static boolean checkIfPinned() {
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp); 
+            prefs = HomePrefs.of(LauncherApplication.sApp); 
         }
         firstPipPinned = LauncherApplication.isPinnedMode(prefs, Keys.PIP_FIRST_MODE);
         secondPipPinned = LauncherApplication.isPinnedMode(prefs, Keys.PIP_SECOND_MODE);
@@ -2634,7 +2634,7 @@ public class WindowUtil {
         // but the 7870, see PinnedPip and LauncherApplication.supportsPinnedPip().
         if (!LauncherApplication.supportsPinnedPip()) return;
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp); 
+            prefs = HomePrefs.of(LauncherApplication.sApp); 
         }
         boolean userLayout  = prefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {
@@ -2753,7 +2753,7 @@ public class WindowUtil {
     public static void swapAllPanes() {
         try {
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
             dualPip         = prefs.getBoolean(Keys.PIP_DUAL, false);
             firstPip        = prefs.getBoolean(Keys.PIP_FIRST, false);
@@ -4088,7 +4088,7 @@ public class WindowUtil {
     private static void swapPrefsPackages(String keyA, String keyB) {
         try {
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                prefs = HomePrefs.of(LauncherApplication.sApp);
             }
             String a = prefs.getString(keyA, "");
             String b = prefs.getString(keyB, "");

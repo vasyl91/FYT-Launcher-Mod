@@ -17,8 +17,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.settings.Helpers;
 import com.android.launcher66.settings.Keys;
 
@@ -193,7 +193,7 @@ public final class WindowHostSplash {
     private static SharedPreferences prefs(Context ctx) {
         SharedPreferences p = sPrefs;
         if (p == null) {
-            p = PreferenceManager.getDefaultSharedPreferences(ctx.getApplicationContext());
+            p = HomePrefs.of(ctx.getApplicationContext());
             sPrefs = p;
         }
         return p;

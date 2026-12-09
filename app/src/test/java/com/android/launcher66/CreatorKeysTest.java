@@ -23,6 +23,7 @@ import org.w3c.dom.NodeList;
 class CreatorKeysTest {
 
     private static final String ANDROID = "http://schemas.android.com/apk/res/android";
+    private static final String APP = "http://schemas.android.com/apk/res-auto";
 
     /** The unit tests run in the module's folder (app/); a run from the repository's root is found too. */
     private static File creatorXml() {
@@ -48,9 +49,12 @@ class CreatorKeysTest {
     }
 
     private static void collect(Element element, Set<String> keys) {
-        String key = element.getAttributeNS(ANDROID, "key");
-        if (key != null && !key.isEmpty()) {
-            keys.add(key);
+        // A row's key is android:key or app:key (the PiP rows, the categories): round 36 found the PiP rows missing
+        for (String namespace : new String[] {ANDROID, APP}) {
+            String key = element.getAttributeNS(namespace, "key");
+            if (key != null && !key.isEmpty()) {
+                keys.add(key);
+            }
         }
         NodeList children = element.getChildNodes();
         for (int i = 0; i < children.getLength(); i++) {
@@ -81,6 +85,8 @@ class CreatorKeysTest {
         assertTrue(CreatorKeys.contains("bar_tint_color"));
         assertTrue(CreatorKeys.contains("horizontal_bar_top"));
         assertTrue(CreatorKeys.contains("drawer_open_on_main"), "the tab creator's \"Always open the main tab\"");
+        assertTrue(CreatorKeys.contains("pip_first"), "a PiP row (app:key)");
+        assertTrue(CreatorKeys.contains("pip_first_package"), "the app a PiP row chose");
         assertEquals(CreatorKeys.XML_KEYS.size() + CreatorKeys.STORED_ELSEWHERE.size(),
                 countAll());
     }

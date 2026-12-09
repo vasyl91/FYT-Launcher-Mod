@@ -1,5 +1,6 @@
 package com.android.launcher66.settings;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import android.SystemProperties;
 import android.annotation.SuppressLint;
@@ -47,7 +48,6 @@ import androidx.annotation.StringRes;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.Folder;
 import com.android.launcher66.BackgroundChoice;
@@ -253,7 +253,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
         // A limit raised by a process that died without onDestroy goes back now
         StatsOverlayAlpha.onWindowHiddenNow(this);
         // The application's context: it has the file's path already, this service's would look it up
-        prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        prefs = HomePrefs.of(getApplicationContext());
         userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         userStats = prefs.getBoolean(Keys.USER_STATS, false);
         helpers = new Helpers();

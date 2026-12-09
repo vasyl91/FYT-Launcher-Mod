@@ -140,7 +140,7 @@ final class LauncherPermissionFlow {
                         LauncherApplication.hasSystemPrivileges(), hasAllFilesAccess());
             case ACCESSIBILITY:
                 return DoubleTapActions.needsAccessibility(
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(mLauncher));
+                        HomePrefs.of(mLauncher));
             default:
                 return false;
         }

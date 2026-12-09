@@ -20,7 +20,6 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputConnectionWrapper;
 import android.view.inputmethod.InputMethodManager;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
@@ -164,7 +163,7 @@ public final class PinnedPipFocus {
     private static boolean pinnedPaneSet() {
         if (!LauncherApplication.supportsPinnedPip()) return false;
         SharedPreferences prefs =
-                PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                HomePrefs.of(LauncherApplication.sApp);
         return LauncherApplication.isPinnedMode(prefs, Keys.PIP_FIRST_MODE)
                 || LauncherApplication.isPinnedMode(prefs, Keys.PIP_SECOND_MODE)
                 || LauncherApplication.isPinnedMode(prefs, Keys.PIP_THIRD_MODE)

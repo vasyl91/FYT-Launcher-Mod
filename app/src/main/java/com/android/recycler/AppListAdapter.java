@@ -1,6 +1,7 @@
 package com.android.recycler;
 
 import com.android.launcher66.BadgeViews;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import static android.content.Context.MODE_PRIVATE;
 
@@ -21,7 +22,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.AppInfo;
@@ -74,7 +74,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
     private View mPickerRetryHost;
 
     public AppListAdapter(Launcher mLauncher, List<AppListBean> mData) {
-        this.mPrefs = PreferenceManager.getDefaultSharedPreferences(mLauncher);
+        this.mPrefs = HomePrefs.of(mLauncher);
         this.mData = mData;
         this.mLauncher = mLauncher;
         this.mDataSignature = calculateDataSignature(mData);
@@ -293,7 +293,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         }
 
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+            mPrefs = HomePrefs.of(this.mLauncher);
         }
         boolean displayBadges = mPrefs.getBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, false);
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
@@ -363,7 +363,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+            mPrefs = HomePrefs.of(this.mLauncher);
         }
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         AppListAdapter.this.mLauncher.refreshLeftCycle(appListBean);
@@ -452,7 +452,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         }
 
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+            mPrefs = HomePrefs.of(this.mLauncher);
         }
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean portrait = mLauncher.getResources().getConfiguration().orientation

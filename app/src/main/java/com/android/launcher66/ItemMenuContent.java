@@ -21,7 +21,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
 import java.util.List;
 
@@ -70,7 +69,7 @@ final class ItemMenuContent {
 
     /** The label of a grid icon in pixels, never below 12 dp (a broken setting must not hide the menu's texts). */
     static float labelPx(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         float px;
         try {
             px = BubbleTextView.labelTextPx(prefs);

@@ -1,5 +1,6 @@
 package com.fyt.car;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.settings.FytCompat;
 import android.content.Context;
 import android.content.pm.ProviderInfo;
@@ -227,7 +228,7 @@ final class StockRadioSource {
 
     /** "Programme type of the radio": the preferences are loaded by the launcher before any source runs. */
     private boolean showsPty() {
-        return androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
+        return HomePrefs.of(app)
                 .getBoolean(com.android.launcher66.settings.Keys.MUSIC_RADIO_PTY, false);
     }
 

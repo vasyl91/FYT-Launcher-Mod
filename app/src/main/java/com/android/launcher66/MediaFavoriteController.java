@@ -23,7 +23,6 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.AppListCacheDialogFragment;
 import com.android.launcher66.settings.FytRating;
@@ -2192,7 +2191,7 @@ public final class MediaFavoriteController {
 
     private static boolean preference(String key) {
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            mPrefs = HomePrefs.of(LauncherApplication.sApp);
         }
         return mPrefs.getBoolean(key, false);
     }

@@ -20,9 +20,9 @@ import android.view.Display;
 import android.widget.Toast;
 
 import androidx.preference.Preference;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.DefaultDisplayTask;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.MediaFavoriteController;
 import com.android.launcher66.R;
@@ -1518,7 +1518,7 @@ public final class SpotifyRating {
     // ====================================================================
 
     private static SharedPreferences prefs(Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        return HomePrefs.of(context.getApplicationContext());
     }
 
     private static String clientId(Context context) {

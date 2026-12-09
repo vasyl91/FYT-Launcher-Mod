@@ -1,5 +1,6 @@
 package com.fyt.car;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.settings.FytCompat;
 import android.content.ComponentName;
 import android.content.ContentValues;
@@ -21,7 +22,6 @@ import android.widget.Toast;
 
 import com.android.launcher66.R;
 import com.android.launcher66.settings.Keys;
-import androidx.preference.PreferenceManager;
 
 import com.fyt.car.StockKindArbiter.Kind;
 
@@ -474,12 +474,12 @@ final class SyuMediaClient implements ServiceConnection {
 
     /** Worker thread. Whether an earlier run of the launcher showed the note. */
     private boolean favoriteNoteShownBefore() {
-        return PreferenceManager.getDefaultSharedPreferences(app)
+        return HomePrefs.of(app)
                 .getBoolean(Keys.SYU_MEDIA_FAVORITE_NOTE_SHOWN, false);
     }
 
     private void markFavoriteNoteShown() {
-        PreferenceManager.getDefaultSharedPreferences(app).edit()
+        HomePrefs.of(app).edit()
                 .putBoolean(Keys.SYU_MEDIA_FAVORITE_NOTE_SHOWN, true).apply();
     }
 

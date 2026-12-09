@@ -15,8 +15,8 @@ import android.view.ViewTreeObserver;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.settings.Keys;
 import com.syu.util.TimeUtil;
@@ -80,7 +80,7 @@ public class DigitClock extends RelativeLayout {
     }
 
     private void initPreferences() {
-        prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        prefs = HomePrefs.of(context);
         blackTintWidgets = com.android.launcher66.WidgetStyler.widgetsTint(prefs);
     }
 

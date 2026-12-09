@@ -9,9 +9,9 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.DeviceIdentity;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.LauncherApplication;
 import com.syu.car.CarStates;
 import com.syu.ipc.data.FinalMain;
@@ -82,7 +82,7 @@ public final class DayNightBrightness {
     public static boolean isDayState(Helpers helpers) {
         // The car's lights, when the user chose them (HeadlightNightMode); otherwise the sun.
         Boolean byLights = HeadlightNightMode.dayByLights(
-                PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp));
+                HomePrefs.of(LauncherApplication.sApp));
         if (byLights != null) {
             return byLights;
         }
@@ -108,7 +108,7 @@ public final class DayNightBrightness {
      */
     public static void applyForSavedTimes(Context context, String reason) {
         Context appContext = context.getApplicationContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
+        SharedPreferences prefs = HomePrefs.of(appContext);
         if (!isEnabled(prefs)) {
             return;
         }
@@ -153,7 +153,7 @@ public final class DayNightBrightness {
      */
     public static void apply(Context context, boolean day, String reason) {
         final Context appContext = context.getApplicationContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
+        SharedPreferences prefs = HomePrefs.of(appContext);
         if (!isEnabled(prefs)) {
             Log.d(TAG, "Not applied (" + reason + "): night mode or dynamic brightness is off");
             return;

@@ -29,7 +29,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
@@ -537,7 +536,7 @@ final class ItemMenu {
 
     /** The app's number of notifications when the menu has the section, else 0. */
     private int notificationCount(AppNotifications notes) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mLauncher);
+        SharedPreferences prefs = HomePrefs.of(mLauncher);
         int count = notes.count(mPackages);
         return ItemMenuRows.showsNotifications(mKind, prefs.getBoolean(Keys.BADGES_ENABLED, true),
                 prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true), count) ? count : 0;

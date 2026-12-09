@@ -32,8 +32,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
@@ -152,7 +152,7 @@ public class FabOverlayService extends Service {
         super.onCreate();
         sRunning = true;
         Log.i(TAG, "Service created");
-        prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        prefs = HomePrefs.of(getApplicationContext());
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         themedContext = new ContextThemeWrapper(this, R.style.AppTheme);
         readSettings();

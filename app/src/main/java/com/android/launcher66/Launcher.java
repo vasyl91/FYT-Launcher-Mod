@@ -107,7 +107,6 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -1576,7 +1575,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         SharedPreferences prefs = mPrefs != null
                 ? mPrefs
-                : PreferenceManager.getDefaultSharedPreferences(this);
+                : HomePrefs.of(this);
         if (!prefs.getBoolean(Keys.USER_LAYOUT, false)) {
             return;
         }
@@ -1840,7 +1839,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         helpers = new Helpers();
         // The application's context: the preferences are read there already (attachBaseContext),
         // where this activity's own context would look its folder up on disk first.
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());  
+        mPrefs = HomePrefs.of(getApplicationContext());  
         mPrefs.registerOnSharedPreferenceChangeListener(mWidgetStyleListener);
         markStartup("prefs");
 
@@ -3796,7 +3795,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * 0.142 / 0.1638 otherwise. Computed on demand, so a changed preference applies immediately.
      */
     public int getHorizontalBarHeight() {
-        SharedPreferences prefs = mPrefs != null ? mPrefs : PreferenceManager.getDefaultSharedPreferences(this);
+        SharedPreferences prefs = mPrefs != null ? mPrefs : HomePrefs.of(this);
         boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         int statusBarHeight = portrait ? 0 : getStatusBarHeight();
         return HorizontalBarDimensions.computeBarHeight(prefs, portrait, screenWidth, screenHeight, statusBarHeight);
@@ -9832,7 +9831,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         /** The items shown for a room of this many slots: fewer where the user chose fewer (BarIconCount). */
         private int shownFor(int capacity) {
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mAppContext);
+            SharedPreferences prefs = HomePrefs.of(mAppContext);
             return BarIconCount.shown(BarCapacity.chosen(prefs, false, isPortrait(hostContext())), capacity);
         }
 

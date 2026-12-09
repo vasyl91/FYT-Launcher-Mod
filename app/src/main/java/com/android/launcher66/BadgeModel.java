@@ -8,7 +8,6 @@ import android.os.Looper;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
@@ -109,7 +108,7 @@ final class BadgeModel {
                     }
                 }
             };
-            PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(mPrefListener);
+            HomePrefs.of(app).registerOnSharedPreferenceChangeListener(mPrefListener);
         }
     }
 
@@ -138,7 +137,7 @@ final class BadgeModel {
 
     /** The colour of the numbers on the icons of the home screen, the folders and the bars (D1: the icon text colour). */
     static int iconTextColor(Context context) {
-        return IconTextColor.workspace(PreferenceManager.getDefaultSharedPreferences(context), context);
+        return IconTextColor.workspace(HomePrefs.of(context), context);
     }
 
     /** NotificationListener connected, or a notification was posted or removed: the numbers are read again. */
@@ -167,7 +166,7 @@ final class BadgeModel {
     private void compute(NotificationListenerService service, Context app) {
         Map<String, Integer> next;
         AppNotifications notifications = AppNotifications.EMPTY;
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        SharedPreferences prefs = HomePrefs.of(app);
         if (!prefs.getBoolean(Keys.BADGES_ENABLED, true)) {
             next = Collections.emptyMap();
         } else {

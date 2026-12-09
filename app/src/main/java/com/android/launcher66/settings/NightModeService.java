@@ -18,8 +18,8 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 
@@ -260,7 +260,7 @@ public class NightModeService extends Service {
             ActivityCompat.checkSelfPermission(LauncherApplication.sApp, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
 
             DeviceLocation.Receiver listener = location -> {
-                SharedPreferences mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                SharedPreferences mPrefs = HomePrefs.of(LauncherApplication.sApp);
                 double lat;
                 double longt;
                 if (location != null) {
@@ -310,7 +310,7 @@ public class NightModeService extends Service {
      * @return false when there is no usable saved location
      */
     public static boolean startSunTaskForSavedLocation(Context context, String reason) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        SharedPreferences prefs = HomePrefs.of(context.getApplicationContext());
         String latStr = prefs.getString("latiude", null);
         String lngStr = prefs.getString("longitude", null);
         if (latStr == null || lngStr == null) {

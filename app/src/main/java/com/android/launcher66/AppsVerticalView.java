@@ -366,7 +366,7 @@ public final class AppsVerticalView extends FrameLayout {
             shown.add(info.title == null ? "" : info.title.toString());
         }
         // The names' colour is read when an icon is bound: a colour changed in the settings binds them again
-        shown.add(IconTextColor.drawer(androidx.preference.PreferenceManager.getDefaultSharedPreferences(getContext()),
+        shown.add(IconTextColor.drawer(HomePrefs.of(getContext()),
                 0xffffffff));
         if (SameItems.of(mShown, shown)) {
             return;

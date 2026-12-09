@@ -9,8 +9,8 @@ import android.os.Handler;
 import android.util.Log;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.LauncherApplication;
 import com.syu.module.canbus.DataCanbus;
 
@@ -66,7 +66,7 @@ final class CanbusAutoCheck {
 
     CanbusAutoCheck(Context context, Handler main) {
         this.app = context.getApplicationContext();
-        this.prefs = PreferenceManager.getDefaultSharedPreferences(this.app);
+        this.prefs = HomePrefs.of(this.app);
         this.main = main;
     }
 

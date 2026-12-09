@@ -23,7 +23,6 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.android.launcher66.settings.HorizontalBarDimensions;
@@ -237,7 +236,7 @@ final class LauncherAppBars {
     boolean shouldUseLeftRecycler() {
         SharedPreferences prefs = mLauncher.mPrefs != null
                 ? mLauncher.mPrefs
-                : PreferenceManager.getDefaultSharedPreferences(mLauncher);
+                : HomePrefs.of(mLauncher);
         boolean currentUserLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean currentVerticalBar = prefs.getBoolean(Keys.VERTICAL_BAR, false);
         return !currentUserLayout || currentVerticalBar;

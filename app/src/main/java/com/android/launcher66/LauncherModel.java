@@ -37,7 +37,6 @@ import android.provider.BaseColumns;
 import android.util.Log;
 import android.util.Pair;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.InstallWidgetReceiver.WidgetMimeTypeHandlerData;
 import com.android.launcher66.settings.Keys;
@@ -296,7 +295,7 @@ public class LauncherModel extends BroadcastReceiver {
     /** The grid of a screen of the home screen as its page has it now; the first page has a negative id. */
     static WorkspaceGrid.Cells gridOf(long screenId) {
         Context context = LauncherApplication.sApp;
-        return WorkspaceGrids.cells(PreferenceManager.getDefaultSharedPreferences(context),
+        return WorkspaceGrids.cells(HomePrefs.of(context),
                 WorkspaceGrids.landscape(context), screenId < 0);
     }
 
@@ -1101,7 +1100,7 @@ public class LauncherModel extends BroadcastReceiver {
             public void run() {
                 final WorkspaceScreenPlan.Result plan;
                 synchronized (sBgLock) {
-                    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(
+                    SharedPreferences prefs = HomePrefs.of(
                             LauncherApplication.sApp);
                     plan = WorkspaceScreenPlan.plan(new WorkspaceScreenPlan.Input(uiOrder,
                             screensWithContentLocked(), keep, CustomElementPrefs.requestedPages(prefs),
@@ -2144,7 +2143,7 @@ public class LauncherModel extends BroadcastReceiver {
             LauncherAppState.getLauncherProvider().loadDefaultFavoritesIfNecessary(0);
 
             // The grid of each page for this load, and the items arranged for it if it has changed
-            final SharedPreferences gridPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+            final SharedPreferences gridPrefs = HomePrefs.of(context);
             final boolean landscape = WorkspaceGrids.landscape(LauncherApplication.sApp);
             mGrids = WorkspaceGrids.signature(gridPrefs, landscape);
             try {
@@ -2507,7 +2506,7 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                 }
 
-                final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
+                final SharedPreferences prefs = HomePrefs.of(mContext);
                 mPrefs = prefs;
                 final boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
                 boolean forceTableWrite = false;
@@ -2835,7 +2834,7 @@ public class LauncherModel extends BroadcastReceiver {
             HashMap<Long, ItemInfo> itemsIdMap = new HashMap<Long, ItemInfo>();
             ArrayList<Long> orderedScreenIds = new ArrayList<Long>();
             synchronized (sBgLock) {
-                mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                mPrefs = HomePrefs.of(LauncherApplication.sApp);
                 boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
                 if (userLayout) {
                     appWidgets.addAll(sBgAppWidgets);

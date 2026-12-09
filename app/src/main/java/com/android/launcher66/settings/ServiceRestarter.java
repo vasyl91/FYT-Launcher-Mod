@@ -7,8 +7,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.ServiceIntentGate;
 
 public class ServiceRestarter extends BroadcastReceiver {
@@ -28,7 +28,7 @@ public class ServiceRestarter extends BroadcastReceiver {
     }
 
     private void startCanbusService(Context context) {
-        SharedPreferences mPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences mPrefs = HomePrefs.of(context);
         Intent intent = new Intent(context, CanbusService.class);
         Bundle extras = new Bundle();
         extras.putInt("fuel", Integer.parseInt(mPrefs.getString("fuel_code_int", "0")));

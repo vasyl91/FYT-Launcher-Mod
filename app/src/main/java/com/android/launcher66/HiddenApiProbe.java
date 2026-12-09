@@ -5,7 +5,6 @@ import android.os.Build;
 import android.os.Process;
 import android.util.Log;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.FytCompat;
 
@@ -144,7 +143,7 @@ public final class HiddenApiProbe {
         try {
             List<String> missing = missing(CHECKS, Build.VERSION.SDK_INT, REFLECTION);
             String signature = missing.isEmpty() ? "" : Build.VERSION.SDK_INT + ":" + missing;
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+            SharedPreferences prefs = HomePrefs.of(app);
             String before = prefs.getString(KEY_REPORTED, "");
             if (reportDue(signature, before)) {
                 Log.w(TAG, "Hidden parts of Android the launcher uses are missing: " + missing);

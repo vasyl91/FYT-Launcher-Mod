@@ -44,7 +44,6 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.android.launcher66.settings.WorkspaceGrids;
 import com.android.launcher66.settings.Keys;
-import androidx.preference.PreferenceManager;
 import androidx.core.widget.AutoScrollHelper;
 
 import com.android.launcher66.FolderInfo.FolderListener;
@@ -267,7 +266,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
      * would not be read on it. Asked when the folder is made and each time it opens, so a change shows at once.
      */
     private void applyOwnBackground() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         setBackground(BarBackground.folders(getContext(), prefs));
         if (mFolderName != null) {
             // The name is the folder's, on its background, whether the icons follow the home screen or not
@@ -285,7 +284,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     private FolderItemLook look(boolean follow) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         return FolderItemLook.of(follow, BarBackground.foldersOwn(prefs), follow ? pageIconPx() : 0,
                 IconTextColor.workspace(prefs, getContext()),
                 ContextCompat.getColor(getContext(), R.color.folder_items_text_color));
@@ -1197,14 +1196,14 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
      * square (FolderGrid.own), as it always did.
      */
     private boolean followsHomeGrid() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         return CreatorPrefs.of(prefs).getBoolean(Keys.FOLDER_FOLLOW_GRID, false);
     }
 
     /** The largest grid the folder may have in the way it is arranged now. */
     private void refreshGridLimits() {
         if (followsHomeGrid()) {
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            SharedPreferences prefs = HomePrefs.of(getContext());
             boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
             mMaxCountX = WorkspaceGrids.columns(prefs, landscape);
             mMaxCountY = WorkspaceGrids.rows(prefs, landscape);

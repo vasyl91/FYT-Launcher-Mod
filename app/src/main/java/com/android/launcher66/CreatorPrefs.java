@@ -12,7 +12,9 @@ import com.android.launcher66.settings.Keys;
  * of this round included (the colour of the theme, the gestures, the free widgets, the drawer, the bars shown).
  * Other keys, the launcher's own settings among them (the badges), are read as they are stored. The wrapper
  * only reads; it is made where a setting is read ({@code CreatorPrefs.of(prefs).getBoolean(...)}). The stored
- * values are kept: they apply again when the creator is turned on.
+ * values are kept: they apply again when the creator is turned on. Since round 36 the launcher's code takes its
+ * preferences through {@link HomePrefs}, which asks this gate at every read (D-131), so a read that does not ask
+ * here is gated all the same.
  */
 public final class CreatorPrefs {
 
@@ -31,8 +33,13 @@ public final class CreatorPrefs {
         return mPrefs.getBoolean(Keys.USER_LAYOUT, false);
     }
 
-    private boolean ignored(String key) {
+    /** Whether a stored value of this key is not read now: a creator's key with the stock layout on. */
+    public boolean ignores(String key) {
         return CreatorKeys.contains(key) && !creatorOn();
+    }
+
+    private boolean ignored(String key) {
+        return ignores(key);
     }
 
     public boolean getBoolean(String key, boolean defValue) {

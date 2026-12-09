@@ -29,9 +29,9 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.HomeFrontGuard;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.settings.Keys;
@@ -1842,7 +1842,7 @@ public class WindowHostDualPane {
     private void applyDividerPreference() {
         boolean enabled = EXTENDED_DIVIDER_DEFAULT;
         try {
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            SharedPreferences sp = HomePrefs.of(LauncherApplication.sApp);
             enabled = sp.getBoolean(Keys.EXTENDED_DIVIDER, EXTENDED_DIVIDER_DEFAULT);
         } catch (Throwable t) {
             Log.w(TAG, "applyDividerPreference: falling back to default", t);

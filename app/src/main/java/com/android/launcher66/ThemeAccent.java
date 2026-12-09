@@ -3,7 +3,6 @@ package com.android.launcher66;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.preference.PreferenceManager;
 
 /**
  * The one accent colour of the settings and of the views the launcher colours with it, chosen in "Set global theme
@@ -47,7 +46,7 @@ public final class ThemeAccent {
 
     /** The accent now. Main thread safe: the preferences are in memory. */
     public static int color(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        SharedPreferences prefs = HomePrefs.of(context.getApplicationContext());
         return resolve(prefs.contains(KEY), prefs.getInt(KEY, DEFAULT),
                 prefs.getBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, false), DEFAULT);
     }

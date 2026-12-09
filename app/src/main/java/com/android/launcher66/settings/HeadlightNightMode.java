@@ -5,8 +5,8 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import com.android.launcher66.HomePrefs;
 
-import androidx.preference.PreferenceManager;
 
 /**
  * Day/night from the car's lights instead of the sun (Keys.NIGHT_MODE_LIGHTS, off by default).
@@ -64,7 +64,7 @@ public final class HeadlightNightMode {
         }
         Log.i(TAG, "Lights " + (lights == 1 ? "on" : "off") + " (U_LAMPLET=" + value + ")");
         sContext = context.getApplicationContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(sContext);
+        SharedPreferences prefs = HomePrefs.of(sContext);
         if (!isEnabled(prefs)) {
             return;
         }
@@ -98,7 +98,7 @@ public final class HeadlightNightMode {
         if (context == null || sLightsOn == UNKNOWN) {
             return;
         }
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         if (!isEnabled(prefs)) {
             return;
         }

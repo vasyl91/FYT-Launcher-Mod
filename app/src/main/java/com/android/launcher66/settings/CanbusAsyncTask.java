@@ -7,9 +7,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.async.AsyncTask;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.R;
 import com.android.launcher66.ServiceIntentGate;
 import com.syu.canbus.FuncMain;
@@ -25,7 +25,7 @@ public class CanbusAsyncTask extends AsyncTask<Void, Void, Void> {
 
     public CanbusAsyncTask(Context context) {
         this.mContext = context;
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        mPrefs = HomePrefs.of(context);
     }
 
     @Override

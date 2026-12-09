@@ -15,8 +15,8 @@ import android.widget.TextView;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.widget.AppCompatTextView;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.settings.Keys;
 import com.syu.widget.util.TimeUtil;
@@ -89,7 +89,7 @@ public class WeekDayTwo extends AppCompatTextView implements SharedPreferences.O
 
     void init() {
         mWeekDayTwo = this;
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        mPrefs = HomePrefs.of(LauncherApplication.sApp);
         // Store the default text color for later use
         mDefaultTextColor = getCurrentTextColor();
     }

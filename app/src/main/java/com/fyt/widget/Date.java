@@ -10,8 +10,8 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 
 import androidx.appcompat.widget.AppCompatTextView;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
@@ -54,7 +54,7 @@ public class Date extends AppCompatTextView implements SharedPreferences.OnShare
 
     void init() {
         mDate = this;
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        mPrefs = HomePrefs.of(LauncherApplication.sApp);
         // Store the default text color for later use
         mDefaultTextColor = getCurrentTextColor();
     }

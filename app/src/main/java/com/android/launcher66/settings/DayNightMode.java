@@ -4,8 +4,8 @@ import android.app.job.JobParameters;
 import android.app.job.JobService;
 import android.content.Context;
 import android.util.Log;
+import com.android.launcher66.HomePrefs;
 
-import androidx.preference.PreferenceManager;
 
 /**
  * Runs at the sunrise/sunset scheduled by SunTask.
@@ -30,7 +30,7 @@ public class DayNightMode extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         Context context = getApplicationContext();
-        if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean(Keys.NIGHT_MODE, false)) {
+        if (!HomePrefs.of(context).getBoolean(Keys.NIGHT_MODE, false)) {
             Log.i(TAG, "Job started, night mode is off - nothing to do");
             return false;
         }

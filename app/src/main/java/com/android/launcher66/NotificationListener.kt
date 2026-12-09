@@ -32,7 +32,6 @@ import android.util.Log
 import androidx.annotation.CallSuper
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
-import androidx.preference.PreferenceManager
 import com.android.launcher66.settings.Helpers
 import com.fyt.car.LauncherNotify
 import com.fyt.car.MusicService
@@ -366,7 +365,7 @@ class NotificationListener : NotificationListenerService() {
         contextRef = WeakReference(this)
         paused = false
 
-        settings = PreferenceManager.getDefaultSharedPreferences(applicationContext)
+        settings = HomePrefs.of(applicationContext)
 
         handlerControllerTime = Handler(Looper.getMainLooper())
         handlerFytTime = Handler(Looper.getMainLooper())

@@ -38,7 +38,6 @@ import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.async.AsyncTask;
 import com.android.launcher66.DropTarget.DragObject;
@@ -663,7 +662,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (mSearch == null) {
             return;
         }
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         boolean wanted = mContentType == ContentType.Applications && !DISABLE_ALL_APPS
                 && CreatorPrefs.of(prefs).getBoolean(Keys.ALL_APPS_SEARCH, false);
         mSearch.setVisibility(wanted ? View.VISIBLE : View.GONE);
@@ -704,7 +703,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     /** Reads the tabs and the hidden apps; with "Stock layout" the model is the one with only the main tab. */
     private void loadTabs() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         mTabs = DrawerTabsStore.load(prefs, installedPackages());
         if (!mTabs.ids().contains(mTabId)) {
             mTabId = DrawerTabs.MAIN;
@@ -790,7 +789,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      */
     private void syncTabs(boolean opening) {
         loadTabs();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         if (opening) {
             int tab = DrawerTabs.openingTab(mTabs.ids(),
                     CreatorPrefs.of(prefs).getBoolean(Keys.DRAWER_OPEN_ON_MAIN, false));
@@ -1009,7 +1008,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     /** A tap on the tab that is selected: its dialog, as in the tab creator (the owner, 2026-11-25). */
     private void editTab(int id) {
         final Context context = getContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         DrawerTabDialogs.showEdit(context, mTabs, prefs, id, new DrawerTabDialogs.Host() {
             @Override
             public void changed() {
@@ -1347,7 +1346,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     /** Whether the apps are shown in the vertical list: "App drawer: Scrolling direction" is vertical (the default). */
     private boolean verticalWanted() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences prefs = HomePrefs.of(getContext());
         return mContentType == ContentType.Applications && !DISABLE_ALL_APPS
                 && !"horizontal".equals(CreatorPrefs.of(prefs).getString(Keys.ALL_APPS_SCROLL, "vertical"));
     }
@@ -1449,7 +1448,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 this.mLauncher.stopMusic();
             } 
             
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            SharedPreferences prefs = HomePrefs.of(getContext());
             boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
             boolean userStats = prefs.getBoolean(Keys.USER_STATS, false);
             mLauncher.refreshLeftCycle(bean);

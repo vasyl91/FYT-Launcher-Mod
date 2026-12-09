@@ -1,6 +1,7 @@
 package com.android.recycler;
 
 import com.android.launcher66.BadgeViews;
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import static android.content.Context.MODE_PRIVATE;
 
@@ -12,7 +13,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.Launcher;
@@ -105,7 +105,7 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         BarIconImage.show(appListHolder.mAppIcon, appListBean.icon);
         
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+            mPrefs = HomePrefs.of(this.mLauncher);
         }
         boolean displayBadges = mPrefs.getBoolean(Keys.DISPLAY_BADGES_VERTICAL, false);
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
@@ -163,7 +163,7 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
         if (mPrefs == null) {
-            mPrefs = PreferenceManager.getDefaultSharedPreferences(this.mLauncher);
+            mPrefs = HomePrefs.of(this.mLauncher);
         }
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {

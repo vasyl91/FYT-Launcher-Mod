@@ -1,5 +1,6 @@
 package com.android.launcher66.settings;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import android.app.ActivityManager;
 import android.app.Service;
@@ -14,7 +15,6 @@ import android.util.Log;
 
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.ColdStart;
 import com.android.launcher66.DefaultDisplayTask;
@@ -277,7 +277,7 @@ public final class WakeDetection implements WakeSignals.Listener {
     private WakeDetection(Context app) {
         this.app = app;
         // Set before any signal can arrive: the very first one can be a sleep.
-        mPrefs = PreferenceManager.getDefaultSharedPreferences(app);
+        mPrefs = HomePrefs.of(app);
         signals = new WakeSignals(app, this);
     }
 
@@ -285,7 +285,7 @@ public final class WakeDetection implements WakeSignals.Listener {
     private SharedPreferences getPrefs() {
         SharedPreferences prefs = mPrefs;
         if (prefs == null) {
-            prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+            prefs = HomePrefs.of(LauncherApplication.sApp);
             mPrefs = prefs;
         }
         return prefs;
@@ -377,7 +377,8 @@ public final class WakeDetection implements WakeSignals.Listener {
             }, 10000);
         }
 
-        boolean userMap = prefs.getBoolean(Keys.DISPLAY_PIP, true);
+        // The creator's PiPs: none with the stock layout, whatever "Display PiP" says there (D-85, D-131)
+        boolean userMap = HomePrefs.wrap(prefs).creatorOn() && prefs.getBoolean(Keys.DISPLAY_PIP, true);
         if (userMap) {
             restartPip();
         } else {

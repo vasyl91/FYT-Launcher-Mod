@@ -142,8 +142,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         MusicWidgetPlan.Plan plan;
         if (mBar) {
             View buttons = mRoot.findViewById(R.id.music_bar_buttons);
-            android.content.SharedPreferences prefs = androidx.preference.PreferenceManager
-                    .getDefaultSharedPreferences(mRoot.getContext());
+            android.content.SharedPreferences prefs = HomePrefs.of(mRoot.getContext());
             boolean largeText = prefs.getBoolean(com.android.launcher66.settings.Keys.WIDGET_BAR_LARGE_TEXT, false);
             // The user's arrangement of the title and artist, in either layout (WidgetBarLines)
             boolean portraitBar = mRoot.getResources().getConfiguration().orientation

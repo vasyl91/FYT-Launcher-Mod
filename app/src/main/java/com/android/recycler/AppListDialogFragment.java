@@ -1,5 +1,6 @@
 package com.android.recycler;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import android.app.Dialog;
 import android.content.Context;
@@ -29,7 +30,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewTreeLifecycleOwner;
 import androidx.lifecycle.ViewTreeViewModelStoreOwner;
-import androidx.preference.PreferenceManager;
 import androidx.savedstate.ViewTreeSavedStateRegistryOwner;
 
 import com.android.launcher66.AllAppsList;
@@ -235,7 +235,7 @@ public class AppListDialogFragment extends DialogFragment implements AdapterView
         h.setInRecent(false);
 
         SharedPreferences prefs =
-                PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+                HomePrefs.of(LauncherApplication.sApp);
         boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean userStats = prefs.getBoolean(Keys.USER_STATS, false);
         if (userLayout && userStats) {
@@ -281,7 +281,7 @@ public class AppListDialogFragment extends DialogFragment implements AdapterView
         helpers.setListOpen(true);
         helpers.setInOverviewMode(false);
 
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(LauncherApplication.sApp);
+        SharedPreferences prefs = HomePrefs.of(LauncherApplication.sApp);
         boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         boolean userStats = prefs.getBoolean(Keys.USER_STATS, false);
         if (userLayout && userStats) {

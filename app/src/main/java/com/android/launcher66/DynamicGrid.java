@@ -7,7 +7,6 @@ import android.content.res.Resources;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 
-import androidx.preference.PreferenceManager;
 
 import java.util.ArrayList;
 
@@ -47,7 +46,7 @@ public class DynamicGrid {
         LauncherApplication.sApp.getResources().getInteger(R.integer.hoteseat3G_icon_size);
         int hotseatIcon_wifi = LauncherApplication.sApp.getResources().getInteger(R.integer.hoteseatwifi_icon_size);
         int iHotseatCount = LauncherApplication.sApp.getResources().getInteger(R.integer.nhotseat_count);
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         int iAllAppsTextSize = Integer.parseInt(CreatorPrefs.of(prefs).getString("all_apps_textSize", String.valueOf(Launcher.textSizeBasic)));
         deviceProfiles.add(new DeviceProfile("fyt 10", 1024.0f, 600.0f, numRows, numCols, iconSize, iAllAppsTextSize, iHotseatCount, hotseatIcon_wifi));
         deviceProfiles.add(new DeviceProfile("fyt 12", 800.0f, 480.0f, numRows, numCols, iconSize, iAllAppsTextSize, iHotseatCount, hotseatIcon_wifi));

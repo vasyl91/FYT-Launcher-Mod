@@ -194,7 +194,7 @@ public class DeviceProfile {
         int shortCells = AppsGrid.DEFAULT_SHORT;
         android.content.Context app = LauncherApplication.sApp;
         if (app != null) {
-            CreatorPrefs prefs = CreatorPrefs.of(androidx.preference.PreferenceManager.getDefaultSharedPreferences(app));
+            CreatorPrefs prefs = CreatorPrefs.of(HomePrefs.of(app));
             longCells = prefs.getInt(com.android.launcher66.settings.Keys.ALL_APPS_GRID_LONG, AppsGrid.DEFAULT_LONG);
             shortCells = prefs.getInt(com.android.launcher66.settings.Keys.ALL_APPS_GRID_SHORT, AppsGrid.DEFAULT_SHORT);
         }

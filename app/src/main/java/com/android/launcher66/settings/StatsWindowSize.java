@@ -14,8 +14,8 @@ import android.view.LayoutInflater;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.R;
 
@@ -312,7 +312,7 @@ public final class StatsWindowSize {
 
     private static SharedPreferences defaultPrefs(Context context) {
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
-        return PreferenceManager.getDefaultSharedPreferences(app);
+        return HomePrefs.of(app);
     }
 
     /** The text size (px) of the three windows; 0 where it cannot be worked out yet. */

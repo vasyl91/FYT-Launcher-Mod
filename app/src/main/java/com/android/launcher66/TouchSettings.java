@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.annotation.VisibleForTesting;
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.BarLayouts;
 import com.android.launcher66.settings.Keys;
@@ -81,7 +80,7 @@ public final class TouchSettings {
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         synchronized (LOCK) {
             if (app != sApp) {
-                use(app, PreferenceManager.getDefaultSharedPreferences(app));
+                use(app, HomePrefs.of(app));
             }
         }
     }

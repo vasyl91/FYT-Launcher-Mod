@@ -18,8 +18,8 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
-import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.HomePrefs;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 import com.syu.util.HostAwait;
@@ -388,7 +388,7 @@ public final class LogcatWorker {
             trigger = requestedTrigger;
             captureSinceMs = (requestedMode == Mode.FROM_NOW) ? System.currentTimeMillis() : 0L;
 
-            prefs = PreferenceManager.getDefaultSharedPreferences(ctx);
+            prefs = HomePrefs.of(ctx);
             timeoutSeconds = parseIntSafe(prefs.getString(Keys.LOGCAT_SERVICE_TIMEOUT,
                     String.valueOf(DEFAULT_TIMEOUT_SECONDS)));
             if (timeoutSeconds <= 0) timeoutSeconds = DEFAULT_TIMEOUT_SECONDS;
@@ -517,7 +517,7 @@ public final class LogcatWorker {
             }
 
             if (prefs == null) {
-                prefs = PreferenceManager.getDefaultSharedPreferences(ctx);
+                prefs = HomePrefs.of(ctx);
             }
             // The scope is worked out before the file is named: the name says what the file holds.
             boolean fullLog = false;

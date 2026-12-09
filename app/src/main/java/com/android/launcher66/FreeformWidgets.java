@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.util.Log;
 import android.view.View;
 
-import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.settings.Keys;
 
@@ -50,7 +49,7 @@ final class FreeformWidgets {
      * widget goes exactly where it is let go and is not snapped to the grid (the owner on the A55, 2026-11-27).
      */
     static boolean enabled(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         CreatorPrefs creator = CreatorPrefs.of(prefs);
         return creator.getBoolean(Keys.WIDGET_FREEFORM, false) || creator.getBoolean(Keys.WIDGET_OVERLAP, false);
     }
@@ -60,7 +59,7 @@ final class FreeformWidgets {
      * so icons, folders and other widgets may lie under them; they are drawn over the icons and take the touch first.
      */
     static boolean overlapOn(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = HomePrefs.of(context);
         return CreatorPrefs.of(prefs).getBoolean(Keys.WIDGET_OVERLAP, false);
     }
 
