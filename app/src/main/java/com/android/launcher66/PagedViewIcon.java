@@ -93,9 +93,14 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         }
     }
 
+    /**
+     * Draws the icon and its name once per frame: {@link #drawContent} calls {@code super.draw} itself (twice, for
+     * the two shadows of the name), so calling it here as well drew everything a further time, with the shadow
+     * left on the paint by the previous frame and without its clip (round 36). The badge comes last, over it.
+     */
+    @android.annotation.SuppressLint("MissingSuperCall")
     @Override
     public void draw(Canvas canvas) {
-        super.draw(canvas);
         drawContent(canvas);
         drawBadge(canvas);
     }
