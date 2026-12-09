@@ -6058,9 +6058,6 @@ HSPLcom/android/launcher66/LauncherWeather$2;-><init>(Lcom/android/launcher66/La
 HSPLcom/android/launcher66/LauncherWeather$2;->onWeatherChanged(Lcom/syu/weather/WeatherDescription;)V
 Lcom/android/launcher66/LeakCanaryInit;
 HSPLcom/android/launcher66/LeakCanaryInit;->init()V
-Lcom/android/launcher66/LitePalInitProvider;
-HSPLcom/android/launcher66/LitePalInitProvider;-><init>()V
-HSPLcom/android/launcher66/LitePalInitProvider;->onCreate()Z
 Lcom/android/launcher66/MediaFavoriteController;
 HSPLcom/android/launcher66/MediaFavoriteController;->isExternalPackage(Ljava/lang/String;)Z
 HSPLcom/android/launcher66/MediaFavoriteController;->isFavoriteCacheSelected(Ljava/lang/String;)Z

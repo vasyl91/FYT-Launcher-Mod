@@ -71,6 +71,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.litepal.LitePal;
+
 public class LauncherApplication extends Application {
     public static String bHideUniCar;
     public static Boolean frontview_endble;
@@ -116,6 +118,13 @@ public class LauncherApplication extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
+        // LitePal only keeps the context here (Operator.initialize: no file is opened), so it is ready before
+        // anything can read the bars' tables. A content provider did this until round 36, but the system installs
+        // a process's providers at its start only once its own processes are ready: the launcher started earlier
+        // in a boot gets them when one is first asked for. On the 7862 (2026-12-07) that left LitePal without a
+        // context for the whole life of the process, and the bars' first read crashed it ("Application context
+        // is null" in BarRows.left).
+        LitePal.initialize(this);
         // Starts reading the preference files used first: SharedPreferences loads a file on a
         // thread of its own, so it reads while the content providers start. Otherwise onCreate()
         // and the Launcher's first lines waited for the reads on the main thread (0.4 s at a boot).

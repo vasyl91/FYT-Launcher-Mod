@@ -882,7 +882,17 @@ final class LauncherAppBars {
             return;
         }
         final int capacity = leftCapacity();
-        List<LeftAppMultiple> leftAppData = BarRows.left(BarCapacity.LEFT_MEMORY);
+        List<LeftAppMultiple> leftAppData;
+        try {
+            leftAppData = BarRows.left(BarCapacity.LEFT_MEMORY);
+        } catch (RuntimeException e) {
+            // The database cannot be read (LitePal without its context, as on the 7862 on 2026-12-07, or a file
+            // that cannot be opened): the bar keeps what it shows instead of taking the launcher down. The next
+            // start of the bars reads again; BarRows itself still throws, the start's probe of the database
+            // (checkDependenciesReady) depends on that.
+            Log.w(Launcher.TAG, "initializeLeftAppData: the vertical bar's rows cannot be read: " + e);
+            return;
+        }
         long sourceSignature = calculateLeftAppRowsSignature(leftAppData, capacity);
         if (sourceSignature == mLastLeftAppListSourceSignature
                 && mVerticalAppListAdapter != null
