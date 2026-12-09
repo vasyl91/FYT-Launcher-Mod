@@ -107,12 +107,10 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         if (mPrefs == null) {
             mPrefs = HomePrefs.of(this.mLauncher);
         }
-        boolean displayBadges = mPrefs.getBoolean(Keys.DISPLAY_BADGES_VERTICAL, false);
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
-        if (displayBadges && userLayout) {
-            // The number of notifications of the app, over its icon (H1)
-            BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName);
-        }
+        // The number of notifications of the app, over its icon (H1), at every bind: the badge follows the bar's
+        // switch ("display_badges_vertical", with the creator on) itself, and a recycled row drops the badge it had
+        BadgeViews.bindBarIcon(appListHolder.mAppIcon, appListBean.packageName, false);
 
         appListHolder.itemView.setOnClickListener(view -> {
             final String packageName = appListBean.packageName;

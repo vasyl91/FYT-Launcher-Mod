@@ -68,6 +68,8 @@ public final class BadgeViews {
         final ImageView icon;
         final BadgeDrawable drawable;
         String packageName;
+        /** Whether the icon is in the horizontal bar, else in the vertical one: which switch it follows. */
+        boolean horizontal;
 
         BarBadge(ImageView icon) {
             this.icon = icon;
@@ -98,7 +100,9 @@ public final class BadgeViews {
         @Override
         public void refreshBadge() {
             BadgeModel model = BadgeModel.get();
-            int count = packageName == null ? 0 : model.count(packageName);
+            BadgeStyle style = model.style(icon.getContext());
+            // the bar's switch is asked at every refresh: turned off, it takes the badge off icons already bound
+            int count = packageName == null || !style.inBar(horizontal) ? 0 : model.count(packageName);
             // The picture as the ImageView draws it (scaled into its padding), and the seen part of it
             android.graphics.drawable.Drawable picture = icon.getDrawable();
             if (picture != null && picture.getIntrinsicWidth() > 0 && picture.getIntrinsicHeight() > 0) {
@@ -114,7 +118,7 @@ public final class BadgeViews {
             }
             roomOf(icon, drawable);
             // the text colour of the bars' icons is the home screen's (the icon text colour)
-            drawable.set(count, model.style(icon.getContext()), BadgeModel.iconTextColor(icon.getContext()));
+            drawable.set(count, style, BadgeModel.iconTextColor(icon.getContext()));
         }
     }
 
@@ -137,9 +141,13 @@ public final class BadgeViews {
 
     /**
      * An icon of a bar's list stands for this app now (a row of the list is bound again for another app, or the same):
-     * the badge follows. Call with {@code null} for a row that is no app.
+     * the badge follows. Call with {@code null} for a row that is no app. Call at every bind, whatever the bar's
+     * switch: the badge asks the switch itself ({@link BadgeStyle#inBar}), so a row bound again never keeps the
+     * badge of the app it showed before.
+     *
+     * @param horizontal whether the icon is in the horizontal bar, else in the vertical one
      */
-    public static void bindBarIcon(ImageView icon, String packageName) {
+    public static void bindBarIcon(ImageView icon, String packageName, boolean horizontal) {
         Object tag = icon.getTag(R.id.badge_host);
         BarBadge badge;
         if (tag instanceof BarBadge) {
@@ -149,6 +157,7 @@ public final class BadgeViews {
             icon.setTag(R.id.badge_host, badge);
         }
         badge.packageName = packageName;
+        badge.horizontal = horizontal;
         badge.refreshBadge();
     }
 }
