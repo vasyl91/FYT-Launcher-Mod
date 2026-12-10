@@ -1416,8 +1416,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
                     list.setGrid((int) grid.allAppsNumCols, (int) grid.allAppsNumRows);
                 }
-                list.setContentPadding(mPageLayoutPaddingLeft, mPageLayoutPaddingTop, mPageLayoutPaddingRight,
-                        mPageLayoutPaddingBottom);
+                // Room above the first row for its badges, with the search bar or the tabs above and without (D-135)
+                BadgeStyle badges = BadgeModel.get().style(getContext());
+                int badgeRoom = DrawerBadgeRoom.topPx(Utilities.sIconTextureHeight, badges.outsideShare,
+                        badges.enabled, getResources().getDisplayMetrics().density);
+                list.setContentPadding(mPageLayoutPaddingLeft, mPageLayoutPaddingTop + badgeRoom,
+                        mPageLayoutPaddingRight, mPageLayoutPaddingBottom);
                 list.setApps(mApps);
                 list.setVisibility(View.VISIBLE);
             } else {
