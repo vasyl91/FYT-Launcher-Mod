@@ -7781,6 +7781,27 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private boolean mHideAppsFromSwipe;
     private static final long SWIPE_CLOSE_MS = 260L;
 
+    /**
+     * What is seen of the home screen outside the workspace while the drawer slides away (a swipe down): the hotseat,
+     * the page indicator and the bars' windows, as far as the drawer has gone (D-133). The workspace's own alpha is the
+     * close's animation's.
+     *
+     * @param drawerGone how far the drawer has slid out, 0 to 1
+     */
+    private void revealHomeWithDrawer(float drawerGone) {
+        float alpha = PersistentBarWindow.drawerReveal(drawerGone);
+        if (mHotseat != null) {
+            mHotseat.animate().cancel();
+            mHotseat.setAlpha(alpha);
+        }
+        if (mWorkspace != null) {
+            if (mWorkspace.getPageIndicator() != null) {
+                mWorkspace.getPageIndicator().setAlpha(alpha);
+            }
+            mWorkspace.drawerLeavingStep(drawerGone);
+        }
+    }
+
     void closeItemMenu() {
         if (mItemMenu != null) {
             mItemMenu.close();
@@ -8079,6 +8100,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mStateAnimation.cancel();
             mStateAnimation = null;
         }
+        if (mWorkspace.isDrawerLeaving()) {
+            // A swipe close cut before its first frame: nothing of the home screen stays half-revealed (D-133)
+            mWorkspace.setAlpha(1.0f);
+            mWorkspace.drawerLeaving(false);
+        }
         Resources res = getResources();
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomInTime);
         int fadeDuration = res.getInteger(R.integer.config_appsCustomizeFadeInTime);
@@ -8215,15 +8241,25 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final boolean fromSwipe = mHideAppsFromSwipe && toState == Workspace.State.NORMAL;
         mHideAppsFromSwipe = false;
         final boolean animated = animatedRequested || fromSwipe;
+        // A close that was cut before its start leaves nothing half-revealed (D-133)
+        mWorkspace.drawerLeaving(false);
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomOutTime);
         int fadeOutDuration = res.getInteger(R.integer.config_appsCustomizeFadeOutTime);
         float scaleFactor = res.getInteger(R.integer.config_appsCustomizeZoomScaleFactor);
         final float scale = res.getInteger(R.integer.config_appsCustomizeZoomScaleFactor);
         final View fromView = mAppsCustomizeTabHost;
         final Workspace workspace = mWorkspace;
-        int startDelay = res.getInteger(R.integer.config_workspaceAppsCustomizeAnimationStagger);
+        // The swipe close has no stagger: the home screen comes back from the drawer's first step (D-133)
+        int startDelay = fromSwipe ? 0 : res.getInteger(R.integer.config_workspaceAppsCustomizeAnimationStagger);
         Animator workspaceAnim = null;
-        if (toState == Workspace.State.NORMAL) {
+        if (fromSwipe) {
+            // The home screen's state at once; what is seen of it (the pages, the hotseat, the page indicator, the
+            // bars' windows) follows one progress, the drawer's slide (revealHomeWithDrawer), not animations of its
+            // own that began 40 to 100 ms apart, while the bars' windows were whole from the first frame (D-133)
+            mWorkspace.drawerLeaving(true);
+            mWorkspace.getChangeStateAnimation(toState, false, 0, -1);
+            revealHomeWithDrawer(0.0f);
+        } else if (toState == Workspace.State.NORMAL) {
             int stagger = res.getInteger(R.integer.config_appsCustomizeWorkspaceAnimationStagger);
             workspaceAnim = mWorkspace.getChangeStateAnimation(toState, animated, stagger, -1);
         } else if (toState == Workspace.State.SPRING_LOADED || toState == Workspace.State.OVERVIEW) {
@@ -8246,7 +8282,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             workspace.setAlpha(0.0f);
             ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", 0.0f, 1.0f)
                     .setDuration(fromSwipe ? SWIPE_CLOSE_MS : fadeOutDuration);
-            alphaAnim.setInterpolator(new DecelerateInterpolator(1.5f));
+            // From a swipe the home screen is as much seen as the drawer has slid away: the slide's own curve
+            alphaAnim.setInterpolator(fromSwipe ? new android.view.animation.AccelerateInterpolator(1.4f)
+                    : new DecelerateInterpolator(1.5f));
             alphaAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { 
                 @Override
                 public void onAnimationUpdate(ValueAnimator animation) {
@@ -8256,6 +8294,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     float t = ((Float) animation.getAnimatedValue()).floatValue();
                     Launcher.this.dispatchOnLauncherTransitionStep(fromView, t);
                     Launcher.this.dispatchOnLauncherTransitionStep(workspace, t);
+                    if (fromSwipe) {
+                        revealHomeWithDrawer(t);
+                    }
                 }
             });
             dispatchOnLauncherTransitionPrepare(fromView, animated, true);
@@ -8296,6 +8337,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         fromView.setTranslationY(0.0f);
                         fromView.setAlpha(1.0f);
                         fromView.setLayerType(android.view.View.LAYER_TYPE_NONE, null);
+                        // The home screen whole, the bars' windows touchable again (D-133)
+                        workspace.setAlpha(1.0f);
+                        revealHomeWithDrawer(1.0f);
+                        workspace.drawerLeaving(false);
                         if (onCompleteRunnable != null) {
                             onCompleteRunnable.run();
                         }
@@ -8322,6 +8367,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     if (mStateAnimation == stateAnimation && stateAnimation.isStarted()) {
                         Log.w(TAG, "Drawer: the swipe close did not end in time, ended now");
                         stateAnimation.cancel();
+                    } else if (mStateAnimation == stateAnimation && workspace.isDrawerLeaving()) {
+                        // Never started (the launcher went away before its next frame): the home screen whole
+                        Log.w(TAG, "Drawer: the swipe close never started, the home screen is shown whole");
+                        fromView.setVisibility(android.view.View.GONE);
+                        fromView.setTranslationY(0.0f);
+                        fromView.setAlpha(1.0f);
+                        workspace.setAlpha(1.0f);
+                        revealHomeWithDrawer(1.0f);
+                        workspace.drawerLeaving(false);
                     }
                 }, DrawerTransition.closeDeadlineMs(startDelay, SWIPE_CLOSE_MS));
             }
@@ -8537,6 +8591,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void showHotseat(boolean animated, boolean hide) {
+        if (mWorkspace != null && mWorkspace.isDrawerLeaving()) {
+            // The drawer slides away (a swipe down): the hotseat comes back with it (revealHomeWithDrawer, D-133)
+            mHotseat.setVisibility(android.view.View.VISIBLE);
+            return;
+        }
         if (LauncherApplication.sApp.getResources().getBoolean(R.bool.apps_hotseat_hide) || hide) {
             if (!LauncherAppState.getInstance().isScreenLarge()) {
                 if (animated) {

@@ -105,6 +105,21 @@ final class PersistentBarWindow {
     static final float ALPHA_DRAWER_COMING = 0f;
 
     /**
+     * The alpha of the bars' windows while the app drawer slides down and out (a swipe down). They were shown whole the
+     * moment the launcher was back at the workspace, over a drawer that still covered the screen (the owner, 2026-12-09:
+     * "the horizontal bar is seen at the very start"). They are shown as before, but as much as the drawer has gone, as
+     * the pages, the hotseat and the page indicator are, and take no touch until the slide has ended (D-133).
+     *
+     * @param drawerGone how far the drawer has slid out: 0 at the start, 1 when it is off the screen
+     */
+    static float drawerReveal(float drawerGone) {
+        if (Float.isNaN(drawerGone)) {
+            return 1f;
+        }
+        return Math.max(0f, Math.min(1f, drawerGone));
+    }
+
+    /**
      * Whether parking a bar's window waits for the page to draw its own bar first (PageBarSwap), so that no frame
      * shows neither. Only when the page can be seen: with the launcher not in front nothing is seen until it comes
      * back, and under the app drawer the page draws nothing at all, so the window waited for the next frame of

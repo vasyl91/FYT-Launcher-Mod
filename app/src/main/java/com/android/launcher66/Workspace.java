@@ -3362,6 +3362,10 @@ public class Workspace extends SmoothPagedView
             Log.i(TAG, "Horizontal bar of the first page shown again: " + (mode ? "its window could not be added"
                     : "no bar on every page"));
         }
+        // A window shown while the drawer slides away has the drawer's progress, not its whole alpha (D-133)
+        if (mDrawerLeaving) {
+            applyDrawerReveal(true);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -3910,6 +3914,77 @@ public class Workspace extends SmoothPagedView
     private boolean drawerComing() {
         return mState == State.SMALL && mLauncher != null
                 && (mIsSwitchingState || mLauncher.mState != Launcher.State.APPS_CUSTOMIZE);
+    }
+
+    /** The app drawer slides away from a swipe down (D-133): the bars' windows follow it ({@link #drawerLeaving}). */
+    private boolean mDrawerLeaving;
+    /** Their alpha meanwhile (PersistentBarWindow.drawerReveal). */
+    private float mDrawerReveal = 1f;
+
+    /**
+     * The app drawer slides down and out (a swipe down), and the home screen comes back with it: the bars' windows are
+     * shown (activated) as soon as the launcher is back at the workspace, as before, but as much as the drawer has gone
+     * and without touch, until the slide has ended (D-133). Called by the launcher at the start of the close and at its
+     * end, a cut one too; the end gives the windows their whole alpha and their touch.
+     */
+    void drawerLeaving(boolean leaving) {
+        if (leaving) {
+            mDrawerLeaving = true;
+            mDrawerReveal = PersistentBarWindow.drawerReveal(0f);
+            applyDrawerReveal(true);
+        } else if (mDrawerLeaving) {
+            mDrawerLeaving = false;
+            mDrawerReveal = 1f;
+            endDrawerReveal();
+        }
+    }
+
+    boolean isDrawerLeaving() {
+        return mDrawerLeaving;
+    }
+
+    /** A step of the drawer's slide: @param drawerGone 0 at its start, 1 at its end */
+    void drawerLeavingStep(float drawerGone) {
+        if (!mDrawerLeaving) {
+            return;
+        }
+        mDrawerReveal = PersistentBarWindow.drawerReveal(drawerGone);
+        applyDrawerReveal(false);
+    }
+
+    /**
+     * @param touch the windows' touch is taken too: at the start and after each decision on the windows (an
+     *              activation makes them touchable), not at each step, since a change of a window costs a layout pass
+     */
+    private void applyDrawerReveal(boolean touch) {
+        synchronized (overlayLock) {
+            final View bar = overlayHorizontalBar;
+            if (bar != null && mOverlayPersistent && mPersistentShown && !mPersistentParking) {
+                bar.animate().cancel();
+                bar.setAlpha(mDrawerReveal);
+                BarWindows.applyRootVisibility(bar);
+                if (touch) {
+                    setOverlayTouchable(false);
+                }
+            }
+        }
+        if (mVerticalWindow != null) {
+            mVerticalWindow.fadeForDrawer(mDrawerReveal);
+        }
+    }
+
+    private void endDrawerReveal() {
+        synchronized (overlayLock) {
+            final View bar = overlayHorizontalBar;
+            if (bar != null && mOverlayPersistent && mPersistentShown && !mPersistentParking) {
+                bar.setAlpha(1f);
+                BarWindows.applyRootVisibility(bar);
+                setOverlayTouchable(true);
+            }
+        }
+        if (mVerticalWindow != null) {
+            mVerticalWindow.endDrawerFade();
+        }
     }
 
     private boolean persistentBarFree() {

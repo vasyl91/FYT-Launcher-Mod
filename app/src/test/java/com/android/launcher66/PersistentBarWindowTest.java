@@ -125,4 +125,15 @@ class PersistentBarWindowTest {
         // D-132: the home screen goes at once when the drawer comes in, the bar's window with it
         assertEquals(0f, PersistentBarWindow.ALPHA_DRAWER_COMING, 1e-6f);
     }
+
+    @Test
+    void theBarsComeBackAsTheDrawerSlidesAway() {
+        // D-133: as much as the drawer has gone, never more than whole, whole when the progress is unknown
+        assertEquals(0f, PersistentBarWindow.drawerReveal(0f), 1e-6f, "the drawer still covers the screen");
+        assertEquals(0.4f, PersistentBarWindow.drawerReveal(0.4f), 1e-6f, "with the slide");
+        assertEquals(1f, PersistentBarWindow.drawerReveal(1f), 1e-6f, "the drawer gone: whole");
+        assertEquals(1f, PersistentBarWindow.drawerReveal(1.3f), 1e-6f);
+        assertEquals(0f, PersistentBarWindow.drawerReveal(-0.2f), 1e-6f);
+        assertEquals(1f, PersistentBarWindow.drawerReveal(Float.NaN), 1e-6f);
+    }
 }
