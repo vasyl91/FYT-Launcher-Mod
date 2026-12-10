@@ -215,7 +215,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   that follows the in-layer `DragView`; since round 32 only one of them draws at a time (`L/DragImages`: the in-layer
   view draws nothing once the overlay is placed, and draws the drop's animation). `Folder` has its own
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
-  (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow).
+  (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). An open folder is also drawn in
+  an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
+  with the permission to draw over other apps), which hands its touches to the `DragLayer`; `L/FolderOverlayState`
+  (plain Java, round 36) decides when it is added and removed, and a hide still waiting when the launcher stops removes
+  it then. `DragController` keeps the keyboard of a folder's name that is being edited when a drag starts in that folder
+  (`L/DragKeyboard`, plain Java, round 36).
 - **Badges:** `NotificationListener` tells `L/BadgeModel`, which counts on a thread of its own (`L/BadgeCounts`, plain
   Java) and tells the views registered in `L/BadgeViews`; `L/BadgeDrawable` draws a badge in an icon's rectangle.
   Since round 29 its size is a slider of 15–35 % (`badges_size_percent`, `S/BadgeSizeSeekBarPreference`) of the icon
@@ -227,7 +232,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `clipChildren="false"`) gives the tile (`BadgeViews.roomOf`), and the settings' preview is larger than its icon by
   `BadgePreview.marginPx`.
 - **"Stock layout"** (D-85): `L/CreatorKeys` (every key of the creator's XML, checked by a test) and `L/CreatorPrefs`
-  (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off.
+  (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off. Since round
+  36 the home screen takes its preferences only from `L/HomePrefs` (a `SharedPreferences` that puts every read through
+  `CreatorPrefs`, its listeners too; D-131); `HomePrefsSitesTest` lists the settings screens that may read the stored
+  values.
 - **The item menu (round 35, D-128 … D-130):** a long press on an icon, a shortcut, a widget or a folder of a page
   (not in the overview, not in an open folder) no longer starts a drag. `Launcher.onLongClick` calls `openItemMenu`, which
   shows `L/ItemMenu` and arms `L/MenuDragGate` (plain Java) in `DragLayer` (`armMenuDrag`). The gate takes the rest of
@@ -331,6 +339,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the drawer through `SettingsActivity` and the extra `DrawerAppsFragment.EXTRA_TAB`.
 - **Built in round 29** (left out of round 28, KI-52 closed): the widget list (above), `L/BarShares` used by the widget
   bar (section 5) and the horizontal bar's switch.
+- **Opening and closing (round 36):** `Launcher.showAppsCustomizeHelper` applies the pages' change to the drawer's
+  state without an animation, hides the hotseat at once and starts the drawer's own way in without a stagger, so the
+  home screen is gone in the drawer's first frame (D-132). A swipe down (`Launcher.closeAllAppsBySwipe`, through Back)
+  slides the drawer out in `SWIPE_CLOSE_MS`; `hideAppsCustomizeHelper` applies the workspace's state at once and
+  `Launcher.revealHomeWithDrawer` gives the pages, the hotseat, the page indicator and, through
+  `Workspace.drawerLeaving` / `drawerLeavingStep`, the bars' windows the drawer's progress
+  (`PersistentBarWindow.drawerReveal`), without touch until the end (D-133). `L/DrawerTransition` (plain Java) holds
+  the rule of one `LauncherViewPropertyAnimator` per view in a set and the deadline after which a close that did not
+  end is cancelled. Where the drawer becomes wholly gone, `Launcher.onDrawerGone` opens the PiP gate (section 7).
 
 ## 5. Bars
 
@@ -346,7 +363,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   to the pixel; with it, a share of the longer edge (4–10 %, per orientation, `S/VerticalBarWidthSeekBarPreference`).
   `Launcher.refreshVerticalBarWidth()` reads it again when the launcher is laid out, before it rebuilds after
   the settings, and when the settings change it. The bar's icons follow its width (`BarCapacity.leftIconSize`).
-- **Content:** `L/LauncherAppBars` holds the apps of both bars. The lists are stored with LitePal:
+- **Content:** `L/LauncherAppBars` holds the apps of both bars. The lists are stored with LitePal (its context is
+  given in `LauncherApplication.attachBaseContext` since round 36, not by a provider, which an early boot may not
+  install):
   `com/android/recycler/AppMultiple` for the horizontal bar, `LeftAppMultiple` for the vertical bar. `L/BarCapacity` and `L/BarRows` handle slots and
   preloading. `L/BarIconCount` (2026-11-18, pure): with or without a bar's "Resizable" switch (2026-11-21), the
   user may choose how many icons it shows (1 .. what `BarCapacity` gives it room for, per bar and orientation; nothing chosen = as
@@ -370,8 +389,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - `L/HorizontalBarPlacement` and `L/VerticalBarPlacement` decide where each bar is drawn. A bar on every
     page is its window on every page, the first one too, moving or at rest (2026-11-16): the pages move
     under it and nothing is swapped while they move (`PersistentBarWindow.action`; the vertical window waits for
-    the drawer to be wholly in before it parks, `verticalAction`, since round 31, and meanwhile fades out as the drawer
-    fades in, `drawerFade` from `Workspace.onLauncherTransitionStep`, since round 33). With the vertical bar on
+    the drawer to be wholly in before it parks, `verticalAction`, since round 31; since round 36 it is at alpha 0
+    without touch from the transition's start, `ALPHA_DRAWER_COMING` from `Workspace.onLauncherTransitionPrepare`,
+    D-132). With the vertical bar on
     every page and the horizontal one on the first page only, `L/VerticalBarCorner` keeps the vertical window
     at the whole height and the bar inside it leaves the corner to the first page's horizontal bar while that
     lies across its strip (an animated inset, touches there handed to the launcher's window).
@@ -477,6 +497,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     launcher.
   - While the pages move, pane windows are moved with a budget on Android 14+ (`U/PaneWindows`), where
     window relayout is asynchronous.
+- **The drawer's gate (round 36, D-134):** `L/DrawerPipGate` (plain Java) is shut by `Launcher.showAllApps` and opened
+  by `Launcher.onDrawerGone`; every start of a pane asks it at its last moment (`LauncherPipStarter`'s check with
+  `L/PipStartRule`, `WindowUtil.openPip` / `openMultiplePips` / `launchNextPane` / `openPinnedPip`, the single and dual
+  panes' `startNow`, the watchdog), and `openPip` marks the panes as up through `markIfStillWanted`. The close to the
+  home screen starts the panes once (`PipStartRule.startsAfterDrawer`).
 - **Pinned PiP:** `L/PinnedPip`, `U/PinnedPipLaunch`, `L/LauncherPipStarter`. `L/PinnedPipFocus` is a 1×1
   overlay that takes the input focus so the launcher gets the keyboard beside the pinned PiP (D-44; the
   owner confirmed it on 2026-11-12).
@@ -606,7 +631,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   looks up is missing; system flavour) and `L/PinnedPipHealth` (a log line when a pinned app keeps coming
   to the front).
 - **Location:** `S/DeviceLocation`. The platform location comes first; Play services (`S/GmsLocation`) is
-  used only as a way out (`S/LocationChoice`).
+  used only as a way out (`S/LocationChoice`). Since round 36 both hand the system a static listener that reaches the
+  receiver through `S/LocationRelay`, emptied when the request is removed: Android 10 keeps the listener after
+  `removeUpdates`, and it held a destroyed `CanbusService`.
 - **Weather:** `com/syu/weather/WeatherManager` (OpenWeather), `L/LauncherWeather`, `L/WeatherNeed`. It
   stops while no weather is shown. The API key and exact coordinates are redacted from the logs.
 

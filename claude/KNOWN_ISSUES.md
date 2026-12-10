@@ -433,3 +433,40 @@ What else to look at:
   notification appearing while it is open, the access revoked in the system's settings with the dialog or menu open
   (no crash, the list empty);
 - regressions: the badges, the drag of every kind of item, the drop on Remove, the widget list, the folders.
+
+### KI-65 Round 36 on a device
+Round 36 (2026-12-10) is built and CI ran on every batch of code, but none of it was tried on a device [V: every commit
+says so]. The PiP gate (D-134) touches the 7862's panes and pinned PiP; the task is about it. Points taken from the code
+and the logs, not seen [A]:
+- **The 7862's start at an early boot** (`ec21314`): LitePal gets its context in `LauncherApplication.attachBaseContext`,
+  so the bars read the database also when the system installed no provider at the process's bind. Expected: no
+  "Database not ready" in a row and no `GlobalException: Application context is null`. Should a read still fail, the line
+  `initializeLeftAppData: the vertical bar's rows cannot be read: ...` comes instead of the crash.
+- **The leak of `CanbusService`** (`4557dcf`): LeakCanary on the 7862 should show no `CanbusService` held by
+  `LocationManager$ListenerTransport`; after "Service destroyed" no `GPS: every ...` line, at most `GPS: not asked for
+  after the service's end (...)`.
+- **The PiP and the drawer** (D-134), on the A55 and the 7862:
+  - the drawer opened 0 to 2 s after the home screen came: no pane over it; the lines `... not started, the app drawer is
+    shown`, `openPip(): the app drawer is shown, the panes start when it is gone` or `the app drawer opened meanwhile,
+    the panes are not marked as up` say a start was stopped;
+  - after every close (Back, the drawer's button, a swipe down) the panes come back about 0.5 s after the drawer is gone:
+    `drawer closed: startMapPip`; no `startMapPip SKIPPED ... allApps=true` after it, and no forced start by
+    `pipWatchdog`;
+  - `PiP: the drawer's gate was still shut on the home screen, opened` should never come: it would name a way out of the
+    drawer that does not pass its close;
+  - `Drawer: the swipe close did not end in time, ended now` or `... never started ...` name a close that did not end by
+    itself.
+What else to look at:
+- the drawer opened by the button and by a swipe up: the home screen (pages, bars, hotseat, vertical bar) gone at once,
+  no shrinking (D-132);
+- a swipe down: the pages, the hotseat, the page indicator and the bars come into view with the drawer's slide, not whole
+  at its start (D-133); a tap on a bar during the slide does nothing;
+- "Stock layout" with "Auto-hide horizontal bar" left on in the creator: the bar shows its apps; the creator with
+  auto-hide works as before (D-131); the rest of the stock screen as before;
+- a folder's name edited, then an icon dragged inside the folder: the keyboard stays; dragged out of the folder: the
+  folder and the keyboard close (`4dd35cc`);
+- the badges: an offset over 25 % on home icons and folders, the bars' badges following "Display badges" for each bar,
+  no badge left on a recycled bar icon (`96b7bab`, `9dd5db8`); an open folder after the launcher stopped and came back
+  (`bb1c4b5`);
+- regressions: the drawer's close by Back, the widget list, a drag out of the drawer (a failed drop: no pane under the
+  drawer that comes back), the home press from the drawer.

@@ -1152,7 +1152,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   badges, the accent colour's default) are not the creator's and work with both. A new row of the creator's screen
   must be in `CreatorKeys`; `CreatorKeysTest` parses the XML and fails when it is not, so that no setting slips past.
 - **Where:** `CreatorKeys`, `CreatorPrefs` (every read of a creator setting goes through it), `CreatorKeysTest`,
-  `StockLayoutReadSitesTest`, `09715126`. The drawer's tabs, the hidden apps and the placement of the strip are
+  `StockLayoutReadSitesTest`, `09715126`. Since round 36 the home screen takes the preferences only through `HomePrefs`,
+  which applies this gate to every read (D-131). The drawer's tabs, the hidden apps and the placement of the strip are
   creator keys too, so with the stock layout the drawer has no tabs and hides nothing.
 
 ### D-86 One accent colour for the settings, chosen in "Set global theme color"
@@ -1440,6 +1441,9 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   page's own bar stays hidden, and it is parked at the end as before. A transition that ends without the drawer gives the
   window its alpha and touch back. `VerticalBarWindow.fadeForDrawer`, `endDrawerFade`,
   `Workspace.onLauncherTransitionStep`, `cbc225680`.
+- **Round 36 (D-132):** the fade is gone: the window is at alpha 0 without touch from the transition's start, with the
+  rest of the home screen (`PersistentBarWindow.ALPHA_DRAWER_COMING`, `Workspace.onLauncherTransitionPrepare`); it is
+  still parked at the end. `drawerFade` is removed.
 
 ### D-110 A badge stands a tenth of its height past the icon's edges
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
@@ -1729,3 +1733,58 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   is there; leaving the drawer forgets it.
 - **Where:** `WidgetsListView.openApp`, `AppsCustomizePagedView.offersWidgets` / `openWidgetsOf`,
   `Launcher.showWidgetsFor`, `21d1b5d6a`.
+
+## Added on 2026-12-10 (round 36: the drawer, PiP and the stock layout)
+
+### D-131 The home screen reads every setting of the creator through one gate (`HomePrefs`)
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 ("harden the logic so that no setting of the
+  creator touches the standard screen": "Auto-hide horizontal bar" left on hid the bar's apps in "Stock layout"); the
+  means by the assistant, in the plan the owner approved. Extends D-85.
+- **Decision:** the code of the home screen (its bars, PiPs, widgets, wake and the services that draw on it) takes the
+  preferences only from `HomePrefs.of(context)`, never from `PreferenceManager`. With "Stock layout" on, every key of
+  `CreatorKeys` (the PiP rows stored as `app:key` too) reads as the default the caller passes; listeners get the gated
+  view; `edit()` and `getAll()` are the stored preferences'. The screens that edit the settings read what is stored.
+  Nothing stored changes and nothing is migrated; with the creator on, nothing differs. `HomePrefsSitesTest` fails on a
+  raw read anywhere else, unless the file is on its list with a reason.
+- **Where:** `HomePrefs`, `CreatorPrefs.ignores`, `CreatorKeys`, `HomePrefsTest`, `HomePrefsSitesTest`,
+  `HorizontalBarPlacement` (auto-hide masked by the user layout), `d6674e7`, `41c2ded`.
+
+### D-132 The home screen goes at once when the drawer opens
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 ("the opening runs an animation that hides
+  the home screen, which looks ugly: remove it, by the button and by the swipe up"). Changes D-109 (round 33).
+- **Decision:** the drawer's opening, by the button or the swipe up, hides the home screen in its first frame: the
+  pages' change to the drawer's state without zoom or fade, the hotseat at once, the horizontal bar's window parked
+  without waiting for the page's frame, the edge handle without its fade, the vertical bar's window at alpha 0 without
+  touch from the transition's start (parked at its end as before, D-109). The drawer keeps its own way in (zoom and
+  fade from the button, the slide from a swipe) and starts without the 100 ms stagger. "Without an animation" means at
+  once: the drawer's background is transparent, so the home screen must not stay under it.
+- **Where:** `Launcher.showAppsCustomizeHelper` / `showAllApps`, `Workspace.onLauncherTransitionPrepare` /
+  `parkPersistentOverlay`, `PersistentBarWindow.ALPHA_DRAWER_COMING` / `parkWaitsForPage`, `63cd78b`.
+
+### D-133 A swipe down reveals the home screen with the drawer's slide
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 ("the horizontal bar is seen from the start
+  of the close; it may load in the background, but must come into view with the animation's progress").
+- **Decision:** while the drawer slides down (a swipe down, 260 ms, no stagger), the pages, the hotseat, the page
+  indicator and the bars' windows (on every page, the vertical one) are seen as far as the drawer has gone
+  (`PersistentBarWindow.drawerReveal`), and the windows take no touch; a window activated meanwhile takes that alpha.
+  The end, a cut one too, gives everything its whole alpha and touch. The close's set has one property animator per
+  view (`DrawerTransition`): two on the workspace never let it end, the drawer stayed VISIBLE and every PiP start was
+  skipped ("allApps=true"). A deadline of the slide plus 500 ms ends a set that did not end. Back and the drawer's
+  button close as before.
+- **Where:** `Launcher.hideAppsCustomizeHelper` / `revealHomeWithDrawer`, `Workspace.drawerLeaving` /
+  `drawerLeavingStep`, `DrawerTransition`, `af08fa2`, `4f23bcc`.
+
+### D-134 No PiP pane while any of the drawer is seen; one start once it is gone
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 (a PiP over the drawer opened soon after the
+  home screen came; the other way round, sometimes no PiP on the home screen; the A55's log); the rules by the
+  assistant, in the plan the owner approved. Touches the 7862's pinned PiP: the task is about it.
+- **Decision:** `DrawerPipGate` is shut on the main thread at the first moment of the drawer's opening and opened when
+  the drawer is wholly gone. Every way a pane starts asks it at its last moment, on its own thread: the launcher's check
+  after its delay (`PipStartRule`, forced starts included), `openPip`, `openMultiplePips`, each pane of a set, the single
+  and dual panes right before `startActivity`, the pinned PiP, the watchdog. The panes are marked as up only by a start
+  that no opening crossed, in one step with the opening (`markIfStillWanted`). A close to the home screen starts the
+  panes once when the drawer is gone (`PipStartRule.startsAfterDrawer`; a home press from the drawer and a recreated
+  launcher start them themselves). A drag out of the drawer keeps the gate shut until the drawer's close. The home
+  screen shown without the drawer never keeps it shut (`settle`, in `onResume`).
+- **Where:** `DrawerPipGate`, `PipStartRule`, `DrawerPipGateTest`, `LauncherPipStarter`, `Launcher.showAllApps` /
+  `onDrawerGone`, `WindowUtil`, `WindowHostSinglePane` / `WindowHostDualPane.startNow`, `5a650d7`, `6b580d6`.

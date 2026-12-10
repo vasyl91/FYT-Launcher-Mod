@@ -1256,3 +1256,96 @@ Then the `Docs:` commits (README, this section and the library).
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-64, with the four
 points assumed and the log lines that decide them.
+
+## Round 36 (2026-12-09/10): the drawer and PiP, the stock layout, a review and three faults
+
+The owner's task of 2026-12-09 [H], in Polish, in four parts:
+- **A.** Review the owner's commits from `ff34ff7` (included) to `868a48b` and fix what is wrong, with Robolectric tests
+  where needed.
+- **B.** The app drawer: no animation hiding the home screen when it opens (button and swipe up); a swipe down reveals
+  the home screen with the close's progress, not the horizontal bar from the start; the PiP race (a pane over a drawer
+  opened soon after the home screen came, and sometimes no pane on the home screen), with the A55's log
+  `user_pid_09-12-2026_22-40-27`.
+- **C.** "Auto-hide horizontal bar" hid the bar's apps in "Stock layout": no setting of the creator may touch the stock
+  screen.
+- **D.** The 7862's crash `crash_pid_07-12-2026_09-26-34`, the leak of `CanbusService` and the brief "keyboard focus
+  diagnosis".
+
+The plan, in Polish: `../prompts/archive/plan-2026-12-09-round-36.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| D | `ec21314` Database: LitePal gets its context in the application, not in a provider; `4557dcf` Location: the listener lets go of the service when it is removed; `4dd35cc` Folders: a drag in a folder keeps the keyboard of the name | 671 green |
+| C | `d6674e7` Bars: auto-hide no longer hides the stock layout's apps; `41c2ded` Prefs: every creator setting read on the home screen goes through one gate | 672 green |
+| A | `bf60b8c` Icons: draw the icon and its name once per frame; `96b7bab` Badges: bars clear a recycled badge and follow their switches; `9dd5db8` Badges: the offset reaches past a quarter on home icons and folders; `bb1c4b5` Folders: the overlay does not come back after the launcher stops; `c6fc35c` Menus: Javadoc of the menu's rows and the badge offset as the code does | 673 red (the new `IconDrawPassesTest`) |
+| A | `b46d0fc` Icons: the outline helper reads the density from the application | 674 green |
+| B | `af08fa2` Drawer: the swipe close's animation always ends; `63cd78b` Drawer: the home screen goes at once when the drawer opens; `4f23bcc` Drawer: the home screen comes back with the swipe close; `5a650d7` PiP: one drawer gate for every way a pane starts; `6b580d6` PiP: the drawer's close starts the panes once it is gone | 675 |
+
+Then the `Docs:` commit (this section, `PROJECT_STATE.md`, D-131 … D-134, KI-65, `ARCHITECTURE.md`, README).
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **D1, the 7862's crash.** The process started at an early boot, before the system's `processesReady`, so no provider
+  of the manifest was installed at its bind and `LitePalInitProvider.onCreate` never ran: ten "Database not ready", then
+  `GlobalException: Application context is null` in `BarRows.left` from `LauncherAppBars.initializeLeftAppData`.
+  `LitePal.initialize` (it only keeps the context) moved to `LauncherApplication.attachBaseContext`; the provider is gone
+  (manifest, baseline profile lines); a read that still fails leaves the vertical bar as it is. `LitePalContextTest`.
+- **D2, the leak.** Android 10 keeps `LocationManager$ListenerTransport.mListener` after `removeUpdates`, and
+  system_server holds its stub: the anonymous listener held `CanbusService` through `this::onLocation`. Both location
+  sources hand the system a static listener reaching the receiver through `LocationRelay`, emptied first at removal;
+  `CanbusService` refuses a GPS request after `onDestroy` and removes the updates before the code check stops.
+  `LocationRelayTest`.
+- **D3, the keyboard.** `DragController.startDrag` hid the keyboard at every drag, synchronously in `Folder.beginDragOf`;
+  `868a48b`'s guard brought it back 150 to 500 ms later. `DragKeyboard` keeps it for a drag in a folder whose name is
+  edited; the guard, its flag, its posts and the debug stack trace are gone. `DragKeyboardTest`.
+- **C.** `LauncherAppBars.setupRecyclerView` read `auto_hide_bottom_bar` raw and hid the list; `HomeLayoutRecovery` read
+  it raw too. Those reads, `HorizontalBarPlacement` and `Workspace.createUserPage` follow the gate; then `HomePrefs`
+  (D-131) puts every read of the home screen through it, about 57 files, the PiP rows `app:key` added to `CreatorKeys`.
+  `HomePrefsTest`, `HomePrefsSitesTest`, `StockLayoutReadSitesTest` and `HorizontalBarPlacementTest` extended.
+- **A, the review of `ff34ff7` … `868a48b`:**
+  - `956e5ae`: `BubbleTextView.draw` and `PagedViewIcon.draw` called `super.draw` and then `drawContent`, which calls it
+    once or twice itself: every icon drawn two or three times a frame. One pass now (`IconDrawPassesTest`).
+  - `956e5ae`: home icons and folders made room for a badge from the default share (25 %), so a larger offset was cut;
+    they use the chosen share, and `BadgeGeometry` lost its Android imports and an unused field.
+  - `868a48b`: the bars' adapters bound a badge only with the switch on, so a recycled row kept another app's badge, and
+    the switches refreshed nothing. `BadgeStyle.inBar` / `barShows`; every row bound (`BarBadgeSwitchTest`).
+  - `863c616` / `868a48b`: `FolderOverlayWindow` came back over the screen after a stop with a hide pending, and `show()`
+    registered its callbacks at each call. `FolderOverlayState` (`FolderOverlayStateTest`).
+  - `cade514` / `ff34ff7`: the Javadoc of `ItemMenuRows` and `BadgeOffsetSeekBarPreference` said what the code no longer
+    did.
+  - `AGENTS.md` points to `Codex/AGENTS.md`, which does not exist: reported only, it is the owner's tooling.
+- **B1.** Both ways into the drawer zoomed the home screen to 0.28 and faded it over 300 ms, the drawer 100 ms later.
+  D-132: the home screen goes in the drawer's first frame.
+- **B2.** The swipe close's set held two `LauncherViewPropertyAnimator`s on the workspace and never ended: the drawer
+  stayed VISIBLE (transparent, off the screen) after every swipe close, and every PiP start after it was skipped
+  ("startMapPip SKIPPED ... allApps=true" in the A55's log). `showWorkspace` activated the bars' windows whole over the
+  sliding drawer. D-133.
+- **B3.** In the A55's log the drawer opened at 29.888 while the panes started; `removePip` ran at 30.014 and "Third:
+  start ok" still came at 30.184. The drawer was read before a delay or on another thread, some starts never read it,
+  `pipOverview()` reset "in all apps" on a worker, and a start crossing the opening left `pipsAdded` set, which stopped
+  every later start and fooled the watchdog. D-134.
+
+**Deviations from the plan:**
+- **The plan's copy** went to `prompts/archive/`, not `active/`, as the repository keeps a session's plan.
+- **D1:** `BarRows` still throws before the database is ready (the start's probe `checkDependenciesReady` depends on
+  it); the catch is in `LauncherAppBars.initializeLeftAppData`.
+- **A, the folder overlay:** a JUnit test of the pure `FolderOverlayState` instead of a Robolectric test of the window,
+  which needs a running launcher and the overlay permission.
+- **A, the badge offset:** the settings' preview (`BadgePreview.marginPx`) also makes room for the largest offset.
+- **A, CI 673 red:** `IconDrawPassesTest` could not make a `BubbleTextView` under Robolectric:
+  `HolographicOutlineHelper` asked `LauncherAppState` for the density. `b46d0fc` reads it from the application (the
+  same value). It was pushed alone on `c6fc35c`, and batch B, still local, was put back on top of it; nothing on the
+  remote was rewritten.
+- **B2:** the rule and the deadline are in the pure `DrawerTransition` (JUnit) instead of a `DrawerCloseAnimation`
+  class with a Robolectric test; the stuck set is ended by `cancel()`, as `LauncherViewPropertyAnimator.end()` throws.
+- **B3:** a pane is not removed after the fact when it came up under the drawer (and the planned log line does not
+  exist): the gate is asked on the main thread right before `startActivity`, where the drawer opens, and the opening's
+  `removePip` dismisses what was started before. `Workspace.onPageEndMoving` and the bars' pinned PiP after 1.5 s are
+  gated where they arrive (`openPip`, `openPinnedPip`), not at their callers.
+- **B3, beyond the plan:** the mark of the panes is one step with the opening (`markIfStillWanted`), on the debounced
+  path too; a drag out of the drawer keeps the gate shut (a failed drop brought the drawer back 50 ms after the drop's
+  start); `onResume` opens a gate left shut on a home screen without the drawer (`settle`).
+- **B3, the drawer button's close** (`Launcher.onClick`) is not changed: `onDrawerGone` clears "in all apps" and starts
+  the panes for every close, so the toggle needs neither that nor `onBackPip`.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-65, with the
+points assumed and the log lines that decide them.

@@ -219,6 +219,15 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
   - Nothing is asked for: without the Notification Listener permission there is no section.
 - **"Notifications in popup menu"** (the "Notification badges" screen, the last row, on by default) shows or hides that section. With the badges off there is no section, and the row is dimmed with the other badge rows. A folder's menu has no section.
 
+**Round 36 (2026-12-10):**
+
+- **App drawer:** opening it, by the button or a swipe up, no longer shrinks and fades the home screen first: the home screen is gone at once and the drawer comes in. Closing it with a swipe down brings the home screen back as the drawer slides away (the pages and the bars come into view with the slide, not all at its start).
+- **PiPs and the drawer:** a PiP no longer comes up over the drawer when the drawer is opened soon after the home screen appears, and the PiPs come back right after the drawer is closed, also after a swipe down (before, they sometimes did not come back).
+- **"Stock layout"** uses none of the creator's settings: with "Auto-hide horizontal bar" left on in the creator, the stock bar shows its apps again.
+- **Folders:** while you edit a folder's name, dragging an icon inside the folder keeps the keyboard; an open folder no longer comes back over the screen after you opened an app from it during a gesture.
+- **Notification badges:** an offset above 25 % works on the home screen's icons and folders too; the bars' "Show notification badges" switches act at once, and a bar's icon no longer keeps another app's badge.
+- **Fixes:** the icons of the home screen and the drawer are drawn once per frame (they were drawn two or three times); a crash of the 7862 when the launcher started very early in the boot; a memory leak of the CAN bus service.
+
 ---
 
 **Night mode:**

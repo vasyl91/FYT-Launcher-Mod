@@ -1,6 +1,16 @@
 # Project state
 
-**Snapshot: 2026-12-03, `testBranch` after round 35 (planned and implemented in one session from the plan
+**Snapshot: 2026-12-10, `testBranch` after round 36 (planned and implemented in one session from the plan
+`prompts/archive/plan-2026-12-09-round-36.md`; 16 code commits `ec21314` … `6b580d6` in four batches, CI runs 671 to
+675; run 673 red, fixed by `b46d0fc`). The owner's task of 2026-12-09: a review of the owner's own commits `ff34ff7` …
+`868a48b` (folder previews of notifications, follow grids, badge offset, item menus in the drawer and folders, the folder
+overlay, drawer gestures and the bars' badge switches), which fixed icons drawn two or three times a frame, the bars'
+recycled badges, the offset cut on home icons and folders and the folder overlay back after a stop; the drawer: the home
+screen gone at once when it opens (D-132), back with the swipe close's progress (D-133), no PiP pane while any of the
+drawer is seen and one start once it is gone (D-134); no setting of the creator on the stock screen, through one gate
+(`HomePrefs`, D-131; auto-hide had hidden the stock bar's apps); the 7862's LitePal crash at an early boot, the location
+listener's leak of `CanbusService` and the keyboard of a folder's name during a drag. None of it was tried on a device
+(KI-65). Before it, round 35 (planned and implemented in one session from the plan
 `prompts/archive/plan-2026-12-03-round-35.md`; 8 code commits `024a98bde` … `d1261b23b` in three batches, CI runs 661 to 664, every batch green).
 A new feature from the owner's task: a long press on an icon, a shortcut, a widget or a folder of the home screen opens
 a menu with an arrow on the item, lined up with the grid, a move hands over to the drag (D-128); Remove, Widgets (the
@@ -113,6 +123,7 @@ What the owner wants from it, as the briefs and chat reports show [H]:
 | Round 27 | **2026-11-22:** after the owner's A55 test of round 26 ("everything works"). The position slider on every unit (`PositionSlider.Mode` SEEK / SHOW / GREY), a session's own app moved where its session allows it (`MediaTransportController.canSeek`, `seekToPosition`); "Start on wake" (`WakeAutostartPlan`, `ColdStart.startForWake`, the dialog's list argument); `canbus_library/README.md` on unpacking the zips for `--launcher`. 4 code commits `7ec71e8dc` … `58b5c3365` [V]. **Waiting for the owner's test (A55, 7862).** Report: `reports/implementation_report_2026-11-15.md`, section "Round 27". |
 | Round 32 | **2026-12-02:** after the owner's A55 test of round 31 (all works but the vertical bar's late going and the slow drawer, the widget list, the badges' cut part), eleven new faults (recents, the Apps tab, the drawer's top on the 7862, the bar's cover, two arrows, a doubled drag picture, the keyboard's keys and Samsung's toast, a LeakCanary trace, the 7862's small week day, a launcher slower after hours, the slider's colour) and a review of the owner's commits `ba47462ef` … `a12c1d89d`. 22 code commits in five batches (runs 649 to 654, every batch green; run 650 red, fixed by `36463ae0f`); see `reports/implementation_report_2026-11-15.md`, section "Round 32". Decisions D-114 … D-118 new, D-88, D-110 and D-113 changed; KI-61 new; KI-60 partly confirmed. **Waiting for the owner's test (A55, 7862).** |
 | Round 33 | **2026-12-03:** after the owner's A55 test of round 32 (all works but four points: the vertical bar still going late, rows flying in the widget list, the drawer still opening on Apps, two arrows; the leak and the slowness after hours under watch) and seven new faults (the order's summary and check boxes, the liked heart's outline, the date with auto-hide, the layers of the auto-hide bar and its handle, Fit doing nothing, the music rows, the Tabs rows' sizes). 12 code commits in three batches (runs 655 to 657, every batch green); see `reports/implementation_report_2026-11-15.md`, section "Round 33". Decisions D-119 … D-124 new, D-69, D-80, D-109 and D-113 changed; KI-62 new; KI-61 partly confirmed. **The owner confirmed it on the A55 and the 7862 (2026-12-03); KI-62 closed.** |
+| Round 36 | **2026-12-09/10:** the owner's task in four parts: a review of the owner's commits `ff34ff7` … `868a48b`, the app drawer (no hiding animation at the opening, the home screen revealed with the swipe close, the PiP race of the A55's log), no creator setting on the stock screen, and the 7862's LitePal crash, the leak of `CanbusService` and the keyboard of a folder's name. 16 code commits in four batches (runs 671 to 675; run 673 red, fixed by `b46d0fc`); see `reports/implementation_report_2026-11-15.md`, section "Round 36". Decisions D-131 … D-134 new, D-85 and D-109 changed; KI-65 new. **Waiting for the owner's test (A55, 7862).** |
 | Round 35 | **2026-12-03:** the owner's task "the context menu of the grid's items and the notifications' preview" (its point 7, the folders' badges, left out: they work since round 28). 8 code commits in three batches (runs 661 to 664, every batch green); see `reports/implementation_report_2026-11-15.md`, section "Round 35". Decisions D-128 … D-130 new; KI-64 new. **Waiting for the owner's test (A55, 7862).** |
 | Round 34 | **2026-12-03:** after the owner's test of round 33 on the A55 and the 7862 (all works) and five new faults (the "Default" question white on white on the 7862, the floating buttons kept off the 7862's bottom edge and over the A55's bar, the drawer's top too large on the 7862, the order screen's check boxes hard to hit, the letter bar over the names; during the round the 7862's icons running into the names above). 6 code commits in three batches (runs 658 to 660); see `reports/implementation_report_2026-11-15.md`, section "Round 34". Decisions D-125 … D-127 new, D-116 and D-78 changed; KI-63 new; KI-62 closed. **Waiting for the owner's test (A55, 7862).** |
 | Round 31 | **2026-11-28:** after the owner's A55 test of round 30 ("all the changes work on the A55"; the 7862 not tested yet), a LeakCanary trace and a log of a widget moved to another page. 13 code commits in four batches (runs 638 to 641); see `reports/implementation_report_2026-11-15.md`, section "Round 31". Decisions D-106 … D-112, D-95 and D-103 changed; KI-60 new; KI-59 partly confirmed. **Waiting for the owner's test (A55, 7862) and the tester's RDS check (7870).** |
@@ -215,6 +226,19 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - `android_jar/android-36.jar` must stay where it is; `archive/` is read-only reference material [V].
 
 ## Active tasks
+
+**Round 36 (2026-12-10), waiting for the owner's test (KI-65):** nothing of it was tried on a device; the PiP gate is on
+every unit, the 7862's panes and pinned PiP included. The log lines are named in KI-65. The list, on the A55 and the
+7862:
+- [ ] the drawer by the button and by a swipe up: the home screen gone at once, no shrinking
+- [ ] a swipe down: the pages, the hotseat and the bars come into view with the drawer's slide
+- [ ] the drawer opened 0 to 2 s after the home screen came: no pane over it; after every close (Back, the button, a
+  swipe) the panes back in about half a second (`drawer closed: startMapPip`)
+- [ ] "Stock layout" with auto-hide left on in the creator: the bar shows its apps; the creator as before
+- [ ] the 7862 started at a boot: no crash, no row of "Database not ready"; LeakCanary without `CanbusService`
+- [ ] a folder's name edited and an icon dragged in the folder: the keyboard stays; out of it: both close
+- [ ] the badges: an offset over 25 % on icons and folders, the bars' switches, no badge on a recycled bar icon; an
+  open folder after the launcher stopped
 
 **Round 35 (2026-12-03), waiting for the owner's test (KI-64):** nothing of it was tried on a device; it is new on
 every unit, the 7862 included. The log lines are named in KI-64. The list, on the A55 and the 7862:
@@ -342,7 +366,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
