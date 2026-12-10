@@ -69,6 +69,11 @@ final class LauncherPipStarter {
             mPipWatchdogRetries = 0;
             return;
         }
+        // The drawer's close starts the panes once it is gone (D-134): no forcing them under it
+        if (DrawerPipGate.blocks()) {
+            mPipWatchdogRetries = 0;
+            return;
+        }
         if (mLauncher.mPaused || mLauncher.mWorkspace == null) return;
         if (mLauncher.isAllAppsVisible()) return;
         if (mLauncher.mState != Launcher.State.WORKSPACE) return;
@@ -108,6 +113,18 @@ final class LauncherPipStarter {
         mLauncher.mHandler.postDelayed(mPipWatchdogRunnable, PIP_WATCHDOG_DELAY_MS);
     }
 
+    /** The check of initPip() waiting for its delay, so that the drawer's opening can take it back. */
+    private Runnable mPipInitRunnable;
+
+    /** Takes back a start that waits for its delay (the drawer opens, or its close starts the panes itself). */
+    void cancelPendingInit() {
+        if (mPipInitRunnable != null) {
+            mLauncher.mHandler.removeCallbacks(mPipInitRunnable);
+            mPipInitRunnable = null;
+        }
+        mPipInitPending = false;
+    }
+
     boolean initPip(String whereInitiated, View view, boolean forceOpen) {
         // Reopening the panes makes the players hosted there announce playback
         // on their own; that must not be taken for the user switching source.
@@ -125,16 +142,20 @@ final class LauncherPipStarter {
         mPipInitPending = true;
 
         // mWorkspace.getCurrentPage() is determined with slight delay
-        mLauncher.mHandler.postDelayed(()-> {
+        mPipInitRunnable = ()-> {
+            mPipInitRunnable = null;
             mPipInitPending = false;
-            boolean shouldStartPip = (mLauncher.helpers.displayStateBoolean()
+            boolean homeReady = mLauncher.helpers.displayStateBoolean()
                     && !mLauncher.helpers.isFirstPreferenceWindow()
                     && !mLauncher.helpers.isWallpaperWindow()
                     && !mLauncher.helpers.isInOverviewMode()
                     && !mLauncher.mDragController.isDragging()
-                    && !mLauncher.helpers.allAppsVisibility(mLauncher.mAppsCustomizeTabHost.getVisibility()))
-                    || (!mLauncher.helpers.userWasInRecents() && mLauncher.helpers.isListOpen() && !mLauncher.helpers.pipsAdded())
-                    || forceOpen;
+                    && !mLauncher.helpers.allAppsVisibility(mLauncher.mAppsCustomizeTabHost.getVisibility());
+            boolean listOpenPath = !mLauncher.helpers.userWasInRecents() && mLauncher.helpers.isListOpen()
+                    && !mLauncher.helpers.pipsAdded();
+            // The drawer is asked now, after the delay, and stops a forced start too (PipStartRule, D-134)
+            boolean drawer = DrawerPipGate.blocks();
+            boolean shouldStartPip = PipStartRule.shouldStart(homeReady, listOpenPath, forceOpen, drawer);
 
             if (shouldStartPip) {
                 Log.d(whereInitiated, "startMapPip");
@@ -149,12 +170,14 @@ final class LauncherPipStarter {
                         + " dragging=" + mLauncher.mDragController.isDragging()
                         + " allApps=" + mLauncher.helpers.allAppsVisibility(mLauncher.mAppsCustomizeTabHost.getVisibility())
                         + " wasInRecents=" + mLauncher.helpers.userWasInRecents()
-                        + " listOpen=" + mLauncher.helpers.isListOpen());
+                        + " listOpen=" + mLauncher.helpers.isListOpen()
+                        + " drawer=" + drawer);
             }
             mLauncher.helpers.setFirstPreferenceWindow(false);
             mLauncher.helpers.setWallpaperWindow(false);
             mLauncher.helpers.setWasInRecents(false);
-        }, 250);
+        };
+        mLauncher.mHandler.postDelayed(mPipInitRunnable, 250);
 
         return true;
     }

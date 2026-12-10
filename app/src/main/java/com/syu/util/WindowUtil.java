@@ -1,5 +1,6 @@
 package com.syu.util;
 
+import com.android.launcher66.DrawerPipGate;
 import com.android.launcher66.HomePrefs;
 import com.android.launcher66.SysCalls;
 import com.android.launcher66.settings.BarLayouts;
@@ -610,6 +611,14 @@ public class WindowUtil {
 
         if (launcher.allowPip) {
             allowPipRetries = 0;
+            // No pane while the app drawer is seen; its close starts them once it is gone (D-134). No retry here:
+            // the close is what starts them
+            if (DrawerPipGate.blocks()) {
+                Log.i(TAG, "openPip(): the app drawer is shown, the panes start when it is gone");
+                return;
+            }
+            // A drawer opened while this runs: the panes are not marked as up after it (DrawerPipGate.stillWanted)
+            final int drawerGeneration = DrawerPipGate.generation();
             try {
                 if (helpers == null) {
                     helpers = new Helpers();
@@ -725,7 +734,13 @@ public class WindowUtil {
                     }
 
                     delayMillis = 0;
-                    helpers.setPipsAdded(true);
+                    if (DrawerPipGate.stillWanted(drawerGeneration)) {
+                        helpers.setPipsAdded(true);
+                    } else {
+                        // The drawer's removePip() may have run already: marked as up, the panes would never be
+                        // started again, and the watchdog would take them for panes on the screen
+                        Log.i(TAG, "openPip(): the app drawer opened meanwhile, the panes are not marked as up");
+                    }
                     helpers.setFirstPreferenceWindow(false);
                     helpers.setWallpaperWindow(false);
                     helpers.setWasInRecents(false);
@@ -1105,6 +1120,14 @@ public class WindowUtil {
 
     private static void launchNextPane(List<PaneLaunch> queue, int generation) {
         if (paneLaunchCancelled(generation)) return;
+        // Asked before each pane, on the main thread where the drawer opens: the drawer's removePip() runs on a
+        // worker and ends the set only when it gets there (D-134)
+        if (DrawerPipGate.blocks() && !queue.isEmpty()) {
+            Log.i(TAG, "pane launch: the app drawer is shown, " + queue.size() + " pane(s) not started");
+            pendingPaneLaunches = 0;
+            PaneFrameMonitor.stop(generation);
+            return;
+        }
         if (queue.isEmpty()) {
             pendingPaneLaunches = 0;
             PaneFrameMonitor.stop(generation);
@@ -1427,6 +1450,11 @@ public class WindowUtil {
 
     public static void openMultiplePips() {
         if (!LauncherApplication.canHostPips()) return;
+        if (DrawerPipGate.blocks()) {
+            Log.i(TAG, "openMultiplePips(): the app drawer is shown, not opened");
+            clearOpenPipInFlight();
+            return;
+        }
         if (waitForBootBeforeOpening()) return;
         openMultiplePipsNow();
     }
@@ -2239,6 +2267,10 @@ public class WindowUtil {
 
     public static void openPinnedPip() {
         if (WakeDetection.skipPipWork("openPinnedPip")) return;
+        if (DrawerPipGate.blocks()) {
+            Log.i(TAG, "openPinnedPip(): the app drawer is shown, not opened");
+            return;
+        }
         // Pinned PiP relies on FYT's framework (setPinnedStackVisible & co.): every FYT platform
         // but the 7870, see PinnedPip and LauncherApplication.supportsPinnedPip().
         if (!LauncherApplication.supportsPinnedPip()) return;
@@ -2401,6 +2433,8 @@ public class WindowUtil {
         int pipScreen = prefs.getInt(Keys.PINNED_PIP_SCREEN, 1) - 1;
         boolean allAppsVisible = launcher.mAppsCustomizeTabHost != null
                 && helpers.allAppsVisibility(launcher.mAppsCustomizeTabHost.getVisibility());
+        // The drawer as soon as it begins to open, not only once its view is shown (D-134)
+        allAppsVisible = allAppsVisible || DrawerPipGate.blocks();
         if (PinnedPipLaunch.mayStartNow(workspace.isPageMoving(), workspace.getCurrentPage(),
                 pipScreen, allAppsVisible)) {
             return null;

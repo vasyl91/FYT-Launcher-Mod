@@ -3808,7 +3808,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (userLayout && userStats) {
             helpers.setPipStarted(true);
             helpers.setForegroundAppOpened(false);
-            helpers.setInAllApps(false);
+            // On openPip()'s worker thread: a drawer opened meanwhile is still open (D-134)
+            if (!DrawerPipGate.blocks()) {
+                helpers.setInAllApps(false);
+            }
             helpers.setInWidgets(false);
             helpers.setInRecent(false);
             helpers.setInOverviewMode(false);
@@ -8324,6 +8327,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void onAnimationStart(Animator animation) {
                     if (!fromSwipe) {
                         fromView.setVisibility(android.view.View.GONE);
+                        DrawerPipGate.closed();   // wholly gone (D-134)
                     }
                     workspace.setTranslationX(0.0f);
                     workspace.setTranslationY(0.0f);
@@ -8341,6 +8345,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
+                        DrawerPipGate.closed();   // wholly gone (D-134)
                         if (onCompleteRunnable != null) {
                             onCompleteRunnable.run();
                         }
@@ -8376,6 +8381,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
+                        DrawerPipGate.closed();
                     }
                 }, DrawerTransition.closeDeadlineMs(startDelay, SWIPE_CLOSE_MS));
             }
@@ -8403,6 +8409,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
         fromView.setVisibility(android.view.View.GONE);
+        DrawerPipGate.closed();   // wholly gone (D-134)
         dispatchOnLauncherTransitionPrepare(fromView, animated, true);
         dispatchOnLauncherTransitionStart(fromView, animated, true);
         dispatchOnLauncherTransitionEnd(fromView, animated, true);
@@ -8502,6 +8509,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         mHomeRecovery.stop("showAllApps:" + contentType);
         if (mState == State.WORKSPACE) {
+            // No pane starts from now until the drawer is wholly gone, whatever was asked before (D-134)
+            DrawerPipGate.opening();
+            mPipStarter.cancelPendingInit();
+            mPipStarter.cancelPipWatchdog();
             Log.d("showAllApps", String.valueOf(contentType) + ": removePip");
             WindowUtil.removePip(0);
             helpers.setForegroundAppOpened(false);

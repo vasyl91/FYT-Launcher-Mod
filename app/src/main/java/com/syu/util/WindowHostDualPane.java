@@ -1618,6 +1618,11 @@ public class WindowHostDualPane {
 
             final Object paneAV = avOf(side);
             if (paneAV == null) return;
+            // The last moment before the start, on the main thread where the drawer opens (D-134)
+            if (com.android.launcher66.DrawerPipGate.blocks()) {
+                Log.i(TAG, side + ": " + pkg + " not started, the app drawer is shown");
+                return;
+            }
 
             // No IME priming. Geometry is applied through syncGeometryWithoutIme(), which never
             // sends a matrix to IMMS, so there is nothing to prime and nothing that can later be
