@@ -14,9 +14,11 @@ import com.android.launcher66.BadgeGeometry;
 import com.android.launcher66.R;
 
 /**
- * The slider for the translation of the notification badges, of the same look as the one under "Auto-hide horizontal bar":
- * 0 means translation of 5% of the badge's height, 100 means 50%, 25% by default. It keeps the value under {@link Keys#BADGES_OFFSET}. 
- * A disabled row (the badges are off) shows the slider and does not move.
+ * The slider for how far the notification badges stand past the icon's edges, of the same look as the one under
+ * "Auto-hide horizontal bar": from {@link BadgeGeometry#MIN_OUTSIDE_SHARE} (5 per cent of the badge's height, the
+ * slider's left end) to {@link BadgeGeometry#MAX_OUTSIDE_SHARE} (50 per cent, its right end), 25 per cent by default.
+ * It keeps the share (0.05 to 0.5) under {@link Keys#BADGES_OFFSET}. A disabled row (the badges are off) shows the slider
+ * and does not move.
  */
 public class BadgeOffsetSeekBarPreference extends Preference {
 

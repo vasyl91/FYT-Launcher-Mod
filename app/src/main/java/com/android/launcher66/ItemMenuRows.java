@@ -8,16 +8,18 @@ import java.util.List;
  *
  * <p>The rules (the owner, 2026-12-03, round 35):
  * <ul>
- *   <li>{@link Action#REMOVE} for every item: it takes the item off the home screen and uninstalls nothing.</li>
+ *   <li>{@link Action#REMOVE} for every item of the home screen: it takes the item off the home screen and uninstalls
+ *       nothing. An icon in the app drawer has {@link Action#UNINSTALL} in its place.</li>
  *   <li>{@link Action#UNINSTALL} for an icon in the app drawer: it uninstalls an app if the system allows it.</li>
  *   <li>{@link Action#WIDGETS} for an icon or a widget whose app is not the launcher and has a widget or a shortcut in
  *       the widget picker; never for a folder.</li>
- *   <li>{@link Action#APP_INFO} for an icon, a widget or a folder whose app is known and is not the launcher.</li>
- *   <li>The actions come in that order: Remove, Widgets, App info.</li>
- *   <li>Under them the app's notifications ({@link #showsNotifications}): only for an icon or a widget, only with the
- *       notification badges and "Notifications in popup menu" both on (owner's answer: none without the badges), and
- *       only when the app has at least one notification the badge counts. The section is a header with the number, the
- *       badge's own, and at most {@link #PREVIEWS} of the newest notifications.</li>
+ *   <li>{@link Action#APP_INFO} for an icon or a widget whose app is known and is not the launcher; never for a folder,
+ *       which has no app of its own.</li>
+ *   <li>The actions come in that order: Remove (or Uninstall), Widgets, App info.</li>
+ *   <li>Under them the notifications ({@link #showsNotifications}): for an icon, a widget or a folder (the notifications
+ *       of all its apps, ff34ff7), only with the notification badges and "Notifications in popup menu" both on (owner's
+ *       answer: none without the badges), and only when at least one notification is counted by the badge. The section
+ *       is a header with the number, the badge's own, and at most {@link #PREVIEWS} of the newest notifications.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
