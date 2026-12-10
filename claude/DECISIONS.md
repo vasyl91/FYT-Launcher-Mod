@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) and D-135, D-136 with round 37 (2026-12-10).
 
 ## How to read this file
 
@@ -164,6 +164,12 @@ entry that replaces it.
 | D-128 | A long press on an item of the home screen opens a menu; a move hands over to the drag | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-129 | The app's notifications in the item menu and in a dialog, only with the badges | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-130 | The menu's Widgets opens the app's row at the top of the whole widget list | ACTIVE (not tried on a device) | Owner |
+| D-131 | The home screen reads every setting of the creator through one gate (`HomePrefs`) | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-132 | The home screen goes at once when the drawer opens | ACTIVE (not tried on a device) | Owner |
+| D-133 | A swipe down reveals the home screen with the drawer's slide | ACTIVE (not tried on a device) | Owner |
+| D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; not tried on a device) | Owner / Assistant |
+| D-135 | The drawer's badges above everything in the drawer, from one layer; room above the vertical list | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1457,6 +1463,9 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   holds widgets, so its clipping stays, and padding would move every cell's icon and name.
 - **Where:** `BadgeGeometry.place`, `OUTSIDE_SHARE`, `92ed2b1bb`; since round 32 `BadgeGeometry.within`, `maxOutside`,
   `BadgeDrawable.setRoom`, `BadgeViews.roomOf`, `BadgePreview.marginPx`, `a08d7a774`.
+- **Round 37 (D-135):** in the app drawer the room is no longer the icon's own: the drawer's badge layer draws the badges
+  above everything in the drawer, and the vertical list leaves room above its first row, so the drawer's top row has
+  its badges whole.
 
 ### D-111 The music widget: "Only the known title and artist"
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28.
@@ -1788,3 +1797,38 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   screen shown without the drawer never keeps it shut (`settle`, in `onResume`).
 - **Where:** `DrawerPipGate`, `PipStartRule`, `DrawerPipGateTest`, `LauncherPipStarter`, `Launcher.showAllApps` /
   `onDrawerGone`, `WindowUtil`, `WindowHostSinglePane` / `WindowHostDualPane.startNow`, `5a650d7`, `6b580d6`.
+- **Changed in round 37 (2026-12-10, the owner's A55 log: a quick open and close of the drawer still kept the panes
+  away):** the start after the close no longer waits for a rebuild of the pages. `isRecreateActive`, set by a return
+  from the settings with a pending update, stays on until the next `onResume`, so every close skipped its start and the
+  panes never came back (KI-66). A start that meets one of a real rebuild is coalesced by `LauncherPipStarter.initPip`
+  or refused by `WindowUtil.openPip`'s lock. And a close cut by an opening (the opening cancels the close's animation,
+  whose end came after the opening had shut the gate) no longer opens the gate: `hideAppsCustomizeHelper` takes the
+  gate's count of openings at its start, `DrawerPipGate.closedSince` opens it only if none came since. `5912e2f`,
+  `6f1911c`.
+
+### D-135 The drawer's badges above everything in the drawer, from one layer; room above the vertical list
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-10 ("the badges are cut in the drawer's top
+  row, in both scrolling directions; the vertical one needs a little more distance from the top, with or without the
+  search bar or the tabs above it; draw the badges above the other elements"; asked what "above" meant, the owner chose
+  "above everything"); the way (a layer) by the assistant, in the plan the owner approved.
+- **Decision:** the badges of the drawer's icons are drawn by one view, `DrawerBadgeLayer`, the drawer's last child:
+  above the icons, their names, the search bar and the tabs. Each icon keeps its badge's look and room; the layer
+  draws it with the icon's own place, scale and fade. A badge shows while the top of its icon's picture is in the
+  content, so a row scrolled under the search bar or the tabs leaves none above them; it may stand above the content and
+  is cut at the content's sides and bottom (`DrawerBadgeRules`). The vertical list's top padding grows by the farthest
+  a badge stands above its icon and 1 dp, none with the badges off, the same with and without the search bar or the
+  tabs (`DrawerBadgeRoom`); the horizontal drawer's layout is unchanged ("for the horizontal one it looks good").
+  Badges outside the drawer (home screen, folders, bars) are drawn as before.
+- **Where:** `DrawerBadgeLayer`, `DrawerBadgeRules`, `DrawerBadgeRoom`, `PagedViewIcon.drawBadgeInLayer`,
+  `AppsCustomizePagedView.syncVertical`, `apps_customize_pane.xml`, `f4b2e93`, `7a7d8ee`.
+
+### D-136 The horizontal drawer's pages move only with a sideways swipe
+- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-10 ("with the horizontal scrolling direction a
+  swipe up or down also moves the apps sideways; separate them so that it works as in the vertical one").
+- **Decision:** each touch on the pages goes one way, decided when the finger leaves the touch slop and kept to the
+  touch's end (`DrawerAxisLock`): sideways when the way is clearly more sideways than up or down (more than twice, the
+  vertical list's rule for its tabs, `DrawerTabGeometry.sideways`), otherwise up or down; a slant of 45 degrees is up
+  or down. Only a sideways touch moves the pages and may change the tab past their end; only a touch up or down may
+  close the drawer (`DrawerSwipeDismiss`). A pager that took the touch at its start, while its pages still settled,
+  gets one cancel (its pages snap back) and nothing more of that touch.
+- **Where:** `DrawerAxisLock`, `AppsCustomizePagedView.dispatchTouchEvent` / `determineScrollingStart`, `1ccce79`.

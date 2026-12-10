@@ -348,6 +348,16 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`PersistentBarWindow.drawerReveal`), without touch until the end (D-133). `L/DrawerTransition` (plain Java) holds
   the rule of one `LauncherViewPropertyAnimator` per view in a set and the deadline after which a close that did not
   end is cancelled. Where the drawer becomes wholly gone, `Launcher.onDrawerGone` opens the PiP gate (section 7).
+- **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
+  touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
+  one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only
+  one up or down closes the drawer (`L/DrawerSwipeDismiss`); a pager that took the touch at its start gets a cancel
+  (D-136). The badges of the drawer's icons are drawn by `L/DrawerBadgeLayer`, the last child of
+  `apps_customize_pane.xml`, above the content, the search bar and the tabs: a `PagedViewIcon` under it leaves its
+  badge to it (`DrawerBadgeLayer.above`, `drawBadgeInLayer`), the layer maps each icon's place, scale and alpha up to
+  the drawer and draws again only when a signature of the badges changed (a pre-draw listener); which badges and where,
+  `L/DrawerBadgeRules` (plain Java). The vertical list's top padding has the badges' room, `L/DrawerBadgeRoom` (plain
+  Java), applied in `AppsCustomizePagedView.syncVertical` (D-135).
 
 ## 5. Bars
 
@@ -501,7 +511,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   by `Launcher.onDrawerGone`; every start of a pane asks it at its last moment (`LauncherPipStarter`'s check with
   `L/PipStartRule`, `WindowUtil.openPip` / `openMultiplePips` / `launchNextPane` / `openPinnedPip`, the single and dual
   panes' `startNow`, the watchdog), and `openPip` marks the panes as up through `markIfStillWanted`. The close to the
-  home screen starts the panes once (`PipStartRule.startsAfterDrawer`).
+  home screen starts the panes once (`PipStartRule.startsAfterDrawer`), also while the pages are rebuilt (round 37). A
+  close cut by an opening leaves the gate shut: `hideAppsCustomizeHelper` takes the count of openings at its start and
+  `DrawerPipGate.closedSince` opens the gate only if none came since (round 37).
 - **Pinned PiP:** `L/PinnedPip`, `U/PinnedPipLaunch`, `L/LauncherPipStarter`. `L/PinnedPipFocus` is a 1×1
   overlay that takes the input focus so the launcher gets the keyboard beside the pinned PiP (D-44; the
   owner confirmed it on 2026-11-12).

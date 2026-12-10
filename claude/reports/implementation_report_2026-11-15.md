@@ -1349,3 +1349,68 @@ Then the `Docs:` commit (this section, `PROJECT_STATE.md`, D-131 … D-134, KI-6
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-65, with the
 points assumed and the log lines that decide them.
+
+## Round 37 (2026-12-10): the panes after a quick drawer, the drawer's badges and its horizontal swipes
+
+The owner's message of 2026-12-10 [H], in Polish, with the A55's log `user_pid_10-12-2026_12-44-13`:
+- a quick open and close of the app drawer still keeps the PiP panes away;
+- the notification badges are cut in the drawer's top row in both scrolling directions: the vertical one needs a little
+  more distance from the top, with or without the search bar or the tabs above it (the horizontal one looks good), and
+  the badges are to be drawn above the other elements (asked, the owner chose "above everything");
+- in the horizontal direction a swipe up or down also moves the apps sideways: separate them as in the vertical one.
+
+The plan, in Polish: `../prompts/archive/plan-2026-12-10-round-37.md`.
+
+| Batch | Commits | CI run |
+|---|---|---|
+| 1 | `5912e2f` PiP: the drawer's close starts the panes after a return from the settings; `6f1911c` PiP: an opening that cuts the drawer's close keeps the gate shut | 676 green |
+| 2 | `1ccce79` Drawer: the pages move only with a sideways swipe | 677 green |
+| 3 | `f4b2e93` Drawer: the vertical list leaves the badges room above its first row; `7a7d8ee` Badges: the drawer draws its icons' badges above everything in it | 678 green |
+
+Then the `Docs:` commit (this section, `PROJECT_STATE.md`, D-134 changed, D-135, D-136, a note in D-110, KI-66,
+`ARCHITECTURE.md`, README). The decisions' index got the rows of D-131 … D-134, and the known issues' index the row of
+KI-65, which round 36 had left out.
+
+**What was found and built [V: code and tests; none of it tried on a device]:**
+- **The panes, the log.** At 14.356 the launcher came back from the settings with a pending update ("Found pending
+  updateOnce", "Recreate page: Started"): `processPendingUpdateOnResume` set `isRecreateActive`, which only the next
+  `onResume` clears. Every close after it skipped the start after the drawer (`PipStartRule.startsAfterDrawer` asked the
+  flag) and `onWorkspaceShown`'s start; Back's own start came while the drawer slid out and the gate refused it
+  ("showWorkspace: startMapPip SKIPPED ... drawer=true" after every "Swipe down: the drawer closes"). No "drawer
+  closed" line, no watchdog: the panes never came back. The rule no longer asks the flag; a start meeting one of a real
+  rebuild is coalesced or refused by the panes' lock (KI-66).
+- **The panes, the code.** `showAppsCustomizeHelper` cancels a close still under way; the cancel ran the close's end,
+  `onDrawerGone`, after `showAllApps` had shut the gate, so the gate opened and the panes started during the opening.
+  `hideAppsCustomizeHelper` takes `DrawerPipGate.generation()` at its start; `closedSince` opens the gate only if no
+  opening came since (`closed()` is gone). `DrawerPipGateTest` (9 tests).
+- **The swipes.** `PagedView.determineScrollingStart` started the pages at 8 raw px of sideways drift without a look at
+  the way up or down, and the close was checked after the pager had handled the lift. `DrawerAxisLock` decides each
+  touch once, at the system's touch slop, with the vertical list's rule (`DrawerTabGeometry.sideways`); only a sideways
+  touch starts the pages and may change the tab past their end, only one up or down may close the drawer. A pager that
+  took the touch at its start gets one cancel. `DrawerAxisLockTest`, and `DrawerSwipeDismissTest` for the close's rule,
+  which had none.
+- **The room.** The vertical list's top padding was 0 px and its frame (`tabcontent`) cut what stood above it.
+  `DrawerBadgeRoom` (the settings' preview's margin: the farthest a badge stands at the share chosen, and 1 dp) is
+  added in `syncVertical`; none with the badges off. `DrawerBadgeRoomTest`.
+- **The layer.** The icon drew its badge, so the list's frame, a page's bounds and its hardware layer cut it, and the
+  name of the row above was drawn over it. `DrawerBadgeLayer`, the drawer's last child, draws the badges of the icons
+  under it, mapped through the views' matrices and alphas; `PagedViewIcon` finds it when attached and leaves its badge
+  to it (`drawBadgeInLayer`, the same drawable and room). `DrawerBadgeRules`: a badge shows while its picture's top is
+  in the content, and it is cut at the content's sides and bottom only. A pre-draw signature (no allocation) redraws the
+  layer when a badge moved, faded or changed. `DrawerBadgeRulesTest`, `DrawerBadgeLayerTest` (Robolectric: the icon in
+  the drawer draws no badge, the layer draws it, a row under the top has none, an icon outside the drawer draws its own).
+
+**Deviations from the plan:**
+- **The gate's `closed()`** is replaced by `closedSince(generation)` rather than kept beside it: nothing else called it.
+- **The tab change on the lift** that the plan placed "with a search typed" is the pager's change of the tab past the
+  last page; it now needs a sideways touch.
+- **The pager's cancel** is sent only when the pager had taken the touch; with the pager at rest a touch up or down still
+  reaches the icons as before.
+- **The layer** looks for the icons in the whole content (the pager's pages beside the shown one skipped), which also
+  covers the pages of a tab change's fade (`animation_buffer`).
+- **`BadgeModel.setCountsForTest`** was added for the Robolectric test.
+- **The close's log** got a line of its own on the pages (`Swipe down on the pages: dx=… dy=…`), as `dismissBySwipe` is
+  shared with the vertical list.
+
+**Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-66, with the
+points assumed and the log lines that decide them.
