@@ -28,8 +28,15 @@ public class HolographicOutlineHelper {
     private final Paint mBlurPaint = new Paint();
     private final Paint mErasePaint = new Paint();
 
+    /**
+     * The blur radii follow the density of the application's display, the value LauncherAppState keeps as its
+     * screen density. It is read from the application itself, so that an icon can be made before the launcher's
+     * state exists (a test, a view inflated early) and the shared helper does not take a virtual display's density
+     * from the first view that asks for it.
+     */
     private HolographicOutlineHelper(Context context) {
-        float scale = LauncherAppState.getInstance().getScreenDensity();
+        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        float scale = app.getResources().getDisplayMetrics().density;
         this.mMinOuterBlurRadius = (int) (scale * 1.0f);
         this.mMaxOuterBlurRadius = (int) (scale * 12.0f);
         this.mExtraThickOuterBlurMaskFilter = new BlurMaskFilter(12.0f * scale, BlurMaskFilter.Blur.OUTER);
