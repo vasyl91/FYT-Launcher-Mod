@@ -1061,6 +1061,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private int mDownPage;
     /** The touch began on the pager showing the apps (the horizontal drawer): a swipe down may close the drawer. */
     private boolean mDismissArmed;
+    /** Which way the touch goes: only a sideways one moves the pages, only one up or down closes (D-136). */
+    private final DrawerAxisLock mAxis = new DrawerAxisLock();
+    /** The touch went up or down after the pager had taken it: the pager had its cancel and gets no more of it. */
+    private boolean mPagerLetGo;
 
     /**
      * A swipe down closed the drawer: from the top of the vertical list (AppsVerticalView), or anywhere on the pager (the
@@ -1082,12 +1086,28 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     /**
+     * The pages move only with a touch that went sideways (D-136): the pager's own start, at 8 px of sideways drift
+     * without a look at the way up or down, moved the pages under a swipe down that closed the drawer.
+     */
+    @Override
+    protected void determineScrollingStart(android.view.MotionEvent ev) {
+        if (mAxis.sideways()) {
+            super.determineScrollingStart(ev);
+        }
+    }
+
+    /**
      * With the pager (the horizontal drawer) the next tab comes after the last page and the previous one before the first:
      * a drag past the end of the pages, a quarter of the width or a fling, changes the tab (the owner, 2026-11-25).
+     *
+     * <p>Each touch goes one way (DrawerAxisLock, D-136): sideways it moves the pages and may change the tab, up or
+     * down it may close the drawer and never moves the pages. A pager that took the touch at its start (its pages were
+     * still settling) gets a cancel, which snaps them back, when the touch goes up or down.
      */
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         int action = ev.getActionMasked();
+        float slop = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             mDownX = ev.getX();
             mDownY = ev.getY();
@@ -1095,21 +1115,46 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             mDownPage = getCurrentPage();
             mDismissArmed = getVisibility() == View.VISIBLE && mContentType == ContentType.Applications
                     && !DISABLE_ALL_APPS;
+            mAxis.reset();
+            mPagerLetGo = false;
         } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN
                 || action == android.view.MotionEvent.ACTION_CANCEL) {
             mDismissArmed = false;
+        } else if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP) {
+            boolean wasVertical = mAxis.vertical();
+            if (mAxis.update(ev.getX() - mDownX, ev.getY() - mDownY, slop) == DrawerAxisLock.SIDEWAYS) {
+                mDismissArmed = false;
+            } else if (mAxis.vertical() && !wasVertical && mTouchState == TOUCH_STATE_SCROLLING) {
+                android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
+                cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                mPagerLetGo = true;
+            }
         }
-        boolean handled = super.dispatchTouchEvent(ev);
+        boolean handled;
+        if (mPagerLetGo && action != android.view.MotionEvent.ACTION_DOWN) {
+            // The rest of a touch that went up or down after the pager had it: the pager had its cancel
+            handled = true;
+            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                mPagerLetGo = false;
+            }
+        } else {
+            handled = super.dispatchTouchEvent(ev);
+        }
         if (action == android.view.MotionEvent.ACTION_UP && mDismissArmed) {
             mDismissArmed = false;
-            if (DrawerSwipeDismiss.isDownSwipe(ev.getX() - mDownX, ev.getY() - mDownY, ev.getEventTime() - mDownTime,
-                    android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop(),
+            float dx = ev.getX() - mDownX;
+            float dy = ev.getY() - mDownY;
+            if (mAxis.vertical() && DrawerSwipeDismiss.isDownSwipe(dx, dy, ev.getEventTime() - mDownTime, slop,
                     getResources().getDisplayMetrics().density)) {
+                Log.i(TAG, "Swipe down on the pages: dx=" + Math.round(dx) + " dy=" + Math.round(dy));
                 dismissBySwipe();
                 return handled;
             }
         }
-        if (action == android.view.MotionEvent.ACTION_UP && getVisibility() == View.VISIBLE && mTabPages == null
+        if (action == android.view.MotionEvent.ACTION_UP && mAxis.sideways() && getVisibility() == View.VISIBLE
+                && mTabPages == null
                 && mStrip != null && mStrip.getVisibility() == View.VISIBLE && mStrip.count() >= 2) {
             float dx = ev.getX() - mDownX;
             long dt = Math.max(1L, ev.getEventTime() - mDownTime);
