@@ -8230,12 +8230,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         setPivotsForZoom(fromView, scaleFactor);
         showHotseat(animated);
         if (animated) {
-            // From a swipe the home screen does not zoom: it fades in under the drawer that slides away
+            // From a swipe the home screen does not zoom: it fades in under the drawer that slides away. No zoom of
+            // its own either: the state change (workspaceAnim) has a LauncherViewPropertyAnimator on the workspace
+            // already, and two on one view never let the set end (DrawerTransition)
             workspace.setScaleX(fromSwipe ? 1.0f : scale);
             workspace.setScaleY(fromSwipe ? 1.0f : scale);
-            LauncherViewPropertyAnimator scaleAnim = new LauncherViewPropertyAnimator(workspace);
-            scaleAnim.scaleX(1.0f).scaleY(1.0f).setDuration(fromSwipe ? SWIPE_CLOSE_MS : duration)
-                    .setInterpolator(new Workspace.ZoomOutInterpolator());
+            LauncherViewPropertyAnimator scaleAnim = null;
+            if (!fromSwipe) {
+                scaleAnim = new LauncherViewPropertyAnimator(workspace);
+                scaleAnim.scaleX(1.0f).scaleY(1.0f).setDuration(duration)
+                        .setInterpolator(new Workspace.ZoomOutInterpolator());
+            }
             workspace.setAlpha(0.0f);
             ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", 0.0f, 1.0f)
                     .setDuration(fromSwipe ? SWIPE_CLOSE_MS : fadeOutDuration);
@@ -8254,7 +8259,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             dispatchOnLauncherTransitionPrepare(fromView, animated, true);
             dispatchOnLauncherTransitionPrepare(workspace, animated, true);
             mStateAnimation = LauncherAnimUtils.createAnimatorSet();
-            mStateAnimation.play(scaleAnim).after(startDelay);
+            if (scaleAnim != null) {
+                mStateAnimation.play(scaleAnim).after(startDelay);
+            }
             mStateAnimation.play(alphaAnim).after(startDelay);
             if (fromSwipe) {
                 // The way the swipe open came from the bottom, back: down and out, speeding up as a thing let go does.
@@ -8306,6 +8313,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 delayAnim = true;
             }
             final AnimatorSet stateAnimation = mStateAnimation;
+            if (fromSwipe) {
+                // Never the drawer left on the screen by a close that did not finish (DrawerTransition): cancel()
+                // tells the set's listeners of its end, and the drawer goes there
+                mHandler.postDelayed(() -> {
+                    if (mStateAnimation == stateAnimation && stateAnimation.isStarted()) {
+                        Log.w(TAG, "Drawer: the swipe close did not end in time, ended now");
+                        stateAnimation.cancel();
+                    }
+                }, DrawerTransition.closeDeadlineMs(startDelay, SWIPE_CLOSE_MS));
+            }
             final Runnable startAnimRunnable = () -> {
                 if (this.mStateAnimation == stateAnimation) {
                     this.setPivotsForZoom(workspace, scale);
