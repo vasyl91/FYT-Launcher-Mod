@@ -675,7 +675,9 @@ public class WindowUtil {
                     if (shouldDebounceOpenPip(show)) {
                         Log.i(TAG, "openPip(): debounced - identical layout already on screen");
                         delayMillis = 0;
-                        helpers.setPipsAdded(true);
+                        // Not after a drawer's opening: its removePip() took these panes down (D-134)
+                        final Helpers marked = helpers;
+                        DrawerPipGate.markIfStillWanted(drawerGeneration, () -> marked.setPipsAdded(true));
                         helpers.setFirstPreferenceWindow(false);
                         helpers.setWallpaperWindow(false);
                         helpers.setWasInRecents(false);
@@ -734,9 +736,8 @@ public class WindowUtil {
                     }
 
                     delayMillis = 0;
-                    if (DrawerPipGate.stillWanted(drawerGeneration)) {
-                        helpers.setPipsAdded(true);
-                    } else {
+                    final Helpers marked = helpers;
+                    if (!DrawerPipGate.markIfStillWanted(drawerGeneration, () -> marked.setPipsAdded(true))) {
                         // The drawer's removePip() may have run already: marked as up, the panes would never be
                         // started again, and the watchdog would take them for panes on the screen
                         Log.i(TAG, "openPip(): the app drawer opened meanwhile, the panes are not marked as up");

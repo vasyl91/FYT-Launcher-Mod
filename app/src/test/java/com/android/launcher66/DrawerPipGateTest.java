@@ -48,4 +48,34 @@ class DrawerPipGateTest {
         assertTrue(PipStartRule.shouldStart(false, false, true, false));
         assertFalse(PipStartRule.shouldStart(false, false, false, false));
     }
+
+    @Test
+    void theMarkIsMadeOnlyForAStartStillWanted() {
+        boolean[] marked = {false};
+        int started = DrawerPipGate.generation();
+        DrawerPipGate.opening();
+        assertFalse(DrawerPipGate.markIfStillWanted(started, () -> marked[0] = true));
+        assertFalse(marked[0], "the drawer opened since the start began");
+        DrawerPipGate.closed();
+        assertTrue(DrawerPipGate.markIfStillWanted(DrawerPipGate.generation(), () -> marked[0] = true));
+        assertTrue(marked[0], "a start begun after the close");
+    }
+
+    @Test
+    void theHomeScreenWithoutTheDrawerOpensAGateLeftShut() {
+        assertFalse(DrawerPipGate.settle(false), "nothing to open");
+        DrawerPipGate.opening();
+        assertFalse(DrawerPipGate.settle(true), "the drawer is seen");
+        assertTrue(DrawerPipGate.blocks());
+        assertTrue(DrawerPipGate.settle(false), "left shut");
+        assertFalse(DrawerPipGate.blocks());
+    }
+
+    @Test
+    void onlyACloseToTheHomeScreenStartsThePanes() {
+        assertTrue(PipStartRule.startsAfterDrawer(true, false, false));
+        assertFalse(PipStartRule.startsAfterDrawer(false, false, false), "to the overview");
+        assertFalse(PipStartRule.startsAfterDrawer(true, true, false), "a home press starts them later");
+        assertFalse(PipStartRule.startsAfterDrawer(true, false, true), "the recreated launcher starts them");
+    }
 }

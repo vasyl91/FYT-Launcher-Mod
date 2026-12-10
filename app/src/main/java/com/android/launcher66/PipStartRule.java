@@ -29,4 +29,15 @@ final class PipStartRule {
         }
         return homeReady || listOpenPath || forceOpen;
     }
+
+    /**
+     * Whether the drawer's close starts the panes once the drawer is wholly gone ({@link #START_AFTER_DRAWER}): when
+     * it went to the home screen (not to a drag of a spring-loaded workspace, not to the overview), unless a home press
+     * from the drawer starts them later itself (Launcher.scheduleFastHomeDeferredPip) or the launcher is being
+     * recreated (its app list starts them). Every close passes here, so a start asked while the drawer was still seen,
+     * and refused for it, is made up for: always after a swipe, whose slide outlasts the start's delay.
+     */
+    static boolean startsAfterDrawer(boolean toHome, boolean homePressFromDrawer, boolean recreating) {
+        return toHome && !homePressFromDrawer && !recreating;
+    }
 }

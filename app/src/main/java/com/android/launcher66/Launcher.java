@@ -2539,6 +2539,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         processPendingUpdateOnResume();
 
+        // The home screen without the drawer on it: a gate left shut by a way out of the drawer that did not pass
+        // its close would keep the panes away for good (D-134)
+        if (!isAllAppsVisible() && mState == State.WORKSPACE && DrawerPipGate.settle(
+                mAppsCustomizeTabHost != null && mAppsCustomizeTabHost.getVisibility() == View.VISIBLE)) {
+            Log.w(TAG, "PiP: the drawer's gate was still shut on the home screen, opened");
+        }
+
         if (isAllAppsVisible()) {
             WindowUtil.removePip();
         } else {
@@ -8231,6 +8238,31 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    /**
+     * The drawer is wholly gone (D-134): the panes may start again, and a close to the home screen starts them once,
+     * now (PipStartRule.startsAfterDrawer). The start the close asked for itself (Back, the drawer's button, a swipe)
+     * came while the drawer was still seen and was refused for it; after a swipe always, as its slide outlasts the
+     * start's delay, so the panes came back only from the watchdog, 1.2 s later. A check still waiting for its delay
+     * is taken back, so that this one is the start; any other start asked now is coalesced with it.
+     *
+     * <p>A drag out of the drawer (spring-loaded) keeps the gate shut: it ends in the drawer again (the drop failed,
+     * exitSpringLoadedDragMode) or in the drawer's close to the home screen (showWorkspace), which passes here. A
+     * start asked by the drop came 50 ms before the drawer was back.
+     */
+    private void onDrawerGone(Workspace.State toState) {
+        if (toState == Workspace.State.SPRING_LOADED) {
+            return;
+        }
+        DrawerPipGate.closed();
+        if (!PipStartRule.startsAfterDrawer(toState == Workspace.State.NORMAL, mHomeFromAllAppsPending,
+                isRecreateActive)) {
+            return;
+        }
+        helpers.setInAllApps(false);
+        mPipStarter.cancelPendingInit();
+        mPipStarter.initPip(PipStartRule.START_AFTER_DRAWER, null, false);
+        mPipStarter.schedulePipWatchdog(PipStartRule.START_AFTER_DRAWER);
+    }
     
     public void hideAppsCustomizeHelper(Workspace.State toState, final boolean animatedRequested, boolean springLoaded, final Runnable onCompleteRunnable) {
         if (mStateAnimation != null) {
@@ -8327,7 +8359,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void onAnimationStart(Animator animation) {
                     if (!fromSwipe) {
                         fromView.setVisibility(android.view.View.GONE);
-                        DrawerPipGate.closed();   // wholly gone (D-134)
+                        onDrawerGone(toState);   // wholly gone (D-134)
                     }
                     workspace.setTranslationX(0.0f);
                     workspace.setTranslationY(0.0f);
@@ -8345,7 +8377,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
-                        DrawerPipGate.closed();   // wholly gone (D-134)
+                        onDrawerGone(toState);   // wholly gone (D-134)
                         if (onCompleteRunnable != null) {
                             onCompleteRunnable.run();
                         }
@@ -8381,7 +8413,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
-                        DrawerPipGate.closed();
+                        onDrawerGone(toState);
                     }
                 }, DrawerTransition.closeDeadlineMs(startDelay, SWIPE_CLOSE_MS));
             }
@@ -8409,7 +8441,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
         fromView.setVisibility(android.view.View.GONE);
-        DrawerPipGate.closed();   // wholly gone (D-134)
+        onDrawerGone(toState);   // wholly gone (D-134)
         dispatchOnLauncherTransitionPrepare(fromView, animated, true);
         dispatchOnLauncherTransitionStart(fromView, animated, true);
         dispatchOnLauncherTransitionEnd(fromView, animated, true);
