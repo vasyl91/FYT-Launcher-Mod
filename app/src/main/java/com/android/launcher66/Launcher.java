@@ -8248,12 +8248,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * <p>A drag out of the drawer (spring-loaded) keeps the gate shut: it ends in the drawer again (the drop failed,
      * exitSpringLoadedDragMode) or in the drawer's close to the home screen (showWorkspace), which passes here. A
      * start asked by the drop came 50 ms before the drawer was back.
+     *
+     * <p>A close cut by an opening (showAppsCustomizeHelper cancels the close's animation, whose end comes here after
+     * the opening shut the gate) neither opens the gate nor starts the panes: {@code generation} is the gate's
+     * count of openings at the start of the close (DrawerPipGate.closedSince).
      */
-    private void onDrawerGone(Workspace.State toState) {
+    private void onDrawerGone(Workspace.State toState, int generation) {
         if (toState == Workspace.State.SPRING_LOADED) {
             return;
         }
-        DrawerPipGate.closed();
+        if (!DrawerPipGate.closedSince(generation)) {
+            Log.d(TAG, "Drawer: a close cut by an opening, the panes wait");
+            return;
+        }
         if (!PipStartRule.startsAfterDrawer(toState == Workspace.State.NORMAL, mHomeFromAllAppsPending)) {
             return;
         }
@@ -8264,6 +8271,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
     
     public void hideAppsCustomizeHelper(Workspace.State toState, final boolean animatedRequested, boolean springLoaded, final Runnable onCompleteRunnable) {
+        // An opening after this point cuts this close: its end then leaves the gate shut (D-134)
+        final int drawerGeneration = DrawerPipGate.generation();
         if (mStateAnimation != null) {
             mStateAnimation.setDuration(0L);
             mStateAnimation.cancel();
@@ -8358,7 +8367,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void onAnimationStart(Animator animation) {
                     if (!fromSwipe) {
                         fromView.setVisibility(android.view.View.GONE);
-                        onDrawerGone(toState);   // wholly gone (D-134)
+                        onDrawerGone(toState, drawerGeneration);   // wholly gone (D-134)
                     }
                     workspace.setTranslationX(0.0f);
                     workspace.setTranslationY(0.0f);
@@ -8376,7 +8385,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
-                        onDrawerGone(toState);   // wholly gone (D-134)
+                        onDrawerGone(toState, drawerGeneration);   // wholly gone (D-134)
                         if (onCompleteRunnable != null) {
                             onCompleteRunnable.run();
                         }
@@ -8412,7 +8421,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         workspace.setAlpha(1.0f);
                         revealHomeWithDrawer(1.0f);
                         workspace.drawerLeaving(false);
-                        onDrawerGone(toState);
+                        onDrawerGone(toState, drawerGeneration);
                     }
                 }, DrawerTransition.closeDeadlineMs(startDelay, SWIPE_CLOSE_MS));
             }
@@ -8440,7 +8449,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
         fromView.setVisibility(android.view.View.GONE);
-        onDrawerGone(toState);   // wholly gone (D-134)
+        onDrawerGone(toState, drawerGeneration);   // wholly gone (D-134)
         dispatchOnLauncherTransitionPrepare(fromView, animated, true);
         dispatchOnLauncherTransitionStart(fromView, animated, true);
         dispatchOnLauncherTransitionEnd(fromView, animated, true);

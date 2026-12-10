@@ -19,7 +19,7 @@ class DrawerPipGateTest {
         assertFalse(DrawerPipGate.blocks());
         DrawerPipGate.opening();
         assertTrue(DrawerPipGate.blocks(), "from the first moment of the opening");
-        DrawerPipGate.closed();
+        assertTrue(DrawerPipGate.closedSince(DrawerPipGate.generation()));
         assertFalse(DrawerPipGate.blocks(), "once the drawer is wholly gone");
     }
 
@@ -29,7 +29,7 @@ class DrawerPipGateTest {
         assertTrue(DrawerPipGate.stillWanted(started));
         DrawerPipGate.opening();
         assertFalse(DrawerPipGate.stillWanted(started), "the drawer is open");
-        DrawerPipGate.closed();
+        assertTrue(DrawerPipGate.closedSince(DrawerPipGate.generation()));
         assertFalse(DrawerPipGate.stillWanted(started), "it opened since the start began");
         assertTrue(DrawerPipGate.stillWanted(DrawerPipGate.generation()), "a start begun after the close");
     }
@@ -56,7 +56,7 @@ class DrawerPipGateTest {
         DrawerPipGate.opening();
         assertFalse(DrawerPipGate.markIfStillWanted(started, () -> marked[0] = true));
         assertFalse(marked[0], "the drawer opened since the start began");
-        DrawerPipGate.closed();
+        assertTrue(DrawerPipGate.closedSince(DrawerPipGate.generation()));
         assertTrue(DrawerPipGate.markIfStillWanted(DrawerPipGate.generation(), () -> marked[0] = true));
         assertTrue(marked[0], "a start begun after the close");
     }
@@ -76,5 +76,26 @@ class DrawerPipGateTest {
         assertTrue(PipStartRule.startsAfterDrawer(true, false));
         assertFalse(PipStartRule.startsAfterDrawer(false, false), "to the overview");
         assertFalse(PipStartRule.startsAfterDrawer(true, true), "a home press starts them later");
+    }
+
+    @Test
+    void aCloseCutByAnOpeningKeepsTheGateShut() {
+        DrawerPipGate.opening();
+        int closing = DrawerPipGate.generation();
+        DrawerPipGate.opening();
+        assertFalse(DrawerPipGate.closedSince(closing), "the opening cancelled the close");
+        assertTrue(DrawerPipGate.blocks(), "the drawer is opening");
+        assertTrue(DrawerPipGate.closedSince(DrawerPipGate.generation()), "the next close, not cut");
+        assertFalse(DrawerPipGate.blocks());
+    }
+
+    @Test
+    void aCloseWithoutAnOpeningOpensTheGate() {
+        DrawerPipGate.opening();
+        int closing = DrawerPipGate.generation();
+        assertTrue(DrawerPipGate.closedSince(closing));
+        assertFalse(DrawerPipGate.blocks());
+        assertTrue(DrawerPipGate.closedSince(closing), "a second end of the same close changes nothing");
+        assertFalse(DrawerPipGate.blocks());
     }
 }

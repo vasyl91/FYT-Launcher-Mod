@@ -6,11 +6,12 @@ package com.android.launcher66;
  * <p>The rules (round 36, D-134):
  * <ul>
  *   <li>No pane starts while any of the drawer is seen: from the first moment of its opening ({@link #opening}, on the
- *       main thread, before anything else of the opening) to the moment it is wholly gone ({@link #closed}: the end
- *       of the close's animation, or at once for a close without one). A drag out of the drawer belongs to it: the
+ *       main thread, before anything else of the opening) to the moment it is wholly gone ({@link #closedSince}: the
+ *       end of the close's animation, or at once for a close without one). A drag out of the drawer belongs to it: the
  *       gate stays shut until the drag ends in the drawer's close.</li>
  *   <li>The close to the home screen starts the panes once, when the drawer is gone (PipStartRule.startsAfterDrawer):
- *       the starts asked while it was still seen were refused.</li>
+ *       the starts asked while it was still seen were refused. A close cut by an opening is no close: the gate
+ *       stays shut ({@link #closedSince}).</li>
  *   <li>Each start asks here at the last moment, on its own thread: the check of the launcher's start of the panes
  *       after its delay, openPip() on its worker thread, each pane of a set before it starts, the pinned PiP, the
  *       watchdog. A state read before a delay or on another thread and not read again let a pane come up over the
@@ -38,9 +39,18 @@ public final class DrawerPipGate {
         sShown = true;
     }
 
-    /** The drawer is wholly gone. Main thread. */
-    public static void closed() {
+    /**
+     * The drawer is wholly gone: the close begun at {@code generation} ({@link #generation} at its start) has ended.
+     * The gate is opened, and true returned, only if the drawer did not begin to open again since. An opening cancels
+     * a close still under way, and the cancel ends the close's animation after the opening has shut the gate: opened
+     * there, the gate let the panes start over the drawer that was opening. Main thread.
+     */
+    public static synchronized boolean closedSince(int generation) {
+        if (generation != sGeneration) {
+            return false;
+        }
         sShown = false;
+        return true;
     }
 
     /** Whether some of the drawer is seen, so that no pane may start. */
