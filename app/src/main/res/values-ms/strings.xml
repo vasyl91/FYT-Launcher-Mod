@@ -607,6 +607,7 @@
     <string name="all_apps_search">Bar carian</string>
     <string name="all_apps_search_on">Bar carian dipaparkan di atas aplikasi</string>
     <string name="all_apps_search_off">Tiada bar carian</string>
+    <string name="all_apps_grid_rows_note">Jika saiz teks nama apl menyebabkan lebih sedikit baris dapat dimuatkan, apl selebihnya dipaparkan pada halaman seterusnya.</string>
     <string name="all_apps_scroll">Arah tatal</string>
     <string name="all_apps_scroll_vertical">Menegak</string>
     <string name="all_apps_scroll_horizontal">Mengufuk</string>

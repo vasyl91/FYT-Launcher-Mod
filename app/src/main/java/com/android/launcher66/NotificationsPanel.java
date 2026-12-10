@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -266,6 +267,7 @@ final class NotificationsPanel extends LinearLayout {
         text.setEllipsize(TextUtils.TruncateAt.END);
         text.setPadding(0, ItemMenuContent.dp(context, 4f), 0, 0);
         box.addView(text);
+        box.addView(ItemMenuContent.progressBar(context));
         return box;
     }
 
@@ -273,6 +275,7 @@ final class NotificationsPanel extends LinearLayout {
         final TextView title;
         final TextView time;
         final TextView text;
+        final ProgressBar progress;
 
         Holder(View view) {
             super(view);
@@ -281,6 +284,7 @@ final class NotificationsPanel extends LinearLayout {
             title = (TextView) top.getChildAt(0);
             time = (TextView) top.getChildAt(1);
             text = (TextView) box.getChildAt(1);
+            progress = (ProgressBar) box.getChildAt(2);
         }
     }
 
@@ -309,6 +313,7 @@ final class NotificationsPanel extends LinearLayout {
                     DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE));
             holder.text.setText(text);
             holder.text.setVisibility(text.length() > 0 ? VISIBLE : GONE);
+            ItemMenuContent.bindProgress(holder.progress, row.progress);
             holder.itemView.setTag(row.key);
         }
 

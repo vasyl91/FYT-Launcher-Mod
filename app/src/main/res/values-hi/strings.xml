@@ -607,6 +607,7 @@
     <string name="all_apps_search">खोज बार</string>
     <string name="all_apps_search_on">ऐप के ऊपर एक खोज बार दिखाया जाता है</string>
     <string name="all_apps_search_off">कोई खोज बार नहीं</string>
+    <string name="all_apps_grid_rows_note">अगर ऐप्लिकेशन के नाम बड़े अक्षरों में दिखाने से कम पंक्तियाँ समाती हैं, तो बाकी ऐप्लिकेशन अगले पेज पर दिखाई देंगे।</string>
     <string name="all_apps_scroll">स्क्रॉल की दिशा</string>
     <string name="all_apps_scroll_vertical">लंबवत</string>
     <string name="all_apps_scroll_horizontal">क्षैतिज</string>

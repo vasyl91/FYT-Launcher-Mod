@@ -607,6 +607,7 @@
     <string name="all_apps_search">Upau wa kutafuta</string>
     <string name="all_apps_search_on">Upau wa kutafuta unaonyeshwa juu ya programu</string>
     <string name="all_apps_search_off">Hakuna upau wa kutafuta</string>
+    <string name="all_apps_grid_rows_note">Ikiwa maandishi makubwa ya majina ya programu yanaacha nafasi ya safu mlalo chache, programu zilizobaki zitaonekana kwenye ukurasa unaofuata.</string>
     <string name="all_apps_scroll">Mwelekeo wa kusogeza</string>
     <string name="all_apps_scroll_vertical">Wima</string>
     <string name="all_apps_scroll_horizontal">Mlalo</string>

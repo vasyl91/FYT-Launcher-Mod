@@ -77,6 +77,11 @@ final class DrawerTopGeometry {
         return px(GAP);
     }
 
+    /** The original four pixels between icon and label on the 450 dpi reference phone. */
+    int labelGap() {
+        return px(4f / 2.8125f);
+    }
+
     /** The text in pixels with the user's font scale (1 when unknown). */
     float textPx(float fontScale) {
         return TEXT * unit * (fontScale > 0f ? fontScale : 1f);

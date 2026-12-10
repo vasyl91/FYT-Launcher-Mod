@@ -1,36 +1,81 @@
 package com.android.launcher66;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
-import org.junit.jupiter.api.Test;
+import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.FrameLayout;
 
-/** The room above the vertical list's first row for the badges (DrawerBadgeRoom, D-135). */
-class DrawerBadgeRoomTest {
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class)
+public class DrawerBadgeRoomTest {
 
     @Test
-    void theRoomIsTheBadgesFarthestReachAndOneDp() {
-        // 100 px icon: the largest badge is 40 px high and stands a quarter of it, 10 px, above the icon; 1 dp is 2 px
-        assertEquals(12, DrawerBadgeRoom.topPx(100, 0.25f, true, 2f));
-        assertEquals(22, DrawerBadgeRoom.topPx(100, 0.5f, true, 2f), "the largest offset");
+    @Config(qualifiers = "port-450dpi")
+    public void maxLabelAndOutlinedBadgeOnPortraitPhone() {
+        checkDrawer(1080, 2340, 154, 12);
     }
 
     @Test
-    void theRoomFollowsTheShareChosen() {
-        assertTrue(DrawerBadgeRoom.topPx(140, 0.5f, true, 2.625f) > DrawerBadgeRoom.topPx(140, 0.05f, true, 2.625f));
+    @Config(qualifiers = "land-240dpi")
+    public void maxLabelAndOutlinedBadgeOnLandscapeHeadUnit() {
+        checkDrawer(2000, 1200, 132, 8);
+    }
+
+    private void checkDrawer(int width, int height, int icon, int rows) {
+        Context context = RuntimeEnvironment.getApplication();
+        float density = context.getResources().getDisplayMetrics().density;
+        DrawerTopGeometry top = DrawerTopGeometry.of(width, height, density);
+        for (BadgeGeometry.Position position : BadgeGeometry.Position.values()) {
+            DrawerBadgeRoom room = new DrawerBadgeRoom(icon, true, position, density, top.labelGap(), top.gap());
+            PagedViewIcon view = (PagedViewIcon) LayoutInflater.from(context)
+                    .inflate(R.layout.apps_customize_application, new FrameLayout(context), false);
+            view.setLabelLayout(50, room.labelGap);
+            ColorDrawable picture = new ColorDrawable();
+            picture.setBounds(0, 0, icon, icon);
+            view.setCompoundDrawables(null, picture, null, null);
+            view.setText("Długa nazwa aplikacji");
+            int column = View.MeasureSpec.makeMeasureSpec(width / 7, View.MeasureSpec.EXACTLY);
+            view.measure(column, View.MeasureSpec.UNSPECIFIED);
+            int content = view.getMeasuredHeight();
+            int available = height - top.box() - top.strip() - 3 * top.gap() - room.firstRowTop;
+            int stride = DrawerRows.height(available, rows, content, room.rowGap);
+            int pageRows = DrawerRows.pageRows(available, rows, stride);
+            assertTrue(pageRows * stride <= available);
+            assertTrue(pageRows == rows || (pageRows + 1) * stride > available);
+            view.measure(column, View.MeasureSpec.makeMeasureSpec(stride, View.MeasureSpec.EXACTLY));
+            view.layout(0, 0, view.getMeasuredWidth(), stride);
+
+            BadgeDrawable badge = new BadgeDrawable(context);
+            badge.setBounds(0, view.getPaddingTop(), icon, view.getPaddingTop() + icon);
+            badge.set(100, new BadgeStyle(true, position, BadgeGeometry.MAX_PERCENT, 50, 0, true,
+                    BadgeGeometry.MAX_OUTSIDE_SHARE), 0);
+            float[] rect = badge.badgeRect();
+            int textTop = view.getTotalPaddingTop();
+            int textBottom = textTop + view.getLayout().getHeight();
+            float stroke = density / 2f;
+            assertTrue(position.toString(), textTop - rect[3] - stroke >= 2 * density);
+            assertTrue(position.toString(), stride + rect[1] - stroke - textBottom >= 2 * density);
+            assertTrue(position.toString(), room.firstRowTop + rect[1] - stroke >= 0);
+        }
     }
 
     @Test
-    void theRoomIsTheSettingsPreviewsMargin() {
-        int icon = 147;
-        float density = 2.625f;
-        assertEquals((int) Math.ceil(BadgeGeometry.maxOutside(icon, BadgeGeometry.MAX_OUTSIDE_SHARE) + density),
-                DrawerBadgeRoom.topPx(icon, BadgeGeometry.MAX_OUTSIDE_SHARE, true, density));
-    }
-
-    @Test
-    void noRoomWithoutBadgesOrWithoutAnIcon() {
-        assertEquals(0, DrawerBadgeRoom.topPx(100, 0.25f, false, 2f));
-        assertEquals(0, DrawerBadgeRoom.topPx(0, 0.25f, true, 2f));
+    public void disabledBadgesKeepNormalGaps() {
+        for (BadgeGeometry.Position position : BadgeGeometry.Position.values()) {
+            DrawerBadgeRoom room = new DrawerBadgeRoom(154, false, position, 2.8125f, 4, 23);
+            assertEquals(0, room.firstRowTop);
+            assertEquals(4, room.labelGap);
+            assertEquals(23, room.rowGap);
+        }
     }
 }

@@ -607,6 +607,7 @@
     <string name="all_apps_search">Barre de recherche</string>
     <string name="all_apps_search_on">Une barre de recherche s\'affiche au-dessus des applications</string>
     <string name="all_apps_search_off">Pas de barre de recherche</string>
+    <string name="all_apps_grid_rows_note">Si la taille du texte des noms d’applis réduit le nombre de lignes qui tiennent sur la page, les applis restantes passent à la page suivante.</string>
     <string name="all_apps_scroll">Sens de défilement</string>
     <string name="all_apps_scroll_vertical">Vertical</string>
     <string name="all_apps_scroll_horizontal">Horizontal</string>

@@ -337,10 +337,12 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
                         ((FolderIcon) child).setFitIconPx(mFitIconPx, Utilities.sIconTextureWidth);
                     }
                 }
-                int cHeight = getCellContentHeight();
-                int cellPaddingY = (int) Math.max(0.0f, (lp.height - cHeight) / 2.0f);
-                int cellPaddingX = (int) (grid.edgeMarginPx / 2.0f);
-                child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);
+                if (!(child instanceof PagedViewIcon)) {
+                    int cHeight = getCellContentHeight();
+                    int cellPaddingY = (int) Math.max(0.0f, (lp.height - cHeight) / 2.0f);
+                    int cellPaddingX = (int) (grid.edgeMarginPx / 2.0f);
+                    child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);
+                }
             }
         } else {
             lp.x = 0;

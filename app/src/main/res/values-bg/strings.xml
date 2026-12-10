@@ -607,6 +607,7 @@
     <string name="all_apps_search">Лента за търсене</string>
     <string name="all_apps_search_on">Над приложенията се показва лента за търсене</string>
     <string name="all_apps_search_off">Без лента за търсене</string>
+    <string name="all_apps_grid_rows_note">Ако заради големия шрифт на имената се побират по-малко редове, останалите приложения се показват на следващата страница.</string>
     <string name="all_apps_scroll">Посока на превъртане</string>
     <string name="all_apps_scroll_vertical">Вертикално</string>
     <string name="all_apps_scroll_horizontal">Хоризонтално</string>

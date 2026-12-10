@@ -18,8 +18,8 @@ import java.util.List;
  *   <li>The actions come in that order: Remove (or Uninstall), Widgets, App info.</li>
  *   <li>Under them the notifications ({@link #showsNotifications}): for an icon, a widget or a folder (the notifications
  *       of all its apps, ff34ff7), only with the notification badges and "Notifications in popup menu" both on (owner's
- *       answer: none without the badges), and only when at least one notification is counted by the badge. The section
- *       is a header with the number, the badge's own, and at most {@link #PREVIEWS} of the newest notifications.</li>
+ *       answer: none without the badges), and only when the item has visible notifications. The section header
+ *       includes active progress notifications in its count.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -51,7 +51,7 @@ final class ItemMenuRows {
     /**
      * Whether the menu has the notifications' section.
      *
-     * @param count the app's number of notifications as its badge counts them
+     * @param count the number reported by the notification menu
      */
     static boolean showsNotifications(Kind kind, boolean badges, boolean popup, int count) {
         return badges && popup && count > 0;

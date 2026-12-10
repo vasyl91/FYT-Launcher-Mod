@@ -607,6 +607,7 @@
     <string name="all_apps_search">Søgelinje</string>
     <string name="all_apps_search_on">En søgelinje vises over apps</string>
     <string name="all_apps_search_off">Ingen søgelinje</string>
+    <string name="all_apps_grid_rows_note">Hvis stor tekst i appnavnene giver plads til færre rækker, flyttes de resterende apps til næste side.</string>
     <string name="all_apps_scroll">Rulleretning</string>
     <string name="all_apps_scroll_vertical">Lodret</string>
     <string name="all_apps_scroll_horizontal">Vandret</string>

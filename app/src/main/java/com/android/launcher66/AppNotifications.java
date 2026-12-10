@@ -15,9 +15,8 @@ import java.util.Set;
  *
  * <p>The rules:
  * <ul>
- *   <li>An app shows the notifications its badge counts ({@link BadgeCounts#countOf} above 0): no summary of a group (its
- *   members are shown, so nothing is shown twice), nothing ongoing or of a foreground service, nothing of a channel
- *   without badges. Its number ({@link #count}) is the badge's number, so the menu and the icon never differ.</li>
+ *   <li>The menu shows notifications counted by the badge and active progress notifications. Each progress notification
+ *   omitted by the badge adds one to the menu count. Group summaries are excluded.</li>
  *   <li>The newest first, by the time each was posted; two of the same time by their keys, so the order holds.</li>
  *   <li>What is cancelled with some notifications ({@link #keysToCancel}): those of them that can be swiped away, and the
  *   summary of a group none of whose other members stays, as the system's panel clears a group with its last member.</li>
@@ -28,6 +27,15 @@ import java.util.Set;
 final class AppNotifications {
 
     static final AppNotifications EMPTY = new AppNotifications(Collections.<String, List<Row>>emptyMap());
+
+    /** A progress notification can carry a bar, or just a status supplied by the app. */
+    record Progress(int max, int value, boolean indeterminate) {
+        static final Progress TEXT_ONLY = new Progress(0, 0, false);
+
+        boolean hasBar() {
+            return indeterminate || max > 0;
+        }
+    }
 
     /** One active notification. */
     static final class Row {
@@ -40,9 +48,15 @@ final class AppNotifications {
         final boolean clearable;
         final BadgeCounts.Entry entry;
         final NotificationText text;
+        final Progress progress;
 
         Row(String key, String packageName, long postTime, String group, boolean clearable, BadgeCounts.Entry entry,
                 NotificationText text) {
+            this(key, packageName, postTime, group, clearable, entry, text, null);
+        }
+
+        Row(String key, String packageName, long postTime, String group, boolean clearable, BadgeCounts.Entry entry,
+                NotificationText text, Progress progress) {
             this.key = key;
             this.packageName = packageName;
             this.postTime = postTime;
@@ -50,11 +64,12 @@ final class AppNotifications {
             this.clearable = clearable;
             this.entry = entry;
             this.text = text == null ? NotificationText.EMPTY : text;
+            this.progress = progress;
         }
 
-        /** Whether the menu and the dialog show it: whether the badge counts it. */
+        /** Whether the menu and the dialog show it. */
         boolean shown() {
-            return key != null && BadgeCounts.countOf(entry) > 0;
+            return key != null && !entry.groupSummary && (progress != null || BadgeCounts.countOf(entry) > 0);
         }
     }
 
@@ -114,16 +129,16 @@ final class AppNotifications {
         return shown.size() <= max ? shown : new ArrayList<>(shown.subList(0, max));
     }
 
-    /** The app's number: the sum the badge shows. */
+    /** The notification count in this app's menu. */
     int count(String packageName) {
         int sum = 0;
         for (Row row : shown(packageName)) {
-            sum += BadgeCounts.countOf(row.entry);
+            sum += Math.max(1, BadgeCounts.countOf(row.entry));
         }
         return sum;
     }
 
-    /** The number of several apps: the sum of what their badges show. */
+    /** The notification count in a folder's menu. */
     int count(Collection<String> packageNames) {
         int sum = 0;
         for (String pkg : packageNames) {
@@ -197,20 +212,26 @@ final class AppNotifications {
                 }
             }
         }
-        for (String group : groups) {
-            boolean memberStays = false;
-            for (Row row : all) {
-                if (group.equals(row.group) && !row.entry.groupSummary && !cancel.contains(row.key)) {
-                    memberStays = true;
-                    break;
+        if (groups.isEmpty()) {
+            return cancel;
+        }
+        // A DownloadProvider group can have members displayed under different requesting apps.
+        List<Row> summaries = new ArrayList<>();
+        for (List<Row> rows : mByPackage.values()) {
+            for (Row row : rows) {
+                if (!groups.contains(row.group)) {
+                    continue;
+                }
+                if (row.entry.groupSummary && row.clearable) {
+                    summaries.add(row);
+                } else if (!row.entry.groupSummary && !cancel.contains(row.key)) {
+                    groups.remove(row.group);
                 }
             }
-            if (!memberStays) {
-                for (Row row : all) {
-                    if (group.equals(row.group) && row.entry.groupSummary && row.clearable) {
-                        cancel.add(row.key);
-                    }
-                }
+        }
+        for (Row summary : summaries) {
+            if (groups.contains(summary.group)) {
+                cancel.add(summary.key);
             }
         }
         return cancel;

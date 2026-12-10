@@ -607,6 +607,7 @@
     <string name="all_apps_search">แถบค้นหา</string>
     <string name="all_apps_search_on">แสดงแถบค้นหาเหนือแอป</string>
     <string name="all_apps_search_off">ไม่มีแถบค้นหา</string>
+    <string name="all_apps_grid_rows_note">หากชื่อแอปใช้ตัวอักษรขนาดใหญ่จนแสดงแถวได้น้อยลง แอปที่เหลือจะแสดงในหน้าถัดไป</string>
     <string name="all_apps_scroll">ทิศทางการเลื่อน</string>
     <string name="all_apps_scroll_vertical">แนวตั้ง</string>
     <string name="all_apps_scroll_horizontal">แนวนอน</string>

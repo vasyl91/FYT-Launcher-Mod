@@ -31,8 +31,43 @@ final class NotificationExtras {
         } catch (RuntimeException ignored) {
             // the group stays unknown
         }
-        return new AppNotifications.Row(sbn.getKey(), sbn.getPackageName(), sbn.getPostTime(), group,
-                sbn.isClearable(), entry, text(n));
+        String owner = sbn.getPackageName();
+        AppNotifications.Progress progress = progress(n);
+        String requester = downloadRequester(owner, sbn.getTag());
+        if (requester != null) {
+            owner = requester;
+            if (progress == null) {
+                progress = AppNotifications.Progress.TEXT_ONLY;
+            }
+        }
+        return new AppNotifications.Row(sbn.getKey(), owner, sbn.getPostTime(), group,
+                sbn.isClearable(), entry, text(n), progress);
+    }
+
+    /** AOSP DownloadProvider tags active and queued transfers with the requesting package. */
+    private static String downloadRequester(String publisher, String tag) {
+        if (!"com.android.providers.downloads".equals(publisher) || tag == null
+                || !(tag.startsWith("1:") || tag.startsWith("2:"))) {
+            return null;
+        }
+        String requester = tag.substring(2);
+        return requester.isEmpty() || requester.equals("null") ? null : requester;
+    }
+
+    private static AppNotifications.Progress progress(Notification n) {
+        Bundle extras = n.extras;
+        if (extras != null) {
+            try {
+                boolean indeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE);
+                int max = extras.getInt(Notification.EXTRA_PROGRESS_MAX);
+                if (indeterminate || max > 0) {
+                    return new AppNotifications.Progress(max, extras.getInt(Notification.EXTRA_PROGRESS), indeterminate);
+                }
+            } catch (RuntimeException ignored) {
+                // The category can still identify a text-only status.
+            }
+        }
+        return Notification.CATEGORY_PROGRESS.equals(n.category) ? AppNotifications.Progress.TEXT_ONLY : null;
     }
 
     static NotificationText text(Notification n) {

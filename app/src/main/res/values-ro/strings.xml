@@ -607,6 +607,7 @@
     <string name="all_apps_search">Bară de căutare</string>
     <string name="all_apps_search_on">Deasupra aplicațiilor se afișează o bară de căutare</string>
     <string name="all_apps_search_off">Fără bară de căutare</string>
+    <string name="all_apps_grid_rows_note">Dacă dimensiunea mare a textului din numele aplicațiilor lasă loc pentru mai puține rânduri, celelalte aplicații trec pe pagina următoare.</string>
     <string name="all_apps_scroll">Direcția de derulare</string>
     <string name="all_apps_scroll_vertical">Vertical</string>
     <string name="all_apps_scroll_horizontal">Orizontal</string>

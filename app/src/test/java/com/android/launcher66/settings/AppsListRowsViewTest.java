@@ -47,6 +47,20 @@ public class AppsListRowsViewTest {
     }
 
     @Test
+    public void drawerRowNoteFollowsTheSavedDirectionAndEachTap() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putString(Keys.ALL_APPS_SCROLL, "horizontal").commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsFragmentSecond screen = open(controller);
+        CustomThreePreference direction = screen.findPreference(Keys.ALL_APPS_SCROLL);
+        assertTrue(visible(screen, "all_apps_grid_rows_note"));
+        direction.performClick();
+        assertFalse(visible(screen, "all_apps_grid_rows_note"));
+        direction.performClick();
+        assertTrue(visible(screen, "all_apps_grid_rows_note"));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void withTheAppsShownTheFittingAndTheIconsAreThere() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_APPS, false)
                 .putBoolean(Keys.WIDGET_BAR_FIT_APPS, false).commit();

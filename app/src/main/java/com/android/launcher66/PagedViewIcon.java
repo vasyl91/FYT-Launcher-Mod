@@ -42,13 +42,9 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         super(context, attrs, defStyle);
     }
 
-    public void onFinishInflate() {
-        super.onFinishInflate();
-
-        // Ensure we are using the right text size
-        LauncherAppState app = LauncherAppState.getInstance();
-        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, grid.labelTextSizeSp());
+    void setLabelLayout(float textSizeSp, int labelGap) {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp);
+        setCompoundDrawablePadding(labelGap);
     }
 
     public void applyFromApplicationInfo(AppInfo info, boolean scaleUp,

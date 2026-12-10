@@ -607,6 +607,7 @@
     <string name="all_apps_search">搜尋列</string>
     <string name="all_apps_search_on">應用程式上方顯示搜尋列</string>
     <string name="all_apps_search_off">無搜尋列</string>
+    <string name="all_apps_grid_rows_note">如果應用程式名稱的字體較大，導致每頁可顯示的列數減少，其餘應用程式會顯示在下一頁。</string>
     <string name="all_apps_scroll">捲動方向</string>
     <string name="all_apps_scroll_vertical">垂直</string>
     <string name="all_apps_scroll_horizontal">水平</string>

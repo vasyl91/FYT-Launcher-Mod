@@ -550,6 +550,9 @@ final class ItemMenu {
         StringBuilder shown = new StringBuilder().append(count);
         for (AppNotifications.Row row : previews) {
             shown.append('\n').append(row.key).append('\n').append(row.text.title).append('\n').append(row.text.text);
+            if (row.progress != null && row.progress.hasBar()) {
+                shown.append('\n').append(row.progress);
+            }
         }
         return shown.toString();
     }

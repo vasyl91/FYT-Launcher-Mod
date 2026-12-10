@@ -607,6 +607,7 @@
     <string name="all_apps_search">Трака за претрагу</string>
     <string name="all_apps_search_on">Изнад апликација се приказује трака за претрагу</string>
     <string name="all_apps_search_off">Без траке за претрагу</string>
+    <string name="all_apps_grid_rows_note">Ако због крупног фонта назива апликација стане мање редова, преостале апликације прелазе на следећу страницу.</string>
     <string name="all_apps_scroll">Смер померања</string>
     <string name="all_apps_scroll_vertical">Вертикално</string>
     <string name="all_apps_scroll_horizontal">Хоризонтално</string>

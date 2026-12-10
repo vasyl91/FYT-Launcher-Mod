@@ -607,6 +607,7 @@
     <string name="all_apps_search">검색창</string>
     <string name="all_apps_search_on">앱 위에 검색창이 표시됩니다</string>
     <string name="all_apps_search_off">검색창 없음</string>
+    <string name="all_apps_grid_rows_note">앱 이름의 글자가 커서 표시할 수 있는 행이 줄어들면 나머지 앱은 다음 페이지에 표시됩니다.</string>
     <string name="all_apps_scroll">스크롤 방향</string>
     <string name="all_apps_scroll_vertical">세로</string>
     <string name="all_apps_scroll_horizontal">가로</string>

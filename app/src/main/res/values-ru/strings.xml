@@ -607,6 +607,7 @@
     <string name="all_apps_search">Строка поиска</string>
     <string name="all_apps_search_on">Над приложениями показывается строка поиска</string>
     <string name="all_apps_search_off">Без строки поиска</string>
+    <string name="all_apps_grid_rows_note">Если из-за крупного шрифта названий на странице помещается меньше рядов, остальные приложения переносятся на следующую страницу.</string>
     <string name="all_apps_scroll">Направление прокрутки</string>
     <string name="all_apps_scroll_vertical">Вертикально</string>
     <string name="all_apps_scroll_horizontal">Горизонтально</string>

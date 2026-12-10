@@ -607,6 +607,7 @@
     <string name="all_apps_search">شريط البحث</string>
     <string name="all_apps_search_on">يظهر شريط بحث فوق التطبيقات</string>
     <string name="all_apps_search_off">بدون شريط بحث</string>
+    <string name="all_apps_grid_rows_note">إذا كان حجم خط أسماء التطبيقات كبيرًا ولا تتسع الصفحة لكل الصفوف، تظهر التطبيقات المتبقية في الصفحة التالية.</string>
     <string name="all_apps_scroll">اتجاه التمرير</string>
     <string name="all_apps_scroll_vertical">عمودي</string>
     <string name="all_apps_scroll_horizontal">أفقي</string>

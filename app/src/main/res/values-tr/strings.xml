@@ -607,6 +607,7 @@
     <string name="all_apps_search">Arama çubuğu</string>
     <string name="all_apps_search_on">Uygulamaların üstünde bir arama çubuğu gösterilir</string>
     <string name="all_apps_search_off">Arama çubuğu yok</string>
+    <string name="all_apps_grid_rows_note">Uygulama adlarının yazı boyutu nedeniyle sayfaya daha az satır sığarsa kalan uygulamalar sonraki sayfada gösterilir.</string>
     <string name="all_apps_scroll">Kaydırma yönü</string>
     <string name="all_apps_scroll_vertical">Dikey</string>
     <string name="all_apps_scroll_horizontal">Yatay</string>

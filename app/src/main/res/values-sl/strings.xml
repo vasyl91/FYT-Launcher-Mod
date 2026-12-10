@@ -607,6 +607,7 @@
     <string name="all_apps_search">Iskalna vrstica</string>
     <string name="all_apps_search_on">Nad aplikacijami je prikazana iskalna vrstica</string>
     <string name="all_apps_search_off">Brez iskalne vrstice</string>
+    <string name="all_apps_grid_rows_note">Če je zaradi velike pisave imen aplikacij na strani prostora za manj vrstic, se preostale aplikacije prikažejo na naslednji strani.</string>
     <string name="all_apps_scroll">Smer pomikanja</string>
     <string name="all_apps_scroll_vertical">Navpično</string>
     <string name="all_apps_scroll_horizontal">Vodoravno</string>

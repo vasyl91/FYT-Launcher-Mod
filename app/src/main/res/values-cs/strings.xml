@@ -607,6 +607,7 @@
     <string name="all_apps_search">Vyhledávací lišta</string>
     <string name="all_apps_search_on">Nad aplikacemi se zobrazí vyhledávací lišta</string>
     <string name="all_apps_search_off">Bez vyhledávací lišty</string>
+    <string name="all_apps_grid_rows_note">Pokud se kvůli velkému písmu názvů aplikací vejde méně řádků, zbývající aplikace se přesunou na další stránku.</string>
     <string name="all_apps_scroll">Směr posouvání</string>
     <string name="all_apps_scroll_vertical">Svisle</string>
     <string name="all_apps_scroll_horizontal">Vodorovně</string>

@@ -607,6 +607,7 @@
     <string name="all_apps_search">Որոնման գոտի</string>
     <string name="all_apps_search_on">Հավելվածների վերևում ցուցադրվում է որոնման գոտի</string>
     <string name="all_apps_search_off">Առանց որոնման գոտու</string>
+    <string name="all_apps_grid_rows_note">Եթե հավելվածների անունների խոշոր տառաչափի պատճառով ավելի քիչ տող է տեղավորվում, մնացած հավելվածները տեղափոխվում են հաջորդ էջ։</string>
     <string name="all_apps_scroll">Ոլորման ուղղություն</string>
     <string name="all_apps_scroll_vertical">Ուղղահայաց</string>
     <string name="all_apps_scroll_horizontal">Հորիզոնական</string>

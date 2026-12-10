@@ -607,6 +607,7 @@
     <string name="all_apps_search">Søkefelt</string>
     <string name="all_apps_search_on">Et søkefelt vises over appene</string>
     <string name="all_apps_search_off">Ingen søkefelt</string>
+    <string name="all_apps_grid_rows_note">Hvis stor tekst i appnavnene gir plass til færre rader, flyttes resten av appene til neste side.</string>
     <string name="all_apps_scroll">Rulleretning</string>
     <string name="all_apps_scroll_vertical">Loddrett</string>
     <string name="all_apps_scroll_horizontal">Vannrett</string>

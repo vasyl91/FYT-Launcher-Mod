@@ -607,6 +607,7 @@
     <string name="all_apps_search">検索バー</string>
     <string name="all_apps_search_on">アプリの上に検索バーを表示します</string>
     <string name="all_apps_search_off">検索バーなし</string>
+    <string name="all_apps_grid_rows_note">アプリ名の文字が大きく、表示できる行数が少なくなる場合、残りのアプリは次のページに表示されます。</string>
     <string name="all_apps_scroll">スクロール方向</string>
     <string name="all_apps_scroll_vertical">縦</string>
     <string name="all_apps_scroll_horizontal">横</string>

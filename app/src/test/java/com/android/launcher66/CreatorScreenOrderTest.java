@@ -79,7 +79,7 @@ class CreatorScreenOrderTest {
                 for (Element row : children(e)) {
                     rows.add(keyOf(row));
                 }
-                assertEquals(Arrays.asList("all_apps_grid_rows_title", "all_apps_grid_rows", "all_apps_grid_columns_title",
+                assertEquals(Arrays.asList("all_apps_grid_rows_title", "all_apps_grid_rows", "all_apps_grid_rows_note", "all_apps_grid_columns_title",
                         "all_apps_grid_columns", "all_apps_textSize", "all_apps_text_color", "all_apps_search",
                         "all_apps_scroll", "drawer_tabs"), rows);
                 return;

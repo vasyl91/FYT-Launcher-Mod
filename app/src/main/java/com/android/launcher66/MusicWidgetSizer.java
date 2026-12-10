@@ -2,6 +2,8 @@ package com.android.launcher66;
 
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
@@ -14,6 +16,8 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.launcher66.settings.Keys;
 import com.google.android.flexbox.FlexboxLayout;
+
+import java.util.List;
 
 /**
  * Sizes the children of a music widget (home screen or horizontal bar) from the size the widget has,
@@ -52,6 +56,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     private int mLastH = -1;
     private int mLastBarH = -1;
     private int mLastMaxText = -1;
+    private boolean mLastInsetCover;
     private Boolean mLastCompact;
     private String mLastPlan;
     /** Px per sp, as of the last plan: the floor of the one line's text size. */
@@ -85,7 +90,8 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     @Override
     public void onLayoutChange(View v, int left, int top, int right, int bottom,
             int oldLeft, int oldTop, int oldRight, int oldBottom) {
-        if (right - left == oldRight - oldLeft && bottom - top == oldBottom - oldTop) {
+        if (right - left == oldRight - oldLeft && bottom - top == oldBottom - oldTop
+                && (!mBar || left == oldLeft)) {
             return;
         }
         schedule();
@@ -125,13 +131,15 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         DisplayMetrics dm = mRoot.getResources().getDisplayMetrics();
         int maxText = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
                 Launcher.textSizeTitle, dm));
-        // Within the gap behind the cover (3% of the width) of the screen's left edge: the cover touched it
-        boolean edge = mBar && atScreensLeftEdge(Math.round(w * MusicWidgetPlan.BAR_COLUMN_GAP));
+        SharedPreferences prefs = mBar ? HomePrefs.of(mRoot.getContext()) : null;
+        boolean portraitBar = mRoot.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        boolean insetCover = mBar && (atScreensLeftEdge(Math.round(w * MusicWidgetPlan.BAR_COLUMN_GAP))
+                || followsDate(prefs, portraitBar));
         if (!force && w == mLastW && h == mLastH && barH == mLastBarH && maxText == mLastMaxText
-                && edge == mLastAtEdge) {
+                && insetCover == mLastInsetCover) {
             return;
         }
-        mLastAtEdge = edge;
+        mLastInsetCover = insetCover;
         mLastW = w;
         mLastH = h;
         mLastBarH = barH;
@@ -142,11 +150,8 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         MusicWidgetPlan.Plan plan;
         if (mBar) {
             View buttons = mRoot.findViewById(R.id.music_bar_buttons);
-            android.content.SharedPreferences prefs = HomePrefs.of(mRoot.getContext());
             boolean largeText = prefs.getBoolean(com.android.launcher66.settings.Keys.WIDGET_BAR_LARGE_TEXT, false);
             // The user's arrangement of the title and artist, in either layout (WidgetBarLines)
-            boolean portraitBar = mRoot.getResources().getConfiguration().orientation
-                    == android.content.res.Configuration.ORIENTATION_PORTRAIT;
             boolean oneLine = WidgetBarLayout.lineText(prefs).oneLine();
             boolean coverHidden = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
             // The cover and the space behind it are sized from the width the user gave the widget, so they do not
@@ -154,16 +159,14 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
             int baseW = MusicWidgetPlan.usualWidth(w,
                     WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portraitBar),
                     WidgetBarLayout.barShares(prefs, portraitBar).share(BarOrder.Element.MUSIC));
-            // At the screen's left edge (first on the bar, no vertical bar on the left): the cover off the edge
-            boolean atLeftEdge = edge;
             if (buttons instanceof FlexboxLayout) {
                 // The wide layout (WidgetBarLayout): the buttons are a block beside the text.
                 plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, largeText, oneLine,
-                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden, atLeftEdge);
+                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden, insetCover);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBarWide(plan, w);
             } else {
-                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden, atLeftEdge);
+                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden, insetCover);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBar(plan, w);
             }
@@ -226,8 +229,11 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                 R.id.music_favorite);
     }
 
-    /** Whether the bar's widget was at the screen's left edge when it was last planned. */
-    private boolean mLastAtEdge;
+    private static boolean followsDate(SharedPreferences prefs, boolean portrait) {
+        List<BarOrder.Element> order = BarOrderLayout.seen(prefs, portrait);
+        int music = order.indexOf(BarOrder.Element.MUSIC);
+        return music > 0 && order.get(music - 1) == BarOrder.Element.DATE;
+    }
 
     /**
      * Whether the widget's content starts within {@code gapPx} of the screen's left edge, where its cover touched it
@@ -396,7 +402,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     }
 
     /** Size and top margin (and the same margin on both sides) of a child of a LinearLayout. */
-    /** The left margin alone (the bar's cover off the screen's left edge); setBox sets both sides first. */
+    /** Sets the bar cover's left margin after setBox sets both sides. */
     private static void setLeftMargin(View view, int leftMargin) {
         if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) view.getLayoutParams();

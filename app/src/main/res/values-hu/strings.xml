@@ -607,6 +607,7 @@
     <string name="all_apps_search">Keresősáv</string>
     <string name="all_apps_search_on">Az alkalmazások fölött keresősáv jelenik meg</string>
     <string name="all_apps_search_off">Nincs keresősáv</string>
+    <string name="all_apps_grid_rows_note">Ha az alkalmazásnevek nagy betűmérete miatt kevesebb sor fér el, a többi alkalmazás a következő oldalra kerül.</string>
     <string name="all_apps_scroll">Görgetés iránya</string>
     <string name="all_apps_scroll_vertical">Függőleges</string>
     <string name="all_apps_scroll_horizontal">Vízszintes</string>

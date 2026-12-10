@@ -91,6 +91,15 @@ class AppNotificationsTest {
     }
 
     @Test
+    void aProviderGroupSummaryStaysWhileAnotherAppsDownloadIsActive() {
+        AppNotifications notes = AppNotifications.of(Arrays.asList(
+                grouped("summary", "provider", 1, "provider-group", true, true),
+                grouped("finished", "provider", 2, "provider-group", false, true),
+                grouped("download", "requester", 3, "provider-group", false, false)));
+        assertEquals(Collections.singleton("finished"), notes.keysToCancel("provider", Collections.singleton("finished")));
+    }
+
+    @Test
     void whatCannotBeSwipedAwayIsNotCancelledAndKeepsItsGroup() {
         AppNotifications notes = AppNotifications.of(Arrays.asList(
                 grouped("s", "p", 1, "g", true, true),

@@ -607,6 +607,7 @@
     <string name="all_apps_search">Thanh tìm kiếm</string>
     <string name="all_apps_search_on">Thanh tìm kiếm hiển thị phía trên các ứng dụng</string>
     <string name="all_apps_search_off">Không có thanh tìm kiếm</string>
+    <string name="all_apps_grid_rows_note">Nếu cỡ chữ lớn của tên ứng dụng khiến trang hiển thị được ít hàng hơn, các ứng dụng còn lại sẽ chuyển sang trang tiếp theo.</string>
     <string name="all_apps_scroll">Hướng cuộn</string>
     <string name="all_apps_scroll_vertical">Dọc</string>
     <string name="all_apps_scroll_horizontal">Ngang</string>

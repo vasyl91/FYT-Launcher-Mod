@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -167,7 +168,29 @@ final class ItemMenuContent {
             }
             box.addView(bodyView);
         }
+        if (row.progress != null && row.progress.hasBar()) {
+            ProgressBar bar = progressBar(context);
+            bindProgress(bar, row.progress);
+            box.addView(bar);
+        }
         return box;
+    }
+
+    static ProgressBar progressBar(Context context) {
+        return new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+    }
+
+    static void bindProgress(ProgressBar bar, AppNotifications.Progress progress) {
+        if (progress == null || !progress.hasBar()) {
+            bar.setVisibility(View.GONE);
+            return;
+        }
+        bar.setVisibility(View.VISIBLE);
+        bar.setIndeterminate(progress.indeterminate());
+        if (!progress.indeterminate()) {
+            bar.setMax(progress.max());
+            bar.setProgress(progress.value());
+        }
     }
 
     /** One action: its icon and its text. */

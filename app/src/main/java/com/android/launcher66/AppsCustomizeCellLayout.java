@@ -6,6 +6,7 @@ import android.view.View;
 public class AppsCustomizeCellLayout extends CellLayout implements Page {
     public AppsCustomizeCellLayout(Context context) {
         super(context);
+        setRowPadding(false);
     }
 
     @Override

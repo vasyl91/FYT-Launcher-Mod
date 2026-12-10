@@ -300,15 +300,6 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         setDragSlopeThreshold(r.getInteger(R.integer.config_appsCustomizeDragSlopeThreshold)/100f);
     }
 
-    public void onFinishInflate() {
-        super.onFinishInflate();
-
-        LauncherAppState app = LauncherAppState.getInstance();
-        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
-        setPadding(grid.edgeMarginPx, 2 * grid.edgeMarginPx,
-                grid.edgeMarginPx, 2 * grid.edgeMarginPx);
-    }
-
     /** Returns the item index of the center item on this page so that we can restore to this
      *  item index when we rotate. */
     private int getMiddleComponentIndexOnCurrentPage() {
@@ -394,10 +385,46 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         grid.updateAllAppsGrid(getResources());
-        if ((int) grid.allAppsNumCols != mCellCountX || (int) grid.allAppsNumRows != mCellCountY) {
-            onDataReady(getMeasuredWidth(), getMeasuredHeight());
-        }
+        mBadgeRoom = null;
+        ensureDrawerGeometry(grid);
+        mDrawerPagesDirty = true;
+        requestLayout();
         syncVertical();
+    }
+
+    private DrawerBadgeRoom mBadgeRoom;
+    private int mDrawerIconHeight;
+    private float mDrawerTextSp;
+    private int mDrawerContentHeight;
+    private int mDrawerSide;
+    private boolean mDrawerPagesDirty;
+
+    private void ensureDrawerGeometry(DeviceProfile grid) {
+        int icon = Math.max(0, Utilities.sIconTextureHeight);
+        float textSp = grid.labelTextSizeSp();
+        if (mBadgeRoom != null && mDrawerIconHeight == icon && mDrawerTextSp == textSp) {
+            return;
+        }
+        mDrawerIconHeight = icon;
+        mDrawerTextSp = textSp;
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        DrawerTopGeometry top = AppSearchBar.topGeometry(getContext());
+        BadgeStyle style = BadgeModel.get().style(getContext());
+        mBadgeRoom = new DrawerBadgeRoom(icon, style.enabled, style.position, dm.density,
+                top.labelGap(), top.gap());
+        float unit = ScrollerSize.unit(Math.min(dm.widthPixels, dm.heightPixels), dm.density);
+        mDrawerSide = ScrollerSize.sidePadding(mPageLayoutPaddingLeft, mPageLayoutPaddingRight,
+                ScrollerSize.bandPx(unit));
+
+        // Measure the actual single-line label style, including font scaling and font padding.
+        PagedViewIcon sample = (PagedViewIcon) mLayoutInflater.inflate(R.layout.apps_customize_application, this, false);
+        sample.setLabelLayout(textSp, mBadgeRoom.labelGap);
+        Drawable picture = new android.graphics.drawable.ColorDrawable();
+        picture.setBounds(0, 0, icon, icon);
+        sample.setCompoundDrawables(null, picture, null, null);
+        sample.setText("Ag");
+        sample.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
+        mDrawerContentHeight = sample.getMeasuredHeight();
     }
 
     protected void onDataReady(int width, int height) {
@@ -405,19 +432,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             mWidgetPreviewLoader = new WidgetPreviewLoader(mLauncher);
         }
 
-        // Now that the data is ready, we can calculate the content width, the number of cells to
-        // use for each page
-        LauncherAppState app = LauncherAppState.getInstance();
-        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         mWidgetSpacingLayout.setPadding(mPageLayoutPaddingLeft, mPageLayoutPaddingTop,
                 mPageLayoutPaddingRight, mPageLayoutPaddingBottom);
-        mCellCountX = (int) grid.allAppsNumCols;
-        mCellCountY = (int) grid.allAppsNumRows;
         updatePageCounts();
 
         // Force a measure to update recalculate the gaps
-        mContentWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight();
-        mContentHeight = getMeasuredHeight() - getPaddingTop() - getPaddingBottom();
         int widthSpec = MeasureSpec.makeMeasureSpec(mContentWidth, MeasureSpec.AT_MOST);
         int heightSpec = MeasureSpec.makeMeasureSpec(mContentHeight, MeasureSpec.AT_MOST);
         mWidgetSpacingLayout.measure(widthSpec, heightSpec);
@@ -438,14 +457,52 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
+        if (width <= 0 || height <= 0) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
+        DeviceProfile grid = LauncherAppState.getInstance().getDynamicGrid().getDeviceProfile();
+        int rows = grid.allAppsNumRows;
+        int cols = grid.allAppsNumCols;
+        boolean apps = mContentType == ContentType.Applications;
+        if (apps) {
+            ensureDrawerGeometry(grid);
+            setPadding(mDrawerSide, mPageLayoutPaddingTop + mBadgeRoom.firstRowTop,
+                    mDrawerSide, mPageLayoutPaddingBottom);
+        } else {
+            setPadding(grid.edgeMarginPx, 2 * grid.edgeMarginPx, grid.edgeMarginPx, 2 * grid.edgeMarginPx);
+        }
+        mContentWidth = Math.max(0, width - getPaddingLeft() - getPaddingRight());
+        mContentHeight = Math.max(0, height - getPaddingTop() - getPaddingBottom() - mInsets.top - mInsets.bottom);
+        if (apps && mContentHeight > 0) {
+            // CellLayout divides the whole page among these rows, including the last, partial page of apps.
+            rows = DrawerRows.pageRows(mContentHeight, rows, mDrawerContentHeight + mBadgeRoom.rowGap);
+        }
+        boolean rebuild = mCellCountX != cols || mCellCountY != rows || (apps && mDrawerPagesDirty);
+        int oldCapacity = mCellCountX * mCellCountY;
+        mCellCountX = cols;
+        mCellCountY = rows;
+        if (apps) {
+            mDrawerPagesDirty = false;
+        }
         if (!isDataReady()) {
             if ((DISABLE_ALL_APPS || !mApps.isEmpty()) && !mWidgets.isEmpty()) {
                 setDataIsReady();
                 setMeasuredDimension(width, height);
                 onDataReady(width, height);
             }
+        } else if (rebuild) {
+            int current = Math.max(0, getCurrentPage());
+            int tab = mTabPages == null ? 0 : mTabPages.tabOf(current);
+            int index = mTabPages == null ? current * oldCapacity : mTabPages.offsetOf(current);
+            updatePageCounts();
+            int page = index / Math.max(1, rows * cols);
+            if (mTabPages != null) {
+                page = mTabPages.firstPage(tab) + Math.min(page, mTabPages.pagesOf(tab) - 1);
+            }
+            setMeasuredDimension(width, height);
+            invalidatePageData(apps ? page : current, false);
         }
-
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }    
 
@@ -1414,14 +1471,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 LauncherAppState app = LauncherAppState.getInstanceNoCreate();
                 if (app != null && app.getDynamicGrid() != null) {
                     DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
+                    ensureDrawerGeometry(grid);
                     list.setGrid((int) grid.allAppsNumCols, (int) grid.allAppsNumRows);
+                    list.setLabelLayout(mDrawerTextSp, mBadgeRoom);
+                    list.setContentPadding(mDrawerSide, mPageLayoutPaddingTop + mBadgeRoom.firstRowTop,
+                            mDrawerSide, mPageLayoutPaddingBottom);
                 }
-                // Room above the first row for its badges, with the search bar or the tabs above and without (D-135)
-                BadgeStyle badges = BadgeModel.get().style(getContext());
-                int badgeRoom = DrawerBadgeRoom.topPx(Utilities.sIconTextureHeight, badges.outsideShare,
-                        badges.enabled, getResources().getDisplayMetrics().density);
-                list.setContentPadding(mPageLayoutPaddingLeft, mPageLayoutPaddingTop + badgeRoom,
-                        mPageLayoutPaddingRight, mPageLayoutPaddingBottom);
                 list.setApps(mApps);
                 list.setVisibility(View.VISIBLE);
             } else {
@@ -2120,6 +2175,13 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         int page = getCurrentPage();
         if (mContentType != type) {
             page = 0;
+            boolean widgets = type == ContentType.Widgets;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) getLayoutParams();
+            lp.setMargins(widgets ? getResources().getDimensionPixelSize(R.dimen.apps_customize_page_view_margin_left) : 0,
+                    widgets ? Launcher.apps_customize_page_view_margin_top : 0,
+                    widgets ? getResources().getDimensionPixelSize(R.dimen.apps_customize_page_view_margin_right) : 0,
+                    widgets ? Launcher.apps_customize_page_view_margin_bottom : 0);
+            setLayoutParams(lp);
         }
         mContentType = type;
         invalidatePageData(page, true);
@@ -2195,6 +2257,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             AppInfo info = source.get(i);
             PagedViewIcon icon = (PagedViewIcon) mLayoutInflater.inflate(
                     R.layout.apps_customize_application, layout, false);
+            icon.setLabelLayout(mDrawerTextSp, mBadgeRoom.labelGap);
             icon.applyFromApplicationInfo(info, true, this);
             icon.setOnClickListener(this);
             icon.setOnLongClickListener(this);

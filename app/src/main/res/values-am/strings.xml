@@ -607,6 +607,7 @@
     <string name="all_apps_search">የፍለጋ አሞሌ</string>
     <string name="all_apps_search_on">ከመተግበሪያዎች በላይ የፍለጋ አሞሌ ይታያል</string>
     <string name="all_apps_search_off">የፍለጋ አሞሌ የለም</string>
+    <string name="all_apps_grid_rows_note">የመተግበሪያ ስሞች በትልቅ ፊደል ሲታዩ ጥቂት ረድፎች ብቻ ከተገጠሙ፣ የቀሩት መተግበሪያዎች በሚቀጥለው ገጽ ይታያሉ።</string>
     <string name="all_apps_scroll">የማሸብለል አቅጣጫ</string>
     <string name="all_apps_scroll_vertical">ቀጥ ያለ</string>
     <string name="all_apps_scroll_horizontal">አግድም</string>

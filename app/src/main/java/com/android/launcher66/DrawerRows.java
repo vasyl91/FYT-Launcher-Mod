@@ -14,6 +14,10 @@ final class DrawerRows {
     private DrawerRows() {
     }
 
+    static int pageRows(int room, int requested, int rowHeight) {
+        return Math.max(1, Math.min(requested, room / Math.max(1, rowHeight)));
+    }
+
     /**
      * The height of a row in pixels.
      *

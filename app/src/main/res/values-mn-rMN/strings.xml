@@ -607,6 +607,7 @@
     <string name="all_apps_search">Хайлтын мөр</string>
     <string name="all_apps_search_on">Аппуудын дээр хайлтын мөр харагдана</string>
     <string name="all_apps_search_off">Хайлтын мөргүй</string>
+    <string name="all_apps_grid_rows_note">Аппын нэрийн үсэг том учраас хуудсанд цөөн мөр багтвал үлдсэн аппууд дараагийн хуудсанд харагдана.</string>
     <string name="all_apps_scroll">Гүйлгэх чиглэл</string>
     <string name="all_apps_scroll_vertical">Босоо</string>
     <string name="all_apps_scroll_horizontal">Хэвтээ</string>

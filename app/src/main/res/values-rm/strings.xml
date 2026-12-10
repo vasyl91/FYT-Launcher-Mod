@@ -607,6 +607,7 @@
     <string name="all_apps_search">Trav da tschertga</string>
     <string name="all_apps_search_on">Sur las applicaziuns vegn mussà ina trav da tschertga</string>
     <string name="all_apps_search_off">Nagina trav da tschertga</string>
+    <string name="all_apps_grid_rows_note">Sche la scrittira gronda dals nums da las apps lascha plazza per damain lingias, vegnan las ulteriuras apps mussadas sin la pagina suandanta.</string>
     <string name="all_apps_scroll">Direcziun da sfuglientar</string>
     <string name="all_apps_scroll_vertical">Vertical</string>
     <string name="all_apps_scroll_horizontal">Orizontal</string>

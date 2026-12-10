@@ -607,6 +607,7 @@
     <string name="all_apps_search">Vyhľadávací panel</string>
     <string name="all_apps_search_on">Nad aplikáciami sa zobrazí vyhľadávací panel</string>
     <string name="all_apps_search_off">Bez vyhľadávacieho panela</string>
+    <string name="all_apps_grid_rows_note">Ak sa pre veľké písmo názvov aplikácií zmestí menej riadkov, zvyšné aplikácie sa presunú na ďalšiu stránku.</string>
     <string name="all_apps_scroll">Smer posúvania</string>
     <string name="all_apps_scroll_vertical">Zvislo</string>
     <string name="all_apps_scroll_horizontal">Vodorovne</string>

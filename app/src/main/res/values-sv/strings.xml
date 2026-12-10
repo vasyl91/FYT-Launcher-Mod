@@ -607,6 +607,7 @@
     <string name="all_apps_search">Sökfält</string>
     <string name="all_apps_search_on">Ett sökfält visas ovanför apparna</string>
     <string name="all_apps_search_off">Inget sökfält</string>
+    <string name="all_apps_grid_rows_note">Om stor text i appnamnen gör att färre rader får plats visas resten av apparna på nästa sida.</string>
     <string name="all_apps_scroll">Scrollriktning</string>
     <string name="all_apps_scroll_vertical">Vertikalt</string>
     <string name="all_apps_scroll_horizontal">Horisontellt</string>

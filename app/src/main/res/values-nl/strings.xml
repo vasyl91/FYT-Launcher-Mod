@@ -607,6 +607,7 @@
     <string name="all_apps_search">Zoekbalk</string>
     <string name="all_apps_search_on">Boven de apps wordt een zoekbalk getoond</string>
     <string name="all_apps_search_off">Geen zoekbalk</string>
+    <string name="all_apps_grid_rows_note">Als er door de grote letters van appnamen minder rijen passen, komen de overige apps op de volgende pagina.</string>
     <string name="all_apps_scroll">Scrollrichting</string>
     <string name="all_apps_scroll_vertical">Verticaal</string>
     <string name="all_apps_scroll_horizontal">Horizontaal</string>

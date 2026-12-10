@@ -607,6 +607,7 @@
     <string name="all_apps_search">Pasek wyszukiwania</string>
     <string name="all_apps_search_on">Nad aplikacjami wyświetlany jest pasek wyszukiwania</string>
     <string name="all_apps_search_off">Bez paska wyszukiwania</string>
+    <string name="all_apps_grid_rows_note">Jeśli przez większą czcionkę podpisów na stronie zmieści się mniej wierszy, pozostałe aplikacje pojawią się na następnej stronie.</string>
     <string name="all_apps_scroll">Kierunek przewijania</string>
     <string name="all_apps_scroll_vertical">Pionowo</string>
     <string name="all_apps_scroll_horizontal">Poziomo</string>

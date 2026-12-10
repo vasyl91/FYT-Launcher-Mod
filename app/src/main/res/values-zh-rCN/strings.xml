@@ -607,6 +607,7 @@
     <string name="all_apps_search">搜索栏</string>
     <string name="all_apps_search_on">应用上方显示搜索栏</string>
     <string name="all_apps_search_off">无搜索栏</string>
+    <string name="all_apps_grid_rows_note">如果应用名称的字号较大，导致每页能显示的行数变少，其余应用将显示在下一页。</string>
     <string name="all_apps_scroll">滚动方向</string>
     <string name="all_apps_scroll_vertical">垂直</string>
     <string name="all_apps_scroll_horizontal">水平</string>

@@ -607,6 +607,7 @@
     <string name="all_apps_search">Paieškos juosta</string>
     <string name="all_apps_search_on">Virš programų rodoma paieškos juosta</string>
     <string name="all_apps_search_off">Be paieškos juostos</string>
+    <string name="all_apps_grid_rows_note">Jei dėl didelio programų pavadinimų šrifto telpa mažiau eilučių, likusios programos perkeliamos į kitą puslapį.</string>
     <string name="all_apps_scroll">Slinkimo kryptis</string>
     <string name="all_apps_scroll_vertical">Vertikaliai</string>
     <string name="all_apps_scroll_horizontal">Horizontaliai</string>

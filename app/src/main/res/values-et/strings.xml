@@ -607,6 +607,7 @@
     <string name="all_apps_search">Otsinguriba</string>
     <string name="all_apps_search_on">Rakenduste kohal kuvatakse otsinguriba</string>
     <string name="all_apps_search_off">Otsinguriba puudub</string>
+    <string name="all_apps_grid_rows_note">Kui rakenduste nimede suure kirja tõttu mahub lehele vähem ridu, liiguvad ülejäänud rakendused järgmisele lehele.</string>
     <string name="all_apps_scroll">Kerimissuund</string>
     <string name="all_apps_scroll_vertical">Vertikaalne</string>
     <string name="all_apps_scroll_horizontal">Horisontaalne</string>

@@ -607,6 +607,7 @@
     <string name="all_apps_search">نوار جستجو</string>
     <string name="all_apps_search_on">نوار جستجو بالای برنامه‌ها نمایش داده می‌شود</string>
     <string name="all_apps_search_off">بدون نوار جستجو</string>
+    <string name="all_apps_grid_rows_note">اگر به‌دلیل بزرگی قلم نام برنامه‌ها ردیف‌های کمتری جا شوند، بقیهٔ برنامه‌ها در صفحهٔ بعد نمایش داده می‌شوند.</string>
     <string name="all_apps_scroll">جهت پیمایش</string>
     <string name="all_apps_scroll_vertical">عمودی</string>
     <string name="all_apps_scroll_horizontal">افقی</string>

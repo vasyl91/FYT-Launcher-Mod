@@ -622,6 +622,7 @@
     <string name="all_apps_search">Search bar</string>
     <string name="all_apps_search_on">A search bar is shown above the apps</string>
     <string name="all_apps_search_off">No search bar</string>
+    <string name="all_apps_grid_rows_note">If larger text leaves room for fewer rows, the remaining apps move to the next page.</string>
     <string name="all_apps_scroll">Scrolling direction</string>
     <string name="all_apps_scroll_vertical">Vertical</string>
     <string name="all_apps_scroll_horizontal">Horizontal</string>

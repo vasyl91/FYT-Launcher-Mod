@@ -607,6 +607,7 @@
     <string name="all_apps_search">Search bar</string>
     <string name="all_apps_search_on">Ipinapakita ang search bar sa itaas ng mga app</string>
     <string name="all_apps_search_off">Walang search bar</string>
+    <string name="all_apps_grid_rows_note">Kung mas kaunting hanay ang kasya dahil malaki ang teksto ng mga pangalan ng app, lilipat sa susunod na pahina ang mga natitirang app.</string>
     <string name="all_apps_scroll">Direksyon ng pag-scroll</string>
     <string name="all_apps_scroll_vertical">Patayo</string>
     <string name="all_apps_scroll_horizontal">Pahalang</string>

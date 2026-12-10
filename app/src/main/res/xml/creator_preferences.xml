@@ -390,6 +390,11 @@
         <com.android.launcher66.settings.AppsGridSeekBarPreference
             android:key="all_apps_grid_rows" />
         <Preference
+            android:key="all_apps_grid_rows_note"
+            android:summary="@string/all_apps_grid_rows_note"
+            android:selectable="false"
+            app:isPreferenceVisible="false" />
+        <Preference
             android:key="all_apps_grid_columns_title"
             android:title="@string/workspace_grid_columns"
             android:selectable="false" />

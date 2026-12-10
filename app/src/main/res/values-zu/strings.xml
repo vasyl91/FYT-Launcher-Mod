@@ -607,6 +607,7 @@
     <string name="all_apps_search">Ibha yokusesha</string>
     <string name="all_apps_search_on">Ibha yokusesha ibonakala ngenhla kwezinhlelo zokusebenza</string>
     <string name="all_apps_search_off">Ayikho ibha yokusesha</string>
+    <string name="all_apps_grid_rows_note">Uma amagama ezinhlelo zokusebenza ebhalwe ngezinhlamvu ezinkulu bese kungena imigqa embalwa ekhasini, izinhlelo zokusebenza ezisele zizovela ekhasini elilandelayo.</string>
     <string name="all_apps_scroll">Isiqondiso sokunyakazisa</string>
     <string name="all_apps_scroll_vertical">Ukuqonda</string>
     <string name="all_apps_scroll_horizontal">Okuvundlile</string>

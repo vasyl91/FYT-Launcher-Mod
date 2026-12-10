@@ -607,6 +607,7 @@
     <string name="all_apps_search">Bilah pencarian</string>
     <string name="all_apps_search_on">Bilah pencarian ditampilkan di atas aplikasi</string>
     <string name="all_apps_search_off">Tanpa bilah pencarian</string>
+    <string name="all_apps_grid_rows_note">Jika ukuran teks nama aplikasi membuat lebih sedikit baris yang muat, aplikasi lainnya akan tampil di halaman berikutnya.</string>
     <string name="all_apps_scroll">Arah pengguliran</string>
     <string name="all_apps_scroll_vertical">Vertikal</string>
     <string name="all_apps_scroll_horizontal">Horizontal</string>

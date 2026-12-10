@@ -607,6 +607,7 @@
     <string name="all_apps_search">Γραμμή αναζήτησης</string>
     <string name="all_apps_search_on">Εμφανίζεται γραμμή αναζήτησης πάνω από τις εφαρμογές</string>
     <string name="all_apps_search_off">Χωρίς γραμμή αναζήτησης</string>
+    <string name="all_apps_grid_rows_note">Αν λόγω του μεγάλου μεγέθους γραμματοσειράς στα ονόματα των εφαρμογών χωρούν λιγότερες σειρές, οι υπόλοιπες εφαρμογές εμφανίζονται στην επόμενη σελίδα.</string>
     <string name="all_apps_scroll">Κατεύθυνση κύλισης</string>
     <string name="all_apps_scroll_vertical">Κατακόρυφα</string>
     <string name="all_apps_scroll_horizontal">Οριζόντια</string>

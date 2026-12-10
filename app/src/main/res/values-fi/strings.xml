@@ -607,6 +607,7 @@
     <string name="all_apps_search">Hakupalkki</string>
     <string name="all_apps_search_on">Sovellusten yläpuolella näytetään hakupalkki</string>
     <string name="all_apps_search_off">Ei hakupalkkia</string>
+    <string name="all_apps_grid_rows_note">Jos sovellusten nimien suuri tekstikoko vähentää sivulle mahtuvien rivien määrää, loput sovellukset siirtyvät seuraavalle sivulle.</string>
     <string name="all_apps_scroll">Vierityssuunta</string>
     <string name="all_apps_scroll_vertical">Pystysuunta</string>
     <string name="all_apps_scroll_horizontal">Vaakasuunta</string>

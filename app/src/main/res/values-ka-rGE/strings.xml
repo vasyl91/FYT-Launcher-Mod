@@ -607,6 +607,7 @@
     <string name="all_apps_search">ძიების ზოლი</string>
     <string name="all_apps_search_on">აპების ზემოთ ჩანს ძიების ზოლი</string>
     <string name="all_apps_search_off">ძიების ზოლის გარეშე</string>
+    <string name="all_apps_grid_rows_note">თუ აპების სახელების დიდი შრიფტის გამო გვერდზე ნაკლები მწკრივი ეტევა, დანარჩენი აპები შემდეგ გვერდზე გამოჩნდება.</string>
     <string name="all_apps_scroll">გადახვევის მიმართულება</string>
     <string name="all_apps_scroll_vertical">ვერტიკალური</string>
     <string name="all_apps_scroll_horizontal">ჰორიზონტალური</string>

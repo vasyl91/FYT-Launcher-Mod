@@ -1400,8 +1400,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
                 // "App drawer: Rows / Columns" (F1): the pages are made again for the new grid
                 if (mAppsCustomizeContent != null && (Keys.ALL_APPS_GRID_LONG.equals(key)
-                        || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.USER_LAYOUT.equals(key))) {
-                    mAppsCustomizeContent.refreshGrid();
+                        || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.ALL_APPS_TEXT_SIZE.equals(key)
+                        || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
+                        || Keys.USER_LAYOUT.equals(key))) {
+                    // Refresh after BadgeModel has received the same preference change.
+                    mAppsCustomizeContent.post(mAppsCustomizeContent::refreshGrid);
                 }
                 // the tabs, the hidden apps, "Tab bar placement" (F4, F5, F6): the strip and the apps are made again
                 if (mAppsCustomizeContent != null && (Keys.DRAWER_TABS.equals(key)
@@ -4796,16 +4799,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // Setup AppsCustomize
         mAppsCustomizeTabHost = (AppsCustomizeTabHost) findViewById(R.id.apps_customize_pane);
         mAppsCustomizeContent = (AppsCustomizePagedView) mAppsCustomizeTabHost.findViewById(R.id.apps_customize_pane_content);
-        if (mAppsCustomizeContent != null) {
-            FrameLayout.LayoutParams appsCustomizeLayoutParams = (FrameLayout.LayoutParams) mAppsCustomizeContent.getLayoutParams();
-
-            int marginLeft = getResources().getDimensionPixelSize(R.dimen.apps_customize_page_view_margin_left);
-            int marginRight = getResources().getDimensionPixelSize(R.dimen.apps_customize_page_view_margin_right);
-
-            appsCustomizeLayoutParams.setMargins(marginLeft, apps_customize_page_view_margin_top, marginRight, apps_customize_page_view_margin_bottom);
-
-            mAppsCustomizeContent.setLayoutParams(appsCustomizeLayoutParams);
-        }
         mAppsCustomizeContent.setup(this, dragController);
 
         // Setup the drag controller (drop targets have to be added in reverse order in priority)

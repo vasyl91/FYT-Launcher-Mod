@@ -607,6 +607,7 @@
     <string name="all_apps_search">Suchleiste</string>
     <string name="all_apps_search_on">Über den Apps wird eine Suchleiste angezeigt</string>
     <string name="all_apps_search_off">Keine Suchleiste</string>
+    <string name="all_apps_grid_rows_note">Wenn wegen großer Schrift in den App-Namen weniger Zeilen auf die Seite passen, erscheinen die übrigen Apps auf der nächsten Seite.</string>
     <string name="all_apps_scroll">Scrollrichtung</string>
     <string name="all_apps_scroll_vertical">Vertikal</string>
     <string name="all_apps_scroll_horizontal">Horizontal</string>

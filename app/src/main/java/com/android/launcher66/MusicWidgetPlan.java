@@ -141,8 +141,7 @@ final class MusicWidgetPlan {
         /** What is left of the widget right of the cover and its gap (the bar only). */
         int restPx;
         /**
-         * The cover's margin from the widget's left side (the bar only): the gap behind it, when the widget is at the
-         * screen's left edge, else 0 (round 32, {@link #placeCover}).
+         * Left margin for a visible bar cover at the screen edge or immediately after the date widget.
          */
         int coverLeftPx;
         boolean largeText;
@@ -313,19 +312,17 @@ final class MusicWidgetPlan {
     }
 
     /**
-     * The cover of a bar and the space behind it, for a widget of usual width W0 and height h. With {@code atLeftEdge}
-     * (the widget's left side is the screen's: the music widget first on the bar, and no vertical bar on the left) the
-     * cover has the gap behind it in front of it as well, taken from what is left for the text and the buttons: it
-     * touched the screen's edge (the owner, 2026-12-02). Anywhere else nothing changes.
+     * Sizes the bar cover and its trailing gap. When inset, the visible cover gets the same gap
+     * on its left, taken from the space available for text and buttons.
      */
-    private static void placeCover(Plan plan, int w, int h, int baseW, boolean coverHidden, boolean atLeftEdge) {
+    private static void placeCover(Plan plan, int w, int h, int baseW, boolean coverHidden, boolean insetCover) {
         int w0 = baseW > 0 ? Math.min(baseW, w) : w;
         plan.cover = !coverHidden;
         // A hidden cover takes no room; the space behind it stays as the margin from the list of
         // apps, and what is left of the widget is all for the text and the buttons.
         plan.coverPx = coverHidden ? 0 : Math.min(part(h, BAR_COVER_HEIGHT), part(w0, BAR_COVER_WIDTH));
         plan.coverGapPx = part(w0, BAR_COLUMN_GAP);
-        plan.coverLeftPx = atLeftEdge && !coverHidden ? plan.coverGapPx : 0;
+        plan.coverLeftPx = insetCover && !coverHidden ? plan.coverGapPx : 0;
         plan.restPx = Math.max(0, w - plan.coverLeftPx - plan.coverPx - plan.coverGapPx);
     }
 
@@ -345,14 +342,14 @@ final class MusicWidgetPlan {
         return planBar(w, h, baseW, density, largeText, oneLine, coverHidden, false);
     }
 
-    /** {@link #planBar} with {@code atLeftEdge}: the cover off the screen's left edge (see {@link #placeCover}). */
+    /** {@link #planBar} with an optional left margin for the cover. */
     static Plan planBar(int w, int h, int baseW, float density, boolean largeText, boolean oneLine,
-                        boolean coverHidden, boolean atLeftEdge) {
+                        boolean coverHidden, boolean insetCover) {
         Plan plan = new Plan();
         plan.compact = oneLine;
         plan.oneLine = oneLine;
         plan.largeText = largeText;
-        placeCover(plan, w, h, baseW, coverHidden, atLeftEdge);
+        placeCover(plan, w, h, baseW, coverHidden, insetCover);
         plan.columnPx = plan.restPx;
         float[] shares = largeText
                 ? (plan.compact ? BAR_COMPACT_LARGE : BAR_STANDARD_LARGE)
@@ -422,15 +419,15 @@ final class MusicWidgetPlan {
         return planBarWide(w, h, baseW, density, largeText, oneLine, buttonsOneRow, portrait, coverHidden, false);
     }
 
-    /** {@link #planBarWide} with {@code atLeftEdge}: the cover off the screen's left edge (see {@link #placeCover}). */
+    /** {@link #planBarWide} with an optional left margin for the cover. */
     static Plan planBarWide(int w, int h, int baseW, float density, boolean largeText, boolean oneLine,
-                            boolean buttonsOneRow, boolean portrait, boolean coverHidden, boolean atLeftEdge) {
+                            boolean buttonsOneRow, boolean portrait, boolean coverHidden, boolean insetCover) {
         Plan plan = new Plan();
         plan.wide = true;
         plan.compact = oneLine;
         plan.oneLine = oneLine;
         plan.largeText = largeText;
-        placeCover(plan, w, h, baseW, coverHidden, atLeftEdge);
+        placeCover(plan, w, h, baseW, coverHidden, insetCover);
         // The block is a whole number of cells wide, each a whole number of px. A block of an odd
         // width with cells of 50% each would round both cells up (52.5 -> 53 + 53 = 106 > 105),
         // the second cell would not fit and the flexbox would wrap to one button per row.

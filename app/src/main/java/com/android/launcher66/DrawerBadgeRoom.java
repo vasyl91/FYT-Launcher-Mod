@@ -1,31 +1,20 @@
 package com.android.launcher66;
 
-/**
- * The room the app drawer's vertical list leaves above its first row for the notification badges. Pure Java, so that it
- * has a test.
- *
- * <p>The rule (the owner, 2026-12-10, D-135): the list's top padding grows by the farthest a badge stands above its
- * icon ({@link BadgeGeometry#maxOutside} at the share chosen now) and 1 dp for its outline, the room the settings'
- * preview leaves round its icon (BadgePreview.marginPx). The badges of the first row were cut at the list's top. The
- * room is the same with the search bar or the tabs above the list and without them, and none with the badges off.
- * The horizontal drawer keeps its pages as they are.
- */
+/** Space around drawer icons, in physical pixels. Counts may change without reflowing the grid. */
 final class DrawerBadgeRoom {
+    final int firstRowTop;
+    final int labelGap;
+    final int rowGap;
 
-    private DrawerBadgeRoom() {
-    }
-
-    /**
-     * @param iconPx       the height of a drawer's icon, in px
-     * @param outsideShare the share of its height a badge stands past the icon (BadgeStyle.outsideShare)
-     * @param badgesOn     whether the badges are on
-     * @param density      the screen's density (dp to px)
-     * @return the extra top padding of the list, in px
-     */
-    static int topPx(int iconPx, float outsideShare, boolean badgesOn, float density) {
-        if (!badgesOn || iconPx <= 0) {
-            return 0;
-        }
-        return (int) Math.ceil(BadgeGeometry.maxOutside(iconPx, outsideShare) + density);
+    DrawerBadgeRoom(int iconHeight, boolean enabled, BadgeGeometry.Position position, float density,
+                    int normalLabelGap, int normalRowGap) {
+        boolean top = position == BadgeGeometry.Position.TOP_LEFT || position == BadgeGeometry.Position.TOP_RIGHT;
+        // The outline is a centred 1 dp stroke. Round the outside edge and the clear space outwards.
+        int reach = enabled && iconHeight > 0 ? (int) Math.ceil(
+                BadgeGeometry.maxOutside(iconHeight, BadgeGeometry.MAX_OUTSIDE_SHARE) + density / 2f) : 0;
+        int clearance = reach == 0 ? 0 : reach + (int) Math.ceil(2f * density);
+        firstRowTop = top ? reach : 0;
+        labelGap = top ? normalLabelGap : Math.max(normalLabelGap, clearance);
+        rowGap = top ? Math.max(normalRowGap, clearance) : normalRowGap;
     }
 }

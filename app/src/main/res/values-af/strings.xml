@@ -607,6 +607,7 @@
     <string name="all_apps_search">Soekbalk</string>
     <string name="all_apps_search_on">\'n Soekbalk word bo die programme gewys</string>
     <string name="all_apps_search_off">Geen soekbalk</string>
+    <string name="all_apps_grid_rows_note">As groot toepassingname minder rye laat inpas, skuif die oorblywende toepassings na die volgende bladsy.</string>
     <string name="all_apps_scroll">Rolrigting</string>
     <string name="all_apps_scroll_vertical">Vertikaal</string>
     <string name="all_apps_scroll_horizontal">Horisontaal</string>

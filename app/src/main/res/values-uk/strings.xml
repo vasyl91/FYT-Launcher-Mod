@@ -607,6 +607,7 @@
     <string name="all_apps_search">Рядок пошуку</string>
     <string name="all_apps_search_on">Над програмами показується рядок пошуку</string>
     <string name="all_apps_search_off">Без рядка пошуку</string>
+    <string name="all_apps_grid_rows_note">Якщо через великий шрифт назв на сторінці вміщується менше рядів, решта застосунків переходить на наступну сторінку.</string>
     <string name="all_apps_scroll">Напрямок прокручування</string>
     <string name="all_apps_scroll_vertical">Вертикально</string>
     <string name="all_apps_scroll_horizontal">Горизонтально</string>

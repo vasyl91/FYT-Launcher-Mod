@@ -192,7 +192,8 @@ final class NotificationsDialog {
             AppNotifications.Row x = a.get(i);
             AppNotifications.Row y = b.get(i);
             if (!x.key.equals(y.key) || x.postTime != y.postTime || !x.text.title.equals(y.text.title)
-                    || !x.text.fullText.equals(y.text.fullText) || !x.text.text.equals(y.text.text)) {
+                    || !x.text.fullText.equals(y.text.fullText) || !x.text.text.equals(y.text.text)
+                    || x.clearable != y.clearable || !java.util.Objects.equals(x.progress, y.progress)) {
                 return false;
             }
         }

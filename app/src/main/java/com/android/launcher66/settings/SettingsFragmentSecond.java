@@ -481,6 +481,15 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         bindGridSlider(GridSeekBarPreference.COLUMNS, "workspace_grid_columns_title", R.string.workspace_grid_columns);
         bindAppsGridSlider(Keys.ALL_APPS_GRID_ROWS, "all_apps_grid_rows_title", R.string.workspace_grid_rows);
         bindAppsGridSlider(Keys.ALL_APPS_GRID_COLUMNS, "all_apps_grid_columns_title", R.string.workspace_grid_columns);
+        CustomThreePreference direction = findPreference(Keys.ALL_APPS_SCROLL);
+        Preference rowsNote = findPreference("all_apps_grid_rows_note");
+        if (direction != null && rowsNote != null) {
+            rowsNote.setVisible("horizontal".equals(direction.getValue()));
+            direction.setOnPreferenceChangeListener((preference, value) -> {
+                rowsNote.setVisible("horizontal".equals(value));
+                return true;
+            });
+        }
         startPage = findPreference(Keys.START_PAGE);
         // The page that is really used: a stored number that names no page shows as the first page
         String startPageStr = sharedPrefs.getString(Keys.START_PAGE, "1");

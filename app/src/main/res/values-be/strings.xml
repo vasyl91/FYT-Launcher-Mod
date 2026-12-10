@@ -607,6 +607,7 @@
     <string name="all_apps_search">Радок пошуку</string>
     <string name="all_apps_search_on">Над праграмамі паказваецца радок пошуку</string>
     <string name="all_apps_search_off">Без радка пошуку</string>
+    <string name="all_apps_grid_rows_note">Калі праз буйны шрыфт назваў праграм змяшчаецца менш радкоў, астатнія праграмы пераносяцца на наступную старонку.</string>
     <string name="all_apps_scroll">Кірунак пракруткі</string>
     <string name="all_apps_scroll_vertical">Вертыкальна</string>
     <string name="all_apps_scroll_horizontal">Гарызантальна</string>

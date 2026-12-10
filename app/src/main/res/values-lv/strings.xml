@@ -607,6 +607,7 @@
     <string name="all_apps_search">Meklēšanas josla</string>
     <string name="all_apps_search_on">Virs lietotnēm tiek rādīta meklēšanas josla</string>
     <string name="all_apps_search_off">Bez meklēšanas joslas</string>
+    <string name="all_apps_grid_rows_note">Ja lietotņu nosaukumu lielā fonta dēļ lapā ietilpst mazāk rindu, pārējās lietotnes tiek pārceltas uz nākamo lapu.</string>
     <string name="all_apps_scroll">Ritināšanas virziens</string>
     <string name="all_apps_scroll_vertical">Vertikāli</string>
     <string name="all_apps_scroll_horizontal">Horizontāli</string>

@@ -115,4 +115,5 @@
     <string name="badges_offset">偏移</string>
     <string name="display_badges_horizontal">在水平列顯示通知徽章</string>
     <string name="display_badges_vertical">在垂直列顯示通知徽章</string>
+    <string name="all_apps_grid_rows_note">如果應用程式名稱的字體較大，令每頁可顯示的列數減少，其餘應用程式會顯示在下一頁。</string>
 </resources>

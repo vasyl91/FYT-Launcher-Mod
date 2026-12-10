@@ -607,6 +607,7 @@
     <string name="all_apps_search">Barra de cerca</string>
     <string name="all_apps_search_on">Es mostra una barra de cerca sobre les aplicacions</string>
     <string name="all_apps_search_off">Sense barra de cerca</string>
+    <string name="all_apps_grid_rows_note">Si la mida del text dels noms de les aplicacions fa que hi càpiguen menys files, la resta d’aplicacions passen a la pàgina següent.</string>
     <string name="all_apps_scroll">Direcció del desplaçament</string>
     <string name="all_apps_scroll_vertical">Vertical</string>
     <string name="all_apps_scroll_horizontal">Horitzontal</string>

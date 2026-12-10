@@ -607,6 +607,7 @@
     <string name="all_apps_search">របារស្វែងរក</string>
     <string name="all_apps_search_on">របារស្វែងរកត្រូវបានបង្ហាញនៅលើកម្មវិធី</string>
     <string name="all_apps_search_off">គ្មានរបារស្វែងរក</string>
+    <string name="all_apps_grid_rows_note">ប្រសិនបើទំហំអក្សរធំនៃឈ្មោះកម្មវិធីធ្វើឱ្យទំព័រអាចដាក់ជួរដេកបានតិចជាងមុន កម្មវិធីដែលនៅសល់នឹងបង្ហាញនៅទំព័របន្ទាប់។</string>
     <string name="all_apps_scroll">ទិសដៅរមូរ</string>
     <string name="all_apps_scroll_vertical">បញ្ឈរ</string>
     <string name="all_apps_scroll_horizontal">ផ្តេក</string>

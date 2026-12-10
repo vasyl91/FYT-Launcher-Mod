@@ -218,4 +218,5 @@
     <string name="badges_offset">Deslocamento</string>
     <string name="display_badges_horizontal">Mostrar emblemas de notificação na barra horizontal</string>
     <string name="display_badges_vertical">Mostrar emblemas de notificação na barra vertical</string>
+    <string name="all_apps_grid_rows_note">Se o tamanho da letra dos nomes das aplicações reduzir o número de linhas que cabem na página, as restantes aplicações passam para a página seguinte.</string>
 </resources>

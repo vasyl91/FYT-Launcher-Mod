@@ -62,7 +62,10 @@ public final class AppsVerticalView extends FrameLayout {
     /** An icon with its name as it is drawn, measured on the first icon bound; 0 until then. */
     private int mContentHeight;
     /** The drawer's gap (DrawerTopGeometry), below the name of each row. */
-    private final int mRowGap;
+    private int mRowGap;
+    private int mLabelGap;
+    private float mLabelSizeSp;
+    private int mRoomHeight;
     /** The last line logged about raised rows, so that it is logged once per change. */
     private String mRowsLogged;
 
@@ -350,6 +353,26 @@ public final class AppsVerticalView extends FrameLayout {
         mList.setPadding(side, top, side, bottom);
     }
 
+    void setLabelLayout(float textSizeSp, DrawerBadgeRoom room) {
+        if (mLabelSizeSp != textSizeSp || mLabelGap != room.labelGap || mRowGap != room.rowGap) {
+            mLabelSizeSp = textSizeSp;
+            mLabelGap = room.labelGap;
+            mRowGap = room.rowGap;
+            mContentHeight = 0;
+            mAdapter.notifyDataSetChanged();
+        }
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int room = MeasureSpec.getSize(heightSpec) - mList.getPaddingTop() - mList.getPaddingBottom();
+        if (room != mRoomHeight) {
+            mRoomHeight = room;
+            mAdapter.notifyDataSetChanged();
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
     /** The apps of the drawer, sorted as the pager keeps them; the letters of the scroller follow. */
     /**
      * What the list shows (SameItems): each app's info, icon and title, then the names' colour. Opening the drawer gave
@@ -451,7 +474,7 @@ public final class AppsVerticalView extends FrameLayout {
     }
 
     private int itemHeight() {
-        int room = mList.getHeight() - mList.getPaddingTop() - mList.getPaddingBottom();
+        int room = mRoomHeight;
         int height = DrawerRows.height(room, mRows, mContentHeight, mRowGap);
         if (height <= 0) {
             return ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -523,6 +546,7 @@ public final class AppsVerticalView extends FrameLayout {
         @Override
         public void bind(View icon, AppInfo info, Host host) {
             PagedViewIcon view = (PagedViewIcon) icon;
+            view.setLabelLayout(mLabelSizeSp, mLabelGap);
             view.applyFromApplicationInfo(info, true, host == null ? null : host.pressedCallback());
             if (host != null) {
                 view.setOnClickListener(host::onIconClick);

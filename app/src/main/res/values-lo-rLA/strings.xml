@@ -607,6 +607,7 @@
     <string name="all_apps_search">ແຖບຄົ້ນຫາ</string>
     <string name="all_apps_search_on">ແຖບຄົ້ນຫາສະແດງຢູ່ເໜືອແອັບ</string>
     <string name="all_apps_search_off">ບໍ່ມີແຖບຄົ້ນຫາ</string>
+    <string name="all_apps_grid_rows_note">ຖ້າຊື່ແອັບໃຊ້ຕົວອັກສອນໃຫຍ່ຈົນສະແດງໄດ້ໜ້ອຍແຖວລົງ, ແອັບທີ່ເຫຼືອຈະສະແດງຢູ່ໜ້າຖັດໄປ.</string>
     <string name="all_apps_scroll">ທິດທາງການເລື່ອນ</string>
     <string name="all_apps_scroll_vertical">ແນວຕັ້ງ</string>
     <string name="all_apps_scroll_horizontal">ແນວນອນ</string>
