@@ -8254,8 +8254,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         DrawerPipGate.closed();
-        if (!PipStartRule.startsAfterDrawer(toState == Workspace.State.NORMAL, mHomeFromAllAppsPending,
-                isRecreateActive)) {
+        if (!PipStartRule.startsAfterDrawer(toState == Workspace.State.NORMAL, mHomeFromAllAppsPending)) {
             return;
         }
         helpers.setInAllApps(false);

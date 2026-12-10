@@ -73,9 +73,8 @@ class DrawerPipGateTest {
 
     @Test
     void onlyACloseToTheHomeScreenStartsThePanes() {
-        assertTrue(PipStartRule.startsAfterDrawer(true, false, false));
-        assertFalse(PipStartRule.startsAfterDrawer(false, false, false), "to the overview");
-        assertFalse(PipStartRule.startsAfterDrawer(true, true, false), "a home press starts them later");
-        assertFalse(PipStartRule.startsAfterDrawer(true, false, true), "the recreated launcher starts them");
+        assertTrue(PipStartRule.startsAfterDrawer(true, false));
+        assertFalse(PipStartRule.startsAfterDrawer(false, false), "to the overview");
+        assertFalse(PipStartRule.startsAfterDrawer(true, true), "a home press starts them later");
     }
 }
