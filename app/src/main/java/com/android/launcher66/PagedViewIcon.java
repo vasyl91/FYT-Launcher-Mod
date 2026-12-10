@@ -96,18 +96,26 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     /**
      * Draws the icon and its name once per frame: {@link #drawContent} calls {@code super.draw} itself (twice, for
      * the two shadows of the name), so calling it here as well drew everything a further time, with the shadow
-     * left on the paint by the previous frame and without its clip (round 36). The badge comes last, over it.
+     * left on the paint by the previous frame and without its clip (round 36). The badge comes last, over it, unless
+     * the drawer's badge layer draws it (D-135).
      */
     @android.annotation.SuppressLint("MissingSuperCall")
     @Override
     public void draw(Canvas canvas) {
         drawContent(canvas);
-        drawBadge(canvas);
+        if (mBadgeLayer == null) {
+            drawBadge(canvas);
+        }
     }
 
     // ---- the notification badge of the app drawer's icons (H1: BadgeModel, BadgeViews)
 
     private BadgeDrawable mBadge;
+    /**
+     * The drawer's layer that draws this icon's badge above everything in the drawer (D-135), or null: the icon draws
+     * it itself, cut off by its parents. Found when the icon is attached.
+     */
+    private DrawerBadgeLayer mBadgeLayer;
     private final BadgeViews.Host mBadgeHost = new BadgeViews.Host() {
         @Override
         public boolean showsPackage(java.util.Set<String> packages) {
@@ -118,8 +126,29 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         @Override
         public void refreshBadge() {
             invalidate();
+            if (mBadgeLayer != null) {
+                mBadgeLayer.invalidate();
+            }
         }
     };
+
+    /** The number of this icon's badge now, 0 for none. */
+    int badgeCount() {
+        return BadgeModel.get().count(badgePackage());
+    }
+
+    /** Whether the drawer's badge layer draws this icon's badge (D-135). */
+    boolean badgeInLayer() {
+        return mBadgeLayer != null;
+    }
+
+    /**
+     * Draws this icon's badge for the drawer's badge layer, on a canvas in this view's coordinates: the same badge, in
+     * the same place, as the icon drew itself.
+     */
+    void drawBadgeInLayer(Canvas canvas) {
+        drawBadge(canvas);
+    }
 
     private String badgePackage() {
         Object tag = getTag();
@@ -162,11 +191,13 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             ((ViewGroup) p).setClipChildren(false);
             ((ViewGroup) p).setClipToPadding(false);
         }
+        mBadgeLayer = DrawerBadgeLayer.above(this);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         BadgeViews.unregister(mBadgeHost);
+        mBadgeLayer = null;
         super.onDetachedFromWindow();
     }
 

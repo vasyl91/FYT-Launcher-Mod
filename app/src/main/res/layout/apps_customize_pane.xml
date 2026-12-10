@@ -99,4 +99,10 @@
                 layout="@layout/page_indicator" />
         </FrameLayout>
     </LinearLayout>
+
+    <!-- The badges of the drawer's icons, above everything in the drawer (D-135): last, over the content; no touch -->
+    <com.android.launcher66.DrawerBadgeLayer
+        android:id="@+id/drawer_badge_layer"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent" />
 </com.android.launcher66.AppsCustomizeTabHost>

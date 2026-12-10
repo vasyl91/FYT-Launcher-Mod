@@ -64,6 +64,11 @@ final class BadgeModel {
         return n == null ? 0 : n;
     }
 
+    /** For the tests: the numbers of the badges, as a reading of the notifications would set them. */
+    void setCountsForTest(Map<String, Integer> counts) {
+        mCounts = counts;
+    }
+
     /** The notifications of every app now, for the item menu and the dialog; empty unless both switches are on. */
     AppNotifications notifications() {
         return mNotifications;
