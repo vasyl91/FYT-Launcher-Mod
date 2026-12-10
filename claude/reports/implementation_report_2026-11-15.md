@@ -1279,7 +1279,7 @@ The plan, in Polish: `../prompts/archive/plan-2026-12-09-round-36.md`.
 | C | `d6674e7` Bars: auto-hide no longer hides the stock layout's apps; `41c2ded` Prefs: every creator setting read on the home screen goes through one gate | 672 green |
 | A | `bf60b8c` Icons: draw the icon and its name once per frame; `96b7bab` Badges: bars clear a recycled badge and follow their switches; `9dd5db8` Badges: the offset reaches past a quarter on home icons and folders; `bb1c4b5` Folders: the overlay does not come back after the launcher stops; `c6fc35c` Menus: Javadoc of the menu's rows and the badge offset as the code does | 673 red (the new `IconDrawPassesTest`) |
 | A | `b46d0fc` Icons: the outline helper reads the density from the application | 674 green |
-| B | `af08fa2` Drawer: the swipe close's animation always ends; `63cd78b` Drawer: the home screen goes at once when the drawer opens; `4f23bcc` Drawer: the home screen comes back with the swipe close; `5a650d7` PiP: one drawer gate for every way a pane starts; `6b580d6` PiP: the drawer's close starts the panes once it is gone | 675 |
+| B | `af08fa2` Drawer: the swipe close's animation always ends; `63cd78b` Drawer: the home screen goes at once when the drawer opens; `4f23bcc` Drawer: the home screen comes back with the swipe close; `5a650d7` PiP: one drawer gate for every way a pane starts; `6b580d6` PiP: the drawer's close starts the panes once it is gone | 675 green |
 
 Then the `Docs:` commit (this section, `PROJECT_STATE.md`, D-131 … D-134, KI-65, `ARCHITECTURE.md`, README).
 
