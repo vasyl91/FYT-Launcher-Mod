@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-10 (`testBranch` after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-10 (`testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -53,7 +53,7 @@ file and named in the round's report.
 | KI-63 | Round 34 on a device, with two inputs assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 | KI-64 | Round 35 on a device: the item menu and the app's notifications, with four points assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 | KI-65 | Round 36 on a device: the drawer's opening and close, the PiP gate, the stock screen's gate, the 7862's boot | unverified | watching | the owner's test on the A55 and the 7862; the A55's PiP after the drawer failed (KI-66) |
-| KI-66 | Round 37 on a device: the panes after a quick open and close of the drawer, its badges and its horizontal swipes | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
+| KI-67 | The folder's window gone at once when an app starts, on a device; the rebuild flag that outlives the rebuild | unverified | watching | the owner's test on the A55 and the 7862 |
 
 ## Problems
 
@@ -473,33 +473,16 @@ What else to look at:
 - regressions: the drawer's close by Back, the widget list, a drag out of the drawer (a failed drop: no pane under the
   drawer that comes back), the home press from the drawer.
 
-### KI-66 Round 37 on a device
-The owner's A55 log of round 36 (`user_pid_10-12-2026_12-44-13`, 2026-12-10) [V: the log]: after a return from the
-settings ("Found pending updateOnce", then "Recreate page: Started") every close of the drawer (Back, a swipe down) was
-followed only by its own start, refused while the drawer slid out ("showWorkspace: startMapPip SKIPPED ... allApps=true
-... drawer=true"); there was no "drawer closed: startMapPip" and no watchdog, and the panes never came back. The cause
-[V: the code]: `Launcher.isRecreateActive`, set in `processPendingUpdateOnResume`, is cleared only at the next
-`onResume`, and the start after the drawer (D-134) and `onWorkspaceShown` skipped themselves for it. The flag itself is
-unchanged; whether other code should stop asking it once the rebuild is done is open [U]. A second way, from the code
-[V]: an opening that cancelled a swipe close ran the close's end, which opened the gate after the opening had shut it.
-
-Round 37 (2026-12-10) is built and CI ran on every batch of code, but none of it was tried on a device [V: every
-commit says so]. What to look at, on the A55 and the 7862:
-- **The panes** (`5912e2f`, `6f1911c`): after a return from the settings, and after quick opens and closes of the
-  drawer by a swipe, the button and Back, the panes come back after every close: `drawer closed: startMapPip`. An
-  opening while the drawer still slides out: no pane over the drawer, and the line `Drawer: a close cut by an opening,
-  the panes wait`; the panes come back after the next close.
-- **The horizontal drawer's swipes** (`1ccce79`, D-136): a swipe up or down never moves the pages; a swipe down closes
-  the drawer (`Swipe down on the pages: dx=… dy=…`, then `Swipe down: the drawer closes`); a swipe sideways changes the
-  page and never closes; a slant of 45 degrees counts as up or down; past the last page a sideways swipe changes the tab.
-  The pages start to follow the finger a little later than before (the system's touch slop, about 8 dp, instead of 8 px).
-  A swipe while the pages still settle from the last one: they snap back to a page.
-- **The badges** (`f4b2e93`, `7a7d8ee`, D-135): the top row's badges whole in both directions; the vertical list a
-  little lower under the search bar or the tabs (the badges' room, none with the badges off); a badge stands over the
-  name of the row above and over the tabs or the search bar; a row scrolled under the top leaves no badge; the badges
-  move with the list's scroll, the pages' slide, the search, a tab change and the drawer's opening and close, without a
-  lag of a frame [A]; the numbers change while the drawer is open.
-- **Assumed, not seen [A]:** the layer's pre-draw pass (every frame while the drawer is seen) costs too little to show
-  in a scroll's smoothness; a pressed icon's dimmed badge and a fading page's badges follow their icon's alpha.
-- Regressions: the drag of an icon out of the drawer (its picture may now come without the badge [A]), the widget
-  list, the vertical list's tab swipe, the badges on the home screen, in folders and in the bars.
+### KI-67 The folder's window at an app's start, on a device
+Round 37 was confirmed by the owner on 2026-12-10 ("all the changes work"), so KI-66 is closed (the round 37 report).
+The same day the owner reported that an app opened from a folder opened under the folder, which hung over it [H]. The
+cause [V: the code]: the open folder is also drawn in an overlay window above every window (`FolderOverlayWindow`),
+which left the screen only at the launcher's `onStop`, after the app's opening animation. `b3dc480` takes it off the
+screen right after a successful start (`Launcher.startActivity`); it comes back at the launcher's start. Not tried on a
+device. What to look at, on the A55 and the 7862:
+- an app opened from a folder (and "App info" from an icon's menu in a folder): no folder over the opening app;
+- back on the home screen: the folder as it was (open), over the panes again;
+- an app that cannot start (a toast): the folder stays, over the panes again within a second (the log line `the
+  launcher was not paused after the app's start, the folder's window is back` names that case).
+Left from KI-66 [U]: `Launcher.isRecreateActive` stays on after the rebuild until the next `onResume`; round 37 made
+the start after the drawer stop asking it, and other code (`onWorkspaceShown`, the widget drop's start) still asks it.

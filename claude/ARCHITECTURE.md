@@ -219,7 +219,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
   with the permission to draw over other apps), which hands its touches to the `DragLayer`; `L/FolderOverlayState`
   (plain Java, round 36) decides when it is added and removed, and a hide still waiting when the launcher stops removes
-  it then. `DragController` keeps the keyboard of a folder's name that is being edited when a drag starts in that folder
+  it then. Since round 37 a successful start of an app while a folder is open (`Launcher.startActivity`) takes the
+  overlay off the screen at once (`FolderOverlayState.yieldToApp`): it hung over the app's opening until the launcher's
+  stop; it comes back at the launcher's start (or resume). `DragController` keeps the keyboard of a folder's name that is being edited when a drag starts in that folder
   (`L/DragKeyboard`, plain Java, round 36).
 - **Badges:** `NotificationListener` tells `L/BadgeModel`, which counts on a thread of its own (`L/BadgeCounts`, plain
   Java) and tells the views registered in `L/BadgeViews`; `L/BadgeDrawable` draws a badge in an icon's rectangle.

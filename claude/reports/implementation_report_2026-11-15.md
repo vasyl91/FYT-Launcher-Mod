@@ -1414,3 +1414,24 @@ KI-65, which round 36 had left out.
 
 **Not tested on a device:** all of it. The lists are in `../PROJECT_STATE.md` ("Active tasks") and KI-66, with the
 points assumed and the log lines that decide them.
+
+### After the owner's test: the folder's window at an app's start
+
+The owner, 2026-12-10 [H]: "all the changes work" (round 37 confirmed, KI-66 closed), and one more fault: an app
+opened from a folder does not make the folder go at once; it hangs over the opening app's screen and should go
+immediately.
+
+**Found [V: the code]:** the open folder is also drawn in an overlay window above every window (`FolderOverlayWindow`,
+the owner's `863c616`), and the window left the screen only at the launcher's `onStop`, which comes after the app's
+opening animation (`ActivityOptions.makeScaleUpAnimation`).
+
+**Built:** `b3dc480` Folders: the folder's window goes at once when an app starts (CI run 679). After a successful start
+in `Launcher.startActivity` the open folder's window is taken off the screen (`Folder.yieldOverlayToApp`,
+`FolderOverlayWindow.yieldToApp`); the folder stays open in the launcher's window, and the overlay comes back at the
+launcher's start as after any stop, at its resume should it not stop, or a second later should the launcher not even
+have been paused. The rules are in `FolderOverlayState` (`FolderOverlayStateTest`, 4 tests more).
+
+**Deviation:** no plan of its own; the owner asked for this one fix, without a plan to approve. The hook is in
+`Launcher.startActivity`, so it also covers "App info" from an icon's menu in a folder.
+
+**Not tested on a device:** the fix (KI-67).

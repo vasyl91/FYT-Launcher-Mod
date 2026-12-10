@@ -167,9 +167,9 @@ entry that replaces it.
 | D-131 | The home screen reads every setting of the creator through one gate (`HomePrefs`) | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-132 | The home screen goes at once when the drawer opens | ACTIVE (not tried on a device) | Owner |
 | D-133 | A swipe down reveals the home screen with the drawer's slide | ACTIVE (not tried on a device) | Owner |
-| D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; not tried on a device) | Owner / Assistant |
-| D-135 | The drawer's badges above everything in the drawer, from one layer; room above the vertical list | ACTIVE (not tried on a device) | Owner / Assistant |
-| D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (not tried on a device) | Owner |
+| D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; the owner confirmed round 37, 2026-12-10) | Owner / Assistant |
+| D-135 | The drawer's badges above everything in the drawer, from one layer; room above the vertical list | ACTIVE (the owner confirmed, 2026-12-10) | Owner / Assistant |
+| D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (the owner confirmed, 2026-12-10) | Owner |
 
 ---
 
@@ -1804,13 +1804,14 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   or refused by `WindowUtil.openPip`'s lock. And a close cut by an opening (the opening cancels the close's animation,
   whose end came after the opening had shut the gate) no longer opens the gate: `hideAppsCustomizeHelper` takes the
   gate's count of openings at its start, `DrawerPipGate.closedSince` opens it only if none came since. `5912e2f`,
-  `6f1911c`.
+  `6f1911c`. The owner confirmed round 37, 2026-12-10 ("all the changes work").
 
 ### D-135 The drawer's badges above everything in the drawer, from one layer; room above the vertical list
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-10 ("the badges are cut in the drawer's top
-  row, in both scrolling directions; the vertical one needs a little more distance from the top, with or without the
-  search bar or the tabs above it; draw the badges above the other elements"; asked what "above" meant, the owner chose
-  "above everything"); the way (a layer) by the assistant, in the plan the owner approved.
+- **Status:** ACTIVE (the owner confirmed it, 2026-12-10: "all the changes work"). **By:** the owner, 2026-12-10 ("the
+  badges are cut in the drawer's top row, in both scrolling directions; the vertical one needs a little more distance
+  from the top, with or without the search bar or the tabs above it; draw the badges above the other elements"; asked
+  what "above" meant, the owner chose "above everything"); the way (a layer) by the assistant, in the plan the owner
+  approved.
 - **Decision:** the badges of the drawer's icons are drawn by one view, `DrawerBadgeLayer`, the drawer's last child:
   above the icons, their names, the search bar and the tabs. Each icon keeps its badge's look and room; the layer
   draws it with the icon's own place, scale and fade. A badge shows while the top of its icon's picture is in the
@@ -1823,8 +1824,9 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `AppsCustomizePagedView.syncVertical`, `apps_customize_pane.xml`, `f4b2e93`, `7a7d8ee`.
 
 ### D-136 The horizontal drawer's pages move only with a sideways swipe
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-10 ("with the horizontal scrolling direction a
-  swipe up or down also moves the apps sideways; separate them so that it works as in the vertical one").
+- **Status:** ACTIVE (the owner confirmed it, 2026-12-10: "all the changes work"). **By:** the owner, 2026-12-10
+  ("with the horizontal scrolling direction a swipe up or down also moves the apps sideways; separate them so that it
+  works as in the vertical one").
 - **Decision:** each touch on the pages goes one way, decided when the finger leaves the touch slop and kept to the
   touch's end (`DrawerAxisLock`): sideways when the way is clearly more sideways than up or down (more than twice, the
   vertical list's rule for its tabs, `DrawerTabGeometry.sideways`), otherwise up or down; a slant of 45 degrees is up

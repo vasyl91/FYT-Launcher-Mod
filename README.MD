@@ -232,6 +232,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 
 - **PiPs and the drawer:** the PiPs come back after every close of the drawer also after you returned from the settings, and opening the drawer again while it still slides away no longer lets a PiP come up over it.
 - **App drawer, horizontal scrolling:** a swipe up or down no longer moves the pages sideways. A swipe down closes the drawer, a swipe to the side changes the page (and the tab after the last page), as in the vertical direction.
+- **Folders:** an app opened from a folder no longer opens under the folder: the folder goes at once.
 - **App drawer, notification badges:** the badges of the top row are no longer cut, in both scrolling directions. They are drawn above everything in the drawer, so a badge may stand over the name above it, the tabs or the search bar. In the vertical direction the list starts a little lower, to give the top row's badges room (not with the badges off).
 
 ---
