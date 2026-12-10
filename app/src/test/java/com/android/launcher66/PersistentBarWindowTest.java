@@ -116,17 +116,13 @@ class PersistentBarWindowTest {
     @Test
     void parkingWaitsForThePageOnlyWhenThePageIsSeen() {
         assertEquals(true, PersistentBarWindow.parkWaitsForPage(true, false), "over the page: its frame first");
-        assertEquals(false, PersistentBarWindow.parkWaitsForPage(true, true), "under the drawer: at once");
+        assertEquals(false, PersistentBarWindow.parkWaitsForPage(true, true), "under the drawer, or as it comes: at once");
         assertEquals(false, PersistentBarWindow.parkWaitsForPage(false, false), "launcher not in front: at once");
     }
 
     @Test
-    void theVerticalBarFadesOutAsTheDrawerFadesIn() {
-        assertEquals(1f, PersistentBarWindow.drawerFade(0f), 1e-6f, "nothing of the drawer: the whole bar");
-        assertEquals(0.25f, PersistentBarWindow.drawerFade(0.75f), 1e-6f, "one for the other");
-        assertEquals(0f, PersistentBarWindow.drawerFade(1f), 1e-6f, "the drawer wholly seen: the bar gone");
-        assertEquals(0f, PersistentBarWindow.drawerFade(1.2f), 1e-6f, "an overshoot does not bring it back");
-        assertEquals(1f, PersistentBarWindow.drawerFade(-0.1f), 1e-6f);
-        assertEquals(1f, PersistentBarWindow.drawerFade(Float.NaN), 1e-6f);
+    void theVerticalBarIsGoneFromTheDrawersFirstFrame() {
+        // D-132: the home screen goes at once when the drawer comes in, the bar's window with it
+        assertEquals(0f, PersistentBarWindow.ALPHA_DRAWER_COMING, 1e-6f);
     }
 }

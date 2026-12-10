@@ -8087,10 +8087,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final AppsCustomizeTabHost toView = mAppsCustomizeTabHost;
         final boolean fromSwipe = mShowAppsFromSwipe;
         mShowAppsFromSwipe = false;
-        int startDelay = res.getInteger(R.integer.config_workspaceAppsCustomizeAnimationStagger);
         setPivotsForZoom(toView, scale);
-        hideHotseat(animated);
-        Animator workspaceAnim = mWorkspace.getChangeStateAnimation(Workspace.State.SMALL, animated);
+        // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
+        // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
+        // background is transparent, so the home screen cannot stay under it
+        hideHotseat(false);
+        Animator workspaceAnim = mWorkspace.getChangeStateAnimation(Workspace.State.SMALL, false);
         if (!AppsCustomizePagedView.DISABLE_ALL_APPS) {
             mAppsCustomizeTabHost.setContentTypeImmediate(contentType);
         }
@@ -8124,8 +8126,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             });
             mStateAnimation = LauncherAnimUtils.createAnimatorSet();
-            mStateAnimation.play(scaleAnim).after(startDelay);
-            mStateAnimation.play(alphaAnim).after(startDelay);
+            mStateAnimation.play(scaleAnim);
+            mStateAnimation.play(alphaAnim);
             mStateAnimation.addListener(new AnimatorListenerAdapter() { 
                 @Override
                 public void onAnimationStart(Animator animation) {
@@ -8468,12 +8470,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             if (resetPageToZero) {
                 mAppsCustomizeTabHost.reset();
             }
-            hideHotseat(true);
+            hideHotseat(false);   // at once, with the rest of the home screen (D-132)
             LauncherApplication.sApp.getResources().getBoolean(R.bool.apps_hotseat_hide);
             showAppsCustomizeHelper(animated, true, contentType);
             mAppsCustomizeTabHost.requestFocus();
             mState = State.APPS_CUSTOMIZE;
-            mWorkspace.updateEdgeHandle("showAllApps");
+            mWorkspace.updateEdgeHandle("showAllApps", 0L);
             mUserPresent = false;
             updateRunning();
             closeFolder();

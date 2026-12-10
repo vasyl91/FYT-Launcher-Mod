@@ -96,29 +96,24 @@ final class PersistentBarWindow {
     /**
      * The vertical bar window's alpha while the app drawer comes in. The window lies above the launcher's window, so
      * the drawer cannot slide over it, and it was parked only when the whole transition ended: the bar stood over a
-     * drawer that looked complete for 100 to 150 ms (the owner on the A55, 2026-12-03: "the vertical bar still
-     * disappears a moment after the drawer opens"). It fades out as the drawer fades in, one frame for the other, and
-     * is gone the moment the drawer is wholly seen; the window still counts as shown, so the first page's own bar stays
-     * hidden under it (D-109) until the park at the end.
-     *
-     * @param drawerShown how much of the drawer is seen: the step of its fade, 0 to 1
+     * drawer that looked complete for 100 to 150 ms (the owner on the A55, 2026-12-03). Until round 36 it faded out as
+     * the drawer faded in (D-109); since then the whole home screen goes at once, in the drawer's first frame, with no
+     * zoom and no fade (the owner, 2026-12-09: the home screen's way out "looks bad"), so the window has no alpha from
+     * the start of the drawer's transition and takes no touch (D-132). It still counts as shown, so the first page's
+     * own bar stays hidden under it until the park at the end.
      */
-    static float drawerFade(float drawerShown) {
-        if (Float.isNaN(drawerShown)) {
-            return 1f;
-        }
-        return Math.max(0f, Math.min(1f, 1f - drawerShown));
-    }
+    static final float ALPHA_DRAWER_COMING = 0f;
 
     /**
-     * Whether parking the vertical bar's window waits for the page to draw its own bar first (PageBarSwap), so that no
-     * frame shows neither. Only when the page can be seen: with the launcher not in front nothing is seen until it
-     * comes back, and under the app drawer the page draws nothing at all, so the window waited for the next frame of
+     * Whether parking a bar's window waits for the page to draw its own bar first (PageBarSwap), so that no frame
+     * shows neither. Only when the page can be seen: with the launcher not in front nothing is seen until it comes
+     * back, and under the app drawer the page draws nothing at all, so the window waited for the next frame of
      * anything else (the owner on the A55, 2026-12-02: the bar went 1-2 s after the drawer was in). Then it goes at
-     * once.
+     * once. The same while the drawer comes in (round 36): the home screen is gone from the drawer's first frame
+     * (D-132), so the horizontal bar's window goes with it and does not stand over the drawer for a frame.
      *
      * @param launcherInFront the launcher's window is the one seen
-     * @param drawerIn the app drawer is wholly in
+     * @param drawerIn the app drawer is in, or on its way in
      */
     static boolean parkWaitsForPage(boolean launcherInFront, boolean drawerIn) {
         return launcherInFront && !drawerIn;

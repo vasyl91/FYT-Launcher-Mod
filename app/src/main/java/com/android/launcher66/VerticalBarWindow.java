@@ -514,7 +514,8 @@ final class VerticalBarWindow {
     }
 
     /**
-     * The window fades with the app drawer coming in (PersistentBarWindow.drawerFade): still shown, so that the first
+     * The window fades with the app drawer (PersistentBarWindow.ALPHA_DRAWER_COMING, Workspace's drawer close): still
+     * shown, so that the first
      * page's own bar stays hidden under it, but takes no touch from the first step on. Only while it is shown; a park
      * or a removal ends it.
      *

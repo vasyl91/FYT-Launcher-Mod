@@ -3099,7 +3099,8 @@ public class Workspace extends SmoothPagedView
         updateEdgeHandle(reason, EDGE_HANDLE_FADE_MS);
     }
 
-    private void updateEdgeHandle(String reason, long durationMs) {
+    /** @param durationMs how long the handle fades in or out, 0 for at once (the drawer coming in, D-132) */
+    void updateEdgeHandle(String reason, long durationMs) {
         updateEdgeHandle(reason, durationMs, 0);
     }
 
@@ -4041,8 +4042,11 @@ public class Workspace extends SmoothPagedView
                 // The widgets of the bar are the page's own bar's again (the same as after a wake)
                 refreshWidgetBarAfterWake("persistent bar parked");
             };
-            // The launcher not in front: nothing is seen until it comes back, so at once (PageBarSwap)
-            if (!bar.isAttachedToWindow() || !mEdgeHandleHostVisible || !inNextFrame(workspaceView, false, end)) {
+            // The launcher not in front, or the drawer coming in (the home screen is gone at once, D-132): nothing of
+            // the page is seen, so at once (PageBarSwap, PersistentBarWindow.parkWaitsForPage)
+            if (!bar.isAttachedToWindow()
+                    || !PersistentBarWindow.parkWaitsForPage(mEdgeHandleHostVisible, mState == State.SMALL)
+                    || !inNextFrame(workspaceView, false, end)) {
                 bar.setAlpha(0f);
                 BarWindows.applyRootVisibility(bar);
                 mainHandler.post(end);
@@ -6782,6 +6786,12 @@ public class Workspace extends SmoothPagedView
     @Override
     public void onLauncherTransitionPrepare(Launcher l, boolean animated, boolean toWorkspace) {
         onTransitionPrepare();
+        // The home screen goes at once when the drawer comes in (D-132): the vertical bar's window with it, in the
+        // same frame, and it takes no touch; it is parked at the end of the transition as before
+        if (!toWorkspace && mVerticalWindow != null && drawerComing()
+                && mVerticalWindow.fadeForDrawer(PersistentBarWindow.ALPHA_DRAWER_COMING)) {
+            mVerticalFadeStart = SystemClock.uptimeMillis();
+        }
     }
 
     @Override
@@ -6791,12 +6801,6 @@ public class Workspace extends SmoothPagedView
     @Override
     public void onLauncherTransitionStep(Launcher l, float t) {
         mTransitionProgress = t;
-        // The vertical bar's window fades out as the drawer fades in, so it is gone the moment the drawer is seen
-        // (PersistentBarWindow.drawerFade); it is parked at the end of the transition as before (D-109)
-        if (mVerticalWindow != null && drawerComing()
-                && mVerticalWindow.fadeForDrawer(PersistentBarWindow.drawerFade(t))) {
-            mVerticalFadeStart = SystemClock.uptimeMillis();
-        }
     }
 
     @Override
