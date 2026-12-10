@@ -76,14 +76,20 @@ final class FolderOverlayWindow {
             }
         }
         @Override public void onActivityStarted(Activity activity) {
-            if (activity == mLauncher && mState.attachOnStart()) attach();
+            if (activity != mLauncher) return;
+            mState.started();
+            if (mState.attachOnStart()) attach();
         }
         @Override public void onActivityDestroyed(Activity activity) {
             if (activity == mLauncher) hideNow();
         }
         @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
-        @Override public void onActivityResumed(Activity activity) { }
-        @Override public void onActivityPaused(Activity activity) { }
+        @Override public void onActivityResumed(Activity activity) {
+            if (activity == mLauncher && mState.attachOnResume()) attach();
+        }
+        @Override public void onActivityPaused(Activity activity) {
+            if (activity == mLauncher) mState.paused();
+        }
         @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) { }
     };
 
@@ -127,6 +133,29 @@ final class FolderOverlayWindow {
     boolean isShowing() {
         return mMirror != null;
     }
+
+    /**
+     * An app was started while the folder is open: the window goes off the screen at once, so that the folder does
+     * not hang over the app's opening until the launcher's stop. It comes back with the launcher (FolderOverlayState).
+     */
+    void yieldToApp() {
+        if (mMirror == null || !mState.yieldToApp()) {
+            return;
+        }
+        detach();
+        DragLayer dragLayer = mDragLayer;
+        if (dragLayer != null) {
+            dragLayer.postDelayed(() -> {
+                if (mState.attachAfterYield()) {
+                    Log.d(TAG, "the launcher was not paused after the app's start, the folder's window is back");
+                    attach();
+                }
+            }, YIELD_CHECK_MS);
+        }
+    }
+
+    /** How long after an app's start the launcher must have been paused, or the window comes back. */
+    private static final long YIELD_CHECK_MS = 1000;
 
     /** The window goes for a while (a dialog of the launcher is shown over the folder); {@link #resume} brings it back. */
     void suspend() {

@@ -57,4 +57,50 @@ class FolderOverlayStateTest {
         state.hideNow();
         assertFalse(state.attachOnStart());
     }
+
+    @Test
+    void anAppStartedFromTheFolderTakesTheWindowAtOnceAndTheLauncherBringsItBack() {
+        FolderOverlayState state = new FolderOverlayState();
+        state.show();
+        assertTrue(state.yieldToApp());
+        state.paused();
+        assertFalse(state.attachAfterYield(), "the launcher was paused: the app is coming");
+        assertEquals(FolderOverlayState.OnStop.DETACH, state.onStopped());
+        state.started();
+        assertTrue(state.attachOnStart(), "back home, the folder still open");
+        assertFalse(state.attachOnResume(), "already back at the start");
+    }
+
+    @Test
+    void anAppThatShowedNothingBringsTheWindowBackAtTheResume() {
+        FolderOverlayState state = new FolderOverlayState();
+        state.show();
+        assertTrue(state.yieldToApp());
+        state.paused();
+        assertTrue(state.attachOnResume());
+        assertFalse(state.attachAfterYield(), "once");
+    }
+
+    @Test
+    void withoutAPauseTheWindowComesBackAfterAWhile() {
+        FolderOverlayState state = new FolderOverlayState();
+        state.show();
+        assertTrue(state.yieldToApp());
+        assertTrue(state.attachAfterYield());
+        assertFalse(state.attachAfterYield(), "once");
+    }
+
+    @Test
+    void aFolderClosedMeanwhileDoesNotComeBack() {
+        FolderOverlayState state = new FolderOverlayState();
+        assertFalse(state.yieldToApp(), "no folder open");
+        state.show();
+        assertTrue(state.yieldToApp());
+        state.hideNow();
+        assertFalse(state.attachAfterYield());
+        assertFalse(state.attachOnResume());
+        state.show();
+        state.hideLater();
+        assertFalse(state.yieldToApp(), "a window that is to go anyway");
+    }
 }

@@ -1366,6 +1366,16 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         }
     }
 
+    /**
+     * An app was started while this folder is open (from one of its icons, from an icon's menu): the overlay window
+     * goes at once, so that the folder does not hang over the app's opening (round 37).
+     */
+    void yieldOverlayToApp() {
+        if (mOverlayWindow != null) {
+            mOverlayWindow.yieldToApp();
+        }
+    }
+
     /** Whether the overlay window of the folder is there (over the other windows). */
     boolean isOverlayShown() {
         return mOverlayWindow != null && mOverlayWindow.isShowing();

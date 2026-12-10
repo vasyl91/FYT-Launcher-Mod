@@ -7222,6 +7222,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             } else {
                 startActivity(intent);
             }
+            // An open folder's window lies over every window: it goes now, not at the launcher's stop after the app's
+            // opening animation, over which it hung (round 37)
+            Folder openFolder = mWorkspace != null ? mWorkspace.getOpenFolder() : null;
+            if (openFolder != null) {
+                openFolder.yieldOverlayToApp();
+            }
             return true;
         } catch (SecurityException e) {
             Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
