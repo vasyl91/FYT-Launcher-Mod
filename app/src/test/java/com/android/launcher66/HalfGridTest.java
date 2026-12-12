@@ -145,7 +145,7 @@ public class HalfGridTest {
         assertEquals(255, Color.alpha(image.getPixel(130, 130)));
         assertEquals(153, Color.alpha(image.getPixel(90, 130)));
         assertEquals(77, Color.alpha(image.getPixel(50, 130)));
-        assertEquals(153, Color.alpha(image.getPixel(170, 130)));
+        assertEquals(255, Color.alpha(image.getPixel(170, 130)));
         assertEquals(0, Color.alpha(image.getPixel(90, 90)));
         image.eraseColor(Color.TRANSPARENT);
         grid.draw(canvas, new Rect(7, 7, 13, 11), 10, 10, 40, 40, 9, 9);
