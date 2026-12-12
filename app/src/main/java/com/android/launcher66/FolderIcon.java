@@ -617,6 +617,20 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         return sum;
     }
 
+    void getPreviewBounds(Rect bounds) {
+        mPreviewBackground.getHitRect(bounds);
+    }
+
+    void drawDragPreview(Canvas canvas) {
+        int visibility = mFolderName.getVisibility();
+        mFolderName.setVisibility(INVISIBLE);
+        try {
+            super.draw(canvas);
+        } finally {
+            mFolderName.setVisibility(visibility);
+        }
+    }
+
     @Override
     public void draw(Canvas canvas) {
         super.draw(canvas);

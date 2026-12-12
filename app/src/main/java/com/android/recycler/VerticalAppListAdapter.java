@@ -153,7 +153,11 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
             }
         });
 
-        appListHolder.itemView.setOnLongClickListener(null);
+        boolean occupied = !TextUtils.isEmpty(appListBean.packageName) && !TextUtils.isEmpty(appListBean.className);
+        appListHolder.itemView.setOnLongClickListener(occupied
+                ? view -> mLauncher.showBarItemMenu(appListHolder.mAppIcon, appListBean, null)
+                : null);
+        appListHolder.itemView.setLongClickable(occupied);
     }
 
     private void onClickIcon(AppListBean appListBean) {

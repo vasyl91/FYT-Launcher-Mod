@@ -51,6 +51,10 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     private int mGridOffsetX;
     private int mGridOffsetY;
 
+    int gridOffsetX() {
+        return mGridOffsetX;
+    }
+
     /**
      * The bars' strips at the left and at the top of the page. The container itself keeps the whole page,
      * because the launcher's own elements are placed in it by pixels; only the cells start further in.

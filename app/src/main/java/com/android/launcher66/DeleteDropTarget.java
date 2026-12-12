@@ -259,8 +259,12 @@ public class DeleteDropTarget extends ButtonDropTarget {
         int placeholderRes = useUninstallLabel ? mUninstallResId : mRemoveResId;
         setPlaceholderForResource(placeholderRes);
 
-        // Show overlay that actually draws the selector above other windows.
-        showOverlayDrawable(mCurrentDrawable);
+        // The overlay is a separate window, so it must follow the target's visibility explicitly.
+        if (isVisible) {
+            showOverlayDrawable(mCurrentDrawable);
+        } else {
+            removeOverlay();
+        }
 
         mActive = isVisible;
         resetHoverColor(); // overlay will reflect current transition state

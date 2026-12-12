@@ -694,6 +694,9 @@ public class DragController {
     }
 
     public void forceTouchMove() {
+        if (mDragObject != null && mDragObject.dragView != null) {
+            mDragObject.dragView.move(mLastTouch[0], mLastTouch[1]);
+        }
         int[] dummyCoordinates = mCoordinatesTemp;
         DropTarget dropTarget = findDropTarget(mLastTouch[0], mLastTouch[1], dummyCoordinates);
         mDragObject.x = dummyCoordinates[0];

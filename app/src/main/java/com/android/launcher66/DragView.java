@@ -23,6 +23,8 @@ public class DragView extends View {
     private Point mDragVisualizeOffset;
     private boolean mHasDrawn;
     private float mInitialScale;
+    private boolean snapped;
+    private int snapCenterX, snapCenterY;
     private float mOffsetX;
     private float mOffsetY;
     private Paint mPaint;
@@ -65,6 +67,8 @@ public class DragView extends View {
                 }
                 if (DragView.this.getParent() == null) {
                     animation.cancel();
+                } else if (snapped) {
+                    snapVisualCenter(snapCenterX, snapCenterY);
                 } else {
                     DragView.this.setTranslationX(DragView.this.getTranslationX() + deltaX);
                     DragView.this.setTranslationY(DragView.this.getTranslationY() + deltaY);
@@ -232,7 +236,18 @@ public class DragView extends View {
         requestLayout();
     }
 
+    /** Positions the visible region in drag-layer coordinates. Pointer coordinates stay with the
+     * controller so a snapped picture cannot feed its position back into the next hit test. */
+    void snapVisualCenter(int x, int y) {
+        snapped = true;
+        snapCenterX = x;
+        snapCenterY = y;
+        setTranslationX(x - getLeft() - getPivotX() - (mDragRegion.exactCenterX() - getPivotX()) * getScaleX());
+        setTranslationY(y - getTop() - getPivotY() - (mDragRegion.exactCenterY() - getPivotY()) * getScaleY());
+    }
+
     void move(int touchX, int touchY) {
+        snapped = false;
         setTranslationX((touchX - this.mRegistrationX) + ((int) this.mOffsetX));
         setTranslationY((touchY - this.mRegistrationY) + ((int) this.mOffsetY));
     }

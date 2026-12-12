@@ -48,7 +48,6 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
         OnBackPressedCallback callback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                SettingsScrollMemory.betweenScreens();
                 requireActivity().getSupportFragmentManager().beginTransaction()
                         .replace(android.R.id.content, new SettingsFragmentFirst()).commit();
             }

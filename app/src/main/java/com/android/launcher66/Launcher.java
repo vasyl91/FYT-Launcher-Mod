@@ -259,6 +259,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private static final int REQUEST_PICK_WALLPAPER = 10;
     private static final String RUNTIME_STATE = "launcher.state";
     private static final String RUNTIME_STATE_CURRENT_SCREEN = "launcher.current_screen";
+    private static final String RUNTIME_STATE_PENDING_HALF_CELL = "launcher.add_half_cell";
     private static final String RUNTIME_STATE_PENDING_ADD_CELL_X = "launcher.add_cell_x";
     private static final String RUNTIME_STATE_PENDING_ADD_CELL_Y = "launcher.add_cell_y";
     private static final String RUNTIME_STATE_PENDING_ADD_CONTAINER = "launcher.add_container";
@@ -1704,6 +1705,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         long container;
         Intent intent;
         int requestCode;
+        int halfCell;
         long screenId;
 
         private PendingAddArguments() {
@@ -4137,7 +4139,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 break;
             case REQUEST_CREATE_SHORTCUT:
                 completeAddShortcut(args.intent, args.container, args.screenId, args.cellX,
-                        args.cellY);
+                        args.cellY, args.halfCell);
                 result = true;
                 break;
             case REQUEST_CREATE_APPWIDGET:
@@ -4241,6 +4243,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             args.screenId = mPendingAddInfo.screenId;
             args.cellX = mPendingAddInfo.cellX;
             args.cellY = mPendingAddInfo.cellY;
+            args.halfCell = mPendingAddInfo.halfCell;
             if (isWorkspaceLocked()) {
                 sPendingAddList.add(args);
             } else {
@@ -4477,6 +4480,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 mPendingAddInfo.screenId = pendingAddScreen;
                 mPendingAddInfo.cellX = savedState.getInt(RUNTIME_STATE_PENDING_ADD_CELL_X);
                 mPendingAddInfo.cellY = savedState.getInt(RUNTIME_STATE_PENDING_ADD_CELL_Y);
+                mPendingAddInfo.halfCell = savedState.getInt(RUNTIME_STATE_PENDING_HALF_CELL);
                 mPendingAddInfo.spanX = savedState.getInt(RUNTIME_STATE_PENDING_ADD_SPAN_X);
                 mPendingAddInfo.spanY = savedState.getInt(RUNTIME_STATE_PENDING_ADD_SPAN_Y);
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -5684,7 +5688,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     private void completeAddShortcut(Intent data, long container, long screenId, int cellX,
-            int cellY) {
+            int cellY, int halfCell) {
         int[] cellXY = mTmpAddItemCellCoordinates;
         int[] touchXY = mPendingAddInfo.dropPos;
         CellLayout layout = getCellLayout(container, screenId);
@@ -5698,7 +5702,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final View view = createShortcut(info);
 
         // First we check if we already know the exact location where we want to add this item.
-        if (cellX >= 0 && cellY >= 0) {
+        if (cellX >= 0 && cellY >= 0 && (halfCell == 0
+                || layout.slotVacant(HalfGrid.bounds(cellX, cellY, 1, 1, halfCell), null))) {
+            info.halfCell = halfCell;
             cellXY[0] = cellX;
             cellXY[1] = cellY;
             foundCellSpan = true;
@@ -5717,7 +5723,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         } else if (touchXY != null) {
             // when dragging and dropping, just find the closest free spot
             int[] result = layout.findNearestVacantArea(touchXY[0], touchXY[1], 1, 1, cellXY);
-            foundCellSpan = (result != null);
+            foundCellSpan = result != null && result[0] >= 0 && result[1] >= 0;
         } else {
             foundCellSpan = layout.findCellForSpan(cellXY, 1, 1);
         }
@@ -5865,17 +5871,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         int[] touchXY = mPendingAddInfo.dropPos;
         int[] finalSpan = new int[2];
         boolean foundCellSpan = false;
+        boolean keepSlot = PageFit.inGrid(mPendingAddInfo.cellX, mPendingAddInfo.cellY, mPendingAddInfo.spanX,
+                mPendingAddInfo.spanY, layout.getCountX(), layout.getCountY())
+                && (mPendingAddInfo.halfCell == 0 || layout.slotVacant(HalfGrid.bounds(mPendingAddInfo.cellX,
+                mPendingAddInfo.cellY, mPendingAddInfo.spanX, mPendingAddInfo.spanY, mPendingAddInfo.halfCell), null));
         if (mPendingAddInfo.cellX >= 0 && mPendingAddInfo.cellY >= 0
-                && !PageFit.inGrid(mPendingAddInfo.cellX, mPendingAddInfo.cellY, mPendingAddInfo.spanX,
-                        mPendingAddInfo.spanY, layout.getCountX(), layout.getCountY())) {
+                && !keepSlot) {
             // Kept since the drop (or a rotation): in this grid the widget would reach past the page (PageFit)
             Log.w(TAG, "completeAddAppWidget: " + mPendingAddInfo.spanX + "x" + mPendingAddInfo.spanY + " at "
                     + mPendingAddInfo.cellX + "," + mPendingAddInfo.cellY + " does not lie in the grid "
                     + layout.getCountX() + "x" + layout.getCountY() + ", a place is searched for");
         }
-        if (mPendingAddInfo.cellX >= 0 && mPendingAddInfo.cellY >= 0
-                && PageFit.inGrid(mPendingAddInfo.cellX, mPendingAddInfo.cellY, mPendingAddInfo.spanX,
-                        mPendingAddInfo.spanY, layout.getCountX(), layout.getCountY())) {
+        if (keepSlot) {
             cellXY[0] = mPendingAddInfo.cellX;
             cellXY[1] = mPendingAddInfo.cellY;
             spanXY[0] = mPendingAddInfo.spanX;
@@ -5908,6 +5915,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // Build Launcher-specific widget info and save to database
         LauncherAppWidgetInfo launcherInfo = new LauncherAppWidgetInfo(appWidgetId,
                 appWidgetInfo.provider);
+        launcherInfo.halfCell = keepSlot ? mPendingAddInfo.halfCell : 0;
         launcherInfo.spanX = spanXY[0];
         launcherInfo.spanY = spanXY[1];
         launcherInfo.minSpanX = mPendingAddInfo.minSpanX;
@@ -6310,6 +6318,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             outState.putLong(RUNTIME_STATE_PENDING_ADD_SCREEN, mPendingAddInfo.screenId);
             outState.putInt(RUNTIME_STATE_PENDING_ADD_CELL_X, mPendingAddInfo.cellX);
             outState.putInt(RUNTIME_STATE_PENDING_ADD_CELL_Y, mPendingAddInfo.cellY);
+            outState.putInt(RUNTIME_STATE_PENDING_HALF_CELL, mPendingAddInfo.halfCell);
             outState.putInt(RUNTIME_STATE_PENDING_ADD_SPAN_X, mPendingAddInfo.spanX);
             outState.putInt(RUNTIME_STATE_PENDING_ADD_SPAN_Y, mPendingAddInfo.spanY);
             outState.putParcelable(RUNTIME_STATE_PENDING_ADD_WIDGET_INFO, mPendingAddWidgetInfo);
@@ -6428,6 +6437,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     public void resetAddInfo() {
         mPendingAddInfo.container = -1L;
+        mPendingAddInfo.halfCell = 0;
         mPendingAddInfo.screenId = -1L;
         ItemInfo itemInfo = mPendingAddInfo;
         mPendingAddInfo.cellY = -1;
@@ -6511,8 +6521,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mWorkspace.moveToCustomContentScreen(animate);
     }
 
-    void processShortcutFromDrop(ComponentName componentName, long container, long screenId, int[] cell, int[] loc) {
+    void processShortcutFromDrop(ComponentName componentName, long container, long screenId, int[] cell, int[] loc, int halfCell) {
         resetAddInfo();
+        mPendingAddInfo.halfCell = halfCell;
         mPendingAddInfo.container = container;
         mPendingAddInfo.screenId = screenId;
         mPendingAddInfo.dropPos = loc;
@@ -6528,6 +6539,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     void addAppWidgetFromDrop(PendingAddWidgetInfo info, long container, long screenId, int[] cell, int[] span, int[] loc) {
         Log.i("WIDGET", "addAppWidgetFromDrop");
         resetAddInfo();
+        mPendingAddInfo.halfCell = info.halfCell;
         mPendingAddInfo.container = info.container = container;
         mPendingAddInfo.screenId = info.screenId = screenId;
         mPendingAddInfo.dropPos = loc;
@@ -6599,8 +6611,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     FolderIcon addFolder(CellLayout layout, long container, final long screenId, int cellX,
-            int cellY) {
+            int cellY, int halfCell) {
         final FolderInfo folderInfo = new FolderInfo();
+        folderInfo.halfCell = halfCell;
         folderInfo.title = getText(R.string.folder_name);
 
         // Update the model
@@ -8553,7 +8566,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mPipStarter.cancelPendingInit();
             mPipStarter.cancelPipWatchdog();
             Log.d("showAllApps", String.valueOf(contentType) + ": removePip");
-            WindowUtil.removePip(0);
+            WindowUtil.removePipForDrawer();
             helpers.setForegroundAppOpened(false);
             if (contentType == AppsCustomizePagedView.ContentType.Applications) {
                 helpers.setInAllApps(true);
@@ -10260,6 +10273,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     public void disableRecycler() {
         mAppBars.disableRecycler();
+    }
+
+    public boolean showBarItemMenu(View icon, AppListBean app, Runnable chooseApp) {
+        if (mItemMenu == null) {
+            mItemMenu = new ItemMenu(this);
+        }
+        Runnable remove = chooseApp == null
+                ? () -> mAppBars.updateLeftCycle(app, true)
+                : () -> mAppBars.clearHorizontalSlot(app.rowId);
+        return mItemMenu.showForBar(icon, app, remove, chooseApp);
     }
 
     public void refreshLeftCycle(AppListBean bean) {

@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.android.launcher66.settings.Keys;
+import com.android.recycler.AppListBean;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -80,6 +81,8 @@ final class ItemMenu {
      * cell and no grid. It does not close the folder, and the folder does not close with a touch that closes the menu.
      */
     private boolean mFromFolder;
+    private Runnable mRemoveFromBar;
+    private Runnable mChooseApp;
     private ItemInfo mItem;
     private ItemMenuRows.Kind mKind;
     private String mPackage;
@@ -239,14 +242,25 @@ final class ItemMenu {
 
     private boolean open(View cell, CellLayout.CellInfo cellInfo, boolean fromDrawer, boolean fromFolder,
             boolean fingerDown) {
+        return open(cell, cellInfo, fromDrawer, fromFolder, fingerDown, null, null, null);
+    }
+
+    boolean showForBar(View icon, AppListBean app, Runnable remove, Runnable chooseApp) {
+        return open(icon, null, false, false, false, app, remove, chooseApp);
+    }
+
+    private boolean open(View cell, CellLayout.CellInfo cellInfo, boolean fromDrawer, boolean fromFolder,
+            boolean fingerDown, AppListBean barApp, Runnable remove, Runnable chooseApp) {
         close();
-        Object tag = cell != null ? cell.getTag() : null;
-        ItemMenuRows.Kind kind = kindOf(tag);
-        if (kind == null || !(tag instanceof ItemInfo) || !cell.isAttachedToWindow() || mLauncher.isFinishing()) {
+        Object tag = cell != null && barApp == null ? cell.getTag() : null;
+        ItemMenuRows.Kind kind = barApp == null ? kindOf(tag) : ItemMenuRows.Kind.ICON;
+        if (kind == null || cell == null || !cell.isAttachedToWindow() || mLauncher.isFinishing()) {
             return false;
         }
         Context context = mLauncher;
-        String pkg = packageOf(tag);
+        String pkg = barApp == null ? packageOf(tag) : barApp.packageName;
+        mRemoveFromBar = remove;
+        mChooseApp = chooseApp;
         mCellInfo = cellInfo;
         mAnchor = cell;
         mFromDrawer = fromDrawer;
@@ -254,7 +268,7 @@ final class ItemMenu {
         mItem = (ItemInfo) tag;
         mKind = kind;
         mPackage = pkg;
-        mPackages = packagesOf(tag);
+        mPackages = barApp == null ? packagesOf(tag) : Collections.singletonList(pkg);
         // Widgets only for an app the widget picker has; asked only for an app of its own, as the row needs one
         mOffersWidgets = kind != ItemMenuRows.Kind.FOLDER && ItemMenuRows.ownApp(pkg, context.getPackageName())
                 && Boolean.TRUE.equals(mLauncher.offersWidgets(pkg));
@@ -464,7 +478,7 @@ final class ItemMenu {
         // The arrow of a menu below ends at the icon's own bottom edge, not under its label; a widget has no label
         int anchorBottom = cell instanceof AppWidgetHostView ? item.bottom : iconBottom(cell, at[1]);
         ItemMenuPlacement placement = ItemMenuPlacement.place(item, anchorBottom,
-                mFromDrawer || mFromFolder ? new int[0] : gridLines(cell), safe, width, bodyHeight, firstRow, arrowLength,
+                mCellInfo == null ? new int[0] : gridLines(cell), safe, width, bodyHeight, firstRow, arrowLength,
                 arrowBase, radius);
         mPanel.setShape(placement.side, new Rect(placement.bodyX, placement.bodyY,
                 placement.bodyX + placement.bodyWidth, placement.bodyY + placement.bodyHeight), placement.arrowAt,
@@ -480,7 +494,14 @@ final class ItemMenu {
      * is "Uninstall" (its label is delete_target_uninstall_label there, see {@link #onAction}).
      */
     private List<ItemMenuRows.Action> actionsFor() {
-        return new ArrayList<>(ItemMenuRows.actions(mKind, mPackage, mLauncher.getPackageName(), mOffersWidgets));
+        List<ItemMenuRows.Action> actions = ItemMenuRows.actions(mKind, mPackage, mLauncher.getPackageName(), mOffersWidgets);
+        if (mFromDrawer && !CreatorPrefs.of(HomePrefs.of(mLauncher)).creatorOn()) {
+            actions.remove(ItemMenuRows.Action.HIDE);
+        }
+        if (mChooseApp != null) {
+            actions.add(1, ItemMenuRows.Action.CHOOSE_APP);
+        }
+        return actions;
     }
 
     /**
@@ -730,6 +751,8 @@ final class ItemMenu {
         mFromDrawer = false;
         mFromFolder = false;
         mNotTouchable = false;
+        mRemoveFromBar = null;
+        mChooseApp = null;
         mItem = null;
         mKind = null;
         mPackage = null;
@@ -751,10 +774,12 @@ final class ItemMenu {
         View cell = mAnchor;
         ItemInfo item = mItem;
         String pkg = mPackage;
+        Runnable removeFromBar = mRemoveFromBar;
+        Runnable chooseApp = mChooseApp;
         boolean fromDrawer = mFromDrawer;
         Folder folder = mFromFolder && cell != null ? Folder.containing(cell) : null;
         close();
-        if (cell == null || item == null) {
+        if (cell == null || (item == null && removeFromBar == null)) {
             closeFolderAfterTap(folder);
             return;
         }
@@ -766,8 +791,13 @@ final class ItemMenu {
         }
         Log.i(TAG, "Action " + action);
         switch (action) {
+            case CHOOSE_APP:
+                chooseApp.run();
+                break;
             case REMOVE:
-                if (fromDrawer) {
+                if (removeFromBar != null) {
+                    removeFromBar.run();
+                } else if (fromDrawer) {
                     // The drawer's icon is not on a screen: its item is "Uninstall"
                     if (item instanceof AppInfo) {
                         AppInfo appInfo = (AppInfo) item;
@@ -781,6 +811,15 @@ final class ItemMenu {
                 if (pkg != null) {
                     AppInfo appInfo = (AppInfo) item;
                     mLauncher.startApplicationUninstallActivity(appInfo.componentName, appInfo.flags);
+                }
+                break;
+            case HIDE:
+                SharedPreferences prefs = HomePrefs.of(mLauncher);
+                if (fromDrawer && pkg != null && CreatorPrefs.of(prefs).creatorOn()) {
+                    DrawerTabs tabs = DrawerTabsStore.load(prefs, null);
+                    if (tabs.hidden().add(pkg)) {
+                        DrawerTabsStore.save(prefs, tabs);
+                    }
                 }
                 break;
             case WIDGETS:

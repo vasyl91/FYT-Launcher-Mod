@@ -54,7 +54,8 @@ public final class CustomLayoutDb {
                 if (item.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) continue;
                 int page = WorkspaceOccupancy.pageForScreenId(item.screenId,
                         Workspace.CUSTOM_CONTENT_SCREEN_ID1, customPageCount, rankedIds);
-                occupancy.add(page, item.cellX, item.cellY, item.spanX, item.spanY);
+                occupancy.add(page, item.cellX, item.cellY, item.spanX + HalfGrid.x(item.halfCell),
+                        item.spanY + HalfGrid.y(item.halfCell));
             }
             return occupancy;
         } catch (RuntimeException e) {

@@ -64,6 +64,8 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     static final String TAG = "CellLayout";
 
     private Launcher mLauncher;
+    private final HalfGrid mHalfGrid;
+    private Rect mPreviewSlot;
     private int mCellWidth;
     private int mCellHeight;
     private int mFixedCellWidth;
@@ -127,6 +129,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             new InterruptibleInOutAnimator[mDragOutlines.length];
 
     // Used as an index into the above 3 arrays; indicates which is the most current value.
+    private final Rect[] mDebugDropFields = BuildConfig.DEBUG ? new Rect[mDragOutlines.length] : null;
     private int mDragOutlineCurrent = 0;
     private final Paint mDragOutlinePaint = new Paint();
 
@@ -249,6 +252,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.CellLayout, defStyle, 0);
 
+        mHalfGrid = new HalfGrid(getResources().getDisplayMetrics().density);
         mCellWidth = mCellHeight = -1;
         mFixedCellHeight = mFixedCellHeight = -1;
         mWidthGap = mOriginalWidthGap = 0;
@@ -287,6 +291,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         mDragCell[0] = mDragCell[1] = -1;
         for (int i = 0; i < mDragOutlines.length; i++) {
             mDragOutlines[i] = new Rect(-1, -1, -1, -1);
+            if (BuildConfig.DEBUG) mDebugDropFields[i] = new Rect();
         }
 
         // When dragging things around the home screens, we show a green outline of
@@ -504,7 +509,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
 
     /** The x of the first cell in this view: after the padding and a bar at the left. */
     private int gridLeft() {
-        return getPaddingLeft() + mGridInsetLeft;
+        return getPaddingLeft() + mShortcutsAndWidgets.gridOffsetX();
     }
 
     /** The y of the first cell in this view: after the padding and a bar at the top. */
@@ -611,6 +616,11 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 Utilities.scaleRectAboutCenter(mTempRect, getChildrenScale());
                 final Bitmap b = (Bitmap) mDragOutlineAnims[i].getTag();
                 paint.setAlpha((int)(alpha + .5f));
+                if (BuildConfig.DEBUG) {
+                    paint.setColor(Color.RED);
+                    paint.setAlpha((int) (alpha + .5f));
+                    canvas.drawRect(mDebugDropFields[i], paint);
+                }
                 canvas.drawBitmap(b, null, mTempRect, paint);
             }
         }
@@ -662,8 +672,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             View child = getChildAt(fra.mCellX, fra.mCellY);
 
             if (child != null) {
-                int centerX = mTempLocation[0] + mCellWidth / 2;
-                int centerY = mTempLocation[1] + previewOffset / 2 +
+                int half = ((LayoutParams) child.getLayoutParams()).halfCell;
+                int centerX = mTempLocation[0] + mCellWidth / 2 + HalfGrid.offset(HalfGrid.x(half), mCellWidth + mWidthGap);
+                int centerY = mTempLocation[1] + HalfGrid.offset(HalfGrid.y(half), mCellHeight + mHeightGap) + previewOffset / 2 +
                         child.getPaddingTop() + grid.folderBackgroundOffset;
 
                 // Draw outer ring, if it exists
@@ -698,8 +709,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             cellToPoint(mFolderLeaveBehindCell[0], mFolderLeaveBehindCell[1], mTempLocation);
             View child = getChildAt(mFolderLeaveBehindCell[0], mFolderLeaveBehindCell[1]);
             if (child != null) {
-                int centerX = mTempLocation[0] + mCellWidth / 2;
-                int centerY = mTempLocation[1] + previewOffset / 2 +
+                int half = ((LayoutParams) child.getLayoutParams()).halfCell;
+                int centerX = mTempLocation[0] + mCellWidth / 2 + HalfGrid.offset(HalfGrid.x(half), mCellWidth + mWidthGap);
+                int centerY = mTempLocation[1] + HalfGrid.offset(HalfGrid.y(half), mCellHeight + mHeightGap) + previewOffset / 2 +
                         child.getPaddingTop() + grid.folderBackgroundOffset;
 
                 canvas.save();
@@ -714,6 +726,10 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     @Override
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
+        if (mPreviewSlot != null) {
+            mHalfGrid.draw(canvas, mPreviewSlot, gridLeft(), gridTop(), mCellWidth + mWidthGap,
+                    mCellHeight + mHeightGap, mCountX, mCountY);
+        }
         if (mForegroundAlpha > 0) {
             mOverScrollForegroundDrawable.setBounds(mForegroundRect);
             mOverScrollForegroundDrawable.draw(canvas);
@@ -1075,6 +1091,30 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         final int top = vStartPadding + cellY * (mCellHeight + mHeightGap);
         result.set(left, top, left + (spanX * mCellWidth + (spanX - 1) * mWidthGap),
                 top + (spanY * mCellHeight + (spanY - 1) * mHeightGap));
+    }
+
+    /** Folder actions address the icon by its stored cell, even when its centre lies on
+     * the boundary between two or four original cells. */
+    float folderTargetDistance(float x, float y, int[] cell) {
+        for (int i = 0; i < mShortcutsAndWidgets.getChildCount(); i++) {
+            View child = mShortcutsAndWidgets.getChildAt(i);
+            LayoutParams lp = (LayoutParams) child.getLayoutParams();
+            if (lp.halfCell == 0 || !(child.getTag() instanceof ShortcutInfo
+                    || child.getTag() instanceof FolderInfo)) continue;
+            Rect area = new Rect();
+            regionToRect(lp.cellX, lp.cellY, 1, 1, area);
+            offsetForHalfCell(area, lp.halfCell);
+            if (area.contains((int) x, (int) y)) {
+                cell[0] = lp.cellX;
+                cell[1] = lp.cellY;
+                return (float) Math.hypot(x - area.exactCenterX(), y - area.exactCenterY());
+            }
+        }
+        View child = getChildAt(cell[0], cell[1]);
+        if (child != null && ((LayoutParams) child.getLayoutParams()).halfCell != 0) {
+            return Float.MAX_VALUE;
+        }
+        return getDistanceFromCell(x, y, cell);
     }
 
     public float getDistanceFromCell(float x, float y, int[] cell) {
@@ -1602,18 +1642,62 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         result[1] = Math.max(0, result[1]); // Snap to top
     }
 
+    /** Returns the nearest half-cell anchor when its whole footprint is free. Occupied targets
+     * continue through folder creation and the existing reorder/resize solver. */
+    Rect snappedSlot(float x, float y, int spanX, int spanY, View ignore) {
+        int left = HalfGrid.nearest(x, gridLeft(), mCellWidth + mWidthGap, mWidthGap, spanX, mCountX);
+        int top = HalfGrid.nearest(y, gridTop(), mCellHeight + mHeightGap, mHeightGap, spanY, mCountY);
+        if (left < 0 || top < 0) return null;
+        Rect slot = new Rect(left, top, left + 2 * spanX, top + 2 * spanY);
+        return slotVacant(slot, ignore) ? slot : null;
+    }
+
+    boolean slotVacant(Rect slot, View ignore) {
+        if (slot.left < 0 || slot.top < 0 || slot.right > 2 * mCountX || slot.bottom > 2 * mCountY
+                || slot.isEmpty()) return false;
+        if (shouldExcludeFirstBottomCell() && Rect.intersects(slot,
+                HalfGrid.bounds(cornerCellX(), cornerCellY(), 1, 1, 0))) return false;
+        for (int i = 0; i < mShortcutsAndWidgets.getChildCount(); i++) {
+            View child = mShortcutsAndWidgets.getChildAt(i);
+            if (child == ignore || !takesCells(child)) continue;
+            LayoutParams lp = (LayoutParams) child.getLayoutParams();
+            int childX = 2 * lp.cellX + HalfGrid.x(lp.halfCell);
+            int childY = 2 * lp.cellY + HalfGrid.y(lp.halfCell);
+            if (slot.intersects(childX, childY, childX + 2 * lp.cellHSpan,
+                    childY + 2 * lp.cellVSpan)) return false;
+        }
+        return true;
+    }
+
     void visualizeDropLocation(View v, Bitmap dragOutline, int originX, int originY, int cellX,
             int cellY, int spanX, int spanY, boolean resize, Point dragOffset, Rect dragRegion) {
+        visualizeDropLocation(v, dragOutline, originX, originY, cellX, cellY, spanX, spanY,
+                resize, dragOffset, dragRegion, 0);
+    }
+
+    void visualizeDropLocation(View v, Bitmap dragOutline, int originX, int originY, int cellX,
+            int cellY, int spanX, int spanY, boolean resize, Point dragOffset, Rect dragRegion, int halfCell) {
         final int oldDragCellX = mDragCell[0];
         final int oldDragCellY = mDragCell[1];
 
         // No outline, nothing to show: a widget dragged where widgets may overlap has none (LoadPlacement), and every
         // way on below measures the outline
+        if (cellX < 0 || cellY < 0 || spanX <= 0 || spanY <= 0) {
+            clearDragOutlines();
+            return;
+        }
+        Rect slot = HalfGrid.bounds(cellX, cellY, spanX, spanY, halfCell);
+        boolean changed = !slot.equals(mPreviewSlot);
+        if (getParent() instanceof Workspace && changed) {
+            mPreviewSlot = slot;
+            invalidate();
+        }
         if (dragOutline == null) {
             return;
         }
 
-        if (cellX != oldDragCellX || cellY != oldDragCellY) {
+        if (cellX != oldDragCellX || cellY != oldDragCellY
+                || (mPreviewSlot != null && changed)) {
             mDragCell[0] = cellX;
             mDragCell[1] = cellY;
             // Find the top left corner of the rect the object will occupy
@@ -1668,12 +1752,41 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 cellToRect(cellX, cellY, spanX, spanY, r);
             }
 
+            if (BuildConfig.DEBUG) {
+                Rect field = mDebugDropFields[mDragOutlineCurrent];
+                cellToRect(cellX, cellY, spanX, spanY, field);
+                offsetForHalfCell(field, halfCell);
+            }
+            offsetForHalfCell(r, halfCell);
             mDragOutlineAnims[mDragOutlineCurrent].setTag(dragOutline);
             mDragOutlineAnims[mDragOutlineCurrent].animateIn();
         }
     }
 
+    void getCurrentOutlineCenter(int[] center) {
+        Rect outline = mDragOutlines[mDragOutlineCurrent];
+        center[0] = outline.centerX();
+        center[1] = outline.centerY();
+    }
+
+    void offsetForHalfCell(Rect rect, int halfCell) {
+        rect.offset(HalfGrid.offset(HalfGrid.x(halfCell), mCellWidth + mWidthGap),
+                HalfGrid.offset(HalfGrid.y(halfCell), mCellHeight + mHeightGap));
+    }
+
+    Rect previewSlot() {
+        return mPreviewSlot;
+    }
+
+    private void clearPreviewSlot() {
+        if (mPreviewSlot != null) {
+            mPreviewSlot = null;
+            invalidate();
+        }
+    }
+
     public void clearDragOutlines() {
+        clearPreviewSlot();
         final int oldIndex = mDragOutlineCurrent;
         mDragOutlineAnims[oldIndex].animateOut();
         mDragCell[0] = mDragCell[1] = -1;
@@ -1687,6 +1800,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
      * @return whether an outline was still seen
      */
     boolean dropDragOutlinesNow() {
+        clearPreviewSlot();
         boolean seen = false;
         for (int i = 0; i < mDragOutlineAnims.length; i++) {
             seen |= mDragOutlineAlphas[i] > 0f;
@@ -2768,7 +2882,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             if (c != null) {
                 animateChildToPosition(child, c.x, c.y, REORDER_ANIMATION_DURATION, 0,
                         DESTRUCTIVE_REORDER, false);
-                markCellsForView(c.x, c.y, c.spanX, c.spanY, occupied, true);
+                LayoutParams lp = (LayoutParams) child.getLayoutParams();
+                markCellsForView(c.x, c.y, c.spanX + HalfGrid.x(lp.halfCell),
+                        c.spanY + HalfGrid.y(lp.halfCell), occupied, true);
             }
         }
         if (commitDragView) {
@@ -3104,7 +3220,8 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             View child = mShortcutsAndWidgets.getChildAt(i);
             if (child == dragView || !takesCells(child)) continue;
             LayoutParams lp = (LayoutParams) child.getLayoutParams();
-            r1.set(lp.cellX, lp.cellY, lp.cellX + lp.cellHSpan, lp.cellY + lp.cellVSpan);
+            r1.set(lp.cellX, lp.cellY, lp.cellX + lp.cellHSpan + HalfGrid.x(lp.halfCell),
+                    lp.cellY + lp.cellVSpan + HalfGrid.y(lp.halfCell));
             if (Rect.intersects(r0, r1)) {
                 mIntersectingViews.add(child);
                 if (boundingRect != null) {
@@ -3148,8 +3265,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         ItemConfiguration swapSolution = simpleSwap(pixelXY[0], pixelXY[1], spanX, spanY,
                  spanX,  spanY, direction, dragView,  true,  new ItemConfiguration());
 
+        checkHalfCellClearance(swapSolution, dragView, ((LayoutParams) dragView.getLayoutParams()).halfCell);
         setUseTempCoords(true);
-        if (swapSolution != null && swapSolution.isSolution) {
+        if (swapSolution.isSolution) {
             // If we're just testing for a possible location (MODE_ACCEPT_DROP), we don't bother
             // committing anything or animating anything as we just want to determine if a solution
             // exists
@@ -3209,6 +3327,8 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 swapSolution.dragViewSpanX, swapSolution.dragViewSpanY)) {
             swapSolution.isSolution = false;
         }
+        checkHalfCellClearance(swapSolution, dragView, 0);
+        checkHalfCellClearance(noShuffleSolution, dragView, 0);
         ItemConfiguration finalSolution = null;
         if (swapSolution.isSolution && swapSolution.area() >= noShuffleSolution.area()) {
             finalSolution = swapSolution;
@@ -3268,6 +3388,36 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     }
     boolean isItemPlacementDirty() {
         return mItemPlacementDirty;
+    }
+
+    /** The reorder solver works in whole cells. Verify its proposed moves against the
+     * exact bounds of shifted items before showing or committing the solution. */
+    private void checkHalfCellClearance(ItemConfiguration solution, View dragView, int dropHalf) {
+        if (!solution.isSolution) return;
+        Rect drop = HalfGrid.bounds(solution.dragViewX, solution.dragViewY, solution.dragViewSpanX,
+                solution.dragViewSpanY, dropHalf);
+        for (View view : solution.sortedViews) {
+            if (view == dragView) continue;
+            LayoutParams lp = (LayoutParams) view.getLayoutParams();
+            if (lp.halfCell == 0 && dropHalf == 0) continue;
+            CellAndSpan c = solution.map.get(view);
+            Rect r = HalfGrid.bounds(c.x, c.y, c.spanX, c.spanY, lp.halfCell);
+            if (Rect.intersects(r, drop) || r.right > 2 * mCountX || r.bottom > 2 * mCountY) {
+                solution.isSolution = false;
+                return;
+            }
+            if (lp.halfCell == 0) continue;
+            for (View other : solution.sortedViews) {
+                if (other == view || other == dragView) continue;
+                CellAndSpan o = solution.map.get(other);
+                LayoutParams p = (LayoutParams) other.getLayoutParams();
+                if (Rect.intersects(r, HalfGrid.bounds(o.x, o.y, o.spanX, o.spanY, p.halfCell))) {
+                    solution.isSolution = false;
+                    return;
+                }
+            }
+        }
+        if (drop.right > 2 * mCountX || drop.bottom > 2 * mCountY) solution.isSolution = false;
     }
 
     private class ItemConfiguration {
@@ -3534,6 +3684,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
      * Called when drag has left this CellLayout or has been completed (successfully or not)
      */
     void onDragExit() {
+        clearPreviewSlot();
         mDragEnforcer.onDragExit();
         // This can actually be called when we aren't in a drag, e.g. when adding a new
         // item to this layout via the customize drawer.
@@ -3730,8 +3881,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
         // Use temporary coords if available (the resize/reorder flows set these).
         final int useX = (lp.useTmpCoords ? lp.tmpCellX : lp.cellX);
         final int useY = (lp.useTmpCoords ? lp.tmpCellY : lp.cellY);
-        final int spanX = lp.cellHSpan;
-        final int spanY = lp.cellVSpan;
+        final int spanX = lp.cellHSpan + HalfGrid.x(lp.halfCell);
+        final int spanY = lp.cellVSpan + HalfGrid.y(lp.halfCell);
 
         markCellsForView(useX, useY, spanX, spanY, occupied, true);
     }
@@ -3750,10 +3901,24 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
 
         final int useX = (lp.useTmpCoords ? lp.tmpCellX : lp.cellX);
         final int useY = (lp.useTmpCoords ? lp.tmpCellY : lp.cellY);
-        final int spanX = lp.cellHSpan;
-        final int spanY = lp.cellVSpan;
+        final int spanX = lp.cellHSpan + HalfGrid.x(lp.halfCell);
+        final int spanY = lp.cellVSpan + HalfGrid.y(lp.halfCell);
 
         markCellsForView(useX, useY, spanX, spanY, occupied, false);
+        // Two legal half-step neighbours can share a coarse occupancy bit.
+        if (lp.halfCell != 0) {
+            for (int i = 0; i < mShortcutsAndWidgets.getChildCount(); i++) {
+                View other = mShortcutsAndWidgets.getChildAt(i);
+                if (other == view || !takesCells(other)) continue;
+                LayoutParams p = (LayoutParams) other.getLayoutParams();
+                int x = p.useTmpCoords ? p.tmpCellX : p.cellX;
+                int y = p.useTmpCoords ? p.tmpCellY : p.cellY;
+                int left = Math.max(x, useX), top = Math.max(y, useY);
+                int right = Math.min(x + p.cellHSpan + HalfGrid.x(p.halfCell), useX + spanX);
+                int bottom = Math.min(y + p.cellVSpan + HalfGrid.y(p.halfCell), useY + spanY);
+                markCellsForView(left, top, right - left, bottom - top, occupied, true);
+            }
+        }
     }
 
     private void markCellsForView(int cellX, int cellY, int spanX, int spanY, boolean[][] occupied,
@@ -3837,6 +4002,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
          * Temporary horizontal location of the item in the grid during reorder
          */
         public int tmpCellX;
+        int halfCell;
 
         /**
          * Temporary vertical location of the item in the grid during reorder
@@ -3857,6 +4023,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
          * page (the owner, A55, 2026-11-16).
          */
         public void setCell(int x, int y, int spanX, int spanY) {
+            halfCell = 0;
             cellX = tmpCellX = x;
             cellY = tmpCellY = y;
             cellHSpan = spanX;
@@ -3916,6 +4083,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
         public LayoutParams(LayoutParams source) {
             super(source);
             setCell(source.cellX, source.cellY, source.cellHSpan, source.cellVSpan);
+            halfCell = source.halfCell;
         }
 
         public LayoutParams(int cellX, int cellY, int cellHSpan, int cellVSpan) {
@@ -3947,8 +4115,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                     myCellX = colCount - myCellX - cellHSpan;
                 }
 
-                x = (myCellX * cellWidth + leftMargin);
-                y = (myCellY * cellHeight + topMargin);
+                x = myCellX * cellWidth + leftMargin + halfOffsetX(cellWidth, invertHorizontally);
+                y = myCellY * cellHeight + topMargin + HalfGrid.offset(HalfGrid.y(halfCell), cellHeight);
 
                 // padding for the first row and for consecutive rows so it doesn't look wierd
                 int rowPadding = rowPadding(myCellY);
@@ -3977,13 +4145,20 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                         leftMargin - rightMargin;
                 height = myCellVSpan * cellHeight + ((myCellVSpan - 1) * heightGap) -
                         topMargin - bottomMargin;
-                x = (int) (myCellX * (cellWidth + widthGap) + leftMargin);
-                y = (int) (myCellY * (cellHeight + heightGap) + topMargin);
+                x = myCellX * (cellWidth + widthGap) + leftMargin
+                        + halfOffsetX(cellWidth + widthGap, invertHorizontally);
+                y = myCellY * (cellHeight + heightGap) + topMargin
+                        + HalfGrid.offset(HalfGrid.y(halfCell), cellHeight + heightGap);
 
                 // padding for the first row and for consecutive rows so it doesn't look wierd
                 rowPaddingApplied = rowPadding(myCellY);
                 y += rowPaddingApplied;
             }
+        }
+
+        private int halfOffsetX(int pitch, boolean inverted) {
+            int offset = HalfGrid.offset(HalfGrid.x(halfCell), pitch);
+            return inverted ? -offset : offset;
         }
 
         private int rowPadding(int cellY) {
@@ -5071,10 +5246,12 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                     // Workspace.addInScreen() registers it again.
                     mLauncher.getDragController().removeDropTarget((DropTarget) view);
                 }
+                info.halfCell = 0;
                 LauncherModel.moveItemInDatabase(mLauncher, info,
                         LauncherSettings.Favorites.CONTAINER_DESKTOP, screenId, cell[0], cell[1]);
                 workspace.addInScreen(view, LauncherSettings.Favorites.CONTAINER_DESKTOP, screenId,
                         cell[0], cell[1], itemSpanX, itemSpanY);
+                workspace.triggerStripEmptyScreens("item moved to another page", false);
                 Log.w(TAG, "Moved " + describeItem(info) + " from page " + fromPage + " to page "
                         + i + ": no room left next to the custom elements");
                 return true;
@@ -5141,10 +5318,11 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             }
             LayoutParams lp = (LayoutParams) child.getLayoutParams();
             items.add(child);
-            boxes.add(new CellOverlap.Box(lp.cellX, lp.cellY, lp.cellHSpan, lp.cellVSpan,
+            boxes.add(new CellOverlap.Box(2 * lp.cellX + HalfGrid.x(lp.halfCell),
+                    2 * lp.cellY + HalfGrid.y(lp.halfCell), 2 * lp.cellHSpan, 2 * lp.cellVSpan,
                     child instanceof LauncherAppWidgetHostView));
         }
-        List<Integer> toMove = PageFit.toMove(boxes, mCountX, mCountY, FreeformWidgets.overlapOn(getContext()));
+        List<Integer> toMove = PageFit.toMove(boxes, 2 * mCountX, 2 * mCountY, FreeformWidgets.overlapOn(getContext()));
         if (toMove.isEmpty()) {
             return;
         }
@@ -5177,6 +5355,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                     lp.cellVSpan, cell)) {
                 lp.cellX = lp.tmpCellX = cell[0];
                 lp.cellY = lp.tmpCellY = cell[1];
+                lp.halfCell = info.halfCell = 0;
                 info.cellX = cell[0];
                 info.cellY = cell[1];
                 info.requiresDbUpdate = true;
@@ -5241,8 +5420,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             }
             LayoutParams lp = (LayoutParams) child.getLayoutParams();
             Rect childRect = new Rect(lp.cellX, lp.cellY,
-                                      lp.cellX + lp.cellHSpan,
-                                      lp.cellY + lp.cellVSpan);
+                                      lp.cellX + lp.cellHSpan + HalfGrid.x(lp.halfCell),
+                                      lp.cellY + lp.cellVSpan + HalfGrid.y(lp.halfCell));
             if (Rect.intersects(customRect, childRect)) {
                 conflictingViews.add(child);
             }
@@ -5261,8 +5440,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                 LayoutParams lp = (LayoutParams) child.getLayoutParams();
                 int cornerX = cornerCellX();
                 int cornerY = cornerCellY();
-                boolean underBar = lp.cellX <= cornerX && cornerX < lp.cellX + lp.cellHSpan
-                        && lp.cellY <= cornerY && cornerY < lp.cellY + lp.cellVSpan;
+                boolean underBar = lp.cellX <= cornerX && cornerX < lp.cellX + lp.cellHSpan + HalfGrid.x(lp.halfCell)
+                        && lp.cellY <= cornerY && cornerY < lp.cellY + lp.cellVSpan + HalfGrid.y(lp.halfCell);
                 if (underBar) {
                     conflictingViews.add(child);
                 }
@@ -5292,6 +5471,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             if (findVacantCells(searchOccupied, mCountX, mCountY, lp.cellHSpan, lp.cellVSpan, newLocation)) {
                 // For good: the temporary cell too (LayoutParams.setCell)
                 lp.setCell(newLocation[0], newLocation[1], lp.cellHSpan, lp.cellVSpan);
+                info.halfCell = 0;
                 info.cellX = newLocation[0];
                 info.cellY = newLocation[1];
                 info.requiresDbUpdate = true;

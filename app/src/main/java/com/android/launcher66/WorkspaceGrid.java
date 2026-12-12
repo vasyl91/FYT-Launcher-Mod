@@ -75,6 +75,10 @@ public final class WorkspaceGrid {
             this.offsetY = offsetY;
         }
 
+        Cells inHalfCells() {
+            return new Cells(2 * countX, 2 * countY, 2 * offsetX, 2 * offsetY);
+        }
+
         /** Whether an item of this span at this cell lies wholly in the grid. */
         public boolean holds(int cellX, int cellY, int spanX, int spanY) {
             return cellX >= 0 && cellY >= 0 && spanX >= 1 && spanY >= 1
@@ -194,6 +198,10 @@ public final class WorkspaceGrid {
         public Signature(Cells firstPage, Cells otherPages) {
             this.firstPage = firstPage;
             this.otherPages = otherPages;
+        }
+
+        Signature inHalfCells() {
+            return new Signature(firstPage.inHalfCells(), otherPages.inHalfCells());
         }
 
         /** The grid of a screen: the first page has a negative id, as the launcher gives it. */

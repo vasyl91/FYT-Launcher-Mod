@@ -27,7 +27,6 @@ import android.content.res.TypedArray;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -333,8 +332,6 @@ public class Workspace extends SmoothPagedView
     private long mScreenAwaitingAdd = ItemInfo.NO_ID;
     private long mScreenAwaitingAddSince;
     private static final long SCREEN_AWAITING_ADD_MAX_MS = 120_000L;
-    /** A strip requested while the workspace was loading; see stripEmptyScreens(). */
-    private boolean mStripScreensAfterLoad = false;
     /** How many times in a row a plan of the model did not fit the pages; see applyScreenStrip(). */
     private int mStripRetries = 0;
     private static final int STRIP_MAX_RETRIES = 3;
@@ -841,17 +838,6 @@ public class Workspace extends SmoothPagedView
             return screenId;
         }
 
-        // Check if an empty screen already exists
-        if (screenId == EXTRA_EMPTY_SCREEN_ID) {
-            for (Long id : mWorkspaceScreens.keySet()) {
-                CellLayout cl = mWorkspaceScreens.get(id);
-                if (cl != null && id >= 0 && cl.getShortcutsAndWidgets().getChildCount() == 0) {
-                    Log.d(TAG, "insertNewWorkspaceScreen: empty screen already exists at id=" + id + ", skipping creation");
-                    return id;
-                }
-            }
-        }
-        
         // Create the CellLayout
         CellLayout newScreen = (CellLayout) LayoutInflater.from(getContext())
                 .inflate(R.layout.workspace_screen, this, false);
@@ -863,13 +849,6 @@ public class Workspace extends SmoothPagedView
         newScreen.useWorkspaceGrid(false);
         
         // Add to data structures
-        boolean createdHere = false;
-        if (screenId == EXTRA_EMPTY_SCREEN_ID) {
-            mScreenOrder.remove(EXTRA_EMPTY_SCREEN_ID);
-            // The only source of the screen ids; the table is written below by the model.
-            screenId = LauncherAppState.getLauncherProvider().generateNewScreenId();
-            createdHere = true;
-        }
         mScreenOrder.add(insertIndex, screenId);
         mWorkspaceScreens.put(screenId, newScreen);
         
@@ -880,10 +859,6 @@ public class Workspace extends SmoothPagedView
         );
         addView(newScreen, insertIndex, lp);
         
-        if (createdHere && HomePrefs.of(getContext())
-                .getBoolean(Keys.USER_LAYOUT, false)) {
-            mLauncher.getModel().updateWorkspaceScreenOrder(mLauncher, mScreenOrder);
-        }
         return screenId;
     }
 
@@ -4524,6 +4499,9 @@ public class Workspace extends SmoothPagedView
     }
 
     public void addExtraEmptyScreenOnDrag() {
+        if (!HomePrefs.of(getContext()).getBoolean(Keys.USER_LAYOUT, false)) {
+            return;
+        }
         boolean lastChildOnScreen = false;
         boolean childOnFinalScreen = false;
 
@@ -4555,11 +4533,16 @@ public class Workspace extends SmoothPagedView
     }
 
     public void removeExtraEmptyScreen() {
-        if (hasExtraEmptyScreen()) {
+        if (!mIsDragOccuring && hasExtraEmptyScreen()) {
             CellLayout cl = mWorkspaceScreens.get(EXTRA_EMPTY_SCREEN_ID);
+            int index = indexOfChild(cl);
+            int next = getNextPage();
             mWorkspaceScreens.remove(EXTRA_EMPTY_SCREEN_ID);
             mScreenOrder.remove(EXTRA_EMPTY_SCREEN_ID);
             removeView(cl);
+            if (next >= index) {
+                setCurrentPage(Math.max(0, next - 1));
+            }
         }
     }
 
@@ -4577,18 +4560,21 @@ public class Workspace extends SmoothPagedView
 
     /** The add from the tray ended, added or not; see mScreenAwaitingAdd. */
     public void releaseScreenForAdd() {
-        mScreenAwaitingAdd = ItemInfo.NO_ID;
+        if (mScreenAwaitingAdd != ItemInfo.NO_ID) {
+            mScreenAwaitingAdd = ItemInfo.NO_ID;
+            triggerStripEmptyScreens("pending add finished", false);
+        }
     }
 
-    public void commitExtraEmptyScreen() {
-        int index = getPageIndexForScreenId(EXTRA_EMPTY_SCREEN_ID);
-        CellLayout cl = mWorkspaceScreens.get(EXTRA_EMPTY_SCREEN_ID);
-        mWorkspaceScreens.remove(EXTRA_EMPTY_SCREEN_ID);
-        mScreenOrder.remove(EXTRA_EMPTY_SCREEN_ID);
-
+    private long screenIdForDrop(CellLayout target) {
+        if (target == null || target != mWorkspaceScreens.get(EXTRA_EMPTY_SCREEN_ID)) {
+            return getIdForScreen(target);
+        }
+        int index = indexOfChild(target);
         long newId = LauncherAppState.getLauncherProvider().generateNewScreenId();
-        mWorkspaceScreens.put(newId, cl);
-        mScreenOrder.add(newId);
+        mWorkspaceScreens.remove(EXTRA_EMPTY_SCREEN_ID);
+        mWorkspaceScreens.put(newId, target);
+        mScreenOrder.set(index, newId);
 
         // Update the page indicator marker
         if (getPageIndicator() != null) {
@@ -4597,7 +4583,7 @@ public class Workspace extends SmoothPagedView
 
         // Update the model for the new screen
         mLauncher.getModel().updateWorkspaceScreenOrder(mLauncher, mScreenOrder);
-
+        return newId;
     }
 
     public CellLayout getScreenWithId(long screenId) {
@@ -4704,12 +4690,9 @@ public class Workspace extends SmoothPagedView
         }
     }
 
-    /** Called by Launcher.finishBindingItems(): runs a strip that came due during the bind. */
+    /** Placement can move the last item off a page after the loader planned the screens. */
     public void onWorkspaceLoadFinished() {
-        if (mStripScreensAfterLoad) {
-            mStripScreensAfterLoad = false;
-            triggerStripEmptyScreens("Workspace, after load", false);
-        }
+        triggerStripEmptyScreens("Workspace, after load", true);
     }
 
     /**
@@ -4721,7 +4704,6 @@ public class Workspace extends SmoothPagedView
         if (mLauncher != null && mLauncher.isWorkspaceLoading()) {
             // During a bind, pages whose items are not bound yet look empty to the model too: it
             // plans from the database, but the page list it was asked about is half built.
-            mStripScreensAfterLoad = true;
             Log.d(TAG, "Screen strip deferred, workspace is loading (" + sourceClass + ")");
             return;
         }
@@ -4772,7 +4754,6 @@ public class Workspace extends SmoothPagedView
      */
     void applyScreenStrip(WorkspaceScreenPlan.Result plan, ArrayList<Long> basedOn, String source) {
         if (mLauncher.isWorkspaceLoading()) {
-            mStripScreensAfterLoad = true;
             return;
         }
         if (plan.removed.isEmpty() && plan.prefChanges.isEmpty()) {
@@ -4784,6 +4765,12 @@ public class Workspace extends SmoothPagedView
             return;
         }
         String mismatch = null;
+        if (plan.removed.contains(mScreenAwaitingAdd)
+                && SystemClock.uptimeMillis() - mScreenAwaitingAddSince < SCREEN_AWAITING_ADD_MAX_MS) {
+            // A widget configuration may have started since the worker took its snapshot.
+            triggerStripEmptyScreens(source, false);
+            return;
+        }
         if (!getRealScreenOrder().equals(basedOn)) {
             mismatch = "the pages changed meanwhile";
         } else {
@@ -4822,7 +4809,7 @@ public class Workspace extends SmoothPagedView
             CellLayout page = mWorkspaceScreens.remove(id);
             mScreenOrder.remove(id);
             if (page != null) {
-                if (indexOfChild(page) < currentPage) {
+                if (indexOfChild(page) < currentPage - pageShift) {
                     pageShift++;
                 }
                 removeView(page);
@@ -4898,7 +4885,7 @@ public class Workspace extends SmoothPagedView
                 Log.w(TAG, "Workspace: screenId " + screenId + " not found; creating missing workspace screen");
                 try {
                     // Try to insert a workspace screen with the requested id so the item can be added.
-                    insertNewWorkspaceScreen(screenId);
+                    insertNewWorkspaceScreenBeforeEmptyScreen(screenId);
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to create workspace screen for id=" + screenId, e);
                     new Throwable().printStackTrace();
@@ -4953,6 +4940,8 @@ public class Workspace extends SmoothPagedView
             lp.setCell(x, y, spanX, spanY);
         }
 
+        lp.halfCell = container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                && child.getTag() instanceof ItemInfo item ? item.halfCell : 0;
         if (spanX < 0 && spanY < 0) {
             lp.isLockedToGrid = false;
         }
@@ -5088,11 +5077,12 @@ public class Workspace extends SmoothPagedView
                 }
                 ItemInfo info = (ItemInfo) child.getTag();
                 CellLayout.LayoutParams lp = (CellLayout.LayoutParams) child.getLayoutParams();
-                items.add(new GridRefit.Item(info.id, lp.cellX, lp.cellY, lp.cellHSpan, lp.cellVSpan,
+                items.add(new GridRefit.Item(info.id, 2 * lp.cellX + HalfGrid.x(lp.halfCell),
+                        2 * lp.cellY + HalfGrid.y(lp.halfCell), 2 * lp.cellHSpan, 2 * lp.cellVSpan,
                         child instanceof LauncherAppWidgetHostView));
                 views.put(info.id, child);
             }
-            for (GridRefit.Move move : GridRefit.refit(items, page.getCountX(), page.getCountY())) {
+            for (GridRefit.Move move : GridRefit.refit(items, 2 * page.getCountX(), 2 * page.getCountY())) {
                 View view = views.get(move.id);
                 if (view == null) {
                     continue;
@@ -5120,14 +5110,14 @@ public class Workspace extends SmoothPagedView
                 } else if (move.moved) {
                     Log.i(TAG, "Widgets no longer overlap: " + info + " moved from " + lp.cellX + "," + lp.cellY
                             + " to " + move.cellX + "," + move.cellY + " on page " + p);
-                    lp.cellX = lp.tmpCellX = move.cellX;
-                    lp.cellY = lp.tmpCellY = move.cellY;
+                    lp.setCell(move.cellX / 2, move.cellY / 2, lp.cellHSpan, lp.cellVSpan);
+                    lp.halfCell = info.halfCell = HalfGrid.flags(move.cellX, move.cellY);
                     if (view instanceof LauncherAppWidgetHostView) {
                         // the frame it had was for the place it has left
                         WidgetFrames.remove(mLauncher, ((LauncherAppWidgetHostView) view).getAppWidgetId());
                     }
-                    LauncherModel.modifyItemInDatabase(mLauncher, info, info.container, info.screenId, move.cellX,
-                            move.cellY, info.spanX, info.spanY);
+                    LauncherModel.modifyItemInDatabase(mLauncher, info, info.container, info.screenId, lp.cellX,
+                            lp.cellY, info.spanX, info.spanY);
                 }
             }
             page.rebuildOccupied();
@@ -6964,23 +6954,20 @@ public class Workspace extends SmoothPagedView
         final Rect clipRect = mTempRect;
         v.getDrawingRect(clipRect);
 
-        boolean textVisible = false;
-
         destCanvas.save();
         if (v instanceof TextView && pruneToDrawable) {
             Drawable d = ((TextView) v).getCompoundDrawables()[1];
             clipRect.set(0, 0, d.getIntrinsicWidth() + padding, d.getIntrinsicHeight() + padding);
             destCanvas.translate(padding / 2, padding / 2);
             d.draw(destCanvas);
+        } else if (v instanceof FolderIcon) {
+            FolderIcon folder = (FolderIcon) v;
+            folder.getPreviewBounds(clipRect);
+            destCanvas.translate(padding / 2 - clipRect.left, padding / 2 - clipRect.top);
+            destCanvas.clipRect(clipRect);
+            folder.drawDragPreview(destCanvas);
         } else {
-            if (v instanceof FolderIcon) {
-                // For FolderIcons the text can bleed into the icon area, and so we need to
-                // hide the text completely (which can't be achieved by clipping).
-                if (((FolderIcon) v).getTextVisible()) {
-                    ((FolderIcon) v).setTextVisible(false);
-                    textVisible = true;
-                }
-            } else if (v instanceof BubbleTextView) {
+            if (v instanceof BubbleTextView) {
                 final BubbleTextView tv = (BubbleTextView) v;
                 clipRect.bottom = tv.getExtendedPaddingTop() - (int) BubbleTextView.PADDING_V +
                         tv.getLayout().getLineTop(0);
@@ -6993,10 +6980,6 @@ public class Workspace extends SmoothPagedView
             destCanvas.clipRect(clipRect);
             v.draw(destCanvas);
 
-            // Restore text visibility of FolderIcon if necessary
-            if (textVisible) {
-                ((FolderIcon) v).setTextVisible(true);
-            }
         }
         destCanvas.restore();
     }
@@ -7012,6 +6995,10 @@ public class Workspace extends SmoothPagedView
             Drawable d = ((TextView) v).getCompoundDrawables()[1];
             b = Bitmap.createBitmap(d.getIntrinsicWidth() + padding,
                     d.getIntrinsicHeight() + padding, Bitmap.Config.ARGB_8888);
+        } else if (v instanceof FolderIcon) {
+            ((FolderIcon) v).getPreviewBounds(mTempRect);
+            b = Bitmap.createBitmap(mTempRect.width() + padding, mTempRect.height() + padding,
+                    Bitmap.Config.ARGB_8888);
         } else {
             b = Bitmap.createBitmap(
                     v.getWidth() + padding, v.getHeight() + padding, Bitmap.Config.ARGB_8888);
@@ -7120,8 +7107,12 @@ public class Workspace extends SmoothPagedView
             dragVisualizeOffset = new Point(-DRAG_BITMAP_PADDING / 2, DRAG_BITMAP_PADDING / 2);
             dragRect = new Rect(left, top, right, bottom);
         } else if (child instanceof FolderIcon) {
-            int previewSize = grid.folderIconSizePx;
-            dragRect = new Rect(0, child.getPaddingTop(), child.getWidth(), previewSize);
+            ((FolderIcon) child).getPreviewBounds(mTempRect);
+            int inset = DRAG_BITMAP_PADDING / 2;
+            dragLayerX = Math.round(mTempXY[0] + baseScale * mTempRect.left) - inset;
+            dragLayerY = Math.round(mTempXY[1] + baseScale * mTempRect.top) - inset;
+            dragRect = new Rect(inset, inset, inset + mTempRect.width(), inset + mTempRect.height());
+            dragVisualizeOffset = new Point(-inset, mTempRect.top - child.getPaddingTop() - inset);
         }
 
         // Clear the pressed state if necessary
@@ -7156,13 +7147,12 @@ public class Workspace extends SmoothPagedView
         // Calculate scaled dimensions
         int width = (int)((v.getWidth() + padding) * scale);
         int height = (int)((v.getHeight() + padding) * scale);
-        final Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        
-        if (isDebug) {
-            // Fill with a background color to see the bitmap bounds
-            b.eraseColor(Color.RED);            
+        if (v instanceof FolderIcon) {
+            ((FolderIcon) v).getPreviewBounds(mTempRect);
+            width = mTempRect.width() + padding;
+            height = mTempRect.height() + padding;
         }
-        
+        final Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         canvas.setBitmap(b);
         canvas.save();
         canvas.scale(scale, scale);
@@ -7220,9 +7210,40 @@ public class Workspace extends SmoothPagedView
         return ((!isSwitchingState() || mTransitionProgress > 0.5f) && mState != State.SMALL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    private boolean usesSnap(CellLayout layout, ItemInfo item) {
+        return layout.getParent() == this && (item.itemType != LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                || !FreeformWidgets.enabled(mLauncher));
+    }
+
+    private Rect snappedSlot(CellLayout layout, ItemInfo item, View child) {
+        if (!usesSnap(layout, item)) return null;
+        return layout.snappedSlot(mDragViewVisualCenter[0], mDragViewVisualCenter[1],
+                item.spanX, item.spanY, child);
+    }
+
+    /** Preview, acceptance and commit use the same rectangle and keep the provider's span. */
+    private void useSnappedSlot(Rect slot, int[] resultSpan) {
+        mTargetCell[0] = slot.left / 2;
+        mTargetCell[1] = slot.top / 2;
+        if (resultSpan != null) {
+            resultSpan[0] = slot.width() / 2;
+            resultSpan[1] = slot.height() / 2;
+        }
+    }
+
+    private void snapDragPicture(CellLayout page, DragView view) {
+        Rect slot = page.previewSlot();
+        if (slot == null) return;
+        Rect bounds = estimateItemPosition(page, slot.left / 2, slot.top / 2, slot.width() / 2, slot.height() / 2);
+        page.offsetForHalfCell(bounds, HalfGrid.flags(slot.left, slot.top));
+        int[] center = {bounds.centerX(), bounds.centerY()};
+        if (mDragInfo != null && mDragInfo.cell instanceof FolderIcon) {
+            page.getCurrentOutlineCenter(center);
+        }
+        mLauncher.getDragLayer().getDescendantCoordRelativeToSelf(page, center, true);
+        view.snapVisualCenter(center[0], center[1]);
+    }
+
     public boolean acceptDrop(DragObject d) {
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {
@@ -7245,6 +7266,7 @@ public class Workspace extends SmoothPagedView
                     mapPointFromSelfToChild(dropTargetLayout, mDragViewVisualCenter, null);
                 }
 
+                if (snappedSlot(dropTargetLayout, (ItemInfo) d.dragInfo, null) != null) return true;
                 int spanX = 1;
                 int spanY = 1;
                 if (mDragInfo != null) {
@@ -7268,7 +7290,7 @@ public class Workspace extends SmoothPagedView
                 mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
                         (int) mDragViewVisualCenter[1], minSpanX, minSpanY, dropTargetLayout,
                         mTargetCell);
-                float distance = dropTargetLayout.getDistanceFromCell(mDragViewVisualCenter[0],
+                float distance = dropTargetLayout.folderTargetDistance(mDragViewVisualCenter[0],
                         mDragViewVisualCenter[1], mTargetCell);
                 if (willCreateUserFolder((ItemInfo) d.dragInfo, dropTargetLayout,
                         mTargetCell, distance, true)) {
@@ -7301,11 +7323,6 @@ public class Workspace extends SmoothPagedView
                     mLauncher.showOutOfSpaceMessage(isHotseat);
                     return false;
                 }
-            }
-
-            long screenId = getIdForScreen(dropTargetLayout);
-            if (screenId == EXTRA_EMPTY_SCREEN_ID) {
-                commitExtraEmptyScreen();
             }
 
             return true;            
@@ -7397,7 +7414,7 @@ public class Workspace extends SmoothPagedView
             target.removeView(v);
 
             FolderIcon fi =
-                mLauncher.addFolder(target, container, screenId, targetCell[0], targetCell[1]);
+                mLauncher.addFolder(target, container, screenId, targetCell[0], targetCell[1], destInfo.halfCell);
             destInfo.cellX = -1;
             destInfo.cellY = -1;
             sourceInfo.cellX = -1;
@@ -7518,18 +7535,19 @@ public class Workspace extends SmoothPagedView
 
                 mTargetCell = findNearestArea((int) mDragViewVisualCenter[0], (int)
                         mDragViewVisualCenter[1], spanX, spanY, dropTargetLayout, mTargetCell);
-                float distance = dropTargetLayout.getDistanceFromCell(mDragViewVisualCenter[0],
+                float distance = dropTargetLayout.folderTargetDistance(mDragViewVisualCenter[0],
                         mDragViewVisualCenter[1], mTargetCell);
 
                 // If the item being dropped is a shortcut and the nearest drop
                 // cell also contains a shortcut, then create a folder with the two shortcuts.
-                if (!mInScrollArea && createUserFolderIfNecessary(cell, container,
+                Rect slot = snappedSlot(dropTargetLayout, (ItemInfo) d.dragInfo, cell);
+                if (slot == null && !mInScrollArea && createUserFolderIfNecessary(cell, container,
                         dropTargetLayout, mTargetCell, distance, false, d.dragView, null)) {
                     triggerStripEmptyScreens("Workspace, onDrop(), 2", false);
                     return;
                 }
 
-                if (addToExistingFolderIfNecessary(cell, dropTargetLayout, mTargetCell,
+                if (slot == null && addToExistingFolderIfNecessary(cell, dropTargetLayout, mTargetCell,
                         distance, d, false)) {
                     triggerStripEmptyScreens("Workspace, onDrop(), 3", false);
                     return;
@@ -7545,7 +7563,10 @@ public class Workspace extends SmoothPagedView
                 int minSpanY = DropSpan.min(item.minSpanY, item.spanY);
 
                 int[] resultSpan = new int[2];
-                if (cell instanceof LauncherAppWidgetHostView && !hasMovedIntoHotseat
+                if (slot != null) {
+                    dropTargetLayout.revertTempState();
+                    useSnappedSlot(slot, resultSpan);
+                } else if (cell instanceof LauncherAppWidgetHostView && !hasMovedIntoHotseat
                         && FreeformWidgets.overlapOn(mLauncher)) {
                     // "Allow widgets to overlap": a widget takes no cell, nothing is pushed aside (a reorder shown before
                     // is given up), and it goes to the pixels it is let go at (placeOnDrop below), the cells nearest
@@ -7573,7 +7594,7 @@ public class Workspace extends SmoothPagedView
                 }
                 // The page of this result, not of the last drag-over's: the cell is the target page's, and an
                 // item put on the page it came from with a cell of another grid lay outside it (PageFit)
-                screenId = foundCell ? getIdForScreen(dropTargetLayout) : mDragInfo.screenId;
+                screenId = foundCell ? screenIdForDrop(dropTargetLayout) : mDragInfo.screenId;
 
                 // if the widget resizes on drop
                 if (foundCell && (cell instanceof AppWidgetHostView) &&
@@ -7593,6 +7614,7 @@ public class Workspace extends SmoothPagedView
 
                 if (foundCell) {
                     final ItemInfo info = (ItemInfo) cell.getTag();
+                    info.halfCell = slot == null ? 0 : HalfGrid.flags(slot.left, slot.top);
                     if (hasMovedLayouts) {
                         // Reparent the view
                         if(getParentCellLayoutForView(cell) != null){
@@ -7608,6 +7630,7 @@ public class Workspace extends SmoothPagedView
                     CellLayout.LayoutParams lp = (CellLayout.LayoutParams) cell.getLayoutParams();
                     lp.cellX = lp.tmpCellX = mTargetCell[0];
                     lp.cellY = lp.tmpCellY = mTargetCell[1];
+                    lp.halfCell = info.halfCell;
                     lp.cellHSpan = item.spanX;
                     lp.cellVSpan = item.spanY;
                     lp.isLockedToGrid = true;
@@ -7656,6 +7679,7 @@ public class Workspace extends SmoothPagedView
                         }
                     }
 
+                    dropTargetLayout.rebuildOccupied();
                     LauncherModel.modifyItemInDatabase(mLauncher, info, container, screenId, lp.cellX,
                             lp.cellY, item.spanX, item.spanY);
                 } else {
@@ -8169,6 +8193,23 @@ public class Workspace extends SmoothPagedView
             }
 
             ItemInfo info = (ItemInfo) d.dragInfo;
+            Rect slot = snappedSlot(mDragTargetLayout, item, child);
+            if (slot != null) {
+                useSnappedSlot(slot, null);
+                setCurrentDropOverCell(mTargetCell[0], mTargetCell[1]);
+                setDragMode(DRAG_MODE_NONE);
+                cleanupReorder(true);
+                cleanupFolderCreation();
+                mDragTargetLayout.revertTempState();
+                int halfCell = HalfGrid.flags(slot.left, slot.top);
+                mDragTargetLayout.visualizeDropLocation(child, mDragOutline,
+                        (int) mDragViewVisualCenter[0], (int) mDragViewVisualCenter[1],
+                        mTargetCell[0], mTargetCell[1], item.spanX, item.spanY, false,
+                        d.dragView.getDragVisualizeOffset(), d.dragView.getDragRegion(),
+                        halfCell);
+                snapDragPicture(mDragTargetLayout, d.dragView);
+                return;
+            }
 
             // The item's minimum, never larger than the size it has (DropSpan)
             int minSpanX = DropSpan.min(item.minSpanX, item.spanX);
@@ -8180,11 +8221,10 @@ public class Workspace extends SmoothPagedView
             int reorderX = mTargetCell[0];
             int reorderY = mTargetCell[1];
 
-            setCurrentDropOverCell(mTargetCell[0], mTargetCell[1]);
-
-            float targetCellDistance = mDragTargetLayout.getDistanceFromCell(
+            float targetCellDistance = mDragTargetLayout.folderTargetDistance(
                     mDragViewVisualCenter[0], mDragViewVisualCenter[1], mTargetCell);
 
+            setCurrentDropOverCell(mTargetCell[0], mTargetCell[1]);
             final View dragOverView = mDragTargetLayout.getChildAt(mTargetCell[0],
                     mTargetCell[1]);
 
@@ -8217,10 +8257,15 @@ public class Workspace extends SmoothPagedView
 
                 // Otherwise, if we aren't adding to or creating a folder and there's no pending
                 // reorder, then we schedule a reorder
-                ReorderAlarmListener listener = new ReorderAlarmListener(mDragViewVisualCenter,
+                mDragTargetLayout.clearDragOutlines();
+                ReorderAlarmListener listener = new ReorderAlarmListener(usesSnap(mDragTargetLayout, item),
                         minSpanX, minSpanY, item.spanX, item.spanY, d.dragView, child);
                 mReorderAlarm.setOnAlarmListener(listener);
                 mReorderAlarm.setAlarm(REORDER_TIMEOUT);
+            }
+
+            if ((!nearestDropOccupied || mDragMode == DRAG_MODE_REORDER) && usesSnap(mDragTargetLayout, item)) {
+                snapDragPicture(mDragTargetLayout, d.dragView);
             }
 
             if (mDragMode == DRAG_MODE_CREATE_FOLDER || mDragMode == DRAG_MODE_ADD_TO_FOLDER ||
@@ -8295,14 +8340,14 @@ public class Workspace extends SmoothPagedView
     }
 
     class ReorderAlarmListener implements OnAlarmListener {
-        float[] dragViewCenter;
+        final boolean snap;
         int minSpanX, minSpanY, spanX, spanY;
         DragView dragView;
         View child;
 
-        public ReorderAlarmListener(float[] dragViewCenter, int minSpanX, int minSpanY, int spanX,
+        public ReorderAlarmListener(boolean snap, int minSpanX, int minSpanY, int spanX,
                 int spanY, DragView dragView, View child) {
-            this.dragViewCenter = dragViewCenter;
+            this.snap = snap;
             this.minSpanX = minSpanX;
             this.minSpanY = minSpanY;
             this.spanX = spanX;
@@ -8334,6 +8379,7 @@ public class Workspace extends SmoothPagedView
                 (int) mDragViewVisualCenter[0], (int) mDragViewVisualCenter[1],
                 mTargetCell[0], mTargetCell[1], resultSpan[0], resultSpan[1], resize,
                 dragView.getDragVisualizeOffset(), dragView.getDragRegion());
+            if (snap) snapDragPicture(mDragTargetLayout, dragView);
         }
     }
 
@@ -8415,13 +8461,20 @@ public class Workspace extends SmoothPagedView
         final long container = mLauncher.isHotseatLayout(cellLayout) ?
                 LauncherSettings.Favorites.CONTAINER_HOTSEAT :
                     LauncherSettings.Favorites.CONTAINER_DESKTOP;
-        final long screenId = getIdForScreen(cellLayout);
+        final long screenId = screenIdForDrop(cellLayout);
         if (!mLauncher.isHotseatLayout(cellLayout)
                 && screenId != getScreenIdForPageIndex(mCurrentPage)
                 && mState != State.SPRING_LOADED) {
             snapToScreenId(screenId, null);
         }
 
+        Rect slot = null;
+        if (d != null) {
+            slot = snappedSlot(cellLayout, info, null);
+        } else if (touchXY != null && usesSnap(cellLayout, info)) {
+            slot = cellLayout.snappedSlot(touchXY[0], touchXY[1], info.spanX, info.spanY, null);
+        }
+        int halfCell = slot == null ? 0 : HalfGrid.flags(slot.left, slot.top);
         if (info instanceof PendingAddItemInfo) {
             final PendingAddItemInfo pendingInfo = (PendingAddItemInfo) dragInfo;
             if (container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
@@ -8429,10 +8482,10 @@ public class Workspace extends SmoothPagedView
             }
 
             boolean findNearestVacantCell = true;
-            if (pendingInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_SHORTCUT) {
+            if (slot == null && pendingInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_SHORTCUT) {
                 mTargetCell = findNearestArea((int) touchXY[0], (int) touchXY[1], spanX, spanY,
                         cellLayout, mTargetCell);
-                float distance = cellLayout.getDistanceFromCell(mDragViewVisualCenter[0],
+                float distance = cellLayout.folderTargetDistance(mDragViewVisualCenter[0],
                         mDragViewVisualCenter[1], mTargetCell);
                 if (willCreateUserFolder((ItemInfo) d.dragInfo, cellLayout, mTargetCell,
                         distance, true) || willAddToExistingUserFolder((ItemInfo) d.dragInfo,
@@ -8450,7 +8503,10 @@ public class Workspace extends SmoothPagedView
                 int minSpanX = DropSpan.min(item.minSpanX, item.spanX);
                 int minSpanY = DropSpan.min(item.minSpanY, item.spanY);
                 int[] resultSpan = new int[2];
-                if (pendingInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
+                if (slot != null) {
+                    cellLayout.revertTempState();
+                    useSnappedSlot(slot, resultSpan);
+                } else if (pendingInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
                         && container == LauncherSettings.Favorites.CONTAINER_DESKTOP
                         && FreeformWidgets.overlapOn(mLauncher)) {
                     // "Allow widgets to overlap": the widget goes to the cells nearest to the drop, nothing is pushed aside
@@ -8464,6 +8520,7 @@ public class Workspace extends SmoothPagedView
                             null, mTargetCell, resultSpan, CellLayout.MODE_ON_DROP_EXTERNAL);
                 }
 
+                if (mTargetCell[0] < 0 || mTargetCell[1] < 0) return;
                 if (resultSpan[0] != item.spanX || resultSpan[1] != item.spanY) {
                     updateWidgetSize = true;
                 }
@@ -8471,6 +8528,8 @@ public class Workspace extends SmoothPagedView
                 item.spanY = resultSpan[1];
             }
 
+            pendingInfo.halfCell = halfCell;
+            final int[] dropCell = mTargetCell.clone();
             Runnable onAnimationCompleteRunnable = new Runnable() {
                 @Override
                 public void run() {
@@ -8482,11 +8541,11 @@ public class Workspace extends SmoothPagedView
                         span[0] = item.spanX;
                         span[1] = item.spanY;
                         mLauncher.addAppWidgetFromDrop((PendingAddWidgetInfo) pendingInfo,
-                                container, screenId, mTargetCell, span, null);
+                                container, screenId, dropCell, span, null);
                         break;
                     case LauncherSettings.Favorites.ITEM_TYPE_SHORTCUT:
                         mLauncher.processShortcutFromDrop(pendingInfo.componentName,
-                                container, screenId, mTargetCell, null);
+                                container, screenId, dropCell, null, halfCell);
                         break;
                     default:
                         throw new IllegalStateException("Unknown item type: " +
@@ -8535,10 +8594,10 @@ public class Workspace extends SmoothPagedView
 
             // First we find the cell nearest to point at which the item is
             // dropped, without any consideration to whether there is an item there.
-            if (touchXY != null) {
+            if (slot == null && touchXY != null) {
                 mTargetCell = findNearestArea((int) touchXY[0], (int) touchXY[1], spanX, spanY,
                         cellLayout, mTargetCell);
-                float distance = cellLayout.getDistanceFromCell(mDragViewVisualCenter[0],
+                float distance = cellLayout.folderTargetDistance(mDragViewVisualCenter[0],
                         mDragViewVisualCenter[1], mTargetCell);
                 d.postAnimationRunnable = exitSpringLoadedRunnable;
                 if (createUserFolderIfNecessary(view, container, cellLayout, mTargetCell, distance,
@@ -8553,7 +8612,10 @@ public class Workspace extends SmoothPagedView
                 }
             }
 
-            if (touchXY != null) {
+            if (slot != null) {
+                cellLayout.revertTempState();
+                useSnappedSlot(slot, null);
+            } else if (touchXY != null) {
                 // when dragging and dropping, just find the closest free spot
                 mTargetCell = cellLayout.createArea((int) mDragViewVisualCenter[0],
                         (int) mDragViewVisualCenter[1], 1, 1, 1, 1,
@@ -8561,6 +8623,8 @@ public class Workspace extends SmoothPagedView
             } else {
                 cellLayout.findCellForSpan(mTargetCell, 1, 1);
             }
+            if (mTargetCell[0] < 0 || mTargetCell[1] < 0) return;
+            info.halfCell = halfCell;
             addInScreen(view, container, screenId, mTargetCell[0], mTargetCell[1], info.spanX,
                     info.spanY, insertAtFirst);
             cellLayout.onDropChild(view);
@@ -8653,6 +8717,7 @@ public class Workspace extends SmoothPagedView
         int spanY = info.spanY;
 
         Rect r = estimateItemPosition(layout, targetCell[0], targetCell[1], spanX, spanY);
+        layout.offsetForHalfCell(r, info.halfCell);
         loc[0] = r.left;
         loc[1] = r.top;
 

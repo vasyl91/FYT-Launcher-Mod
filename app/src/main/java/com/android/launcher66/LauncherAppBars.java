@@ -1710,7 +1710,24 @@ final class LauncherAppBars {
         }
     }
 
+    void clearHorizontalSlot(long rowId) {
+        if (rowId <= 0) return;
+        ContentValues values = new ContentValues();
+        values.put("name", "");
+        values.put("packageName", FytPackage.AddAction);
+        values.put("className", "");
+        if (LitePal.update(AppMultiple.class, values, rowId) > 0) {
+            BarRows.invalidate();
+            mLastAppListSourceSignature = Long.MIN_VALUE;
+            rebuildHorizontalBarForCapacity();
+        }
+    }
+
     public void refreshLeftCycle(AppListBean bean) {
+        updateLeftCycle(bean, false);
+    }
+
+    void updateLeftCycle(AppListBean bean, boolean remove) {
         mLauncher.userLayout = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         mLauncher.verticalBar = mLauncher.mPrefs.getBoolean(Keys.VERTICAL_BAR, false);
         if (!(mLauncher.userLayout && mLauncher.verticalBar || !mLauncher.userLayout)) return;
@@ -1720,7 +1737,7 @@ final class LauncherAppBars {
         LEFT_CYCLE_WRITER.execute(() -> {
             List<LeftAppMultiple> topRows;
             try {
-                topRows = writeLeftCycle(bean);
+                topRows = writeLeftCycle(bean, remove);
             } catch (RuntimeException e) {
                 Log.w(Launcher.TAG, "refreshLeftCycle: vertical bar rows not written", e);
                 return;
@@ -1732,8 +1749,8 @@ final class LauncherAppBars {
     private static final ExecutorService LEFT_CYCLE_WRITER =
             Executors.newSingleThreadExecutor(r -> new Thread(r, "LeftCycleWriter"));
 
-    /** The opened app first in the vertical bar's rows; returns the rows to show. */
-    private List<LeftAppMultiple> writeLeftCycle(AppListBean bean) {
+    /** Moves an opened app to the front of the history or removes it, preserving the other entries' order. */
+    private List<LeftAppMultiple> writeLeftCycle(AppListBean bean, boolean remove) {
         // Get all physical rows from database
         List<LeftAppMultiple> physical = LitePal.order("id asc").find(LeftAppMultiple.class);
         
@@ -1766,13 +1783,14 @@ final class LauncherAppBars {
             if (bean.packageName.equals(existing.packageName) && 
                 bean.className.equals(existing.className)) {
                 iterator.remove();
-                break;
             }
         }
         
         // Create new desired order: new app at position 0, then existing apps
         List<LeftAppMultiple> desired = new ArrayList<>(BarCapacity.LEFT_MEMORY);
-        desired.add(new LeftAppMultiple(0, bean.name, bean.packageName, bean.className));
+        if (!remove) {
+            desired.add(new LeftAppMultiple(0, bean.name, bean.packageName, bean.className));
+        }
         
         // Add existing installed apps until we reach BarCapacity.LEFT_MEMORY
         for (LeftAppMultiple existing : currentInstalled) {

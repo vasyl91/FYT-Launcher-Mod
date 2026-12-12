@@ -824,7 +824,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 requireActivity().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SettingsFragmentSecond()).commit();
                 break;
             case Keys.NOTIFICATION_BADGES:
-                SettingsScrollMemory.betweenScreens();
                 requireActivity().getSupportFragmentManager().beginTransaction()
                         .replace(android.R.id.content, new NotificationBadgesFragment()).commit();
                 break;

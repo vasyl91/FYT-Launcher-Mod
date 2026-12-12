@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A liked heart (HeartTint): its red inside, and over it the outline of the heart not liked (music_favorite). The two
-     are layers so that the buttons' colour can take the outline and leave the inside red (the owner, 2026-12-03). The
-     pressed state of btn_ic_favorite shows it too, tinted whole as the heart not liked is. -->
+     are layers so that the buttons' colour can take the outline and leave the inside red (the owner, 2026-12-03). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/heart_fill"

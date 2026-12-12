@@ -675,6 +675,7 @@
     <string name="badges_popup_notifications">Powiadomienia w menu podręcznym</string>
     <string name="badges_popup_notifications_summary">Pokazuje powiadomienia aplikacji w menu otwieranym długim przytrzymaniem elementu ekranu głównego</string>
     <string name="item_menu_remove">Usuń</string>
+    <string name="item_menu_hide">Ukryj</string>
     <string name="item_menu_app_info">Informacje o aplikacji</string>
     <string name="item_menu_widgets">Widżety</string>
     <string name="item_menu_notifications">Powiadomienia: %1$d</string>

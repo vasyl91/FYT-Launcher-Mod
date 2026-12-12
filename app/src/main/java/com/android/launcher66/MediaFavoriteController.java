@@ -2228,7 +2228,7 @@ public final class MediaFavoriteController {
                 || YOUTUBE_MUSIC_PACKAGE.equals(packageName);
     }
 
-    private static boolean isYouTubeMusicPackage(String packageName) {
+    static boolean isYouTubeMusicPackage(String packageName) {
         return YOUTUBE_MUSIC_REVANCED_PACKAGE.equals(packageName)
                 || YOUTUBE_MUSIC_PACKAGE.equals(packageName);
     }

@@ -279,8 +279,8 @@ public class LauncherModel extends BroadcastReceiver {
                 if (item.screenId == screen) {
                     cellX = item.cellX;
                     cellY = item.cellY;
-                    spanX = item.spanX;
-                    spanY = item.spanY;
+                    spanX = item.spanX + HalfGrid.x(item.halfCell);
+                    spanY = item.spanY + HalfGrid.y(item.halfCell);
                     for (int x = cellX; 0 <= x && x < cellX + spanX && x < xCount; x++) {
                         for (int y = cellY; 0 <= y && y < cellY + spanY && y < yCount; y++) {
                             occupied[x][y] = true;
@@ -703,8 +703,7 @@ public class LauncherModel extends BroadcastReceiver {
 
         final ContentValues values = new ContentValues();
         values.put(LauncherSettings.Favorites.CONTAINER, item.container);
-        values.put(LauncherSettings.Favorites.CELLX, item.cellX);
-        values.put(LauncherSettings.Favorites.CELLY, item.cellY);
+        item.updateValuesWithCoordinates(values, item.cellX, item.cellY);
         values.put(LauncherSettings.Favorites.SCREEN, item.screenId);
 
         updateItemInDatabaseHelper(context, values, item, "moveItemInDatabase");
@@ -736,8 +735,7 @@ public class LauncherModel extends BroadcastReceiver {
 
             final ContentValues values = new ContentValues();
             values.put(LauncherSettings.Favorites.CONTAINER, item.container);
-            values.put(LauncherSettings.Favorites.CELLX, item.cellX);
-            values.put(LauncherSettings.Favorites.CELLY, item.cellY);
+            item.updateValuesWithCoordinates(values, item.cellX, item.cellY);
             values.put(LauncherSettings.Favorites.SCREEN, item.screenId);
 
             contentValues.add(values);
@@ -767,8 +765,7 @@ public class LauncherModel extends BroadcastReceiver {
 
         final ContentValues values = new ContentValues();
         values.put(LauncherSettings.Favorites.CONTAINER, item.container);
-        values.put(LauncherSettings.Favorites.CELLX, item.cellX);
-        values.put(LauncherSettings.Favorites.CELLY, item.cellY);
+        item.updateValuesWithCoordinates(values, item.cellX, item.cellY);
         values.put(LauncherSettings.Favorites.SPANX, item.spanX);
         values.put(LauncherSettings.Favorites.SPANY, item.spanY);
         values.put(LauncherSettings.Favorites.SCREEN, item.screenId);
@@ -827,8 +824,7 @@ public class LauncherModel extends BroadcastReceiver {
         try {
             while (c.moveToNext()) {
                 ItemInfo item = new ItemInfo();
-                item.cellX = c.getInt(cellXIndex);
-                item.cellY = c.getInt(cellYIndex);
+                item.readCoordinates(c, cellXIndex, cellYIndex);
                 item.spanX = Math.max(1, c.getInt(spanXIndex));
                 item.spanY = Math.max(1, c.getInt(spanYIndex));
                 item.container = c.getInt(containerIndex);
@@ -876,8 +872,7 @@ public class LauncherModel extends BroadcastReceiver {
                 folderInfo.id = id;
                 folderInfo.container = c.getInt(containerIndex);
                 folderInfo.screenId = c.getInt(screenIndex);
-                folderInfo.cellX = c.getInt(cellXIndex);
-                folderInfo.cellY = c.getInt(cellYIndex);
+                folderInfo.readCoordinates(c, cellXIndex, cellYIndex);
 
                 return folderInfo;
             }
@@ -1044,7 +1039,7 @@ public class LauncherModel extends BroadcastReceiver {
 
         // Negative screen ids (the user page, the extra empty screen) are not persisted and a screen
         // is listed once. Workspace gives the extra empty screen a real id before it gets here
-        // (commitExtraEmptyScreen()), so a screen is never saved under an id that is not its own.
+        // (screenIdForDrop()), so a screen is never saved under an id that is not its own.
         for (Long id : screens) {
             if (id != null && id >= 0 && !screensCopy.contains(id)) {
                 screensCopy.add(id);
@@ -1511,7 +1506,8 @@ public class LauncherModel extends BroadcastReceiver {
             for (ItemInfo item : sBgItemsIdMap.values()) {
                 if (item.container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
                     cells.add(new DesktopCell(item.screenId, item.cellX, item.cellY,
-                            Math.max(1, item.spanX), Math.max(1, item.spanY)));
+                            Math.max(1, item.spanX) + HalfGrid.x(item.halfCell),
+                            Math.max(1, item.spanY) + HalfGrid.y(item.halfCell)));
                 }
             }
         }
@@ -1867,7 +1863,8 @@ public class LauncherModel extends BroadcastReceiver {
         /** True when the item does not lie in the grid of its page: such an item is not loaded, and stays in the database. */
         private boolean checkItemDimensions(ItemInfo info) {
             WorkspaceGrid.Cells grid = mGrids != null ? mGrids.of(info.screenId) : gridOf(info.screenId);
-            return !grid.holds(info.cellX, info.cellY, Math.max(1, info.spanX), Math.max(1, info.spanY));
+            return !grid.holds(info.cellX, info.cellY, Math.max(1, info.spanX) + HalfGrid.x(info.halfCell),
+                    Math.max(1, info.spanY) + HalfGrid.y(info.halfCell));
         }
 
         /**
@@ -1901,8 +1898,10 @@ public class LauncherModel extends BroadcastReceiver {
                     while (c.moveToNext()) {
                         // Only a widget has a span of its own; the loader gives everything else one cell
                         boolean widget = c.getInt(6) == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET;
-                        items.add(new GridOverflow.Item(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3),
-                                widget ? c.getInt(4) : 1, widget ? c.getInt(5) : 1));
+                        items.add(new GridOverflow.Item(c.getLong(0), c.getLong(1),
+                                (int) (2 * c.getDouble(2)), (int) (2 * c.getDouble(3)),
+                                2 * (widget ? Math.max(1, c.getInt(4)) : 1),
+                                2 * (widget ? Math.max(1, c.getInt(5)) : 1)));
                     }
                 } catch (RuntimeException e) {
                     Log.w(TAG, "Grid " + before + " -> " + mGrids + ": the items could not be read, not arranged", e);
@@ -1912,16 +1911,16 @@ public class LauncherModel extends BroadcastReceiver {
                         c.close();
                     }
                 }
-                final List<GridOverflow.Item> moves = GridOverflow.plan(items, before, mGrids,
+                final List<GridOverflow.Item> moves = GridOverflow.plan(items, before.inHalfCells(), mGrids.inHalfCells(),
                         readWorkspaceScreens(mContext).order,
                         () -> LauncherAppState.getLauncherProvider().generateNewScreenId());
                 for (GridOverflow.Item move : moves) {
                     ContentValues values = new ContentValues();
                     values.put(LauncherSettings.Favorites.SCREEN, move.screen);
-                    values.put(LauncherSettings.Favorites.CELLX, move.cellX);
-                    values.put(LauncherSettings.Favorites.CELLY, move.cellY);
-                    values.put(LauncherSettings.Favorites.SPANX, move.spanX);
-                    values.put(LauncherSettings.Favorites.SPANY, move.spanY);
+                    values.put(LauncherSettings.Favorites.CELLX, move.cellX / 2.0);
+                    values.put(LauncherSettings.Favorites.CELLY, move.cellY / 2.0);
+                    values.put(LauncherSettings.Favorites.SPANX, move.spanX / 2);
+                    values.put(LauncherSettings.Favorites.SPANY, move.spanY / 2);
                     resolver.update(LauncherSettings.Favorites.getContentUri(move.id, false), values, null, null);
                 }
                 Log.i(TAG, "Grid " + before + " -> " + mGrids + " (" + (landscape ? "landscape" : "portrait")
@@ -1951,16 +1950,18 @@ public class LauncherModel extends BroadcastReceiver {
                     return false;
                 }
 
-                if (occupied.containsKey(LauncherSettings.Favorites.CONTAINER_HOTSEAT)) {
-                    if (occupied.get(LauncherSettings.Favorites.CONTAINER_HOTSEAT)
+                if (occupied.containsKey(item.container)) {
+                    if (occupied.get(item.container)
                             [(int) item.screenId][0] != null) {
                         Log.e(TAG, "Error loading shortcut into hotseat " + item
                                 + " into position (" + item.screenId + ":" + item.cellX + ","
                                 + item.cellY + ") occupied by "
-                                + occupied.get(LauncherSettings.Favorites.CONTAINER_HOTSEAT)
+                                + occupied.get(item.container)
                                 [(int) item.screenId][0]);
                             return false;
                     }
+                    occupied.get(item.container)[(int) item.screenId][0] = item;
+                    return true;
                 } else {
                     ItemInfo[][] items = new ItemInfo[countX + 1][countY + 1];
                     items[(int) item.screenId][0] = item;
@@ -1980,14 +1981,15 @@ public class LauncherModel extends BroadcastReceiver {
             }
 
             if (!occupied.containsKey(item.screenId)) {
-                ItemInfo[][] items = new ItemInfo[countX + 1][countY + 1];
+                ItemInfo[][] items = new ItemInfo[2 * countX + 1][2 * countY + 1];
                 occupied.put(item.screenId, items);
             }
 
             ItemInfo[][] screens = occupied.get(item.screenId);
+            android.graphics.Rect bounds = HalfGrid.bounds(item.cellX, item.cellY, item.spanX, item.spanY, item.halfCell);
             // Check if any workspace icons overlap with each other
-            for (int x = item.cellX; x < (item.cellX+item.spanX); x++) {
-                for (int y = item.cellY; y < (item.cellY+item.spanY); y++) {
+            for (int x = bounds.left; x < bounds.right; x++) {
+                for (int y = bounds.top; y < bounds.bottom; y++) {
                     if (screens[x][y] != null) {
                         Log.e(TAG, "Error loading shortcut " + item
                             + " into cell (" + containerIndex + "-" + item.screenId + ":"
@@ -1998,8 +2000,8 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                 }
             }
-            for (int x = item.cellX; x < (item.cellX+item.spanX); x++) {
-                for (int y = item.cellY; y < (item.cellY+item.spanY); y++) {
+            for (int x = bounds.left; x < bounds.right; x++) {
+                for (int y = bounds.top; y < bounds.bottom; y++) {
                     screens[x][y] = item;
                 }
             }
@@ -2055,6 +2057,7 @@ public class LauncherModel extends BroadcastReceiver {
                     + widget.screenId + ":" + widget.cellX + "," + widget.cellY + ", moved to "
                     + screenId + ":" + cell[0] + "," + cell[1]);
             widget.screenId = screenId;
+            widget.halfCell = 0;
             widget.cellX = cell[0];
             widget.cellY = cell[1];
             widget.spanX = spanX;
@@ -2062,11 +2065,11 @@ public class LauncherModel extends BroadcastReceiver {
 
             ItemInfo[][] cells = occupied.get(screenId);
             if (cells == null) {
-                cells = new ItemInfo[countX + 1][countY + 1];
+                cells = new ItemInfo[2 * countX + 1][2 * countY + 1];
                 occupied.put(screenId, cells);
             }
-            for (int x = cell[0]; x < cell[0] + spanX; x++) {
-                for (int y = cell[1]; y < cell[1] + spanY; y++) {
+            for (int x = 2 * cell[0]; x < 2 * (cell[0] + spanX); x++) {
+                for (int y = 2 * cell[1]; y < 2 * (cell[1] + spanY); y++) {
                     cells[x][y] = widget;
                 }
             }
@@ -2091,8 +2094,8 @@ public class LauncherModel extends BroadcastReceiver {
             for (int y = 0; y + spanY <= countY; y++) {
                 for (int x = 0; x + spanX <= countX; x++) {
                     boolean free = true;
-                    for (int i = x; i < x + spanX && free && cells != null; i++) {
-                        for (int j = y; j < y + spanY; j++) {
+                    for (int i = 2 * x; i < 2 * (x + spanX) && free && cells != null; i++) {
+                        for (int j = 2 * y; j < 2 * (y + spanY); j++) {
                             if (cells[i][j] != null) {
                                 free = false;
                                 break;
@@ -2305,8 +2308,7 @@ public class LauncherModel extends BroadcastReceiver {
                                     container = c.getInt(containerIndex);
                                     info.container = container;
                                     info.screenId = c.getInt(screenIndex);
-                                    info.cellX = c.getInt(cellXIndex);
-                                    info.cellY = c.getInt(cellYIndex);
+                                    info.readCoordinates(c, cellXIndex, cellYIndex);
                                     info.spanX = 1;
                                     info.spanY = 1;
                                     // Skip loading items that are out of bounds
@@ -2357,8 +2359,7 @@ public class LauncherModel extends BroadcastReceiver {
                                 container = c.getInt(containerIndex);
                                 folderInfo.container = container;
                                 folderInfo.screenId = c.getInt(screenIndex);
-                                folderInfo.cellX = c.getInt(cellXIndex);
-                                folderInfo.cellY = c.getInt(cellYIndex);
+                                folderInfo.readCoordinates(c, cellXIndex, cellYIndex);
                                 folderInfo.spanX = 1;
                                 folderInfo.spanY = 1;
 
@@ -2412,8 +2413,7 @@ public class LauncherModel extends BroadcastReceiver {
                                             provider.provider);
                                     appWidgetInfo.id = id;
                                     appWidgetInfo.screenId = c.getInt(screenIndex);
-                                    appWidgetInfo.cellX = c.getInt(cellXIndex);
-                                    appWidgetInfo.cellY = c.getInt(cellYIndex);
+                                    appWidgetInfo.readCoordinates(c, cellXIndex, cellYIndex);
                                     appWidgetInfo.spanX = c.getInt(spanXIndex);
                                     appWidgetInfo.spanY = c.getInt(spanYIndex);
                                     int[] minSpan = Launcher.getMinSpanForWidget(context, provider);
@@ -2590,7 +2590,8 @@ public class LauncherModel extends BroadcastReceiver {
                                 line += " | ";
                             }
                             for (int x = 0; x < countX; x++) {
-                                line += ((occupied.get(screenId)[x][y] != null) ? "#" : ".");
+                                int unit = screenId == LauncherSettings.Favorites.CONTAINER_HOTSEAT ? 1 : 2;
+                                line += ((occupied.get(screenId)[unit * x][unit * y] != null) ? "#" : ".");
                             }
                         }
                         Log.d(TAG, "[ " + line + " ]");

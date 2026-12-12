@@ -429,7 +429,7 @@ public final class MediaTransportController {
         }
     }
 
-    private static Intent getStockMusicIntent(Context context) {
+    static Intent getStockMusicIntent(Context context) {
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(STOCK_MUSIC_PACKAGE);
         if (intent == null) {
             intent = new Intent(APP_WIDGET_START);

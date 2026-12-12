@@ -592,8 +592,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     void setCurrentPage(int currentPage) {
         if (!mScroller.isFinished()) {
             mScroller.abortAnimation();
-            mNextPage = INVALID_PAGE;
         }
+        mNextPage = INVALID_PAGE;
         
         if (getChildCount() == 0) {
             return;
@@ -1178,7 +1178,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     private void removeMarkerForView(int index) {
         // Update the page indicator, we don't update the page indicator as we
         // add/remove pages
-        if (mPageIndicator != null && !isReordering(false)) {
+        if (index >= 0 && mPageIndicator != null && !isReordering(false)) {
             mPageIndicator.removeMarker(index, mAllowPagedViewAnimations);
         }
     }
@@ -1201,7 +1201,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     public void removeViewAt(int index) {
         // XXX: We should find a better way to hook into this before the view
         // gets removed form its parent...
-        removeViewAt(index);
+        removeMarkerForView(index);
         super.removeViewAt(index);
     }
     @Override

@@ -198,6 +198,10 @@ final class ItemMenuContent {
         int icon;
         int text;
         switch (action) {
+            case CHOOSE_APP:
+                icon = R.drawable.ic_menu_choose_app;
+                text = R.string.title_select_application;
+                break;
             case WIDGETS:
                 icon = R.drawable.ic_menu_widgets;
                 text = R.string.item_menu_widgets;
@@ -209,6 +213,10 @@ final class ItemMenuContent {
             case UNINSTALL:
                 icon = R.drawable.ic_menu_uninstall;
                 text = R.string.delete_target_uninstall_label;
+                break;
+            case HIDE:
+                icon = R.drawable.ic_menu_hide;
+                text = R.string.item_menu_hide;
                 break;
             default:
                 icon = R.drawable.ic_menu_remove;

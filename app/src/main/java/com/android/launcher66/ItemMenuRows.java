@@ -15,7 +15,7 @@ import java.util.List;
  *       the widget picker; never for a folder.</li>
  *   <li>{@link Action#APP_INFO} for an icon or a widget whose app is known and is not the launcher; never for a folder,
  *       which has no app of its own.</li>
- *   <li>The actions come in that order: Remove (or Uninstall), Widgets, App info.</li>
+ *   <li>The actions come in that order: Remove (or Uninstall and Hide in the drawer), Widgets, App info.</li>
  *   <li>Under them the notifications ({@link #showsNotifications}): for an icon, a widget or a folder (the notifications
  *       of all its apps, ff34ff7), only with the notification badges and "Notifications in popup menu" both on (owner's
  *       answer: none without the badges), and only when the item has visible notifications. The section header
@@ -37,7 +37,9 @@ final class ItemMenuRows {
 
     enum Action {
         REMOVE,
+        CHOOSE_APP,
         UNINSTALL,
+        HIDE,
         WIDGETS,
         APP_INFO
     }
@@ -68,6 +70,9 @@ final class ItemMenuRows {
         List<Action> actions = new ArrayList<>();
         if (kind == Kind.ICON_DRAWER) {
             actions.add(Action.UNINSTALL);
+            if (pkg != null && !pkg.isEmpty()) {
+                actions.add(Action.HIDE);
+            }
         } else {
             actions.add(Action.REMOVE);
         }

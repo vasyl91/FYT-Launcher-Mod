@@ -89,6 +89,15 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         showAppPickerDialog(position, 0);
     }
 
+    private int positionOfRow(long rowId) {
+        for (int i = 0; rowId > 0 && i < getItemCount(); i++) {
+            if (mData.get(i).rowId == rowId) {
+                return i;
+            }
+        }
+        return RecyclerView.NO_POSITION;
+    }
+
     private void showAppPickerDialog(int position, int attempt) {
         if (position == RecyclerView.NO_POSITION || mData == null || position >= mData.size()) {
             return;
@@ -115,7 +124,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         if (fragmentManager.isStateSaved()) {
             View decor = mLauncher.getWindow() == null ? null : mLauncher.getWindow().getDecorView();
             if (decor != null && attempt < APP_PICKER_STATE_RETRY_LIMIT) {
-                schedulePickerRetry(decor, position, attempt + 1);
+                schedulePickerRetry(decor, target.rowId, attempt + 1);
             } else {
                 cancelPickerRetry();
                 mPendingPosition = RecyclerView.NO_POSITION;
@@ -146,7 +155,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         }
     }
 
-    private void schedulePickerRetry(View decor, final int position, final int attempt) {
+    private void schedulePickerRetry(View decor, final long rowId, final int attempt) {
         cancelPickerRetry();
         mPickerRetryHost = decor;
         mPickerRetryRunnable = new Runnable() {
@@ -157,7 +166,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
                 if (mLauncher.isFinishing() || mLauncher.isDestroyed()) {
                     return;
                 }
-                showAppPickerDialog(position, attempt);
+                showAppPickerDialog(positionOfRow(rowId), attempt);
             }
         };
         decor.postDelayed(mPickerRetryRunnable, APP_PICKER_STATE_RETRY_MS);
@@ -184,8 +193,8 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
 
     @Override
     public void onClickData(AppInfo appInfo, long rowId) {
-        final int position = mPendingPosition;
         final long targetRowId = rowId > 0L ? rowId : mPendingRowId;
+        final int position = targetRowId > 0L ? positionOfRow(targetRowId) : mPendingPosition;
 
         // Consume the target: one dialog opening assigns exactly one slot.
         mPendingPosition = RecyclerView.NO_POSITION;
@@ -351,8 +360,13 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         });
 
         appListHolder.itemView.setOnLongClickListener(view -> {
-            showAppPickerDialog(appListHolder.getBindingAdapterPosition());
-            return true;
+            if (!isComponentAvailable(appListBean.packageName, appListBean.className)) {
+                showAppPickerDialog(appListHolder.getBindingAdapterPosition());
+                return true;
+            }
+            final long rowId = appListBean.rowId;
+            return mLauncher.showBarItemMenu(appListHolder.mAppIcon, appListBean,
+                    () -> showAppPickerDialog(positionOfRow(rowId)));
         });
     }
 

@@ -678,10 +678,10 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             toY -= dragView.getMeasuredHeight() * (1 - scale) / 2;
             toX -= (dragView.getMeasuredWidth() - Math.round(scale * child.getMeasuredWidth())) / 2;
         } else if (child instanceof FolderIcon) {
-            // Account for holographic blur padding on the drag view
-            toY += Math.round(scale * (child.getPaddingTop() - dragView.getDragRegionTop()));
-            toY -= scale * Workspace.DRAG_BITMAP_PADDING / 2;
-            toY -= (1 - scale) * dragView.getMeasuredHeight() / 2;
+            Rect preview = new Rect();
+            ((FolderIcon) child).getPreviewBounds(preview);
+            toY += Math.round(scale * (preview.top - dragView.getDragRegionTop())
+                    - (1 - scale) * dragView.getMeasuredHeight() / 2f);
             // Center in the x coordinate about the target's drawable
             toX -= (dragView.getMeasuredWidth() - Math.round(scale * child.getMeasuredWidth())) / 2;
         } else {

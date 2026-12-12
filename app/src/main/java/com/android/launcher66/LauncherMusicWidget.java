@@ -93,6 +93,15 @@ final class LauncherMusicWidget {
 
     Button mMusicFavoriteButtonTwo;
 
+    private static final long YT_MUSIC_CONFIRM_TIMEOUT_MS = 3000L;
+    private String pendingFavoritePackage;
+    private String pendingFavoriteTitle;
+    private int expectedFavoriteState;
+    private final Runnable favoriteConfirmationTimeout = () -> {
+        pendingFavoritePackage = null;
+        updateFavoriteButtonState();
+    };
+
     ProgressBar musicProgress;
 
     SeekBar musicSeekBar;
@@ -154,10 +163,6 @@ final class LauncherMusicWidget {
 
     String lastProcessedPath = null;
 
-    String lastMusictitle = null;
-
-    String lastArtist = null;
-
     ConstraintLayout prevLayout;
 
     ConstraintLayout playPauseLayout;
@@ -205,49 +210,28 @@ final class LauncherMusicWidget {
             if (mediaSource == null) {
                 mediaSource = "fyt";
             }
-            if (strs == null && !LauncherApplication.isFytDevice()) {
-                // Nothing published yet (right after a start, when the listener re-sends what it
-                // holds): no stock player here to read instead, and the placeholders below wrote
-                // over the last track restored by preSetMusicWidgets().
+            if (strs == null || strs.length < 6) {
+                musictitle = null;
+                activeController = null;
+                mLauncher.state = null;
+                restoreLastTrack();
+                showPosition(0, 0, false);
                 setPlayPauseIcon(false);
                 return;
             }
-            mLauncher.state = null;
-            String artist = null;
-            String album = null;
-            String path = null;
-            if (strs != null && strs.length > 5) {
-                musictitle = strs[0];
-                artist = strs[1];   
-                if ("null".equals(artist)) {
-                    artist = strs[3];
-                }
-                if ("null".equals(artist)) {
-                    artist = "\u0020";
-                }
-                mLauncher.state = strs[2];
-                album = strs[3];
-                path = strs[4];
-                activeController = strs[5];
-            }
+            musictitle = strs[0];
+            String artist = "null".equals(strs[1]) ? strs[3] : strs[1];
+            mLauncher.state = strs[2];
+            String album = strs[3];
+            String path = strs[4];
+            activeController = strs[5];
             if (path == null || path.isEmpty()) {
                 // Some apps produce null path - we need a value to properly save a bitmap
                 path = String.valueOf(Arrays.hashCode(byts));
             }
             if ("mediaController".equals(mediaSource)) {
-                boolean activeControllerAppRunning = false;
-                MediaSessionManager msm = (MediaSessionManager) mLauncher.getSystemService(Context.MEDIA_SESSION_SERVICE);
-                ComponentName component = new ComponentName(mLauncher, NotificationListener.class);
-                List<MediaController> controllers = msm.getActiveSessions(component);
-
-                for (MediaController controller : controllers) {
-                    if (controller.getPackageName().equals(activeController)) {
-                        activeControllerAppRunning = true;
-                        break;
-                    }
-                }
-                if (!activeControllerAppRunning) {
-                    setTrack("", "");
+                if (!hasControllableSession(activeController)) {
+                    restoreLastTrack();
                     if (mPlayPauseButton != null) {
                         mPlayPauseButton.setBackground(SkinUtils.getDrawable(ResValue.getInstance().music_pause_icon));
                         setWidgetButtonsTint(mPlayPauseButton);
@@ -281,7 +265,6 @@ final class LauncherMusicWidget {
             setPlayPauseIcon(false);
 
             if ("true".equals(mLauncher.state)) {
-                saveLastPlayer(currentPlayerPackage());
                 mPausedCoverKey = null;
                 boolean coverPending = !isId3Read(path);
                 byte[] dataPic = coverPending ? null : mId3Pic;
@@ -315,7 +298,7 @@ final class LauncherMusicWidget {
                         }
                     }
                 } else if ("mediaController".equals(mediaSource)
-                        && playerIcon(currentPlayerPackage()) != null) {
+                        && playerIcon(activeController) != null) {
                     // No cover, a third-party session: the player's icon, as for every other app.
                     // The stock players (com.syu.music, com.syu.media) are deliberately left out so
                     // they fall through to music_album_def below, not their app icon.
@@ -323,7 +306,7 @@ final class LauncherMusicWidget {
                     // Shown and kept under this track's title (the path names both, so the next
                     // track of the same player is saved again).
                     lastpath = null;
-                    String player = currentPlayerPackage();
+                    String player = activeController;
                     Bitmap icon = playerIcon(player);
                     saveBitmapToPreferences(icon, "icon:" + player + ":" + normalizeMediaText(musictitle));
                     Drawable drawable = new BitmapDrawable(mLauncher.getApplicationContext().getResources(), icon);
@@ -368,9 +351,6 @@ final class LauncherMusicWidget {
                 }
 
                 String title = normalizeMediaText(musictitle);
-                String artistText = normalizeMediaText(artist);
-                saveTitleToPreferences(title);
-                saveArtistToPreferences(artistText);
                 long curProgress = lngs != null && lngs.length > 1 ? lngs[1] : 0;
                 long totalProgress = lngs != null && lngs.length > 1 ? lngs[0] : 0;
                 boolean live = false;
@@ -382,7 +362,7 @@ final class LauncherMusicWidget {
                 // Only a track with no position and no length is a radio's "tuned to" line
                 boolean radio = StockSources.radioShown() && curProgress == 0 && totalProgress == 0
                         && lngs != null && lngs.length > 1;
-                setTrack(title, MusicWidgetText.secondLine(radio, artistText, live));
+                showPlayerTrack(title, artist, radio, live);
                 if (album != null && !album.isEmpty() && !album.trim().isEmpty() && tvAlbum != null) {
                     tvAlbum.setText(album);
                 }
@@ -429,7 +409,8 @@ final class LauncherMusicWidget {
             }
             if (LauncherApplication.isFytDevice() && stockChannelLeft()
                     && ("fyt".equals(mediaSource) || activeController == null)) {
-                if (MusicService.music_path != null && !MusicService.music_path.isEmpty() && MusicService.music_path.lastIndexOf("/") >= 0) {
+                if (canShowIdleStockTrack()
+                        && MusicService.music_path != null && MusicService.music_path.contains("/")) {
                     if (mLauncher.fytData) { // from metadata
                         musictitle = MusicService.music_name;
                     } else if (StockSources.isSyuMediaUnit()) {
@@ -438,14 +419,14 @@ final class LauncherMusicWidget {
                     } else { // from file title
                         File file = new File(MusicService.music_path);
                         String filename = file.getName();
-                        musictitle = filename.substring(0, filename.lastIndexOf("."));
+                        int extension = filename.lastIndexOf(".");
+                        musictitle = extension > 0 ? filename.substring(0, extension) : filename;
                     }
                     // radio = false: this branch showed the placeholder for a track without an artist
                     String stockArtist = MusicService.author_name != null ? MusicService.author_name : "";
-                    setTrack(musictitle == null ? "" : musictitle,
-                            MusicWidgetText.secondLine(false, stockArtist, false));
+                    showPlayerTrack(musictitle, stockArtist, false, false);
                 } else {
-                    setTrack("", "");
+                    restoreLastTrack();
                 }
 
                 Utils.setTextStr(tvCurTime, "00:00");
@@ -492,16 +473,11 @@ final class LauncherMusicWidget {
                 // The 7870's player or BT in a pause: its cover stays drawn (PausedCover)
                 drawPausedCover(path, byts);
             }
-            // Only what the player still holds replaces a line: a missing one keeps what was shown
-            String idleTitle = mTitle;
-            String idleSecond = mSecond;
-            if (musictitle != null && !musictitle.trim().isEmpty()) {
-                idleTitle = normalizeMediaText(musictitle);
+            if ("mediaController".equals(mediaSource) || canShowIdleStockTrack()) {
+                showPlayerTrack(musictitle, artist, false, false);
+            } else {
+                restoreLastTrack();
             }
-            if (artist != null && !artist.isEmpty()) {
-                idleSecond = MusicWidgetText.secondLine(false, normalizeMediaText(artist), false);
-            }
-            setTrack(idleTitle, idleSecond);
         }
     };
 
@@ -703,7 +679,7 @@ final class LauncherMusicWidget {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
                 mPositionDragging = false;
-                if (mPositionMode == PositionSlider.Mode.SEEK) {
+                if (mPositionMode == PositionSlider.Mode.SEEK && !openLastPlayerIfNoSession()) {
                     seekTo(PositionSlider.position(seekBar.getProgress(), mPositionTotalMs));
                 }
             }
@@ -964,20 +940,6 @@ final class LauncherMusicWidget {
         return t;
     });
 
-    /** The player of what the widget shows now: the session's app, else FYT's stock player. */
-    private String currentPlayerPackage() {
-        if ("mediaController".equals(mediaSource)) {
-            return activeController;
-        }
-        if (!LauncherApplication.isFytDevice()) {
-            return null;
-        }
-        // The 7870's stock player is com.syu.media. The radio shown on a 7862 stays com.syu.music
-        // here, a stock player no button opens as "the last player"
-        return StockSources.isSyuMediaUnit() || MusicService.isSyuMediaSource()
-                ? MusicService.MEDIA_PKG : STOCK_MUSIC_PACKAGE;
-    }
-
     private String mPlayerIconPackage;
     private Bitmap mPlayerIcon;
 
@@ -1008,38 +970,51 @@ final class LauncherMusicWidget {
 
     /** The app the last track played in; see openLastPlayerIfNoSession(). */
     static final String PREF_LAST_PLAYER = "last_music_player";
+    private static final String PREF_TRACK_PLAYER = "last_track_player";
 
-    private void saveLastPlayer(String packageName) {
-        if (packageName == null || packageName.isEmpty()
-                || packageName.equals(mLauncher.mPrefs.getString(PREF_LAST_PLAYER, null))) {
-            return;
-        }
-        mLauncher.mPrefs.edit().putString(PREF_LAST_PLAYER, packageName).apply();
+    private boolean canShowIdleStockTrack() {
+        String saved = mLauncher.mPrefs.getString(PREF_LAST_PLAYER, null);
+        return saved == null || saved.equals(getTransportTargetPackage());
     }
 
-    /**
-     * After a restart (no session of the last track's app): any button of the widget opens that
-     * app instead, as the restored title and cover suggest. Not FYT's stock player, whose play
-     * resumes the last track by itself. True if it was opened.
-     */
+    private boolean hasControllableSession(String packageName) {
+        MediaController session = findSession(packageName);
+        if (session == null) return false;
+        try {
+            PlaybackState state = session.getPlaybackState();
+            return state != null && (state.getState() == PlaybackState.STATE_PAUSED
+                    || MediaWidgetState.isPlaybackActive(state.getState()));
+        } catch (RuntimeException e) {
+            return false; // the session closed during the refresh or tap
+        }
+    }
+
+    /** A paused session can still receive controls. A stopped or missing one needs its app opened. */
     private boolean openLastPlayerIfNoSession() {
         String packageName = mLauncher.mPrefs.getString(PREF_LAST_PLAYER, null);
-        if (packageName == null || packageName.isEmpty() || STOCK_MUSIC_PACKAGE.equals(packageName)
-                || MusicService.MEDIA_PKG.equals(packageName)) {
+        if (packageName == null || packageName.isEmpty()) {
             return false;
         }
-        List<MediaController> controllers = activeSessions();
-        if (controllers == null) {
-            return false; // no access to the sessions: not known whether it has one
+        if ("fyt".equals(mediaSource) && LauncherApplication.isFytDevice()
+                && (stockPlayingForIcon() || (packageName.equals(getTransportTargetPackage())
+                        && CarStates.mAppID == StockSources.shownChannel() && TitleTag.isValue(musictitle)
+                        && mLauncher.state != null))) {
+            return false;
         }
-        for (MediaController controller : controllers) {
-            if (packageName.equals(controller.getPackageName())) {
-                return false;
+        String current = getPreferredMediaControllerPackage();
+        if (hasControllableSession(current != null ? current : packageName)) {
+            return false;
+        }
+        Intent launchIntent;
+        if (MusicService.MUSIC_PKG.equals(packageName)) {
+            launchIntent = MediaTransportController.getStockMusicIntent(mLauncher);
+        } else {
+            launchIntent = launchIntentIfInstalled(packageName);
+            if (launchIntent == null && MusicService.MEDIA_PKG.equals(packageName)) {
+                launchIntent = StockSources.mediaPage(MusicService.MUSIC_PKG);
             }
         }
-        Intent launchIntent = launchIntentIfInstalled(packageName);
-        if (launchIntent == null) {
-            Log.i(Launcher.TAG, "Music widget: no session of " + packageName + ", not installed");
+        if (launchIntent == null || !mLauncher.canStart(launchIntent, "music")) {
             return false;
         }
         Log.i(Launcher.TAG, "Music widget: no session of " + packageName + ", opening it");
@@ -1063,17 +1038,13 @@ final class LauncherMusicWidget {
         }
     }
 
-    private static final String STOCK_MUSIC_PACKAGE = "com.syu.music";
-
     public void preSetMusicWidgets() {
-        // seeded so the first live update is not written back as a change
-        lastMusictitle = normalizeMediaText(mLauncher.mPrefs.getString(MUSIC_TITLE_PREF, null));
-        lastArtist = normalizeMediaText(mLauncher.mPrefs.getString(ARTIST_PREF, null));
+        restoreLastTrack();
 
         Bitmap savedBitmap = getBitmapFromPreferences();
         // Only under its own track's title (saved before the title key existed: as before).
         String coverTitle = mLauncher.mPrefs.getString(PREF_LAST_ALBUM_TITLE, null);
-        if (savedBitmap != null && coverTitle != null && !coverTitle.equals(lastMusictitle)) {
+        if (savedBitmap != null && coverTitle != null && !coverTitle.equals(mTitle)) {
             savedBitmap = null;
         }
         if (savedBitmap != null) {
@@ -1094,9 +1065,6 @@ final class LauncherMusicWidget {
             }
         }
 
-        showMusicTitle(lastMusictitle);
-        showMusicArtist(lastArtist);
-
         mAudioManager = (AudioManager) mLauncher.getSystemService(Context.AUDIO_SERVICE);
         // The same decision as every other icon update (the session, then what the stock player
         // and the audioserver say): this one used to go by the stock player's last value alone,
@@ -1112,35 +1080,15 @@ final class LauncherMusicWidget {
         }
     }
 
-    /**
-     * A value that is no value (TitleTag: blank, "null", "Unknown", "<unknown>") is stored as such - skipping
-     * the write is what leaves the previous track's title or artist behind.
-     */
     static String normalizeMediaText(String value) {
         String valid = TitleTag.valid(value);
         return valid == null ? "" : valid;
     }
 
-    void applyMusicTitle(String rawTitle) {
-        String title = normalizeMediaText(rawTitle);
-        saveTitleToPreferences(title);
-        showMusicTitle(title);
-    }
-
-    void applyMusicArtist(String rawArtist) {
-        String artist = normalizeMediaText(rawArtist);
-        saveArtistToPreferences(artist);
-        showMusicArtist(artist);
-    }
-
-    void showMusicTitle(String title) {
-        mTitle = title == null ? "" : title;
-        render();
-    }
-
-    void showMusicArtist(String artist) {
-        mSecond = artist == null ? "" : artist;
-        render();
+    private void restoreLastTrack() {
+        setTrack(normalizeMediaText(mLauncher.mPrefs.getString(MUSIC_TITLE_PREF,
+                        mLauncher.mPrefs.getString(PREF_LAST_ALBUM_TITLE, null))),
+                normalizeMediaText(mLauncher.mPrefs.getString(ARTIST_PREF, null)));
     }
 
     /** Sets both lines at once and draws them (one render instead of two). */
@@ -1257,24 +1205,37 @@ final class LauncherMusicWidget {
         }
     }
 
-    void saveTitleToPreferences(String currentTitle) {
-        String title = normalizeMediaText(currentTitle);
-        // A track always has a title: a blank one is a moment between two (or a stop), and
-        // writing it erased the last track a restart shows.
-        if (title.isEmpty() || title.equals(lastMusictitle)) {
+    private void showPlayerTrack(String rawTitle, String rawArtist, boolean radio, boolean live) {
+        String title = normalizeMediaText(rawTitle);
+        String artist = normalizeMediaText(rawArtist);
+        SharedPreferences prefs = mLauncher.mPrefs;
+        String player = getTransportTargetPackage();
+        String lastPlayer = prefs.getString(PREF_LAST_PLAYER, null);
+        String trackPlayer = prefs.getString(PREF_TRACK_PLAYER, lastPlayer);
+        if (title.isEmpty() && artist.isEmpty()) {
+            if ("true".equals(mLauncher.state) && player != null && !player.equals(lastPlayer)) {
+                // Playback can start before the new app publishes any track metadata.
+                prefs.edit().putString(PREF_TRACK_PLAYER, trackPlayer == null ? "" : trackPlayer)
+                        .putString(PREF_LAST_PLAYER, player).apply();
+            }
+            restoreLastTrack();
             return;
         }
-        lastMusictitle = title;
-        mLauncher.mPrefs.edit().putString(MUSIC_TITLE_PREF, title).apply();
-    }
-
-    void saveArtistToPreferences(String currentArtist) {
-        String artist = normalizeMediaText(currentArtist);
-        if (artist.equals(lastArtist)) {
-            return;
+        String savedTitle = prefs.getString(MUSIC_TITLE_PREF, "");
+        String savedArtist = prefs.getString(ARTIST_PREF, "");
+        boolean samePlayer = android.text.TextUtils.equals(player, trackPlayer);
+        if (title.isEmpty() && samePlayer && artist.equals(savedArtist)) {
+            title = savedTitle;
         }
-        lastArtist = artist;
-        mLauncher.mPrefs.edit().putString(ARTIST_PREF, artist).apply();
+        boolean sameTrack = samePlayer && title.equals(savedTitle);
+        if (sameTrack && artist.isEmpty()) {
+            artist = savedArtist;
+        }
+        if (!sameTrack || !artist.equals(savedArtist) || !android.text.TextUtils.equals(player, lastPlayer)) {
+            prefs.edit().putString(MUSIC_TITLE_PREF, title).putString(ARTIST_PREF, artist)
+                    .putString(PREF_TRACK_PLAYER, player).putString(PREF_LAST_PLAYER, player).apply();
+        }
+        setTrack(title, MusicWidgetText.secondLine(radio, artist, live));
     }
 
     void saveBitmapToPreferences(Bitmap bitmap, String currentPath) {
@@ -1467,7 +1428,7 @@ final class LauncherMusicWidget {
             tvAritstTwo = musicBarView.findViewById(ResValue.getInstance().tv_artist_two);
             View musicWidget = musicBarView.findViewById(ResValue.getInstance().rl_music_two);
             if (musicWidget != null) {
-                musicWidget.setOnClickListener(mLauncher);
+                musicWidget.setOnClickListener(this::openActiveMusicPlayer);
             }
             mBarSizer = MusicWidgetSizer.attach(musicWidget, true, this::onCompactChanged);
             render();
@@ -1518,6 +1479,7 @@ final class LauncherMusicWidget {
         }
         if (mMusicFavoriteButton != null) {
             mMusicFavoriteButton.setOnClickListener(favoriteClickListener);
+            mMusicFavoriteButton.setClickable(mMusicFavoriteButton.isEnabled());
         }
         
         // Make layouts clickable
@@ -1571,6 +1533,7 @@ final class LauncherMusicWidget {
         }
         if (mMusicFavoriteButtonTwo != null) {
             mMusicFavoriteButtonTwo.setOnClickListener(favoriteClickListener);
+            mMusicFavoriteButtonTwo.setClickable(mMusicFavoriteButtonTwo.isEnabled());
         }
         
         // Make LayoutTwos clickable
@@ -1597,6 +1560,10 @@ final class LauncherMusicWidget {
             return;
         }
         String preferredPackage = getPreferredMediaControllerPackage();
+        // Both button containers are also click targets, even when their buttons are disabled.
+        if (waitingForFavoriteConfirmation(preferredPackage)) {
+            return;
+        }
         if (MediaFavoriteController.isFavoriteTemporarilyDisabledPackage(preferredPackage)) {
             // Logged: from the outside a press refused here does nothing at all.
             Log.i(Launcher.TAG, "Favorite press ignored: " + preferredPackage + " not ready (status or video id)");
@@ -1606,7 +1573,15 @@ final class LauncherMusicWidget {
         int stateBefore = MediaFavoriteController.getCurrentFavoriteState(mLauncher, preferredPackage);
         boolean sent = MediaFavoriteReceiver.handleFavoriteAction(mLauncher, preferredPackage);
         if (sent) {
-            if (stateBefore == MediaFavoriteController.FAVORITE_STATE_FAVORITED) {
+            if (MediaFavoriteController.isYouTubeMusicPackage(preferredPackage)) {
+                pendingFavoritePackage = preferredPackage;
+                pendingFavoriteTitle = mTitle;
+                expectedFavoriteState = stateBefore == MediaFavoriteController.FAVORITE_STATE_FAVORITED
+                        ? MediaFavoriteController.FAVORITE_STATE_NOT_FAVORITED
+                        : MediaFavoriteController.FAVORITE_STATE_FAVORITED;
+                mLauncher.mHandler.postDelayed(favoriteConfirmationTimeout, YT_MUSIC_CONFIRM_TIMEOUT_MS);
+                updateFavoriteButtonState();
+            } else if (stateBefore == MediaFavoriteController.FAVORITE_STATE_FAVORITED) {
                 updateFavoriteButtonState(MediaFavoriteController.FAVORITE_STATE_NOT_FAVORITED);
             } else if (stateBefore == MediaFavoriteController.FAVORITE_STATE_NOT_FAVORITED) {
                 updateFavoriteButtonState(MediaFavoriteController.FAVORITE_STATE_FAVORITED);
@@ -1637,7 +1612,30 @@ final class LauncherMusicWidget {
     /** The track shown is liked: its heart keeps its red inside, its outline takes the buttons' colour (HeartTint). */
     private boolean mHeartLiked;
 
+    private boolean waitingForFavoriteConfirmation(String preferredPackage) {
+        if (pendingFavoritePackage == null) {
+            return false;
+        }
+        if (pendingFavoritePackage.equals(preferredPackage) && pendingFavoriteTitle.equals(mTitle)) {
+            return true;
+        }
+        clearFavoriteConfirmation();
+        return false;
+    }
+
+    private void clearFavoriteConfirmation() {
+        pendingFavoritePackage = null;
+        mLauncher.mHandler.removeCallbacks(favoriteConfirmationTimeout);
+    }
+
     void updateFavoriteButtonState(int favoriteState, boolean enabled) {
+        if (waitingForFavoriteConfirmation(getPreferredMediaControllerPackage())) {
+            if (favoriteState == expectedFavoriteState) {
+                clearFavoriteConfirmation();
+            } else {
+                enabled = false;
+            }
+        }
         mHeartLiked = favoriteState == MediaFavoriteController.FAVORITE_STATE_FAVORITED;
         int drawable = mHeartLiked
                 ? R.drawable.music_favorite_p
@@ -1651,6 +1649,8 @@ final class LauncherMusicWidget {
             return;
         }
         button.setEnabled(enabled);
+        // A disabled heart lets its container receive the tap and open an idle player.
+        button.setClickable(enabled);
         button.setAlpha(enabled ? 1f : 0.45f);
         button.setBackground(SkinUtils.getDrawable(drawable));
         if (barView) {
@@ -1728,6 +1728,9 @@ final class LauncherMusicWidget {
     }
 
     void openActiveMusicPlayer(View v) {
+        if (openLastPlayerIfNoSession()) {
+            return;
+        }
         Intent launchIntent = MediaTransportController.getActivePlayerLaunchIntent(
                 mLauncher,
                 getPreferredMediaControllerPackage()

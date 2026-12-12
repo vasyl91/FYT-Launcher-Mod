@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.content.ContentValues;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.util.Log;
 
@@ -51,6 +52,9 @@ public class ItemInfo {
      */
     public int cellY = -1;
 
+    /** Half-cell offsets along the two workspace axes (HalfGrid.X and HalfGrid.Y). */
+    int halfCell;
+
     /**
      * Indicates the X cell span.
      */
@@ -93,6 +97,7 @@ public class ItemInfo {
         id = info.id;
         cellX = info.cellX;
         cellY = info.cellY;
+        halfCell = info.halfCell;
         spanX = info.spanX;
         spanY = info.spanY;
         screenId = info.screenId;
@@ -115,15 +120,24 @@ public class ItemInfo {
         values.put(LauncherSettings.BaseLauncherColumns.ITEM_TYPE, itemType);
         values.put(LauncherSettings.Favorites.CONTAINER, container);
         values.put(LauncherSettings.Favorites.SCREEN, screenId);
-        values.put(LauncherSettings.Favorites.CELLX, cellX);
-        values.put(LauncherSettings.Favorites.CELLY, cellY);
+        updateValuesWithCoordinates(values, cellX, cellY);
         values.put(LauncherSettings.Favorites.SPANX, spanX);
         values.put(LauncherSettings.Favorites.SPANY, spanY);
     }
 
     void updateValuesWithCoordinates(ContentValues values, int cellX, int cellY) {
-        values.put(LauncherSettings.Favorites.CELLX, cellX);
-        values.put(LauncherSettings.Favorites.CELLY, cellY);
+        // SQLite's INTEGER affinity keeps old whole-cell rows and stores exact halves as REAL.
+        if (container != LauncherSettings.Favorites.CONTAINER_DESKTOP) halfCell = 0;
+        values.put(LauncherSettings.Favorites.CELLX, cellX + 0.5 * HalfGrid.x(halfCell));
+        values.put(LauncherSettings.Favorites.CELLY, cellY + 0.5 * HalfGrid.y(halfCell));
+    }
+
+    void readCoordinates(Cursor cursor, int xIndex, int yIndex) {
+        double x = cursor.getDouble(xIndex);
+        double y = cursor.getDouble(yIndex);
+        cellX = (int) x;
+        cellY = (int) y;
+        halfCell = (x - cellX == 0.5 ? HalfGrid.X : 0) | (y - cellY == 0.5 ? HalfGrid.Y : 0);
     }
 
     static byte[] flattenBitmap(Bitmap bitmap) {

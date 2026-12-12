@@ -792,6 +792,15 @@ public class WindowUtil {
     }
 
     public static void removePip() {
+        removePip(false);
+    }
+
+    /** Called on the main thread before the drawer starts drawing. */
+    public static void removePipForDrawer() {
+        removePip(true);
+    }
+
+    private static void removePip(boolean drawerOpening) {
         if (!LauncherApplication.canHostPips()) return;
         final Launcher launcher = Launcher.getLauncher();
         if (launcher == null) return;
@@ -817,11 +826,16 @@ public class WindowUtil {
         }
         if (helpers.pipsAdded()) {
             Log.d(TAG, "removePip..");
-            launcher.handler.postDelayed(() -> {
+            Runnable hideCamera = () -> {
                 if (checkIfPinned() && WindowUtil.AppPackageName.equals("com.syu.camera360")) {
                     SysCalls.sendBroadcast(LauncherApplication.sApp, new Intent("com.syu.camera360.hide"));
                 }
-            }, delayMillis);
+            };
+            if (drawerOpening) {
+                hideCamera.run();
+            } else {
+                launcher.handler.postDelayed(hideCamera, delayMillis);
+            }
             if (AppPackageName.equals(FytPackage.GaodeACTION)) {
                 try {
                     LauncherApplication.sApp.removeGaoDeCoverView();
@@ -852,8 +866,11 @@ public class WindowUtil {
                 // Dismiss windowed activity
                 final WindowHost host = host();
                 if (host != null) {
-                    // Dismiss windowed activity on main thread (existing)
-                    launcher.handler.post(host::dismiss);
+                    if (drawerOpening) {
+                        host.dismiss();
+                    } else {
+                        launcher.handler.post(host::dismiss);
+                    }
                 }
                 // Get and call the setPinnedStackVisible(false) method via reflection to remove pinned PiP.
                 // FYT's framework only; elsewhere there is no pinned PiP to remove.
