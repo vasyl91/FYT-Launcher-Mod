@@ -371,18 +371,27 @@ public final class ShortcutEditor extends AppCompatActivity {
             int token=++generation;
             PackageManager pm=host.getPackageManager();
             io.execute(()->{
-                List<CharSequence> names=new ArrayList<>();List<Drawable> logos=new ArrayList<>();List<Intent> intents=new ArrayList<>();
+                List<CharSequence> names=new ArrayList<>();List<String> packages=new ArrayList<>();
+                List<ResolveInfo> infos=new ArrayList<>();List<Intent> intents=new ArrayList<>();
                 Intent pick=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
                 for(ResolveInfo info:pm.queryIntentActivities(pick,0)){
                     ComponentName id=new ComponentName(info.activityInfo.packageName,info.activityInfo.name);
-                    names.add(info.loadLabel(pm));logos.add(info.loadIcon(pm));intents.add(new Intent(pick).setComponent(id));
+                    names.add(info.loadLabel(pm));packages.add(info.activityInfo.packageName);infos.add(info);
+                    intents.add(new Intent(pick).setComponent(id));
                 }
                 Intent files=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
                 ResolveInfo handler=pm.resolveActivity(files,0);
-                if(handler!=null){names.add(handler.loadLabel(pm));logos.add(handler.loadIcon(pm));intents.add(files);}
+                if(handler!=null&&handler.activityInfo!=null){
+                    names.add(handler.loadLabel(pm));packages.add(handler.activityInfo.packageName);infos.add(handler);
+                    intents.add(files);
+                }
+                // One tile for each app: Files answers both intents (PictureSources)
+                List<Integer> kept=PictureSources.distinct(packages,names);
+                List<Drawable> logos=new ArrayList<>();
+                for(int i:kept) logos.add(infos.get(i).loadIcon(pm));
                 host.runOnUiThread(()->{
                     if(!live(token)) return;
-                    for(int i=0;i<names.size();i++) galleryTile(names.get(i),logos.get(i),intents.get(i));
+                    for(int k=0;k<kept.size();k++){int i=kept.get(k);galleryTile(names.get(i),logos.get(k),intents.get(i));}
                 });
             });
         }
