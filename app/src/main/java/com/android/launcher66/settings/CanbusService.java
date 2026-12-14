@@ -1009,10 +1009,12 @@ public class CanbusService extends Service implements PropertyChangeListener {
                         // prefer mUnboundedScrollX if launcher exposes it (keeps overscroll info)
                         try { currentScroll = workspaceRef.mUnboundedScrollX; } catch (Throwable t) { currentScroll = workspaceRef.getScrollX(); }
                     }
-                    int pipAbsoluteX = statsAbsoluteBaseX;
-                    int desiredScreenX = pipAbsoluteX - currentScroll;
-
                     int pageWidth = Math.max(1, statsPageWidth);
+                    // Where the page is drawn now, the copy beside the seam of an infinite scroll
+                    // included (see updateStatsPositionForScroll())
+                    int desiredScreenX = workspaceRef != null
+                            ? workspaceRef.pageOffsetForPane(statsScreen, currentScroll, pageWidth) + placeholderX
+                            : statsAbsoluteBaseX - currentScroll;
                     if (PaneWindows.relayoutIsAsync(Build.VERSION.SDK_INT)) {
                         // From Android 14 on a move of the window is a relayoutAsync() that queued
                         // up behind the panes' on the A55, 0.4-0.5 s. So the window spans the page
@@ -1198,11 +1200,8 @@ public class CanbusService extends Service implements PropertyChangeListener {
     private void updateStatsPositionForScroll(int scrollOffset) {
         if (absoluteStats == null || statsLayoutParams == null || workspaceRef == null) return;
 
-        // page metrics and clamping
-        int pageCount = Math.max(1, workspaceRef.getChildCount());
+        // page metrics
         int pageWidth = Math.max(1, statsPageWidth > 0 ? statsPageWidth : workspaceRef.getWidth());
-        int maxScroll = Math.max(0, (pageCount - 1) * pageWidth);
-        int effectiveScroll = Math.max(0, Math.min(scrollOffset, maxScroll));
 
         // get placeholder (preferred) or fallback
         int statsScreen = prefs.getInt(Keys.STATS_SCREEN, 1) - 1;
@@ -1241,9 +1240,12 @@ public class CanbusService extends Service implements PropertyChangeListener {
         if (placeholderW == 0) placeholderW = statsLayoutParams.width > 0 ? statsLayoutParams.width : absoluteStats.getWidth();
         if (placeholderH == 0) placeholderH = statsLayoutParams.height > 0 ? statsLayoutParams.height : absoluteStats.getHeight();
 
-        // compute desired screen X
-        int pipAbsoluteX = (statsScreen * pageWidth) + placeholderX;
-        int desiredScreenX = pipAbsoluteX - effectiveScroll;
+        // The page's place on the screen as the pages are drawn, as the panes take it
+        // (PagedView.pageOffsetForPane()): with "Infinite scroll" past the seam between the last
+        // page and the first that is the copy drawn beside it. Worked out from the scroll held to
+        // the pages' range, the stats stood still while their page left past the seam and were
+        // gone once the pages had wrapped (the owner, 2026-12-14).
+        int desiredScreenX = workspaceRef.pageOffsetForPane(statsScreen, scrollOffset, pageWidth) + placeholderX;
 
         // *** NEW: clamp anchor to viewport so WM won't clamp it unexpectedly ***
         int viewWidth = Math.max(1, placeholderW);
