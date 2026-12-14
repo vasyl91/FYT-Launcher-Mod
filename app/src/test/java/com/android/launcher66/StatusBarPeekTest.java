@@ -1,0 +1,129 @@
+package com.android.launcher66;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.os.Looper;
+import android.view.View;
+import android.widget.FrameLayout;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The status bar the user hides, shown for a while (D-144): by the home screen's first swipe down or by the system's
+ * swipe, for the user's seconds, gone at once when asked; nothing of it while the user wants the bar shown.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class)
+public class StatusBarPeekTest {
+
+    private ActivityController<Activity> mController;
+    private View mRoot;
+    private StatusBarPeek mPeek;
+    private final List<Boolean> mReports = new ArrayList<>();
+
+    @Before
+    public void setUp() {
+        mController = Robolectric.buildActivity(Activity.class).setup();
+        mController.windowFocusChanged(true);
+        Activity activity = mController.get();
+        mRoot = new FrameLayout(activity);
+        activity.setContentView(mRoot);
+        mPeek = new StatusBarPeek(activity.getWindow(), "test");
+        mPeek.setListener(mReports::add);
+    }
+
+    private static void idle(long ms) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+
+    @Test
+    public void theFirstSwipeShowsTheHiddenBarForTheUsersSeconds() {
+        mPeek.setHideAfterSeconds(5);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        assertFalse(mPeek.peeking());
+
+        mPeek.peek("test");
+        assertTrue(mPeek.peeking());
+        idle(SystemBarRules.hideDelayMs(5) - 1);
+        assertTrue(mPeek.peeking());
+        idle(1);
+        assertFalse("gone after the user's seconds", mPeek.peeking());
+        assertEquals("told when it came and when it went", List.of(true, false), mReports);
+    }
+
+    @Test
+    public void aSwipeUpHidesItAtOnce() {
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mPeek.hidePeek("test");
+        assertFalse(mPeek.peeking());
+        idle(SystemBarRules.hideDelayMs(15));
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    @Test
+    public void itStaysWhileAnotherWindowHasTheFocusAndGoesAfterItCameBack() {
+        mPeek.setHideAfterSeconds(3);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mController.windowFocusChanged(false); // the notifications over it
+        idle(SystemBarRules.hideDelayMs(3));
+        assertTrue("not hidden under the notifications", mPeek.peeking());
+
+        mController.windowFocusChanged(true);
+        mPeek.onWindowFocusChanged(true);
+        idle(SystemBarRules.hideDelayMs(3));
+        assertFalse(mPeek.peeking());
+    }
+
+    @Test
+    public void theSystemsBarIsTakenOverWhateverTheTransparency() {
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.onStatusBarControl(true);
+        mPeek.onStatusBarControl(false); // a transient bar took the control
+        idle(SystemBarRules.TRANSIENT_CHECK_MS);
+        assertTrue(mPeek.peeking());
+        assertEquals(List.of(true), mReports);
+    }
+
+    @Test
+    public void nothingPeeksWhileTheUserWantsTheBarShown() {
+        mPeek.setHidden(false);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        assertFalse(mPeek.peeking());
+        mPeek.onStatusBarControl(true);
+        mPeek.onStatusBarControl(false);
+        idle(SystemBarRules.TRANSIENT_CHECK_MS);
+        assertFalse(mPeek.peeking());
+        assertTrue(mReports.isEmpty());
+    }
+
+    @Test
+    public void showingTheBarAgainEndsAPeek() {
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mPeek.setHidden(false);
+        assertFalse(mPeek.peeking());
+        assertEquals(List.of(true, false), mReports);
+    }
+}

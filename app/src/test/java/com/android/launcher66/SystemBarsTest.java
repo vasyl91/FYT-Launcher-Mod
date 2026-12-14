@@ -134,16 +134,27 @@ public class SystemBarsTest {
     }
 
     @Test
-    public void withoutTransparencyOrTheFocusTheSystemsBarStays() {
+    public void withoutTransparencyTheSwipedInBarIsTheWindowsOwnTooForTheUsersTime() {
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(false, false, false, 3);
+        bars.apply(false, false, false, 7);
         bars.attach(mRoot, null);
         bars.onStatusBarControl(true);
         bars.onStatusBarControl(false);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
-        assertFalse(bars.statusBarShownBySwipe());
+        assertTrue("taken over, so that it stays the user's time", bars.statusBarShownBySwipe());
+        // The takeover ran somewhere within the idle above: the times count from the end of it
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.hideDelayMs(3) + 1000));
+        assertTrue("longer than the 3 s of before", bars.statusBarShownBySwipe());
+        shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(SystemBarRules.hideDelayMs(7) - SystemBarRules.hideDelayMs(3) - 1000));
+        assertFalse("hidden again after the user's seconds", bars.statusBarShownBySwipe());
+    }
 
+    @Test
+    public void withoutTheFocusTheSystemsBarStays() {
+        SystemBars bars = new SystemBars(mWindow);
         bars.apply(false, true, false, 3);
+        bars.attach(mRoot, null);
         bars.onStatusBarControl(true);
         bars.onStatusBarControl(false);
         mController.windowFocusChanged(false); // the item menu, the notifications, another app

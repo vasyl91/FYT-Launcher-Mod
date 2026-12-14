@@ -24,7 +24,8 @@ import com.android.launcher66.settings.Keys;
  *       move made before the long press timeout: then this takes it (the pages do not scroll). It fires as soon as the
  *       swipe is long enough, and a short fast flick when the finger is lifted ({@link HomeSwipe}).</li>
  *   <li>The drawer comes up from the bottom with a slide (Launcher.showAllApps with {@code fromSwipe}); the shade is
- *       opened by {@link StatusBarPanel}.</li>
+ *       opened by {@link StatusBarPanel}. With "Show notification bar" off the first swipe down shows the status bar
+ *       for a while, and the shade comes with the next one, while the bar is shown (SystemBarRules.downSwipe, D-144).</li>
  * </ul>
  * Main thread only; made and used by {@link Workspace}.
  */
@@ -203,6 +204,11 @@ final class HomeGestures {
         if (step == HomeSwipe.Step.UP) {
             Log.i(TAG, "Home swipe up: the app drawer " + how);
             launcher.showAllApps(true, AppsCustomizePagedView.ContentType.Applications, true, true);
+        } else if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+                == SystemBarRules.DownSwipe.BAR) {
+            // The first swipe brings the bar the user hides, the second the notifications (StatusBarPeek)
+            Log.i(TAG, "Home swipe down: the hidden status bar, the notifications with the next one " + how);
+            launcher.peekStatusBar("home swipe down");
         } else {
             Log.i(TAG, "Home swipe down: the notification shade " + how);
             StatusBarPanel.expand(launcher);

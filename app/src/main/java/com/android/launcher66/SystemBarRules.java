@@ -24,10 +24,11 @@ package com.android.launcher66;
  * transient bar is the system's, drawn with its own shade whatever the window's colours. From Android 11 the launcher
  * therefore turns it into the window's own bar as soon as it comes ({@link #ownBarForSwipe}): it asks for the bar shown,
  * which ends the transient one, and the bar stays in the window's colours, transparent, until the launcher hides it
- * again {@link #hideDelayMs} later, as up to Android 10. A swipe over it then opens the notifications. It sees the
+ * again {@link #hideDelayMs} later, as up to Android 10. Since 2026-12-14 this is done without "Transparent status bar"
+ * too, so that the bar stays the user's time (StatusBarPeek). A swipe over it then opens the notifications. It sees the
  * transient bar come by losing the control of the status bar while its window has the focus; it looks
  * {@link #TRANSIENT_CHECK_MS} later, when a dialog, the notifications or another app that took the control has the
- * focus too. Without "Transparent status bar" the system's transient bar stays as it is.
+ * focus too.
  *
  * <p>"Transparent status bar" and "Transparent navigation bar" do not depend on whether the status bar is shown. The
  * navigation bar is made transparent the way the status bar is: without the theme's translucent flag, which made the
@@ -95,13 +96,24 @@ final class SystemBarRules {
     }
 
     /**
-     * From Android 11, with "Transparent status bar": whether the launcher turns the transient bar a swipe brought into
-     * the window's own, transparent bar now. Only while the user wants the bar hidden, the launcher has not shown it
-     * already, its window still lacks the control of the status bar (a transient bar has it) and still has the focus
-     * (no dialog, notifications or other app took the control).
+     * From Android 11: whether the window turns the transient bar a swipe brought into its own bar now, transparent or
+     * not, so that it stays the user's time ({@link #hideDelayMs}; the owner, 2026-12-14). Only while the user wants the
+     * bar hidden, the window has not shown it already, still lacks the control of the status bar (a transient bar has
+     * it) and still has the focus (no dialog, notifications or other app took the control).
      */
-    static boolean ownBarForSwipe(boolean statusBarHidden, boolean transparent, boolean shownAlready,
-                                  boolean controlLost, boolean hasFocus) {
-        return statusBarHidden && transparent && !shownAlready && controlLost && hasFocus;
+    static boolean ownBarForSwipe(boolean statusBarHidden, boolean shownAlready, boolean controlLost,
+                                  boolean hasFocus) {
+        return statusBarHidden && !shownAlready && controlLost && hasFocus;
+    }
+
+    /** What a swipe down on the home screen brings ("Swipe down for notifications"). */
+    enum DownSwipe { BAR, SHADE }
+
+    /**
+     * The first swipe down brings the status bar the user hides, the second the notifications (the owner, 2026-12-14:
+     * one swipe often brought both). With the bar shown, for good or for a while, the swipe opens the notifications.
+     */
+    static DownSwipe downSwipe(boolean statusBarHidden, boolean peeking) {
+        return statusBarHidden && !peeking ? DownSwipe.BAR : DownSwipe.SHADE;
     }
 }

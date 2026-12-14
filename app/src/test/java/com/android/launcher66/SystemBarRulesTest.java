@@ -53,13 +53,19 @@ class SystemBarRulesTest {
     }
 
     @Test
-    void aTransientBarBecomesTheWindowsOwnOnlyWithTransparencyAndTheFocus() {
-        assertTrue(SystemBarRules.ownBarForSwipe(true, true, false, true, true));
-        assertFalse(SystemBarRules.ownBarForSwipe(true, false, false, true, true), "the system's bar is as good then");
-        assertFalse(SystemBarRules.ownBarForSwipe(false, true, false, true, true), "the bar is shown anyway");
-        assertFalse(SystemBarRules.ownBarForSwipe(true, true, true, true, true), "taken over already");
-        assertFalse(SystemBarRules.ownBarForSwipe(true, true, false, false, true), "the control came back");
-        assertFalse(SystemBarRules.ownBarForSwipe(true, true, false, true, false),
+    void aTransientBarBecomesTheWindowsOwnWithTheFocusTransparentOrNot() {
+        assertTrue(SystemBarRules.ownBarForSwipe(true, false, true, true), "so that it stays the user's time");
+        assertFalse(SystemBarRules.ownBarForSwipe(false, false, true, true), "the bar is shown anyway");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, true, true, true), "taken over already");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, false, false, true), "the control came back");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, false, true, false),
                 "a dialog, the notifications or another app took the control with the focus");
+    }
+
+    @Test
+    void theFirstSwipeDownBringsTheHiddenBarAndTheSecondTheNotifications() {
+        assertEquals(SystemBarRules.DownSwipe.BAR, SystemBarRules.downSwipe(true, false));
+        assertEquals(SystemBarRules.DownSwipe.SHADE, SystemBarRules.downSwipe(true, true), "the bar is shown now");
+        assertEquals(SystemBarRules.DownSwipe.SHADE, SystemBarRules.downSwipe(false, false), "a bar always shown");
     }
 }

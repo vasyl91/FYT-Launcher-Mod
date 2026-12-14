@@ -2166,6 +2166,23 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mSystemBars;
     }
 
+    /** Whether "Show notification bar" is off: the home screen's first swipe down brings the bar (HomeGestures). */
+    boolean statusBarHiddenBySetting() {
+        return mSystemBars != null && mSystemBars.statusBarHidden();
+    }
+
+    /** Whether the status bar the user hides is shown for a while now (StatusBarPeek). */
+    boolean statusBarPeeking() {
+        return mSystemBars != null && mSystemBars.peek().peeking();
+    }
+
+    /** Shows the status bar the user hides for a while: the home screen's first swipe down (StatusBarPeek). */
+    void peekStatusBar(String why) {
+        if (mSystemBars != null) {
+            mSystemBars.peek().peek(why);
+        }
+    }
+
     private void applySystemBarSettings() {
         systemBars().apply(mPrefs.getBoolean("show_status_bar", true),
                 mPrefs.getBoolean("transparent_statusbar", false),

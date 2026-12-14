@@ -1,0 +1,304 @@
+package com.android.launcher66;
+
+import android.os.Build;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+
+import com.android.launcher66.settings.Keys;
+
+/**
+ * The status bar of one of the launcher's windows, the home screen's or the settings', while "Show notification bar" is
+ * off: hidden, shown for a while ("peek"), hidden again. {@link SystemBarRules} has the rules that need no window.
+ *
+ * <p>The rules (the owner, 2026-12-14, D-144); with the bar shown, the default, none of this does anything:
+ * <ul>
+ *   <li>The first swipe down shows the bar only. From the top edge the system shows it; elsewhere on the home screen the
+ *       gesture "Swipe down for notifications" does ({@link #peek}). The notifications come with the second swipe down,
+ *       while the bar is shown ({@link SystemBarRules#downSwipe}).</li>
+ *   <li>A bar shown for a while is the window's own. Up to Android 10 the swipe showed it for good and this hides it
+ *       again. From Android 11 the transient bar the system brings is taken over as soon as it comes, whatever
+ *       "Transparent status bar" says, so that it stays as long as the user said and not as long as the system's
+ *       transient bars do.</li>
+ *   <li>It goes after the seconds of the slider under "Show notification bar" ({@link SystemBarRules#hideDelayMs}),
+ *       counted from when it came and from when the window got the focus back (the notifications were closed over it),
+ *       and at once with {@link #hidePeek}. It is never hidden while another window has the focus.</li>
+ *   <li>The page does not move while the bar is shown: the window keeps no room for a bar the user hides (DragLayer on
+ *       the home screen, the settings' own content).</li>
+ * </ul>
+ * Main thread only: it changes the window and its views.
+ */
+public final class StatusBarPeek {
+
+    /** Told when the bar starts and stops being shown for a while. */
+    public interface Listener {
+        void onPeekChanged(boolean peeking);
+    }
+
+    private static final String TAG = "StatusBarPeek";
+
+    private final Window mWindow;
+    /** Which window, for the log: "home" or "settings". */
+    private final String mName;
+    private final Runnable mRehide = this::rehide;
+    private final Runnable mCheckTransient = this::checkTransient;
+
+    /** The view the legacy flags are on (up to Android 10 the flag that hides the bar is one of them). */
+    private View mView;
+    /** The flags the view always has, whatever the bar does. */
+    private int mBaseFlags;
+
+    /** The user wants the bar hidden ("Show notification bar" off). */
+    private boolean mHidden;
+    /** From Android 11: the bar was hidden through the insets controller, and is shown through it again. */
+    private boolean mHiddenThroughController;
+    /** From Android 11: the bar shown for a while is the window's own (taken over from the system, or peeked). */
+    private boolean mOwnBar;
+    /** From Android 11: whether the window has the control of the status bar; null before the first report. */
+    private Boolean mControl;
+    private boolean mControlWatched;
+    private long mHideAfterMs = SystemBarRules.hideDelayMs(Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT);
+
+    private Listener mListener;
+    private boolean mReportedPeeking;
+
+    public StatusBarPeek(Window window, String name) {
+        mWindow = window;
+        mName = name;
+    }
+
+    public void setListener(Listener listener) {
+        mListener = listener;
+    }
+
+    /** The seconds of the slider under "Show notification bar"; kept within its range. */
+    public void setHideAfterSeconds(int seconds) {
+        mHideAfterMs = SystemBarRules.hideDelayMs(seconds);
+    }
+
+    /** Whether the user wants the bar hidden. Ends a peek: the bar is as the user wants it. */
+    public void setHidden(boolean hidden) {
+        mHidden = hidden;
+        showOrHide();
+    }
+
+    /** Whether the user wants the bar hidden: a swipe down from the top edge is the system's then (TopEdgeSwipe). */
+    public boolean hidden() {
+        return mHidden;
+    }
+
+    /**
+     * The view the window's legacy flags are on, and the flags it always has. Up to Android 10 the flag that hides the bar
+     * is added to them; from Android 11 the window hears when a transient bar takes the control of the status bar.
+     */
+    public void attach(View view, int baseFlags) {
+        if (mView != null && mView != view) {
+            mView.removeCallbacks(mRehide);
+            mView.removeCallbacks(mCheckTransient);
+            mView.setOnSystemUiVisibilityChangeListener(null);
+        }
+        mView = view;
+        mBaseFlags = baseFlags;
+        if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            view.setOnSystemUiVisibilityChangeListener(this::onLegacyVisibilityChanged);
+        } else {
+            watchStatusBarControl();
+        }
+        view.setSystemUiVisibility(legacyFlags());
+        showOrHide();
+    }
+
+    /** Whether the bar the user hides is shown for a while now. */
+    public boolean peeking() {
+        if (!mHidden || mView == null) {
+            return false;
+        }
+        return SystemBarRules.transientBars(Build.VERSION.SDK_INT) ? mOwnBar : legacyBarShown();
+    }
+
+    /** Shows the bar the user hides for a while: the first swipe down on the home screen. */
+    public void peek(String why) {
+        if (!mHidden || mView == null || peeking()) {
+            return;
+        }
+        if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsetsController controller = controller();
+            if (controller == null) {
+                return;
+            }
+            mOwnBar = true;
+            controller.show(WindowInsets.Type.statusBars());
+        } else {
+            mView.setSystemUiVisibility(mBaseFlags);
+        }
+        Log.i(TAG, mName + ": the status bar is shown for " + mHideAfterMs + " ms (" + why + ")");
+        scheduleRehide();
+        report();
+    }
+
+    /** Hides the bar shown for a while at once: a swipe up over it or under it. */
+    public void hidePeek(String why) {
+        if (!peeking()) {
+            return;
+        }
+        Log.i(TAG, mName + ": the status bar is hidden again (" + why + ")");
+        hideNow();
+    }
+
+    /**
+     * The window got or lost the focus. A bar shown for a while goes again the user's time after the window has the focus
+     * back (the notifications were closed over it).
+     */
+    public void onWindowFocusChanged(boolean hasFocus) {
+        if (hasFocus && peeking()) {
+            scheduleRehide();
+        }
+    }
+
+    /** From Android 11: the window got or lost the control of the status bar. Package-private for the tests. */
+    void onStatusBarControl(boolean controlled) {
+        boolean lost = Boolean.TRUE.equals(mControl) && !controlled;
+        mControl = controlled;
+        if (lost && mView != null && mHidden && !mOwnBar) {
+            mView.removeCallbacks(mCheckTransient);
+            mView.postDelayed(mCheckTransient, SystemBarRules.TRANSIENT_CHECK_MS);
+        }
+    }
+
+    private WindowInsetsController controller() {
+        return mWindow.getDecorView().getWindowInsetsController();
+    }
+
+    /**
+     * From Android 11 the window hears when it loses the control of the status bar: a transient bar has it then, unless
+     * a dialog, the notifications or another app took it with the focus (SystemBarRules.ownBarForSwipe).
+     */
+    private void watchStatusBarControl() {
+        if (mControlWatched) {
+            return;
+        }
+        WindowInsetsController controller = controller();
+        if (controller == null) {
+            return;
+        }
+        mControlWatched = true;
+        controller.addOnControllableInsetsChangedListener((c, types) ->
+                onStatusBarControl((types & WindowInsets.Type.statusBars()) != 0));
+    }
+
+    /**
+     * From Android 11: a transient bar came with a swipe. Asking for the bar shown ends it, and the bar is the window's
+     * own, in the window's colours, until {@link #rehide}.
+     */
+    private void checkTransient() {
+        if (mView == null || !SystemBarRules.ownBarForSwipe(mHidden, mOwnBar,
+                Boolean.FALSE.equals(mControl), mView.hasWindowFocus())) {
+            return;
+        }
+        WindowInsetsController controller = controller();
+        if (controller == null) {
+            return;
+        }
+        mOwnBar = true;
+        controller.show(WindowInsets.Type.statusBars());
+        Log.i(TAG, mName + ": the status bar came with a swipe: the window's own for " + mHideAfterMs + " ms");
+        scheduleRehide();
+        report();
+    }
+
+    private void showOrHide() {
+        if (mView == null) {
+            return; // attach() does it once the window has its view
+        }
+        mView.removeCallbacks(mRehide);
+        if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsetsController controller = controller();
+            if (controller == null) {
+                return;
+            }
+            // The state the user wants, whatever a swipe brought before
+            mOwnBar = false;
+            mView.removeCallbacks(mCheckTransient);
+            if (mHidden) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.statusBars());
+                mHiddenThroughController = true;
+            } else if (mHiddenThroughController) {
+                mHiddenThroughController = false;
+                controller.show(WindowInsets.Type.statusBars());
+                // What the window had before: the behaviour of a window that hides no bar with the legacy flags.
+                controller.setSystemBarsBehavior(defaultBehaviour());
+            }
+        } else {
+            mView.setSystemUiVisibility(legacyFlags());
+        }
+        report();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int defaultBehaviour() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? WindowInsetsController.BEHAVIOR_DEFAULT
+                : WindowInsetsController.BEHAVIOR_SHOW_BARS_BY_SWIPE;
+    }
+
+    /** The view's flags: up to Android 10 the hidden status bar is one of them. */
+    private int legacyFlags() {
+        boolean hideHere = mHidden && !SystemBarRules.transientBars(Build.VERSION.SDK_INT);
+        return mBaseFlags | (hideHere ? View.SYSTEM_UI_FLAG_FULLSCREEN : 0);
+    }
+
+    /** Up to Android 10: the system took the view's fullscreen flag away, as it does when a swipe shows the bar. */
+    private boolean legacyBarShown() {
+        return (mView.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0;
+    }
+
+    private void onLegacyVisibilityChanged(int visibility) {
+        if (mHidden && (visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+            scheduleRehide();
+        }
+        report();
+    }
+
+    private void scheduleRehide() {
+        mView.removeCallbacks(mRehide);
+        mView.postDelayed(mRehide, mHideAfterMs);
+    }
+
+    private void rehide() {
+        if (mView == null || !SystemBarRules.rehide(mHidden, peeking(), mView.hasWindowFocus())) {
+            return;
+        }
+        Log.d(TAG, mName + ": the status bar's time is over");
+        hideNow();
+    }
+
+    private void hideNow() {
+        mView.removeCallbacks(mRehide);
+        if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsetsController controller = controller();
+            if (controller != null) {
+                mOwnBar = false;
+                controller.hide(WindowInsets.Type.statusBars());
+            }
+        } else {
+            mView.setSystemUiVisibility(legacyFlags());
+        }
+        report();
+    }
+
+    /** Tells the listener when the bar starts or stops being shown for a while. */
+    private void report() {
+        boolean peeking = peeking();
+        if (peeking == mReportedPeeking) {
+            return;
+        }
+        mReportedPeeking = peeking;
+        Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while" : "the status bar is hidden"));
+        if (mListener != null) {
+            mListener.onPeekChanged(peeking);
+        }
+    }
+}
