@@ -135,4 +135,6 @@
     <string name="display_badges_vertical">Mostrar insignias de notificación en la barra vertical</string>
     <string name="restart_launcher_message">El launcher se cerrará y se volverá a iniciar. ¿Reiniciar ahora?</string>
     <string name="restart_launcher_confirm">Reiniciar</string>
+    <string name="not_default_launcher">No establecido como predeterminado</string>
+    <string name="not_default_launcher_summary">Launcher Mod no es el launcher predeterminado. Toca para establecerlo.</string>
 </resources>

@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Εμφάνιση σημάτων ειδοποιήσεων στην κάθετη γραμμή</string>
     <string name="restart_launcher_message">Η εφαρμογή εκκίνησης θα κλείσει και θα ξεκινήσει ξανά. Επανεκκίνηση τώρα;</string>
     <string name="restart_launcher_confirm">Επανεκκίνηση</string>
+    <string name="not_default_launcher">Δεν έχει οριστεί ως προεπιλογή</string>
+    <string name="not_default_launcher_summary">Το Launcher Mod δεν είναι η προεπιλεγμένη εφαρμογή εκκίνησης. Πατήστε για ορισμό.</string>
 </resources>

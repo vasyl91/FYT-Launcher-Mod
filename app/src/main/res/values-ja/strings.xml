@@ -679,4 +679,6 @@
     <string name="display_badges_vertical">縦方向のバーに通知バッジを表示</string>
     <string name="restart_launcher_message">ランチャーを終了して再起動します。今すぐ再起動しますか？</string>
     <string name="restart_launcher_confirm">再起動</string>
+    <string name="not_default_launcher">デフォルトに設定されていません</string>
+    <string name="not_default_launcher_summary">Launcher Mod はデフォルトのランチャーではありません。タップして設定します。</string>
 </resources>

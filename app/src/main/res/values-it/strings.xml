@@ -683,4 +683,6 @@
     <string name="display_badges_vertical">Mostra i badge di notifica nella barra verticale</string>
     <string name="restart_launcher_message">Il launcher verrà chiuso e riavviato. Riavviare ora?</string>
     <string name="restart_launcher_confirm">Riavvia</string>
+    <string name="not_default_launcher">Non impostato come predefinito</string>
+    <string name="not_default_launcher_summary">Launcher Mod non è il launcher predefinito. Tocca per impostarlo.</string>
 </resources>

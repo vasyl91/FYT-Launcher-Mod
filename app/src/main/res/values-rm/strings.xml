@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Mussar ils simbols da notificaziun en la trav vertical</string>
     <string name="restart_launcher_message">Il launcher vegn serrà e reaviat. Reaviar ussa?</string>
     <string name="restart_launcher_confirm">Reaviar</string>
+    <string name="not_default_launcher">Betg definì sco standard</string>
+    <string name="not_default_launcher_summary">Launcher Mod n\'è betg il launcher da standard. Tutga per al definir.</string>
 </resources>

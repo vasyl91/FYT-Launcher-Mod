@@ -685,4 +685,6 @@
     <string name="display_badges_vertical">Rodyti pranešimų ženklelius vertikalioje juostoje</string>
     <string name="restart_launcher_message">Paleidimo priemonė bus uždaryta ir paleista iš naujo. Paleisti iš naujo dabar?</string>
     <string name="restart_launcher_confirm">Paleisti iš naujo</string>
+    <string name="not_default_launcher">Nenustatyta kaip numatytoji</string>
+    <string name="not_default_launcher_summary">Launcher Mod nėra numatytoji paleidimo priemonė. Palieskite, kad nustatytumėte.</string>
 </resources>

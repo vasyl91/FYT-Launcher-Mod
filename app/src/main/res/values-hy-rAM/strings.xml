@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Ցուցադրել ծանուցումների նշանները ուղղահայաց վահանակում</string>
     <string name="restart_launcher_message">Գործարկիչը կփակվի և նորից կմեկնարկի։ Վերագործարկե՞լ հիմա։</string>
     <string name="restart_launcher_confirm">Վերագործարկել</string>
+    <string name="not_default_launcher">Սահմանված չէ որպես կանխադրված</string>
+    <string name="not_default_launcher_summary">Launcher Mod-ը կանխադրված գործարկիչ չէ։ Հպեք՝ սահմանելու համար։</string>
 </resources>

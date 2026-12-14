@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Meldingsbadges op de verticale balk weergeven</string>
     <string name="restart_launcher_message">De launcher wordt gesloten en opnieuw gestart. Nu opnieuw starten?</string>
     <string name="restart_launcher_confirm">Opnieuw starten</string>
+    <string name="not_default_launcher">Niet ingesteld als standaard</string>
+    <string name="not_default_launcher_summary">Launcher Mod is niet de standaardlauncher. Tik om in te stellen.</string>
 </resources>

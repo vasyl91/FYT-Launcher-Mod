@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Bonisa amabheji ezaziso kubha eqondile</string>
     <string name="restart_launcher_message">Isiqalisi sizovaleka siqale futhi. Qalisa kabusha manje?</string>
     <string name="restart_launcher_confirm">Qalisa kabusha</string>
+    <string name="not_default_launcher">Akusethiwe njengokuzenzakalelayo</string>
+    <string name="not_default_launcher_summary">I-Launcher Mod akusona isiqalisi esizenzakalelayo. Thepha ukuze usethe.</string>
 </resources>

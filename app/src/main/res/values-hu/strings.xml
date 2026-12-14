@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Értesítési jelvények megjelenítése a függőleges sávban</string>
     <string name="restart_launcher_message">Az indító bezáródik, majd újraindul. Újraindítja most?</string>
     <string name="restart_launcher_confirm">Újraindítás</string>
+    <string name="not_default_launcher">Nincs alapértelmezettként beállítva</string>
+    <string name="not_default_launcher_summary">A Launcher Mod nem az alapértelmezett indító. Koppintson a beállításhoz.</string>
 </resources>

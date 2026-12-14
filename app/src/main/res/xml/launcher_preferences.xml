@@ -5,6 +5,14 @@
     android:layout_width="match_parent"
     android:id="@+id/launcher_preferences" >
     
+    <!-- Shown only while another app is the default home app (NotDefaultBanner) -->
+    <Preference
+        android:key="not_default_launcher"
+        android:title="@string/not_default_launcher"
+        android:summary="@string/not_default_launcher_summary"
+        android:layout="@layout/preference_not_default"
+        app:isPreferenceVisible="false" />
+
     <PreferenceCategory
         app:key="layout_category"
         app:title="@string/layout_category">

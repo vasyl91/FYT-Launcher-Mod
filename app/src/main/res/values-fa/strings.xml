@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">نمایش نشان‌های اعلان در نوار عمودی</string>
     <string name="restart_launcher_message">لانچر بسته می‌شود و دوباره شروع به کار می‌کند. اکنون راه‌اندازی مجدد شود؟</string>
     <string name="restart_launcher_confirm">راه‌اندازی مجدد</string>
+    <string name="not_default_launcher">به‌عنوان پیش‌فرض تنظیم نشده</string>
+    <string name="not_default_launcher_summary">Launcher Mod لانچر پیش‌فرض نیست. برای تنظیم ضربه بزنید.</string>
 </resources>

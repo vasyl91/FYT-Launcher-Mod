@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">लंबवत बार में सूचना बैज दिखाएं</string>
     <string name="restart_launcher_message">लॉन्चर बंद होकर फिर से शुरू होगा। अभी रीस्टार्ट करें?</string>
     <string name="restart_launcher_confirm">रीस्टार्ट करें</string>
+    <string name="not_default_launcher">डिफ़ॉल्ट के रूप में सेट नहीं है</string>
+    <string name="not_default_launcher_summary">Launcher Mod डिफ़ॉल्ट लॉन्चर नहीं है। सेट करने के लिए टैप करें।</string>
 </resources>

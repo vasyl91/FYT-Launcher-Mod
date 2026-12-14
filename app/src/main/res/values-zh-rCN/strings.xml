@@ -679,4 +679,6 @@
     <string name="display_badges_vertical">在垂直栏中显示通知角标</string>
     <string name="restart_launcher_message">启动器将关闭并重新启动。立即重启？</string>
     <string name="restart_launcher_confirm">重启</string>
+    <string name="not_default_launcher">未设为默认</string>
+    <string name="not_default_launcher_summary">Launcher Mod 不是默认启动器。点按即可设置。</string>
 </resources>

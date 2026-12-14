@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Benachrichtigungs-Badges in der vertikalen Leiste anzeigen</string>
     <string name="restart_launcher_message">Der Launcher wird geschlossen und neu gestartet. Jetzt neu starten?</string>
     <string name="restart_launcher_confirm">Neu starten</string>
+    <string name="not_default_launcher">Nicht als Standard festgelegt</string>
+    <string name="not_default_launcher_summary">Launcher Mod ist nicht der Standard-Launcher. Zum Festlegen tippen.</string>
 </resources>

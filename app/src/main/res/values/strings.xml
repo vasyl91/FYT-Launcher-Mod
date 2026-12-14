@@ -695,4 +695,6 @@
     <string name="notifications_none">No notifications</string>
     <string name="restart_launcher_message">The launcher will close and start again. Restart now?</string>
     <string name="restart_launcher_confirm">Restart</string>
+    <string name="not_default_launcher">Not set as default</string>
+    <string name="not_default_launcher_summary">Launcher Mod is not a default launcher. Tap to set.</string>
 </resources>

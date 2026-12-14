@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Onyesha beji za arifa kwenye upau wa wima</string>
     <string name="restart_launcher_message">Kizindua kitafungwa na kuanza tena. Ungependa kuanzisha upya sasa?</string>
     <string name="restart_launcher_confirm">Anzisha upya</string>
+    <string name="not_default_launcher">Haijawekwa kama chaguomsingi</string>
+    <string name="not_default_launcher_summary">Launcher Mod si kizindua chaguomsingi. Gusa ili kuweka.</string>
 </resources>

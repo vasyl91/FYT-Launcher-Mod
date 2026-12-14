@@ -110,4 +110,6 @@
     <string name="display_badges_vertical">Kuva teavitusmärke vertikaalsel ribal</string>
     <string name="restart_launcher_message">Käivitaja suletakse ja käivitatakse uuesti. Kas taaskäivitada kohe?</string>
     <string name="restart_launcher_confirm">Taaskäivita</string>
+    <string name="not_default_launcher">Pole vaikimisi määratud</string>
+    <string name="not_default_launcher_summary">Launcher Mod ei ole vaikekäivitaja. Puudutage määramiseks.</string>
 </resources>

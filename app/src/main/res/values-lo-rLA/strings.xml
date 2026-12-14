@@ -679,4 +679,6 @@
     <string name="display_badges_vertical">ສະແດງປ້າຍແຈ້ງເຕືອນໃນແຖບແນວຕັ້ງ</string>
     <string name="restart_launcher_message">ລອນເຊີຈະປິດ ແລະ ເລີ່ມໃໝ່. ເລີ່ມໃໝ່ດຽວນີ້ບໍ?</string>
     <string name="restart_launcher_confirm">ເລີ່ມໃໝ່</string>
+    <string name="not_default_launcher">ບໍ່ໄດ້ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ</string>
+    <string name="not_default_launcher_summary">Launcher Mod ບໍ່ແມ່ນລອນເຊີເລີ່ມຕົ້ນ. ແຕະເພື່ອຕັ້ງ.</string>
 </resources>

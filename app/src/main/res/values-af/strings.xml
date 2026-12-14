@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Wys kennisgewingskentekens in vertikale balk</string>
     <string name="restart_launcher_message">Die lanseerder sal sluit en weer begin. Herbegin nou?</string>
     <string name="restart_launcher_confirm">Herbegin</string>
+    <string name="not_default_launcher">Nie as verstek gestel nie</string>
+    <string name="not_default_launcher_summary">Launcher Mod is nie die verstek-lanseerder nie. Tik om te stel.</string>
 </resources>

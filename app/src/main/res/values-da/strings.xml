@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Vis notifikationsbadges i den lodrette bjælke</string>
     <string name="restart_launcher_message">Launcheren lukkes og startes igen. Genstart nu?</string>
     <string name="restart_launcher_confirm">Genstart</string>
+    <string name="not_default_launcher">Ikke angivet som standard</string>
+    <string name="not_default_launcher_summary">Launcher Mod er ikke standardlauncher. Tryk for at angive.</string>
 </resources>

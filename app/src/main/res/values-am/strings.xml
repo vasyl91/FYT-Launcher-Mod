@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">በቁመት አሞሌ ውስጥ የማሳወቂያ ምልክቶችን አሳይ</string>
     <string name="restart_launcher_message">አስጀማሪው ይዘጋና እንደገና ይጀምራል። አሁን ዳግም ይጀምር?</string>
     <string name="restart_launcher_confirm">ዳግም አስጀምር</string>
+    <string name="not_default_launcher">እንደ ነባሪ አልተቀናበረም</string>
+    <string name="not_default_launcher_summary">Launcher Mod ነባሪ አስጀማሪ አይደለም። ለማቀናበር መታ ያድርጉ።</string>
 </resources>

@@ -679,4 +679,6 @@
     <string name="display_badges_vertical">在垂直列顯示通知徽章</string>
     <string name="restart_launcher_message">啟動器會關閉並重新啟動。要立即重新啟動嗎？</string>
     <string name="restart_launcher_confirm">重新啟動</string>
+    <string name="not_default_launcher">未設為預設</string>
+    <string name="not_default_launcher_summary">Launcher Mod 不是預設啟動器。輕觸即可設定。</string>
 </resources>

@@ -687,4 +687,6 @@
     <string name="display_badges_vertical">Wyświetlaj oznaczenia powiadomień na pasku pionowym</string>
     <string name="restart_launcher_message">Launcher zostanie zamknięty i uruchomiony ponownie. Uruchomić ponownie teraz?</string>
     <string name="restart_launcher_confirm">Uruchom ponownie</string>
+    <string name="not_default_launcher">Nie ustawiono jako domyślny</string>
+    <string name="not_default_launcher_summary">Launcher Mod nie jest domyślnym launcherem. Dotknij, aby ustawić.</string>
 </resources>

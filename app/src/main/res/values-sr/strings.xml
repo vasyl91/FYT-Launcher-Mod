@@ -683,4 +683,6 @@
     <string name="display_badges_vertical">Прикажи ознаке обавештења на вертикалној траци</string>
     <string name="restart_launcher_message">Покретач ће се затворити и поново покренути. Поново покренути сада?</string>
     <string name="restart_launcher_confirm">Поново покрени</string>
+    <string name="not_default_launcher">Није подешен као подразумевани</string>
+    <string name="not_default_launcher_summary">Launcher Mod није подразумевани покретач. Додирните да бисте га подесили.</string>
 </resources>

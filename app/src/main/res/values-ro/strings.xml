@@ -683,4 +683,6 @@
     <string name="display_badges_vertical">Afișează insignele de notificare în bara verticală</string>
     <string name="restart_launcher_message">Lansatorul se va închide și va porni din nou. Reporniți acum?</string>
     <string name="restart_launcher_confirm">Repornește</string>
+    <string name="not_default_launcher">Nu este setat ca implicit</string>
+    <string name="not_default_launcher_summary">Launcher Mod nu este lansatorul implicit. Atingeți pentru a-l seta.</string>
 </resources>

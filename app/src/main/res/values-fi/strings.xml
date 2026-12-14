@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Näytä ilmoitusmerkit pystypalkissa</string>
     <string name="restart_launcher_message">Käynnistysohjelma suljetaan ja käynnistetään uudelleen. Käynnistetäänkö uudelleen nyt?</string>
     <string name="restart_launcher_confirm">Käynnistä uudelleen</string>
+    <string name="not_default_launcher">Ei asetettu oletukseksi</string>
+    <string name="not_default_launcher_summary">Launcher Mod ei ole oletuskäynnistysohjelma. Aseta napauttamalla.</string>
 </resources>

@@ -679,4 +679,6 @@
     <string name="display_badges_vertical">Tampilkan lencana notifikasi di bilah vertikal</string>
     <string name="restart_launcher_message">Peluncur akan ditutup dan dimulai lagi. Mulai ulang sekarang?</string>
     <string name="restart_launcher_confirm">Mulai ulang</string>
+    <string name="not_default_launcher">Tidak disetel sebagai default</string>
+    <string name="not_default_launcher_summary">Launcher Mod bukan peluncur default. Ketuk untuk menyetel.</string>
 </resources>

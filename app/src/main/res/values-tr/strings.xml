@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Dikey çubukta bildirim rozetlerini göster</string>
     <string name="restart_launcher_message">Başlatıcı kapanıp yeniden başlayacak. Şimdi yeniden başlatılsın mı?</string>
     <string name="restart_launcher_confirm">Yeniden başlat</string>
+    <string name="not_default_launcher">Varsayılan olarak ayarlanmadı</string>
+    <string name="not_default_launcher_summary">Launcher Mod varsayılan başlatıcı değil. Ayarlamak için dokunun.</string>
 </resources>

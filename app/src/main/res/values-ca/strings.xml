@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Mostra les insígnies de notificació a la barra vertical</string>
     <string name="restart_launcher_message">El llançador es tancarà i es tornarà a iniciar. Vols reiniciar-lo ara?</string>
     <string name="restart_launcher_confirm">Reinicia</string>
+    <string name="not_default_launcher">No està definit com a predeterminat</string>
+    <string name="not_default_launcher_summary">Launcher Mod no és el llançador predeterminat. Toca per definir-lo.</string>
 </resources>

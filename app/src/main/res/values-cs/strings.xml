@@ -685,4 +685,6 @@
     <string name="display_badges_vertical">Zobrazovat odznaky oznámení na svislém panelu</string>
     <string name="restart_launcher_message">Spouštěč se zavře a znovu spustí. Restartovat nyní?</string>
     <string name="restart_launcher_confirm">Restartovat</string>
+    <string name="not_default_launcher">Není nastaven jako výchozí</string>
+    <string name="not_default_launcher_summary">Launcher Mod není výchozím spouštěčem. Klepnutím ho nastavíte.</string>
 </resources>

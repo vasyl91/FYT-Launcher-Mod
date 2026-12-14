@@ -107,4 +107,6 @@
     <string name="display_badges_vertical">Paparkan lencana pemberitahuan pada bar menegak</string>
     <string name="restart_launcher_message">Pelancar akan ditutup dan dimulakan semula. Mulakan semula sekarang?</string>
     <string name="restart_launcher_confirm">Mulakan semula</string>
+    <string name="not_default_launcher">Tidak ditetapkan sebagai lalai</string>
+    <string name="not_default_launcher_summary">Launcher Mod bukan pelancar lalai. Ketik untuk menetapkan.</string>
 </resources>

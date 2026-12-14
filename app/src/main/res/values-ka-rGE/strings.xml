@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">შეტყობინებების ნიშნულების ჩვენება ვერტიკალურ ზოლში</string>
     <string name="restart_launcher_message">გამშვები დაიხურება და ხელახლა ჩაირთვება. გადავტვირთო ახლა?</string>
     <string name="restart_launcher_confirm">გადატვირთვა</string>
+    <string name="not_default_launcher">ნაგულისხმევად არ არის დაყენებული</string>
+    <string name="not_default_launcher_summary">Launcher Mod არ არის ნაგულისხმევი გამშვები. შეეხეთ დასაყენებლად.</string>
 </resources>

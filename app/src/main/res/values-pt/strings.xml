@@ -683,4 +683,6 @@
     <string name="display_badges_vertical">Mostrar emblemas de notificação na barra vertical</string>
     <string name="restart_launcher_message">O launcher será fechado e iniciado novamente. Reiniciar agora?</string>
     <string name="restart_launcher_confirm">Reiniciar</string>
+    <string name="not_default_launcher">Não definido como padrão</string>
+    <string name="not_default_launcher_summary">O Launcher Mod não é o launcher padrão. Toque para definir.</string>
 </resources>

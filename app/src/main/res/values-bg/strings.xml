@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Показване на значките за известия във вертикалната лента</string>
     <string name="restart_launcher_message">Лаунчерът ще се затвори и ще стартира отново. Рестартиране сега?</string>
     <string name="restart_launcher_confirm">Рестартиране</string>
+    <string name="not_default_launcher">Не е зададен по подразбиране</string>
+    <string name="not_default_launcher_summary">Launcher Mod не е лаунчерът по подразбиране. Докоснете, за да го зададете.</string>
 </resources>

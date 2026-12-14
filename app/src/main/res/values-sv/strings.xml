@@ -681,4 +681,6 @@
     <string name="display_badges_vertical">Visa aviseringsbrickor i det vertikala fältet</string>
     <string name="restart_launcher_message">Startprogrammet stängs och startas igen. Vill du starta om nu?</string>
     <string name="restart_launcher_confirm">Starta om</string>
+    <string name="not_default_launcher">Inte inställd som standard</string>
+    <string name="not_default_launcher_summary">Launcher Mod är inte standardstartprogrammet. Tryck för att ställa in.</string>
 </resources>

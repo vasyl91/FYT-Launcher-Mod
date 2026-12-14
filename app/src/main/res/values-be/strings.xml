@@ -685,4 +685,6 @@
     <string name="display_badges_vertical">Паказваць значкі апавяшчэнняў на вертыкальнай панэлі</string>
     <string name="restart_launcher_message">Лаўнчар закрыецца і запусціцца зноў. Перазапусціць зараз?</string>
     <string name="restart_launcher_confirm">Перазапусціць</string>
+    <string name="not_default_launcher">Не прызначаны па змаўчанні</string>
+    <string name="not_default_launcher_summary">Launcher Mod не з\'яўляецца лаўнчарам па змаўчанні. Націсніце, каб прызначыць.</string>
 </resources>

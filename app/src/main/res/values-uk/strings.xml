@@ -685,4 +685,6 @@
     <string name="display_badges_vertical">Показувати значки сповіщень на вертикальній панелі</string>
     <string name="restart_launcher_message">Лаунчер закриється і запуститься знову. Перезапустити зараз?</string>
     <string name="restart_launcher_confirm">Перезапустити</string>
+    <string name="not_default_launcher">Не призначено за замовчуванням</string>
+    <string name="not_default_launcher_summary">Launcher Mod не є лаунчером за замовчуванням. Торкніться, щоб призначити.</string>
 </resources>
