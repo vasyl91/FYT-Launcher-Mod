@@ -3,6 +3,8 @@ package com.android.launcher66;
 import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public final class IconStyle {
     public static final String[] BASIC = {"Default","Round","Squircle","Rounded square","Flower"};
@@ -29,50 +31,204 @@ public final class IconStyle {
         return mask(new ColorDrawable(color),shape);
     }
 
+    /**
+     * The icon in the chosen shape. "Default" keeps the system's own outline. Pictures are reshaped (see
+     * {@link #reshape}); a plain colour, the picker's samples, is the shape in that colour; a live clock of an icon
+     * pack keeps ticking and is only cut by the shape.
+     */
     public static Drawable mask(Drawable source,String shape) {
         if (source == null || "Default".equals(shape)) return source;
-        return new DrawableWrapper(source) {
-            private final Path path = new Path();
-            @Override protected void onBoundsChange(Rect bounds) {
-                super.onBoundsChange(bounds);
-                path.reset();
-                float radius = Math.min(bounds.width(),bounds.height()) / 2f;
-                float cx = bounds.exactCenterX(), cy = bounds.exactCenterY();
-                if ("Round".equals(shape)) path.addCircle(cx,cy,radius,Path.Direction.CW);
-                else if ("Rounded square".equals(shape) || "Square".equals(shape) || "Teardrop".equals(shape)) {
-                    float r = "Square".equals(shape) ? 0 : radius * 0.44f;
-                    float[] corners = {r,r,r,r,r,r,r,r};
-                    if ("Teardrop".equals(shape)) corners = new float[]{radius,radius,radius,radius,0,0,radius,radius};
-                    path.addRoundRect(new RectF(cx-radius,cy-radius,cx+radius,cy+radius),corners,Path.Direction.CW);
-                } else {
-                    int n = "Pentagon".equals(shape) ? 5 : shape.startsWith("Hexagon") ? 6 :
-                            "Heptagon".equals(shape) ? 7 : "Octagon".equals(shape) || "Crop".equals(shape) ? 8 : 96;
-                    for (int i=0;i<n;i++) {
-                        double a = 2*Math.PI*i/n - ("Hexagon (flat)".equals(shape) ? 0 : Math.PI/2);
-                        if ("Crop".equals(shape)) a += Math.PI/8;
-                        double x = Math.cos(a), y = Math.sin(a);
-                        if ("Squircle".equals(shape) || "Crop".equals(shape)) {
-                            x = Math.copySign(Math.sqrt(Math.abs(x)),x);
-                            y = Math.copySign(Math.sqrt(Math.abs(y)),y);
-                        } else if ("Flower".equals(shape)) {
-                            // Four broad lobes with shallow valleys, measured from the shape picker reference.
-                            double radiusFactor = .943 + .067 * Math.cos(4 * a) - .010 * Math.cos(8 * a);
-                            x *= radiusFactor;
-                            y *= radiusFactor;
-                        } else if ("Pebble".equals(shape)) {
-                            x *= 0.90 + 0.10*Math.sin(3*a); y *= 0.92 + 0.08*Math.cos(3*a);
-                        } else if ("Vessel".equals(shape)) x *= 0.83 + 0.17*y;
-                        float px = cx+(float)x*radius, py=cy+(float)y*radius;
-                        if(i==0) path.moveTo(px,py); else path.lineTo(px,py);
-                    }
-                    path.close();
-                }
+        return new Shaped(source, shape);
+    }
+
+    /** Adds the outline of {@code shape} around the centre, {@code radius} from it at its widest. */
+    static void outline(Path path, String shape, float cx, float cy, float radius) {
+        if ("Round".equals(shape)) path.addCircle(cx,cy,radius,Path.Direction.CW);
+        else if ("Rounded square".equals(shape) || "Square".equals(shape) || "Teardrop".equals(shape)) {
+            float r = "Square".equals(shape) ? 0 : radius * 0.44f;
+            float[] corners = {r,r,r,r,r,r,r,r};
+            if ("Teardrop".equals(shape)) corners = new float[]{radius,radius,radius,radius,0,0,radius,radius};
+            path.addRoundRect(new RectF(cx-radius,cy-radius,cx+radius,cy+radius),corners,Path.Direction.CW);
+        } else {
+            int n = "Pentagon".equals(shape) ? 5 : shape.startsWith("Hexagon") ? 6 :
+                    "Heptagon".equals(shape) ? 7 : "Octagon".equals(shape) || "Crop".equals(shape) ? 8 : 96;
+            for (int i=0;i<n;i++) {
+                double a = 2*Math.PI*i/n - ("Hexagon (flat)".equals(shape) ? 0 : Math.PI/2);
+                if ("Crop".equals(shape)) a += Math.PI/8;
+                double x = Math.cos(a), y = Math.sin(a);
+                if ("Squircle".equals(shape) || "Crop".equals(shape)) {
+                    x = Math.copySign(Math.sqrt(Math.abs(x)),x);
+                    y = Math.copySign(Math.sqrt(Math.abs(y)),y);
+                } else if ("Flower".equals(shape)) {
+                    // Four broad lobes with shallow valleys, measured from the shape picker reference.
+                    double radiusFactor = .943 + .067 * Math.cos(4 * a) - .010 * Math.cos(8 * a);
+                    x *= radiusFactor;
+                    y *= radiusFactor;
+                } else if ("Pebble".equals(shape)) {
+                    x *= 0.90 + 0.10*Math.sin(3*a); y *= 0.92 + 0.08*Math.cos(3*a);
+                } else if ("Vessel".equals(shape)) x *= 0.83 + 0.17*y;
+                float px = cx+(float)x*radius, py=cy+(float)y*radius;
+                if(i==0) path.moveTo(px,py); else path.lineTo(px,py);
             }
-            @Override public void draw(Canvas canvas) {
-                int save=canvas.save(); canvas.clipPath(path); super.draw(canvas); canvas.restoreToCount(save);
+            path.close();
+        }
+    }
+
+    /** The newest reshaped picture of each source picture; the sources are the icon cache's, so they are weak. */
+    private static final Map<Bitmap, Object[]> RESHAPED = new WeakHashMap<>();
+
+    /**
+     * The picture in the shape, the same size as the picture: the shape takes the picture's outline and is filled
+     * with its background, so it looks like the app drew it in that shape (IconShapeFit decides how). The result is
+     * kept for each source picture, so binding the same icon again costs nothing. Any thread: it only draws in
+     * memory.
+     */
+    public static Bitmap reshape(Bitmap source, String shape) {
+        if (source == null || source.isRecycled() || shape == null || "Default".equals(shape)) return source;
+        synchronized (RESHAPED) {
+            Object[] done = RESHAPED.get(source);
+            if (done != null && shape.equals(done[0])) return (Bitmap) done[1];
+        }
+        Bitmap pixels = source;
+        if (source.getConfig() == Bitmap.Config.HARDWARE) {
+            // A hardware picture can be neither read nor drawn on a canvas in memory.
+            pixels = source.copy(Bitmap.Config.ARGB_8888, false);
+            if (pixels == null) return source;
+        }
+        int w = pixels.getWidth(), h = pixels.getHeight();
+        if (w <= 0 || h <= 0) return source;
+        int[] argb = new int[w * h];
+        pixels.getPixels(argb, 0, w, 0, 0, w, h);
+        IconShapeFit fit = IconShapeFit.of(argb, w, h);
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setDensity(source.getDensity());
+        Canvas canvas = new Canvas(out);
+        Path path = new Path();
+        float radius = fit.side / 2f;
+        outline(path, shape, fit.boxLeft + radius, fit.boxTop + radius, radius);
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setColor(fit.background);
+        if (fit.filled) {
+            Bitmap backdrop = Bitmap.createBitmap(fit.backdrop(argb, w, h), w, h, Bitmap.Config.ARGB_8888);
+            fill.setShader(new BitmapShader(backdrop, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        }
+        canvas.drawPath(path, fill);
+        BitmapShader shader = new BitmapShader(pixels, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        Matrix matrix = new Matrix();
+        matrix.setScale(fit.scale, fit.scale);
+        matrix.postTranslate(fit.dx, fit.dy);
+        shader.setLocalMatrix(matrix);
+        Paint picture = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        picture.setShader(shader);
+        if (!fit.filled) {
+            // CLAMP repeats the edge of a scaled logo; its edge is clear, but a cut keeps the shape's white clean.
+            canvas.save();
+            canvas.clipRect(fit.dx, fit.dy, fit.dx + w * fit.scale, fit.dy + h * fit.scale);
+            canvas.drawPath(path, picture);
+            canvas.restore();
+        } else {
+            canvas.drawPath(path, picture);
+        }
+        synchronized (RESHAPED) {
+            RESHAPED.put(source, new Object[]{shape, out});
+        }
+        return out;
+    }
+
+    /** True for a live clock of an icon pack, which must be drawn as it ticks, not once into a picture. */
+    private static boolean ticking(Drawable d) {
+        return d instanceof ClockIcon
+                || d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() instanceof ClockIcon;
+    }
+
+    private static final class Shaped extends DrawableWrapper {
+        /** The largest picture made of an icon that is not a picture, e.g. an icon pack's vector. */
+        private static final int MOST = 512;
+        private final String shape;
+        private final Path path = new Path();
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Paint color = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private Bitmap rendered;
+        private int alpha = 255;
+
+        Shaped(Drawable source, String shape) {
+            super(source);
+            this.shape = shape;
+        }
+
+        @Override protected void onBoundsChange(Rect bounds) {
+            super.onBoundsChange(bounds);
+            path.reset();
+            outline(path, shape, bounds.exactCenterX(), bounds.exactCenterY(),
+                    Math.min(bounds.width(), bounds.height()) / 2f);
+        }
+
+        @Override public void draw(Canvas canvas) {
+            Drawable d = getDrawable();
+            Rect b = getBounds();
+            if (d == null || b.isEmpty()) return;
+            if (d instanceof ColorDrawable) {
+                int c = ((ColorDrawable) d).getColor();
+                color.setColor(c);
+                color.setAlpha(Color.alpha(c) * alpha / 255);
+                canvas.drawPath(path, color);
+            } else if (ticking(d)) {
+                int save = canvas.save();
+                canvas.clipPath(path);
+                if (d instanceof AdaptiveIconDrawable) layers((AdaptiveIconDrawable) d, canvas, b);
+                else super.draw(canvas);
+                canvas.restoreToCount(save);
+            } else {
+                Bitmap shaped = reshape(picture(d, b), shape);
+                if (shaped != null && !shaped.isRecycled()) canvas.drawBitmap(shaped, null, b, paint);
             }
-            @Override public int getIntrinsicWidth() { return Math.max(24,super.getIntrinsicWidth()); }
-            @Override public int getIntrinsicHeight() { return Math.max(24,super.getIntrinsicHeight()); }
-        };
+        }
+
+        /** The picture of the source: its own bitmap, or the source drawn once into one at the size shown. */
+        private Bitmap picture(Drawable d, Rect b) {
+            if (d instanceof FastBitmapDrawable) return ((FastBitmapDrawable) d).getBitmap();
+            if (d instanceof BitmapDrawable) return ((BitmapDrawable) d).getBitmap();
+            int size = Math.max(1, Math.min(MOST, Math.max(b.width(), b.height())));
+            if (rendered != null && rendered.getWidth() == size) return rendered;
+            Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+            Rect kept = d.copyBounds();
+            if (d instanceof AdaptiveIconDrawable) {
+                // The layers of an adaptive icon reach past its outline; the shape takes the outline's place.
+                layers((AdaptiveIconDrawable) d, canvas, new Rect(0, 0, size, size));
+            } else {
+                d.setBounds(0, 0, size, size);
+                d.draw(canvas);
+                d.setBounds(kept);
+            }
+            rendered = out;
+            return out;
+        }
+
+        /** Draws the layers of an adaptive icon as the system does: a quarter of the size past each side. */
+        private static void layers(AdaptiveIconDrawable icon, Canvas canvas, Rect b) {
+            int extraX = b.width() / 4, extraY = b.height() / 4;
+            Rect layer = new Rect(b.left - extraX, b.top - extraY, b.right + extraX, b.bottom + extraY);
+            for (Drawable part : new Drawable[]{icon.getBackground(), icon.getForeground()}) {
+                if (part == null) continue;
+                part.setBounds(layer);
+                part.draw(canvas);
+            }
+        }
+
+        @Override public void setAlpha(int alpha) {
+            super.setAlpha(alpha);
+            this.alpha = alpha;
+            paint.setAlpha(alpha);
+        }
+
+        @Override public void setColorFilter(ColorFilter filter) {
+            super.setColorFilter(filter);
+            paint.setColorFilter(filter);
+            color.setColorFilter(filter);
+        }
+
+        @Override public int getIntrinsicWidth() { return Math.max(24,super.getIntrinsicWidth()); }
+        @Override public int getIntrinsicHeight() { return Math.max(24,super.getIntrinsicHeight()); }
     }
 }
