@@ -1,6 +1,9 @@
 # Project state
 
-**Snapshot: 2026-12-14, night, `testBranch` after the owner's last requests of the day, 4 code commits `02383fa` …
+**Snapshot: 2026-12-14, late night, `testBranch` after `c58f592`: on FYT units the new screens of the settings
+("Icon appearance", "Popup menu", the grids, "System bars", the screen lock, "Launcher management"), "Edit shortcut"
+and the item menu are the size of the other settings again, at the unit's own density (D-141); not tried on a device
+(KI-70). Before it, the same night, `testBranch` after the owner's last requests of the day, 4 code commits `02383fa` …
 `951817b` (CI run 688): "Transparent status bar" also for the bar a swipe brings with the bar hidden, and that swipe no
 longer opens the app it starts on (D-140 changed); the vertical bar's corner smooth from the last page to the first with
 "Infinite scroll"; each app once in "Gallery app". None of it was tried on a device (KI-70). Before it, the same
@@ -270,6 +273,8 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - [ ] the swipe that brings the hidden bar opens no app; a tap, a sideways swipe and a long press at the top still work
 - [ ] the vertical bar's corner smooth from the last page to the first ("Infinite scroll")
 - [ ] "Gallery app": each app once
+- [ ] on the 7862 (`c58f592`, D-141): "Icon appearance", "Popup menu", the grids, "System bars", "Edit shortcut" and the
+  item menu the size of the other settings; the previews and tiles still readable
 
 **The owner's requests of 2026-12-14, `c8ec0bf` … `c351c6f`, waiting for the owner's test (KI-69 has the details):**
 - [ ] "Restart launcher": a dialog first; after OK the process ends, the launcher comes back with its PiP panes

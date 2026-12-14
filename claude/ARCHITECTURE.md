@@ -272,7 +272,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the list until the model drops it. Every call to the listener service runs on the model's thread
   (`BadgeModel.withService`, `L/NotificationActions`: cancel, and open by `L/NotificationClick`'s rules, plain Java).
 - **The shortcut editor and icon styles (`dad0684`, 2026-12-14):** "Edit shortcut" of the item menu opens
-  `L/ShortcutEditor` (its own activity, theme `ShortcutEditorTheme`: the dialog's accent is the global theme colour,
+  `L/ShortcutEditor` (its own activity, theme `ShortcutEditorTheme`, at the reference phone's density as a share of the
+  screen away from FYT units and at the unit's own on them, `ScreenScale.shortcutConfiguration`, D-141; the item
+  menu's sizes follow the same rule through `ScreenScale.referenceDensity`; the dialog's accent is the global theme colour,
   the Done button `shortcut_done_button.xml` is drawn in `ThemeAccent.color`). Its files and pictures are read and
   written on `ShortcutEditor.later()` (the io executor). A home shortcut's style is stored under its item id, a drawer
   app's under `drawer_style_<component>_` (`ShortcutEditor.key(ComponentName)`): the two are apart. Save changes only
@@ -778,7 +780,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
     `S/GridSampleView` (the grid preview) takes the drawer's apps (`AllAppsList.snapshot()`, by name, at most 64) and
-    themes their icons on its loader thread.
+    themes their icons on its loader thread. `S/LayoutSettings` draws in the settings' own context, so its pages are
+    the size of the other screens: the scaled density away from FYT units, the unit's own on them (D-141; until
+    `c58f592` it had a context at the reference phone's proportions on FYT units).
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads
   `system_release_<v>.apk` or `standard_release_<v>.apk`, and installs it with Ackpine. `S/ReleasesPage`
   copies the link when there is no browser. The download's thread also checks the file (`S/UpdateApkCheck`: not

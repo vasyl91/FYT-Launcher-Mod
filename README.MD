@@ -249,6 +249,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **Vertical bar on every page** with the horizontal bar on the first page only and "Infinite scroll": from the last page to the first the vertical bar gives the corner back smoothly, as from the second page to the first.
 - **Edit shortcut, "Gallery app":** each app is shown once (Files was there twice).
 - **Settings:** "Icon theme" and the popup menu's "Corner radius" start in line with the rows around them.
+- **FYT units:** "Icon appearance", "Popup menu", the grids, "System bars", "Edit shortcut" and the popup menu of a long press are the size of the other settings again (they were much larger on a 2000x1200 screen).
 
 ---
 

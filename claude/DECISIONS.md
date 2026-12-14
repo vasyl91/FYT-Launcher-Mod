@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139, D-140 with the owner's further requests of the same day.
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day.
 
 ## How to read this file
 
@@ -174,6 +174,7 @@ entry that replaces it.
 | D-138 | "Restart launcher" asks first and starts the process anew | ACTIVE (not tried on a device) | Owner |
 | D-139 | "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-140 | "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent | ACTIVE (not tried on a device) | Owner |
+| D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1905,3 +1906,15 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   once it moves down past the slop before the long press timeout (`TopEdgeSwipe`). **Where:** `SystemBars`
   (`onStatusBarControl`, `checkTransient`), `SystemBarRules.ownBarForSwipe`, `TopEdgeSwipe`,
   `Launcher.dispatchTouchEvent`, `BarSwipeFrame`, `VerticalBarWindow`, `1c36394`, `85804c4`.
+
+### D-141 On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings
+- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu, grid,
+  System bars, edit shortcut, the context menu and basically every other new screen are huge on the 2000x1200 screen.
+  They should be the same size as the other settings windows").
+- **Decision:** on FYT units these screens keep the unit's own density, as every other screen of the settings does
+  (`ScreenScale`: "FYT units keep their own density"). `dad0684` had given them the reference phone's proportions on
+  FYT units too, which made them 1.5 to 2 times as large there. Away from FYT units they keep the reference phone's
+  proportions as before.
+- **Where:** `LayoutSettings` (the settings' own context), `ScreenScale.shortcutConfiguration` (null on FYT units),
+  `ScreenScale.referenceDensity` (the screen's own density on FYT units: `ItemMenuContent.dp`, `PopupAppearance`,
+  `NotificationsPanel`), `ItemMenuSize.labelPx`, `c58f592`.
