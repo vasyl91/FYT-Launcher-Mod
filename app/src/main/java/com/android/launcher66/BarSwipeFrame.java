@@ -40,6 +40,8 @@ final class BarSwipeFrame extends FrameLayout {
 
     private final Host host;
     private final BarSwipeGesture gesture = new BarSwipeGesture();
+    /** A swipe down from the top edge that brings the hidden status bar is no tap on the bar (TopEdgeSwipe). */
+    private final TopEdgeSwipe topEdge;
     private final long longPressMs;
     private boolean childDisallowed;
     private boolean touching;
@@ -51,6 +53,7 @@ final class BarSwipeFrame extends FrameLayout {
         super(context);
         this.host = host;
         this.longPressMs = ViewConfiguration.getLongPressTimeout();
+        this.topEdge = new TopEdgeSwipe(ViewConfiguration.get(context).getScaledTouchSlop(), longPressMs);
     }
 
     @Override
@@ -68,6 +71,26 @@ final class BarSwipeFrame extends FrameLayout {
         }
         lastX = ev.getX();
         lastY = ev.getY();
+
+        final TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
+                action == MotionEvent.ACTION_DOWN ? Launcher.topEdgeSwipeZoneNow() : 0);
+        if (edge != TopEdgeSwipe.Verdict.PASS) {
+            if (edge == TopEdgeSwipe.Verdict.CANCEL) {
+                Log.i(TAG, "A swipe down from the top edge brings the status bar: the bar's views do not get it");
+                final MotionEvent cancel = MotionEvent.obtain(ev);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                if (gesture.isFeeding()) {
+                    feedCancel(ev);
+                }
+            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                touching = false;
+                host.onTouchEnded();
+            }
+            return true;
+        }
 
         final boolean feed = gesture.shouldFeed(
                 action, ev.getEventTime() - downTime, longPressMs, childDisallowed);

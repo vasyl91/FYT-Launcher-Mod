@@ -332,9 +332,13 @@ final class VerticalBarWindow {
      */
     private final class CornerPassLayout extends LinearLayout {
         private boolean passing;
+        /** A swipe down from the top edge that brings the hidden status bar is no tap on the bar (TopEdgeSwipe). */
+        private final TopEdgeSwipe topEdge;
 
         CornerPassLayout(Context context) {
             super(context);
+            topEdge = new TopEdgeSwipe(android.view.ViewConfiguration.get(context).getScaledTouchSlop(),
+                    android.view.ViewConfiguration.getLongPressTimeout());
         }
 
         @Override
@@ -345,6 +349,19 @@ final class VerticalBarWindow {
                         : event.getY() >= getHeight() - cornerInset);
             }
             if (!passing) {
+                // The launcher's window watches the touches handed on to it itself
+                TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, event.getRawX(), event.getRawY(),
+                        event.getEventTime(), action == MotionEvent.ACTION_DOWN ? launcher.topEdgeSwipeZone() : 0);
+                if (edge == TopEdgeSwipe.Verdict.CANCEL) {
+                    MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                    return true;
+                }
+                if (edge == TopEdgeSwipe.Verdict.SWALLOW) {
+                    return true;
+                }
                 return super.dispatchTouchEvent(event);
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {

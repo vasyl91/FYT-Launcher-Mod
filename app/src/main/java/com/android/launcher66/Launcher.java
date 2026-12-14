@@ -4417,7 +4417,58 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // the touch through PinnedPipFocus's window instead.
             PinnedPipFocus.onLauncherTouchDown(this);
         }
+        // A swipe down from the top edge that brings the hidden status bar is the system's, not a tap (TopEdgeSwipe)
+        TopEdgeSwipe.Verdict edge = topEdgeSwipe().onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
+                action == MotionEvent.ACTION_DOWN ? topEdgeSwipeZone() : 0);
+        if (edge == TopEdgeSwipe.Verdict.CANCEL) {
+            Log.i(TAG, "A swipe down from the top edge brings the status bar: the home screen's views do not get it");
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+            return true;
+        }
+        if (edge == TopEdgeSwipe.Verdict.SWALLOW) {
+            return true;
+        }
         return super.dispatchTouchEvent(ev);
+    }
+
+    /** The launcher's window: a swipe down from the top edge that brings a hidden status bar is no tap. */
+    private TopEdgeSwipe mTopEdgeSwipe;
+
+    private TopEdgeSwipe topEdgeSwipe() {
+        if (mTopEdgeSwipe == null) {
+            mTopEdgeSwipe = new TopEdgeSwipe(android.view.ViewConfiguration.get(this).getScaledTouchSlop(),
+                    android.view.ViewConfiguration.getLongPressTimeout());
+        }
+        return mTopEdgeSwipe;
+    }
+
+    /**
+     * The height of the top edge from which a swipe down brings the hidden status bar, px; 0 while the bar is shown
+     * (TopEdgeSwipe). For the launcher's window and the bars' windows, at the down of a touch.
+     */
+    int topEdgeSwipeZone() {
+        if (mSystemBars == null || !mSystemBars.statusBarHidden()) {
+            return 0;
+        }
+        int cutoutTop = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            View decor = getWindow().peekDecorView();
+            android.view.WindowInsets insets = decor == null ? null : decor.getRootWindowInsets();
+            android.view.DisplayCutout cutout = insets == null ? null : insets.getDisplayCutout();
+            if (cutout != null) {
+                cutoutTop = cutout.getSafeInsetTop();
+            }
+        }
+        return TopEdgeSwipe.zone(getStatusBarHeight(), cutoutTop, getResources().getDisplayMetrics().density);
+    }
+
+    /** {@link #topEdgeSwipeZone()} of the launcher there is now, 0 without one: for the bars' windows. */
+    static int topEdgeSwipeZoneNow() {
+        Launcher launcher = getLauncher();
+        return launcher == null ? 0 : launcher.topEdgeSwipeZone();
     }
 
     @Override
