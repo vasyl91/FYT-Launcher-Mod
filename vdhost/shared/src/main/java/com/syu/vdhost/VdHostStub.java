@@ -244,6 +244,33 @@ public class VdHostStub extends Binder {
                     reply.writeString(res);
                     return true;
                 }
+                case VdHostProtocol.TX_SET_DOUBLE_TAP_WAKE: {
+                    String pkg = data.readString();
+                    String value = data.readString();
+                    String res;
+                    long ident = Binder.clearCallingIdentity();
+                    try {
+                        res = mServices.setDoubleTapWake(uid, pkg, value);
+                    } finally {
+                        Binder.restoreCallingIdentity(ident);
+                    }
+                    reply.writeNoException();
+                    reply.writeString(res);
+                    return true;
+                }
+                case VdHostProtocol.TX_GRANT_SECURE_SETTINGS: {
+                    String pkg = data.readString();
+                    String res;
+                    long ident = Binder.clearCallingIdentity();
+                    try {
+                        res = mServices.grantSecureSettings(uid, pkg);
+                    } finally {
+                        Binder.restoreCallingIdentity(ident);
+                    }
+                    reply.writeNoException();
+                    reply.writeString(res);
+                    return true;
+                }
                 case VdHostProtocol.TX_WATCH_FOREGROUND: {
                     IBinder callback = data.readStrongBinder();
                     long ident = Binder.clearCallingIdentity();

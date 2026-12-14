@@ -498,6 +498,33 @@ final class HostServices {
     }
 
     // ---------------------------------------------------------------------------------------
+    // Double tap to wake, and the launcher's own WRITE_SECURE_SETTINGS (SecureSettingsPolicy)
+    // ---------------------------------------------------------------------------------------
+
+    /** Sets Settings.Secure double_tap_to_wake to "1" or "0", or deletes it for null. Only that key. */
+    String setDoubleTapWake(int callerUid, String pkg, String value) {
+        if (pkg == null || !VdHostCore.isPackageOfUid(pkg, callerUid)) {
+            throw new SecurityException(pkg + " is not a package of uid " + callerUid);
+        }
+        String result = VdHostCore.runCommand(null, SecureSettingsPolicy.doubleTapWakeCommand(value));
+        Log.i(TAG, SecureSettingsPolicy.DOUBLE_TAP_TO_WAKE + " = " + value + " for " + pkg + ": " + result);
+        return result;
+    }
+
+    /**
+     * Grants the caller's own package WRITE_SECURE_SETTINGS, so that it writes double_tap_to_wake
+     * itself while no host runs. Only that permission, only for a package of the caller's uid.
+     */
+    String grantSecureSettings(int callerUid, String pkg) {
+        if (pkg == null || !VdHostCore.isPackageOfUid(pkg, callerUid)) {
+            throw new SecurityException(pkg + " is not a package of uid " + callerUid);
+        }
+        String result = VdHostCore.runCommand(null, SecureSettingsPolicy.grantCommand(pkg));
+        Log.i(TAG, SecureSettingsPolicy.WRITE_SECURE_SETTINGS + " for " + pkg + ": " + result);
+        return result;
+    }
+
+    // ---------------------------------------------------------------------------------------
     // Foreground app
     // ---------------------------------------------------------------------------------------
 

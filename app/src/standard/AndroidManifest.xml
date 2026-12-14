@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        "Double tap to wake" (DoubleTapWake) writes Settings.Secure double_tap_to_wake itself once this
+        permission was granted with "pm grant" (shell, root or Shizuku: it is a development permission).
+        Only in this flavor: the system flavor runs as android.uid.system, which has it anyway, and a new
+        privileged permission in the APK of /oem/priv-app could stop a FYT unit from booting where the
+        privapp allowlist is enforced.
+    -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+</manifest>

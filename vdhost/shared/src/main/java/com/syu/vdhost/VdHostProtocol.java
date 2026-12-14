@@ -68,6 +68,10 @@ public final class VdHostProtocol {
     static final int TX_READ_HOME_WALLPAPER = IBinder.FIRST_CALL_TRANSACTION + 20;
     /** APPWIDGET_UPDATE to one widget's app (sendWidgetUpdate). Added like TX_READ_HOME_WALLPAPER, no version. */
     static final int TX_SEND_WIDGET_UPDATE = IBinder.FIRST_CALL_TRANSACTION + 21;
+    /** Settings.Secure double_tap_to_wake (setDoubleTapWake). Added like TX_READ_HOME_WALLPAPER, no version. */
+    static final int TX_SET_DOUBLE_TAP_WAKE = IBinder.FIRST_CALL_TRANSACTION + 22;
+    /** WRITE_SECURE_SETTINGS for the caller's package (grantSecureSettings). Added the same way. */
+    static final int TX_GRANT_SECURE_SETTINGS = IBinder.FIRST_CALL_TRANSACTION + 23;
 
     /** The handle exec() returns: waitFor() (blocking, the exit code), destroy(). */
     static final int EXEC_WAIT_FOR = IBinder.FIRST_CALL_TRANSACTION;
@@ -330,6 +334,55 @@ public final class VdHostProtocol {
                 data.writeString(packageName);
                 data.writeString(value);
                 mRemote.transact(TX_SET_OBSCURING_LIMIT, data, reply, 0);
+                reply.readException();
+                return reply.readString();
+            } finally {
+                reply.recycle();
+                data.recycle();
+            }
+        }
+
+        /**
+         * Sets Settings.Secure double_tap_to_wake to "1" or "0", or deletes it when value is null
+         * (SecureSettingsPolicy). A host from before this call answers with an empty reply.
+         *
+         * @return the host's report, "OK ..." on success; null from a host that does not know the call
+         */
+        public String setDoubleTapWake(String packageName, String value) throws RemoteException {
+            Parcel data = Parcel.obtain();
+            Parcel reply = Parcel.obtain();
+            try {
+                data.writeInterfaceToken(DESCRIPTOR);
+                data.writeString(packageName);
+                data.writeString(value);
+                mRemote.transact(TX_SET_DOUBLE_TAP_WAKE, data, reply, 0);
+                if (reply.dataAvail() <= 0) {
+                    return null;   // a host from before this call
+                }
+                reply.readException();
+                return reply.readString();
+            } finally {
+                reply.recycle();
+                data.recycle();
+            }
+        }
+
+        /**
+         * Grants the caller's package WRITE_SECURE_SETTINGS (SecureSettingsPolicy): it stays after the
+         * host is gone. A host from before this call answers with an empty reply.
+         *
+         * @return the host's report, "OK ..." on success; null from a host that does not know the call
+         */
+        public String grantSecureSettings(String packageName) throws RemoteException {
+            Parcel data = Parcel.obtain();
+            Parcel reply = Parcel.obtain();
+            try {
+                data.writeInterfaceToken(DESCRIPTOR);
+                data.writeString(packageName);
+                mRemote.transact(TX_GRANT_SECURE_SETTINGS, data, reply, 0);
+                if (reply.dataAvail() <= 0) {
+                    return null;   // a host from before this call
+                }
                 reply.readException();
                 return reply.readString();
             } finally {

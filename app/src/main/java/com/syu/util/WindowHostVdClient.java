@@ -314,6 +314,24 @@ public final class WindowHostVdClient {
         return host != null ? host.setObscuringOpacityLimit(pkg, value) : null;
     }
 
+    /**
+     * See VdHostProtocol.Proxy.setDoubleTapWake(). Blocking: never on the main thread.
+     * @return the report, null without a host or from one that does not know the call
+     */
+    public static String setDoubleTapWake(String pkg, String value) throws RemoteException {
+        VdHostProtocol.Proxy host = privilegedHost();
+        return host != null ? host.setDoubleTapWake(pkg, value) : null;
+    }
+
+    /**
+     * See VdHostProtocol.Proxy.grantSecureSettings(). Blocking: never on the main thread.
+     * @return the report, null without a host or from one that does not know the call
+     */
+    public static String grantSecureSettings(String pkg) throws RemoteException {
+        VdHostProtocol.Proxy host = privilegedHost();
+        return host != null ? host.grantSecureSettings(pkg) : null;
+    }
+
     /** See VdHostProtocol.Proxy.watchForeground(). @return false without a host */
     public static boolean watchForeground(IBinder callback) throws RemoteException {
         VdHostProtocol.Proxy host = privilegedHost();
