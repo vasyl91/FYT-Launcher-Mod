@@ -50,9 +50,24 @@ public final class HomeWallpaperSource {
     static List<WallpaperAccess.Level> levels(Context context) {
         boolean storage = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE)
                 == PackageManager.PERMISSION_GRANTED;
-        boolean allFiles = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager();
+        boolean allFiles = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && allFilesAccess();
         return WallpaperAccess.levels(Build.VERSION.SDK_INT, Process.myUid() == Process.SYSTEM_UID, storage, allFiles,
                 WindowHostVdClient.isPrivilegedHostAttached());
+    }
+
+    /**
+     * Whether the app has "All files access". Where the system has no shared storage to ask about,
+     * isExternalStorageManager() throws (an ArrayIndexOutOfBoundsException from its storage list, seen
+     * on the settings' preview thread under Robolectric); that is no access, not a reason to end the
+     * process, which an exception on a background thread does (CrashLogger).
+     */
+    private static boolean allFilesAccess() {
+        try {
+            return Environment.isExternalStorageManager();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "All files access cannot be asked: " + e);
+            return false;
+        }
     }
 
     /**

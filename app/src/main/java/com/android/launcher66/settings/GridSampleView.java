@@ -82,9 +82,21 @@ public final class GridSampleView extends View {
         while(pictures.size()<3) {
             int n=pictures.size();pictures.add(c.getDrawable(fallbackIcons[n]));labels.add(c.getString(labelsRes[n]));ids.add(null);
         }
-        Bitmap wall=HomeWallpaperSource.read(c,Math.min(800,screen.x),Math.min(600,screen.y));
-        final int bg=wall == null ? HomeWallpaperSource.primaryColor(c) : 0xff263238;
-        post(()->{icons.addAll(pictures);names.addAll(labels);components.addAll(ids);wallpaper=wall;fallback=bg;refresh();});
+        // The preview runs on its own thread, where an uncaught exception ends the whole launcher (CrashLogger);
+        // a wallpaper the system cannot hand over is drawn as the plain background instead
+        Bitmap wall;
+        int bg;
+        try {
+            wall=HomeWallpaperSource.read(c,Math.min(800,screen.x),Math.min(600,screen.y));
+            bg=wall == null ? HomeWallpaperSource.primaryColor(c) : 0xff263238;
+        } catch (RuntimeException e) {
+            android.util.Log.w("GridSampleView", "The wallpaper for the preview cannot be read: " + e);
+            wall=null;
+            bg=0xff263238;
+        }
+        final Bitmap shownWall=wall;
+        final int shownBg=bg;
+        post(()->{icons.addAll(pictures);names.addAll(labels);components.addAll(ids);wallpaper=shownWall;fallback=shownBg;refresh();});
     }
     void refresh() {
         styled.clear();
