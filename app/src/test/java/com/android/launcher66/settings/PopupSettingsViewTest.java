@@ -243,6 +243,39 @@ public class PopupSettingsViewTest {
         assertTrue(accessibility.isEnabled());
     }
 
+    /** The row of a key as the list draws it. */
+    private static View bindKey(LayoutSettings page, String key) {
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            if (key.equals(adapter.getItem(i).getKey())) {
+                PreferenceViewHolder holder = adapter.onCreateViewHolder(page.getListView(), adapter.getItemViewType(i));
+                adapter.onBindViewHolder(holder, i);
+                return holder.itemView;
+            }
+        }
+        throw new AssertionError(key);
+    }
+
+    private static float firstChildAlpha(View row) {
+        return ((android.view.ViewGroup) row).getChildAt(0).getAlpha();
+    }
+
+    @Test public void theLockMethodsAreDrawnDimmedWholeWhileLockingIsNotAllowed() {
+        prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false).putString(Keys.DOUBLE_TAP_ACTION, "none").apply();
+        LayoutSettings methods = openLockMethods();
+        assertTrue(methods.getListView().getAdapter() instanceof DimmingPreferenceAdapter);
+        for (String key : new String[]{"lock_method_accessibility", "lock_method_admin"}) {
+            if (methods.findPreference(key) == null) continue;
+            assertEquals(key, SettingsRowDim.DIMMED, firstChildAlpha(bindKey(methods, key)), 0.001f);
+        }
+        assertEquals(1f, firstChildAlpha(bindKey(methods, Keys.DOUBLE_TAP_LOCK_ALLOWED)), 0.001f);
+
+        prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).apply();
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        LayoutSettings allowed = openLockMethods();
+        assertEquals(1f, firstChildAlpha(bindKey(allowed, "lock_method_accessibility")), 0.001f);
+    }
+
     @Test public void turningLockingOffMakesTheDoubleTapDoNothing() {
         prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).putString(Keys.DOUBLE_TAP_ACTION, "lock").apply();
         LayoutSettings methods = openLockMethods();

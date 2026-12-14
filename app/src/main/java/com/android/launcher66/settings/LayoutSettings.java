@@ -553,6 +553,16 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private void unavailable() {
         Toast.makeText(requireContext(),R.string.action_unavailable,Toast.LENGTH_LONG).show();
     }
+    /**
+     * The rows of every page are drawn dimmed while they are off, as on the other screens of the settings
+     * (SettingsRowDim): the theme's titles have a plain colour, so without it only a row's summary went grey, and
+     * "Accessibility" and "Device administrator" looked on under "Allow screen lock" switched off (the owner, 2026-12-14).
+     */
+    @Override protected androidx.recyclerview.widget.RecyclerView.Adapter onCreateAdapter(
+            @androidx.annotation.NonNull PreferenceScreen preferenceScreen) {
+        return new DimmingPreferenceAdapter(preferenceScreen);
+    }
+
     @Override public View onCreateView(android.view.LayoutInflater inflater, android.view.ViewGroup container, Bundle state) {
         View list = super.onCreateView(inflater, container, state);
         if (!"popup_editor".equals(page)) return list;
