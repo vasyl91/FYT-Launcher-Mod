@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-10 (`testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-14 (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -54,6 +54,7 @@ file and named in the round's report.
 | KI-64 | Round 35 on a device: the item menu and the app's notifications, with four points assumed [A] | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
 | KI-65 | Round 36 on a device: the drawer's opening and close, the PiP gate, the stock screen's gate, the 7862's boot | unverified | watching | the owner's test on the A55 and the 7862; the A55's PiP after the drawer failed (KI-66) |
 | KI-67 | The folder's window gone at once when an app starts, on a device; the rebuild flag that outlives the rebuild | unverified | watching | the owner's test on the A55 and the 7862 |
+| KI-68 | The owner's commit `dad0684` and its fixes (the shortcut editor's crash, StrictMode, CI); the icon theming on the main thread, 57 locales without the new strings | unverified | watching | the owner's test on the A55 |
 
 ## Problems
 
@@ -486,3 +487,34 @@ device. What to look at, on the A55 and the 7862:
   launcher was not paused after the app's start, the folder's window is back` names that case).
 Left from KI-66 [U]: `Launcher.isRecreateActive` stays on after the rebuild until the next `onResume`; round 37 made
 the start after the drawer stop asking it, and other code (`onWorkspaceShown`, the widget drop's start) still asks it.
+
+### KI-68 The owner's commit `dad0684` and its fixes, on a device
+The owner's A55 log of 2026-12-14 (`crash_pid_14-12-2026_08-29-52`, the standard flavor) [V: the log]: Save in the
+shortcut editor (`ShortcutEditor`, new in `dad0684`) called `Launcher.recreate()`; the relaunch kept the window, the
+views were attached inside `setContentView()`, and `Workspace.onWindowVisibilityChanged` → `clearTypedText()` met a
+null `mDefaultKeySsb`, made only later in `onCreate()`. The same log has StrictMode reports from the editor: the
+preference read in `onCreate`, `ResolveInfo.loadIcon` in its rows (Samsung's `LiveIconUtils` opens a class loader)
+and `commit()` in Save. CI had been red since `dad0684`: the settings' grid preview (`GridSampleView`) read the
+wallpaper on its thread, `Environment.isExternalStorageManager()` threw under Robolectric, and `CrashLogger` ended the
+test JVM (`System.exit(10)`). The fixes [V: the code; not tried on a device]: `6ff7ea4` (the preview takes a failed question as no
+access and draws the plain background; CI), `85e04b0` (the typed-text builder is a field, made with the activity),
+`389bb78` (the editor's files, pictures and icons on its own thread, `apply()`, the pictures read on the model's
+loader thread before the workspace binds, Save reloads the model instead of `recreate()`), `28e58a7` (the update's
+check, address and deletes off the main thread, `UpdateApkCheck`). What to look at, on the A55
+(and the 7862 only where the editor or the update is used there):
+- Save in the shortcut editor (a name; a picture from the gallery, an app's icon, an icon pack, the themed icon;
+  "Original icon"): no crash, the home screen shows the new name and picture without being rebuilt, and no
+  StrictMode line names `ShortcutEditor`;
+- "Restart launcher" in the layout settings (it still calls `recreate()`): no crash;
+- an update from the settings: no StrictMode line names `VersionChecker`.
+Left [V: the code], not fixed:
+- `IconThemes.resolve()` runs on the main thread for every icon that is bound (`BubbleTextView`, `PagedViewIcon`,
+  `Folder`, `GridSampleView.refresh`). With themed icons on it calls `getActivityIcon()`, which on Samsung reads the
+  disk the same way as `loadIcon()` in the log; with an icon pack it asks the PackageManager per icon. The shortcut
+  editor's "Original icon" bound on the home screen (`ShortcutEditor.drawable`) does the same. A fix moves the
+  theming into `IconCache` and the loader's thread: the owner's call.
+- The 83 new strings of `dad0684` (`layout_editors.xml`, `installing_launcher_update`) are only in `values/` and
+  `values-pl/`; the other 57 locales show English (the rule: all 59).
+- Before the user sets the icons' text size, `ItemMenuContent.labelPx` (new in `dad0684`) takes "34", the home
+  screen `Launcher.textSizeWorkspace` (from the screen, `CellLayout`) and the settings' row "28"
+  (`IconTextSizeRows`): the menu's text can differ from the icons' names until then.

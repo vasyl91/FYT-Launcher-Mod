@@ -1,6 +1,11 @@
 # Project state
 
-**Snapshot: 2026-12-10, `testBranch` after round 37 and its folder fix `b3dc480` (CI run 679): the owner confirmed
+**Snapshot: 2026-12-14, `testBranch` after the owner's commit `dad0684` (editors in the settings for the grid,
+the icons' themes and shapes, the item menu's actions, the system bars and the screen lock; the shortcut editor; the
+APK export; endless pages; the update's install progress) and four fixes `6ff7ea4` … `28e58a7` (CI run 685): the
+A55's crash at Save in the shortcut editor, StrictMode in the shortcut editor and the updater, and CI red since
+`dad0684` (the settings' grid preview ended the test JVM). None of it was tried on a device (KI-68). Before it,
+2026-12-10, `testBranch` after round 37 and its folder fix `b3dc480` (CI run 679): the owner confirmed
 round 37 the same day ("all the changes work", KI-66 closed) and reported an app opened from a folder opening under
 the folder; the folder's overlay window now goes at once when an app starts (KI-67, not tried on a device).
 Round 37 (planned and implemented in one session from the plan
@@ -238,6 +243,12 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
+**The owner's commit `dad0684` and its fixes (2026-12-14), waiting for the owner's test (KI-68):**
+- [ ] Save in the shortcut editor (a name, a picture, an app's icon, a pack's icon, the themed icon): no crash, the
+  home screen shows it without a rebuild, no StrictMode line names `ShortcutEditor`
+- [ ] "Restart launcher" in the layout settings: no crash
+- [ ] an update from the settings: no StrictMode line names `VersionChecker`
+
 **The folder's window at an app's start (2026-12-10, `b3dc480`), waiting for the owner's test (KI-67):**
 - [ ] an app opened from a folder: no folder over the opening app; back home, the folder open and over the panes again
 
@@ -384,7 +395,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
