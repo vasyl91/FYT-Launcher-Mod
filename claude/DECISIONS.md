@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day.
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night.
 
 ## How to read this file
 
@@ -174,7 +174,9 @@ entry that replaces it.
 | D-138 | "Restart launcher" asks first and starts the process anew | ACTIVE (not tried on a device) | Owner |
 | D-139 | "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-140 | "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent | ACTIVE (not tried on a device) | Owner |
-| D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (not tried on a device) | Owner |
+| D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (changed the same night: the item menu's text no larger than a settings title; not tried on a device) | Owner |
+| D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
+| D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
 
 ---
 
@@ -305,6 +307,8 @@ entry that replaces it.
   stale property and sent the guess to `com.syu.ms`.
 - **Open:** not confirmed on a device in the conversation (KI-25).
 - **Source:** CHAT_03 [H][V].
+- **Exception (the owner, 2026-12-14):** on FYT units "Double tap to wake" turns the system's `double_tap_to_wake` on
+  with no step of the user (D-143). Away from FYT units only the user's switch turns it on.
 
 ### D-30 The last app comes back when "home screen on top" is off
 - **Status:** ACTIVE. **By:** owner.
@@ -1918,3 +1922,64 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Where:** `LayoutSettings` (the settings' own context), `ScreenScale.shortcutConfiguration` (null on FYT units),
   `ScreenScale.referenceDensity` (the screen's own density on FYT units: `ItemMenuContent.dp`, `PopupAppearance`,
   `NotificationsPanel`), `ItemMenuSize.labelPx`, `c58f592`.
+- **Changed the same night (the owner: "in the context menu on the 2000x1200 screen the text should not be larger than
+  in the settings, it is too large now. It looks good on the A55; change nothing for such screens"):** on FYT units
+  the item menu's actions are at most a settings row's title, 16 sp (`ItemMenuSize.fytLabelCap`: 24 px instead of
+  36.4 px on the 7862), and its notifications 115/130 of that, about a row's summary. The same rule holds in the "Popup
+  menu" preview and the notifications' dialog, which take `labelPx` too. Away from FYT units nothing changes
+  (`ItemMenuContent.labelPx`, `9b451d7`).
+
+### D-142 "Lock screen" as the double tap's action only after "Allow screen lock" and its warning
+- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14, late night ("Lock screen should be
+  guarded by a boolean, false by default: some devices such as FYT may have no physical buttons").
+- **Decision:**
+  - "Double-tap action" offers "Lock screen" only while "Allow screen lock" is on (`Keys.DOUBLE_TAP_LOCK_ALLOWED`,
+    `double_tap_lock_allowed`, off by default); off, it offers "None" and "Turn off screen".
+  - The switch is the first row of "Screen lock method". Each time it is turned on, a warning comes first (on devices
+    without physical buttons the screen may not come on again after a lock); "Cancel" leaves it off.
+  - Turned off while "Lock screen" is the double tap's action, the action becomes "None".
+  - The two ways to lock (accessibility, device administrator) are in their own category, "Lock permission", greyed
+    while the switch is off.
+  - An install that already locked with a double tap keeps doing so while the switch was never stored (nothing is
+    written for it), so that an update does not undo the user's choice (D-28).
+- **Where:** `DoubleTapChoices` (plain Java), `DoubleTapActions.lockAllowed`/`chosen`, `LayoutSettings.lockMethod`,
+  `SettingsFragmentSecond.refreshDoubleTapChoices`, `8a4bc77`.
+
+### D-143 "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only
+- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14, late night (a switch in "Screen lock
+  method" that wakes the switched-off screen with a double tap, through the system's permission, root and Shizuku in
+  that order; "by unlocking I do not mean skipping the PIN or fingerprint, just turning on the locked, switched-off
+  screen"). The owner's answers: "always on FYT devices; on the others the boolean is off by default and only the
+  user can change it"; the manual grant on the launcher's own screen; on a device that cannot do it, the row greyed with
+  a note.
+- **What the frameworks allow** (`archive/decompiled/7862|7870`, read 2026-12-14): with the screen off the launcher
+  gets no touch, so only the system can wake it.
+  - **Used:** AOSP's `Settings.Secure double_tap_to_wake`. `PowerManagerService` watches it and tells the power HAL
+    (7862: `nativeSetFeature(POWER_FEATURE_DOUBLE_TAP_TO_WAKE)`, 7870: `nativeSetPowerMode(Mode.DOUBLE_TAP_TO_WAKE)`),
+    only where the framework's `config_supportDoubleTapWake` is set. Whether the units' HAL does it is [U].
+  - **Not the launcher's to change:** a touch screen that wakes on every touch (`touch.wake` of its input device
+    configuration, `interceptMotionBeforeQueueingNonInteractive`); the gestures the 7862 forwards to `com.syu.ms`
+    while asleep (`sendToSyuServiceAudioInformation(7, …)`, handled in code that is not in the archive);
+    `wake_gesture_enabled` (a sensor's wake gesture, not a double tap). The FYT black screen ("Turn off screen") ends
+    with a touch anyway.
+- **Decision:**
+  - `Keys.DOUBLE_TAP_WAKE` (`double_tap_wake`), unset: on for a FYT unit and applied at the start with no step of the
+    user. **This is the owner's exception to D-29, for FYT units only.** Anywhere else it is off and only the user
+    turns it on.
+  - The setting is written in the owner's order: the launcher's own `WRITE_SECURE_SETTINGS` (the system's uid on a FYT
+    unit, or granted for good with `pm grant`), root (the VDHost daemon's `setDoubleTapWake`, or `su`), Shizuku (the
+    same host call). At the start, when a host attaches, on the switch, on showing "Screen lock method" and after a
+    grant; always on `DoubleTapWake`'s own thread.
+  - Only "1" is written. Turned off, the value from before is put back, and only while the setting is still the
+    launcher's "1" (`double_tap_wake_written`, `double_tap_wake_original`; D-28). A value someone else changed later is
+    left alone and the switch goes off with it; on a FYT unit it is written again.
+  - The row: greyed with a note without `config_supportDoubleTapWake`; without a way to write, off, and a tap opens
+    "Double tap to wake permission" (Shizuku, root, or the ADB command, which a tap copies); with Shizuku installed and
+    no grant for good, a note that Shizuku may stop and a tap that opens the same page, while the switch still switches.
+  - `WRITE_SECURE_SETTINGS` is asked for in the standard flavor's manifest only: the system flavor runs as
+    `android.uid.system`, which has it anyway, and a new privileged permission in the APK of `/oem/priv-app` could stop
+    the unit from booting where the privapp allowlist is enforced (`PermissionManagerService.grantSignaturePermission`
+    of the 7862; whether the 7862 enforces it is [U]).
+- **Where:** `DoubleTapWakePlan` (plain Java), `DoubleTapWake`, `settings/DoubleTapWakePreference`,
+  `LayoutSettings` (`lockMethod`, `wakeGrant`), `SecureSettingsPolicy` and the host calls `setDoubleTapWake`,
+  `grantSecureSettings` (no protocol version raised), `app/src/standard/AndroidManifest.xml`, `25c2f2f`, `6dd6598`.

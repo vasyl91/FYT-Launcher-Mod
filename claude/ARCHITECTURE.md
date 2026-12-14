@@ -104,6 +104,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     version (`DECISIONS.md` D-53): a host that does not know it answers nothing and the launcher goes on to
     its next way of getting the wallpaper. Where the shell cannot open the file (Shizuku), the host asks the
     wallpaper service itself (`WallpaperServiceCall`, 2026-11-15); whether Android 16 allows it is [U].
+  - `setDoubleTapWake` and `grantSecureSettings` (2026-12-14) are added the same way. `SecureSettingsPolicy`
+    (plain Java) builds their commands: only the key `double_tap_to_wake` with "1", "0" or deleted, and only
+    `WRITE_SECURE_SETTINGS` for the caller's own package.
 - **FYT firmware code** (`com.syu.*`, decompiled) runs behind the fuse `S/FytCompat`: a
   `RuntimeException`/`LinkageError` is logged and written once to `compat_pid_<time>.txt` instead of crashing.
 - **`S/CrashLoopGuard`:** three crashes within two minutes make the next start a safe one, without custom
@@ -198,6 +201,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`
   has a step `ACCESSIBILITY`.
+- **"Screen lock method" (2026-12-14, D-142, D-143):** `L/DoubleTapChoices` (plain Java) gives the choices of
+  "Double-tap action": "Lock screen" only after "Allow screen lock" (`DoubleTapActions.lockAllowed`).
+  `L/DoubleTapWakePlan` (plain Java) holds the rules of "Double tap to wake" (default, route, what a sync writes, the
+  row's state); `L/DoubleTapWake` brings `Settings.Secure double_tap_to_wake` to the switch on its own thread (at the
+  start from `StartupWarmUp`, on a host attached, from the settings) and grants `WRITE_SECURE_SETTINGS` through a
+  host or `su`. `S/DoubleTapWakePreference` is the row; `S/LayoutSettings` builds the page (`lockMethod`) and the
+  grant page (`double_tap_wake_grant`).
 - **Settings on the touch path (round 29):** `L/TouchSettings` keeps the gestures' switches, the bars' sides and the
   auto-hide bar's corner cell (`L/KeptReading`, plain Java) until any default preference changes; `L/HomeGestures` and
   `CellLayout`'s search for a cell (`findNearestArea`, the reorder) ask it instead of the preferences.

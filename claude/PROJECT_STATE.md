@@ -1,6 +1,10 @@
 # Project state
 
-**Snapshot: 2026-12-14, late night, `testBranch` after `c58f592`: on FYT units the new screens of the settings
+**Snapshot: 2026-12-14, late night, `testBranch` after `6dd6598`, 4 code commits `9b451d7` … `6dd6598`: on FYT units
+the item menu's text no larger than a settings title (D-141 changed); "Lock screen" as the double tap's action only
+after "Allow screen lock" and its warning (D-142); "Double tap to wake", AOSP's `double_tap_to_wake` written through the
+launcher's own permission, root or Shizuku, on by default on FYT units only (D-143, the owner's exception to D-29). None
+of it was tried on a device (KI-70). Before it, the same night, `testBranch` after `c58f592`: on FYT units the new screens of the settings
 ("Icon appearance", "Popup menu", the grids, "System bars", the screen lock, "Launcher management"), "Edit shortcut"
 and the item menu are the size of the other settings again, at the unit's own density (D-141); not tried on a device
 (KI-70). Before it, the same night, `testBranch` after the owner's last requests of the day, 4 code commits `02383fa` …
@@ -275,6 +279,12 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - [ ] "Gallery app": each app once
 - [ ] on the 7862 (`c58f592`, D-141): "Icon appearance", "Popup menu", the grids, "System bars", "Edit shortcut" and the
   item menu the size of the other settings; the previews and tiles still readable
+- [ ] on the 7862 (`9b451d7`, D-141): the item menu's text no larger than the settings' text; on the A55 unchanged
+- [ ] "Allow screen lock" (`8a4bc77`, D-142): "Lock screen" offered only with it on, the warning every time, the
+  permissions greyed without it, "None" after turning it off
+- [ ] "Double tap to wake" (`25c2f2f`, `6dd6598`, D-143): greyed or not on the 7862 (`config_supportDoubleTapWake`
+  [U]); if not, the screen comes on with a double tap after the black screen or a lock; on the A55 the switch, the note
+  about Shizuku and "Grant with Shizuku"; the `DoubleTapWake` lines of the log
 
 **The owner's requests of 2026-12-14, `c8ec0bf` … `c351c6f`, waiting for the owner's test (KI-69 has the details):**
 - [ ] "Restart launcher": a dialog first; after OK the process ends, the launcher comes back with its PiP panes
