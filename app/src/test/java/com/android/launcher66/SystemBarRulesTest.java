@@ -1,0 +1,43 @@
+package com.android.launcher66;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class SystemBarRulesTest {
+
+    @Test
+    void aHiddenStatusBarKeepsNoRoomAtTheTop() {
+        assertEquals(0, SystemBarRules.layoutTop(true, 63), "the bar's room, or a cutout's, is the page's");
+        assertEquals(63, SystemBarRules.layoutTop(false, 63), "a shown bar keeps its room, as before");
+    }
+
+    @Test
+    void onlyTheDefaultCutoutModeChangesAndOnlyWhileTheBarIsHidden() {
+        assertEquals(SystemBarRules.CUTOUT_SHORT_EDGES,
+                SystemBarRules.cutoutMode(SystemBarRules.CUTOUT_DEFAULT, true));
+        assertEquals(SystemBarRules.CUTOUT_DEFAULT, SystemBarRules.cutoutMode(SystemBarRules.CUTOUT_DEFAULT, false));
+        assertEquals(3, SystemBarRules.cutoutMode(3, true), "a window laid out into every cutout stays so");
+        assertEquals(2, SystemBarRules.cutoutMode(2, true), "a window kept out of the cutout stays so");
+    }
+
+    @Test
+    void theSystemHidesTheBarAgainFromAndroid11() {
+        for (int sdk = 26; sdk <= 29; sdk++) {
+            assertFalse(SystemBarRules.transientBars(sdk), "Android " + sdk + ": the launcher hides it again");
+        }
+        for (int sdk = 30; sdk <= 36; sdk++) {
+            assertTrue(SystemBarRules.transientBars(sdk), "Android " + sdk + ": a transient bar");
+        }
+    }
+
+    @Test
+    void theBarGoesAgainOnlyWhileTheLauncherHasTheFocus() {
+        assertTrue(SystemBarRules.rehide(true, true, true));
+        assertFalse(SystemBarRules.rehide(true, true, false), "not while the notifications are open over it");
+        assertFalse(SystemBarRules.rehide(true, false, true), "it is hidden already");
+        assertFalse(SystemBarRules.rehide(false, true, true), "the user wants it shown");
+    }
+}

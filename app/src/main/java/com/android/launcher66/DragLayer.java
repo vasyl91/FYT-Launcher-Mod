@@ -62,6 +62,10 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
     private TouchCompleteListener mTouchCompleteListener;
 
     private final Rect mInsets = new Rect();
+    /** Whether fitSystemWindows() has laid the children out for the window's insets once. */
+    private boolean mInsetsFitted;
+    /** "Show notification bar" off (SystemBars): the page keeps no room for the status bar. */
+    private boolean mStatusBarHidden;
 
     /**
      * Round 35: the rest of the gesture whose long press opened the item menu (ItemMenu). While it is armed this layer
@@ -117,8 +121,26 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return result;
     }
 
+    /**
+     * SystemBars: whether the status bar is hidden. The page then takes the screen's whole height, the bar's room and a
+     * camera cutout at the top included (SystemBarRules.layoutTop), so it does not move when the bar comes in for a while.
+     */
+    void setStatusBarHidden(boolean hidden) {
+        if (mStatusBarHidden == hidden) {
+            return;
+        }
+        mStatusBarHidden = hidden;
+        requestApplyInsets();
+    }
+
     @Override
-    protected boolean fitSystemWindows(Rect insets) {
+    protected boolean fitSystemWindows(Rect windowInsets) {
+        final Rect insets = new Rect(windowInsets);
+        insets.top = SystemBarRules.layoutTop(mStatusBarHidden, insets.top);
+        if (mStatusBarHidden && mInsetsFitted && insets.equals(mInsets)) {
+            // Up to Android 10 the status bar a swipe shows changes the window's insets: the page stays as it is.
+            return true;
+        }
         final int n = getChildCount();
         for (int i = 0; i < n; i++) {
             final View child = getChildAt(i);
@@ -134,6 +156,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             child.setLayoutParams(flp);
         }
         mInsets.set(insets);
+        mInsetsFitted = true;
         return true; // I'll take it from here
     }
 

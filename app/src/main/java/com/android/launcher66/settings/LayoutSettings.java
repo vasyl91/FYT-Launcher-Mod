@@ -119,7 +119,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "icon_appearance": appearance(); break;
             case "system_bars":
                 toggle("show_status_bar",R.string.status_visible,true);
-                toggle("transparent_statusbar",R.string.transparent_statusbar,false).setDependency("show_status_bar");
+                // Also with the bar hidden: a hidden bar still comes with a swipe (SystemBars).
+                toggle("transparent_statusbar",R.string.transparent_statusbar,false);
                 toggle("transparent_navigation",R.string.navigation_transparent,false);
                 break;
             case "screen_lock_method": lockMethod(); break;

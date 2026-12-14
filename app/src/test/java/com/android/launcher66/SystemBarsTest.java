@@ -1,0 +1,147 @@
+package com.android.launcher66;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.Rect;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/**
+ * "System bars" on the launcher's window (SystemBars, SystemBarRules), on the Android the tests of views run on (14):
+ * the defaults leave the window as it was, a hidden status bar is a transient one with the page under it, and both
+ * bars can be transparent whether the status bar is shown or not.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class)
+public class SystemBarsTest {
+
+    private static final int THEME_FLAGS = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+            | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
+
+    private Activity mActivity;
+    private Window mWindow;
+    private View mRoot;
+
+    @Before
+    public void setUp() {
+        mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mWindow = mActivity.getWindow();
+        // The launcher's theme (AppTheme): windowTranslucentStatus and windowTranslucentNavigation
+        mWindow.addFlags(THEME_FLAGS);
+        mRoot = new FrameLayout(mActivity);
+        mActivity.setContentView(mRoot);
+    }
+
+    private int flags() {
+        return mWindow.getAttributes().flags;
+    }
+
+    private WindowInsetsController controller() {
+        return mWindow.getDecorView().getWindowInsetsController();
+    }
+
+    @Test
+    public void theDefaultsLeaveTheWindowAsItWas() {
+        int flags = flags();
+        int status = mWindow.getStatusBarColor();
+        int navigation = mWindow.getNavigationBarColor();
+        int cutout = mWindow.getAttributes().layoutInDisplayCutoutMode;
+        int behaviour = controller().getSystemBarsBehavior();
+
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(true, false, false);
+        bars.attach(mRoot, null);
+        bars.apply(true, false, false);
+
+        assertEquals(flags, flags());
+        assertEquals(status, mWindow.getStatusBarColor());
+        assertEquals(navigation, mWindow.getNavigationBarColor());
+        assertEquals(cutout, mWindow.getAttributes().layoutInDisplayCutoutMode);
+        assertEquals(behaviour, controller().getSystemBarsBehavior());
+        assertEquals("the flags the root view always had", SystemBars.LAYOUT_FLAGS, mRoot.getSystemUiVisibility());
+    }
+
+    @Test
+    public void aHiddenStatusBarComesForAWhileWithASwipeAndThePageLiesUnderIt() {
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(false, false, false);
+        bars.attach(mRoot, null);
+
+        assertEquals("not the flag with which one swipe opened the notifications", 0,
+                flags() & WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        assertEquals(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE, controller().getSystemBarsBehavior());
+        assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES,
+                mWindow.getAttributes().layoutInDisplayCutoutMode);
+
+        bars.apply(true, false, false);
+        assertEquals(WindowInsetsController.BEHAVIOR_DEFAULT, controller().getSystemBarsBehavior());
+        assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT,
+                mWindow.getAttributes().layoutInDisplayCutoutMode);
+    }
+
+    @Test
+    public void theStatusBarIsTransparentAlsoWhileItIsHidden() {
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(false, true, false);
+        bars.attach(mRoot, null);
+
+        assertEquals(0, flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        assertTrue((flags() & WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS) != 0);
+        assertEquals(Color.TRANSPARENT, mWindow.getStatusBarColor());
+
+        bars.apply(false, false, false);
+        assertTrue("the theme's scrim again", (flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) != 0);
+    }
+
+    @Test
+    public void theNavigationBarIsTransparentWithoutTheThemesScrimAndComesBack() {
+        int navigation = mWindow.getNavigationBarColor();
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(true, false, true);
+
+        assertEquals("the colour is ignored with this flag", 0,
+                flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        assertEquals(Color.TRANSPARENT, mWindow.getNavigationBarColor());
+        assertFalse("no scrim over a transparent bar of buttons", mWindow.isNavigationBarContrastEnforced());
+
+        bars.apply(true, false, false);
+        assertTrue((flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION) != 0);
+        assertEquals(navigation, mWindow.getNavigationBarColor());
+        assertTrue(mWindow.isNavigationBarContrastEnforced());
+    }
+
+    @Test
+    public void thePageKeepsNoRoomForAHiddenStatusBar() {
+        DragLayer layer = new DragLayer(mActivity, null);
+        View page = new View(mActivity);
+        layer.addView(page, new FrameLayout.LayoutParams(100, 100));
+
+        layer.fitSystemWindows(new Rect(0, 60, 0, 48));
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) page.getLayoutParams();
+        assertEquals(60, params.topMargin);
+        assertEquals(48, params.bottomMargin);
+
+        layer.setStatusBarHidden(true);
+        layer.fitSystemWindows(new Rect(0, 60, 0, 48));
+        assertEquals("the status bar's room is the page's", 0, params.topMargin);
+        assertEquals("the navigation bar keeps its room", 48, params.bottomMargin);
+
+        layer.setStatusBarHidden(false);
+        layer.fitSystemWindows(new Rect(0, 60, 0, 48));
+        assertEquals(60, params.topMargin);
+    }
+}

@@ -1871,11 +1871,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         markStartup("dimensions");
 
         applySystemBarSettings();
-        if (mPrefs.getBoolean("transparent_statusbar", false)) {
-            getWindow().addFlags(Integer.MIN_VALUE);
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-            getWindow().setStatusBarColor(Color.TRANSPARENT);
-        }
 
         fytData = mPrefs.getBoolean("fyt_data", true);   
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
@@ -2161,14 +2156,20 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return (int) result;
     }
 
-    private Integer originalNavigationColor;
+    /** The window's system bars as "System bars" in the settings asks (SystemBars, SystemBarRules). */
+    private SystemBars mSystemBars;
+
+    private SystemBars systemBars() {
+        if (mSystemBars == null) {
+            mSystemBars = new SystemBars(getWindow());
+        }
+        return mSystemBars;
+    }
+
     private void applySystemBarSettings() {
-        android.view.Window window = getWindow();
-        if (originalNavigationColor == null) originalNavigationColor = window.getNavigationBarColor();
-        if (mPrefs.getBoolean("show_status_bar", true)) window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        else window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        window.setNavigationBarColor(mPrefs.getBoolean("transparent_navigation", false)
-                ? Color.TRANSPARENT : originalNavigationColor);
+        systemBars().apply(mPrefs.getBoolean("show_status_bar", true),
+                mPrefs.getBoolean("transparent_statusbar", false),
+                mPrefs.getBoolean("transparent_navigation", false));
     }
 
     public int calculateAdaptiveTextSize(int screenWidth, double baseSize) {
@@ -2728,12 +2729,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         getWindow().addFlags(Integer.MIN_VALUE);
         applySystemBarSettings();
-        if (mPrefs.getBoolean("transparent_statusbar", false)) {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-            getWindow().setStatusBarColor(Color.TRANSPARENT);
-        } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        }
 
         if (atomicOnCreate.get()) {
             Log.d("Recreate page", "Skipping recreateView — activity was recreated, loader already running");
@@ -4436,6 +4431,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // touches; PinnedPipFocus's window has it on the launcher's behalf. Not called then, and
         // mHasFocus stays false, as before PinnedPipFocus.
         mHasFocus = hasFocus;
+        systemBars().onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             com.syu.util.WindowHostVdView.noteLauncherInteraction();
             mHomeRecovery.check("focus", false);
@@ -4749,8 +4745,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mDragLayer = (DragLayer) findViewById(R.id.drag_layer);
         mWorkspace = (Workspace) mDragLayer.findViewById(R.id.workspace);
 
-        mLauncherView.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        // The page under both bars, and the status bar hidden when the user wants it so (SystemBars).
+        systemBars().attach(mLauncherView, mDragLayer);
 
         // Setup the drag layer
         mDragLayer.setup(this, dragController);
