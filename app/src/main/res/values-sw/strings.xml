@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Tumia kwa upau wa wima</string>
     <string name="icon_reshape_legacy">Badilisha umbo la aikoni za zamani</string>
     <string name="icon_reshape_legacy_summary">Badilisha umbo au ongeza mandharinyuma ili aikoni zote zilingane</string>
+    <string name="double_tap_lock_allowed">Ruhusu kufunga skrini</string>
+    <string name="double_tap_lock_allowed_summary">Huruhusu kugusa mara mbili kufunga skrini</string>
+    <string name="double_tap_lock_warning">Kwenye vifaa visivyo na vitufe halisi, kama vifaa vingi vya magari, huenda skrini isiwake tena baada ya kufungwa na ikabaki imezimwa hadi kifaa kianzishwe upya. Ruhusu hata hivyo?</string>
+    <string name="double_tap_lock_allow">Ruhusu</string>
+    <string name="lock_permission_category">Ruhusa ya kufunga</string>
 </resources>

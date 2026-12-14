@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Ужываць на вертыкальнай панэлі</string>
     <string name="icon_reshape_legacy">Змяняць форму старых значкоў</string>
     <string name="icon_reshape_legacy_summary">Змяніць форму або дадаць фон, каб усе значкі пасавалі адзін да аднаго</string>
+    <string name="double_tap_lock_allowed">Дазволіць блакіроўку экрана</string>
+    <string name="double_tap_lock_allowed_summary">Дазваляе блакіраваць экран падвойным дотыкам</string>
+    <string name="double_tap_lock_warning">На прыладах без фізічных кнопак, як шмат якія аўтамабільныя магнітолы, экран пасля блакіроўкі можа не ўключыцца і застацца выключаным да перазапуску прылады. Усё роўна дазволіць?</string>
+    <string name="double_tap_lock_allow">Дазволіць</string>
+    <string name="lock_permission_category">Дазвол на блакіроўку</string>
 </resources>

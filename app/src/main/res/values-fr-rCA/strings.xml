@@ -120,4 +120,9 @@
     <string name="icon_shape_vertical_bar">Appliquer à la barre verticale</string>
     <string name="icon_reshape_legacy">Remodeler les anciennes icônes</string>
     <string name="icon_reshape_legacy_summary">Remodeler ou ajouter un arrière-plan pour harmoniser toutes les icônes</string>
+    <string name="double_tap_lock_allowed">Autoriser le verrouillage de l\'écran</string>
+    <string name="double_tap_lock_allowed_summary">Permet de verrouiller l\'écran par un double appui</string>
+    <string name="double_tap_lock_warning">Sur les appareils sans boutons physiques, comme de nombreux autoradios, l\'écran peut ne pas se rallumer après le verrouillage et rester éteint jusqu\'au redémarrage de l\'appareil. Autoriser quand même ?</string>
+    <string name="double_tap_lock_allow">Autoriser</string>
+    <string name="lock_permission_category">Autorisation de verrouillage</string>
 </resources>

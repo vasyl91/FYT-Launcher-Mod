@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">გამოყენება ვერტიკალურ ზოლზე</string>
     <string name="icon_reshape_legacy">ძველი ხატულების ფორმის შეცვლა</string>
     <string name="icon_reshape_legacy_summary">ფორმის შეცვლა ან ფონის დამატება, რომ ყველა ხატულა ერთმანეთს შეესაბამებოდეს</string>
+    <string name="double_tap_lock_allowed">ეკრანის ჩაკეტვის დაშვება</string>
+    <string name="double_tap_lock_allowed_summary">ორმაგი შეხებით ეკრანის ჩაკეტვა</string>
+    <string name="double_tap_lock_warning">ფიზიკური ღილაკების გარეშე მოწყობილობებზე, როგორიცაა მრავალი მანქანის მოწყობილობა, ეკრანი ჩაკეტვის შემდეგ შეიძლება აღარ ჩაირთოს და მოწყობილობის გადატვირთვამდე გამორთული დარჩეს. მაინც დაიშვას?</string>
+    <string name="double_tap_lock_allow">დაშვება</string>
+    <string name="lock_permission_category">ჩაკეტვის ნებართვა</string>
 </resources>

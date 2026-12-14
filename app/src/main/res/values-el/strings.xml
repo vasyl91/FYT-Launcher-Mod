@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Εφαρμογή στην κάθετη γραμμή</string>
     <string name="icon_reshape_legacy">Αναδιαμόρφωση παλαιών εικονιδίων</string>
     <string name="icon_reshape_legacy_summary">Αλλαγή σχήματος ή προσθήκη φόντου ώστε να ταιριάζουν όλα τα εικονίδια</string>
+    <string name="double_tap_lock_allowed">Να επιτρέπεται το κλείδωμα οθόνης</string>
+    <string name="double_tap_lock_allowed_summary">Το διπλό πάτημα μπορεί να κλειδώνει την οθόνη</string>
+    <string name="double_tap_lock_warning">Σε συσκευές χωρίς φυσικά κουμπιά, όπως πολλές μονάδες αυτοκινήτου, η οθόνη ίσως δεν ανάψει ξανά μετά το κλείδωμα και μπορεί να μείνει σβηστή μέχρι την επανεκκίνηση της συσκευής. Να επιτραπεί παρ\' όλα αυτά;</string>
+    <string name="double_tap_lock_allow">Να επιτρέπεται</string>
+    <string name="lock_permission_category">Άδεια κλειδώματος</string>
 </resources>

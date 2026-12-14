@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Pas toe op vertikale balk</string>
     <string name="icon_reshape_legacy">Hervorm ou ikone</string>
     <string name="icon_reshape_legacy_summary">Hervorm of voeg \'n agtergrond by sodat alle ikone pas</string>
+    <string name="double_tap_lock_allowed">Laat skermsluit toe</string>
+    <string name="double_tap_lock_allowed_summary">Laat \'n dubbeltik die skerm sluit</string>
+    <string name="double_tap_lock_warning">Op toestelle sonder fisiese knoppies, soos baie motoreenhede, gaan die skerm dalk nie weer aan nadat dit gesluit is nie en kan dit af bly totdat die toestel herbegin. Laat dit tog toe?</string>
+    <string name="double_tap_lock_allow">Laat toe</string>
+    <string name="lock_permission_category">Sluittoestemming</string>
 </resources>

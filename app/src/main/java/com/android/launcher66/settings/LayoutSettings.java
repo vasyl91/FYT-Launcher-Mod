@@ -39,6 +39,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private boolean previewDrawer = true;
     private androidx.appcompat.app.AlertDialog resetDialog;
     private androidx.appcompat.app.AlertDialog restartDialog;
+    private androidx.appcompat.app.AlertDialog lockDialog;
+    private PreferenceCategory lockMethods;
     private GridValueRow iconScale;
     private final Helpers helpers = new Helpers();
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
@@ -317,6 +319,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         for (int i=0;i<group.getPreferenceCount();i++) {
             Preference row = group.getPreference(i);
             if (row instanceof InlineChoice) ((InlineChoice) row).refresh();
+            else if (row instanceof PreferenceGroup) refreshChecks((PreferenceGroup) row);
         }
     }
 
@@ -355,15 +358,37 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
     }
 
-    private InlineChoice lockChoice(int label, String method, Runnable click) {
+    private InlineChoice lockChoice(PreferenceGroup group, int label, String method, Runnable click) {
         InlineChoice row = new InlineChoice(requireContext(), getString(label),
                 () -> method.equals(DoubleTapActions.lockMethod(prefs)), click);
-        getPreferenceScreen().addPreference(row);
+        row.setKey("lock_method_" + method);
+        group.addPreference(row);
         return row;
     }
 
+    /**
+     * "Screen lock method": "Allow screen lock" on top (DoubleTapChoices), then the two ways to lock in their own
+     * category, greyed while locking is not allowed.
+     */
     private void lockMethod() {
-        lockChoice(R.string.lock_access,"accessibility", () -> {
+        SwitchPreferenceCompat allow = new SwitchPreferenceCompat(requireContext());
+        allow.setKey(Keys.DOUBLE_TAP_LOCK_ALLOWED);
+        // Stored here, after the warning was confirmed, not by the switch itself
+        allow.setPersistent(false);
+        allow.setTitle(R.string.double_tap_lock_allowed);
+        allow.setSummary(R.string.double_tap_lock_allowed_summary);
+        allow.setChecked(DoubleTapActions.lockAllowed(prefs));
+        allow.setOnPreferenceChangeListener((p, value) -> {
+            if (Boolean.TRUE.equals(value)) {
+                confirmLockAllowed(allow);
+                return false;
+            }
+            setLockAllowed(false);
+            return true;
+        });
+        getPreferenceScreen().addPreference(allow);
+        lockMethods = category(R.string.lock_permission_category);
+        lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> {
             if (android.os.Build.VERSION.SDK_INT < 28) { unavailable(); return; }
             if (StateAccessibilityService.isRunning()) selectAccessibility();
             else {
@@ -376,7 +401,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                         .addToBackStack(Keys.ACCESSIBILITY_SETTINGS).commit();
             }
         }).setEnabled(DoubleTapActions.lockAvailable());
-        Preference admin = lockChoice(R.string.lock_admin,"admin", () -> {
+        Preference admin = lockChoice(lockMethods, R.string.lock_admin,"admin", () -> {
             ComponentName receiver = new ComponentName(requireContext(),LauncherAdmin.class);
             DevicePolicyManager manager = requireContext().getSystemService(DevicePolicyManager.class);
             if (manager != null && manager.isAdminActive(receiver)) {
@@ -391,6 +416,33 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
         admin.setSummary(R.string.lock_warning);
         admin.setEnabled(DoubleTapActions.adminAvailable(requireContext()));
+        lockMethods.setEnabled(allow.isChecked());
+    }
+
+    /** Every time locking is allowed: a unit without buttons may not turn its screen on again after a lock. */
+    private void confirmLockAllowed(SwitchPreferenceCompat allow) {
+        if (lockDialog != null && lockDialog.isShowing()) return;
+        lockDialog = SettingsDialogs.builder(requireContext())
+                .setTitle(R.string.double_tap_lock_allowed)
+                .setMessage(R.string.double_tap_lock_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.double_tap_lock_allow, (dialog, which) -> {
+                    setLockAllowed(true);
+                    allow.setChecked(true);
+                })
+                .show();
+    }
+
+    /** Stores the switch; off, "Lock screen" as the double tap's action becomes "None" (DoubleTapChoices). */
+    private void setLockAllowed(boolean allowed) {
+        String action = prefs.getString(Keys.DOUBLE_TAP_ACTION, DoubleTapActions.NONE);
+        SharedPreferences.Editor edit = prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, allowed);
+        String next = allowed ? action : DoubleTapChoices.afterLockDisallowed(action);
+        if (!next.equals(action)) edit.putString(Keys.DOUBLE_TAP_ACTION, next);
+        edit.apply();
+        android.util.Log.i("LayoutSettings", "Allow screen lock: " + allowed
+                + (next.equals(action) ? "" : "; the double tap's action " + action + " became " + next));
+        if (lockMethods != null) lockMethods.setEnabled(allowed);
     }
 
     private void selectAccessibility() {
@@ -509,6 +561,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         resetDialog = null;
         if (restartDialog != null) restartDialog.dismiss();
         restartDialog = null;
+        if (lockDialog != null) lockDialog.dismiss();
+        lockDialog = null;
         if (sizeRows != null) sizeRows.dismiss();
         super.onDestroyView();
     }

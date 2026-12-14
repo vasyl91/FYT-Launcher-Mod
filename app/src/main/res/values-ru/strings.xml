@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Применять к вертикальной панели</string>
     <string name="icon_reshape_legacy">Изменять форму старых значков</string>
     <string name="icon_reshape_legacy_summary">Изменить форму или добавить фон, чтобы все значки были в одном стиле</string>
+    <string name="double_tap_lock_allowed">Разрешить блокировку экрана</string>
+    <string name="double_tap_lock_allowed_summary">Двойное касание может блокировать экран</string>
+    <string name="double_tap_lock_warning">На устройствах без физических кнопок, как многие автомагнитолы, экран после блокировки может не включиться и остаться выключенным до перезапуска устройства. Всё равно разрешить?</string>
+    <string name="double_tap_lock_allow">Разрешить</string>
+    <string name="lock_permission_category">Разрешение на блокировку</string>
 </resources>

@@ -113,4 +113,9 @@
     <string name="icon_shape_vertical_bar">Apply for vertical bar</string>
     <string name="icon_reshape_legacy">Reshape legacy icons</string>
     <string name="icon_reshape_legacy_summary">Reshape or add a background to make all icons match</string>
+    <string name="double_tap_lock_allowed">Allow screen lock</string>
+    <string name="double_tap_lock_allowed_summary">Lets a double tap lock the screen</string>
+    <string name="double_tap_lock_warning">On devices without physical buttons, such as many car head units, the screen may not turn back on after it is locked and can stay off until the device restarts. Allow it anyway?</string>
+    <string name="double_tap_lock_allow">Allow</string>
+    <string name="lock_permission_category">Lock permission</string>
 </resources>

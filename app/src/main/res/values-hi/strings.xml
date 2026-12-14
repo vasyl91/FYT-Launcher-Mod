@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">लंबवत बार पर लागू करें</string>
     <string name="icon_reshape_legacy">पुराने आइकन का आकार बदलें</string>
     <string name="icon_reshape_legacy_summary">सभी आइकन एक जैसे दिखें, इसके लिए आकार बदलें या बैकग्राउंड जोड़ें</string>
+    <string name="double_tap_lock_allowed">स्क्रीन लॉक की अनुमति दें</string>
+    <string name="double_tap_lock_allowed_summary">दो बार टैप करके स्क्रीन लॉक करने देता है</string>
+    <string name="double_tap_lock_warning">भौतिक बटन के बिना उपकरणों पर, जैसे कई कार यूनिट, लॉक होने के बाद स्क्रीन फिर से चालू नहीं हो सकती और डिवाइस के रीस्टार्ट होने तक बंद रह सकती है। फिर भी अनुमति दें?</string>
+    <string name="double_tap_lock_allow">अनुमति दें</string>
+    <string name="lock_permission_category">लॉक करने की अनुमति</string>
 </resources>

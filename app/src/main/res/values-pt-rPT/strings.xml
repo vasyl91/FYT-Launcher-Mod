@@ -227,4 +227,9 @@
     <string name="icon_shape_vertical_bar">Aplicar à barra vertical</string>
     <string name="icon_reshape_legacy">Remodelar ícones antigos</string>
     <string name="icon_reshape_legacy_summary">Remodelar ou adicionar um fundo para que todos os ícones condigam</string>
+    <string name="double_tap_lock_allowed">Permitir bloqueio do ecrã</string>
+    <string name="double_tap_lock_allowed_summary">Permite bloquear o ecrã com um toque duplo</string>
+    <string name="double_tap_lock_warning">Em dispositivos sem botões físicos, como muitos rádios de automóvel, o ecrã pode não voltar a ligar depois de bloqueado e ficar desligado até o dispositivo reiniciar. Permitir mesmo assim?</string>
+    <string name="double_tap_lock_allow">Permitir</string>
+    <string name="lock_permission_category">Permissão de bloqueio</string>
 </resources>

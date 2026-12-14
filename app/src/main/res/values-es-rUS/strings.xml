@@ -141,4 +141,9 @@
     <string name="icon_shape_vertical_bar">Aplicar a la barra vertical</string>
     <string name="icon_reshape_legacy">Cambiar la forma de los íconos heredados</string>
     <string name="icon_reshape_legacy_summary">Cambia la forma o agrega un fondo para que todos los íconos coincidan</string>
+    <string name="double_tap_lock_allowed">Permitir bloqueo de pantalla</string>
+    <string name="double_tap_lock_allowed_summary">Permite bloquear la pantalla con un doble toque</string>
+    <string name="double_tap_lock_warning">En dispositivos sin botones físicos, como muchas radios de coche, es posible que la pantalla no vuelva a encenderse después de bloquearla y quede apagada hasta que se reinicie el dispositivo. ¿Permitirlo de todos modos?</string>
+    <string name="double_tap_lock_allow">Permitir</string>
+    <string name="lock_permission_category">Permiso de bloqueo</string>
 </resources>

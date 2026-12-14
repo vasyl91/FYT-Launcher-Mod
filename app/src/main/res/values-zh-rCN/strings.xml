@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">应用于垂直栏</string>
     <string name="icon_reshape_legacy">调整旧版图标形状</string>
     <string name="icon_reshape_legacy_summary">调整形状或添加背景，使所有图标保持一致</string>
+    <string name="double_tap_lock_allowed">允许锁定屏幕</string>
+    <string name="double_tap_lock_allowed_summary">允许双击锁定屏幕</string>
+    <string name="double_tap_lock_warning">在没有实体按键的设备上(例如许多车机),屏幕锁定后可能无法再次点亮,并可能一直熄灭直到设备重启。仍要允许吗?</string>
+    <string name="double_tap_lock_allow">允许</string>
+    <string name="lock_permission_category">锁定权限</string>
 </resources>

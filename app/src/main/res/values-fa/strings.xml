@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">اعمال برای نوار عمودی</string>
     <string name="icon_reshape_legacy">تغییر شکل نمادهای قدیمی</string>
     <string name="icon_reshape_legacy_summary">تغییر شکل یا افزودن پس‌زمینه تا همه نمادها هماهنگ شوند</string>
+    <string name="double_tap_lock_allowed">اجازه قفل صفحه</string>
+    <string name="double_tap_lock_allowed_summary">دو بار ضربه می‌تواند صفحه را قفل کند</string>
+    <string name="double_tap_lock_warning">در دستگاه‌های بدون دکمه فیزیکی، مانند بسیاری از واحدهای خودرو، ممکن است صفحه پس از قفل شدن دوباره روشن نشود و تا راه‌اندازی مجدد دستگاه خاموش بماند. با این حال اجازه داده شود؟</string>
+    <string name="double_tap_lock_allow">اجازه</string>
+    <string name="lock_permission_category">مجوز قفل کردن</string>
 </resources>

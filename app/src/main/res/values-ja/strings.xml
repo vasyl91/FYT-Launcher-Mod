@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">縦方向のバーに適用</string>
     <string name="icon_reshape_legacy">旧形式のアイコンを整形</string>
     <string name="icon_reshape_legacy_summary">形を変えるか背景を追加して、すべてのアイコンを揃えます</string>
+    <string name="double_tap_lock_allowed">画面ロックを許可</string>
+    <string name="double_tap_lock_allowed_summary">ダブルタップで画面をロックできるようにします</string>
+    <string name="double_tap_lock_warning">物理ボタンのないデバイス(多くのカーナビなど)では、ロック後に画面が再び点灯せず、デバイスを再起動するまで消えたままになることがあります。それでも許可しますか?</string>
+    <string name="double_tap_lock_allow">許可</string>
+    <string name="lock_permission_category">ロックの権限</string>
 </resources>

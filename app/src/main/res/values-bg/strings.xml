@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Прилагане за вертикалната лента</string>
     <string name="icon_reshape_legacy">Преоформяне на старите икони</string>
     <string name="icon_reshape_legacy_summary">Преоформяне или добавяне на фон, за да си пасват всички икони</string>
+    <string name="double_tap_lock_allowed">Разрешаване на заключването на екрана</string>
+    <string name="double_tap_lock_allowed_summary">Двойното докосване може да заключва екрана</string>
+    <string name="double_tap_lock_warning">На устройства без физически бутони, като много автомобилни системи, екранът може да не се включи отново след заключване и да остане изключен до рестартиране на устройството. Да се разреши ли въпреки това?</string>
+    <string name="double_tap_lock_allow">Разрешаване</string>
+    <string name="lock_permission_category">Разрешение за заключване</string>
 </resources>

@@ -205,13 +205,61 @@ public class PopupSettingsViewTest {
         }
     }
 
-    @Test public void decliningAccessibilityKeepsThePreviousLockMethod() {
-        prefs.edit().putString("screen_lock_method", "admin").apply();
+    private LayoutSettings openLockMethods() {
         LayoutSettings.open(parent, "screen_lock_method");
         idle();
-        LayoutSettings methods = (LayoutSettings) activity.getSupportFragmentManager()
-                .findFragmentById(android.R.id.content);
-        methods.getPreferenceScreen().getPreference(0).performClick();
+        return (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+    }
+
+    @Test public void lockingIsAllowedOnlyAfterTheWarningAndItsMethodsAreGreyedWithout() {
+        prefs.edit().putString(Keys.DOUBLE_TAP_ACTION, "none").apply();
+        LayoutSettings methods = openLockMethods();
+        androidx.preference.SwitchPreferenceCompat allow = methods.findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED);
+        assertSame(allow, methods.getPreferenceScreen().getPreference(0));
+        assertFalse(allow.isChecked());
+        Preference accessibility = methods.findPreference("lock_method_accessibility");
+        // A category always reads as disabled itself; what matters is that it greys its rows
+        assertTrue(accessibility.getParent() instanceof androidx.preference.PreferenceCategory);
+        assertFalse(accessibility.isEnabled());
+
+        // The warning first; cancelled, nothing changes
+        allow.performClick();
+        idle();
+        AlertDialog warning = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(warning.isShowing());
+        warning.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        idle();
+        assertFalse(allow.isChecked());
+        assertFalse(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false));
+
+        // Confirmed, locking is allowed and its methods can be chosen
+        allow.performClick();
+        idle();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                .performClick();
+        idle();
+        assertTrue(allow.isChecked());
+        assertTrue(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false));
+        assertTrue(accessibility.isEnabled());
+    }
+
+    @Test public void turningLockingOffMakesTheDoubleTapDoNothing() {
+        prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).putString(Keys.DOUBLE_TAP_ACTION, "lock").apply();
+        LayoutSettings methods = openLockMethods();
+        androidx.preference.SwitchPreferenceCompat allow = methods.findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED);
+        assertTrue(allow.isChecked());
+        allow.performClick();
+        idle();
+        assertFalse(allow.isChecked());
+        assertFalse(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true));
+        assertEquals("none", prefs.getString(Keys.DOUBLE_TAP_ACTION, "lock"));
+        assertFalse(methods.findPreference("lock_method_admin").isEnabled());
+    }
+
+    @Test public void decliningAccessibilityKeepsThePreviousLockMethod() {
+        prefs.edit().putString("screen_lock_method", "admin").putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).apply();
+        LayoutSettings methods = openLockMethods();
+        methods.findPreference("lock_method_accessibility").performClick();
         idle();
         SettingsFragmentFirst settings = (SettingsFragmentFirst) activity.getSupportFragmentManager()
                 .findFragmentById(android.R.id.content);

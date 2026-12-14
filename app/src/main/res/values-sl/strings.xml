@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Uporabi za navpično vrstico</string>
     <string name="icon_reshape_legacy">Preoblikuj starejše ikone</string>
     <string name="icon_reshape_legacy_summary">Preoblikuj ali dodaj ozadje, da se vse ikone ujemajo</string>
+    <string name="double_tap_lock_allowed">Dovoli zaklepanje zaslona</string>
+    <string name="double_tap_lock_allowed_summary">Dvojni dotik lahko zaklene zaslon</string>
+    <string name="double_tap_lock_warning">Na napravah brez fizičnih gumbov, kot je veliko avtoradiev, se zaslon po zaklepanju morda ne bo več vklopil in lahko ostane izklopljen do ponovnega zagona naprave. Vseeno dovolim?</string>
+    <string name="double_tap_lock_allow">Dovoli</string>
+    <string name="lock_permission_category">Dovoljenje za zaklepanje</string>
 </resources>

@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">ใช้กับแถบแนวตั้ง</string>
     <string name="icon_reshape_legacy">ปรับรูปทรงไอคอนแบบเก่า</string>
     <string name="icon_reshape_legacy_summary">ปรับรูปทรงหรือเพิ่มพื้นหลังเพื่อให้ไอคอนทั้งหมดเข้ากัน</string>
+    <string name="double_tap_lock_allowed">อนุญาตการล็อกหน้าจอ</string>
+    <string name="double_tap_lock_allowed_summary">ให้แตะสองครั้งเพื่อล็อกหน้าจอได้</string>
+    <string name="double_tap_lock_warning">บนอุปกรณ์ที่ไม่มีปุ่มจริง เช่น เครื่องเสียงรถยนต์หลายรุ่น หน้าจออาจไม่เปิดขึ้นอีกหลังจากล็อก และอาจดับอยู่จนกว่าจะรีสตาร์ทอุปกรณ์ อนุญาตต่อไปหรือไม่</string>
+    <string name="double_tap_lock_allow">อนุญาต</string>
+    <string name="lock_permission_category">สิทธิ์การล็อก</string>
 </resources>

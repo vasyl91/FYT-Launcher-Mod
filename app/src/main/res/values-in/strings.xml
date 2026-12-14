@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">Terapkan untuk bilah vertikal</string>
     <string name="icon_reshape_legacy">Bentuk ulang ikon lama</string>
     <string name="icon_reshape_legacy_summary">Bentuk ulang atau tambahkan latar agar semua ikon serasi</string>
+    <string name="double_tap_lock_allowed">Izinkan kunci layar</string>
+    <string name="double_tap_lock_allowed_summary">Ketuk dua kali dapat mengunci layar</string>
+    <string name="double_tap_lock_warning">Pada perangkat tanpa tombol fisik, seperti banyak head unit mobil, layar mungkin tidak menyala lagi setelah dikunci dan dapat tetap mati hingga perangkat dimulai ulang. Tetap izinkan?</string>
+    <string name="double_tap_lock_allow">Izinkan</string>
+    <string name="lock_permission_category">Izin mengunci</string>
 </resources>

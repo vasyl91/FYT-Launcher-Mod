@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Använd för det vertikala fältet</string>
     <string name="icon_reshape_legacy">Omforma äldre ikoner</string>
     <string name="icon_reshape_legacy_summary">Omforma eller lägg till en bakgrund så att alla ikoner passar ihop</string>
+    <string name="double_tap_lock_allowed">Tillåt skärmlås</string>
+    <string name="double_tap_lock_allowed_summary">Låter ett dubbeltryck låsa skärmen</string>
+    <string name="double_tap_lock_warning">På enheter utan fysiska knappar, som många bilenheter, kanske skärmen inte slås på igen efter att den låsts och kan förbli avstängd tills enheten startas om. Tillåta ändå?</string>
+    <string name="double_tap_lock_allow">Tillåt</string>
+    <string name="lock_permission_category">Behörighet att låsa</string>
 </resources>

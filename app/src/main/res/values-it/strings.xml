@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Applica alla barra verticale</string>
     <string name="icon_reshape_legacy">Rimodella le icone legacy</string>
     <string name="icon_reshape_legacy_summary">Rimodella o aggiungi uno sfondo per uniformare tutte le icone</string>
+    <string name="double_tap_lock_allowed">Consenti il blocco schermo</string>
+    <string name="double_tap_lock_allowed_summary">Il doppio tocco può bloccare lo schermo</string>
+    <string name="double_tap_lock_warning">Sui dispositivi senza tasti fisici, come molte autoradio, lo schermo potrebbe non riaccendersi dopo il blocco e restare spento fino al riavvio del dispositivo. Consentire comunque?</string>
+    <string name="double_tap_lock_allow">Consenti</string>
+    <string name="lock_permission_category">Autorizzazione al blocco</string>
 </resources>

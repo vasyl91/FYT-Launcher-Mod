@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Dikey çubuğa uygula</string>
     <string name="icon_reshape_legacy">Eski simgeleri yeniden şekillendir</string>
     <string name="icon_reshape_legacy_summary">Tüm simgelerin uyumlu olması için şeklini değiştir veya arka plan ekle</string>
+    <string name="double_tap_lock_allowed">Ekran kilidine izin ver</string>
+    <string name="double_tap_lock_allowed_summary">Çift dokunma ekranı kilitleyebilir</string>
+    <string name="double_tap_lock_warning">Fiziksel düğmesi olmayan cihazlarda, örneğin birçok araç multimedya ünitesinde, ekran kilitlendikten sonra yeniden açılmayabilir ve cihaz yeniden başlatılana kadar kapalı kalabilir. Yine de izin verilsin mi?</string>
+    <string name="double_tap_lock_allow">İzin ver</string>
+    <string name="lock_permission_category">Kilitleme izni</string>
 </resources>

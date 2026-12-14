@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Anvend på den lodrette bjælke</string>
     <string name="icon_reshape_legacy">Omform ældre ikoner</string>
     <string name="icon_reshape_legacy_summary">Omform eller tilføj en baggrund, så alle ikoner passer sammen</string>
+    <string name="double_tap_lock_allowed">Tillad skærmlås</string>
+    <string name="double_tap_lock_allowed_summary">Lader et dobbelttryk låse skærmen</string>
+    <string name="double_tap_lock_warning">På enheder uden fysiske knapper, som mange bilenheder, tænder skærmen muligvis ikke igen, når den er låst, og den kan forblive slukket, indtil enheden genstarter. Vil du tillade det alligevel?</string>
+    <string name="double_tap_lock_allow">Tillad</string>
+    <string name="lock_permission_category">Tilladelse til låsning</string>
 </resources>

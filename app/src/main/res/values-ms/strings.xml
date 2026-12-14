@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">Gunakan untuk bar menegak</string>
     <string name="icon_reshape_legacy">Bentuk semula ikon lama</string>
     <string name="icon_reshape_legacy_summary">Bentuk semula atau tambah latar belakang supaya semua ikon sepadan</string>
+    <string name="double_tap_lock_allowed">Benarkan kunci skrin</string>
+    <string name="double_tap_lock_allowed_summary">Membolehkan ketik dua kali mengunci skrin</string>
+    <string name="double_tap_lock_warning">Pada peranti tanpa butang fizikal, seperti banyak unit kereta, skrin mungkin tidak hidup semula selepas dikunci dan boleh kekal mati sehingga peranti dimulakan semula. Benarkan juga?</string>
+    <string name="double_tap_lock_allow">Benarkan</string>
+    <string name="lock_permission_category">Kebenaran mengunci</string>
 </resources>

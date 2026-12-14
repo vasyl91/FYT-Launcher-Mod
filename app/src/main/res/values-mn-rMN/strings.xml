@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Босоо мөрөнд хэрэглэх</string>
     <string name="icon_reshape_legacy">Хуучин дүрсүүдийн хэлбэрийг өөрчлөх</string>
     <string name="icon_reshape_legacy_summary">Бүх дүрс зохицохын тулд хэлбэрийг өөрчлөх эсвэл дэвсгэр нэмэх</string>
+    <string name="double_tap_lock_allowed">Дэлгэц түгжихийг зөвшөөрөх</string>
+    <string name="double_tap_lock_allowed_summary">Хоёр товшиж дэлгэцийг түгжих боломжтой</string>
+    <string name="double_tap_lock_warning">Физик товчгүй төхөөрөмжүүд дээр, жишээ нь олон машины төхөөрөмж, дэлгэц түгжигдсэний дараа дахин асахгүй байж, төхөөрөмжийг дахин эхлүүлэх хүртэл унтраастай үлдэж болно. Гэсэн ч зөвшөөрөх үү?</string>
+    <string name="double_tap_lock_allow">Зөвшөөрөх</string>
+    <string name="lock_permission_category">Түгжих зөвшөөрөл</string>
 </resources>

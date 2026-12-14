@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Auf vertikale Leiste anwenden</string>
     <string name="icon_reshape_legacy">Ältere Symbole anpassen</string>
     <string name="icon_reshape_legacy_summary">Form ändern oder Hintergrund hinzufügen, damit alle Symbole zusammenpassen</string>
+    <string name="double_tap_lock_allowed">Bildschirmsperre erlauben</string>
+    <string name="double_tap_lock_allowed_summary">Doppeltippen kann den Bildschirm sperren</string>
+    <string name="double_tap_lock_warning">Auf Geräten ohne physische Tasten, etwa vielen Autoradios, schaltet sich der Bildschirm nach dem Sperren eventuell nicht wieder ein und bleibt bis zum Neustart des Geräts aus. Trotzdem erlauben?</string>
+    <string name="double_tap_lock_allow">Erlauben</string>
+    <string name="lock_permission_category">Berechtigung zum Sperren</string>
 </resources>

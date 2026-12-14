@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Käytä pystypalkissa</string>
     <string name="icon_reshape_legacy">Muotoile vanhat kuvakkeet</string>
     <string name="icon_reshape_legacy_summary">Muuta muotoa tai lisää tausta, jotta kaikki kuvakkeet sopivat yhteen</string>
+    <string name="double_tap_lock_allowed">Salli näytön lukitus</string>
+    <string name="double_tap_lock_allowed_summary">Kaksoisnapautus voi lukita näytön</string>
+    <string name="double_tap_lock_warning">Laitteissa, joissa ei ole fyysisiä painikkeita, kuten monissa autosoittimissa, näyttö ei ehkä käynnisty uudelleen lukitsemisen jälkeen vaan voi pysyä pimeänä laitteen uudelleenkäynnistykseen asti. Sallitaanko silti?</string>
+    <string name="double_tap_lock_allow">Salli</string>
+    <string name="lock_permission_category">Lukitsemisen lupa</string>
 </resources>

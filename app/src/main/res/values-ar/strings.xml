@@ -695,4 +695,9 @@
     <string name="icon_shape_vertical_bar">تطبيق على الشريط العمودي</string>
     <string name="icon_reshape_legacy">إعادة تشكيل الرموز القديمة</string>
     <string name="icon_reshape_legacy_summary">إعادة التشكيل أو إضافة خلفية لتتطابق جميع الرموز</string>
+    <string name="double_tap_lock_allowed">السماح بقفل الشاشة</string>
+    <string name="double_tap_lock_allowed_summary">يتيح للنقر المزدوج قفل الشاشة</string>
+    <string name="double_tap_lock_warning">على الأجهزة التي لا تحتوي على أزرار فعلية، مثل كثير من وحدات السيارات، قد لا تعود الشاشة للعمل بعد قفلها وقد تبقى مطفأة حتى إعادة تشغيل الجهاز. هل تريد السماح بذلك؟</string>
+    <string name="double_tap_lock_allow">سماح</string>
+    <string name="lock_permission_category">إذن القفل</string>
 </resources>

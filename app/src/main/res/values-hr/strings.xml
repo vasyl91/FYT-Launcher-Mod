@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Primijeni na okomitu traku</string>
     <string name="icon_reshape_legacy">Preoblikuj starije ikone</string>
     <string name="icon_reshape_legacy_summary">Preoblikuj ili dodaj pozadinu kako bi se sve ikone uskladile</string>
+    <string name="double_tap_lock_allowed">Dopusti zaključavanje zaslona</string>
+    <string name="double_tap_lock_allowed_summary">Dvostruki dodir može zaključati zaslon</string>
+    <string name="double_tap_lock_warning">Na uređajima bez fizičkih tipki, poput mnogih auto-radija, zaslon se nakon zaključavanja možda neće ponovno uključiti i može ostati isključen do ponovnog pokretanja uređaja. Ipak dopustiti?</string>
+    <string name="double_tap_lock_allow">Dopusti</string>
+    <string name="lock_permission_category">Dopuštenje za zaključavanje</string>
 </resources>

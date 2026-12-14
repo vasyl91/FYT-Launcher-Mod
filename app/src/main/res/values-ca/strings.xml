@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Aplica a la barra vertical</string>
     <string name="icon_reshape_legacy">Canvia la forma de les icones antigues</string>
     <string name="icon_reshape_legacy_summary">Canvia la forma o afegeix un fons perquè totes les icones coincideixin</string>
+    <string name="double_tap_lock_allowed">Permet el bloqueig de pantalla</string>
+    <string name="double_tap_lock_allowed_summary">Permet bloquejar la pantalla amb un doble toc</string>
+    <string name="double_tap_lock_warning">En dispositius sense botons físics, com molts equips de cotxe, és possible que la pantalla no es torni a encendre després de bloquejar-la i quedi apagada fins que es reiniciï el dispositiu. Ho vols permetre igualment?</string>
+    <string name="double_tap_lock_allow">Permet</string>
+    <string name="lock_permission_category">Permís de bloqueig</string>
 </resources>

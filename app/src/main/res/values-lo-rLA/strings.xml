@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">ໃຊ້ກັບແຖບແນວຕັ້ງ</string>
     <string name="icon_reshape_legacy">ປັບຮູບຮ່າງໄອຄອນເກົ່າ</string>
     <string name="icon_reshape_legacy_summary">ປັບຮູບຮ່າງ ຫຼື ເພີ່ມພື້ນຫຼັງ ເພື່ອໃຫ້ໄອຄອນທັງໝົດເຂົ້າກັນ</string>
+    <string name="double_tap_lock_allowed">ອະນຸຍາດການລັອກໜ້າຈໍ</string>
+    <string name="double_tap_lock_allowed_summary">ໃຫ້ການແຕະສອງເທື່ອລັອກໜ້າຈໍໄດ້</string>
+    <string name="double_tap_lock_warning">ໃນອຸປະກອນທີ່ບໍ່ມີປຸ່ມກົດ ເຊັ່ນ: ອຸປະກອນໃນລົດຫຼາຍລຸ້ນ ໜ້າຈໍອາດບໍ່ເປີດຄືນຫຼັງຈາກລັອກ ແລະ ອາດປິດຢູ່ຈົນກວ່າຈະເປີດອຸປະກອນຄືນໃໝ່. ອະນຸຍາດບໍ່?</string>
+    <string name="double_tap_lock_allow">ອະນຸຍາດ</string>
+    <string name="lock_permission_category">ການອະນຸຍາດລັອກ</string>
 </resources>

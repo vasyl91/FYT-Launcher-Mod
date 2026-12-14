@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Sebenzisa kubha eqondile</string>
     <string name="icon_reshape_legacy">Lungisa kabusha izithonjana ezindala</string>
     <string name="icon_reshape_legacy_summary">Shintsha ukwakheka noma wengeze ingemuva ukuze zonke izithonjana zifane</string>
+    <string name="double_tap_lock_allowed">Vumela ukukhiya isikrini</string>
+    <string name="double_tap_lock_allowed_summary">Ivumela ukuthepha kabili ukukhiya isikrini</string>
+    <string name="double_tap_lock_warning">Kumadivayisi angenazo izinkinobho ezibonakalayo, njengamayunithi amaningi ezimoto, isikrini singase singavuli futhi ngemuva kokukhiywa futhi sihlale sicishiwe kuze kuqalwe kabusha idivayisi. Vumela noma kunjalo?</string>
+    <string name="double_tap_lock_allow">Vumela</string>
+    <string name="lock_permission_category">Imvume yokukhiya</string>
 </resources>

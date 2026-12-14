@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Ilapat sa patayong bar</string>
     <string name="icon_reshape_legacy">Baguhin ang hugis ng mga lumang icon</string>
     <string name="icon_reshape_legacy_summary">Baguhin ang hugis o magdagdag ng background para magkatugma ang lahat ng icon</string>
+    <string name="double_tap_lock_allowed">Payagan ang pag-lock ng screen</string>
+    <string name="double_tap_lock_allowed_summary">Hinahayaang i-lock ng double tap ang screen</string>
+    <string name="double_tap_lock_warning">Sa mga device na walang pisikal na button, gaya ng maraming car head unit, maaaring hindi na bumukas muli ang screen pagkatapos itong i-lock at manatiling patay hanggang mag-restart ang device. Payagan pa rin?</string>
+    <string name="double_tap_lock_allow">Payagan</string>
+    <string name="lock_permission_category">Pahintulot sa pag-lock</string>
 </resources>

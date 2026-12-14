@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Aplicar à barra vertical</string>
     <string name="icon_reshape_legacy">Remodelar ícones antigos</string>
     <string name="icon_reshape_legacy_summary">Remodelar ou adicionar um plano de fundo para que todos os ícones combinem</string>
+    <string name="double_tap_lock_allowed">Permitir bloqueio de tela</string>
+    <string name="double_tap_lock_allowed_summary">Permite bloquear a tela com um toque duplo</string>
+    <string name="double_tap_lock_warning">Em dispositivos sem botões físicos, como muitas centrais multimídia de carro, a tela pode não ligar de novo depois de bloqueada e ficar desligada até o dispositivo reiniciar. Permitir mesmo assim?</string>
+    <string name="double_tap_lock_allow">Permitir</string>
+    <string name="lock_permission_category">Permissão de bloqueio</string>
 </resources>

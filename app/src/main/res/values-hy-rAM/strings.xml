@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Կիրառել ուղղահայաց վահանակի համար</string>
     <string name="icon_reshape_legacy">Վերաձևավորել հին պատկերակները</string>
     <string name="icon_reshape_legacy_summary">Փոխել ձևը կամ ավելացնել ֆոն, որպեսզի բոլոր պատկերակները համապատասխանեն</string>
+    <string name="double_tap_lock_allowed">Թույլատրել էկրանի կողպումը</string>
+    <string name="double_tap_lock_allowed_summary">Կրկնակի հպումը կարող է կողպել էկրանը</string>
+    <string name="double_tap_lock_warning">Առանց ֆիզիկական կոճակների սարքերում, ինչպես շատ ավտոմեքենայի սարքեր, էկրանը կողպվելուց հետո կարող է այլևս չմիանալ և անջատված մնալ մինչև սարքի վերագործարկումը։ Միևնույն է թույլատրե՞լ։</string>
+    <string name="double_tap_lock_allow">Թույլատրել</string>
+    <string name="lock_permission_category">Կողպելու թույլտվություն</string>
 </resources>

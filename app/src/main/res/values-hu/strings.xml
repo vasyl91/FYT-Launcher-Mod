@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Alkalmazás a függőleges sávra</string>
     <string name="icon_reshape_legacy">Régi ikonok átformálása</string>
     <string name="icon_reshape_legacy_summary">Átformálás vagy háttér hozzáadása, hogy minden ikon illeszkedjen</string>
+    <string name="double_tap_lock_allowed">Képernyőzár engedélyezése</string>
+    <string name="double_tap_lock_allowed_summary">Dupla koppintással lezárható a képernyő</string>
+    <string name="double_tap_lock_warning">Fizikai gombok nélküli eszközökön, például sok autós fejegységen, a képernyő lezárás után nem biztos, hogy újra bekapcsol, és az eszköz újraindításáig kikapcsolva maradhat. Mégis engedélyezed?</string>
+    <string name="double_tap_lock_allow">Engedélyezés</string>
+    <string name="lock_permission_category">Lezárási engedély</string>
 </resources>

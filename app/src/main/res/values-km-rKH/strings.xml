@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">អនុវត្តចំពោះរបារបញ្ឈរ</string>
     <string name="icon_reshape_legacy">កែរាងរូបតំណាងចាស់</string>
     <string name="icon_reshape_legacy_summary">កែរាង ឬបន្ថែមផ្ទៃខាងក្រោយ ដើម្បីឱ្យរូបតំណាងទាំងអស់ត្រូវគ្នា</string>
+    <string name="double_tap_lock_allowed">អនុញ្ញាតការចាក់សោអេក្រង់</string>
+    <string name="double_tap_lock_allowed_summary">អនុញ្ញាតឱ្យការចុចពីរដងចាក់សោអេក្រង់</string>
+    <string name="double_tap_lock_warning">នៅលើឧបករណ៍ដែលគ្មានប៊ូតុងរូបវន្ត ដូចជាឧបករណ៍ក្នុងរថយន្តជាច្រើន អេក្រង់អាចនឹងមិនបើកឡើងវិញបន្ទាប់ពីចាក់សោ ហើយអាចនៅបិទរហូតដល់ឧបករណ៍ចាប់ផ្ដើមឡើងវិញ។ អនុញ្ញាតដដែលឬ?</string>
+    <string name="double_tap_lock_allow">អនុញ្ញាត</string>
+    <string name="lock_permission_category">ការអនុញ្ញាតចាក់សោ</string>
 </resources>

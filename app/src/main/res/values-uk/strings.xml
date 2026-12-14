@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Застосовувати до вертикальної панелі</string>
     <string name="icon_reshape_legacy">Змінювати форму старих значків</string>
     <string name="icon_reshape_legacy_summary">Змінити форму або додати фон, щоб усі значки пасували один до одного</string>
+    <string name="double_tap_lock_allowed">Дозволити блокування екрана</string>
+    <string name="double_tap_lock_allowed_summary">Подвійний дотик може блокувати екран</string>
+    <string name="double_tap_lock_warning">На пристроях без фізичних кнопок, як-от багато автомагнітол, екран після блокування може не ввімкнутися й залишитися вимкненим до перезапуску пристрою. Усе одно дозволити?</string>
+    <string name="double_tap_lock_allow">Дозволити</string>
+    <string name="lock_permission_category">Дозвіл на блокування</string>
 </resources>

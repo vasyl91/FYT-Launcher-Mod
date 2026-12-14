@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Rakenda vertikaalsele ribale</string>
     <string name="icon_reshape_legacy">Vormi vanad ikoonid ümber</string>
     <string name="icon_reshape_legacy_summary">Muuda kuju või lisa taust, et kõik ikoonid sobiksid</string>
+    <string name="double_tap_lock_allowed">Luba ekraanilukk</string>
+    <string name="double_tap_lock_allowed_summary">Topeltpuudutus saab ekraani lukustada</string>
+    <string name="double_tap_lock_warning">Füüsiliste nuppudeta seadmetes, nagu paljud autoseadmed, ei pruugi ekraan pärast lukustamist uuesti sisse lülituda ja võib jääda välja kuni seadme taaskäivitamiseni. Kas lubada siiski?</string>
+    <string name="double_tap_lock_allow">Luba</string>
+    <string name="lock_permission_category">Lukustamise luba</string>
 </resources>

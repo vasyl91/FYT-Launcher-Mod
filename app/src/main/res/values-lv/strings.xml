@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Lietot vertikālajai joslai</string>
     <string name="icon_reshape_legacy">Pārveidot vecās ikonas</string>
     <string name="icon_reshape_legacy_summary">Pārveidot formu vai pievienot fonu, lai visas ikonas saskanētu</string>
+    <string name="double_tap_lock_allowed">Atļaut ekrāna bloķēšanu</string>
+    <string name="double_tap_lock_allowed_summary">Ļauj bloķēt ekrānu ar dubultskārienu</string>
+    <string name="double_tap_lock_warning">Ierīcēs bez fiziskām pogām, piemēram, daudzās auto galvas ierīcēs, ekrāns pēc bloķēšanas var vairs neieslēgties un palikt izslēgts līdz ierīces restartēšanai. Tomēr atļaut?</string>
+    <string name="double_tap_lock_allow">Atļaut</string>
+    <string name="lock_permission_category">Bloķēšanas atļauja</string>
 </resources>

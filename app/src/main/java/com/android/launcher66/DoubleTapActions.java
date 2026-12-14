@@ -31,10 +31,22 @@ public final class DoubleTapActions {
     private DoubleTapActions() {
     }
 
-    /** What is chosen now; {@link #NONE} with the stock layout. */
+    /** What is chosen now; {@link #NONE} with the stock layout, and instead of locking while it is not allowed. */
     static String chosen(SharedPreferences prefs) {
+        String value = storedChoice(prefs);
+        return LOCK.equals(value) && !lockAllowed(prefs) ? NONE : value;
+    }
+
+    private static String storedChoice(SharedPreferences prefs) {
         String value = CreatorPrefs.of(prefs).getString(Keys.DOUBLE_TAP_ACTION, NONE);
         return value == null ? NONE : value;
+    }
+
+    /** "Allow screen lock" ("Screen lock method"), see {@link DoubleTapChoices#lockAllowed}. */
+    public static boolean lockAllowed(SharedPreferences prefs) {
+        Boolean stored = prefs.contains(Keys.DOUBLE_TAP_LOCK_ALLOWED)
+                ? prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false) : null;
+        return DoubleTapChoices.lockAllowed(stored, storedChoice(prefs));
     }
 
     /** A restored choice must still be usable on the current Android version. */

@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">ለቁመት አሞሌ ተግብር</string>
     <string name="icon_reshape_legacy">የቆዩ አዶዎችን ቅርጽ ቀይር</string>
     <string name="icon_reshape_legacy_summary">ሁሉም አዶዎች እንዲጣጣሙ ቅርጻቸውን ቀይር ወይም ዳራ አክል</string>
+    <string name="double_tap_lock_allowed">የማያ ገጽ ቁልፍን ፍቀድ</string>
+    <string name="double_tap_lock_allowed_summary">ሁለቴ መታ ማድረግ ማያ ገጹን እንዲቆልፍ ያስችላል</string>
+    <string name="double_tap_lock_warning">አካላዊ አዝራሮች በሌላቸው መሣሪያዎች ላይ፣ እንደ ብዙ የመኪና መሣሪያዎች፣ ማያ ገጹ ከተቆለፈ በኋላ ተመልሶ ላይበራ እና መሣሪያው እንደገና እስኪጀምር ድረስ ጠፍቶ ሊቆይ ይችላል። ለማንኛውም ይፈቀድ?</string>
+    <string name="double_tap_lock_allow">ፍቀድ</string>
+    <string name="lock_permission_category">የመቆለፍ ፈቃድ</string>
 </resources>

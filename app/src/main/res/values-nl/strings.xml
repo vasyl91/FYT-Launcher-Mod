@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Toepassen op de verticale balk</string>
     <string name="icon_reshape_legacy">Oude pictogrammen omvormen</string>
     <string name="icon_reshape_legacy_summary">Vorm om of voeg een achtergrond toe zodat alle pictogrammen bij elkaar passen</string>
+    <string name="double_tap_lock_allowed">Schermvergrendeling toestaan</string>
+    <string name="double_tap_lock_allowed_summary">Dubbeltikken kan het scherm vergrendelen</string>
+    <string name="double_tap_lock_warning">Op apparaten zonder fysieke knoppen, zoals veel autoradio\'s, gaat het scherm na vergrendelen mogelijk niet meer aan en kan het uit blijven tot het apparaat opnieuw opstart. Toch toestaan?</string>
+    <string name="double_tap_lock_allow">Toestaan</string>
+    <string name="lock_permission_category">Toestemming voor vergrendelen</string>
 </resources>

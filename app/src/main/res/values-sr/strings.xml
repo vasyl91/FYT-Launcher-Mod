@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Примени на вертикалну траку</string>
     <string name="icon_reshape_legacy">Преобликуј старије иконе</string>
     <string name="icon_reshape_legacy_summary">Преобликуј или додај позадину да би се све иконе уклопиле</string>
+    <string name="double_tap_lock_allowed">Дозволи закључавање екрана</string>
+    <string name="double_tap_lock_allowed_summary">Двоструки додир може да закључа екран</string>
+    <string name="double_tap_lock_warning">На уређајима без физичких тастера, као што су многе ауто-јединице, екран се после закључавања можда неће поново упалити и може остати искључен до поновног покретања уређаја. Ипак дозволити?</string>
+    <string name="double_tap_lock_allow">Дозволи</string>
+    <string name="lock_permission_category">Дозвола за закључавање</string>
 </resources>

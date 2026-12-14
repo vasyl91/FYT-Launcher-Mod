@@ -124,4 +124,9 @@
     <string name="icon_shape_vertical_bar">套用於垂直列</string>
     <string name="icon_reshape_legacy">調整舊式圖示形狀</string>
     <string name="icon_reshape_legacy_summary">調整形狀或加入背景，令所有圖示保持一致</string>
+    <string name="double_tap_lock_allowed">允許鎖定螢幕</string>
+    <string name="double_tap_lock_allowed_summary">允許輕按兩下鎖定螢幕</string>
+    <string name="double_tap_lock_warning">在沒有實體按鍵的裝置上(例如許多車機),螢幕鎖定後可能無法再次亮起,並可能一直熄滅直至裝置重新啟動。仍要允許嗎?</string>
+    <string name="double_tap_lock_allow">允許</string>
+    <string name="lock_permission_category">鎖定權限</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import com.android.launcher66.DoubleTapActions;
+import com.android.launcher66.DoubleTapChoices;
 import com.android.launcher66.DrawerAccess;
 import com.android.launcher66.SysCalls;
 import android.Manifest;
@@ -315,6 +316,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     public void onResume() {
         super.onResume();
         LayoutSettings.bind(this);
+        refreshDoubleTapChoices();
         // A list that was kept has its position; what was kept for it is not needed (SettingsScrollMemory)
         SettingsScrollMemory.takeFor(2);
     }
@@ -1306,21 +1308,17 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         });
     }
 
-    /** Offer locking when Android supports at least one of the two methods. */
+    /**
+     * "Double-tap action". "Screen lock method" is always open: "Allow screen lock" and "Double tap to wake" are there
+     * (DoubleTapChoices).
+     */
     private void bindDoubleTap() {
         ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
         if (row == null) {
             return;
         }
-        Preference method = findPreference("screen_lock_method");
-        if (method != null) method.setEnabled(DoubleTapActions.LOCK.equals(row.getValue()));
-        if (!DoubleTapActions.lockAvailable() && !DoubleTapActions.adminAvailable(requireContext())) {
-            row.setEntries(new CharSequence[] {getString(R.string.double_tap_none), getString(R.string.double_tap_screen_off)});
-            row.setEntryValues(new CharSequence[] {DoubleTapActions.NONE,
-                    DoubleTapActions.SCREEN_OFF});
-        }
+        refreshDoubleTapChoices();
         row.setOnPreferenceChangeListener((preference, value) -> {
-            if (method != null) method.setEnabled(DoubleTapActions.LOCK.equals(value));
             if (DoubleTapActions.LOCK.equals(value)) {
                 if ("accessibility".equals(DoubleTapActions.lockMethod(sharedPrefs)) && DoubleTapActions.lockAvailable()) DoubleTapActions.lockChosen();
                 else LayoutSettings.open(this, "screen_lock_method");
@@ -1330,6 +1328,34 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             }
             return true;
         });
+    }
+
+    /**
+     * The choices of "Double-tap action": "Lock screen" only once "Allow screen lock" is on and Android has a way to
+     * lock (DoubleTapChoices). Again at every return: the switch, and with it the choice, may have changed in
+     * "Screen lock method".
+     */
+    private void refreshDoubleTapChoices() {
+        ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
+        if (row == null) {
+            return;
+        }
+        java.util.List<String> values = DoubleTapChoices.values(DoubleTapActions.lockAllowed(sharedPrefs),
+                DoubleTapActions.lockAvailable(), DoubleTapActions.adminAvailable(requireContext()));
+        CharSequence[] entries = new CharSequence[values.size()];
+        for (int i = 0; i < entries.length; i++) {
+            String value = values.get(i);
+            entries[i] = getString(DoubleTapActions.LOCK.equals(value) ? R.string.double_tap_lock
+                    : DoubleTapActions.SCREEN_OFF.equals(value) ? R.string.double_tap_screen_off
+                    : R.string.double_tap_none);
+        }
+        row.setEntries(entries);
+        row.setEntryValues(values.toArray(new CharSequence[0]));
+        String stored = sharedPrefs.getString(Keys.DOUBLE_TAP_ACTION, DoubleTapActions.NONE);
+        String shown = values.contains(stored) ? stored : DoubleTapActions.NONE;
+        if (!shown.equals(row.getValue())) {
+            row.setValue(shown);
+        }
     }
 
     /** The settings follow every change of the accent, or of the stock layout that turns it off. */

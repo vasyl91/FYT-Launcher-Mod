@@ -689,4 +689,9 @@
     <string name="icon_shape_vertical_bar">Aplică pentru bara verticală</string>
     <string name="icon_reshape_legacy">Remodelează pictogramele vechi</string>
     <string name="icon_reshape_legacy_summary">Remodelează sau adaugă un fundal pentru ca toate pictogramele să se potrivească</string>
+    <string name="double_tap_lock_allowed">Permite blocarea ecranului</string>
+    <string name="double_tap_lock_allowed_summary">Permite blocarea ecranului prin atingere dublă</string>
+    <string name="double_tap_lock_warning">Pe dispozitivele fără butoane fizice, cum sunt multe unități auto, ecranul s-ar putea să nu se mai aprindă după blocare și să rămână stins până la repornirea dispozitivului. Permiteți totuși?</string>
+    <string name="double_tap_lock_allow">Permite</string>
+    <string name="lock_permission_category">Permisiune de blocare</string>
 </resources>

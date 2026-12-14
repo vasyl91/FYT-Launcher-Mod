@@ -67,6 +67,12 @@ public final class Keys {
     public static final String SWIPE_DOWN_NOTIFICATIONS = "swipe_down_notifications";
     /** "Double-tap action" on empty space of the home screen: "none" (default), "lock" or "screen_off" (DoubleTapActions). */
     public static final String DOUBLE_TAP_ACTION = "double_tap_action";
+    /**
+     * "Allow screen lock" ("Screen lock method"): whether "Double-tap action" offers "Lock screen". Off by default (a
+     * unit without buttons may not turn its screen on again); unset, it is on for an install that already locks with a
+     * double tap (DoubleTapChoices.lockAllowed).
+     */
+    public static final String DOUBLE_TAP_LOCK_ALLOWED = "double_tap_lock_allowed";
     /** "Follow home screen grid inside folders": the folder has the home screen's columns (FolderGrid), off by default. */
     public static final String FOLDER_FOLLOW_GRID = "folder_follow_grid";
     /** "Freeform widgets": widgets at the pixels the user puts them, not in cells (FreeformWidgets), off by default. */

@@ -693,4 +693,9 @@
     <string name="icon_shape_vertical_bar">Zastosuj dla paska pionowego</string>
     <string name="icon_reshape_legacy">Przekształcaj ikony starszego typu</string>
     <string name="icon_reshape_legacy_summary">Zmień kształt lub dodaj tło, aby wszystkie ikony do siebie pasowały</string>
+    <string name="double_tap_lock_allowed">Zezwól na blokadę ekranu</string>
+    <string name="double_tap_lock_allowed_summary">Podwójne dotknięcie może zablokować ekran</string>
+    <string name="double_tap_lock_warning">Na urządzeniach bez fizycznych przycisków, takich jak wiele radioodtwarzaczy samochodowych, zablokowany ekran może się już nie włączyć i pozostać wyłączony do ponownego uruchomienia urządzenia. Zezwolić mimo to?</string>
+    <string name="double_tap_lock_allow">Zezwól</string>
+    <string name="lock_permission_category">Uprawnienie do blokowania</string>
 </resources>

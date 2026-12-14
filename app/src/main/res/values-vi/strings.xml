@@ -685,4 +685,9 @@
     <string name="icon_shape_vertical_bar">Áp dụng cho thanh dọc</string>
     <string name="icon_reshape_legacy">Định hình lại biểu tượng cũ</string>
     <string name="icon_reshape_legacy_summary">Định hình lại hoặc thêm nền để mọi biểu tượng đồng bộ</string>
+    <string name="double_tap_lock_allowed">Cho phép khóa màn hình</string>
+    <string name="double_tap_lock_allowed_summary">Cho phép nhấn đúp để khóa màn hình</string>
+    <string name="double_tap_lock_warning">Trên thiết bị không có nút vật lý, như nhiều đầu xe hơi, màn hình có thể không bật lại sau khi khóa và có thể tắt cho đến khi khởi động lại thiết bị. Vẫn cho phép?</string>
+    <string name="double_tap_lock_allow">Cho phép</string>
+    <string name="lock_permission_category">Quyền khóa</string>
 </resources>

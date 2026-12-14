@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Použít na svislém panelu</string>
     <string name="icon_reshape_legacy">Změnit tvar starších ikon</string>
     <string name="icon_reshape_legacy_summary">Změnit tvar nebo přidat pozadí, aby všechny ikony ladily</string>
+    <string name="double_tap_lock_allowed">Povolit zámek obrazovky</string>
+    <string name="double_tap_lock_allowed_summary">Dvojité klepnutí může zamknout obrazovku</string>
+    <string name="double_tap_lock_warning">Na zařízeních bez fyzických tlačítek, jako je mnoho autorádií, se obrazovka po zamknutí nemusí znovu zapnout a může zůstat vypnutá až do restartu zařízení. Přesto povolit?</string>
+    <string name="double_tap_lock_allow">Povolit</string>
+    <string name="lock_permission_category">Oprávnění k zamknutí</string>
 </resources>

@@ -691,4 +691,9 @@
     <string name="icon_shape_vertical_bar">Taikyti vertikaliai juostai</string>
     <string name="icon_reshape_legacy">Pakeisti senų piktogramų formą</string>
     <string name="icon_reshape_legacy_summary">Pakeisti formą arba pridėti foną, kad visos piktogramos derėtų</string>
+    <string name="double_tap_lock_allowed">Leisti ekrano užraktą</string>
+    <string name="double_tap_lock_allowed_summary">Dukart bakstelėjus galima užrakinti ekraną</string>
+    <string name="double_tap_lock_warning">Įrenginiuose be fizinių mygtukų, kaip daugelis automobilių magnetolų, užrakintas ekranas gali nebeįsijungti ir likti išjungtas, kol įrenginys bus paleistas iš naujo. Vis tiek leisti?</string>
+    <string name="double_tap_lock_allow">Leisti</string>
+    <string name="lock_permission_category">Užrakinimo leidimas</string>
 </resources>

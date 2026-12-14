@@ -687,4 +687,9 @@
     <string name="icon_shape_vertical_bar">Applitgar per la trav verticala</string>
     <string name="icon_reshape_legacy">Midar la furma dals icons vegls</string>
     <string name="icon_reshape_legacy_summary">Midar la furma u agiuntar in fund per che tut ils icons sa cunvegnian</string>
+    <string name="double_tap_lock_allowed">Permetter da bloccar il visur</string>
+    <string name="double_tap_lock_allowed_summary">In tip dubel po bloccar il visur</string>
+    <string name="double_tap_lock_warning">Sin apparats senza buttuns fisics, sco bleras unitads d\'auto, na s\'enclegia il visur forsa betg pli suenter il bloccar e po restar stizzà fin ch\'il apparat vegn reaviaà. Tuttina permetter?</string>
+    <string name="double_tap_lock_allow">Permetter</string>
+    <string name="lock_permission_category">Permissiun da bloccar</string>
 </resources>
