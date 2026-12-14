@@ -535,6 +535,8 @@ public class LauncherApplication extends Application {
                 com.syu.util.HostAwait.warmUp(this);
                 // The su files, once: the stats window asks hasRoot() on the main thread.
                 com.syu.util.WindowHostVdClient.warmUpRootCheck();
+                // "Double tap to wake" as the switch says (on its own thread), now that hasRoot() is cached.
+                DoubleTapWake.sync(this, "start");
                 // Only does anything when the previous run crashed: the message names the report.
                 CrashLoopGuard.resolveReportPath(this);
             } catch (Throwable t) {

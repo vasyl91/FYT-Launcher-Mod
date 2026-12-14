@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Sin apparats senza buttuns fisics, sco bleras unitads d\'auto, na s\'enclegia il visur forsa betg pli suenter il bloccar e po restar stizzà fin ch\'il apparat vegn reaviaà. Tuttina permetter?</string>
     <string name="double_tap_lock_allow">Permetter</string>
     <string name="lock_permission_category">Permissiun da bloccar</string>
+    <string name="double_tap_wake">Tutgar dus giadas per activar</string>
+    <string name="double_tap_wake_summary">In tip dubel enconda il visur cur ch\'el è stizzà. Il PIN u l\'impronta dal det vegnan anc adina dumandads</string>
+    <string name="double_tap_wake_unsupported">Quest apparat na sustegna betg l\'activaziun dal visur cun in tip dubel</string>
+    <string name="double_tap_wake_no_permission">Nagina permissiun da midar quest parameter dal sistem. Tutgar per la conceder</string>
+    <string name="double_tap_wake_shizuku">Shizuku po sa fermar, per exempel suenter in reaviar. Tutgar per conceder la permissiun per adina</string>
+    <string name="double_tap_wake_grant_title">Permissiun per tutgar dus giadas per activar</string>
+    <string name="double_tap_wake_granted">Concedì per adina: il lantschader mida il parameter sez</string>
+    <string name="double_tap_wake_not_granted">Betg concedì: il parameter mida mo durant che root u Shizuku è disponibel</string>
+    <string name="double_tap_wake_grant_shizuku">Conceder cun Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku sto funcziunar ussa. La permissiun resta er suenter ch\'el è fermà</string>
+    <string name="double_tap_wake_grant_root">Conceder cun root</string>
+    <string name="double_tap_wake_grant_adb">Conceder d\'in computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTutgar per copiar il cumond</string>
+    <string name="double_tap_wake_grant_done">Permissiun concedida</string>
+    <string name="double_tap_wake_grant_failed">La permissiun n\'ha betg pudì vegnir concedida</string>
+    <string name="double_tap_wake_command_copied">Cumond copià</string>
 </resources>

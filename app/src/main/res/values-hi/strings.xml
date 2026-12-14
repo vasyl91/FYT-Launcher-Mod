@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">भौतिक बटन के बिना उपकरणों पर, जैसे कई कार यूनिट, लॉक होने के बाद स्क्रीन फिर से चालू नहीं हो सकती और डिवाइस के रीस्टार्ट होने तक बंद रह सकती है। फिर भी अनुमति दें?</string>
     <string name="double_tap_lock_allow">अनुमति दें</string>
     <string name="lock_permission_category">लॉक करने की अनुमति</string>
+    <string name="double_tap_wake">जगाने के लिए दो बार टैप करें</string>
+    <string name="double_tap_wake_summary">स्क्रीन बंद होने पर दो बार टैप करने से वह चालू हो जाती है। पिन या फ़िंगरप्रिंट अब भी मांगा जाता है</string>
+    <string name="double_tap_wake_unsupported">यह डिवाइस दो बार टैप करके स्क्रीन जगाने की सुविधा नहीं देता</string>
+    <string name="double_tap_wake_no_permission">इस सिस्टम सेटिंग को बदलने की अनुमति नहीं है। अनुमति देने के लिए टैप करें</string>
+    <string name="double_tap_wake_shizuku">Shizuku रुक सकता है, जैसे रीस्टार्ट के बाद। अनुमति स्थायी रूप से देने के लिए टैप करें</string>
+    <string name="double_tap_wake_grant_title">जगाने के लिए दो बार टैप करने की अनुमति</string>
+    <string name="double_tap_wake_granted">स्थायी रूप से दी गई: लॉन्चर सेटिंग खुद बदलता है</string>
+    <string name="double_tap_wake_not_granted">नहीं दी गई: सेटिंग तभी बदलती है जब रूट या Shizuku उपलब्ध हो</string>
+    <string name="double_tap_wake_grant_shizuku">Shizuku से अनुमति दें</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku अभी चल रहा होना चाहिए। इसके रुकने के बाद भी अनुमति बनी रहती है</string>
+    <string name="double_tap_wake_grant_root">रूट से अनुमति दें</string>
+    <string name="double_tap_wake_grant_adb">कंप्यूटर से अनुमति दें (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nकमांड कॉपी करने के लिए टैप करें</string>
+    <string name="double_tap_wake_grant_done">अनुमति दी गई</string>
+    <string name="double_tap_wake_grant_failed">अनुमति नहीं दी जा सकी</string>
+    <string name="double_tap_wake_command_copied">कमांड कॉपी किया गया</string>
 </resources>

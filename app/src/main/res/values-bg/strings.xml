@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">На устройства без физически бутони, като много автомобилни системи, екранът може да не се включи отново след заключване и да остане изключен до рестартиране на устройството. Да се разреши ли въпреки това?</string>
     <string name="double_tap_lock_allow">Разрешаване</string>
     <string name="lock_permission_category">Разрешение за заключване</string>
+    <string name="double_tap_wake">Двойно докосване за събуждане</string>
+    <string name="double_tap_wake_summary">Двойното докосване включва екрана, когато е изключен. ПИН кодът или пръстовият отпечатък все още се изискват</string>
+    <string name="double_tap_wake_unsupported">Това устройство не поддържа събуждане на екрана с двойно докосване</string>
+    <string name="double_tap_wake_no_permission">Няма разрешение за промяна на тази системна настройка. Докоснете, за да го дадете</string>
+    <string name="double_tap_wake_shizuku">Shizuku може да спре, например след рестартиране. Докоснете, за да дадете разрешението за постоянно</string>
+    <string name="double_tap_wake_grant_title">Разрешение за събуждане с двойно докосване</string>
+    <string name="double_tap_wake_granted">Дадено за постоянно: стартовият панел сам променя настройката</string>
+    <string name="double_tap_wake_not_granted">Не е дадено: настройката се променя само докато има root или Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Даване чрез Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku трябва да работи сега. Разрешението остава и след спирането му</string>
+    <string name="double_tap_wake_grant_root">Даване чрез root</string>
+    <string name="double_tap_wake_grant_adb">Даване от компютър (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nДокоснете, за да копирате командата</string>
+    <string name="double_tap_wake_grant_done">Разрешението е дадено</string>
+    <string name="double_tap_wake_grant_failed">Разрешението не можа да бъде дадено</string>
+    <string name="double_tap_wake_command_copied">Командата е копирана</string>
 </resources>

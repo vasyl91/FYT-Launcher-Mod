@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">Pada perangkat tanpa tombol fisik, seperti banyak head unit mobil, layar mungkin tidak menyala lagi setelah dikunci dan dapat tetap mati hingga perangkat dimulai ulang. Tetap izinkan?</string>
     <string name="double_tap_lock_allow">Izinkan</string>
     <string name="lock_permission_category">Izin mengunci</string>
+    <string name="double_tap_wake">Ketuk dua kali untuk membangunkan</string>
+    <string name="double_tap_wake_summary">Ketuk dua kali menyalakan layar saat mati. PIN atau sidik jari tetap diminta</string>
+    <string name="double_tap_wake_unsupported">Perangkat ini tidak mendukung membangunkan layar dengan ketuk dua kali</string>
+    <string name="double_tap_wake_no_permission">Tidak ada izin untuk mengubah setelan sistem ini. Ketuk untuk memberikannya</string>
+    <string name="double_tap_wake_shizuku">Shizuku dapat berhenti, misalnya setelah dimulai ulang. Ketuk untuk memberikan izin secara permanen</string>
+    <string name="double_tap_wake_grant_title">Izin ketuk dua kali untuk membangunkan</string>
+    <string name="double_tap_wake_granted">Diberikan secara permanen: peluncur mengubah setelan sendiri</string>
+    <string name="double_tap_wake_not_granted">Tidak diberikan: setelan hanya berubah saat root atau Shizuku tersedia</string>
+    <string name="double_tap_wake_grant_shizuku">Berikan dengan Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku harus berjalan sekarang. Izin tetap ada setelah Shizuku berhenti</string>
+    <string name="double_tap_wake_grant_root">Berikan dengan root</string>
+    <string name="double_tap_wake_grant_adb">Berikan dari komputer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKetuk untuk menyalin perintah</string>
+    <string name="double_tap_wake_grant_done">Izin diberikan</string>
+    <string name="double_tap_wake_grant_failed">Izin tidak dapat diberikan</string>
+    <string name="double_tap_wake_command_copied">Perintah disalin</string>
 </resources>

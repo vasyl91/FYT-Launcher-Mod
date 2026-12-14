@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Fiziksel düğmesi olmayan cihazlarda, örneğin birçok araç multimedya ünitesinde, ekran kilitlendikten sonra yeniden açılmayabilir ve cihaz yeniden başlatılana kadar kapalı kalabilir. Yine de izin verilsin mi?</string>
     <string name="double_tap_lock_allow">İzin ver</string>
     <string name="lock_permission_category">Kilitleme izni</string>
+    <string name="double_tap_wake">Uyandırmak için iki kez dokunun</string>
+    <string name="double_tap_wake_summary">İki kez dokunmak kapalı ekranı açar. PIN veya parmak izi yine de istenir</string>
+    <string name="double_tap_wake_unsupported">Bu cihaz ekranı iki kez dokunarak uyandırmayı desteklemiyor</string>
+    <string name="double_tap_wake_no_permission">Bu sistem ayarını değiştirme izni yok. Vermek için dokunun</string>
+    <string name="double_tap_wake_shizuku">Shizuku durabilir, örneğin yeniden başlatmadan sonra. İzni kalıcı olarak vermek için dokunun</string>
+    <string name="double_tap_wake_grant_title">İki kez dokunarak uyandırma izni</string>
+    <string name="double_tap_wake_granted">Kalıcı olarak verildi: başlatıcı ayarı kendisi değiştirir</string>
+    <string name="double_tap_wake_not_granted">Verilmedi: ayar yalnızca root veya Shizuku kullanılabilirken değişir</string>
+    <string name="double_tap_wake_grant_shizuku">Shizuku ile ver</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku şu anda çalışıyor olmalı. İzin, durduktan sonra da kalır</string>
+    <string name="double_tap_wake_grant_root">Root ile ver</string>
+    <string name="double_tap_wake_grant_adb">Bilgisayardan ver (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKomutu kopyalamak için dokunun</string>
+    <string name="double_tap_wake_grant_done">İzin verildi</string>
+    <string name="double_tap_wake_grant_failed">İzin verilemedi</string>
+    <string name="double_tap_wake_command_copied">Komut kopyalandı</string>
 </resources>

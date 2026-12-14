@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">На прыладах без фізічных кнопак, як шмат якія аўтамабільныя магнітолы, экран пасля блакіроўкі можа не ўключыцца і застацца выключаным да перазапуску прылады. Усё роўна дазволіць?</string>
     <string name="double_tap_lock_allow">Дазволіць</string>
     <string name="lock_permission_category">Дазвол на блакіроўку</string>
+    <string name="double_tap_wake">Падвойны дотык для абуджэння</string>
+    <string name="double_tap_wake_summary">Падвойны дотык уключае экран, калі ён выключаны. PIN-код або адбітак пальца па-ранейшаму запытваюцца</string>
+    <string name="double_tap_wake_unsupported">Гэта прылада не падтрымлівае абуджэнне экрана падвойным дотыкам</string>
+    <string name="double_tap_wake_no_permission">Няма дазволу на змяненне гэтага сістэмнага параметра. Дакраніцеся, каб даць яго</string>
+    <string name="double_tap_wake_shizuku">Shizuku можа спыніцца, напрыклад пасля перазапуску. Дакраніцеся, каб даць дазвол назаўсёды</string>
+    <string name="double_tap_wake_grant_title">Дазвол на абуджэнне падвойным дотыкам</string>
+    <string name="double_tap_wake_granted">Дадзена назаўсёды: праграма запуску сама змяняе параметр</string>
+    <string name="double_tap_wake_not_granted">Не дадзена: параметр змяняецца толькі пры наяўнасці root або Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Даць праз Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku павінен працаваць зараз. Дазвол застанецца пасля яго спынення</string>
+    <string name="double_tap_wake_grant_root">Даць праз root</string>
+    <string name="double_tap_wake_grant_adb">Даць з камп\'ютара (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nДакраніцеся, каб скапіяваць каманду</string>
+    <string name="double_tap_wake_grant_done">Дазвол дадзены</string>
+    <string name="double_tap_wake_grant_failed">Не ўдалося даць дазвол</string>
+    <string name="double_tap_wake_command_copied">Каманда скапіявана</string>
 </resources>

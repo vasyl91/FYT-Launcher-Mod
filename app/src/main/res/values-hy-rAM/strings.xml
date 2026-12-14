@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Առանց ֆիզիկական կոճակների սարքերում, ինչպես շատ ավտոմեքենայի սարքեր, էկրանը կողպվելուց հետո կարող է այլևս չմիանալ և անջատված մնալ մինչև սարքի վերագործարկումը։ Միևնույն է թույլատրե՞լ։</string>
     <string name="double_tap_lock_allow">Թույլատրել</string>
     <string name="lock_permission_category">Կողպելու թույլտվություն</string>
+    <string name="double_tap_wake">Կրկնակի հպում՝ արթնացնելու համար</string>
+    <string name="double_tap_wake_summary">Կրկնակի հպումը միացնում է անջատված էկրանը։ PIN կոդը կամ մատնահետքը դեռ կպահանջվի</string>
+    <string name="double_tap_wake_unsupported">Այս սարքը չի աջակցում էկրանի արթնացումը կրկնակի հպումով</string>
+    <string name="double_tap_wake_no_permission">Այս համակարգային կարգավորումը փոխելու թույլտվություն չկա։ Հպեք՝ այն տալու համար</string>
+    <string name="double_tap_wake_shizuku">Shizuku-ն կարող է կանգ առնել, օրինակ՝ վերագործարկումից հետո։ Հպեք՝ թույլտվությունը մշտապես տալու համար</string>
+    <string name="double_tap_wake_grant_title">Կրկնակի հպումով արթնացնելու թույլտվություն</string>
+    <string name="double_tap_wake_granted">Տրված է մշտապես՝ գործարկիչն ինքն է փոխում կարգավորումը</string>
+    <string name="double_tap_wake_not_granted">Տրված չէ՝ կարգավորումը փոխվում է միայն root-ի կամ Shizuku-ի առկայության դեպքում</string>
+    <string name="double_tap_wake_grant_shizuku">Տալ Shizuku-ով</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku-ն պետք է հիմա աշխատի։ Թույլտվությունը կմնա նաև դրա կանգից հետո</string>
+    <string name="double_tap_wake_grant_root">Տալ root-ով</string>
+    <string name="double_tap_wake_grant_adb">Տալ համակարգչից (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nՀպեք՝ հրամանը պատճենելու համար</string>
+    <string name="double_tap_wake_grant_done">Թույլտվությունը տրված է</string>
+    <string name="double_tap_wake_grant_failed">Չհաջողվեց տալ թույլտվությունը</string>
+    <string name="double_tap_wake_command_copied">Հրամանը պատճենվեց</string>
 </resources>

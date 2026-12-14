@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Σε συσκευές χωρίς φυσικά κουμπιά, όπως πολλές μονάδες αυτοκινήτου, η οθόνη ίσως δεν ανάψει ξανά μετά το κλείδωμα και μπορεί να μείνει σβηστή μέχρι την επανεκκίνηση της συσκευής. Να επιτραπεί παρ\' όλα αυτά;</string>
     <string name="double_tap_lock_allow">Να επιτρέπεται</string>
     <string name="lock_permission_category">Άδεια κλειδώματος</string>
+    <string name="double_tap_wake">Διπλό πάτημα για αφύπνιση</string>
+    <string name="double_tap_wake_summary">Ένα διπλό πάτημα ανάβει την οθόνη όταν είναι σβηστή. Το PIN ή το δακτυλικό αποτύπωμα ζητείται ακόμα</string>
+    <string name="double_tap_wake_unsupported">Αυτή η συσκευή δεν υποστηρίζει αφύπνιση της οθόνης με διπλό πάτημα</string>
+    <string name="double_tap_wake_no_permission">Δεν υπάρχει άδεια αλλαγής αυτής της ρύθμισης συστήματος. Πατήστε για να τη δώσετε</string>
+    <string name="double_tap_wake_shizuku">Το Shizuku μπορεί να σταματήσει, για παράδειγμα μετά από επανεκκίνηση. Πατήστε για να δώσετε την άδεια μόνιμα</string>
+    <string name="double_tap_wake_grant_title">Άδεια για διπλό πάτημα για αφύπνιση</string>
+    <string name="double_tap_wake_granted">Δόθηκε μόνιμα: η εφαρμογή εκκίνησης αλλάζει μόνη της τη ρύθμιση</string>
+    <string name="double_tap_wake_not_granted">Δεν δόθηκε: η ρύθμιση αλλάζει μόνο όσο υπάρχει root ή Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Παραχώρηση με το Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Το Shizuku πρέπει να εκτελείται τώρα. Η άδεια παραμένει αφού σταματήσει</string>
+    <string name="double_tap_wake_grant_root">Παραχώρηση με root</string>
+    <string name="double_tap_wake_grant_adb">Παραχώρηση από υπολογιστή (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nΠατήστε για να αντιγράψετε την εντολή</string>
+    <string name="double_tap_wake_grant_done">Η άδεια δόθηκε</string>
+    <string name="double_tap_wake_grant_failed">Δεν ήταν δυνατή η παραχώρηση της άδειας</string>
+    <string name="double_tap_wake_command_copied">Η εντολή αντιγράφηκε</string>
 </resources>

@@ -73,6 +73,15 @@ public final class Keys {
      * double tap (DoubleTapChoices.lockAllowed).
      */
     public static final String DOUBLE_TAP_LOCK_ALLOWED = "double_tap_lock_allowed";
+    /**
+     * "Double tap to wake" ("Screen lock method"): Settings.Secure double_tap_to_wake on (DoubleTapWake). Unset, it is
+     * on for a FYT unit only (DoubleTapWakePlan.defaultOn).
+     */
+    public static final String DOUBLE_TAP_WAKE = "double_tap_wake";
+    /** Set while double_tap_to_wake is the launcher's "1", so that only that value is ever put back (DoubleTapWake). */
+    public static final String DOUBLE_TAP_WAKE_WRITTEN = "double_tap_wake_written";
+    /** double_tap_to_wake before the launcher wrote it; absent when it was not set. */
+    public static final String DOUBLE_TAP_WAKE_ORIGINAL = "double_tap_wake_original";
     /** "Follow home screen grid inside folders": the folder has the home screen's columns (FolderGrid), off by default. */
     public static final String FOLDER_FOLLOW_GRID = "folder_follow_grid";
     /** "Freeform widgets": widgets at the pixels the user puts them, not in cells (FreeformWidgets), off by default. */

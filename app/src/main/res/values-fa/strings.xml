@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">در دستگاه‌های بدون دکمه فیزیکی، مانند بسیاری از واحدهای خودرو، ممکن است صفحه پس از قفل شدن دوباره روشن نشود و تا راه‌اندازی مجدد دستگاه خاموش بماند. با این حال اجازه داده شود؟</string>
     <string name="double_tap_lock_allow">اجازه</string>
     <string name="lock_permission_category">مجوز قفل کردن</string>
+    <string name="double_tap_wake">دو ضربه برای بیدار کردن</string>
+    <string name="double_tap_wake_summary">دو ضربه صفحه خاموش را روشن می‌کند. همچنان پین یا اثر انگشت خواسته می‌شود</string>
+    <string name="double_tap_wake_unsupported">این دستگاه از بیدار کردن صفحه با دو ضربه پشتیبانی نمی‌کند</string>
+    <string name="double_tap_wake_no_permission">اجازه تغییر این تنظیم سیستم وجود ندارد. برای اعطای آن ضربه بزنید</string>
+    <string name="double_tap_wake_shizuku">ممکن است Shizuku متوقف شود، مثلاً پس از راه‌اندازی مجدد. برای اعطای دائمی اجازه ضربه بزنید</string>
+    <string name="double_tap_wake_grant_title">اجازه بیدار کردن با دو ضربه</string>
+    <string name="double_tap_wake_granted">به‌طور دائم اعطا شد: لانچر خودش تنظیم را تغییر می‌دهد</string>
+    <string name="double_tap_wake_not_granted">اعطا نشده: تنظیم فقط وقتی روت یا Shizuku در دسترس است تغییر می‌کند</string>
+    <string name="double_tap_wake_grant_shizuku">اعطا با Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku باید اکنون در حال اجرا باشد. اجازه پس از توقف آن باقی می‌ماند</string>
+    <string name="double_tap_wake_grant_root">اعطا با روت</string>
+    <string name="double_tap_wake_grant_adb">اعطا از رایانه (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nبرای کپی فرمان ضربه بزنید</string>
+    <string name="double_tap_wake_grant_done">اجازه اعطا شد</string>
+    <string name="double_tap_wake_grant_failed">اعطای اجازه ممکن نشد</string>
+    <string name="double_tap_wake_command_copied">فرمان کپی شد</string>
 </resources>

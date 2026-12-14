@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">Pe dispozitivele fără butoane fizice, cum sunt multe unități auto, ecranul s-ar putea să nu se mai aprindă după blocare și să rămână stins până la repornirea dispozitivului. Permiteți totuși?</string>
     <string name="double_tap_lock_allow">Permite</string>
     <string name="lock_permission_category">Permisiune de blocare</string>
+    <string name="double_tap_wake">Atingeți de două ori pentru activare</string>
+    <string name="double_tap_wake_summary">O atingere dublă pornește ecranul când este oprit. Codul PIN sau amprenta sunt solicitate în continuare</string>
+    <string name="double_tap_wake_unsupported">Acest dispozitiv nu acceptă activarea ecranului prin atingere dublă</string>
+    <string name="double_tap_wake_no_permission">Nu există permisiunea de a modifica această setare de sistem. Atingeți pentru a o acorda</string>
+    <string name="double_tap_wake_shizuku">Shizuku se poate opri, de exemplu după o repornire. Atingeți pentru a acorda permanent permisiunea</string>
+    <string name="double_tap_wake_grant_title">Permisiune pentru activare prin atingere dublă</string>
+    <string name="double_tap_wake_granted">Acordată permanent: lansatorul modifică singur setarea</string>
+    <string name="double_tap_wake_not_granted">Neacordată: setarea se modifică doar cât timp root sau Shizuku este disponibil</string>
+    <string name="double_tap_wake_grant_shizuku">Acordați cu Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku trebuie să ruleze acum. Permisiunea rămâne după ce se oprește</string>
+    <string name="double_tap_wake_grant_root">Acordați cu root</string>
+    <string name="double_tap_wake_grant_adb">Acordați de pe un computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nAtingeți pentru a copia comanda</string>
+    <string name="double_tap_wake_grant_done">Permisiune acordată</string>
+    <string name="double_tap_wake_grant_failed">Permisiunea nu a putut fi acordată</string>
+    <string name="double_tap_wake_command_copied">Comandă copiată</string>
 </resources>

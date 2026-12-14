@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">Na uređajima bez fizičkih tipki, poput mnogih auto-radija, zaslon se nakon zaključavanja možda neće ponovno uključiti i može ostati isključen do ponovnog pokretanja uređaja. Ipak dopustiti?</string>
     <string name="double_tap_lock_allow">Dopusti</string>
     <string name="lock_permission_category">Dopuštenje za zaključavanje</string>
+    <string name="double_tap_wake">Dvostruki dodir za buđenje</string>
+    <string name="double_tap_wake_summary">Dvostruki dodir uključuje zaslon kad je isključen. PIN ili otisak prsta i dalje se traže</string>
+    <string name="double_tap_wake_unsupported">Ovaj uređaj ne podržava buđenje zaslona dvostrukim dodirom</string>
+    <string name="double_tap_wake_no_permission">Nema dopuštenja za promjenu ove postavke sustava. Dodirnite da biste ga dodijelili</string>
+    <string name="double_tap_wake_shizuku">Shizuku se može zaustaviti, primjerice nakon ponovnog pokretanja. Dodirnite da biste trajno dodijelili dopuštenje</string>
+    <string name="double_tap_wake_grant_title">Dopuštenje za buđenje dvostrukim dodirom</string>
+    <string name="double_tap_wake_granted">Trajno dodijeljeno: pokretač sam mijenja postavku</string>
+    <string name="double_tap_wake_not_granted">Nije dodijeljeno: postavka se mijenja samo dok je dostupan root ili Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Dodijeli putem Shizukua</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku mora sada raditi. Dopuštenje ostaje i nakon što se zaustavi</string>
+    <string name="double_tap_wake_grant_root">Dodijeli putem roota</string>
+    <string name="double_tap_wake_grant_adb">Dodijeli s računala (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nDodirnite da biste kopirali naredbu</string>
+    <string name="double_tap_wake_grant_done">Dopuštenje dodijeljeno</string>
+    <string name="double_tap_wake_grant_failed">Dopuštenje nije moguće dodijeliti</string>
+    <string name="double_tap_wake_command_copied">Naredba je kopirana</string>
 </resources>

@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">在没有实体按键的设备上(例如许多车机),屏幕锁定后可能无法再次点亮,并可能一直熄灭直到设备重启。仍要允许吗?</string>
     <string name="double_tap_lock_allow">允许</string>
     <string name="lock_permission_category">锁定权限</string>
+    <string name="double_tap_wake">点按两次唤醒</string>
+    <string name="double_tap_wake_summary">屏幕关闭时点按两次即可将其开启。仍需输入 PIN 码或验证指纹</string>
+    <string name="double_tap_wake_unsupported">此设备不支持点按两次唤醒屏幕</string>
+    <string name="double_tap_wake_no_permission">没有更改此系统设置的权限。点按即可授予</string>
+    <string name="double_tap_wake_shizuku">Shizuku 可能会停止运行，例如在重启后。点按即可永久授予权限</string>
+    <string name="double_tap_wake_grant_title">点按两次唤醒的权限</string>
+    <string name="double_tap_wake_granted">已永久授予：启动器可自行更改此设置</string>
+    <string name="double_tap_wake_not_granted">未授予：仅在可使用 root 或 Shizuku 时才能更改此设置</string>
+    <string name="double_tap_wake_grant_shizuku">通过 Shizuku 授予</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku 现在必须处于运行状态。停止运行后权限仍会保留</string>
+    <string name="double_tap_wake_grant_root">通过 root 授予</string>
+    <string name="double_tap_wake_grant_adb">通过电脑授予 (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\n点按即可复制命令</string>
+    <string name="double_tap_wake_grant_done">已授予权限</string>
+    <string name="double_tap_wake_grant_failed">无法授予权限</string>
+    <string name="double_tap_wake_command_copied">已复制命令</string>
 </resources>

@@ -121,4 +121,20 @@
     <string name="double_tap_lock_warning">Füüsiliste nuppudeta seadmetes, nagu paljud autoseadmed, ei pruugi ekraan pärast lukustamist uuesti sisse lülituda ja võib jääda välja kuni seadme taaskäivitamiseni. Kas lubada siiski?</string>
     <string name="double_tap_lock_allow">Luba</string>
     <string name="lock_permission_category">Lukustamise luba</string>
+    <string name="double_tap_wake">Äratamiseks topeltpuudutus</string>
+    <string name="double_tap_wake_summary">Topeltpuudutus lülitab väljalülitatud ekraani sisse. PIN-koodi või sõrmejälge küsitakse endiselt</string>
+    <string name="double_tap_wake_unsupported">See seade ei toeta ekraani äratamist topeltpuudutusega</string>
+    <string name="double_tap_wake_no_permission">Selle süsteemiseade muutmiseks pole luba. Puudutage selle andmiseks</string>
+    <string name="double_tap_wake_shizuku">Shizuku võib peatuda, näiteks pärast taaskäivitust. Puudutage, et anda luba jäädavalt</string>
+    <string name="double_tap_wake_grant_title">Topeltpuudutusega äratamise luba</string>
+    <string name="double_tap_wake_granted">Antud jäädavalt: käivitusprogramm muudab seadet ise</string>
+    <string name="double_tap_wake_not_granted">Pole antud: seade muutub ainult siis, kui root või Shizuku on saadaval</string>
+    <string name="double_tap_wake_grant_shizuku">Anna Shizukuga</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku peab praegu töötama. Luba jääb alles ka pärast selle peatumist</string>
+    <string name="double_tap_wake_grant_root">Anna rootiga</string>
+    <string name="double_tap_wake_grant_adb">Anna arvutist (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nPuudutage käsu kopeerimiseks</string>
+    <string name="double_tap_wake_grant_done">Luba antud</string>
+    <string name="double_tap_wake_grant_failed">Luba ei õnnestunud anda</string>
+    <string name="double_tap_wake_command_copied">Käsk kopeeriti</string>
 </resources>

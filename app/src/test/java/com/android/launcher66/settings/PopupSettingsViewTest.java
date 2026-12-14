@@ -256,6 +256,44 @@ public class PopupSettingsViewTest {
         assertFalse(methods.findPreference("lock_method_admin").isEnabled());
     }
 
+    @Test public void theWakeRowSitsBetweenTheLockSwitchAndItsPermissions() {
+        LayoutSettings methods = openLockMethods();
+        Preference wake = methods.findPreference(Keys.DOUBLE_TAP_WAKE);
+        assertTrue(wake instanceof DoubleTapWakePreference);
+        assertSame(wake, methods.getPreferenceScreen().getPreference(1));
+        assertTrue(methods.getPreferenceScreen().getPreference(2) instanceof androidx.preference.PreferenceCategory);
+        // The test framework's resources do not wake on a double tap: greyed with its note, and nothing is stored
+        assertFalse(wake.isEnabled());
+        assertFalse(((DoubleTapWakePreference) wake).isChecked());
+        assertEquals(activity.getString(R.string.double_tap_wake_unsupported), wake.getSummary().toString());
+        assertFalse(prefs.contains(Keys.DOUBLE_TAP_WAKE));
+    }
+
+    @Test public void theGrantPageCopiesTheAdbCommandAndSaysWhenItIsGranted() {
+        LayoutSettings methods = openLockMethods();
+        LayoutSettings.open(methods, "double_tap_wake_grant");
+        idle();
+        LayoutSettings grant = (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        Preference status = grant.findPreference("wake_grant_status");
+        assertEquals(activity.getString(R.string.double_tap_wake_not_granted), status.getTitle().toString());
+        // No host is attached in a test
+        assertFalse(grant.findPreference("wake_grant_shizuku").isEnabled());
+
+        String command = "adb shell pm grant " + activity.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS";
+        Preference adb = grant.findPreference("wake_grant_adb");
+        assertTrue(adb.getSummary().toString().startsWith(command + "\n"));
+        adb.performClick();
+        android.content.ClipboardManager clipboard = activity.getSystemService(android.content.ClipboardManager.class);
+        assertEquals(command, clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+
+        // Granted from a computer: the page says so when it is shown again
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.WRITE_SECURE_SETTINGS");
+        controller.pause().resume();
+        idle();
+        assertEquals(activity.getString(R.string.double_tap_wake_granted), status.getTitle().toString());
+        assertFalse(grant.findPreference("wake_grant_root").isEnabled());
+    }
+
     @Test public void decliningAccessibilityKeepsThePreviousLockMethod() {
         prefs.edit().putString("screen_lock_method", "admin").putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).apply();
         LayoutSettings methods = openLockMethods();

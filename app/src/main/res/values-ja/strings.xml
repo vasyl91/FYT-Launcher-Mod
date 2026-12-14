@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">物理ボタンのないデバイス(多くのカーナビなど)では、ロック後に画面が再び点灯せず、デバイスを再起動するまで消えたままになることがあります。それでも許可しますか?</string>
     <string name="double_tap_lock_allow">許可</string>
     <string name="lock_permission_category">ロックの権限</string>
+    <string name="double_tap_wake">ダブルタップで画面をオン</string>
+    <string name="double_tap_wake_summary">画面がオフのときにダブルタップすると画面がオンになります。PIN や指紋の入力は引き続き必要です</string>
+    <string name="double_tap_wake_unsupported">このデバイスはダブルタップによる画面のオンに対応していません</string>
+    <string name="double_tap_wake_no_permission">このシステム設定を変更する権限がありません。タップして許可してください</string>
+    <string name="double_tap_wake_shizuku">Shizuku は再起動後などに停止することがあります。タップして権限を永続的に付与してください</string>
+    <string name="double_tap_wake_grant_title">ダブルタップで画面オンの権限</string>
+    <string name="double_tap_wake_granted">永続的に付与済み: ランチャーが自分で設定を変更します</string>
+    <string name="double_tap_wake_not_granted">未付与: root または Shizuku が使える間だけ設定が変更されます</string>
+    <string name="double_tap_wake_grant_shizuku">Shizuku で付与</string>
+    <string name="double_tap_wake_grant_shizuku_summary">現在 Shizuku が実行中である必要があります。停止後も権限は残ります</string>
+    <string name="double_tap_wake_grant_root">root で付与</string>
+    <string name="double_tap_wake_grant_adb">パソコンから付与 (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nタップしてコマンドをコピー</string>
+    <string name="double_tap_wake_grant_done">権限を付与しました</string>
+    <string name="double_tap_wake_grant_failed">権限を付与できませんでした</string>
+    <string name="double_tap_wake_command_copied">コマンドをコピーしました</string>
 </resources>

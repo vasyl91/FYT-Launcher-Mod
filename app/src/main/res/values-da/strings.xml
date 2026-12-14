@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">På enheder uden fysiske knapper, som mange bilenheder, tænder skærmen muligvis ikke igen, når den er låst, og den kan forblive slukket, indtil enheden genstarter. Vil du tillade det alligevel?</string>
     <string name="double_tap_lock_allow">Tillad</string>
     <string name="lock_permission_category">Tilladelse til låsning</string>
+    <string name="double_tap_wake">Dobbelttryk for at vække</string>
+    <string name="double_tap_wake_summary">Et dobbelttryk tænder skærmen, når den er slukket. Der spørges stadig om pinkode eller fingeraftryk</string>
+    <string name="double_tap_wake_unsupported">Denne enhed understøtter ikke at vække skærmen med et dobbelttryk</string>
+    <string name="double_tap_wake_no_permission">Ingen tilladelse til at ændre denne systemindstilling. Tryk for at give den</string>
+    <string name="double_tap_wake_shizuku">Shizuku kan stoppe, f.eks. efter en genstart. Tryk for at give tilladelsen permanent</string>
+    <string name="double_tap_wake_grant_title">Tilladelse til dobbelttryk for at vække</string>
+    <string name="double_tap_wake_granted">Givet permanent: launcheren ændrer selv indstillingen</string>
+    <string name="double_tap_wake_not_granted">Ikke givet: indstillingen ændres kun, mens root eller Shizuku er tilgængelig</string>
+    <string name="double_tap_wake_grant_shizuku">Giv med Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku skal køre nu. Tilladelsen bevares, når den stopper</string>
+    <string name="double_tap_wake_grant_root">Giv med root</string>
+    <string name="double_tap_wake_grant_adb">Giv fra en computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTryk for at kopiere kommandoen</string>
+    <string name="double_tap_wake_grant_done">Tilladelse givet</string>
+    <string name="double_tap_wake_grant_failed">Tilladelsen kunne ikke gives</string>
+    <string name="double_tap_wake_command_copied">Kommandoen er kopieret</string>
 </resources>

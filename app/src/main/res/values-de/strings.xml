@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Auf Geräten ohne physische Tasten, etwa vielen Autoradios, schaltet sich der Bildschirm nach dem Sperren eventuell nicht wieder ein und bleibt bis zum Neustart des Geräts aus. Trotzdem erlauben?</string>
     <string name="double_tap_lock_allow">Erlauben</string>
     <string name="lock_permission_category">Berechtigung zum Sperren</string>
+    <string name="double_tap_wake">Zum Aktivieren doppeltippen</string>
+    <string name="double_tap_wake_summary">Doppeltippen schaltet den ausgeschalteten Bildschirm ein. PIN oder Fingerabdruck werden weiterhin abgefragt</string>
+    <string name="double_tap_wake_unsupported">Dieses Gerät unterstützt das Aktivieren des Bildschirms durch Doppeltippen nicht</string>
+    <string name="double_tap_wake_no_permission">Keine Berechtigung zum Ändern dieser Systemeinstellung. Zum Erteilen tippen</string>
+    <string name="double_tap_wake_shizuku">Shizuku kann anhalten, etwa nach einem Neustart. Tippen, um die Berechtigung dauerhaft zu erteilen</string>
+    <string name="double_tap_wake_grant_title">Berechtigung für Doppeltippen zum Aktivieren</string>
+    <string name="double_tap_wake_granted">Dauerhaft erteilt: Der Launcher ändert die Einstellung selbst</string>
+    <string name="double_tap_wake_not_granted">Nicht erteilt: Die Einstellung ändert sich nur, solange Root oder Shizuku verfügbar ist</string>
+    <string name="double_tap_wake_grant_shizuku">Mit Shizuku erteilen</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku muss jetzt laufen. Die Berechtigung bleibt, wenn es anhält</string>
+    <string name="double_tap_wake_grant_root">Mit Root erteilen</string>
+    <string name="double_tap_wake_grant_adb">Von einem Computer erteilen (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTippen, um den Befehl zu kopieren</string>
+    <string name="double_tap_wake_grant_done">Berechtigung erteilt</string>
+    <string name="double_tap_wake_grant_failed">Die Berechtigung konnte nicht erteilt werden</string>
+    <string name="double_tap_wake_command_copied">Befehl kopiert</string>
 </resources>

@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">물리 버튼이 없는 기기(많은 차량용 헤드 유닛 등)에서는 화면을 잠근 후 다시 켜지지 않고 기기를 다시 시작할 때까지 꺼진 상태로 있을 수 있습니다. 그래도 허용하시겠습니까?</string>
     <string name="double_tap_lock_allow">허용</string>
     <string name="lock_permission_category">잠금 권한</string>
+    <string name="double_tap_wake">두 번 탭하여 화면 켜기</string>
+    <string name="double_tap_wake_summary">화면이 꺼져 있을 때 두 번 탭하면 화면이 켜집니다. PIN이나 지문은 계속 요구됩니다</string>
+    <string name="double_tap_wake_unsupported">이 기기는 두 번 탭하여 화면 켜기를 지원하지 않습니다</string>
+    <string name="double_tap_wake_no_permission">이 시스템 설정을 변경할 권한이 없습니다. 탭하여 권한을 부여하세요</string>
+    <string name="double_tap_wake_shizuku">Shizuku는 재시작 후 등에 중지될 수 있습니다. 탭하여 권한을 영구적으로 부여하세요</string>
+    <string name="double_tap_wake_grant_title">두 번 탭하여 화면 켜기 권한</string>
+    <string name="double_tap_wake_granted">영구적으로 부여됨: 런처가 직접 설정을 변경합니다</string>
+    <string name="double_tap_wake_not_granted">부여되지 않음: 루트나 Shizuku를 사용할 수 있을 때만 설정이 변경됩니다</string>
+    <string name="double_tap_wake_grant_shizuku">Shizuku로 부여</string>
+    <string name="double_tap_wake_grant_shizuku_summary">지금 Shizuku가 실행 중이어야 합니다. 중지된 후에도 권한은 유지됩니다</string>
+    <string name="double_tap_wake_grant_root">루트로 부여</string>
+    <string name="double_tap_wake_grant_adb">컴퓨터에서 부여(ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\n탭하여 명령어 복사</string>
+    <string name="double_tap_wake_grant_done">권한이 부여됨</string>
+    <string name="double_tap_wake_grant_failed">권한을 부여할 수 없습니다</string>
+    <string name="double_tap_wake_command_copied">명령어 복사됨</string>
 </resources>

@@ -146,4 +146,20 @@
     <string name="double_tap_lock_warning">En dispositivos sin botones físicos, como muchas radios de coche, es posible que la pantalla no vuelva a encenderse después de bloquearla y quede apagada hasta que se reinicie el dispositivo. ¿Permitirlo de todos modos?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permiso de bloqueo</string>
+    <string name="double_tap_wake">Doble toque para activar</string>
+    <string name="double_tap_wake_summary">Un doble toque enciende la pantalla cuando está apagada. Se seguirá pidiendo el PIN o la huella digital</string>
+    <string name="double_tap_wake_unsupported">Este dispositivo no admite activar la pantalla con un doble toque</string>
+    <string name="double_tap_wake_no_permission">No hay permiso para cambiar este ajuste del sistema. Toca para concederlo</string>
+    <string name="double_tap_wake_shizuku">Shizuku puede detenerse, por ejemplo, tras un reinicio. Toca para conceder el permiso de forma permanente</string>
+    <string name="double_tap_wake_grant_title">Permiso para doble toque para activar</string>
+    <string name="double_tap_wake_granted">Concedido de forma permanente: el launcher cambia el ajuste por sí mismo</string>
+    <string name="double_tap_wake_not_granted">No concedido: el ajuste solo cambia mientras haya root o Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Conceder con Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku debe estar en ejecución ahora. El permiso se mantiene cuando se detenga</string>
+    <string name="double_tap_wake_grant_root">Conceder con root</string>
+    <string name="double_tap_wake_grant_adb">Conceder desde un ordenador (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nToca para copiar el comando</string>
+    <string name="double_tap_wake_grant_done">Permiso concedido</string>
+    <string name="double_tap_wake_grant_failed">No se ha podido conceder el permiso</string>
+    <string name="double_tap_wake_command_copied">Comando copiado</string>
 </resources>

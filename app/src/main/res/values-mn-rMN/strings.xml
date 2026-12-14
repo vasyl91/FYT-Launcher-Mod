@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Физик товчгүй төхөөрөмжүүд дээр, жишээ нь олон машины төхөөрөмж, дэлгэц түгжигдсэний дараа дахин асахгүй байж, төхөөрөмжийг дахин эхлүүлэх хүртэл унтраастай үлдэж болно. Гэсэн ч зөвшөөрөх үү?</string>
     <string name="double_tap_lock_allow">Зөвшөөрөх</string>
     <string name="lock_permission_category">Түгжих зөвшөөрөл</string>
+    <string name="double_tap_wake">Сэрээхийн тулд хоёр товших</string>
+    <string name="double_tap_wake_summary">Унтраалттай дэлгэцийг хоёр товшилт асаана. ПИН эсвэл хурууны хээ хэвээр асуугдана</string>
+    <string name="double_tap_wake_unsupported">Энэ төхөөрөмж дэлгэцийг хоёр товшилтоор сэрээхийг дэмждэггүй</string>
+    <string name="double_tap_wake_no_permission">Энэ системийн тохиргоог өөрчлөх зөвшөөрөл алга. Зөвшөөрөл олгохын тулд товшино уу</string>
+    <string name="double_tap_wake_shizuku">Shizuku зогсож болзошгүй, жишээ нь дахин асаасны дараа. Зөвшөөрлийг байнга олгохын тулд товшино уу</string>
+    <string name="double_tap_wake_grant_title">Хоёр товшиж сэрээх зөвшөөрөл</string>
+    <string name="double_tap_wake_granted">Байнга олгосон: эхлүүлэгч тохиргоог өөрөө өөрчилнө</string>
+    <string name="double_tap_wake_not_granted">Олгоогүй: root эсвэл Shizuku байх үед л тохиргоо өөрчлөгдөнө</string>
+    <string name="double_tap_wake_grant_shizuku">Shizuku-аар олгох</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku одоо ажиллаж байх ёстой. Зогссоны дараа ч зөвшөөрөл хэвээр үлдэнэ</string>
+    <string name="double_tap_wake_grant_root">Root-ээр олгох</string>
+    <string name="double_tap_wake_grant_adb">Компьютерээс олгох (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nКомандыг хуулахын тулд товшино уу</string>
+    <string name="double_tap_wake_grant_done">Зөвшөөрөл олгогдлоо</string>
+    <string name="double_tap_wake_grant_failed">Зөвшөөрөл олгож чадсангүй</string>
+    <string name="double_tap_wake_command_copied">Командыг хуулсан</string>
 </resources>

@@ -706,4 +706,20 @@
     <string name="double_tap_lock_warning">On devices without physical buttons, such as many car head units, the screen may not turn back on after it is locked and can stay off until the device restarts. Allow it anyway?</string>
     <string name="double_tap_lock_allow">Allow</string>
     <string name="lock_permission_category">Lock permission</string>
+    <string name="double_tap_wake">Double tap to wake</string>
+    <string name="double_tap_wake_summary">A double tap turns the screen on while it is off. A PIN or fingerprint is still asked for</string>
+    <string name="double_tap_wake_unsupported">This device does not support waking the screen with a double tap</string>
+    <string name="double_tap_wake_no_permission">No permission to change this system setting. Tap to grant it</string>
+    <string name="double_tap_wake_shizuku">Shizuku may stop, for example after a restart. Tap to grant the permission for good</string>
+    <string name="double_tap_wake_grant_title">Double tap to wake permission</string>
+    <string name="double_tap_wake_granted">Granted for good: the launcher changes the setting itself</string>
+    <string name="double_tap_wake_not_granted">Not granted: the setting changes only while root or Shizuku is available</string>
+    <string name="double_tap_wake_grant_shizuku">Grant with Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku must be running now. The permission stays after it stops</string>
+    <string name="double_tap_wake_grant_root">Grant with root</string>
+    <string name="double_tap_wake_grant_adb">Grant from a computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTap to copy the command</string>
+    <string name="double_tap_wake_grant_done">Permission granted</string>
+    <string name="double_tap_wake_grant_failed">The permission could not be granted</string>
+    <string name="double_tap_wake_command_copied">Command copied</string>
 </resources>

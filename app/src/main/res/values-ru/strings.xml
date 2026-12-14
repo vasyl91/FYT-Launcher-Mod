@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">На устройствах без физических кнопок, как многие автомагнитолы, экран после блокировки может не включиться и остаться выключенным до перезапуска устройства. Всё равно разрешить?</string>
     <string name="double_tap_lock_allow">Разрешить</string>
     <string name="lock_permission_category">Разрешение на блокировку</string>
+    <string name="double_tap_wake">Пробуждение двойным касанием</string>
+    <string name="double_tap_wake_summary">Двойное касание включает выключенный экран. PIN-код или отпечаток пальца по-прежнему запрашиваются</string>
+    <string name="double_tap_wake_unsupported">Это устройство не поддерживает пробуждение экрана двойным касанием</string>
+    <string name="double_tap_wake_no_permission">Нет разрешения на изменение этой системной настройки. Нажмите, чтобы предоставить его</string>
+    <string name="double_tap_wake_shizuku">Shizuku может остановиться, например после перезапуска. Нажмите, чтобы предоставить разрешение навсегда</string>
+    <string name="double_tap_wake_grant_title">Разрешение для пробуждения двойным касанием</string>
+    <string name="double_tap_wake_granted">Предоставлено навсегда: лаунчер сам меняет настройку</string>
+    <string name="double_tap_wake_not_granted">Не предоставлено: настройка меняется, только пока доступен root или Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Предоставить через Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku должен работать сейчас. Разрешение сохранится после его остановки</string>
+    <string name="double_tap_wake_grant_root">Предоставить через root</string>
+    <string name="double_tap_wake_grant_adb">Предоставить с компьютера (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nНажмите, чтобы скопировать команду</string>
+    <string name="double_tap_wake_grant_done">Разрешение предоставлено</string>
+    <string name="double_tap_wake_grant_failed">Не удалось предоставить разрешение</string>
+    <string name="double_tap_wake_command_copied">Команда скопирована</string>
 </resources>

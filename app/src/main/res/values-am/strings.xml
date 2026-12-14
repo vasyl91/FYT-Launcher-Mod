@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">አካላዊ አዝራሮች በሌላቸው መሣሪያዎች ላይ፣ እንደ ብዙ የመኪና መሣሪያዎች፣ ማያ ገጹ ከተቆለፈ በኋላ ተመልሶ ላይበራ እና መሣሪያው እንደገና እስኪጀምር ድረስ ጠፍቶ ሊቆይ ይችላል። ለማንኛውም ይፈቀድ?</string>
     <string name="double_tap_lock_allow">ፍቀድ</string>
     <string name="lock_permission_category">የመቆለፍ ፈቃድ</string>
+    <string name="double_tap_wake">ለማንቃት ሁለቴ መታ ያድርጉ</string>
+    <string name="double_tap_wake_summary">ማያ ገጹ ሲጠፋ ሁለቴ መታ ማድረግ ያበራዋል። ፒን ወይም የጣት አሻራ አሁንም ይጠየቃል</string>
+    <string name="double_tap_wake_unsupported">ይህ መሣሪያ ማያ ገጹን በሁለቴ መታ ማድረግ ማንቃትን አይደግፍም</string>
+    <string name="double_tap_wake_no_permission">ይህን የስርዓት ቅንብር ለመቀየር ፈቃድ የለም። ለመስጠት መታ ያድርጉ</string>
+    <string name="double_tap_wake_shizuku">Shizuku ሊቆም ይችላል፣ ለምሳሌ ዳግም ከተጀመረ በኋላ። ፈቃዱን በቋሚነት ለመስጠት መታ ያድርጉ</string>
+    <string name="double_tap_wake_grant_title">ለማንቃት ሁለቴ መታ የማድረግ ፈቃድ</string>
+    <string name="double_tap_wake_granted">በቋሚነት ተሰጥቷል፦ አስጀማሪው ቅንብሩን ራሱ ይቀይራል</string>
+    <string name="double_tap_wake_not_granted">አልተሰጠም፦ ቅንብሩ የሚቀየረው root ወይም Shizuku ሲገኝ ብቻ ነው</string>
+    <string name="double_tap_wake_grant_shizuku">በShizuku ስጥ</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku አሁን እየሰራ መሆን አለበት። ፈቃዱ ከቆመ በኋላም ይቆያል</string>
+    <string name="double_tap_wake_grant_root">በroot ስጥ</string>
+    <string name="double_tap_wake_grant_adb">ከኮምፒውተር ስጥ (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nትእዛዙን ለመቅዳት መታ ያድርጉ</string>
+    <string name="double_tap_wake_grant_done">ፈቃድ ተሰጥቷል</string>
+    <string name="double_tap_wake_grant_failed">ፈቃዱን መስጠት አልተቻለም</string>
+    <string name="double_tap_wake_command_copied">ትእዛዝ ተቀድቷል</string>
 </resources>

@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">Įrenginiuose be fizinių mygtukų, kaip daugelis automobilių magnetolų, užrakintas ekranas gali nebeįsijungti ir likti išjungtas, kol įrenginys bus paleistas iš naujo. Vis tiek leisti?</string>
     <string name="double_tap_lock_allow">Leisti</string>
     <string name="lock_permission_category">Užrakinimo leidimas</string>
+    <string name="double_tap_wake">Dukart palieskite, kad pažadintumėte</string>
+    <string name="double_tap_wake_summary">Dukart palietus išjungtas ekranas įjungiamas. PIN kodo ar piršto atspaudo vis tiek bus prašoma</string>
+    <string name="double_tap_wake_unsupported">Šis įrenginys nepalaiko ekrano pažadinimo dukart palietus</string>
+    <string name="double_tap_wake_no_permission">Nėra leidimo keisti šį sistemos nustatymą. Palieskite, kad suteiktumėte</string>
+    <string name="double_tap_wake_shizuku">Shizuku gali sustoti, pavyzdžiui, po paleidimo iš naujo. Palieskite, kad suteiktumėte leidimą visam laikui</string>
+    <string name="double_tap_wake_grant_title">Leidimas pažadinti dukart palietus</string>
+    <string name="double_tap_wake_granted">Suteikta visam laikui: paleidimo priemonė pati keičia nustatymą</string>
+    <string name="double_tap_wake_not_granted">Nesuteikta: nustatymas keičiamas tik tada, kai yra root arba Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Suteikti per Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku turi veikti dabar. Leidimas lieka ir jai sustojus</string>
+    <string name="double_tap_wake_grant_root">Suteikti per root</string>
+    <string name="double_tap_wake_grant_adb">Suteikti iš kompiuterio (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nPalieskite, kad nukopijuotumėte komandą</string>
+    <string name="double_tap_wake_grant_done">Leidimas suteiktas</string>
+    <string name="double_tap_wake_grant_failed">Nepavyko suteikti leidimo</string>
+    <string name="double_tap_wake_command_copied">Komanda nukopijuota</string>
 </resources>

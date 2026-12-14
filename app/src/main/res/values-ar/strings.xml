@@ -700,4 +700,20 @@
     <string name="double_tap_lock_warning">على الأجهزة التي لا تحتوي على أزرار فعلية، مثل كثير من وحدات السيارات، قد لا تعود الشاشة للعمل بعد قفلها وقد تبقى مطفأة حتى إعادة تشغيل الجهاز. هل تريد السماح بذلك؟</string>
     <string name="double_tap_lock_allow">سماح</string>
     <string name="lock_permission_category">إذن القفل</string>
+    <string name="double_tap_wake">النقر مرتين للتنبيه</string>
+    <string name="double_tap_wake_summary">النقر مرتين يشغّل الشاشة عندما تكون مطفأة. سيظل رقم التعريف الشخصي أو بصمة الإصبع مطلوبًا</string>
+    <string name="double_tap_wake_unsupported">لا يدعم هذا الجهاز تنبيه الشاشة بالنقر مرتين</string>
+    <string name="double_tap_wake_no_permission">لا يوجد إذن لتغيير إعداد النظام هذا. انقر لمنحه</string>
+    <string name="double_tap_wake_shizuku">قد يتوقف Shizuku، مثلاً بعد إعادة التشغيل. انقر لمنح الإذن بشكل دائم</string>
+    <string name="double_tap_wake_grant_title">إذن النقر مرتين للتنبيه</string>
+    <string name="double_tap_wake_granted">تم المنح بشكل دائم: يغيّر المشغّل الإعداد بنفسه</string>
+    <string name="double_tap_wake_not_granted">لم يُمنح: يتغيّر الإعداد فقط عند توفّر صلاحيات الجذر أو Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">المنح باستخدام Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">يجب أن يكون Shizuku قيد التشغيل الآن. يبقى الإذن بعد توقفه</string>
+    <string name="double_tap_wake_grant_root">المنح باستخدام صلاحيات الجذر</string>
+    <string name="double_tap_wake_grant_adb">المنح من كمبيوتر (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nانقر لنسخ الأمر</string>
+    <string name="double_tap_wake_grant_done">تم منح الإذن</string>
+    <string name="double_tap_wake_grant_failed">تعذّر منح الإذن</string>
+    <string name="double_tap_wake_command_copied">تم نسخ الأمر</string>
 </resources>

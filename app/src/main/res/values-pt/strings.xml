@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">Em dispositivos sem botões físicos, como muitas centrais multimídia de carro, a tela pode não ligar de novo depois de bloqueada e ficar desligada até o dispositivo reiniciar. Permitir mesmo assim?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permissão de bloqueio</string>
+    <string name="double_tap_wake">Tocar duas vezes para ativar</string>
+    <string name="double_tap_wake_summary">Tocar duas vezes liga a tela quando ela está desligada. O PIN ou a impressão digital continuam sendo pedidos</string>
+    <string name="double_tap_wake_unsupported">Este dispositivo não permite ativar a tela tocando duas vezes</string>
+    <string name="double_tap_wake_no_permission">Sem permissão para alterar esta configuração do sistema. Toque para concedê-la</string>
+    <string name="double_tap_wake_shizuku">O Shizuku pode parar, por exemplo após reiniciar. Toque para conceder a permissão de forma permanente</string>
+    <string name="double_tap_wake_grant_title">Permissão para tocar duas vezes para ativar</string>
+    <string name="double_tap_wake_granted">Concedida de forma permanente: o launcher altera a configuração sozinho</string>
+    <string name="double_tap_wake_not_granted">Não concedida: a configuração só muda enquanto root ou Shizuku estiver disponível</string>
+    <string name="double_tap_wake_grant_shizuku">Conceder com o Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">O Shizuku precisa estar em execução agora. A permissão continua depois que ele parar</string>
+    <string name="double_tap_wake_grant_root">Conceder com root</string>
+    <string name="double_tap_wake_grant_adb">Conceder de um computador (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nToque para copiar o comando</string>
+    <string name="double_tap_wake_grant_done">Permissão concedida</string>
+    <string name="double_tap_wake_grant_failed">Não foi possível conceder a permissão</string>
+    <string name="double_tap_wake_command_copied">Comando copiado</string>
 </resources>

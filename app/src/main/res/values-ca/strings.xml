@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">En dispositius sense botons físics, com molts equips de cotxe, és possible que la pantalla no es torni a encendre després de bloquejar-la i quedi apagada fins que es reiniciï el dispositiu. Ho vols permetre igualment?</string>
     <string name="double_tap_lock_allow">Permet</string>
     <string name="lock_permission_category">Permís de bloqueig</string>
+    <string name="double_tap_wake">Doble toc per activar</string>
+    <string name="double_tap_wake_summary">Un doble toc encén la pantalla quan està apagada. Encara es demana el PIN o l\'empremta digital</string>
+    <string name="double_tap_wake_unsupported">Aquest dispositiu no admet activar la pantalla amb un doble toc</string>
+    <string name="double_tap_wake_no_permission">No hi ha permís per canviar aquesta configuració del sistema. Toca per concedir-lo</string>
+    <string name="double_tap_wake_shizuku">Shizuku es pot aturar, per exemple després de reiniciar. Toca per concedir el permís de manera permanent</string>
+    <string name="double_tap_wake_grant_title">Permís per a doble toc per activar</string>
+    <string name="double_tap_wake_granted">Concedit de manera permanent: el llançador canvia la configuració ell mateix</string>
+    <string name="double_tap_wake_not_granted">No concedit: la configuració només canvia mentre hi ha root o Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Concedeix amb Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku s\'ha d\'estar executant ara. El permís es manté quan s\'aturi</string>
+    <string name="double_tap_wake_grant_root">Concedeix amb root</string>
+    <string name="double_tap_wake_grant_adb">Concedeix des d\'un ordinador (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nToca per copiar l\'ordre</string>
+    <string name="double_tap_wake_grant_done">Permís concedit</string>
+    <string name="double_tap_wake_grant_failed">No s\'ha pogut concedir el permís</string>
+    <string name="double_tap_wake_command_copied">S\'ha copiat l\'ordre</string>
 </resources>

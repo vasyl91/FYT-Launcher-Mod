@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">ໃນອຸປະກອນທີ່ບໍ່ມີປຸ່ມກົດ ເຊັ່ນ: ອຸປະກອນໃນລົດຫຼາຍລຸ້ນ ໜ້າຈໍອາດບໍ່ເປີດຄືນຫຼັງຈາກລັອກ ແລະ ອາດປິດຢູ່ຈົນກວ່າຈະເປີດອຸປະກອນຄືນໃໝ່. ອະນຸຍາດບໍ່?</string>
     <string name="double_tap_lock_allow">ອະນຸຍາດ</string>
     <string name="lock_permission_category">ການອະນຸຍາດລັອກ</string>
+    <string name="double_tap_wake">ແຕະສອງເທື່ອເພື່ອປຸກ</string>
+    <string name="double_tap_wake_summary">ການແຕະສອງເທື່ອຈະເປີດໜ້າຈໍເມື່ອມັນປິດຢູ່. ຍັງຕ້ອງໃສ່ PIN ຫຼື ລາຍນິ້ວມືຄືເກົ່າ</string>
+    <string name="double_tap_wake_unsupported">ອຸປະກອນນີ້ບໍ່ຮອງຮັບການປຸກໜ້າຈໍດ້ວຍການແຕະສອງເທື່ອ</string>
+    <string name="double_tap_wake_no_permission">ບໍ່ມີສິດປ່ຽນການຕັ້ງຄ່າລະບົບນີ້. ແຕະເພື່ອໃຫ້ສິດ</string>
+    <string name="double_tap_wake_shizuku">Shizuku ອາດຢຸດ ເຊັ່ນ ຫຼັງຈາກເປີດເຄື່ອງໃໝ່. ແຕະເພື່ອໃຫ້ສິດຖາວອນ</string>
+    <string name="double_tap_wake_grant_title">ສິດແຕະສອງເທື່ອເພື່ອປຸກ</string>
+    <string name="double_tap_wake_granted">ໃຫ້ສິດຖາວອນແລ້ວ: ລັນເຊີປ່ຽນການຕັ້ງຄ່າເອງ</string>
+    <string name="double_tap_wake_not_granted">ບໍ່ໄດ້ໃຫ້ສິດ: ການຕັ້ງຄ່າຈະປ່ຽນສະເພາະເມື່ອມີ root ຫຼື Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">ໃຫ້ສິດດ້ວຍ Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku ຕ້ອງເຮັດວຽກຢູ່ຕອນນີ້. ສິດຍັງຄົງຢູ່ຫຼັງຈາກມັນຢຸດ</string>
+    <string name="double_tap_wake_grant_root">ໃຫ້ສິດດ້ວຍ root</string>
+    <string name="double_tap_wake_grant_adb">ໃຫ້ສິດຈາກຄອມພິວເຕີ (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nແຕະເພື່ອສຳເນົາຄຳສັ່ງ</string>
+    <string name="double_tap_wake_grant_done">ໃຫ້ສິດແລ້ວ</string>
+    <string name="double_tap_wake_grant_failed">ບໍ່ສາມາດໃຫ້ສິດໄດ້</string>
+    <string name="double_tap_wake_command_copied">ສຳເນົາຄຳສັ່ງແລ້ວ</string>
 </resources>

@@ -129,4 +129,20 @@
     <string name="double_tap_lock_warning">在沒有實體按鍵的裝置上(例如許多車機),螢幕鎖定後可能無法再次亮起,並可能一直熄滅直至裝置重新啟動。仍要允許嗎?</string>
     <string name="double_tap_lock_allow">允許</string>
     <string name="lock_permission_category">鎖定權限</string>
+    <string name="double_tap_wake">輕按兩下喚醒</string>
+    <string name="double_tap_wake_summary">螢幕關閉時輕按兩下即可開啟。仍需輸入 PIN 或驗證指紋</string>
+    <string name="double_tap_wake_unsupported">此裝置不支援輕按兩下喚醒螢幕</string>
+    <string name="double_tap_wake_no_permission">沒有變更此系統設定的權限。輕按即可授予</string>
+    <string name="double_tap_wake_shizuku">Shizuku 可能會停止運作，例如在重新啟動後。輕按即可永久授予權限</string>
+    <string name="double_tap_wake_grant_title">輕按兩下喚醒的權限</string>
+    <string name="double_tap_wake_granted">已永久授予：啟動器可自行變更此設定</string>
+    <string name="double_tap_wake_not_granted">未授予：只有在可使用 root 或 Shizuku 時才能變更此設定</string>
+    <string name="double_tap_wake_grant_shizuku">透過 Shizuku 授予</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku 現在必須正在執行。停止後權限仍會保留</string>
+    <string name="double_tap_wake_grant_root">透過 root 授予</string>
+    <string name="double_tap_wake_grant_adb">透過電腦授予 (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\n輕按即可複製指令</string>
+    <string name="double_tap_wake_grant_done">已授予權限</string>
+    <string name="double_tap_wake_grant_failed">無法授予權限</string>
+    <string name="double_tap_wake_command_copied">已複製指令</string>
 </resources>

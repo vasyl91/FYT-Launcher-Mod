@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">Na zariadeniach bez fyzických tlačidiel, ako je mnoho autorádií, sa obrazovka po zamknutí nemusí znova zapnúť a môže zostať vypnutá až do reštartu zariadenia. Napriek tomu povoliť?</string>
     <string name="double_tap_lock_allow">Povoliť</string>
     <string name="lock_permission_category">Povolenie na zamknutie</string>
+    <string name="double_tap_wake">Prebudiť dvojitým klepnutím</string>
+    <string name="double_tap_wake_summary">Dvojité klepnutie zapne vypnutú obrazovku. PIN alebo odtlačok prsta sa bude naďalej vyžadovať</string>
+    <string name="double_tap_wake_unsupported">Toto zariadenie nepodporuje prebudenie obrazovky dvojitým klepnutím</string>
+    <string name="double_tap_wake_no_permission">Chýba povolenie na zmenu tohto systémového nastavenia. Klepnutím ho udelíte</string>
+    <string name="double_tap_wake_shizuku">Shizuku sa môže zastaviť, napríklad po reštarte. Klepnutím udelíte povolenie natrvalo</string>
+    <string name="double_tap_wake_grant_title">Povolenie na prebudenie dvojitým klepnutím</string>
+    <string name="double_tap_wake_granted">Udelené natrvalo: spúšťač mení nastavenie sám</string>
+    <string name="double_tap_wake_not_granted">Neudelené: nastavenie sa mení, len keď je k dispozícii root alebo Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Udeliť cez Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku musí práve bežať. Povolenie zostane aj po jeho zastavení</string>
+    <string name="double_tap_wake_grant_root">Udeliť cez root</string>
+    <string name="double_tap_wake_grant_adb">Udeliť z počítača (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKlepnutím skopírujete príkaz</string>
+    <string name="double_tap_wake_grant_done">Povolenie udelené</string>
+    <string name="double_tap_wake_grant_failed">Povolenie sa nepodarilo udeliť</string>
+    <string name="double_tap_wake_command_copied">Príkaz bol skopírovaný</string>
 </resources>

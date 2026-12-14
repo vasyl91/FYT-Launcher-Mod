@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">ფიზიკური ღილაკების გარეშე მოწყობილობებზე, როგორიცაა მრავალი მანქანის მოწყობილობა, ეკრანი ჩაკეტვის შემდეგ შეიძლება აღარ ჩაირთოს და მოწყობილობის გადატვირთვამდე გამორთული დარჩეს. მაინც დაიშვას?</string>
     <string name="double_tap_lock_allow">დაშვება</string>
     <string name="lock_permission_category">ჩაკეტვის ნებართვა</string>
+    <string name="double_tap_wake">ორჯერ შეხებით გაღვიძება</string>
+    <string name="double_tap_wake_summary">ორმაგი შეხება რთავს გამორთულ ეკრანს. PIN-კოდი ან თითის ანაბეჭდი კვლავ მოითხოვება</string>
+    <string name="double_tap_wake_unsupported">ეს მოწყობილობა არ უჭერს მხარს ეკრანის ორმაგი შეხებით გაღვიძებას</string>
+    <string name="double_tap_wake_no_permission">ამ სისტემური პარამეტრის შეცვლის ნებართვა არ არის. შეეხეთ მის მისაცემად</string>
+    <string name="double_tap_wake_shizuku">Shizuku შეიძლება გაჩერდეს, მაგალითად, გადატვირთვის შემდეგ. შეეხეთ ნებართვის სამუდამოდ მისაცემად</string>
+    <string name="double_tap_wake_grant_title">ორმაგი შეხებით გაღვიძების ნებართვა</string>
+    <string name="double_tap_wake_granted">მიცემულია სამუდამოდ: გამშვები თავად ცვლის პარამეტრს</string>
+    <string name="double_tap_wake_not_granted">არ არის მიცემული: პარამეტრი იცვლება მხოლოდ root-ის ან Shizuku-ს არსებობისას</string>
+    <string name="double_tap_wake_grant_shizuku">მიცემა Shizuku-თი</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku ახლა უნდა მუშაობდეს. ნებართვა დარჩება მისი გაჩერების შემდეგაც</string>
+    <string name="double_tap_wake_grant_root">მიცემა root-ით</string>
+    <string name="double_tap_wake_grant_adb">მიცემა კომპიუტერიდან (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nშეეხეთ ბრძანების დასაკოპირებლად</string>
+    <string name="double_tap_wake_grant_done">ნებართვა მიცემულია</string>
+    <string name="double_tap_wake_grant_failed">ნებართვის მიცემა ვერ მოხერხდა</string>
+    <string name="double_tap_wake_command_copied">ბრძანება დაკოპირდა</string>
 </resources>

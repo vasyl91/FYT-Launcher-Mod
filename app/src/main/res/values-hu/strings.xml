@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Fizikai gombok nélküli eszközökön, például sok autós fejegységen, a képernyő lezárás után nem biztos, hogy újra bekapcsol, és az eszköz újraindításáig kikapcsolva maradhat. Mégis engedélyezed?</string>
     <string name="double_tap_lock_allow">Engedélyezés</string>
     <string name="lock_permission_category">Lezárási engedély</string>
+    <string name="double_tap_wake">Koppintson duplán az ébresztéshez</string>
+    <string name="double_tap_wake_summary">A dupla koppintás bekapcsolja a kikapcsolt képernyőt. A PIN-kódot vagy az ujjlenyomatot továbbra is kéri</string>
+    <string name="double_tap_wake_unsupported">Ez az eszköz nem támogatja a képernyő dupla koppintással történő ébresztését</string>
+    <string name="double_tap_wake_no_permission">Nincs engedély a rendszerbeállítás módosítására. Koppintson a megadásához</string>
+    <string name="double_tap_wake_shizuku">A Shizuku leállhat, például újraindítás után. Koppintson az engedély végleges megadásához</string>
+    <string name="double_tap_wake_grant_title">Engedély a dupla koppintásos ébresztéshez</string>
+    <string name="double_tap_wake_granted">Véglegesen megadva: az indító maga módosítja a beállítást</string>
+    <string name="double_tap_wake_not_granted">Nincs megadva: a beállítás csak root vagy Shizuku mellett módosul</string>
+    <string name="double_tap_wake_grant_shizuku">Megadás Shizukuval</string>
+    <string name="double_tap_wake_grant_shizuku_summary">A Shizukunak most futnia kell. Az engedély a leállása után is megmarad</string>
+    <string name="double_tap_wake_grant_root">Megadás roottal</string>
+    <string name="double_tap_wake_grant_adb">Megadás számítógépről (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKoppintson a parancs másolásához</string>
+    <string name="double_tap_wake_grant_done">Engedély megadva</string>
+    <string name="double_tap_wake_grant_failed">Nem sikerült megadni az engedélyt</string>
+    <string name="double_tap_wake_command_copied">Parancs másolva</string>
 </resources>

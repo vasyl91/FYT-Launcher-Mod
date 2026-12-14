@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">Sui dispositivi senza tasti fisici, come molte autoradio, lo schermo potrebbe non riaccendersi dopo il blocco e restare spento fino al riavvio del dispositivo. Consentire comunque?</string>
     <string name="double_tap_lock_allow">Consenti</string>
     <string name="lock_permission_category">Autorizzazione al blocco</string>
+    <string name="double_tap_wake">Tocca due volte per riattivare</string>
+    <string name="double_tap_wake_summary">Un doppio tocco accende lo schermo quando è spento. Il PIN o l\'impronta digitale vengono comunque richiesti</string>
+    <string name="double_tap_wake_unsupported">Questo dispositivo non supporta la riattivazione dello schermo con un doppio tocco</string>
+    <string name="double_tap_wake_no_permission">Nessuna autorizzazione a modificare questa impostazione di sistema. Tocca per concederla</string>
+    <string name="double_tap_wake_shizuku">Shizuku può arrestarsi, ad esempio dopo un riavvio. Tocca per concedere l\'autorizzazione in modo permanente</string>
+    <string name="double_tap_wake_grant_title">Autorizzazione per il doppio tocco per riattivare</string>
+    <string name="double_tap_wake_granted">Concessa in modo permanente: il launcher modifica l\'impostazione da solo</string>
+    <string name="double_tap_wake_not_granted">Non concessa: l\'impostazione cambia solo finché root o Shizuku sono disponibili</string>
+    <string name="double_tap_wake_grant_shizuku">Concedi con Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku deve essere in esecuzione ora. L\'autorizzazione resta dopo che si arresta</string>
+    <string name="double_tap_wake_grant_root">Concedi con root</string>
+    <string name="double_tap_wake_grant_adb">Concedi da un computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTocca per copiare il comando</string>
+    <string name="double_tap_wake_grant_done">Autorizzazione concessa</string>
+    <string name="double_tap_wake_grant_failed">Impossibile concedere l\'autorizzazione</string>
+    <string name="double_tap_wake_command_copied">Comando copiato</string>
 </resources>

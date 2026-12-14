@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">På enheter uten fysiske knapper, som mange bilenheter, slår skjermen seg kanskje ikke på igjen etter at den er låst, og den kan forbli av til enheten startes på nytt. Vil du tillate det likevel?</string>
     <string name="double_tap_lock_allow">Tillat</string>
     <string name="lock_permission_category">Tillatelse til låsing</string>
+    <string name="double_tap_wake">Dobbelttrykk for å vekke</string>
+    <string name="double_tap_wake_summary">Et dobbelttrykk slår på skjermen når den er av. PIN-kode eller fingeravtrykk kreves fortsatt</string>
+    <string name="double_tap_wake_unsupported">Denne enheten støtter ikke vekking av skjermen med dobbelttrykk</string>
+    <string name="double_tap_wake_no_permission">Ingen tillatelse til å endre denne systeminnstillingen. Trykk for å gi den</string>
+    <string name="double_tap_wake_shizuku">Shizuku kan stoppe, for eksempel etter en omstart. Trykk for å gi tillatelsen permanent</string>
+    <string name="double_tap_wake_grant_title">Tillatelse for dobbelttrykk for å vekke</string>
+    <string name="double_tap_wake_granted">Gitt permanent: appstarteren endrer innstillingen selv</string>
+    <string name="double_tap_wake_not_granted">Ikke gitt: innstillingen endres bare mens root eller Shizuku er tilgjengelig</string>
+    <string name="double_tap_wake_grant_shizuku">Gi med Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku må kjøre nå. Tillatelsen beholdes etter at den stopper</string>
+    <string name="double_tap_wake_grant_root">Gi med root</string>
+    <string name="double_tap_wake_grant_adb">Gi fra en datamaskin (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTrykk for å kopiere kommandoen</string>
+    <string name="double_tap_wake_grant_done">Tillatelse gitt</string>
+    <string name="double_tap_wake_grant_failed">Tillatelsen kunne ikke gis</string>
+    <string name="double_tap_wake_command_copied">Kommandoen er kopiert</string>
 </resources>

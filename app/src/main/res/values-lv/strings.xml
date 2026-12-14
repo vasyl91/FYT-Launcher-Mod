@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">Ierīcēs bez fiziskām pogām, piemēram, daudzās auto galvas ierīcēs, ekrāns pēc bloķēšanas var vairs neieslēgties un palikt izslēgts līdz ierīces restartēšanai. Tomēr atļaut?</string>
     <string name="double_tap_lock_allow">Atļaut</string>
     <string name="lock_permission_category">Bloķēšanas atļauja</string>
+    <string name="double_tap_wake">Dubultskāriens, lai pamodinātu</string>
+    <string name="double_tap_wake_summary">Dubultskāriens ieslēdz izslēgtu ekrānu. PIN vai pirksta nospiedums joprojām tiek pieprasīts</string>
+    <string name="double_tap_wake_unsupported">Šī ierīce neatbalsta ekrāna modināšanu ar dubultskārienu</string>
+    <string name="double_tap_wake_no_permission">Nav atļaujas mainīt šo sistēmas iestatījumu. Pieskarieties, lai to piešķirtu</string>
+    <string name="double_tap_wake_shizuku">Shizuku var apstāties, piemēram, pēc restartēšanas. Pieskarieties, lai piešķirtu atļauju pastāvīgi</string>
+    <string name="double_tap_wake_grant_title">Atļauja modināšanai ar dubultskārienu</string>
+    <string name="double_tap_wake_granted">Piešķirta pastāvīgi: palaidējs pats maina iestatījumu</string>
+    <string name="double_tap_wake_not_granted">Nav piešķirta: iestatījums mainās tikai tad, kad ir pieejams root vai Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Piešķirt ar Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku tagad jādarbojas. Atļauja saglabājas arī pēc tā apturēšanas</string>
+    <string name="double_tap_wake_grant_root">Piešķirt ar root</string>
+    <string name="double_tap_wake_grant_adb">Piešķirt no datora (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nPieskarieties, lai kopētu komandu</string>
+    <string name="double_tap_wake_grant_done">Atļauja piešķirta</string>
+    <string name="double_tap_wake_grant_failed">Atļauju neizdevās piešķirt</string>
+    <string name="double_tap_wake_command_copied">Komanda nokopēta</string>
 </resources>

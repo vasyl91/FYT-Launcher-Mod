@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Kwenye vifaa visivyo na vitufe halisi, kama vifaa vingi vya magari, huenda skrini isiwake tena baada ya kufungwa na ikabaki imezimwa hadi kifaa kianzishwe upya. Ruhusu hata hivyo?</string>
     <string name="double_tap_lock_allow">Ruhusu</string>
     <string name="lock_permission_category">Ruhusa ya kufunga</string>
+    <string name="double_tap_wake">Gusa mara mbili ili kuamsha</string>
+    <string name="double_tap_wake_summary">Kugusa mara mbili huwasha skrini ikiwa imezimwa. PIN au alama ya kidole bado itaombwa</string>
+    <string name="double_tap_wake_unsupported">Kifaa hiki hakitumii kuamsha skrini kwa kugusa mara mbili</string>
+    <string name="double_tap_wake_no_permission">Hakuna ruhusa ya kubadilisha mipangilio hii ya mfumo. Gusa ili kuitoa</string>
+    <string name="double_tap_wake_shizuku">Shizuku inaweza kusimama, kwa mfano baada ya kuwasha upya. Gusa ili kutoa ruhusa kwa kudumu</string>
+    <string name="double_tap_wake_grant_title">Ruhusa ya kugusa mara mbili ili kuamsha</string>
+    <string name="double_tap_wake_granted">Imetolewa kwa kudumu: kizindua hubadilisha mipangilio chenyewe</string>
+    <string name="double_tap_wake_not_granted">Haijatolewa: mipangilio hubadilika tu wakati root au Shizuku inapatikana</string>
+    <string name="double_tap_wake_grant_shizuku">Toa kwa Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku lazima iwe inaendeshwa sasa. Ruhusa inabaki baada ya kusimama</string>
+    <string name="double_tap_wake_grant_root">Toa kwa root</string>
+    <string name="double_tap_wake_grant_adb">Toa kutoka kwenye kompyuta (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nGusa ili kunakili amri</string>
+    <string name="double_tap_wake_grant_done">Ruhusa imetolewa</string>
+    <string name="double_tap_wake_grant_failed">Imeshindwa kutoa ruhusa</string>
+    <string name="double_tap_wake_command_copied">Amri imenakiliwa</string>
 </resources>

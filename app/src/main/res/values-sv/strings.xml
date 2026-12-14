@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">På enheter utan fysiska knappar, som många bilenheter, kanske skärmen inte slås på igen efter att den låsts och kan förbli avstängd tills enheten startas om. Tillåta ändå?</string>
     <string name="double_tap_lock_allow">Tillåt</string>
     <string name="lock_permission_category">Behörighet att låsa</string>
+    <string name="double_tap_wake">Dubbeltryck för att väcka</string>
+    <string name="double_tap_wake_summary">Ett dubbeltryck tänder skärmen när den är avstängd. PIN-kod eller fingeravtryck krävs fortfarande</string>
+    <string name="double_tap_wake_unsupported">Den här enheten stöder inte att väcka skärmen med ett dubbeltryck</string>
+    <string name="double_tap_wake_no_permission">Inget tillstånd att ändra den här systeminställningen. Tryck för att ge det</string>
+    <string name="double_tap_wake_shizuku">Shizuku kan stoppa, till exempel efter en omstart. Tryck för att ge tillståndet permanent</string>
+    <string name="double_tap_wake_grant_title">Tillstånd för dubbeltryck för att väcka</string>
+    <string name="double_tap_wake_granted">Givet permanent: startprogrammet ändrar inställningen själv</string>
+    <string name="double_tap_wake_not_granted">Inte givet: inställningen ändras bara medan root eller Shizuku finns</string>
+    <string name="double_tap_wake_grant_shizuku">Ge med Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku måste köras nu. Tillståndet finns kvar när det stoppas</string>
+    <string name="double_tap_wake_grant_root">Ge med root</string>
+    <string name="double_tap_wake_grant_adb">Ge från en dator (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTryck för att kopiera kommandot</string>
+    <string name="double_tap_wake_grant_done">Tillstånd givet</string>
+    <string name="double_tap_wake_grant_failed">Tillståndet kunde inte ges</string>
+    <string name="double_tap_wake_command_copied">Kommandot har kopierats</string>
 </resources>

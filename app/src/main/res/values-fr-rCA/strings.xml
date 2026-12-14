@@ -125,4 +125,20 @@
     <string name="double_tap_lock_warning">Sur les appareils sans boutons physiques, comme de nombreux autoradios, l\'écran peut ne pas se rallumer après le verrouillage et rester éteint jusqu\'au redémarrage de l\'appareil. Autoriser quand même ?</string>
     <string name="double_tap_lock_allow">Autoriser</string>
     <string name="lock_permission_category">Autorisation de verrouillage</string>
+    <string name="double_tap_wake">Appuyer deux fois pour activer</string>
+    <string name="double_tap_wake_summary">Appuyer deux fois allume l\'écran lorsqu\'il est éteint. Le code PIN ou l\'empreinte digitale reste demandé</string>
+    <string name="double_tap_wake_unsupported">Cet appareil ne permet pas d\'activer l\'écran en appuyant deux fois</string>
+    <string name="double_tap_wake_no_permission">Aucune autorisation de modifier ce paramètre système. Appuyez pour l\'accorder</string>
+    <string name="double_tap_wake_shizuku">Shizuku peut s\'arrêter, par exemple après un redémarrage. Appuyez pour accorder l\'autorisation définitivement</string>
+    <string name="double_tap_wake_grant_title">Autorisation pour appuyer deux fois pour activer</string>
+    <string name="double_tap_wake_granted">Accordée définitivement : le lanceur modifie lui-même le paramètre</string>
+    <string name="double_tap_wake_not_granted">Non accordée : le paramètre ne change que si le root ou Shizuku est disponible</string>
+    <string name="double_tap_wake_grant_shizuku">Accorder avec Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku doit être en cours d\'exécution. L\'autorisation reste après son arrêt</string>
+    <string name="double_tap_wake_grant_root">Accorder avec le root</string>
+    <string name="double_tap_wake_grant_adb">Accorder depuis un ordinateur (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nAppuyez pour copier la commande</string>
+    <string name="double_tap_wake_grant_done">Autorisation accordée</string>
+    <string name="double_tap_wake_grant_failed">Impossible d\'accorder l\'autorisation</string>
+    <string name="double_tap_wake_command_copied">Commande copiée</string>
 </resources>

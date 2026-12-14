@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Sa mga device na walang pisikal na button, gaya ng maraming car head unit, maaaring hindi na bumukas muli ang screen pagkatapos itong i-lock at manatiling patay hanggang mag-restart ang device. Payagan pa rin?</string>
     <string name="double_tap_lock_allow">Payagan</string>
     <string name="lock_permission_category">Pahintulot sa pag-lock</string>
+    <string name="double_tap_wake">I-double tap para gisingin</string>
+    <string name="double_tap_wake_summary">Binubuksan ng double tap ang screen kapag nakapatay ito. Hihingin pa rin ang PIN o fingerprint</string>
+    <string name="double_tap_wake_unsupported">Hindi sinusuportahan ng device na ito ang paggising sa screen sa pamamagitan ng double tap</string>
+    <string name="double_tap_wake_no_permission">Walang pahintulot na baguhin ang setting ng system na ito. I-tap para ibigay ito</string>
+    <string name="double_tap_wake_shizuku">Maaaring huminto ang Shizuku, halimbawa pagkatapos mag-restart. I-tap para ibigay nang permanente ang pahintulot</string>
+    <string name="double_tap_wake_grant_title">Pahintulot para sa double tap para gisingin</string>
+    <string name="double_tap_wake_granted">Permanenteng naibigay: ang launcher mismo ang nagbabago ng setting</string>
+    <string name="double_tap_wake_not_granted">Hindi naibigay: nagbabago lang ang setting habang may root o Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Ibigay gamit ang Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Dapat tumatakbo ngayon ang Shizuku. Mananatili ang pahintulot pagkatapos itong huminto</string>
+    <string name="double_tap_wake_grant_root">Ibigay gamit ang root</string>
+    <string name="double_tap_wake_grant_adb">Ibigay mula sa computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nI-tap para kopyahin ang command</string>
+    <string name="double_tap_wake_grant_done">Naibigay ang pahintulot</string>
+    <string name="double_tap_wake_grant_failed">Hindi maibigay ang pahintulot</string>
+    <string name="double_tap_wake_command_copied">Nakopya ang command</string>
 </resources>

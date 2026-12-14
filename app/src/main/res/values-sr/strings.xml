@@ -694,4 +694,20 @@
     <string name="double_tap_lock_warning">На уређајима без физичких тастера, као што су многе ауто-јединице, екран се после закључавања можда неће поново упалити и може остати искључен до поновног покретања уређаја. Ипак дозволити?</string>
     <string name="double_tap_lock_allow">Дозволи</string>
     <string name="lock_permission_category">Дозвола за закључавање</string>
+    <string name="double_tap_wake">Двоструки додир за буђење</string>
+    <string name="double_tap_wake_summary">Двоструки додир укључује искључен екран. PIN или отисак прста се и даље траже</string>
+    <string name="double_tap_wake_unsupported">Овај уређај не подржава буђење екрана двоструким додиром</string>
+    <string name="double_tap_wake_no_permission">Нема дозволе за промену овог системског подешавања. Додирните да бисте је дали</string>
+    <string name="double_tap_wake_shizuku">Shizuku може да се заустави, на пример после поновног покретања. Додирните да бисте трајно дали дозволу</string>
+    <string name="double_tap_wake_grant_title">Дозвола за буђење двоструким додиром</string>
+    <string name="double_tap_wake_granted">Трајно дато: покретач сам мења подешавање</string>
+    <string name="double_tap_wake_not_granted">Није дато: подешавање се мења само док је доступан root или Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Дај помоћу Shizuku-а</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku сада мора да ради. Дозвола остаје и након што се заустави</string>
+    <string name="double_tap_wake_grant_root">Дај помоћу root-а</string>
+    <string name="double_tap_wake_grant_adb">Дај са рачунара (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nДодирните да бисте копирали команду</string>
+    <string name="double_tap_wake_grant_done">Дозвола је дата</string>
+    <string name="double_tap_wake_grant_failed">Дозвола није могла да се да</string>
+    <string name="double_tap_wake_command_copied">Команда је копирана</string>
 </resources>

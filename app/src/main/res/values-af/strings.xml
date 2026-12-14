@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Op toestelle sonder fisiese knoppies, soos baie motoreenhede, gaan die skerm dalk nie weer aan nadat dit gesluit is nie en kan dit af bly totdat die toestel herbegin. Laat dit tog toe?</string>
     <string name="double_tap_lock_allow">Laat toe</string>
     <string name="lock_permission_category">Sluittoestemming</string>
+    <string name="double_tap_wake">Dubbeltik om wakker te maak</string>
+    <string name="double_tap_wake_summary">\'n Dubbeltik skakel die skerm aan terwyl dit af is. \'n PIN of vingerafdruk word steeds gevra</string>
+    <string name="double_tap_wake_unsupported">Hierdie toestel ondersteun nie om die skerm met \'n dubbeltik wakker te maak nie</string>
+    <string name="double_tap_wake_no_permission">Geen toestemming om hierdie stelselinstelling te verander nie. Tik om dit toe te staan</string>
+    <string name="double_tap_wake_shizuku">Shizuku kan stop, byvoorbeeld ná \'n herbegin. Tik om die toestemming permanent toe te staan</string>
+    <string name="double_tap_wake_grant_title">Toestemming vir dubbeltik om wakker te maak</string>
+    <string name="double_tap_wake_granted">Permanent toegestaan: die lanseerder verander die instelling self</string>
+    <string name="double_tap_wake_not_granted">Nie toegestaan nie: die instelling verander net terwyl root of Shizuku beskikbaar is</string>
+    <string name="double_tap_wake_grant_shizuku">Staan toe met Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku moet nou loop. Die toestemming bly nadat dit stop</string>
+    <string name="double_tap_wake_grant_root">Staan toe met root</string>
+    <string name="double_tap_wake_grant_adb">Staan toe vanaf \'n rekenaar (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTik om die opdrag te kopieer</string>
+    <string name="double_tap_wake_grant_done">Toestemming toegestaan</string>
+    <string name="double_tap_wake_grant_failed">Die toestemming kon nie toegestaan word nie</string>
+    <string name="double_tap_wake_command_copied">Opdrag gekopieer</string>
 </resources>

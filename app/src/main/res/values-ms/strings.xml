@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">Pada peranti tanpa butang fizikal, seperti banyak unit kereta, skrin mungkin tidak hidup semula selepas dikunci dan boleh kekal mati sehingga peranti dimulakan semula. Benarkan juga?</string>
     <string name="double_tap_lock_allow">Benarkan</string>
     <string name="lock_permission_category">Kebenaran mengunci</string>
+    <string name="double_tap_wake">Ketik dua kali untuk bangunkan</string>
+    <string name="double_tap_wake_summary">Ketik dua kali menghidupkan skrin semasa ia mati. PIN atau cap jari masih diminta</string>
+    <string name="double_tap_wake_unsupported">Peranti ini tidak menyokong membangunkan skrin dengan ketik dua kali</string>
+    <string name="double_tap_wake_no_permission">Tiada kebenaran untuk menukar tetapan sistem ini. Ketik untuk memberikannya</string>
+    <string name="double_tap_wake_shizuku">Shizuku mungkin berhenti, contohnya selepas dimulakan semula. Ketik untuk memberikan kebenaran secara kekal</string>
+    <string name="double_tap_wake_grant_title">Kebenaran ketik dua kali untuk bangunkan</string>
+    <string name="double_tap_wake_granted">Diberikan secara kekal: pelancar menukar tetapan sendiri</string>
+    <string name="double_tap_wake_not_granted">Tidak diberikan: tetapan hanya berubah semasa root atau Shizuku tersedia</string>
+    <string name="double_tap_wake_grant_shizuku">Berikan dengan Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku mesti berjalan sekarang. Kebenaran kekal selepas ia berhenti</string>
+    <string name="double_tap_wake_grant_root">Berikan dengan root</string>
+    <string name="double_tap_wake_grant_adb">Berikan dari komputer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKetik untuk menyalin arahan</string>
+    <string name="double_tap_wake_grant_done">Kebenaran diberikan</string>
+    <string name="double_tap_wake_grant_failed">Kebenaran tidak dapat diberikan</string>
+    <string name="double_tap_wake_command_copied">Arahan disalin</string>
 </resources>

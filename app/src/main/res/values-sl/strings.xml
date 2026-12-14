@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">Na napravah brez fizičnih gumbov, kot je veliko avtoradiev, se zaslon po zaklepanju morda ne bo več vklopil in lahko ostane izklopljen do ponovnega zagona naprave. Vseeno dovolim?</string>
     <string name="double_tap_lock_allow">Dovoli</string>
     <string name="lock_permission_category">Dovoljenje za zaklepanje</string>
+    <string name="double_tap_wake">Dvakratni dotik za prebujanje</string>
+    <string name="double_tap_wake_summary">Dvakratni dotik vklopi izklopljen zaslon. PIN ali prstni odtis se še vedno zahteva</string>
+    <string name="double_tap_wake_unsupported">Ta naprava ne podpira prebujanja zaslona z dvakratnim dotikom</string>
+    <string name="double_tap_wake_no_permission">Ni dovoljenja za spreminjanje te sistemske nastavitve. Dotaknite se, da ga podelite</string>
+    <string name="double_tap_wake_shizuku">Shizuku se lahko ustavi, na primer po vnovičnem zagonu. Dotaknite se, da trajno podelite dovoljenje</string>
+    <string name="double_tap_wake_grant_title">Dovoljenje za prebujanje z dvakratnim dotikom</string>
+    <string name="double_tap_wake_granted">Trajno podeljeno: zaganjalnik sam spreminja nastavitev</string>
+    <string name="double_tap_wake_not_granted">Ni podeljeno: nastavitev se spremeni le, ko je na voljo root ali Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Podeli s Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku mora zdaj delovati. Dovoljenje ostane tudi po njegovi ustavitvi</string>
+    <string name="double_tap_wake_grant_root">Podeli z rootom</string>
+    <string name="double_tap_wake_grant_adb">Podeli z računalnika (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nDotaknite se, da kopirate ukaz</string>
+    <string name="double_tap_wake_grant_done">Dovoljenje podeljeno</string>
+    <string name="double_tap_wake_grant_failed">Dovoljenja ni bilo mogoče podeliti</string>
+    <string name="double_tap_wake_command_copied">Ukaz je kopiran</string>
 </resources>

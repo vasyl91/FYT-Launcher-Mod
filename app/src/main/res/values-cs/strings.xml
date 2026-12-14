@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">Na zařízeních bez fyzických tlačítek, jako je mnoho autorádií, se obrazovka po zamknutí nemusí znovu zapnout a může zůstat vypnutá až do restartu zařízení. Přesto povolit?</string>
     <string name="double_tap_lock_allow">Povolit</string>
     <string name="lock_permission_category">Oprávnění k zamknutí</string>
+    <string name="double_tap_wake">Probudit dvojitým klepnutím</string>
+    <string name="double_tap_wake_summary">Dvojité klepnutí zapne vypnutou obrazovku. PIN nebo otisk prstu se bude i nadále vyžadovat</string>
+    <string name="double_tap_wake_unsupported">Toto zařízení nepodporuje probuzení obrazovky dvojitým klepnutím</string>
+    <string name="double_tap_wake_no_permission">Chybí oprávnění ke změně tohoto systémového nastavení. Klepnutím ho udělíte</string>
+    <string name="double_tap_wake_shizuku">Shizuku se může zastavit, například po restartu. Klepnutím udělíte oprávnění natrvalo</string>
+    <string name="double_tap_wake_grant_title">Oprávnění pro probuzení dvojitým klepnutím</string>
+    <string name="double_tap_wake_granted">Uděleno natrvalo: spouštěč mění nastavení sám</string>
+    <string name="double_tap_wake_not_granted">Neuděleno: nastavení se mění jen tehdy, když je k dispozici root nebo Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Udělit pomocí Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku musí právě běžet. Oprávnění zůstane i po jeho zastavení</string>
+    <string name="double_tap_wake_grant_root">Udělit pomocí rootu</string>
+    <string name="double_tap_wake_grant_adb">Udělit z počítače (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKlepnutím zkopírujete příkaz</string>
+    <string name="double_tap_wake_grant_done">Oprávnění uděleno</string>
+    <string name="double_tap_wake_grant_failed">Oprávnění se nepodařilo udělit</string>
+    <string name="double_tap_wake_command_copied">Příkaz zkopírován</string>
 </resources>

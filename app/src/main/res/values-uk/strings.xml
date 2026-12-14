@@ -696,4 +696,20 @@
     <string name="double_tap_lock_warning">На пристроях без фізичних кнопок, як-от багато автомагнітол, екран після блокування може не ввімкнутися й залишитися вимкненим до перезапуску пристрою. Усе одно дозволити?</string>
     <string name="double_tap_lock_allow">Дозволити</string>
     <string name="lock_permission_category">Дозвіл на блокування</string>
+    <string name="double_tap_wake">Пробудження подвійним дотиком</string>
+    <string name="double_tap_wake_summary">Подвійний дотик вмикає вимкнений екран. PIN-код або відбиток пальця, як і раніше, запитуються</string>
+    <string name="double_tap_wake_unsupported">Цей пристрій не підтримує пробудження екрана подвійним дотиком</string>
+    <string name="double_tap_wake_no_permission">Немає дозволу змінювати це системне налаштування. Торкніться, щоб надати його</string>
+    <string name="double_tap_wake_shizuku">Shizuku може зупинитися, наприклад після перезапуску. Торкніться, щоб надати дозвіл назавжди</string>
+    <string name="double_tap_wake_grant_title">Дозвіл на пробудження подвійним дотиком</string>
+    <string name="double_tap_wake_granted">Надано назавжди: лаунчер сам змінює налаштування</string>
+    <string name="double_tap_wake_not_granted">Не надано: налаштування змінюється, лише поки доступний root або Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Надати через Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku має працювати зараз. Дозвіл залишиться після його зупинки</string>
+    <string name="double_tap_wake_grant_root">Надати через root</string>
+    <string name="double_tap_wake_grant_adb">Надати з комп\'ютера (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nТоркніться, щоб скопіювати команду</string>
+    <string name="double_tap_wake_grant_done">Дозвіл надано</string>
+    <string name="double_tap_wake_grant_failed">Не вдалося надати дозвіл</string>
+    <string name="double_tap_wake_command_copied">Команду скопійовано</string>
 </resources>

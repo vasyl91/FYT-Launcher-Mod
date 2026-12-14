@@ -41,6 +41,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private androidx.appcompat.app.AlertDialog restartDialog;
     private androidx.appcompat.app.AlertDialog lockDialog;
     private PreferenceCategory lockMethods;
+    private DoubleTapWakePreference wake;
     private GridValueRow iconScale;
     private final Helpers helpers = new Helpers();
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
@@ -110,6 +111,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 toggle("transparent_navigation",R.string.navigation_transparent,false);
                 break;
             case "screen_lock_method": lockMethod(); break;
+            case "double_tap_wake_grant": wakeGrant(); break;
             case "popup_editor": popup(); break;
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
@@ -387,6 +389,18 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             return true;
         });
         getPreferenceScreen().addPreference(allow);
+        wake = new DoubleTapWakePreference(requireContext());
+        wake.setKey(Keys.DOUBLE_TAP_WAKE);
+        wake.setTitle(R.string.double_tap_wake);
+        wake.setOnPreferenceChangeListener((p, value) -> {
+            boolean on = Boolean.TRUE.equals(value);
+            prefs.edit().putBoolean(Keys.DOUBLE_TAP_WAKE, on).apply();
+            android.util.Log.i("LayoutSettings", "Double tap to wake: " + on + " (row " + wake.row() + ")");
+            DoubleTapWake.sync(requireContext(), "switch");
+            return true;
+        });
+        getPreferenceScreen().addPreference(wake);
+        refreshWake();
         lockMethods = category(R.string.lock_permission_category);
         lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> {
             if (android.os.Build.VERSION.SDK_INT < 28) { unavailable(); return; }
@@ -417,6 +431,67 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         admin.setSummary(R.string.lock_warning);
         admin.setEnabled(DoubleTapActions.adminAvailable(requireContext()));
         lockMethods.setEnabled(allow.isChecked());
+    }
+
+    /**
+     * "Double tap to wake" as things are now (DoubleTapWakePlan.row). Again at every return: the permission may have
+     * been granted since, on the page this row opens or from a computer.
+     */
+    private void refreshWake() {
+        if (wake == null) return;
+        Context c = requireContext();
+        DoubleTapWakePlan.Row row = DoubleTapWakePlan.row(DoubleTapWake.supported(c), DoubleTapWake.granted(c),
+                DoubleTapWake.route(c), com.syu.util.WindowHostVdClient.isShizukuInstalled(c));
+        wake.show(row, DoubleTapWake.wanted(prefs), () -> open(this, "double_tap_wake_grant"));
+    }
+
+    /**
+     * The page that grants WRITE_SECURE_SETTINGS for good, so that "Double tap to wake" needs neither root nor Shizuku
+     * later: with Shizuku while it runs (the grant stays after it stops), with root, or from a computer with the ADB
+     * command shown (a tap copies it).
+     */
+    private void wakeGrant() {
+        Context c = requireContext();
+        Preference status = new Preference(c);
+        status.setKey("wake_grant_status");
+        status.setSelectable(false);
+        getPreferenceScreen().addPreference(status);
+        Preference shizuku = action(R.string.double_tap_wake_grant_shizuku, () -> grantWake(true));
+        shizuku.setKey("wake_grant_shizuku");
+        shizuku.setSummary(R.string.double_tap_wake_grant_shizuku_summary);
+        action(R.string.double_tap_wake_grant_root, () -> grantWake(false)).setKey("wake_grant_root");
+        String command = "adb shell pm grant " + c.getPackageName() + " "
+                + com.syu.vdhost.SecureSettingsPolicy.WRITE_SECURE_SETTINGS;
+        Preference adb = action(R.string.double_tap_wake_grant_adb, () -> copyCommand(command));
+        adb.setKey("wake_grant_adb");
+        adb.setSummary(getString(R.string.double_tap_wake_grant_adb_summary, command));
+        refreshWakeGrant();
+    }
+
+    private void refreshWakeGrant() {
+        Preference status = findPreference("wake_grant_status");
+        if (status == null) return;
+        boolean granted = DoubleTapWake.granted(requireContext());
+        status.setTitle(granted ? R.string.double_tap_wake_granted : R.string.double_tap_wake_not_granted);
+        findPreference("wake_grant_shizuku").setEnabled(!granted
+                && "shizuku".equals(com.syu.util.WindowHostVdClient.hostSourceName()));
+        findPreference("wake_grant_root").setEnabled(!granted && com.syu.util.WindowHostVdClient.hasRoot());
+    }
+
+    private void grantWake(boolean shizuku) {
+        DoubleTapWake.grant(requireContext(), shizuku, ok -> {
+            if (!isAdded()) return;
+            Toast.makeText(requireContext(), ok ? R.string.double_tap_wake_grant_done
+                    : R.string.double_tap_wake_grant_failed, Toast.LENGTH_LONG).show();
+            refreshWakeGrant();
+        });
+    }
+
+    private void copyCommand(String command) {
+        android.content.ClipboardManager clipboard = requireContext().getSystemService(android.content.ClipboardManager.class);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("adb", command));
+        Toast.makeText(requireContext(), R.string.double_tap_wake_command_copied, Toast.LENGTH_SHORT).show();
     }
 
     /** Every time locking is allowed: a unit without buttons may not turn its screen on again after a lock. */
@@ -507,6 +582,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "drawer_grid":return R.string.drawer_grid_title;
             case "system_bars":return R.string.system_bars_editor;
             case "screen_lock_method":return R.string.screen_lock_method;
+            case "double_tap_wake_grant":return R.string.double_tap_wake_grant_title;
             case "popup_editor":return R.string.popup_editor;
             case "launcher_management":return R.string.launcher_management;
             default:return R.string.icon_appearance;
@@ -521,7 +597,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             if (StateAccessibilityService.isRunning()) selectAccessibility();
         }
         // The system can deliver the administrator result while our preference listener is paused.
-        if ("screen_lock_method".equals(page)) refreshChecks(getPreferenceScreen());
+        if ("screen_lock_method".equals(page)) {
+            refreshChecks(getPreferenceScreen());
+            refreshWake();
+            // A grant from a computer is seen only here: the setting follows the switch then
+            DoubleTapWake.sync(requireContext(), "settings shown");
+        }
+        if ("double_tap_wake_grant".equals(page)) refreshWakeGrant();
         if (preview != null) preview.refresh();
         androidx.appcompat.app.ActionBar bar=((androidx.appcompat.app.AppCompatActivity)requireActivity()).getSupportActionBar();
         if (bar != null) bar.setTitle(title());

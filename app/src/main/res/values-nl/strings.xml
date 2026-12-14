@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Op apparaten zonder fysieke knoppen, zoals veel autoradio\'s, gaat het scherm na vergrendelen mogelijk niet meer aan en kan het uit blijven tot het apparaat opnieuw opstart. Toch toestaan?</string>
     <string name="double_tap_lock_allow">Toestaan</string>
     <string name="lock_permission_category">Toestemming voor vergrendelen</string>
+    <string name="double_tap_wake">Dubbeltikken om te activeren</string>
+    <string name="double_tap_wake_summary">Dubbeltikken zet het scherm aan als het uit is. Er wordt nog steeds om de pincode of vingerafdruk gevraagd</string>
+    <string name="double_tap_wake_unsupported">Dit apparaat ondersteunt het activeren van het scherm door dubbeltikken niet</string>
+    <string name="double_tap_wake_no_permission">Geen toestemming om deze systeeminstelling te wijzigen. Tik om die te verlenen</string>
+    <string name="double_tap_wake_shizuku">Shizuku kan stoppen, bijvoorbeeld na een herstart. Tik om de toestemming blijvend te verlenen</string>
+    <string name="double_tap_wake_grant_title">Toestemming voor dubbeltikken om te activeren</string>
+    <string name="double_tap_wake_granted">Blijvend verleend: de launcher wijzigt de instelling zelf</string>
+    <string name="double_tap_wake_not_granted">Niet verleend: de instelling verandert alleen zolang root of Shizuku beschikbaar is</string>
+    <string name="double_tap_wake_grant_shizuku">Verlenen met Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku moet nu actief zijn. De toestemming blijft nadat het stopt</string>
+    <string name="double_tap_wake_grant_root">Verlenen met root</string>
+    <string name="double_tap_wake_grant_adb">Verlenen vanaf een computer (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nTik om de opdracht te kopiëren</string>
+    <string name="double_tap_wake_grant_done">Toestemming verleend</string>
+    <string name="double_tap_wake_grant_failed">De toestemming kon niet worden verleend</string>
+    <string name="double_tap_wake_command_copied">Opdracht gekopieerd</string>
 </resources>

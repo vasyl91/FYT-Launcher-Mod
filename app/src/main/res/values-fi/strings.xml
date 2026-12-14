@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Laitteissa, joissa ei ole fyysisiä painikkeita, kuten monissa autosoittimissa, näyttö ei ehkä käynnisty uudelleen lukitsemisen jälkeen vaan voi pysyä pimeänä laitteen uudelleenkäynnistykseen asti. Sallitaanko silti?</string>
     <string name="double_tap_lock_allow">Salli</string>
     <string name="lock_permission_category">Lukitsemisen lupa</string>
+    <string name="double_tap_wake">Herätä kaksoisnapautuksella</string>
+    <string name="double_tap_wake_summary">Kaksoisnapautus käynnistää sammutetun näytön. PIN-koodia tai sormenjälkeä kysytään edelleen</string>
+    <string name="double_tap_wake_unsupported">Tämä laite ei tue näytön herättämistä kaksoisnapautuksella</string>
+    <string name="double_tap_wake_no_permission">Ei lupaa muuttaa tätä järjestelmäasetusta. Myönnä lupa napauttamalla</string>
+    <string name="double_tap_wake_shizuku">Shizuku voi pysähtyä, esimerkiksi uudelleenkäynnistyksen jälkeen. Myönnä lupa pysyvästi napauttamalla</string>
+    <string name="double_tap_wake_grant_title">Kaksoisnapautuksella herättämisen lupa</string>
+    <string name="double_tap_wake_granted">Myönnetty pysyvästi: käynnistysohjelma muuttaa asetusta itse</string>
+    <string name="double_tap_wake_not_granted">Ei myönnetty: asetus muuttuu vain, kun root tai Shizuku on käytettävissä</string>
+    <string name="double_tap_wake_grant_shizuku">Myönnä Shizukulla</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizukun on oltava nyt käynnissä. Lupa säilyy sen pysähdyttyä</string>
+    <string name="double_tap_wake_grant_root">Myönnä rootilla</string>
+    <string name="double_tap_wake_grant_adb">Myönnä tietokoneelta (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nKopioi komento napauttamalla</string>
+    <string name="double_tap_wake_grant_done">Lupa myönnetty</string>
+    <string name="double_tap_wake_grant_failed">Lupaa ei voitu myöntää</string>
+    <string name="double_tap_wake_command_copied">Komento kopioitu</string>
 </resources>

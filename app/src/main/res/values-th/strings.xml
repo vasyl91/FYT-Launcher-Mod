@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">บนอุปกรณ์ที่ไม่มีปุ่มจริง เช่น เครื่องเสียงรถยนต์หลายรุ่น หน้าจออาจไม่เปิดขึ้นอีกหลังจากล็อก และอาจดับอยู่จนกว่าจะรีสตาร์ทอุปกรณ์ อนุญาตต่อไปหรือไม่</string>
     <string name="double_tap_lock_allow">อนุญาต</string>
     <string name="lock_permission_category">สิทธิ์การล็อก</string>
+    <string name="double_tap_wake">แตะสองครั้งเพื่อปลุก</string>
+    <string name="double_tap_wake_summary">แตะสองครั้งเพื่อเปิดหน้าจอเมื่อปิดอยู่ ยังคงต้องใช้ PIN หรือลายนิ้วมือ</string>
+    <string name="double_tap_wake_unsupported">อุปกรณ์นี้ไม่รองรับการปลุกหน้าจอด้วยการแตะสองครั้ง</string>
+    <string name="double_tap_wake_no_permission">ไม่มีสิทธิ์เปลี่ยนการตั้งค่าระบบนี้ แตะเพื่อให้สิทธิ์</string>
+    <string name="double_tap_wake_shizuku">Shizuku อาจหยุดทำงาน เช่น หลังรีสตาร์ท แตะเพื่อให้สิทธิ์อย่างถาวร</string>
+    <string name="double_tap_wake_grant_title">สิทธิ์แตะสองครั้งเพื่อปลุก</string>
+    <string name="double_tap_wake_granted">ให้สิทธิ์ถาวรแล้ว: ตัวเรียกใช้งานเปลี่ยนการตั้งค่าเอง</string>
+    <string name="double_tap_wake_not_granted">ยังไม่ได้ให้สิทธิ์: การตั้งค่าจะเปลี่ยนเฉพาะเมื่อมีรูทหรือ Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">ให้สิทธิ์ด้วย Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">ต้องเปิด Shizuku อยู่ในขณะนี้ สิทธิ์จะยังคงอยู่หลังจากหยุดทำงาน</string>
+    <string name="double_tap_wake_grant_root">ให้สิทธิ์ด้วยรูท</string>
+    <string name="double_tap_wake_grant_adb">ให้สิทธิ์จากคอมพิวเตอร์ (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nแตะเพื่อคัดลอกคำสั่ง</string>
+    <string name="double_tap_wake_grant_done">ให้สิทธิ์แล้ว</string>
+    <string name="double_tap_wake_grant_failed">ไม่สามารถให้สิทธิ์ได้</string>
+    <string name="double_tap_wake_command_copied">คัดลอกคำสั่งแล้ว</string>
 </resources>

@@ -692,4 +692,20 @@
     <string name="double_tap_lock_warning">Kumadivayisi angenazo izinkinobho ezibonakalayo, njengamayunithi amaningi ezimoto, isikrini singase singavuli futhi ngemuva kokukhiywa futhi sihlale sicishiwe kuze kuqalwe kabusha idivayisi. Vumela noma kunjalo?</string>
     <string name="double_tap_lock_allow">Vumela</string>
     <string name="lock_permission_category">Imvume yokukhiya</string>
+    <string name="double_tap_wake">Thepha kabili ukuze uvuse</string>
+    <string name="double_tap_wake_summary">Ukuthepha kabili kuvula isikrini uma sivaliwe. I-PIN noma isigxivizo somunwe kusazocelwa</string>
+    <string name="double_tap_wake_unsupported">Le divayisi ayisekeli ukuvusa isikrini ngokuthepha kabili</string>
+    <string name="double_tap_wake_no_permission">Ayikho imvume yokushintsha lesi silungiselelo sesistimu. Thepha ukuze uyinikeze</string>
+    <string name="double_tap_wake_shizuku">I-Shizuku ingama, isibonelo ngemva kokuqala kabusha. Thepha ukuze unikeze imvume unomphela</string>
+    <string name="double_tap_wake_grant_title">Imvume yokuthepha kabili ukuze uvuse</string>
+    <string name="double_tap_wake_granted">Kunikezwe unomphela: isiqalisi sishintsha isilungiselelo ngokwaso</string>
+    <string name="double_tap_wake_not_granted">Akunikezwanga: isilungiselelo sishintsha kuphela uma i-root noma i-Shizuku itholakala</string>
+    <string name="double_tap_wake_grant_shizuku">Nikeza nge-Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">I-Shizuku kufanele isebenze manje. Imvume ihlala ngisho ngemva kokuthi imile</string>
+    <string name="double_tap_wake_grant_root">Nikeza nge-root</string>
+    <string name="double_tap_wake_grant_adb">Nikeza usebenzisa ikhompyutha (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nThepha ukuze ukopishe umyalo</string>
+    <string name="double_tap_wake_grant_done">Imvume inikeziwe</string>
+    <string name="double_tap_wake_grant_failed">Imvume ayikwazanga ukunikezwa</string>
+    <string name="double_tap_wake_command_copied">Umyalo ukopishiwe</string>
 </resources>

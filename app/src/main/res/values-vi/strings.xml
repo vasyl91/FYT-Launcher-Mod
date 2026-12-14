@@ -690,4 +690,20 @@
     <string name="double_tap_lock_warning">Trên thiết bị không có nút vật lý, như nhiều đầu xe hơi, màn hình có thể không bật lại sau khi khóa và có thể tắt cho đến khi khởi động lại thiết bị. Vẫn cho phép?</string>
     <string name="double_tap_lock_allow">Cho phép</string>
     <string name="lock_permission_category">Quyền khóa</string>
+    <string name="double_tap_wake">Nhấn đúp để đánh thức</string>
+    <string name="double_tap_wake_summary">Nhấn đúp sẽ bật màn hình khi đang tắt. Vẫn cần nhập mã PIN hoặc vân tay</string>
+    <string name="double_tap_wake_unsupported">Thiết bị này không hỗ trợ đánh thức màn hình bằng cách nhấn đúp</string>
+    <string name="double_tap_wake_no_permission">Không có quyền thay đổi cài đặt hệ thống này. Nhấn để cấp quyền</string>
+    <string name="double_tap_wake_shizuku">Shizuku có thể dừng, ví dụ sau khi khởi động lại. Nhấn để cấp quyền vĩnh viễn</string>
+    <string name="double_tap_wake_grant_title">Quyền nhấn đúp để đánh thức</string>
+    <string name="double_tap_wake_granted">Đã cấp vĩnh viễn: trình chạy tự thay đổi cài đặt</string>
+    <string name="double_tap_wake_not_granted">Chưa cấp: cài đặt chỉ thay đổi khi có root hoặc Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku">Cấp bằng Shizuku</string>
+    <string name="double_tap_wake_grant_shizuku_summary">Shizuku phải đang chạy. Quyền vẫn được giữ sau khi Shizuku dừng</string>
+    <string name="double_tap_wake_grant_root">Cấp bằng root</string>
+    <string name="double_tap_wake_grant_adb">Cấp từ máy tính (ADB)</string>
+    <string name="double_tap_wake_grant_adb_summary">%1$s\nNhấn để sao chép lệnh</string>
+    <string name="double_tap_wake_grant_done">Đã cấp quyền</string>
+    <string name="double_tap_wake_grant_failed">Không thể cấp quyền</string>
+    <string name="double_tap_wake_command_copied">Đã sao chép lệnh</string>
 </resources>
