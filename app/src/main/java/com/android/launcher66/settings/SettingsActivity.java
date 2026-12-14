@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
@@ -33,6 +34,7 @@ import androidx.preference.PreferenceManager;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 import com.android.launcher66.ScreenScale;
+import com.android.launcher66.StatusBarPeek;
 import com.fyt.skin.SkinAttribute;
 import com.fyt.skin.SkinUtils;
 
@@ -49,6 +51,8 @@ public class SettingsActivity extends AppCompatActivity {
     private final Helpers helpers = new Helpers(); 
     private boolean isReceiverRegistered = false;
     public static boolean isPortrait = false;
+    /** The status bar as "System bars" asks, as on the home screen (SettingsStatusBar; D-144). */
+    private SettingsStatusBar mStatusBar;
 
     public static int orientation;
     public static int orientationDimension;
@@ -246,6 +250,9 @@ public class SettingsActivity extends AppCompatActivity {
          *  had been used at least once and then wasn't used for longer time.
         */
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        // "Show notification bar" off: the bar is hidden here too, and the pages take the whole height
+        mStatusBar = new SettingsStatusBar(getWindow(), sharedPrefs);
+        mStatusBar.start();
         boolean nightMode = sharedPrefs.getBoolean("night_mode", false); 
         if (!nightMode) {
             getSunriseAndSunsetTimes();
@@ -414,8 +421,13 @@ public class SettingsActivity extends AppCompatActivity {
         final Runnable apply = () -> {
             WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
             if (insets == null) return;
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout());
+            int types = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+            SettingsActivity activity = getSettingsActivity();
+            if (activity != null && activity.statusBarHiddenByUser()) {
+                // No room for a bar the user hides: one shown for a while lies over the screen (SettingsStatusBar)
+                types &= ~WindowInsetsCompat.Type.statusBars();
+            }
+            Insets bars = insets.getInsets(types);
             root.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom);
             Log.d(TAG, "Creator insets: " + bars);
         };
@@ -443,6 +455,54 @@ public class SettingsActivity extends AppCompatActivity {
         }
         Log.i(TAG, "Status bar height: " + result);
         return result;
+    }
+
+    /**
+     * The room the pages keep at the top for the status bar, px: its height, or none while the user hides it
+     * ("Show notification bar" off; SettingsStatusBar). For the phones' pages, which pad themselves.
+     */
+    public int statusBarRoom() {
+        int height = getStatusBarHeight();
+        return mStatusBar != null ? mStatusBar.statusBarRoom(height) : height;
+    }
+
+    /** Whether the user hides the status bar, here as on the home screen. */
+    public boolean statusBarHiddenByUser() {
+        return mStatusBar != null && mStatusBar.hidden();
+    }
+
+    /** For the tests. */
+    SettingsStatusBar statusBar() {
+        return mStatusBar;
+    }
+
+    /**
+     * A swipe down from the top edge while the status bar is hidden is the system's, and a swipe up or down under the bar
+     * shown for a while is the surface's: the settings' views get ACTION_CANCEL instead, so that no row takes it for a
+     * tap (StatusBarPeek.filterTouch, as the home screen does).
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        StatusBarPeek.Touch touch = mStatusBar != null ? mStatusBar.filterTouch(ev) : StatusBarPeek.Touch.PASS;
+        if (touch == StatusBarPeek.Touch.PASS) {
+            return super.dispatchTouchEvent(ev);
+        }
+        if (touch == StatusBarPeek.Touch.CANCEL) {
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+        }
+        return true;
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (mStatusBar != null) {
+            // A bar shown for a while goes the user's time after the notifications closed over the settings
+            mStatusBar.onWindowFocusChanged(hasFocus);
+        }
     }
 
     public int getNavigationBarHeight() {
@@ -616,6 +676,9 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         stopWatch();
+        if (mStatusBar != null) {
+            mStatusBar.stop();
+        }
         helpers.setSettingsOpenedBoolean(false);
         clearSkinReferences();
         mReceiver = null;

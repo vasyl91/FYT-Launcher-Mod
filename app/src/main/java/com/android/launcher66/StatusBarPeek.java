@@ -3,6 +3,8 @@ package com.android.launcher66;
 import android.content.res.Resources;
 import android.os.Build;
 import android.util.Log;
+import android.view.DisplayCutout;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.Window;
@@ -45,6 +47,16 @@ public final class StatusBarPeek {
         void onPeekChanged(boolean peeking);
     }
 
+    /** What a window does with a touch event, as {@link #filterTouch} says. */
+    public enum Touch {
+        /** Its views get it, as always. */
+        PASS,
+        /** Its views get ACTION_CANCEL instead, and the gesture is over for them. */
+        CANCEL,
+        /** Nobody gets it: the rest of a gesture its views were cancelled for. */
+        SWALLOW
+    }
+
     private static final String TAG = "StatusBarPeek";
 
     private final Window mWindow;
@@ -76,6 +88,8 @@ public final class StatusBarPeek {
     private EdgeSwipeMonitor mMonitor;
     /** Whether the window has the focus, as last told; the monitor runs only then. */
     private boolean mHasFocus = true;
+    /** The touches of a window with no hooks of its own at the top ({@link #filterTouch}); made at the first need. */
+    private TopEdgeSwipe mGate;
     /** The monitor could not be made (no permission, a framework without it): the windows watch the surface. */
     private boolean mMonitorUnavailable;
 
@@ -195,6 +209,57 @@ public final class StatusBarPeek {
      */
     public int watchedSurfaceBottom() {
         return mMonitor != null ? 0 : surfaceBottom();
+    }
+
+    /**
+     * The height of the top edge from which the system takes a swipe down for the hidden bar, px (TopEdgeSwipe.zone); 0
+     * while the bar is shown, for good or for a while: the top is the bar's then, and under it lies the surface.
+     */
+    public int edgeZone() {
+        if (!mHidden || mView == null || peeking()) {
+            return 0;
+        }
+        int cutoutTop = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowInsets insets = mView.getRootWindowInsets();
+            DisplayCutout cutout = insets == null ? null : insets.getDisplayCutout();
+            if (cutout != null) {
+                cutoutTop = cutout.getSafeInsetTop();
+            }
+        }
+        return TopEdgeSwipe.zone(statusBarHeight(), cutoutTop, Resources.getSystem().getDisplayMetrics().density);
+    }
+
+    /**
+     * For a window whose touches pass here first and that has no hooks of its own at the top (the settings; the home
+     * screen and its bars have theirs): what the window does with the event (TopEdgeSwipe). The system's swipe from the top
+     * edge while the bar is hidden, and a swipe up or down over the surface under the bar shown for a while, are not the
+     * window's views': they get ACTION_CANCEL ({@link Touch#CANCEL}) and none of the rest ({@link Touch#SWALLOW}). A
+     * swipe over the surface then does what it asks for, once the views have their cancel.
+     */
+    public Touch filterTouch(MotionEvent event) {
+        int action = event.getActionMasked();
+        boolean down = action == MotionEvent.ACTION_DOWN;
+        if (mGate == null) {
+            if (!down || !mHidden) {
+                return Touch.PASS; // nothing to watch before the user hides the bar
+            }
+            ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
+            mGate = new TopEdgeSwipe(configuration.getScaledTouchSlop(), ViewConfiguration.getLongPressTimeout());
+        }
+        TopEdgeSwipe.Verdict verdict = mGate.onTouch(action, event.getRawX(), event.getRawY(), event.getEventTime(),
+                down ? edgeZone() : 0, down ? watchedSurfaceBottom() : 0);
+        if (verdict == TopEdgeSwipe.Verdict.CANCEL) {
+            TopEdgeSwipe.Action fired = mGate.firedAction();
+            Log.i(TAG, mName + (fired == TopEdgeSwipe.Action.NONE
+                    ? ": a swipe down from the top edge brings the status bar: the window's views do not get it"
+                    : ": a swipe under the shown status bar (" + fired + "): the window's views do not get it"));
+            if (fired != TopEdgeSwipe.Action.NONE && mView != null) {
+                mView.post(() -> onSurfaceSwipe(fired));
+            }
+            return Touch.CANCEL;
+        }
+        return verdict == TopEdgeSwipe.Verdict.SWALLOW ? Touch.SWALLOW : Touch.PASS;
     }
 
     /** What a swipe over the surface under the shown bar asks for (TopEdgeSwipe.firedAction). */

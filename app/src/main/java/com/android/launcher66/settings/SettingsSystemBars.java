@@ -17,7 +17,8 @@ final class SettingsSystemBars {
         if (root == null || activity == null) {
             return;
         }
-        int top = activity.getStatusBarHeight() + activity.getActionBarHeight();
+        // No room for a status bar the user hides (SettingsStatusBar)
+        int top = activity.statusBarRoom() + activity.getActionBarHeight();
         int navigation = activity.getNavigationBarHeight();
         if (SettingsActivity.isPortrait) {
             root.setPadding(root.getPaddingLeft(), top, root.getPaddingRight(), navigation);

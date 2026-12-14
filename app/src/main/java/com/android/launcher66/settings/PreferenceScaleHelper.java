@@ -22,7 +22,8 @@ public class PreferenceScaleHelper {
         SettingsActivity activity = getSettingsActivity();
         if (recyclerView == null || activity == null) return;
 
-        int statusBarHeight = activity.getStatusBarHeight();
+        // None while the user hides the bar: the page takes the whole height (SettingsStatusBar)
+        int statusBarHeight = activity.statusBarRoom();
         int actionBarHeight = activity.getActionBarHeight();
         int navigationBarHeight = activity.getNavigationBarHeight();
         int topPadding = statusBarHeight + actionBarHeight;
