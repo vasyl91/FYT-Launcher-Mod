@@ -626,5 +626,7 @@ public class SettingsActivity extends AppCompatActivity {
             mSettingsActivity = null;
         }
         super.onDestroy();
+        // "Restart launcher": the process ends now that the settings are gone (LauncherRestart)
+        LauncherRestart.onSettingsDestroyed(this);
     }
 }

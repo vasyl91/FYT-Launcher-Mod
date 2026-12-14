@@ -683,4 +683,6 @@
     <string name="badges_offset">Смещение</string>
     <string name="display_badges_horizontal">Показывать значки уведомлений на горизонтальной панели</string>
     <string name="display_badges_vertical">Показывать значки уведомлений на вертикальной панели</string>
+    <string name="restart_launcher_message">Лаунчер закроется и запустится снова. Перезапустить сейчас?</string>
+    <string name="restart_launcher_confirm">Перезапустить</string>
 </resources>

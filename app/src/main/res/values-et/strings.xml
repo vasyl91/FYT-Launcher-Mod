@@ -679,4 +679,6 @@
     <string name="badges_offset">Nihe</string>
     <string name="display_badges_horizontal">Kuva teavitusmärke horisontaalsel ribal</string>
     <string name="display_badges_vertical">Kuva teavitusmärke vertikaalsel ribal</string>
+    <string name="restart_launcher_message">Käivitaja suletakse ja käivitatakse uuesti. Kas taaskäivitada kohe?</string>
+    <string name="restart_launcher_confirm">Taaskäivita</string>
 </resources>

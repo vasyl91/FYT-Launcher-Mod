@@ -681,4 +681,6 @@
     <string name="badges_offset">Décalage</string>
     <string name="display_badges_horizontal">Afficher les badges de notification dans la barre horizontale</string>
     <string name="display_badges_vertical">Afficher les badges de notification dans la barre verticale</string>
+    <string name="restart_launcher_message">Le lanceur va se fermer et redémarrer. Redémarrer maintenant ?</string>
+    <string name="restart_launcher_confirm">Redémarrer</string>
 </resources>

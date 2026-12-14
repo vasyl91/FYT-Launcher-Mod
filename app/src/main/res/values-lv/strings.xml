@@ -681,4 +681,6 @@
     <string name="badges_offset">Nobīde</string>
     <string name="display_badges_horizontal">Rādīt paziņojumu emblēmas horizontālajā joslā</string>
     <string name="display_badges_vertical">Rādīt paziņojumu emblēmas vertikālajā joslā</string>
+    <string name="restart_launcher_message">Palaidējs tiks aizvērts un palaists no jauna. Restartēt tūlīt?</string>
+    <string name="restart_launcher_confirm">Restartēt</string>
 </resources>

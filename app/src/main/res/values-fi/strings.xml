@@ -679,4 +679,6 @@
     <string name="badges_offset">Siirtymä</string>
     <string name="display_badges_horizontal">Näytä ilmoitusmerkit vaakapalkissa</string>
     <string name="display_badges_vertical">Näytä ilmoitusmerkit pystypalkissa</string>
+    <string name="restart_launcher_message">Käynnistysohjelma suljetaan ja käynnistetään uudelleen. Käynnistetäänkö uudelleen nyt?</string>
+    <string name="restart_launcher_confirm">Käynnistä uudelleen</string>
 </resources>

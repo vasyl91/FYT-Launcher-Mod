@@ -54,6 +54,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private PopupPreviewView popupSample;
     private boolean previewDrawer = true;
     private androidx.appcompat.app.AlertDialog resetDialog;
+    private androidx.appcompat.app.AlertDialog restartDialog;
     private GridValueRow iconScale;
     private final Helpers helpers = new Helpers();
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
@@ -123,11 +124,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
-                action(R.string.restart_launcher_setting, () -> {
-                    Launcher launcher = Launcher.getLauncher();
-                    if (launcher != null) launcher.recreate();
-                    requireActivity().finish();
-                });
+                action(R.string.restart_launcher_setting, this::confirmRestart);
                 break;
 
         }
@@ -264,6 +261,18 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 .setMessage(R.string.popup_reset_message)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> resetPopup())
+                .show();
+    }
+
+    /** "Restart launcher" ends the launcher's process (LauncherRestart): only once the user confirmed it. */
+    private void confirmRestart() {
+        if (restartDialog != null && restartDialog.isShowing()) return;
+        restartDialog = SettingsDialogs.builder(requireContext())
+                .setTitle(R.string.restart_launcher_setting)
+                .setMessage(R.string.restart_launcher_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.restart_launcher_confirm,
+                        (dialog, which) -> LauncherRestart.request(requireActivity()))
                 .show();
     }
 
@@ -505,6 +514,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         popupSample = null;
         if (resetDialog != null) resetDialog.dismiss();
         resetDialog = null;
+        if (restartDialog != null) restartDialog.dismiss();
+        restartDialog = null;
         if (sizeRows != null) sizeRows.dismiss();
         super.onDestroyView();
     }

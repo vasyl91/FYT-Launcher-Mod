@@ -677,4 +677,6 @@
     <string name="badges_offset">偏移量</string>
     <string name="display_badges_horizontal">在水平栏中显示通知角标</string>
     <string name="display_badges_vertical">在垂直栏中显示通知角标</string>
+    <string name="restart_launcher_message">启动器将关闭并重新启动。立即重启？</string>
+    <string name="restart_launcher_confirm">重启</string>
 </resources>

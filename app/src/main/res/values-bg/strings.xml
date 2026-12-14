@@ -679,4 +679,6 @@
     <string name="badges_offset">Отместване</string>
     <string name="display_badges_horizontal">Показване на значките за известия в хоризонталната лента</string>
     <string name="display_badges_vertical">Показване на значките за известия във вертикалната лента</string>
+    <string name="restart_launcher_message">Лаунчерът ще се затвори и ще стартира отново. Рестартиране сега?</string>
+    <string name="restart_launcher_confirm">Рестартиране</string>
 </resources>

@@ -681,4 +681,6 @@
     <string name="badges_offset">Deslocamento</string>
     <string name="display_badges_horizontal">Mostrar emblemas de notificação na barra horizontal</string>
     <string name="display_badges_vertical">Mostrar emblemas de notificação na barra vertical</string>
+    <string name="restart_launcher_message">O launcher será fechado e iniciado novamente. Reiniciar agora?</string>
+    <string name="restart_launcher_confirm">Reiniciar</string>
 </resources>

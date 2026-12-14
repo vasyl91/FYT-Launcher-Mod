@@ -683,4 +683,6 @@
     <string name="badges_offset">Poslinkis</string>
     <string name="display_badges_horizontal">Rodyti pranešimų ženklelius horizontalioje juostoje</string>
     <string name="display_badges_vertical">Rodyti pranešimų ženklelius vertikalioje juostoje</string>
+    <string name="restart_launcher_message">Paleidimo priemonė bus uždaryta ir paleista iš naujo. Paleisti iš naujo dabar?</string>
+    <string name="restart_launcher_confirm">Paleisti iš naujo</string>
 </resources>

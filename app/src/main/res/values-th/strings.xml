@@ -677,4 +677,6 @@
     <string name="badges_offset">การเลื่อน</string>
     <string name="display_badges_horizontal">แสดงป้ายแจ้งเตือนในแถบแนวนอน</string>
     <string name="display_badges_vertical">แสดงป้ายแจ้งเตือนในแถบแนวตั้ง</string>
+    <string name="restart_launcher_message">ตัวเรียกใช้งานจะปิดและเริ่มใหม่ รีสตาร์ทตอนนี้หรือไม่</string>
+    <string name="restart_launcher_confirm">รีสตาร์ท</string>
 </resources>

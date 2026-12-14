@@ -681,4 +681,6 @@
     <string name="badges_offset">Scostamento</string>
     <string name="display_badges_horizontal">Mostra i badge di notifica nella barra orizzontale</string>
     <string name="display_badges_vertical">Mostra i badge di notifica nella barra verticale</string>
+    <string name="restart_launcher_message">Il launcher verrà chiuso e riavviato. Riavviare ora?</string>
+    <string name="restart_launcher_confirm">Riavvia</string>
 </resources>

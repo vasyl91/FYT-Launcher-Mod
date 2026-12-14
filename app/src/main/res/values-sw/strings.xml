@@ -679,4 +679,6 @@
     <string name="badges_offset">Uhamisho</string>
     <string name="display_badges_horizontal">Onyesha beji za arifa kwenye upau wa mlalo</string>
     <string name="display_badges_vertical">Onyesha beji za arifa kwenye upau wa wima</string>
+    <string name="restart_launcher_message">Kizindua kitafungwa na kuanza tena. Ungependa kuanzisha upya sasa?</string>
+    <string name="restart_launcher_confirm">Anzisha upya</string>
 </resources>

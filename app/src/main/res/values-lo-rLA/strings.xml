@@ -677,4 +677,6 @@
     <string name="badges_offset">ການເລື່ອນ</string>
     <string name="display_badges_horizontal">ສະແດງປ້າຍແຈ້ງເຕືອນໃນແຖບແນວນອນ</string>
     <string name="display_badges_vertical">ສະແດງປ້າຍແຈ້ງເຕືອນໃນແຖບແນວຕັ້ງ</string>
+    <string name="restart_launcher_message">ລອນເຊີຈະປິດ ແລະ ເລີ່ມໃໝ່. ເລີ່ມໃໝ່ດຽວນີ້ບໍ?</string>
+    <string name="restart_launcher_confirm">ເລີ່ມໃໝ່</string>
 </resources>

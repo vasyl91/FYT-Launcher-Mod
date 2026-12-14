@@ -679,4 +679,6 @@
     <string name="badges_offset">Verskuiwing</string>
     <string name="display_badges_horizontal">Wys kennisgewingskentekens in horisontale balk</string>
     <string name="display_badges_vertical">Wys kennisgewingskentekens in vertikale balk</string>
+    <string name="restart_launcher_message">Die lanseerder sal sluit en weer begin. Herbegin nou?</string>
+    <string name="restart_launcher_confirm">Herbegin</string>
 </resources>

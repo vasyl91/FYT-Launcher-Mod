@@ -681,4 +681,6 @@
     <string name="badges_offset">Pomak</string>
     <string name="display_badges_horizontal">Prikaži oznake obavijesti na vodoravnoj traci</string>
     <string name="display_badges_vertical">Prikaži oznake obavijesti na okomitoj traci</string>
+    <string name="restart_launcher_message">Pokretač će se zatvoriti i ponovno pokrenuti. Ponovno pokrenuti sada?</string>
+    <string name="restart_launcher_confirm">Ponovno pokreni</string>
 </resources>

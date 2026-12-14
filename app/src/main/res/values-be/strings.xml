@@ -683,4 +683,6 @@
     <string name="badges_offset">Зрушэнне</string>
     <string name="display_badges_horizontal">Паказваць значкі апавяшчэнняў на гарызантальнай панэлі</string>
     <string name="display_badges_vertical">Паказваць значкі апавяшчэнняў на вертыкальнай панэлі</string>
+    <string name="restart_launcher_message">Лаўнчар закрыецца і запусціцца зноў. Перазапусціць зараз?</string>
+    <string name="restart_launcher_confirm">Перазапусціць</string>
 </resources>

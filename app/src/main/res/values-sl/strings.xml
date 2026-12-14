@@ -683,4 +683,6 @@
     <string name="badges_offset">Odmik</string>
     <string name="display_badges_horizontal">Prikaži značke obvestil v vodoravni vrstici</string>
     <string name="display_badges_vertical">Prikaži značke obvestil v navpični vrstici</string>
+    <string name="restart_launcher_message">Zaganjalnik se bo zaprl in znova zagnal. Želite znova zagnati zdaj?</string>
+    <string name="restart_launcher_confirm">Znova zaženi</string>
 </resources>

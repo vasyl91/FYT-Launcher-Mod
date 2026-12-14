@@ -677,4 +677,6 @@
     <string name="badges_offset">オフセット</string>
     <string name="display_badges_horizontal">横方向のバーに通知バッジを表示</string>
     <string name="display_badges_vertical">縦方向のバーに通知バッジを表示</string>
+    <string name="restart_launcher_message">ランチャーを終了して再起動します。今すぐ再起動しますか？</string>
+    <string name="restart_launcher_confirm">再起動</string>
 </resources>

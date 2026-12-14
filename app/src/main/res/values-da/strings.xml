@@ -679,4 +679,6 @@
     <string name="badges_offset">Forskydning</string>
     <string name="display_badges_horizontal">Vis notifikationsbadges i den vandrette bjælke</string>
     <string name="display_badges_vertical">Vis notifikationsbadges i den lodrette bjælke</string>
+    <string name="restart_launcher_message">Launcheren lukkes og startes igen. Genstart nu?</string>
+    <string name="restart_launcher_confirm">Genstart</string>
 </resources>

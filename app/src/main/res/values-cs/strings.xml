@@ -683,4 +683,6 @@
     <string name="badges_offset">Posun</string>
     <string name="display_badges_horizontal">Zobrazovat odznaky oznámení na vodorovném panelu</string>
     <string name="display_badges_vertical">Zobrazovat odznaky oznámení na svislém panelu</string>
+    <string name="restart_launcher_message">Spouštěč se zavře a znovu spustí. Restartovat nyní?</string>
+    <string name="restart_launcher_confirm">Restartovat</string>
 </resources>

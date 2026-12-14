@@ -679,4 +679,6 @@
     <string name="badges_offset">წანაცვლება</string>
     <string name="display_badges_horizontal">შეტყობინებების ნიშნულების ჩვენება ჰორიზონტალურ ზოლში</string>
     <string name="display_badges_vertical">შეტყობინებების ნიშნულების ჩვენება ვერტიკალურ ზოლში</string>
+    <string name="restart_launcher_message">გამშვები დაიხურება და ხელახლა ჩაირთვება. გადავტვირთო ახლა?</string>
+    <string name="restart_launcher_confirm">გადატვირთვა</string>
 </resources>

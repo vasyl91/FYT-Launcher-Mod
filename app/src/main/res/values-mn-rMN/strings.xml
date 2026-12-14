@@ -679,4 +679,6 @@
     <string name="badges_offset">Шилжилт</string>
     <string name="display_badges_horizontal">Хэвтээ мөрөнд мэдэгдлийн тэмдэг харуулах</string>
     <string name="display_badges_vertical">Босоо мөрөнд мэдэгдлийн тэмдэг харуулах</string>
+    <string name="restart_launcher_message">Лаунчер хаагдаж, дахин эхэлнэ. Одоо дахин эхлүүлэх үү?</string>
+    <string name="restart_launcher_confirm">Дахин эхлүүлэх</string>
 </resources>

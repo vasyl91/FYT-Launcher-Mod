@@ -679,4 +679,6 @@
     <string name="badges_offset">Forskyvning</string>
     <string name="display_badges_horizontal">Vis varslingsmerker i den horisontale linjen</string>
     <string name="display_badges_vertical">Vis varslingsmerker i den vertikale linjen</string>
+    <string name="restart_launcher_message">Startprogrammet lukkes og startes på nytt. Vil du starte på nytt nå?</string>
+    <string name="restart_launcher_confirm">Start på nytt</string>
 </resources>

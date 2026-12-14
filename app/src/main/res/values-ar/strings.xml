@@ -687,4 +687,6 @@
     <string name="badges_offset">إزاحة</string>
     <string name="display_badges_horizontal">إظهار شارات الإشعارات في الشريط الأفقي</string>
     <string name="display_badges_vertical">إظهار شارات الإشعارات في الشريط العمودي</string>
+    <string name="restart_launcher_message">سيُغلق المشغّل ويبدأ من جديد. هل تريد إعادة التشغيل الآن؟</string>
+    <string name="restart_launcher_confirm">إعادة التشغيل</string>
 </resources>

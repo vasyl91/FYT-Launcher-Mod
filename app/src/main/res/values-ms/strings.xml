@@ -677,4 +677,6 @@
     <string name="badges_offset">Anjakan</string>
     <string name="display_badges_horizontal">Paparkan lencana pemberitahuan pada bar mendatar</string>
     <string name="display_badges_vertical">Paparkan lencana pemberitahuan pada bar menegak</string>
+    <string name="restart_launcher_message">Pelancar akan ditutup dan dimulakan semula. Mulakan semula sekarang?</string>
+    <string name="restart_launcher_confirm">Mulakan semula</string>
 </resources>

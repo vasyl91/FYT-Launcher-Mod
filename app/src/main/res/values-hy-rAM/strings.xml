@@ -679,4 +679,6 @@
     <string name="badges_offset">Շեղում</string>
     <string name="display_badges_horizontal">Ցուցադրել ծանուցումների նշանները հորիզոնական վահանակում</string>
     <string name="display_badges_vertical">Ցուցադրել ծանուցումների նշանները ուղղահայաց վահանակում</string>
+    <string name="restart_launcher_message">Գործարկիչը կփակվի և նորից կմեկնարկի։ Վերագործարկե՞լ հիմա։</string>
+    <string name="restart_launcher_confirm">Վերագործարկել</string>
 </resources>

@@ -677,4 +677,6 @@
     <string name="badges_offset">偏移</string>
     <string name="display_badges_horizontal">在水平列顯示通知徽章</string>
     <string name="display_badges_vertical">在垂直列顯示通知徽章</string>
+    <string name="restart_launcher_message">啟動器會關閉並重新啟動。要立即重新啟動嗎？</string>
+    <string name="restart_launcher_confirm">重新啟動</string>
 </resources>

@@ -679,4 +679,6 @@
     <string name="badges_offset">ማንሸራተት</string>
     <string name="display_badges_horizontal">በአግድም አሞሌ ውስጥ የማሳወቂያ ምልክቶችን አሳይ</string>
     <string name="display_badges_vertical">በቁመት አሞሌ ውስጥ የማሳወቂያ ምልክቶችን አሳይ</string>
+    <string name="restart_launcher_message">አስጀማሪው ይዘጋና እንደገና ይጀምራል። አሁን ዳግም ይጀምር?</string>
+    <string name="restart_launcher_confirm">ዳግም አስጀምር</string>
 </resources>

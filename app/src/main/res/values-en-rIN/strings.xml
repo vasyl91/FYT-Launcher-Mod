@@ -105,4 +105,6 @@
     <string name="badges_offset">Offset</string>
     <string name="display_badges_horizontal">Show notification badges in horizontal bar</string>
     <string name="display_badges_vertical">Show notification badges in vertical bar</string>
+    <string name="restart_launcher_message">The launcher will close and start again. Restart now?</string>
+    <string name="restart_launcher_confirm">Restart</string>
 </resources>

@@ -677,4 +677,6 @@
     <string name="badges_offset">Độ lệch</string>
     <string name="display_badges_horizontal">Hiển thị huy hiệu thông báo trên thanh ngang</string>
     <string name="display_badges_vertical">Hiển thị huy hiệu thông báo trên thanh dọc</string>
+    <string name="restart_launcher_message">Trình khởi chạy sẽ đóng và khởi động lại. Khởi động lại ngay?</string>
+    <string name="restart_launcher_confirm">Khởi động lại</string>
 </resources>

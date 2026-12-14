@@ -679,4 +679,6 @@
     <string name="badges_offset">Eltolás</string>
     <string name="display_badges_horizontal">Értesítési jelvények megjelenítése a vízszintes sávban</string>
     <string name="display_badges_vertical">Értesítési jelvények megjelenítése a függőleges sávban</string>
+    <string name="restart_launcher_message">Az indító bezáródik, majd újraindul. Újraindítja most?</string>
+    <string name="restart_launcher_confirm">Újraindítás</string>
 </resources>

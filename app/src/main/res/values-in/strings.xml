@@ -677,4 +677,6 @@
     <string name="badges_offset">Pergeseran</string>
     <string name="display_badges_horizontal">Tampilkan lencana notifikasi di bilah horizontal</string>
     <string name="display_badges_vertical">Tampilkan lencana notifikasi di bilah vertikal</string>
+    <string name="restart_launcher_message">Peluncur akan ditutup dan dimulai lagi. Mulai ulang sekarang?</string>
+    <string name="restart_launcher_confirm">Mulai ulang</string>
 </resources>

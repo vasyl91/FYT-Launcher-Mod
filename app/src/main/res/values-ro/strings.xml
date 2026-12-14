@@ -681,4 +681,6 @@
     <string name="badges_offset">Deplasare</string>
     <string name="display_badges_horizontal">Afișează insignele de notificare în bara orizontală</string>
     <string name="display_badges_vertical">Afișează insignele de notificare în bara verticală</string>
+    <string name="restart_launcher_message">Lansatorul se va închide și va porni din nou. Reporniți acum?</string>
+    <string name="restart_launcher_confirm">Repornește</string>
 </resources>

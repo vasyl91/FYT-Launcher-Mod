@@ -679,4 +679,6 @@
     <string name="badges_offset">Versatz</string>
     <string name="display_badges_horizontal">Benachrichtigungs-Badges in der horizontalen Leiste anzeigen</string>
     <string name="display_badges_vertical">Benachrichtigungs-Badges in der vertikalen Leiste anzeigen</string>
+    <string name="restart_launcher_message">Der Launcher wird geschlossen und neu gestartet. Jetzt neu starten?</string>
+    <string name="restart_launcher_confirm">Neu starten</string>
 </resources>

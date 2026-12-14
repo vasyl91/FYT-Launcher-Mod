@@ -683,4 +683,6 @@
     <string name="badges_offset">Зсув</string>
     <string name="display_badges_horizontal">Показувати значки сповіщень на горизонтальній панелі</string>
     <string name="display_badges_vertical">Показувати значки сповіщень на вертикальній панелі</string>
+    <string name="restart_launcher_message">Лаунчер закриється і запуститься знову. Перезапустити зараз?</string>
+    <string name="restart_launcher_confirm">Перезапустити</string>
 </resources>

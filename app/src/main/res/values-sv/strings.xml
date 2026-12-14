@@ -679,4 +679,6 @@
     <string name="badges_offset">Förskjutning</string>
     <string name="display_badges_horizontal">Visa aviseringsbrickor i det horisontella fältet</string>
     <string name="display_badges_vertical">Visa aviseringsbrickor i det vertikala fältet</string>
+    <string name="restart_launcher_message">Startprogrammet stängs och startas igen. Vill du starta om nu?</string>
+    <string name="restart_launcher_confirm">Starta om</string>
 </resources>
