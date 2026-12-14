@@ -36,6 +36,24 @@ class VerticalBarCornerTest {
     }
 
     @Test
+    void pastTheLastPageTheFirstPageComesInBesideTheSeam() {
+        // four pages of 1080 px: the last rests at 3240, the first page's copy past it is drawn a round (4320) on
+        int round = 4320;
+        assertEquals(0, VerticalBarCorner.shift(0, 0, 0), "away from the seam the same as before");
+        assertEquals(-300, VerticalBarCorner.shift(0, 300, 0));
+        // from the last page towards the first: the first page comes in from the right, as page 1 does after page 0
+        assertEquals(1080, VerticalBarCorner.shift(0, 3240, round), "the last page at rest, the first just right of it");
+        assertEquals(580, VerticalBarCorner.shift(0, 3740, round));
+        assertEquals(0, VerticalBarCorner.shift(0, 4320, round), "where the pages wrap: at rest, no jump");
+        // the bar on the right of the A55 (938..1080) is covered while the first page is on its way in
+        int shift = VerticalBarCorner.shift(0, 3740, round);
+        assertTrue(VerticalBarCorner.covered(shift, 1080 + shift, 938, 1080));
+        // the old shift put the first page three pages to the left: free until the wrap, then the corner at once
+        int old = VerticalBarCorner.shift(0, 3740);
+        assertFalse(VerticalBarCorner.covered(old, 1080 + old, 938, 1080));
+    }
+
+    @Test
     void aBarOnTheRightIsFreeAsSoonAsTheHorizontalBarHasMovedOffItsStrip() {
         // the A55 in portrait: the box 0..1080, the vertical bar 938..1080
         assertTrue(VerticalBarCorner.covered(0, 1080, 938, 1080));       // the first page at rest

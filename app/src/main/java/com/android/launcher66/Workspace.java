@@ -3791,7 +3791,8 @@ public class Workspace extends SmoothPagedView
             return;
         }
         Rect box = mBarBox.isEmpty() ? barBoxOnScreen() : mBarBox;
-        int shift = VerticalBarCorner.shift(getScrollForPage(page), getScrollX());
+        // Past the last page with "Infinite scroll" the first page comes in beside the seam: the corner follows it there
+        int shift = VerticalBarCorner.shift(getScrollForPage(page), getScrollX(), seamShiftForPage(page, getScrollX()));
         boolean covered = VerticalBarCorner.covered(box.left + shift, box.right + shift, edges[0], edges[1]);
         int inset = covered ? verticalCornerHeight(box) : 0;
         boolean top = CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false);

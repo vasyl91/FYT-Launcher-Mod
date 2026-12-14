@@ -13,6 +13,11 @@ package com.android.launcher66;
  * other page's frame only when the pages came to rest, and the bar jumped by the corner's height at the end of
  * the swipe (the owner, on the A55). Changing the height of the bar inside the window, not the window's, needs
  * no relayout of the window while the pages move.
+ *
+ * <p>With "Infinite scroll" the first page counts where it is drawn: past the last page, beside the seam, while the
+ * pages move from the last page to the first ({@link #shift(int, int, int)}). Until 2026-12-14 the corner followed the
+ * first page's own place only, a whole round of pages away then, and the vertical bar gave the corner back at once
+ * when the pages wrapped, with no animation (the owner).
  */
 final class VerticalBarCorner {
 
@@ -46,6 +51,17 @@ final class VerticalBarCorner {
      */
     static int shift(int firstPageScroll, int scroll) {
         return firstPageScroll - scroll;
+    }
+
+    /**
+     * The same, for the copy of the first page that is drawn: with "Infinite scroll", past the last page the first
+     * page is drawn a round of pages further on (PagedView's seam shift), and the corner follows that copy.
+     *
+     * @param seamShift how far the drawn copy lies from the first page's own place; 0 away from the seam and without
+     *                  an infinite scroll
+     */
+    static int shift(int firstPageScroll, int scroll, int seamShift) {
+        return firstPageScroll + seamShift - scroll;
     }
 
     /**

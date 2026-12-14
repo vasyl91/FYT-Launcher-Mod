@@ -3056,6 +3056,14 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         return 0;
     }
 
+    /**
+     * How far the copy of the page drawn around the circular seam lies from the page's own place: 0 without an
+     * infinite scroll and away from the seam. For what follows a page on the screen while the pages wrap.
+     */
+    protected int seamShiftForPage(int page, int scroll) {
+        return circularEnabled() ? circularPageShift(page, scroll) : 0;
+    }
+
     /** Screen X of the same copy of the page as the one drawn around the circular seam. */
     public int pageOffsetForPane(int page, int scroll, int pageWidth) {
         // A pane can be created before the first layout, using cached placeholder dimensions.
