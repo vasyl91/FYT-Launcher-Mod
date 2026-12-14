@@ -475,7 +475,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private Map<String, View> customViewMap = new HashMap<>();
     private boolean mAutoAdvanceRunning = false;
     private State mOnResumeState = State.NONE;
-    private SpannableStringBuilder mDefaultKeySsb = null;
+    /**
+     * The keys typed on the home screen. Made with the activity, not in onCreate(): a relaunch that keeps its window
+     * (recreate() on the A55, 2026-12-14) attaches the views inside setContentView(), and the Workspace's
+     * onWindowVisibilityChanged() clears this text there, before onCreate() reached the line that used to make it.
+     * No storage is read here, so it may be a field initializer (DirectBootPlan).
+     */
+    private final SpannableStringBuilder mDefaultKeySsb = new SpannableStringBuilder();
     boolean mWorkspaceLoading = true;
     private ArrayList<Runnable> mBindOnResumeCallbacks = new ArrayList<>();
     private ArrayList<Runnable> mOnResumeCallbacks = new ArrayList<>();
@@ -1915,8 +1921,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         markStartup("loader");
 
-        // For handling default keys
-        mDefaultKeySsb = new SpannableStringBuilder();
+        // For handling default keys (the builder is a field, see mDefaultKeySsb)
         Selection.setSelection(mDefaultKeySsb, 0);
         
         mHandler.post(this.runnable_register);
