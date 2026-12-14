@@ -4,7 +4,8 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night.
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night, and D-144 with the owner's requests after the test of
+`6dd6598`.
 
 ## How to read this file
 
@@ -177,6 +178,7 @@ entry that replaces it.
 | D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (changed the same night: the item menu's text no larger than a settings title; not tried on a device) | Owner |
 | D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
 | D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-144 | A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too | ACTIVE (not tried on a device) | Owner / Assistant |
 
 ---
 
@@ -1910,6 +1912,9 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   once it moves down past the slop before the long press timeout (`TopEdgeSwipe`). **Where:** `SystemBars`
   (`onStatusBarControl`, `checkTransient`), `SystemBarRules.ownBarForSwipe`, `TopEdgeSwipe`,
   `Launcher.dispatchTouchEvent`, `BarSwipeFrame`, `VerticalBarWindow`, `1c36394`, `85804c4`.
+- **Changed after the test of `6dd6598` (D-144):** the bar a swipe brings stays the user's time (3 to 15 s, 3 s unless
+  moved), and from Android 11 it is taken over as the window's own whatever "Transparent status bar" says; the second
+  swipe down, the surface under the bar and the settings are in D-144.
 
 ### D-141 On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings
 - **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu, grid,
@@ -1944,6 +1949,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     written for it), so that an update does not undo the user's choice (D-28).
 - **Where:** `DoubleTapChoices` (plain Java), `DoubleTapActions.lockAllowed`/`chosen`, `LayoutSettings.lockMethod`,
   `SettingsFragmentSecond.refreshDoubleTapChoices`, `8a4bc77`.
+- **Changed after the test of `6dd6598`** (the owner: "choosing Lock screen in Double-tap action takes me to Screen lock
+  method; remove that"): choosing "Lock screen" opens no other page; a double tap with no working method still says so
+  in a message (`SettingsFragmentSecond.bindDoubleTap`, `3ea4305`). With "Allow screen lock" off, the whole rows of the
+  two methods are greyed, not only their summaries (`LayoutSettings` takes `DimmingPreferenceAdapter`, `3f26aea`).
 
 ### D-143 "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only
 - **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14, late night (a switch in "Screen lock
@@ -1983,3 +1992,40 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Where:** `DoubleTapWakePlan` (plain Java), `DoubleTapWake`, `settings/DoubleTapWakePreference`,
   `LayoutSettings` (`lockMethod`, `wakeGrant`), `SecureSettingsPolicy` and the host calls `setDoubleTapWake`,
   `grantSecureSettings` (no protocol version raised), `app/src/standard/AndroidManifest.xml`, `25c2f2f`, `6dd6598`.
+
+### D-144 A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too
+- **Status:** ACTIVE (not tried on a device, KI-71). **By:** the owner, 2026-12-14, after the test of `6dd6598` ("a single
+  swipe down very often brings not only the status bar but the notifications too: the second swipe down should clearly
+  show the notifications"; "hide the shown status bar after a time the user sets: a slider in System bars like the one
+  under Auto-hide horizontal bar"; "under the shown status bar an invisible surface two status bars high that reacts
+  only to a swipe up and lets the other gestures and taps through, as the one of the Auto-hide handle; a swipe up on
+  the status bar and on that surface hides the status bar"; "the surface should also take a swipe down and open the
+  notifications, still the second swipe down"; "Show notification bar off should work in the settings too, above all
+  in the screen creator, where the bar takes the room"; "the System bars screen should look like the other settings
+  screens"). The owner's answers: the settings as on the home screen; the slider 3 to 15 s, 3 s by default; two
+  categories, "Status bar" and "Navigation bar".
+- **Decision** (only with "Show notification bar" off; with the bar shown, the default, nothing changes on any device):
+  - The first swipe down shows the bar only: from the top edge the system shows it, elsewhere on the home screen
+    "Swipe down for notifications" does (`SystemBarRules.downSwipe`). The notifications come with the second swipe down,
+    while the bar is shown. [A] the cause of the bar and the notifications in one swipe: a swipe that began just under
+    the system's edge went to the home screen's gesture, which opened the notifications (and with them the bar).
+  - A bar shown for a while ("peek") is the window's own: from Android 11 the system's transient bar is taken over
+    whatever "Transparent status bar" says (D-140 changed), so that it stays the user's time, not the system's.
+  - It goes after the seconds of the slider under "Show notification bar" (`Keys.STATUS_BAR_HIDE_TIMEOUT`,
+    `status_bar_hide_timeout`, 3 to 15, 3 by default; a creator key, so "Stock layout" has 3 s), counted from when it
+    came and from when the window got the focus back.
+  - Under it, from the top of the screen to three bars' height (the bar and two bars under it), lies a surface: a swipe
+    up hides the bar at once, a swipe down opens the notifications, whatever "Swipe down for notifications" says; a tap,
+    a long press and a sideways swipe go on to what is under it at once (nothing is held back; the views get
+    ACTION_CANCEL only once the swipe is recognised, as with `TopEdgeSwipe`).
+  - A swipe up over the bar itself hides it only where the launcher may monitor input (system privileges, Android 10 and
+    later: the FYT units, KI-71); a swipe down over the bar stays the system's (the notifications).
+  - The settings do the same with their own window (read through `CreatorPrefs`, applied at once when "System bars"
+    changes); their pages keep no room for the hidden bar, so the screen creator has the whole height.
+  - "System bars" has two categories: "Status bar" ("Show notification bar", the slider while it is off, "Transparent
+    status bar") and "Navigation bar" ("Transparent navigation bar").
+- **Where:** `StatusBarPeek` (the rules in its Javadoc), `SystemBars`, `SystemBarRules` (`hideDelayMs`, `downSwipe`,
+  `ownBarForSwipe`), `TopEdgeSwipe` (the surface, `firedAction`), `StatusBarMonitorTracker`, `EdgeSwipeMonitor` (a
+  `Judge`), `HomeGestures`, `Launcher` (`topSurfaceBottom`, `onSurfaceSwipe`), `BarSwipeFrame`, `VerticalBarWindow`,
+  `settings/SettingsStatusBar`, `SettingsActivity` (`dispatchTouchEvent`, `statusBarRoom`), `LayoutSettings.systemBars`,
+  `AutoHideSeekBarPreference`, `ec69815`, `2bd0c13`, `bb2f960`, `7bc4305`.

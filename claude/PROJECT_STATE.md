@@ -1,6 +1,12 @@
 # Project state
 
-**Snapshot: 2026-12-14, late night, `testBranch` after `6dd6598`, 4 code commits `9b451d7` … `6dd6598`: on FYT units
+**Snapshot: 2026-12-14, late night, `testBranch` after `7bc4305`, 6 code commits `3f26aea` … `7bc4305` (CI runs 691 and
+692), after the owner's test of `6dd6598`: with "Show notification bar" off the first swipe down shows the bar only and
+the second the notifications; the bar goes after the user's 3 to 15 s; a surface under it hides it with a swipe up and
+opens the notifications with a swipe down (on FYT units also a swipe up over the bar itself); the settings hide the bar
+too and take the whole height; "System bars" in two categories; the layout pages' rows greyed whole; "Lock screen"
+chosen without a jump (D-144, D-142 changed). None of it was tried on a device (KI-71). Before it, the same night,
+`testBranch` after `6dd6598`, 4 code commits `9b451d7` … `6dd6598`: on FYT units
 the item menu's text no larger than a settings title (D-141 changed); "Lock screen" as the double tap's action only
 after "Allow screen lock" and its warning (D-142); "Double tap to wake", AOSP's `double_tap_to_wake` written through the
 launcher's own permission, root or Shizuku, on by default on FYT units only (D-143, the owner's exception to D-29). None
@@ -266,6 +272,16 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - `android_jar/android-36.jar` must stay where it is; `archive/` is read-only reference material [V].
 
 ## Active tasks
+
+**The owner's requests after the test of `6dd6598`, `3f26aea` … `7bc4305`, waiting for the owner's test (KI-71 has the
+details and the log lines):**
+- [ ] "Allow screen lock" off: the whole rows "Accessibility" and "Device administrator" grey
+- [ ] "Lock screen" chosen under "Double-tap action": the list stays
+- [ ] "System bars": two categories; the slider only with "Show notification bar" off; "Timeout: Ns" in the summary
+- [ ] "Show notification bar" off, the home screen: the first swipe down the bar only, the second the notifications;
+  the bar goes after the slider's seconds; a swipe up under it hides it, a swipe down there opens the notifications;
+  taps, long presses and the pages' swipe under it still work; on the 7862 a swipe up over the bar itself hides it
+- [ ] the same in the settings, without the bar; the screen creator with the whole height; no jump when the bar comes
 
 **The owner's further requests of 2026-12-14, `d3f1304` … `071ae68`, waiting for the owner's test (KI-70 has the details):**
 - [ ] "Stock layout": the editor's names and pictures not shown, no "Edit shortcut" in the item menu

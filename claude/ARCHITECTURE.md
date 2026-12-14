@@ -312,6 +312,20 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   focus, then `show(statusBars())`, hidden 3 s later). `L/TopEdgeSwipe` (plain Java) cancels for the window's views a
   swipe down from the top edge while the bar is hidden: one in `Launcher.dispatchTouchEvent`, `BarSwipeFrame` and the
   vertical bar's `CornerPassLayout`; the edge is `Launcher.topEdgeSwipeZone()`.
+- **A hidden status bar shown for a while (2026-12-14, D-144):** `L/StatusBarPeek` (public; the rules in its Javadoc)
+  hides and shows the status bar of one window, the home screen's (made by `SystemBars`, which keeps the colours, the
+  navigation bar and the cutout) or the settings'. `peek`/`hidePeek`/`peeking`; the time is
+  `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s); from Android 11 the transient bar is always
+  taken over. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):
+  the bar first, the shade with the next swipe. The surface under the shown bar (`TopEdgeSwipe.surface`: three bars'
+  height from the top) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
+  windows, acted on by `Launcher.onSurfaceSwipe`/`surfaceSwipeNow`; `HomeGestures.armedAt` leaves a touch that begins
+  there alone. With system privileges on Android 10+ an input monitor watches the bar and the surface instead while
+  the bar is shown and the window has the focus (`EdgeSwipeMonitor.start(name, Judge)`, `L/StatusBarMonitorTracker`,
+  plain Java), and the windows' zone is 0 then (`watchedSurfaceBottom`). The settings: `S/SettingsStatusBar` (read
+  through `CreatorPrefs`, follows its keys) strips the status bar's inset from the window's content root while the user
+  hides it; `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
+  `SettingsActivity.statusBarRoom()`. "System bars" in two categories (`LayoutSettings.systemBars`).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
