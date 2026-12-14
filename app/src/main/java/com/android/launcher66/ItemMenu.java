@@ -505,6 +505,10 @@ final class ItemMenu {
             PopupAction.configure(actions, HomePrefs.of(mLauncher), mFromDrawer);
             if (!mFromDrawer && mItem instanceof ShortcutInfo && mItem.id >= 0 && ((ShortcutInfo)mItem).intent != null
                     && ((ShortcutInfo)mItem).intent.getComponent() != null) actions.add(ItemMenuRows.Action.EDIT);
+            // The drawer's apps too: their name and picture in the drawer (ShortcutEditor, the owner, 2026-12-14)
+            if (mFromDrawer && mItem instanceof AppInfo && ((AppInfo) mItem).componentName != null) {
+                actions.add(ItemMenuRows.Action.EDIT);
+            }
         }
         return actions;
     }
@@ -820,6 +824,7 @@ final class ItemMenu {
                 break;
             case EDIT:
                 if (item instanceof ShortcutInfo) ShortcutEditor.open(mLauncher,(ShortcutInfo)item);
+                else if (item instanceof AppInfo) ShortcutEditor.open(mLauncher,(AppInfo)item);
                 break;
             case HIDE:
                 SharedPreferences prefs = HomePrefs.of(mLauncher);

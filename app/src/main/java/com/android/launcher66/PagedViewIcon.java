@@ -51,13 +51,22 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             PagedViewIcon.PressedCallback cb) {
         mIcon = info.iconBitmap;
         mPressedCallback = cb;
-        setCompoundDrawables(null, IconThemes.resolve(getContext(),info.componentName,Utilities.createIconDrawable(mIcon)),
+        // The name and picture saved in "Edit shortcut" for the drawer, else the app's own (with the icon theme)
+        setCompoundDrawables(null, ShortcutEditor.drawable(getContext(),info,Utilities.createIconDrawable(mIcon)),
                 null, null);
-        setText(info.title);
+        setText(ShortcutEditor.label(getContext(),info));
         setTag(info);
         // White, or the colour of "App drawer: Set icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.drawer(HomePrefs.of(getContext()),
                 0xffffffff));
+    }
+
+    /** The name and picture saved in "Edit shortcut", on this view only (ShortcutRestyle). */
+    void applyAppStyle(android.graphics.drawable.Drawable picture, CharSequence label) {
+        android.graphics.drawable.Drawable shown = getCompoundDrawables()[1];
+        if (shown != null && !shown.getBounds().isEmpty()) picture.setBounds(shown.getBounds());
+        setCompoundDrawables(null, picture, null, null);
+        setText(label);
     }
 
     @Override protected void onMeasure(int ws,int hs) {

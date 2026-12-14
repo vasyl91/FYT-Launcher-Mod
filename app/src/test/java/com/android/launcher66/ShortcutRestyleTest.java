@@ -3,7 +3,10 @@ package com.android.launcher66;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.Bitmap;
+import androidx.preference.PreferenceManager;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -57,5 +60,48 @@ public class ShortcutRestyleTest {
         assertEquals("Navigation", maps.getText().toString());
         assertSame(picture, maps.getCompoundDrawables()[1]);
         assertEquals(new Rect(0, 0, 72, 72), picture.getBounds());
+    }
+
+    private static PagedViewIcon drawerIcon(Context c, String cls, String title) {
+        AppInfo info = new AppInfo();
+        info.componentName = new ComponentName("com.example", cls);
+        info.title = title;
+        info.iconBitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+        PagedViewIcon view = new PagedViewIcon(c);
+        view.setTag(info);
+        return view;
+    }
+
+    @Test public void theDrawersViewsOfTheAppAreFoundAtAnyDepth() {
+        Context c = RuntimeEnvironment.getApplication();
+        FrameLayout drawer = new FrameLayout(c);
+        FrameLayout page = new FrameLayout(c);
+        drawer.addView(page);
+        PagedViewIcon maps = drawerIcon(c, "com.example.Maps", "Maps");
+        page.addView(drawerIcon(c, "com.example.Music", "Music"));
+        page.addView(maps);
+        List<PagedViewIcon> found = new ArrayList<>();
+        ShortcutRestyle.findApp(drawer, new ComponentName("com.example", "com.example.Maps"), found);
+        assertEquals(1, found.size());
+        assertSame(maps, found.get(0));
+    }
+
+    @Test public void theDrawersNameIsSavedUnderTheAppsComponent() {
+        Context c = RuntimeEnvironment.getApplication();
+        AppInfo info = (AppInfo) drawerIcon(c, "com.example.Maps", "Maps").getTag();
+        assertEquals("Maps", ShortcutEditor.label(c, info).toString());
+        PreferenceManager.getDefaultSharedPreferences(c).edit()
+                .putString("drawer_style_com.example/.Maps_label", "Navigation").commit();
+        assertEquals("drawer_style_com.example/.Maps_", ShortcutEditor.key(info.componentName));
+        assertEquals("Navigation", ShortcutEditor.label(c, info).toString());
+    }
+
+    @Test public void theOriginalIconInTheDrawerIsThePictureItHas() {
+        Context c = RuntimeEnvironment.getApplication();
+        AppInfo info = (AppInfo) drawerIcon(c, "com.example.Maps", "Maps").getTag();
+        PreferenceManager.getDefaultSharedPreferences(c).edit()
+                .putString(ShortcutEditor.key(info.componentName) + "mode", "original").commit();
+        Drawable own = Utilities.createIconDrawable(info.iconBitmap);
+        assertSame(own, ShortcutEditor.drawable(c, info, own));
     }
 }

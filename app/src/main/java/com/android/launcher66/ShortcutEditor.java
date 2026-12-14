@@ -21,7 +21,12 @@ import java.util.concurrent.*;
 import org.xmlpull.v1.XmlPullParser;
 
 /**
- * An edit session belongs to one workspace item. Only Done publishes its revision.
+ * An edit session belongs to one workspace item, or to one app of the drawer. Only Done publishes its revision.
+ *
+ * <p>A shortcut's style is stored under its id ({@code shortcut_style_<id>_}); an app of the drawer has no id, so its
+ * style is stored under its component ({@code drawer_style_<package>/<class>_}, the owner, 2026-12-14: "Edit
+ * shortcut" in the drawer's menu too). The drawer's style is the drawer's only: the app's shortcuts on the home
+ * screen keep their own.
  *
  * <p>The rule (StrictMode, which stays silent in release builds too): nothing here touches a file or loads an icon
  * through the PackageManager on the main thread. The pictures are written, read and deleted on {@link #io}, the
@@ -55,7 +60,33 @@ public final class ShortcutEditor extends AppCompatActivity {
         c.startActivity(new Intent(c,ShortcutEditor.class).putExtra("id",info.id)
                 .putExtra("component",target).putExtra("title",info.title));
     }
+    /** "Edit shortcut" for an app of the drawer. */
+    static void open(Launcher c,AppInfo info) {
+        if(info.componentName==null){PopupOperations.unavailable(c);return;}
+        c.startActivity(new Intent(c,ShortcutEditor.class).putExtra("app",true)
+                .putExtra("component",info.componentName).putExtra("title",info.title));
+    }
     private static String key(long id){return "shortcut_style_"+id+"_";}
+    static String key(ComponentName app){return "drawer_style_"+app.flattenToShortString()+"_";}
+    /** The drawer's name of the app: the one saved in "Edit shortcut", else its own. */
+    static CharSequence label(Context c,AppInfo info) {
+        CharSequence own=info.title==null?"":info.title;
+        if(info.componentName==null) return own;
+        return HomePrefs.of(c).getString(key(info.componentName)+"label",own.toString());
+    }
+    /**
+     * The drawer's picture of the app. "Original icon" is the picture the drawer has (the icon cache's, without the
+     * icon theme), so the drawer asks the PackageManager for nothing on the main thread.
+     */
+    static Drawable drawable(Context c,AppInfo info,Drawable fallback) {
+        String mode=info.componentName==null?"":HomePrefs.of(c).getString(key(info.componentName)+"mode","");
+        Drawable result=null;
+        if("original".equals(mode)) result=fallback;
+        else if(mode.startsWith("icon-")) result=image(c,mode);
+        if(result==null) return IconThemes.resolve(c,info.componentName,fallback);
+        if(result!=fallback) result.setBounds(fallback.getBounds());
+        return result;
+    }
     static CharSequence label(Context c,ShortcutInfo info) {
         return HomePrefs.of(c).getString(key(info.id)+"label",info.title==null?"":info.title.toString());
     }
@@ -95,7 +126,8 @@ public final class ShortcutEditor extends AppCompatActivity {
     static void preload(Context c) {
         for (Map.Entry<String,?> entry : HomePrefs.of(c).getAll().entrySet()) {
             Object name = entry.getValue();
-            if (entry.getKey().startsWith("shortcut_style_") && entry.getKey().endsWith("_mode")
+            if ((entry.getKey().startsWith("shortcut_style_") || entry.getKey().startsWith("drawer_style_"))
+                    && entry.getKey().endsWith("_mode")
                     && name instanceof String && ((String) name).startsWith("icon-") && images.get((String) name) == null) {
                 decode(c, (String) name);
             }
@@ -112,8 +144,9 @@ public final class ShortcutEditor extends AppCompatActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        component=getIntent().getParcelableExtra("component");item=key(getIntent().getLongExtra("id",-1));
+        component=getIntent().getParcelableExtra("component");
         if(component==null){finish();return;}
+        item=getIntent().getBooleanExtra("app",false)?key(component):key(getIntent().getLongExtra("id",-1));
         // The application's context: this activity's own one is new (attachBaseContext), and its first preference
         // read checks the data folder on disk (StrictMode, A55 log of 2026-12-14)
         SharedPreferences p=HomePrefs.of(getApplicationContext());
@@ -190,7 +223,8 @@ public final class ShortcutEditor extends AppCompatActivity {
         // Only this shortcut's views show the new name and picture (ShortcutRestyle). Reloading the model made every
         // icon of the home screen again, and the owner saw them all blink (2026-12-14); recreate() before it made a
         // whole new activity, which on the A55 went through a kept window and crashed.
-        ShortcutRestyle.apply(Launcher.getLauncher(),getIntent().getLongExtra("id",-1));
+        if(getIntent().getBooleanExtra("app",false)) ShortcutRestyle.applyToDrawer(Launcher.getLauncher(),component);
+        else ShortcutRestyle.apply(Launcher.getLauncher(),getIntent().getLongExtra("id",-1));
         finish();
     }
     @Override protected void onDestroy(){if(isFinishing()) discardDraft();super.onDestroy();}

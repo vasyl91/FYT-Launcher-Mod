@@ -10,7 +10,8 @@ import java.util.List;
 
 /**
  * Shows the name and picture saved in "Edit shortcut" on the views of that one shortcut: on the home screen's pages,
- * in the dock and in folders. Nothing else is bound again.
+ * in the dock and in folders; or, for an app of the drawer, on the drawer's views of that app. Nothing else is bound
+ * again.
  *
  * <p>Until 2026-12-14 a saved shortcut reloaded the whole model, and every icon of the home screen was made again:
  * the owner saw all of them blink for a changed name or picture. Now only the edited shortcut's views change.
@@ -69,6 +70,45 @@ final class ShortcutRestyle {
                 }
             });
         });
+    }
+
+    /** The drawer's views of {@code app}, as {@link #apply} does for a shortcut. Main thread. */
+    static void applyToDrawer(Launcher launcher, android.content.ComponentName app) {
+        View drawer = launcher == null ? null : launcher.mAppsCustomizeTabHost;
+        if (!(drawer instanceof ViewGroup) || app == null) return;
+        List<PagedViewIcon> views = new ArrayList<>();
+        findApp((ViewGroup) drawer, app, views);
+        if (views.isEmpty()) return;
+        Context context = launcher.getApplicationContext();
+        List<AppInfo> infos = new ArrayList<>();
+        for (PagedViewIcon view : views) infos.add((AppInfo) view.getTag());
+        ShortcutEditor.later(() -> {
+            List<Drawable> pictures = new ArrayList<>();
+            for (AppInfo info : infos) {
+                pictures.add(ShortcutEditor.drawable(context, info, Utilities.createIconDrawable(info.iconBitmap)));
+            }
+            launcher.runOnUiThread(() -> {
+                if (launcher.isDestroyed()) return;
+                for (int i = 0; i < views.size(); i++) {
+                    PagedViewIcon view = views.get(i);
+                    if (view.getTag() != infos.get(i)) continue;
+                    view.applyAppStyle(pictures.get(i), ShortcutEditor.label(context, infos.get(i)));
+                }
+            });
+        });
+    }
+
+    /** The drawer's views of {@code app} under {@code group}, at any depth (pages, their grids, the search results). */
+    static void findApp(ViewGroup group, android.content.ComponentName app, List<PagedViewIcon> out) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof PagedViewIcon && child.getTag() instanceof AppInfo
+                    && app.equals(((AppInfo) child.getTag()).componentName)) {
+                out.add((PagedViewIcon) child);
+            } else if (child instanceof ViewGroup) {
+                findApp((ViewGroup) child, app, out);
+            }
+        }
     }
 
     /** The views of shortcut {@code id} in one page or the dock, and in the folders there. */
