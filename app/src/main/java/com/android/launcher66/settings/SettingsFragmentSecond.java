@@ -1309,8 +1309,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     /**
-     * "Double-tap action". "Screen lock method" is always open: "Allow screen lock" and "Double tap to wake" are there
-     * (DoubleTapChoices).
+     * "Double-tap action". Choosing "Lock screen" keeps this screen: the way to lock is chosen in "Screen lock method",
+     * where "Allow screen lock" made the choice possible in the first place (DoubleTapChoices), and it opened again at
+     * every choice (the owner, 2026-12-14). With the accessibility service as the way, its step is armed; a lock that
+     * has no working way says so when the double tap comes (DoubleTapActions.lock).
      */
     private void bindDoubleTap() {
         ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
@@ -1320,8 +1322,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         refreshDoubleTapChoices();
         row.setOnPreferenceChangeListener((preference, value) -> {
             if (DoubleTapActions.LOCK.equals(value)) {
-                if ("accessibility".equals(DoubleTapActions.lockMethod(sharedPrefs)) && DoubleTapActions.lockAvailable()) DoubleTapActions.lockChosen();
-                else LayoutSettings.open(this, "screen_lock_method");
+                if ("accessibility".equals(DoubleTapActions.lockMethod(sharedPrefs)) && DoubleTapActions.lockAvailable()) {
+                    DoubleTapActions.lockChosen();
+                }
             } else if (DoubleTapActions.SCREEN_OFF.equals(value)) {
                 Toast.makeText(requireContext().getApplicationContext(), R.string.double_tap_screen_off_hint,
                         Toast.LENGTH_LONG).show();
