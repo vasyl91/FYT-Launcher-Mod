@@ -732,7 +732,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     summary, so a divider below never sits under its title; "Bars" has three sections with a divider between.
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads
   `system_release_<v>.apk` or `standard_release_<v>.apk`, and installs it with Ackpine. `S/ReleasesPage`
-  copies the link when there is no browser.
+  copies the link when there is no browser. The download's thread also checks the file (`S/UpdateApkCheck`: not
+  empty, a ZIP) and makes its `FileProvider` address; the main thread only starts the install, and the file is
+  deleted on a thread of its own (StrictMode, 2026-12-14).
 - **Skins:** `com/fyt/skin/` (`SkinManager`, `SkinFactory`), FYT only.
 - **Performance:** `L/perf/BaselineProfileCompiler.kt` compiles the launcher with its profile:
   - 90 s after a new APK's first start;

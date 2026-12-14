@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.atomic.AtomicReference;
@@ -236,6 +235,10 @@ public class VersionChecker {
         downloadTask = new AsyncTask<Void, Integer, File>() {
             private Exception exception;
             private String downloadUrl;
+            /** Why the downloaded file cannot be installed, found on the background thread. */
+            private String invalid;
+            /** The file's address for the installer, made on the background thread. */
+            private Uri apkUri;
 
             @Override
             protected void onPreExecute() {
@@ -307,6 +310,22 @@ public class VersionChecker {
                         throw new IOException("Incomplete download: " + total + " of " + lenghtOfFile + " bytes");
                     }
 
+                    // The file is checked and its address made here, not in onPostExecute(): both
+                    // read the disk (StrictMode on the main thread). A file that fails is deleted
+                    // in finally, as complete stays false.
+                    String problem = UpdateApkCheck.problem(outputFile);
+                    if (problem != null) {
+                        invalid = problem;
+                        return null;
+                    }
+                    try {
+                        apkUri = FileProvider.getUriForFile(appContext,
+                                appContext.getPackageName() + ".fileprovider", outputFile);
+                    } catch (IllegalArgumentException e) {
+                        invalid = "Installation failed: " + e.getMessage();
+                        return null;
+                    }
+
                     complete = true;
                     return outputFile;
                 } catch (IOException e) {
@@ -344,11 +363,15 @@ public class VersionChecker {
                     cb.onDownloadError("Download failed: " + exception.getMessage());
                     return;
                 }
-                if (apkFile == null) {
+                if (invalid != null) {
+                    cb.onDownloadError(invalid);
+                    return;
+                }
+                if (apkFile == null || apkUri == null) {
                     return;
                 }
 
-                installApk(appContext, apkFile);
+                installApk(appContext, apkFile, apkUri);
             }
 
             @Override
@@ -365,34 +388,14 @@ public class VersionChecker {
         return installSubscriptions != null;
     }
 
-    private void installApk(Context context, File apkFile) {
+    /**
+     * Starts the installation of a file the download checked (UpdateApkCheck). Runs on the main
+     * thread, as do the installer's listeners: the file is deleted through deleteLater().
+     */
+    private void installApk(Context context, File apkFile, Uri apkUri) {
         DownloadCallback cb = downloadCallbackRef.get();
 
-        if (!apkFile.exists()) {
-            if (cb != null) cb.onDownloadError("File does not exist!");
-            return;
-        }
-        if (apkFile.length() <= 0) {
-            if (cb != null) cb.onDownloadError("File is empty or too small!");
-            deleteQuietly(apkFile);
-            return;
-        }
-
-        try (RandomAccessFile raf = new RandomAccessFile(apkFile, "r")) {
-            if (raf.readInt() != 0x504B0304) { // ZIP magic number
-                if (cb != null) cb.onDownloadError("Invalid APK file (corrupted download)");
-                deleteQuietly(apkFile);
-                return;
-            }
-        } catch (IOException e) {
-            if (cb != null) cb.onDownloadError("APK validation failed: " + e.getMessage());
-            deleteQuietly(apkFile);
-            return;
-        }
-
         try {
-            Uri apkUri = FileProvider.getUriForFile(context,
-                    context.getPackageName() + ".fileprovider", apkFile);
             var packageInstaller = PackageInstaller.getInstance(context);
             var parameters = new InstallParameters.Builder(apkUri)
                     .setRequireUserAction(false)
@@ -403,7 +406,7 @@ public class VersionChecker {
             if (cb != null) cb.onInstallStarted();
             Session.TerminalStateListener.bind(session, installSubscriptions)
                     .addOnCancelListener(sessionId -> {
-                        deleteQuietly(apkFile);
+                        deleteLater(apkFile);
                         finishInstall();
                     })
                     .addOnSuccessListener(sessionId -> {
@@ -411,12 +414,12 @@ public class VersionChecker {
                         // Usually not reached: replacing the launcher package kills this process
                         // right after the commit. deleteInstalledUpdates() on the next start
                         // covers that case; this only helps when the process survives.
-                        deleteQuietly(apkFile);
+                        deleteLater(apkFile);
                         finishInstall();
                     })
                     .addOnFailureListener((sessionId, failure) -> {
                         // The file is not reused (every update is downloaded again).
-                        deleteQuietly(apkFile);
+                        deleteLater(apkFile);
                         cancelInstall();
                         DownloadCallback current = downloadCallbackRef.get();
                         if (current == null) {
@@ -431,7 +434,7 @@ public class VersionChecker {
         } catch (Exception e) {
             cancelInstall();
             if (cb != null) cb.onDownloadError("Installation failed: " + e.getMessage());
-            deleteQuietly(apkFile); // Clean up invalid file
+            deleteLater(apkFile); // Clean up invalid file
         }
     }
 
@@ -536,6 +539,14 @@ public class VersionChecker {
             }
         }
         return 0;
+    }
+
+    /**
+     * Deletes the file on a thread of its own, for the callers on the main thread: a delete
+     * there is a disk write (StrictMode, which stays silent in release builds too).
+     */
+    private static void deleteLater(File file) {
+        new Thread(() -> deleteQuietly(file), "UpdateFileDelete").start();
     }
 
     private static void deleteQuietly(File file) {
