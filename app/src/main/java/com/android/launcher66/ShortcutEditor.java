@@ -138,6 +138,8 @@ public final class ShortcutEditor extends AppCompatActivity {
         Page page=(Page)getSupportFragmentManager().findFragmentById(android.R.id.content);
         if(page!=null) page.updateDraft();
     }
+    /** Runs work for the home screen on {@link #io}, after the pictures written before it (ShortcutRestyle). */
+    static void later(Runnable work){io.execute(work);}
     /** Deletes a picture's file on {@link #io}: getFilesDir() alone checks the disk. */
     private static void deleteLater(Context c,String name){
         Context app=c.getApplicationContext();
@@ -185,12 +187,10 @@ public final class ShortcutEditor extends AppCompatActivity {
         p.edit().putString(item+"mode",mode).putString(item+"label",draftLabel).apply();
         draftPath=null;
         if(old.startsWith("icon-")&&!old.equals(mode)){images.remove(old);deleteLater(this,old);}
-        new Helpers().setBarSettingsChanged(true);
-        // The home screen binds its items again and shows the new name and picture (BubbleTextView, Folder). It was
-        // recreate(): a whole new activity for one icon, which on the A55 went through a kept window and crashed
-        // (2026-12-14); the icon settings reload the model the same way (LayoutSettings.onPause()).
-        Launcher launcher=Launcher.getLauncher();
-        if(launcher!=null && launcher.getModel()!=null) launcher.getModel().forceReload("shortcut style saved");
+        // Only this shortcut's views show the new name and picture (ShortcutRestyle). Reloading the model made every
+        // icon of the home screen again, and the owner saw them all blink (2026-12-14); recreate() before it made a
+        // whole new activity, which on the A55 went through a kept window and crashed.
+        ShortcutRestyle.apply(Launcher.getLauncher(),getIntent().getLongExtra("id",-1));
         finish();
     }
     @Override protected void onDestroy(){if(isFinishing()) discardDraft();super.onDestroy();}

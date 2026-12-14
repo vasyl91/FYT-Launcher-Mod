@@ -166,6 +166,21 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         setTag(info);
     }
 
+    /**
+     * The name and picture saved in "Edit shortcut", on this view only (ShortcutRestyle): the picture keeps the size
+     * the page gave the icon, or the size it was made in.
+     */
+    void applyShortcutStyle(android.graphics.drawable.Drawable picture, CharSequence label) {
+        if (mFitIconPx > 0) {
+            picture.setBounds(0, 0, mFitIconPx, mFitIconPx);
+        } else {
+            android.graphics.drawable.Drawable shown = getCompoundDrawables()[1];
+            if (shown != null && !shown.getBounds().isEmpty()) picture.setBounds(shown.getBounds());
+        }
+        setCompoundDrawables(null, picture, null, null);
+        setText(label);
+    }
+
     private String getStr(int resid, String title) {
         String appName = "";
         try {
