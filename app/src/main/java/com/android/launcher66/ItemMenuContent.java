@@ -72,7 +72,8 @@ final class ItemMenuContent {
      * The label of a grid icon in pixels, never below 12 dp (a broken setting must not hide the menu's texts). Away from
      * FYT units the setting is taken in the reference phone's pixels, as the same share of this screen's shorter side
      * as the row's padding ({@link #dp}); a FYT unit keeps its own density, so there it is the label as the grid draws
-     * it ({@link ItemMenuSize#labelPx}).
+     * it ({@link ItemMenuSize#labelPx}), at most what keeps the texts no larger than the settings' own
+     * ({@link ItemMenuSize#fytLabelCap}).
      */
     static float labelPx(Context context) {
         float configured = 34f;
@@ -80,7 +81,8 @@ final class ItemMenuContent {
             configured = Float.parseFloat(HomePrefs.of(context).getString("workspace_textSize", "34"));
         } catch (NumberFormatException ignored) {}
         if (!ScreenScale.applies()) {
-            return ItemMenuSize.labelPx(configured, 1f, context.getResources().getDisplayMetrics().density);
+            float density = context.getResources().getDisplayMetrics().density;
+            return Math.min(ItemMenuSize.labelPx(configured, 1f, density), ItemMenuSize.fytLabelCap(density));
         }
         android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
         float share = Math.min(screen.x, screen.y) / (float) ScreenScale.REFERENCE_SHORT_SIDE_PX;

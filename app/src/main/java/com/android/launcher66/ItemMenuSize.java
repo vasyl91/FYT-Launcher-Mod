@@ -75,6 +75,19 @@ final class ItemMenuSize {
         return Math.max(MIN_LABEL_DP * pxPerDp, configuredPx * share);
     }
 
+    /** The size of a row's title in the settings ({@code textAppearanceListItem}), in sp. */
+    static final float SETTINGS_TITLE_SP = 16f;
+
+    /**
+     * The largest label the texts may be shares of on a FYT unit: there the actions are never larger than a row's title
+     * in the settings ({@link #SETTINGS_TITLE_SP}, so the notifications at most about 14 sp, a row's summary). At 130 %
+     * of the grid's label they were half again as large on the 7862 (the owner, 2026-12-14). Away from FYT units the
+     * label is not held (the A55 looks right as it is).
+     */
+    static float fytLabelCap(float pxPerDp) {
+        return SETTINGS_TITLE_SP * pxPerDp / ACTION_TEXT;
+    }
+
     /** A text's size in pixels: a share of the icon label's size times the font scale (1 when unknown). */
     static float textPx(float labelPx, float share, float fontScale) {
         return labelPx * share * (fontScale > 0f ? fontScale : 1f);

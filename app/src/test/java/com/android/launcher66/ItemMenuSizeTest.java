@@ -38,6 +38,17 @@ class ItemMenuSizeTest {
     }
 
     @Test
+    void onAFytUnitTheActionsAreNoLargerThanASettingsTitle() {
+        // The 7862 (1.5 px per dp): a settings title is 24 px, the label 28 px would give actions of 36.4 px
+        float cap = ItemMenuSize.fytLabelCap(1.5f);
+        assertEquals(24f, ItemMenuSize.textPx(Math.min(28f, cap), ItemMenuSize.ACTION_TEXT, 1f), 0.001f);
+        // The notifications stay a little smaller, about a summary's 14 sp
+        assertEquals(21.23f, ItemMenuSize.textPx(Math.min(28f, cap), ItemMenuSize.NOTIFICATION_TEXT, 1f), 0.01f);
+        // A smaller label stays as it is
+        assertEquals(15.6f * 1.5f, ItemMenuSize.textPx(Math.min(18f, cap), ItemMenuSize.ACTION_TEXT, 1f), 0.001f);
+    }
+
+    @Test
     void elsewhereTheLabelIsTheSameShareOfTheShorterSideAsOnTheReferencePhone() {
         // The reference phone (1080 px, 450 dpi): the setting as it is, at least 12 of its dp
         assertEquals(40f, ItemMenuSize.labelPx(40f, 1f, 2.8125f), 0.001f);
