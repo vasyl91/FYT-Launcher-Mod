@@ -139,7 +139,7 @@
             android:value="2025-01-13 13:40:22/190001066_com.android.launcher66" />
 
         <activity android:name="com.android.launcher66.ApkExportActivity" android:exported="false" />
-        <activity android:name="com.android.launcher66.ShortcutEditor" android:exported="false" android:theme="@style/Theme.AppCompat.Dialog" />
+        <activity android:name="com.android.launcher66.ShortcutEditor" android:exported="false" android:theme="@style/ShortcutEditorTheme" />
         <receiver android:name="com.android.launcher66.LauncherAdmin" android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/screen_lock_admin" />

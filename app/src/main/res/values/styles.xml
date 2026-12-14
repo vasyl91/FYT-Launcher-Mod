@@ -156,6 +156,15 @@
         <item name="android:backgroundDimAmount">0.6</item>
     </style>
 
+    <!-- "Edit shortcut" (ShortcutEditor): the dialog with the app's accent instead of AppCompat's teal, so that
+         AccentPainter finds it and puts the colour of "Set global theme color" in its place (the owner, 2026-12-14:
+         the heading "Notification badges" was teal). -->
+    <style name="ShortcutEditorTheme" parent="Theme.AppCompat.Dialog">
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:colorAccent">@color/colorAccent</item>
+        <item name="colorControlActivated">@color/colorAccent</item>
+    </style>
+
     <!-- Non-FYT devices only (SettingsActivity.onCreate()): plain preferences start closer to
          the edge, so the nested ones (indented in code by nestedPaddingStart) stand out again. -->
     <style name="SettingsTheme.PhoneRows" parent="">

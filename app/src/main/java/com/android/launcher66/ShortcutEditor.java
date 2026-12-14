@@ -253,11 +253,14 @@ public final class ShortcutEditor extends AppCompatActivity {
                     };
                     name.setLayoutResource(R.layout.shortcut_name_field);name.setSelectable(false);
                     getPreferenceScreen().addPreference(name);
-                    PreferenceCategory badges=new PreferenceCategory(host);badges.setTitle(R.string.notification_badges);getPreferenceScreen().addPreference(badges);
-                    Preference link=new Preference(host);link.setTitle(R.string.app_notifications_link);badges.addPreference(link);
+                    // The section starts where the name above does: no room kept for an icon (the owner, 2026-12-14)
+                    PreferenceCategory badges=new PreferenceCategory(host);badges.setTitle(R.string.notification_badges);
+                    badges.setIconSpaceReserved(false);getPreferenceScreen().addPreference(badges);
+                    Preference link=new Preference(host);link.setTitle(R.string.app_notifications_link);
+                    link.setIconSpaceReserved(false);badges.addPreference(link);
                     link.setOnPreferenceClickListener(p->{start(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE,host.component.getPackageName()));return true;});
-                    row(R.string.save_shortcut,host::save);updateDraft();break;
+                    getPreferenceScreen().addPreference(doneButton());updateDraft();break;
                 case "sources":
                     heading(getText(R.string.common_icons));
                     Preference original=row(R.string.original_icon,()->host.select("original"));
@@ -484,6 +487,22 @@ public final class ShortcutEditor extends AppCompatActivity {
                 if(entries.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
             }catch(Exception e){PopupOperations.unavailable(host);}
         }
+        /** "Done" as a button at the end, filled with the accent of "Set global theme color" when it is bound. */
+        private Preference doneButton() {
+            Preference done=new Preference(host) {
+                @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                    super.onBindViewHolder(holder);
+                    View button=holder.findViewById(R.id.shortcut_done);
+                    button.setOnClickListener(v->host.save());
+                    GradientDrawable fill=new GradientDrawable();
+                    fill.setCornerRadius(20*getResources().getDisplayMetrics().density);
+                    fill.setColor(ThemeAccent.color(host));
+                    button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),fill,null));
+                }
+            };
+            done.setLayoutResource(R.layout.shortcut_done_button);done.setSelectable(false);
+            return done;
+        }
         private void heading(CharSequence name) {
             PreferenceCategory heading=new PreferenceCategory(host);heading.setTitle(name);
             getPreferenceScreen().addPreference(heading);
@@ -491,6 +510,8 @@ public final class ShortcutEditor extends AppCompatActivity {
 
         @Override public void onViewCreated(View v,Bundle state){
             super.onViewCreated(v,state);
+            // The headings and the active field in the colour of "Set global theme color" (ShortcutEditorTheme)
+            AccentPainter.attach(getListView());
             if("gallery".equals(page)||"builtin".equals(page)) {
                 GridLayoutManager grid=new GridLayoutManager(host,"gallery".equals(page)?2:5);
                 grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
