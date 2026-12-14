@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
 import androidx.preference.PreferenceManager;
+import com.android.launcher66.settings.Keys;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -90,7 +91,8 @@ public class ShortcutRestyleTest {
         Context c = RuntimeEnvironment.getApplication();
         AppInfo info = (AppInfo) drawerIcon(c, "com.example.Maps", "Maps").getTag();
         assertEquals("Maps", ShortcutEditor.label(c, info).toString());
-        PreferenceManager.getDefaultSharedPreferences(c).edit()
+        // The edits of "Edit shortcut" apply with the user layout only (CreatorKeys.ITEM_STYLE_PREFIXES)
+        PreferenceManager.getDefaultSharedPreferences(c).edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putString("drawer_style_com.example/.Maps_label", "Navigation").commit();
         assertEquals("drawer_style_com.example/.Maps_", ShortcutEditor.key(info.componentName));
         assertEquals("Navigation", ShortcutEditor.label(c, info).toString());
@@ -99,7 +101,7 @@ public class ShortcutRestyleTest {
     @Test public void theOriginalIconInTheDrawerIsThePictureItHas() {
         Context c = RuntimeEnvironment.getApplication();
         AppInfo info = (AppInfo) drawerIcon(c, "com.example.Maps", "Maps").getTag();
-        PreferenceManager.getDefaultSharedPreferences(c).edit()
+        PreferenceManager.getDefaultSharedPreferences(c).edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putString(ShortcutEditor.key(info.componentName) + "mode", "original").commit();
         Drawable own = Utilities.createIconDrawable(info.iconBitmap);
         assertSame(own, ShortcutEditor.drawable(c, info, own));
