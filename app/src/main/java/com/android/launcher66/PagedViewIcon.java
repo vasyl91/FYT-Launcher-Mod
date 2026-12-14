@@ -51,13 +51,32 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             PagedViewIcon.PressedCallback cb) {
         mIcon = info.iconBitmap;
         mPressedCallback = cb;
-        setCompoundDrawables(null, Utilities.createIconDrawable(mIcon),
+        setCompoundDrawables(null, IconThemes.resolve(getContext(),info.componentName,Utilities.createIconDrawable(mIcon)),
                 null, null);
         setText(info.title);
         setTag(info);
         // White, or the colour of "App drawer: Set icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.drawer(HomePrefs.of(getContext()),
                 0xffffffff));
+    }
+
+    @Override protected void onMeasure(int ws,int hs) {
+        android.graphics.drawable.Drawable icon = getCompoundDrawables()[1];
+        if (icon != null) {
+            int scale = HomePrefs.of(getContext()).getInt("drawer_icon_scale",100);
+            int nominal = Utilities.sIconTextureWidth;
+            int width = MeasureSpec.getSize(ws) - getPaddingLeft() - getPaddingRight();
+            int height = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? Integer.MAX_VALUE
+                    : MeasureSpec.getSize(hs) - getPaddingTop() - getPaddingBottom();
+            if (width > 0 && nominal > 0) {
+                int px = GridMargins.iconSize(nominal,width,height,getLineHeight()+getCompoundDrawablePadding(),scale);
+                if (icon.getBounds().width() != px) {
+                    icon.setBounds(0,0,px,px);
+                    setCompoundDrawables(null,icon,null,null);
+                }
+            }
+        }
+        super.onMeasure(ws,hs);
     }
 
     public void lockDrawableState() {

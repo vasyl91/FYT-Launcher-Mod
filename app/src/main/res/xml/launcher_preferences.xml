@@ -26,6 +26,8 @@
         <Preference
             android:key="launcher_creator_first"
             android:title="@string/layout_creator" />
+        <Preference android:key="icon_appearance" android:title="@string/icon_appearance" />
+        <Preference android:key="popup_editor" android:title="@string/popup_editor" />
 
     </PreferenceCategory>
 
@@ -143,6 +145,7 @@
         <Preference
             android:key="device_settings"
             android:title="@string/device_settings" />
+        <Preference android:key="launcher_management" android:title="@string/launcher_management" />
         <Preference
             android:key="notification_settings"
             android:title="@string/notification_str" />

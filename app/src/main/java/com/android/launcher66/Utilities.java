@@ -88,7 +88,8 @@ public final class Utilities {
      * Resizes an icon drawable to the correct icon size.
      */
     static void resizeIconDrawable(Drawable icon) {
-        icon.setBounds(0, 0, sIconTextureWidth, sIconTextureHeight);
+        icon.setBounds(0, 0, IconTextureSize.or(sIconTextureWidth, icon.getIntrinsicWidth()),
+                IconTextureSize.or(sIconTextureHeight, icon.getIntrinsicHeight()));
     }
 
     static void resizeHotseatIconDrawable(Drawable icon) {

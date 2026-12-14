@@ -1402,6 +1402,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // "App drawer: Rows / Columns" (F1): the pages are made again for the new grid
                 if (mAppsCustomizeContent != null && (Keys.ALL_APPS_GRID_LONG.equals(key)
                         || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.ALL_APPS_TEXT_SIZE.equals(key)
+                        || "drawer_margin_x".equals(key) || "drawer_margin_y".equals(key)
+                        || "drawer_icon_scale".equals(key)
+                        || "icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)
                         || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
                         || Keys.USER_LAYOUT.equals(key))) {
                     // Refresh after BadgeModel has received the same preference change.
@@ -1855,6 +1858,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         calculateLayoutDimensions();       
         markStartup("dimensions");
 
+        applySystemBarSettings();
         if (mPrefs.getBoolean("transparent_statusbar", false)) {
             getWindow().addFlags(Integer.MIN_VALUE);
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
@@ -2144,6 +2148,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         double result = (percentage / 100.0) * dimension;
         return (int) result;
+    }
+
+    private Integer originalNavigationColor;
+    private void applySystemBarSettings() {
+        android.view.Window window = getWindow();
+        if (originalNavigationColor == null) originalNavigationColor = window.getNavigationBarColor();
+        if (mPrefs.getBoolean("show_status_bar", true)) window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        else window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.setNavigationBarColor(mPrefs.getBoolean("transparent_navigation", false)
+                ? Color.TRANSPARENT : originalNavigationColor);
     }
 
     public int calculateAdaptiveTextSize(int screenWidth, double baseSize) {
@@ -2702,6 +2716,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         helpers.setLayoutTypeChanged(false);
 
         getWindow().addFlags(Integer.MIN_VALUE);
+        applySystemBarSettings();
         if (mPrefs.getBoolean("transparent_statusbar", false)) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
             getWindow().setStatusBarColor(Color.TRANSPARENT);

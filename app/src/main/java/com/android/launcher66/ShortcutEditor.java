@@ -1,0 +1,384 @@
+package com.android.launcher66;
+
+import android.content.*;
+import android.content.pm.*;
+import android.content.res.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.*;
+import androidx.recyclerview.widget.GridLayoutManager;
+import com.android.launcher66.settings.*;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.xmlpull.v1.XmlPullParser;
+
+/** An edit session belongs to one workspace item. Only Done publishes its revision. */
+public final class ShortcutEditor extends AppCompatActivity {
+    private static final ExecutorService io=Executors.newSingleThreadExecutor();
+    private static final android.util.LruCache<String,Bitmap> images=new android.util.LruCache<>(24);
+    private String item, mode, draftLabel, draftPath;
+    private ComponentName component;
+    private Uri pendingImport;
+    static void removeStyle(Context c,long id) {
+        SharedPreferences p=HomePrefs.of(c);
+        String prefix=key(id);
+        String old=p.getString(prefix+"mode","");
+        p.edit().remove(prefix+"label").remove(prefix+"mode").apply();
+        if (old.startsWith("icon-")) { images.remove(old);new File(c.getFilesDir(),old).delete(); }
+    }
+    static void open(Launcher c,ShortcutInfo info) {
+        ComponentName target=info.intent==null?null:info.intent.getComponent();
+        if(target==null){PopupOperations.unavailable(c);return;}
+        c.startActivity(new Intent(c,ShortcutEditor.class).putExtra("id",info.id)
+                .putExtra("component",target).putExtra("title",info.title));
+    }
+    private static String key(long id){return "shortcut_style_"+id+"_";}
+    static CharSequence label(Context c,ShortcutInfo info) {
+        return HomePrefs.of(c).getString(key(info.id)+"label",info.title==null?"":info.title.toString());
+    }
+    static Drawable drawable(Context c,ShortcutInfo info,Drawable fallback) {
+        String mode=HomePrefs.of(c).getString(key(info.id)+"mode","");
+        ComponentName component=info.intent==null?null:info.intent.getComponent();
+        Drawable result=null;
+        if ("original".equals(mode) && component!=null) try { result=c.getPackageManager().getActivityIcon(component); }
+        catch(PackageManager.NameNotFoundException ignored) {}
+        else if(mode.startsWith("icon-")) result=image(c,mode);
+        if(result==null) return IconThemes.resolve(c,component,fallback);
+        result.setBounds(fallback.getBounds());return result;
+    }
+    private static Drawable image(Context c,String name) {
+        Bitmap b=images.get(name);
+        if(b==null){b=BitmapFactory.decodeFile(new File(c.getFilesDir(),name).toString());if(b!=null) images.put(name,b);}
+        return b==null?null:new BitmapDrawable(c.getResources(),b);
+    }
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base.createConfigurationContext(ScreenScale.shortcutConfiguration(base.getResources())));
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        component=getIntent().getParcelableExtra("component");item=key(getIntent().getLongExtra("id",-1));
+        if(component==null){finish();return;}
+        SharedPreferences p=HomePrefs.of(this);
+        draftLabel=state==null?p.getString(item+"label",String.valueOf(getIntent().getCharSequenceExtra("title"))):state.getString("label");
+        mode=state==null?p.getString(item+"mode",""):state.getString("mode","");
+        draftPath=state==null?null:state.getString("draft");
+        if(state==null) navigate("edit",null);
+        else if (state.getString("import")!=null) importImage(Uri.parse(state.getString("import")));
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);if(pendingImport!=null) state.putString("import",pendingImport.toString());
+        state.putString("label",draftLabel);state.putString("mode",mode);state.putString("draft",draftPath);
+    }
+    private void navigate(String page,String pack) {
+        Page f=new Page();Bundle args=new Bundle();args.putString("page",page);args.putString("pack",pack);f.setArguments(args);
+        androidx.fragment.app.FragmentTransaction txn=getSupportFragmentManager().beginTransaction().replace(android.R.id.content,f);
+        if(!"edit".equals(page)) txn.addToBackStack(page);
+        txn.commit();
+    }
+    private void returnToEdit() {
+        getSupportFragmentManager().popBackStackImmediate(null,androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        Page page=(Page)getSupportFragmentManager().findFragmentById(android.R.id.content);
+        if(page!=null) page.updateDraft();
+    }
+    private void discardDraft(){
+        if(draftPath!=null){new File(getFilesDir(),draftPath).delete();images.remove(draftPath);draftPath=null;}
+    }
+    private void select(String type){discardDraft();mode=type;returnToEdit();}
+    private void selectBitmap(Bitmap bitmap) {
+        if(bitmap==null){PopupOperations.unavailable(this);return;}
+        String next="icon-"+UUID.randomUUID()+".png";
+        File file=new File(getFilesDir(),next);
+        try(FileOutputStream out=new FileOutputStream(file)) {
+            if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException();
+        } catch(IOException e){file.delete();PopupOperations.unavailable(this);return;}
+        discardDraft();draftPath=next;mode=next;images.put(next,bitmap);returnToEdit();
+    }
+    private void selectDrawable(Drawable d) {
+        if(d==null){PopupOperations.unavailable(this);return;}
+        int size=256,w=Math.max(1,d.getIntrinsicWidth()),h=Math.max(1,d.getIntrinsicHeight());
+        float factor=size/(float)Math.max(w,h);
+        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        int x=Math.round((size-w*factor)/2),y=Math.round((size-h*factor)/2);
+        d.setBounds(x,y,size-x,size-y);d.draw(new Canvas(b));selectBitmap(b);
+    }
+    private Drawable original(){
+        try{return getPackageManager().getActivityIcon(component);}catch(Exception e){return getPackageManager().getDefaultActivityIcon();}
+    }
+    private void save() {
+        SharedPreferences p=HomePrefs.of(this);String old=p.getString(item+"mode","");
+        if (!p.edit().putString(item+"mode",mode).putString(item+"label",draftLabel).commit()) {
+            PopupOperations.unavailable(this);return;
+        }
+        draftPath=null;
+        if(old.startsWith("icon-")&&!old.equals(mode)){images.remove(old);new File(getFilesDir(),old).delete();}
+        new Helpers().setBarSettingsChanged(true);
+        Launcher launcher=Launcher.getLauncher();
+        if(launcher!=null) launcher.recreate();
+        finish();
+    }
+    @Override protected void onDestroy(){if(isFinishing()) discardDraft();super.onDestroy();}
+
+    @Override public boolean onSupportNavigateUp(){getOnBackPressedDispatcher().onBackPressed();return true;}
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if(request!=88||result!=RESULT_OK||data==null||data.getData()==null)return;
+        importImage(data.getData());
+    }
+    private void importImage(Uri uri) {
+        pendingImport=uri;
+        io.execute(()->{
+            Bitmap bitmap=null;
+            try {
+                BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
+                try(InputStream in=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(in,null,o);}
+                if (!Arrays.asList("image/png","image/jpeg","image/webp").contains(o.outMimeType) || o.outWidth<1 || o.outHeight<1)
+                    throw new IOException("Unsupported image");
+                o.inJustDecodeBounds=false;o.inSampleSize=1;
+                while(Math.max(o.outWidth,o.outHeight)/o.inSampleSize>512) o.inSampleSize*=2;
+                try(InputStream in=getContentResolver().openInputStream(uri)){bitmap=BitmapFactory.decodeStream(in,null,o);}
+            } catch(Exception ignored) {}
+            Bitmap resultBitmap=bitmap;
+            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()) {pendingImport=null;selectBitmap(resultBitmap);}});
+        });
+    }
+    public static final class Page extends PreferenceFragmentCompat {
+        private ShortcutEditor host;
+        private String page,pack;
+        private Preference icon;
+        private String filter="";
+        private int generation;
+        private final List<Preference> entries=new ArrayList<>();
+        private int screenId(){return ("shortcut:"+page+":"+pack).hashCode();}
+        @Override public void onCreatePreferences(Bundle state,String key) {
+            if (state!=null) filter=state.getString("filter","");
+            host=(ShortcutEditor)requireActivity();page=requireArguments().getString("page");pack=requireArguments().getString("pack");
+            setPreferenceScreen(getPreferenceManager().createPreferenceScreen(host));
+            if(host.component==null) host.component=host.getIntent().getParcelableExtra("component");
+            switch(page) {
+                case "edit":
+                    icon=row(R.string.select_theme,()->host.navigate("sources",null));
+                    Preference name=new Preference(host) {
+                        @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                            super.onBindViewHolder(holder);
+                            EditText label = (EditText) holder.findViewById(R.id.shortcut_name);
+                            android.text.TextWatcher previous=(android.text.TextWatcher)label.getTag();
+                            if(previous!=null) label.removeTextChangedListener(previous);
+                            if (!android.text.TextUtils.equals(label.getText(), host.draftLabel)) {
+                                label.setText(host.draftLabel);
+                            }
+                            android.text.TextWatcher watcher=new android.text.TextWatcher() {
+                                public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+                                public void onTextChanged(CharSequence s,int start,int before,int count) {host.draftLabel=s.toString();}
+                                public void afterTextChanged(android.text.Editable s) {}
+                            };
+                            label.addTextChangedListener(watcher);label.setTag(watcher);
+                        }
+                    };
+                    name.setLayoutResource(R.layout.shortcut_name_field);name.setSelectable(false);
+                    getPreferenceScreen().addPreference(name);
+                    PreferenceCategory badges=new PreferenceCategory(host);badges.setTitle(R.string.notification_badges);getPreferenceScreen().addPreference(badges);
+                    Preference link=new Preference(host);link.setTitle(R.string.app_notifications_link);badges.addPreference(link);
+                    link.setOnPreferenceClickListener(p->{start(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE,host.component.getPackageName()));return true;});
+                    row(R.string.save_shortcut,host::save);updateDraft();break;
+                case "sources":
+                    heading(getText(R.string.common_icons));
+                    row(R.string.original_icon,()->host.select("original")).setIcon(host.original());
+                    row(R.string.inherit_icon,()->host.select(""));
+                    row(R.string.builtin_icons,()->host.navigate("builtin",null));
+                    row(R.string.gallery_apps,()->host.navigate("gallery",null));
+                    row(R.string.installed_packs,()->host.navigate("packs",null));
+                    row(R.string.themed_icons,()->host.navigate("mono",null));
+                    row(R.string.more_packs,()->start(IconThemes.market()));break;
+                case "gallery": gallery();break;
+                case "builtin": case "packs": case "pack": break;
+                case "mono":
+                    Drawable d=host.original();
+                    Drawable mono=IconThemes.monochrome(host,d);
+                    if (mono!=null) row(R.string.themed_icons,()->host.selectDrawable(mono)).setIcon(mono);
+                    else row(R.string.empty_icon_list,()->{}).setSelectable(false);
+                    break;
+            }
+        }
+        void updateDraft(){
+            if(icon==null)return;
+            Drawable d=host.mode!=null && host.mode.startsWith("icon-")?image(host,host.mode):host.original();
+            if("".equals(host.mode))d=IconThemes.resolve(host,host.component,d);
+            icon.setIcon(d);
+        }
+        private Preference row(int title,Runnable run){return row(getString(title),run);}
+        private Preference row(CharSequence title,Runnable run){
+            Preference p=new Preference(host);p.setTitle(title);getPreferenceScreen().addPreference(p);
+            p.setOnPreferenceClickListener(v->{run.run();return true;});return p;
+        }
+        private void start(Intent intent){try{startActivity(intent);}catch(RuntimeException e){PopupOperations.unavailable(host);}}
+        private void gallery(){
+            Intent pick=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            for(ResolveInfo info:host.getPackageManager().queryIntentActivities(pick,0)){
+                ComponentName id=new ComponentName(info.activityInfo.packageName,info.activityInfo.name);
+                galleryTile(info.loadLabel(host.getPackageManager()),info.loadIcon(host.getPackageManager()),new Intent(pick).setComponent(id));
+            }
+            Intent files=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            ResolveInfo handler=host.getPackageManager().resolveActivity(files,0);
+            if(handler!=null) galleryTile(handler.loadLabel(host.getPackageManager()),handler.loadIcon(host.getPackageManager()),files);
+        }
+        private void galleryTile(CharSequence name,Drawable logo,Intent intent) {
+            Preference tile=new Preference(host) {
+                @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                    super.onBindViewHolder(holder);
+                    ImageView background=(ImageView)holder.findViewById(R.id.source_logo);
+                    Drawable.ConstantState state=logo.getConstantState();
+                    if(state!=null) background.setImageDrawable(state.newDrawable(host.getResources()));
+                }
+            };
+            tile.setTitle(name);tile.setIcon(logo);tile.setLayoutResource(R.layout.shortcut_gallery_tile);
+            tile.setOnPreferenceClickListener(p->{pick(intent);return true;});
+            getPreferenceScreen().addPreference(tile);
+        }
+        private void pick(Intent intent){
+            intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/jpeg","image/webp"});try{host.startActivityForResult(intent,88);}catch(RuntimeException e){PopupOperations.unavailable(host);}}
+        private boolean current(int token) { return isAdded() && getView()!=null && generation==token; }
+
+        private void collections() {
+            Context c=host.getApplicationContext();
+            PackageManager pm=c.getPackageManager();
+            boolean apps="builtin".equals(page);
+            int token=++generation;
+            io.execute(()->{
+                List<ResolveInfo> infos=apps ? pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER),0) : IconThemes.packs(c);
+                infos.sort(new ResolveInfo.DisplayNameComparator(pm));
+                List<CharSequence> labels=new ArrayList<>(infos.size());
+                for (ResolveInfo info:infos) labels.add(info.loadLabel(pm));
+                host.runOnUiThread(()->{
+                    if (!current(token)) return;
+                    getPreferenceScreen().removeAll();
+                    if (apps) {
+                        heading("Marshmallow");
+                        for(int i=0;i<MarshmallowIcons.ICONS.length;i++) {
+                            int id=MarshmallowIcons.ICONS[i];
+                            Preference tile=row(MarshmallowIcons.NAMES[i],()->host.selectDrawable(host.getDrawable(id)));
+                            tile.setLayoutResource(R.layout.shortcut_icon_tile);tile.setIcon(id);
+                        }
+                        heading(getText(R.string.app_icons_collection));
+                    }
+                    int at=0;
+                    for (ResolveInfo info:infos) {
+                        String pkg=info.activityInfo.packageName;
+                        Preference p=new Preference(host) {
+                            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                                super.onBindViewHolder(holder);
+                                ImageView image=(ImageView)holder.findViewById(android.R.id.icon);
+                                if (image!=null) image.setImageDrawable(info.loadIcon(pm));
+                            }
+                        };
+                        p.setTitle(labels.get(at++));
+                        if (apps) p.setLayoutResource(R.layout.shortcut_icon_tile);
+                        p.setIcon(android.R.drawable.sym_def_app_icon);
+                        p.setOnPreferenceClickListener(v->{if(apps) host.selectDrawable(info.loadIcon(pm));else host.navigate("pack",pkg);return true;});
+                        getPreferenceScreen().addPreference(p);
+                    }
+                    if (!apps) {
+                        if (infos.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
+                        row(R.string.more_packs,()->start(IconThemes.market()));
+                    }
+                    SettingsScroll.restore(this,screenId());
+                });
+            });
+        }
+        private void browsePack(){
+            Context c=host.getApplicationContext();
+            int token=++generation;
+            io.execute(()->{
+                try {
+                    Resources r=c.getPackageManager().getResourcesForApplication(pack);
+                    Map<String,String> catalogue=IconCatalogue.list(r,pack);
+                    String mapped=IconCatalogue.mapped(c,pack,host.component);
+                    host.runOnUiThread(()->{
+                        if (!current(token)) return;
+                        getPreferenceScreen().removeAll();entries.clear();
+                        displayPack(r,catalogue,mapped);
+                        SettingsScroll.restore(this,screenId());
+                    });
+                } catch(Exception e) {host.runOnUiThread(()->{if(current(token)){getPreferenceScreen().removeAll();row(R.string.empty_icon_list,()->{}).setSelectable(false);}});}
+            });
+        }
+        private void displayPack(Resources r,Map<String,String> catalogue,String mapped){
+            EditTextPreference search=new EditTextPreference(host);search.setKey("pack_filter");search.setPersistent(false);
+            search.setText(filter);search.setTitle(R.string.icon_search);getPreferenceScreen().addPreference(search);
+            search.setOnPreferenceChangeListener((p,v)->{filter=v.toString().toLowerCase(Locale.ROOT);
+                for(Preference entry:entries)entry.setVisible((entry.getTitle()+" "+entry.getSummary()).toLowerCase(Locale.ROOT).contains(filter));return true;});
+            try {
+                if(mapped!=null){
+                    int id=r.getIdentifier(mapped,"drawable",pack);
+                    if(id!=0)row(getString(R.string.suggested_icons)+" · "+mapped,()->host.selectDrawable(r.getDrawable(id,null))).setIcon(r.getDrawable(id,null));
+                }
+                PreferenceCategory all=new PreferenceCategory(host);all.setTitle(R.string.all_icons);
+                getPreferenceScreen().addPreference(all);
+                for(Map.Entry<String,String> entry:catalogue.entrySet()){
+                        String name=entry.getKey(),category=entry.getValue();
+                        int id=r.getIdentifier(name,"drawable",pack);
+                        if(id==0)continue;
+                        Preference p=new Preference(host){
+                            @Override public void onBindViewHolder(PreferenceViewHolder h){
+                                super.onBindViewHolder(h);
+                                ImageView image=(ImageView)h.findViewById(android.R.id.icon);
+                                if(image!=null)try{image.setImageDrawable(r.getDrawable(id,null));}catch(RuntimeException ignored){}
+                            }
+                        };
+                        p.setTitle(name);p.setSummary(category);p.setIcon(android.R.drawable.sym_def_app_icon);
+                        p.setOnPreferenceClickListener(v->{try{host.selectDrawable(r.getDrawable(id,null));}catch(RuntimeException e){PopupOperations.unavailable(host);}return true;});
+                        all.addPreference(p);entries.add(p);
+                        p.setVisible((name+" "+category).toLowerCase(Locale.ROOT).contains(filter));
+                }
+                if(entries.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
+            }catch(Exception e){PopupOperations.unavailable(host);}
+        }
+        private void heading(CharSequence name) {
+            PreferenceCategory heading=new PreferenceCategory(host);heading.setTitle(name);
+            getPreferenceScreen().addPreference(heading);
+        }
+
+        @Override public void onViewCreated(View v,Bundle state){
+            super.onViewCreated(v,state);
+            if("gallery".equals(page)||"builtin".equals(page)) {
+                GridLayoutManager grid=new GridLayoutManager(host,"gallery".equals(page)?2:5);
+                grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                    public int getSpanSize(int pos) {
+                        if(pos<getPreferenceScreen().getPreferenceCount() && getPreferenceScreen().getPreference(pos) instanceof PreferenceCategory)
+                            return grid.getSpanCount();
+                        return 1;
+                    }
+                });
+                getListView().setLayoutManager(grid);
+            }
+            if (!Arrays.asList("builtin","pack","packs").contains(page)) SettingsScroll.restore(this,screenId());
+        }
+        @Override public void onResume(){
+            super.onResume();
+            int title;
+            switch(page){case "edit":title=R.string.action_edit;break;case "builtin":title=R.string.builtin_icons;break;
+            case "gallery":title=R.string.gallery_apps;break;case "packs":case "pack":title=R.string.installed_packs;break;
+            case "mono":title=R.string.themed_icons;break;default:title=R.string.select_theme;}
+            if ("edit".equals(page)) {
+                android.util.DisplayMetrics dm=getResources().getDisplayMetrics();
+                host.getWindow().setLayout(Math.min(Math.round(dm.widthPixels*.94f),Math.round(520*dm.density)),
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            } else host.getWindow().setLayout(-1,-1);
+            host.setTitle(title);if(host.getSupportActionBar()!=null)host.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            if("edit".equals(page))updateDraft();
+            if("builtin".equals(page)||"packs".equals(page))collections();
+            if("pack".equals(page))browsePack();
+        }
+        @Override public void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putString("filter",filter);}
+        @Override public void onPause(){SettingsScroll.keep(this,screenId());super.onPause();}
+    }
+}

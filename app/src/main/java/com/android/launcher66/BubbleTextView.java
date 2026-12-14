@@ -129,7 +129,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         LauncherAppState app = LauncherAppState.getInstance();
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
 
-        android.graphics.drawable.Drawable fresh = Utilities.createIconDrawable(b);
+        android.graphics.drawable.Drawable fresh = ShortcutEditor.drawable(getContext(),info,Utilities.createIconDrawable(b));
         if (mFitIconPx > 0) {
             fresh.setBounds(0, 0, mFitIconPx, mFitIconPx);
         }
@@ -162,7 +162,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         if (LauncherApplication.sApp.getResources().getBoolean(R.bool.apps_shortname) && getText().length() > 6) {
             setText(String.valueOf(getText().toString().substring(0, 3)) + "...");
         }
-        setText(info.title);
+        setText(ShortcutEditor.label(getContext(),info));
         setTag(info);
     }
 

@@ -391,6 +391,7 @@
     <string name="update_allow_install">Allow installing apps from this source, then tap UPDATE again</string>
     <string name="progress_dialog_str">Downloading %1$s</string>
     <string name="download_in_progress">Download in progress…</string>
+    <string name="installing_launcher_update">Installing launcher update…</string>
 
     <string name="materialcolorpicker__errHex">Hex Code Format incorrect</string>
     <string name="materialcolorpicker__btnSelectColor">Select</string>

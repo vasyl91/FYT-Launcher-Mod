@@ -51,12 +51,19 @@ public class AppsListRowsViewTest {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putString(Keys.ALL_APPS_SCROLL, "horizontal").commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
-        CustomThreePreference direction = screen.findPreference(Keys.ALL_APPS_SCROLL);
-        assertTrue(visible(screen, "all_apps_grid_rows_note"));
-        direction.performClick();
-        assertFalse(visible(screen, "all_apps_grid_rows_note"));
-        direction.performClick();
-        assertTrue(visible(screen, "all_apps_grid_rows_note"));
+        FragmentManager manager = controller.get().getSupportFragmentManager();
+        for (boolean horizontal : new boolean[]{true, false, true}) {
+            screen.findPreference("drawer_grid").performClick();
+            manager.executePendingTransactions();
+            LayoutSettings grid = (LayoutSettings) manager.findFragmentById(android.R.id.content);
+            Preference note = grid.findPreference("all_apps_grid_rows_note");
+            org.junit.Assert.assertNotNull(note);
+            org.junit.Assert.assertEquals(horizontal, note.isVisible());
+            assertTrue(manager.popBackStackImmediate());
+            screen = (SettingsFragmentSecond) manager.findFragmentById(android.R.id.content);
+            CustomThreePreference direction = screen.findPreference(Keys.ALL_APPS_SCROLL);
+            direction.performClick();
+        }
         controller.pause().stop().destroy();
     }
 

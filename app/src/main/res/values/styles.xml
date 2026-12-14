@@ -112,6 +112,14 @@
         <item name="android:windowIsTranslucent">true</item>
     </style>
     
+    <style name="LayoutEditorSeekBar">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:thumb">@drawable/custom_seekbar_thumb</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:thumbOffset">8dp</item>
+        <item name="android:progressTint">@color/colorAccent</item>
+    </style>
+
     <style name="SettingsTheme" parent="Theme.MaterialComponents.DayNight.Bridge">
         <item name="android:forceDarkAllowed">false</item>
         <item name="colorPrimary">@color/dark_surface</item>

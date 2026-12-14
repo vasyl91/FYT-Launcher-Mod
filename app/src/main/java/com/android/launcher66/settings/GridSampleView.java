@@ -1,0 +1,242 @@
+package com.android.launcher66.settings;
+
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.*;
+import android.graphics.drawable.Drawable;
+import android.util.AttributeSet;
+import android.view.View;
+import androidx.preference.PreferenceManager;
+import com.android.launcher66.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+
+public final class GridSampleView extends View {
+    private static final ExecutorService loader=Executors.newSingleThreadExecutor();
+    private final SharedPreferences prefs;
+    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final android.text.TextPaint caption = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final List<Drawable> icons=new ArrayList<>();
+    private final List<String> names=new ArrayList<>();
+    private final List<ComponentName> components=new ArrayList<>();
+    private final List<Drawable> styled=new ArrayList<>();
+    private boolean drawer,samples,loaded;
+    private GridPreviewGeometry geometry;
+
+    void setGeometry(GridPreviewGeometry geometry) {
+        this.geometry = geometry;
+        invalidate();
+    }
+
+    void changed(String key) {
+        if ("icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)) refresh();
+        else invalidate();
+    }
+    private Drawable horizontalBar, verticalBar;
+    private Bitmap wallpaper;
+    private int fallback=0xff263238;
+    private final Point screen;
+
+    public GridSampleView(Context c,AttributeSet attrs) {
+        super(c,attrs);
+        caption.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
+        caption.setTextAlign(Paint.Align.CENTER);
+        prefs=PreferenceManager.getDefaultSharedPreferences(c);
+        screen=HomeWallpaperSource.screenSize(c);
+    }
+    void configure(boolean drawer,boolean samples) {
+        if(!this.samples || !samples) this.drawer=drawer;
+        this.samples=samples;
+        setOnClickListener(samples ? v -> { this.drawer=!this.drawer; refresh(); } : null);
+        setClickable(samples); setFocusable(samples);
+        requestLayout();
+        if (!loaded) {
+            loaded=true;
+            Launcher launcher = Launcher.getLauncher();
+            if (!drawer && geometry != null && launcher != null && launcher.getWorkspace() != null) {
+                int[] bars = geometry.bars;
+                if (bars[1] + bars[3] > 0) horizontalBar = launcher.getWorkspace().previewBar(true);
+                if (bars[0] + bars[2] > 0) verticalBar = launcher.getWorkspace().previewBar(false);
+            }
+            loader.execute(this::load);
+        }
+        refresh();
+    }
+    private void load() {
+        Context c=getContext().getApplicationContext();
+        List<Drawable> pictures=new ArrayList<>(); List<String> labels=new ArrayList<>();
+        List<ComponentName> ids=new ArrayList<>();
+        int[] fallbackIcons={android.R.drawable.ic_menu_preferences,android.R.drawable.ic_menu_camera,
+                android.R.drawable.ic_menu_my_calendar};
+        int[] labelsRes={R.string.device_settings,android.R.string.search_go,R.string.drawer_tab_main};
+        PackageManager pm=c.getPackageManager();
+        for(ResolveInfo info:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
+            if((info.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)==0) continue;
+            Drawable picture=info.loadIcon(pm);
+            if(picture==null) continue;
+            pictures.add(picture);labels.add(info.loadLabel(pm).toString());ids.add(new ComponentName(info.activityInfo.packageName,info.activityInfo.name));
+            if(pictures.size()==3) break;
+        }
+        while(pictures.size()<3) {
+            int n=pictures.size();pictures.add(c.getDrawable(fallbackIcons[n]));labels.add(c.getString(labelsRes[n]));ids.add(null);
+        }
+        Bitmap wall=HomeWallpaperSource.read(c,Math.min(800,screen.x),Math.min(600,screen.y));
+        final int bg=wall == null ? HomeWallpaperSource.primaryColor(c) : 0xff263238;
+        post(()->{icons.addAll(pictures);names.addAll(labels);components.addAll(ids);wallpaper=wall;fallback=bg;refresh();});
+    }
+    void refresh() {
+        styled.clear();
+        for(int i=0;i<icons.size();i++) styled.add(IconThemes.resolve(getContext(),components.get(i),icons.get(i)));
+        invalidate();
+    }
+    @Override protected void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        Point actual = HomeWallpaperSource.screenSize(getContext());
+        screen.set(actual.x,actual.y);
+        requestLayout();
+    }
+
+    @Override protected void onMeasure(int ws,int hs) {
+        int w=MeasureSpec.getSize(ws);
+        float density=getResources().getDisplayMetrics().density;
+        int h=samples ? Math.round(234*density) : Math.min(Math.round(780*density),Math.round(w*screen.y/(float)screen.x));
+        setMeasuredDimension(w,resolveSize(h,hs));
+    }
+    @Override protected void onDraw(Canvas c) {
+        super.onDraw(c);
+        int width=screen.x,height=screen.y;
+        if(samples) {
+            int gap = getResources().getDimensionPixelSize(R.dimen.popup_gap);
+            int save = c.save();
+            c.translate(gap, gap);
+            int stripWidth = Math.max(1, getWidth() - 2 * gap);
+            int stripHeight = Math.max(1, getHeight() - 2 * gap);
+            c.clipRect(0, 0, stripWidth, stripHeight);
+            backdrop(c, stripWidth, stripHeight);
+            float slot = stripWidth / 3f;
+            float density = getResources().getDisplayMetrics().density;
+            float label = GridPreviewGeometry.labelSize(getContext().getApplicationContext().getResources(),
+                    prefs, drawer);
+            float size = 1.3f * Math.min(slot * .78f, 75 * density)
+                    * prefs.getInt(drawer ? "drawer_icon_scale" : "home_icon_scale",100) / 100f;
+            size = Math.min(size, Math.min(slot, Math.max(1, stripHeight - 2*label)));
+            for (int i=0; i<3; i++) icon(c,i,(i+.5f)*slot,(stripHeight-label)*.5f,size,label,slot);
+            c.restoreToCount(save);
+            return;
+        }
+        if (geometry == null) return;
+        float scale = Math.min(getWidth() / (float) width, getHeight() / (float) height);
+        int save = c.save();
+        c.translate((getWidth() - width * scale) / 2, (getHeight() - height * scale) / 2);
+        c.scale(scale, scale);
+        c.clipRect(0, 0, width, height);
+        backdrop(c, width, height);
+        GridPreviewGeometry grid = geometry;
+        int[] bars = grid.bars;
+        if (drawer) {
+            drawDrawerHeader(c, grid, width, height);
+        } else {
+            if (bars[0] + bars[2] > 0) {
+                int left = bars[0] > 0 ? 0 : width - bars[2];
+                drawBar(c, verticalBar, left, bars[1], left + bars[0] + bars[2], height - bars[3], false);
+            }
+            if (bars[1] + bars[3] > 0) {
+                int y = bars[1] > 0 ? 0 : height - bars[3];
+                drawBar(c, horizontalBar, 0, y, width, y + bars[1] + bars[3], true);
+            }
+        }
+        int left = grid.edges[0], right = width - grid.edges[2];
+        int top = grid.top + grid.edges[1], bottom = height - grid.bottom - grid.edges[3];
+        int start = bars[0] + grid.side, end = width - bars[2] - grid.side;
+        paint.setColor(0x99000000);
+        c.drawRect(start, grid.top + bars[1], end, top, paint);
+        c.drawRect(start, bottom, end, height - grid.bottom - bars[3], paint);
+        c.drawRect(start, top, left, bottom, paint);
+        c.drawRect(right, top, end, bottom, paint);
+        c.clipRect(left, top, right, bottom);
+        float w = grid.cellWidth, h = grid.cellHeight;
+        for (int row = 0; row < grid.rows; row++) {
+            for (int col = 0; col < grid.columns; col++) {
+                float x = left + col * w, y = top + row * h;
+                if (!drawer && grid.columns >= 2 && row == 0 && col < 2) {
+                    if (col == 0) {
+                        panel(c, x + 3, y + 3, x + w * 2 - 3, y + h - 3);
+                        text(c, "10:24", x + w, y + h * .68f, Math.min(h * .48f, w * .65f), Color.WHITE);
+                    }
+                } else {
+                    icon(c, (row * grid.columns + col) % 3, x + w * .5f, y + (h - grid.label) * .5f,
+                            grid.iconSize, grid.label, w);
+                }
+            }
+        }
+        c.restoreToCount(save);
+    }
+
+    private void drawDrawerHeader(Canvas c, GridPreviewGeometry grid, int width, int height) {
+        c.drawColor(0x88000000);
+        DrawerTopGeometry header = grid.header;
+        int top = header.gap();
+        if (grid.search) {
+            panel(c, width * .07f, top, width * .93f, top + header.box());
+            text(c, getContext().getString(android.R.string.search_go), width / 2f, top + header.box() * .65f,
+                    header.textPx(getResources().getConfiguration().fontScale), Color.WHITE);
+            top += header.box() + header.gap();
+        }
+        DrawerTabs tabs = grid.tabs;
+        if (!tabs.hasStrip()) return;
+        int band = header.strip();
+        int start = grid.tabsAbove ? top : height - band - header.gap();
+        float step = DrawerTabGeometry.tabWidth(width, tabs.ids().size(), width < height);
+        int i = 0;
+        for (int id : tabs.ids()) {
+            String name = tabs.nameOf(id, getContext().getString(R.string.drawer_tab_main),
+                    getContext().getString(R.string.drawer_tab_default));
+            text(c, name, (++i - .5f) * step, start + band * .66f, band * .33f, Color.WHITE);
+        }
+    }
+
+    private void drawBar(Canvas canvas, Drawable image, int l, int t, int r, int b, boolean horizontal) {
+        if (image != null) {
+            image.setBounds(l,t,r,b);
+            image.draw(canvas);
+            return;
+        }
+        panel(canvas,l,t,r,b);
+        int size = Math.round(Math.min(r-l,b-t)*.65f);
+        for (int i=0;i<styled.size();i++) {
+            float frac = (i+.5f)/styled.size();
+            int x = Math.round(l+(r-l)*(horizontal ? frac : .5f))-size/2;
+            int y = Math.round(t+(b-t)*(horizontal ? .5f : frac))-size/2;
+            Drawable icon = styled.get(i);
+            icon.setBounds(x,y,x+size,y+size);
+            icon.draw(canvas);
+        }
+    }
+
+    private void backdrop(Canvas c, int width, int height) {
+        c.drawColor(fallback);
+        if(wallpaper!=null) {
+            float fit=Math.max(width/(float)wallpaper.getWidth(),height/(float)wallpaper.getHeight());
+            float x=(width-wallpaper.getWidth()*fit)/2,y=(height-wallpaper.getHeight()*fit)/2;
+            paint.setColor(Color.WHITE);c.drawBitmap(wallpaper,null,new RectF(x,y,width-x,height-y),paint);
+        }
+    }
+
+    private void panel(Canvas c,float l,float t,float r,float b) {
+        paint.setColor(0xbb282828); c.drawRoundRect(l,t,r,b,8,8,paint);
+    }
+    private void icon(Canvas c,int i,float x,float y,float size,float label,float slot) {
+        if(i>=styled.size()) return;
+        Drawable d=styled.get(i);
+        d.setBounds(Math.round(x-size/2),Math.round(y-size/2),Math.round(x+size/2),Math.round(y+size/2));d.draw(c);
+        caption.setTextSize(label);
+        caption.setColor(prefs.getInt(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR, Color.WHITE));
+        String name = android.text.TextUtils.ellipsize(names.get(i), caption, slot, android.text.TextUtils.TruncateAt.END).toString();
+        c.drawText(name, x, y + size / 2 - caption.ascent(), caption);
+    }
+    private void text(Canvas c,String label,float x,float baseline,float size,int color) {
+        paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(label,x,baseline,paint);
+    }
+}

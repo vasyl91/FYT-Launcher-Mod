@@ -9,12 +9,12 @@ package com.android.launcher66;
  * bar, the tabs and the apps). Where the setting's rows fit, nothing changes; where they do not, fewer rows are in view and
  * the list scrolls further. Pure Java, so that it has a test.
  */
-final class DrawerRows {
+public final class DrawerRows {
 
     private DrawerRows() {
     }
 
-    static int pageRows(int room, int requested, int rowHeight) {
+    public static int pageRows(int room, int requested, int rowHeight) {
         return Math.max(1, Math.min(requested, room / Math.max(1, rowHeight)));
     }
 
@@ -26,7 +26,7 @@ final class DrawerRows {
      * @param content an icon and its name as they are drawn, 0 or less when not measured yet
      * @param gap     the drawer's gap
      */
-    static int height(int room, int rows, int content, int gap) {
+    public static int height(int room, int rows, int content, int gap) {
         if (room <= 0) {
             return 0;
         }

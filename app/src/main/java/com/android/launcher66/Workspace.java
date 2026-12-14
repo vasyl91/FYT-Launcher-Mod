@@ -5897,7 +5897,7 @@ public class Workspace extends SmoothPagedView
     }
 
     private void updatePageAlphaValues(int screenCenter) {
-        boolean isInOverscroll = (mOverScrollX < 0 || mOverScrollX > mMaxScrollX); // && !mIsSupportCircular;
+        boolean isInOverscroll = (mOverScrollX < 0 || mOverScrollX > mMaxScrollX) && !circularEnabled();
         if (mWorkspaceFadeInAdjacentScreens &&
                 mState == State.NORMAL &&
                 !mIsSwitchingState &&
@@ -6018,7 +6018,7 @@ public class Workspace extends SmoothPagedView
             updateVerticalCorner(true, "pages moving");
         }
 
-        boolean shouldOverScroll = ((mOverScrollX < 0 && (!hasCustomContent() || isLayoutRtl())) ||
+        boolean shouldOverScroll = !circularEnabled() && ((mOverScrollX < 0 && (!hasCustomContent() || isLayoutRtl())) ||
                 (mOverScrollX > mMaxScrollX && (!hasCustomContent() || !isLayoutRtl())));
 
         if (shouldOverScroll) {
@@ -9170,6 +9170,28 @@ public class Workspace extends SmoothPagedView
         mSavedStates = null;
     }
 
+    public android.graphics.drawable.Drawable previewBar(boolean horizontal) {
+        PageBarGhost.Shot shot = horizontal ? PageBarGhost.record(overlayHorizontalBar)
+                : mVerticalWindow == null ? null : mVerticalWindow.recordAtFullHeight();
+        if (!horizontal && shot == null && workspaceView != null)
+            shot = PageBarGhost.record(workspaceView.findViewById(R.id.rl_vertical_bar));
+        if (shot == null) return null;
+        if (shot.bitmap != null) return new android.graphics.drawable.BitmapDrawable(getResources(), shot.bitmap);
+        android.graphics.Picture picture = shot.picture;
+        return new android.graphics.drawable.PictureDrawable(picture) {
+            @Override public void draw(Canvas canvas) {
+                if (android.os.Build.VERSION.SDK_INT >= 28 && picture.requiresHardwareAcceleration()
+                        && !canvas.isHardwareAccelerated()) return;
+                canvas.drawPicture(picture, getBounds());
+            }
+        };
+    }
+
+    @Override protected boolean circularEnabled() {
+        return getChildCount() > 1 && mState == State.NORMAL && !mIsDragOccuring && !hasExtraEmptyScreen()
+                && mPrefs != null && mPrefs.getBoolean("infinite_scroll", false);
+    }
+
     @Override
     public void scrollLeft() {
         if (!isSmall() && !mIsSwitchingState) {
@@ -9568,7 +9590,7 @@ public class Workspace extends SmoothPagedView
     }
 
     protected String getCurrentPageDescription() {
-        int page = (mNextPage != INVALID_PAGE) ? mNextPage : mCurrentPage;
+        int page = getNextPage();
         int delta = numCustomPages();
         if (hasCustomContent() && getNextPage() == 0) {
             return mCustomContentDescription;

@@ -177,8 +177,41 @@ public class PositionSeekBarTest {
         assertTrue(pager.onInterceptTouchEvent(event(MotionEvent.ACTION_MOVE, 100f, 100f)));
     }
 
+    @Test
+    public void paneAndPageStayTogetherAcrossBothEndsOfTheLoop() throws Exception {
+        installBareAppState(RuntimeEnvironment.getApplication());
+        PagerForTest pager = new PagerForTest(RuntimeEnvironment.getApplication());
+        pager.circular = true;
+        pager.setDataIsReady();
+        for (int i = 0; i < 3; i++) {
+            pager.addView(new View(pager.getContext()), new PagedView.LayoutParams(W, H));
+        }
+        pager.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        pager.layout(0, 0, W, H);
+        int last = pager.getScrollForPage(2);
+        assertEquals(2 * W, last);
+        for (int travelled = 1; travelled <= W; travelled++) {
+            assertEquals(travelled, pager.pageOffsetForPane(0, -travelled, W));
+            assertEquals(travelled - W, pager.pageOffsetForPane(2, -travelled, W));
+            assertEquals(-travelled, pager.pageOffsetForPane(2, last + travelled, W));
+            assertEquals(W - travelled, pager.pageOffsetForPane(0, last + travelled, W));
+        }
+        assertEquals(pager.pageOffsetForPane(2, -W, W), pager.pageOffsetForPane(2, last, W));
+        assertEquals(pager.pageOffsetForPane(0, last + W, W), pager.pageOffsetForPane(0, 0, W));
+        pager.circular = false;
+        assertEquals(0, pager.pageOffsetForPane(0, -W / 2, W));
+        assertEquals(0, pager.pageOffsetForPane(2, last + W / 2, W));
+    }
+
     /** A pager with nothing of its own, for the touch handling of PagedView. */
     private static final class PagerForTest extends PagedView {
+        boolean circular;
+
+        @Override protected boolean circularEnabled() {
+            return circular && getChildCount() > 1;
+        }
+
         PagerForTest(Context context) {
             super(context);
         }

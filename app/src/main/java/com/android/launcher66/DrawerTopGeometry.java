@@ -23,7 +23,7 @@ package com.android.launcher66;
  * box is 92 px, the strip 103 px and the gap 15 px (115, 129 and 19 with the A55's whole share). Pure Java, so that it
  * has a test.
  */
-final class DrawerTopGeometry {
+public final class DrawerTopGeometry {
 
     /** The part of the A55's share of the screen the top takes (the owner, 2026-12-03: 25 % too large on the 7862). */
     static final float SHARE = 0.8f;
@@ -53,7 +53,7 @@ final class DrawerTopGeometry {
      * @param screenWidth  the screen's real width in pixels (with the screen's height 0 when unknown: a unit is a dp)
      * @param density      pixels per dp
      */
-    static DrawerTopGeometry of(int screenWidth, int screenHeight, float density) {
+    public static DrawerTopGeometry of(int screenWidth, int screenHeight, float density) {
         float d = density > 0f ? density : 1f;
         int longSide = Math.max(screenWidth, screenHeight);
         float unit = longSide > 0 ? longSide / REFERENCE_LONG_SIDE_DP : d;
@@ -65,25 +65,25 @@ final class DrawerTopGeometry {
         return units <= 0f ? 0 : Math.max(1, Math.round(units * unit));
     }
 
-    int box() {
+    public int box() {
         return px(BOX);
     }
 
-    int strip() {
+    public int strip() {
         return px(STRIP);
     }
 
-    int gap() {
+    public int gap() {
         return px(GAP);
     }
 
     /** The original four pixels between icon and label on the 450 dpi reference phone. */
-    int labelGap() {
+    public int labelGap() {
         return px(4f / 2.8125f);
     }
 
     /** The text in pixels with the user's font scale (1 when unknown). */
-    float textPx(float fontScale) {
+    public float textPx(float fontScale) {
         return TEXT * unit * (fontScale > 0f ? fontScale : 1f);
     }
 }

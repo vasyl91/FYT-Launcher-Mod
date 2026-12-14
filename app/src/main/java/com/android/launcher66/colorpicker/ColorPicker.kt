@@ -198,7 +198,8 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         container: android.view.ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.materialcolorpicker__layout_color_picker, container, false)
+        val pickerInflater = parentFragment?.context?.let { inflater.cloneInContext(it) } ?: inflater
+        return pickerInflater.inflate(R.layout.materialcolorpicker__layout_color_picker, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

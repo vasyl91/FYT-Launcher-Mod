@@ -59,10 +59,10 @@ interface Page {
  */
 public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarchyChangeListener,
         SharedPreferences.OnSharedPreferenceChangeListener {
-    protected static boolean mIsSupportCircular; // = LauncherAppState.getInstance().getCircularSlidingScreenSwitch();
+    protected boolean circularEnabled() { return false; }
     private static final String TAG = "PagedView";
     private static final boolean DEBUG = false;
-    protected static int INVALID_PAGE = mIsSupportCircular ? -999 : -1;
+    protected static final int INVALID_PAGE = -999;
 
     // the min drag distance for a fling to register, to prevent random page shifts
     private static final int MIN_LENGTH_FOR_FLING = 25;
@@ -176,7 +176,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     // the screens from continuing to translate beyond the normal bounds.
     protected int mOverScrollX;
 
-    protected static int INVALID_POINTER = mIsSupportCircular ? -999 : -1;
+    protected static final int INVALID_POINTER = -1;
 
     protected int mActivePointerId = INVALID_POINTER;
 
@@ -533,7 +533,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     int getNextPage() {
         // return (mNextPage != INVALID_PAGE) ? mNextPage : mCurrentPage;
         int nextPage = mNextPage;
-        if (mIsSupportCircular) {
+        if (circularEnabled()) {
             if (mNextPage == -1) {
                 nextPage = getChildCount() -1;
             } else if (mNextPage == getChildCount()) {
@@ -689,12 +689,12 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
         boolean isXBeforeFirstPage = isRtl ? (x > mMaxScrollX) : (x < 0);
         boolean isXAfterLastPage = isRtl ? (x < 0) : (x > mMaxScrollX);
-        if (mIsSupportCircular) {
+        if (circularEnabled()) {
             mOverScrollX = x;
         }
         if (isXBeforeFirstPage) {
-            super.scrollTo((mIsSupportCircular ? x : 0), y);
-            if (mAllowOverScroll && !mIsSupportCircular) {
+            super.scrollTo((circularEnabled() ? x : 0), y);
+            if (mAllowOverScroll && !circularEnabled()) {
                 if (isRtl) {
                     overScroll(x - mMaxScrollX);
                 } else {
@@ -702,8 +702,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                 }
             }
         } else if (isXAfterLastPage) {
-            super.scrollTo((mIsSupportCircular ? x : mMaxScrollX), y);
-            if (mAllowOverScroll && !mIsSupportCircular) {
+            super.scrollTo((circularEnabled() ? x : mMaxScrollX), y);
+            if (mAllowOverScroll && !circularEnabled()) {
                 if (isRtl) {
                     overScroll(x);
                 } else {
@@ -811,15 +811,15 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             sendScrollAccessibilityEvent();
 
             // mCurrentPage = Math.max(0, Math.min(mNextPage, getPageCount() - 1));
-            if (mIsSupportCircular && mNextPage == -1) {
+            if (circularEnabled() && mNextPage == -1) {
                 mCurrentPage = getPageCount() - 1;
                 mLogicalCurrentPage = mCurrentPage;
-                int x = (isLayoutRtl() ? 0 : mCurrentPage) * mViewport.width();
+                int x = getScrollForPage(mCurrentPage);
                 scrollTo(x, getScrollY());
-            } else if (mIsSupportCircular && mNextPage == getPageCount()) {
+            } else if (circularEnabled() && mNextPage == getPageCount()) {
                 mCurrentPage = 0;
                 mLogicalCurrentPage = mCurrentPage;
-                int x = (isLayoutRtl() ? (getPageCount() - 1) : mCurrentPage) * mViewport.width();
+                int x = getScrollForPage(mCurrentPage);
                 scrollTo(x, getScrollY());
             } else {
                 mCurrentPage = Math.max(0, Math.min(mNextPage, getPageCount() - 1));
@@ -1126,7 +1126,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void screenScrolled(int screenCenter) {
-        boolean isInOverscroll = (mOverScrollX < 0 || mOverScrollX > mMaxScrollX) && !mIsSupportCircular;
+        boolean isInOverscroll = (mOverScrollX < 0 || mOverScrollX > mMaxScrollX) && !circularEnabled();
 
         if (mFadeInAdjacentScreens && !isInOverscroll) {
             for (int i = 0; i < getChildCount(); i++) {
@@ -1260,7 +1260,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
                 mTmpIntPoint[0] = currPage.getMeasuredWidth();
                 Utilities.getDescendantCoordRelativeToParent(currPage, this, mTmpIntPoint, false);
-                if (mTmpIntPoint[0] < 0 && (mIsSupportCircular ? (i < count -1) : true)) {
+                if (mTmpIntPoint[0] < 0 && (circularEnabled() ? (i < count -1) : true)) {
                     if (range[0] == -1) {
                         continue;
                     } else {
@@ -1273,7 +1273,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                 }
             }
 
-            if (mIsSupportCircular && range[0] < 0) {
+            if (circularEnabled() && range[0] < 0) {
                 range[0] = curScreen;
             }
             range[1] = curScreen;
@@ -1324,7 +1324,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                         drawChild(canvas, v, drawingTime);
                     }
                 }
-                if (mIsSupportCircular) {
+                if (circularEnabled()) {
                     dispatchDrawTempCanvas(leftScreen, rightScreen,canvas);
                 }
                 // Draw the drag view on top (if there is one)
@@ -1350,13 +1350,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
-        int focusablePage;
-        if (mNextPage != INVALID_PAGE) {
-            focusablePage = mNextPage;
-        } else {
-            focusablePage = mCurrentPage;
-        }
-        View v = getPageAt(focusablePage);
+        View v = getPageAt(getNextPage());
         if (v != null) {
             return v.requestFocus(direction, previouslyFocusedRect);
         }
@@ -1637,16 +1631,16 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void predictLogicalPageFromScroll(float currentX) {
-        float deltaX = mDownMotionX - currentX;
+        float deltaX = currentX - mDownMotionX;
         final boolean isRtl = isLayoutRtl();
         boolean isDeltaXLeft = isRtl ? deltaX < 0 : deltaX > 0;
         
         // Only predict if movement is significant enough
         if (Math.abs(deltaX) > mTouchSlop * 2) {
-            if (isDeltaXLeft && mCurrentPage > (mIsSupportCircular ? -1 : 0)) {
+            if (isDeltaXLeft && mCurrentPage > (circularEnabled() ? -1 : 0)) {
                 // Scrolling left (or right in RTL), predict previous page
                 setLogicalCurrentPage(mCurrentPage - 1);
-            } else if (!isDeltaXLeft && mCurrentPage < (mIsSupportCircular ? getChildCount() : getChildCount() - 1)) {
+            } else if (!isDeltaXLeft && mCurrentPage < (circularEnabled() ? getChildCount() : getChildCount() - 1)) {
                 // Scrolling right (or left in RTL), predict next page  
                 setLogicalCurrentPage(mCurrentPage + 1);
             }
@@ -1682,31 +1676,18 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     protected float getScrollProgress(int screenCenter, View v, int page) {
         final int halfScreenSize = getViewportWidth() / 2;
 
-        int totalDistance = mIsSupportCircular ? getViewportWidth() : (v.getMeasuredWidth() + mPageSpacing);
-        int delta = screenCenter - (getScrollForPage(page) + halfScreenSize);
-        if (mIsSupportCircular && !isLayoutRtl()) {
-            if (mOverScrollX > mMaxScrollX && page == 0) {
-                delta = screenCenter - mMaxScrollX - halfScreenSize - totalDistance;
-            } else if (mOverScrollX < 0 && page == this.getChildCount() - 1) {
-                delta = screenCenter + halfScreenSize;
-            }
-        }
-        if (mIsSupportCircular && isLayoutRtl()) {
-            if (mOverScrollX < 0 && page == 0) {
-                delta = screenCenter + halfScreenSize;
-            } else if (mOverScrollX > mMaxScrollX && page == this.getChildCount() - 1) {
-                delta = screenCenter - mMaxScrollX - halfScreenSize - totalDistance;
-            }
-        }
-        float scrollProgress = delta / (totalDistance * 1.0f);
-        scrollProgress = Math.min(scrollProgress, mIsSupportCircular ? 1.0f : getMaxScrollProgress());
-        scrollProgress = Math.max(scrollProgress, mIsSupportCircular ? -1.0f : - getMaxScrollProgress());
-        return scrollProgress;
+        boolean circular = circularEnabled();
+        int distance = circular ? getViewportWidth() : v.getMeasuredWidth() + mPageSpacing;
+        int shift = circular ? circularPageShift(page, mOverScrollX) : 0;
+        int delta = screenCenter - halfScreenSize - getScrollForPage(page) - shift;
+        float limit = circular ? 1f : getMaxScrollProgress();
+        return Math.max(-limit, Math.min(limit, delta / (float) Math.max(1, distance)));
     }
 
     public int getScrollForPage(int index) {
-        if (mIsSupportCircular) {
-            index = Math.max(0,Math.min(index, getChildCount()-1));
+        if (circularEnabled() && (index == -1 || index == getChildCount())) {
+            boolean left = (index == -1) != isLayoutRtl();
+            return left ? -getViewportWidth() : mMaxScrollX + getViewportWidth();
         }
         if (mPageScrolls == null || index >= mPageScrolls.length || index < 0) {
             return 0;
@@ -2054,7 +2035,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                     boolean isVelocityXLeft = isRtl ? velocityX > 0 : velocityX < 0;
                     
                     if (((isSignificantMove && !isDeltaXLeft && !isFling) ||
-                            (isFling && !isVelocityXLeft)) && mCurrentPage > (mIsSupportCircular ? -1 : 0)) {
+                            (isFling && !isVelocityXLeft)) && mCurrentPage > (circularEnabled() ? -1 : 0)) {
                         finalPage = returnToOriginalPage ? mCurrentPage : mCurrentPage - 1;
                         
                         // UPDATE: Set logical page immediately
@@ -2063,7 +2044,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                         
                     } else if (((isSignificantMove && isDeltaXLeft && !isFling) ||
                             (isFling && isVelocityXLeft)) &&
-                            mCurrentPage < (mIsSupportCircular ? getChildCount() : getChildCount() - 1)) {
+                            mCurrentPage < (circularEnabled() ? getChildCount() : getChildCount() - 1)) {
                         finalPage = returnToOriginalPage ? mCurrentPage : mCurrentPage + 1;
                         
                         // UPDATE: Set logical page immediately
@@ -2159,7 +2140,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
     protected void setLogicalCurrentPage(int page) {
         int oldLogicalPage = mLogicalCurrentPage;
-        mLogicalCurrentPage = Math.max(0, Math.min(page, getPageCount() - 1));
+        mLogicalCurrentPage = circularEnabled() ? Math.floorMod(page, getPageCount())
+                : Math.max(0, Math.min(page, getPageCount() - 1));
         
         // Notify listeners immediately of logical page change
         if (oldLogicalPage != mLogicalCurrentPage && mPageSwitchListener != null) {
@@ -2299,6 +2281,16 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void snapToDestination() {
+        if (circularEnabled() && (getScrollX() < 0 || getScrollX() > mMaxScrollX)) {
+            boolean beforeFirst = (getScrollX() < 0) != isLayoutRtl();
+            int edge = beforeFirst ? 0 : getChildCount() - 1;
+            int copy = beforeFirst ? -1 : getChildCount();
+            int travelled = Math.abs(getScrollX() - getScrollForPage(edge));
+            int target = travelled > getViewportWidth() / 2 ? copy : edge;
+            setLogicalCurrentPage(target);
+            snapToPage(target, mPageSnapAnimDuration);
+            return;
+        }
         snapToPage(getPageNearestToCenterOfScreen(), mPageSnapAnimDuration);
     }
 
@@ -2323,8 +2315,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void snapToPageWithVelocity(int whichPage, int velocity) {
-        whichPage = Math.max((mIsSupportCircular ? -1 : 0),
-                Math.min(whichPage, (mIsSupportCircular ? getChildCount() : getChildCount()-1)));
+        whichPage = Math.max((circularEnabled() ? -1 : 0),
+                Math.min(whichPage, (circularEnabled() ? getChildCount() : getChildCount()-1)));
         int halfScreenSize = getViewportWidth() / 2;
 
         final int newX = getScrollForPage(whichPage);
@@ -2371,8 +2363,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void snapToPage(int whichPage, int duration, boolean immediate) {
-        whichPage = Math.max((mIsSupportCircular ? -1 : 0),
-                (Math.min(whichPage, mIsSupportCircular ? getPageCount() : getPageCount() - 1)));
+        whichPage = Math.max((circularEnabled() ? -1 : 0),
+                (Math.min(whichPage, circularEnabled() ? getPageCount() : getPageCount() - 1)));
 
         int newX = getScrollForPage(whichPage);
         final int sX = mUnboundedScrollX;
@@ -2402,13 +2394,6 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             duration = Math.abs(delta);
         }
 
-        if (mIsSupportCircular && (whichPage == -1 || whichPage == getChildCount())) {
-            if (isLayoutRtl()) {
-                whichPage = (whichPage == -1) ? getChildCount() : -1;
-            }
-            final int newX = whichPage * mViewport.width();
-            delta = newX - getScrollX();
-        }
         if (!mScroller.isFinished()) {
             mScroller.abortAnimation();
         }
@@ -2431,7 +2416,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
     public void scrollLeft() {
         int targetPage = getNextPage() - 1;
-        if (targetPage >= 0) {
+        if (targetPage >= 0 || circularEnabled()) {
             setLogicalCurrentPage(targetPage);
             snapToPage(targetPage);
         }
@@ -2439,7 +2424,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
     public void scrollRight() {
         int targetPage = getNextPage() + 1;
-        if (targetPage < getChildCount()) {
+        if (targetPage < getChildCount() || circularEnabled()) {
             setLogicalCurrentPage(targetPage);
             snapToPage(targetPage);
         }
@@ -3062,36 +3047,46 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         return value;
     }
 
+    private int circularPageShift(int page, int scroll) {
+        boolean rtl = isLayoutRtl();
+        int last = getChildCount() - 1;
+        int span = mMaxScrollX + getViewportWidth();
+        if (scroll < 0 && page == (rtl ? 0 : last)) return -span;
+        if (scroll > mMaxScrollX && page == (rtl ? last : 0)) return span;
+        return 0;
+    }
+
+    /** Screen X of the same copy of the page as the one drawn around the circular seam. */
+    public int pageOffsetForPane(int page, int scroll, int pageWidth) {
+        // A pane can be created before the first layout, using cached placeholder dimensions.
+        if (mPageScrolls == null || page >= mPageScrolls.length || mMaxScrollX == 0) {
+            int index = isLayoutRtl() ? getChildCount() - 1 - page : page;
+            int max = Math.max(0, getChildCount() - 1) * pageWidth;
+            return index * pageWidth - Math.max(0, Math.min(scroll, max));
+        }
+        int offset = getScrollForPage(page);
+        if (circularEnabled()) return offset + circularPageShift(page, scroll) - scroll;
+        return offset - Math.max(0, Math.min(scroll, mMaxScrollX));
+    }
+
     private void dispatchDrawTempCanvas(int leftPage, int rightPage,Canvas canvas) {
         long drawingTime = getDrawingTime();
-        int width = mViewport.width();
         int childCount = getChildCount();
         boolean fastDraw = mTouchState != TOUCH_STATE_SCROLLING && mNextPage == INVALID_PAGE;
         if (!fastDraw) {
-            final boolean isRtl = isLayoutRtl();
-            boolean isXBeforeFirstPage = isRtl ? (mOverScrollX > mMaxScrollX) : (mOverScrollX < 0);
-            boolean isXAfterLastPage = isRtl ? (mOverScrollX < 0) : (mOverScrollX > mMaxScrollX);
-            int offset = (isRtl ? - childCount : childCount) * width;
-            if (isXBeforeFirstPage) {
-                canvas.translate(- offset, 0);
-                drawChild(canvas, getPageAt(childCount - 1), drawingTime);
-                canvas.translate(+ offset, 0);
-            }
-            if (isXAfterLastPage) {
-                canvas.translate(+ offset, 0);
-                drawChild(canvas, getPageAt(0), drawingTime);
-                canvas.translate(- offset, 0);
+            if (mOverScrollX < 0 || mOverScrollX > mMaxScrollX) {
+                int page = (mOverScrollX < 0) == isLayoutRtl() ? 0 : childCount - 1;
+                int shift = circularPageShift(page, mOverScrollX);
+                int save = canvas.save();
+                canvas.translate(shift, 0);
+                drawChild(canvas, getPageAt(page), drawingTime);
+                canvas.restoreToCount(save);
             }
         }
     }
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        /*if (LauncherAppState.getCircularSlidingScreenSwitchKey().equals(key)) {
-            mIsSupportCircular = LauncherAppState.getInstance().getCircularSlidingScreenSwitch();
-            INVALID_PAGE = mIsSupportCircular ? -999 : -1;
-            INVALID_POINTER = mIsSupportCircular ? -999 : -1;
-        }*/
     }
 
     /**

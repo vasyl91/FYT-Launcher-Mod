@@ -1,0 +1,9 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/popup_gap">
+    <com.android.launcher66.settings.PopupPreviewView
+        android:id="@+id/popup_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</FrameLayout>

@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -29,9 +30,9 @@ public class ProgressDialog {
     }
 
     public void show(@NonNull Context context, String fileName) {
-        mainHandler.post(() -> {
+        FragmentActivity activity = (FragmentActivity) context;
+        activity.runOnUiThread(() -> {
             try {
-                FragmentActivity activity = (FragmentActivity) context;
                 if (activity.isFinishing() || activity.isDestroyed()) return;
 
                 if (dialog == null) {
@@ -80,13 +81,18 @@ public class ProgressDialog {
             if (dialog != null && dialog.isShowing()) {
                 progressBar.setProgress(progress);
                 progressText.setText(progress + "%");
-                
-                if (progress == 100) {
-                    TextView message = dialog.findViewById(R.id.progress_dialog_message);
-                    message.setText("Download complete!");
-                }
             }
         });
+    }
+
+    public void showInstalling() {
+        if (dialog == null || !dialog.isShowing()) return;
+        TextView title = dialog.findViewById(R.id.progress_dialog_title);
+        title.setText(R.string.installing_launcher_update);
+        dialog.findViewById(R.id.progress_dialog_message).setVisibility(View.INVISIBLE);
+        progressBar.setIndeterminate(true);
+        progressText.setVisibility(View.INVISIBLE);
+        cancelButton.setVisibility(View.INVISIBLE);
     }
 
     public void dismiss() {

@@ -314,6 +314,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     @Override
     public void onResume() {
         super.onResume();
+        LayoutSettings.bind(this);
         // A list that was kept has its position; what was kept for it is not needed (SettingsScrollMemory)
         SettingsScrollMemory.takeFor(2);
     }
@@ -395,6 +396,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this.requireContext());
         editor = sharedPrefs.edit();
         addPreferencesFromResource(R.xml.creator_preferences);
+        LayoutSettings.bind(this);
         padding = SettingsActivity.dialogPadding;
         if (!LauncherApplication.showsFytOptions()) {
             for (String key : new String[]{ Keys.USER_RADIO, "stats_category", "canbus_reader" }) {
@@ -474,22 +476,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             swipeDown.setSummaryOn(R.string.swipe_down_notifications_on_fyt);
         }
         Preference barTint = findPreference(Keys.BAR_TINT);
-        iconTextSizeRows = new IconTextSizeRows(this, sharedPrefs, helpers);
-        iconTextSizeRows.bind();
         bindBarOrder();
-        bindGridSlider(GridSeekBarPreference.ROWS, "workspace_grid_rows_title", R.string.workspace_grid_rows);
-        bindGridSlider(GridSeekBarPreference.COLUMNS, "workspace_grid_columns_title", R.string.workspace_grid_columns);
-        bindAppsGridSlider(Keys.ALL_APPS_GRID_ROWS, "all_apps_grid_rows_title", R.string.workspace_grid_rows);
-        bindAppsGridSlider(Keys.ALL_APPS_GRID_COLUMNS, "all_apps_grid_columns_title", R.string.workspace_grid_columns);
-        CustomThreePreference direction = findPreference(Keys.ALL_APPS_SCROLL);
-        Preference rowsNote = findPreference("all_apps_grid_rows_note");
-        if (direction != null && rowsNote != null) {
-            rowsNote.setVisible("horizontal".equals(direction.getValue()));
-            direction.setOnPreferenceChangeListener((preference, value) -> {
-                rowsNote.setVisible("horizontal".equals(value));
-                return true;
-            });
-        }
         startPage = findPreference(Keys.START_PAGE);
         // The page that is really used: a stored number that names no page shows as the first page
         String startPageStr = sharedPrefs.getString(Keys.START_PAGE, "1");
@@ -1319,24 +1306,24 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         });
     }
 
-    /**
-     * "Double-tap action": below Android 9 the choices are nothing and "Turn off screen" (the global action that locks
-     * is from Android 9). Choosing "Lock screen" asks for the accessibility service at the next return to the home screen
-     * (the permission flow), and "Turn off screen" says that the same double tap brings the screen back.
-     */
+    /** Offer locking when Android supports at least one of the two methods. */
     private void bindDoubleTap() {
         ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
         if (row == null) {
             return;
         }
-        if (!DoubleTapActions.lockAvailable()) {
+        Preference method = findPreference("screen_lock_method");
+        if (method != null) method.setEnabled(DoubleTapActions.LOCK.equals(row.getValue()));
+        if (!DoubleTapActions.lockAvailable() && !DoubleTapActions.adminAvailable(requireContext())) {
             row.setEntries(new CharSequence[] {getString(R.string.double_tap_none), getString(R.string.double_tap_screen_off)});
             row.setEntryValues(new CharSequence[] {DoubleTapActions.NONE,
                     DoubleTapActions.SCREEN_OFF});
         }
         row.setOnPreferenceChangeListener((preference, value) -> {
+            if (method != null) method.setEnabled(DoubleTapActions.LOCK.equals(value));
             if (DoubleTapActions.LOCK.equals(value)) {
-                DoubleTapActions.lockChosen();
+                if ("accessibility".equals(DoubleTapActions.lockMethod(sharedPrefs)) && DoubleTapActions.lockAvailable()) DoubleTapActions.lockChosen();
+                else LayoutSettings.open(this, "screen_lock_method");
             } else if (DoubleTapActions.SCREEN_OFF.equals(value)) {
                 Toast.makeText(requireContext().getApplicationContext(), R.string.double_tap_screen_off_hint,
                         Toast.LENGTH_LONG).show();

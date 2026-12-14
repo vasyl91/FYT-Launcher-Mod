@@ -866,9 +866,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     protected boolean createAndAddShortcut(ShortcutInfo item) {
         final BubbleTextView textView =
             (BubbleTextView) mInflater.inflate(R.layout.application, this, false);
-        textView.setCompoundDrawables(null,
-                Utilities.createIconDrawable(item.getIcon(mIconCache)), null, null);
-        textView.setText(item.title);
+        Drawable original = Utilities.createIconDrawable(item.getIcon(mIconCache));
+        textView.setCompoundDrawables(null, ShortcutEditor.drawable(getContext(), item, original), null, null);
+        textView.setText(ShortcutEditor.label(getContext(), item));
         textView.setTag(item);
         applyItemLook(textView, itemLook());
 

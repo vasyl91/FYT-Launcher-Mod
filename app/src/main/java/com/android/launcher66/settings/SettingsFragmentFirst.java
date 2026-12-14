@@ -233,10 +233,12 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        mPropertyChangeClass.addObserver(Keys.DOWNLOAD_PERCENTAGE, this);
         // The accent of the settings (ThemeAccent) on every row as it is attached
         com.android.launcher66.AccentPainter.attach(getListView());
         // Back from a window this screen was left for: where it was (SettingsScrollMemory)
         SettingsScroll.restore(this, 1);
+        if (accessibilityShortcut()) scrollToPreference(Keys.ACCESSIBILITY_SETTINGS);
         // Created again for a turn of the screen: the dialog that was open is open again (SettingsDialogMemory),
         // and a download or a save that goes on shows its dialog here (HandedWork)
         handler.post(this::reopenAfterTurn);
@@ -251,6 +253,10 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             recyclerView = findRecyclerView(view);
             PreferenceScaleHelper.applySystemBarInsets(recyclerView);
         }
+    }
+
+    private boolean accessibilityShortcut() {
+        return getArguments() != null && getArguments().getBoolean(Keys.ACCESSIBILITY_SETTINGS);
     }
 
     private RecyclerView findRecyclerView(View view) {
@@ -276,6 +282,10 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         OnBackPressedCallback callback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (accessibilityShortcut()) {
+                    getParentFragmentManager().popBackStack();
+                    return;
+                }
                 userLayoutBool = sharedPrefs.getBoolean(Keys.USER_LAYOUT, false);
                 userFytBool = sharedPrefs.getBoolean(Keys.FYT_DATA, false);
                 if (initLayout != userLayoutBool) {
@@ -305,10 +315,10 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         helpers.setLayoutTypeChanged(false);
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this.requireContext());
         editor = sharedPrefs.edit();
-        mPropertyChangeClass.addObserver(Keys.DOWNLOAD_PERCENTAGE, this);
         initLayout = sharedPrefs.getBoolean(Keys.USER_INIT_LAYOUT, false);
         initFyt = sharedPrefs.getBoolean(Keys.FYT_DATA, false);
         addPreferencesFromResource(R.xml.launcher_preferences);
+        LayoutSettings.bind(this);
         padding = SettingsActivity.dialogPadding;
         CustomNoSwitchPreference userLayout = findPreference(Keys.USER_LAYOUT);
         settingsSecondFragment = findPreference(Keys.CREATOR_FIRST);
@@ -442,7 +452,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         if (accessibilityPreference != null) {
             accessibilityPreference.setOnPreferenceClickListener(this);
             // Not needed when the foreground app comes from the task stack (system privileges).
-            accessibilityPreference.setVisible(!ForegroundAppTracker.isActive());
+            accessibilityPreference.setVisible(accessibilityShortcut() || !ForegroundAppTracker.isActive());
         }
         if (notificationBadges != null) {
             notificationBadges.setOnPreferenceClickListener(this);
@@ -914,9 +924,13 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 startActivity(intentNoti);
                 break;
             case Keys.ACCESSIBILITY_SETTINGS:
-                Intent intentAccessibility = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                intentAccessibility.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                startActivity(intentAccessibility);
+                Intent service = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                        .putExtra(Intent.EXTRA_COMPONENT_NAME, new android.content.ComponentName(
+                                requireContext(), StateAccessibilityService.class).flattenToString());
+                try { startActivity(service); }
+                catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                }
                 break;
             case Keys.WALLPAPER_PICKER:
                 onClickWallpaperPicker(rootView);
@@ -1105,7 +1119,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         // Gone for a turn of the screen: the dialog that is open comes back with the new screen
         DialogTurn.keep(this, 1, TURN_DIALOGS, this::turnDialog, this::turnArg);
         super.onDestroyView();
-        clearPreferenceListeners(getPreferenceScreen());
         handler.removeCallbacksAndMessages(null);
         mHandler.removeCallbacksAndMessages(null);
         // cancelAll() clears the callback references before trying to stop the tasks.
@@ -1118,8 +1131,8 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             versionChecker.cancelAll();
         }
         if (download != null) {
-            if (turning) {
-                // The download goes on for the new screen; only this screen's check for an update stops
+            if (turning || download.isInstalling()) {
+                // Ackpine needs its session listener until the install reaches a terminal state.
                 download.cancelCheck();
                 DOWNLOAD.leave(this);
             } else {
@@ -1485,6 +1498,14 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         }
 
         @Override
+        public void onInstallStarted() {
+            SettingsFragmentFirst screen = screen();
+            if (screen != null && screen.progressDialog != null) {
+                screen.progressDialog.showInstalling();
+            }
+        }
+
+        @Override
         public void onDownloadComplete() {
             main.post(() -> {
                 SettingsFragmentFirst screen = screen();
@@ -1529,7 +1550,9 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             if (progress != null) {
                 // Started: its dialog with the percent reached so far
                 progrssDialogShow();
-                showDownloadProgress(progress[0]);
+                if (!DOWNLOAD.job().isInstalling()) {
+                    showDownloadProgress(progress[0]);
+                }
             }
         }
     }
@@ -1545,6 +1568,9 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             DOWNLOAD.end();
         });
         progressDialog.show(this.requireContext(), DOWNLOAD.what() != null ? DOWNLOAD.what() : latestAppVersion);
+        if (DOWNLOAD.job() != null && DOWNLOAD.job().isInstalling()) {
+            progressDialog.showInstalling();
+        }
     }
 
     private void progressDialogDismiss() {

@@ -1744,11 +1744,8 @@ public class WindowUtil {
                 Log.i(TAG, "getInitialPipBounds(" + pipType + "): page not ready, using cached placeholder geometry");
             }
 
-            int pageCount = workspace.getChildCount();
-            int maxScroll = Math.max(0, (pageCount - 1) * pageWidth);
-            int currentScroll = Math.max(0, Math.min(workspace.mUnboundedScrollX, maxScroll));
-            int pipAbsoluteX = (pipHomeScreen * pageWidth) + basePos[0];
-            int pipScreenX = pipAbsoluteX - currentScroll;
+            int pipScreenX = workspace.pageOffsetForPane(pipHomeScreen, workspace.mUnboundedScrollX, pageWidth)
+                    + basePos[0];
 
             Rect bounds = new Rect(pipScreenX, basePos[1],
                     pipScreenX + basePos[2], basePos[1] + basePos[3]);
@@ -1980,12 +1977,7 @@ public class WindowUtil {
         int pageWidth = workspace.getViewportWidth();
         savePlaceholderPosition(pipType, pipHomeScreen, basePos, pageWidth);
 
-        int pageCount = workspace.getChildCount();
-        int maxScroll = Math.max(0, (pageCount - 1) * pageWidth);
-        int effectiveScroll = Math.max(0, Math.min(scrollOffset, maxScroll));
-
-        int pipAbsoluteX = (pipHomeScreen * pageWidth) + basePos[0];
-        int pipScreenX = pipAbsoluteX - effectiveScroll;
+        int pipScreenX = workspace.pageOffsetForPane(pipHomeScreen, scrollOffset, pageWidth) + basePos[0];
 
         Rect bounds = new Rect(pipScreenX, basePos[1],
                                pipScreenX + basePos[2], basePos[1] + basePos[3]);

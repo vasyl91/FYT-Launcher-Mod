@@ -317,6 +317,8 @@ The launcher's settings show which one is installed, under its version (a line w
 
 Versions up to 1.2.1 download `update<version>.apk` instead, whichever version they are. So that they still find their update, every release also carries the system version under that name (and as `fyt_release_<version>.apk`, the name test builds made before the flavor was renamed look for): the [Release assets](.github/workflows/release-assets.yml) workflow adds it by itself when a release is published. It waits up to 10 minutes for `system_release_<version>.apk`, if the files are uploaded after publishing; otherwise run it by hand (Actions → Release assets → Run workflow, with the tag). A standard ("phone") 1.2.1 would download the system version and fail to install it: it has to be updated to the standard version by hand once.
 
+The updated launcher chooses the filename from the target release. When a debug build installs release 1.2.1, it downloads `phone_release_1.2.1.apk` for standard or `fyt_release_1.2.1.apk` for system. From release 1.2.2 onward it uses the new names above.
+
 Releases are tagged `v<version>` (e.g. `v1.2.2`): the updater reads the version from the tag.
 
 ---

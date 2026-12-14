@@ -1,0 +1,22 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+        <Preference
+            android:key="workspace_grid_rows_title"
+            android:title="@string/workspace_grid_rows"
+            android:selectable="false" />
+        <com.android.launcher66.settings.GridSeekBarPreference
+            android:key="workspace_grid_rows" />
+        <Preference
+            android:key="workspace_grid_rows_note"
+            android:summary="@string/workspace_grid_rows_note"
+            android:selectable="false" />
+        <Preference
+            android:key="workspace_grid_columns_title"
+            android:title="@string/workspace_grid_columns"
+            android:selectable="false" />
+        <com.android.launcher66.settings.GridSeekBarPreference
+            android:key="workspace_grid_columns" />
+        <Preference
+            android:key="workspace_grid_columns_note"
+            android:summary="@string/workspace_grid_columns_note"
+            android:selectable="false" />
+</PreferenceScreen>

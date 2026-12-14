@@ -1,0 +1,12 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/settings_row_check_area"
+    android:layout_height="@dimen/settings_row_check_area"
+    android:focusable="false"
+    android:importantForAccessibility="no">
+    <CheckBox
+        android:id="@+id/popup_check"
+        android:layout_width="@dimen/settings_row_check"
+        android:layout_height="@dimen/settings_row_check"
+        android:layout_gravity="center"
+        android:button="@drawable/settings_check" />
+</FrameLayout>

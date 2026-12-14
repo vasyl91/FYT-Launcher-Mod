@@ -12,45 +12,16 @@
         app:key="home_layout_category"
         app:title="@string/home_layout_category">
 
-        <Preference
-            android:key="workspace_grid_rows_title"
-            android:title="@string/workspace_grid_rows"
-            android:selectable="false" />
-        <com.android.launcher66.settings.GridSeekBarPreference
-            android:key="workspace_grid_rows" />
-        <Preference
-            android:key="workspace_grid_rows_note"
-            android:summary="@string/workspace_grid_rows_note"
-            android:selectable="false" />
-        <Preference
-            android:key="workspace_grid_columns_title"
-            android:title="@string/workspace_grid_columns"
-            android:selectable="false" />
-        <com.android.launcher66.settings.GridSeekBarPreference
-            android:key="workspace_grid_columns" />
-        <Preference
-            android:key="workspace_grid_columns_note"
-            android:summary="@string/workspace_grid_columns_note"
-            android:selectable="false" />
+        <Preference android:key="home_grid" android:title="@string/home_grid_title" />
         <!-- The launcher reads it on its return from the settings (Launcher.processPendingUpdateOnResume()) -->
-        <SwitchPreferenceCompat
-            app:singleLineTitle="false"
-            android:key="transparent_statusbar"
-            android:defaultValue="false"
-            android:title="@string/transparent_statusbar" />
+        <Preference android:key="system_bars" android:title="@string/system_bars_editor" />
         <Preference
             android:key="start_page"
             android:title="@string/start_page"
             android:summary="1" />
-        <Preference
-            android:key="workspace_textSize"
-            android:title="@string/icon_text_size"
-            android:summary="28" />
+        <SwitchPreferenceCompat android:key="infinite_scroll" android:title="@string/infinite_scroll" android:summary="@string/infinite_scroll_hint" android:defaultValue="false" />
         <!-- Opens the colour picker (text mode, with "Default"): the colour of the names under the icons, stored under
              workspace_text_color (IconTextColor) -->
-        <Preference
-            android:key="workspace_text_color"
-            android:title="@string/icon_text_color" />
         <!-- Opens the colour picker (text mode, with "Default"): the colour of the settings' accent (ThemeAccent),
              stored under theme_accent_color -->
         <Preference
@@ -70,8 +41,7 @@
             android:title="@string/swipe_down_notifications"
             android:summaryOn="@string/swipe_down_notifications_on"
             android:summaryOff="@string/swipe_down_notifications_off" />
-        <!-- A tap steps through the choices, the summary shows the one chosen (as the widget bar's lines);
-             "Lock screen" is left out below Android 9 (SettingsFragmentSecond) -->
+        <!-- A tap cycles through the available actions. The summary shows the current choice. -->
         <com.android.launcher66.settings.CustomThreePreference
             android:key="double_tap_action"
             android:defaultValue="none"
@@ -79,6 +49,7 @@
             android:entries="@array/double_tap_entries"
             android:entryValues="@array/double_tap_values"
             app:layout="@layout/preference_no_switch" />
+        <Preference android:key="screen_lock_method" android:title="@string/screen_lock_method" />
         <!-- The background selector, as for the widgets: the picture of the folder, the pictures of the widgets and the
              user's own colour; stored under folders_selected_background (BarBackground.folders) -->
         <Preference
@@ -383,31 +354,8 @@
         app:key="all_apps_category"
         app:title="@string/all_apps_category">
 
-        <Preference
-            android:key="all_apps_grid_rows_title"
-            android:title="@string/workspace_grid_rows"
-            android:selectable="false" />
-        <com.android.launcher66.settings.AppsGridSeekBarPreference
-            android:key="all_apps_grid_rows" />
-        <Preference
-            android:key="all_apps_grid_rows_note"
-            android:summary="@string/all_apps_grid_rows_note"
-            android:selectable="false"
-            app:isPreferenceVisible="false" />
-        <Preference
-            android:key="all_apps_grid_columns_title"
-            android:title="@string/workspace_grid_columns"
-            android:selectable="false" />
-        <com.android.launcher66.settings.AppsGridSeekBarPreference
-            android:key="all_apps_grid_columns" />
-        <Preference
-            android:key="all_apps_textSize"
-            android:title="@string/icon_text_size"
-            android:summary="18" />
+        <Preference android:key="drawer_grid" android:title="@string/drawer_grid_title" />
         <!-- Opens the colour picker (text mode, with "Default"): the colour of the names under the drawer's icons -->
-        <Preference
-            android:key="all_apps_text_color"
-            android:title="@string/icon_text_color" />
         <SwitchPreferenceCompat
             android:key="all_apps_search"
             android:defaultValue="false"

@@ -281,8 +281,7 @@ final class ItemMenu {
             return false;
         }
 
-        mPanel = new ItemMenuPanelDrawable(ContextCompat.getColor(context, R.color.dark_surface),
-                ContextCompat.getColor(context, R.color.gray_medium), stroke(context), radius(context));
+        mPanel = PopupAppearance.panel(context);
         mRoot = new FrameLayout(context);
         mRoot.setBackground(mPanel);
         mScroll = new ItemMenuContent.Scroll(context, Math.max(0, radius(context) - stroke(context)));
@@ -426,11 +425,11 @@ final class ItemMenu {
     }
 
     private static int stroke(Context context) {
-        return Math.max(1, Math.round(context.getResources().getDisplayMetrics().density));
+        return Math.max(1, ItemMenuContent.dp(context, 1));
     }
 
     private static int radius(Context context) {
-        return AppSearchBar.topGeometry(context).px(ItemMenuSize.RADIUS);
+        return PopupAppearance.radius(context);
     }
 
     /**
@@ -445,10 +444,9 @@ final class ItemMenu {
         int screenWidth = real.x > 0 && real.y > 0 ? real.x : dm.widthPixels;
         int screenHeight = real.x > 0 && real.y > 0 ? real.y : dm.heightPixels;
         ItemMenuPlacement.Area safe = safeArea(screenWidth, screenHeight);
-        DrawerTopGeometry units = AppSearchBar.topGeometry(context);
-        int radius = units.px(ItemMenuSize.RADIUS);
-        int arrowLength = units.px(ItemMenuSize.ARROW_LENGTH);
-        int arrowBase = units.px(ItemMenuSize.ARROW_BASE);
+        int radius = radius(context);
+        int arrowLength = ItemMenuContent.dp(context, ItemMenuSize.ARROW_LENGTH);
+        int arrowBase = ItemMenuContent.dp(context, ItemMenuSize.ARROW_BASE);
         int stroke = stroke(context);
         int width = Math.min(ItemMenuSize.menuWidth(screenWidth, screenHeight), safe.width());
 
@@ -458,6 +456,7 @@ final class ItemMenu {
         LinearLayout rows = ItemMenuContent.actions(context, actions,
                 ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, scale), this::onAction);
         mShownNotifications = addNotifications(rows, ItemMenuSize.textPx(label, ItemMenuSize.NOTIFICATION_TEXT, scale));
+        PopupAppearance.applyContrast(rows);
         mScroll.removeAllViews();
         mScroll.addView(rows, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -500,6 +499,12 @@ final class ItemMenu {
         }
         if (mChooseApp != null) {
             actions.add(1, ItemMenuRows.Action.CHOOSE_APP);
+        }
+        if (mPackage != null && (mKind == ItemMenuRows.Kind.ICON_DRAWER || mKind == ItemMenuRows.Kind.ICON)
+                && mRemoveFromBar == null) {
+            PopupAction.configure(actions, HomePrefs.of(mLauncher), mFromDrawer);
+            if (!mFromDrawer && mItem instanceof ShortcutInfo && mItem.id >= 0 && ((ShortcutInfo)mItem).intent != null
+                    && ((ShortcutInfo)mItem).intent.getComponent() != null) actions.add(ItemMenuRows.Action.EDIT);
         }
         return actions;
     }
@@ -807,11 +812,14 @@ final class ItemMenu {
                     mLauncher.removeFromItemMenu(cell, item);
                 }
                 break;
-            case UNINSTALL:
-                if (pkg != null) {
-                    AppInfo appInfo = (AppInfo) item;
-                    mLauncher.startApplicationUninstallActivity(appInfo.componentName, appInfo.flags);
-                }
+            case STORE: case CLOSE: case RELAUNCH: case SAVE: case UNINSTALL:
+                if (action == ItemMenuRows.Action.UNINSTALL && item instanceof AppInfo) {
+                    AppInfo app = (AppInfo) item;
+                    mLauncher.startApplicationUninstallActivity(app.componentName, app.flags);
+                } else PopupOperations.perform(mLauncher,pkg,action);
+                break;
+            case EDIT:
+                if (item instanceof ShortcutInfo) ShortcutEditor.open(mLauncher,(ShortcutInfo)item);
                 break;
             case HIDE:
                 SharedPreferences prefs = HomePrefs.of(mLauncher);

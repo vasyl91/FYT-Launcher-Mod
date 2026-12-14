@@ -39,6 +39,7 @@ class HomePrefsSitesTest {
                 "BadgeSizeSeekBarPreference", "BarIconsSeekBarPreference", "BarOrderFragment", "ColorPickerTargets",
                 "CreatorScreen", "CustomPipRestartPreference", "DimmingPreferenceAdapter", "DrawViewAppStats",
                 "DrawViewScreen", "DrawerAppsFragment", "DrawerTabsFragment", "GridSeekBarPreference",
+                "LayoutSettings", "PopupChoices", "GridValueRow", "GridSampleView",
                 "HorizontalBarHeightSeekBarPreference", "LogcatStopButton", "NotificationBadgesFragment",
                 "SettingsActivity", "SettingsFragmentFirst", "SettingsFragmentSecond",
                 "SettingsTextScaleSeekBarPreference", "VerticalBarWidthSeekBarPreference", "WallpaperPickerLauncher",

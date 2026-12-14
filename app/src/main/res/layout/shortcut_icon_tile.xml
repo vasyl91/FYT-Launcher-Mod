@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="72dp"
+    android:gravity="center" android:orientation="vertical" android:background="?attr/selectableItemBackground">
+    <ImageView android:id="@android:id/icon" android:layout_width="48dp" android:layout_height="48dp"
+        android:importantForAccessibility="no" android:scaleType="fitCenter" />
+    <TextView android:id="@android:id/title" android:layout_width="1dp" android:layout_height="1dp"
+        android:textColor="@android:color/transparent" />
+</LinearLayout>

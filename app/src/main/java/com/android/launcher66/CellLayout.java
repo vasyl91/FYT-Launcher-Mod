@@ -434,6 +434,10 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         mDefaultGrid = WorkspaceGrids.longCells(p) == WorkspaceGrid.DEFAULT_LONG
                 && WorkspaceGrids.shortCells(p) == WorkspaceGrid.DEFAULT_SHORT;
         mIconLabelPx = iconLabelHeight(p);
+        mBarInsets = insets;
+        mMarginX = p.getInt("home_margin_x", 0);
+        mMarginY = p.getInt("home_margin_y", 0);
+        mIconScale = p.getInt("home_icon_scale", 100);
         mGridInsetLeft = insets[0];
         mGridInsetTop = insets[1];
         mGridInsetRight = insets[2];
@@ -447,11 +451,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     /** The grid and the bars' strips of the other kind of page (the first one, or the others); see IconFit. */
     private WorkspaceGrid.Cells mOtherCells;
     private int[] mOtherInsets;
+    private int[] mBarInsets;
+    private int mMarginX, mMarginY, mIconScale;
     private boolean mDefaultGrid = true;
     private int mIconLabelPx;
 
     /** The height the label below an icon takes: one line of the text size the user set for the home screen. */
-    private static int iconLabelHeight(SharedPreferences p) {
+    public static int iconLabelHeight(SharedPreferences p) {
         float textPx;
         try {
             textPx = Integer.parseInt(CreatorPrefs.of(p).getString(Keys.WORKSPACE_TEXT_SIZE, String.valueOf(Launcher.textSizeWorkspace)));
@@ -477,11 +483,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         if (mFirstPage == null || mOtherCells == null || standard <= 0) {
             return 0;
         }
+        int[] other = GridMargins.edges(pageWidth, pageHeight, mOtherInsets, mMarginX, mMarginY);
         int width = Math.min(mCellWidth,
-                WorkspaceGrid.cellSize(pageWidth, mOtherInsets[0], mOtherInsets[2], mOtherCells.countX));
+                WorkspaceGrid.cellSize(pageWidth, other[0], other[2], mOtherCells.countX));
         int height = Math.min(mCellHeight,
-                WorkspaceGrid.cellSize(pageHeight, mOtherInsets[1], mOtherInsets[3], mOtherCells.countY));
-        int px = IconFit.iconPx(standard, width, height, mIconLabelPx, mDefaultGrid);
+                WorkspaceGrid.cellSize(pageHeight, other[1], other[3], mOtherCells.countY));
+        int px = GridMargins.homeIconSize(standard, width, height, mIconLabelPx, mIconScale,
+                mMarginX == 0 && mMarginY == 0, mDefaultGrid);
         return px == standard ? 0 : px;
     }
 
@@ -1178,6 +1186,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         int heightSize =  MeasureSpec.getSize(heightMeasureSpec);
         int childWidthSize = widthSize - (getPaddingLeft() + getPaddingRight());
         int childHeightSize = heightSize - (getPaddingTop() + getPaddingBottom());
+        if (mBarInsets != null) {
+            int[] edges = GridMargins.edges(childWidthSize, childHeightSize, mBarInsets, mMarginX, mMarginY);
+            mGridInsetLeft = edges[0];
+            mGridInsetTop = edges[1];
+            mGridInsetRight = edges[2];
+            mGridInsetBottom = edges[3];
+        }
         if (mFixedCellWidth < 0 || mFixedCellHeight < 0) {
             // The cells share what the bars leave of the page; the children below keep the whole page
             int cw = grid.calculateCellWidth(

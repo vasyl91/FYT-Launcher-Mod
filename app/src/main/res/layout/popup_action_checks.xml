@@ -1,0 +1,25 @@
+<com.android.launcher66.settings.PopupColumns xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/settings_row_check_area"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/popup_gap">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="@dimen/settings_row_handle_icon"
+        android:layout_height="@dimen/settings_row_handle_icon"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/popup_gap"
+        android:textAppearance="?android:attr/textAppearanceListItem" />
+
+    <include android:id="@+id/popup_home_cell" layout="@layout/popup_check_cell" />
+    <include android:id="@+id/popup_drawer_cell" layout="@layout/popup_check_cell" />
+</com.android.launcher66.settings.PopupColumns>

@@ -70,15 +70,14 @@ final class ItemMenuContent {
 
     /** The label of a grid icon in pixels, never below 12 dp (a broken setting must not hide the menu's texts). */
     static float labelPx(Context context) {
-        SharedPreferences prefs = HomePrefs.of(context);
-        float px;
+        android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
+        // The text and the row's padding use the same reference edge.
+        float configured = 34f;
         try {
-            px = BubbleTextView.labelTextPx(prefs);
-        } catch (RuntimeException e) {
-            px = Launcher.textSizeWorkspace;
-        }
-        float floor = 12f * context.getResources().getDisplayMetrics().density;
-        return Math.max(floor, px);
+            configured = Float.parseFloat(HomePrefs.of(context).getString("workspace_textSize", "34"));
+        } catch (NumberFormatException ignored) {}
+        float reference = Math.max(12f * 2.8125f, configured);
+        return reference * Math.min(screen.x, screen.y) / ScreenScale.REFERENCE_SHORT_SIDE_PX;
     }
 
     /** The user's font scale (1 when unknown). */
@@ -88,7 +87,7 @@ final class ItemMenuContent {
     }
 
     static int dp(Context context, float dp) {
-        return Math.round(dp * context.getResources().getDisplayMetrics().density);
+        return Math.round(dp * ScreenScale.referenceDensity(context.getResources()));
     }
 
     /** The rows of the actions, parted by dividers, in a vertical layout. */
@@ -198,6 +197,16 @@ final class ItemMenuContent {
         int icon;
         int text;
         switch (action) {
+            case STORE:
+                icon = R.drawable.ic_menu_store; text = R.string.action_store; break;
+            case CLOSE:
+                icon = R.drawable.ic_menu_close; text = R.string.action_close; break;
+            case RELAUNCH:
+                icon = R.drawable.ic_menu_relaunch; text = R.string.action_relaunch; break;
+            case SAVE:
+                icon = R.drawable.ic_menu_save; text = R.string.action_save; break;
+            case EDIT:
+                icon = R.drawable.ic_menu_edit; text = R.string.action_edit; break;
             case CHOOSE_APP:
                 icon = R.drawable.ic_menu_choose_app;
                 text = R.string.title_select_application;

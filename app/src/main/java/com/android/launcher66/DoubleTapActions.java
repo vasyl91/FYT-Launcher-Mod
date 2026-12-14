@@ -17,9 +17,8 @@ import com.syu.module.main.DataMain;
  * What a double tap on empty space of the home screen does ("Double-tap action": nothing, lock the screen, turn off
  * the screen).
  *
- * <p>The setting is a creator setting, so with "Stock layout" a double tap does nothing. Locking uses the launcher's
- * accessibility service (the system's global action), so choosing it asks for the service in the permission flow
- * ({@code LauncherPermissionFlow}, step ACCESSIBILITY); turning off follows {@link ScreenOffPlan}. Main thread.
+ * <p>With "Stock layout" a double tap does nothing. Locking uses the selected accessibility service
+ * or device administrator. Turning off follows {@link ScreenOffPlan}. Main thread.
  */
 public final class DoubleTapActions {
 
@@ -38,9 +37,14 @@ public final class DoubleTapActions {
         return value == null ? NONE : value;
     }
 
-    /** Whether "Lock screen" is chosen but the accessibility service that does it is not on: the permission flow asks. */
+    /** A restored choice must still be usable on the current Android version. */
+    public static String lockMethod(SharedPreferences prefs) {
+        return lockAvailable() && !"admin".equals(prefs.getString("screen_lock_method", "accessibility"))
+                ? "accessibility" : "admin";
+    }
+
     static boolean needsAccessibility(SharedPreferences prefs) {
-        return LOCK.equals(chosen(prefs)) && !StateAccessibilityService.isRunning();
+        return lockAvailable() && !"admin".equals(lockMethod(prefs)) && LOCK.equals(chosen(prefs)) && !StateAccessibilityService.isRunning();
     }
 
     /** "Lock screen" was chosen in the settings: the permission flow asks for the service at the next return to the home screen. */
@@ -53,6 +57,11 @@ public final class DoubleTapActions {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
     }
 
+    public static boolean adminAvailable(Context context) {
+        return context.getPackageManager().hasSystemFeature(
+                android.content.pm.PackageManager.FEATURE_DEVICE_ADMIN);
+    }
+
     static void perform(Launcher launcher, String action) {
         if (LOCK.equals(action)) {
             lock(launcher);
@@ -62,6 +71,17 @@ public final class DoubleTapActions {
     }
 
     private static void lock(Launcher launcher) {
+        if ("admin".equals(lockMethod(HomePrefs.of(launcher)))) {
+            android.app.admin.DevicePolicyManager policy = launcher.getSystemService(android.app.admin.DevicePolicyManager.class);
+            try {
+                if (policy != null && policy.isAdminActive(new android.content.ComponentName(launcher,LauncherAdmin.class))) {
+                    policy.lockNow();
+                    return;
+                }
+            } catch (SecurityException ignored) {}
+            PopupOperations.unavailable(launcher);
+            return;
+        }
         if (lockAvailable() && StateAccessibilityService.perform(
                 AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)) {
             Log.i(TAG, "Home double tap: the screen locked through the accessibility service");

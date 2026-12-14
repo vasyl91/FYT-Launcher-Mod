@@ -15,7 +15,7 @@ package com.android.launcher66;
  * and a gap, and the same on its left, so that its grid stays in the middle ({@link #sidePadding}). Pure Java, so that it
  * has a test.
  */
-final class ScrollerSize {
+public final class ScrollerSize {
 
     /** The A55's shorter side in dp (1080 px at 2.8125 px per dp). */
     static final float REFERENCE_SHORT_SIDE_DP = 384f;
@@ -38,7 +38,11 @@ final class ScrollerSize {
     private ScrollerSize() {
     }
 
-    /** {@link #BAND} in pixels at this unit ({@link #unit}). */
+    /** Minimum inset on both sides of the drawer. */
+    public static int drawerBand(int width, int height, float density) {
+        return bandPx(unit(Math.min(width, height), density));
+    }
+
     static int bandPx(float unit) {
         return Math.round(BAND * unit);
     }

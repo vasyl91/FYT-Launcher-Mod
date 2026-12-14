@@ -60,7 +60,14 @@ public final class ScreenScale {
                 * shortSidePx / REFERENCE_SHORT_SIDE_PX);
     }
 
-    /** Whether anything is scaled: everywhere but on FYT units. */
+    /** Pixels per reference-phone dp in the current window. */
+    static float referenceDensity(Resources res) {
+        DisplayMetrics dm = res.getDisplayMetrics();
+        int side = Math.min(dm.widthPixels, dm.heightPixels);
+        return side > 0 ? REFERENCE_DENSITY_DPI / 160f * side / REFERENCE_SHORT_SIDE_PX : dm.density;
+    }
+
+    /** Whether the legacy settings and launcher use a scaled context. */
     public static boolean applies() {
         Boolean applies = sApplies;
         if (applies == null) {
@@ -116,14 +123,27 @@ public final class ScreenScale {
      */
     public static Configuration scaledConfiguration(Resources res) {
         if (!applies()) return null;
+        return editorConfiguration(res);
+    }
+
+    /** Density for the layout editors, which use the reference phone's proportions on FYT too. */
+    public static Configuration editorConfiguration(Resources res) {
         DisplayMetrics dm = res.getDisplayMetrics();
         boolean portrait = isPortrait(res);
         int dpi = densityDpi(dm, portrait);
         if (dpi <= 0) return null;
+        return withDensity(res, dpi, portrait ? TEXT_SCALE_PORTRAIT : 1f);
+    }
 
+    static Configuration shortcutConfiguration(Resources res) {
+        return withDensity(res, Math.round(referenceDensity(res) * 160), 1f);
+    }
+
+    private static Configuration withDensity(Resources res, int dpi, float textScale) {
+        DisplayMetrics dm = res.getDisplayMetrics();
         Configuration config = new Configuration(res.getConfiguration());
         config.densityDpi = dpi;
-        if (portrait) config.fontScale = config.fontScale * TEXT_SCALE_PORTRAIT;
+        config.fontScale *= textScale;
         // The same pixels, in the new dp.
         config.screenWidthDp = Math.round(dm.widthPixels * 160f / dpi);
         config.screenHeightDp = Math.round(dm.heightPixels * 160f / dpi);

@@ -349,8 +349,24 @@ public final class AppsVerticalView extends FrameLayout {
      * 2026-12-03), and the grid stays in the middle under the search bar and the tabs.
      */
     void setContentPadding(int left, int top, int right, int bottom) {
-        int side = ScrollerSize.sidePadding(left, right, mScroller.band());
-        mList.setPadding(side, top, side, bottom);
+        baseSide = ScrollerSize.sidePadding(left, right, mScroller.band());
+        baseTop = top;
+        baseBottom = bottom;
+        applyContentPadding(getWidth(), getHeight());
+    }
+
+    private int baseSide, baseTop, baseBottom;
+
+    @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        applyContentPadding(w, h);
+    }
+
+    private void applyContentPadding(int width, int height) {
+        android.content.SharedPreferences prefs = HomePrefs.of(getContext());
+        int x = GridMargins.pixels(width - 2 * baseSide, prefs.getInt("drawer_margin_x", 0));
+        int y = GridMargins.pixels(height - baseTop - baseBottom, prefs.getInt("drawer_margin_y", 0));
+        mList.setPadding(baseSide + x, baseTop + y, baseSide + x, baseBottom + y);
     }
 
     void setLabelLayout(float textSizeSp, DrawerBadgeRoom room) {
@@ -389,8 +405,13 @@ public final class AppsVerticalView extends FrameLayout {
             shown.add(info.title == null ? "" : info.title.toString());
         }
         // The names' colour is read when an icon is bound: a colour changed in the settings binds them again
-        shown.add(IconTextColor.drawer(HomePrefs.of(getContext()),
-                0xffffffff));
+        HomePrefs prefs = HomePrefs.of(getContext());
+        shown.add(IconTextColor.drawer(prefs, 0xffffffff));
+        shown.add(prefs.getString("icon_pack", ""));
+        shown.add(prefs.getString("icon_shape", "Default"));
+        shown.add(prefs.getBoolean("themed_icons", false));
+        shown.add(prefs.getInt("drawer_icon_scale", 100));
+        shown.add(prefs.getInt("drawer_margin_x", 0));
         if (SameItems.of(mShown, shown)) {
             return;
         }

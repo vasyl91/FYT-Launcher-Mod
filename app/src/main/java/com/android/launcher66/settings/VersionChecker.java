@@ -25,6 +25,7 @@ import ru.solrudev.ackpine.installer.PackageInstaller;
 import ru.solrudev.ackpine.installer.parameters.InstallParameters;
 import ru.solrudev.ackpine.session.Failure;
 import ru.solrudev.ackpine.session.Session;
+import ru.solrudev.ackpine.session.parameters.Confirmation;
 
 public class VersionChecker {
 
@@ -47,6 +48,16 @@ public class VersionChecker {
 
     /** The name of the release file this build downloads for the given version. */
     public static String updateFileName(String version) {
+        // A debug 1.2.1 can install the published release of the same version.
+        // Its GitHub assets still use the flavor names from before the rename.
+        if ("1.2.1".equals(version)) {
+            String prefix = switch (BuildConfig.FLAVOR) {
+                case "standard" -> "phone_release_";
+                case "system" -> "fyt_release_";
+                default -> UPDATE_FILE_PREFIX;
+            };
+            return prefix + version + UPDATE_FILE_SUFFIX;
+        }
         return UPDATE_FILE_PREFIX + version + UPDATE_FILE_SUFFIX;
     }
 
@@ -86,6 +97,7 @@ public class VersionChecker {
     public interface DownloadCallback {
         void onDownloadStarted(String fileName);
         void onDownloadProgress(int progress);
+        void onInstallStarted();
         void onDownloadComplete();
         void onDownloadError(String error);
     }
@@ -256,7 +268,7 @@ public class VersionChecker {
 
                     // This is a pool thread: the callback touches the UI, and the fragment may have
                     // been detached (callback cleared) in the meantime, so look it up on the main thread.
-                    final String startedName = "update" + latestVersion;
+                    final String startedName = updateFileName(latestVersion);
                     new Handler(Looper.getMainLooper()).post(() -> {
                         DownloadCallback started = downloadCallbackRef.get();
                         if (started != null) {
@@ -272,6 +284,7 @@ public class VersionChecker {
                     byte[] buffer = new byte[4096];
                     int bytesRead;
                     long total = 0;
+                    int lastProgress = -1;
                     while ((bytesRead = input.read(buffer)) != -1) {
                         // The download loop never checked for cancellation, so the file
                         // kept streaming after the settings screen was closed.
@@ -280,7 +293,11 @@ public class VersionChecker {
                         }
                         total += bytesRead;
                         if (lenghtOfFile > 0) {
-                            publishProgress((int) ((total * 100) / lenghtOfFile));
+                            int progress = (int) ((total * 100) / lenghtOfFile);
+                            if (progress != lastProgress) {
+                                publishProgress(progress);
+                                lastProgress = progress;
+                            }
                         }
                         output.write(buffer, 0, bytesRead);
                     }
@@ -331,10 +348,7 @@ public class VersionChecker {
                     return;
                 }
 
-                // installApk() reports its own errors; only report completion on success.
-                if (installApk(appContext, apkFile)) {
-                    cb.onDownloadComplete();
-                }
+                installApk(appContext, apkFile);
             }
 
             @Override
@@ -347,52 +361,63 @@ public class VersionChecker {
         }.execute();
     }
 
-    /** Starts the installation. Returns false if it could not be started (error already reported). */
-    private boolean installApk(Context context, File apkFile) {
+    boolean isInstalling() {
+        return installSubscriptions != null;
+    }
+
+    private void installApk(Context context, File apkFile) {
         DownloadCallback cb = downloadCallbackRef.get();
 
         if (!apkFile.exists()) {
             if (cb != null) cb.onDownloadError("File does not exist!");
-            return false;
+            return;
         }
         if (apkFile.length() <= 0) {
             if (cb != null) cb.onDownloadError("File is empty or too small!");
             deleteQuietly(apkFile);
-            return false;
+            return;
         }
 
         try (RandomAccessFile raf = new RandomAccessFile(apkFile, "r")) {
             if (raf.readInt() != 0x504B0304) { // ZIP magic number
                 if (cb != null) cb.onDownloadError("Invalid APK file (corrupted download)");
                 deleteQuietly(apkFile);
-                return false;
+                return;
             }
         } catch (IOException e) {
             if (cb != null) cb.onDownloadError("APK validation failed: " + e.getMessage());
             deleteQuietly(apkFile);
-            return false;
+            return;
         }
 
         try {
             Uri apkUri = FileProvider.getUriForFile(context,
                     context.getPackageName() + ".fileprovider", apkFile);
             var packageInstaller = PackageInstaller.getInstance(context);
-            cancelInstall(); // do not orphan a previous subscription container
-            installSubscriptions = new DisposableSubscriptionContainer();
-            var parameters = new InstallParameters.Builder(apkUri).build();
+            var parameters = new InstallParameters.Builder(apkUri)
+                    .setRequireUserAction(false)
+                    .setConfirmation(Confirmation.IMMEDIATE)
+                    .build();
             var session = packageInstaller.createSession(parameters);
+            installSubscriptions = new DisposableSubscriptionContainer();
+            if (cb != null) cb.onInstallStarted();
             Session.TerminalStateListener.bind(session, installSubscriptions)
-                    .addOnCancelListener(sessionId -> Log.i(TAG, "Install cancelled"))
+                    .addOnCancelListener(sessionId -> {
+                        deleteQuietly(apkFile);
+                        finishInstall();
+                    })
                     .addOnSuccessListener(sessionId -> {
                         Log.i(TAG, "Install success");
                         // Usually not reached: replacing the launcher package kills this process
                         // right after the commit. deleteInstalledUpdates() on the next start
                         // covers that case; this only helps when the process survives.
                         deleteQuietly(apkFile);
+                        finishInstall();
                     })
                     .addOnFailureListener((sessionId, failure) -> {
                         // The file is not reused (every update is downloaded again).
                         deleteQuietly(apkFile);
+                        cancelInstall();
                         DownloadCallback current = downloadCallbackRef.get();
                         if (current == null) {
                             return;
@@ -403,12 +428,17 @@ public class VersionChecker {
                             current.onDownloadError("Installation failed: " + failure.getMessage());
                         }
                     });
-            return true;
         } catch (Exception e) {
+            cancelInstall();
             if (cb != null) cb.onDownloadError("Installation failed: " + e.getMessage());
             deleteQuietly(apkFile); // Clean up invalid file
-            return false;
         }
+    }
+
+    private void finishInstall() {
+        cancelInstall();
+        DownloadCallback callback = downloadCallbackRef.getAndSet(null);
+        if (callback != null) callback.onDownloadComplete();
     }
 
     public void cancelDownload() {

@@ -400,7 +400,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private boolean mDrawerPagesDirty;
 
     private void ensureDrawerGeometry(DeviceProfile grid) {
-        int icon = Math.max(0, Utilities.sIconTextureHeight);
+        int icon = Math.max(0, Math.round(Utilities.sIconTextureHeight * HomePrefs.of(getContext()).getInt("drawer_icon_scale",100) / 100f));
         float textSp = grid.labelTextSizeSp();
         if (mBadgeRoom != null && mDrawerIconHeight == icon && mDrawerTextSp == textSp) {
             return;
@@ -412,9 +412,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         BadgeStyle style = BadgeModel.get().style(getContext());
         mBadgeRoom = new DrawerBadgeRoom(icon, style.enabled, style.position, dm.density,
                 top.labelGap(), top.gap());
-        float unit = ScrollerSize.unit(Math.min(dm.widthPixels, dm.heightPixels), dm.density);
         mDrawerSide = ScrollerSize.sidePadding(mPageLayoutPaddingLeft, mPageLayoutPaddingRight,
-                ScrollerSize.bandPx(unit));
+                ScrollerSize.drawerBand(dm.widthPixels, dm.heightPixels, dm.density));
 
         // Measure the actual single-line label style, including font scaling and font padding.
         PagedViewIcon sample = (PagedViewIcon) mLayoutInflater.inflate(R.layout.apps_customize_application, this, false);
@@ -467,8 +466,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         boolean apps = mContentType == ContentType.Applications;
         if (apps) {
             ensureDrawerGeometry(grid);
-            setPadding(mDrawerSide, mPageLayoutPaddingTop + mBadgeRoom.firstRowTop,
-                    mDrawerSide, mPageLayoutPaddingBottom);
+            SharedPreferences prefs = HomePrefs.of(getContext());
+            int marginX = GridMargins.pixels(width - 2 * mDrawerSide, prefs.getInt("drawer_margin_x", 0));
+            int marginY = GridMargins.pixels(height - mPageLayoutPaddingTop - mBadgeRoom.firstRowTop
+                    - mPageLayoutPaddingBottom - mInsets.top - mInsets.bottom, prefs.getInt("drawer_margin_y", 0));
+            setPadding(mDrawerSide + marginX, mPageLayoutPaddingTop + mBadgeRoom.firstRowTop + marginY,
+                    mDrawerSide + marginX, mPageLayoutPaddingBottom + marginY);
         } else {
             setPadding(grid.edgeMarginPx, 2 * grid.edgeMarginPx, grid.edgeMarginPx, 2 * grid.edgeMarginPx);
         }

@@ -48,12 +48,14 @@ public class PreferenceScreensTest {
     public void theSecondScreenIsBuilt() {
         PreferenceScreen screen = inflate(R.xml.creator_preferences);
         assertNotNull(screen.findPreference("home_layout_category"));
-        assertNotNull(screen.findPreference("workspace_grid_rows"));
+        assertNotNull(screen.findPreference("home_grid"));
+        assertNotNull(inflate(R.xml.home_grid).findPreference("workspace_grid_rows"));
+        assertNotNull(inflate(R.xml.drawer_grid).findPreference("all_apps_grid_rows"));
         assertNotNull(screen.findPreference("start_page"));
     }
 
     @Test
-    public void theTransparentStatusBarIsInTheHomeScreenLayoutAboveTheStartPage() {
+    public void theSystemBarsEditorIsAboveTheStartPage() {
         assertNull(inflate(R.xml.launcher_preferences).findPreference("transparent_statusbar"));
         PreferenceCategory home = inflate(R.xml.creator_preferences).findPreference("home_layout_category");
         assertNotNull(home);
@@ -61,7 +63,7 @@ public class PreferenceScreensTest {
         int startPage = -1;
         for (int i = 0; i < home.getPreferenceCount(); i++) {
             String key = home.getPreference(i).getKey();
-            if ("transparent_statusbar".equals(key)) statusBar = i;
+            if ("system_bars".equals(key)) statusBar = i;
             if ("start_page".equals(key)) startPage = i;
         }
         assertEquals("directly above the start page", startPage - 1, statusBar);

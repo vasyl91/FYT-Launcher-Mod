@@ -322,6 +322,7 @@
     <string name="update_allow_install">Zezwól na instalowanie aplikacji z tego źródła, potem ponów aktualizację</string>
     <string name="progress_dialog_str">Pobieranie %1$s</string>
     <string name="download_in_progress">Trwa pobieranie...</string>
+    <string name="installing_launcher_update">Trwa instalowanie aktualizacji launchera…</string>
 
     <string name="materialcolorpicker__errHex">nieprawidłowy Hex Code Format</string>
     <string name="materialcolorpicker__btnSelectColor">Zaznacz</string>

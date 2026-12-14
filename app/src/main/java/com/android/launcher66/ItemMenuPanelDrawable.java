@@ -29,6 +29,14 @@ final class ItemMenuPanelDrawable extends Drawable {
     private ItemMenuPlacement.Side mSide;
     private final Rect mBody = new Rect();
     private int mArrowAt;
+    private boolean continuesBelow;
+
+    void setContinuesBelow() {
+        continuesBelow = true;
+        buildPath();
+        invalidateSelf();
+    }
+
     private int mArrowLength;
     private int mArrowBase;
 
@@ -76,7 +84,7 @@ final class ItemMenuPanelDrawable extends Drawable {
             l = bounds.left + half;
             t = bounds.top + half;
             r = bounds.right - half;
-            b = bounds.bottom - half;
+            b = bounds.bottom - half + (continuesBelow ? mRadius + mStrokeWidth : 0);
         } else {
             l = bounds.left + mBody.left + half;
             t = bounds.top + mBody.top + half;

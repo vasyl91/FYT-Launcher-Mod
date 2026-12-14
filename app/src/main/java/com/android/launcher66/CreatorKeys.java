@@ -23,6 +23,9 @@ public final class CreatorKeys {
      */
     static final Set<String> STORED_ELSEWHERE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             // "Rows" and "Columns": cells along the long and the short edge (GridSeekBarPreference)
+            "home_margin_x", "home_margin_y", "drawer_margin_x", "drawer_margin_y", "home_icon_scale", "drawer_icon_scale",
+            "show_status_bar", "transparent_navigation", "transparent_statusbar",
+            "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer
             // always opens on the main tab; the tabs themselves are the key of the row that opens it, drawer_tabs
@@ -57,12 +60,10 @@ public final class CreatorKeys {
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "workspace_grid_rows_title", "workspace_grid_rows", "workspace_grid_rows_note",
-            "workspace_grid_columns_title", "workspace_grid_columns", "workspace_grid_columns_note",
-            "transparent_statusbar", "start_page", "all_apps_textSize", "workspace_textSize", "workspace_text_color", "theme_accent_color",
+            "home_grid", "drawer_grid", "system_bars", "infinite_scroll", "screen_lock_method",
+            "start_page", "theme_accent_color",
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap",
-            "all_apps_grid_rows_title", "all_apps_grid_rows", "all_apps_grid_rows_note", "all_apps_grid_columns_title",
-            "all_apps_grid_columns", "all_apps_text_color", "all_apps_search", "all_apps_scroll", "drawer_tabs",
+            "all_apps_search", "all_apps_scroll", "drawer_tabs",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",
             "extended_divider", "cover_splash_mode", "swipe_detector", "user_date", "user_music", "user_radio",

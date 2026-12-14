@@ -1,0 +1,517 @@
+package com.android.launcher66.settings;
+
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.widget.Toast;
+import androidx.preference.*;
+import com.android.launcher66.*;
+import com.android.launcher66.R;
+import com.android.launcher66.colorpicker.ColorPicker;
+
+/** Subpages of the creator and the main settings. Keys also identify independent scroll positions. */
+public class LayoutSettings extends PreferenceFragmentCompat {
+    private static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private int catalogGeneration;
+    private String page;
+    private Context editorContext;
+
+    @Override public void onAttach(Context context) {
+        super.onAttach(context);
+        if (LauncherApplication.isFytDevice()) {
+            android.content.res.Configuration config = ScreenScale.editorConfiguration(context.getResources());
+            if (config != null) {
+                android.view.ContextThemeWrapper scaled = new android.view.ContextThemeWrapper(context, R.style.SettingsTheme);
+                scaled.applyOverrideConfiguration(config);
+                scaled.getTheme().applyStyle(R.style.SettingsTheme_PhoneRows, true);
+                editorContext = scaled;
+            }
+        }
+    }
+
+    @Override public Context getContext() {
+        return editorContext != null ? editorContext : super.getContext();
+    }
+
+    @Override public void onDetach() {
+        editorContext = null;
+        super.onDetach();
+    }
+    private SharedPreferences prefs;
+    private IconTextSizeRows sizeRows;
+    private PreferenceCategory themes;
+    private ShapeChoices shapes;
+    private boolean iconsChanged;
+    private boolean awaitingAccessibility;
+    private LayoutPreview preview;
+    private PopupPreviewView popupSample;
+    private boolean previewDrawer = true;
+    private androidx.appcompat.app.AlertDialog resetDialog;
+    private GridValueRow iconScale;
+    private final Helpers helpers = new Helpers();
+    private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
+        if (preview != null) preview.changed(key);
+        if (popupSample != null && "popup_radius".equals(key)) popupSample.updateRadius();
+        if (popupSample != null && "popup_color".equals(key)) popupSample.showMenu(previewDrawer);
+        if ("screen_lock_method".equals(key) && "screen_lock_method".equals(page))
+            refreshChecks(getPreferenceScreen());
+        if ("icon_pack".equals(key) || "themed_icons".equals(key) || "icon_shape".equals(key)) {
+            iconsChanged = true;
+            if (themes != null) refreshChecks(themes);
+            return;
+        }
+        if (page.endsWith("_grid") || page.equals("icon_appearance") || page.equals("system_bars")) {
+            helpers.setBarSettingsChanged(true);
+        }
+    };
+
+    static void bind(PreferenceFragmentCompat parent) {
+        for (String id : new String[]{"home_grid","drawer_grid","icon_appearance","popup_editor",
+                "system_bars","screen_lock_method","launcher_management"}) {
+            Preference entry = parent.findPreference(id);
+            if (entry == null) continue;
+            if (id.endsWith("_grid")) {
+                int[] counts = counts(parent.requireContext(),id.equals("drawer_grid"));
+                entry.setSummary(counts[0] + "x" + counts[1]);
+            }
+            entry.setOnPreferenceClickListener(p -> { open(parent,id); return true; });
+        }
+    }
+
+    static void open(PreferenceFragmentCompat parent, String page) {
+        LayoutSettings child = new LayoutSettings();
+        Bundle args = new Bundle();
+        args.putString("page", page);
+        child.setArguments(args);
+        parent.getParentFragmentManager().beginTransaction().replace(android.R.id.content, child)
+                .addToBackStack(page).commit();
+    }
+
+    static int[] counts(Context context, boolean drawer) {
+        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean land = WorkspaceGrids.landscape(context);
+        if (!drawer) return new int[]{WorkspaceGrids.rows(p,land), WorkspaceGrids.columns(p,land)};
+        CreatorPrefs cp = CreatorPrefs.of(p);
+        int longer = cp.getInt(Keys.ALL_APPS_GRID_LONG, AppsGrid.DEFAULT_LONG);
+        int shorter = cp.getInt(Keys.ALL_APPS_GRID_SHORT, AppsGrid.DEFAULT_SHORT);
+        return new int[]{AppsGrid.rows(land,longer,shorter), AppsGrid.columns(land,longer,shorter)};
+    }
+
+    @Override public void onCreatePreferences(Bundle state, String rootKey) {
+        page = requireArguments().getString("page");
+        previewDrawer = state == null || state.getBoolean("preview_drawer", true);
+        awaitingAccessibility = state != null && state.getBoolean("awaiting_accessibility");
+        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        setPreferenceScreen(getPreferenceManager().createPreferenceScreen(requireContext()));
+        switch (page) {
+            case "home_grid": case "drawer_grid": grid(page.equals("drawer_grid")); break;
+            case "icon_appearance": appearance(); break;
+            case "system_bars":
+                toggle("show_status_bar",R.string.status_visible,true);
+                toggle("transparent_statusbar",R.string.transparent_statusbar,false).setDependency("show_status_bar");
+                toggle("transparent_navigation",R.string.navigation_transparent,false);
+                break;
+            case "screen_lock_method": lockMethod(); break;
+            case "popup_editor": popup(); break;
+            case "launcher_management":
+                action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
+                    .setKey("default_home_info");
+                action(R.string.restart_launcher_setting, () -> {
+                    Launcher launcher = Launcher.getLauncher();
+                    if (launcher != null) launcher.recreate();
+                    requireActivity().finish();
+                });
+                break;
+
+        }
+    }
+
+    private void grid(boolean drawer) {
+        addPreferencesFromResource(drawer ? R.xml.drawer_grid : R.xml.home_grid);
+        String prefix = drawer ? "all_apps_grid_" : "workspace_grid_";
+        for (String axis : new String[]{"rows","columns"}) {
+            Preference title = findPreference(prefix+axis+"_title");
+            int label = axis.equals("rows") ? R.string.workspace_grid_rows : R.string.workspace_grid_columns;
+            if (drawer) {
+                AppsGridSeekBarPreference slider = findPreference(prefix+axis);
+                title.setTitle(getString(label,slider.getValue()));
+                slider.setOnValueChangeListener(value -> title.setTitle(getString(label,value)));
+            } else {
+                GridSeekBarPreference slider = findPreference(prefix+axis);
+                title.setTitle(getString(label,slider.getValue()));
+                slider.setOnValueChangeListener(value -> title.setTitle(getString(label,value)));
+            }
+        }
+        if (drawer) findPreference("all_apps_grid_rows_note").setVisible(
+                "horizontal".equals(prefs.getString(Keys.ALL_APPS_SCROLL,"vertical")));
+        separator();
+        addPreview(drawer,false);
+        separator();
+        String key = drawer ? "drawer_" : "home_";
+        gridValue(key+"margin_x", R.string.home_margin_x, 0, 8, 0);
+        gridValue(key+"margin_y", R.string.home_margin_y, 0, 8, 0);
+        iconScale = gridValue(key+"icon_scale", R.string.scale_icons, 70, 150, 100);
+        preview.onLimit(iconScale::limit);
+        separator();
+    }
+
+    private void separator() {
+        Preference separator = new Preference(requireContext());
+        separator.setLayoutResource(R.layout.preference_separator_within);
+        separator.setSelectable(false);
+        getPreferenceScreen().addPreference(separator);
+    }
+
+    private GridValueRow gridValue(String key, int title, int min, int max, int initial) {
+        Context c = requireContext();
+        Preference caption = new Preference(c);
+        caption.setSelectable(false);
+        getPreferenceScreen().addPreference(caption);
+        boolean scale = key.endsWith("icon_scale");
+        Preference note = scale || key.startsWith("home_margin") ? new Preference(c) : null;
+        GridValueRow row = new GridValueRow(c,key,title,min,max,initial,preview::show,caption,note);
+        getPreferenceScreen().addPreference(row);
+        if (note != null) {
+            note.setSelectable(false);
+            note.setSummary(scale ? R.string.grid_limit_hint : R.string.grid_margin_hint);
+            getPreferenceScreen().addPreference(note);
+        }
+        row.initializeCaption();
+        return row;
+    }
+
+    private void appearance() {
+        addPreview(false,true);
+        themes = new PreferenceCategory(requireContext()) {
+            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                InlineChoice.indent(holder.itemView);
+            }
+        };
+        themes.setLayoutResource(R.layout.nested_preference_category);
+        themes.setTitle(R.string.theme_editor);
+        getPreferenceScreen().addPreference(themes);
+        PreferenceCategory shapeSection = category(R.string.shape_editor);
+        shapes = new ShapeChoices(requireContext(), prefs);
+        shapeSection.addPreference(shapes);
+        for (boolean drawer : new boolean[]{false,true}) {
+            PreferenceCategory category = new PreferenceCategory(requireContext());
+            category.setTitle(drawer ? R.string.all_apps_category : R.string.home_layout_category);
+            getPreferenceScreen().addPreference(category);
+            Preference size = new Preference(requireContext());
+            size.setTitle(R.string.icon_text_size);
+            size.setKey(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
+            category.addPreference(size);
+            String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
+            Preference color = new Preference(requireContext());
+            color.setTitle(R.string.icon_text_color);
+            color.setKey(key);
+            category.addPreference(color);
+            color.setOnPreferenceClickListener(p -> { pickColor(key,Color.WHITE); return true; });
+        }
+        sizeRows = new IconTextSizeRows(this,prefs,helpers);
+        sizeRows.bind();
+    }
+
+    private void showPopupSurface(boolean drawer) {
+        previewDrawer = drawer;
+        if (popupSample != null) popupSample.showMenu(drawer);
+    }
+
+    private void popup() {
+        Context context = requireContext();
+        action(R.string.popup_background, () -> pickColor("popup_color", context.getColor(R.color.dark_surface)));
+        Preference sample = new Preference(requireContext()) {
+            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                popupSample = (PopupPreviewView) holder.findViewById(R.id.popup_preview);
+                popupSample.showMenu(previewDrawer);
+            }
+        };
+        sample.setLayoutResource(R.layout.popup_preview);
+        sample.setSelectable(false);
+        getPreferenceScreen().addPreference(sample);
+        SeekBarPreference radius = new SeekBarPreference(context);
+        radius.setKey("popup_radius");
+        radius.setPersistent(false);
+        radius.setTitle(R.string.popup_radius);
+        radius.setSummary(R.string.popup_radius_hint);
+        radius.setLayoutResource(R.layout.popup_radius_slider);
+        radius.setMax(32);
+        radius.setValue(prefs.getInt("popup_radius", PopupAppearance.defaultRadiusDp(context.getApplicationContext())));
+        radius.setShowSeekBarValue(true);
+        radius.setUpdatesContinuously(true);
+        radius.setOnPreferenceChangeListener((p, value) -> {
+            prefs.edit().putInt("popup_radius", (Integer) value).apply();
+            return true;
+        });
+        getPreferenceScreen().addPreference(radius);
+
+        Preference header = new Preference(context);
+        header.setLayoutResource(R.layout.popup_action_header);
+        header.setSelectable(false);
+        getPreferenceScreen().addPreference(header);
+        for (PopupAction option : PopupAction.values()) {
+            getPreferenceScreen().addPreference(new PopupChoices(context, option, prefs, this::showPopupSurface));
+        }
+    }
+
+    private void confirmPopupDefaults() {
+        if (resetDialog != null && resetDialog.isShowing()) return;
+        resetDialog = SettingsDialogs.builder(requireContext())
+                .setTitle(R.string.popup_default)
+                .setMessage(R.string.popup_reset_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> resetPopup())
+                .show();
+    }
+
+    private void resetPopup() {
+        SharedPreferences.Editor edit = prefs.edit().remove("popup_color").remove("popup_radius");
+        for (PopupAction action : PopupAction.values()) {
+            edit.remove(action.key(false)).remove(action.key(true));
+        }
+        edit.apply();
+        SeekBarPreference radius = findPreference("popup_radius");
+        radius.setValue(PopupAppearance.defaultRadiusDp(requireContext().getApplicationContext()));
+        for (int i = 0; i < getPreferenceScreen().getPreferenceCount(); i++) {
+            Preference row = getPreferenceScreen().getPreference(i);
+            if (row instanceof PopupChoices) ((PopupChoices) row).refresh();
+        }
+        showPopupSurface(true);
+    }
+
+    private void pickColor(String key,int fallback) {
+        ColorPicker picker = ColorPicker.newTextInstance(prefs.getInt(key,fallback),true);
+        picker.enableAutoClose();
+        ColorPickerTargets.bindTint(picker,prefs,key);
+        picker.show(getChildFragmentManager(),ColorPickerTargets.TAG_TINT);
+    }
+
+    private void addPreview(boolean drawer, boolean samples) {
+        preview = new LayoutPreview(requireContext(),drawer,samples);
+        getPreferenceScreen().addPreference(preview);
+    }
+
+    private PreferenceCategory category(int title) {
+        PreferenceCategory category = new PreferenceCategory(requireContext());
+        category.setTitle(title);
+        getPreferenceScreen().addPreference(category);
+        return category;
+    }
+
+    private static void refreshChecks(PreferenceGroup group) {
+        for (int i=0;i<group.getPreferenceCount();i++) {
+            Preference row = group.getPreference(i);
+            if (row instanceof InlineChoice) ((InlineChoice) row).refresh();
+        }
+    }
+
+    private void theme() {
+        Context c = requireContext().getApplicationContext();
+        int generation = ++catalogGeneration;
+        catalogs.execute(() -> {
+            java.util.Map<String,CharSequence> labels = new java.util.LinkedHashMap<>();
+            labels.put("", c.getString(R.string.system_icons));
+            labels.put("builtin:marshmallow", "Marshmallow");
+            for (ResolveInfo pack : IconThemes.packs(c))
+                labels.put(pack.activityInfo.packageName,pack.loadLabel(c.getPackageManager()));
+            java.util.Map<String,java.util.List<android.graphics.drawable.Drawable>> samples = new java.util.HashMap<>();
+            for (String id : labels.keySet()) samples.put(id,IconThemes.samples(c,id));
+            java.util.List<android.graphics.drawable.Drawable> mono = IconThemes.themedSamples(c);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || getView()==null || generation!=catalogGeneration) return;
+                themes.removeAll();
+                String stored = prefs.getString("icon_pack","");
+                if (!labels.containsKey(stored)) prefs.edit().remove("icon_pack").apply();
+                for (String id : labels.keySet()) {
+                    InlineChoice row = new InlineChoice(requireContext(),labels.get(id),
+                            () -> id.equals(prefs.getString("icon_pack","")),
+                            () -> prefs.edit().putString("icon_pack",id).apply());
+                    row.samples(samples.get(id));
+                    themes.addPreference(row);
+                }
+                InlineChoice material = new InlineChoice(requireContext(),getString(R.string.themed_icons),
+                        () -> prefs.getBoolean("themed_icons",false),
+                        () -> prefs.edit().putBoolean("themed_icons",!prefs.getBoolean("themed_icons",false)).apply());
+                material.samples(mono);
+                themes.addPreference(material);
+                themes.addPreference(new InlineChoice(requireContext(),getString(R.string.more_packs),
+                        null, () -> launch(IconThemes.market())));
+            });
+        });
+    }
+
+    private InlineChoice lockChoice(int label, String method, Runnable click) {
+        InlineChoice row = new InlineChoice(requireContext(), getString(label),
+                () -> method.equals(DoubleTapActions.lockMethod(prefs)), click);
+        getPreferenceScreen().addPreference(row);
+        return row;
+    }
+
+    private void lockMethod() {
+        lockChoice(R.string.lock_access,"accessibility", () -> {
+            if (android.os.Build.VERSION.SDK_INT < 28) { unavailable(); return; }
+            if (StateAccessibilityService.isRunning()) selectAccessibility();
+            else {
+                awaitingAccessibility = true;
+                SettingsFragmentFirst main = new SettingsFragmentFirst();
+                Bundle args = new Bundle();
+                args.putBoolean(Keys.ACCESSIBILITY_SETTINGS,true);
+                main.setArguments(args);
+                getParentFragmentManager().beginTransaction().replace(android.R.id.content,main)
+                        .addToBackStack(Keys.ACCESSIBILITY_SETTINGS).commit();
+            }
+        }).setEnabled(DoubleTapActions.lockAvailable());
+        Preference admin = lockChoice(R.string.lock_admin,"admin", () -> {
+            ComponentName receiver = new ComponentName(requireContext(),LauncherAdmin.class);
+            DevicePolicyManager manager = requireContext().getSystemService(DevicePolicyManager.class);
+            if (manager != null && manager.isAdminActive(receiver)) {
+                prefs.edit().putString("screen_lock_method","admin").apply();
+            } else {
+                Intent request = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                        .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN,receiver)
+                        .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,getString(R.string.lock_warning));
+                try { startActivityForResult(request, 67); }
+                catch (RuntimeException e) { unavailable(); }
+            }
+        });
+        admin.setSummary(R.string.lock_warning);
+        admin.setEnabled(DoubleTapActions.adminAvailable(requireContext()));
+    }
+
+    private void selectAccessibility() {
+        prefs.edit().putString("screen_lock_method","accessibility").apply();
+    }
+
+    @Override public void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if (request == 67 && result == android.app.Activity.RESULT_OK) {
+            DevicePolicyManager manager = requireContext().getSystemService(DevicePolicyManager.class);
+            if (manager != null && manager.isAdminActive(new ComponentName(requireContext(),LauncherAdmin.class)))
+                prefs.edit().putString("screen_lock_method","admin").apply();
+        }
+    }
+
+    private Preference action(int title,Runnable run) { return action(getString(title),run); }
+    private Preference action(CharSequence title,Runnable run) {
+        Preference p = new Preference(requireContext());
+        p.setTitle(title);
+        getPreferenceScreen().addPreference(p);
+        p.setOnPreferenceClickListener(row -> { run.run(); return true; });
+        return p;
+    }
+    private SwitchPreferenceCompat toggle(String key,int title,boolean initial) {
+        SwitchPreferenceCompat p = new SwitchPreferenceCompat(requireContext());
+        p.setKey(key); p.setTitle(title); p.setDefaultValue(initial);
+        getPreferenceScreen().addPreference(p);
+        return p;
+    }
+    private void launch(Intent intent) {
+        try { startActivity(intent); } catch (RuntimeException e) { unavailable(); }
+    }
+    private void unavailable() {
+        Toast.makeText(requireContext(),R.string.action_unavailable,Toast.LENGTH_LONG).show();
+    }
+    @Override public View onCreateView(android.view.LayoutInflater inflater, android.view.ViewGroup container, Bundle state) {
+        if (editorContext != null) inflater = inflater.cloneInContext(editorContext);
+        View list = super.onCreateView(inflater, container, state);
+        if (!"popup_editor".equals(page)) return list;
+        android.widget.LinearLayout screen = (android.widget.LinearLayout)
+                inflater.inflate(R.layout.popup_editor_screen, container, false);
+        screen.addView(list, 0, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        screen.findViewById(R.id.popup_restore).setOnClickListener(v -> confirmPopupDefaults());
+        return screen;
+    }
+
+    @Override public void onViewCreated(View view,Bundle state) {
+        super.onViewCreated(view,state);
+        setDivider(null);
+        if (!LauncherApplication.isFytDevice()) {
+            if ("popup_editor".equals(page)) SettingsSystemBars.pad(view);
+            else PreferenceScaleHelper.applySystemBarInsets(getListView());
+        }
+        SettingsScroll.restore(this,page.hashCode());
+        AccentPainter.attach(getListView());
+        ColorPickerTargets.rebind(getChildFragmentManager(),prefs,requireContext());
+        ColorPickerTargets.rebind(getParentFragmentManager(),prefs,requireContext());
+    }
+    private int title() {
+        switch(page) {
+            case "home_grid":return R.string.home_grid_title;
+            case "drawer_grid":return R.string.drawer_grid_title;
+            case "system_bars":return R.string.system_bars_editor;
+            case "screen_lock_method":return R.string.screen_lock_method;
+            case "popup_editor":return R.string.popup_editor;
+            case "launcher_management":return R.string.launcher_management;
+            default:return R.string.icon_appearance;
+        }
+    }
+    @Override public void onResume() {
+        super.onResume();
+        prefs.registerOnSharedPreferenceChangeListener(changes);
+        if (themes != null) theme();
+        if (awaitingAccessibility) {
+            awaitingAccessibility = false;
+            if (StateAccessibilityService.isRunning()) selectAccessibility();
+        }
+        // The system can deliver the administrator result while our preference listener is paused.
+        if ("screen_lock_method".equals(page)) refreshChecks(getPreferenceScreen());
+        if (preview != null) preview.refresh();
+        androidx.appcompat.app.ActionBar bar=((androidx.appcompat.app.AppCompatActivity)requireActivity()).getSupportActionBar();
+        if (bar != null) bar.setTitle(title());
+        Preference home = findPreference("default_home_info");
+        if (home != null) {
+            ResolveInfo info = requireContext().getPackageManager().resolveActivity(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0);
+            home.setSummary(info == null ? "" : info.loadLabel(requireContext().getPackageManager()));
+        }
+    }
+    @Override public void onPause() {
+        SettingsScroll.keep(this,page.hashCode());
+        prefs.unregisterOnSharedPreferenceChangeListener(changes);
+        if (iconsChanged) {
+            iconsChanged = false;
+            Launcher launcher = Launcher.getLauncher();
+            if (launcher != null && launcher.getModel() != null) launcher.getModel().forceReload("icon appearance changed");
+        }
+        super.onPause();
+    }
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        if (editorContext != null) {
+            android.content.res.Configuration next = ScreenScale.editorConfiguration(requireActivity().getResources());
+            android.content.res.Configuration current = editorContext.getResources().getConfiguration();
+            if (next != null && (next.orientation != current.orientation || next.densityDpi != current.densityDpi
+                    || next.screenWidthDp != current.screenWidthDp || next.screenHeightDp != current.screenHeightDp)) {
+                requireActivity().recreate();
+                return;
+            }
+        }
+        if (preview != null) preview.refresh();
+        if (shapes != null) shapes.refresh();
+    }
+
+    @Override public void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("preview_drawer", previewDrawer);
+        state.putBoolean("awaiting_accessibility",awaitingAccessibility);
+    }
+    @Override public void onDestroyView() {
+        ++catalogGeneration;
+        if (shapes != null) shapes.dismiss();
+        popupSample = null;
+        if (resetDialog != null) resetDialog.dismiss();
+        resetDialog = null;
+        if (sizeRows != null) sizeRows.dismiss();
+        super.onDestroyView();
+    }
+}

@@ -39,7 +39,7 @@ import java.util.List;
  * the picture and sets it again later; {@link #read(Context, int, int)} decodes it no bigger than it must be to
  * cover the size asked (SampleSize), for a backdrop that is only looked at.
  */
-final class HomeWallpaperSource {
+public final class HomeWallpaperSource {
 
     private static final String TAG = "HomeWallpaper";
 
@@ -61,6 +61,19 @@ final class HomeWallpaperSource {
      */
     static Bitmap read(Context context) {
         return read(context, 0, 0);
+    }
+
+    static int primaryColor(Context context) {
+        if (Build.VERSION.SDK_INT >= 27) {
+            try {
+                android.app.WallpaperColors colors = WallpaperManager.getInstance(context)
+                        .getWallpaperColors(WallpaperManager.FLAG_SYSTEM);
+                if (colors != null) return colors.getPrimaryColor().toArgb();
+            } catch (RuntimeException ignored) {
+                // Some launchers can access neither the wallpaper nor its colours.
+            }
+        }
+        return 0xff263238;
     }
 
     /**
@@ -97,7 +110,7 @@ final class HomeWallpaperSource {
      * whole screen covers. Read from the display itself, which every kind of context may ask, never 0.
      */
     @SuppressWarnings("deprecation") // getRealMetrics(): the display's real size on every API level this runs on
-    static Point screenSize(Context context) {
+    public static Point screenSize(Context context) {
         Point size = new Point();
         try {
             DisplayManager displays = context.getSystemService(DisplayManager.class);

@@ -32,7 +32,7 @@ public final class SettingsScrollMemory {
         }
     }
 
-    private static Position sKept;
+    private static final java.util.Map<Integer, Position> positions = new java.util.HashMap<>();
     /** The next leaving of a screen keeps nothing: it is the move to the other screen. */
     private static boolean sSkipNext;
 
@@ -48,35 +48,30 @@ public final class SettingsScrollMemory {
         if (item < 0) {
             return;
         }
-        sKept = new Position(screen, item, offset);
+        positions.put(screen, new Position(screen, item, offset));
     }
 
     /** The user moves between screen 1 and screen 2: nothing is kept, and leaving the screen keeps nothing. */
     public static void betweenScreens() {
-        sKept = null;
+        positions.clear();
         sSkipNext = true;
     }
 
     /** A screen's list is new: the position kept for that screen, given once; null when there is none. */
     public static Position takeFor(int screen) {
-        Position kept = sKept;
         sSkipNext = false;
-        if (kept == null || kept.screen != screen) {
-            return null;
-        }
-        sKept = null;
-        return kept;
+        return positions.remove(screen);
     }
 
     /** The settings are left for the home screen: nothing is kept, and the pause that follows keeps nothing. */
     public static void leftForHome() {
-        sKept = null;
+        positions.clear();
         sSkipNext = true;
     }
 
     /** The settings are opened afresh: nothing is kept. */
     public static void forget() {
-        sKept = null;
+        positions.clear();
         sSkipNext = false;
     }
 }

@@ -972,6 +972,7 @@ public class LauncherModel extends BroadcastReceiver {
         Runnable r = new Runnable() {
             public void run() {
                 cr.delete(uriToDelete, null, null);
+                if (item instanceof ShortcutInfo) ShortcutEditor.removeStyle(context,item.id);
 
                 // Lock on mBgLock *after* the db operation
                 synchronized (sBgLock) {
@@ -1144,6 +1145,7 @@ public class LauncherModel extends BroadcastReceiver {
                         sBgDbIconCache.remove(childInfo);
                     }
                 }
+                for (ItemInfo child:info.contents) ShortcutEditor.removeStyle(context,child.id);
                 requestStripAfterDelete(info.container, "folder");
             }
         };
@@ -3295,6 +3297,12 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                 }
             });
+
+            String pack=HomePrefs.of(context).getString("icon_pack","");
+            for (String changed:packages) IconThemes.invalidate(changed);
+            if (!pack.isEmpty() && java.util.Arrays.asList(packages).contains(pack)) {
+                mHandler.post(() -> forceReload("icon pack changed"));
+            }
 
             // Write all the logs to disk
             mHandler.post(new Runnable() {
