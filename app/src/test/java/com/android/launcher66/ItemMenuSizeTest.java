@@ -31,6 +31,23 @@ class ItemMenuSizeTest {
     }
 
     @Test
+    void onAFytUnitTheLabelIsTheGridsOwnAtItsDensity() {
+        // The 7862 (240 dpi) keeps its own density: the label of 28 px as the grid draws it, at least 12 dp (18 px)
+        assertEquals(28f, ItemMenuSize.labelPx(28f, 1f, 1.5f), 0.001f);
+        assertEquals(18f, ItemMenuSize.labelPx(10f, 1f, 1.5f), 0.001f);
+    }
+
+    @Test
+    void elsewhereTheLabelIsTheSameShareOfTheShorterSideAsOnTheReferencePhone() {
+        // The reference phone (1080 px, 450 dpi): the setting as it is, at least 12 of its dp
+        assertEquals(40f, ItemMenuSize.labelPx(40f, 1f, 2.8125f), 0.001f);
+        assertEquals(33.75f, ItemMenuSize.labelPx(20f, 1f, 2.8125f), 0.001f);
+        // A 1440 px phone: a third larger, the floor too
+        assertEquals(53.333f, ItemMenuSize.labelPx(40f, 1440f / 1080f, 2.8125f * 1440f / 1080f), 0.001f);
+        assertEquals(45f, ItemMenuSize.labelPx(20f, 1440f / 1080f, 2.8125f * 1440f / 1080f), 0.001f);
+    }
+
+    @Test
     void theDialogIsNinetyPercentWideUnderTheStatusBar() {
         // The A55 in portrait: status bar 80, navigation bar 50
         ItemMenuSize.Dialog d = ItemMenuSize.dialog(1080, 2340, 0, 80, 1080, 2290);

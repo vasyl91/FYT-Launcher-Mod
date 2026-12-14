@@ -63,6 +63,18 @@ final class ItemMenuSize {
         return Math.max(1, Math.min(contentHeight, maxBodyHeight(safeHeight)));
     }
 
+    /** The smallest label the texts are shares of, in dp: a broken setting must not hide the menu's texts. */
+    static final float MIN_LABEL_DP = 12f;
+
+    /**
+     * The grid icon label's size in pixels that the texts are shares of: the setting times {@code share} (the screen's
+     * shorter side over the reference phone's away from FYT units, 1 on them: they keep their own density and draw the
+     * label at the setting), never below {@link #MIN_LABEL_DP} dp of {@code pxPerDp}.
+     */
+    static float labelPx(float configuredPx, float share, float pxPerDp) {
+        return Math.max(MIN_LABEL_DP * pxPerDp, configuredPx * share);
+    }
+
     /** A text's size in pixels: a share of the icon label's size times the font scale (1 when unknown). */
     static float textPx(float labelPx, float share, float fontScale) {
         return labelPx * share * (fontScale > 0f ? fontScale : 1f);

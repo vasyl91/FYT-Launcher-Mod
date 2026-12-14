@@ -151,8 +151,13 @@ public final class ShortcutEditor extends AppCompatActivity {
         PackageManager pm=c.getPackageManager();
         try{return pm.getActivityIcon(component);}catch(Exception e){return pm.getDefaultActivityIcon();}
     }
+    /**
+     * The reference phone's proportions away from FYT units; a FYT unit keeps its own density, as its settings do
+     * (ScreenScale: at the phone's proportions the editor came out twice as large on the 7862).
+     */
     @Override protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base.createConfigurationContext(ScreenScale.shortcutConfiguration(base.getResources())));
+        Configuration config = ScreenScale.shortcutConfiguration(base.getResources());
+        super.attachBaseContext(config == null ? base : base.createConfigurationContext(config));
     }
 
     @Override public void onCreate(Bundle state) {

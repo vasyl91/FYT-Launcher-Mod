@@ -16,34 +16,18 @@ import com.android.launcher66.*;
 import com.android.launcher66.R;
 import com.android.launcher66.colorpicker.ColorPicker;
 
-/** Subpages of the creator and the main settings. Keys also identify independent scroll positions. */
+/**
+ * Subpages of the creator and the main settings. Keys also identify independent scroll positions.
+ *
+ * <p>They are drawn in the settings' own context, so they are the size of every other screen of the settings: the
+ * scaled density away from FYT units, the unit's own density on them (ScreenScale, SettingsActivity). They had a
+ * context at the reference phone's proportions on FYT units too, and came out half again as large as the rest on the
+ * 7862 (the owner, 2026-12-14).
+ */
 public class LayoutSettings extends PreferenceFragmentCompat {
     private static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
     private int catalogGeneration;
     private String page;
-    private Context editorContext;
-
-    @Override public void onAttach(Context context) {
-        super.onAttach(context);
-        if (LauncherApplication.isFytDevice()) {
-            android.content.res.Configuration config = ScreenScale.editorConfiguration(context.getResources());
-            if (config != null) {
-                android.view.ContextThemeWrapper scaled = new android.view.ContextThemeWrapper(context, R.style.SettingsTheme);
-                scaled.applyOverrideConfiguration(config);
-                scaled.getTheme().applyStyle(R.style.SettingsTheme_PhoneRows, true);
-                editorContext = scaled;
-            }
-        }
-    }
-
-    @Override public Context getContext() {
-        return editorContext != null ? editorContext : super.getContext();
-    }
-
-    @Override public void onDetach() {
-        editorContext = null;
-        super.onDetach();
-    }
     private SharedPreferences prefs;
     private IconTextSizeRows sizeRows;
     private PreferenceCategory themes;
@@ -443,7 +427,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         Toast.makeText(requireContext(),R.string.action_unavailable,Toast.LENGTH_LONG).show();
     }
     @Override public View onCreateView(android.view.LayoutInflater inflater, android.view.ViewGroup container, Bundle state) {
-        if (editorContext != null) inflater = inflater.cloneInContext(editorContext);
         View list = super.onCreateView(inflater, container, state);
         if (!"popup_editor".equals(page)) return list;
         android.widget.LinearLayout screen = (android.widget.LinearLayout)
@@ -509,15 +492,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
-        if (editorContext != null) {
-            android.content.res.Configuration next = ScreenScale.editorConfiguration(requireActivity().getResources());
-            android.content.res.Configuration current = editorContext.getResources().getConfiguration();
-            if (next != null && (next.orientation != current.orientation || next.densityDpi != current.densityDpi
-                    || next.screenWidthDp != current.screenWidthDp || next.screenHeightDp != current.screenHeightDp)) {
-                requireActivity().recreate();
-                return;
-            }
-        }
         if (preview != null) preview.refresh();
         if (shapes != null) shapes.refresh();
     }

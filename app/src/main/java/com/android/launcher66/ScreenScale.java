@@ -16,6 +16,13 @@ import android.view.ContextThemeWrapper;
  * screen's shorter side, so a dp is the same share of the screen whatever its size and density.
  * The shares are the ones a 1080 x 2340 phone at 440 dpi got from the fixed factors used before
  * (0.5 of its density in portrait, 0.75 in landscape), which looked right there.
+ *
+ * The screens added later follow the same rule: the settings' editors (LayoutSettings), the
+ * shortcut editor (ShortcutEditor) and the item menu with the notifications' dialog
+ * (ItemMenuContent) use the reference phone's proportions away from FYT units and the unit's
+ * own density on them, like every other screen of the settings. At the reference phone's
+ * proportions they came out 1.5 to 2 times as large as the rest on the 7862 (the owner,
+ * 2026-12-14).
  */
 public final class ScreenScale {
 
@@ -60,11 +67,20 @@ public final class ScreenScale {
                 * shortSidePx / REFERENCE_SHORT_SIDE_PX);
     }
 
-    /** Pixels per reference-phone dp in the current window. */
+    /**
+     * Pixels per dp for the item menu and the shortcut editor: a reference-phone dp as the same
+     * share of this window's shorter side, or the screen's own dp on FYT units (they keep their
+     * own density).
+     */
     static float referenceDensity(Resources res) {
         DisplayMetrics dm = res.getDisplayMetrics();
-        int side = Math.min(dm.widthPixels, dm.heightPixels);
-        return side > 0 ? REFERENCE_DENSITY_DPI / 160f * side / REFERENCE_SHORT_SIDE_PX : dm.density;
+        return referenceDensity(!applies(), Math.min(dm.widthPixels, dm.heightPixels), dm.density);
+    }
+
+    /** The arithmetic of {@link #referenceDensity(Resources)}, free of Android. */
+    static float referenceDensity(boolean ownDensity, int shortSidePx, float density) {
+        if (ownDensity || shortSidePx <= 0) return density;
+        return REFERENCE_DENSITY_DPI / 160f * shortSidePx / REFERENCE_SHORT_SIDE_PX;
     }
 
     /** Whether the legacy settings and launcher use a scaled context. */
@@ -123,11 +139,6 @@ public final class ScreenScale {
      */
     public static Configuration scaledConfiguration(Resources res) {
         if (!applies()) return null;
-        return editorConfiguration(res);
-    }
-
-    /** Density for the layout editors, which use the reference phone's proportions on FYT too. */
-    public static Configuration editorConfiguration(Resources res) {
         DisplayMetrics dm = res.getDisplayMetrics();
         boolean portrait = isPortrait(res);
         int dpi = densityDpi(dm, portrait);
@@ -135,7 +146,12 @@ public final class ScreenScale {
         return withDensity(res, dpi, portrait ? TEXT_SCALE_PORTRAIT : 1f);
     }
 
+    /**
+     * The shortcut editor's configuration: the reference phone's density as the same share of
+     * this screen, or null on FYT units, which keep their own.
+     */
     static Configuration shortcutConfiguration(Resources res) {
+        if (!applies()) return null;
         return withDensity(res, Math.round(referenceDensity(res) * 160), 1f);
     }
 

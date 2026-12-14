@@ -108,7 +108,12 @@ public class PopupSettingsViewTest {
         }
     }
 
-    @Test public void editorControlsKeepTheirShareOfTheShortSideOnTheRadioAndA55() {
+    /**
+     * Away from FYT units the settings, the editors among them, run at a density that is the same share of the shorter
+     * side on every screen: here the A55 and a 2000 x 1200 tablet. A FYT unit of that size keeps its own density, as
+     * all its settings do (ScreenScale).
+     */
+    @Test public void theScaledDensityIsTheSameShareOfTheShortSideOnEveryScreen() {
         android.util.DisplayMetrics phone = new android.util.DisplayMetrics();
         android.util.DisplayMetrics radio = new android.util.DisplayMetrics();
         phone.widthPixels = 2340;

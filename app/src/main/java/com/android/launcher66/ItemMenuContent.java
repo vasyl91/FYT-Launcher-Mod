@@ -68,16 +68,23 @@ final class ItemMenuContent {
     private ItemMenuContent() {
     }
 
-    /** The label of a grid icon in pixels, never below 12 dp (a broken setting must not hide the menu's texts). */
+    /**
+     * The label of a grid icon in pixels, never below 12 dp (a broken setting must not hide the menu's texts). Away from
+     * FYT units the setting is taken in the reference phone's pixels, as the same share of this screen's shorter side
+     * as the row's padding ({@link #dp}); a FYT unit keeps its own density, so there it is the label as the grid draws
+     * it ({@link ItemMenuSize#labelPx}).
+     */
     static float labelPx(Context context) {
-        android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
-        // The text and the row's padding use the same reference edge.
         float configured = 34f;
         try {
             configured = Float.parseFloat(HomePrefs.of(context).getString("workspace_textSize", "34"));
         } catch (NumberFormatException ignored) {}
-        float reference = Math.max(12f * 2.8125f, configured);
-        return reference * Math.min(screen.x, screen.y) / ScreenScale.REFERENCE_SHORT_SIDE_PX;
+        if (!ScreenScale.applies()) {
+            return ItemMenuSize.labelPx(configured, 1f, context.getResources().getDisplayMetrics().density);
+        }
+        android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
+        float share = Math.min(screen.x, screen.y) / (float) ScreenScale.REFERENCE_SHORT_SIDE_PX;
+        return ItemMenuSize.labelPx(configured, share, ScreenScale.REFERENCE_DENSITY_DPI / 160f * share);
     }
 
     /** The user's font scale (1 when unknown). */
@@ -86,6 +93,10 @@ final class ItemMenuContent {
         return scale > 0f ? scale : 1f;
     }
 
+    /**
+     * {@code dp} in pixels: a reference-phone dp as the same share of the screen away from FYT units, the unit's own dp
+     * on them (ScreenScale.referenceDensity).
+     */
     static int dp(Context context, float dp) {
         return Math.round(dp * ScreenScale.referenceDensity(context.getResources()));
     }
