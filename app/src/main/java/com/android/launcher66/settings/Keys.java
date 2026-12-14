@@ -102,6 +102,8 @@ public final class Keys {
     /** "Apply for horizontal bar" / "Apply for vertical bar" under Icon shape: the bars' icons take the shape too */
     public static final String ICON_SHAPE_HORIZONTAL_BAR = "icon_shape_horizontal_bar";
     public static final String ICON_SHAPE_VERTICAL_BAR = "icon_shape_vertical_bar";
+    /** "Reshape legacy icons" under Icon shape: legacy (not adaptive) icons take the shape too (LegacyIcons) */
+    public static final String ICON_RESHAPE_LEGACY = "icon_reshape_legacy";
     public static final String BADGES_ENABLED = "badges_enabled";
     /** The rows of the badge screen that have no value of their own. */
     public static final String BADGES_PREVIEW = "badges_preview";

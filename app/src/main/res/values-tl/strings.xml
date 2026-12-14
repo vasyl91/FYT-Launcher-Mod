@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Hindi default na launcher ang Launcher Mod. I-tap para itakda.</string>
     <string name="icon_shape_horizontal_bar">Ilapat sa pahalang na bar</string>
     <string name="icon_shape_vertical_bar">Ilapat sa patayong bar</string>
+    <string name="icon_reshape_legacy">Baguhin ang hugis ng mga lumang icon</string>
+    <string name="icon_reshape_legacy_summary">Baguhin ang hugis o magdagdag ng background para magkatugma ang lahat ng icon</string>
 </resources>

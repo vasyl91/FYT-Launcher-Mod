@@ -1,9 +1,12 @@
 package com.android.recycler;
 
+import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.widget.ImageView;
 import com.android.launcher66.IconStyle;
+import com.android.launcher66.IconThemes;
+import com.android.launcher66.LegacyIcons;
 import com.android.launcher66.settings.Keys;
 
 /**
@@ -14,8 +17,9 @@ import com.android.launcher66.settings.Keys;
  * same nothing.
  *
  * <p>With "Apply for horizontal bar" or "Apply for vertical bar" under Icon shape the bar's icons take the chosen
- * shape (IconStyle.reshape, kept for each picture, so a rebind costs nothing). Each adapter adds the result of
- * {@link #shape} to its data signature, so a change of the shape or of a switch binds the bar again.
+ * shape (IconStyle.reshape, kept for each picture, so a rebind costs nothing); a legacy icon only with "Reshape
+ * legacy icons" on ({@link #shapeOf}, LegacyIcons). Each adapter adds {@link #signature} to its data signature, so a
+ * change of the shape or of a switch binds the bar again.
  */
 final class BarIconImage {
 
@@ -43,5 +47,20 @@ final class BarIconImage {
         }
         String shape = prefs.getString("icon_shape", "Default");
         return "Default".equals(shape) ? null : shape;
+    }
+
+    /** The shape of one app's icon on a bar whose shape is {@code barShape}: null for none. */
+    static String shapeOf(SharedPreferences prefs, String barShape, String packageName, String className) {
+        if (barShape == null) return null;
+        ComponentName component = packageName == null || className == null ? null
+                : new ComponentName(packageName, className);
+        String shape = IconThemes.shape(prefs, IconThemes.cachedLegacy(component));
+        return LegacyIcons.NONE.equals(shape) ? null : barShape;
+    }
+
+    /** What the bar's icons depend on beyond the icons themselves, for the adapters' data signatures. */
+    static String signature(SharedPreferences prefs, boolean horizontal) {
+        return shape(prefs, horizontal) + ":" + (prefs != null && prefs.getBoolean(Keys.ICON_RESHAPE_LEGACY,
+                LegacyIcons.RESHAPE_BY_DEFAULT));
     }
 }

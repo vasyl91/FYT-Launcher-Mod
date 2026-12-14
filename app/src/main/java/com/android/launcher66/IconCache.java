@@ -10,6 +10,7 @@ import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
@@ -30,6 +31,11 @@ public class IconCache {
     private static final int INITIAL_ICON_CACHE_CAPACITY = 50;
     private static final String TAG = "Launcher.IconCache";
     private final HashMap<ComponentName, CacheEntry> mCache = new HashMap<>(50);
+    /**
+     * The activities whose own icon is an adaptive one, for {@link #isLegacy}: read while icons are bound on the main
+     * thread, so apart from mCache, whose lock the loader holds while it reads an app's icon.
+     */
+    private final java.util.Set<ComponentName> mAdaptive = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Context mContext;
     private final Bitmap mDefaultIcon;
     private int mIconDpi;
@@ -126,6 +132,7 @@ public class IconCache {
         synchronized (this.mCache) {
             this.mCache.remove(componentName);
         }
+        if (componentName != null) this.mAdaptive.remove(componentName);
         this.mDiskCache.remove(componentName);
     }
 
@@ -172,6 +179,14 @@ public class IconCache {
             CacheEntry entry = this.mCache.get(componentName);
             return entry != null ? entry.title : null;
         }
+    }
+
+    /**
+     * Whether the app's own icon is a legacy picture, from memory only (any thread); true for an activity whose icon
+     * this cache has not loaded, such as a shortcut's own picture: it is not an adaptive icon the launcher drew.
+     */
+    public boolean isLegacy(ComponentName componentName) {
+        return componentName == null || !this.mAdaptive.contains(componentName);
     }
 
     public Bitmap getIcon(Intent intent) {
@@ -239,8 +254,19 @@ public class IconCache {
             }
             ensureDiskIconSizeLocked();
             Bitmap cachedIcon = this.mDiskCache.getIcon(componentName, appInfo);
-            entry.icon = cachedIcon != null ? cachedIcon : Utilities.createIconBitmap(getFullResIcon(info), this.mContext);
-            this.mDiskCache.putTitleAndIcon(componentName, appInfo, entry.title, entry.icon);
+            boolean legacy;
+            if (cachedIcon != null) {
+                entry.icon = cachedIcon;
+                legacy = this.mDiskCache.isLegacy(componentName, appInfo, true);
+            } else {
+                Drawable full = getFullResIcon(info);
+                // Known only here: the rendered icon of an adaptive one is a picture in the system's outline
+                legacy = !(full instanceof AdaptiveIconDrawable);
+                entry.icon = Utilities.createIconBitmap(full, this.mContext);
+            }
+            if (legacy) this.mAdaptive.remove(componentName);
+            else this.mAdaptive.add(componentName);
+            this.mDiskCache.putTitleAndIcon(componentName, appInfo, entry.title, entry.icon, legacy);
         }
         return entry;
     }

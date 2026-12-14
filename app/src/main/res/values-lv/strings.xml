@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">Launcher Mod nav noklusējuma palaidējs. Pieskarieties, lai iestatītu.</string>
     <string name="icon_shape_horizontal_bar">Lietot horizontālajai joslai</string>
     <string name="icon_shape_vertical_bar">Lietot vertikālajai joslai</string>
+    <string name="icon_reshape_legacy">Pārveidot vecās ikonas</string>
+    <string name="icon_reshape_legacy_summary">Pārveidot formu vai pievienot fonu, lai visas ikonas saskanētu</string>
 </resources>

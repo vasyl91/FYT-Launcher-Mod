@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ไม่ใช่ตัวเรียกใช้งานเริ่มต้น แตะเพื่อตั้งค่า</string>
     <string name="icon_shape_horizontal_bar">ใช้กับแถบแนวนอน</string>
     <string name="icon_shape_vertical_bar">ใช้กับแถบแนวตั้ง</string>
+    <string name="icon_reshape_legacy">ปรับรูปทรงไอคอนแบบเก่า</string>
+    <string name="icon_reshape_legacy_summary">ปรับรูปทรงหรือเพิ่มพื้นหลังเพื่อให้ไอคอนทั้งหมดเข้ากัน</string>
 </resources>

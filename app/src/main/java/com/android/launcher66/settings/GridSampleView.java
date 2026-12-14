@@ -35,7 +35,8 @@ public final class GridSampleView extends View {
     }
 
     void changed(String key) {
-        if ("icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)) refresh();
+        if ("icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)
+                || Keys.ICON_RESHAPE_LEGACY.equals(key)) refresh();
         else invalidate();
     }
     private Drawable horizontalBar, verticalBar;

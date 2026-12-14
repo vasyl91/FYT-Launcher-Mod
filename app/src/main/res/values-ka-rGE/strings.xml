@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod არ არის ნაგულისხმევი გამშვები. შეეხეთ დასაყენებლად.</string>
     <string name="icon_shape_horizontal_bar">გამოყენება ჰორიზონტალურ ზოლზე</string>
     <string name="icon_shape_vertical_bar">გამოყენება ვერტიკალურ ზოლზე</string>
+    <string name="icon_reshape_legacy">ძველი ხატულების ფორმის შეცვლა</string>
+    <string name="icon_reshape_legacy_summary">ფორმის შეცვლა ან ფონის დამატება, რომ ყველა ხატულა ერთმანეთს შეესაბამებოდეს</string>
 </resources>

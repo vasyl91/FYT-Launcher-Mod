@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod no és el llançador predeterminat. Toca per definir-lo.</string>
     <string name="icon_shape_horizontal_bar">Aplica a la barra horitzontal</string>
     <string name="icon_shape_vertical_bar">Aplica a la barra vertical</string>
+    <string name="icon_reshape_legacy">Canvia la forma de les icones antigues</string>
+    <string name="icon_reshape_legacy_summary">Canvia la forma o afegeix un fons perquè totes les icones coincideixin</string>
 </resources>

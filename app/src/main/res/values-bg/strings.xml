@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod не е лаунчерът по подразбиране. Докоснете, за да го зададете.</string>
     <string name="icon_shape_horizontal_bar">Прилагане за хоризонталната лента</string>
     <string name="icon_shape_vertical_bar">Прилагане за вертикалната лента</string>
+    <string name="icon_reshape_legacy">Преоформяне на старите икони</string>
+    <string name="icon_reshape_legacy_summary">Преоформяне или добавяне на фон, за да си пасват всички икони</string>
 </resources>

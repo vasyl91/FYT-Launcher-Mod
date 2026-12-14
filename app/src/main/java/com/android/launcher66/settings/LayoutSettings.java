@@ -63,7 +63,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         if (popupSample != null && "popup_color".equals(key)) popupSample.showMenu(previewDrawer);
         if ("screen_lock_method".equals(key) && "screen_lock_method".equals(page))
             refreshChecks(getPreferenceScreen());
-        if ("icon_pack".equals(key) || "themed_icons".equals(key) || "icon_shape".equals(key)) {
+        if ("icon_pack".equals(key) || "themed_icons".equals(key) || "icon_shape".equals(key)
+                || Keys.ICON_RESHAPE_LEGACY.equals(key)) {
             iconsChanged = true;
             if (themes != null) refreshChecks(themes);
             return;
@@ -202,6 +203,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             bar.setDefaultValue(false);
             shapeSection.addPreference(bar);
         }
+        // Legacy icons take the shape too, on a background that matches them (LegacyIcons, IconShapeFit)
+        SwitchPreferenceCompat legacy = new SwitchPreferenceCompat(requireContext());
+        legacy.setKey(Keys.ICON_RESHAPE_LEGACY);
+        legacy.setTitle(R.string.icon_reshape_legacy);
+        legacy.setSummary(R.string.icon_reshape_legacy_summary);
+        legacy.setDefaultValue(LegacyIcons.RESHAPE_BY_DEFAULT);
+        shapeSection.addPreference(legacy);
         for (boolean drawer : new boolean[]{false,true}) {
             PreferenceCategory category = new PreferenceCategory(requireContext());
             category.setTitle(drawer ? R.string.all_apps_category : R.string.home_layout_category);

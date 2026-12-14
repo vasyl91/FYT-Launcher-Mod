@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod không phải là trình khởi chạy mặc định. Nhấn để đặt.</string>
     <string name="icon_shape_horizontal_bar">Áp dụng cho thanh ngang</string>
     <string name="icon_shape_vertical_bar">Áp dụng cho thanh dọc</string>
+    <string name="icon_reshape_legacy">Định hình lại biểu tượng cũ</string>
+    <string name="icon_reshape_legacy_summary">Định hình lại hoặc thêm nền để mọi biểu tượng đồng bộ</string>
 </resources>

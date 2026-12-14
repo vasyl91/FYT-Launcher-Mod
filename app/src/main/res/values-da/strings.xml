@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod er ikke standardlauncher. Tryk for at angive.</string>
     <string name="icon_shape_horizontal_bar">Anvend på den vandrette bjælke</string>
     <string name="icon_shape_vertical_bar">Anvend på den lodrette bjælke</string>
+    <string name="icon_reshape_legacy">Omform ældre ikoner</string>
+    <string name="icon_reshape_legacy_summary">Omform eller tilføj en baggrund, så alle ikoner passer sammen</string>
 </resources>

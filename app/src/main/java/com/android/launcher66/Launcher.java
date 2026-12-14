@@ -1411,14 +1411,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         || "drawer_margin_x".equals(key) || "drawer_margin_y".equals(key)
                         || "drawer_icon_scale".equals(key)
                         || "icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)
-                        || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
+                        || Keys.ICON_RESHAPE_LEGACY.equals(key) || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
                         || Keys.USER_LAYOUT.equals(key))) {
                     // Refresh after BadgeModel has received the same preference change.
                     mAppsCustomizeContent.post(mAppsCustomizeContent::refreshGrid);
                 }
                 // "Icon shape" and its "Apply for horizontal/vertical bar": the bars bind their icons again
                 if ("icon_shape".equals(key) || Keys.ICON_SHAPE_HORIZONTAL_BAR.equals(key)
-                        || Keys.ICON_SHAPE_VERTICAL_BAR.equals(key) || Keys.USER_LAYOUT.equals(key)) {
+                        || Keys.ICON_SHAPE_VERTICAL_BAR.equals(key) || Keys.ICON_RESHAPE_LEGACY.equals(key)
+                        || Keys.USER_LAYOUT.equals(key)) {
                     mAppBars.refreshIconShapes();
                 }
                 // the tabs, the hidden apps, "Tab bar placement" (F4, F5, F6): the strip and the apps are made again

@@ -409,6 +409,8 @@ public final class AppsVerticalView extends FrameLayout {
         shown.add(IconTextColor.drawer(prefs, 0xffffffff));
         shown.add(prefs.getString("icon_pack", ""));
         shown.add(prefs.getString("icon_shape", "Default"));
+        shown.add(prefs.getBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY,
+                LegacyIcons.RESHAPE_BY_DEFAULT));
         shown.add(prefs.getBoolean("themed_icons", false));
         shown.add(prefs.getInt("drawer_icon_scale", 100));
         shown.add(prefs.getInt("drawer_margin_x", 0));

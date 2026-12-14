@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">Launcher Mod није подразумевани покретач. Додирните да бисте га подесили.</string>
     <string name="icon_shape_horizontal_bar">Примени на хоризонталну траку</string>
     <string name="icon_shape_vertical_bar">Примени на вертикалну траку</string>
+    <string name="icon_reshape_legacy">Преобликуј старије иконе</string>
+    <string name="icon_reshape_legacy_summary">Преобликуј или додај позадину да би се све иконе уклопиле</string>
 </resources>

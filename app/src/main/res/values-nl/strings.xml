@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod is niet de standaardlauncher. Tik om in te stellen.</string>
     <string name="icon_shape_horizontal_bar">Toepassen op de horizontale balk</string>
     <string name="icon_shape_vertical_bar">Toepassen op de verticale balk</string>
+    <string name="icon_reshape_legacy">Oude pictogrammen omvormen</string>
+    <string name="icon_reshape_legacy_summary">Vorm om of voeg een achtergrond toe zodat alle pictogrammen bij elkaar passen</string>
 </resources>

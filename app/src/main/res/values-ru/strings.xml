@@ -689,4 +689,6 @@
     <string name="not_default_launcher_summary">Launcher Mod не является лаунчером по умолчанию. Нажмите, чтобы назначить.</string>
     <string name="icon_shape_horizontal_bar">Применять к горизонтальной панели</string>
     <string name="icon_shape_vertical_bar">Применять к вертикальной панели</string>
+    <string name="icon_reshape_legacy">Изменять форму старых значков</string>
+    <string name="icon_reshape_legacy_summary">Изменить форму или добавить фон, чтобы все значки были в одном стиле</string>
 </resources>

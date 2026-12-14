@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">Launcher Mod nu este lansatorul implicit. Atingeți pentru a-l seta.</string>
     <string name="icon_shape_horizontal_bar">Aplică pentru bara orizontală</string>
     <string name="icon_shape_vertical_bar">Aplică pentru bara verticală</string>
+    <string name="icon_reshape_legacy">Remodelează pictogramele vechi</string>
+    <string name="icon_reshape_legacy_summary">Remodelează sau adaugă un fundal pentru ca toate pictogramele să se potrivească</string>
 </resources>

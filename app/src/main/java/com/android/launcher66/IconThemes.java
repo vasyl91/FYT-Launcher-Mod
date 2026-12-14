@@ -128,6 +128,31 @@ public final class IconThemes {
         }
         return picture;
     }
+    /**
+     * Whether the app's own icon is a legacy picture (LegacyIcons), from the icon cache's memory: its icons are
+     * pictures, and only it saw whether the app's icon was adaptive. True when the cache does not know the activity.
+     */
+    public static boolean cachedLegacy(ComponentName component) {
+        LauncherAppState app = LauncherAppState.getInstanceNoCreate();
+        IconCache cache = app == null ? null : app.getIconCache();
+        return cache == null || cache.isLegacy(component);
+    }
+
+    /** The shape a picture takes now: the chosen one, or none for a legacy one while "Reshape legacy icons" is off. */
+    public static String shape(SharedPreferences p, boolean legacy) {
+        return LegacyIcons.shape(p.getString("icon_shape", LegacyIcons.NONE), legacy,
+                p.getBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY, LegacyIcons.RESHAPE_BY_DEFAULT));
+    }
+
+    /** {@code picture} in the shape it takes now ({@link #shape}), the size it had. */
+    public static Drawable shaped(Context c, Drawable picture, boolean legacy) {
+        if (picture == null) return null;
+        android.graphics.Rect bounds = picture.copyBounds();
+        Drawable out = IconStyle.mask(picture, shape(HomePrefs.of(c), legacy));
+        if (out != picture) out.setBounds(bounds);
+        return out;
+    }
+
     public static Drawable resolve(Context c,ComponentName component,Drawable source) {
         SharedPreferences p=HomePrefs.of(c);
         String pkg=p.getString("icon_pack","");
@@ -154,7 +179,9 @@ public final class IconThemes {
             catch (PackageManager.NameNotFoundException ignored) {}
             if (icon == null) icon = pm.getDefaultActivityIcon();
         }
-        Drawable out=IconStyle.mask(icon==null?source:icon,p.getString("icon_shape","Default"));
+        // A picture found here shows what it is; the icon cache's picture of an adaptive icon does not (cachedLegacy)
+        boolean legacy = icon != null ? !(icon instanceof AdaptiveIconDrawable) : cachedLegacy(component);
+        Drawable out=IconStyle.mask(icon==null?source:icon,shape(p,legacy));
         if (bounds != null && !bounds.isEmpty() && !(missing && bounds.width() == 1)) {
             out.setBounds(bounds);
         } else {

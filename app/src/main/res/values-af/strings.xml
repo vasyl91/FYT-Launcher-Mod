@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod is nie die verstek-lanseerder nie. Tik om te stel.</string>
     <string name="icon_shape_horizontal_bar">Pas toe op horisontale balk</string>
     <string name="icon_shape_vertical_bar">Pas toe op vertikale balk</string>
+    <string name="icon_reshape_legacy">Hervorm ou ikone</string>
+    <string name="icon_reshape_legacy_summary">Hervorm of voeg \'n agtergrond by sodat alle ikone pas</string>
 </resources>

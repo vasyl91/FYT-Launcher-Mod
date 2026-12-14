@@ -699,4 +699,6 @@
     <string name="not_default_launcher_summary">Launcher Mod is not a default launcher. Tap to set.</string>
     <string name="icon_shape_horizontal_bar">Apply for horizontal bar</string>
     <string name="icon_shape_vertical_bar">Apply for vertical bar</string>
+    <string name="icon_reshape_legacy">Reshape legacy icons</string>
+    <string name="icon_reshape_legacy_summary">Reshape or add a background to make all icons match</string>
 </resources>

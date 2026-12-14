@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">Launcher Mod n\'est pas le lanceur par défaut. Appuyez pour le définir.</string>
     <string name="icon_shape_horizontal_bar">Appliquer à la barre horizontale</string>
     <string name="icon_shape_vertical_bar">Appliquer à la barre verticale</string>
+    <string name="icon_reshape_legacy">Remodeler les anciennes icônes</string>
+    <string name="icon_reshape_legacy_summary">Remodeler ou ajouter un arrière-plan pour harmoniser toutes les icônes</string>
 </resources>

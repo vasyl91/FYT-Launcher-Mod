@@ -121,7 +121,7 @@ public final class IconStyle {
         Paint picture = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         picture.setShader(shader);
         if (!fit.filled) {
-            // CLAMP repeats the edge of a scaled logo; its edge is clear, but a cut keeps the shape's white clean.
+            // CLAMP repeats the edge of a scaled logo; its edge is clear, but a cut keeps the background clean.
             canvas.save();
             canvas.clipRect(fit.dx, fit.dy, fit.dx + w * fit.scale, fit.dy + h * fit.scale);
             canvas.drawPath(path, picture);

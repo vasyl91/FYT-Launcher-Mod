@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">Launcher Mod nije zadani pokretač. Dodirnite za postavljanje.</string>
     <string name="icon_shape_horizontal_bar">Primijeni na vodoravnu traku</string>
     <string name="icon_shape_vertical_bar">Primijeni na okomitu traku</string>
+    <string name="icon_reshape_legacy">Preoblikuj starije ikone</string>
+    <string name="icon_reshape_legacy_summary">Preoblikuj ili dodaj pozadinu kako bi se sve ikone uskladile</string>
 </resources>

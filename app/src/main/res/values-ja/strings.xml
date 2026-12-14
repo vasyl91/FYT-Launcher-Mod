@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod はデフォルトのランチャーではありません。タップして設定します。</string>
     <string name="icon_shape_horizontal_bar">横方向のバーに適用</string>
     <string name="icon_shape_vertical_bar">縦方向のバーに適用</string>
+    <string name="icon_reshape_legacy">旧形式のアイコンを整形</string>
+    <string name="icon_reshape_legacy_summary">形を変えるか背景を追加して、すべてのアイコンを揃えます</string>
 </resources>

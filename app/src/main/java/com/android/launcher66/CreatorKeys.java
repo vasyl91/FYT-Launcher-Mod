@@ -63,13 +63,15 @@ public final class CreatorKeys {
 
     /**
      * Keys of the first screen that "Stock layout" turns off as well, with their rows hidden there (the owner,
-     * 2026-12-14): "Icon appearance" (the icon theme, the shape and its switches for the bars; its text sizes and
-     * colours are in {@link #STORED_ELSEWHERE}), "Popup menu" (its colour, corner radius and actions) and "Own
-     * OpenWeather API key" (without it the built-in key is used). "Notification badges" is off with the stock layout
-     * as well, but its switch is on by default, so the default cannot turn it off: BadgeStyle.enabled() does.
+     * 2026-12-14): "Icon appearance" (the icon theme, the shape, its switches for the bars and "Reshape legacy
+     * icons"; its text sizes and colours are in {@link #STORED_ELSEWHERE}), "Popup menu" (its colour, corner radius
+     * and actions) and "Own OpenWeather API key" (without it the built-in key is used). "Notification badges" is off
+     * with the stock layout as well, but its switch is on by default, so the default cannot turn it off:
+     * BadgeStyle.enabled() does.
      */
     static final Set<String> FIRST_SCREEN = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "icon_pack", "themed_icons", "icon_shape", "icon_shape_horizontal_bar", "icon_shape_vertical_bar",
+            "icon_reshape_legacy",
             "popup_color", "popup_radius",
             "popup_home_uninstall", "popup_home_store", "popup_home_close", "popup_home_relaunch", "popup_home_save",
             "popup_drawer_uninstall", "popup_drawer_store", "popup_drawer_close", "popup_drawer_relaunch",

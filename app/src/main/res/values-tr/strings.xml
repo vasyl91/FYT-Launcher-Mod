@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod varsayılan başlatıcı değil. Ayarlamak için dokunun.</string>
     <string name="icon_shape_horizontal_bar">Yatay çubuğa uygula</string>
     <string name="icon_shape_vertical_bar">Dikey çubuğa uygula</string>
+    <string name="icon_reshape_legacy">Eski simgeleri yeniden şekillendir</string>
+    <string name="icon_reshape_legacy_summary">Tüm simgelerin uyumlu olması için şeklini değiştir veya arka plan ekle</string>
 </resources>

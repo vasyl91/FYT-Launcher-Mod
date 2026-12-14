@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ist nicht der Standard-Launcher. Zum Festlegen tippen.</string>
     <string name="icon_shape_horizontal_bar">Auf horizontale Leiste anwenden</string>
     <string name="icon_shape_vertical_bar">Auf vertikale Leiste anwenden</string>
+    <string name="icon_reshape_legacy">Ältere Symbole anpassen</string>
+    <string name="icon_reshape_legacy_summary">Form ändern oder Hintergrund hinzufügen, damit alle Symbole zusammenpassen</string>
 </resources>

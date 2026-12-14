@@ -114,4 +114,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ei ole vaikekäivitaja. Puudutage määramiseks.</string>
     <string name="icon_shape_horizontal_bar">Rakenda horisontaalsele ribale</string>
     <string name="icon_shape_vertical_bar">Rakenda vertikaalsele ribale</string>
+    <string name="icon_reshape_legacy">Vormi vanad ikoonid ümber</string>
+    <string name="icon_reshape_legacy_summary">Muuda kuju või lisa taust, et kõik ikoonid sobiksid</string>
 </resources>

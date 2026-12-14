@@ -693,4 +693,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ليس المشغّل الافتراضي. انقر للتعيين.</string>
     <string name="icon_shape_horizontal_bar">تطبيق على الشريط الأفقي</string>
     <string name="icon_shape_vertical_bar">تطبيق على الشريط العمودي</string>
+    <string name="icon_reshape_legacy">إعادة تشكيل الرموز القديمة</string>
+    <string name="icon_reshape_legacy_summary">إعادة التشكيل أو إضافة خلفية لتتطابق جميع الرموز</string>
 </resources>

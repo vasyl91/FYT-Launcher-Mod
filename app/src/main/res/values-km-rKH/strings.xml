@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod មិនមែនជាកម្មវិធីចាប់ផ្ដើមលំនាំដើមទេ។ ចុចដើម្បីកំណត់។</string>
     <string name="icon_shape_horizontal_bar">អនុវត្តចំពោះរបារផ្ដេក</string>
     <string name="icon_shape_vertical_bar">អនុវត្តចំពោះរបារបញ្ឈរ</string>
+    <string name="icon_reshape_legacy">កែរាងរូបតំណាងចាស់</string>
+    <string name="icon_reshape_legacy_summary">កែរាង ឬបន្ថែមផ្ទៃខាងក្រោយ ដើម្បីឱ្យរូបតំណាងទាំងអស់ត្រូវគ្នា</string>
 </resources>

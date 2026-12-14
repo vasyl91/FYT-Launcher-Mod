@@ -687,4 +687,6 @@
     <string name="not_default_launcher_summary">O Launcher Mod não é o launcher padrão. Toque para definir.</string>
     <string name="icon_shape_horizontal_bar">Aplicar à barra horizontal</string>
     <string name="icon_shape_vertical_bar">Aplicar à barra vertical</string>
+    <string name="icon_reshape_legacy">Remodelar ícones antigos</string>
+    <string name="icon_reshape_legacy_summary">Remodelar ou adicionar um plano de fundo para que todos os ícones combinem</string>
 </resources>

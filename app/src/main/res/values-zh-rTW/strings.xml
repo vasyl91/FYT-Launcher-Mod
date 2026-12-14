@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod 不是預設啟動器。輕觸即可設定。</string>
     <string name="icon_shape_horizontal_bar">套用於水平列</string>
     <string name="icon_shape_vertical_bar">套用於垂直列</string>
+    <string name="icon_reshape_legacy">調整舊版圖示形狀</string>
+    <string name="icon_reshape_legacy_summary">調整形狀或新增背景，讓所有圖示保持一致</string>
 </resources>

@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod डिफ़ॉल्ट लॉन्चर नहीं है। सेट करने के लिए टैप करें।</string>
     <string name="icon_shape_horizontal_bar">क्षैतिज बार पर लागू करें</string>
     <string name="icon_shape_vertical_bar">लंबवत बार पर लागू करें</string>
+    <string name="icon_reshape_legacy">पुराने आइकन का आकार बदलें</string>
+    <string name="icon_reshape_legacy_summary">सभी आइकन एक जैसे दिखें, इसके लिए आकार बदलें या बैकग्राउंड जोड़ें</string>
 </resources>

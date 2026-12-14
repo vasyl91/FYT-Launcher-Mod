@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod bukan peluncur default. Ketuk untuk menyetel.</string>
     <string name="icon_shape_horizontal_bar">Terapkan untuk bilah horizontal</string>
     <string name="icon_shape_vertical_bar">Terapkan untuk bilah vertikal</string>
+    <string name="icon_reshape_legacy">Bentuk ulang ikon lama</string>
+    <string name="icon_reshape_legacy_summary">Bentuk ulang atau tambahkan latar agar semua ikon serasi</string>
 </resources>

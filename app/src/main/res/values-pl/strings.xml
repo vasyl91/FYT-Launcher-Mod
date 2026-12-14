@@ -691,4 +691,6 @@
     <string name="not_default_launcher_summary">Launcher Mod nie jest domyślnym launcherem. Dotknij, aby ustawić.</string>
     <string name="icon_shape_horizontal_bar">Zastosuj dla paska poziomego</string>
     <string name="icon_shape_vertical_bar">Zastosuj dla paska pionowego</string>
+    <string name="icon_reshape_legacy">Przekształcaj ikony starszego typu</string>
+    <string name="icon_reshape_legacy_summary">Zmień kształt lub dodaj tło, aby wszystkie ikony do siebie pasowały</string>
 </resources>

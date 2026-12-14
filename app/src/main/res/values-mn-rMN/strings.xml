@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod нь өгөгдмөл лаунчер биш байна. Тохируулахын тулд товшино уу.</string>
     <string name="icon_shape_horizontal_bar">Хэвтээ мөрөнд хэрэглэх</string>
     <string name="icon_shape_vertical_bar">Босоо мөрөнд хэрэглэх</string>
+    <string name="icon_reshape_legacy">Хуучин дүрсүүдийн хэлбэрийг өөрчлөх</string>
+    <string name="icon_reshape_legacy_summary">Бүх дүрс зохицохын тулд хэлбэрийг өөрчлөх эсвэл дэвсгэр нэмэх</string>
 </resources>

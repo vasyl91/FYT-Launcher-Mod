@@ -689,4 +689,6 @@
     <string name="not_default_launcher_summary">Launcher Mod není výchozím spouštěčem. Klepnutím ho nastavíte.</string>
     <string name="icon_shape_horizontal_bar">Použít na vodorovném panelu</string>
     <string name="icon_shape_vertical_bar">Použít na svislém panelu</string>
+    <string name="icon_reshape_legacy">Změnit tvar starších ikon</string>
+    <string name="icon_reshape_legacy_summary">Změnit tvar nebo přidat pozadí, aby všechny ikony ladily</string>
 </resources>

@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod er ikke standard startprogram. Trykk for å angi.</string>
     <string name="icon_shape_horizontal_bar">Bruk på den horisontale linjen</string>
     <string name="icon_shape_vertical_bar">Bruk på den vertikale linjen</string>
+    <string name="icon_reshape_legacy">Omform eldre ikoner</string>
+    <string name="icon_reshape_legacy_summary">Omform eller legg til en bakgrunn slik at alle ikonene passer sammen</string>
 </resources>

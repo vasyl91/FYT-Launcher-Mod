@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod n\'è betg il launcher da standard. Tutga per al definir.</string>
     <string name="icon_shape_horizontal_bar">Applitgar per la trav horizontala</string>
     <string name="icon_shape_vertical_bar">Applitgar per la trav verticala</string>
+    <string name="icon_reshape_legacy">Midar la furma dals icons vegls</string>
+    <string name="icon_reshape_legacy_summary">Midar la furma u agiuntar in fund per che tut ils icons sa cunvegnian</string>
 </resources>

@@ -689,4 +689,6 @@
     <string name="not_default_launcher_summary">Launcher Mod не з\'яўляецца лаўнчарам па змаўчанні. Націсніце, каб прызначыць.</string>
     <string name="icon_shape_horizontal_bar">Ужываць на гарызантальнай панэлі</string>
     <string name="icon_shape_vertical_bar">Ужываць на вертыкальнай панэлі</string>
+    <string name="icon_reshape_legacy">Змяняць форму старых значкоў</string>
+    <string name="icon_reshape_legacy_summary">Змяніць форму або дадаць фон, каб усе значкі пасавалі адзін да аднаго</string>
 </resources>

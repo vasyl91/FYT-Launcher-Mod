@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Το Launcher Mod δεν είναι η προεπιλεγμένη εφαρμογή εκκίνησης. Πατήστε για ορισμό.</string>
     <string name="icon_shape_horizontal_bar">Εφαρμογή στην οριζόντια γραμμή</string>
     <string name="icon_shape_vertical_bar">Εφαρμογή στην κάθετη γραμμή</string>
+    <string name="icon_reshape_legacy">Αναδιαμόρφωση παλαιών εικονιδίων</string>
+    <string name="icon_reshape_legacy_summary">Αλλαγή σχήματος ή προσθήκη φόντου ώστε να ταιριάζουν όλα τα εικονίδια</string>
 </resources>

@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod bukan pelancar lalai. Ketik untuk menetapkan.</string>
     <string name="icon_shape_horizontal_bar">Gunakan untuk bar mendatar</string>
     <string name="icon_shape_vertical_bar">Gunakan untuk bar menegak</string>
+    <string name="icon_reshape_legacy">Bentuk semula ikon lama</string>
+    <string name="icon_reshape_legacy_summary">Bentuk semula atau tambah latar belakang supaya semua ikon sepadan</string>
 </resources>

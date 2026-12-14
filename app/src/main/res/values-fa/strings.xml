@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod لانچر پیش‌فرض نیست. برای تنظیم ضربه بزنید.</string>
     <string name="icon_shape_horizontal_bar">اعمال برای نوار افقی</string>
     <string name="icon_shape_vertical_bar">اعمال برای نوار عمودی</string>
+    <string name="icon_reshape_legacy">تغییر شکل نمادهای قدیمی</string>
+    <string name="icon_reshape_legacy_summary">تغییر شکل یا افزودن پس‌زمینه تا همه نمادها هماهنگ شوند</string>
 </resources>

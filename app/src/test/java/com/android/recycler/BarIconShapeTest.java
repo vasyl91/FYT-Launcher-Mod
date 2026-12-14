@@ -1,6 +1,7 @@
 package com.android.recycler;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -45,6 +46,20 @@ public class BarIconShapeTest {
         SharedPreferences p = prefs();
         p.edit().putBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, true).putString("icon_shape", "Default").commit();
         assertNull(BarIconImage.shape(p, true));
+    }
+
+    /** An app the icon cache has not drawn counts as legacy: it keeps its picture with "Reshape legacy icons" off. */
+    @Test public void aLegacyIconTakesTheBarsShapeOnlyWithReshapeLegacy() {
+        SharedPreferences p = prefs();
+        p.edit().clear().putString("icon_shape", "Teardrop").putBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, true).commit();
+        String bar = BarIconImage.shape(p, true);
+        assertEquals("Teardrop", BarIconImage.shapeOf(p, bar, "com.example", "com.example.Main"));
+        String before = BarIconImage.signature(p, true);
+
+        p.edit().putBoolean(Keys.ICON_RESHAPE_LEGACY, false).commit();
+        assertNull(BarIconImage.shapeOf(p, bar, "com.example", "com.example.Main"));
+        assertNotEquals("the bar binds again", before, BarIconImage.signature(p, true));
+        assertNull(BarIconImage.shapeOf(p, null, "com.example", "com.example.Main"));
     }
 
     @Test public void aShapedIconIsANewPictureOfTheSameSizeAndKeptForTheNextBind() {

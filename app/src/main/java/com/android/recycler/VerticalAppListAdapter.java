@@ -89,7 +89,7 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
             signature = (signature * 31L) + (bean == null ? 0L : bean.contentSignature(i));
         }
         // The icons' shape: a change of it binds the bar again (BarIconImage)
-        signature = (signature * 31L) + String.valueOf(BarIconImage.shape(mPrefs, false)).hashCode();
+        signature = (signature * 31L) + BarIconImage.signature(mPrefs, false).hashCode();
         return signature;
     }
 
@@ -118,7 +118,8 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         if (mPrefs == null) {
             mPrefs = HomePrefs.of(this.mLauncher);
         }
-        BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shape(mPrefs, false));
+        BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shapeOf(mPrefs,
+                BarIconImage.shape(mPrefs, false), appListBean.packageName, appListBean.className));
 
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         // The number of notifications of the app, over its icon (H1), at every bind: the badge follows the bar's

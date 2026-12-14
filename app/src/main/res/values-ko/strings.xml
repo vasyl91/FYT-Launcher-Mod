@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod가 기본 런처가 아닙니다. 탭하여 설정하세요.</string>
     <string name="icon_shape_horizontal_bar">가로 막대에 적용</string>
     <string name="icon_shape_vertical_bar">세로 막대에 적용</string>
+    <string name="icon_reshape_legacy">기존 아이콘 모양 변경</string>
+    <string name="icon_reshape_legacy_summary">모든 아이콘이 어울리도록 모양을 바꾸거나 배경을 추가합니다</string>
 </resources>

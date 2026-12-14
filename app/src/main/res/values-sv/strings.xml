@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod är inte standardstartprogrammet. Tryck för att ställa in.</string>
     <string name="icon_shape_horizontal_bar">Använd för det horisontella fältet</string>
     <string name="icon_shape_vertical_bar">Använd för det vertikala fältet</string>
+    <string name="icon_reshape_legacy">Omforma äldre ikoner</string>
+    <string name="icon_reshape_legacy_summary">Omforma eller lägg till en bakgrund så att alla ikoner passar ihop</string>
 </resources>

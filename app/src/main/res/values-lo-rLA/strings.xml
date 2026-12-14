@@ -683,4 +683,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ບໍ່ແມ່ນລອນເຊີເລີ່ມຕົ້ນ. ແຕະເພື່ອຕັ້ງ.</string>
     <string name="icon_shape_horizontal_bar">ໃຊ້ກັບແຖບແນວນອນ</string>
     <string name="icon_shape_vertical_bar">ໃຊ້ກັບແຖບແນວຕັ້ງ</string>
+    <string name="icon_reshape_legacy">ປັບຮູບຮ່າງໄອຄອນເກົ່າ</string>
+    <string name="icon_reshape_legacy_summary">ປັບຮູບຮ່າງ ຫຼື ເພີ່ມພື້ນຫຼັງ ເພື່ອໃຫ້ໄອຄອນທັງໝົດເຂົ້າກັນ</string>
 </resources>

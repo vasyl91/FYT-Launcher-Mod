@@ -66,4 +66,34 @@ public class IconThemesTest {
             }
         }
     }
+
+    /** Draws {@code icon} at 64 px and gives the alpha of its corner pixel: 0 where a round shape cut it. */
+    private static int cornerAlpha(Drawable icon) {
+        Bitmap rendered = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        icon.setBounds(0, 0, 64, 64);
+        icon.draw(new Canvas(rendered));
+        return Color.alpha(rendered.getPixel(1, 1));
+    }
+
+    /** "Reshape legacy icons" (the owner, 2026-12-14): off, a legacy picture keeps its look; an adaptive one never. */
+    @Test public void aLegacyPictureTakesTheShapeOnlyWithReshapeLegacy() {
+        Context context = RuntimeEnvironment.getApplication();
+        Bitmap square = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        square.eraseColor(Color.RED);
+        ComponentName unknown = new ComponentName("example.legacy", "Main");
+        for (boolean reshape : new boolean[]{true, false}) {
+            HomePrefs.of(context).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                    .putString("icon_shape", "Round")
+                    .putBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY, reshape).commit();
+            Drawable source = Utilities.createIconDrawable(square);
+            source.setBounds(0, 0, 64, 64);
+            // An activity the icon cache did not draw counts as legacy
+            assertEquals("legacy, reshape " + reshape, reshape ? 0 : 255,
+                    cornerAlpha(IconThemes.resolve(context, unknown, source)));
+            Drawable adaptive = new android.graphics.drawable.AdaptiveIconDrawable(
+                    new android.graphics.drawable.ColorDrawable(Color.RED), null);
+            adaptive.setBounds(0, 0, 64, 64);
+            assertEquals("adaptive, reshape " + reshape, 0, cornerAlpha(IconThemes.shaped(context, adaptive, false)));
+        }
+    }
 }

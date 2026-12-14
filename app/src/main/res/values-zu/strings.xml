@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">I-Launcher Mod akusona isiqalisi esizenzakalelayo. Thepha ukuze usethe.</string>
     <string name="icon_shape_horizontal_bar">Sebenzisa kubha evundlile</string>
     <string name="icon_shape_vertical_bar">Sebenzisa kubha eqondile</string>
+    <string name="icon_reshape_legacy">Lungisa kabusha izithonjana ezindala</string>
+    <string name="icon_reshape_legacy_summary">Shintsha ukwakheka noma wengeze ingemuva ukuze zonke izithonjana zifane</string>
 </resources>

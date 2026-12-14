@@ -689,4 +689,6 @@
     <string name="not_default_launcher_summary">Launcher Mod nėra numatytoji paleidimo priemonė. Palieskite, kad nustatytumėte.</string>
     <string name="icon_shape_horizontal_bar">Taikyti horizontaliai juostai</string>
     <string name="icon_shape_vertical_bar">Taikyti vertikaliai juostai</string>
+    <string name="icon_reshape_legacy">Pakeisti senų piktogramų formą</string>
+    <string name="icon_reshape_legacy_summary">Pakeisti formą arba pridėti foną, kad visos piktogramos derėtų</string>
 </resources>

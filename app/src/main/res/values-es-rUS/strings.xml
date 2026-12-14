@@ -139,4 +139,6 @@
     <string name="not_default_launcher_summary">Launcher Mod no es el launcher predeterminado. Toca para establecerlo.</string>
     <string name="icon_shape_horizontal_bar">Aplicar a la barra horizontal</string>
     <string name="icon_shape_vertical_bar">Aplicar a la barra vertical</string>
+    <string name="icon_reshape_legacy">Cambiar la forma de los íconos heredados</string>
+    <string name="icon_reshape_legacy_summary">Cambia la forma o agrega un fondo para que todos los íconos coincidan</string>
 </resources>

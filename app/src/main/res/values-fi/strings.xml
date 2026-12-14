@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ei ole oletuskäynnistysohjelma. Aseta napauttamalla.</string>
     <string name="icon_shape_horizontal_bar">Käytä vaakapalkissa</string>
     <string name="icon_shape_vertical_bar">Käytä pystypalkissa</string>
+    <string name="icon_reshape_legacy">Muotoile vanhat kuvakkeet</string>
+    <string name="icon_reshape_legacy_summary">Muuta muotoa tai lisää tausta, jotta kaikki kuvakkeet sopivat yhteen</string>
 </resources>

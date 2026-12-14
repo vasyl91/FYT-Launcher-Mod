@@ -685,4 +685,6 @@
     <string name="not_default_launcher_summary">Launcher Mod-ը կանխադրված գործարկիչ չէ։ Հպեք՝ սահմանելու համար։</string>
     <string name="icon_shape_horizontal_bar">Կիրառել հորիզոնական վահանակի համար</string>
     <string name="icon_shape_vertical_bar">Կիրառել ուղղահայաց վահանակի համար</string>
+    <string name="icon_reshape_legacy">Վերաձևավորել հին պատկերակները</string>
+    <string name="icon_reshape_legacy_summary">Փոխել ձևը կամ ավելացնել ֆոն, որպեսզի բոլոր պատկերակները համապատասխանեն</string>
 </resources>

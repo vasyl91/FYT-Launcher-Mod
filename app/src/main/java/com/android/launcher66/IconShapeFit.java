@@ -15,8 +15,10 @@ import java.util.Arrays;
  *       outward in its own direction from the centre ({@link #backdrop}), so a gradient goes on without a seam;
  *       the picture stays where it is on top, cut by the shape. Where the shape reaches past the old outline, the
  *       rim continues the background; where it is smaller, the shape cuts the picture.</li>
- *   <li>Any other picture is a free-standing logo. The shape is drawn in white, nearly as large as the picture,
- *       and the logo sits in its middle at {@link #LOGO} of its side, as the system shows such icons.</li>
+ *   <li>Any other picture is a free-standing logo. The shape is drawn nearly as large as the picture, in a colour
+ *       that matches the logo ({@link #matching}: its main hue, very light, or dark under a light logo), and the logo
+ *       sits in its middle at {@link #LOGO} of its side, as the system shows such icons. Until 2026-12-14 the shape
+ *       was white; the owner asked for "a background that matches" the legacy icons.</li>
  * </ul>
  * A picture is never enlarged by more than {@link #MOST_ENLARGED}, so a small logo does not turn blurred.
  */
@@ -40,7 +42,7 @@ final class IconShapeFit {
     final float boxLeft, boxTop, side;
     /** Maps the picture into the result: x' = x * scale + dx. */
     final float scale, dx, dy;
-    /** The colour that fills the shape under the picture: the rim's median, or white under a logo. */
+    /** The colour that fills the shape under the picture: the rim's median, or {@link #matching} under a logo. */
     final int background;
     final boolean filled;
     /** The rim's colour on each of the {@link #RAYS} rays, smoothed; null under a free-standing logo. */
@@ -97,7 +99,127 @@ final class IconShapeFit {
         float scale = Math.min(MOST_ENLARGED, side * LOGO / bigger);
         float boxLeft = (width - side) / 2f, boxTop = (height - side) / 2f;
         float dx = width / 2f - centerX * scale, dy = height / 2f - centerY * scale;
-        return new IconShapeFit(boxLeft, boxTop, side, scale, dx, dy, WHITE, false, null, width / 2f, height / 2f);
+        return new IconShapeFit(boxLeft, boxTop, side, scale, dx, dy, matching(argb, width, height), false, null,
+                width / 2f, height / 2f);
+    }
+
+    /** Hues are counted in bins of this many degrees. */
+    private static final int HUE_BIN = 10;
+    /** The lightness (HSL) of the light background and of the dark one. */
+    static final float LIGHT = 0.88f, DARK = 0.28f;
+    /** The least contrast (WCAG ratio) a logo needs on the light background; below it the dark one is taken. */
+    static final double LEAST_CONTRAST = 1.45;
+
+    /**
+     * The background of a free-standing logo, in a colour that matches it: the logo's main hue (the three neighbouring
+     * bins of {@link #HUE_BIN} degrees that hold the most colourful pixels, weighted by their saturation) at nine
+     * tenths of its saturation and the lightness {@link #LIGHT}, a pastel. A logo too light to be seen on that (a white or a yellow one, less
+     * than {@link #LEAST_CONTRAST} against it) gets the same hue dark instead ({@link #DARK}). A logo with little
+     * colour (black, grey, white: fewer than a tenth of its pixels colourful) gets a light or a dark grey.
+     */
+    static int matching(int[] argb, int width, int height) {
+        int bins = 360 / HUE_BIN;
+        float[] weight = new float[bins];
+        int[] counted = new int[bins];
+        int opaque = 0, colourful = 0;
+        double luminance = 0;
+        for (int i = 0; i < width * height; i++) {
+            int c = argb[i];
+            if ((c >>> 24) < OPAQUE) continue;
+            opaque++;
+            float r = ((c >> 16) & 0xFF) / 255f, g = ((c >> 8) & 0xFF) / 255f, b = (c & 0xFF) / 255f;
+            luminance += luminance(r, g, b);
+            float max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
+            float lightness = (max + min) / 2, chroma = max - min;
+            float saturation = chroma == 0 ? 0 : chroma / (1 - Math.abs(2 * lightness - 1));
+            // Nearly black, nearly white and greyish pixels say nothing of the logo's colour
+            if (saturation < 0.25f || lightness < 0.12f || lightness > 0.92f) continue;
+            int bin = Math.min(bins - 1, (int) (hue(r, g, b, max, chroma) / HUE_BIN));
+            weight[bin] += saturation;
+            counted[bin]++;
+            colourful++;
+        }
+        if (opaque == 0) return WHITE;
+        float hue = 0, saturation = 0;
+        if (colourful > 0 && colourful * 10 >= opaque) {
+            int best = 0;
+            float most = -1;
+            for (int i = 0; i < bins; i++) {
+                float around = weight[Math.floorMod(i - 1, bins)] + weight[i] + weight[(i + 1) % bins];
+                if (around > most) {
+                    most = around;
+                    best = i;
+                }
+            }
+            double x = 0, y = 0, sum = 0;
+            int pixels = 0;
+            for (int k = -1; k <= 1; k++) {
+                int i = Math.floorMod(best + k, bins);
+                double angle = Math.toRadians((i + 0.5) * HUE_BIN);
+                x += weight[i] * Math.cos(angle);
+                y += weight[i] * Math.sin(angle);
+                sum += weight[i];
+                pixels += counted[i];
+            }
+            hue = (float) Math.toDegrees(Math.atan2(y, x));
+            if (hue < 0) hue += 360;
+            saturation = (float) (sum / pixels);
+        }
+        double logo = luminance / opaque;
+        int light = hsl(hue, Math.min(1f, saturation * 0.9f), LIGHT);
+        if (contrast(luminance(light), logo) >= LEAST_CONTRAST) return light;
+        return hsl(hue, Math.min(saturation, 0.8f), DARK);
+    }
+
+    /** The hue in degrees, 0 to 360, of a colour whose channels are 0 to 1. */
+    private static float hue(float r, float g, float b, float max, float chroma) {
+        if (chroma == 0) return 0;
+        float h;
+        if (max == r) h = ((g - b) / chroma) % 6;
+        else if (max == g) h = (b - r) / chroma + 2;
+        else h = (r - g) / chroma + 4;
+        h *= 60;
+        return h < 0 ? h + 360 : h;
+    }
+
+    /** An opaque colour from its hue (degrees), saturation and lightness (0 to 1). */
+    static int hsl(float hue, float saturation, float lightness) {
+        float chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+        float part = chroma * (1 - Math.abs((hue / 60f) % 2 - 1));
+        float m = lightness - chroma / 2;
+        float r, g, b;
+        int sector = (int) (hue / 60f) % 6;
+        switch (sector) {
+            case 0: r = chroma; g = part; b = 0; break;
+            case 1: r = part; g = chroma; b = 0; break;
+            case 2: r = 0; g = chroma; b = part; break;
+            case 3: r = 0; g = part; b = chroma; break;
+            case 4: r = part; g = 0; b = chroma; break;
+            default: r = chroma; g = 0; b = part; break;
+        }
+        return 0xFF000000 | channel(r + m) << 16 | channel(g + m) << 8 | channel(b + m);
+    }
+
+    private static int channel(float value) {
+        return Math.max(0, Math.min(255, Math.round(value * 255)));
+    }
+
+    /** The relative luminance (WCAG) of an opaque colour. */
+    static double luminance(int color) {
+        return luminance(((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f);
+    }
+
+    private static double luminance(float r, float g, float b) {
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    }
+
+    private static double linear(float c) {
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    /** The contrast ratio (WCAG) of two luminances. */
+    static double contrast(double a, double b) {
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     }
 
     /**

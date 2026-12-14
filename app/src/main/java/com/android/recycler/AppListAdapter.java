@@ -278,7 +278,7 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
             signature = (signature * 31L) + (bean == null ? 0L : bean.contentSignature(i));
         }
         // The icons' shape: a change of it binds the bar again (BarIconImage)
-        signature = (signature * 31L) + String.valueOf(BarIconImage.shape(mPrefs, true)).hashCode();
+        signature = (signature * 31L) + BarIconImage.signature(mPrefs, true).hashCode();
         return signature;
     }
 
@@ -308,9 +308,11 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         applyTileMetrics(appListHolder);
 
         if ("com.android.launcher66.settings.SettingsActivity".equals(appListBean.className)) {
-            BarIconImage.show(appListHolder.mAppIcon, getSettingsIconBitmap(), BarIconImage.shape(mPrefs, true));
+            BarIconImage.show(appListHolder.mAppIcon, getSettingsIconBitmap(), BarIconImage.shapeOf(mPrefs,
+                    BarIconImage.shape(mPrefs, true), appListBean.packageName, appListBean.className));
         } else {
-            BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shape(mPrefs, true));
+            BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shapeOf(mPrefs,
+                    BarIconImage.shape(mPrefs, true), appListBean.packageName, appListBean.className));
         }
 
         if (mPrefs == null) {

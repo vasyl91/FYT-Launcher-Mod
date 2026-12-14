@@ -689,4 +689,6 @@
     <string name="not_default_launcher_summary">Launcher Mod ni privzeti zaganjalnik. Dotaknite se za nastavitev.</string>
     <string name="icon_shape_horizontal_bar">Uporabi za vodoravno vrstico</string>
     <string name="icon_shape_vertical_bar">Uporabi za navpično vrstico</string>
+    <string name="icon_reshape_legacy">Preoblikuj starejše ikone</string>
+    <string name="icon_reshape_legacy_summary">Preoblikuj ali dodaj ozadje, da se vse ikone ujemajo</string>
 </resources>

@@ -58,7 +58,8 @@ final class AppIconDiskCache {
     private static final String TAG = "Launcher.IconDiskCache";
     private static final String FILE_NAME = "app_icon_cache.bin";
     private static final int MAGIC = 0x4C364943; // "L6IC"
-    private static final int FORMAT = 2;
+    /** 3 since 2026-12-14: each icon says whether the app's own icon was a legacy (not adaptive) one. */
+    private static final int FORMAT = 3;
     private static final long SAVE_DELAY_MS = 3000L;
 
     private static AppIconDiskCache sInstance;
@@ -82,6 +83,8 @@ final class AppIconDiskCache {
         byte[] png;
         /** The icon as rendered or decoded in this process. */
         Bitmap icon;
+        /** Whether the icon was drawn from a legacy picture, not an AdaptiveIconDrawable (see LegacyIcons). */
+        boolean legacy;
     }
 
     private final Context mContext;
@@ -143,6 +146,15 @@ final class AppIconDiskCache {
         return e.icon;
     }
 
+    /**
+     * Whether the icon {@link #getIcon} gives was drawn from a legacy picture; {@code unknown} when there is no such
+     * icon. A rendered icon no longer shows it: an adaptive one is drawn in the system's outline.
+     */
+    synchronized boolean isLegacy(ComponentName cn, ApplicationInfo ai, boolean unknown) {
+        Entry e = validEntry(cn, ai);
+        return e == null || (e.icon == null && e.png == null) ? unknown : e.legacy;
+    }
+
     /** -1 when unknown. */
     synchronized long getFirstInstallTime(ComponentName cn, ApplicationInfo ai) {
         Entry e = validEntry(cn, ai);
@@ -153,7 +165,8 @@ final class AppIconDiskCache {
     // Updates
     // =========================================================================================
 
-    synchronized void putTitleAndIcon(ComponentName cn, ApplicationInfo ai, String title, Bitmap icon) {
+    synchronized void putTitleAndIcon(ComponentName cn, ApplicationInfo ai, String title, Bitmap icon,
+            boolean legacy) {
         Entry e = entryForUpdate(cn, ai);
         if (e == null) {
             return;
@@ -169,6 +182,10 @@ final class AppIconDiskCache {
             e.iconWidth = icon.getWidth();
             e.iconHeight = icon.getHeight();
             e.iconDensity = icon.getDensity();
+            changed = true;
+        }
+        if (icon != null && e.legacy != legacy) {
+            e.legacy = legacy;
             changed = true;
         }
         if (changed) {
@@ -356,6 +373,7 @@ final class AppIconDiskCache {
                 e.iconWidth = in.readInt();
                 e.iconHeight = in.readInt();
                 e.iconDensity = in.readInt();
+                e.legacy = in.readBoolean();
                 int pngLength = in.readInt();
                 if (pngLength > 0) {
                     e.png = new byte[pngLength];
@@ -414,6 +432,7 @@ final class AppIconDiskCache {
             int density;
             Bitmap icon;
             String apkStamp;
+            boolean legacy;
             synchronized (this) {
                 apkStamp = e.apkStamp;
                 png = e.png;
@@ -423,6 +442,7 @@ final class AppIconDiskCache {
                 w = e.iconWidth;
                 h = e.iconHeight;
                 density = e.iconDensity;
+                legacy = e.legacy;
             }
             if (png == null && icon != null) {
                 png = encode(icon);
@@ -434,7 +454,7 @@ final class AppIconDiskCache {
                     }
                 }
             }
-            rows.add(new Object[] {me.getKey(), apkStamp, title, installTime, w, h, density, png});
+            rows.add(new Object[] {me.getKey(), apkStamp, title, installTime, w, h, density, legacy, png});
         }
         File tmp = new File(file().getPath() + ".tmp");
         try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp)))) {
@@ -455,7 +475,8 @@ final class AppIconDiskCache {
                 out.writeInt((Integer) r[4]);
                 out.writeInt((Integer) r[5]);
                 out.writeInt((Integer) r[6]);
-                byte[] png = (byte[]) r[7];
+                out.writeBoolean((Boolean) r[7]);
+                byte[] png = (byte[]) r[8];
                 if (png != null) {
                     out.writeInt(png.length);
                     out.write(png);
