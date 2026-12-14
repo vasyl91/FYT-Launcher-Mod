@@ -7,6 +7,7 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.*;
@@ -19,10 +20,25 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.xmlpull.v1.XmlPullParser;
 
-/** An edit session belongs to one workspace item. Only Done publishes its revision. */
+/**
+ * An edit session belongs to one workspace item. Only Done publishes its revision.
+ *
+ * <p>The rule (StrictMode, which stays silent in release builds too): nothing here touches a file or loads an icon
+ * through the PackageManager on the main thread. The pictures are written, read and deleted on {@link #io}, the
+ * icons of other apps are loaded there too (on Samsung, loadIcon() opens a class loader, a disk read: A55 log of
+ * 2026-12-14), and the preferences are saved with apply(). The home screen binds an edited shortcut on the main
+ * thread: its picture was read before by {@link #preload(Context)} on the model's loader thread.
+ */
 public final class ShortcutEditor extends AppCompatActivity {
     private static final ExecutorService io=Executors.newSingleThreadExecutor();
-    private static final android.util.LruCache<String,Bitmap> images=new android.util.LruCache<>(24);
+    /**
+     * The pictures by file name. Sized by bytes, an eighth of the heap at most, so that the pictures of a whole home
+     * screen stay: a picture that is not here is not read on the main thread (see {@link #image}).
+     */
+    private static final android.util.LruCache<String,Bitmap> images=new android.util.LruCache<String,Bitmap>(
+            (int) Math.min(Integer.MAX_VALUE, Runtime.getRuntime().maxMemory() / 8)) {
+        @Override protected int sizeOf(String name, Bitmap picture) { return picture.getByteCount(); }
+    };
     private String item, mode, draftLabel, draftPath;
     private ComponentName component;
     private Uri pendingImport;
@@ -53,10 +69,42 @@ public final class ShortcutEditor extends AppCompatActivity {
         if(result==null) return IconThemes.resolve(c,component,fallback);
         result.setBounds(fallback.getBounds());return result;
     }
+    /**
+     * The picture from memory, else read from its file; on the main thread never read (a file read there breaks
+     * StrictMode): there a missing picture gives null, the caller's own icon is shown, and the picture is read on
+     * {@link #io} for the next bind. {@link #preload(Context)} makes that case rare.
+     */
     private static Drawable image(Context c,String name) {
         Bitmap b=images.get(name);
-        if(b==null){b=BitmapFactory.decodeFile(new File(c.getFilesDir(),name).toString());if(b!=null) images.put(name,b);}
+        if(b==null){
+            if(Looper.myLooper()!=Looper.getMainLooper()) b=decode(c,name);
+            else {Context app=c.getApplicationContext();io.execute(()->{if(images.get(name)==null) decode(app,name);});}
+        }
         return b==null?null:new BitmapDrawable(c.getResources(),b);
+    }
+    /** Reads one picture into memory. Never on the main thread. */
+    private static Bitmap decode(Context c,String name) {
+        Bitmap b=BitmapFactory.decodeFile(new File(c.getFilesDir(),name).toString());
+        if(b!=null) images.put(name,b);
+        return b;
+    }
+    /**
+     * Reads the pictures of all edited shortcuts that are not in memory yet. The model's loader thread calls it before
+     * it binds the workspace, so that binding reads no file.
+     */
+    static void preload(Context c) {
+        for (Map.Entry<String,?> entry : HomePrefs.of(c).getAll().entrySet()) {
+            Object name = entry.getValue();
+            if (entry.getKey().startsWith("shortcut_style_") && entry.getKey().endsWith("_mode")
+                    && name instanceof String && ((String) name).startsWith("icon-") && images.get((String) name) == null) {
+                decode(c, (String) name);
+            }
+        }
+    }
+    /** The app's own icon. Never on the main thread: PackageManager loads it (a disk read on Samsung). */
+    private static Drawable original(Context c,ComponentName component) {
+        PackageManager pm=c.getPackageManager();
+        try{return pm.getActivityIcon(component);}catch(Exception e){return pm.getDefaultActivityIcon();}
     }
     @Override protected void attachBaseContext(Context base) {
         super.attachBaseContext(base.createConfigurationContext(ScreenScale.shortcutConfiguration(base.getResources())));
@@ -66,7 +114,9 @@ public final class ShortcutEditor extends AppCompatActivity {
         super.onCreate(state);
         component=getIntent().getParcelableExtra("component");item=key(getIntent().getLongExtra("id",-1));
         if(component==null){finish();return;}
-        SharedPreferences p=HomePrefs.of(this);
+        // The application's context: this activity's own one is new (attachBaseContext), and its first preference
+        // read checks the data folder on disk (StrictMode, A55 log of 2026-12-14)
+        SharedPreferences p=HomePrefs.of(getApplicationContext());
         draftLabel=state==null?p.getString(item+"label",String.valueOf(getIntent().getCharSequenceExtra("title"))):state.getString("label");
         mode=state==null?p.getString(item+"mode",""):state.getString("mode","");
         draftPath=state==null?null:state.getString("draft");
@@ -88,40 +138,59 @@ public final class ShortcutEditor extends AppCompatActivity {
         Page page=(Page)getSupportFragmentManager().findFragmentById(android.R.id.content);
         if(page!=null) page.updateDraft();
     }
+    /** Deletes a picture's file on {@link #io}: getFilesDir() alone checks the disk. */
+    private static void deleteLater(Context c,String name){
+        Context app=c.getApplicationContext();
+        io.execute(()->new File(app.getFilesDir(),name).delete());
+    }
     private void discardDraft(){
-        if(draftPath!=null){new File(getFilesDir(),draftPath).delete();images.remove(draftPath);draftPath=null;}
+        if(draftPath!=null){images.remove(draftPath);deleteLater(this,draftPath);draftPath=null;}
     }
     private void select(String type){discardDraft();mode=type;returnToEdit();}
+    /** The picture is written on {@link #io}; once it is there it becomes the draft. */
     private void selectBitmap(Bitmap bitmap) {
         if(bitmap==null){PopupOperations.unavailable(this);return;}
         String next="icon-"+UUID.randomUUID()+".png";
-        File file=new File(getFilesDir(),next);
-        try(FileOutputStream out=new FileOutputStream(file)) {
-            if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException();
-        } catch(IOException e){file.delete();PopupOperations.unavailable(this);return;}
-        discardDraft();draftPath=next;mode=next;images.put(next,bitmap);returnToEdit();
+        Context app=getApplicationContext();
+        io.execute(()->{
+            File file=new File(app.getFilesDir(),next);
+            boolean written;
+            try(FileOutputStream out=new FileOutputStream(file)) {
+                written=bitmap.compress(Bitmap.CompressFormat.PNG,100,out);
+            } catch(IOException e){written=false;}
+            if(!written) file.delete();
+            boolean ok=written;
+            runOnUiThread(()->{
+                // An editor that is gone (closed, or made again for a turn) keeps no draft: its file goes
+                if(isFinishing()||isDestroyed()){if(ok) deleteLater(app,next);return;}
+                if(!ok){PopupOperations.unavailable(this);return;}
+                discardDraft();draftPath=next;mode=next;images.put(next,bitmap);returnToEdit();
+            });
+        });
     }
     private void selectDrawable(Drawable d) {
         if(d==null){PopupOperations.unavailable(this);return;}
+        // A copy: the drawable may also be a row's icon on the screen, and its bounds are changed below
+        Drawable.ConstantState shared=d.getConstantState();
+        if(shared!=null) d=shared.newDrawable().mutate();
         int size=256,w=Math.max(1,d.getIntrinsicWidth()),h=Math.max(1,d.getIntrinsicHeight());
         float factor=size/(float)Math.max(w,h);
         Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         int x=Math.round((size-w*factor)/2),y=Math.round((size-h*factor)/2);
         d.setBounds(x,y,size-x,size-y);d.draw(new Canvas(b));selectBitmap(b);
     }
-    private Drawable original(){
-        try{return getPackageManager().getActivityIcon(component);}catch(Exception e){return getPackageManager().getDefaultActivityIcon();}
-    }
     private void save() {
-        SharedPreferences p=HomePrefs.of(this);String old=p.getString(item+"mode","");
-        if (!p.edit().putString(item+"mode",mode).putString(item+"label",draftLabel).commit()) {
-            PopupOperations.unavailable(this);return;
-        }
+        // apply(), not commit(): commit() writes the file on the main thread (StrictMode, A55 log of 2026-12-14)
+        SharedPreferences p=HomePrefs.of(getApplicationContext());String old=p.getString(item+"mode","");
+        p.edit().putString(item+"mode",mode).putString(item+"label",draftLabel).apply();
         draftPath=null;
-        if(old.startsWith("icon-")&&!old.equals(mode)){images.remove(old);new File(getFilesDir(),old).delete();}
+        if(old.startsWith("icon-")&&!old.equals(mode)){images.remove(old);deleteLater(this,old);}
         new Helpers().setBarSettingsChanged(true);
+        // The home screen binds its items again and shows the new name and picture (BubbleTextView, Folder). It was
+        // recreate(): a whole new activity for one icon, which on the A55 went through a kept window and crashed
+        // (2026-12-14); the icon settings reload the model the same way (LayoutSettings.onPause()).
         Launcher launcher=Launcher.getLauncher();
-        if(launcher!=null) launcher.recreate();
+        if(launcher!=null && launcher.getModel()!=null) launcher.getModel().forceReload("shortcut style saved");
         finish();
     }
     @Override protected void onDestroy(){if(isFinishing()) discardDraft();super.onDestroy();}
@@ -191,7 +260,13 @@ public final class ShortcutEditor extends AppCompatActivity {
                     row(R.string.save_shortcut,host::save);updateDraft();break;
                 case "sources":
                     heading(getText(R.string.common_icons));
-                    row(R.string.original_icon,()->host.select("original")).setIcon(host.original());
+                    Preference original=row(R.string.original_icon,()->host.select("original"));
+                    int token=++generation;
+                    Context c=host;ComponentName app=host.component;
+                    io.execute(()->{
+                        Drawable loaded=ShortcutEditor.original(c,app);
+                        host.runOnUiThread(()->{if(live(token)) original.setIcon(loaded);});
+                    });
                     row(R.string.inherit_icon,()->host.select(""));
                     row(R.string.builtin_icons,()->host.navigate("builtin",null));
                     row(R.string.gallery_apps,()->host.navigate("gallery",null));
@@ -200,19 +275,33 @@ public final class ShortcutEditor extends AppCompatActivity {
                     row(R.string.more_packs,()->start(IconThemes.market()));break;
                 case "gallery": gallery();break;
                 case "builtin": case "packs": case "pack": break;
-                case "mono":
-                    Drawable d=host.original();
-                    Drawable mono=IconThemes.monochrome(host,d);
-                    if (mono!=null) row(R.string.themed_icons,()->host.selectDrawable(mono)).setIcon(mono);
-                    else row(R.string.empty_icon_list,()->{}).setSelectable(false);
-                    break;
+                case "mono": mono();break;
             }
         }
+        /** The themed (monochrome) icon, made from the app's icon on {@link #io}. */
+        private void mono(){
+            int token=++generation;
+            Context c=host;ComponentName app=host.component;
+            io.execute(()->{
+                Drawable mono=IconThemes.monochrome(c,ShortcutEditor.original(c,app));
+                host.runOnUiThread(()->{
+                    if(!live(token)) return;
+                    if (mono!=null) row(R.string.themed_icons,()->host.selectDrawable(mono)).setIcon(mono);
+                    else row(R.string.empty_icon_list,()->{}).setSelectable(false);
+                });
+            });
+        }
+        /** The draft's icon, read on {@link #io} (a picture's file, or the app's icon through PackageManager). */
         void updateDraft(){
             if(icon==null)return;
-            Drawable d=host.mode!=null && host.mode.startsWith("icon-")?image(host,host.mode):host.original();
-            if("".equals(host.mode))d=IconThemes.resolve(host,host.component,d);
-            icon.setIcon(d);
+            int token=++generation;
+            Context c=host;String mode=host.mode;ComponentName app=host.component;
+            io.execute(()->{
+                Drawable d=mode!=null && mode.startsWith("icon-")?image(c,mode):ShortcutEditor.original(c,app);
+                if("".equals(mode))d=IconThemes.resolve(c,app,d);
+                Drawable shown=d;
+                host.runOnUiThread(()->{if(live(token)&&icon!=null) icon.setIcon(shown);});
+            });
         }
         private Preference row(int title,Runnable run){return row(getString(title),run);}
         private Preference row(CharSequence title,Runnable run){
@@ -220,15 +309,25 @@ public final class ShortcutEditor extends AppCompatActivity {
             p.setOnPreferenceClickListener(v->{run.run();return true;});return p;
         }
         private void start(Intent intent){try{startActivity(intent);}catch(RuntimeException e){PopupOperations.unavailable(host);}}
+        /** The apps that give a picture, found and their icons loaded on {@link #io}; the tiles are added after. */
         private void gallery(){
-            Intent pick=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
-            for(ResolveInfo info:host.getPackageManager().queryIntentActivities(pick,0)){
-                ComponentName id=new ComponentName(info.activityInfo.packageName,info.activityInfo.name);
-                galleryTile(info.loadLabel(host.getPackageManager()),info.loadIcon(host.getPackageManager()),new Intent(pick).setComponent(id));
-            }
-            Intent files=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
-            ResolveInfo handler=host.getPackageManager().resolveActivity(files,0);
-            if(handler!=null) galleryTile(handler.loadLabel(host.getPackageManager()),handler.loadIcon(host.getPackageManager()),files);
+            int token=++generation;
+            PackageManager pm=host.getPackageManager();
+            io.execute(()->{
+                List<CharSequence> names=new ArrayList<>();List<Drawable> logos=new ArrayList<>();List<Intent> intents=new ArrayList<>();
+                Intent pick=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+                for(ResolveInfo info:pm.queryIntentActivities(pick,0)){
+                    ComponentName id=new ComponentName(info.activityInfo.packageName,info.activityInfo.name);
+                    names.add(info.loadLabel(pm));logos.add(info.loadIcon(pm));intents.add(new Intent(pick).setComponent(id));
+                }
+                Intent files=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+                ResolveInfo handler=pm.resolveActivity(files,0);
+                if(handler!=null){names.add(handler.loadLabel(pm));logos.add(handler.loadIcon(pm));intents.add(files);}
+                host.runOnUiThread(()->{
+                    if(!live(token)) return;
+                    for(int i=0;i<names.size();i++) galleryTile(names.get(i),logos.get(i),intents.get(i));
+                });
+            });
         }
         private void galleryTile(CharSequence name,Drawable logo,Intent intent) {
             Preference tile=new Preference(host) {
@@ -246,6 +345,55 @@ public final class ShortcutEditor extends AppCompatActivity {
         private void pick(Intent intent){
             intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/jpeg","image/webp"});try{host.startActivityForResult(intent,88);}catch(RuntimeException e){PopupOperations.unavailable(host);}}
         private boolean current(int token) { return isAdded() && getView()!=null && generation==token; }
+        /** Whether work started with this token still belongs to this screen (its list may not be made yet). */
+        private boolean live(int token) { return isAdded() && generation==token; }
+
+        /** The icons loaded for the rows of {@link IconRow}, by activity; the main thread only. */
+        private final android.util.LruCache<String,Drawable> icons=new android.util.LruCache<>(96);
+        private final Set<String> loading=new HashSet<>();
+
+        /**
+         * A row with an app's icon. The icon is loaded on {@link #io} when the row is shown, and set on its view if the
+         * view still shows this row: loadIcon() on the main thread read the disk on the A55 (StrictMode, 2026-12-14).
+         */
+        private final class IconRow extends Preference {
+            private final ResolveInfo info;
+            private final PackageManager pm;
+            private final String id;
+            private ImageView shown;
+            IconRow(ResolveInfo info,PackageManager pm){
+                super(host);this.info=info;this.pm=pm;
+                id=info.activityInfo.packageName+"/"+info.activityInfo.name;
+            }
+            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                shown=(ImageView)holder.findViewById(android.R.id.icon);
+                if(shown==null) return;
+                shown.setTag(this);
+                Drawable known=icons.get(id);
+                if(known!=null){shown.setImageDrawable(known);return;}
+                if(!loading.add(id)) return;
+                int token=generation;
+                io.execute(()->{
+                    Drawable loaded=info.loadIcon(pm);
+                    host.runOnUiThread(()->{
+                        loading.remove(id);
+                        if(loaded==null||token!=generation) return;
+                        icons.put(id,loaded);
+                        if(shown!=null&&shown.getTag()==this) shown.setImageDrawable(loaded);
+                    });
+                });
+            }
+            /** The app's icon becomes the shortcut's picture; loaded on {@link #io} if it is not in memory. */
+            void choose(){
+                Drawable known=icons.get(id);
+                if(known!=null){host.selectDrawable(known);return;}
+                io.execute(()->{
+                    Drawable loaded=info.loadIcon(pm);
+                    host.runOnUiThread(()->{if(!host.isFinishing()&&!host.isDestroyed()) host.selectDrawable(loaded);});
+                });
+            }
+        }
 
         private void collections() {
             Context c=host.getApplicationContext();
@@ -273,17 +421,11 @@ public final class ShortcutEditor extends AppCompatActivity {
                     int at=0;
                     for (ResolveInfo info:infos) {
                         String pkg=info.activityInfo.packageName;
-                        Preference p=new Preference(host) {
-                            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
-                                super.onBindViewHolder(holder);
-                                ImageView image=(ImageView)holder.findViewById(android.R.id.icon);
-                                if (image!=null) image.setImageDrawable(info.loadIcon(pm));
-                            }
-                        };
+                        IconRow p=new IconRow(info,pm);
                         p.setTitle(labels.get(at++));
                         if (apps) p.setLayoutResource(R.layout.shortcut_icon_tile);
                         p.setIcon(android.R.drawable.sym_def_app_icon);
-                        p.setOnPreferenceClickListener(v->{if(apps) host.selectDrawable(info.loadIcon(pm));else host.navigate("pack",pkg);return true;});
+                        p.setOnPreferenceClickListener(v->{if(apps) p.choose();else host.navigate("pack",pkg);return true;});
                         getPreferenceScreen().addPreference(p);
                     }
                     if (!apps) {

@@ -2157,6 +2157,10 @@ public class LauncherModel extends BroadcastReceiver {
                 Log.w(TAG, "The items could not be arranged for the grid " + mGrids, e);
             }
 
+            // The pictures of the shortcuts edited in ShortcutEditor are read here, on the loader's thread, so that
+            // binding those shortcuts on the main thread finds them in memory and reads no file (StrictMode)
+            ShortcutEditor.preload(context);
+
             // Check if we need to do any upgrade-path logic
             boolean loadedOldDb = LauncherAppState.getLauncherProvider().justLoadedOldDb();
             if (loadedOldDb) {
