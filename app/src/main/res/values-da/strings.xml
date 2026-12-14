@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Tilladelse givet</string>
     <string name="double_tap_wake_grant_failed">Tilladelsen kunne ikke gives</string>
     <string name="double_tap_wake_command_copied">Kommandoen er kopieret</string>
+    <string name="system_bars_status_category">Statuslinje</string>
+    <string name="system_bars_navigation_category">Navigationslinje</string>
 </resources>

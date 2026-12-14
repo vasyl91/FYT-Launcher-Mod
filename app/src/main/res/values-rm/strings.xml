@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Permissiun concedida</string>
     <string name="double_tap_wake_grant_failed">La permissiun n\'ha betg pudì vegnir concedida</string>
     <string name="double_tap_wake_command_copied">Cumond copià</string>
+    <string name="system_bars_status_category">Trav da status</string>
+    <string name="system_bars_navigation_category">Trav da navigaziun</string>
 </resources>

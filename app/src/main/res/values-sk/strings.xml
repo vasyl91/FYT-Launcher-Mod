@@ -712,4 +712,6 @@
     <string name="double_tap_wake_grant_done">Povolenie udelené</string>
     <string name="double_tap_wake_grant_failed">Povolenie sa nepodarilo udeliť</string>
     <string name="double_tap_wake_command_copied">Príkaz bol skopírovaný</string>
+    <string name="system_bars_status_category">Stavový riadok</string>
+    <string name="system_bars_navigation_category">Navigačný panel</string>
 </resources>

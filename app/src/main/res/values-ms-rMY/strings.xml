@@ -134,4 +134,6 @@
     <string name="double_tap_wake_grant_done">Kebenaran diberikan</string>
     <string name="double_tap_wake_grant_failed">Kebenaran tidak dapat diberikan</string>
     <string name="double_tap_wake_command_copied">Arahan disalin</string>
+    <string name="system_bars_status_category">Bar status</string>
+    <string name="system_bars_navigation_category">Bar navigasi</string>
 </resources>

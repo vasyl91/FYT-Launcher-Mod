@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Berechtigung erteilt</string>
     <string name="double_tap_wake_grant_failed">Die Berechtigung konnte nicht erteilt werden</string>
     <string name="double_tap_wake_command_copied">Befehl kopiert</string>
+    <string name="system_bars_status_category">Statusleiste</string>
+    <string name="system_bars_navigation_category">Navigationsleiste</string>
 </resources>

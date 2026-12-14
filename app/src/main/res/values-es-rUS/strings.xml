@@ -162,4 +162,6 @@
     <string name="double_tap_wake_grant_done">Permiso concedido</string>
     <string name="double_tap_wake_grant_failed">No se ha podido conceder el permiso</string>
     <string name="double_tap_wake_command_copied">Comando copiado</string>
+    <string name="system_bars_status_category">Barra de estado</string>
+    <string name="system_bars_navigation_category">Barra de navegación</string>
 </resources>

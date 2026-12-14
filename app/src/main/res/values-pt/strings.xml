@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Permissão concedida</string>
     <string name="double_tap_wake_grant_failed">Não foi possível conceder a permissão</string>
     <string name="double_tap_wake_command_copied">Comando copiado</string>
+    <string name="system_bars_status_category">Barra de status</string>
+    <string name="system_bars_navigation_category">Barra de navegação</string>
 </resources>

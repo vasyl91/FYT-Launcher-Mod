@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Permís concedit</string>
     <string name="double_tap_wake_grant_failed">No s\'ha pogut concedir el permís</string>
     <string name="double_tap_wake_command_copied">S\'ha copiat l\'ordre</string>
+    <string name="system_bars_status_category">Barra d\'estat</string>
+    <string name="system_bars_navigation_category">Barra de navegació</string>
 </resources>

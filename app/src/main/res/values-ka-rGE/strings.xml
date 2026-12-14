@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">ნებართვა მიცემულია</string>
     <string name="double_tap_wake_grant_failed">ნებართვის მიცემა ვერ მოხერხდა</string>
     <string name="double_tap_wake_command_copied">ბრძანება დაკოპირდა</string>
+    <string name="system_bars_status_category">სტატუსის ზოლი</string>
+    <string name="system_bars_navigation_category">ნავიგაციის ზოლი</string>
 </resources>

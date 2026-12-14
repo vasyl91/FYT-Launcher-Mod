@@ -9,6 +9,17 @@ import org.junit.jupiter.api.Test;
 class SystemBarRulesTest {
 
     @Test
+    void theShownBarStaysTheUsersSecondsWithinTheSlidersRange() {
+        assertEquals(3000L, SystemBarRules.hideDelayMs(com.android.launcher66.settings.Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT),
+                "3 s unless the slider moved, as always");
+        assertEquals(10000L, SystemBarRules.hideDelayMs(10));
+        assertEquals(3000L, SystemBarRules.hideDelayMs(0), "never shorter than the slider allows");
+        assertEquals(15000L, SystemBarRules.hideDelayMs(99), "never longer than the slider allows");
+        assertEquals(com.android.launcher66.settings.AutoHideSeekBarPreference.MIN_VALUE, SystemBarRules.MIN_HIDE_SECONDS);
+        assertEquals(com.android.launcher66.settings.AutoHideSeekBarPreference.MAX_VALUE, SystemBarRules.MAX_HIDE_SECONDS);
+    }
+
+    @Test
     void aHiddenStatusBarKeepsNoRoomAtTheTop() {
         assertEquals(0, SystemBarRules.layoutTop(true, 63), "the bar's room, or a cutout's, is the page's");
         assertEquals(63, SystemBarRules.layoutTop(false, 63), "a shown bar keeps its room, as before");

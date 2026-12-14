@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">Izin diberikan</string>
     <string name="double_tap_wake_grant_failed">Izin tidak dapat diberikan</string>
     <string name="double_tap_wake_command_copied">Perintah disalin</string>
+    <string name="system_bars_status_category">Bilah status</string>
+    <string name="system_bars_navigation_category">Bilah navigasi</string>
 </resources>

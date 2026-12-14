@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Naibigay ang pahintulot</string>
     <string name="double_tap_wake_grant_failed">Hindi maibigay ang pahintulot</string>
     <string name="double_tap_wake_command_copied">Nakopya ang command</string>
+    <string name="system_bars_status_category">Status bar</string>
+    <string name="system_bars_navigation_category">Navigation bar</string>
 </resources>

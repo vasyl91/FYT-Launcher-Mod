@@ -712,4 +712,6 @@
     <string name="double_tap_wake_grant_done">Dovoljenje podeljeno</string>
     <string name="double_tap_wake_grant_failed">Dovoljenja ni bilo mogoče podeliti</string>
     <string name="double_tap_wake_command_copied">Ukaz je kopiran</string>
+    <string name="system_bars_status_category">Vrstica stanja</string>
+    <string name="system_bars_navigation_category">Vrstica za krmarjenje</string>
 </resources>

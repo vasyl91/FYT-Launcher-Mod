@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Lupa myönnetty</string>
     <string name="double_tap_wake_grant_failed">Lupaa ei voitu myöntää</string>
     <string name="double_tap_wake_command_copied">Komento kopioitu</string>
+    <string name="system_bars_status_category">Tilapalkki</string>
+    <string name="system_bars_navigation_category">Navigointipalkki</string>
 </resources>

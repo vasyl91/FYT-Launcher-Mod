@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Tillatelse gitt</string>
     <string name="double_tap_wake_grant_failed">Tillatelsen kunne ikke gis</string>
     <string name="double_tap_wake_command_copied">Kommandoen er kopiert</string>
+    <string name="system_bars_status_category">Statusfelt</string>
+    <string name="system_bars_navigation_category">Navigasjonsrad</string>
 </resources>

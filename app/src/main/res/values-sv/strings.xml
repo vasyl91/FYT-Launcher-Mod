@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Tillstånd givet</string>
     <string name="double_tap_wake_grant_failed">Tillståndet kunde inte ges</string>
     <string name="double_tap_wake_command_copied">Kommandot har kopierats</string>
+    <string name="system_bars_status_category">Statusfält</string>
+    <string name="system_bars_navigation_category">Navigeringsfält</string>
 </resources>

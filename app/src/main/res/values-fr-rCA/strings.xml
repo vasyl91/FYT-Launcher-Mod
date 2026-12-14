@@ -141,4 +141,6 @@
     <string name="double_tap_wake_grant_done">Autorisation accordée</string>
     <string name="double_tap_wake_grant_failed">Impossible d\'accorder l\'autorisation</string>
     <string name="double_tap_wake_command_copied">Commande copiée</string>
+    <string name="system_bars_status_category">Barre d\'état</string>
+    <string name="system_bars_navigation_category">Barre de navigation</string>
 </resources>

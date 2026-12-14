@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">ให้สิทธิ์แล้ว</string>
     <string name="double_tap_wake_grant_failed">ไม่สามารถให้สิทธิ์ได้</string>
     <string name="double_tap_wake_command_copied">คัดลอกคำสั่งแล้ว</string>
+    <string name="system_bars_status_category">แถบสถานะ</string>
+    <string name="system_bars_navigation_category">แถบนำทาง</string>
 </resources>

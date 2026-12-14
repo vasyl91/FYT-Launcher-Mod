@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Зөвшөөрөл олгогдлоо</string>
     <string name="double_tap_wake_grant_failed">Зөвшөөрөл олгож чадсангүй</string>
     <string name="double_tap_wake_command_copied">Командыг хуулсан</string>
+    <string name="system_bars_status_category">Төлөвийн мөр</string>
+    <string name="system_bars_navigation_category">Навигацийн мөр</string>
 </resources>

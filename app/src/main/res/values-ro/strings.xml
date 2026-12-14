@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Permisiune acordată</string>
     <string name="double_tap_wake_grant_failed">Permisiunea nu a putut fi acordată</string>
     <string name="double_tap_wake_command_copied">Comandă copiată</string>
+    <string name="system_bars_status_category">Bara de stare</string>
+    <string name="system_bars_navigation_category">Bara de navigare</string>
 </resources>

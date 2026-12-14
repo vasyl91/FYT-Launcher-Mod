@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Atļauja piešķirta</string>
     <string name="double_tap_wake_grant_failed">Atļauju neizdevās piešķirt</string>
     <string name="double_tap_wake_command_copied">Komanda nokopēta</string>
+    <string name="system_bars_status_category">Statusa josla</string>
+    <string name="system_bars_navigation_category">Navigācijas josla</string>
 </resources>

@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Дозвола је дата</string>
     <string name="double_tap_wake_grant_failed">Дозвола није могла да се да</string>
     <string name="double_tap_wake_command_copied">Команда је копирана</string>
+    <string name="system_bars_status_category">Статусна трака</string>
+    <string name="system_bars_navigation_category">Трака за навигацију</string>
 </resources>

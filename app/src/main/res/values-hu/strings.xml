@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Engedély megadva</string>
     <string name="double_tap_wake_grant_failed">Nem sikerült megadni az engedélyt</string>
     <string name="double_tap_wake_command_copied">Parancs másolva</string>
+    <string name="system_bars_status_category">Állapotsor</string>
+    <string name="system_bars_navigation_category">Navigációs sáv</string>
 </resources>

@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">İzin verildi</string>
     <string name="double_tap_wake_grant_failed">İzin verilemedi</string>
     <string name="double_tap_wake_command_copied">Komut kopyalandı</string>
+    <string name="system_bars_status_category">Durum çubuğu</string>
+    <string name="system_bars_navigation_category">Gezinme çubuğu</string>
 </resources>

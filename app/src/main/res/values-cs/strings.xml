@@ -712,4 +712,6 @@
     <string name="double_tap_wake_grant_done">Oprávnění uděleno</string>
     <string name="double_tap_wake_grant_failed">Oprávnění se nepodařilo udělit</string>
     <string name="double_tap_wake_command_copied">Příkaz zkopírován</string>
+    <string name="system_bars_status_category">Stavový řádek</string>
+    <string name="system_bars_navigation_category">Navigační lišta</string>
 </resources>

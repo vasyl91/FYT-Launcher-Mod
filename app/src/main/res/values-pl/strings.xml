@@ -714,4 +714,6 @@
     <string name="double_tap_wake_grant_done">Uprawnienie nadane</string>
     <string name="double_tap_wake_grant_failed">Nie udało się nadać uprawnienia</string>
     <string name="double_tap_wake_command_copied">Skopiowano polecenie</string>
+    <string name="system_bars_status_category">Pasek stanu</string>
+    <string name="system_bars_navigation_category">Pasek nawigacji</string>
 </resources>

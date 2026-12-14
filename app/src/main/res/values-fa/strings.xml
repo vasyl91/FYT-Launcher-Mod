@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">اجازه اعطا شد</string>
     <string name="double_tap_wake_grant_failed">اعطای اجازه ممکن نشد</string>
     <string name="double_tap_wake_command_copied">فرمان کپی شد</string>
+    <string name="system_bars_status_category">نوار وضعیت</string>
+    <string name="system_bars_navigation_category">نوار پیمایش</string>
 </resources>

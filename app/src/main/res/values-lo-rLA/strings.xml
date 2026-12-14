@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">ໃຫ້ສິດແລ້ວ</string>
     <string name="double_tap_wake_grant_failed">ບໍ່ສາມາດໃຫ້ສິດໄດ້</string>
     <string name="double_tap_wake_command_copied">ສຳເນົາຄຳສັ່ງແລ້ວ</string>
+    <string name="system_bars_status_category">ແຖບສະຖານະ</string>
+    <string name="system_bars_navigation_category">ແຖບນຳທາງ</string>
 </resources>

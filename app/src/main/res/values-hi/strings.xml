@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">अनुमति दी गई</string>
     <string name="double_tap_wake_grant_failed">अनुमति नहीं दी जा सकी</string>
     <string name="double_tap_wake_command_copied">कमांड कॉपी किया गया</string>
+    <string name="system_bars_status_category">स्टेटस बार</string>
+    <string name="system_bars_navigation_category">नेविगेशन बार</string>
 </resources>

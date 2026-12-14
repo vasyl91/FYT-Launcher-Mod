@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Luba antud</string>
     <string name="double_tap_wake_grant_failed">Luba ei õnnestunud anda</string>
     <string name="double_tap_wake_command_copied">Käsk kopeeriti</string>
+    <string name="system_bars_status_category">Olekuriba</string>
+    <string name="system_bars_navigation_category">Navigeerimisriba</string>
 </resources>

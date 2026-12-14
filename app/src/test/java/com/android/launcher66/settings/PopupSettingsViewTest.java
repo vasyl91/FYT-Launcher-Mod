@@ -276,6 +276,36 @@ public class PopupSettingsViewTest {
         assertEquals(1f, firstChildAlpha(bindKey(allowed, "lock_method_accessibility")), 0.001f);
     }
 
+    @Test public void systemBarsHasTwoCategoriesAndTheTimeOfTheShownBarUnderAHiddenOne() {
+        prefs.edit().putBoolean("show_status_bar", true).remove(Keys.STATUS_BAR_HIDE_TIMEOUT).apply();
+        LayoutSettings.open(parent, "system_bars");
+        idle();
+        LayoutSettings bars = (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        androidx.preference.PreferenceScreen screen = bars.getPreferenceScreen();
+        assertEquals("the status bar's and the navigation bar's", 2, screen.getPreferenceCount());
+        androidx.preference.PreferenceGroup status = (androidx.preference.PreferenceGroup) screen.getPreference(0);
+        androidx.preference.PreferenceGroup navigation = (androidx.preference.PreferenceGroup) screen.getPreference(1);
+        assertEquals("show_status_bar", status.getPreference(0).getKey());
+        assertEquals(Keys.STATUS_BAR_HIDE_TIMEOUT, status.getPreference(1).getKey());
+        assertEquals("transparent_statusbar", status.getPreference(2).getKey());
+        assertEquals("transparent_navigation", navigation.getPreference(0).getKey());
+        assertTrue(bars.getListView().getAdapter() instanceof DimmingPreferenceAdapter);
+
+        androidx.preference.SwitchPreferenceCompat show = bars.findPreference("show_status_bar");
+        AutoHideSeekBarPreference time = bars.findPreference(Keys.STATUS_BAR_HIDE_TIMEOUT);
+        assertFalse("only under a hidden bar", time.isVisible());
+        assertEquals("3 s unless moved", 3, time.getValue());
+        assertTrue(String.valueOf(show.getSummaryOff()).contains("3"));
+
+        show.performClick();
+        idle();
+        assertFalse(show.isChecked());
+        assertTrue(time.isVisible());
+        show.performClick();
+        idle();
+        assertFalse(time.isVisible());
+    }
+
     @Test public void turningLockingOffMakesTheDoubleTapDoNothing() {
         prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).putString(Keys.DOUBLE_TAP_ACTION, "lock").apply();
         LayoutSettings methods = openLockMethods();

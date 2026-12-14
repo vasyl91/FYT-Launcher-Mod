@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Η άδεια δόθηκε</string>
     <string name="double_tap_wake_grant_failed">Δεν ήταν δυνατή η παραχώρηση της άδειας</string>
     <string name="double_tap_wake_command_copied">Η εντολή αντιγράφηκε</string>
+    <string name="system_bars_status_category">Γραμμή κατάστασης</string>
+    <string name="system_bars_navigation_category">Γραμμή πλοήγησης</string>
 </resources>

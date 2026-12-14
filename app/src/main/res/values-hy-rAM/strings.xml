@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Թույլտվությունը տրված է</string>
     <string name="double_tap_wake_grant_failed">Չհաջողվեց տալ թույլտվությունը</string>
     <string name="double_tap_wake_command_copied">Հրամանը պատճենվեց</string>
+    <string name="system_bars_status_category">Կարգավիճակի գոտի</string>
+    <string name="system_bars_navigation_category">Նավիգացիայի գոտի</string>
 </resources>

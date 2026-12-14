@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Разрешението е дадено</string>
     <string name="double_tap_wake_grant_failed">Разрешението не можа да бъде дадено</string>
     <string name="double_tap_wake_command_copied">Командата е копирана</string>
+    <string name="system_bars_status_category">Лента на състоянието</string>
+    <string name="system_bars_navigation_category">Лента за навигация</string>
 </resources>

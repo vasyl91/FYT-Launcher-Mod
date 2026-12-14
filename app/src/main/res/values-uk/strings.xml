@@ -712,4 +712,6 @@
     <string name="double_tap_wake_grant_done">Дозвіл надано</string>
     <string name="double_tap_wake_grant_failed">Не вдалося надати дозвіл</string>
     <string name="double_tap_wake_command_copied">Команду скопійовано</string>
+    <string name="system_bars_status_category">Рядок стану</string>
+    <string name="system_bars_navigation_category">Панель навігації</string>
 </resources>

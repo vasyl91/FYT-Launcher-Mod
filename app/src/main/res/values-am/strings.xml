@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">ፈቃድ ተሰጥቷል</string>
     <string name="double_tap_wake_grant_failed">ፈቃዱን መስጠት አልተቻለም</string>
     <string name="double_tap_wake_command_copied">ትእዛዝ ተቀድቷል</string>
+    <string name="system_bars_status_category">የሁኔታ አሞሌ</string>
+    <string name="system_bars_navigation_category">የአሰሳ አሞሌ</string>
 </resources>

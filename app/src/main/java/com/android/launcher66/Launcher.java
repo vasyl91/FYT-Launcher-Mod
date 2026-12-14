@@ -2169,7 +2169,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private void applySystemBarSettings() {
         systemBars().apply(mPrefs.getBoolean("show_status_bar", true),
                 mPrefs.getBoolean("transparent_statusbar", false),
-                mPrefs.getBoolean("transparent_navigation", false));
+                mPrefs.getBoolean("transparent_navigation", false),
+                mPrefs.getInt(Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT));
     }
 
     public int calculateAdaptiveTextSize(int screenWidth, double baseSize) {

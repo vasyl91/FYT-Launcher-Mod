@@ -716,4 +716,6 @@
     <string name="double_tap_wake_grant_done">تم منح الإذن</string>
     <string name="double_tap_wake_grant_failed">تعذّر منح الإذن</string>
     <string name="double_tap_wake_command_copied">تم نسخ الأمر</string>
+    <string name="system_bars_status_category">شريط الحالة</string>
+    <string name="system_bars_navigation_category">شريط التنقل</string>
 </resources>

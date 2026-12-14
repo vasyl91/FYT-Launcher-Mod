@@ -15,15 +15,16 @@ package com.android.launcher66;
  *       notifications down in the same motion. From Android 11 the launcher hides it through the window's insets
  *       controller with transient bars ({@link #transientBars}): the system shows the bar over the page for a few
  *       seconds, draws it itself and hides it again. Up to Android 10 the swipe shows the bar for good, drawn in the
- *       window's colours, and the launcher hides it again {@link #REHIDE_DELAY_MS} later ({@link #rehide}), but only
- *       while its window has the focus: not while the notifications are open over it.</li>
+ *       window's colours, and the launcher hides it again {@link #hideDelayMs} later ({@link #rehide}), but only
+ *       while its window has the focus: not while the notifications are open over it. The time is the user's, from the
+ *       slider under "Show notification bar" (3 to 15 s, 3 s unless moved; the owner, 2026-12-14).</li>
  * </ul>
  *
  * <p>"Transparent status bar" with the bar hidden (the owner, 2026-12-14, later: it worked only with the bar shown): the
  * transient bar is the system's, drawn with its own shade whatever the window's colours. From Android 11 the launcher
  * therefore turns it into the window's own bar as soon as it comes ({@link #ownBarForSwipe}): it asks for the bar shown,
  * which ends the transient one, and the bar stays in the window's colours, transparent, until the launcher hides it
- * again {@link #REHIDE_DELAY_MS} later, as up to Android 10. A swipe over it then opens the notifications. It sees the
+ * again {@link #hideDelayMs} later, as up to Android 10. A swipe over it then opens the notifications. It sees the
  * transient bar come by losing the control of the status bar while its window has the focus; it looks
  * {@link #TRANSIENT_CHECK_MS} later, when a dialog, the notifications or another app that took the control has the
  * focus too. Without "Transparent status bar" the system's transient bar stays as it is.
@@ -37,8 +38,9 @@ package com.android.launcher66;
  */
 final class SystemBarRules {
 
-    /** How long a status bar the swipe showed stays, up to Android 10: about as long as a transient bar does. */
-    static final long REHIDE_DELAY_MS = 3000L;
+    /** The range of the slider of the time a status bar a swipe showed stays, s (AutoHideSeekBarPreference's). */
+    static final int MIN_HIDE_SECONDS = 3;
+    static final int MAX_HIDE_SECONDS = 15;
 
     /**
      * How long after its window lost the control of the status bar the launcher looks whether a transient bar took
@@ -55,6 +57,14 @@ final class SystemBarRules {
     static final int FIRST_TRANSIENT_SDK = 30;
 
     private SystemBarRules() {
+    }
+
+    /**
+     * How long a status bar a swipe showed stays before the launcher hides it again, ms: the seconds of the slider under
+     * "Show notification bar", kept within the slider's range whatever is stored.
+     */
+    static long hideDelayMs(int seconds) {
+        return Math.max(MIN_HIDE_SECONDS, Math.min(MAX_HIDE_SECONDS, seconds)) * 1000L;
     }
 
     /** The room the page keeps at the top for the given top inset: none while the status bar is hidden. */

@@ -27,7 +27,8 @@ public final class CreatorKeys {
     static final Set<String> STORED_ELSEWHERE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             // "Rows" and "Columns": cells along the long and the short edge (GridSeekBarPreference)
             "home_margin_x", "home_margin_y", "drawer_margin_x", "drawer_margin_y", "home_icon_scale", "drawer_icon_scale",
-            "show_status_bar", "transparent_navigation", "transparent_statusbar",
+            // "System bars" (LayoutSettings), the slider of the time a status bar a swipe showed stays included
+            "show_status_bar", "transparent_navigation", "transparent_statusbar", "status_bar_hide_timeout",
             "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer

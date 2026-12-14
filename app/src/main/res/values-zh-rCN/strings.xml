@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">已授予权限</string>
     <string name="double_tap_wake_grant_failed">无法授予权限</string>
     <string name="double_tap_wake_command_copied">已复制命令</string>
+    <string name="system_bars_status_category">状态栏</string>
+    <string name="system_bars_navigation_category">导航栏</string>
 </resources>

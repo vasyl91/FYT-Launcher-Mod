@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Imvume inikeziwe</string>
     <string name="double_tap_wake_grant_failed">Imvume ayikwazanga ukunikezwa</string>
     <string name="double_tap_wake_command_copied">Umyalo ukopishiwe</string>
+    <string name="system_bars_status_category">Ibha yesimo</string>
+    <string name="system_bars_navigation_category">Ibha yokuzulazula</string>
 </resources>

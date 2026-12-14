@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">Đã cấp quyền</string>
     <string name="double_tap_wake_grant_failed">Không thể cấp quyền</string>
     <string name="double_tap_wake_command_copied">Đã sao chép lệnh</string>
+    <string name="system_bars_status_category">Thanh trạng thái</string>
+    <string name="system_bars_navigation_category">Thanh điều hướng</string>
 </resources>

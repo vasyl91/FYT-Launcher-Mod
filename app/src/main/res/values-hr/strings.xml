@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Dopuštenje dodijeljeno</string>
     <string name="double_tap_wake_grant_failed">Dopuštenje nije moguće dodijeliti</string>
     <string name="double_tap_wake_command_copied">Naredba je kopirana</string>
+    <string name="system_bars_status_category">Traka statusa</string>
+    <string name="system_bars_navigation_category">Navigacijska traka</string>
 </resources>

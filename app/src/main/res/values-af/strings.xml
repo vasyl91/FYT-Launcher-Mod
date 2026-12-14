@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Toestemming toegestaan</string>
     <string name="double_tap_wake_grant_failed">Die toestemming kon nie toegestaan word nie</string>
     <string name="double_tap_wake_command_copied">Opdrag gekopieer</string>
+    <string name="system_bars_status_category">Statusbalk</string>
+    <string name="system_bars_navigation_category">Navigasiebalk</string>
 </resources>

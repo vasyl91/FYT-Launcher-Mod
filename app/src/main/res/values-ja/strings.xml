@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">権限を付与しました</string>
     <string name="double_tap_wake_grant_failed">権限を付与できませんでした</string>
     <string name="double_tap_wake_command_copied">コマンドをコピーしました</string>
+    <string name="system_bars_status_category">ステータスバー</string>
+    <string name="system_bars_navigation_category">ナビゲーションバー</string>
 </resources>

@@ -337,6 +337,13 @@ public final class Keys {
     public static final String BAR_ROOT_BOX_LANDSCAPE = "bar_root_box_landscape";
     public static final String AUTO_HIDE_HORIZONTAL_BAR = "auto_hide_bottom_bar";
     public static final String AUTO_HIDE_TIMEOUT = "auto_hide_timeout";
+    /**
+     * "System bars", under "Show notification bar" switched off: how long a status bar a swipe showed stays, in seconds
+     * (SystemBarRules.hideDelayMs), from the slider of the same range as {@link #AUTO_HIDE_TIMEOUT}.
+     */
+    public static final String STATUS_BAR_HIDE_TIMEOUT = "status_bar_hide_timeout";
+    /** The time {@link #STATUS_BAR_HIDE_TIMEOUT} has before the user moves the slider: the 3 s it always was. */
+    public static final int STATUS_BAR_HIDE_TIMEOUT_DEFAULT = 3;
     public static final String RESIZABLE_HORIZONTAL_BAR = "resizable_bottom_bar";
     public static final String HORIZONTAL_BAR_HEIGHT = "bottom_bar_height"; 
     public static final String HORIZONTAL_BAR_HEIGHT_PORT = "bottom_bar_height_port";

@@ -708,4 +708,6 @@
     <string name="double_tap_wake_grant_done">Ruhusa imetolewa</string>
     <string name="double_tap_wake_grant_failed">Imeshindwa kutoa ruhusa</string>
     <string name="double_tap_wake_command_copied">Amri imenakiliwa</string>
+    <string name="system_bars_status_category">Upau wa hali</string>
+    <string name="system_bars_navigation_category">Upau wa kusogeza</string>
 </resources>

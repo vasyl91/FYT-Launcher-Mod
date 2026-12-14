@@ -56,6 +56,11 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             if (themes != null) refreshChecks(themes);
             return;
         }
+        if (Keys.STATUS_BAR_HIDE_TIMEOUT.equals(key)) {
+            // Read again when the launcher comes back from the settings (Launcher.applySystemBarSettings); it moves
+            // nothing on the pages, so it is no change of the bars
+            return;
+        }
         if (page.endsWith("_grid") || page.equals("icon_appearance") || page.equals("system_bars")) {
             helpers.setBarSettingsChanged(true);
         }
@@ -104,12 +109,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         switch (page) {
             case "home_grid": case "drawer_grid": grid(page.equals("drawer_grid")); break;
             case "icon_appearance": appearance(); break;
-            case "system_bars":
-                toggle("show_status_bar",R.string.status_visible,true);
-                // Also with the bar hidden: a hidden bar still comes with a swipe (SystemBars).
-                toggle("transparent_statusbar",R.string.transparent_statusbar,false);
-                toggle("transparent_navigation",R.string.navigation_transparent,false);
-                break;
+            case "system_bars": systemBars(); break;
             case "screen_lock_method": lockMethod(); break;
             case "double_tap_wake_grant": wakeGrant(); break;
             case "popup_editor": popup(); break;
@@ -542,10 +542,48 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         return p;
     }
     private SwitchPreferenceCompat toggle(String key,int title,boolean initial) {
+        return toggle(getPreferenceScreen(), key, title, initial);
+    }
+    private SwitchPreferenceCompat toggle(PreferenceGroup group,String key,int title,boolean initial) {
         SwitchPreferenceCompat p = new SwitchPreferenceCompat(requireContext());
         p.setKey(key); p.setTitle(title); p.setDefaultValue(initial);
-        getPreferenceScreen().addPreference(p);
+        p.setSingleLineTitle(false);
+        group.addPreference(p);
         return p;
+    }
+
+    /**
+     * "System bars" in two categories, as the other pages are laid out (the owner, 2026-12-14): the status bar's rows,
+     * then the navigation bar's. Under "Show notification bar" switched off comes the slider of the time a status bar a
+     * swipe showed stays (Keys.STATUS_BAR_HIDE_TIMEOUT), as the slider under "Auto-hide horizontal bar" comes when that
+     * one is on; the switch's summary says the time. "Transparent status bar" counts with the bar hidden too: the bar a
+     * swipe brings is drawn in the window's colours (SystemBars).
+     */
+    private void systemBars() {
+        PreferenceCategory status = category(R.string.system_bars_status_category);
+        SwitchPreferenceCompat show = toggle(status, "show_status_bar", R.string.status_visible, true);
+        AutoHideSeekBarPreference time = new AutoHideSeekBarPreference(requireContext());
+        time.setKey(Keys.STATUS_BAR_HIDE_TIMEOUT);
+        time.setDefaultValue(Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT);
+        status.addPreference(time);
+        show.setSummaryOff(hideTimeSummary(time.getValue()));
+        time.setVisible(!show.isChecked());
+        show.setOnPreferenceChangeListener((p, value) -> {
+            time.setVisible(!Boolean.TRUE.equals(value));
+            return true;
+        });
+        // Posted: the slider reports a value while its row is bound too, and the list may not change then
+        time.setOnSeekBarProgressChangeListener(value -> {
+            View list = getListView();
+            if (list != null) list.post(() -> { if (isAdded()) show.setSummaryOff(hideTimeSummary(value)); });
+        });
+        toggle(status, "transparent_statusbar", R.string.transparent_statusbar, false);
+        PreferenceCategory navigation = category(R.string.system_bars_navigation_category);
+        toggle(navigation, "transparent_navigation", R.string.navigation_transparent, false);
+    }
+
+    private String hideTimeSummary(int seconds) {
+        return getString(R.string.auto_hide_timeout, String.valueOf(seconds));
     }
     private void launch(Intent intent) {
         try { startActivity(intent); } catch (RuntimeException e) { unavailable(); }

@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">권한이 부여됨</string>
     <string name="double_tap_wake_grant_failed">권한을 부여할 수 없습니다</string>
     <string name="double_tap_wake_command_copied">명령어 복사됨</string>
+    <string name="system_bars_status_category">상태 표시줄</string>
+    <string name="system_bars_navigation_category">내비게이션 바</string>
 </resources>

@@ -706,4 +706,6 @@
     <string name="double_tap_wake_grant_done">បានផ្ដល់ការអនុញ្ញាត</string>
     <string name="double_tap_wake_grant_failed">មិនអាចផ្ដល់ការអនុញ្ញាតបានទេ</string>
     <string name="double_tap_wake_command_copied">បានចម្លងពាក្យបញ្ជា</string>
+    <string name="system_bars_status_category">របារស្ថានភាព</string>
+    <string name="system_bars_navigation_category">របាររុករក</string>
 </resources>

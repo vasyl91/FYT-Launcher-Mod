@@ -11,13 +11,20 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.android.launcher66.R;
 
+/**
+ * A slider of seconds, 3 to 15: under "Auto-hide horizontal bar" (in the creator's XML, 5 s unless moved) and under "Show
+ * notification bar" in "System bars" (made in code, with the default given to {@link #setDefaultValue}). SystemBarRules
+ * keeps the same range for the status bar's time.
+ */
 public class AutoHideSeekBarPreference extends Preference {
 
-    private static final int MIN_VALUE = 3;
-    private static final int MAX_VALUE = 15;
+    public static final int MIN_VALUE = 3;
+    public static final int MAX_VALUE = 15;
     private static final int DEFAULT_VALUE = 5;
 
     private int currentValue;
+    /** The value before the user moves the slider, and after "reset". */
+    private int defaultValue = DEFAULT_VALUE;
 
     public interface OnSeekBarProgressChangeListener {
         void onProgressChanged(int progress);
@@ -30,10 +37,24 @@ public class AutoHideSeekBarPreference extends Preference {
         setLayoutResource(R.layout.seekbar_preference_autohide); // Custom layout for the SeekBar
     }
 
+    /** A row made in code; its default comes from {@link #setDefaultValue}. */
+    public AutoHideSeekBarPreference(Context context) {
+        this(context, null);
+    }
+
+    /** An Integer default is the slider's value until the user moves it; the XML's row keeps its own 5 s. */
+    @Override
+    public void setDefaultValue(Object value) {
+        super.setDefaultValue(value);
+        if (value instanceof Integer) {
+            defaultValue = (Integer) value;
+        }
+    }
+
     @Override
     protected void onSetInitialValue(Object defaultValue) {
         super.onSetInitialValue(defaultValue);
-        currentValue = getPersistedInt(DEFAULT_VALUE);
+        currentValue = getPersistedInt(this.defaultValue);
     }
 
     @Override
@@ -75,8 +96,8 @@ public class AutoHideSeekBarPreference extends Preference {
     }    
 
     public void resetPosition() {
-        if (DEFAULT_VALUE != currentValue) {
-            currentValue = DEFAULT_VALUE;
+        if (defaultValue != currentValue) {
+            currentValue = defaultValue;
             persistInt(currentValue);
             notifyChanged(); 
             callChangeListener(currentValue); 

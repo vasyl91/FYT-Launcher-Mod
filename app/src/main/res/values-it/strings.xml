@@ -710,4 +710,6 @@
     <string name="double_tap_wake_grant_done">Autorizzazione concessa</string>
     <string name="double_tap_wake_grant_failed">Impossibile concedere l\'autorizzazione</string>
     <string name="double_tap_wake_command_copied">Comando copiato</string>
+    <string name="system_bars_status_category">Barra di stato</string>
+    <string name="system_bars_navigation_category">Barra di navigazione</string>
 </resources>

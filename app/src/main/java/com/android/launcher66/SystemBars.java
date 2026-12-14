@@ -9,6 +9,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
+import com.android.launcher66.settings.Keys;
+
 /**
  * The launcher window's system bars, as "System bars" in the settings asks: whether the status bar is shown, and
  * whether each bar is transparent. {@link SystemBarRules} has the rules and their reasons. Main thread only: it
@@ -38,6 +40,8 @@ final class SystemBars {
     private DragLayer mDragLayer;
 
     private boolean mStatusBarHidden;
+    /** How long a status bar a swipe showed stays (SystemBarRules.hideDelayMs). */
+    private long mHideAfterMs = SystemBarRules.hideDelayMs(Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT);
     /** From Android 11: the launcher hid the status bar through the insets controller, and shows it again. */
     private boolean mHiddenByLauncher;
     private boolean mTransparentStatusBar;
@@ -60,10 +64,13 @@ final class SystemBars {
     }
 
     /**
-     * Applies the three switches of "System bars". Called when the launcher is made, before it has its views, and when
-     * the settings are left; {@link #attach} brings the status bar's state to the views.
+     * Applies "System bars": its three switches and the seconds a status bar a swipe showed stays. Called when the
+     * launcher is made, before it has its views, and when the settings are left; {@link #attach} brings the status bar's
+     * state to the views.
      */
-    void apply(boolean showStatusBar, boolean transparentStatusBar, boolean transparentNavigationBar) {
+    void apply(boolean showStatusBar, boolean transparentStatusBar, boolean transparentNavigationBar,
+               int hideAfterSeconds) {
+        mHideAfterMs = SystemBarRules.hideDelayMs(hideAfterSeconds);
         // The versions before hid the bar with this flag; on Android 12 and later a swipe over the bar it hides pulls
         // the notifications down at once (SystemBarRules). Clearing it is what they did with the bar shown.
         mWindow.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -152,7 +159,7 @@ final class SystemBars {
         mShownBySwipe = true;
         controller.show(WindowInsets.Type.statusBars());
         Log.i(TAG, "The status bar came with a swipe: shown as the window's own, transparent, for "
-                + SystemBarRules.REHIDE_DELAY_MS + " ms");
+                + mHideAfterMs + " ms");
         scheduleRehide();
     }
 
@@ -294,7 +301,7 @@ final class SystemBars {
 
     private void scheduleRehide() {
         mView.removeCallbacks(mRehide);
-        mView.postDelayed(mRehide, SystemBarRules.REHIDE_DELAY_MS);
+        mView.postDelayed(mRehide, mHideAfterMs);
     }
 
     private void rehide() {

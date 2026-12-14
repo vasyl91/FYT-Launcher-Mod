@@ -72,9 +72,9 @@ public class SystemBarsTest {
         int behaviour = controller().getSystemBarsBehavior();
 
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(true, false, false);
+        bars.apply(true, false, false, 3);
         bars.attach(mRoot, null);
-        bars.apply(true, false, false);
+        bars.apply(true, false, false, 3);
 
         assertEquals(flags, flags());
         assertEquals(status, mWindow.getStatusBarColor());
@@ -87,7 +87,7 @@ public class SystemBarsTest {
     @Test
     public void aHiddenStatusBarComesForAWhileWithASwipeAndThePageLiesUnderIt() {
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(false, false, false);
+        bars.apply(false, false, false, 3);
         bars.attach(mRoot, null);
 
         assertEquals("not the flag with which one swipe opened the notifications", 0,
@@ -96,7 +96,7 @@ public class SystemBarsTest {
         assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES,
                 mWindow.getAttributes().layoutInDisplayCutoutMode);
 
-        bars.apply(true, false, false);
+        bars.apply(true, false, false, 3);
         assertEquals(WindowInsetsController.BEHAVIOR_DEFAULT, controller().getSystemBarsBehavior());
         assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT,
                 mWindow.getAttributes().layoutInDisplayCutoutMode);
@@ -105,21 +105,21 @@ public class SystemBarsTest {
     @Test
     public void theStatusBarIsTransparentAlsoWhileItIsHidden() {
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(false, true, false);
+        bars.apply(false, true, false, 3);
         bars.attach(mRoot, null);
 
         assertEquals(0, flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         assertTrue((flags() & WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS) != 0);
         assertEquals(Color.TRANSPARENT, mWindow.getStatusBarColor());
 
-        bars.apply(false, false, false);
+        bars.apply(false, false, false, 3);
         assertTrue("the theme's scrim again", (flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) != 0);
     }
 
     @Test
     public void withTransparencyTheSwipedInBarIsTheWindowsOwnAndGoesAgain() {
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(false, true, false);
+        bars.apply(false, true, false, 3);
         bars.attach(mRoot, null);
         assertTrue("the launcher's window has the focus", mRoot.hasWindowFocus());
 
@@ -129,21 +129,21 @@ public class SystemBarsTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
         assertTrue("the window's own, transparent bar", bars.statusBarShownBySwipe());
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.REHIDE_DELAY_MS));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.hideDelayMs(3)));
         assertFalse("hidden again", bars.statusBarShownBySwipe());
     }
 
     @Test
     public void withoutTransparencyOrTheFocusTheSystemsBarStays() {
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(false, false, false);
+        bars.apply(false, false, false, 3);
         bars.attach(mRoot, null);
         bars.onStatusBarControl(true);
         bars.onStatusBarControl(false);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
         assertFalse(bars.statusBarShownBySwipe());
 
-        bars.apply(false, true, false);
+        bars.apply(false, true, false, 3);
         bars.onStatusBarControl(true);
         bars.onStatusBarControl(false);
         mController.windowFocusChanged(false); // the item menu, the notifications, another app
@@ -155,14 +155,14 @@ public class SystemBarsTest {
     public void theNavigationBarIsTransparentWithoutTheThemesScrimAndComesBack() {
         int navigation = mWindow.getNavigationBarColor();
         SystemBars bars = new SystemBars(mWindow);
-        bars.apply(true, false, true);
+        bars.apply(true, false, true, 3);
 
         assertEquals("the colour is ignored with this flag", 0,
                 flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         assertEquals(Color.TRANSPARENT, mWindow.getNavigationBarColor());
         assertFalse("no scrim over a transparent bar of buttons", mWindow.isNavigationBarContrastEnforced());
 
-        bars.apply(true, false, false);
+        bars.apply(true, false, false, 3);
         assertTrue((flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION) != 0);
         assertEquals(navigation, mWindow.getNavigationBarColor());
         assertTrue(mWindow.isNavigationBarContrastEnforced());

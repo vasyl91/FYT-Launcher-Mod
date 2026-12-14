@@ -712,4 +712,6 @@
     <string name="double_tap_wake_grant_done">Разрешение предоставлено</string>
     <string name="double_tap_wake_grant_failed">Не удалось предоставить разрешение</string>
     <string name="double_tap_wake_command_copied">Команда скопирована</string>
+    <string name="system_bars_status_category">Строка состояния</string>
+    <string name="system_bars_navigation_category">Панель навигации</string>
 </resources>
