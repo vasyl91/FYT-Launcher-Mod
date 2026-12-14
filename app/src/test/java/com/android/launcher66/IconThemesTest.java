@@ -96,4 +96,21 @@ public class IconThemesTest {
             assertEquals("adaptive, reshape " + reshape, 0, cornerAlpha(IconThemes.shaped(context, adaptive, false)));
         }
     }
+
+    /** The pictures of "Edit shortcut" take the icon shape too (the owner, 2026-12-14). */
+    @Test public void anEditedPictureTakesTheIconShape() {
+        Context context = RuntimeEnvironment.getApplication();
+        AppInfo info = new AppInfo();
+        info.componentName = new ComponentName("example.edited", "Main");
+        info.iconBitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        info.iconBitmap.eraseColor(Color.RED);
+        HomePrefs.of(context).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString("icon_shape", "Round")
+                .putString(ShortcutEditor.key(info.componentName) + "mode", "original").commit();
+        Drawable own = Utilities.createIconDrawable(info.iconBitmap);
+        own.setBounds(0, 0, 64, 64);
+        Drawable shown = ShortcutEditor.drawable(context, info, own);
+        assertEquals(new Rect(0, 0, 64, 64), shown.getBounds());
+        assertEquals("the corner is cut by the round shape", 0, cornerAlpha(shown));
+    }
 }

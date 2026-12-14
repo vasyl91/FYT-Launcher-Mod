@@ -81,11 +81,21 @@ public final class ShortcutEditor extends AppCompatActivity {
     static Drawable drawable(Context c,AppInfo info,Drawable fallback) {
         String mode=info.componentName==null?"":HomePrefs.of(c).getString(key(info.componentName)+"mode","");
         Drawable result=null;
-        if("original".equals(mode)) result=fallback;
-        else if(mode.startsWith("icon-")) result=image(c,mode);
+        boolean legacy=true;
+        if("original".equals(mode)){result=fallback;legacy=IconThemes.cachedLegacy(info.componentName);}
+        else if(mode.startsWith("icon-")){result=image(c,mode);legacy=LegacyIcons.savedLegacy(mode);}
         if(result==null) return IconThemes.resolve(c,info.componentName,fallback);
-        if(result!=fallback) result.setBounds(fallback.getBounds());
-        return result;
+        return inShape(c,result,legacy,fallback);
+    }
+    /**
+     * An edited picture in the chosen icon shape, as the other icons are (the owner, 2026-12-14: "the icon shape is not
+     * applied after they are changed"), at the size of the icon it replaces.
+     */
+    private static Drawable inShape(Context c,Drawable picture,boolean legacy,Drawable fallback) {
+        Rect bounds=fallback.copyBounds();
+        Drawable shaped=IconThemes.shaped(c,picture,legacy);
+        shaped.setBounds(bounds);
+        return shaped;
     }
     static CharSequence label(Context c,ShortcutInfo info) {
         return HomePrefs.of(c).getString(key(info.id)+"label",info.title==null?"":info.title.toString());
@@ -94,11 +104,14 @@ public final class ShortcutEditor extends AppCompatActivity {
         String mode=HomePrefs.of(c).getString(key(info.id)+"mode","");
         ComponentName component=info.intent==null?null:info.intent.getComponent();
         Drawable result=null;
-        if ("original".equals(mode) && component!=null) try { result=c.getPackageManager().getActivityIcon(component); }
-        catch(PackageManager.NameNotFoundException ignored) {}
-        else if(mode.startsWith("icon-")) result=image(c,mode);
+        boolean legacy=true;
+        if ("original".equals(mode) && component!=null) try {
+            result=c.getPackageManager().getActivityIcon(component);
+            legacy=!(result instanceof AdaptiveIconDrawable);
+        } catch(PackageManager.NameNotFoundException ignored) {}
+        else if(mode.startsWith("icon-")){result=image(c,mode);legacy=LegacyIcons.savedLegacy(mode);}
         if(result==null) return IconThemes.resolve(c,component,fallback);
-        result.setBounds(fallback.getBounds());return result;
+        return inShape(c,result,legacy,fallback);
     }
     /**
      * The picture from memory, else read from its file; on the main thread never read (a file read there breaks
@@ -182,10 +195,13 @@ public final class ShortcutEditor extends AppCompatActivity {
         if(draftPath!=null){images.remove(draftPath);deleteLater(this,draftPath);draftPath=null;}
     }
     private void select(String type){discardDraft();mode=type;returnToEdit();}
-    /** The picture is written on {@link #io}; once it is there it becomes the draft. */
-    private void selectBitmap(Bitmap bitmap) {
+    /**
+     * The picture is written on {@link #io}; once it is there it becomes the draft. Its name says whether it was made
+     * from an adaptive icon: a legacy picture takes the icon shape only with "Reshape legacy icons" (LegacyIcons).
+     */
+    private void selectBitmap(Bitmap bitmap,boolean fromAdaptive) {
         if(bitmap==null){PopupOperations.unavailable(this);return;}
-        String next="icon-"+UUID.randomUUID()+".png";
+        String next=LegacyIcons.savedName(UUID.randomUUID().toString(),fromAdaptive);
         Context app=getApplicationContext();
         io.execute(()->{
             File file=new File(app.getFilesDir(),next);
@@ -205,6 +221,7 @@ public final class ShortcutEditor extends AppCompatActivity {
     }
     private void selectDrawable(Drawable d) {
         if(d==null){PopupOperations.unavailable(this);return;}
+        boolean adaptive=d instanceof AdaptiveIconDrawable;
         // A copy: the drawable may also be a row's icon on the screen, and its bounds are changed below
         Drawable.ConstantState shared=d.getConstantState();
         if(shared!=null) d=shared.newDrawable().mutate();
@@ -212,7 +229,7 @@ public final class ShortcutEditor extends AppCompatActivity {
         float factor=size/(float)Math.max(w,h);
         Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
         int x=Math.round((size-w*factor)/2),y=Math.round((size-h*factor)/2);
-        d.setBounds(x,y,size-x,size-y);d.draw(new Canvas(b));selectBitmap(b);
+        d.setBounds(x,y,size-x,size-y);d.draw(new Canvas(b));selectBitmap(b,adaptive);
     }
     private void save() {
         // apply(), not commit(): commit() writes the file on the main thread (StrictMode, A55 log of 2026-12-14)
@@ -249,7 +266,7 @@ public final class ShortcutEditor extends AppCompatActivity {
                 try(InputStream in=getContentResolver().openInputStream(uri)){bitmap=BitmapFactory.decodeStream(in,null,o);}
             } catch(Exception ignored) {}
             Bitmap resultBitmap=bitmap;
-            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()) {pendingImport=null;selectBitmap(resultBitmap);}});
+            runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()) {pendingImport=null;selectBitmap(resultBitmap,false);}});
         });
     }
     public static final class Page extends PreferenceFragmentCompat {
@@ -334,8 +351,11 @@ public final class ShortcutEditor extends AppCompatActivity {
             int token=++generation;
             Context c=host;String mode=host.mode;ComponentName app=host.component;
             io.execute(()->{
-                Drawable d=mode!=null && mode.startsWith("icon-")?image(c,mode):ShortcutEditor.original(c,app);
+                boolean saved=mode!=null && mode.startsWith("icon-");
+                Drawable d=saved?image(c,mode):ShortcutEditor.original(c,app);
+                // The draft as the home screen will show it: in the icon shape too
                 if("".equals(mode))d=IconThemes.resolve(c,app,d);
+                else if(d!=null)d=IconThemes.shaped(c,d,saved?LegacyIcons.savedLegacy(mode):!(d instanceof AdaptiveIconDrawable));
                 Drawable shown=d;
                 host.runOnUiThread(()->{if(live(token)&&icon!=null) icon.setIcon(shown);});
             });
