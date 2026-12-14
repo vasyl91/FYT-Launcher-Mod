@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">Khởi động lại</string>
     <string name="not_default_launcher">Chưa đặt làm mặc định</string>
     <string name="not_default_launcher_summary">Launcher Mod không phải là trình khởi chạy mặc định. Nhấn để đặt.</string>
+    <string name="icon_shape_horizontal_bar">Áp dụng cho thanh ngang</string>
+    <string name="icon_shape_vertical_bar">Áp dụng cho thanh dọc</string>
 </resources>

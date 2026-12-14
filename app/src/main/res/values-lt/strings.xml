@@ -687,4 +687,6 @@
     <string name="restart_launcher_confirm">Paleisti iš naujo</string>
     <string name="not_default_launcher">Nenustatyta kaip numatytoji</string>
     <string name="not_default_launcher_summary">Launcher Mod nėra numatytoji paleidimo priemonė. Palieskite, kad nustatytumėte.</string>
+    <string name="icon_shape_horizontal_bar">Taikyti horizontaliai juostai</string>
+    <string name="icon_shape_vertical_bar">Taikyti vertikaliai juostai</string>
 </resources>

@@ -99,6 +99,9 @@ public final class Keys {
      */
     /** The row of "Launcher settings" that opens the screen of the badges (NotificationBadgesFragment). */
     public static final String NOTIFICATION_BADGES = "notification_badges";
+    /** "Apply for horizontal bar" / "Apply for vertical bar" under Icon shape: the bars' icons take the shape too */
+    public static final String ICON_SHAPE_HORIZONTAL_BAR = "icon_shape_horizontal_bar";
+    public static final String ICON_SHAPE_VERTICAL_BAR = "icon_shape_vertical_bar";
     public static final String BADGES_ENABLED = "badges_enabled";
     /** The rows of the badge screen that have no value of their own. */
     public static final String BADGES_PREVIEW = "badges_preview";

@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">I-restart</string>
     <string name="not_default_launcher">Hindi nakatakda bilang default</string>
     <string name="not_default_launcher_summary">Hindi default na launcher ang Launcher Mod. I-tap para itakda.</string>
+    <string name="icon_shape_horizontal_bar">Ilapat sa pahalang na bar</string>
+    <string name="icon_shape_vertical_bar">Ilapat sa patayong bar</string>
 </resources>

@@ -1416,6 +1416,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     // Refresh after BadgeModel has received the same preference change.
                     mAppsCustomizeContent.post(mAppsCustomizeContent::refreshGrid);
                 }
+                // "Icon shape" and its "Apply for horizontal/vertical bar": the bars bind their icons again
+                if ("icon_shape".equals(key) || Keys.ICON_SHAPE_HORIZONTAL_BAR.equals(key)
+                        || Keys.ICON_SHAPE_VERTICAL_BAR.equals(key) || Keys.USER_LAYOUT.equals(key)) {
+                    mAppBars.refreshIconShapes();
+                }
                 // the tabs, the hidden apps, "Tab bar placement" (F4, F5, F6): the strip and the apps are made again
                 if (mAppsCustomizeContent != null && (Keys.DRAWER_TABS.equals(key)
                         || Keys.DRAWER_TAB_BAR_POSITION.equals(key) || Keys.USER_LAYOUT.equals(key))) {

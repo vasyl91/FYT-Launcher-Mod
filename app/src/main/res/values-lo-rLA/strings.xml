@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">ເລີ່ມໃໝ່</string>
     <string name="not_default_launcher">ບໍ່ໄດ້ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ</string>
     <string name="not_default_launcher_summary">Launcher Mod ບໍ່ແມ່ນລອນເຊີເລີ່ມຕົ້ນ. ແຕະເພື່ອຕັ້ງ.</string>
+    <string name="icon_shape_horizontal_bar">ໃຊ້ກັບແຖບແນວນອນ</string>
+    <string name="icon_shape_vertical_bar">ໃຊ້ກັບແຖບແນວຕັ້ງ</string>
 </resources>

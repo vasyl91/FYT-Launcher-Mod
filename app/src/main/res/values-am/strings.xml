@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">ዳግም አስጀምር</string>
     <string name="not_default_launcher">እንደ ነባሪ አልተቀናበረም</string>
     <string name="not_default_launcher_summary">Launcher Mod ነባሪ አስጀማሪ አይደለም። ለማቀናበር መታ ያድርጉ።</string>
+    <string name="icon_shape_horizontal_bar">ለአግድም አሞሌ ተግብር</string>
+    <string name="icon_shape_vertical_bar">ለቁመት አሞሌ ተግብር</string>
 </resources>

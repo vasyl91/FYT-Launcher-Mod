@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Reaviar</string>
     <string name="not_default_launcher">Betg definì sco standard</string>
     <string name="not_default_launcher_summary">Launcher Mod n\'è betg il launcher da standard. Tutga per al definir.</string>
+    <string name="icon_shape_horizontal_bar">Applitgar per la trav horizontala</string>
+    <string name="icon_shape_vertical_bar">Applitgar per la trav verticala</string>
 </resources>

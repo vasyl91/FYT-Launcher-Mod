@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Anzisha upya</string>
     <string name="not_default_launcher">Haijawekwa kama chaguomsingi</string>
     <string name="not_default_launcher_summary">Launcher Mod si kizindua chaguomsingi. Gusa ili kuweka.</string>
+    <string name="icon_shape_horizontal_bar">Tumia kwa upau wa mlalo</string>
+    <string name="icon_shape_vertical_bar">Tumia kwa upau wa wima</string>
 </resources>

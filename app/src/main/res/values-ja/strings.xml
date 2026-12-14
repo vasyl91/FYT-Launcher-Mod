@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">再起動</string>
     <string name="not_default_launcher">デフォルトに設定されていません</string>
     <string name="not_default_launcher_summary">Launcher Mod はデフォルトのランチャーではありません。タップして設定します。</string>
+    <string name="icon_shape_horizontal_bar">横方向のバーに適用</string>
+    <string name="icon_shape_vertical_bar">縦方向のバーに適用</string>
 </resources>

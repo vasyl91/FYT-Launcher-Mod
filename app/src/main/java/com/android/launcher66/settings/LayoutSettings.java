@@ -193,6 +193,14 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         PreferenceCategory shapeSection = category(R.string.shape_editor);
         shapes = new ShapeChoices(requireContext(), prefs);
         shapeSection.addPreference(shapes);
+        // The bars keep their icons as they are unless asked (BarIconImage)
+        for (boolean horizontal : new boolean[]{true,false}) {
+            SwitchPreferenceCompat bar = new SwitchPreferenceCompat(requireContext());
+            bar.setKey(horizontal ? Keys.ICON_SHAPE_HORIZONTAL_BAR : Keys.ICON_SHAPE_VERTICAL_BAR);
+            bar.setTitle(horizontal ? R.string.icon_shape_horizontal_bar : R.string.icon_shape_vertical_bar);
+            bar.setDefaultValue(false);
+            shapeSection.addPreference(bar);
+        }
         for (boolean drawer : new boolean[]{false,true}) {
             PreferenceCategory category = new PreferenceCategory(requireContext());
             category.setTitle(drawer ? R.string.all_apps_category : R.string.home_layout_category);

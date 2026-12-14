@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Վերագործարկել</string>
     <string name="not_default_launcher">Սահմանված չէ որպես կանխադրված</string>
     <string name="not_default_launcher_summary">Launcher Mod-ը կանխադրված գործարկիչ չէ։ Հպեք՝ սահմանելու համար։</string>
+    <string name="icon_shape_horizontal_bar">Կիրառել հորիզոնական վահանակի համար</string>
+    <string name="icon_shape_vertical_bar">Կիրառել ուղղահայաց վահանակի համար</string>
 </resources>

@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Start på nytt</string>
     <string name="not_default_launcher">Ikke angitt som standard</string>
     <string name="not_default_launcher_summary">Launcher Mod er ikke standard startprogram. Trykk for å angi.</string>
+    <string name="icon_shape_horizontal_bar">Bruk på den horisontale linjen</string>
+    <string name="icon_shape_vertical_bar">Bruk på den vertikale linjen</string>
 </resources>

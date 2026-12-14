@@ -257,6 +257,16 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         });
     }
 
+    /** Binds the rows again when the icons' shape or the bar's "Apply for … bar" changed (BarIconImage). */
+    public void refreshShape() {
+        long signature = calculateDataSignature(mData);
+        if (signature == mDataSignature) {
+            return;
+        }
+        mDataSignature = signature;
+        notifyDataSetChanged();
+    }
+
     private long calculateDataSignature(List<AppListBean> list) {
         long signature = 1125899906842597L;
         if (list == null) {
@@ -267,6 +277,8 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
             AppListBean bean = list.get(i);
             signature = (signature * 31L) + (bean == null ? 0L : bean.contentSignature(i));
         }
+        // The icons' shape: a change of it binds the bar again (BarIconImage)
+        signature = (signature * 31L) + String.valueOf(BarIconImage.shape(mPrefs, true)).hashCode();
         return signature;
     }
 
@@ -296,9 +308,9 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
         applyTileMetrics(appListHolder);
 
         if ("com.android.launcher66.settings.SettingsActivity".equals(appListBean.className)) {
-            appListHolder.mAppIcon.setImageBitmap(getSettingsIconBitmap());
+            BarIconImage.show(appListHolder.mAppIcon, getSettingsIconBitmap(), BarIconImage.shape(mPrefs, true));
         } else {
-            BarIconImage.show(appListHolder.mAppIcon, appListBean.icon);
+            BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shape(mPrefs, true));
         }
 
         if (mPrefs == null) {

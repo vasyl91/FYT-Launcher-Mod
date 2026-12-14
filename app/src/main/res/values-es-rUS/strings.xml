@@ -137,4 +137,6 @@
     <string name="restart_launcher_confirm">Reiniciar</string>
     <string name="not_default_launcher">No establecido como predeterminado</string>
     <string name="not_default_launcher_summary">Launcher Mod no es el launcher predeterminado. Toca para establecerlo.</string>
+    <string name="icon_shape_horizontal_bar">Aplicar a la barra horizontal</string>
+    <string name="icon_shape_vertical_bar">Aplicar a la barra vertical</string>
 </resources>

@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Taaskäivita</string>
     <string name="not_default_launcher">Pole vaikimisi määratud</string>
     <string name="not_default_launcher_summary">Launcher Mod ei ole vaikekäivitaja. Puudutage määramiseks.</string>
+    <string name="icon_shape_horizontal_bar">Rakenda horisontaalsele ribale</string>
+    <string name="icon_shape_vertical_bar">Rakenda vertikaalsele ribale</string>
 </resources>

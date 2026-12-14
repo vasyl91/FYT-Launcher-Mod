@@ -691,4 +691,6 @@
     <string name="restart_launcher_confirm">إعادة التشغيل</string>
     <string name="not_default_launcher">غير معيّن كافتراضي</string>
     <string name="not_default_launcher_summary">Launcher Mod ليس المشغّل الافتراضي. انقر للتعيين.</string>
+    <string name="icon_shape_horizontal_bar">تطبيق على الشريط الأفقي</string>
+    <string name="icon_shape_vertical_bar">تطبيق على الشريط العمودي</string>
 </resources>

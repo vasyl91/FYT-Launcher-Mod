@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Herbegin</string>
     <string name="not_default_launcher">Nie as verstek gestel nie</string>
     <string name="not_default_launcher_summary">Launcher Mod is nie die verstek-lanseerder nie. Tik om te stel.</string>
+    <string name="icon_shape_horizontal_bar">Pas toe op horisontale balk</string>
+    <string name="icon_shape_vertical_bar">Pas toe op vertikale balk</string>
 </resources>

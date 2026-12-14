@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">Mulai ulang</string>
     <string name="not_default_launcher">Tidak disetel sebagai default</string>
     <string name="not_default_launcher_summary">Launcher Mod bukan peluncur default. Ketuk untuk menyetel.</string>
+    <string name="icon_shape_horizontal_bar">Terapkan untuk bilah horizontal</string>
+    <string name="icon_shape_vertical_bar">Terapkan untuk bilah vertikal</string>
 </resources>

@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">รีสตาร์ท</string>
     <string name="not_default_launcher">ไม่ได้ตั้งเป็นค่าเริ่มต้น</string>
     <string name="not_default_launcher_summary">Launcher Mod ไม่ใช่ตัวเรียกใช้งานเริ่มต้น แตะเพื่อตั้งค่า</string>
+    <string name="icon_shape_horizontal_bar">ใช้กับแถบแนวนอน</string>
+    <string name="icon_shape_vertical_bar">ใช้กับแถบแนวตั้ง</string>
 </resources>

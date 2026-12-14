@@ -46,6 +46,7 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
     public VerticalAppListAdapter(Launcher launcher, List<AppListBean> data) {
         this.mData = data;
         this.mLauncher = launcher;
+        this.mPrefs = HomePrefs.of(launcher);
         this.mDataSignature = calculateDataSignature(data);
         setHasStableIds(true);
     }
@@ -67,6 +68,16 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         });
     }
 
+    /** Binds the rows again when the icons' shape or the bar's "Apply for … bar" changed (BarIconImage). */
+    public void refreshShape() {
+        long signature = calculateDataSignature(mData);
+        if (signature == mDataSignature) {
+            return;
+        }
+        mDataSignature = signature;
+        notifyDataSetChanged();
+    }
+
     private long calculateDataSignature(List<AppListBean> data) {
         long signature = 1125899906842597L;
         if (data == null) {
@@ -77,6 +88,8 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
             AppListBean bean = data.get(i);
             signature = (signature * 31L) + (bean == null ? 0L : bean.contentSignature(i));
         }
+        // The icons' shape: a change of it binds the bar again (BarIconImage)
+        signature = (signature * 31L) + String.valueOf(BarIconImage.shape(mPrefs, false)).hashCode();
         return signature;
     }
 
@@ -102,11 +115,11 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
     @Override
     public void onBindViewHolder(final LeftAppListHolder appListHolder, int position) {
         final AppListBean appListBean = this.mData.get(position);
-        BarIconImage.show(appListHolder.mAppIcon, appListBean.icon);
-        
         if (mPrefs == null) {
             mPrefs = HomePrefs.of(this.mLauncher);
         }
+        BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shape(mPrefs, false));
+
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         // The number of notifications of the app, over its icon (H1), at every bind: the badge follows the bar's
         // switch ("display_badges_vertical", with the creator on) itself, and a recycled row drops the badge it had

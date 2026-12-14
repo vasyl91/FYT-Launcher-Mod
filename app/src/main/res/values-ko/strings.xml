@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">다시 시작</string>
     <string name="not_default_launcher">기본값으로 설정되지 않음</string>
     <string name="not_default_launcher_summary">Launcher Mod가 기본 런처가 아닙니다. 탭하여 설정하세요.</string>
+    <string name="icon_shape_horizontal_bar">가로 막대에 적용</string>
+    <string name="icon_shape_vertical_bar">세로 막대에 적용</string>
 </resources>

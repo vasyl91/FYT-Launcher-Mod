@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Käynnistä uudelleen</string>
     <string name="not_default_launcher">Ei asetettu oletukseksi</string>
     <string name="not_default_launcher_summary">Launcher Mod ei ole oletuskäynnistysohjelma. Aseta napauttamalla.</string>
+    <string name="icon_shape_horizontal_bar">Käytä vaakapalkissa</string>
+    <string name="icon_shape_vertical_bar">Käytä pystypalkissa</string>
 </resources>

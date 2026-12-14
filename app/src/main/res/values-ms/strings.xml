@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">Mulakan semula</string>
     <string name="not_default_launcher">Tidak ditetapkan sebagai lalai</string>
     <string name="not_default_launcher_summary">Launcher Mod bukan pelancar lalai. Ketik untuk menetapkan.</string>
+    <string name="icon_shape_horizontal_bar">Gunakan untuk bar mendatar</string>
+    <string name="icon_shape_vertical_bar">Gunakan untuk bar menegak</string>
 </resources>

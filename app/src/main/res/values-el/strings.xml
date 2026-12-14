@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Επανεκκίνηση</string>
     <string name="not_default_launcher">Δεν έχει οριστεί ως προεπιλογή</string>
     <string name="not_default_launcher_summary">Το Launcher Mod δεν είναι η προεπιλεγμένη εφαρμογή εκκίνησης. Πατήστε για ορισμό.</string>
+    <string name="icon_shape_horizontal_bar">Εφαρμογή στην οριζόντια γραμμή</string>
+    <string name="icon_shape_vertical_bar">Εφαρμογή στην κάθετη γραμμή</string>
 </resources>

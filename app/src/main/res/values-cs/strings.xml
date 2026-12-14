@@ -687,4 +687,6 @@
     <string name="restart_launcher_confirm">Restartovat</string>
     <string name="not_default_launcher">Není nastaven jako výchozí</string>
     <string name="not_default_launcher_summary">Launcher Mod není výchozím spouštěčem. Klepnutím ho nastavíte.</string>
+    <string name="icon_shape_horizontal_bar">Použít na vodorovném panelu</string>
+    <string name="icon_shape_vertical_bar">Použít na svislém panelu</string>
 </resources>

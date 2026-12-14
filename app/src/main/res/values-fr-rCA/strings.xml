@@ -116,4 +116,6 @@
     <string name="restart_launcher_confirm">Redémarrer</string>
     <string name="not_default_launcher">Non défini par défaut</string>
     <string name="not_default_launcher_summary">Launcher Mod n\'est pas le lanceur par défaut. Touchez pour le définir.</string>
+    <string name="icon_shape_horizontal_bar">Appliquer à la barre horizontale</string>
+    <string name="icon_shape_vertical_bar">Appliquer à la barre verticale</string>
 </resources>

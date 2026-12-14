@@ -685,4 +685,6 @@
     <string name="restart_launcher_confirm">Поново покрени</string>
     <string name="not_default_launcher">Није подешен као подразумевани</string>
     <string name="not_default_launcher_summary">Launcher Mod није подразумевани покретач. Додирните да бисте га подесили.</string>
+    <string name="icon_shape_horizontal_bar">Примени на хоризонталну траку</string>
+    <string name="icon_shape_vertical_bar">Примени на вертикалну траку</string>
 </resources>

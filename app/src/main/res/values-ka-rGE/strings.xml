@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">გადატვირთვა</string>
     <string name="not_default_launcher">ნაგულისხმევად არ არის დაყენებული</string>
     <string name="not_default_launcher_summary">Launcher Mod არ არის ნაგულისხმევი გამშვები. შეეხეთ დასაყენებლად.</string>
+    <string name="icon_shape_horizontal_bar">გამოყენება ჰორიზონტალურ ზოლზე</string>
+    <string name="icon_shape_vertical_bar">გამოყენება ვერტიკალურ ზოლზე</string>
 </resources>

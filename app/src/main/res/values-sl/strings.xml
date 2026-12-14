@@ -687,4 +687,6 @@
     <string name="restart_launcher_confirm">Znova zaženi</string>
     <string name="not_default_launcher">Ni nastavljen kot privzeti</string>
     <string name="not_default_launcher_summary">Launcher Mod ni privzeti zaganjalnik. Dotaknite se za nastavitev.</string>
+    <string name="icon_shape_horizontal_bar">Uporabi za vodoravno vrstico</string>
+    <string name="icon_shape_vertical_bar">Uporabi za navpično vrstico</string>
 </resources>

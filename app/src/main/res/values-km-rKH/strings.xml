@@ -681,4 +681,6 @@
     <string name="restart_launcher_confirm">ចាប់ផ្ដើមឡើងវិញ</string>
     <string name="not_default_launcher">មិនបានកំណត់ជាលំនាំដើម</string>
     <string name="not_default_launcher_summary">Launcher Mod មិនមែនជាកម្មវិធីចាប់ផ្ដើមលំនាំដើមទេ។ ចុចដើម្បីកំណត់។</string>
+    <string name="icon_shape_horizontal_bar">អនុវត្តចំពោះរបារផ្ដេក</string>
+    <string name="icon_shape_vertical_bar">អនុវត្តចំពោះរបារបញ្ឈរ</string>
 </resources>

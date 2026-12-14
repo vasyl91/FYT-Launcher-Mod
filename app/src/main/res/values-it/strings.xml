@@ -685,4 +685,6 @@
     <string name="restart_launcher_confirm">Riavvia</string>
     <string name="not_default_launcher">Non impostato come predefinito</string>
     <string name="not_default_launcher_summary">Launcher Mod non è il launcher predefinito. Tocca per impostarlo.</string>
+    <string name="icon_shape_horizontal_bar">Applica alla barra orizzontale</string>
+    <string name="icon_shape_vertical_bar">Applica alla barra verticale</string>
 </resources>

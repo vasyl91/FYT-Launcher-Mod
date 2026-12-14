@@ -687,4 +687,6 @@
     <string name="restart_launcher_confirm">Перезапустити</string>
     <string name="not_default_launcher">Не призначено за замовчуванням</string>
     <string name="not_default_launcher_summary">Launcher Mod не є лаунчером за замовчуванням. Торкніться, щоб призначити.</string>
+    <string name="icon_shape_horizontal_bar">Застосовувати до горизонтальної панелі</string>
+    <string name="icon_shape_vertical_bar">Застосовувати до вертикальної панелі</string>
 </resources>

@@ -2192,6 +2192,12 @@ final class LauncherAppBars {
         BarRows.invalidate();
     }
 
+    /** The bars' icons follow a changed icon shape or "Apply for horizontal/vertical bar" (BarIconImage). */
+    void refreshIconShapes() {
+        if (mAppListAdapter != null) mAppListAdapter.refreshShape();
+        if (mVerticalAppListAdapter != null) mVerticalAppListAdapter.refreshShape();
+    }
+
     public void enableRecycler() {
         if (mRecyclerView != null) {
             mRecyclerView.setEnabled(true);

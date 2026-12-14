@@ -120,4 +120,6 @@
     <string name="restart_launcher_confirm">重新啟動</string>
     <string name="not_default_launcher">未設為預設</string>
     <string name="not_default_launcher_summary">Launcher Mod 不是預設啟動器。輕按即可設定。</string>
+    <string name="icon_shape_horizontal_bar">套用於水平列</string>
+    <string name="icon_shape_vertical_bar">套用於垂直列</string>
 </resources>

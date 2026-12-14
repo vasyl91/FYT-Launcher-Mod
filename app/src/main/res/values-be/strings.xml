@@ -687,4 +687,6 @@
     <string name="restart_launcher_confirm">Перазапусціць</string>
     <string name="not_default_launcher">Не прызначаны па змаўчанні</string>
     <string name="not_default_launcher_summary">Launcher Mod не з\'яўляецца лаўнчарам па змаўчанні. Націсніце, каб прызначыць.</string>
+    <string name="icon_shape_horizontal_bar">Ужываць на гарызантальнай панэлі</string>
+    <string name="icon_shape_vertical_bar">Ужываць на вертыкальнай панэлі</string>
 </resources>

@@ -685,4 +685,6 @@
     <string name="restart_launcher_confirm">Repornește</string>
     <string name="not_default_launcher">Nu este setat ca implicit</string>
     <string name="not_default_launcher_summary">Launcher Mod nu este lansatorul implicit. Atingeți pentru a-l seta.</string>
+    <string name="icon_shape_horizontal_bar">Aplică pentru bara orizontală</string>
+    <string name="icon_shape_vertical_bar">Aplică pentru bara verticală</string>
 </resources>

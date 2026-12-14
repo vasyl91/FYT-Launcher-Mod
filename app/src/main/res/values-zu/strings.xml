@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Qalisa kabusha</string>
     <string name="not_default_launcher">Akusethiwe njengokuzenzakalelayo</string>
     <string name="not_default_launcher_summary">I-Launcher Mod akusona isiqalisi esizenzakalelayo. Thepha ukuze usethe.</string>
+    <string name="icon_shape_horizontal_bar">Sebenzisa kubha evundlile</string>
+    <string name="icon_shape_vertical_bar">Sebenzisa kubha eqondile</string>
 </resources>

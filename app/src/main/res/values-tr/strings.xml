@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Yeniden başlat</string>
     <string name="not_default_launcher">Varsayılan olarak ayarlanmadı</string>
     <string name="not_default_launcher_summary">Launcher Mod varsayılan başlatıcı değil. Ayarlamak için dokunun.</string>
+    <string name="icon_shape_horizontal_bar">Yatay çubuğa uygula</string>
+    <string name="icon_shape_vertical_bar">Dikey çubuğa uygula</string>
 </resources>

@@ -683,4 +683,6 @@
     <string name="restart_launcher_confirm">Рестартиране</string>
     <string name="not_default_launcher">Не е зададен по подразбиране</string>
     <string name="not_default_launcher_summary">Launcher Mod не е лаунчерът по подразбиране. Докоснете, за да го зададете.</string>
+    <string name="icon_shape_horizontal_bar">Прилагане за хоризонталната лента</string>
+    <string name="icon_shape_vertical_bar">Прилагане за вертикалната лента</string>
 </resources>
