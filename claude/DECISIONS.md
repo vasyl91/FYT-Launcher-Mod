@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) and D-135, D-136 with round 37 (2026-12-10).
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) and D-137, D-138 with the owner's requests of 2026-12-14.
 
 ## How to read this file
 
@@ -170,6 +170,8 @@ entry that replaces it.
 | D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; the owner confirmed round 37, 2026-12-10) | Owner / Assistant |
 | D-135 | The drawer's badges above everything in the drawer, from one layer; room above the vertical list | ACTIVE (the owner confirmed, 2026-12-10) | Owner / Assistant |
 | D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (the owner confirmed, 2026-12-10) | Owner |
+| D-137 | "Stock layout" gets the basic look only | ACTIVE (not tried on a device) | Owner |
+| D-138 | "Restart launcher" asks first and starts the process anew | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1834,3 +1836,27 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   close the drawer (`DrawerSwipeDismiss`). A pager that took the touch at its start, while its pages still settled,
   gets one cancel (its pages snap back) and nothing more of that touch.
 - **Where:** `DrawerAxisLock`, `AppsCustomizePagedView.dispatchTouchEvent` / `determineScrollingStart`, `1ccce79`.
+
+## Added on 2026-12-14 (the owner's requests after `dad0684`)
+
+### D-137 "Stock layout" gets the basic look only
+- **Status:** ACTIVE (not tried on a device, KI-69). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu,
+  Notification badges, Own OpenWeather API key should be invisible and their function unavailable for "Stock layout",
+  so that "Stock layout" gets only the basic look").
+- **Decision:** with "Stock layout" the first settings screen hides those four rows, and the launcher applies none of
+  their stored values: the icons have no icon pack, no themed icons and no shape, also on the bars; the popup menu has
+  its default colour, radius and actions; there are no badges, on any view and in the item menu; the weather uses the
+  built-in key. The values stay stored and come back with "User layout". This widens D-85 (and D-131) from the creator's
+  keys to these rows of the first screen; it does not change the badges' own screen, which the hidden row opens.
+- **Where:** `CreatorKeys.FIRST_SCREEN` (read through `CreatorPrefs`/`HomePrefs`), `BadgeStyle.enabled`,
+  `settings/StockLayoutRows`, `c351c6f`.
+
+### D-138 "Restart launcher" asks first and starts the process anew
+- **Status:** ACTIVE (not tried on a device, KI-69). **By:** the owner, 2026-12-14 ("Restart launcher does not turn PiP
+  back on. The option should kill the launcher's process and restart it. Before that a dialog should ask the user to
+  confirm").
+- **Decision:** the row asks in a dialog; after OK the launcher is brought to the front, the settings close, every
+  preference file is written (`commit()` on a thread of its own) and the process ends; the system starts it again as
+  the activity in front. `recreate()` is no longer used for it, since it kept the process and what the process set up
+  once (the PiP panes) did not come back.
+- **Where:** `settings/LauncherRestart`, `SettingsActivity.onDestroy`, `LayoutSettings.confirmRestart`, `59e50fe`.

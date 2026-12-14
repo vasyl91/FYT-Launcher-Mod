@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-14 (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-14, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -55,6 +55,7 @@ file and named in the round's report.
 | KI-65 | Round 36 on a device: the drawer's opening and close, the PiP gate, the stock screen's gate, the 7862's boot | unverified | watching | the owner's test on the A55 and the 7862; the A55's PiP after the drawer failed (KI-66) |
 | KI-67 | The folder's window gone at once when an app starts, on a device; the rebuild flag that outlives the rebuild | unverified | watching | the owner's test on the A55 and the 7862 |
 | KI-68 | The owner's commit `dad0684` and its fixes (the shortcut editor's crash, StrictMode, CI); the icon theming on the main thread, 57 locales without the new strings | unverified | watching | the owner's test on the A55 |
+| KI-69 | The owner's requests of 2026-12-14: the restart, "Not set as default", the icon shapes, the shortcut editor in place and in the drawer, the stats window at the seam, the stock layout's basic look | unverified | watching | the owner's test on the A55 and the 7862 |
 
 ## Problems
 
@@ -108,7 +109,10 @@ through the binder to `CanbusService.isApp` (answered once per package and kept)
 The second settings screen opens only with "User layout" on [V]. Its "Home screen layout" holds the grid, the
 icon text sizes (D-56) and, since 2026-11-18, "Transparent status bar" (D-72): with the built-in layout they
 cannot be changed. **Accepted 2026-11-25 (D-85):** that is the rule now; "Stock layout" turns off everything of the
-creator, and since round 28 their stored values no longer apply to it either (`CreatorPrefs`).
+creator, and since round 28 their stored values no longer apply to it either (`CreatorPrefs`). **Since 2026-12-14
+(D-137):** the first screen's "Icon appearance", "Popup menu", "Notification badges" and "Own OpenWeather API key" are
+hidden with "Stock layout" (`StockLayoutRows`), and their stored values do not apply (`CreatorKeys.FIRST_SCREEN`,
+`BadgeStyle.enabled`): the stock layout gets the basic look only.
 
 ### KI-51 Round 28 on a device
 The owner's test of round 28 on the A55, 2026-11-27 [H]:
@@ -499,17 +503,18 @@ wallpaper on its thread, `Environment.isExternalStorageManager()` threw under Ro
 test JVM (`System.exit(10)`). The fixes [V: the code; not tried on a device]: `6ff7ea4` (the preview takes a failed question as no
 access and draws the plain background; CI), `85e04b0` (the typed-text builder is a field, made with the activity),
 `389bb78` (the editor's files, pictures and icons on its own thread, `apply()`, the pictures read on the model's
-loader thread before the workspace binds, Save reloads the model instead of `recreate()`), `28e58a7` (the update's
+loader thread before the workspace binds, Save reloads the model instead of `recreate()`; since `0c3592a` Save changes
+only the shortcut it edited, KI-69), `28e58a7` (the update's
 check, address and deletes off the main thread, `UpdateApkCheck`). What to look at, on the A55
 (and the 7862 only where the editor or the update is used there):
 - Save in the shortcut editor (a name; a picture from the gallery, an app's icon, an icon pack, the themed icon;
   "Original icon"): no crash, the home screen shows the new name and picture without being rebuilt, and no
   StrictMode line names `ShortcutEditor`;
-- "Restart launcher" in the layout settings (it still calls `recreate()`): no crash;
+- "Restart launcher" in the layout settings: no crash (since `59e50fe` it asks first and ends the process, KI-69);
 - an update from the settings: no StrictMode line names `VersionChecker`.
 Left [V: the code], not fixed:
 - `IconThemes.resolve()` runs on the main thread for every icon that is bound (`BubbleTextView`, `PagedViewIcon`,
-  `Folder`, `GridSampleView.refresh`). With themed icons on it calls `getActivityIcon()`, which on Samsung reads the
+  `Folder`; `GridSampleView.refresh` resolves on the loader's thread since `83ae693`). With themed icons on it calls `getActivityIcon()`, which on Samsung reads the
   disk the same way as `loadIcon()` in the log; with an icon pack it asks the PackageManager per icon. The shortcut
   editor's "Original icon" bound on the home screen (`ShortcutEditor.drawable`) does the same. A fix moves the
   theming into `IconCache` and the loader's thread: the owner's call.
@@ -518,3 +523,34 @@ Left [V: the code], not fixed:
 - Before the user sets the icons' text size, `ItemMenuContent.labelPx` (new in `dad0684`) takes "34", the home
   screen `Launcher.textSizeWorkspace` (from the screen, `CellLayout`) and the settings' row "28"
   (`IconTextSizeRows`): the menu's text can differ from the icons' names until then.
+
+### KI-69 The owner's requests of 2026-12-14, on a device
+Built in one session, 11 code commits `c8ec0bf` … `c351c6f` (CI run 686) [V: the code, the unit tests, renders under
+Robolectric; not tried on a device]. What to look at, on the A55 (and the 7862 only where it says so):
+- **"Restart launcher"** (`59e50fe`, D-138): a dialog asks first; after OK the settings close, the launcher's
+  process ends (log `LauncherRestart: The launcher's process ends now`) and the system starts it again; the PiP panes
+  come back as after a boot. [A] that the system starts the launcher again at once on every unit: check the A55 with
+  the launcher as the default home app and as not the default, and the 7862.
+- **"Not set as default"** (`e724127`): the red framed row above "Layout" only while another app is home; a tap opens
+  the system's home app choice; back in the settings the row is gone once the launcher was chosen. Never on the 7862
+  while the launcher is its home app.
+- **The grid preview** (`83ae693`): the icons of the drawer's apps, up to 64, by name.
+- **Icon shapes** (`c617fbf`, `1ef9d3d`): an icon fills its shape (teardrop, squircle …) with no cut-off logo and no
+  plain stock icon in a frame; check full-bleed icons, small logos on transparent ground and adaptive icons; the two
+  switches "Apply for horizontal/vertical bar" change the bars' icons at once. [A] the thresholds of `IconShapeFit`
+  (a picture counts as a filled background when its opaque pixels cover 70 % of their box; the rim colour is taken at
+  88 % of the way to the edge) suit most apps and icon packs.
+- **The shortcut editor** (`f75e747`, `0c3592a`): "Notification badges" in line with the rows above, the heading in the
+  global theme colour; Done a round button at the right in that colour; Save of a name or a picture changes only that
+  shortcut, with no flash of the other icons, also inside a folder.
+- **The drawer's "Edit shortcut"** (`38abd5b`): in the item menu of a drawer app; the name and picture change in the
+  drawer only, the home screen's shortcut of the same app keeps its own style (they are stored apart,
+  `drawer_style_<component>_`).
+- **The stats window with "Infinite scroll"** (`c38a475`, the 7862 too): from page 0 to the last page and back, the
+  window follows its page across the seam the way it does between other pages. [U] the 7862's window moved through the
+  host while pages scroll (KI-21).
+- **"Stock layout"** (`c351c6f`, D-137): the four rows are gone from the first screen; the home screen shows plain icons
+  (no icon pack, theme or shape), the popup menu's default look and actions, no badges, and the weather uses the
+  built-in key; "User layout" brings all of it back as it was set.
+Left [V: the code], not changed: the shortcut editor's own names and pictures still apply with "Stock layout" (it was
+not in the owner's list; the owner's call).

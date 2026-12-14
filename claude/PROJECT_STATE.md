@@ -1,6 +1,13 @@
 # Project state
 
-**Snapshot: 2026-12-14, `testBranch` after the owner's commit `dad0684` (editors in the settings for the grid,
+**Snapshot: 2026-12-14, later, `testBranch` after the owner's requests of the same day, 11 code commits `c8ec0bf` …
+`c351c6f` (CI run 686), built in one session without a brief: "Restart launcher" asks first and ends the process, so
+the PiP panes come back (D-138); a red framed "Not set as default" row above "Layout" while another app is home; the
+grid preview with the drawer's apps; an icon shape reshapes the icon instead of cutting it out (`IconShapeFit`), with
+"Apply for horizontal/vertical bar"; the shortcut editor's rows in line, Done as a button in the global theme colour,
+Save changing only that shortcut, and the editor for the drawer's apps; the stats window across the seam of
+"Infinite scroll"; "Stock layout" with the basic look only (D-137). None of it was tried on a device (KI-69).
+Before it, the same day, `testBranch` after the owner's commit `dad0684` (editors in the settings for the grid,
 the icons' themes and shapes, the item menu's actions, the system bars and the screen lock; the shortcut editor; the
 APK export; endless pages; the update's install progress) and four fixes `6ff7ea4` … `28e58a7` (CI run 685): the
 A55's crash at Save in the shortcut editor, StrictMode in the shortcut editor and the updater, and CI red since
@@ -243,10 +250,20 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
+**The owner's requests of 2026-12-14, `c8ec0bf` … `c351c6f`, waiting for the owner's test (KI-69 has the details):**
+- [ ] "Restart launcher": a dialog first; after OK the process ends, the launcher comes back with its PiP panes
+- [ ] "Not set as default" above "Layout" only while another app is home; gone after the launcher was chosen
+- [ ] the grid preview shows the drawer's apps
+- [ ] an icon shape fills the icon (no cut-off logo); the bars follow their two switches
+- [ ] the shortcut editor: the badges' rows in line, Done a round button at the right, the global theme colour; Save
+  changes only that shortcut, with no flash; "Edit shortcut" in the drawer's item menu
+- [ ] "Infinite scroll": the stats window follows its page from page 0 to the last and back (the 7862 too)
+- [ ] "Stock layout": the four rows hidden, plain icons, the default popup menu, no badges, the built-in weather key
+
 **The owner's commit `dad0684` and its fixes (2026-12-14), waiting for the owner's test (KI-68):**
 - [ ] Save in the shortcut editor (a name, a picture, an app's icon, a pack's icon, the themed icon): no crash, the
   home screen shows it without a rebuild, no StrictMode line names `ShortcutEditor`
-- [ ] "Restart launcher" in the layout settings: no crash
+- [ ] "Restart launcher" in the layout settings: no crash (it ends the process since `59e50fe`, KI-69)
 - [ ] an update from the settings: no StrictMode line names `VersionChecker`
 
 **The folder's window at an app's start (2026-12-10, `b3dc480`), waiting for the owner's test (KI-67):**
@@ -395,7 +412,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of the requests of 2026-12-14 (KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the

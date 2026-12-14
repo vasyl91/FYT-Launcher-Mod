@@ -126,7 +126,7 @@ On the 7870, where the radio, USB music, Bluetooth audio and the online radio ar
 
 **App drawer, badges, gestures and widgets (round 28):**
 
-Everything here that belongs to the layout creator is off with "Stock layout" (and comes back with the creator); the notification badges are the launcher's own settings and work with both.
+Everything here that belongs to the layout creator is off with "Stock layout" (and comes back with the creator). Since 2026-12-14 the notification badges are off with "Stock layout" too, and their row is hidden (see below).
 
 - **App drawer** (settings: "App drawer", under "Bars"). Rows and columns (the grid of the drawer, separate for portrait and landscape), the size and the color of the names under the icons, a search bar above the apps (it searches the tab you are in, ignores capitals and accents, and is emptied when the drawer closes), and the scrolling direction: vertical (the default, with a bar of letters at the right edge that shows the letter under your finger) or horizontal pages as before.
 - **Tabs** ("App drawer": "Tabs"). The list has the main tab, which cannot be deleted, and the tabs you add with the plus button; drag a tab by its handle to put it elsewhere (the main tab too, since round 32), use the bin to delete it (its apps return to the main tab unless they are in another tab) and the gear to rename it, to keep its apps in the main tab as well, and to choose its apps ("Select apps"). For the main tab the gear offers "Hide apps": an app that is hidden is in no tab of the drawer ("Show hidden apps" in the menu of the list shows them again, on the lists only). "Apps in several tabs" says whether an app may be in all the tabs, in all but the main tab, or in one. "Tab bar placement" puts the strip above or below the apps. The drawer opens on the first tab of the list; "Always open the main tab", under "Tab bar placement", opens it on the main tab instead (round 33). With two tabs or more the drawer shows the strip: two tabs fit side by side in portrait and four in landscape, more scroll; a tap selects a tab, a tap on the selected one opens its gear's dialog, and a swipe sideways on the list changes the tab (with horizontal pages, a drag past the last page does).
@@ -234,6 +234,17 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **App drawer, horizontal scrolling:** a swipe up or down no longer moves the pages sideways. A swipe down closes the drawer, a swipe to the side changes the page (and the tab after the last page), as in the vertical direction.
 - **Folders:** an app opened from a folder no longer opens under the folder: the folder goes at once.
 - **App drawer, notification badges:** the badges of the top row are no longer cut, in both scrolling directions. They are drawn above everything in the drawer, so a badge may stand over the name above it, the tabs or the search bar. In the vertical direction the list starts a little lower, to give the top row's badges room (not with the badges off).
+
+**2026-12-14:**
+
+- **"Restart launcher"** asks first. After OK the launcher's process ends and starts again, as after a reboot, so the PiPs come back too.
+- **"Not set as default":** while another app is the home app, a row with a red frame above "Layout" says so; a tap opens the system's choice of the home app, and the row is gone when you come back with the launcher chosen.
+- **Grid preview:** the icons of the apps in your drawer, instead of a few repeated ones.
+- **Icon shape:** the icon takes the shape you choose, instead of being cut out of the round or square icon it had; a small logo sits on a white shape. Two new switches, "Apply for horizontal bar" and "Apply for vertical bar", give the bars' icons the shape as well.
+- **Edit shortcut:** the "Notification badges" rows are in line with the rows above and its heading follows "Set global theme color"; "Done" is a button at the right in that color. Saving a new name or picture changes only that shortcut, without the other icons flashing. The app drawer's long-press menu has "Edit shortcut" too; a drawer app keeps its own name and picture, apart from its shortcuts on the home screen.
+- **Statistics window with "Infinite scroll":** it follows its page from the last page to the first and back, as between the other pages.
+- **"Stock layout"** gets the basic look only: "Icon appearance", "Popup menu", "Notification badges" and "Own OpenWeather API key" are hidden and not used (plain icons, the default popup menu, no badges, the built-in weather key). Your choices are kept and come back with "User layout".
+- **Settings:** "Icon theme" and the popup menu's "Corner radius" start in line with the rows around them.
 
 ---
 

@@ -237,7 +237,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off. Since round
   36 the home screen takes its preferences only from `L/HomePrefs` (a `SharedPreferences` that puts every read through
   `CreatorPrefs`, its listeners too; D-131); `HomePrefsSitesTest` lists the settings screens that may read the stored
-  values.
+  values. Since 2026-12-14 (D-137) the gate also holds the first screen's look (`CreatorKeys.FIRST_SCREEN`: icon pack,
+  themed icons, shape and its bar switches, the popup menu's colour, radius and actions, the own OpenWeather key);
+  `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows.
 - **The item menu (round 35, D-128 … D-130):** a long press on an icon, a shortcut, a widget or a folder of a page
   (not in the overview, not in an open folder) no longer starts a drag. `Launcher.onLongClick` calls `openItemMenu`, which
   shows `L/ItemMenu` and arms `L/MenuDragGate` (plain Java) in `DragLayer` (`armMenuDrag`). The gate takes the rest of
@@ -267,6 +269,17 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   swipe, "Clear"), placed by `ItemMenuSize.dialog`. `L/DismissedKeys` (plain Java) keeps what the user took away out of
   the list until the model drops it. Every call to the listener service runs on the model's thread
   (`BadgeModel.withService`, `L/NotificationActions`: cancel, and open by `L/NotificationClick`'s rules, plain Java).
+- **The shortcut editor and icon styles (`dad0684`, 2026-12-14):** "Edit shortcut" of the item menu opens
+  `L/ShortcutEditor` (its own activity, theme `ShortcutEditorTheme`: the dialog's accent is the global theme colour,
+  the Done button `shortcut_done_button.xml` is drawn in `ThemeAccent.color`). Its files and pictures are read and
+  written on `ShortcutEditor.later()` (the io executor). A home shortcut's style is stored under its item id, a drawer
+  app's under `drawer_style_<component>_` (`ShortcutEditor.key(ComponentName)`): the two are apart. Save changes only
+  the edited item: `L/ShortcutRestyle.apply` / `applyToDrawer` find its views (pages, folders; the drawer's pages),
+  build the picture off the main thread and set it with `BubbleTextView.applyShortcutStyle` /
+  `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
+  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap) by the rules of
+  `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
+  free-standing logo sits on a white shape at 70 % of its side; never enlarged past 125 %).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
@@ -450,6 +463,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   and the creators), `L/BackgroundAngle` + `L/RotatedDrawable` (the picture turned for the side the bar is
   on; the view is not turned), `L/RoundedColorDrawable`. The bar backgrounds are part of the live look
   (`WidgetStyler.isLookSetting`, `Workspace.applyBarBackgrounds`).
+- **The bars' icon shape** (2026-12-14): the two switches under "Icon shape" (`Keys.ICON_SHAPE_HORIZONTAL_BAR`,
+  `ICON_SHAPE_VERTICAL_BAR`) decide whether a bar's icons take the shape: `com/android/recycler/BarIconImage`
+  (`shape`, `show`) for `AppListAdapter` and `VerticalAppListAdapter` (the shape is part of their data signature),
+  and `L/LauncherAppBars.refreshIconShapes` when a key changes.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.
   - `L/HorizontalBarEdgeGesture` recognises the inward swipe; `L/EdgeHandleGeometry`, `L/EdgeHandleInput`
@@ -619,6 +636,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     does not belong to what is in front (`onLauncherStopped`, `enforceWindowOwner`).
   - Its background is a `BackgroundChoice` like the widgets'; `S/StatsBackgroundMigration` turned the old
     six settings into it once.
+  - Its place while the pages scroll (`CanbusService.updateStatsPositionForScroll`, `addStatsView`) is
+    `PagedView.pageOffsetForPane` (the workspace's): with "Infinite scroll" the window follows its page across the seam between the
+    last page and page 0 (2026-12-14).
 - **Background** [H]: newer `com.syu.canbus` builds shift the `DATA[n]` indices (+11 for the PSA family).
   `claude/prompts/archive/analysis/canbus-app-comparison-2026-10-30.md` has the details.
 
@@ -730,6 +750,14 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     the selector is sized from the settings' window.
   - The rows (2026-11-20, D-79): a nested row keeps its 16dp under the text on the row itself, with or without a
     summary, so a divider below never sits under its title; "Bars" has three sections with a divider between.
+  - The first screen (2026-12-14): `S/LayoutSettings` builds "Layout"; above it `S/NotDefaultBanner` shows a red
+    framed row while another app is the home app (checked at every `onResume`, `resolveActivity` of the HOME intent)
+    and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Icon appearance", "Popup menu",
+    "Notification badges" and "Own OpenWeather API key" with the stock layout (D-137). "Restart launcher" asks in a
+    dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
+    `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
+    `S/GridSampleView` (the grid preview) takes the drawer's apps (`AllAppsList.snapshot()`, by name, at most 64) and
+    themes their icons on its loader thread.
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads
   `system_release_<v>.apk` or `standard_release_<v>.apk`, and installs it with Ackpine. `S/ReleasesPage`
   copies the link when there is no browser. The download's thread also checks the file (`S/UpdateApkCheck`: not
