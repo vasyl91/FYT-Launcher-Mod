@@ -4,7 +4,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 (`prompts/archive/`), the 15 chat reports (`chat_archive/CHAT_01.MD` … `CHAT_15.MD`) and the owner's answers
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
-(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) and D-137, D-138 with the owner's requests of 2026-12-14.
+(2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139, D-140 with the owner's further requests of the same day.
 
 ## How to read this file
 
@@ -172,6 +172,8 @@ entry that replaces it.
 | D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (the owner confirmed, 2026-12-10) | Owner |
 | D-137 | "Stock layout" gets the basic look only | ACTIVE (not tried on a device) | Owner |
 | D-138 | "Restart launcher" asks first and starts the process anew | ACTIVE (not tried on a device) | Owner |
+| D-139 | "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-140 | "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent | ACTIVE (not tried on a device) | Owner |
 
 ---
 
@@ -1850,6 +1852,11 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   keys to these rows of the first screen; it does not change the badges' own screen, which the hidden row opens.
 - **Where:** `CreatorKeys.FIRST_SCREEN` (read through `CreatorPrefs`/`HomePrefs`), `BadgeStyle.enabled`,
   `settings/StockLayoutRows`, `c351c6f`.
+- **Widened later the same day** (the owner: "Own names and icons from Edit shortcut should also be off in Stock
+  layout"): the names and pictures chosen in the shortcut editor (`shortcut_style_<id>_…`, `drawer_style_<component>_…`)
+  are not applied with "Stock layout", and the item menu offers no "Edit shortcut" then (an edit there would not show).
+  They stay stored and come back with "User layout". **Where:** `CreatorKeys.ITEM_STYLE_PREFIXES`,
+  `ItemMenu.actionsFor`, `d3f1304`.
 
 ### D-138 "Restart launcher" asks first and starts the process anew
 - **Status:** ACTIVE (not tried on a device, KI-69). **By:** the owner, 2026-12-14 ("Restart launcher does not turn PiP
@@ -1860,3 +1867,32 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   the activity in front. `recreate()` is no longer used for it, since it kept the process and what the process set up
   once (the PiP panes) did not come back.
 - **Where:** `settings/LauncherRestart`, `SettingsActivity.onDestroy`, `LayoutSettings.confirmRestart`, `59e50fe`.
+
+### D-139 "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it
+- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14 (a screenshot of a row "Reshape
+  legacy icons: Reshape or add a background to make all icons match", "so that legacy icons can get a background that
+  matches them"; "the icon shape is not applied after editing them"); the default and the colours are the assistant's.
+- **Decision:** a switch in "Icon appearance", below the bars' two switches. On: every icon takes the chosen shape, and
+  a free-standing logo sits on a pale tint of its own main hue (a dark tint when the logo is too light for the pale
+  one), not on white. Off: a legacy icon (an app's picture that is not adaptive) is drawn as it is; adaptive icons always
+  take the shape. The pictures chosen in "Edit shortcut" take the shape too. **On by default** (the assistant's
+  choice): the shape reached every icon before the switch existed, so nothing changes for a user who chose one. The
+  row is a switch like every row of the app (it has no check boxes).
+- **Where:** `LegacyIcons`, `Keys.ICON_RESHAPE_LEGACY` (in `CreatorKeys.FIRST_SCREEN`), `IconShapeFit.matching`,
+  `IconCache.isLegacy`, `AppIconDiskCache` format 3, `BarIconImage.shapeOf`, `ShortcutEditor.drawable`, `1b9231c`,
+  `4c13f70`.
+
+### D-140 "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent
+- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14 ("with Show notification bar off the
+  launcher's layout should be full screen, the first swipe down brings the system bar and only the second one the
+  notifications"; "Transparent status bar should work with Show notification bar off too"; "Transparent navigation bar
+  does nothing").
+- **Decision:** the bar is no longer hidden with FLAG_FULLSCREEN (from Android 12 one swipe over it opened the
+  notifications). From Android 11 the launcher hides it with transient bars: the system shows it over the page for a
+  few seconds and draws it itself. Up to Android 10 the swipe shows a real bar in the window's colours, which the
+  launcher hides again 3 s later while it has the focus. The page keeps no room at the top then, also where a camera
+  cutout is, and does not move when the bar comes. "Transparent status bar" no longer depends on "Show notification
+  bar"; "Transparent navigation bar" works without the theme's translucent flag and the system's contrast scrim. The
+  defaults leave the window as it was.
+- **Where:** `SystemBars`, `SystemBarRules`, `DragLayer.setStatusBarHidden`, `Launcher.applySystemBarSettings`,
+  `LayoutSettings` ("system_bars"), `071ae68`.

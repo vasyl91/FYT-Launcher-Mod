@@ -1,6 +1,12 @@
 # Project state
 
-**Snapshot: 2026-12-14, later, `testBranch` after the owner's requests of the same day, 11 code commits `c8ec0bf` …
+**Snapshot: 2026-12-14, evening, `testBranch` after the owner's further requests of the same day, 5 code commits
+`d3f1304` … `071ae68` (CI run 687), built in the same session without a brief: the shortcut editor's names and pictures
+off with "Stock layout", and no "Edit shortcut" in the item menu then (D-137 widened); the icon shape also on the
+editor's pictures; "Reshape legacy icons", on by default, with a free-standing logo on a colour that matches it
+(D-139); "Show notification bar" off gives a full-screen home whose first swipe down brings the bar and the second the
+notifications, and "Transparent status bar" / "Transparent navigation bar" work (D-140). None of it was tried on a
+device (KI-70). Before it, the same day, later, `testBranch` after the owner's requests of the same day, 11 code commits `c8ec0bf` …
 `c351c6f` (CI run 686), built in one session without a brief: "Restart launcher" asks first and ends the process, so
 the PiP panes come back (D-138); a red framed "Not set as default" row above "Layout" while another app is home; the
 grid preview with the drawer's apps; an icon shape reshapes the icon instead of cutting it out (`IconShapeFit`), with
@@ -250,6 +256,14 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
+**The owner's further requests of 2026-12-14, `d3f1304` … `071ae68`, waiting for the owner's test (KI-70 has the details):**
+- [ ] "Stock layout": the editor's names and pictures not shown, no "Edit shortcut" in the item menu
+- [ ] the icon shape on the pictures chosen in "Edit shortcut"
+- [ ] "Reshape legacy icons": on, every icon takes the shape and a logo sits on a matching colour; off, legacy icons as
+  they are
+- [ ] "Show notification bar" off: the home screen full screen, the first swipe down the bar, the second the
+  notifications; "Transparent status bar" with the bar hidden; "Transparent navigation bar" on a bar of buttons
+
 **The owner's requests of 2026-12-14, `c8ec0bf` … `c351c6f`, waiting for the owner's test (KI-69 has the details):**
 - [ ] "Restart launcher": a dialog first; after OK the process ends, the launcher comes back with its PiP panes
 - [ ] "Not set as default" above "Layout" only while another app is home; gone after the launcher was chosen
@@ -412,7 +426,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of the requests of 2026-12-14 (KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of the requests of 2026-12-14 (KI-70, KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the

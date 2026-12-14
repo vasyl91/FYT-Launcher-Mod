@@ -239,7 +239,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `CreatorPrefs`, its listeners too; D-131); `HomePrefsSitesTest` lists the settings screens that may read the stored
   values. Since 2026-12-14 (D-137) the gate also holds the first screen's look (`CreatorKeys.FIRST_SCREEN`: icon pack,
   themed icons, shape and its bar switches, the popup menu's colour, radius and actions, the own OpenWeather key);
-  `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows.
+  `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows. The
+  shortcut editor's names and pictures are held there too (`CreatorKeys.ITEM_STYLE_PREFIXES`), and `L/ItemMenu` offers
+  no "Edit shortcut" with the stock layout.
 - **The item menu (round 35, D-128 … D-130):** a long press on an icon, a shortcut, a widget or a folder of a page
   (not in the overview, not in an open folder) no longer starts a drag. `Launcher.onLongClick` calls `openItemMenu`, which
   shows `L/ItemMenu` and arms `L/MenuDragGate` (plain Java) in `DragLayer` (`armMenuDrag`). The gate takes the rest of
@@ -279,7 +281,20 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
   a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap) by the rules of
   `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
-  free-standing logo sits on a white shape at 70 % of its side; never enlarged past 125 %).
+  free-standing logo sits at 70 % of its side on a shape in a colour that matches it, `IconShapeFit.matching`: a pale
+  tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"
+  (`Keys.ICON_RESHAPE_LEGACY`, D-139; `L/LegacyIcons`, plain Java) decides whether a legacy picture (not an
+  `AdaptiveIconDrawable`) takes the shape: `IconCache` keeps which components have an adaptive icon (`isLegacy`), the
+  disk cache stores it (`AppIconDiskCache`, format 3), `IconThemes.resolve`/`shaped` and `BarIconImage.shapeOf` ask
+  them, and a picture the editor saves says it in its name (`icon-adaptive-<id>.png`). The editor's pictures take the
+  shape too (`ShortcutEditor.drawable`).
+- **System bars (2026-12-14, D-140):** `L/SystemBars` applies "System bars" to the launcher's window
+  (`Launcher.applySystemBarSettings` at the start and when the settings are left, `attach` in `setupViews`,
+  `onWindowFocusChanged`); `L/SystemBarRules` (plain Java) has the rules. A hidden status bar: from Android 11 the
+  window's insets controller with transient bars, up to Android 10 `SYSTEM_UI_FLAG_FULLSCREEN` on the root view, hidden
+  again 3 s after a swipe showed it; no FLAG_FULLSCREEN. `DragLayer.setStatusBarHidden` makes `fitSystemWindows` keep no
+  room at the top, and the default cutout mode becomes SHORT_EDGES. A transparent bar loses the theme's translucent flag
+  (and the navigation bar the contrast scrim).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers

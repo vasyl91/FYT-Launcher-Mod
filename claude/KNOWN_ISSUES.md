@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-14, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-14, evening (`testBranch` after the owner's further requests of the same day, `d3f1304` … `071ae68`, CI run 687; none of it was tried on a device, KI-70). Before it, the same day, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -56,6 +56,7 @@ file and named in the round's report.
 | KI-67 | The folder's window gone at once when an app starts, on a device; the rebuild flag that outlives the rebuild | unverified | watching | the owner's test on the A55 and the 7862 |
 | KI-68 | The owner's commit `dad0684` and its fixes (the shortcut editor's crash, StrictMode, CI); the icon theming on the main thread, 57 locales without the new strings | unverified | watching | the owner's test on the A55 |
 | KI-69 | The owner's requests of 2026-12-14: the restart, "Not set as default", the icon shapes, the shortcut editor in place and in the drawer, the stats window at the seam, the stock layout's basic look | unverified | watching | the owner's test on the A55 and the 7862 |
+| KI-70 | The owner's further requests of 2026-12-14: the editor's names and pictures with "Stock layout", the shape on edited pictures, "Reshape legacy icons", the system bars | unverified | watching | the owner's test on the A55, the 7862 for the system bars |
 
 ## Problems
 
@@ -553,4 +554,28 @@ Robolectric; not tried on a device]. What to look at, on the A55 (and the 7862 o
   (no icon pack, theme or shape), the popup menu's default look and actions, no badges, and the weather uses the
   built-in key; "User layout" brings all of it back as it was set.
 Left [V: the code], not changed: the shortcut editor's own names and pictures still apply with "Stock layout" (it was
-not in the owner's list; the owner's call).
+not in the owner's list; the owner's call). **Changed later the same day (the owner, KI-70):** they are off with "Stock layout" too.
+
+### KI-70 The owner's further requests of 2026-12-14, on a device
+Built in the same session, 5 code commits `d3f1304` … `071ae68` (CI run 687) [V: the code, the unit tests, renders
+under Robolectric; not tried on a device]. `d3f1304` alone fails two tests of `ShortcutRestyleTest`, which assumed the
+drawer's edited names with the stock layout; `552381c` gives those tests the user layout. What to look at:
+- **"Stock layout" and "Edit shortcut"** (`d3f1304`, D-137): with "Stock layout" the home screen's shortcuts and the
+  drawer's apps show their own names and pictures, not the ones chosen in the editor, and the item menu has no "Edit
+  shortcut"; "User layout" brings the edited ones back.
+- **The shape on edited pictures** (`4c13f70`): a picture chosen in "Edit shortcut" (an app's icon, an icon pack's, a
+  picture from the gallery, "Original") takes the chosen icon shape, on the page, in the drawer and in the editor's own
+  preview. Pictures saved before this commit count as legacy ones (their file name does not say), so with "Reshape
+  legacy icons" off they keep their own outline.
+- **"Reshape legacy icons"** (`1b9231c`, D-139), on by default: with a shape chosen every icon takes it; a free-standing
+  logo sits on a pale tint of its own main colour, a light logo on a dark tint (`IconShapeFit.matching`). Off: an app's
+  legacy icon (not adaptive) is drawn as it is, on the pages, in the drawer and on the bars; adaptive icons still take the
+  shape. [A] that the tints suit most logos (probes: blue → #CDD7F4, white → #474747, black → #E0E0E0, red → #F6CFCB).
+  The icon disk cache is written anew once (format 3).
+- **System bars** (`071ae68`, D-140), on the A55 and, for Android 10, the 7862: with "Show notification bar" off the home
+  screen takes the whole screen and does not move when the bar comes; the first swipe down brings the bar, the second
+  the notifications. On Android 11 and later the system shows the bar for a few seconds and draws it itself, so
+  "Transparent status bar" does not change that bar [A: the system draws it with a light shade]; on Android 10 the bar
+  stays 3 s in the window's colours and goes again (not while the notifications are open). "Transparent navigation bar"
+  clears a bar of buttons; a gesture bar is clear anyway. [A] on a phone with a camera cutout the page reaches under the
+  camera while the bar is hidden. Nothing changes with the defaults (bar shown, neither bar transparent).
