@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.graphics.Color;
 import android.os.Build;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -19,6 +20,8 @@ import android.view.WindowManager;
  */
 final class SystemBars {
 
+    private static final String TAG = "SystemBars";
+
     /**
      * The flags the launcher's root view always had: the page is laid out under both bars, and the window's insets
      * say how much each takes.
@@ -27,6 +30,7 @@ final class SystemBars {
 
     private final Window mWindow;
     private final Runnable mRehide = this::rehide;
+    private final Runnable mCheckTransient = this::checkTransient;
 
     /** The launcher's root view: up to Android 10 the flags that hide the status bar are on it. */
     private View mView;
@@ -36,6 +40,12 @@ final class SystemBars {
     private boolean mStatusBarHidden;
     /** From Android 11: the launcher hid the status bar through the insets controller, and shows it again. */
     private boolean mHiddenByLauncher;
+    private boolean mTransparentStatusBar;
+    /** From Android 11: the transient bar a swipe brought was turned into the window's own bar (SystemBarRules). */
+    private boolean mShownBySwipe;
+    /** From Android 11: whether the window has the control of the status bar; null before the first report. */
+    private Boolean mStatusBarControl;
+    private boolean mControlWatched;
 
     private boolean mCutoutChanged;
     private int mOriginalCutoutMode;
@@ -58,6 +68,7 @@ final class SystemBars {
         // the notifications down at once (SystemBarRules). Clearing it is what they did with the bar shown.
         mWindow.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         applyStatusBarColour(transparentStatusBar);
+        mTransparentStatusBar = transparentStatusBar;
         applyNavigationBarColour(transparentNavigationBar);
         mStatusBarHidden = !showStatusBar;
         applyCutoutMode();
@@ -68,26 +79,93 @@ final class SystemBars {
     void attach(View rootView, DragLayer dragLayer) {
         if (mView != null && mView != rootView) {
             mView.removeCallbacks(mRehide);
+            mView.removeCallbacks(mCheckTransient);
             mView.setOnSystemUiVisibilityChangeListener(null);
         }
         mView = rootView;
         mDragLayer = dragLayer;
         if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             rootView.setOnSystemUiVisibilityChangeListener(this::onLegacyVisibilityChanged);
+        } else {
+            watchStatusBarControl();
         }
         rootView.setSystemUiVisibility(legacyFlags());
         showOrHideStatusBar();
     }
 
     /**
-     * The launcher's window got or lost the focus. Up to Android 10 a status bar the swipe showed is hidden again a
-     * while after the window has the focus back (the notifications were closed over it).
+     * The launcher's window got or lost the focus. A status bar the swipe showed (up to Android 10, or taken over from
+     * the system from Android 11) is hidden again a while after the window has the focus back (the notifications were
+     * closed over it).
      */
     void onWindowFocusChanged(boolean hasFocus) {
-        if (hasFocus && mStatusBarHidden && mView != null && !SystemBarRules.transientBars(Build.VERSION.SDK_INT)
-                && legacyBarShown()) {
+        if (hasFocus && mStatusBarHidden && mView != null && barShownBySwipe()) {
             scheduleRehide();
         }
+    }
+
+    /** Whether the status bar a swipe showed is there: up to Android 10 the real bar, from 11 the one taken over. */
+    private boolean barShownBySwipe() {
+        return SystemBarRules.transientBars(Build.VERSION.SDK_INT) ? mShownBySwipe : legacyBarShown();
+    }
+
+    /**
+     * From Android 11 the window hears when it loses the control of the status bar: a transient bar has it then, unless
+     * a dialog, the notifications or another app took it with the focus (SystemBarRules.ownBarForSwipe).
+     */
+    private void watchStatusBarControl() {
+        if (mControlWatched) {
+            return;
+        }
+        WindowInsetsController controller = mWindow.getDecorView().getWindowInsetsController();
+        if (controller == null) {
+            return;
+        }
+        mControlWatched = true;
+        controller.addOnControllableInsetsChangedListener((c, types) ->
+                onStatusBarControl((types & WindowInsets.Type.statusBars()) != 0));
+    }
+
+    /** From Android 11: the window got or lost the control of the status bar. Package-private for the tests. */
+    void onStatusBarControl(boolean controlled) {
+        boolean lost = Boolean.TRUE.equals(mStatusBarControl) && !controlled;
+        mStatusBarControl = controlled;
+        if (lost && mView != null && mStatusBarHidden && mTransparentStatusBar && !mShownBySwipe) {
+            mView.removeCallbacks(mCheckTransient);
+            mView.postDelayed(mCheckTransient, SystemBarRules.TRANSIENT_CHECK_MS);
+        }
+    }
+
+    /**
+     * From Android 11, with "Transparent status bar": a transient bar is drawn by the system with its own shade. Asking
+     * for the bar shown ends it, and the bar is the window's own, transparent, until rehide().
+     */
+    private void checkTransient() {
+        if (mView == null || !SystemBarRules.ownBarForSwipe(mStatusBarHidden, mTransparentStatusBar, mShownBySwipe,
+                Boolean.FALSE.equals(mStatusBarControl), mView.hasWindowFocus())) {
+            return;
+        }
+        WindowInsetsController controller = mWindow.getDecorView().getWindowInsetsController();
+        if (controller == null) {
+            return;
+        }
+        mShownBySwipe = true;
+        controller.show(WindowInsets.Type.statusBars());
+        Log.i(TAG, "The status bar came with a swipe: shown as the window's own, transparent, for "
+                + SystemBarRules.REHIDE_DELAY_MS + " ms");
+        scheduleRehide();
+    }
+
+    /**
+     * Whether the user wants the status bar hidden: a swipe down from the top edge is the system's then (TopEdgeSwipe).
+     */
+    boolean statusBarHidden() {
+        return mStatusBarHidden;
+    }
+
+    /** Package-private for the tests: the status bar a swipe brought is the window's own now. */
+    boolean statusBarShownBySwipe() {
+        return mShownBySwipe;
     }
 
     private void applyStatusBarColour(boolean transparent) {
@@ -170,6 +248,10 @@ final class SystemBars {
             if (controller == null) {
                 return;
             }
+            // The state the user wants, whatever a swipe brought before
+            mShownBySwipe = false;
+            mView.removeCallbacks(mRehide);
+            mView.removeCallbacks(mCheckTransient);
             if (mStatusBarHidden) {
                 controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                 controller.hide(WindowInsets.Type.statusBars());
@@ -216,7 +298,16 @@ final class SystemBars {
     }
 
     private void rehide() {
-        if (mView != null && SystemBarRules.rehide(mStatusBarHidden, legacyBarShown(), mView.hasWindowFocus())) {
+        if (mView == null || !SystemBarRules.rehide(mStatusBarHidden, barShownBySwipe(), mView.hasWindowFocus())) {
+            return;
+        }
+        if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsetsController controller = mWindow.getDecorView().getWindowInsetsController();
+            if (controller != null) {
+                mShownBySwipe = false;
+                controller.hide(WindowInsets.Type.statusBars());
+            }
+        } else {
             mView.setSystemUiVisibility(legacyFlags());
         }
     }

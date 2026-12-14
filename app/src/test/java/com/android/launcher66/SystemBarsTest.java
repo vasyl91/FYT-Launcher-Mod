@@ -4,9 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import static org.robolectric.Shadows.shadowOf;
+
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.os.Looper;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
@@ -18,7 +21,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+
+import java.time.Duration;
 
 /**
  * "System bars" on the launcher's window (SystemBars, SystemBarRules), on the Android the tests of views run on (14):
@@ -32,13 +38,16 @@ public class SystemBarsTest {
     private static final int THEME_FLAGS = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
             | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
 
+    private ActivityController<Activity> mController;
     private Activity mActivity;
     private Window mWindow;
     private View mRoot;
 
     @Before
     public void setUp() {
-        mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mController = Robolectric.buildActivity(Activity.class).setup();
+        mController.windowFocusChanged(true);
+        mActivity = mController.get();
         mWindow = mActivity.getWindow();
         // The launcher's theme (AppTheme): windowTranslucentStatus and windowTranslucentNavigation
         mWindow.addFlags(THEME_FLAGS);
@@ -105,6 +114,41 @@ public class SystemBarsTest {
 
         bars.apply(false, false, false);
         assertTrue("the theme's scrim again", (flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) != 0);
+    }
+
+    @Test
+    public void withTransparencyTheSwipedInBarIsTheWindowsOwnAndGoesAgain() {
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(false, true, false);
+        bars.attach(mRoot, null);
+        assertTrue("the launcher's window has the focus", mRoot.hasWindowFocus());
+
+        bars.onStatusBarControl(true);
+        bars.onStatusBarControl(false); // a transient bar took the control of the status bar
+        assertFalse("looked at a little later, when a focus that went has gone", bars.statusBarShownBySwipe());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
+        assertTrue("the window's own, transparent bar", bars.statusBarShownBySwipe());
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.REHIDE_DELAY_MS));
+        assertFalse("hidden again", bars.statusBarShownBySwipe());
+    }
+
+    @Test
+    public void withoutTransparencyOrTheFocusTheSystemsBarStays() {
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(false, false, false);
+        bars.attach(mRoot, null);
+        bars.onStatusBarControl(true);
+        bars.onStatusBarControl(false);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
+        assertFalse(bars.statusBarShownBySwipe());
+
+        bars.apply(false, true, false);
+        bars.onStatusBarControl(true);
+        bars.onStatusBarControl(false);
+        mController.windowFocusChanged(false); // the item menu, the notifications, another app
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SystemBarRules.TRANSIENT_CHECK_MS));
+        assertFalse(bars.statusBarShownBySwipe());
     }
 
     @Test

@@ -19,6 +19,15 @@ package com.android.launcher66;
  *       while its window has the focus: not while the notifications are open over it.</li>
  * </ul>
  *
+ * <p>"Transparent status bar" with the bar hidden (the owner, 2026-12-14, later: it worked only with the bar shown): the
+ * transient bar is the system's, drawn with its own shade whatever the window's colours. From Android 11 the launcher
+ * therefore turns it into the window's own bar as soon as it comes ({@link #ownBarForSwipe}): it asks for the bar shown,
+ * which ends the transient one, and the bar stays in the window's colours, transparent, until the launcher hides it
+ * again {@link #REHIDE_DELAY_MS} later, as up to Android 10. A swipe over it then opens the notifications. It sees the
+ * transient bar come by losing the control of the status bar while its window has the focus; it looks
+ * {@link #TRANSIENT_CHECK_MS} later, when a dialog, the notifications or another app that took the control has the
+ * focus too. Without "Transparent status bar" the system's transient bar stays as it is.
+ *
  * <p>"Transparent status bar" and "Transparent navigation bar" do not depend on whether the status bar is shown. The
  * navigation bar is made transparent the way the status bar is: without the theme's translucent flag, which made the
  * system ignore the colour, and without the contrast scrim Android 10 and later lay over a transparent bar of buttons.
@@ -30,6 +39,12 @@ final class SystemBarRules {
 
     /** How long a status bar the swipe showed stays, up to Android 10: about as long as a transient bar does. */
     static final long REHIDE_DELAY_MS = 3000L;
+
+    /**
+     * How long after its window lost the control of the status bar the launcher looks whether a transient bar took
+     * it: the focus of a dialog, the notifications or another app, which take the control too, has arrived by then.
+     */
+    static final long TRANSIENT_CHECK_MS = 150L;
 
     /** {@code WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT}. */
     static final int CUTOUT_DEFAULT = 0;
@@ -61,10 +76,22 @@ final class SystemBarRules {
     }
 
     /**
-     * Up to Android 10: whether the launcher hides the status bar again now. Only when the user wants it hidden, the
-     * swipe showed it, and the launcher's window has the focus (the notifications are not open over it).
+     * Whether the launcher hides again now a status bar the swipe showed (up to Android 10, and from Android 11 the bar
+     * it took over from the system, {@link #ownBarForSwipe}). Only when the user wants it hidden, the swipe showed it,
+     * and the launcher's window has the focus (the notifications are not open over it).
      */
     static boolean rehide(boolean statusBarHidden, boolean barShown, boolean hasFocus) {
         return statusBarHidden && barShown && hasFocus;
+    }
+
+    /**
+     * From Android 11, with "Transparent status bar": whether the launcher turns the transient bar a swipe brought into
+     * the window's own, transparent bar now. Only while the user wants the bar hidden, the launcher has not shown it
+     * already, its window still lacks the control of the status bar (a transient bar has it) and still has the focus
+     * (no dialog, notifications or other app took the control).
+     */
+    static boolean ownBarForSwipe(boolean statusBarHidden, boolean transparent, boolean shownAlready,
+                                  boolean controlLost, boolean hasFocus) {
+        return statusBarHidden && transparent && !shownAlready && controlLost && hasFocus;
     }
 }

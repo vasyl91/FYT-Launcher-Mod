@@ -40,4 +40,15 @@ class SystemBarRulesTest {
         assertFalse(SystemBarRules.rehide(true, false, true), "it is hidden already");
         assertFalse(SystemBarRules.rehide(false, true, true), "the user wants it shown");
     }
+
+    @Test
+    void aTransientBarBecomesTheWindowsOwnOnlyWithTransparencyAndTheFocus() {
+        assertTrue(SystemBarRules.ownBarForSwipe(true, true, false, true, true));
+        assertFalse(SystemBarRules.ownBarForSwipe(true, false, false, true, true), "the system's bar is as good then");
+        assertFalse(SystemBarRules.ownBarForSwipe(false, true, false, true, true), "the bar is shown anyway");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, true, true, true, true), "taken over already");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, true, false, false, true), "the control came back");
+        assertFalse(SystemBarRules.ownBarForSwipe(true, true, false, true, false),
+                "a dialog, the notifications or another app took the control with the focus");
+    }
 }
