@@ -77,6 +77,13 @@ public final class CreatorKeys {
             "openweather_api_key"
     )));
 
+    /**
+     * Beginnings of the keys "Edit shortcut" stores for each item (ShortcutEditor: a home shortcut's name and picture by
+     * its id, a drawer app's by its component). "Stock layout" shows the items' own names and pictures (the owner,
+     * 2026-12-14); the edits are kept and come back with the user layout.
+     */
+    static final String[] ITEM_STYLE_PREFIXES = {"shortcut_style_", "drawer_style_"};
+
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "home_grid", "drawer_grid", "system_bars", "infinite_scroll", "screen_lock_method",
@@ -108,6 +115,11 @@ public final class CreatorKeys {
 
     /** Whether a key belongs to the layout creator. */
     public static boolean contains(String key) {
-        return key != null && (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key) || FIRST_SCREEN.contains(key));
+        if (key == null) return false;
+        if (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key) || FIRST_SCREEN.contains(key)) return true;
+        for (String prefix : ITEM_STYLE_PREFIXES) {
+            if (key.startsWith(prefix)) return true;
+        }
+        return false;
     }
 }

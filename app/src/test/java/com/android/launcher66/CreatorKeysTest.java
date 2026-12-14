@@ -89,6 +89,9 @@ class CreatorKeysTest {
         assertTrue(CreatorKeys.contains("pip_first_package"), "the app a PiP row chose");
         assertTrue(CreatorKeys.contains("icon_shape"), "a row of the first screen the stock layout does not have");
         assertTrue(CreatorKeys.contains("openweather_api_key"), "the own OpenWeather key");
+        assertTrue(CreatorKeys.contains("shortcut_style_17_label"), "a home shortcut's name from \"Edit shortcut\"");
+        assertTrue(CreatorKeys.contains("drawer_style_com.example/.Main_mode"), "a drawer app's picture");
+        assertFalse(CreatorKeys.contains("shortcut"), "only the editor's own keys");
         assertEquals(CreatorKeys.XML_KEYS.size() + CreatorKeys.STORED_ELSEWHERE.size()
                 + CreatorKeys.FIRST_SCREEN.size(), countAll());
     }

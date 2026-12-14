@@ -62,6 +62,26 @@ public class StockLayoutLookTest {
         assertTrue(BadgeStyle.enabled(home));
     }
 
+    /** The names and pictures of "Edit shortcut" are the user layout's as well (the owner, 2026-12-14). */
+    @Test public void editedNamesOnlyWithTheUsersLayout() {
+        Context context = RuntimeEnvironment.getApplication();
+        ShortcutInfo shortcut = new ShortcutInfo();
+        shortcut.id = 42;
+        shortcut.title = "Maps";
+        AppInfo app = new AppInfo();
+        app.title = "Music";
+        app.componentName = new android.content.ComponentName("com.example.music", "com.example.music.Main");
+        for (boolean userLayout : new boolean[]{false, true}) {
+            stored(userLayout).edit().putString("shortcut_style_42_label", "Navigation")
+                    .putString("shortcut_style_42_mode", "original")
+                    .putString(ShortcutEditor.key(app.componentName) + "label", "Radio").commit();
+            HomePrefs home = HomePrefs.of(context);
+            assertEquals(userLayout ? "Navigation" : "Maps", ShortcutEditor.label(context, shortcut).toString());
+            assertEquals(userLayout ? "Radio" : "Music", ShortcutEditor.label(context, app).toString());
+            assertEquals(userLayout ? "original" : "", home.getString("shortcut_style_42_mode", ""));
+        }
+    }
+
     @Test public void everyPopupActionIsTheCreators() {
         for (PopupAction action : PopupAction.values()) {
             for (boolean drawer : new boolean[]{false, true}) {

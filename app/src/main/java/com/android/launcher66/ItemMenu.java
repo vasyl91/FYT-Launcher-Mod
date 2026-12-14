@@ -494,7 +494,8 @@ final class ItemMenu {
      */
     private List<ItemMenuRows.Action> actionsFor() {
         List<ItemMenuRows.Action> actions = ItemMenuRows.actions(mKind, mPackage, mLauncher.getPackageName(), mOffersWidgets);
-        if (mFromDrawer && !CreatorPrefs.of(HomePrefs.of(mLauncher)).creatorOn()) {
+        boolean creatorOn = CreatorPrefs.of(HomePrefs.of(mLauncher)).creatorOn();
+        if (mFromDrawer && !creatorOn) {
             actions.remove(ItemMenuRows.Action.HIDE);
         }
         if (mChooseApp != null) {
@@ -503,10 +504,14 @@ final class ItemMenu {
         if (mPackage != null && (mKind == ItemMenuRows.Kind.ICON_DRAWER || mKind == ItemMenuRows.Kind.ICON)
                 && mRemoveFromBar == null) {
             PopupAction.configure(actions, HomePrefs.of(mLauncher), mFromDrawer);
-            if (!mFromDrawer && mItem instanceof ShortcutInfo && mItem.id >= 0 && ((ShortcutInfo)mItem).intent != null
-                    && ((ShortcutInfo)mItem).intent.getComponent() != null) actions.add(ItemMenuRows.Action.EDIT);
+            // "Edit shortcut" only with the user layout: "Stock layout" shows no name or picture of its own (the
+            // owner, 2026-12-14), so an edit there would change nothing that can be seen
+            if (creatorOn && !mFromDrawer && mItem instanceof ShortcutInfo && mItem.id >= 0
+                    && ((ShortcutInfo)mItem).intent != null && ((ShortcutInfo)mItem).intent.getComponent() != null) {
+                actions.add(ItemMenuRows.Action.EDIT);
+            }
             // The drawer's apps too: their name and picture in the drawer (ShortcutEditor, the owner, 2026-12-14)
-            if (mFromDrawer && mItem instanceof AppInfo && ((AppInfo) mItem).componentName != null) {
+            if (creatorOn && mFromDrawer && mItem instanceof AppInfo && ((AppInfo) mItem).componentName != null) {
                 actions.add(ItemMenuRows.Action.EDIT);
             }
         }
