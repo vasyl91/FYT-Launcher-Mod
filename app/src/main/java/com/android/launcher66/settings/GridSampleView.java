@@ -15,6 +15,10 @@ import java.util.concurrent.ExecutorService;
 
 public final class GridSampleView extends View {
     private static final ExecutorService loader=Executors.newSingleThreadExecutor();
+    /** The most icons the preview loads; see {@link #load()}. */
+    private static final int MOST=64;
+    /** Counts the requests of {@link #refresh()}; main thread only. */
+    private int refreshes;
     private final SharedPreferences prefs;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final android.text.TextPaint caption = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -64,21 +68,38 @@ public final class GridSampleView extends View {
         }
         refresh();
     }
+    /**
+     * The icons of the preview: every app of the drawer, in the drawer's alphabetical order, so a cell repeats an
+     * icon only after all of them were shown (the owner, 2026-12-14: three icons repeated too often). The loaded
+     * app list is a copy in memory; only without it (the launcher has not loaded yet) the package manager is asked.
+     * At most {@link #MOST} icons, so a large drawer does not make the preview slow; a bigger grid repeats them.
+     */
     private void load() {
         Context c=getContext().getApplicationContext();
         List<Drawable> pictures=new ArrayList<>(); List<String> labels=new ArrayList<>();
         List<ComponentName> ids=new ArrayList<>();
+        List<AppInfo> apps=AllAppsList.snapshot();
+        apps.sort((a,b)->String.valueOf(a.title).compareToIgnoreCase(String.valueOf(b.title)));
+        for(AppInfo app:apps) {
+            if(app.iconBitmap==null || app.iconBitmap.isRecycled()) continue;
+            pictures.add(new android.graphics.drawable.BitmapDrawable(c.getResources(),app.iconBitmap));
+            labels.add(String.valueOf(app.title));ids.add(app.componentName);
+            if(pictures.size()==MOST) break;
+        }
+        PackageManager pm=c.getPackageManager();
+        if(pictures.isEmpty()) {
+            List<ResolveInfo> infos=pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0);
+            infos.sort(new ResolveInfo.DisplayNameComparator(pm));
+            for(ResolveInfo info:infos) {
+                Drawable picture=info.loadIcon(pm);
+                if(picture==null) continue;
+                pictures.add(picture);labels.add(info.loadLabel(pm).toString());ids.add(new ComponentName(info.activityInfo.packageName,info.activityInfo.name));
+                if(pictures.size()==MOST) break;
+            }
+        }
         int[] fallbackIcons={android.R.drawable.ic_menu_preferences,android.R.drawable.ic_menu_camera,
                 android.R.drawable.ic_menu_my_calendar};
         int[] labelsRes={R.string.device_settings,android.R.string.search_go,R.string.drawer_tab_main};
-        PackageManager pm=c.getPackageManager();
-        for(ResolveInfo info:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
-            if((info.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)==0) continue;
-            Drawable picture=info.loadIcon(pm);
-            if(picture==null) continue;
-            pictures.add(picture);labels.add(info.loadLabel(pm).toString());ids.add(new ComponentName(info.activityInfo.packageName,info.activityInfo.name));
-            if(pictures.size()==3) break;
-        }
         while(pictures.size()<3) {
             int n=pictures.size();pictures.add(c.getDrawable(fallbackIcons[n]));labels.add(c.getString(labelsRes[n]));ids.add(null);
         }
@@ -98,10 +119,26 @@ public final class GridSampleView extends View {
         final int shownBg=bg;
         post(()->{icons.addAll(pictures);names.addAll(labels);components.addAll(ids);wallpaper=shownWall;fallback=shownBg;refresh();});
     }
+    /**
+     * Applies the icon pack, the themed icons and the shape on the loader thread: with an icon pack every icon is a
+     * resource lookup in another package, too much for the main thread with a whole drawer. Only the newest request
+     * is shown; one that finishes after a newer one started is dropped.
+     */
     void refresh() {
-        styled.clear();
-        for(int i=0;i<icons.size();i++) styled.add(IconThemes.resolve(getContext(),components.get(i),icons.get(i)));
+        final int generation=++refreshes;
+        final Context c=getContext();
+        final List<Drawable> sources=new ArrayList<>(icons);
+        final List<ComponentName> ids=new ArrayList<>(components);
         invalidate();
+        if(sources.isEmpty()) return;
+        loader.execute(()->{
+            List<Drawable> out=new ArrayList<>(sources.size());
+            for(int i=0;i<sources.size();i++) out.add(IconThemes.resolve(c,ids.get(i),sources.get(i)));
+            post(()->{
+                if(generation!=refreshes) return;
+                styled.clear();styled.addAll(out);invalidate();
+            });
+        });
     }
     @Override protected void onConfigurationChanged(android.content.res.Configuration config) {
         super.onConfigurationChanged(config);
@@ -178,7 +215,7 @@ public final class GridSampleView extends View {
                         text(c, "10:24", x + w, y + h * .68f, Math.min(h * .48f, w * .65f), Color.WHITE);
                     }
                 } else {
-                    icon(c, (row * grid.columns + col) % 3, x + w * .5f, y + (h - grid.label) * .5f,
+                    icon(c, styled.isEmpty() ? 0 : (row * grid.columns + col) % styled.size(), x + w * .5f, y + (h - grid.label) * .5f,
                             grid.iconSize, grid.label, w);
                 }
             }
@@ -217,8 +254,10 @@ public final class GridSampleView extends View {
         }
         panel(canvas,l,t,r,b);
         int size = Math.round(Math.min(r-l,b-t)*.65f);
-        for (int i=0;i<styled.size();i++) {
-            float frac = (i+.5f)/styled.size();
+        // A bar without its own picture shows the first few apps, as many as a short bar holds
+        int count = Math.min(styled.size(), 5);
+        for (int i=0;i<count;i++) {
+            float frac = (i+.5f)/count;
             int x = Math.round(l+(r-l)*(horizontal ? frac : .5f))-size/2;
             int y = Math.round(t+(b-t)*(horizontal ? .5f : frac))-size/2;
             Drawable icon = styled.get(i);
