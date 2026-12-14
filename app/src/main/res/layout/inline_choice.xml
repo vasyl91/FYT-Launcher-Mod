@@ -1,8 +1,12 @@
+<!-- The start as the stock rows have it (their paddings and icon frame), so a choice's title starts where the
+     titles of the rows and categories around it do (the owner, 2026-12-14: "Icon theme" stood further in). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:paddingStart="32dp" android:paddingEnd="32dp"
+    android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
+    android:paddingStart="?android:attr/listPreferredItemPaddingStart" android:paddingEnd="32dp"
     android:minHeight="@dimen/settings_row_check_area" android:gravity="center_vertical"
     android:orientation="horizontal">
+    <include layout="@layout/image_frame" />
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:paddingVertical="6dp" android:orientation="vertical">
         <TextView android:id="@android:id/title" android:layout_width="match_parent" android:layout_height="wrap_content"

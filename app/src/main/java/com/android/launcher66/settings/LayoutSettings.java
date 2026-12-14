@@ -189,15 +189,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     private void appearance() {
         addPreview(false,true);
-        themes = new PreferenceCategory(requireContext()) {
-            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
-                super.onBindViewHolder(holder);
-                InlineChoice.indent(holder.itemView);
-            }
-        };
-        themes.setLayoutResource(R.layout.nested_preference_category);
-        themes.setTitle(R.string.theme_editor);
-        getPreferenceScreen().addPreference(themes);
+        // A category like the ones below it ("Icon shape", "Home screen layout"): its title and rows start where
+        // theirs do (the owner, 2026-12-14: the theme's rows stood further in)
+        themes = category(R.string.theme_editor);
         PreferenceCategory shapeSection = category(R.string.shape_editor);
         shapes = new ShapeChoices(requireContext(), prefs);
         shapeSection.addPreference(shapes);

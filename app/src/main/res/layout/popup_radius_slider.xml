@@ -1,17 +1,65 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Corner radius" of the popup menu, laid out like "Rows:" and "Columns:" of the grids (the owner, 2026-12-14):
+     the stock row's paddings and icon frame, so the title starts where theirs does, then the slider, then the hint
+     under it. The value stands at the slider's end. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:minHeight="?android:attr/listPreferredItemHeightSmall"
+    android:gravity="center_vertical"
+    android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+    android:paddingRight="?android:attr/listPreferredItemPaddingRight"
     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
-    android:paddingVertical="@dimen/popup_gap"
-    android:orientation="vertical">
-    <TextView android:id="@android:id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceListItem" />
-    <TextView android:id="@android:id/summary" android:layout_width="match_parent" android:layout_height="wrap_content" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <SeekBar android:id="@+id/seekbar" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" style="@style/LayoutEditorSeekBar"
-            android:contentDescription="@string/popup_radius" />
-        <TextView android:id="@+id/seekbar_value" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    android:clipToPadding="false"
+    android:baselineAligned="false" >
+
+    <include layout="@layout/image_frame" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
+        android:orientation="vertical" >
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?android:attr/textAppearanceListItem"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical" >
+
+            <SeekBar
+                android:id="@+id/seekbar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                style="@style/LayoutEditorSeekBar"
+                android:contentDescription="@string/popup_radius" />
+
+            <TextView
+                android:id="@+id/seekbar_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?android:attr/textColorSecondary" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAlignment="viewStart"
+            android:textColor="?android:attr/textColorSecondary"
+            style="@style/PreferenceSummaryTextStyle" />
     </LinearLayout>
 </LinearLayout>

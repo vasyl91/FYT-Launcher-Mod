@@ -33,11 +33,6 @@ final class InlineChoice extends Preference {
 
     void refresh() { notifyChanged(); }
 
-    static void indent(View row) {
-        row.setPaddingRelative(SettingsActivity.nestedPaddingStart, row.getPaddingTop(),
-                row.getPaddingEnd(), row.getPaddingBottom());
-    }
-
     @Override public void onInitializeAccessibilityNodeInfo(androidx.core.view.accessibility.AccessibilityNodeInfoCompat info) {
         super.onInitializeAccessibilityNodeInfo(info);
         if (selected != null) {
@@ -48,7 +43,6 @@ final class InlineChoice extends Preference {
 
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
-        if (getParent() instanceof androidx.preference.PreferenceCategory) indent(holder.itemView);
         CheckBox check = (CheckBox) holder.findViewById(R.id.choice_check);
         check.setVisibility(selected == null ? View.GONE : View.VISIBLE);
         if (selected != null) {
