@@ -14,82 +14,99 @@ import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 
 /**
- * Watches the touches of the edge handle's area with an input monitor on the main display (the hidden
- * InputManager.monitorGestureInput(), as SystemUI's back gesture and {@code UserTouches} do). The monitor
- * sees every touch of the screen, panes and apps on virtual displays included, and takes none; the handle's
- * window takes no touch either, so the input dispatcher gives all of them to the window below, an app in a
- * pane with them, and the launcher does not have to hand anything on. When {@link EdgeMonitorTracker} sees the
- * swipe inwards, the pointers are taken away from the window below ({@code InputMonitor.pilferPointers()}:
- * it gets a cancel instead of a lift, as under SystemUI's back gesture) and the bar opens on the main thread.
+ * Watches touches with an input monitor on the main display (the hidden InputManager.monitorGestureInput(), as
+ * SystemUI's back gesture and {@code UserTouches} do), for a gesture of the launcher's own that must not depend on which
+ * window is under the finger. The monitor sees every touch of the screen, panes, apps on virtual displays and the
+ * status bar included, and takes none; the input dispatcher gives them to the windows as if nothing watched. When the
+ * {@link Judge} recognises its gesture, the pointers are taken away from the window below
+ * ({@code InputMonitor.pilferPointers()}: it gets a cancel instead of a lift, as under SystemUI's back gesture) and
+ * what the judge asks for runs on the main thread.
  *
- * <p>Needs the system permission for input monitors, i.e. the platform signed launcher, and Android 10. The
- * monitor is created when the handle shows and disposed of when it hides or is released. The events come on a
- * thread of its own: a monitor that is slow to finish its events would hold the input dispatcher up, and the
- * main thread does stall now and then. Every event is finished, always.
+ * <p>Two users: the edge handle of the auto-hide bar, whose window then takes no touch either (the swipe inwards opens
+ * the bar, {@link EdgeMonitorTracker}), and a status bar shown for a while (StatusBarPeek: a swipe up over the bar or the
+ * surface under it hides it, {@link StatusBarMonitorTracker}).
  *
- * <p>The area is given from the main thread; the answers are made on the monitor's thread.
+ * <p>Needs the system permission for input monitors, i.e. the platform signed launcher, and Android 10. A monitor is
+ * created when its user needs it and disposed of when it does not. The events come on a thread of its own: a monitor
+ * that is slow to finish its events would hold the input dispatcher up, and the main thread does stall now and then.
+ * Every event is finished, always.
  */
 final class EdgeSwipeMonitor {
 
     private static final String TAG = "EdgeSwipeMonitor";
 
+    /** Decides, on the monitor's thread, what a touch is. */
+    interface Judge {
+        /**
+         * @return what to run on the main thread once the pointers are taken from the window below, or null to leave the
+         *         touch alone
+         */
+        Runnable onEvent(MotionEvent event);
+    }
+
     private final HandlerThread thread;
     private final Object monitor;
     private final Receiver receiver;
     private final Handler main;
-    private final Runnable onSwipe;
-    private final EdgeMonitorTracker tracker;
+    private final Judge judge;
+    /** The edge handle's own judge, for {@link #setArea}; null for another user. */
+    private HandleJudge handle;
 
-    private volatile int left;
-    private volatile int top;
-    private volatile int right;
-    private volatile int bottom;
-    private volatile boolean rightEdge;
     private volatile boolean disposed;
 
-    private EdgeSwipeMonitor(HandlerThread thread, Object monitor, InputChannel channel, Handler main,
-                             Runnable onSwipe, EdgeMonitorTracker tracker) {
+    private EdgeSwipeMonitor(HandlerThread thread, Object monitor, InputChannel channel, Handler main, Judge judge) {
         this.thread = thread;
         this.monitor = monitor;
         this.main = main;
-        this.onSwipe = onSwipe;
-        this.tracker = tracker;
+        this.judge = judge;
         this.receiver = new Receiver(channel, thread.getLooper());
     }
 
     /**
-     * Starts a monitor.
+     * Starts the edge handle's monitor.
      *
      * @param onSwipe run on the main thread when the swipe inwards is recognised
      * @return null if the monitor is not available (no permission, a framework without it)
      */
     static EdgeSwipeMonitor start(Context context, Runnable onSwipe) {
-        HandlerThread thread = new HandlerThread("launcher66-edge-handle");
+        ViewConfiguration configuration = ViewConfiguration.get(context);
+        HandleJudge judge = new HandleJudge(new EdgeMonitorTracker(configuration.getScaledTouchSlop(),
+                ViewConfiguration.getTapTimeout()), onSwipe);
+        EdgeSwipeMonitor started = start("launcher66-edge-handle", judge);
+        if (started != null) {
+            started.handle = judge;
+        }
+        return started;
+    }
+
+    /**
+     * Starts a monitor with a judge of its own.
+     *
+     * @param name the monitor's name, for the system's dumps
+     * @return null if the monitor is not available (no permission, a framework without it)
+     */
+    static EdgeSwipeMonitor start(String name, Judge judge) {
+        HandlerThread thread = new HandlerThread(name);
         try {
             Object im = InputManager.class.getMethod("getInstance").invoke(null);
             Object monitor = im.getClass()
                     .getMethod("monitorGestureInput", String.class, int.class)
-                    .invoke(im, "launcher66-edge-handle", Display.DEFAULT_DISPLAY);
+                    .invoke(im, name, Display.DEFAULT_DISPLAY);
             InputChannel channel = (InputChannel) monitor.getClass().getMethod("getInputChannel").invoke(monitor);
             thread.start();
-            ViewConfiguration configuration = ViewConfiguration.get(context);
-            EdgeMonitorTracker tracker = new EdgeMonitorTracker(configuration.getScaledTouchSlop(),
-                    ViewConfiguration.getTapTimeout());
-            return new EdgeSwipeMonitor(thread, monitor, channel, new Handler(Looper.getMainLooper()), onSwipe, tracker);
+            return new EdgeSwipeMonitor(thread, monitor, channel, new Handler(Looper.getMainLooper()), judge);
         } catch (Throwable t) {
             thread.quit();
-            Log.w(TAG, "The input monitor of the edge handle is not available: " + t);
+            Log.w(TAG, "The input monitor " + name + " is not available: " + t);
             return null;
         }
     }
 
-    /** The area of the handle's window on the display; main thread. */
+    /** The edge handle: the area of its window on the display; main thread. */
     void setArea(int left, int top, int right, int bottom, boolean rightEdge) {
-        this.left = left;
-        this.top = top;
-        this.right = right;
-        this.bottom = bottom;
-        this.rightEdge = rightEdge;
+        if (handle != null) {
+            handle.setArea(left, top, right, bottom, rightEdge);
+        }
     }
 
     /** Stops the monitor and its thread. */
@@ -128,15 +145,45 @@ final class EdgeSwipeMonitor {
         public void onInputEvent(InputEvent event) {
             try {
                 if (!disposed && event instanceof MotionEvent) {
-                    handle((MotionEvent) event);
+                    Runnable then = judge.onEvent((MotionEvent) event);
+                    if (then != null) {
+                        pilfer();
+                        main.post(then);
+                    }
                 }
             } finally {
                 // Always, or the dispatcher waits on this monitor.
                 finishInputEvent(event, false);
             }
         }
+    }
 
-        private void handle(MotionEvent e) {
+    /** The edge handle's gesture: the swipe inwards from its area opens the bar ({@link EdgeMonitorTracker}). */
+    private static final class HandleJudge implements Judge {
+        private final EdgeMonitorTracker tracker;
+        private final Runnable onSwipe;
+
+        private volatile int left;
+        private volatile int top;
+        private volatile int right;
+        private volatile int bottom;
+        private volatile boolean rightEdge;
+
+        HandleJudge(EdgeMonitorTracker tracker, Runnable onSwipe) {
+            this.tracker = tracker;
+            this.onSwipe = onSwipe;
+        }
+
+        void setArea(int left, int top, int right, int bottom, boolean rightEdge) {
+            this.left = left;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+            this.rightEdge = rightEdge;
+        }
+
+        @Override
+        public Runnable onEvent(MotionEvent e) {
             int action = e.getActionMasked();
             float x = e.getRawX();
             float y = e.getRawY();
@@ -145,10 +192,10 @@ final class EdgeSwipeMonitor {
             EdgeMonitorTracker.Result result = tracker.onEvent(action, x, y, e.getEventTime(),
                     e.getPointerCount(), inArea, rightEdge);
             if (result == EdgeMonitorTracker.Result.PILFER_AND_OPEN) {
-                pilfer();
                 Log.d(TAG, "Edge handle: swipe -> open (pilfered)");
-                main.post(onSwipe);
+                return onSwipe;
             }
+            return null;
         }
     }
 }

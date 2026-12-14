@@ -69,4 +69,50 @@ class TopEdgeSwipeTest {
         assertEquals(147, TopEdgeSwipe.zone(84, 84, 2.625f), "a camera at the top: 24 dp below it");
         assertEquals(48, TopEdgeSwipe.zone(40, 0, 2f), "a low status bar: 24 dp");
     }
+
+    @Test
+    void aSwipeUnderTheShownBarHidesItOrOpensTheNotifications() {
+        int surface = TopEdgeSwipe.surface(60);
+        assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, 120, 0, 0, surface), "the icon gets the down");
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 301, 110, 20, 0, 0), "within the slop");
+        assertEquals(CANCEL, mGate.onTouch(ACTION_MOVE, 302, 80, 40, 0, 0), "up: the icon is cancelled");
+        assertEquals(TopEdgeSwipe.Action.HIDE_BAR, mGate.firedAction());
+        assertEquals(SWALLOW, mGate.onTouch(ACTION_UP, 302, 40, 60, 0, 0));
+
+        assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, 120, 1000, 0, surface));
+        assertEquals(TopEdgeSwipe.Action.NONE, mGate.firedAction(), "a new gesture asks for nothing yet");
+        assertEquals(CANCEL, mGate.onTouch(ACTION_MOVE, 302, 160, 1040, 0, 0), "down: the second swipe down");
+        assertEquals(TopEdgeSwipe.Action.OPEN_SHADE, mGate.firedAction());
+    }
+
+    @Test
+    void theSurfaceLetsTapsLongPressesAndSidewaysSwipesThrough() {
+        int surface = TopEdgeSwipe.surface(60);
+        mGate.onTouch(ACTION_DOWN, 300, 120, 0, 0, surface);
+        assertEquals(PASS, mGate.onTouch(ACTION_UP, 303, 122, 80, 0, 0), "a tap");
+
+        mGate.onTouch(ACTION_DOWN, 300, 120, 0, 0, surface);
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 300, 122, 450, 0, 0), "the long press fired");
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 300, 30, 500, 0, 0), "its drag goes on, up too");
+
+        mGate.onTouch(ACTION_DOWN, 300, 120, 0, 0, surface);
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 360, 130, 40, 0, 0), "the pages move");
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 380, 40, 80, 0, 0), "and keep moving");
+        assertEquals(TopEdgeSwipe.Action.NONE, mGate.firedAction());
+
+        assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, surface, 0, 0, surface), "below the surface");
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 300, 40, 40, 0, 0));
+    }
+
+    @Test
+    void theSystemsSwipeFromTheEdgeAsksForNothing() {
+        mGate.onTouch(ACTION_DOWN, 300, 20, 0, ZONE, TopEdgeSwipe.surface(60));
+        assertEquals(CANCEL, mGate.onTouch(ACTION_MOVE, 303, 60, 60, 0, 0));
+        assertEquals(TopEdgeSwipe.Action.NONE, mGate.firedAction(), "the system brings the bar");
+    }
+
+    @Test
+    void theSurfaceIsTheBarAndTwoBarsUnderIt() {
+        assertEquals(180, TopEdgeSwipe.surface(60));
+    }
 }

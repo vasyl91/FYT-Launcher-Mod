@@ -75,6 +75,11 @@ final class HomeGestures {
         if (launcher == null || !(wantsUp() || wantsDown())) {
             return false;
         }
+        // A touch that begins on the surface under the shown status bar is the surface's (TopEdgeSwipe, StatusBarPeek)
+        int surface = launcher.statusBarSurfaceBottom();
+        if (surface > 0 && down.getRawY() < surface) {
+            return false;
+        }
         View item = mWorkspace.itemAt(down.getX(), down.getY());
         boolean onAppWidget = item instanceof LauncherAppWidgetHostView;
         boolean onUserElement = item != null && mWorkspace.isUserElement(item);

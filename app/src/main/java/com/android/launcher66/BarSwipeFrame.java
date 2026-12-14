@@ -72,11 +72,16 @@ final class BarSwipeFrame extends FrameLayout {
         lastX = ev.getX();
         lastY = ev.getY();
 
+        final boolean down = action == MotionEvent.ACTION_DOWN;
         final TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
-                action == MotionEvent.ACTION_DOWN ? Launcher.topEdgeSwipeZoneNow() : 0);
+                down ? Launcher.topEdgeSwipeZoneNow() : 0, down ? Launcher.topSurfaceBottomNow() : 0);
         if (edge != TopEdgeSwipe.Verdict.PASS) {
             if (edge == TopEdgeSwipe.Verdict.CANCEL) {
-                Log.i(TAG, "A swipe down from the top edge brings the status bar: the bar's views do not get it");
+                final TopEdgeSwipe.Action fired = topEdge.firedAction();
+                Log.i(TAG, fired == TopEdgeSwipe.Action.NONE
+                        ? "A swipe down from the top edge brings the status bar: the bar's views do not get it"
+                        : "A swipe under the shown status bar (" + fired + "): the bar's views do not get it");
+                Launcher.surfaceSwipeNow(fired);
                 final MotionEvent cancel = MotionEvent.obtain(ev);
                 cancel.setAction(MotionEvent.ACTION_CANCEL);
                 super.dispatchTouchEvent(cancel);

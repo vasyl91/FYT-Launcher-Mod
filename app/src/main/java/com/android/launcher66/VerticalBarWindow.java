@@ -350,9 +350,12 @@ final class VerticalBarWindow {
             }
             if (!passing) {
                 // The launcher's window watches the touches handed on to it itself
+                boolean down = action == MotionEvent.ACTION_DOWN;
                 TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, event.getRawX(), event.getRawY(),
-                        event.getEventTime(), action == MotionEvent.ACTION_DOWN ? launcher.topEdgeSwipeZone() : 0);
+                        event.getEventTime(), down ? launcher.topEdgeSwipeZone() : 0,
+                        down ? launcher.topSurfaceBottom() : 0);
                 if (edge == TopEdgeSwipe.Verdict.CANCEL) {
+                    launcher.onSurfaceSwipe(topEdge.firedAction());
                     MotionEvent cancel = MotionEvent.obtain(event);
                     cancel.setAction(MotionEvent.ACTION_CANCEL);
                     super.dispatchTouchEvent(cancel);

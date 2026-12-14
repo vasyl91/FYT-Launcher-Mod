@@ -4435,15 +4435,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // the touch through PinnedPipFocus's window instead.
             PinnedPipFocus.onLauncherTouchDown(this);
         }
-        // A swipe down from the top edge that brings the hidden status bar is the system's, not a tap (TopEdgeSwipe)
+        // A swipe down from the top edge that brings the hidden status bar is the system's, not a tap, and a swipe up or
+        // down under the bar shown for a while is the surface's there (TopEdgeSwipe)
+        boolean down = action == MotionEvent.ACTION_DOWN;
         TopEdgeSwipe.Verdict edge = topEdgeSwipe().onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
-                action == MotionEvent.ACTION_DOWN ? topEdgeSwipeZone() : 0);
+                down ? topEdgeSwipeZone() : 0, down ? topSurfaceBottom() : 0);
         if (edge == TopEdgeSwipe.Verdict.CANCEL) {
-            Log.i(TAG, "A swipe down from the top edge brings the status bar: the home screen's views do not get it");
+            TopEdgeSwipe.Action fired = topEdgeSwipe().firedAction();
+            Log.i(TAG, fired == TopEdgeSwipe.Action.NONE
+                    ? "A swipe down from the top edge brings the status bar: the home screen's views do not get it"
+                    : "A swipe under the shown status bar (" + fired + "): the home screen's views do not get it");
             MotionEvent cancel = MotionEvent.obtain(ev);
             cancel.setAction(MotionEvent.ACTION_CANCEL);
             super.dispatchTouchEvent(cancel);
             cancel.recycle();
+            onSurfaceSwipe(fired);
             return true;
         }
         if (edge == TopEdgeSwipe.Verdict.SWALLOW) {
@@ -4468,7 +4474,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * (TopEdgeSwipe). For the launcher's window and the bars' windows, at the down of a touch.
      */
     int topEdgeSwipeZone() {
-        if (mSystemBars == null || !mSystemBars.statusBarHidden()) {
+        // While the bar is shown for a while the top edge is the bar's, and under it lies its surface
+        if (mSystemBars == null || !mSystemBars.statusBarHidden() || mSystemBars.peek().peeking()) {
             return 0;
         }
         int cutoutTop = 0;
@@ -4487,6 +4494,43 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     static int topEdgeSwipeZoneNow() {
         Launcher launcher = getLauncher();
         return launcher == null ? 0 : launcher.topEdgeSwipeZone();
+    }
+
+    /**
+     * The bottom of the surface under the status bar shown for a while that the launcher's windows watch, px; 0 while the
+     * bar is not shown or an input monitor watches the surface (StatusBarPeek.watchedSurfaceBottom).
+     */
+    int topSurfaceBottom() {
+        return mSystemBars == null ? 0 : mSystemBars.peek().watchedSurfaceBottom();
+    }
+
+    /** {@link #topSurfaceBottom()} of the launcher there is now, 0 without one: for the bars' windows. */
+    static int topSurfaceBottomNow() {
+        Launcher launcher = getLauncher();
+        return launcher == null ? 0 : launcher.topSurfaceBottom();
+    }
+
+    /**
+     * The bottom of the surface under the status bar shown for a while, watched by a monitor or not, px; 0 while the bar
+     * is not shown. A touch that goes down above it is the surface's, not a gesture of the home screen (HomeGestures).
+     */
+    int statusBarSurfaceBottom() {
+        return mSystemBars == null ? 0 : mSystemBars.peek().surfaceBottom();
+    }
+
+    /** A swipe over the surface under the shown status bar: the bar hidden, or the notifications (StatusBarPeek). */
+    void onSurfaceSwipe(TopEdgeSwipe.Action action) {
+        if (action != TopEdgeSwipe.Action.NONE && mSystemBars != null) {
+            mSystemBars.peek().onSurfaceSwipe(action);
+        }
+    }
+
+    /** {@link #onSurfaceSwipe} for the launcher there is now: for the bars' windows. */
+    static void surfaceSwipeNow(TopEdgeSwipe.Action action) {
+        Launcher launcher = getLauncher();
+        if (launcher != null) {
+            launcher.onSurfaceSwipe(action);
+        }
     }
 
     @Override

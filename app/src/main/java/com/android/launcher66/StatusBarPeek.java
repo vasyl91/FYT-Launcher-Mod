@@ -1,8 +1,10 @@
 package com.android.launcher66;
 
+import android.content.res.Resources;
 import android.os.Build;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -27,6 +29,12 @@ import com.android.launcher66.settings.Keys;
  *       and at once with {@link #hidePeek}. It is never hidden while another window has the focus.</li>
  *   <li>The page does not move while the bar is shown: the window keeps no room for a bar the user hides (DragLayer on
  *       the home screen, the settings' own content).</li>
+ *   <li>Under the shown bar lies a surface two bars high ({@link TopEdgeSwipe#surface}): a swipe up there hides the
+ *       bar, a swipe down opens the notifications, and every other touch goes on to what is under it. The windows of
+ *       the launcher watch it themselves ({@link #watchedSurfaceBottom}, TopEdgeSwipe). Where the launcher may monitor
+ *       input (system privileges, Android 10 and later: the FYT units), an input monitor watches it instead, the bar
+ *       itself with it, so that a swipe up over the bar hides it too ({@link StatusBarMonitorTracker}); it runs only
+ *       while the bar is shown and the window has the focus, so that it never takes a swipe from another app.</li>
  * </ul>
  * Main thread only: it changes the window and its views.
  */
@@ -63,6 +71,13 @@ public final class StatusBarPeek {
 
     private Listener mListener;
     private boolean mReportedPeeking;
+
+    /** The input monitor of the bar and the surface under it, while one runs. */
+    private EdgeSwipeMonitor mMonitor;
+    /** Whether the window has the focus, as last told; the monitor runs only then. */
+    private boolean mHasFocus = true;
+    /** The monitor could not be made (no permission, a framework without it): the windows watch the surface. */
+    private boolean mMonitorUnavailable;
 
     public StatusBarPeek(Window window, String name) {
         mWindow = window;
@@ -152,8 +167,43 @@ public final class StatusBarPeek {
      * back (the notifications were closed over it).
      */
     public void onWindowFocusChanged(boolean hasFocus) {
+        mHasFocus = hasFocus;
         if (hasFocus && peeking()) {
             scheduleRehide();
+        }
+        updateMonitor();
+    }
+
+    /** The status bar's height, px: the system's own, at the screen's real density. */
+    public static int statusBarHeight() {
+        Resources system = Resources.getSystem();
+        int id = system.getIdentifier("status_bar_height", "dimen", "android");
+        return id > 0 ? system.getDimensionPixelSize(id) : 0;
+    }
+
+    /**
+     * The bottom of the surface under the bar while it is shown for a while, px from the top of the screen; 0 while it is
+     * not shown. A touch that goes down above it belongs to the surface (HomeGestures does not take it).
+     */
+    public int surfaceBottom() {
+        return peeking() ? TopEdgeSwipe.surface(statusBarHeight()) : 0;
+    }
+
+    /**
+     * {@link #surfaceBottom} for the windows that watch the surface themselves (TopEdgeSwipe); 0 while an input monitor
+     * watches it, so that no swipe acts twice.
+     */
+    public int watchedSurfaceBottom() {
+        return mMonitor != null ? 0 : surfaceBottom();
+    }
+
+    /** What a swipe over the surface under the shown bar asks for (TopEdgeSwipe.firedAction). */
+    void onSurfaceSwipe(TopEdgeSwipe.Action action) {
+        if (action == TopEdgeSwipe.Action.HIDE_BAR) {
+            hidePeek("swipe up under the bar");
+        } else if (action == TopEdgeSwipe.Action.OPEN_SHADE && peeking()) {
+            Log.i(TAG, mName + ": a swipe down under the shown status bar: the notifications");
+            StatusBarPanel.expand(mWindow.getContext());
         }
     }
 
@@ -292,6 +342,7 @@ public final class StatusBarPeek {
     /** Tells the listener when the bar starts or stops being shown for a while. */
     private void report() {
         boolean peeking = peeking();
+        updateMonitor();
         if (peeking == mReportedPeeking) {
             return;
         }
@@ -299,6 +350,37 @@ public final class StatusBarPeek {
         Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while" : "the status bar is hidden"));
         if (mListener != null) {
             mListener.onPeekChanged(peeking);
+        }
+    }
+
+    /** Runs the input monitor while the bar is shown for a while and the window has the focus, where one may run. */
+    private void updateMonitor() {
+        boolean wanted = peeking() && mHasFocus && !mMonitorUnavailable
+                && EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges());
+        if (wanted && mMonitor == null) {
+            ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
+            StatusBarMonitorTracker tracker = new StatusBarMonitorTracker(configuration.getScaledTouchSlop(),
+                    ViewConfiguration.getLongPressTimeout());
+            int bar = statusBarHeight();
+            int surface = TopEdgeSwipe.surface(bar);
+            mMonitor = EdgeSwipeMonitor.start("launcher66-status-bar-" + mName, event -> {
+                StatusBarMonitorTracker.Result result = tracker.onEvent(event.getActionMasked(), event.getRawX(),
+                        event.getRawY(), event.getEventTime(), event.getPointerCount(), bar, surface);
+                if (result == StatusBarMonitorTracker.Result.PILFER_AND_HIDE) {
+                    return () -> hidePeek("swipe up over the bar (monitor)");
+                }
+                if (result == StatusBarMonitorTracker.Result.PILFER_AND_SHADE) {
+                    return () -> onSurfaceSwipe(TopEdgeSwipe.Action.OPEN_SHADE);
+                }
+                return null;
+            });
+            // Not tried again for this window: it would fail the same way at every change of the bar
+            mMonitorUnavailable = mMonitor == null;
+            Log.d(TAG, mName + ": " + (mMonitor != null ? "an input monitor watches the shown status bar"
+                    : "no input monitor: the windows watch the surface under the bar"));
+        } else if (!wanted && mMonitor != null) {
+            mMonitor.dispose();
+            mMonitor = null;
         }
     }
 }
