@@ -51,8 +51,18 @@ public class DrawerBadgeLayerTest {
         }
     }
 
+    /** The badges are shown with the user's layout only (BadgeStyle.enabled(), the owner, 2026-12-14). */
+    @org.junit.Before
+    public void usersLayout() {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(
+                org.robolectric.RuntimeEnvironment.getApplication()).edit()
+                .putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).commit();
+        BadgeModel.get().forgetStyleForTest();
+    }
+
     @After
     public void noBadges() {
+        BadgeModel.get().forgetStyleForTest();
         BadgeModel.get().setCountsForTest(Collections.emptyMap());
     }
 

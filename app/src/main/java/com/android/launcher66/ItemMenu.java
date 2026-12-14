@@ -568,7 +568,7 @@ final class ItemMenu {
     private int notificationCount(AppNotifications notes) {
         SharedPreferences prefs = HomePrefs.of(mLauncher);
         int count = notes.count(mPackages);
-        return ItemMenuRows.showsNotifications(mKind, prefs.getBoolean(Keys.BADGES_ENABLED, true),
+        return ItemMenuRows.showsNotifications(mKind, BadgeStyle.enabled(prefs),
                 prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true), count) ? count : 0;
     }
 

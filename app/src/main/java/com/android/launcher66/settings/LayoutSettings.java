@@ -85,6 +85,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             entry.setOnPreferenceClickListener(p -> { open(parent,id); return true; });
         }
         NotDefaultBanner.bind(parent);
+        StockLayoutRows.bind(parent);
     }
 
     static void open(PreferenceFragmentCompat parent, String page) {

@@ -87,8 +87,10 @@ class CreatorKeysTest {
         assertTrue(CreatorKeys.contains("drawer_open_on_main"), "the tab creator's \"Always open the main tab\"");
         assertTrue(CreatorKeys.contains("pip_first"), "a PiP row (app:key)");
         assertTrue(CreatorKeys.contains("pip_first_package"), "the app a PiP row chose");
-        assertEquals(CreatorKeys.XML_KEYS.size() + CreatorKeys.STORED_ELSEWHERE.size(),
-                countAll());
+        assertTrue(CreatorKeys.contains("icon_shape"), "a row of the first screen the stock layout does not have");
+        assertTrue(CreatorKeys.contains("openweather_api_key"), "the own OpenWeather key");
+        assertEquals(CreatorKeys.XML_KEYS.size() + CreatorKeys.STORED_ELSEWHERE.size()
+                + CreatorKeys.FIRST_SCREEN.size(), countAll());
     }
 
     /**
@@ -108,6 +110,7 @@ class CreatorKeysTest {
     private static int countAll() {
         Set<String> all = new HashSet<>(CreatorKeys.XML_KEYS);
         all.addAll(CreatorKeys.STORED_ELSEWHERE);
+        all.addAll(CreatorKeys.FIRST_SCREEN);
         return all.size();
     }
 }

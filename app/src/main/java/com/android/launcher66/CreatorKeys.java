@@ -14,6 +14,9 @@ import java.util.Set;
  * turned on again, but while the stock layout is on the launcher reads the default of each ({@link CreatorPrefs}).
  * Every new row of the creator's screen must be here: {@code CreatorKeysTest} compares this set with the XML
  * and fails when a row is missing, so that no setting can slip past "Stock layout". Pure Java, so that it has a test.
+ *
+ * <p>Some rows of the first screen ("Launcher settings") count as the creator's too ({@link #FIRST_SCREEN}, the owner,
+ * 2026-12-14): "Stock layout" gets the basic look only, so those rows are hidden with it and their values are not read.
  */
 public final class CreatorKeys {
 
@@ -58,6 +61,22 @@ public final class CreatorKeys {
             "pinned_pip_screen"
     )));
 
+    /**
+     * Keys of the first screen that "Stock layout" turns off as well, with their rows hidden there (the owner,
+     * 2026-12-14): "Icon appearance" (the icon theme, the shape and its switches for the bars; its text sizes and
+     * colours are in {@link #STORED_ELSEWHERE}), "Popup menu" (its colour, corner radius and actions) and "Own
+     * OpenWeather API key" (without it the built-in key is used). "Notification badges" is off with the stock layout
+     * as well, but its switch is on by default, so the default cannot turn it off: BadgeStyle.enabled() does.
+     */
+    static final Set<String> FIRST_SCREEN = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "icon_pack", "themed_icons", "icon_shape", "icon_shape_horizontal_bar", "icon_shape_vertical_bar",
+            "popup_color", "popup_radius",
+            "popup_home_uninstall", "popup_home_store", "popup_home_close", "popup_home_relaunch", "popup_home_save",
+            "popup_drawer_uninstall", "popup_drawer_store", "popup_drawer_close", "popup_drawer_relaunch",
+            "popup_drawer_save",
+            "openweather_api_key"
+    )));
+
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "home_grid", "drawer_grid", "system_bars", "infinite_scroll", "screen_lock_method",
@@ -89,6 +108,6 @@ public final class CreatorKeys {
 
     /** Whether a key belongs to the layout creator. */
     public static boolean contains(String key) {
-        return key != null && (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key));
+        return key != null && (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key) || FIRST_SCREEN.contains(key));
     }
 }

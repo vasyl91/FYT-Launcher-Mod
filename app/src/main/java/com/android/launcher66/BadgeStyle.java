@@ -62,6 +62,20 @@ final class BadgeStyle {
         return horizontal ? horizontalBar : verticalBar;
     }
 
+    /**
+     * Whether the badges are shown at all: their switch, and only with the layout creator on (the owner, 2026-12-14:
+     * "Stock layout" gets the basic look only, and the row "Notification badges" is hidden with it). The switch is on
+     * by default, so the stock layout's defaults (CreatorKeys) cannot turn the badges off: this rule does.
+     */
+    static boolean enabled(boolean switchOn, boolean userLayout) {
+        return switchOn && userLayout;
+    }
+
+    /** {@link #enabled(boolean, boolean)} from the preferences. */
+    static boolean enabled(SharedPreferences prefs) {
+        return enabled(prefs.getBoolean(Keys.BADGES_ENABLED, true), prefs.getBoolean(Keys.USER_LAYOUT, false));
+    }
+
     /** The rule of the bars' switches: a switch counts only with the layout creator on. */
     static boolean barShows(boolean switchOn, boolean userLayout) {
         return switchOn && userLayout;
@@ -72,7 +86,7 @@ final class BadgeStyle {
         boolean userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
         int color = prefs.contains(Keys.BADGES_COLOR) ? (0xff000000 | prefs.getInt(Keys.BADGES_COLOR, 0))
                 : ThemeAccent.color(context);
-        return new BadgeStyle(prefs.getBoolean(Keys.BADGES_ENABLED, true),
+        return new BadgeStyle(enabled(prefs),
                 BadgeGeometry.Position.parse(prefs.getString(Keys.BADGES_POSITION, "top_right")),
                 prefs.getInt(Keys.BADGES_SIZE_PERCENT, BadgeGeometry.DEFAULT_PERCENT),
                 prefs.getInt(Keys.BADGES_CORNER, DEFAULT_CORNER), color, prefs.getBoolean(Keys.BADGES_OUTLINE, false),

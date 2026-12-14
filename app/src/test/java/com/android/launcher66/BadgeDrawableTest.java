@@ -129,7 +129,8 @@ public class BadgeDrawableTest {
     public void theStyleIsReadFromTheSettings() {
         Context context = RuntimeEnvironment.getApplication();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        prefs.edit().clear().commit();
+        // The badges are shown with the user's layout only (BadgeStyle.enabled(), the owner, 2026-12-14)
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         BadgeStyle defaults = BadgeStyle.load(context);
         assertTrue(defaults.enabled);
         assertEquals(BadgeGeometry.Position.TOP_RIGHT, defaults.position);

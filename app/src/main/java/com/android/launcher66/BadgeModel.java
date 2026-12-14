@@ -69,6 +69,11 @@ final class BadgeModel {
         mCounts = counts;
     }
 
+    /** Tests: the look is read again from the settings at its next use (a test's settings differ from the last's). */
+    void forgetStyleForTest() {
+        mStyle = null;
+    }
+
     /** The notifications of every app now, for the item menu and the dialog; empty unless both switches are on. */
     AppNotifications notifications() {
         return mNotifications;
@@ -172,7 +177,7 @@ final class BadgeModel {
         Map<String, Integer> next;
         AppNotifications notifications = AppNotifications.EMPTY;
         SharedPreferences prefs = HomePrefs.of(app);
-        if (!prefs.getBoolean(Keys.BADGES_ENABLED, true)) {
+        if (!BadgeStyle.enabled(prefs)) {
             next = Collections.emptyMap();
         } else {
             boolean keepNotifications = prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true);
