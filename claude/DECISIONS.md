@@ -1896,3 +1896,12 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   defaults leave the window as it was.
 - **Where:** `SystemBars`, `SystemBarRules`, `DragLayer.setStatusBarHidden`, `Launcher.applySystemBarSettings`,
   `LayoutSettings` ("system_bars"), `071ae68`.
+- **Changed later the same night** (the owner: "Transparent status bar works only if the status bar is not hidden. It
+  should work always when the option is checked"; "the swipe down that brings the status bar also works as a tap and
+  opens the apps on its way"): with "Transparent status bar" on, the transient bar a swipe brings from Android 11 is
+  turned into the window's own bar, transparent, hidden again 3 s later like the bar up to Android 10 (the window asks
+  for the bar shown when a transient bar has taken the control of the status bar while the window keeps the focus).
+  A swipe down from the top edge while the bar is hidden is no touch of the launcher's views: they get ACTION_CANCEL
+  once it moves down past the slop before the long press timeout (`TopEdgeSwipe`). **Where:** `SystemBars`
+  (`onStatusBarControl`, `checkTransient`), `SystemBarRules.ownBarForSwipe`, `TopEdgeSwipe`,
+  `Launcher.dispatchTouchEvent`, `BarSwipeFrame`, `VerticalBarWindow`, `1c36394`, `85804c4`.

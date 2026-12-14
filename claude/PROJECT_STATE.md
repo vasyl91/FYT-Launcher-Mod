@@ -1,6 +1,10 @@
 # Project state
 
-**Snapshot: 2026-12-14, evening, `testBranch` after the owner's further requests of the same day, 5 code commits
+**Snapshot: 2026-12-14, night, `testBranch` after the owner's last requests of the day, 4 code commits `02383fa` …
+`951817b` (CI run 688): "Transparent status bar" also for the bar a swipe brings with the bar hidden, and that swipe no
+longer opens the app it starts on (D-140 changed); the vertical bar's corner smooth from the last page to the first with
+"Infinite scroll"; each app once in "Gallery app". None of it was tried on a device (KI-70). Before it, the same
+evening, `testBranch` after the owner's further requests of the same day, 5 code commits
 `d3f1304` … `071ae68` (CI run 687), built in the same session without a brief: the shortcut editor's names and pictures
 off with "Stock layout", and no "Edit shortcut" in the item menu then (D-137 widened); the icon shape also on the
 editor's pictures; "Reshape legacy icons", on by default, with a free-standing logo on a colour that matches it
@@ -263,6 +267,9 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
   they are
 - [ ] "Show notification bar" off: the home screen full screen, the first swipe down the bar, the second the
   notifications; "Transparent status bar" with the bar hidden; "Transparent navigation bar" on a bar of buttons
+- [ ] the swipe that brings the hidden bar opens no app; a tap, a sideways swipe and a long press at the top still work
+- [ ] the vertical bar's corner smooth from the last page to the first ("Infinite scroll")
+- [ ] "Gallery app": each app once
 
 **The owner's requests of 2026-12-14, `c8ec0bf` … `c351c6f`, waiting for the owner's test (KI-69 has the details):**
 - [ ] "Restart launcher": a dialog first; after OK the process ends, the launcher comes back with its PiP panes

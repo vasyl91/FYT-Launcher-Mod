@@ -287,14 +287,19 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `AdaptiveIconDrawable`) takes the shape: `IconCache` keeps which components have an adaptive icon (`isLegacy`), the
   disk cache stores it (`AppIconDiskCache`, format 3), `IconThemes.resolve`/`shaped` and `BarIconImage.shapeOf` ask
   them, and a picture the editor saves says it in its name (`icon-adaptive-<id>.png`). The editor's pictures take the
-  shape too (`ShortcutEditor.drawable`).
+  shape too (`ShortcutEditor.drawable`). "Gallery app" lists each app that gives a picture once (`L/PictureSources`,
+  plain Java: the first of each package and of each name).
 - **System bars (2026-12-14, D-140):** `L/SystemBars` applies "System bars" to the launcher's window
   (`Launcher.applySystemBarSettings` at the start and when the settings are left, `attach` in `setupViews`,
   `onWindowFocusChanged`); `L/SystemBarRules` (plain Java) has the rules. A hidden status bar: from Android 11 the
   window's insets controller with transient bars, up to Android 10 `SYSTEM_UI_FLAG_FULLSCREEN` on the root view, hidden
   again 3 s after a swipe showed it; no FLAG_FULLSCREEN. `DragLayer.setStatusBarHidden` makes `fitSystemWindows` keep no
   room at the top, and the default cutout mode becomes SHORT_EDGES. A transparent bar loses the theme's translucent flag
-  (and the navigation bar the contrast scrim).
+  (and the navigation bar the contrast scrim). With "Transparent status bar" the transient bar of Android 11+ is turned
+  into the window's own (`OnControllableInsetsChangedListener`: the window lost the status bar's control but keeps the
+  focus, then `show(statusBars())`, hidden 3 s later). `L/TopEdgeSwipe` (plain Java) cancels for the window's views a
+  swipe down from the top edge while the bar is hidden: one in `Launcher.dispatchTouchEvent`, `BarSwipeFrame` and the
+  vertical bar's `CornerPassLayout`; the edge is `Launcher.topEdgeSwipeZone()`.
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
@@ -434,7 +439,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     D-132). With the vertical bar on
     every page and the horizontal one on the first page only, `L/VerticalBarCorner` keeps the vertical window
     at the whole height and the bar inside it leaves the corner to the first page's horizontal bar while that
-    lies across its strip (an animated inset, touches there handed to the launcher's window).
+    lies across its strip (an animated inset, touches there handed to the launcher's window). With "Infinite scroll"
+    it follows the first page where it is drawn beside the seam (`PagedView.seamShiftForPage`, 2026-12-14).
   - `L/PersistentBarWindow` is the logic of the window that stays put while the pages move (pre-built, so
     showing it costs nothing); `L/VerticalBarWindow` is the vertical bar's window. Both windows stay while an
     app is in front (2026-11-16): the system hides and shows them with the launcher's window, as it does the
