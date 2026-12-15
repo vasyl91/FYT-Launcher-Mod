@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.os.Looper;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -278,6 +279,159 @@ public class StatusBarPeekTest {
         mPeek.setOnScreen(true);
         mPeek.onWindowFocusChanged(true);
         assertEquals(0, mPeek.returnHides());
+    }
+
+    /** The window's insets controller, faked: it may always move the bar, and records where it was put. */
+    private static final class FakeMover implements StatusBarDrag.Mover {
+        final List<Float> positions = new ArrayList<>();
+        Boolean released;
+        boolean refuse;
+
+        @Override
+        public void take(boolean shownNow, Runnable onReady, Runnable onLost) {
+            if (refuse) {
+                onLost.run();
+                return;
+            }
+            onReady.run();
+        }
+
+        @Override
+        public void moveTo(float shown) {
+            positions.add(shown);
+        }
+
+        @Override
+        public void release(boolean shown, Runnable onDone) {
+            released = shown;
+            onDone.run();
+        }
+
+        @Override
+        public void cancel() {
+        }
+
+        float last() {
+            return positions.get(positions.size() - 1);
+        }
+    }
+
+    private FakeMover hiddenBarWithFakeMover(int seconds) {
+        FakeMover mover = new FakeMover();
+        mPeek.setMoverForTest(mover);
+        mPeek.setHideAfterSeconds(seconds);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        assertTrue(mPeek.barHeight() > 0);
+        return mover;
+    }
+
+    /** The home screen's swipe down moves the bar as far as the finger went, and it settles shown (D-145). */
+    @Test
+    public void theBarFollowsTheHomeSwipeDownAndSettlesShown() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int bar = mPeek.barHeight();
+        assertTrue(mPeek.followDown(100f, 1000L));
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 100f + bar * 0.6f, 2000L);
+        assertEquals(0.6f, mover.last(), 1e-3);
+        assertFalse("not shown for a while before it settles", mPeek.peeking());
+
+        mPeek.followTouch(MotionEvent.ACTION_UP, 100f + bar * 0.6f, 2500L);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertEquals(Boolean.TRUE, mover.released);
+        assertEquals(1f, mover.last(), 1e-3);
+        assertTrue(mPeek.peeking());
+        assertEquals(List.of(true), mReports);
+        idle(SystemBarRules.hideDelayMs(5));
+        assertFalse("gone at the user's time", mPeek.peeking());
+    }
+
+    @Test
+    public void aFingerThatGoesBackLeavesTheBarHidden() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int bar = mPeek.barHeight();
+        assertTrue(mPeek.followDown(100f, 1000L));
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 100f + bar, 2000L);
+        assertEquals(1f, mover.last(), 1e-3);
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 100f, 3000L);
+        assertEquals(0f, mover.last(), 1e-3);
+        mPeek.followTouch(MotionEvent.ACTION_UP, 100f, 3500L);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertEquals(Boolean.FALSE, mover.released);
+        assertFalse(mPeek.peeking());
+        assertTrue(mReports.isEmpty());
+    }
+
+    @Test
+    public void aSwipeUpUnderTheBarHidesItWithTheFinger() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int bar = mPeek.barHeight();
+        mPeek.peek("test");
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE, 300f,
+                1000L);
+        assertTrue("shown while the finger holds it", mPeek.peeking());
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE,
+                300f - bar * 0.7f, 2000L);
+        assertEquals(0.3f, mover.last(), 1e-3);
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_UP,
+                300f - bar * 0.7f, 2500L);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertEquals(Boolean.FALSE, mover.released);
+        assertFalse(mPeek.peeking());
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    /** A swipe up that a move back down undid leaves the bar shown, and does not open the notifications (D-145). */
+    @Test
+    public void aSwipeUpThatComesBackLeavesTheBarShown() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int bar = mPeek.barHeight();
+        mPeek.peek("test");
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE, 300f,
+                1000L);
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE,
+                300f - bar, 2000L);
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE,
+                300f + 2 * bar, 3000L);
+        assertEquals(1f, mover.last(), 1e-3);
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_UP,
+                300f + 2 * bar, 3500L);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertEquals(Boolean.TRUE, mover.released);
+        assertTrue(mPeek.peeking());
+        assertEquals("never hidden on the way", List.of(true), mReports);
+    }
+
+    /** The bar's time does not take it from under the finger: it goes the user's time after the finger let it go. */
+    @Test
+    public void theBarsTimeWaitsForTheFinger() {
+        hiddenBarWithFakeMover(3);
+        mPeek.peek("test");
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE, 300f,
+                1000L);
+        idle(SystemBarRules.hideDelayMs(3) + 500);
+        assertTrue(mPeek.following());
+        assertTrue(mPeek.peeking());
+
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.SWALLOW, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_UP, 300f,
+                5000L);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertTrue("left where it was: shown", mPeek.peeking());
+        idle(SystemBarRules.hideDelayMs(3));
+        assertFalse(mPeek.peeking());
+    }
+
+    /** Where the window may not move the bar, it comes and goes at once, as before. */
+    @Test
+    public void whereTheBarCannotFollowItComesAndGoesAtOnce() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        mover.refuse = true;
+        assertFalse(mPeek.followDown(100f, 1000L));
+        mPeek.peek("test");
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE, 300f,
+                1000L);
+        assertFalse(mPeek.peeking());
+        assertTrue(mover.positions.isEmpty());
     }
 
     @Test

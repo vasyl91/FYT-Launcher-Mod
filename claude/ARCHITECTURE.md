@@ -321,12 +321,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`setHidden`/`attach` keep the peek) and which waits only for a focus the window had while the bar was shown
   (`SystemBarRules.rehide`: a FYT unit's pinned PiP keeps it away); from Android 11 the window shows the bar
   itself the moment `TopEdgeSwipe` sees the swipe down from the top edge (`StatusBarPeek.onEdgeSwipe`, through
-  `Launcher.onSurfaceSwipe` with `NONE` and `StatusBarPeek.filterTouch`): it cannot hear the system's transient bar,
+  `Launcher.onTopGesture` with `NONE` and `StatusBarPeek.filterTouch`): it cannot hear the system's transient bar,
   whose fake control it keeps. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):
   the bar first, the shade with the next swipe. The surface under the shown bar (`TopEdgeSwipe.surface`: three bars'
   height from the top, the bar's real height in the window, `StatusBarPeek.barHeight`) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
-  windows, acted on by `Launcher.onSurfaceSwipe`/`surfaceSwipeNow`; `HomeGestures.armedAt` leaves a touch that begins
-  there alone. With system privileges on Android 10+ an input monitor watches the bar and the surface instead while
+  windows, acted on by `Launcher.onTopGesture`/`topGestureNow` (`StatusBarPeek.onTopGesture`: the start of the swipe
+  and the rest of it); `HomeGestures.armedAt` leaves a touch that begins there alone. With system privileges on Android 10+ an input monitor watches the bar and the surface instead while
   the bar is shown and the window has the focus, or, for the home screen, while the launcher is on the screen
   (`StatusBarPeek.setOnScreen`, `SystemBarRules.monitorWatches`; since 2026-12-15: a FYT unit's pinned PiP keeps the
   focus) (`EdgeSwipeMonitor.start(name, Judge)`, `L/StatusBarMonitorTracker`, plain Java), and the windows' zone is
@@ -340,7 +340,14 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `Launcher.refreshStatusBarSurface` when the panes change. Back on the screen from another app (`setOnScreen`, from
   `Launcher.onStart`/`onStop`; `SystemBarRules.hideOnReturn`: not after a stop under `BRIEF_STOP_MS`, a FYT unit's own
   at a wake) the home screen's bar goes at once: a peek ends, and from Android 11 the window asks for the hidden bar
-  again (`show` and `hide` in one frame) at its first focus or control of the bar (2026-12-15). The settings: `S/SettingsStatusBar` (read
+  again (`show` and `hide` in one frame) at its first focus or control of the bar (2026-12-15). From Android 11 the
+  bar follows the finger (2026-12-15, D-145): `L/StatusBarDrag` moves it through
+  `WindowInsetsController.controlWindowInsetsAnimation` (its `InsetsMover`; a `Mover` fake in the tests), one to one
+  with the finger and both ways, and lets it settle by `L/SwipeFollow` (pure: the position, a fling or the half way,
+  the rest of a 250 ms animation); the home screen's swipe down from its take (`HomeGestures.moveBar`,
+  `StatusBarPeek.followDown`/`followTouch`), the swipe from the top edge and the swipe up over the surface
+  (`onTopGesture`), the FYT monitor's swipe up after its pilfer. Where the window has no control of the bar the bar
+  comes or goes at once (`StatusBarDrag.Host.onLost`); the bar's time waits for the finger. The settings: `S/SettingsStatusBar` (read
   through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
   content root while the user hides it, and lays the window out into the short edges then;
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by

@@ -26,6 +26,10 @@ import com.android.launcher66.settings.Keys;
  *   <li>The drawer comes up from the bottom with a slide (Launcher.showAllApps with {@code fromSwipe}); the shade is
  *       opened by {@link StatusBarPanel}. With "Show notification bar" off the first swipe down shows the status bar
  *       for a while, and the shade comes with the next one, while the bar is shown (SystemBarRules.downSwipe, D-144).</li>
+ *   <li>From Android 11 that bar follows the finger from the moment the touch is a swipe down (the owner, 2026-12-15,
+ *       D-145): it comes in as fast as the finger moves, goes back with a finger that goes back, and settles shown or
+ *       hidden when the finger is lifted (StatusBarPeek.followDown). The rest of the touch is the bar's: it does not
+ *       open the drawer or the shade. Where the bar cannot follow it comes as before.</li>
  * </ul>
  * Main thread only; made and used by {@link Workspace}.
  */
@@ -42,6 +46,8 @@ final class HomeGestures {
 
     private final HomeSwipe mSwipe;
     private VelocityTracker mVelocity;
+    /** The rest of the touch moves the status bar (D-145): it fires nothing of its own. */
+    private boolean mMovesBar;
 
     HomeGestures(Workspace workspace) {
         mWorkspace = workspace;
@@ -100,6 +106,7 @@ final class HomeGestures {
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
                 recycleVelocity();
+                mMovesBar = false;
                 boolean armed = armedAt(ev);
                 mSwipe.down(ev.getEventTime(), ev.getX(), ev.getY(), armed, armed && wantsUp(), armed && wantsDown(),
                         Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
@@ -143,7 +150,11 @@ final class HomeGestures {
         if (mVelocity != null) {
             mVelocity.addMovement(ev);
         }
-        act(mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY()), ev, 0f);
+        HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY());
+        if (mSwipe.taking() && moveBar(ev)) {
+            return true;
+        }
+        act(step, ev, 0f);
         if (!mSwipe.armed() && !mSwipe.taking()) {
             recycleVelocity();
         }
@@ -158,8 +169,41 @@ final class HomeGestures {
         }
     }
 
+    /**
+     * At the move that makes the touch a swipe of the home screen: a swipe down that brings the hidden status bar moves
+     * it with the finger from here, where it can (StatusBarPeek.followDown).
+     */
+    private boolean moveBar(MotionEvent ev) {
+        Launcher launcher = mWorkspace.homeLauncher();
+        if (launcher == null || mSwipe.dy(ev.getY()) <= 0f || !wantsDown()
+                || SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+                != SystemBarRules.DownSwipe.BAR) {
+            return false;
+        }
+        if (!launcher.followStatusBarDown(ev.getRawY(), ev.getEventTime())) {
+            return false;
+        }
+        mMovesBar = true;
+        Log.i(TAG, "Home swipe down: the hidden status bar follows the finger (dy " + Math.round(mSwipe.dy(ev.getY()))
+                + " px)");
+        return true;
+    }
+
     /** Workspace.onTouchEvent while {@link #taking()}: follows the finger, fires when the swipe is long enough. */
     boolean onTouch(MotionEvent ev) {
+        if (mMovesBar) {
+            int action = ev.getActionMasked();
+            Launcher launcher = mWorkspace.homeLauncher();
+            if (launcher != null) {
+                launcher.followStatusBar(action, ev.getRawY(), ev.getEventTime());
+            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                mMovesBar = false;
+                mSwipe.cancel();
+                recycleVelocity();
+            }
+            return true;
+        }
         if (mVelocity != null) {
             mVelocity.addMovement(ev);
         }

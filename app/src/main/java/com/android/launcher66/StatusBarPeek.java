@@ -2,6 +2,8 @@ package com.android.launcher66;
 
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.DisplayCutout;
@@ -51,6 +53,12 @@ import com.android.launcher66.settings.Keys;
  *       that shows the bar, the bar stayed): the bar shown for a while before it was left ends, and the window asks
  *       for the hidden bar again at its first focus or control of the bar ({@link #setOnScreen}). Not after a stop as
  *       brief as a FYT unit's own at a wake (SystemBarRules.hideOnReturn).</li>
+ *   <li>From Android 11 the bar follows the finger (the owner, 2026-12-15, D-145; {@link StatusBarDrag}): a swipe down
+ *       that brings it ({@link #followDown}, the home screen's; {@link #onTopGesture}, the swipe from the top edge) and a
+ *       swipe up over the surface that hides it move it as fast as the finger, both ways in one gesture, and it settles
+ *       shown or hidden when the finger is lifted. A swipe up that a move back down undid leaves the bar shown, never
+ *       the notifications: they come only with a swipe down over the surface. Where the window may not move the bar
+ *       (no control of it, or it lost it on the way) the bar comes or goes at once, as before.</li>
  * </ul>
  * Main thread only: it changes the window and its views.
  */
@@ -133,6 +141,27 @@ public final class StatusBarPeek {
     private boolean mHideOnReturnPending;
     /** How often the window asked for the hidden bar again on a return; for the tests. */
     private int mReturnHides;
+    /** The bar moved by the finger, from Android 11; made at the first need. */
+    private StatusBarDrag mDrag;
+    /** What moves the bar in the tests; null for the window's insets controller. */
+    private StatusBarDrag.Mover mMoverForTest;
+    /** The input monitor's moves of a swipe it took reach the main thread through this. */
+    private final Handler mMain = new Handler(Looper.getMainLooper());
+    private final StatusBarDrag.Host mDragHost = new StatusBarDrag.Host() {
+        @Override
+        public void onSettled(boolean shown, boolean fromShown) {
+            onDragSettled(shown, fromShown);
+        }
+
+        @Override
+        public void onLost(boolean fromShown) {
+            if (fromShown) {
+                hidePeek("swipe up under the bar; the window lost the bar on the way");
+            } else {
+                peek("swipe down; the window lost the bar on the way");
+            }
+        }
+    };
 
     public StatusBarPeek(Window window, String name) {
         mWindow = window;
@@ -417,12 +446,138 @@ public final class StatusBarPeek {
             Log.i(TAG, mName + (fired == TopEdgeSwipe.Action.NONE
                     ? ": a swipe down from the top edge brings the status bar: the window's views do not get it"
                     : ": a swipe under the shown status bar (" + fired + "): the window's views do not get it"));
-            if (mView != null) {
-                mView.post(() -> onTopSwipe(fired));
-            }
+        }
+        if (verdict != TopEdgeSwipe.Verdict.PASS && mView != null) {
+            // Once the views have their cancel
+            float rawY = event.getRawY();
+            long time = event.getEventTime();
+            TopEdgeSwipe.Action fired = mGate.firedAction();
+            mView.post(() -> onTopGesture(verdict, fired, action, rawY, time));
+        }
+        if (verdict == TopEdgeSwipe.Verdict.CANCEL) {
             return Touch.CANCEL;
         }
         return verdict == TopEdgeSwipe.Verdict.SWALLOW ? Touch.SWALLOW : Touch.PASS;
+    }
+
+    /**
+     * A gesture at the top that a window's TopEdgeSwipe took from its views: its start ({@link TopEdgeSwipe.Verdict#CANCEL},
+     * {@code fired} says what it asks for) and the rest of it ({@link TopEdgeSwipe.Verdict#SWALLOW}). From Android 11 the
+     * bar follows the finger from the start: the swipe down from the top edge moves the hidden bar in, a swipe up over the
+     * surface moves the shown bar out, and a move back undoes either (D-145). A swipe down over the surface opens the
+     * notifications. Where the bar cannot follow, it comes or goes at once ({@link #onTopSwipe}).
+     *
+     * @param action the event's masked action
+     */
+    public void onTopGesture(TopEdgeSwipe.Verdict verdict, TopEdgeSwipe.Action fired, int action, float rawY,
+                             long time) {
+        if (verdict == TopEdgeSwipe.Verdict.CANCEL) {
+            boolean follows = false;
+            if (fired == TopEdgeSwipe.Action.NONE && mHidden && !peeking()) {
+                follows = beginDrag(false, rawY, time, "swipe down from the top edge");
+            } else if (fired == TopEdgeSwipe.Action.HIDE_BAR && peeking()) {
+                follows = beginDrag(true, rawY, time, "swipe up under the bar");
+            }
+            if (!follows) {
+                onTopSwipe(fired);
+            }
+            if (action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL) {
+                return;
+            }
+        }
+        followTouch(action, rawY, time);
+    }
+
+    /**
+     * The home screen's swipe down while the bar is hidden, from the move that made it a swipe: the bar follows the
+     * finger from {@code rawY} on ({@link #followTouch}). False where it cannot (up to Android 10, no control of the bar):
+     * the swipe shows the bar as before, once it is long enough ({@link #peek}).
+     */
+    public boolean followDown(float rawY, long time) {
+        return mHidden && !peeking() && beginDrag(false, rawY, time, "home swipe down");
+    }
+
+    /** A move ({@code action} ACTION_MOVE) or the end (ACTION_UP, ACTION_CANCEL) of a gesture the bar follows. */
+    public void followTouch(int action, float rawY, long time) {
+        if (mDrag == null || !mDrag.following()) {
+            return;
+        }
+        if (action == MotionEvent.ACTION_MOVE) {
+            mDrag.move(rawY, time);
+        } else if (action == MotionEvent.ACTION_UP) {
+            mDrag.end(rawY, time, true);
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            mDrag.end(rawY, time, false);
+        }
+    }
+
+    /** Whether the finger moves the bar now. */
+    public boolean following() {
+        return mDrag != null && mDrag.following();
+    }
+
+    /** Starts the bar following the finger: from Android 11, with the bar as the drag expects it. */
+    private boolean beginDrag(boolean fromShown, float rawY, long time, String why) {
+        if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT) || mView == null || !mHidden) {
+            return false;
+        }
+        StatusBarDrag drag = drag();
+        if (drag == null || !drag.begin(fromShown, rawY, time, barHeight())) {
+            Log.d(TAG, mName + ": the status bar cannot follow the finger (" + why + "): it "
+                    + (fromShown ? "goes" : "comes") + " at once");
+            return false;
+        }
+        Log.i(TAG, mName + ": the status bar follows the finger (" + why + ", " + barHeight() + " px)");
+        return true;
+    }
+
+    private StatusBarDrag drag() {
+        if (mDrag == null) {
+            StatusBarDrag.Mover mover = mMoverForTest;
+            if (mover == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                mover = new StatusBarDrag.InsetsMover(mWindow);
+            }
+            if (mover == null) {
+                return null;
+            }
+            float density = mWindow.getContext().getResources().getDisplayMetrics().density;
+            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.FLING_DP_PER_S * density);
+        }
+        return mDrag;
+    }
+
+    /** What moves the bar, in the tests. Package-private for them. */
+    void setMoverForTest(StatusBarDrag.Mover mover) {
+        cancelDrag();
+        mMoverForTest = mover;
+        mDrag = null;
+    }
+
+    /** The bar is wanted shown or hidden by other means than the finger: the finger lets it go where it is. */
+    private void cancelDrag() {
+        if (mDrag != null && mDrag.active()) {
+            Log.d(TAG, mName + ": the finger's bar is let go: the bar is set by other means");
+            mDrag.cancel();
+        }
+    }
+
+    /** The bar the finger moved settled; from Android 11 the window asks for it so already (StatusBarDrag). */
+    private void onDragSettled(boolean shown, boolean fromShown) {
+        if (mView == null) {
+            return;
+        }
+        if (shown) {
+            mOwnBar = true;
+            Log.i(TAG, mName + ": the status bar " + (fromShown ? "stays" : "is shown") + " for " + mHideAfterMs
+                    + " ms (the finger)");
+            scheduleRehide();
+        } else {
+            mOwnBar = false;
+            mRehideAt = 0L;
+            mView.removeCallbacks(mRehide);
+            Log.i(TAG, mName + ": the status bar " + (fromShown ? "is hidden again" : "stays hidden") + " (the finger)");
+        }
+        report();
     }
 
     /**
@@ -590,6 +745,7 @@ public final class StatusBarPeek {
         if (mView == null) {
             return; // attach() does it once the window has its view
         }
+        cancelDrag();
         mView.removeCallbacks(mRehide);
         mRehideAt = 0L;
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
@@ -652,6 +808,11 @@ public final class StatusBarPeek {
         if (mView == null || !peeking()) {
             return;
         }
+        if (mDrag != null && mDrag.active()) {
+            // The finger holds the bar: it goes when the finger lets it, or the user's time after that
+            scheduleRehide();
+            return;
+        }
         boolean focus = mView.hasWindowFocus();
         if (!SystemBarRules.rehide(mHidden, true, focus, mHadFocusWhileShown)) {
             Log.d(TAG, mName + ": the status bar's time is over, but another window has the focus this one had while"
@@ -665,6 +826,7 @@ public final class StatusBarPeek {
     }
 
     private void hideNow() {
+        cancelDrag();
         mRehideAt = 0L;
         mView.removeCallbacks(mRehide);
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
@@ -718,11 +880,27 @@ public final class StatusBarPeek {
                     ViewConfiguration.getLongPressTimeout());
             int bar = barHeight();
             int surface = TopEdgeSwipe.surface(bar);
+            // On the monitor's thread: whether the touch now is a swipe up it took, whose moves the bar follows
+            boolean[] hiding = {false};
             mMonitor = EdgeSwipeMonitor.start("launcher66-status-bar-" + mName, event -> {
-                StatusBarMonitorTracker.Result result = tracker.onEvent(event.getActionMasked(), event.getRawX(),
-                        event.getRawY(), event.getEventTime(), event.getPointerCount(), bar, surface);
+                int action = event.getActionMasked();
+                float rawY = event.getRawY();
+                long time = event.getEventTime();
+                if (hiding[0] && action != MotionEvent.ACTION_DOWN) {
+                    if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP
+                            || action == MotionEvent.ACTION_CANCEL) {
+                        mMain.post(() -> followTouch(action, rawY, time));
+                    }
+                    hiding[0] = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
+                    return null;
+                }
+                hiding[0] = false;
+                StatusBarMonitorTracker.Result result = tracker.onEvent(action, event.getRawX(), rawY, time,
+                        event.getPointerCount(), bar, surface);
                 if (result == StatusBarMonitorTracker.Result.PILFER_AND_HIDE) {
-                    return () -> hidePeek("swipe up over the bar (monitor)");
+                    hiding[0] = true;
+                    return () -> onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, action, rawY,
+                            time);
                 }
                 if (result == StatusBarMonitorTracker.Result.PILFER_AND_SHADE) {
                     return () -> onSurfaceSwipe(TopEdgeSwipe.Action.OPEN_SHADE);

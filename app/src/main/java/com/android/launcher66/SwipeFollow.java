@@ -1,0 +1,126 @@
+package com.android.launcher66;
+
+/**
+ * Something that follows the finger up and down, as fast as the finger moves, between two states: the status bar
+ * hidden or shown (StatusBarDrag), the app drawer closed or open. When the finger is lifted it settles in one of them
+ * with the rest of a standard animation (the owner, 2026-12-15: "without lifting the finger the user moves the bar in
+ * and out at the finger's speed; the standard animation goes on once the finger is lifted").
+ *
+ * <p>The rules:
+ * <ul>
+ *   <li>Its position is a share of the way, 0 in one state and 1 in the other ({@link #position}). The finger's travel
+ *       since the start, over the way's length in px, moves it one to one, both ways, within 0..1: a finger that goes
+ *       back brings it back in the same gesture.</li>
+ *   <li>When the finger is lifted it settles ({@link #settlesAtOne}): in the direction of a fling, when the finger moved
+ *       faster than the fling speed at the end; else in the state nearer to it, from the half way.</li>
+ *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
+ * </ul>
+ * Pure Java, so that it has a test.
+ */
+final class SwipeFollow {
+
+    /** How long the whole way takes when it settles, ms: about a standard insets animation. */
+    static final long FULL_SETTLE_MS = 250L;
+    /** The finger's speed at the end, toward one state, that settles there whatever the position, dp a second. */
+    static final float FLING_DP_PER_S = 500f;
+    /** How far back the finger's speed at the end is measured, ms. */
+    static final long VELOCITY_WINDOW_MS = 100L;
+
+    private static final int SAMPLES = 20;
+
+    private final float mStartY;
+    private final float mStartPosition;
+    private final float mLengthPx;
+    private final int mDirection;
+    private float mPosition;
+
+    private final float[] mSampleY = new float[SAMPLES];
+    private final long[] mSampleTime = new long[SAMPLES];
+    private int mSampleCount;
+    private int mSampleNext;
+
+    /**
+     * @param startY        the finger's place at the start, px on the screen
+     * @param time          its time, ms
+     * @param startPosition the position at the start, 0 or 1
+     * @param lengthPx      the way's length, px: how far the finger goes from one state to the other
+     * @param downToOne     whether a move down goes toward 1 (the status bar: 1 is shown) or a move up (the drawer: 1
+     *                      is open)
+     */
+    SwipeFollow(float startY, long time, float startPosition, float lengthPx, boolean downToOne) {
+        mStartY = startY;
+        mStartPosition = clamp(startPosition);
+        mLengthPx = Math.max(1f, lengthPx);
+        mDirection = downToOne ? 1 : -1;
+        mPosition = mStartPosition;
+        sample(startY, time);
+    }
+
+    /** The finger moved to {@code y} at {@code time}; returns the new position. */
+    float move(float y, long time) {
+        mPosition = clamp(mStartPosition + mDirection * (y - mStartY) / mLengthPx);
+        sample(y, time);
+        return mPosition;
+    }
+
+    /** The share of the way the thing has come, 0..1. */
+    float position() {
+        return mPosition;
+    }
+
+    /**
+     * Whether it settles at 1 when the finger is lifted now: a fling at the end decides by its direction, else the
+     * position does, from the half way.
+     *
+     * @param flingPxPerS the fling speed, px a second ({@link #FLING_DP_PER_S} at the screen's density)
+     */
+    boolean settlesAtOne(float flingPxPerS) {
+        float towardOne = mDirection * velocityPxPerS();
+        if (Math.abs(towardOne) >= flingPxPerS) {
+            return towardOne > 0f;
+        }
+        return mPosition >= 0.5f;
+    }
+
+    /** How long the rest of the way to the state it settles in takes, ms. */
+    long settleMs(boolean atOne) {
+        float rest = atOne ? 1f - mPosition : mPosition;
+        return Math.round(FULL_SETTLE_MS * rest);
+    }
+
+    /**
+     * The finger's speed at the end, px a second, positive downward: over the last {@link #VELOCITY_WINDOW_MS} of its
+     * moves; 0 when they took no time.
+     */
+    float velocityPxPerS() {
+        if (mSampleCount < 2) {
+            return 0f;
+        }
+        int last = (mSampleNext - 1 + SAMPLES) % SAMPLES;
+        long lastTime = mSampleTime[last];
+        int first = last;
+        for (int i = 1; i < mSampleCount; i++) {
+            int index = (last - i + SAMPLES) % SAMPLES;
+            if (lastTime - mSampleTime[index] > VELOCITY_WINDOW_MS) {
+                break;
+            }
+            first = index;
+        }
+        long dt = lastTime - mSampleTime[first];
+        if (dt <= 0L) {
+            return 0f;
+        }
+        return (mSampleY[last] - mSampleY[first]) * 1000f / dt;
+    }
+
+    private void sample(float y, long time) {
+        mSampleY[mSampleNext] = y;
+        mSampleTime[mSampleNext] = time;
+        mSampleNext = (mSampleNext + 1) % SAMPLES;
+        mSampleCount = Math.min(SAMPLES, mSampleCount + 1);
+    }
+
+    private static float clamp(float value) {
+        return Math.max(0f, Math.min(1f, value));
+    }
+}

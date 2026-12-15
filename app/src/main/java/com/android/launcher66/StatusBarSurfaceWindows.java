@@ -51,16 +51,19 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         List<Rect> shown();
     }
 
-    /** What a swipe over the surface asks for (TopEdgeSwipe.firedAction), done on the main thread. */
-    interface OnSwipe {
-        void onSurfaceSwipe(TopEdgeSwipe.Action action);
+    /**
+     * A swipe over the surface: its start (TopEdgeSwipe.Verdict.CANCEL, {@code fired} says what it asks for) and the rest
+     * of it (SWALLOW), which the status bar follows (StatusBarPeek.onTopGesture); on the main thread, in order.
+     */
+    interface OnGesture {
+        void onTopGesture(TopEdgeSwipe.Verdict verdict, TopEdgeSwipe.Action fired, int action, float rawY, long time);
     }
 
     private final Activity mActivity;
     private final WindowManager mWindowManager;
     private final TouchHandOn.Finder mFinder;
     private final Panes mPanes;
-    private final OnSwipe mOnSwipe;
+    private final OnGesture mOnGesture;
     private final Handler mMain = new Handler(Looper.getMainLooper());
 
     private final List<Strip> mStrips = new ArrayList<>();
@@ -70,13 +73,13 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
     private final List<int[]> mLaid = new ArrayList<>();
     private boolean mAddFailedLogged;
 
-    StatusBarSurfaceWindows(Activity activity, TouchHandOn.Finder finder, Panes panes, OnSwipe onSwipe) {
+    StatusBarSurfaceWindows(Activity activity, TouchHandOn.Finder finder, Panes panes, OnGesture onGesture) {
         mActivity = activity;
         // The launcher's own window manager: a sub-window is added to the launcher's window (BarWindows)
         mWindowManager = activity.getWindowManager();
         mFinder = finder;
         mPanes = panes;
-        mOnSwipe = onSwipe;
+        mOnGesture = onGesture;
     }
 
     @Override
@@ -275,11 +278,20 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
                 if (mPass.passEnded()) {
                     removeNow();
                 }
-                // Not from within this window's own touch: the bar's going takes the window away
-                mMain.post(() -> mOnSwipe.onSurfaceSwipe(fired));
+            }
+            if (verdict != TopEdgeSwipe.Verdict.PASS) {
+                // The swipe's start and the rest of it, which the bar follows; not from within this window's own touch,
+                // as the bar's going takes the window away
+                TopEdgeSwipe.Action fired = mGate.firedAction();
+                float rawY = event.getRawY();
+                long time = event.getEventTime();
+                mMain.post(() -> mOnGesture.onTopGesture(verdict, fired, action, rawY, time));
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    gestureEnded();
+                }
                 return true;
             }
-            if (verdict == TopEdgeSwipe.Verdict.PASS && handOn.active()) {
+            if (handOn.active()) {
                 handOn.forward(this, event);
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {

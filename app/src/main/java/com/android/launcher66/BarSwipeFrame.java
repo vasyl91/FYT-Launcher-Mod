@@ -81,7 +81,6 @@ final class BarSwipeFrame extends FrameLayout {
                 Log.i(TAG, fired == TopEdgeSwipe.Action.NONE
                         ? "A swipe down from the top edge brings the status bar: the bar's views do not get it"
                         : "A swipe under the shown status bar (" + fired + "): the bar's views do not get it");
-                Launcher.surfaceSwipeNow(fired);
                 final MotionEvent cancel = MotionEvent.obtain(ev);
                 cancel.setAction(MotionEvent.ACTION_CANCEL);
                 super.dispatchTouchEvent(cancel);
@@ -90,6 +89,8 @@ final class BarSwipeFrame extends FrameLayout {
                     feedCancel(ev);
                 }
             }
+            // Its start and the rest of it: the status bar follows the finger (StatusBarPeek.onTopGesture)
+            Launcher.topGestureNow(edge, topEdge.firedAction(), action, ev.getRawY(), ev.getEventTime());
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 touching = false;
                 host.onTouchEnded();

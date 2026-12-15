@@ -1,0 +1,339 @@
+package com.android.launcher66;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.graphics.Insets;
+import android.os.Build;
+import android.os.CancellationSignal;
+import android.util.Log;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsAnimationControlListener;
+import android.view.WindowInsetsAnimationController;
+import android.view.WindowInsetsController;
+import android.view.animation.DecelerateInterpolator;
+
+import androidx.annotation.RequiresApi;
+
+/**
+ * The status bar the user hides, moved by the finger (the owner, 2026-12-15): it comes down and goes up as fast as the
+ * finger moves, both ways in one gesture, and settles shown or hidden with the rest of a standard animation when the
+ * finger is lifted ({@link SwipeFollow}). StatusBarPeek starts it and is told how it ended ({@link Host}).
+ *
+ * <p>From Android 11 only: the window moves the bar through its insets controller
+ * (WindowInsetsController.controlWindowInsetsAnimation), which needs the control of the bar. Where the window may not
+ * have it, or loses it on the way (a transient bar of the system, a dialog), the bar does at once what the gesture asked
+ * for, as before ({@link Host#onLost}). Up to Android 10 there is no such controller, and the bar keeps the system's
+ * animation (the 7862).
+ *
+ * <p>Main thread only.
+ */
+final class StatusBarDrag {
+
+    private static final String TAG = "StatusBarDrag";
+
+    /** What moves the bar: the window's insets controller ({@link InsetsMover}), a fake in the tests. */
+    interface Mover {
+        /**
+         * Takes the bar to move it, from {@code shownNow}. {@code onReady} once it may be moved; {@code onLost} when it may
+         * not, or no longer (at once, within this call, when it may not at all).
+         */
+        void take(boolean shownNow, Runnable onReady, Runnable onLost);
+
+        /** Puts the bar at {@code shown} of the way, 0 hidden, 1 shown. */
+        void moveTo(float shown);
+
+        /** Leaves the bar shown or hidden, and the window asks for it so; {@code onDone} once it is. */
+        void release(boolean shown, Runnable onDone);
+
+        /** Gives the bar up where it is: the window goes. */
+        void cancel();
+    }
+
+    /** Told how a drag ended. */
+    interface Host {
+        /** The bar settled: {@code shown}, after a drag that began with the bar shown or not. */
+        void onSettled(boolean shown, boolean fromShown);
+
+        /** The window could not move the bar on (it lost the control): the gesture's end comes at once instead. */
+        void onLost(boolean fromShown);
+    }
+
+    private enum Phase { IDLE, TAKING, FOLLOWING, SETTLING }
+
+    private final Host mHost;
+    private final Mover mMover;
+    private final float mFlingPxPerS;
+
+    private Phase mPhase = Phase.IDLE;
+    private SwipeFollow mFollow;
+    private boolean mFromShown;
+    private boolean mStarting;
+    private boolean mLifted;
+    private boolean mTarget;
+    private ValueAnimator mSettle;
+
+    StatusBarDrag(Host host, Mover mover, float flingPxPerS) {
+        mHost = host;
+        mMover = mover;
+        mFlingPxPerS = flingPxPerS;
+    }
+
+    /** Whether a drag runs: the finger moves the bar, or it settles. */
+    boolean active() {
+        return mPhase != Phase.IDLE;
+    }
+
+    /** Whether the finger moves the bar now (not settling yet). */
+    boolean following() {
+        return mPhase == Phase.TAKING || mPhase == Phase.FOLLOWING;
+    }
+
+    /**
+     * Starts moving the bar with the finger at {@code rawY}.
+     *
+     * @param fromShown whether the bar is shown now (a swipe up hides it) or hidden (a swipe down shows it)
+     * @param lengthPx  how far the finger goes from hidden to shown: the bar's height, one to one
+     * @return false when the bar cannot be moved (another drag runs, or the window has no control of it): the caller does
+     *         what it did before
+     */
+    boolean begin(boolean fromShown, float rawY, long time, int lengthPx) {
+        if (mPhase != Phase.IDLE || lengthPx <= 0) {
+            return false;
+        }
+        mFollow = new SwipeFollow(rawY, time, fromShown ? 1f : 0f, lengthPx, true);
+        mFromShown = fromShown;
+        mLifted = false;
+        mPhase = Phase.TAKING;
+        mStarting = true;
+        mMover.take(fromShown, this::onReady, this::onLost);
+        mStarting = false;
+        return mPhase != Phase.IDLE;
+    }
+
+    /** The finger moved. */
+    void move(float rawY, long time) {
+        if (!following()) {
+            return;
+        }
+        float position = mFollow.move(rawY, time);
+        if (mPhase == Phase.FOLLOWING) {
+            mMover.moveTo(position);
+        }
+    }
+
+    /**
+     * The gesture ended: lifted, the bar settles by the finger's speed and place ({@link SwipeFollow#settlesAtOne});
+     * cancelled, by its place alone.
+     */
+    void end(float rawY, long time, boolean lifted) {
+        if (!following()) {
+            return;
+        }
+        mFollow.move(rawY, time);
+        mLifted = true;
+        mTarget = lifted ? mFollow.settlesAtOne(mFlingPxPerS) : mFollow.position() >= 0.5f;
+        if (mPhase == Phase.FOLLOWING) {
+            settle();
+        }
+    }
+
+    /** Gives the bar up where it is: the window goes. */
+    void cancel() {
+        if (mPhase == Phase.IDLE) {
+            return;
+        }
+        mPhase = Phase.IDLE;
+        if (mSettle != null) {
+            mSettle.cancel();
+            mSettle = null;
+        }
+        mMover.cancel();
+    }
+
+    private void onReady() {
+        if (mPhase != Phase.TAKING) {
+            return;
+        }
+        mPhase = Phase.FOLLOWING;
+        mMover.moveTo(mFollow.position());
+        if (mLifted) {
+            settle();
+        }
+    }
+
+    private void onLost() {
+        if (mStarting) {
+            mPhase = Phase.IDLE; // begin() says so; the caller does what it did before
+            return;
+        }
+        if (mPhase == Phase.IDLE) {
+            return;
+        }
+        mPhase = Phase.IDLE;
+        if (mSettle != null) {
+            mSettle.cancel();
+            mSettle = null;
+        }
+        Log.i(TAG, "The window lost the control of the status bar while the finger moved it: it "
+                + (mFromShown ? "goes" : "comes") + " at once");
+        mHost.onLost(mFromShown);
+    }
+
+    private void settle() {
+        mPhase = Phase.SETTLING;
+        final boolean shown = mTarget;
+        float from = mFollow.position();
+        long duration = mFollow.settleMs(shown);
+        Log.d(TAG, "The finger let the status bar go at " + Math.round(from * 100) + " %: it settles "
+                + (shown ? "shown" : "hidden") + " in " + duration + " ms (" + Math.round(mFollow.velocityPxPerS())
+                + " px/s)");
+        if (duration <= 0L) {
+            release(shown);
+            return;
+        }
+        ValueAnimator settle = ValueAnimator.ofFloat(from, shown ? 1f : 0f);
+        settle.setDuration(duration);
+        settle.setInterpolator(new DecelerateInterpolator());
+        settle.addUpdateListener(animation -> {
+            if (mSettle == animation) {
+                mMover.moveTo((float) animation.getAnimatedValue());
+            }
+        });
+        settle.addListener(new AnimatorListenerAdapter() {
+            private boolean mCancelled;
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                mCancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (!mCancelled && mSettle == animation) {
+                    mSettle = null;
+                    release(shown);
+                }
+            }
+        });
+        mSettle = settle;
+        settle.start();
+    }
+
+    private void release(boolean shown) {
+        final boolean fromShown = mFromShown;
+        mMover.release(shown, () -> {
+            if (mPhase != Phase.SETTLING) {
+                return;
+            }
+            mPhase = Phase.IDLE;
+            mHost.onSettled(shown, fromShown);
+        });
+    }
+
+    /**
+     * The window's insets controller moves the bar (Android 11 and later). The window may move it only while it has the
+     * control of the bar: the system revokes it for a transient bar, a dialog or another app with the focus, and the
+     * controller is cancelled then.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    static final class InsetsMover implements Mover {
+
+        private final Window mWindow;
+        private WindowInsetsAnimationController mController;
+        private CancellationSignal mCancel;
+        private Runnable mOnDone;
+        private boolean mUnusable;
+
+        InsetsMover(Window window) {
+            mWindow = window;
+        }
+
+        @Override
+        public void take(boolean shownNow, Runnable onReady, Runnable onLost) {
+            WindowInsetsController controller = mWindow.getDecorView().getWindowInsetsController();
+            if (controller == null) {
+                Log.d(TAG, "No insets controller: the status bar cannot follow the finger");
+                onLost.run();
+                return;
+            }
+            mController = null;
+            mOnDone = null;
+            mUnusable = false;
+            mCancel = new CancellationSignal();
+            controller.controlWindowInsetsAnimation(WindowInsets.Type.statusBars(), -1L, null, mCancel,
+                    new WindowInsetsAnimationControlListener() {
+                        @Override
+                        public void onReady(WindowInsetsAnimationController animationController, int types) {
+                            Insets hidden = animationController.getHiddenStateInsets();
+                            Insets shown = animationController.getShownStateInsets();
+                            if ((types & WindowInsets.Type.statusBars()) == 0 || shown.top <= hidden.top) {
+                                // Nothing to move: the window was given no room of the bar to move through
+                                Log.w(TAG, "The status bar cannot follow the finger: types " + types + ", hidden "
+                                        + hidden + ", shown " + shown);
+                                mUnusable = true;
+                                animationController.finish(shownNow);
+                                onLost.run();
+                                return;
+                            }
+                            mController = animationController;
+                            onReady.run();
+                        }
+
+                        @Override
+                        public void onFinished(WindowInsetsAnimationController animationController) {
+                            mController = null;
+                            Runnable done = mOnDone;
+                            mOnDone = null;
+                            if (done != null) {
+                                done.run();
+                            }
+                        }
+
+                        @Override
+                        public void onCancelled(WindowInsetsAnimationController animationController) {
+                            mController = null;
+                            mOnDone = null;
+                            if (!mUnusable) {
+                                Log.d(TAG, "The window may not move the status bar (" + (animationController == null
+                                        ? "no control of it" : "the control went") + ")");
+                                onLost.run();
+                            }
+                        }
+                    });
+        }
+
+        @Override
+        public void moveTo(float shown) {
+            WindowInsetsAnimationController controller = mController;
+            if (controller == null || !controller.isReady()) {
+                return;
+            }
+            Insets hidden = controller.getHiddenStateInsets();
+            Insets full = controller.getShownStateInsets();
+            int top = hidden.top + Math.round((full.top - hidden.top) * shown);
+            controller.setInsetsAndAlpha(Insets.of(0, top, 0, 0), 1f, shown);
+        }
+
+        @Override
+        public void release(boolean shown, Runnable onDone) {
+            WindowInsetsAnimationController controller = mController;
+            if (controller == null || !controller.isReady()) {
+                onDone.run();
+                return;
+            }
+            mOnDone = onDone;
+            controller.finish(shown);
+        }
+
+        @Override
+        public void cancel() {
+            mOnDone = null;
+            if (mCancel != null) {
+                mCancel.cancel();
+            }
+            mController = null;
+        }
+    }
+}

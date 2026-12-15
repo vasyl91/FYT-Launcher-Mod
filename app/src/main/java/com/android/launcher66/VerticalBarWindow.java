@@ -355,14 +355,14 @@ final class VerticalBarWindow {
                         event.getEventTime(), down ? launcher.topEdgeSwipeZone() : 0,
                         down ? launcher.topSurfaceBottom() : 0);
                 if (edge == TopEdgeSwipe.Verdict.CANCEL) {
-                    launcher.onSurfaceSwipe(topEdge.firedAction());
                     MotionEvent cancel = MotionEvent.obtain(event);
                     cancel.setAction(MotionEvent.ACTION_CANCEL);
                     super.dispatchTouchEvent(cancel);
                     cancel.recycle();
-                    return true;
                 }
-                if (edge == TopEdgeSwipe.Verdict.SWALLOW) {
+                if (edge != TopEdgeSwipe.Verdict.PASS) {
+                    // Its start and the rest of it: the status bar follows the finger (StatusBarPeek.onTopGesture)
+                    launcher.onTopGesture(edge, topEdge.firedAction(), action, event.getRawY(), event.getEventTime());
                     return true;
                 }
                 return super.dispatchTouchEvent(event);

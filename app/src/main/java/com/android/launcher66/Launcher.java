@@ -2169,7 +2169,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         WindowHost host = getWindowHost();
                         return host != null ? host.paneRects() : java.util.Collections.emptyList();
                     },
-                    this::onSurfaceSwipe);
+                    this::onTopGesture);
             mSystemBars.peek().setSurfaceWindows(mSurfaceWindows);
         }
         return mSystemBars;
@@ -2199,6 +2199,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     void peekStatusBar(String why) {
         if (mSystemBars != null) {
             mSystemBars.peek().peek(why);
+        }
+    }
+
+    /**
+     * The home screen's first swipe down, from the move that made it a swipe: the hidden status bar follows the finger
+     * (StatusBarPeek.followDown, D-145). False where it cannot: the swipe shows the bar as before.
+     */
+    boolean followStatusBarDown(float rawY, long time) {
+        return mSystemBars != null && mSystemBars.peek().followDown(rawY, time);
+    }
+
+    /** A move or the end of the home screen's swipe that moves the status bar (StatusBarPeek.followTouch). */
+    void followStatusBar(int action, float rawY, long time) {
+        if (mSystemBars != null) {
+            mSystemBars.peek().followTouch(action, rawY, time);
         }
     }
 
@@ -4501,10 +4516,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             cancel.setAction(MotionEvent.ACTION_CANCEL);
             super.dispatchTouchEvent(cancel);
             cancel.recycle();
-            onSurfaceSwipe(fired);
+            onTopGesture(edge, fired, action, ev.getRawY(), ev.getEventTime());
             return true;
         }
         if (edge == TopEdgeSwipe.Verdict.SWALLOW) {
+            // The rest of that swipe: the status bar follows it (StatusBarPeek.onTopGesture)
+            onTopGesture(edge, topEdgeSwipe().firedAction(), action, ev.getRawY(), ev.getEventTime());
             return true;
         }
         return super.dispatchTouchEvent(ev);
@@ -4571,21 +4588,25 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
-     * A swipe the top's watcher cancelled the views for (TopEdgeSwipe.firedAction): from the top edge, the bar the system
-     * brings becomes the window's own at once (NONE: StatusBarPeek.onEdgeSwipe), or over the surface under the shown
-     * bar, the bar hidden or the notifications.
+     * A swipe the top's watcher cancelled the views for (TopEdgeSwipe: its start, CANCEL, and the rest of it, SWALLOW;
+     * {@code fired} is TopEdgeSwipe.firedAction): from the top edge, the bar the system brings becomes the window's own
+     * (NONE), or over the surface under the shown bar, the bar hidden or the notifications. From Android 11 the bar
+     * follows the finger from the start (StatusBarPeek.onTopGesture, D-145).
+     *
+     * @param action the event's masked action
      */
-    void onSurfaceSwipe(TopEdgeSwipe.Action action) {
+    void onTopGesture(TopEdgeSwipe.Verdict verdict, TopEdgeSwipe.Action fired, int action, float rawY, long time) {
         if (mSystemBars != null) {
-            mSystemBars.peek().onTopSwipe(action);
+            mSystemBars.peek().onTopGesture(verdict, fired, action, rawY, time);
         }
     }
 
-    /** {@link #onSurfaceSwipe} for the launcher there is now: for the bars' windows. */
-    static void surfaceSwipeNow(TopEdgeSwipe.Action action) {
+    /** {@link #onTopGesture} for the launcher there is now: for the bars' windows. */
+    static void topGestureNow(TopEdgeSwipe.Verdict verdict, TopEdgeSwipe.Action fired, int action, float rawY,
+                              long time) {
         Launcher launcher = getLauncher();
         if (launcher != null) {
-            launcher.onSurfaceSwipe(action);
+            launcher.onTopGesture(verdict, fired, action, rawY, time);
         }
     }
 
