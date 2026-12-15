@@ -175,7 +175,7 @@ entry that replaces it.
 | D-138 | "Restart launcher" asks first and starts the process anew | ACTIVE (not tried on a device) | Owner |
 | D-139 | "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-140 | "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent | ACTIVE (not tried on a device) | Owner |
-| D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (changed the same night: the item menu's text no larger than a settings title; not tried on a device) | Owner |
+| D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (changed the same night: the item menu's text no larger than a settings title; 2026-12-15: 30 % larger on a 2000x1200 screen; not tried on a device) | Owner |
 | D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
 | D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-144 | A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too | ACTIVE (not tried on a device) | Owner / Assistant |
@@ -1937,6 +1937,11 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   36.4 px on the 7862), and its notifications 115/130 of that, about a row's summary. The same rule holds in the "Popup
   menu" preview and the notifications' dialog, which take `labelPx` too. Away from FYT units nothing changes
   (`ItemMenuContent.labelPx`, `9b451d7`).
+- **Changed 2026-12-15** (the owner: "in the context menu on 2000x1200 screens make the text 30 % larger than it is set
+  now after all"): on a screen of 2000 x 1200 real pixels, in either orientation and on any device, the label the
+  menu's texts are shares of is 1.3 times as large (`ItemMenuSize.screenTextScale`): on the 7862 the actions 31.2 px
+  instead of 24 px. The "Popup menu" preview and the notifications' dialog grow with it; other screen sizes, the A55's
+  among them, do not change (`88404bc`).
 
 ### D-142 "Lock screen" as the double tap's action only after "Allow screen lock" and its warning
 - **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14, late night ("Lock screen should be
@@ -1993,6 +1998,14 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     `android.uid.system`, which has it anyway, and a new privileged permission in the APK of `/oem/priv-app` could stop
     the unit from booting where the privapp allowlist is enforced (`PermissionManagerService.grantSignaturePermission`
     of the 7862; whether the 7862 enforces it is [U]).
+- **Checked 2026-12-15** (the owner: the row says "not supported" on the A55 and the 7862; "check that this is right").
+  It is, for this setting [V in the 7862's framework code; A for the A55]: the 7862's `PowerManagerService` acts on
+  `double_tap_to_wake` only where `config_supportDoubleTapWake` is true, and on this unit it is not, so writing the
+  setting would change nothing. A Samsung phone has the config off too and wakes on a double tap by its own switch
+  ("Double tap to turn on screen", [A] Settings.System `double_tab_to_wake_up`), which the launcher does not write. The
+  7862's own wake gestures go to `com.syu.ms`, whose code is not in the archive [U]. Nothing changed but the log, which
+  now says whether the config is absent or false and what Samsung's switch holds (`DoubleTapWake`, `3233066`). Whether to
+  open Samsung's own page from the greyed row, or write its switch through Shizuku, waits for the owner.
 - **Where:** `DoubleTapWakePlan` (plain Java), `DoubleTapWake`, `settings/DoubleTapWakePreference`,
   `LayoutSettings` (`lockMethod`, `wakeGrant`), `SecureSettingsPolicy` and the host calls `setDoubleTapWake`,
   `grantSecureSettings` (no protocol version raised), `app/src/standard/AndroidManifest.xml`, `25c2f2f`, `6dd6598`.
@@ -2037,6 +2050,16 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     then. A phone's page keeps the room AppCompat's action bar keeps above itself, and an open page follows it. The
     surface's bar is the bar's real height in the window (`StatusBarPeek.barHeight`), not the status_bar_height
     dimension, which a bar that clears a cutout exceeds.
+  - **Added 2026-12-15, after the owner's tests of `6a8d335` on the A55 and the 7862** (the time did not hold, the top
+    of the page took no touch once the bar was gone, the creator's rectangles did not line up above a bar at the
+    bottom):
+    - the user's time is the bar's: a resume of the launcher or a new attach within it does not end the peek
+      (`StatusBarPeek.setHidden`/`attach`), and the bar waits for the window's focus only where the window had it while
+      the bar was shown (`SystemBarRules.rehide`: a FYT unit's pinned PiP keeps the focus away for good) (`ef56509`);
+    - on FYT units the strip of "Swipe detection for status bar" (`StatusBarSwipeDetector`, a system window that takes
+      every touch in it) does not run while the bar is hidden: it lay over the top of the page (`4dfde68`);
+    - the home screen counts the horizontal bar on the box the creator measures: no room of the hidden bar is taken off
+      the screen (`HorizontalBarDimensions.pageStatusBarHeight`, `2313edf`).
 - **Where:** `StatusBarPeek` (the rules in its Javadoc), `SystemBars`, `SystemBarRules` (`hideDelayMs`, `downSwipe`,
   `ownBarForSwipe`), `TopEdgeSwipe` (the surface, `firedAction`), `StatusBarMonitorTracker`, `EdgeSwipeMonitor` (a
   `Judge`), `HomeGestures`, `Launcher` (`topSurfaceBottom`, `onSurfaceSwipe`), `BarSwipeFrame`, `VerticalBarWindow`,

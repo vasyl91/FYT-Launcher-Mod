@@ -1,6 +1,13 @@
 # Project state
 
-**Snapshot: 2026-12-15, later, `testBranch` after `6a8d335` (CI run 694): the A55's test of `82dbc99` found nothing under
+**Snapshot: 2026-12-15, evening, `testBranch` after `3233066`, 5 code commits `ef56509` … `3233066` (CI runs 695 and
+696), after the owner's test of `6a8d335` on the A55 and the 7862 (the surface, the time, the top of the page and the
+creator's rectangles failed on both): the shown bar keeps the user's time through a resume and a pinned PiP; on FYT units
+the status bar swipe strip rests while the bar is hidden (it lay over the top of the page); the home screen counts the
+horizontal bar on the creator's box; the item menu's text 30 % larger on a 2000x1200 screen (D-141 changed); "Double
+tap to wake" is rightly unsupported on both devices, now with a log that says why (D-143 checked). The surface on the
+A55 and its blocked top are not explained yet; a log line says whether the launcher sees the edge swipe at all (KI-71).
+None of it was tried on a device. Before it, the same day, later, `testBranch` after `6a8d335` (CI run 694): the A55's test of `82dbc99` found nothing under
 the shown bar reacting; the bar was never the window's own on Android 11+, as the window keeps a fake control of a
 transient bar, and it is now taken at the swipe from the top edge (KI-71, D-144, D-140). Not tried on a device. Before
 it, the same day, `testBranch` after `82dbc99`, 2 code commits `faea67f`, `82dbc99` (CI run 693), after the owner's
