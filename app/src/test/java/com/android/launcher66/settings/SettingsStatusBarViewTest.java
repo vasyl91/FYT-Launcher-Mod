@@ -213,6 +213,44 @@ public class SettingsStatusBarViewTest {
         assertEquals(bar.getBottom(), list.getPaddingTop());
     }
 
+    /**
+     * The whole of it, as on the A55: a swipe down from the top edge brings the bar, which the window takes as its own at
+     * once, and a swipe up under it hides it again. Before, the window waited for the system's transient bar, which it
+     * never hears of, and there was no surface.
+     */
+    @Test
+    public void aSwipeFromTheEdgeBringsTheBarAndOneUpUnderItHidesIt() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", false).apply();
+        SettingsActivity activity = open();
+        StatusBarPeek peek = activity.statusBar().peek();
+        assertFalse(peek.peeking());
+
+        long t = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 300, 5, 0);
+        MotionEvent move = MotionEvent.obtain(t, t + 30, MotionEvent.ACTION_MOVE, 301, 80, 0);
+        MotionEvent up = MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, 301, 140, 0);
+        assertEquals(StatusBarPeek.Touch.PASS, activity.statusBar().filterTouch(down));
+        assertEquals("the system's swipe: no row gets it", StatusBarPeek.Touch.CANCEL,
+                activity.statusBar().filterTouch(move));
+        assertEquals(StatusBarPeek.Touch.SWALLOW, activity.statusBar().filterTouch(up));
+        idle();
+        assertTrue("the window's own bar", peek.peeking());
+        assertTrue(peek.surfaceBottom() > 0);
+
+        int under = peek.surfaceBottom() - 5;
+        MotionEvent down2 = MotionEvent.obtain(t + 500, t + 500, MotionEvent.ACTION_DOWN, 300, under, 0);
+        MotionEvent move2 = MotionEvent.obtain(t + 500, t + 540, MotionEvent.ACTION_MOVE, 301, under - 60, 0);
+        MotionEvent up2 = MotionEvent.obtain(t + 500, t + 560, MotionEvent.ACTION_UP, 301, under - 80, 0);
+        activity.statusBar().filterTouch(down2);
+        assertEquals(StatusBarPeek.Touch.CANCEL, activity.statusBar().filterTouch(move2));
+        activity.statusBar().filterTouch(up2);
+        idle();
+        assertFalse("hidden at once", peek.peeking());
+        for (MotionEvent e : new MotionEvent[]{down, move, up, down2, move2, up2}) {
+            e.recycle();
+        }
+    }
+
     @Test
     public void aSwipeUpUnderTheShownBarHidesItAndNoRowGetsIt() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", false).apply();

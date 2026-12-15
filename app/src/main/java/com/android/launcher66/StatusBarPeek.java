@@ -23,9 +23,10 @@ import com.android.launcher66.settings.Keys;
  *       gesture "Swipe down for notifications" does ({@link #peek}). The notifications come with the second swipe down,
  *       while the bar is shown ({@link SystemBarRules#downSwipe}).</li>
  *   <li>A bar shown for a while is the window's own. Up to Android 10 the swipe showed it for good and this hides it
- *       again. From Android 11 the transient bar the system brings is taken over as soon as it comes, whatever
- *       "Transparent status bar" says, so that it stays as long as the user said and not as long as the system's
- *       transient bars do.</li>
+ *       again. From Android 11 the window shows it itself as soon as it sees the swipe down from the top edge
+ *       ({@link #onEdgeSwipe}), whatever "Transparent status bar" says, so that it stays as long as the user said and
+ *       not as long as the system's transient bars do, and so that the surface under it works. The window cannot hear
+ *       a transient bar come: it keeps a fake control of the status bar while one is shown.</li>
  *   <li>It goes after the seconds of the slider under "Show notification bar" ({@link SystemBarRules#hideDelayMs}),
  *       counted from when it came and from when the window got the focus back (the notifications were closed over it),
  *       and at once with {@link #hidePeek}. It is never hidden while another window has the focus.</li>
@@ -299,12 +300,42 @@ public final class StatusBarPeek {
             Log.i(TAG, mName + (fired == TopEdgeSwipe.Action.NONE
                     ? ": a swipe down from the top edge brings the status bar: the window's views do not get it"
                     : ": a swipe under the shown status bar (" + fired + "): the window's views do not get it"));
-            if (fired != TopEdgeSwipe.Action.NONE && mView != null) {
-                mView.post(() -> onSurfaceSwipe(fired));
+            if (mView != null) {
+                mView.post(() -> onTopSwipe(fired));
             }
             return Touch.CANCEL;
         }
         return verdict == TopEdgeSwipe.Verdict.SWALLOW ? Touch.SWALLOW : Touch.PASS;
+    }
+
+    /**
+     * A swipe down from the top edge while the bar is hidden, as the window saw it (TopEdgeSwipe: the views got
+     * ACTION_CANCEL): the system brings the bar for it. From Android 11 the window shows the bar itself at once, so that
+     * the bar is its own: it stays the user's time and the surface under it works. Asking for the bar ends a transient
+     * bar the system showed first (InsetsPolicy.checkAbortTransient), and the system shows none once the bar is visible
+     * (InsetsPolicy.showTransient). Waiting for the transient bar did not work: the window keeps a fake control of the
+     * status bar while one is shown (Android 16's InsetsSourceProvider.getControl), so its controllable types do not
+     * change and {@link #onStatusBarControl} never heard it (the A55, 2026-12-15: no surface, swipes up and down under
+     * the bar did nothing). Up to Android 10 the system shows the bar for good and the window hears it.
+     */
+    void onEdgeSwipe() {
+        if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT) || !mHidden || peeking()) {
+            return;
+        }
+        peek("swipe down from the top edge");
+    }
+
+    /**
+     * What a swipe the window cancelled its views for asks for (TopEdgeSwipe.firedAction): {@link TopEdgeSwipe.Action#NONE}
+     * for the swipe down from the top edge ({@link #onEdgeSwipe}), the bar hidden or the notifications for a swipe over
+     * the surface under the shown bar.
+     */
+    void onTopSwipe(TopEdgeSwipe.Action action) {
+        if (action == TopEdgeSwipe.Action.NONE) {
+            onEdgeSwipe();
+        } else {
+            onSurfaceSwipe(action);
+        }
     }
 
     /** What a swipe over the surface under the shown bar asks for (TopEdgeSwipe.firedAction). */
@@ -333,8 +364,9 @@ public final class StatusBarPeek {
     }
 
     /**
-     * From Android 11 the window hears when it loses the control of the status bar: a transient bar has it then, unless
-     * a dialog, the notifications or another app took it with the focus (SystemBarRules.ownBarForSwipe).
+     * From Android 11 the window hears when it loses the control of the status bar: a dialog, the notifications or another
+     * app took it with the focus (SystemBarRules.ownBarForSwipe declines then). A transient bar does not take it on AOSP:
+     * the window keeps a fake control ({@link #onEdgeSwipe}). Kept for a system whose transient bar does take it.
      */
     private void watchStatusBarControl() {
         if (mControlWatched) {

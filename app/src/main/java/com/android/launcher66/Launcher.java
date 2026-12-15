@@ -4522,10 +4522,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mSystemBars == null ? 0 : mSystemBars.peek().surfaceBottom();
     }
 
-    /** A swipe over the surface under the shown status bar: the bar hidden, or the notifications (StatusBarPeek). */
+    /**
+     * A swipe the top's watcher cancelled the views for (TopEdgeSwipe.firedAction): from the top edge, the bar the system
+     * brings becomes the window's own at once (NONE: StatusBarPeek.onEdgeSwipe), or over the surface under the shown
+     * bar, the bar hidden or the notifications.
+     */
     void onSurfaceSwipe(TopEdgeSwipe.Action action) {
-        if (action != TopEdgeSwipe.Action.NONE && mSystemBars != null) {
-            mSystemBars.peek().onSurfaceSwipe(action);
+        if (mSystemBars != null) {
+            mSystemBars.peek().onTopSwipe(action);
         }
     }
 

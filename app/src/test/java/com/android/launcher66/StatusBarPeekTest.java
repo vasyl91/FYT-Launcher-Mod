@@ -66,6 +66,34 @@ public class StatusBarPeekTest {
         assertEquals("told when it came and when it went", List.of(true, false), mReports);
     }
 
+    /**
+     * The window takes the bar the moment it sees the swipe down from the top edge: on Android 11+ it never hears the
+     * system's transient bar come (it keeps a fake control of the bar), so it was never its own and had no surface (the
+     * A55, 2026-12-15).
+     */
+    @Test
+    public void aSwipeFromTheTopEdgeMakesTheBarTheWindowsOwn() {
+        mPeek.setHideAfterSeconds(4);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+
+        mPeek.onTopSwipe(TopEdgeSwipe.Action.NONE);
+        assertTrue(mPeek.peeking());
+        assertTrue("the surface under it", mPeek.surfaceBottom() > 0);
+        idle(SystemBarRules.hideDelayMs(4));
+        assertFalse("gone after the user's seconds", mPeek.peeking());
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    @Test
+    public void aSwipeFromTheTopEdgeDoesNothingWhileTheUserWantsTheBarShown() {
+        mPeek.setHidden(false);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.onTopSwipe(TopEdgeSwipe.Action.NONE);
+        assertFalse(mPeek.peeking());
+        assertTrue(mReports.isEmpty());
+    }
+
     @Test
     public void aSwipeUpHidesItAtOnce() {
         mPeek.setHidden(true);
