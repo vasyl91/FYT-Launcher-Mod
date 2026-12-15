@@ -73,20 +73,23 @@ final class ItemMenuContent {
      * FYT units the setting is taken in the reference phone's pixels, as the same share of this screen's shorter side
      * as the row's padding ({@link #dp}); a FYT unit keeps its own density, so there it is the label as the grid draws
      * it ({@link ItemMenuSize#labelPx}), at most what keeps the texts no larger than the settings' own
-     * ({@link ItemMenuSize#fytLabelCap}).
+     * ({@link ItemMenuSize#fytLabelCap}). Either way it is 30 % larger on a 2000 x 1200 screen
+     * ({@link ItemMenuSize#screenTextScale}).
      */
     static float labelPx(Context context) {
         float configured = 34f;
         try {
             configured = Float.parseFloat(HomePrefs.of(context).getString("workspace_textSize", "34"));
         } catch (NumberFormatException ignored) {}
+        android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
+        float screenScale = ItemMenuSize.screenTextScale(screen.x, screen.y);
         if (!ScreenScale.applies()) {
             float density = context.getResources().getDisplayMetrics().density;
-            return Math.min(ItemMenuSize.labelPx(configured, 1f, density), ItemMenuSize.fytLabelCap(density));
+            return screenScale * Math.min(ItemMenuSize.labelPx(configured, 1f, density),
+                    ItemMenuSize.fytLabelCap(density));
         }
-        android.graphics.Point screen = com.android.launcher66.settings.HomeWallpaperSource.screenSize(context);
         float share = Math.min(screen.x, screen.y) / (float) ScreenScale.REFERENCE_SHORT_SIDE_PX;
-        return ItemMenuSize.labelPx(configured, share, ScreenScale.REFERENCE_DENSITY_DPI / 160f * share);
+        return screenScale * ItemMenuSize.labelPx(configured, share, ScreenScale.REFERENCE_DENSITY_DPI / 160f * share);
     }
 
     /** The user's font scale (1 when unknown). */

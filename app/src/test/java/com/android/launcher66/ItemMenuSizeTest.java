@@ -49,6 +49,18 @@ class ItemMenuSizeTest {
     }
 
     @Test
+    void onA2000By1200ScreenTheTextsAreAThirdLarger() {
+        assertEquals(1.3f, ItemMenuSize.screenTextScale(2000, 1200), 0.0001f);
+        assertEquals(1.3f, ItemMenuSize.screenTextScale(1200, 2000), 0.0001f);
+        assertEquals(1f, ItemMenuSize.screenTextScale(1920, 1200), 0.0001f);
+        assertEquals(1f, ItemMenuSize.screenTextScale(2000, 1080), 0.0001f);
+        assertEquals(1f, ItemMenuSize.screenTextScale(2340, 1080), 0.0001f);
+        // The 7862 (1.5 px per dp): the actions held to a settings title's 24 px become 31.2 px
+        float label = ItemMenuSize.screenTextScale(2000, 1200) * Math.min(28f, ItemMenuSize.fytLabelCap(1.5f));
+        assertEquals(31.2f, ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, 1f), 0.001f);
+    }
+
+    @Test
     void elsewhereTheLabelIsTheSameShareOfTheShorterSideAsOnTheReferencePhone() {
         // The reference phone (1080 px, 450 dpi): the setting as it is, at least 12 of its dp
         assertEquals(40f, ItemMenuSize.labelPx(40f, 1f, 2.8125f), 0.001f);

@@ -88,6 +88,22 @@ final class ItemMenuSize {
         return SETTINGS_TITLE_SP * pxPerDp / ACTION_TEXT;
     }
 
+    /** How much larger the texts are on a screen of {@link #LARGE_TEXT_LONG_SIDE} x {@link #LARGE_TEXT_SHORT_SIDE}. */
+    static final float LARGE_TEXT_SCALE = 1.30f;
+    static final int LARGE_TEXT_LONG_SIDE = 2000;
+    static final int LARGE_TEXT_SHORT_SIDE = 1200;
+
+    /**
+     * What the label the texts are shares of is multiplied by on a screen of this real size: {@link #LARGE_TEXT_SCALE}
+     * on a 2000 x 1200 screen in either orientation, 1 on any other. There the menu's texts held to the settings' own
+     * size ({@link #fytLabelCap}) were too small, and the owner asked for them 30 % larger than that (2026-12-15).
+     */
+    static float screenTextScale(int screenWidth, int screenHeight) {
+        int longSide = Math.max(screenWidth, screenHeight);
+        int shortSide = Math.min(screenWidth, screenHeight);
+        return longSide == LARGE_TEXT_LONG_SIDE && shortSide == LARGE_TEXT_SHORT_SIDE ? LARGE_TEXT_SCALE : 1f;
+    }
+
     /** A text's size in pixels: a share of the icon label's size times the font scale (1 when unknown). */
     static float textPx(float labelPx, float share, float fontScale) {
         return labelPx * share * (fontScale > 0f ? fontScale : 1f);
