@@ -36,6 +36,13 @@ class DrawerOverlayRuleTest {
     }
 
     @Test
+    void thePanesComeBackAtTheCloseStartUnlessOneIsPinned() {
+        assertTrue(DrawerOverlayRule.panesBackAtCloseStart(false), "window panes: under the overlay");
+        assertFalse(DrawerOverlayRule.panesBackAtCloseStart(true),
+                "FYT's pinned PiP lies above the launcher: once the drawer is gone");
+    }
+
+    @Test
     void theDrawersWayIsTakenFromItsPlace() {
         assertEquals(0f, DrawerOverlayRule.open(1200f, 1200f), 1e-4, "at the bottom, out of sight");
         assertEquals(1f, DrawerOverlayRule.open(0f, 1200f), 1e-4, "wholly in");
