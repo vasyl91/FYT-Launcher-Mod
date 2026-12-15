@@ -28,6 +28,15 @@ class WindowLayersTest {
         assertFalse(WindowLayers.handleRaisedAfter(Window.STATUS_BAR_SURFACE));
     }
 
+    /** The drawer's picture moves above the PiP panes, the bars and the statistics (the owner, 2026-12-15, D-146). */
+    @Test
+    void theDrawerOverlayLiesAboveThePanes() {
+        assertEquals(WindowLayers.ABOVE_SUB_PANEL, WindowLayers.type(Window.DRAWER_OVERLAY));
+        assertTrue(WindowLayers.type(Window.DRAWER_OVERLAY) > WindowLayers.type(Window.PANE));
+        assertTrue(WindowLayers.type(Window.DRAWER_OVERLAY) > WindowLayers.type(Window.HOME_STATS));
+        assertFalse(WindowLayers.handleRaisedAfter(Window.DRAWER_OVERLAY), "the handle is not put above it");
+    }
+
     @Test
     void theHandleIsAddedAgainAfterTheBarsOnEveryPage() {
         assertTrue(WindowLayers.handleRaisedAfter(Window.VERTICAL_BAR), "the revealed bar's handle over the vertical bar");

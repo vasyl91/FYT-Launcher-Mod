@@ -8,6 +8,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.util.AttributeSet;
@@ -41,6 +42,13 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     private ViewGroup mTabs;
     private ViewGroup mTabsContainer;
     private boolean mTransitioningToWorkspace;
+    /**
+     * The drawer is drawn in the overlay above the PiP panes while it moves (DrawerOverlay, D-146), not here: it still
+     * lies here and takes the touches.
+     */
+    private boolean mDrawnElsewhere;
+    /** The overlay records the drawer's picture now: it is drawn for that. */
+    private boolean mDrawingPicture;
 
     public AppsCustomizeTabHost(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -315,6 +323,41 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     @Override
     public View getContent() {
         return this.mContent;
+    }
+
+    /** Whether the drawer is drawn in the overlay above the panes instead of here (DrawerOverlay, D-146). */
+    void setDrawnElsewhere(boolean elsewhere) {
+        if (mDrawnElsewhere != elsewhere) {
+            mDrawnElsewhere = elsewhere;
+            invalidate();
+        }
+    }
+
+    /** Draws the drawer into the overlay's picture, also while it is not drawn here. */
+    void drawForPicture(Canvas canvas) {
+        mDrawingPicture = true;
+        try {
+            draw(canvas);
+        } finally {
+            mDrawingPicture = false;
+        }
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (mDrawnElsewhere && !mDrawingPicture) {
+            return;
+        }
+        super.draw(canvas);
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        // A view group with nothing of its own to draw is drawn from here alone
+        if (mDrawnElsewhere && !mDrawingPicture) {
+            return;
+        }
+        super.dispatchDraw(canvas);
     }
 
     @Override

@@ -1,0 +1,37 @@
+package com.android.launcher66;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/** The drawer slides over the home screen and the PiP panes in an overlay (the owner, 2026-12-15, D-146). */
+class DrawerOverlayRuleTest {
+
+    @Test
+    void onlyASwipeOrTheFingerMovesTheDrawerAboveThePanes() {
+        assertTrue(DrawerOverlayRule.overlayCarries(true, true, true));
+        assertFalse(DrawerOverlayRule.overlayCarries(false, true, true), "the drawer's button, Back, Home: as before");
+        assertFalse(DrawerOverlayRule.overlayCarries(true, false, true), "no animation, nothing to carry");
+        assertFalse(DrawerOverlayRule.overlayCarries(true, true, false), "no window for it: in its own window");
+    }
+
+    @Test
+    void theDrawersWayIsTakenFromItsPlace() {
+        assertEquals(0f, DrawerOverlayRule.open(1200f, 1200f), 1e-4, "at the bottom, out of sight");
+        assertEquals(1f, DrawerOverlayRule.open(0f, 1200f), 1e-4, "wholly in");
+        assertEquals(0.75f, DrawerOverlayRule.open(300f, 1200f), 1e-4);
+        assertEquals(0f, DrawerOverlayRule.open(2000f, 1200f), 1e-4, "no further than out of sight");
+        assertEquals(1f, DrawerOverlayRule.open(-50f, 1200f), 1e-4);
+    }
+
+    @Test
+    void theHomeScreenUnderTheDrawerDarkensWithItsWay() {
+        assertEquals(0f, DrawerOverlayRule.shade(0f, true), 1e-4);
+        assertEquals(DrawerOverlayRule.MAX_SHADE / 2, DrawerOverlayRule.shade(0.5f, true), 1e-4);
+        assertEquals(DrawerOverlayRule.MAX_SHADE, DrawerOverlayRule.shade(1f, true), 1e-4);
+        assertEquals(0f, DrawerOverlayRule.shade(1f, false), 1e-4, "no home screen under it: the wallpaper stays");
+        assertTrue(DrawerOverlayRule.MAX_SHADE <= 0.5f, "a light shadow (the owner)");
+    }
+}

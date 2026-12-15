@@ -3329,6 +3329,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mSystemBars != null) {
             mSystemBars.peek().setOnScreen(false);
         }
+        if (mDrawerOverlay != null) {
+            // Nothing of the launcher is seen any more: the drawer in its own window, the overlay gone at once
+            mDrawerOverlay.releaseNow();
+            mDrawerCarried = false;
+            mHomeUnderOverlay = false;
+            if (mAppsCustomizeTabHost != null) {
+                mAppsCustomizeTabHost.setDrawnElsewhere(false);
+            }
+        }
         if (mWorkspace != null) {
             // Safety net for the bar edge handle (an overlay window): onPause() leaves it up for a
             // home press on the home screen, but nothing of the launcher is visible any more now.
@@ -3397,6 +3406,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         if (mSurfaceWindows != null) {
             mSurfaceWindows.release();
+        }
+        if (mDrawerOverlay != null) {
+            mDrawerOverlay.releaseNow();
         }
         super.onDestroy();
         mHandler.removeCallbacks(mStartWidgetSortRunnable);
@@ -8200,6 +8212,76 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    /** The drawer's picture above the PiP panes while it moves after a swipe or under the finger (D-146). */
+    private DrawerOverlay mDrawerOverlay;
+    /** The overlay shows the drawer now: the drawer is not drawn in the launcher's window meanwhile. */
+    private boolean mDrawerCarried;
+    /** The home screen lies under the moving drawer (D-146): the overlay's shade darkens it with the drawer's way. */
+    private boolean mHomeUnderOverlay;
+
+    /** Whether the overlay may carry the drawer's move now: the launcher's window is there and drawn by the GPU. */
+    private boolean drawerOverlayPossible() {
+        View decor = getWindow() == null ? null : getWindow().getDecorView();
+        return mAppsCustomizeTabHost != null && decor != null && decor.getWindowToken() != null
+                && decor.isHardwareAccelerated();
+    }
+
+    /**
+     * The drawer moves in the overlay above the panes (DrawerOverlay, D-146): it stops drawing in the launcher's window
+     * once the overlay is on the screen, and then {@code onCarried} runs; where the overlay fails it moves in its own
+     * window, under the panes, and {@code onFailed} runs.
+     */
+    private void carryDrawerAbovePanes(final String why, final Runnable onCarried, final Runnable onFailed) {
+        if (mDrawerOverlay == null) {
+            mDrawerOverlay = new DrawerOverlay(this);
+        }
+        final AppsCustomizeTabHost drawer = mAppsCustomizeTabHost;
+        boolean tried = mDrawerOverlay.show(drawer, drawer::drawForPicture, () -> {
+            mDrawerCarried = true;
+            drawer.setDrawnElsewhere(true);
+            mirrorDrawer();
+            Log.d(TAG, "Drawer: it moves above the panes (" + why + ")");
+            if (onCarried != null) {
+                onCarried.run();
+            }
+        }, () -> {
+            dropDrawerOverlay();
+            if (onFailed != null) {
+                onFailed.run();
+            }
+        });
+        if (!tried) {
+            if (onFailed != null) {
+                onFailed.run();
+            }
+            return;
+        }
+        mirrorDrawer();
+    }
+
+    /** The overlay follows the drawer: its place, its alpha, and the shade over the home screen under it. */
+    private void mirrorDrawer() {
+        if (mDrawerOverlay == null || !mDrawerOverlay.active() || mAppsCustomizeTabHost == null) {
+            return;
+        }
+        View drawer = mAppsCustomizeTabHost;
+        float open = DrawerOverlayRule.open(drawer.getTranslationY(), getResources().getDisplayMetrics().heightPixels);
+        mDrawerOverlay.follow(drawer.getTranslationY(), drawer.getAlpha(),
+                DrawerOverlayRule.shade(open, mHomeUnderOverlay));
+    }
+
+    /** The drawer is drawn in its own window again, and the overlay goes once it has been (D-146). */
+    private void dropDrawerOverlay() {
+        mDrawerCarried = false;
+        mHomeUnderOverlay = false;
+        if (mAppsCustomizeTabHost != null) {
+            mAppsCustomizeTabHost.setDrawnElsewhere(false);
+        }
+        if (mDrawerOverlay != null) {
+            mDrawerOverlay.release();
+        }
+    }
+
     void closeItemMenu() {
         if (mItemMenu != null) {
             mItemMenu.close();
@@ -8513,6 +8595,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mShowAppsFromSwipe = false;
         // The finger moves this opening (DrawerDrag, D-145): its animation is built and held where it starts
         final boolean held = fromSwipe && animated && mHoldDrawer;
+        // Its picture moves above the PiP panes meanwhile (DrawerOverlay, D-146)
+        final boolean overlay = DrawerOverlayRule.overlayCarries(fromSwipe, animated, drawerOverlayPossible());
         setPivotsForZoom(toView, scale);
         // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
         // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
@@ -8524,21 +8608,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         if (animated) {
             LauncherViewPropertyAnimator scaleAnim = new LauncherViewPropertyAnimator(toView);
-            Animator heldSlide = null;
+            Animator swipeSlide = null;
             if (fromSwipe) {
-                // From the bottom of the screen, decelerating, with the fade of the same length
+                // From the bottom of the screen, decelerating, with the fade of the same length. An animator of its own,
+                // which the overlay follows (mirrorDrawer)
                 toView.setScaleX(1.0f);
                 toView.setScaleY(1.0f);
                 toView.setTranslationY(res.getDisplayMetrics().heightPixels);
-                if (held) {
-                    // One to one with the finger: no curve of its own, and one that can be put at any point
-                    heldSlide = LauncherAnimUtils.ofFloat(toView, "translationY", res.getDisplayMetrics().heightPixels,
-                            0.0f).setDuration(SWIPE_OPEN_MS);
-                    heldSlide.setInterpolator(new android.view.animation.LinearInterpolator());
-                } else {
-                    scaleAnim.translationY(0.0f).setDuration(SWIPE_OPEN_MS)
-                            .setInterpolator(new DecelerateInterpolator());
-                }
+                ObjectAnimator slide = LauncherAnimUtils.ofFloat(toView, "translationY",
+                        res.getDisplayMetrics().heightPixels, 0.0f);
+                slide.setDuration(SWIPE_OPEN_MS);
+                // Held, one to one with the finger: no curve of its own, and one that can be put at any point
+                slide.setInterpolator(held ? new android.view.animation.LinearInterpolator()
+                        : new DecelerateInterpolator());
+                slide.addUpdateListener(animation -> mirrorDrawer());
+                swipeSlide = slide;
                 fadeDuration = (int) SWIPE_OPEN_MS;
             } else {
                 toView.setScaleX(scale);
@@ -8558,10 +8642,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     float t = ((Float) animation.getAnimatedValue()).floatValue();
                     Launcher.this.dispatchOnLauncherTransitionStep(fromView, t);
                     Launcher.this.dispatchOnLauncherTransitionStep(toView, t);
+                    if (fromSwipe) {
+                        mirrorDrawer();
+                    }
                 }
             });
             mStateAnimation = LauncherAnimUtils.createAnimatorSet();
-            mStateAnimation.play(heldSlide != null ? heldSlide : scaleAnim);
+            mStateAnimation.play(swipeSlide != null ? swipeSlide : scaleAnim);
             mStateAnimation.play(alphaAnim);
             mStateAnimation.addListener(new AnimatorListenerAdapter() { 
                 @Override
@@ -8580,6 +8667,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     if (Launcher.this.mSearchDropTargetBar != null) {
                         Launcher.this.mSearchDropTargetBar.hideSearchBar(false);
                     }
+                    if (overlay) {
+                        // The drawer in its own window again; the overlay goes once it has drawn it
+                        dropDrawerOverlay();
+                    }
                 }
             });
             if (workspaceAnim != null) {
@@ -8588,6 +8679,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             boolean delayAnim = false;
             dispatchOnLauncherTransitionPrepare(fromView, animated, false);
             dispatchOnLauncherTransitionPrepare(toView, animated, false);
+            if (overlay) {
+                // Its picture after its layout, before its first frame
+                carryDrawerAbovePanes("opening", null, null);
+            }
             if (toView.getContent().getMeasuredWidth() == 0 || mWorkspace.getMeasuredWidth() == 0 || toView.getMeasuredWidth() == 0) {
                 delayAnim = true;
             }
@@ -8768,9 +8863,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // Held, one to one with the finger: no curve of its own
                 slide.setInterpolator(held ? new android.view.animation.LinearInterpolator()
                         : new android.view.animation.AccelerateInterpolator(1.4f));
+                slide.addUpdateListener(animation -> mirrorDrawer());
                 ObjectAnimator fade = LauncherAnimUtils.ofFloat(fromView, "alpha", 1.0f, 0.0f);
                 fade.setDuration(SWIPE_CLOSE_MS);
                 fade.setInterpolator(new android.view.animation.AccelerateInterpolator(2.5f));
+                fade.addUpdateListener(animation -> mirrorDrawer());
                 mStateAnimation.play(slide);
                 mStateAnimation.play(fade);
             }
@@ -8788,7 +8885,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 @Override
                 public void onAnimationEnd(Animator animation) {
                     if (fromSwipe) {
-                        // Also when the slide is cut short (the drawer opens again): the next opening starts clean
+                        // Also when the slide is cut short (the drawer opens again): the next opening starts clean,
+                        // and takes the overlay back before it goes (DrawerOverlay)
+                        dropDrawerOverlay();
                         fromView.setVisibility(android.view.View.GONE);
                         fromView.setTranslationY(0.0f);
                         fromView.setAlpha(1.0f);
@@ -8817,6 +8916,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 delayAnim = true;
             }
             final AnimatorSet stateAnimation = mStateAnimation;
+            if (fromSwipe && drawerOverlayPossible()) {
+                // Its picture moves above the PiP panes (DrawerOverlay, D-146)
+                carryDrawerAbovePanes("closing", null, null);
+            }
             if (held) {
                 // Not started: the finger puts it where it goes (showHeldDrawerAt), and its end runs once it settles,
                 // within the same call, so no deadline is needed
@@ -8836,6 +8939,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     } else if (mStateAnimation == stateAnimation && workspace.isDrawerLeaving()) {
                         // Never started (the launcher went away before its next frame): the home screen whole
                         Log.w(TAG, "Drawer: the swipe close never started, the home screen is shown whole");
+                        dropDrawerOverlay();
                         fromView.setVisibility(android.view.View.GONE);
                         fromView.setTranslationY(0.0f);
                         fromView.setAlpha(1.0f);

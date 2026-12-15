@@ -460,6 +460,16 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   it, `AppsCustomizeTabHost` does not take the touch from its closing drawer (`Launcher.allAppsFollowing`), and a change
   the finger holds keeps the drawer's tab and search (`Launcher.drawerKeepsItsPlace`): a drawer brought back is as it
   was, and the search empties once the drawer is gone.
+- **The drawer above the panes (2026-12-15, D-146):** an opening or a close by a swipe or the finger
+  (`L/DrawerOverlayRule.overlayCarries`) shows the drawer in a window of its own above the panes, the bars and the
+  stats (`L/DrawerOverlay`, layer `WindowLayers` `DRAWER_OVERLAY`, no touch and no focus). The overlay records the
+  drawer once into a `Picture` (`AppsCustomizeTabHost.drawForPicture`), draws it at the drawer's place on the screen
+  in a hardware layer, and each frame of the change only moves it and sets its alpha and a black shade's
+  (`Launcher.mirrorDrawer`, view properties). The drawer in the launcher's window stops drawing
+  (`AppsCustomizeTabHost.setDrawnElsewhere`) only after the overlay's first frame is on the screen, and keeps its
+  touch. At the change's end the drawer draws again and the overlay is removed two frames later, so the two never
+  leave a frame without the drawer; an overlay that cannot come (no window token, no frame within 250 ms) leaves the
+  drawer in its own window, as before. `onStop` and `onDestroy` remove it at once.
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only
@@ -530,7 +540,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     layer above sub-panels, falling back to lower layers if refused). Since round 33 the auto-hide bar and the edge
     handle are in that top layer too (`L/WindowLayers`, plain Java: the types and the order): the handle is added again
     after the bars on every page (`HorizontalBarEdgeHandle.raise`), the bar at each reveal, so both lie above the
-    vertical bar and the panes; before, as panels, they lay under them. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
+    vertical bar and the panes; before, as panels, they lay under them. The drawer's overlay while it slides after a
+    swipe or under the finger (`WindowLayers` `DRAWER_OVERLAY`, `L/DrawerOverlay`, D-146) is added in that layer at
+    the start of each move, so it lies above all of them. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
     the top of those layers: a one-pixel window that may take the input method, added again after every bar and the
     statistics window, so the keyboard (drawn above its target window) is above all of them. From Android 12, while
     the keyboard is shown, a bar's window that shows nothing (alpha 0, parked or in standby) has its view INVISIBLE, so
