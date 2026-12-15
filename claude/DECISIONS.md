@@ -5,8 +5,9 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
 (2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night, and D-144 with the owner's requests after the test of
-`6dd6598` (notes added after the owner's A55 tests of 2026-12-15), and D-145 with the owner's requests after the A55 test
-of `ef56509` … `3233066` (2026-12-15).
+`6dd6598` (notes added after the owner's A55 tests of 2026-12-15), D-145 with the owner's requests after the A55 test
+of `ef56509` … `3233066` (2026-12-15) and D-146 with the owner's requests after the A55 test of `a5c889d` … `7a5215f`
+(2026-12-15, later).
 
 ## How to read this file
 
@@ -167,9 +168,9 @@ entry that replaces it.
 | D-129 | The app's notifications in the item menu and in a dialog, only with the badges | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-130 | The menu's Widgets opens the app's row at the top of the whole widget list | ACTIVE (not tried on a device) | Owner |
 | D-131 | The home screen reads every setting of the creator through one gate (`HomePrefs`) | ACTIVE (not tried on a device) | Owner / Assistant |
-| D-132 | The home screen goes at once when the drawer opens | ACTIVE (not tried on a device) | Owner |
-| D-133 | A swipe down reveals the home screen with the drawer's slide | ACTIVE (not tried on a device) | Owner |
-| D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; the owner confirmed round 37, 2026-12-10) | Owner / Assistant |
+| D-132 | The home screen goes at once when the drawer opens | ACTIVE (changed by D-146 for a swipe and the finger; not tried on a device) | Owner |
+| D-133 | A swipe down reveals the home screen with the drawer's slide | ACTIVE (changed by D-146 for a swipe and the finger; not tried on a device) | Owner |
+| D-134 | No PiP pane while any of the drawer is seen; one start once it is gone | ACTIVE (changed in round 37; the owner confirmed round 37, 2026-12-10; changed by D-146 for a swipe and the finger, not tried on a device) | Owner / Assistant |
 | D-135 | The drawer's badges above everything in the drawer, from one layer; room above the vertical list | ACTIVE (the owner confirmed, 2026-12-10) | Owner / Assistant |
 | D-136 | The horizontal drawer's pages move only with a sideways swipe | ACTIVE (the owner confirmed, 2026-12-10) | Owner |
 | D-137 | "Stock layout" gets the basic look only | ACTIVE (not tried on a device) | Owner |
@@ -180,7 +181,8 @@ entry that replaces it.
 | D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
 | D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-144 | A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too | ACTIVE (not tried on a device) | Owner / Assistant |
-| D-145 | The status bar and the app drawer move with the finger; the finger may take them back in the same touch | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-145 | The status bar and the app drawer move with the finger; the finger may take them back in the same touch | ACTIVE (changed by D-146 the same day; not tried on a device) | Owner / Assistant |
+| D-146 | The drawer slides over the home screen and the PiP panes, in an overlay; both go only at its end | ACTIVE (not tried on a device) | Owner / Assistant |
 
 ---
 
@@ -1782,6 +1784,9 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   once: the drawer's background is transparent, so the home screen must not stay under it.
 - **Where:** `Launcher.showAppsCustomizeHelper` / `showAllApps`, `Workspace.onLauncherTransitionPrepare` /
   `parkPersistentOverlay`, `PersistentBarWindow.ALPHA_DRAWER_COMING` / `parkWaitsForPage`, `63cd78b`.
+- **Changed by D-146 (2026-12-15) for a swipe and the finger:** an opening by a swipe up or under the finger leaves
+  the home screen, its hotseat and its bars where they are until the drawer is in (with the finger, until the lift);
+  the drawer slides over them in an overlay window and darkens them. The drawer's button opens as above.
 
 ### D-133 A swipe down reveals the home screen with the drawer's slide
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 ("the horizontal bar is seen from the start
@@ -1795,6 +1800,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   button close as before.
 - **Where:** `Launcher.hideAppsCustomizeHelper` / `revealHomeWithDrawer`, `Workspace.drawerLeaving` /
   `drawerLeavingStep`, `DrawerTransition`, `af08fa2`, `4f23bcc`.
+- **Changed by D-146 (2026-12-15) for a swipe and the finger:** a close by a swipe down brings the home screen and
+  its bars back whole as soon as the overlay window carries the drawer (a frame or two after the start), under it,
+  not with the drawer's way; the reveal above stays for those frames and for a close the overlay cannot carry. Back
+  and the drawer's button close as above.
 
 ### D-134 No PiP pane while any of the drawer is seen; one start once it is gone
 - **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-09 (a PiP over the drawer opened soon after the
@@ -1818,6 +1827,11 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   whose end came after the opening had shut the gate) no longer opens the gate: `hideAppsCustomizeHelper` takes the
   gate's count of openings at its start, `DrawerPipGate.closedSince` opens it only if none came since. `5912e2f`,
   `6f1911c`. The owner confirmed round 37, 2026-12-10 ("all the changes work").
+- **Changed by D-146 (2026-12-15) for a swipe and the finger:** the gate still shuts at the opening's start, but
+  the panes that are up stay under the drawer until the opening's end (with the finger, until the lift), and an
+  opening taken back leaves them running: its close starts none. A close by a swipe starts the panes at its start,
+  under the overlay window, not once the drawer is gone. With FYT's pinned PiP (the 7862), which nothing of the
+  launcher can cover, all of the above stays as it was.
 
 ### D-135 The drawer's badges above everything in the drawer, from one layer; room above the vertical list
 - **Status:** ACTIVE (the owner confirmed it, 2026-12-10: "all the changes work"). **By:** the owner, 2026-12-10 ("the
@@ -2116,3 +2130,53 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `HomeGestures` (`Moves`), `DrawerDrag`, `Launcher` (`beginAllAppsDrag`, `beginAllAppsCloseDrag`, `dragAllApps`,
   `holdDrawer`, `drawerKeepsItsPlace`), `AppsVerticalView.CloseDrag`, `AppsCustomizePagedView.dispatchTouchEvent`,
   `AppsCustomizeTabHost.onInterceptTouchEvent`, `DrawerSwipeDismiss.startsFollow`; `31ba16f`, `c3ae128`, `7a5215f`.
+- **Changed by D-146 (2026-12-15, the owner's A55 test, KI-73: none of it worked, and a swipe from the top edge
+  took the launcher down):** the system shows its own bar during a swipe from the top edge and cancels the window's
+  control (KI-72's [A] was wrong); asking for the bar from inside that cancel threw, so the window now asks on the
+  next turn, and once more on the next frame if the system is still busy. At the lift a finger still moving at
+  150 dp/s or more decides by its direction, the bar and the drawer alike (the bar had stayed at 56 % with the finger
+  going up at 420 dp/s); the drawer's ways are judged on the screen's coordinates. D-132 is no longer kept for a swipe:
+  the home screen stays under the drawer, which slides over it in an overlay window, and goes at the opening's end.
+
+### D-146 The drawer slides over the home screen and the PiP panes, in an overlay; both go only at its end
+- **Status:** ACTIVE (not tried on a device, KI-73). **By:** the owner, 2026-12-15, after the A55 test of `a5c889d` …
+  `7a5215f` ("neither works"; "the app drawer's opening turns the whole home screen off at once: it should slide over
+  it smoothly, over the PiPs too (overlay?); the screen may go with the animation's end"). The owner's answers: a swipe
+  up covers the home screen, "nothing turns off, but a light shadow appears on it; the PiP and the screen may be taken
+  down only after the animation's end"; with the finger on the screen the same, "but the PiP and the screen cannot be
+  turned off even if the user takes the drawer to the very top; only lifting the finger ends the animation and turns
+  them off"; the other way "with the animation's start the screen and the PiP come back, still under the drawer, which
+  does not go as long as the finger holds it, and goes with the animation's end, which only the lift can start"; the
+  panes: "if overlay windows can be made, then the drawer above the PiP too: the only acceptable way"; the shadow: the
+  whole home screen darkened; the drawer's button: unchanged. The ways (a picture in an overlay window, the steps'
+  order) by the assistant, in the plan the owner approved; the pinned PiP's exception by the assistant during the
+  work (the 7862 is not the task's). Changes D-132, D-133 and D-134 for a swipe and the finger.
+- **Decision:**
+  - **Where the drawer is drawn:** an opening or a close by a swipe or under the finger shows the drawer in an overlay
+    window of its own, in the launcher's top layer (above the PiP panes, the bars, the statistics window and the edge
+    handle), which takes no touch: a picture of the drawer recorded once, moved and faded with it frame by frame, over a
+    black shade. The drawer in the launcher's window stops drawing once the overlay is on the screen and keeps its touch.
+    Where the overlay cannot come (no window, no frame within 250 ms) the drawer moves in its own window, as before.
+  - **The opening:** nothing of the home screen goes at its start; the home screen darkens to 40 % with the drawer's
+    way. The home screen, its hotseat, its bars, the statistics window and the panes go at the opening's end, with the
+    finger only after the lift once the drawer has settled open; then the drawer is drawn in its own window again over
+    the wallpaper, and the shade goes with the home screen. No new pane starts from the opening's start (the gate of
+    D-134); the panes up keep running under the drawer. An opening the finger takes back (or Back cuts) leaves all of
+    it where it was, and its close starts no pane.
+  - **The close:** as soon as the overlay carries the drawer (a frame or two after the close's start) the home screen
+    and its bars come back whole under it and the panes start there, under the drawer; the shade lightens with the
+    drawer's way; the drawer goes at the end, with the finger only after the lift. A close the finger takes back is an
+    opening as above: the panes go again at its end. With a pane that is FYT's pinned PiP (the 7862), which is a task
+    above the launcher that nothing of the launcher can cover, the panes go at the opening's start and start
+    once the drawer is gone, as before.
+  - **The lift** (the bar and the drawer): a finger still moving at 150 dp/s or more decides by its direction; one that
+    stopped leaves it to the gesture's own rule, the bar's half way and the drawer's swipe rules, all on the screen's
+    coordinates (the drawer's swipe down had judged its way in the coordinates of the drawer that moved with the finger,
+    so it never closed).
+  - **Unchanged:** the drawer's button, Back, Home and a drag out of the drawer (D-132, D-133, D-134); the surface
+    windows under the status bar (the owner: "it is about the slide mechanism itself").
+- **Where:** `DrawerOverlay`, `DrawerOverlayRule`, `WindowLayers.Window.DRAWER_OVERLAY`,
+  `AppsCustomizeTabHost.setDrawnElsewhere`, `Launcher` (`carryDrawerAbovePanes`, `mirrorDrawer`, `leaveHomeForDrawer`,
+  `homeUnderDrawer`, `removePanesForDrawer`, `heldByFinger`, `onDrawerGone`), `Workspace.homeInFront`,
+  `SwipeFollow.completes` / `settlesAtOne`, `HomeGestures`, `AppsVerticalView`, `AppsCustomizePagedView`;
+  `36be3ba`, `2698b27`, `5d2b838`, `bf43f6c`, `a90b0e5`, `5410af9`, `187fdb2`, `00a2f89`.

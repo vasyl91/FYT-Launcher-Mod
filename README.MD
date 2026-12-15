@@ -261,6 +261,12 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **The status bar follows your finger** (Android 11 and later, with "Show notification bar" off): it comes down and goes up as fast as your finger moves, back and forth in one touch, and finishes the move when you lift the finger. On Android 10 the system's animation stays.
 - **The app drawer follows your finger:** a swipe up brings it up under your finger, and a swipe down with the list at the top takes it down; move the finger back without lifting it and the drawer goes back to where it was, still open on the same tab. When you lift the finger it finishes the move smoothly. A quick flick works as before.
 
+**2026-12-15, later:**
+
+- **The app drawer slides over the home screen,** also over the picture-in-picture windows, which darken a little under it. Nothing goes away while it moves: the home screen and the picture-in-picture windows go when the drawer is in. If your finger holds it, they stay until you lift the finger, even with the drawer at the top. Swiping the drawer down brings them back at once under it, and the drawer goes when the move ends (with the finger, when you lift it). The drawer's button and Back work as before. On FYT units with a pinned picture-in-picture window, that window still goes when the drawer starts to open and comes back once the drawer is closed.
+- **When you lift your finger,** the status bar and the app drawer go the way your finger was still moving; a short swipe is enough. A swipe down on the drawer, with its list at the top, now closes it.
+- **A swipe from the top edge** no longer closes the launcher while the status bar follows your finger.
+
 ---
 
 **Night mode:**

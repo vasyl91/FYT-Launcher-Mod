@@ -1,8 +1,16 @@
 # Project state
 
-**Snapshot: 2026-12-15, night, `testBranch` after `7a5215f`, 5 code commits `a5c889d` … `7a5215f` (CI runs 697, 698
-and 699), after the owner's A55 test of `3233066` (the time and the creator's rectangles work; the surface did nothing
-over a PiP pane; the bar stayed on the return from an app): the surface under the shown bar has small windows above the
+**Snapshot: 2026-12-15, late night, `testBranch` after `119853e`, 9 code commits `36be3ba` … `119853e` (CI runs 700, 701
+and 702), after the owner's A55 test of `7a5215f` (none of it worked; a swipe from the top edge took the
+launcher down; the drawer's opening turned the home screen off at once): the drawer opened or closed by a swipe or
+the finger slides over the home screen and the PiP panes in an overlay window, darkening them to 40 %; the home
+screen and the panes go only at the opening's end, with the finger only at the lift, and a close brings them back
+at its start, under the drawer (D-146; a pinned PiP on the 7862 as before). The system's own bar during a drag no
+longer takes the launcher down; at the lift a finger still moving decides by its direction, and the drawer's ways
+are judged on the screen. The bar's state after a return is logged; its cause is not known. None of it was tried
+on a device (KI-73). Before it, the same night, `testBranch` after `7a5215f`, 5 code commits `a5c889d` … `7a5215f`
+(CI runs 697, 698 and 699), after the owner's A55 test of `3233066` (the time and the creator's rectangles work; the
+surface did nothing over a PiP pane; the bar stayed on the return from an app): the surface under the shown bar has small windows above the
 PiP panes, as the Auto-hide handle has (a note in D-144); the bar the user hides goes at once on the return from another
 app; from Android 11 the status bar follows the finger both ways in one touch, and on every device the app drawer does,
 opening and closing, a finger brought back restoring it (D-145). None of it was tried on a device (KI-72). Before it,
@@ -293,8 +301,20 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
-**The owner's requests after the A55 test of `3233066` (2026-12-15), `a5c889d` … `7a5215f`, waiting for the owner's test
-(KI-72 has the log lines):**
+**The owner's A55 test of `7a5215f` (2026-12-15), `36be3ba` … `119853e`, waiting for the owner's test
+(KI-73 has the log lines):**
+- [ ] a swipe from the top edge brings the bar and the launcher stays
+- [ ] a short, slow swipe up under the shown bar hides it; a quick short swipe up opens the drawer; a swipe down on the
+  drawer with its list at the top closes it
+- [ ] a swipe up: the drawer slides over the home screen and the PiP panes, which darken and go only when it is in;
+  with the finger, only at the lift
+- [ ] a swipe down: the home screen and the panes come back at once under the drawer, which goes at the end; with the
+  finger, only at the lift
+- [ ] the drawer's button and Back as before; the 7862 with a pinned PiP as before
+- [ ] the return from an app that shows the bar: the two `back from another app` lines
+
+**The owner's requests after the A55 test of `3233066` (2026-12-15), `a5c889d` … `7a5215f`; the A55 found none of
+it working, asked again above (KI-72, KI-73):**
 - [x] the bar goes after the slider's time, the creator's rectangles line up (the A55) [H]
 - [ ] a swipe up or down under the shown bar over a PiP pane (the A55; the 7862 with a pinned PiP); a tap in the pane
   there works at once
@@ -504,7 +524,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of the requests of 2026-12-15 (KI-72, KI-71), of the requests of 2026-12-14 (KI-70, KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of the requests of 2026-12-15 (KI-73, KI-72, KI-71), of the requests of 2026-12-14 (KI-70, KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
