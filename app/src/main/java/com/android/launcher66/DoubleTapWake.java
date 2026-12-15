@@ -118,8 +118,9 @@ public final class DoubleTapWake {
             if (!supported(app)) {
                 if (!sLoggedUnsupported) {
                     sLoggedUnsupported = true;
-                    Log.i(TAG, reason + ": config_supportDoubleTapWake is not set, the framework does not wake on a"
-                            + " double tap; nothing is written");
+                    Log.i(TAG, reason + ": config_supportDoubleTapWake is " + configState(app) + ", the framework does"
+                            + " not wake on a double tap; nothing is written. The maker's own switch: Settings.System "
+                            + SAMSUNG_DOUBLE_TAP + " = " + readSystem(app, SAMSUNG_DOUBLE_TAP));
                 }
                 return;
             }
@@ -172,6 +173,32 @@ public final class DoubleTapWake {
             }
         } catch (Throwable t) {
             Log.w(TAG, reason + ": sync failed", t);
+        }
+    }
+
+    /**
+     * Samsung's own "Double tap to turn on screen" switch, which its framework reads in place of AOSP's
+     * double_tap_to_wake [A: the key as Samsung's One UI names it]. Only logged, so that a phone's log says whether
+     * the maker wakes on a double tap where the framework's config says it does not; the launcher never writes it.
+     */
+    private static final String SAMSUNG_DOUBLE_TAP = "double_tab_to_wake_up";
+
+    /** Whether the framework has config_supportDoubleTapWake at all: "absent", "false" or "true". */
+    private static String configState(Context app) {
+        try {
+            int id = app.getResources().getIdentifier("config_supportDoubleTapWake", "bool", "android");
+            return id == 0 ? "absent" : String.valueOf(app.getResources().getBoolean(id));
+        } catch (RuntimeException e) {
+            return "unreadable (" + e + ")";
+        }
+    }
+
+    /** A Settings.System value for the log: null when not set, the error when the system does not let it be read. */
+    private static String readSystem(Context app, String key) {
+        try {
+            return Settings.System.getString(app.getContentResolver(), key);
+        } catch (Throwable t) {
+            return "unreadable (" + t.getClass().getSimpleName() + ")";
         }
     }
 
