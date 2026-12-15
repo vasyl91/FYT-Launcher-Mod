@@ -13,7 +13,6 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
-import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -67,33 +66,6 @@ final class HorizontalBarEdgeHandle {
     private static final int IDLE_ALPHA = 0x73;      // ~45 %
     private static final int PRESSED_ALPHA = 0xBF;   // ~75 %
 
-    /** The window a touch is handed to, and a name for the log. */
-    static final class Target {
-        final View view;
-        final String name;
-        final EdgePassRoute.TargetKind kind;
-        /** The framework's ActivityView under the finger and its display; only for ACTIVITY_VIEW. */
-        final View activityView;
-        final int displayId;
-
-        Target(View view, String name) {
-            this(view, name, EdgePassRoute.TargetKind.LAUNCHER, null, -1);
-        }
-
-        Target(View view, String name, EdgePassRoute.TargetKind kind, View activityView, int displayId) {
-            this.view = view;
-            this.name = name;
-            this.kind = kind;
-            this.activityView = activityView;
-            this.displayId = displayId;
-        }
-    }
-
-    /** Finds what lies under a point (screen coordinates) among the launcher's own windows. */
-    interface TargetFinder {
-        Target find(int rawX, int rawY);
-    }
-
     private final WindowManager windowManager;
     private final StripView view;
     private final EdgeHandlePass pass = new EdgeHandlePass();
@@ -116,7 +88,7 @@ final class HorizontalBarEdgeHandle {
     private int offsetX;
     private int topOffset;
 
-    HorizontalBarEdgeHandle(Context context, Runnable onTrigger, TargetFinder finder) {
+    HorizontalBarEdgeHandle(Context context, Runnable onTrigger, TouchHandOn.Finder finder) {
         this.context = context;
         // The launcher's own window manager: a panel is added to the launcher's window (BarWindows)
         windowManager = context instanceof android.app.Activity
@@ -416,15 +388,13 @@ final class HorizontalBarEdgeHandle {
     private static final class StripView extends View {
 
         private final Runnable onTrigger;
-        private final TargetFinder finder;
+        private final TouchHandOn.Finder finder;
         private final Runnable onPassEnded;
         private final HorizontalBarEdgeGesture gesture;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final RectF rect = new RectF();
         private final float[] radii = new float[8];
-        private final int[] windowAt = new int[2];
-        private final int[] targetAt = new int[2];
 
         private int stripWidth;
         private boolean rightEdge;
@@ -434,11 +404,11 @@ final class HorizontalBarEdgeHandle {
         /** The events of the gesture so far, kept until it is decided whom it belongs to. */
         private final List<MotionEvent> held = new ArrayList<>();
         private boolean tracking;
-        private Target passing;
-        private EdgePassRoute.Route route = EdgePassRoute.Route.VIEW_TREE;
+        /** The gesture handed on to what is under the finger, once it is known not to be the handle's. */
+        private final TouchHandOn handOn = new TouchHandOn(TAG, "Edge handle");
         private final Runnable timeout = this::onTimeout;
 
-        StripView(Context context, Runnable onTrigger, TargetFinder finder, Runnable onPassEnded) {
+        StripView(Context context, Runnable onTrigger, TouchHandOn.Finder finder, Runnable onPassEnded) {
             super(context);
             this.onTrigger = onTrigger;
             this.finder = finder;
@@ -468,24 +438,21 @@ final class HorizontalBarEdgeHandle {
 
         /** A gesture is being handed on to the launcher. */
         boolean isPassing() {
-            return passing != null;
+            return handOn.active();
         }
 
         void cancelGesture() {
             removeCallbacks(timeout);
-            if (passing != null) {
-                MotionEvent cancel = MotionEvent.obtain(SystemClock.uptimeMillis(),
-                        SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f, 0);
-                forward(cancel);
-                cancel.recycle();
+            if (handOn.active()) {
+                handOn.cancel(this, null);
             }
             endGesture();
         }
 
         private void endGesture() {
-            boolean wasPassing = passing != null;
+            boolean wasPassing = handOn.active();
             tracking = false;
-            passing = null;
+            handOn.end();
             for (MotionEvent e : held) {
                 e.recycle();
             }
@@ -556,8 +523,8 @@ final class HorizontalBarEdgeHandle {
                 }
 
                 case MotionEvent.ACTION_MOVE: {
-                    if (passing != null) {
-                        forward(event);
+                    if (handOn.active()) {
+                        handOn.forward(this, event);
                         return true;
                     }
                     if (!tracking) {
@@ -570,8 +537,8 @@ final class HorizontalBarEdgeHandle {
 
                 case MotionEvent.ACTION_UP: {
                     removeCallbacks(timeout);
-                    if (passing != null) {
-                        forward(event);
+                    if (handOn.active()) {
+                        handOn.forward(this, event);
                         endGesture();
                         return true;
                     }
@@ -589,15 +556,15 @@ final class HorizontalBarEdgeHandle {
 
                 default:
                     // A second finger: not a gesture of the handle; it goes along when passing.
-                    if (passing != null) {
-                        forward(event);
+                    if (handOn.active()) {
+                        handOn.forward(this, event);
                     }
                     return true;
             }
         }
 
         private void onTimeout() {
-            if (tracking && passing == null) {
+            if (tracking && !handOn.active()) {
                 decided(gesture.onTimeout(SystemClock.uptimeMillis()));
             }
         }
@@ -634,100 +601,27 @@ final class HorizontalBarEdgeHandle {
                     return;
                 }
                 MotionEvent first = replay.get(0);
-                Target target = finder == null ? null
-                        : finder.find(Math.round(first.getRawX()), Math.round(first.getRawY()));
-                if (target == null || target.view == null || !target.view.isAttachedToWindow()) {
-                    Log.d(TAG, "Edge handle: pass (nothing under the finger)");
+                if (!handOn.begin(finder, first.getRawX(), first.getRawY())) {
                     return;
                 }
-                route = EdgePassRoute.of(Build.VERSION.SDK_INT, target.kind);
-                if (route == EdgePassRoute.Route.DISPLAY_INJECT
-                        && (target.activityView == null || target.displayId < 0)) {
-                    route = EdgePassRoute.Route.VIEW_TREE;
-                }
-                Log.i(TAG, "Edge handle: pass to " + target.name + " via "
-                        + (route == EdgePassRoute.Route.DISPLAY_INJECT ? "inject" : "view"));
-                passing = target;
+                TouchHandOn.Target target = handOn.target();
                 boolean ended = false;
                 // The original down time and positions: the target sees the gesture from its start.
                 for (MotionEvent e : replay) {
-                    if (passing != target) {
+                    if (handOn.target() != target) {
                         break;   // the gesture ended in the middle of the replay (a cancel)
                     }
-                    forward(e);
+                    handOn.forward(this, e);
                     int action = e.getActionMasked();
                     ended |= action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
                 }
-                if (ended && passing == target) {
+                if (ended && handOn.target() == target) {
                     endGesture();
                 }
             } finally {
                 for (MotionEvent e : replay) {
                     e.recycle();
                 }
-            }
-        }
-
-        /** The event, moved from this window's coordinates to the target window's. */
-        private void forward(MotionEvent event) {
-            Target target = passing;
-            if (target == null || !target.view.isAttachedToWindow()) {
-                return;
-            }
-            getLocationOnScreen(windowAt);
-            if (route == EdgePassRoute.Route.DISPLAY_INJECT) {
-                if (injectOnDisplay(target, event)) {
-                    return;
-                }
-                route = EdgePassRoute.Route.VIEW_TREE;   // said once; the rest of the gesture goes the old way
-            }
-            target.view.getLocationOnScreen(targetAt);
-            MotionEvent copy = MotionEvent.obtain(event);
-            copy.offsetLocation(windowAt[0] - targetAt[0], windowAt[1] - targetAt[1]);
-            try {
-                target.view.dispatchTouchEvent(copy);
-            } finally {
-                copy.recycle();
-            }
-        }
-
-        /**
-         * The event, rebuilt in the coordinates of the ActivityView's display and injected there: from
-         * Android 10 the input dispatcher sends a touch on that display to its window by itself, and
-         * dispatching it to the view reaches no one. Rebuilt, not copied: before Android 12 the
-         * dispatcher ignores the offset of a copy. Needs INJECT_EVENTS (the system uid has it).
-         *
-         * @return false when it could not be injected; the caller then uses the view tree
-         */
-        private boolean injectOnDisplay(Target target, MotionEvent event) {
-            View av = target.activityView;
-            if (av == null || !av.isAttachedToWindow()) {
-                return false;
-            }
-            av.getLocationOnScreen(targetAt);
-            final float dx = windowAt[0] - targetAt[0];
-            final float dy = windowAt[1] - targetAt[1];
-            final int count = event.getPointerCount();
-            MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[count];
-            MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[count];
-            for (int p = 0; p < count; p++) {
-                props[p] = new MotionEvent.PointerProperties();
-                event.getPointerProperties(p, props[p]);
-                coords[p] = new MotionEvent.PointerCoords();
-                event.getPointerCoords(p, coords[p]);
-                coords[p].x += dx;
-                coords[p].y += dy;
-            }
-            // The times are the ones the events came with: they come from uptimeMillis() and grow
-            long downTime = event.getDownTime();
-            long eventTime = Math.max(event.getEventTime(), downTime);
-            MotionEvent out = MotionEvent.obtain(downTime, eventTime, event.getAction(), count, props, coords,
-                    event.getMetaState(), event.getButtonState(), event.getXPrecision(), event.getYPrecision(),
-                    event.getDeviceId(), event.getEdgeFlags(), InputDevice.SOURCE_TOUCHSCREEN, event.getFlags());
-            try {
-                return EdgeInject.inject(out, target.displayId);
-            } finally {
-                out.recycle();
             }
         }
 

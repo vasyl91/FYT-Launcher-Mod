@@ -198,6 +198,33 @@ public class StatusBarPeekTest {
         assertTrue(mReports.isEmpty());
     }
 
+    /** The windows over the PiP panes lie there only while the bar is shown (the A55, 2026-12-15). */
+    @Test
+    public void theWindowsOverThePanesComeAndGoWithTheBar() {
+        List<Integer> covers = new ArrayList<>();
+        mPeek.setSurfaceWindows(new StatusBarPeek.SurfaceWindows() {
+            @Override
+            public void cover(int surfaceBottom, String why) {
+                covers.add(surfaceBottom);
+            }
+
+            @Override
+            public boolean covering() {
+                return false;
+            }
+        });
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        assertTrue("none while the bar is hidden", covers.stream().allMatch(c -> c == 0));
+
+        mPeek.peek("test");
+        assertEquals("down to the surface's bottom", mPeek.surfaceBottom(), (int) covers.get(covers.size() - 1));
+        assertTrue(mPeek.surfaceBottom() > 0);
+
+        mPeek.hidePeek("test");
+        assertEquals("gone with the bar", 0, (int) covers.get(covers.size() - 1));
+    }
+
     @Test
     public void showingTheBarAgainEndsAPeek() {
         mPeek.setHidden(true);

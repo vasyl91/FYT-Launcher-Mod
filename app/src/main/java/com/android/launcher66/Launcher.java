@@ -2162,8 +2162,27 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private SystemBars systemBars() {
         if (mSystemBars == null) {
             mSystemBars = new SystemBars(getWindow());
+            // The surface under the shown status bar over the PiP panes, windows above this one (D-144)
+            mSurfaceWindows = new StatusBarSurfaceWindows(this,
+                    (x, y) -> mWorkspace != null ? mWorkspace.findHandOnTarget(x, y) : null,
+                    () -> {
+                        WindowHost host = getWindowHost();
+                        return host != null ? host.paneRects() : java.util.Collections.emptyList();
+                    },
+                    this::onSurfaceSwipe);
+            mSystemBars.peek().setSurfaceWindows(mSurfaceWindows);
         }
         return mSystemBars;
+    }
+
+    /** The windows of the surface under the shown status bar over the PiP panes (StatusBarSurfaceWindows). */
+    private StatusBarSurfaceWindows mSurfaceWindows;
+
+    /** The panes may have moved or gone (the pages, the drawer, the overview): the surface's windows follow them. */
+    void refreshStatusBarSurface(String why) {
+        if (mSystemBars != null) {
+            mSystemBars.peek().refreshSurface(why);
+        }
     }
 
     /** Whether "Show notification bar" is off: the home screen's first swipe down brings the bar (HomeGestures). */
@@ -2378,6 +2397,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         super.onStart();
         Log.d(TAG, "---->>> onStart");
+        // The shown status bar's monitor runs while the launcher is on the screen, focused or not (D-144)
+        systemBars().peek().setOnScreen(true);
         if (mStopRemovePipPending) {
             mStopRemovePipPending = false;
             mHandler.removeCallbacks(mDeferredStopRemovePip);
@@ -3290,6 +3311,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         closeNotificationsDialog();
         super.onStop();
         Log.d(TAG, "---->>> onStop");
+        if (mSystemBars != null) {
+            mSystemBars.peek().setOnScreen(false);
+        }
         if (mWorkspace != null) {
             // Safety net for the bar edge handle (an overlay window): onPause() leaves it up for a
             // home press on the home screen, but nothing of the launcher is visible any more now.
@@ -3355,6 +3379,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         closeNotificationsDialog();
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(mWidgetStyleListener);
+        }
+        if (mSurfaceWindows != null) {
+            mSurfaceWindows.release();
         }
         super.onDestroy();
         mHandler.removeCallbacks(mStartWidgetSortRunnable);

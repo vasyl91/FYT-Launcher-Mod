@@ -3082,8 +3082,12 @@ public class Workspace extends SmoothPagedView
 
     private void updateEdgeHandle(String reason, long durationMs, long showDelayMs) {
         // The persistent bar follows the same events (pages moving or settling, all apps, overview,
-        // pause and resume), so it is decided in the same place.
+        // pause and resume), so it is decided in the same place; and so do the windows of the surface under a
+        // shown status bar, which lie over the PiP panes.
         updatePersistentBar(reason);
+        if (mLauncher != null) {
+            mLauncher.refreshStatusBarSurface(reason);
+        }
         if (!mEdgeHandleMode) {
             releaseEdgeHandle();
             return;
@@ -3091,7 +3095,7 @@ public class Workspace extends SmoothPagedView
         if (shouldShowEdgeHandle()) {
             if (mEdgeHandle == null) {
                 mEdgeHandle = new HorizontalBarEdgeHandle(mLauncher != null ? mLauncher : getContext(), this::onEdgeHandleTriggered,
-                        this::findEdgeHandleTarget);
+                        this::findHandOnTarget);
             }
             applyEdgeHandleGeometry();
             if (mEdgeHandle.show(durationMs, showDelayMs)) {
@@ -3172,8 +3176,11 @@ public class Workspace extends SmoothPagedView
                 WidgetStyle.isDark(WidgetStyler.barTint(mPrefs)));
     }
 
-    /** What a touch that the edge handle does not take belongs to: a pane under it, else the launcher. */
-    private HorizontalBarEdgeHandle.Target findEdgeHandleTarget(int rawX, int rawY) {
+    /**
+     * What a touch that the edge handle or the surface under a shown status bar does not take belongs to: a pane under
+     * it, else the launcher.
+     */
+    TouchHandOn.Target findHandOnTarget(int rawX, int rawY) {
         if (mLauncher == null) {
             return null;
         }
@@ -3182,16 +3189,16 @@ public class Workspace extends SmoothPagedView
         if (pane != null) {
             View embedded = host.embeddedViewAt(rawX, rawY);
             if (embedded == null) {
-                return new HorizontalBarEdgeHandle.Target(pane, "pane");
+                return new TouchHandOn.Target(pane, "pane");
             }
             if (WindowHost.isHostedView(embedded)) {
-                return new HorizontalBarEdgeHandle.Target(pane, "pane vd", EdgePassRoute.TargetKind.VD_VIEW, null, -1);
+                return new TouchHandOn.Target(pane, "pane vd", EdgePassRoute.TargetKind.VD_VIEW, null, -1);
             }
             int displayId = WindowHost.activityViewDisplayId(embedded);
-            return new HorizontalBarEdgeHandle.Target(pane, "pane av display " + displayId,
+            return new TouchHandOn.Target(pane, "pane av display " + displayId,
                     EdgePassRoute.TargetKind.ACTIVITY_VIEW, embedded, displayId);
         }
-        return new HorizontalBarEdgeHandle.Target(mLauncher.getWindow().getDecorView(), "launcher");
+        return new TouchHandOn.Target(mLauncher.getWindow().getDecorView(), "launcher");
     }
 
     private void onEdgeHandleTriggered() {

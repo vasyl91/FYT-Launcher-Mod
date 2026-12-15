@@ -71,6 +71,25 @@ class SystemBarRulesTest {
     }
 
     @Test
+    void theMonitorWatchesTheShownBarWhileTheLauncherIsOnTheScreenFocusedOrNot() {
+        assertTrue(SystemBarRules.monitorWatches(true, true, true, true, false));
+        assertTrue(SystemBarRules.monitorWatches(true, false, true, true, false),
+                "a FYT unit's pinned PiP keeps the focus: the monitor watches all the same");
+        assertTrue(SystemBarRules.monitorWatches(true, true, false, true, false), "the settings tell no more than the focus");
+        assertFalse(SystemBarRules.monitorWatches(true, false, false, true, false), "another app in front");
+        assertFalse(SystemBarRules.monitorWatches(false, true, true, true, false), "no bar shown, nothing to watch");
+        assertFalse(SystemBarRules.monitorWatches(true, true, true, false, false), "no monitor on a phone");
+        assertFalse(SystemBarRules.monitorWatches(true, true, true, true, true), "it could not be made");
+    }
+
+    @Test
+    void theWindowsOverThePanesLieThereOnlyWhileTheBarIsShownAndNoMonitorWatches() {
+        assertEquals(240, SystemBarRules.surfaceWindowsBottom(true, false, 240));
+        assertEquals(0, SystemBarRules.surfaceWindowsBottom(true, true, 240), "the monitor sees the touches over a pane");
+        assertEquals(0, SystemBarRules.surfaceWindowsBottom(false, false, 240), "only while the bar is shown");
+    }
+
+    @Test
     void theFirstSwipeDownBringsTheHiddenBarAndTheSecondTheNotifications() {
         assertEquals(SystemBarRules.DownSwipe.BAR, SystemBarRules.downSwipe(true, false));
         assertEquals(SystemBarRules.DownSwipe.SHADE, SystemBarRules.downSwipe(true, true), "the bar is shown now");

@@ -41,10 +41,12 @@ import com.android.launcher66.settings.Keys;
  *       bar, a swipe down opens the notifications, and every other touch goes on to what is under it. The bar's height
  *       is the one it really has in the window ({@link #barHeight}), which a camera cutout can make taller than the
  *       status_bar_height dimension. The windows of the launcher watch the surface themselves
- *       ({@link #watchedSurfaceBottom}, TopEdgeSwipe). Where the launcher may monitor input (system privileges,
- *       Android 10 and later: the FYT units), an input monitor watches it instead, the bar itself with it, so that a
- *       swipe up over the bar hides it too ({@link StatusBarMonitorTracker}); it runs only while the bar is shown and
- *       the window has the focus, so that it never takes a swipe from another app.</li>
+ *       ({@link #watchedSurfaceBottom}, TopEdgeSwipe), and over the PiP panes, windows above them, the window's
+ *       {@link SurfaceWindows} do (the home screen's StatusBarSurfaceWindows; the owner on the A55, 2026-12-15: a swipe
+ *       over a pane did nothing). Where the launcher may monitor input (system privileges, Android 10 and later: the FYT
+ *       units), an input monitor watches it instead, the bar itself with it, so that a swipe up over the bar hides it
+ *       too ({@link StatusBarMonitorTracker}); it runs only while the bar is shown and the window is on the screen,
+ *       focused or not, as a FYT unit's pinned PiP keeps the focus (SystemBarRules.monitorWatches).</li>
  * </ul>
  * Main thread only: it changes the window and its views.
  */
@@ -53,6 +55,18 @@ public final class StatusBarPeek {
     /** Told when the bar starts and stops being shown for a while. */
     public interface Listener {
         void onPeekChanged(boolean peeking);
+    }
+
+    /**
+     * Windows of the surface under the bar above the window's own, where its views cannot watch it: the home screen's
+     * PiP panes (StatusBarSurfaceWindows).
+     */
+    public interface SurfaceWindows {
+        /** Lays the windows over what lies in the surface down to {@code surfaceBottom} px; none for 0. */
+        void cover(int surfaceBottom, String why);
+
+        /** Whether some lie there now. */
+        boolean covering();
     }
 
     /** What a window does with a touch event, as {@link #filterTouch} says. */
@@ -105,6 +119,10 @@ public final class StatusBarPeek {
     private TopEdgeSwipe mGate;
     /** The monitor could not be made (no permission, a framework without it): the windows watch the surface. */
     private boolean mMonitorUnavailable;
+    /** The window is on the screen (between its onStart and onStop), as last told; false until it is told. */
+    private boolean mOnScreen;
+    /** The windows of the surface over what the window's views cannot watch; null for a window with none. */
+    private SurfaceWindows mSurfaceWindows;
 
     public StatusBarPeek(Window window, String name) {
         mWindow = window;
@@ -113,6 +131,30 @@ public final class StatusBarPeek {
 
     public void setListener(Listener listener) {
         mListener = listener;
+    }
+
+    /** The windows of the surface over what the window's views cannot watch (the home screen's PiP panes). */
+    public void setSurfaceWindows(SurfaceWindows windows) {
+        mSurfaceWindows = windows;
+        updateSurfaceWindows("windows set");
+    }
+
+    /**
+     * Whether the window is on the screen (its onStart and onStop). The input monitor of the shown bar runs while it is,
+     * focused or not (SystemBarRules.monitorWatches).
+     */
+    public void setOnScreen(boolean onScreen) {
+        if (mOnScreen == onScreen) {
+            return;
+        }
+        mOnScreen = onScreen;
+        updateMonitor();
+        updateSurfaceWindows(onScreen ? "on the screen" : "off the screen");
+    }
+
+    /** What lies under the surface may have moved or gone (the pages, the drawer, a pane): the windows follow it. */
+    public void refreshSurface(String why) {
+        updateSurfaceWindows(why);
     }
 
     /** The seconds of the slider under "Show notification bar"; kept within its range. */
@@ -226,6 +268,7 @@ public final class StatusBarPeek {
             scheduleRehide();
         }
         updateMonitor();
+        updateSurfaceWindows(hasFocus ? "focus" : "no focus");
     }
 
     /** The system's status_bar_height dimension, px, at the screen's real density. */
@@ -554,6 +597,7 @@ public final class StatusBarPeek {
     private void report() {
         boolean peeking = peeking();
         updateMonitor();
+        updateSurfaceWindows(peeking ? "the bar shown" : "the bar hidden");
         if (peeking == mReportedPeeking) {
             return;
         }
@@ -567,10 +611,21 @@ public final class StatusBarPeek {
         }
     }
 
-    /** Runs the input monitor while the bar is shown for a while and the window has the focus, where one may run. */
+    /** Lays the windows of the surface over the panes while the bar is shown and no monitor watches the surface. */
+    private void updateSurfaceWindows(String why) {
+        if (mSurfaceWindows != null) {
+            mSurfaceWindows.cover(SystemBarRules.surfaceWindowsBottom(peeking(), mMonitor != null, surfaceBottom()), why);
+        }
+    }
+
+    /**
+     * Runs the input monitor while the bar is shown for a while and the window is on the screen or has the focus, where
+     * one may run (SystemBarRules.monitorWatches).
+     */
     private void updateMonitor() {
-        boolean wanted = peeking() && mHasFocus && !mMonitorUnavailable
-                && EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges());
+        boolean wanted = SystemBarRules.monitorWatches(peeking(), mHasFocus, mOnScreen,
+                EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges()),
+                mMonitorUnavailable);
         if (wanted && mMonitor == null) {
             ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
             StatusBarMonitorTracker tracker = new StatusBarMonitorTracker(configuration.getScaledTouchSlop(),

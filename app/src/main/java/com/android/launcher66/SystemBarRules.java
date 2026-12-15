@@ -117,6 +117,29 @@ final class SystemBarRules {
         return statusBarHidden && !shownAlready && controlLost && hasFocus;
     }
 
+    /**
+     * Whether an input monitor watches the status bar shown for a while and the surface under it (where one may run:
+     * system privileges, Android 10 and later). While the bar is shown and the launcher's window is on the screen,
+     * focused or not: a FYT unit's pinned PiP keeps the focus from the launcher's window whatever the user touches, and
+     * a monitor that waited for the focus never ran there, so a swipe over a PiP did nothing (the owner, 2026-12-15). The
+     * monitor sees the touches over every window, a PiP's included, and takes only a swipe over the bar or the surface.
+     *
+     * @param onScreen the launcher's window is shown (between its onStart and onStop)
+     */
+    static boolean monitorWatches(boolean peeking, boolean hasFocus, boolean onScreen, boolean possible,
+                                  boolean unavailable) {
+        return peeking && (hasFocus || onScreen) && possible && !unavailable;
+    }
+
+    /**
+     * How far down the windows of the surface over the PiP panes reach (StatusBarSurfaceWindows), px from the top of the
+     * screen; 0 for none. They lie there while the bar is shown for a while and no input monitor watches the surface:
+     * the panes are windows above the launcher's own, which watches the rest of the surface itself.
+     */
+    static int surfaceWindowsBottom(boolean peeking, boolean monitorWatches, int surfaceBottom) {
+        return peeking && !monitorWatches ? Math.max(0, surfaceBottom) : 0;
+    }
+
     /** What a swipe down on the home screen brings ("Swipe down for notifications"). */
     enum DownSwipe { BAR, SHADE }
 

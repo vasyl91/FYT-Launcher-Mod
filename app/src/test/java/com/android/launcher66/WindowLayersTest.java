@@ -21,6 +21,14 @@ class WindowLayersTest {
     }
 
     @Test
+    void theSurfaceUnderTheShownStatusBarLiesAboveThePanes() {
+        assertEquals(WindowLayers.ABOVE_SUB_PANEL, WindowLayers.type(Window.STATUS_BAR_SURFACE));
+        assertTrue(WindowLayers.type(Window.STATUS_BAR_SURFACE) > WindowLayers.type(Window.PANE),
+                "a swipe over a PiP reaches it (the A55, 2026-12-15)");
+        assertFalse(WindowLayers.handleRaisedAfter(Window.STATUS_BAR_SURFACE));
+    }
+
+    @Test
     void theHandleIsAddedAgainAfterTheBarsOnEveryPage() {
         assertTrue(WindowLayers.handleRaisedAfter(Window.VERTICAL_BAR), "the revealed bar's handle over the vertical bar");
         assertTrue(WindowLayers.handleRaisedAfter(Window.BAR_ON_EVERY_PAGE));

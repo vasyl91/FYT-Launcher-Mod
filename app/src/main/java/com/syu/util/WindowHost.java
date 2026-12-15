@@ -146,6 +146,20 @@ public class WindowHost {
         return null;
     }
 
+    /**
+     * The rectangles of the panes on screen now (screen coordinates), none when no pane is shown. The surface under a
+     * shown status bar lies over them: the panes are windows above the launcher's own, which watches the rest.
+     */
+    public java.util.List<android.graphics.Rect> paneRects() {
+        java.util.List<android.graphics.Rect> out = new java.util.ArrayList<>();
+        dual.addShownRect(out);
+        WindowHostSinglePane[] singles = {fourth, third, second, first};
+        for (WindowHostSinglePane pane : singles) {
+            pane.addShownRect(out);
+        }
+        return out;
+    }
+
     /** Whether this view is a WindowHostVdView, which injects touches through the VD host itself. */
     public static boolean isHostedView(View v) {
         return v instanceof WindowHostVdView;

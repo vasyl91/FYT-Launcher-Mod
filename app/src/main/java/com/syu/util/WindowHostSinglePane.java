@@ -171,6 +171,18 @@ public class WindowHostSinglePane {
         return inside ? r : null;
     }
 
+    /**
+     * The rectangle of this pane's window on the screen while it is shown, added to {@code out}; nothing otherwise. The
+     * surface under a shown status bar lies over it (StatusBarSurfaceWindows), as it lies over the launcher's window.
+     */
+    void addShownRect(java.util.List<android.graphics.Rect> out) {
+        FrameLayout r = root;
+        if (r == null || !visible.get() || !r.isAttachedToWindow() || r.getWidth() <= 0 || r.getHeight() <= 0) return;
+        int[] at = new int[2];
+        r.getLocationOnScreen(at);
+        out.add(new android.graphics.Rect(at[0], at[1], at[0] + r.getWidth(), at[1] + r.getHeight()));
+    }
+
     /** The embedded app's view when it is on screen and covers the point (screen coordinates). */
     View embeddedViewAt(int rawX, int rawY) {
         return WindowHostActivityView.viewAt(av, visible.get(), rawX, rawY);

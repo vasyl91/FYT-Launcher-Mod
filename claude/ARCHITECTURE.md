@@ -327,8 +327,17 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   height from the top, the bar's real height in the window, `StatusBarPeek.barHeight`) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
   windows, acted on by `Launcher.onSurfaceSwipe`/`surfaceSwipeNow`; `HomeGestures.armedAt` leaves a touch that begins
   there alone. With system privileges on Android 10+ an input monitor watches the bar and the surface instead while
-  the bar is shown and the window has the focus (`EdgeSwipeMonitor.start(name, Judge)`, `L/StatusBarMonitorTracker`,
-  plain Java), and the windows' zone is 0 then (`watchedSurfaceBottom`). The settings: `S/SettingsStatusBar` (read
+  the bar is shown and the window has the focus, or, for the home screen, while the launcher is on the screen
+  (`StatusBarPeek.setOnScreen`, `SystemBarRules.monitorWatches`; since 2026-12-15: a FYT unit's pinned PiP keeps the
+  focus) (`EdgeSwipeMonitor.start(name, Judge)`, `L/StatusBarMonitorTracker`, plain Java), and the windows' zone is
+  0 then (`watchedSurfaceBottom`). Without the monitor the home screen lays small windows over the parts of the PiP
+  panes within the surface (2026-12-15: the panes are windows above the launcher's, so a swipe over one never reached
+  it): `L/StatusBarSurfaceWindows` (the `StatusBarPeek.SurfaceWindows` it is given; `SystemBarRules.surfaceWindowsBottom`
+  says when), one strip per pane part (`L/SurfaceStrips`, pure, from `WindowHost.paneRects`), in the top layer
+  (`WindowLayers` `STATUS_BAR_SURFACE`), only while the bar is shown; each strip asks the same `TopEdgeSwipe` and hands
+  every other event on at once, live, to the window under the finger (`L/TouchHandOn`, shared with the edge handle;
+  `Workspace.findHandOnTarget`), which gets a cancel when a swipe fires. `Workspace.updateEdgeHandle` asks
+  `Launcher.refreshStatusBarSurface` when the panes change. The settings: `S/SettingsStatusBar` (read
   through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
   content root while the user hides it, and lays the window out into the short edges then;
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
@@ -529,6 +538,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     and `L/EdgeHandlePass` do the rest.
   - On Android 10 system units the handle window takes no touches. `L/EdgeSwipeMonitor` and
     `L/EdgeMonitorTracker` watch an input monitor and pilfer only the opening swipe.
+  - Elsewhere the handle holds a touch and then hands it on to the window under the finger through
+    `L/TouchHandOn` (a pane's view tree, or an injection on an ActivityView's display), which the status bar's
+    surface windows share (`L/StatusBarSurfaceWindows`).
 - **Widget bar** (the music widget on the horizontal bar): `L/WidgetBarLayout`, `L/WidgetBarPlan`,
   `L/WidgetBarLines` (four arrangements: two lines either way round, or one line either way round).
   `L/MarqueeRestart` keeps the title scrolling in whichever of the two bars is bound.
