@@ -343,11 +343,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   again (`show` and `hide` in one frame) at its first focus or control of the bar (2026-12-15). From Android 11 the
   bar follows the finger (2026-12-15, D-145): `L/StatusBarDrag` moves it through
   `WindowInsetsController.controlWindowInsetsAnimation` (its `InsetsMover`; a `Mover` fake in the tests), one to one
-  with the finger and both ways, and lets it settle by `L/SwipeFollow` (pure: the position, a fling or the half way,
-  the rest of a 250 ms animation); the home screen's swipe down from its take (`HomeGestures.moveBar`,
+  with the finger and both ways, and lets it settle by `L/SwipeFollow` (pure: the position; at the lift a finger still
+  moving at 150 dp/s or faster decides by its direction, else the half way, D-146; the rest of a 250 ms animation);
+  the home screen's swipe down from its take (`HomeGestures.moveBar`,
   `StatusBarPeek.followDown`/`followTouch`), the swipe from the top edge and the swipe up over the surface
   (`onTopGesture`), the FYT monitor's swipe up after its pilfer. Where the window has no control of the bar the bar
-  comes or goes at once (`StatusBarDrag.Host.onLost`); the bar's time waits for the finger. The settings: `S/SettingsStatusBar` (read
+  comes or goes at once (`StatusBarDrag.Host.onLost`); the bar's time waits for the finger. The host hears of a drag's
+  end on a later turn of the main thread, never inside the insets controller's callbacks, and `StatusBarPeek.setBarShown`
+  asks once more on the next frame when the system is busy with the bar (the crash of a swipe from the top edge on the
+  A55, 2026-12-15). The settings: `S/SettingsStatusBar` (read
   through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
   content root while the user hides it, and lays the window out into the short edges then;
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by

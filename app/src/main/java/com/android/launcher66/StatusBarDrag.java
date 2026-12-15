@@ -72,7 +72,7 @@ final class StatusBarDrag {
 
     private final Host mHost;
     private final Mover mMover;
-    private final float mFlingPxPerS;
+    private final float mDirectionPxPerS;
     /** Runs the host's calls on a later turn of the main thread. */
     private final Executor mPost;
 
@@ -85,13 +85,14 @@ final class StatusBarDrag {
     private ValueAnimator mSettle;
 
     /**
+     * @param directionPxPerS the finger's speed at the lift from which its direction decides (SwipeFollow.settlesAtOne)
      * @param post runs the host's calls ({@link Host#onSettled}, {@link Host#onLost}) on a later turn of the main thread:
      *             they show or hide the bar, which may not be asked for from within the insets controller's callbacks
      */
-    StatusBarDrag(Host host, Mover mover, float flingPxPerS, Executor post) {
+    StatusBarDrag(Host host, Mover mover, float directionPxPerS, Executor post) {
         mHost = host;
         mMover = mover;
-        mFlingPxPerS = flingPxPerS;
+        mDirectionPxPerS = directionPxPerS;
         mPost = post;
     }
 
@@ -139,7 +140,7 @@ final class StatusBarDrag {
     }
 
     /**
-     * The gesture ended: lifted, the bar settles by the finger's speed and place ({@link SwipeFollow#settlesAtOne});
+     * The gesture ended: lifted, the bar settles by the finger's direction or place ({@link SwipeFollow#settlesAtOne});
      * cancelled, by its place alone.
      */
     void end(float rawY, long time, boolean lifted) {
@@ -148,7 +149,7 @@ final class StatusBarDrag {
         }
         mFollow.move(rawY, time);
         mLifted = true;
-        mTarget = lifted ? mFollow.settlesAtOne(mFlingPxPerS) : mFollow.position() >= 0.5f;
+        mTarget = lifted ? mFollow.settlesAtOne(mDirectionPxPerS) : mFollow.position() >= 0.5f;
         if (mPhase == Phase.FOLLOWING) {
             settle();
         }

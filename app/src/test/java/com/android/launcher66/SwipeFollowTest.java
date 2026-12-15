@@ -61,6 +61,32 @@ class SwipeFollowTest {
         assertFalse(up.settlesAtOne(FLING), "a fling up hides it at the half way");
     }
 
+    /**
+     * The owner's swipe up under the bar on the A55 (2026-12-15): let go at 56 % of the way at 1180 px a second up, about
+     * 420 dp a second at a density of 2.8125. The bar stayed, as that was no fling and the half way decided; a finger
+     * still on its way decides by its direction now.
+     */
+    @Test
+    void aFingerStillOnItsWayDecidesByItsDirection() {
+        float direction = SwipeFollow.DIRECTION_DP_PER_S * 2.8125f;
+        SwipeFollow shown = new SwipeFollow(300f, 0L, 1f, 100f, true);
+        shown.move(280f, 1000L);
+        shown.move(256.4f, 1020L); // 1180 px/s up
+        assertEquals(0.564f, shown.position(), 1e-3);
+        assertEquals(-1180f, shown.velocityPxPerS(), 1f);
+        assertFalse(shown.settlesAtOne(direction), "hidden: the finger went up");
+
+        SwipeFollow slow = new SwipeFollow(300f, 0L, 1f, 100f, true);
+        slow.move(260f, 1000L);
+        slow.move(259f, 1036L); // about 28 px/s, 10 dp/s: the finger stopped
+        assertTrue(slow.settlesAtOne(direction), "the half way decides: shown at 59 %");
+
+        SwipeFollow back = new SwipeFollow(100f, 0L, 0f, 100f, true);
+        back.move(180f, 1000L);
+        back.move(170f, 1010L); // 1000 px/s up, back toward hidden
+        assertFalse(back.settlesAtOne(direction), "hidden at 70 %: the finger went back");
+    }
+
     /** The drawer's swipes have rules of their own for far enough; a fling back at the end still undoes them. */
     @Test
     void aGestureFarEnoughReachesItsAimUnlessFlungBack() {

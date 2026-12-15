@@ -541,7 +541,7 @@ public final class StatusBarPeek {
                 return null;
             }
             float density = mWindow.getContext().getResources().getDisplayMetrics().density;
-            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.FLING_DP_PER_S * density, mMain::post);
+            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.DIRECTION_DP_PER_S * density, mMain::post);
         }
         return mDrag;
     }

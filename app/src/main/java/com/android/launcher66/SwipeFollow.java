@@ -11,8 +11,11 @@ package com.android.launcher66;
  *   <li>Its position is a share of the way, 0 in one state and 1 in the other ({@link #position}). The finger's travel
  *       since the start, over the way's length in px, moves it one to one, both ways, within 0..1: a finger that goes
  *       back brings it back in the same gesture.</li>
- *   <li>When the finger is lifted it settles ({@link #settlesAtOne}): in the direction of a fling, when the finger moved
- *       faster than the fling speed at the end; else in the state nearer to it, from the half way. A gesture with a rule
+ *   <li>When the finger is lifted it settles ({@link #settlesAtOne}): in the direction the finger moved at the end, when
+ *       it moved faster than {@link #DIRECTION_DP_PER_S}; else in the state nearer to it, from the half way. The owner
+ *       swiped the bar up on the A55 (2026-12-15) and let it go at 56 % of the way, at about 420 dp a second: with the
+ *       fling speed of 500 dp a second that was no fling, the half way decided, and the bar stayed. A finger still on
+ *       its way says where the user wants it to go. A gesture with a rule
  *       of its own for "far enough" (the app drawer's swipes) settles where it aimed when the rule says so and the finger
  *       did not fling it back ({@link #completes}).</li>
  *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
@@ -25,6 +28,11 @@ final class SwipeFollow {
     static final long FULL_SETTLE_MS = 250L;
     /** The finger's speed at the end, toward one state, that settles there whatever the position, dp a second. */
     static final float FLING_DP_PER_S = 500f;
+    /**
+     * The finger's speed at the end above which its direction decides where the status bar settles, dp a second: a
+     * finger still on its way, not one that stopped (about 0) or drifted at the lift.
+     */
+    static final float DIRECTION_DP_PER_S = 150f;
     /** How far back the finger's speed at the end is measured, ms. */
     static final long VELOCITY_WINDOW_MS = 100L;
 
@@ -71,14 +79,15 @@ final class SwipeFollow {
     }
 
     /**
-     * Whether it settles at 1 when the finger is lifted now: a fling at the end decides by its direction, else the
-     * position does, from the half way.
+     * Whether it settles at 1 when the finger is lifted now: a finger still moving at the end, at {@code directionPxPerS}
+     * or faster, decides by its direction; else the position does, from the half way.
      *
-     * @param flingPxPerS the fling speed, px a second ({@link #FLING_DP_PER_S} at the screen's density)
+     * @param directionPxPerS the speed from which the direction decides, px a second ({@link #DIRECTION_DP_PER_S} at the
+     *                        screen's density)
      */
-    boolean settlesAtOne(float flingPxPerS) {
+    boolean settlesAtOne(float directionPxPerS) {
         float towardOne = mDirection * velocityPxPerS();
-        if (Math.abs(towardOne) >= flingPxPerS) {
+        if (Math.abs(towardOne) >= directionPxPerS) {
             return towardOne > 0f;
         }
         return mPosition >= 0.5f;
