@@ -7997,6 +7997,158 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mItemMenu != null && mItemMenu.isShowing();
     }
 
+    /** The drawer moved by the finger (D-145); made at the first need. */
+    private DrawerDrag mDrawerDrag;
+    /** While set, the drawer's opening or closing from a swipe is built and held where it starts (DrawerDrag). */
+    private boolean mHoldDrawer;
+    /** The held opening or closing, until it ends; null while none is held. */
+    private AnimatorSet mHeldDrawer;
+    private boolean mHeldDrawerOpens;
+    /** How far the held closing slides the drawer, px. */
+    private float mHeldDrawerTravel;
+
+    private DrawerDrag drawerDrag() {
+        if (mDrawerDrag == null) {
+            mDrawerDrag = new DrawerDrag(new DrawerDrag.Host() {
+                @Override
+                public boolean holdOpen(float open, boolean fresh) {
+                    return holdDrawer(true, open, fresh);
+                }
+
+                @Override
+                public boolean holdClose(float open) {
+                    return holdDrawer(false, open, false);
+                }
+
+                @Override
+                public boolean showAt(float open) {
+                    return showHeldDrawerAt(open);
+                }
+
+                @Override
+                public void finishHeld() {
+                    finishHeldDrawer();
+                }
+            }, SwipeFollow.FLING_DP_PER_S * getResources().getDisplayMetrics().density);
+        }
+        return mDrawerDrag;
+    }
+
+    /**
+     * The home screen's swipe up, from the move that made it a swipe: the drawer follows the finger (DrawerDrag, D-145).
+     * False where it cannot: the swipe opens the drawer as before, once it is long enough.
+     */
+    boolean beginAllAppsDrag(float rawY, long time) {
+        return mState == State.WORKSPACE
+                && drawerDrag().begin(false, rawY, time, getResources().getDisplayMetrics().heightPixels);
+    }
+
+    /**
+     * The drawer's swipe down with its list at the top: the drawer follows the finger down (DrawerDrag, D-145). False
+     * where it cannot: the swipe closes it as before, when the finger is lifted.
+     */
+    boolean beginAllAppsCloseDrag(float rawY, long time) {
+        return isAllAppsVisible()
+                && drawerDrag().begin(true, rawY, time, getResources().getDisplayMetrics().heightPixels);
+    }
+
+    /**
+     * A move (ACTION_MOVE) or the end (ACTION_UP, ACTION_CANCEL) of a swipe the drawer follows.
+     *
+     * @param farEnough at the lift: the gesture's own rule says it went far enough (HomeGesture, DrawerSwipeDismiss)
+     */
+    void dragAllApps(int action, float rawY, long time, boolean farEnough) {
+        if (mDrawerDrag == null) {
+            return;
+        }
+        if (action == MotionEvent.ACTION_MOVE) {
+            mDrawerDrag.move(rawY, time);
+        } else if (action == MotionEvent.ACTION_UP) {
+            mDrawerDrag.end(rawY, time, true, farEnough);
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            mDrawerDrag.end(rawY, time, false, false);
+        }
+    }
+
+    /** Whether the finger moves the drawer now. */
+    boolean allAppsFollowing() {
+        return mDrawerDrag != null && mDrawerDrag.following();
+    }
+
+    /**
+     * Starts the drawer's opening (showAllApps from a swipe) or closing (closeAllAppsBySwipe) with its animation held,
+     * and puts it at {@code open}. Their state changes come now, as from a swipe; only the animation waits.
+     */
+    private boolean holdDrawer(boolean opens, float open, boolean fresh) {
+        if (opens && mState != State.WORKSPACE) {
+            return false;
+        }
+        mHeldDrawer = null;
+        mHoldDrawer = true;
+        try {
+            if (opens) {
+                showAllApps(true, AppsCustomizePagedView.ContentType.Applications, fresh, true);
+            } else {
+                closeAllAppsBySwipe();
+            }
+        } finally {
+            mHoldDrawer = false;
+        }
+        if (mHeldDrawer == null || mHeldDrawerOpens != opens) {
+            Log.w(TAG, "Drawer: the " + (opens ? "opening" : "closing") + " was not held for the finger");
+            mHeldDrawer = null;
+            return false;
+        }
+        return showHeldDrawerAt(open);
+    }
+
+    /** The opening or closing helper built its animation held (showAppsCustomizeHelper, hideAppsCustomizeHelper). */
+    private void holdDrawerAnimation(AnimatorSet set, boolean opens, float travel) {
+        mHeldDrawer = set;
+        mHeldDrawerOpens = opens;
+        mHeldDrawerTravel = travel;
+        set.setCurrentPlayTime(0L);
+    }
+
+    /**
+     * Puts the held animation where the drawer is {@code open} (0 down and out, 1 open): the opening's slide comes from
+     * the screen's height, the closing's goes to its travel. False when another change took the drawer.
+     */
+    private boolean showHeldDrawerAt(float open) {
+        AnimatorSet set = mHeldDrawer;
+        if (set == null || mStateAnimation != set) {
+            mHeldDrawer = null;
+            return false;
+        }
+        float shown = Math.max(0f, Math.min(1f, open));
+        float fraction;
+        long duration;
+        if (mHeldDrawerOpens) {
+            fraction = shown;
+            duration = SWIPE_OPEN_MS;
+        } else {
+            float height = getResources().getDisplayMetrics().heightPixels;
+            fraction = mHeldDrawerTravel > 0f ? (1f - shown) * height / mHeldDrawerTravel : 1f - shown;
+            duration = SWIPE_CLOSE_MS;
+        }
+        long total = set.getTotalDuration();
+        long play = Math.round(Math.max(0f, Math.min(1f, fraction)) * duration);
+        set.setCurrentPlayTime(total >= 0L ? Math.min(play, total) : play);
+        return true;
+    }
+
+    /** The finger let the drawer settle at the held animation's end: the animation's own end runs now. */
+    private void finishHeldDrawer() {
+        AnimatorSet set = mHeldDrawer;
+        mHeldDrawer = null;
+        if (set == null || mStateAnimation != set) {
+            return;
+        }
+        Log.d(TAG, "Drawer: the finger let it " + (mHeldDrawerOpens ? "open" : "close"));
+        set.start();
+        set.end();
+    }
+
     /** A swipe down closes the app drawer: the same as Back there (onBackPressedX), so the home screen, the PiP and the rest follow. */
     void closeAllAppsBySwipe() {
         if (!isAllAppsVisible()) {
@@ -8347,6 +8499,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final AppsCustomizeTabHost toView = mAppsCustomizeTabHost;
         final boolean fromSwipe = mShowAppsFromSwipe;
         mShowAppsFromSwipe = false;
+        // The finger moves this opening (DrawerDrag, D-145): its animation is built and held where it starts
+        final boolean held = fromSwipe && animated && mHoldDrawer;
         setPivotsForZoom(toView, scale);
         // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
         // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
@@ -8358,12 +8512,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         if (animated) {
             LauncherViewPropertyAnimator scaleAnim = new LauncherViewPropertyAnimator(toView);
+            Animator heldSlide = null;
             if (fromSwipe) {
                 // From the bottom of the screen, decelerating, with the fade of the same length
                 toView.setScaleX(1.0f);
                 toView.setScaleY(1.0f);
                 toView.setTranslationY(res.getDisplayMetrics().heightPixels);
-                scaleAnim.translationY(0.0f).setDuration(SWIPE_OPEN_MS).setInterpolator(new DecelerateInterpolator());
+                if (held) {
+                    // One to one with the finger: no curve of its own, and one that can be put at any point
+                    heldSlide = LauncherAnimUtils.ofFloat(toView, "translationY", res.getDisplayMetrics().heightPixels,
+                            0.0f).setDuration(SWIPE_OPEN_MS);
+                    heldSlide.setInterpolator(new android.view.animation.LinearInterpolator());
+                } else {
+                    scaleAnim.translationY(0.0f).setDuration(SWIPE_OPEN_MS)
+                            .setInterpolator(new DecelerateInterpolator());
+                }
                 fadeDuration = (int) SWIPE_OPEN_MS;
             } else {
                 toView.setScaleX(scale);
@@ -8386,7 +8549,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             });
             mStateAnimation = LauncherAnimUtils.createAnimatorSet();
-            mStateAnimation.play(scaleAnim);
+            mStateAnimation.play(heldSlide != null ? heldSlide : scaleAnim);
             mStateAnimation.play(alphaAnim);
             mStateAnimation.addListener(new AnimatorListenerAdapter() { 
                 @Override
@@ -8428,7 +8591,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     }
                 }
             };
-            if (delayAnim) {
+            if (held) {
+                // Not started: the finger puts it where it goes (showHeldDrawerAt), and its end runs once it settles
+                setPivotsForZoom(toView, scale);
+                toView.setTranslationX(0.0f);
+                dispatchOnLauncherTransitionStart(fromView, animated, false);
+                dispatchOnLauncherTransitionStart(toView, animated, false);
+                holdDrawerAnimation(stateAnimation, true, res.getDisplayMetrics().heightPixels);
+            } else if (delayAnim) {
                 ViewTreeObserver observer = toView.getViewTreeObserver();
                 observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() { 
                     @Override
@@ -8508,6 +8678,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final boolean fromSwipe = mHideAppsFromSwipe && toState == Workspace.State.NORMAL;
         mHideAppsFromSwipe = false;
         final boolean animated = animatedRequested || fromSwipe;
+        // The finger moves this closing (DrawerDrag, D-145): its animation is built and held where it starts
+        final boolean held = fromSwipe && mHoldDrawer;
+        float slideTravel = 0f;
         // A close that was cut before its start leaves nothing half-revealed (D-133)
         mWorkspace.drawerLeaving(false);
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomOutTime);
@@ -8577,9 +8750,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // The way the swipe open came from the bottom, back: down and out, speeding up as a thing let go does.
                 // The drawer fades late, so that it is seen all the way down
                 final float travel = Math.max(fromView.getHeight(), res.getDisplayMetrics().heightPixels);
+                slideTravel = travel;
                 ObjectAnimator slide = LauncherAnimUtils.ofFloat(fromView, "translationY", 0.0f, travel);
                 slide.setDuration(SWIPE_CLOSE_MS);
-                slide.setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f));
+                // Held, one to one with the finger: no curve of its own
+                slide.setInterpolator(held ? new android.view.animation.LinearInterpolator()
+                        : new android.view.animation.AccelerateInterpolator(1.4f));
                 ObjectAnimator fade = LauncherAnimUtils.ofFloat(fromView, "alpha", 1.0f, 0.0f);
                 fade.setDuration(SWIPE_CLOSE_MS);
                 fade.setInterpolator(new android.view.animation.AccelerateInterpolator(2.5f));
@@ -8629,6 +8805,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 delayAnim = true;
             }
             final AnimatorSet stateAnimation = mStateAnimation;
+            if (held) {
+                // Not started: the finger puts it where it goes (showHeldDrawerAt), and its end runs once it settles,
+                // within the same call, so no deadline is needed
+                setPivotsForZoom(workspace, scale);
+                dispatchOnLauncherTransitionStart(fromView, animated, true);
+                dispatchOnLauncherTransitionStart(workspace, animated, true);
+                holdDrawerAnimation(stateAnimation, false, slideTravel);
+                return;
+            }
             if (fromSwipe) {
                 // Never the drawer left on the screen by a close that did not finish (DrawerTransition): cancel()
                 // tells the set's listeners of its end, and the drawer goes there

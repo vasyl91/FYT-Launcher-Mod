@@ -437,6 +437,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`PersistentBarWindow.drawerReveal`), without touch until the end (D-133). `L/DrawerTransition` (plain Java) holds
   the rule of one `LauncherViewPropertyAnimator` per view in a set and the deadline after which a close that did not
   end is cancelled. Where the drawer becomes wholly gone, `Launcher.onDrawerGone` opens the PiP gate (section 7).
+- **The drawer under the finger (2026-12-15, D-145):** `L/DrawerDrag` moves the drawer with the finger, one to one
+  (`SwipeFollow`), from the move that makes the home screen's touch a swipe up (`HomeGestures.startMoving`,
+  `Launcher.beginAllAppsDrag`/`dragAllApps`). It uses the drawer's own opening and closing from a swipe, held:
+  with `Launcher.mHoldDrawer` set, `showAppsCustomizeHelper` and `hideAppsCustomizeHelper` make their state changes as
+  before and build their sets without starting them (a linear slide), `Launcher.showHeldDrawerAt` puts the set at the
+  finger's place (`AnimatorSet.setCurrentPlayTime`), and `finishHeldDrawer` starts and ends it, so that its own end runs
+  (the transition's end, or `onDrawerGone`). At the lift the gesture's own rule decides (`HomeGesture.classify`;
+  `SwipeFollow.completes`: unless flung back); going back starts the other one, held at the drawer's place. A change
+  that takes the drawer meanwhile (Back, Home) replaces `mStateAnimation`, and the finger lets go.
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only

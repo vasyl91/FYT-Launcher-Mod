@@ -30,6 +30,9 @@ import com.android.launcher66.settings.Keys;
  *       D-145): it comes in as fast as the finger moves, goes back with a finger that goes back, and settles shown or
  *       hidden when the finger is lifted (StatusBarPeek.followDown). The rest of the touch is the bar's: it does not
  *       open the drawer or the shade. Where the bar cannot follow it comes as before.</li>
+ *   <li>The drawer follows the finger the same way from the moment the touch is a swipe up (D-145; DrawerDrag): when
+ *       the finger is lifted it opens if the swipe went far or fast enough by the rule above and the finger did not
+ *       fling it back, else it goes back down and the home screen comes back.</li>
  * </ul>
  * Main thread only; made and used by {@link Workspace}.
  */
@@ -46,8 +49,11 @@ final class HomeGestures {
 
     private final HomeSwipe mSwipe;
     private VelocityTracker mVelocity;
-    /** The rest of the touch moves the status bar (D-145): it fires nothing of its own. */
-    private boolean mMovesBar;
+    /** What the rest of the touch moves, once it is a swipe (D-145): then it fires nothing of its own. */
+    private enum Moves { NOTHING, BAR, DRAWER }
+
+    private Moves mMoves = Moves.NOTHING;
+    private int mShortSidePx;
 
     HomeGestures(Workspace workspace) {
         mWorkspace = workspace;
@@ -106,10 +112,11 @@ final class HomeGestures {
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
                 recycleVelocity();
-                mMovesBar = false;
+                mMoves = Moves.NOTHING;
                 boolean armed = armedAt(ev);
+                mShortSidePx = Math.min(mWorkspace.getWidth(), mWorkspace.getHeight());
                 mSwipe.down(ev.getEventTime(), ev.getX(), ev.getY(), armed, armed && wantsUp(), armed && wantsDown(),
-                        Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
+                        mShortSidePx);
                 if (mSwipe.armed()) {
                     mVelocity = VelocityTracker.obtain();
                     mVelocity.addMovement(ev);
@@ -151,7 +158,7 @@ final class HomeGestures {
             mVelocity.addMovement(ev);
         }
         HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY());
-        if (mSwipe.taking() && moveBar(ev)) {
+        if (mSwipe.taking() && startMoving(ev)) {
             return true;
         }
         act(step, ev, 0f);
@@ -171,34 +178,67 @@ final class HomeGestures {
 
     /**
      * At the move that makes the touch a swipe of the home screen: a swipe down that brings the hidden status bar moves
-     * it with the finger from here, where it can (StatusBarPeek.followDown).
+     * it with the finger from here, where it can (StatusBarPeek.followDown), and a swipe up moves the drawer
+     * (Launcher.beginAllAppsDrag).
      */
-    private boolean moveBar(MotionEvent ev) {
+    private boolean startMoving(MotionEvent ev) {
         Launcher launcher = mWorkspace.homeLauncher();
-        if (launcher == null || mSwipe.dy(ev.getY()) <= 0f || !wantsDown()
-                || SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+        float dy = mSwipe.dy(ev.getY());
+        if (launcher == null || dy == 0f) {
+            return false;
+        }
+        if (dy < 0f) {
+            if (!wantsUp() || !launcher.beginAllAppsDrag(ev.getRawY(), ev.getEventTime())) {
+                return false;
+            }
+            mMoves = Moves.DRAWER;
+            Log.i(TAG, "Home swipe up: the app drawer follows the finger (dy " + Math.round(dy) + " px)");
+            return true;
+        }
+        if (!wantsDown() || SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
                 != SystemBarRules.DownSwipe.BAR) {
             return false;
         }
         if (!launcher.followStatusBarDown(ev.getRawY(), ev.getEventTime())) {
             return false;
         }
-        mMovesBar = true;
-        Log.i(TAG, "Home swipe down: the hidden status bar follows the finger (dy " + Math.round(mSwipe.dy(ev.getY()))
-                + " px)");
+        mMoves = Moves.BAR;
+        Log.i(TAG, "Home swipe down: the hidden status bar follows the finger (dy " + Math.round(dy) + " px)");
         return true;
+    }
+
+    /**
+     * At the lift of a swipe up that moves the drawer: whether it went far or fast enough to open it, by the rule of the
+     * swipe that opens it (HomeGesture.classify).
+     */
+    private boolean drawerFarEnough(MotionEvent ev) {
+        float speed = 0f;
+        if (mVelocity != null) {
+            mVelocity.computeCurrentVelocity(1000);
+            speed = mVelocity.getYVelocity() / mDensity;
+        }
+        return HomeGesture.classify(mSwipe.dx(ev.getX()), mSwipe.dy(ev.getY()), mShortSidePx, speed)
+                == HomeGesture.Result.UP;
     }
 
     /** Workspace.onTouchEvent while {@link #taking()}: follows the finger, fires when the swipe is long enough. */
     boolean onTouch(MotionEvent ev) {
-        if (mMovesBar) {
+        if (mMoves != Moves.NOTHING) {
             int action = ev.getActionMasked();
+            if (mVelocity != null) {
+                mVelocity.addMovement(ev);
+            }
             Launcher launcher = mWorkspace.homeLauncher();
             if (launcher != null) {
-                launcher.followStatusBar(action, ev.getRawY(), ev.getEventTime());
+                if (mMoves == Moves.BAR) {
+                    launcher.followStatusBar(action, ev.getRawY(), ev.getEventTime());
+                } else {
+                    launcher.dragAllApps(action, ev.getRawY(), ev.getEventTime(),
+                            action == MotionEvent.ACTION_UP && drawerFarEnough(ev));
+                }
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                mMovesBar = false;
+                mMoves = Moves.NOTHING;
                 mSwipe.cancel();
                 recycleVelocity();
             }

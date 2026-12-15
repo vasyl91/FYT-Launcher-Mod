@@ -114,6 +114,11 @@ final class HomeSwipe {
         return y - mDownY;
     }
 
+    /** The sideways move from the touch down. */
+    float dx(float x) {
+        return x - mDownX;
+    }
+
     private Step fire(HomeGesture.Result result) {
         if (mFired || !HomeGesture.wanted(result, mUpOn, mDownOn)) {
             return Step.NONE;

@@ -12,7 +12,9 @@ package com.android.launcher66;
  *       since the start, over the way's length in px, moves it one to one, both ways, within 0..1: a finger that goes
  *       back brings it back in the same gesture.</li>
  *   <li>When the finger is lifted it settles ({@link #settlesAtOne}): in the direction of a fling, when the finger moved
- *       faster than the fling speed at the end; else in the state nearer to it, from the half way.</li>
+ *       faster than the fling speed at the end; else in the state nearer to it, from the half way. A gesture with a rule
+ *       of its own for "far enough" (the app drawer's swipes) settles where it aimed when the rule says so and the finger
+ *       did not fling it back ({@link #completes}).</li>
  *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
  * </ul>
  * Pure Java, so that it has a test.
@@ -80,6 +82,16 @@ final class SwipeFollow {
             return towardOne > 0f;
         }
         return mPosition >= 0.5f;
+    }
+
+    /**
+     * Whether a gesture whose own rule says it went far enough reaches where it aimed: unless the finger flung it back at
+     * the end, at the fling speed or faster.
+     *
+     * @param speedTowardAim the finger's speed at the end toward where the gesture aimed, px a second
+     */
+    static boolean completes(boolean farEnough, float speedTowardAim, float flingPxPerS) {
+        return farEnough && speedTowardAim > -flingPxPerS;
     }
 
     /** How long the rest of the way to the state it settles in takes, ms. */
