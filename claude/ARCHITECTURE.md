@@ -447,8 +447,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   with `Launcher.mHoldDrawer` set, `showAppsCustomizeHelper` and `hideAppsCustomizeHelper` make their state changes as
   before and build their sets without starting them (a linear slide), `Launcher.showHeldDrawerAt` puts the set at the
   finger's place (`AnimatorSet.setCurrentPlayTime`), and `finishHeldDrawer` starts and ends it, so that its own end runs
-  (the transition's end, or `onDrawerGone`). At the lift the gesture's own rule decides (`HomeGesture.classify`;
-  `SwipeFollow.completes`: unless flung back); going back starts the other one, held at the drawer's place. A change
+  (the transition's end, or `onDrawerGone`). At the lift a finger still moving (150 dp/s or faster) decides by its
+  direction, and one that stopped leaves it to the gesture's own rule (`SwipeFollow.completes`; `HomeGesture.classify`
+  and `DrawerSwipeDismiss.isDownSwipe`, both on the screen's coordinates, D-146); going back starts the other one, held
+  at the drawer's place. A change
   that takes the drawer meanwhile (Back, Home) replaces `mStateAnimation`, and the finger lets go. The swipe down that
   closes the drawer, with its list at the top, moves it the same way from the move past the slop
   (`DrawerSwipeDismiss.startsFollow`): the vertical list (`AppsVerticalView.CloseDrag`) and the pages

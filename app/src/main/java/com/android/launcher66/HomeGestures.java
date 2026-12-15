@@ -54,6 +54,9 @@ final class HomeGestures {
 
     private Moves mMoves = Moves.NOTHING;
     private int mShortSidePx;
+    /** Where the touch came down on the screen: the drawer's swipe is judged there at its lift ({@link #drawerFarEnough}). */
+    private float mDownRawX;
+    private float mDownRawY;
 
     HomeGestures(Workspace workspace) {
         mWorkspace = workspace;
@@ -117,9 +120,11 @@ final class HomeGestures {
                 mShortSidePx = Math.min(mWorkspace.getWidth(), mWorkspace.getHeight());
                 mSwipe.down(ev.getEventTime(), ev.getX(), ev.getY(), armed, armed && wantsUp(), armed && wantsDown(),
                         mShortSidePx);
+                mDownRawX = ev.getRawX();
+                mDownRawY = ev.getRawY();
                 if (mSwipe.armed()) {
                     mVelocity = VelocityTracker.obtain();
-                    mVelocity.addMovement(ev);
+                    track(ev);
                 }
                 return false;
             }
@@ -154,9 +159,7 @@ final class HomeGestures {
             recycleVelocity();
             return false;
         }
-        if (mVelocity != null) {
-            mVelocity.addMovement(ev);
-        }
+        track(ev);
         HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY());
         if (mSwipe.taking() && startMoving(ev)) {
             return true;
@@ -209,7 +212,9 @@ final class HomeGestures {
 
     /**
      * At the lift of a swipe up that moves the drawer: whether it went far or fast enough to open it, by the rule of the
-     * swipe that opens it (HomeGesture.classify).
+     * swipe that opens it (HomeGesture.classify), on the screen. The workspace's own coordinates are not the screen's once
+     * the drawer is on its way (the owner's A55 log of 2026-12-15: a swipe up at 5318 px a second was "not far enough"
+     * and the drawer went back down).
      */
     private boolean drawerFarEnough(MotionEvent ev) {
         float speed = 0f;
@@ -217,17 +222,29 @@ final class HomeGestures {
             mVelocity.computeCurrentVelocity(1000);
             speed = mVelocity.getYVelocity() / mDensity;
         }
-        return HomeGesture.classify(mSwipe.dx(ev.getX()), mSwipe.dy(ev.getY()), mShortSidePx, speed)
+        return HomeGesture.classify(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, mShortSidePx, speed)
                 == HomeGesture.Result.UP;
+    }
+
+    /**
+     * Gives the finger's speed the event where it was on the screen: the workspace's own coordinates change under the
+     * finger while the drawer comes (its state changes), and a speed taken from them was wrong.
+     */
+    private void track(MotionEvent ev) {
+        if (mVelocity == null) {
+            return;
+        }
+        MotionEvent onScreen = MotionEvent.obtain(ev);
+        onScreen.setLocation(ev.getRawX(), ev.getRawY());
+        mVelocity.addMovement(onScreen);
+        onScreen.recycle();
     }
 
     /** Workspace.onTouchEvent while {@link #taking()}: follows the finger, fires when the swipe is long enough. */
     boolean onTouch(MotionEvent ev) {
         if (mMoves != Moves.NOTHING) {
             int action = ev.getActionMasked();
-            if (mVelocity != null) {
-                mVelocity.addMovement(ev);
-            }
+            track(ev);
             Launcher launcher = mWorkspace.homeLauncher();
             if (launcher != null) {
                 if (mMoves == Moves.BAR) {
@@ -244,9 +261,7 @@ final class HomeGestures {
             }
             return true;
         }
-        if (mVelocity != null) {
-            mVelocity.addMovement(ev);
-        }
+        track(ev);
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 act(mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY()), ev, 0f);

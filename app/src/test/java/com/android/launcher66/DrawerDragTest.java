@@ -113,6 +113,20 @@ public class DrawerDragTest {
         assertEquals(List.of("open fresh", "close", "finish closed at 0.0"), mHost.calls);
     }
 
+    /**
+     * A fast swipe up opens the drawer even where the swipe's own rule judged it short (the owner's A55 log of
+     * 2026-12-15: "far enough false, 5318 px/s up: settles closed").
+     */
+    @Test
+    public void aFingerStillGoingUpOpensIt() {
+        assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
+        mDrag.move(950f, 1000L);
+        mDrag.move(880f, 1020L); // 3500 px/s up
+        mDrag.end(880f, 1020L, true, false);
+        idle(SwipeFollow.FULL_SETTLE_MS + 50);
+        assertEquals(List.of("open fresh", "finish open at 1.0"), mHost.calls);
+    }
+
     /** A swipe down on the open drawer that the finger brought back up leaves it open (the owner, 2026-12-15). */
     @Test
     public void aClosingTheFingerBroughtBackStaysOpen() {

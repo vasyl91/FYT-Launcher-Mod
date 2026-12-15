@@ -1128,6 +1128,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     private float mDownX;
     private float mDownY;
+    /**
+     * Where the touch came down, on the screen: the lift of a swipe down that moves the drawer (D-145) is judged there,
+     * as the pages go down with the finger and their own coordinates hardly change.
+     */
+    private float mDownRawX;
+    private float mDownRawY;
     private long mDownTime;
     private int mDownPage;
     /** The touch began on the pager showing the apps (the horizontal drawer): a swipe down may close the drawer. */
@@ -1197,6 +1203,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             mDownX = ev.getX();
             mDownY = ev.getY();
+            mDownRawX = ev.getRawX();
+            mDownRawY = ev.getRawY();
             mDownTime = ev.getEventTime();
             mDownPage = getCurrentPage();
             mDismissArmed = getVisibility() == View.VISIBLE && mContentType == ContentType.Applications
@@ -1226,7 +1234,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     || action == android.view.MotionEvent.ACTION_CANCEL;
             if (action == android.view.MotionEvent.ACTION_MOVE || ends) {
                 boolean far = action == android.view.MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
-                        ev.getX() - mDownX, ev.getY() - mDownY, ev.getEventTime() - mDownTime, slop,
+                        ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, ev.getEventTime() - mDownTime, slop,
                         getResources().getDisplayMetrics().density);
                 mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime(), far);
             }

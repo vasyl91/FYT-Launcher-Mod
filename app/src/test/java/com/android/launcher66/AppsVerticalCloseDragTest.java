@@ -125,6 +125,38 @@ public class AppsVerticalCloseDragTest {
         assertEquals(1, mDismissed);
     }
 
+    /** An event at {@code rawY} on the screen, on a drawer that has gone {@code drawerMoved} px down with the finger. */
+    private static MotionEvent onMovingDrawer(long down, long time, int action, float x, float rawY, float drawerMoved) {
+        MotionEvent ev = MotionEvent.obtain(down, time, action, x, rawY, 0);
+        ev.offsetLocation(0f, -drawerMoved);
+        assertEquals("the screen's place stays", rawY, ev.getRawY(), 0f);
+        return ev;
+    }
+
+    /**
+     * The drawer goes down with the finger, so the finger stays at one place of the list while it goes down the screen:
+     * the lift judges the way on the screen. Judged on the list's own coordinates the swipe never closed the drawer (the
+     * owner's A55, 2026-12-15).
+     */
+    @Test
+    public void theLiftJudgesTheWayOnTheScreenNotOnTheMovingDrawer() {
+        Drag drag = new Drag();
+        AppsVerticalView view = view(drag);
+        long down = SystemClock.uptimeMillis();
+        float[] raw = {200f, 260f, 400f, 600f, 800f};
+        view.dispatchTouchEvent(onMovingDrawer(down, down, MotionEvent.ACTION_DOWN, 500f, raw[0], 0f));
+        view.dispatchTouchEvent(onMovingDrawer(down, down + 20, MotionEvent.ACTION_MOVE, 500f, raw[1], 0f));
+        for (int i = 2; i < raw.length; i++) {
+            view.dispatchTouchEvent(onMovingDrawer(down, down + 20L * i, MotionEvent.ACTION_MOVE, 500f, raw[i],
+                    raw[i] - raw[1]));
+        }
+        view.dispatchTouchEvent(onMovingDrawer(down, down + 20L * raw.length, MotionEvent.ACTION_UP, 500f,
+                raw[raw.length - 1], raw[raw.length - 1] - raw[1]));
+        assertEquals(1, drag.begins);
+        assertTrue("far enough on the screen", drag.farEnough);
+        assertEquals(0, mDismissed);
+    }
+
     @Test
     public void aSwipeUpIsTheListsOwn() {
         Drag drag = new Drag();

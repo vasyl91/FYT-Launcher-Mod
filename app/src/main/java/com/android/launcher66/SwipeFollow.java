@@ -16,8 +16,9 @@ package com.android.launcher66;
  *       swiped the bar up on the A55 (2026-12-15) and let it go at 56 % of the way, at about 420 dp a second: with the
  *       fling speed of 500 dp a second that was no fling, the half way decided, and the bar stayed. A finger still on
  *       its way says where the user wants it to go. A gesture with a rule
- *       of its own for "far enough" (the app drawer's swipes) settles where it aimed when the rule says so and the finger
- *       did not fling it back ({@link #completes}).</li>
+ *       of its own for "far enough" (the app drawer's swipes) goes the same way by the finger's direction, and by that
+ *       rule when the finger stopped ({@link #completes}): a fast swipe up the rule judged "not far enough" sent the
+ *       drawer back down (the owner's A55 log of 2026-12-15, 5318 px a second up).</li>
  *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
  * </ul>
  * Pure Java, so that it has a test.
@@ -26,11 +27,9 @@ final class SwipeFollow {
 
     /** How long the whole way takes when it settles, ms: about a standard insets animation. */
     static final long FULL_SETTLE_MS = 250L;
-    /** The finger's speed at the end, toward one state, that settles there whatever the position, dp a second. */
-    static final float FLING_DP_PER_S = 500f;
     /**
-     * The finger's speed at the end above which its direction decides where the status bar settles, dp a second: a
-     * finger still on its way, not one that stopped (about 0) or drifted at the lift.
+     * The finger's speed at the end above which its direction decides where the status bar or the drawer settles, dp a
+     * second: a finger still on its way, not one that stopped (about 0) or drifted at the lift.
      */
     static final float DIRECTION_DP_PER_S = 150f;
     /** How far back the finger's speed at the end is measured, ms. */
@@ -94,13 +93,21 @@ final class SwipeFollow {
     }
 
     /**
-     * Whether a gesture whose own rule says it went far enough reaches where it aimed: unless the finger flung it back at
-     * the end, at the fling speed or faster.
+     * Whether a gesture with a rule of its own for "far enough" reaches where it aimed: a finger still on its way at the
+     * end ({@code directionPxPerS} or faster) toward the aim reaches it, and one on its way back does not, whatever the
+     * rule says; a finger that stopped leaves it to the rule.
      *
-     * @param speedTowardAim the finger's speed at the end toward where the gesture aimed, px a second
+     * @param speedTowardAim  the finger's speed at the end toward where the gesture aimed, px a second
+     * @param directionPxPerS the speed from which the direction decides ({@link #DIRECTION_DP_PER_S} at the density)
      */
-    static boolean completes(boolean farEnough, float speedTowardAim, float flingPxPerS) {
-        return farEnough && speedTowardAim > -flingPxPerS;
+    static boolean completes(boolean farEnough, float speedTowardAim, float directionPxPerS) {
+        if (speedTowardAim >= directionPxPerS) {
+            return true;
+        }
+        if (speedTowardAim <= -directionPxPerS) {
+            return false;
+        }
+        return farEnough;
     }
 
     /** How long the rest of the way to the state it settles in takes, ms. */

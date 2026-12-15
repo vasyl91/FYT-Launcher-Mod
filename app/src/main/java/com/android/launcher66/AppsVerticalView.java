@@ -141,6 +141,11 @@ public final class AppsVerticalView extends FrameLayout {
 
     private Runnable mDismiss;
     private boolean mDismissArmed;
+    /**
+     * Where the touch came down, on the screen: the drawer goes down with the finger while it follows it (D-145), so the
+     * finger stays at one place of this view, and a swipe judged on the view's own coordinates never closed the drawer
+     * (the owner's A55, 2026-12-15).
+     */
     private float mDismissDownX;
     private float mDismissDownY;
     private long mDismissDownTime;
@@ -177,7 +182,7 @@ public final class AppsVerticalView extends FrameLayout {
         if (mClosing) {
             boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
             boolean far = action == MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
-                    ev.getX() - mDismissDownX, ev.getY() - mDismissDownY, ev.getEventTime() - mDismissDownTime, mSlop,
+                    ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY, ev.getEventTime() - mDismissDownTime, mSlop,
                     getResources().getDisplayMetrics().density);
             if (action == MotionEvent.ACTION_MOVE || ends) {
                 mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime(), far);
@@ -194,7 +199,7 @@ public final class AppsVerticalView extends FrameLayout {
         if (mSlop < 0) {
             mSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
         }
-        if (!DrawerSwipeDismiss.startsFollow(ev.getX() - mDismissDownX, ev.getY() - mDismissDownY, mSlop)) {
+        if (!DrawerSwipeDismiss.startsFollow(ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY, mSlop)) {
             return false;
         }
         if (!mCloseDrag.begin(ev.getRawY(), ev.getEventTime())) {
@@ -239,8 +244,8 @@ public final class AppsVerticalView extends FrameLayout {
                 boolean onLetters = mScroller.isTouching() || (mScroller.getVisibility() == VISIBLE
                         && ev.getX() >= getWidth() - (int) mScroller.band());
                 mDismissArmed = atTop && !onLetters;
-                mDismissDownX = ev.getX();
-                mDismissDownY = ev.getY();
+                mDismissDownX = ev.getRawX();
+                mDismissDownY = ev.getRawY();
                 mDismissDownTime = ev.getEventTime();
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
@@ -257,7 +262,7 @@ public final class AppsVerticalView extends FrameLayout {
                     if (mSlop < 0) {
                         mSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
                     }
-                    if (DrawerSwipeDismiss.isDownSwipe(ev.getX() - mDismissDownX, ev.getY() - mDismissDownY,
+                    if (DrawerSwipeDismiss.isDownSwipe(ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY,
                             ev.getEventTime() - mDismissDownTime, mSlop, getResources().getDisplayMetrics().density)) {
                         mDismiss.run();
                     }

@@ -8031,7 +8031,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void finishHeld() {
                     finishHeldDrawer();
                 }
-            }, SwipeFollow.FLING_DP_PER_S * getResources().getDisplayMetrics().density);
+            }, SwipeFollow.DIRECTION_DP_PER_S * getResources().getDisplayMetrics().density);
         }
         return mDrawerDrag;
     }

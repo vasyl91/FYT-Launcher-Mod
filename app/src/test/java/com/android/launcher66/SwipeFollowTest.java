@@ -87,13 +87,18 @@ class SwipeFollowTest {
         assertFalse(back.settlesAtOne(direction), "hidden at 70 %: the finger went back");
     }
 
-    /** The drawer's swipes have rules of their own for far enough; a fling back at the end still undoes them. */
+    /**
+     * The drawer's swipes have rules of their own for far enough: a finger that stopped is left to them, one still on its
+     * way decides by its direction (the owner's A55 log of 2026-12-15: 5318 px a second up, "not far enough", closed).
+     */
     @Test
-    void aGestureFarEnoughReachesItsAimUnlessFlungBack() {
-        assertTrue(SwipeFollow.completes(true, 0f, FLING));
-        assertTrue(SwipeFollow.completes(true, -FLING + 1f, FLING), "a slow move back is no fling");
-        assertFalse(SwipeFollow.completes(true, -FLING, FLING), "flung back");
-        assertFalse(SwipeFollow.completes(false, 5000f, FLING), "not far enough by its own rule");
+    void aGestureReachesItsAimByTheFingersDirectionOrItsOwnRule() {
+        float direction = 400f;
+        assertTrue(SwipeFollow.completes(true, 0f, direction));
+        assertFalse(SwipeFollow.completes(false, 0f, direction), "stopped: its own rule");
+        assertTrue(SwipeFollow.completes(true, -direction + 1f, direction), "a slow move back leaves it to the rule");
+        assertFalse(SwipeFollow.completes(true, -direction, direction), "on its way back");
+        assertTrue(SwipeFollow.completes(false, 5318f, direction), "on its way toward the aim");
     }
 
     @Test

@@ -18,9 +18,10 @@ import android.view.animation.DecelerateInterpolator;
  *       changes come at the start, as before (the home screen goes at once under the drawer coming up, D-132, and comes
  *       back as the drawer goes down, D-133), and their animations are held there and moved by the finger
  *       ({@link Host}), one to one: the drawer's top follows the finger ({@link SwipeFollow}).</li>
- *   <li>When the finger is lifted the gesture's own rule says whether it went far enough (the home screen's swipe up,
- *       HomeGesture; the drawer's swipe down, DrawerSwipeDismiss): then the drawer goes on to where the gesture aimed,
- *       unless the finger flung it back at the end; else it goes back. Going back starts the other of the two, held at
+ *   <li>When the finger is lifted it goes the way the finger was still going (SwipeFollow.completes); a finger that
+ *       stopped leaves it to the gesture's own rule for far enough (the home screen's swipe up, HomeGesture; the
+ *       drawer's swipe down, DrawerSwipeDismiss, both on the screen's coordinates): then the drawer goes on to where the
+ *       gesture aimed; else it goes back. Going back starts the other of the two, held at
  *       the drawer's place, so the state is right when it ends.</li>
  *   <li>The rest of the way takes its share of {@link SwipeFollow#FULL_SETTLE_MS}, decelerating.</li>
  *   <li>Where another change takes the drawer (Back, the home button), the finger lets it go: the other change is the
@@ -56,7 +57,7 @@ final class DrawerDrag {
     private enum Phase { IDLE, FOLLOWING, SETTLING }
 
     private final Host mHost;
-    private final float mFlingPxPerS;
+    private final float mDirectionPxPerS;
 
     private Phase mPhase = Phase.IDLE;
     private SwipeFollow mFollow;
@@ -66,9 +67,10 @@ final class DrawerDrag {
     private boolean mAimsOpen;
     private ValueAnimator mSettle;
 
-    DrawerDrag(Host host, float flingPxPerS) {
+    /** @param directionPxPerS the finger's speed at the lift from which its direction decides (SwipeFollow.completes) */
+    DrawerDrag(Host host, float directionPxPerS) {
         mHost = host;
-        mFlingPxPerS = flingPxPerS;
+        mDirectionPxPerS = directionPxPerS;
     }
 
     /** Whether the finger moves the drawer, or it settles. */
@@ -115,9 +117,9 @@ final class DrawerDrag {
     }
 
     /**
-     * The gesture ended. Lifted, the drawer goes where the gesture aimed when {@code farEnough} (the gesture's own rule
-     * for a swipe long or fast enough) and the finger did not fling it back; else, and when the gesture was cancelled,
-     * it goes back.
+     * The gesture ended. Lifted, the drawer goes the way the finger was still going, or where the gesture aimed when the
+     * finger stopped and {@code farEnough} (the gesture's own rule for a swipe long or fast enough); else, and when the
+     * gesture was cancelled, it goes back.
      */
     void end(float rawY, long time, boolean lifted, boolean farEnough) {
         if (mPhase != Phase.FOLLOWING) {
@@ -127,7 +129,7 @@ final class DrawerDrag {
         // Up is toward the drawer open
         float towardOpen = -mFollow.velocityPxPerS();
         float towardAim = mAimsOpen ? towardOpen : -towardOpen;
-        boolean reaches = lifted && SwipeFollow.completes(farEnough, towardAim, mFlingPxPerS);
+        boolean reaches = lifted && SwipeFollow.completes(farEnough, towardAim, mDirectionPxPerS);
         boolean open = mAimsOpen == reaches;
         Log.d(TAG, "The finger let the drawer go at " + Math.round(mFollow.position() * 100) + " % (far enough "
                 + farEnough + ", " + Math.round(towardOpen) + " px/s up): it settles " + (open ? "open" : "closed"));
