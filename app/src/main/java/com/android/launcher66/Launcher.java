@@ -8106,7 +8106,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (opens && mState != State.WORKSPACE) {
             return false;
         }
-        mHeldDrawer = null;
+        // Kept while the helper cancels it: what the replaced set tells then is not its end (heldByFinger)
+        final AnimatorSet replaced = mHeldDrawer;
         mHoldDrawer = true;
         mHoldDrawerFresh = opens && fresh;
         try {
@@ -8118,7 +8119,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         } finally {
             mHoldDrawer = false;
         }
-        if (mHeldDrawer == null || mHeldDrawerOpens != opens) {
+        if (mHeldDrawer == null || mHeldDrawer == replaced || mHeldDrawerOpens != opens) {
             Log.w(TAG, "Drawer: the " + (opens ? "opening" : "closing") + " was not held for the finger");
             mHeldDrawer = null;
             return false;
@@ -8159,6 +8160,29 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         long play = Math.round(Math.max(0f, Math.min(1f, fraction)) * duration);
         set.setCurrentPlayTime(total >= 0L ? Math.min(play, total) : play);
         return true;
+    }
+
+    /**
+     * Whether {@code animation} is the drawer's change the finger holds now (D-145). From Android 14 a set put at a place
+     * without being started (setCurrentPlayTime) tells its listeners of a start and of an end: of an end once the
+     * finger has the drawer wholly in (or out) while it still holds it, and again on the way back; and a held set that
+     * the next change cancels tells of its end too (HeldDrawerSetTest). Android 13 and older tell of nothing until the
+     * set is started. The drawer's listeners ignore all of it: a held change ends only from finishHeldDrawer, which
+     * lets go of the set first, or not at all when another change replaces it.
+     */
+    private boolean heldByFinger(Animator animation) {
+        return animation != null && animation == mHeldDrawer;
+    }
+
+    /**
+     * A change that does not carry the drawer above the panes replaced one that did and never ended: one the finger
+     * held (Back meanwhile). The drawer is drawn in its own window again, and the overlay goes (D-146).
+     */
+    private void dropDrawerOverlayLeftBehind() {
+        if (mDrawerOverlay != null && mDrawerOverlay.active()) {
+            Log.d(TAG, "Drawer: the change that carried it above the panes was replaced");
+            dropDrawerOverlay();
+        }
     }
 
     /** The finger let the drawer settle at the held animation's end: the animation's own end runs now. */
@@ -8597,6 +8621,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final boolean held = fromSwipe && animated && mHoldDrawer;
         // Its picture moves above the PiP panes meanwhile (DrawerOverlay, D-146)
         final boolean overlay = DrawerOverlayRule.overlayCarries(fromSwipe, animated, drawerOverlayPossible());
+        if (!overlay) {
+            dropDrawerOverlayLeftBehind();
+        }
         setPivotsForZoom(toView, scale);
         // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
         // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
@@ -8662,6 +8689,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
                 @Override
                 public void onAnimationEnd(Animator animation) {
+                    if (heldByFinger(animation)) {
+                        return;   // put at its end while the finger holds it: not its end (D-145)
+                    }
                     Launcher.this.dispatchOnLauncherTransitionEnd(fromView, animated, false);
                     Launcher.this.dispatchOnLauncherTransitionEnd(toView, animated, false);
                     if (Launcher.this.mSearchDropTargetBar != null) {
@@ -8787,6 +8817,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final boolean animated = animatedRequested || fromSwipe;
         // The finger moves this closing (DrawerDrag, D-145): its animation is built and held where it starts
         final boolean held = fromSwipe && mHoldDrawer;
+        if (!fromSwipe) {
+            dropDrawerOverlayLeftBehind();
+        }
         float slideTravel = 0f;
         // A close that was cut before its start leaves nothing half-revealed (D-133)
         mWorkspace.drawerLeaving(false);
@@ -8884,6 +8917,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
                 @Override
                 public void onAnimationEnd(Animator animation) {
+                    if (heldByFinger(animation)) {
+                        return;   // put at its end while the finger holds it: not its end (D-145)
+                    }
                     if (fromSwipe) {
                         // Also when the slide is cut short (the drawer opens again): the next opening starts clean,
                         // and takes the overlay back before it goes (DrawerOverlay)

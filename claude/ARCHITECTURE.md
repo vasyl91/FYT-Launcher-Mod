@@ -447,7 +447,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   with `Launcher.mHoldDrawer` set, `showAppsCustomizeHelper` and `hideAppsCustomizeHelper` make their state changes as
   before and build their sets without starting them (a linear slide), `Launcher.showHeldDrawerAt` puts the set at the
   finger's place (`AnimatorSet.setCurrentPlayTime`), and `finishHeldDrawer` starts and ends it, so that its own end runs
-  (the transition's end, or `onDrawerGone`). At the lift a finger still moving (150 dp/s or faster) decides by its
+  (the transition's end, or `onDrawerGone`). From Android 14 a set put at a place tells its listeners of a start and an
+  end (at its end while the finger still holds it, again on the way back, and when the next change cancels it;
+  `HeldDrawerSetTest`); Android 13 and older tell of nothing. The drawer's listeners ignore what a held set tells
+  (`Launcher.heldByFinger`, D-146): a held change ends only from `finishHeldDrawer`, or not at all when another change
+  replaces it, and a change that does not carry the drawer drops the overlay a replaced one left
+  (`dropDrawerOverlayLeftBehind`). At the lift a finger still moving (150 dp/s or faster) decides by its
   direction, and one that stopped leaves it to the gesture's own rule (`SwipeFollow.completes`; `HomeGesture.classify`
   and `DrawerSwipeDismiss.isDownSwipe`, both on the screen's coordinates, D-146); going back starts the other one, held
   at the drawer's place. A change
