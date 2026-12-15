@@ -8001,6 +8001,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private DrawerDrag mDrawerDrag;
     /** While set, the drawer's opening or closing from a swipe is built and held where it starts (DrawerDrag). */
     private boolean mHoldDrawer;
+    /** With mHoldDrawer: the opening from the home screen, as a swipe's (else a closing, or the drawer coming back). */
+    private boolean mHoldDrawerFresh;
     /** The held opening or closing, until it ends; null while none is held. */
     private AnimatorSet mHeldDrawer;
     private boolean mHeldDrawerOpens;
@@ -8076,6 +8078,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
+     * Whether the drawer's change being prepared now is one the finger holds and may take back (D-145): its closing, or
+     * the opening of the drawer the finger took down. The drawer then stays as it is, its tab and its search included
+     * (AppsCustomizePagedView.onLauncherTransitionPrepare), so that it comes back to its place.
+     */
+    boolean drawerKeepsItsPlace() {
+        return mHoldDrawer && !mHoldDrawerFresh;
+    }
+
+    /**
      * Starts the drawer's opening (showAllApps from a swipe) or closing (closeAllAppsBySwipe) with its animation held,
      * and puts it at {@code open}. Their state changes come now, as from a swipe; only the animation waits.
      */
@@ -8085,6 +8096,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         mHeldDrawer = null;
         mHoldDrawer = true;
+        mHoldDrawerFresh = opens && fresh;
         try {
             if (opens) {
                 showAllApps(true, AppsCustomizePagedView.ContentType.Applications, fresh, true);

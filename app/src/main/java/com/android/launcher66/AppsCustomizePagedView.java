@@ -671,6 +671,17 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 mVertical = (AppsVerticalView) found;
                 mVertical.setTabSwipe(mTabSwipe);
                 mVertical.setDismissListener(this::dismissBySwipe);
+                mVertical.setCloseDrag(new AppsVerticalView.CloseDrag() {
+                    @Override
+                    public boolean begin(float rawY, long time) {
+                        return mayDismissBySwipe() && mLauncher.beginAllAppsCloseDrag(rawY, time);
+                    }
+
+                    @Override
+                    public void follow(int action, float rawY, long time, boolean farEnough) {
+                        mLauncher.dragAllApps(action, rawY, time, farEnough);
+                    }
+                });
                 mVertical.setHost(new AppsVerticalView.Host() {
                     @Override
                     public void onIconClick(View icon) {
@@ -1125,24 +1136,35 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private final DrawerAxisLock mAxis = new DrawerAxisLock();
     /** The touch went up or down after the pager had taken it: the pager had its cancel and gets no more of it. */
     private boolean mPagerLetGo;
+    /** A closing the finger held kept the search (onLauncherTransitionPrepare): it empties when the drawer is gone. */
+    private boolean mClearSearchWhenGone;
+    /** The rest of the touch moves the drawer down (D-145): the pages get none of it. */
+    private boolean mClosingBySwipe;
+    /** The drawer could not follow this touch: it closes at the lift, as before. */
+    private boolean mCloseRefused;
 
     /**
      * A swipe down closed the drawer: from the top of the vertical list (AppsVerticalView), or anywhere on the pager (the
      * horizontal drawer). Not while an icon is dragged or its menu is open, or the drawer is moving.
      */
     private void dismissBySwipe() {
-        if (mLauncher == null || !mLauncher.isAllAppsVisible() || mContentType != ContentType.Applications) {
-            return;
-        }
-        if (mLauncher.getWorkspace() == null || mLauncher.getWorkspace().isSwitchingState()) {
-            return;
-        }
-        DragController drag = mLauncher.getDragController();
-        if ((drag != null && drag.isDragging()) || mLauncher.isItemMenuShowing()) {
+        if (!mayDismissBySwipe()) {
             return;
         }
         Log.i(TAG, "Swipe down: the drawer closes");
         mLauncher.closeAllAppsBySwipe();
+    }
+
+    /** Whether a swipe down may close the drawer now: its apps shown, no icon dragged, no menu open, nothing moving. */
+    private boolean mayDismissBySwipe() {
+        if (mLauncher == null || !mLauncher.isAllAppsVisible() || mContentType != ContentType.Applications) {
+            return false;
+        }
+        if (mLauncher.getWorkspace() == null || mLauncher.getWorkspace().isSwitchingState()) {
+            return false;
+        }
+        DragController drag = mLauncher.getDragController();
+        return !((drag != null && drag.isDragging()) || mLauncher.isItemMenuShowing());
     }
 
     /**
@@ -1163,6 +1185,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      * <p>Each touch goes one way (DrawerAxisLock, D-136): sideways it moves the pages and may change the tab, up or
      * down it may close the drawer and never moves the pages. A pager that took the touch at its start (its pages were
      * still settling) gets a cancel, which snaps them back, when the touch goes up or down.
+     *
+     * <p>A swipe down moves the drawer with the finger from the move past the slop (D-145,
+     * DrawerSwipeDismiss.startsFollow): the pager gets a cancel and the Launcher the rest of the touch. Where the drawer
+     * cannot follow, the swipe closes it at the lift, as before.
      */
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
@@ -1177,6 +1203,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     && !DISABLE_ALL_APPS;
             mAxis.reset();
             mPagerLetGo = false;
+            mClosingBySwipe = false;
+            mCloseRefused = false;
         } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN
                 || action == android.view.MotionEvent.ACTION_CANCEL) {
             mDismissArmed = false;
@@ -1191,6 +1219,38 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 cancel.recycle();
                 mPagerLetGo = true;
             }
+        }
+        if (mClosingBySwipe) {
+            // The rest of a swipe down that moves the drawer (D-145): the pages get none of it
+            boolean ends = action == android.view.MotionEvent.ACTION_UP
+                    || action == android.view.MotionEvent.ACTION_CANCEL;
+            if (action == android.view.MotionEvent.ACTION_MOVE || ends) {
+                boolean far = action == android.view.MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
+                        ev.getX() - mDownX, ev.getY() - mDownY, ev.getEventTime() - mDownTime, slop,
+                        getResources().getDisplayMetrics().density);
+                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime(), far);
+            }
+            if (ends) {
+                mClosingBySwipe = false;
+            }
+            return true;
+        }
+        if (action == android.view.MotionEvent.ACTION_MOVE && mDismissArmed && mAxis.vertical() && !mCloseRefused
+                && DrawerSwipeDismiss.startsFollow(ev.getX() - mDownX, ev.getY() - mDownY, slop)) {
+            // A swipe down on the pager moves the drawer from here on (D-145)
+            if (mayDismissBySwipe() && mLauncher.beginAllAppsCloseDrag(ev.getRawY(), ev.getEventTime())) {
+                mClosingBySwipe = true;
+                mDismissArmed = false;
+                if (!mPagerLetGo) {
+                    android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
+                    cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                }
+                mPagerLetGo = false;
+                return true;
+            }
+            mCloseRefused = true;
         }
         boolean handled;
         if (mPagerLetGo && action != android.view.MotionEvent.ACTION_DOWN) {
@@ -2031,6 +2091,16 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     @Override
     public void onLauncherTransitionPrepare(Launcher l, boolean animated, boolean toWorkspace) {
         mInTransition = true;
+        mClearSearchWhenGone = false;
+        if (l != null && l.drawerKeepsItsPlace()) {
+            // The finger holds this change and may take it back (D-145): the drawer stays as it is, its tab and its
+            // search included, so that it comes back to its place; the search empties once the drawer is gone
+            if (toWorkspace) {
+                cancelAllTasks();
+                mClearSearchWhenGone = true;
+            }
+            return;
+        }
         if (toWorkspace) {
             cancelAllTasks();
             // closing the drawer empties the search field
@@ -2054,6 +2124,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     @Override
     public void onLauncherTransitionEnd(Launcher l, boolean animated, boolean toWorkspace) {
         mInTransition = false;
+        if (toWorkspace && mClearSearchWhenGone) {
+            clearSearch();
+        }
+        mClearSearchWhenGone = false;
         for (AsyncTaskPageData d : mDeferredSyncWidgetPageItems) {
             onSyncWidgetPageItems(d);
         }

@@ -1,0 +1,136 @@
+package com.android.launcher66;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A swipe down on the drawer's list, at its top, moves the drawer with the finger (D-145): from the move past the slop
+ * the rest of the touch is the drawer's, and the lift says whether the swipe went far enough to close it. Where the
+ * drawer cannot follow, the swipe closes it at the lift, as before.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class)
+public class AppsVerticalCloseDragTest {
+
+    private static final class Drag implements AppsVerticalView.CloseDrag {
+        boolean can = true;
+        int begins;
+        final List<Integer> actions = new ArrayList<>();
+        boolean farEnough;
+
+        @Override
+        public boolean begin(float rawY, long time) {
+            begins++;
+            return can;
+        }
+
+        @Override
+        public void follow(int action, float rawY, long time, boolean far) {
+            actions.add(action);
+            farEnough = far;
+        }
+    }
+
+    private int mDismissed;
+
+    private AppsVerticalView view(Drag drag) {
+        Context context = RuntimeEnvironment.getApplication();
+        AppsVerticalView view = new AppsVerticalView(context);
+        view.setBinder(new AppsVerticalView.IconBinder() {
+            @Override
+            public View create(ViewGroup parent) {
+                return new TextView(parent.getContext());
+            }
+
+            @Override
+            public void bind(View icon, AppInfo info, AppsVerticalView.Host host) {
+                ((TextView) icon).setText(info.title);
+            }
+        });
+        List<AppInfo> apps = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            AppInfo info = new AppInfo();
+            info.title = "App" + i;
+            apps.add(info);
+        }
+        view.setGrid(4, 7);
+        view.setApps(apps);
+        view.setDismissListener(() -> mDismissed++);
+        view.setCloseDrag(drag);
+        view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 1000, 1400);
+        return view;
+    }
+
+    /** The finger goes through the points, {@code millis} apart, and is lifted at the last one. */
+    private static void touch(View view, long millis, float x, float... ys) {
+        long down = SystemClock.uptimeMillis();
+        view.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, x, ys[0], 0));
+        for (int i = 1; i < ys.length; i++) {
+            view.dispatchTouchEvent(MotionEvent.obtain(down, down + millis * i, MotionEvent.ACTION_MOVE, x, ys[i], 0));
+        }
+        view.dispatchTouchEvent(MotionEvent.obtain(down, down + millis * ys.length, MotionEvent.ACTION_UP, x,
+                ys[ys.length - 1], 0));
+    }
+
+    @Test
+    public void aSwipeDownFromTheTopMovesTheDrawerAndClosesItAtTheLift() {
+        Drag drag = new Drag();
+        AppsVerticalView view = view(drag);
+        touch(view, 20, 500f, 200f, 260f, 400f, 600f, 800f);
+        assertEquals(1, drag.begins);
+        assertEquals(MotionEvent.ACTION_UP, (int) drag.actions.get(drag.actions.size() - 1));
+        assertTrue("far enough", drag.farEnough);
+        assertEquals("the drawer's own drag closes it, not the old swipe", 0, mDismissed);
+    }
+
+    @Test
+    public void theFingerBackUpLeavesTheDrawerOpen() {
+        Drag drag = new Drag();
+        AppsVerticalView view = view(drag);
+        touch(view, 20, 500f, 200f, 260f, 500f, 300f, 200f);
+        assertEquals(1, drag.begins);
+        assertTrue(drag.actions.contains(MotionEvent.ACTION_MOVE));
+        assertEquals(MotionEvent.ACTION_UP, (int) drag.actions.get(drag.actions.size() - 1));
+        assertFalse("back where it started", drag.farEnough);
+        assertEquals(0, mDismissed);
+    }
+
+    @Test
+    public void whereTheDrawerCannotFollowTheSwipeClosesItAtTheLift() {
+        Drag drag = new Drag();
+        drag.can = false;
+        AppsVerticalView view = view(drag);
+        touch(view, 20, 500f, 200f, 260f, 400f, 600f, 800f);
+        assertEquals("asked once a touch", 1, drag.begins);
+        assertTrue(drag.actions.isEmpty());
+        assertEquals(1, mDismissed);
+    }
+
+    @Test
+    public void aSwipeUpIsTheListsOwn() {
+        Drag drag = new Drag();
+        AppsVerticalView view = view(drag);
+        touch(view, 20, 500f, 1000f, 900f, 700f, 500f);
+        assertEquals(0, drag.begins);
+        assertEquals(0, mDismissed);
+    }
+}

@@ -140,6 +140,11 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         if (this.mInTransition && this.mTransitioningToWorkspace) {
+            // A closing takes the touches from the drawer, except the swipe down that moves it (D-145): the list or the
+            // pages follow it to its end, as the finger may bring the drawer back
+            if (getContext() instanceof Launcher && ((Launcher) getContext()).allAppsFollowing()) {
+                return super.onInterceptTouchEvent(ev);
+            }
             return true;
         }
         return super.onInterceptTouchEvent(ev);

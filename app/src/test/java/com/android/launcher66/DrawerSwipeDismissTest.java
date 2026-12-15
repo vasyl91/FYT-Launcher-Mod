@@ -32,6 +32,16 @@ class DrawerSwipeDismissTest {
         assertFalse(DrawerSwipeDismiss.isDownSwipe(0f, SLOP, 1L, SLOP, DENSITY));
     }
 
+    /** The drawer follows a swipe down from where it leaves the slop, mostly straight (D-145). */
+    @Test
+    void theDrawerFollowsASwipeDownPastTheSlop() {
+        assertTrue(DrawerSwipeDismiss.startsFollow(0f, SLOP + 1f, SLOP));
+        assertFalse(DrawerSwipeDismiss.startsFollow(0f, SLOP, SLOP), "within the slop");
+        assertFalse(DrawerSwipeDismiss.startsFollow(0f, -100f, SLOP), "up");
+        assertTrue(DrawerSwipeDismiss.startsFollow(20f, 40f, SLOP), "twice as far down as sideways");
+        assertFalse(DrawerSwipeDismiss.startsFollow(21f, 40f, SLOP), "more sideways than that");
+    }
+
     @Test
     void aSlantedSwipeNeverCloses() {
         assertTrue(DrawerSwipeDismiss.isDownSwipe(100f, 200f, 300L, SLOP, DENSITY), "twice as far down as sideways");

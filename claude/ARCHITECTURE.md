@@ -445,7 +445,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   finger's place (`AnimatorSet.setCurrentPlayTime`), and `finishHeldDrawer` starts and ends it, so that its own end runs
   (the transition's end, or `onDrawerGone`). At the lift the gesture's own rule decides (`HomeGesture.classify`;
   `SwipeFollow.completes`: unless flung back); going back starts the other one, held at the drawer's place. A change
-  that takes the drawer meanwhile (Back, Home) replaces `mStateAnimation`, and the finger lets go.
+  that takes the drawer meanwhile (Back, Home) replaces `mStateAnimation`, and the finger lets go. The swipe down that
+  closes the drawer, with its list at the top, moves it the same way from the move past the slop
+  (`DrawerSwipeDismiss.startsFollow`): the vertical list (`AppsVerticalView.CloseDrag`) and the pages
+  (`AppsCustomizePagedView.dispatchTouchEvent`) cancel their own touch and pass the rest to
+  `Launcher.beginAllAppsCloseDrag`/`dragAllApps`, with `DrawerSwipeDismiss.isDownSwipe` at the lift; where the drawer
+  cannot follow (`mayDismissBySwipe`, a refused hold) the swipe closes it at the lift, as before. While the finger moves
+  it, `AppsCustomizeTabHost` does not take the touch from its closing drawer (`Launcher.allAppsFollowing`), and a change
+  the finger holds keeps the drawer's tab and search (`Launcher.drawerKeepsItsPlace`): a drawer brought back is as it
+  was, and the search empties once the drawer is gone.
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only

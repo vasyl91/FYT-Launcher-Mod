@@ -150,10 +150,73 @@ public final class AppsVerticalView extends FrameLayout {
         mDismiss = dismiss;
     }
 
+    /** The drawer moved by a swipe down from the top of the list (D-145; the pager's, through the Launcher). */
+    interface CloseDrag {
+        /** The swipe down began (DrawerSwipeDismiss.startsFollow): the drawer follows the finger; false where it cannot. */
+        boolean begin(float rawY, long time);
+
+        /** A move or the end of it (MotionEvent's masked action); {@code farEnough} at the lift (DrawerSwipeDismiss). */
+        void follow(int action, float rawY, long time, boolean farEnough);
+    }
+
+    private CloseDrag mCloseDrag;
+    /** The rest of the touch moves the drawer: the list gets none of it. */
+    private boolean mClosing;
+    /** The drawer could not follow this touch: it closes at the lift, as before. */
+    private boolean mCloseRefused;
+
+    void setCloseDrag(CloseDrag drag) {
+        mCloseDrag = drag;
+    }
+
+    /**
+     * A swipe down from the top of the list moves the drawer from the move that makes it one (D-145): the list gets a
+     * cancel, and the rest of the touch goes to the drawer. True when this event was the drawer's.
+     */
+    private boolean followClose(MotionEvent ev, int action) {
+        if (mClosing) {
+            boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+            boolean far = action == MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
+                    ev.getX() - mDismissDownX, ev.getY() - mDismissDownY, ev.getEventTime() - mDismissDownTime, mSlop,
+                    getResources().getDisplayMetrics().density);
+            if (action == MotionEvent.ACTION_MOVE || ends) {
+                mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime(), far);
+            }
+            if (ends) {
+                mClosing = false;
+            }
+            return true;
+        }
+        if (action != MotionEvent.ACTION_MOVE || !mDismissArmed || mCloseRefused || mCloseDrag == null || mSwiping
+                || mList.canScrollVertically(-1)) {
+            return false;
+        }
+        if (mSlop < 0) {
+            mSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        }
+        if (!DrawerSwipeDismiss.startsFollow(ev.getX() - mDismissDownX, ev.getY() - mDismissDownY, mSlop)) {
+            return false;
+        }
+        if (!mCloseDrag.begin(ev.getRawY(), ev.getEventTime())) {
+            mCloseRefused = true;
+            return false;
+        }
+        mClosing = true;
+        mDismissArmed = false;
+        MotionEvent cancel = MotionEvent.obtain(ev);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        super.dispatchTouchEvent(cancel);
+        cancel.recycle();
+        return true;
+    }
+
     /**
      * Watches the touch without taking it (the list scrolls, the icons click as before). A swipe closes the drawer only if
      * the list was at its top when the finger came down: a swipe that scrolled the list up to its top does not, the next
      * one does. A touch on the letters, a second finger and a sideways swipe never do.
+     *
+     * <p>Such a swipe moves the drawer with the finger from the move past the slop ({@link CloseDrag}, D-145); where
+     * the drawer cannot follow, it closes the drawer at the lift, as before.
      */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -165,6 +228,10 @@ public final class AppsVerticalView extends FrameLayout {
         if (action == MotionEvent.ACTION_DOWN) {
             // before the list gets the touch: a fling it is in goes on until then
             atTop = !mList.canScrollVertically(-1);
+            mClosing = false;
+            mCloseRefused = false;
+        } else if (followClose(ev, action)) {
+            return true;
         }
         boolean handled = super.dispatchTouchEvent(ev);
         switch (action) {
