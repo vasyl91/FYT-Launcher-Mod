@@ -287,7 +287,7 @@ public final class StatusBarPeek {
                 return;
             }
             mOwnBar = true;
-            controller.show(WindowInsets.Type.statusBars());
+            setBarShown(controller, true);
         } else {
             mView.setSystemUiVisibility(mBaseFlags);
         }
@@ -541,7 +541,7 @@ public final class StatusBarPeek {
                 return null;
             }
             float density = mWindow.getContext().getResources().getDisplayMetrics().density;
-            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.FLING_DP_PER_S * density);
+            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.FLING_DP_PER_S * density, mMain::post);
         }
         return mDrag;
     }
@@ -681,8 +681,8 @@ public final class StatusBarPeek {
                     ? "shown" : "hidden") + ", control " + mControl + ", focus " + mView.hasWindowFocus());
             mOwnBar = false;
             mReturnHides++;
-            controller.show(WindowInsets.Type.statusBars());
-            controller.hide(WindowInsets.Type.statusBars());
+            setBarShown(controller, true);
+            setBarShown(controller, false);
             mHiddenThroughController = true;
             report();
         } else {
@@ -697,6 +697,44 @@ public final class StatusBarPeek {
 
     private WindowInsetsController controller() {
         return mWindow.getDecorView().getWindowInsetsController();
+    }
+
+    /**
+     * Asks the insets controller for the bar shown or hidden. The system may be cancelling an insets animation of the
+     * bar at this moment: its own show of the bar (a swipe from the screen's top edge) cancels the window's control of
+     * it, and a show or hide asked then throws IllegalStateException, which took the launcher down (the owner's A55 log
+     * of 2026-12-15). The drag's end comes on a later turn for that reason (StatusBarDrag); should the system still be
+     * busy, the same is asked again on the next frame, once, while it is still what the window wants.
+     */
+    private void setBarShown(WindowInsetsController controller, boolean shown) {
+        try {
+            if (shown) {
+                controller.show(WindowInsets.Type.statusBars());
+            } else {
+                controller.hide(WindowInsets.Type.statusBars());
+            }
+        } catch (IllegalStateException e) {
+            Log.w(TAG, mName + ": the system is busy with the status bar (" + e.getMessage() + "): it is asked "
+                    + (shown ? "shown" : "hidden") + " again on the next frame");
+            if (mView == null) {
+                return;
+            }
+            mView.postOnAnimation(() -> {
+                if (mView == null || shown != (mOwnBar || !mHidden)) {
+                    return; // the window wants something else by now, and asked for it itself
+                }
+                try {
+                    if (shown) {
+                        controller.show(WindowInsets.Type.statusBars());
+                    } else {
+                        controller.hide(WindowInsets.Type.statusBars());
+                    }
+                } catch (IllegalStateException again) {
+                    Log.w(TAG, mName + ": the system is still busy with the status bar: left as it is ("
+                            + again.getMessage() + ")");
+                }
+            });
+        }
     }
 
     /**
@@ -735,7 +773,7 @@ public final class StatusBarPeek {
             return;
         }
         mOwnBar = true;
-        controller.show(WindowInsets.Type.statusBars());
+        setBarShown(controller, true);
         Log.i(TAG, mName + ": the status bar came with a swipe: the window's own for " + mHideAfterMs + " ms");
         scheduleRehide();
         report();
@@ -758,11 +796,11 @@ public final class StatusBarPeek {
             mView.removeCallbacks(mCheckTransient);
             if (mHidden) {
                 controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                controller.hide(WindowInsets.Type.statusBars());
+                setBarShown(controller, false);
                 mHiddenThroughController = true;
             } else if (mHiddenThroughController) {
                 mHiddenThroughController = false;
-                controller.show(WindowInsets.Type.statusBars());
+                setBarShown(controller, true);
                 // What the window had before: the behaviour of a window that hides no bar with the legacy flags.
                 controller.setSystemBarsBehavior(defaultBehaviour());
             }
@@ -833,7 +871,7 @@ public final class StatusBarPeek {
             WindowInsetsController controller = controller();
             if (controller != null) {
                 mOwnBar = false;
-                controller.hide(WindowInsets.Type.statusBars());
+                setBarShown(controller, false);
             }
         } else {
             mView.setSystemUiVisibility(legacyFlags());

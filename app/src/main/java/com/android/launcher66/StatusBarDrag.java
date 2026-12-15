@@ -16,6 +16,8 @@ import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.RequiresApi;
 
+import java.util.concurrent.Executor;
+
 /**
  * The status bar the user hides, moved by the finger (the owner, 2026-12-15): it comes down and goes up as fast as the
  * finger moves, both ways in one gesture, and settles shown or hidden with the rest of a standard animation when the
@@ -26,6 +28,12 @@ import androidx.annotation.RequiresApi;
  * have it, or loses it on the way (a transient bar of the system, a dialog), the bar does at once what the gesture asked
  * for, as before ({@link Host#onLost}). Up to Android 10 there is no such controller, and the bar keeps the system's
  * animation (the 7862).
+ *
+ * <p>The host hears of the drag's end on a later turn of the main thread, never from within the insets controller's
+ * callbacks ({@link #StatusBarDrag}'s {@code post}). The system cancels the window's control of the bar from within its
+ * own show of the bar (a swipe from the screen's top edge: InsetsController.show), and a show or hide asked for there
+ * threw (the owner's A55 log of 2026-12-15: "Cannot start a new insets animation of statusBars while an existing
+ * statusBars is being cancelled"), which took the launcher down.
  *
  * <p>Main thread only.
  */
@@ -65,6 +73,8 @@ final class StatusBarDrag {
     private final Host mHost;
     private final Mover mMover;
     private final float mFlingPxPerS;
+    /** Runs the host's calls on a later turn of the main thread. */
+    private final Executor mPost;
 
     private Phase mPhase = Phase.IDLE;
     private SwipeFollow mFollow;
@@ -74,10 +84,15 @@ final class StatusBarDrag {
     private boolean mTarget;
     private ValueAnimator mSettle;
 
-    StatusBarDrag(Host host, Mover mover, float flingPxPerS) {
+    /**
+     * @param post runs the host's calls ({@link Host#onSettled}, {@link Host#onLost}) on a later turn of the main thread:
+     *             they show or hide the bar, which may not be asked for from within the insets controller's callbacks
+     */
+    StatusBarDrag(Host host, Mover mover, float flingPxPerS, Executor post) {
         mHost = host;
         mMover = mover;
         mFlingPxPerS = flingPxPerS;
+        mPost = post;
     }
 
     /** Whether a drag runs: the finger moves the bar, or it settles. */
@@ -176,9 +191,10 @@ final class StatusBarDrag {
             mSettle.cancel();
             mSettle = null;
         }
-        Log.i(TAG, "The window lost the control of the status bar while the finger moved it: it "
-                + (mFromShown ? "goes" : "comes") + " at once");
-        mHost.onLost(mFromShown);
+        final boolean fromShown = mFromShown;
+        Log.i(TAG, "The window lost the control of the status bar while the finger moved it (the system took the bar,"
+                + " or another window): it " + (fromShown ? "goes" : "comes") + " at once, on the next turn");
+        mPost.execute(() -> mHost.onLost(fromShown));
     }
 
     private void settle() {
@@ -228,7 +244,7 @@ final class StatusBarDrag {
                 return;
             }
             mPhase = Phase.IDLE;
-            mHost.onSettled(shown, fromShown);
+            mPost.execute(() -> mHost.onSettled(shown, fromShown));
         });
     }
 

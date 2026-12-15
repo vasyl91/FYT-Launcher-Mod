@@ -286,9 +286,12 @@ public class StatusBarPeekTest {
         final List<Float> positions = new ArrayList<>();
         Boolean released;
         boolean refuse;
+        /** What the controller's onCancelled runs: the system took the bar. */
+        Runnable lost;
 
         @Override
         public void take(boolean shownNow, Runnable onReady, Runnable onLost) {
+            lost = onLost;
             if (refuse) {
                 onLost.run();
                 return;
@@ -419,6 +422,25 @@ public class StatusBarPeekTest {
         assertTrue("left where it was: shown", mPeek.peeking());
         idle(SystemBarRules.hideDelayMs(3));
         assertFalse(mPeek.peeking());
+    }
+
+    /**
+     * The system takes the bar from the window during a drag (its own show of the bar cancels the window's control): the
+     * bar comes on a later turn, never from within the controller's callback, where a show threw and took the launcher
+     * down (the owner's A55 log of 2026-12-15).
+     */
+    @Test
+    public void aBarTheSystemTakesComesOnALaterTurn() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int bar = mPeek.barHeight();
+        assertTrue(mPeek.followDown(100f, 1000L));
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 100f + bar * 0.3f, 1100L);
+        mover.lost.run();
+        assertFalse("not from within the controller's callback", mPeek.peeking());
+        assertFalse(mPeek.following());
+        idle(0);
+        assertTrue(mPeek.peeking());
+        assertEquals(List.of(true), mReports);
     }
 
     /** Where the window may not move the bar, it comes and goes at once, as before. */
