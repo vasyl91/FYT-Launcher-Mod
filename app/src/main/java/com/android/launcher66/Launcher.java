@@ -3731,7 +3731,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // lock: on a pause while the panes were being started it held the main thread for 2 s
         // (capture 06-10 17:07), and the sound channel restore queued behind it came 2.9 s late.
         // One serial thread keeps the starts and stops in the order they were decided.
-        if (!mPaused && statusBarSwipeDetection && LauncherApplication.hasSystemPrivileges()) {
+        // Not while the user hides the status bar: there is no bar to swipe over then, and the strip lay over the top
+        // of the page, which takes the whole height, and took the taps meant for what is there (the owner,
+        // 2026-12-15: "the area of the hidden status bar blocks the touch"). The page pages by itself there.
+        boolean overHiddenBar = statusBarHiddenBySetting();
+        if (statusBarSwipeDetection && overHiddenBar && !mSwipeStripSkipLogged) {
+            mSwipeStripSkipLogged = true;
+            Log.i(TAG, "The status bar swipe strip does not run while the status bar is hidden: it would lie over the"
+                    + " top of the page");
+        }
+        if (!mPaused && statusBarSwipeDetection && !overHiddenBar && LauncherApplication.hasSystemPrivileges()) {
             setServiceRunningCache(StatusBarSwipeDetector.class, true);
             SWIPE_DETECTOR_EXEC.execute(() -> {
                 if (!ServiceIntentGate.startIfAvailable(app, intent, "status bar swipe detector")) {
@@ -3749,6 +3758,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             });
         }
     }
+
+    /** The log said once that the strip waits for the status bar to be shown. */
+    private boolean mSwipeStripSkipLogged;
 
     /** Starts and stops StatusBarSwipeDetector off the main thread, in order; see above. */
     private static final Executor SWIPE_DETECTOR_EXEC = Executors.newSingleThreadExecutor(r -> {
