@@ -225,6 +225,61 @@ public class StatusBarPeekTest {
         assertEquals("gone with the bar", 0, (int) covers.get(covers.size() - 1));
     }
 
+    /**
+     * Back from another app the bar goes at once (the owner, 2026-12-15): the one shown before the launcher was left
+     * ends, and the window asks for the hidden bar again at its first focus, once.
+     */
+    @Test
+    public void aReturnFromAnotherAppHidesTheBarAtOnce() {
+        mPeek.setOnScreen(true);
+        mPeek.setHideAfterSeconds(15);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mController.windowFocusChanged(false); // another app comes
+        mPeek.onWindowFocusChanged(false);
+        mPeek.setOnScreen(false);
+        idle(2000);
+
+        mPeek.setOnScreen(true);
+        assertFalse("the bar shown before has gone", mPeek.peeking());
+        assertEquals("asked for again at the focus, not before", 0, mPeek.returnHides());
+        mController.windowFocusChanged(true);
+        mPeek.onWindowFocusChanged(true);
+        assertEquals(1, mPeek.returnHides());
+        mPeek.onWindowFocusChanged(true);
+        mPeek.onStatusBarControl(true);
+        assertEquals("once per return", 1, mPeek.returnHides());
+    }
+
+    /** A FYT unit stops and starts the launcher within ~80 ms at a wake: a bar within its time stays (ef56509). */
+    @Test
+    public void aBriefStopKeepsTheBar() {
+        mPeek.setOnScreen(true);
+        mPeek.setHideAfterSeconds(15);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mPeek.setOnScreen(false);
+        idle(80);
+        mPeek.setOnScreen(true);
+        assertTrue(mPeek.peeking());
+        assertEquals(0, mPeek.returnHides());
+    }
+
+    /** Nothing happens on a return while the user wants the bar shown. */
+    @Test
+    public void aReturnLeavesABarTheUserWantsShown() {
+        mPeek.setOnScreen(true);
+        mPeek.setHidden(false);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.setOnScreen(false);
+        idle(2000);
+        mPeek.setOnScreen(true);
+        mPeek.onWindowFocusChanged(true);
+        assertEquals(0, mPeek.returnHides());
+    }
+
     @Test
     public void showingTheBarAgainEndsAPeek() {
         mPeek.setHidden(true);

@@ -47,6 +47,10 @@ import com.android.launcher66.settings.Keys;
  *       units), an input monitor watches it instead, the bar itself with it, so that a swipe up over the bar hides it
  *       too ({@link StatusBarMonitorTracker}); it runs only while the bar is shown and the window is on the screen,
  *       focused or not, as a FYT unit's pinned PiP keeps the focus (SystemBarRules.monitorWatches).</li>
+ *   <li>Back on the screen from another app, the window hides the bar at once (the owner, 2026-12-15: back from an app
+ *       that shows the bar, the bar stayed): the bar shown for a while before it was left ends, and the window asks
+ *       for the hidden bar again at its first focus or control of the bar ({@link #setOnScreen}). Not after a stop as
+ *       brief as a FYT unit's own at a wake (SystemBarRules.hideOnReturn).</li>
  * </ul>
  * Main thread only: it changes the window and its views.
  */
@@ -123,6 +127,12 @@ public final class StatusBarPeek {
     private boolean mOnScreen;
     /** The windows of the surface over what the window's views cannot watch; null for a window with none. */
     private SurfaceWindows mSurfaceWindows;
+    /** When the window went off the screen, SystemClock.uptimeMillis(); 0 while it is on it, or was never off it. */
+    private long mOffScreenSince;
+    /** Back from another app: the window asks for the hidden bar again at its first focus or control of the bar. */
+    private boolean mHideOnReturnPending;
+    /** How often the window asked for the hidden bar again on a return; for the tests. */
+    private int mReturnHides;
 
     public StatusBarPeek(Window window, String name) {
         mWindow = window;
@@ -141,13 +151,22 @@ public final class StatusBarPeek {
 
     /**
      * Whether the window is on the screen (its onStart and onStop). The input monitor of the shown bar runs while it is,
-     * focused or not (SystemBarRules.monitorWatches).
+     * focused or not (SystemBarRules.monitorWatches). Back on it from another app, the bar the user hides goes at once
+     * ({@link #onReturn}).
      */
     public void setOnScreen(boolean onScreen) {
         if (mOnScreen == onScreen) {
             return;
         }
         mOnScreen = onScreen;
+        long now = SystemClock.uptimeMillis();
+        if (!onScreen) {
+            mOffScreenSince = now;
+        } else if (mOffScreenSince > 0L) {
+            long away = now - mOffScreenSince;
+            mOffScreenSince = 0L;
+            onReturn(away);
+        }
         updateMonitor();
         updateSurfaceWindows(onScreen ? "on the screen" : "off the screen");
     }
@@ -263,6 +282,9 @@ public final class StatusBarPeek {
      */
     public void onWindowFocusChanged(boolean hasFocus) {
         mHasFocus = hasFocus;
+        if (hasFocus && mHideOnReturnPending) {
+            hideOnReturn("the focus");
+        }
         if (hasFocus && peeking()) {
             mHadFocusWhileShown = true;
             scheduleRehide();
@@ -447,11 +469,75 @@ public final class StatusBarPeek {
     void onStatusBarControl(boolean controlled) {
         boolean lost = Boolean.TRUE.equals(mControl) && !controlled;
         mControl = controlled;
+        if (controlled && mHideOnReturnPending) {
+            hideOnReturn("the control of the bar");
+        }
         if (lost && mView != null && mHidden && !mOwnBar) {
             Log.d(TAG, mName + ": the window lost the control of the status bar: a transient bar, unless the focus went");
             mView.removeCallbacks(mCheckTransient);
             mView.postDelayed(mCheckTransient, SystemBarRules.TRANSIENT_CHECK_MS);
         }
+    }
+
+    /**
+     * Back on the screen after {@code awayMs} off it. After another app (SystemBarRules.hideOnReturn) the bar shown for
+     * a while before ends now, and the window asks for the hidden bar again once it is the one the bar answers to: at
+     * its first focus or control of the bar, or now if it has the focus already. On Android 11 and later the system
+     * hides the bar by itself when the window gets the control back and asks for it hidden
+     * (InsetsSourceConsumer.setControl, Android 16), yet the owner's A55 kept it shown; asking again costs nothing
+     * where it was hidden already.
+     */
+    private void onReturn(long awayMs) {
+        if (mView == null || !SystemBarRules.hideOnReturn(mHidden, awayMs)) {
+            return;
+        }
+        if (peeking()) {
+            Log.i(TAG, mName + ": back after " + awayMs + " ms away: the status bar shown before goes at once");
+            hideNow();
+        }
+        mHideOnReturnPending = true;
+        if (mView.hasWindowFocus()) {
+            hideOnReturn("the focus already");
+        }
+    }
+
+    /**
+     * Asks for the bar the user hides again, once after a return from another app ({@link #onReturn}). From Android 11
+     * through the insets controller: a hide alone does nothing while the window asks for the bar hidden already
+     * (InsetsController.hide), so the window asks for it shown and hidden in the same frame, which is a change the
+     * system hears and which ends a bar the system shows for another reason. Up to Android 10 the system hides the bar
+     * by the window's flags as soon as the window is on top, and a bar it showed with a swipe (the flag taken away) is
+     * a peek, which {@link #onReturn} ended: nothing more is done there. What the window saw before is logged: the
+     * cause on the A55 is not known.
+     */
+    private void hideOnReturn(String when) {
+        mHideOnReturnPending = false;
+        if (mView == null || !mHidden || peeking()) {
+            return;
+        }
+        if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsetsController controller = controller();
+            if (controller == null) {
+                return;
+            }
+            WindowInsets insets = mView.getRootWindowInsets();
+            Log.i(TAG, mName + ": back from another app (" + when + "): the hidden status bar is asked for again; the"
+                    + " window saw it " + (insets == null ? "unknown" : insets.isVisible(WindowInsets.Type.statusBars())
+                    ? "shown" : "hidden") + ", control " + mControl + ", focus " + mView.hasWindowFocus());
+            mOwnBar = false;
+            mReturnHides++;
+            controller.show(WindowInsets.Type.statusBars());
+            controller.hide(WindowInsets.Type.statusBars());
+            mHiddenThroughController = true;
+            report();
+        } else {
+            Log.d(TAG, mName + ": back from another app (" + when + "): the window's flags hide the status bar");
+        }
+    }
+
+    /** How often the window asked for the hidden bar again on a return. Package-private for the tests. */
+    int returnHides() {
+        return mReturnHides;
     }
 
     private WindowInsetsController controller() {

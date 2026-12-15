@@ -337,7 +337,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`WindowLayers` `STATUS_BAR_SURFACE`), only while the bar is shown; each strip asks the same `TopEdgeSwipe` and hands
   every other event on at once, live, to the window under the finger (`L/TouchHandOn`, shared with the edge handle;
   `Workspace.findHandOnTarget`), which gets a cancel when a swipe fires. `Workspace.updateEdgeHandle` asks
-  `Launcher.refreshStatusBarSurface` when the panes change. The settings: `S/SettingsStatusBar` (read
+  `Launcher.refreshStatusBarSurface` when the panes change. Back on the screen from another app (`setOnScreen`, from
+  `Launcher.onStart`/`onStop`; `SystemBarRules.hideOnReturn`: not after a stop under `BRIEF_STOP_MS`, a FYT unit's own
+  at a wake) the home screen's bar goes at once: a peek ends, and from Android 11 the window asks for the hidden bar
+  again (`show` and `hide` in one frame) at its first focus or control of the bar (2026-12-15). The settings: `S/SettingsStatusBar` (read
   through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
   content root while the user hides it, and lays the window out into the short edges then;
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by

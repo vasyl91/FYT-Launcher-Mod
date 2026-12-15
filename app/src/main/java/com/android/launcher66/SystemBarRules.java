@@ -140,6 +140,23 @@ final class SystemBarRules {
         return peeking && !monitorWatches ? Math.max(0, surfaceBottom) : 0;
     }
 
+    /**
+     * How long the launcher may be off the screen and still not have been left for another app, ms. A FYT unit's wake
+     * brings the ROM's own activities up over the launcher, which goes through a stop and a start within ~80 ms
+     * (Launcher.STOP_REMOVE_PIP_GRACE_MS waits as long for the same reason).
+     */
+    static final long BRIEF_STOP_MS = 600L;
+
+    /**
+     * Whether the launcher, back on the screen after {@code awayMs} off it, hides the status bar the user hides at once
+     * (the owner, 2026-12-15: back from an app that shows the bar, the bar stayed). The bar shown for a while before the
+     * launcher was left ends, and the window asks for the hidden bar again. Not after a stop as brief as the ROM's own
+     * ({@link #BRIEF_STOP_MS}): a bar within its time stays then, as at a resume (StatusBarPeek.setHidden).
+     */
+    static boolean hideOnReturn(boolean statusBarHidden, long awayMs) {
+        return statusBarHidden && awayMs >= BRIEF_STOP_MS;
+    }
+
     /** What a swipe down on the home screen brings ("Swipe down for notifications"). */
     enum DownSwipe { BAR, SHADE }
 

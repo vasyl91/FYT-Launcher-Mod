@@ -89,6 +89,15 @@ class SystemBarRulesTest {
         assertEquals(0, SystemBarRules.surfaceWindowsBottom(false, false, 240), "only while the bar is shown");
     }
 
+    /** Back from another app the bar goes at once; a FYT unit's own brief stop at a wake is no return (2026-12-15). */
+    @Test
+    void theBarGoesOnAReturnFromAnotherAppButNotAfterABriefStop() {
+        assertTrue(SystemBarRules.hideOnReturn(true, SystemBarRules.BRIEF_STOP_MS));
+        assertTrue(SystemBarRules.hideOnReturn(true, 60_000L));
+        assertFalse(SystemBarRules.hideOnReturn(true, 80L), "the ROM's own stop and start at a wake");
+        assertFalse(SystemBarRules.hideOnReturn(false, 60_000L), "the user wants the bar shown");
+    }
+
     @Test
     void theFirstSwipeDownBringsTheHiddenBarAndTheSecondTheNotifications() {
         assertEquals(SystemBarRules.DownSwipe.BAR, SystemBarRules.downSwipe(true, false));
