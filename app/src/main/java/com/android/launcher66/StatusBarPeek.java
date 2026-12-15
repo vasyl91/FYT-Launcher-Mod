@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.DisplayCutout;
 import android.view.MotionEvent;
@@ -29,7 +30,11 @@ import com.android.launcher66.settings.Keys;
  *       a transient bar come: it keeps a fake control of the status bar while one is shown.</li>
  *   <li>It goes after the seconds of the slider under "Show notification bar" ({@link SystemBarRules#hideDelayMs}),
  *       counted from when it came and from when the window got the focus back (the notifications were closed over it),
- *       and at once with {@link #hidePeek}. It is never hidden while another window has the focus.</li>
+ *       and at once with {@link #hidePeek}. It is not hidden while another window has the focus that this one had
+ *       while the bar was shown; a window that had none (a FYT unit's pinned PiP keeps it) has none to wait for
+ *       ({@link SystemBarRules#rehide}). Its time is its own: the launcher applies the settings again at every resume
+ *       and rebuilds its views, which may come while the bar is shown (a FYT unit resumes the launcher by itself), and
+ *       a bar still within its time stays ({@link #setHidden}, {@link #attach}).</li>
  *   <li>The page does not move while the bar is shown: the window keeps no room for a bar the user hides (DragLayer on
  *       the home screen, the settings' own content).</li>
  *   <li>Under the shown bar lies a surface two bars high ({@link TopEdgeSwipe#surface}): a swipe up there hides the
@@ -87,6 +92,11 @@ public final class StatusBarPeek {
     private Listener mListener;
     private boolean mReportedPeeking;
 
+    /** When the bar shown for a while goes, SystemClock.uptimeMillis(); 0 while no time runs. */
+    private long mRehideAt;
+    /** The window had the focus at some time while the bar was shown: then it waits for it to hide the bar. */
+    private boolean mHadFocusWhileShown;
+
     /** The input monitor of the bar and the surface under it, while one runs. */
     private EdgeSwipeMonitor mMonitor;
     /** Whether the window has the focus, as last told; the monitor runs only then. */
@@ -110,10 +120,28 @@ public final class StatusBarPeek {
         mHideAfterMs = SystemBarRules.hideDelayMs(seconds);
     }
 
-    /** Whether the user wants the bar hidden. Ends a peek: the bar is as the user wants it. */
+    /**
+     * Whether the user wants the bar hidden. Ends a peek, the bar is as the user wants it; but not a peek within its time
+     * when nothing changed: the launcher applies the settings at every resume, which a FYT unit makes by itself while the
+     * bar is shown, and the bar went before the user's time.
+     */
     public void setHidden(boolean hidden) {
+        boolean keep = hidden == mHidden && peekInTime();
         mHidden = hidden;
+        if (keep) {
+            Log.d(TAG, mName + ": the status bar stays for the rest of its time (" + timeLeft() + " ms)");
+            return;
+        }
         showOrHide();
+    }
+
+    /** A bar shown for a while whose time has not run out yet. */
+    private boolean peekInTime() {
+        return mView != null && peeking() && mRehideAt > SystemClock.uptimeMillis();
+    }
+
+    private long timeLeft() {
+        return Math.max(0L, mRehideAt - SystemClock.uptimeMillis());
     }
 
     /** Whether the user wants the bar hidden: a swipe down from the top edge is the system's then (TopEdgeSwipe). */
@@ -126,6 +154,12 @@ public final class StatusBarPeek {
      * is added to them; from Android 11 the window hears when a transient bar takes the control of the status bar.
      */
     public void attach(View view, int baseFlags) {
+        if (view == mView && baseFlags == mBaseFlags && peekInTime()) {
+            // The launcher's views are rebuilt at a resume (recreateView); the bar keeps its time, and up to Android 10
+            // the flags put back now would hide it
+            Log.d(TAG, mName + ": the views again; the status bar stays for the rest of its time (" + timeLeft() + " ms)");
+            return;
+        }
         if (mView != null && mView != view) {
             mView.removeCallbacks(mRehide);
             mView.removeCallbacks(mCheckTransient);
@@ -133,6 +167,8 @@ public final class StatusBarPeek {
         }
         mView = view;
         mBaseFlags = baseFlags;
+        // Told by onWindowFocusChanged() from now on; a window that never gets the focus must not keep an input monitor
+        mHasFocus = view.hasWindowFocus();
         if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             view.setOnSystemUiVisibilityChangeListener(this::onLegacyVisibilityChanged);
         } else {
@@ -186,6 +222,7 @@ public final class StatusBarPeek {
     public void onWindowFocusChanged(boolean hasFocus) {
         mHasFocus = hasFocus;
         if (hasFocus && peeking()) {
+            mHadFocusWhileShown = true;
             scheduleRehide();
         }
         updateMonitor();
@@ -229,6 +266,7 @@ public final class StatusBarPeek {
      */
     public void noteTouchDown(float rawY) {
         if (!peeking()) {
+            noteEdgeTouchDown(rawY);
             return;
         }
         int surface = surfaceBottom();
@@ -236,6 +274,20 @@ public final class StatusBarPeek {
                 + (rawY < surface ? "on the surface under it" : "below the surface under it") + " (which reaches "
                 + surface + " px; the bar " + barHeight() + " px" + (mMonitor != null ? ", an input monitor watches it)"
                 : ")"));
+    }
+
+    /**
+     * For the log, while the bar is hidden: a touch went down in the top edge, where a swipe down brings the bar. Without
+     * this line before a swipe that brought the bar, the system kept the touch from the window (the A55, 2026-12-15:
+     * after a swipe from the edge nothing under the bar reacted and the user's time did not count, as if the window had
+     * never seen the swipe). Says nothing for a touch lower down.
+     */
+    private void noteEdgeTouchDown(float rawY) {
+        int zone = edgeZone();
+        if (zone > 0 && rawY < zone) {
+            Log.d(TAG, mName + ": a touch at y=" + Math.round(rawY) + " px in the top edge (" + zone
+                    + " px), the status bar hidden: a swipe down from here brings it");
+        }
     }
 
     /**
@@ -410,6 +462,7 @@ public final class StatusBarPeek {
             return; // attach() does it once the window has its view
         }
         mView.removeCallbacks(mRehide);
+        mRehideAt = 0L;
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             WindowInsetsController controller = controller();
             if (controller == null) {
@@ -462,17 +515,28 @@ public final class StatusBarPeek {
     private void scheduleRehide() {
         mView.removeCallbacks(mRehide);
         mView.postDelayed(mRehide, mHideAfterMs);
+        mRehideAt = SystemClock.uptimeMillis() + mHideAfterMs;
     }
 
     private void rehide() {
-        if (mView == null || !SystemBarRules.rehide(mHidden, peeking(), mView.hasWindowFocus())) {
+        mRehideAt = 0L;
+        if (mView == null || !peeking()) {
             return;
         }
-        Log.d(TAG, mName + ": the status bar's time is over");
+        boolean focus = mView.hasWindowFocus();
+        if (!SystemBarRules.rehide(mHidden, true, focus, mHadFocusWhileShown)) {
+            Log.d(TAG, mName + ": the status bar's time is over, but another window has the focus this one had while"
+                    + " the bar was shown (the notifications or a dialog over it): it goes the user's time after the"
+                    + " focus is back");
+            return;
+        }
+        Log.d(TAG, mName + ": the status bar's time is over" + (focus ? ""
+                : " (the window has had no focus while the bar was shown: nothing to wait for)"));
         hideNow();
     }
 
     private void hideNow() {
+        mRehideAt = 0L;
         mView.removeCallbacks(mRehide);
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             WindowInsetsController controller = controller();
@@ -494,6 +558,8 @@ public final class StatusBarPeek {
             return;
         }
         mReportedPeeking = peeking;
+        // Whether there is a focus to wait for at the end of the bar's time (SystemBarRules.rehide)
+        mHadFocusWhileShown = peeking && mView != null && mView.hasWindowFocus();
         Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while; the surface under it reaches "
                 + surfaceBottom() + " px (the bar " + barHeight() + " px)" : "the status bar is hidden"));
         if (mListener != null) {

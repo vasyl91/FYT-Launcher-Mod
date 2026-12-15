@@ -15,8 +15,8 @@ package com.android.launcher66;
  *       notifications down in the same motion. From Android 11 the launcher hides it through the window's insets
  *       controller with transient bars ({@link #transientBars}): the system shows the bar over the page for a few
  *       seconds, draws it itself and hides it again. Up to Android 10 the swipe shows the bar for good, drawn in the
- *       window's colours, and the launcher hides it again {@link #hideDelayMs} later ({@link #rehide}), but only
- *       while its window has the focus: not while the notifications are open over it. The time is the user's, from the
+ *       window's colours, and the launcher hides it again {@link #hideDelayMs} later ({@link #rehide}), but not while
+ *       the notifications are open over it. The time is the user's, from the
  *       slider under "Show notification bar" (3 to 15 s, 3 s unless moved; the owner, 2026-12-14).</li>
  * </ul>
  *
@@ -87,12 +87,23 @@ final class SystemBarRules {
     }
 
     /**
-     * Whether the launcher hides again now a status bar the swipe showed (up to Android 10, and from Android 11 the bar
-     * it took over from the system, {@link #ownBarForSwipe}). Only when the user wants it hidden, the swipe showed it,
-     * and the launcher's window has the focus (the notifications are not open over it).
+     * Whether the launcher hides again now, at the end of its time, a status bar a swipe showed (up to Android 10, and
+     * from Android 11 the bar it took over from the system, {@link #ownBarForSwipe}). Only when the user wants it hidden
+     * and the swipe showed it; and while another window has the focus that the launcher's window had while the bar was
+     * shown (the notifications or a dialog over it), not before that focus is back.
+     *
+     * <p>A window that had no focus at all while the bar was shown has none to wait for, and the bar goes at its time:
+     * on a FYT unit the pinned PiP keeps the focus from the launcher's window whatever the user touches (PinnedPipFocus),
+     * and the bar stayed until something else hid it (the owner, 2026-12-15: the time did not work on the 7862). The
+     * notifications opened over it then are no reason to wait: up to Android 10 the system keeps the bar's state while
+     * the status bar has the focus (DisplayPolicy.updateSystemBarsLw, the 7862's framework), so the bar goes when they
+     * close.
+     *
+     * @param hasFocus           the launcher's window has the focus now
+     * @param hadFocusWhileShown it had it at some time while the bar was shown
      */
-    static boolean rehide(boolean statusBarHidden, boolean barShown, boolean hasFocus) {
-        return statusBarHidden && barShown && hasFocus;
+    static boolean rehide(boolean statusBarHidden, boolean barShown, boolean hasFocus, boolean hadFocusWhileShown) {
+        return statusBarHidden && barShown && (hasFocus || !hadFocusWhileShown);
     }
 
     /**

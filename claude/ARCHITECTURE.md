@@ -315,7 +315,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **A hidden status bar shown for a while (2026-12-14, D-144):** `L/StatusBarPeek` (public; the rules in its Javadoc)
   hides and shows the status bar of one window, the home screen's (made by `SystemBars`, which keeps the colours, the
   navigation bar and the cutout) or the settings'. `peek`/`hidePeek`/`peeking`; the time is
-  `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s); from Android 11 the window shows the bar
+  `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s), which a resume within it does not cut
+  (`setHidden`/`attach` keep the peek) and which waits only for a focus the window had while the bar was shown
+  (`SystemBarRules.rehide`: a FYT unit's pinned PiP keeps it away); from Android 11 the window shows the bar
   itself the moment `TopEdgeSwipe` sees the swipe down from the top edge (`StatusBarPeek.onEdgeSwipe`, through
   `Launcher.onSurfaceSwipe` with `NONE` and `StatusBarPeek.filterTouch`): it cannot hear the system's transient bar,
   whose fake control it keeps. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):

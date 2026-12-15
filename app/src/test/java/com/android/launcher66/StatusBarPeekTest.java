@@ -121,6 +121,59 @@ public class StatusBarPeekTest {
         assertFalse(mPeek.peeking());
     }
 
+    /**
+     * The launcher applies the settings and rebuilds its views at every resume, and a FYT unit resumes it by itself: the
+     * bar went before the user's time (the owner, 2026-12-15). Within its time it stays, and goes at that time.
+     */
+    @Test
+    public void aResumeWithinTheBarsTimeKeepsIt() {
+        mPeek.setHideAfterSeconds(10);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        idle(4000);
+
+        mPeek.setHidden(true);                         // Launcher.applySystemBarSettings() at the resume
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);  // setupViews() at recreateView()
+        assertTrue("still within its time", mPeek.peeking());
+        idle(SystemBarRules.hideDelayMs(10) - 4000 - 1);
+        assertTrue(mPeek.peeking());
+        idle(1);
+        assertFalse("gone at the time it had from the start", mPeek.peeking());
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    /** Once its time is over (it waited for the focus), a resume hides it at once, as the user wants it. */
+    @Test
+    public void aResumeAfterTheBarsTimeHidesIt() {
+        mPeek.setHideAfterSeconds(3);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        mController.windowFocusChanged(false); // another app over it
+        idle(SystemBarRules.hideDelayMs(3));
+        assertTrue(mPeek.peeking());
+
+        mPeek.setHidden(true);
+        assertFalse(mPeek.peeking());
+    }
+
+    /**
+     * A FYT unit's pinned PiP keeps the focus from the launcher's window whatever the user touches (PinnedPipFocus): the
+     * bar waited for a focus that never came (the 7862, 2026-12-15). With none while it was shown, it goes at its time.
+     */
+    @Test
+    public void aWindowWithoutTheFocusHidesTheBarAtItsTime() {
+        mController.windowFocusChanged(false);
+        mPeek.setHideAfterSeconds(6);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.peek("test");
+        assertTrue(mPeek.peeking());
+        idle(SystemBarRules.hideDelayMs(6));
+        assertFalse("gone at its time", mPeek.peeking());
+    }
+
     @Test
     public void theSystemsBarIsTakenOverWhateverTheTransparency() {
         mPeek.setHidden(true);

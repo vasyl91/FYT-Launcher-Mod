@@ -46,10 +46,18 @@ class SystemBarRulesTest {
 
     @Test
     void theBarGoesAgainOnlyWhileTheLauncherHasTheFocus() {
-        assertTrue(SystemBarRules.rehide(true, true, true));
-        assertFalse(SystemBarRules.rehide(true, true, false), "not while the notifications are open over it");
-        assertFalse(SystemBarRules.rehide(true, false, true), "it is hidden already");
-        assertFalse(SystemBarRules.rehide(false, true, true), "the user wants it shown");
+        assertTrue(SystemBarRules.rehide(true, true, true, true));
+        assertFalse(SystemBarRules.rehide(true, true, false, true), "not while the notifications are open over it");
+        assertFalse(SystemBarRules.rehide(true, false, true, true), "it is hidden already");
+        assertFalse(SystemBarRules.rehide(false, true, true, true), "the user wants it shown");
+    }
+
+    /** A FYT unit's pinned PiP keeps the focus from the launcher's window: no focus to wait for (the 7862, 2026-12-15). */
+    @Test
+    void aWindowThatHadNoFocusWhileTheBarWasShownDoesNotWaitForIt() {
+        assertTrue(SystemBarRules.rehide(true, true, false, false), "the bar goes at its time");
+        assertFalse(SystemBarRules.rehide(false, true, false, false), "the user wants it shown");
+        assertFalse(SystemBarRules.rehide(true, false, false, false), "it is hidden already");
     }
 
     @Test
