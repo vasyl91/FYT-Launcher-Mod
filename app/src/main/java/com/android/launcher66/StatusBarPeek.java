@@ -32,11 +32,13 @@ import com.android.launcher66.settings.Keys;
  *   <li>The page does not move while the bar is shown: the window keeps no room for a bar the user hides (DragLayer on
  *       the home screen, the settings' own content).</li>
  *   <li>Under the shown bar lies a surface two bars high ({@link TopEdgeSwipe#surface}): a swipe up there hides the
- *       bar, a swipe down opens the notifications, and every other touch goes on to what is under it. The windows of
- *       the launcher watch it themselves ({@link #watchedSurfaceBottom}, TopEdgeSwipe). Where the launcher may monitor
- *       input (system privileges, Android 10 and later: the FYT units), an input monitor watches it instead, the bar
- *       itself with it, so that a swipe up over the bar hides it too ({@link StatusBarMonitorTracker}); it runs only
- *       while the bar is shown and the window has the focus, so that it never takes a swipe from another app.</li>
+ *       bar, a swipe down opens the notifications, and every other touch goes on to what is under it. The bar's height
+ *       is the one it really has in the window ({@link #barHeight}), which a camera cutout can make taller than the
+ *       status_bar_height dimension. The windows of the launcher watch the surface themselves
+ *       ({@link #watchedSurfaceBottom}, TopEdgeSwipe). Where the launcher may monitor input (system privileges,
+ *       Android 10 and later: the FYT units), an input monitor watches it instead, the bar itself with it, so that a
+ *       swipe up over the bar hides it too ({@link StatusBarMonitorTracker}); it runs only while the bar is shown and
+ *       the window has the focus, so that it never takes a swipe from another app.</li>
  * </ul>
  * Main thread only: it changes the window and its views.
  */
@@ -188,11 +190,28 @@ public final class StatusBarPeek {
         updateMonitor();
     }
 
-    /** The status bar's height, px: the system's own, at the screen's real density. */
-    public static int statusBarHeight() {
+    /** The system's status_bar_height dimension, px, at the screen's real density. */
+    private static int dimensionHeight() {
         Resources system = Resources.getSystem();
         int id = system.getIdentifier("status_bar_height", "dimen", "android");
         return id > 0 ? system.getDimensionPixelSize(id) : 0;
+    }
+
+    /**
+     * The status bar's height, px: the room it takes at the top of this window when shown, from Android 11 as the
+     * window's insets say it whether the bar is shown or not; the status_bar_height dimension where that is more, and
+     * up to Android 10. With a camera cutout at the top the bar is made taller to clear it, and the dimension alone
+     * left the surface under it short of two bars (the A55, 2026-12-15: a swipe up under the bar did nothing).
+     */
+    int barHeight() {
+        int shownTop = 0;
+        if (mView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsets insets = mView.getRootWindowInsets();
+            if (insets != null) {
+                shownTop = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top;
+            }
+        }
+        return TopEdgeSwipe.barHeight(dimensionHeight(), shownTop);
     }
 
     /**
@@ -200,7 +219,22 @@ public final class StatusBarPeek {
      * not shown. A touch that goes down above it belongs to the surface (HomeGestures does not take it).
      */
     public int surfaceBottom() {
-        return peeking() ? TopEdgeSwipe.surface(statusBarHeight()) : 0;
+        return peeking() ? TopEdgeSwipe.surface(barHeight()) : 0;
+    }
+
+    /**
+     * For the log: a touch went down while the bar is shown for a while, on the surface under it or below it. Says
+     * nothing otherwise, so that it costs nothing while the bar is hidden or shown for good.
+     */
+    public void noteTouchDown(float rawY) {
+        if (!peeking()) {
+            return;
+        }
+        int surface = surfaceBottom();
+        Log.d(TAG, mName + ": a touch at y=" + Math.round(rawY) + " px while the status bar is shown, "
+                + (rawY < surface ? "on the surface under it" : "below the surface under it") + " (which reaches "
+                + surface + " px; the bar " + barHeight() + " px" + (mMonitor != null ? ", an input monitor watches it)"
+                : ")"));
     }
 
     /**
@@ -235,7 +269,7 @@ public final class StatusBarPeek {
                 cutoutTop = cutout.getSafeInsetTop();
             }
         }
-        return TopEdgeSwipe.zone(statusBarHeight(), cutoutTop, Resources.getSystem().getDisplayMetrics().density);
+        return TopEdgeSwipe.zone(dimensionHeight(), cutoutTop, Resources.getSystem().getDisplayMetrics().density);
     }
 
     /**
@@ -254,6 +288,9 @@ public final class StatusBarPeek {
             }
             ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
             mGate = new TopEdgeSwipe(configuration.getScaledTouchSlop(), ViewConfiguration.getLongPressTimeout());
+        }
+        if (down) {
+            noteTouchDown(event.getRawY());
         }
         TopEdgeSwipe.Verdict verdict = mGate.onTouch(action, event.getRawX(), event.getRawY(), event.getEventTime(),
                 down ? edgeZone() : 0, down ? watchedSurfaceBottom() : 0);
@@ -285,6 +322,7 @@ public final class StatusBarPeek {
         boolean lost = Boolean.TRUE.equals(mControl) && !controlled;
         mControl = controlled;
         if (lost && mView != null && mHidden && !mOwnBar) {
+            Log.d(TAG, mName + ": the window lost the control of the status bar: a transient bar, unless the focus went");
             mView.removeCallbacks(mCheckTransient);
             mView.postDelayed(mCheckTransient, SystemBarRules.TRANSIENT_CHECK_MS);
         }
@@ -316,8 +354,12 @@ public final class StatusBarPeek {
      * own, in the window's colours, until {@link #rehide}.
      */
     private void checkTransient() {
-        if (mView == null || !SystemBarRules.ownBarForSwipe(mHidden, mOwnBar,
-                Boolean.FALSE.equals(mControl), mView.hasWindowFocus())) {
+        if (mView == null) {
+            return;
+        }
+        if (!SystemBarRules.ownBarForSwipe(mHidden, mOwnBar, Boolean.FALSE.equals(mControl), mView.hasWindowFocus())) {
+            Log.d(TAG, mName + ": the status bar stays the system's (hidden " + mHidden + ", the window's own already "
+                    + mOwnBar + ", control " + mControl + ", focus " + mView.hasWindowFocus() + ")");
             return;
         }
         WindowInsetsController controller = controller();
@@ -420,7 +462,8 @@ public final class StatusBarPeek {
             return;
         }
         mReportedPeeking = peeking;
-        Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while" : "the status bar is hidden"));
+        Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while; the surface under it reaches "
+                + surfaceBottom() + " px (the bar " + barHeight() + " px)" : "the status bar is hidden"));
         if (mListener != null) {
             mListener.onPeekChanged(peeking);
         }
@@ -434,7 +477,7 @@ public final class StatusBarPeek {
             ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
             StatusBarMonitorTracker tracker = new StatusBarMonitorTracker(configuration.getScaledTouchSlop(),
                     ViewConfiguration.getLongPressTimeout());
-            int bar = statusBarHeight();
+            int bar = barHeight();
             int surface = TopEdgeSwipe.surface(bar);
             mMonitor = EdgeSwipeMonitor.start("launcher66-status-bar-" + mName, event -> {
                 StatusBarMonitorTracker.Result result = tracker.onEvent(event.getActionMasked(), event.getRawX(),

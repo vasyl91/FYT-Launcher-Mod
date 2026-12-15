@@ -115,4 +115,18 @@ class TopEdgeSwipeTest {
     void theSurfaceIsTheBarAndTwoBarsUnderIt() {
         assertEquals(180, TopEdgeSwipe.surface(60));
     }
+
+    /** A bar that clears a camera cutout is taller than status_bar_height: the surface follows the bar (the A55). */
+    @Test
+    void theSurfaceFollowsTheBarsRealHeight() {
+        assertEquals(110, TopEdgeSwipe.barHeight(68, 110), "the bar the window says, taller than the dimension");
+        assertEquals(68, TopEdgeSwipe.barHeight(68, 0), "the dimension where the window says nothing");
+        assertEquals(68, TopEdgeSwipe.barHeight(68, 60), "never less than the dimension");
+        int surface = TopEdgeSwipe.surface(TopEdgeSwipe.barHeight(68, 110));
+        assertEquals(330, surface);
+        // A swipe up that starts a finger's width under the bar is the surface's
+        assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, 260, 0, 0, surface));
+        assertEquals(CANCEL, mGate.onTouch(ACTION_MOVE, 302, 200, 40, 0, 0));
+        assertEquals(TopEdgeSwipe.Action.HIDE_BAR, mGate.firedAction());
+    }
 }

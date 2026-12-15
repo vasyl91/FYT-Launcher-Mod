@@ -181,4 +181,16 @@ final class TopEdgeSwipe {
     static int surface(int statusBarHeight) {
         return statusBarHeight * (1 + SURFACE_BARS);
     }
+
+    /**
+     * The status bar's height for {@link #surface}, px: the room it takes at the top of the window when shown, or the
+     * status_bar_height dimension where that is more (or where the window does not say). A bar that clears a camera
+     * cutout is taller than the dimension, and the surface was short of two bars with the dimension alone (the A55).
+     *
+     * @param dimension the status_bar_height dimension, px
+     * @param shownTop  the bar's room at the top of the window when shown, px; 0 where the window does not say
+     */
+    static int barHeight(int dimension, int shownTop) {
+        return Math.max(dimension, shownTop);
+    }
 }

@@ -4434,6 +4434,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // FYT's pinned PiP keeps the focus from this window: the keyboard and the keys follow
             // the touch through PinnedPipFocus's window instead.
             PinnedPipFocus.onLauncherTouchDown(this);
+            if (mSystemBars != null) {
+                // For the log, while the status bar is shown for a while only: on the surface under it or not
+                mSystemBars.peek().noteTouchDown(ev.getRawY());
+            }
         }
         // A swipe down from the top edge that brings the hidden status bar is the system's, not a tap, and a swipe up or
         // down under the bar shown for a while is the surface's there (TopEdgeSwipe)
