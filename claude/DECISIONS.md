@@ -1915,6 +1915,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 - **Changed after the test of `6dd6598` (D-144):** the bar a swipe brings stays the user's time (3 to 15 s, 3 s unless
   moved), and from Android 11 it is taken over as the window's own whatever "Transparent status bar" says; the second
   swipe down, the surface under the bar and the settings are in D-144.
+- **Found 2026-12-15 (the A55, KI-71) [V in Android 16's framework code]:** the takeover above never happened from
+  Android 11. While a transient bar is shown the focused window keeps a fake control of the status bar, so it never
+  hears that it lost it; "Transparent status bar" with the bar hidden did not work on a phone either. Since `6a8d335` the
+  window shows the bar itself the moment it sees the swipe down from the top edge (`StatusBarPeek.onEdgeSwipe`).
 
 ### D-141 On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings
 - **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu, grid,
@@ -2010,7 +2014,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     while the bar is shown. [A] the cause of the bar and the notifications in one swipe: a swipe that began just under
     the system's edge went to the home screen's gesture, which opened the notifications (and with them the bar).
   - A bar shown for a while ("peek") is the window's own: from Android 11 the system's transient bar is taken over
-    whatever "Transparent status bar" says (D-140 changed), so that it stays the user's time, not the system's.
+    whatever "Transparent status bar" says (D-140 changed), so that it stays the user's time, not the system's. Since
+    `6a8d335` (2026-12-15) the window takes it the moment its own watcher (`TopEdgeSwipe`) sees the swipe down from the
+    top edge (`StatusBarPeek.onEdgeSwipe`): waiting to hear the transient bar never worked, as the window keeps a fake
+    control of the status bar while one is shown [V in Android 16's framework code], so there was no surface.
   - It goes after the seconds of the slider under "Show notification bar" (`Keys.STATUS_BAR_HIDE_TIMEOUT`,
     `status_bar_hide_timeout`, 3 to 15, 3 by default; a creator key, so "Stock layout" has 3 s), counted from when it
     came and from when the window got the focus back.
@@ -2036,4 +2043,4 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `settings/SettingsStatusBar`, `SettingsActivity` (`dispatchTouchEvent`, `statusBarRoom`), `LayoutSettings.systemBars`,
   `AutoHideSeekBarPreference`, `ec69815`, `2bd0c13`, `bb2f960`, `7bc4305`; after the A55 test
   `SettingsStatusBar.contentTop`/`creatorRoom`, `SettingsActivity.followTopRoom`, `TopEdgeSwipe.barHeight`, `faea67f`,
-  `82dbc99`.
+  `82dbc99`; `StatusBarPeek.onEdgeSwipe`/`onTopSwipe`, `6a8d335`.

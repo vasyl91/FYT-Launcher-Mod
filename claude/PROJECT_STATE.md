@@ -1,6 +1,9 @@
 # Project state
 
-**Snapshot: 2026-12-15, `testBranch` after `82dbc99`, 2 code commits `faea67f`, `82dbc99` (CI run 693), after the owner's
+**Snapshot: 2026-12-15, later, `testBranch` after `6a8d335` (CI run 694): the A55's test of `82dbc99` found nothing under
+the shown bar reacting; the bar was never the window's own on Android 11+, as the window keeps a fake control of a
+transient bar, and it is now taken at the swipe from the top edge (KI-71, D-144, D-140). Not tried on a device. Before
+it, the same day, `testBranch` after `82dbc99`, 2 code commits `faea67f`, `82dbc99` (CI run 693), after the owner's
 A55 test of `7bc4305` (the swipes down work; three faults): with "Show notification bar" off the settings' pages and
 the screen creator keep no room at the top for a camera cutout either, an open page follows the room the action bar
 keeps, and the surface under the shown bar is measured from the bar's real height (KI-71, a note in D-144). None of it
@@ -281,7 +284,11 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - [x] the swipes down on the A55: the first the bar, the second the notifications [H]
 - [ ] the settings' pages right under the action bar with the bar hidden and shown, also the page that turned the switch
 - [ ] the screen creator without a band at the top
-- [ ] a swipe up under the shown bar hides it on the A55; the log line of the surface's reach
+- [ ] a swipe up under the shown bar hides it on the A55; the log line of the surface's reach. The A55's test of
+  `82dbc99` [H]: nothing under the bar reacted; the bar was never the window's own (KI-71), `6a8d335` takes it at the swipe
+  from the top edge
+- [ ] with the bar hidden: "Transparent status bar" and the slider's seconds on the A55 (they depended on the same
+  takeover)
 
 **The owner's requests after the test of `6dd6598`, `3f26aea` … `7bc4305`, waiting for the owner's test (KI-71 has the
 details and the log lines):**

@@ -315,8 +315,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **A hidden status bar shown for a while (2026-12-14, D-144):** `L/StatusBarPeek` (public; the rules in its Javadoc)
   hides and shows the status bar of one window, the home screen's (made by `SystemBars`, which keeps the colours, the
   navigation bar and the cutout) or the settings'. `peek`/`hidePeek`/`peeking`; the time is
-  `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s); from Android 11 the transient bar is always
-  taken over. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):
+  `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s); from Android 11 the window shows the bar
+  itself the moment `TopEdgeSwipe` sees the swipe down from the top edge (`StatusBarPeek.onEdgeSwipe`, through
+  `Launcher.onSurfaceSwipe` with `NONE` and `StatusBarPeek.filterTouch`): it cannot hear the system's transient bar,
+  whose fake control it keeps. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):
   the bar first, the shade with the next swipe. The surface under the shown bar (`TopEdgeSwipe.surface`: three bars'
   height from the top, the bar's real height in the window, `StatusBarPeek.barHeight`) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
   windows, acted on by `Launcher.onSurfaceSwipe`/`surfaceSwipeNow`; `HomeGestures.armedAt` leaves a touch that begins
