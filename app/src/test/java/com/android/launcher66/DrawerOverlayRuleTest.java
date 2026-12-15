@@ -18,6 +18,24 @@ class DrawerOverlayRuleTest {
     }
 
     @Test
+    void theHomeScreenGoesOnlyAtTheEndOfAnOpeningThatEnded() {
+        assertTrue(DrawerOverlayRule.homeLeavesAtEnd(true, false, false), "in and settled: it goes now");
+        assertFalse(DrawerOverlayRule.homeLeavesAtEnd(true, true, false),
+                "taken back by the finger or cut by Back: it stays");
+        assertFalse(DrawerOverlayRule.homeLeavesAtEnd(true, false, true), "the overlay failed: it went already");
+        assertFalse(DrawerOverlayRule.homeLeavesAtEnd(false, false, false), "the drawer's button: it went at the start");
+    }
+
+    @Test
+    void thePanesStartOnlyWhereTheyWentForTheDrawer() {
+        assertTrue(DrawerOverlayRule.panesStartWhenDrawerGoes(true, true, false));
+        assertFalse(DrawerOverlayRule.panesStartWhenDrawerGoes(false, true, false),
+                "an opening taken back: the panes ran under the drawer all along");
+        assertFalse(DrawerOverlayRule.panesStartWhenDrawerGoes(true, false, false), "to the overview or a drag");
+        assertFalse(DrawerOverlayRule.panesStartWhenDrawerGoes(true, true, true), "the home press starts them itself");
+    }
+
+    @Test
     void theDrawersWayIsTakenFromItsPlace() {
         assertEquals(0f, DrawerOverlayRule.open(1200f, 1200f), 1e-4, "at the bottom, out of sight");
         assertEquals(1f, DrawerOverlayRule.open(0f, 1200f), 1e-4, "wholly in");

@@ -8,6 +8,15 @@ package com.android.launcher66;
  * <ul>
  *   <li><b>Where:</b> while it moves, the drawer is carried by an overlay window above the panes (DrawerOverlay); the
  *       home screen, the bars and the panes lie under it ({@link #overlayCarries}).</li>
+ *   <li><b>The opening:</b> nothing of the home screen goes at its start; the home screen, its hotseat, the bars and the
+ *       panes go at its end, and with the finger on the screen only after the lift, once the drawer has settled open
+ *       ({@link #homeLeavesAtEnd}). An opening cut by another change (the finger took the drawer back down) leaves the
+ *       home screen where it is.</li>
+ *   <li><b>The close:</b> the home screen and the panes come back at its start, whole, under the drawer, which then
+ *       slides away with the finger or its animation; the drawer goes at the end.</li>
+ *   <li><b>The panes:</b> no new pane starts while a drawer opens (DrawerPipGate), but the panes up keep running under
+ *       the drawer until the home screen goes. A drawer that goes starts them only where they went for it
+ *       ({@link #panesStartWhenDrawerGoes}): after an opening taken back they never went.</li>
  *   <li><b>The shade:</b> the home screen under the drawer darkens with the drawer's way, to {@link #MAX_SHADE} with the
  *       drawer wholly in ({@link #shade}); the shade belongs to the home screen and goes with it (the owner: "a light
  *       shadow appears on it").</li>
@@ -27,6 +36,22 @@ final class DrawerOverlayRule {
      */
     static boolean overlayCarries(boolean fromSwipe, boolean animated, boolean overlayPossible) {
         return fromSwipe && animated && overlayPossible;
+    }
+
+    /**
+     * Whether the home screen goes now, at the end of an opening: it stayed under the drawer, the opening ended rather than
+     * being cut by another change, and it did not go before (the overlay failed on the way).
+     */
+    static boolean homeLeavesAtEnd(boolean homeStayed, boolean cut, boolean alreadyGone) {
+        return homeStayed && !cut && !alreadyGone;
+    }
+
+    /**
+     * Whether the panes start as the drawer goes: only where they went for it, and only for a way back to the home screen
+     * that does not start them itself (PipStartRule.startsAfterDrawer).
+     */
+    static boolean panesStartWhenDrawerGoes(boolean panesWentForDrawer, boolean toHome, boolean homePressFromDrawer) {
+        return panesWentForDrawer && PipStartRule.startsAfterDrawer(toHome, homePressFromDrawer);
     }
 
     /**

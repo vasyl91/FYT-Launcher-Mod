@@ -474,7 +474,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`AppsCustomizeTabHost.setDrawnElsewhere`) only after the overlay's first frame is on the screen, and keeps its
   touch. At the change's end the drawer draws again and the overlay is removed two frames later, so the two never
   leave a frame without the drawer; an overlay that cannot come (no window token, no frame within 250 ms) leaves the
-  drawer in its own window, as before. `onStop` and `onDestroy` remove it at once.
+  drawer in its own window, as before. `onStop` and `onDestroy` remove it at once. Such an opening leaves the home
+  screen, its hotseat, its bars, the statistics window and the panes under the drawer until it is in
+  (`Launcher.mHomeUnderDrawer`, read by `Workspace.homeInFront` for the bars and the edge handle), darkened to 40 %
+  with the drawer's way (`DrawerOverlayRule.shade`); the gate (section 7) shuts at its start for new panes only. At
+  its end, with the finger only after the lift, `Launcher.leaveHomeForDrawer` makes the steps D-132 made at the start
+  (the hotseat, the pages' `SMALL` state and their transition, `removePanesForDrawer`, the `ALL_APPS` broadcast, the
+  bars), and the shade goes with the home screen. An opening cut or taken back leaves all of it where it is: its close
+  neither hides nor reveals the home screen, and `onDrawerGone` starts the panes only where they went
+  (`mPanesLeftForDrawer`, `DrawerOverlayRule.panesStartWhenDrawerGoes`).
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only
@@ -528,7 +536,7 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     under it and nothing is swapped while they move (`PersistentBarWindow.action`; the vertical window waits for
     the drawer to be wholly in before it parks, `verticalAction`, since round 31; since round 36 it is at alpha 0
     without touch from the transition's start, `ALPHA_DRAWER_COMING` from `Workspace.onLauncherTransitionPrepare`,
-    D-132). With the vertical bar on
+    D-132; after a swipe or under the finger the workspace's transition starts only at the drawer's end, D-146). With the vertical bar on
     every page and the horizontal one on the first page only, `L/VerticalBarCorner` keeps the vertical window
     at the whole height and the bar inside it leaves the corner to the first page's horizontal bar while that
     lies across its strip (an animated inset, touches there handed to the launcher's window). With "Infinite scroll"
@@ -650,7 +658,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   panes' `startNow`, the watchdog), and `openPip` marks the panes as up through `markIfStillWanted`. The close to the
   home screen starts the panes once (`PipStartRule.startsAfterDrawer`), also while the pages are rebuilt (round 37). A
   close cut by an opening leaves the gate shut: `hideAppsCustomizeHelper` takes the count of openings at its start and
-  `DrawerPipGate.closedSince` opens the gate only if none came since (round 37).
+  `DrawerPipGate.closedSince` opens the gate only if none came since (round 37). An opening by a swipe or the finger
+  shuts it at its start but leaves the panes up under the drawer until its end (`Launcher.leaveHomeForDrawer`), and
+  the close starts them only where they went (`mPanesLeftForDrawer`; D-146, section 4).
 - **Pinned PiP:** `L/PinnedPip`, `U/PinnedPipLaunch`, `L/LauncherPipStarter`. `L/PinnedPipFocus` is a 1×1
   overlay that takes the input focus so the launcher gets the keyboard beside the pinned PiP (D-44; the
   owner confirmed it on 2026-11-12).

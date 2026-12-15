@@ -3115,7 +3115,7 @@ public class Workspace extends SmoothPagedView
                 && !mBarRevealed
                 && workspaceView != null
                 && mLauncher != null
-                && mLauncher.mState == Launcher.State.WORKSPACE
+                && homeInFront()
                 && mState == State.NORMAL
                 && HorizontalBarPlacement.bar(placementPage(), mEveryPage, true, verticalBarOnShownPage(), mBarSidesAgree, isPageMoving(),
                         mPrefs.getBoolean(Keys.USER_LAYOUT, false), mHorizontalShown)
@@ -3975,10 +3975,19 @@ public class Workspace extends SmoothPagedView
         // Only at rest (PageBox.atRest): on the way back from the overview the state is normal at its start,
         // while the pages are still small; the window comes back at its end (onTransitionEnd()), at full size
         if (!PageBox.atRest(mState == State.NORMAL, mIsSwitchingState, getScaleX(), getScaleY())
-                || mLauncher.mState != Launcher.State.WORKSPACE) {
+                || !homeInFront()) {
             return false;
         }
         return !barWindowsAside();
+    }
+
+    /**
+     * The launcher shows its home screen: in its own state, or under the drawer that slides over it after a swipe or
+     * under the finger, which leaves the home screen, its bars and the panes where they are until it is in (D-146).
+     */
+    private boolean homeInFront() {
+        return mLauncher != null
+                && (mLauncher.mState == Launcher.State.WORKSPACE || mLauncher.homeUnderDrawer());
     }
 
     /**

@@ -8242,6 +8242,47 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private boolean mDrawerCarried;
     /** The home screen lies under the moving drawer (D-146): the overlay's shade darkens it with the drawer's way. */
     private boolean mHomeUnderOverlay;
+    /**
+     * An opening by a swipe or the finger leaves the home screen, its hotseat, its bars, the statistics window and the
+     * panes under the drawer until it is in (D-146): from showAllApps to leaveHomeForDrawer, or to the close that took
+     * the drawer back.
+     */
+    private boolean mHomeUnderDrawer;
+    /** The panes went for the drawer (removePanesForDrawer): the drawer's close starts them again (onDrawerGone). */
+    private boolean mPanesLeftForDrawer;
+
+    /** Whether the home screen still lies under an opening drawer (D-146): its bars stay meanwhile (Workspace). */
+    boolean homeUnderDrawer() {
+        return mHomeUnderDrawer;
+    }
+
+    /** The panes go for the drawer (D-132); its close to the home screen starts them again (onDrawerGone, D-134). */
+    private void removePanesForDrawer() {
+        WindowUtil.removePipForDrawer();
+        mPanesLeftForDrawer = true;
+    }
+
+    /**
+     * The drawer is in after a swipe or under the finger (or its overlay failed): the home screen, its hotseat, its
+     * bars, the statistics window and the panes go now, under the drawer, as they went at the opening's start before
+     * (D-132, D-146). The workspace gets the transition's prepare, start and step here, its end with the drawer's.
+     */
+    private void leaveHomeForDrawer(boolean[] gone, String why) {
+        gone[0] = true;
+        mHomeUnderDrawer = false;
+        mHomeUnderOverlay = false;
+        hideHotseat(false);
+        mWorkspace.getChangeStateAnimation(Workspace.State.SMALL, false);
+        dispatchOnLauncherTransitionPrepare(mWorkspace, true, false);
+        dispatchOnLauncherTransitionStart(mWorkspace, true, false);
+        dispatchOnLauncherTransitionStep(mWorkspace, 1.0f);
+        removePanesForDrawer();
+        // The statistics window goes with the home screen (CanbusService)
+        SysCalls.sendBroadcast(this, new Intent(Keys.ALL_APPS));
+        mWorkspace.updateEdgeHandle("drawer in", 0L);
+        mirrorDrawer();
+        Log.d(TAG, "Drawer: the home screen and the panes go now (" + why + ")");
+    }
 
     /** Whether the overlay may carry the drawer's move now: the launcher's window is there and drawn by the GPU. */
     private boolean drawerOverlayPossible() {
@@ -8624,12 +8665,23 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (!overlay) {
             dropDrawerOverlayLeftBehind();
         }
+        // ...and the home screen, its hotseat, its bars and the panes stay under it until it is in (D-146)
+        final boolean homeStays = overlay && mHomeUnderDrawer;
+        mHomeUnderDrawer = homeStays;
+        mHomeUnderOverlay = homeStays;
+        // Whether the home screen went for the drawer: at once, or at the end (leaveHomeForDrawer)
+        final boolean[] homeGone = {!homeStays};
+        // Another change cut the opening (Back, a close that took the drawer back): the home screen stays
+        final boolean[] cut = {false};
         setPivotsForZoom(toView, scale);
-        // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
-        // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
-        // background is transparent, so the home screen cannot stay under it
-        hideHotseat(false);
-        Animator workspaceAnim = mWorkspace.getChangeStateAnimation(Workspace.State.SMALL, false);
+        Animator workspaceAnim = null;
+        if (!homeStays) {
+            // The home screen goes at once, in the drawer's first frame: no zoom, no fade, and the drawer's own way in
+            // starts without the stagger that showed the shrinking home screen alone for 100 ms (D-132). The drawer's
+            // background is transparent, so the home screen cannot stay under it in the drawer's own window
+            hideHotseat(false);
+            workspaceAnim = mWorkspace.getChangeStateAnimation(Workspace.State.SMALL, false);
+        }
         if (!AppsCustomizePagedView.DISABLE_ALL_APPS) {
             mAppsCustomizeTabHost.setContentTypeImmediate(contentType);
         }
@@ -8667,7 +8719,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         throw new RuntimeException("animation is null");
                     }
                     float t = ((Float) animation.getAnimatedValue()).floatValue();
-                    Launcher.this.dispatchOnLauncherTransitionStep(fromView, t);
+                    if (homeGone[0]) {
+                        Launcher.this.dispatchOnLauncherTransitionStep(fromView, t);
+                    }
                     Launcher.this.dispatchOnLauncherTransitionStep(toView, t);
                     if (fromSwipe) {
                         mirrorDrawer();
@@ -8688,11 +8742,23 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
 
                 @Override
+                public void onAnimationCancel(Animator animation) {
+                    cut[0] = true;
+                }
+
+                @Override
                 public void onAnimationEnd(Animator animation) {
                     if (heldByFinger(animation)) {
                         return;   // put at its end while the finger holds it: not its end (D-145)
                     }
-                    Launcher.this.dispatchOnLauncherTransitionEnd(fromView, animated, false);
+                    // In and settled, with the finger only after the lift (finishHeldDrawer): the home screen and the
+                    // panes go now, under the drawer (D-146)
+                    if (DrawerOverlayRule.homeLeavesAtEnd(homeStays, cut[0], homeGone[0])) {
+                        leaveHomeForDrawer(homeGone, "the drawer is in");
+                    }
+                    if (homeGone[0]) {
+                        Launcher.this.dispatchOnLauncherTransitionEnd(fromView, animated, false);
+                    }
                     Launcher.this.dispatchOnLauncherTransitionEnd(toView, animated, false);
                     if (Launcher.this.mSearchDropTargetBar != null) {
                         Launcher.this.mSearchDropTargetBar.hideSearchBar(false);
@@ -8707,11 +8773,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 mStateAnimation.play(workspaceAnim);
             }
             boolean delayAnim = false;
-            dispatchOnLauncherTransitionPrepare(fromView, animated, false);
+            if (!homeStays) {
+                dispatchOnLauncherTransitionPrepare(fromView, animated, false);
+            }
             dispatchOnLauncherTransitionPrepare(toView, animated, false);
             if (overlay) {
-                // Its picture after its layout, before its first frame
-                carryDrawerAbovePanes("opening", null, null);
+                // Its picture after its layout, before its first frame. Where the overlay fails, the drawer moves in
+                // its own window, under the panes, and the home screen goes at once, as it did (D-132)
+                final AnimatorSet opening = mStateAnimation;
+                carryDrawerAbovePanes("opening", null, () -> {
+                    if (homeStays && !homeGone[0] && mStateAnimation == opening) {
+                        leaveHomeForDrawer(homeGone, "the overlay failed");
+                    }
+                });
             }
             if (toView.getContent().getMeasuredWidth() == 0 || mWorkspace.getMeasuredWidth() == 0 || toView.getMeasuredWidth() == 0) {
                 delayAnim = true;
@@ -8722,7 +8796,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void run() {
                     if (Launcher.this.mStateAnimation == stateAnimation) {
                         Launcher.this.setPivotsForZoom(toView, scale);
-                        Launcher.this.dispatchOnLauncherTransitionStart(fromView, animated, false);
+                        if (!homeStays) {
+                            Launcher.this.dispatchOnLauncherTransitionStart(fromView, animated, false);
+                        }
                         Launcher.this.dispatchOnLauncherTransitionStart(toView, animated, false);
                         LauncherAnimUtils.startAnimationAfterNextDraw(Launcher.this.mStateAnimation, toView);
                     }
@@ -8732,7 +8808,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // Not started: the finger puts it where it goes (showHeldDrawerAt), and its end runs once it settles
                 setPivotsForZoom(toView, scale);
                 toView.setTranslationX(0.0f);
-                dispatchOnLauncherTransitionStart(fromView, animated, false);
+                if (!homeStays) {
+                    dispatchOnLauncherTransitionStart(fromView, animated, false);
+                }
                 dispatchOnLauncherTransitionStart(toView, animated, false);
                 holdDrawerAnimation(stateAnimation, true, res.getDisplayMetrics().heightPixels);
             } else if (delayAnim) {
@@ -8783,6 +8861,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * <p>A close cut by an opening (showAppsCustomizeHelper cancels the close's animation, whose end comes here after
      * the opening shut the gate) neither opens the gate nor starts the panes: {@code generation} is the gate's
      * count of openings at the start of the close (DrawerPipGate.closedSince).
+     *
+     * <p>The panes start only where they went for the drawer (DrawerOverlayRule.panesStartWhenDrawerGoes, D-146): an
+     * opening by a swipe or the finger leaves them running under the drawer until its end, so one taken back before
+     * its end opens the gate and starts nothing; the watchdog alone looks for a pane that is down for another reason.
      */
     private void onDrawerGone(Workspace.State toState, int generation) {
         if (toState == Workspace.State.SPRING_LOADED) {
@@ -8792,7 +8874,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.d(TAG, "Drawer: a close cut by an opening, the panes wait");
             return;
         }
-        if (!PipStartRule.startsAfterDrawer(toState == Workspace.State.NORMAL, mHomeFromAllAppsPending)) {
+        boolean toHome = toState == Workspace.State.NORMAL;
+        boolean panesWent = mPanesLeftForDrawer;
+        mPanesLeftForDrawer = false;
+        if (!DrawerOverlayRule.panesStartWhenDrawerGoes(panesWent, toHome, mHomeFromAllAppsPending)) {
+            if (toHome && !panesWent && !mHomeFromAllAppsPending) {
+                Log.d(TAG, "Drawer: gone before the panes went for it, they keep running");
+                helpers.setInAllApps(false);
+                // The start the close asked for itself (onWorkspaceShown) would find them up
+                mPipStarter.cancelPendingInit();
+                mPipStarter.schedulePipWatchdog(PipStartRule.START_AFTER_DRAWER);
+            }
             return;
         }
         helpers.setInAllApps(false);
@@ -8821,6 +8913,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             dropDrawerOverlayLeftBehind();
         }
         float slideTravel = 0f;
+        // The home screen still under the drawer (an opening taken back or cut before its end, D-146): it stays whole
+        final boolean homeWasUnder = mHomeUnderDrawer;
+        mHomeUnderDrawer = false;
         // A close that was cut before its start leaves nothing half-revealed (D-133)
         mWorkspace.drawerLeaving(false);
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomOutTime);
@@ -8836,9 +8931,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // The home screen's state at once; what is seen of it (the pages, the hotseat, the page indicator, the
             // bars' windows) follows one progress, the drawer's slide (revealHomeWithDrawer), not animations of its
             // own that began 40 to 100 ms apart, while the bars' windows were whole from the first frame (D-133)
-            mWorkspace.drawerLeaving(true);
+            if (!homeWasUnder) {
+                mWorkspace.drawerLeaving(true);
+            }
             mWorkspace.getChangeStateAnimation(toState, false, 0, -1);
-            revealHomeWithDrawer(0.0f);
+            if (!homeWasUnder) {
+                revealHomeWithDrawer(0.0f);
+            }
         } else if (toState == Workspace.State.NORMAL) {
             int stagger = res.getInteger(R.integer.config_appsCustomizeWorkspaceAnimationStagger);
             workspaceAnim = mWorkspace.getChangeStateAnimation(toState, animated, stagger, -1);
@@ -8859,8 +8958,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 scaleAnim.scaleX(1.0f).scaleY(1.0f).setDuration(duration)
                         .setInterpolator(new Workspace.ZoomOutInterpolator());
             }
-            workspace.setAlpha(0.0f);
-            ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", 0.0f, 1.0f)
+            // A home screen that stayed under the drawer is whole already (D-146)
+            final float homeFrom = homeWasUnder ? 1.0f : 0.0f;
+            workspace.setAlpha(homeFrom);
+            ObjectAnimator alphaAnim = LauncherAnimUtils.ofFloat(workspace, "alpha", homeFrom, 1.0f)
                     .setDuration(fromSwipe ? SWIPE_CLOSE_MS : fadeOutDuration);
             // From a swipe the home screen is as much seen as the drawer has slid away: the slide's own curve
             alphaAnim.setInterpolator(fromSwipe ? new android.view.animation.AccelerateInterpolator(1.4f)
@@ -8874,7 +8975,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     float t = ((Float) animation.getAnimatedValue()).floatValue();
                     Launcher.this.dispatchOnLauncherTransitionStep(fromView, t);
                     Launcher.this.dispatchOnLauncherTransitionStep(workspace, t);
-                    if (fromSwipe) {
+                    if (fromSwipe && !homeWasUnder) {
                         revealHomeWithDrawer(t);
                     }
                 }
@@ -8953,7 +9054,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             final AnimatorSet stateAnimation = mStateAnimation;
             if (fromSwipe && drawerOverlayPossible()) {
-                // Its picture moves above the PiP panes (DrawerOverlay, D-146)
+                // Its picture moves above the PiP panes (DrawerOverlay, D-146), over the home screen's shade where the
+                // home screen stayed under it
+                mHomeUnderOverlay = homeWasUnder;
                 carryDrawerAbovePanes("closing", null, null);
             }
             if (held) {
@@ -8972,8 +9075,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     if (mStateAnimation == stateAnimation && stateAnimation.isStarted()) {
                         Log.w(TAG, "Drawer: the swipe close did not end in time, ended now");
                         stateAnimation.cancel();
-                    } else if (mStateAnimation == stateAnimation && workspace.isDrawerLeaving()) {
-                        // Never started (the launcher went away before its next frame): the home screen whole
+                    } else if (mStateAnimation == stateAnimation
+                            && fromView.getVisibility() == android.view.View.VISIBLE) {
+                        // Never started (the launcher went away before its next frame): the home screen whole. Asked of
+                        // the drawer, not of the bars' reveal: a home screen that stayed under the drawer has none
                         Log.w(TAG, "Drawer: the swipe close never started, the home screen is shown whole");
                         dropDrawerOverlay();
                         fromView.setVisibility(android.view.View.GONE);
@@ -9110,12 +9215,22 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         mHomeRecovery.stop("showAllApps:" + contentType);
         if (mState == State.WORKSPACE) {
-            // No pane starts from now until the drawer is wholly gone, whatever was asked before (D-134)
+            // A swipe or the finger: the drawer slides over the home screen and the panes, above them (DrawerOverlay),
+            // and they go only at its end (D-146). Any other way: at once, in the drawer's first frame (D-132)
+            final boolean homeStays = DrawerOverlayRule.overlayCarries(mShowAppsFromSwipe, animated,
+                    drawerOverlayPossible());
+            mHomeUnderDrawer = homeStays;
+            // No pane starts from now until the drawer is wholly gone, whatever was asked before (D-134); the panes up
+            // keep running under the drawer while the home screen stays
             DrawerPipGate.opening();
             mPipStarter.cancelPendingInit();
             mPipStarter.cancelPipWatchdog();
-            Log.d("showAllApps", String.valueOf(contentType) + ": removePip");
-            WindowUtil.removePipForDrawer();
+            if (homeStays) {
+                Log.d("showAllApps", contentType + ": the panes stay until the drawer is in");
+            } else {
+                Log.d("showAllApps", String.valueOf(contentType) + ": removePip");
+                removePanesForDrawer();
+            }
             helpers.setForegroundAppOpened(false);
             if (contentType == AppsCustomizePagedView.ContentType.Applications) {
                 helpers.setInAllApps(true);
@@ -9131,12 +9246,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             helpers.setInOverviewMode(false);
             helpers.setListOpen(false);
-            Intent intent = new Intent(Keys.ALL_APPS);
-            SysCalls.sendBroadcast(Launcher.this, intent);
+            if (!homeStays) {
+                // The statistics window goes with the home screen (CanbusService)
+                Intent intent = new Intent(Keys.ALL_APPS);
+                SysCalls.sendBroadcast(Launcher.this, intent);
+            }
             if (resetPageToZero) {
                 mAppsCustomizeTabHost.reset();
             }
-            hideHotseat(false);   // at once, with the rest of the home screen (D-132)
+            if (!homeStays) {
+                hideHotseat(false);   // at once, with the rest of the home screen (D-132)
+            }
             LauncherApplication.sApp.getResources().getBoolean(R.bool.apps_hotseat_hide);
             showAppsCustomizeHelper(animated, true, contentType);
             mAppsCustomizeTabHost.requestFocus();
