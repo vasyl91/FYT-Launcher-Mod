@@ -1,11 +1,13 @@
 package com.android.launcher66.settings;
 
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
@@ -27,9 +29,19 @@ import com.android.launcher66.StatusBarPeek;
  *   <li>Read through CreatorPrefs, as the launcher reads them: with "Stock layout" the bar is shown.</li>
  *   <li>Applied when the window is made and whenever one of {@link #KEYS} changes, so that a change in "System bars"
  *       counts at once, while the page that made it is still open.</li>
- *   <li>The content keeps no room for a bar the user hides ({@link #statusBarRoom}): on a FYT unit the window's content
- *       root does not pad its top by the bar's inset, and on a phone the pages pad by {@link #statusBarRoom} instead of
- *       the bar's height. So the page does not move when the bar is shown for a while; the bar lies over its top.</li>
+ *   <li>The content keeps no room for a bar the user hides, nor for a camera cutout at the top then
+ *       ({@link #withoutStatusBar}), as the home screen's page (SystemBarRules.layoutTop): on a FYT unit the window's
+ *       content root does not pad its top by the bar's inset, and on a phone AppCompat's action bar goes to the top
+ *       of the screen. So the page does not move when the bar is shown for a while; the bar lies over its top. To be
+ *       drawn under the cutout at all, the window is laid out into the short edges while the bar is hidden, as the
+ *       home screen's (SystemBarRules.cutoutMode): with the default mode Android 9 to 14 keep a hidden bar's cutout
+ *       free, and the window's top was a black band there.</li>
+ *   <li>A phone's pages pad their top by {@link #statusBarRoom} and the action bar's height. That room is the top of
+ *       the insets the content was given, the very number AppCompat's action bar keeps above itself
+ *       ({@link #contentTop}), not the status_bar_height dimension: with a camera cutout the bar can be taller than
+ *       that, and a page that stays open while the bar is hidden or shown again is padded again
+ *       ({@link #setOnContentTopChanged}). Before the first insets the dimension stands in for it.</li>
+ *   <li>A creator screen keeps no room at the top for a hidden bar or the cutout there either ({@link #creatorRoom}).</li>
  * </ul>
  * Main thread only. The preferences are in memory: reading them does no I/O.
  */
@@ -46,6 +58,11 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     /** The view whose top inset is the bar's room: the direct child of the window's decor that holds the content. */
     private View mContentRoot;
     private boolean mHidden;
+    /** The window's own cutout mode, from before the hidden bar changed it; -1 while it has not. */
+    private int mOriginalCutoutMode = -1;
+    /** The top of the insets the content was last given, px ({@link #contentTop}); -1 before the first. */
+    private int mContentTop = -1;
+    private Runnable mOnContentTopChanged;
 
     SettingsStatusBar(@NonNull Window window, @NonNull SharedPreferences prefs) {
         mWindow = window;
@@ -60,8 +77,11 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mPeek.attach(decor, decor.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_FULLSCREEN);
         mContentRoot = contentRoot(decor);
         if (mContentRoot != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(mContentRoot,
-                    (v, insets) -> ViewCompat.onApplyWindowInsets(v, withoutStatusBar(insets, mHidden)));
+            ViewCompat.setOnApplyWindowInsetsListener(mContentRoot, (v, insets) -> {
+                WindowInsetsCompat passed = withoutStatusBar(insets, mHidden);
+                noteContentTop(insets, passed);
+                return ViewCompat.onApplyWindowInsets(v, passed);
+            });
         }
         mPrefs.registerOnSharedPreferenceChangeListener(this);
         apply();
@@ -69,6 +89,11 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
 
     void stop() {
         mPrefs.unregisterOnSharedPreferenceChangeListener(this);
+    }
+
+    /** Run when the room at the top of the content changes ({@link #statusBarRoom}): the open pages pad again. */
+    void setOnContentTopChanged(Runnable listener) {
+        mOnContentTopChanged = listener;
     }
 
     @Override
@@ -87,6 +112,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mPeek.setHideAfterSeconds(prefs.getInt(Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT));
         boolean changed = hidden != mHidden;
         mHidden = hidden;
+        applyCutoutMode();
         mPeek.setHidden(hidden);
         if (changed) {
             Log.i(TAG, hidden ? "The status bar is hidden here too: the settings take the whole height"
@@ -100,8 +126,14 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         return mHidden;
     }
 
-    /** The room the pages keep at the top for the bar, px: none while the user hides it. */
+    /**
+     * The room the pages keep at the top for the bar, px: the top of the insets the content was last given, which is
+     * none while the user hides the bar. Before the first insets: none while hidden, else {@code statusBarHeight}.
+     */
     int statusBarRoom(int statusBarHeight) {
+        if (mContentTop >= 0) {
+            return mContentTop;
+        }
         return mHidden ? 0 : statusBarHeight;
     }
 
@@ -118,14 +150,86 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mPeek.onWindowFocusChanged(hasFocus);
     }
 
-    /** The insets without the status bar's, while the user hides it: the page keeps no room for it. */
+    /**
+     * The insets without the status bar's, and without a camera cutout's at the top, while the user hides the bar: the
+     * page keeps no room for either, as the home screen's (SystemBarRules.layoutTop). A cutout at a side keeps its room.
+     */
     static WindowInsetsCompat withoutStatusBar(WindowInsetsCompat insets, boolean hidden) {
         if (!hidden || insets == null) {
             return insets;
         }
-        return new WindowInsetsCompat.Builder(insets)
-                .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.NONE)
-                .build();
+        WindowInsetsCompat.Builder builder = new WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.NONE);
+        Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
+        if (cutout.top > 0) {
+            builder.setInsets(WindowInsetsCompat.Type.displayCutout(),
+                    Insets.of(cutout.left, 0, cutout.right, cutout.bottom));
+        }
+        return builder.build();
+    }
+
+    /**
+     * The top of the insets given to the content, px: the room AppCompat's action bar keeps above itself, which reads
+     * the same number (ActionBarOverlayLayout.onApplyWindowInsets). With the bar shown it is the bar's, or a taller
+     * camera cutout's; with the bar hidden it is none.
+     */
+    @SuppressWarnings("deprecation")
+    static int contentTop(WindowInsetsCompat insets) {
+        return insets == null ? 0 : insets.getSystemWindowInsets().top;
+    }
+
+    /**
+     * The room a creator screen keeps on each side, px: the system bars and the display cutout its window lies under.
+     * While the user hides the status bar, none at the top for the bar or for a camera cutout there: the screen takes
+     * the whole height, as the home screen's page does. Only a bar the system draws at the top for the window itself
+     * (a caption bar) keeps its room then.
+     */
+    static Insets creatorRoom(WindowInsetsCompat insets, boolean hidden) {
+        int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+        if (!hidden) {
+            return insets.getInsets(bars);
+        }
+        Insets sides = insets.getInsets(bars & ~WindowInsetsCompat.Type.statusBars());
+        Insets top = insets.getInsets(WindowInsetsCompat.Type.systemBars() & ~WindowInsetsCompat.Type.statusBars());
+        return Insets.of(sides.left, top.top, sides.right, sides.bottom);
+    }
+
+    /** The content got its insets: tells the open pages when the room at its top changed. */
+    private void noteContentTop(WindowInsetsCompat given, WindowInsetsCompat passed) {
+        int top = contentTop(passed);
+        if (top == mContentTop) {
+            return;
+        }
+        mContentTop = top;
+        Log.d(TAG, "The settings' content keeps " + top + " px at the top (status bar "
+                + given.getInsets(WindowInsetsCompat.Type.statusBars()).top + " px, cutout "
+                + given.getInsets(WindowInsetsCompat.Type.displayCutout()).top + " px"
+                + (mHidden ? ", hidden by the user)" : ")"));
+        if (mOnContentTopChanged != null) {
+            mOnContentTopChanged.run();
+        }
+    }
+
+    /**
+     * Lays the window out into the short edges while the user hides the bar, if its mode was the default one, as the
+     * home screen's (SystemBarRules.cutoutMode); back to its own mode once the bar is shown again.
+     */
+    private void applyCutoutMode() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return;
+        }
+        WindowManager.LayoutParams attributes = mWindow.getAttributes();
+        if (mOriginalCutoutMode < 0) {
+            if (!mHidden) {
+                return;
+            }
+            mOriginalCutoutMode = attributes.layoutInDisplayCutoutMode;
+        }
+        int mode = StatusBarPeek.cutoutMode(mOriginalCutoutMode, mHidden);
+        if (attributes.layoutInDisplayCutoutMode != mode) {
+            attributes.layoutInDisplayCutoutMode = mode;
+            mWindow.setAttributes(attributes);
+        }
     }
 
     /** The direct child of the decor the content lies in: the view that pads its top by the bar's inset. */

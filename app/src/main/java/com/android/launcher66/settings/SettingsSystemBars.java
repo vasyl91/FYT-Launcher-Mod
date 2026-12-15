@@ -25,5 +25,7 @@ final class SettingsSystemBars {
         } else {
             root.setPadding(root.getPaddingLeft(), top, root.getPaddingRight() + navigation, root.getPaddingBottom());
         }
+        // Its top again when the status bar is hidden or shown while it is open (KI-71)
+        activity.followTopRoom(root);
     }
 }

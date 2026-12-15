@@ -212,6 +212,14 @@ public final class StatusBarPeek {
     }
 
     /**
+     * The window's cutout mode while the user hides the bar, for a window that is not the home screen's (the settings):
+     * the default mode becomes the short edges, as for the home screen (SystemBarRules.cutoutMode).
+     */
+    public static int cutoutMode(int original, boolean statusBarHidden) {
+        return SystemBarRules.cutoutMode(original, statusBarHidden);
+    }
+
+    /**
      * The height of the top edge from which the system takes a swipe down for the hidden bar, px (TopEdgeSwipe.zone); 0
      * while the bar is shown, for good or for a while: the top is the bar's then, and under it lies the surface.
      */

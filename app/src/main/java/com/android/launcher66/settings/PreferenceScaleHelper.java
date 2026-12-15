@@ -22,7 +22,8 @@ public class PreferenceScaleHelper {
         SettingsActivity activity = getSettingsActivity();
         if (recyclerView == null || activity == null) return;
 
-        // None while the user hides the bar: the page takes the whole height (SettingsStatusBar)
+        // What the action bar keeps above itself, none while the user hides the bar: the page takes the whole height
+        // (SettingsStatusBar)
         int statusBarHeight = activity.statusBarRoom();
         int actionBarHeight = activity.getActionBarHeight();
         int navigationBarHeight = activity.getNavigationBarHeight();
@@ -39,5 +40,7 @@ public class PreferenceScaleHelper {
                     recyclerView.getPaddingRight() + navigationBarHeight, recyclerView.getPaddingBottom());
         }
         recyclerView.setClipToPadding(false);
+        // Its top again when the status bar is hidden or shown while it is open (KI-71)
+        activity.followTopRoom(recyclerView);
     }
 }

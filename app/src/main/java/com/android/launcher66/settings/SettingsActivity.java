@@ -252,6 +252,8 @@ public class SettingsActivity extends AppCompatActivity {
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         // "Show notification bar" off: the bar is hidden here too, and the pages take the whole height
         mStatusBar = new SettingsStatusBar(getWindow(), sharedPrefs);
+        // A page open while the room at the top changes pads again: it kept the old room (KI-71)
+        mStatusBar.setOnContentTopChanged(this::padFollowedTops);
         mStatusBar.start();
         boolean nightMode = sharedPrefs.getBoolean("night_mode", false); 
         if (!nightMode) {
@@ -406,7 +408,9 @@ public class SettingsActivity extends AppCompatActivity {
 
     /**
      * Pads a creator screen on every side by the system bars (and the display cutout) its window
-     * really lies under, so whatever it constrains to its parent stays clear of them. These are
+     * really lies under, so whatever it constrains to its parent stays clear of them; at the top
+     * nothing while the user hides the status bar, not even for a camera cutout there
+     * (SettingsStatusBar.creatorRoom: the A55 showed a grey band of the cutout's height). These are
      * the window's own insets, not the status_bar_height / navigation_bar_height dimensions: those
      * say how big a bar is, not whether this window is under it, nor on which side the navigation
      * bar is. Read from the window once the screen is attached: dispatched insets never reach it,
@@ -421,13 +425,10 @@ public class SettingsActivity extends AppCompatActivity {
         final Runnable apply = () -> {
             WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
             if (insets == null) return;
-            int types = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
             SettingsActivity activity = getSettingsActivity();
-            if (activity != null && activity.statusBarHiddenByUser()) {
-                // No room for a bar the user hides: one shown for a while lies over the screen (SettingsStatusBar)
-                types &= ~WindowInsetsCompat.Type.statusBars();
-            }
-            Insets bars = insets.getInsets(types);
+            // No room for a bar the user hides: one shown for a while lies over the screen (SettingsStatusBar)
+            Insets bars = SettingsStatusBar.creatorRoom(insets,
+                    activity != null && activity.statusBarHiddenByUser());
             root.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom);
             Log.d(TAG, "Creator insets: " + bars);
         };
@@ -458,12 +459,37 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * The room the pages keep at the top for the status bar, px: its height, or none while the user hides it
-     * ("Show notification bar" off; SettingsStatusBar). For the phones' pages, which pad themselves.
+     * The room the pages keep at the top for the status bar, px: what AppCompat's action bar keeps above itself, which
+     * is none while the user hides the bar ("Show notification bar" off; SettingsStatusBar.statusBarRoom). For the
+     * phones' pages, which pad themselves.
      */
     public int statusBarRoom() {
         int height = getStatusBarHeight();
         return mStatusBar != null ? mStatusBar.statusBarRoom(height) : height;
+    }
+
+    /**
+     * The views whose top is padded by {@link #statusBarRoom} and the action bar's height (PreferenceScaleHelper,
+     * SettingsSystemBars). Weak: a page's view goes with the page.
+     */
+    private final java.util.WeakHashMap<View, Boolean> mFollowedTops = new java.util.WeakHashMap<>();
+
+    /** Pads the view's top again whenever the room at the top changes: the bar hidden or shown, a turn of the screen. */
+    void followTopRoom(@NonNull View view) {
+        mFollowedTops.put(view, Boolean.TRUE);
+    }
+
+    /** The top of every followed view, as the room at the top is now. Only the top: the rest is the page's own. */
+    private void padFollowedTops() {
+        if (mFollowedTops.isEmpty()) {
+            return;
+        }
+        int top = statusBarRoom() + getActionBarHeight();
+        for (View view : new java.util.ArrayList<>(mFollowedTops.keySet())) {
+            if (view != null && view.getPaddingTop() != top) {
+                view.setPadding(view.getPaddingLeft(), top, view.getPaddingRight(), view.getPaddingBottom());
+            }
+        }
     }
 
     /** Whether the user hides the status bar, here as on the home screen. */

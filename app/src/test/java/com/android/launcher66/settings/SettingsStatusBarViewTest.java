@@ -7,14 +7,21 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.SharedPreferences;
+import android.graphics.Rect;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.DisplayCutout;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 
 import androidx.core.graphics.Insets;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.StatusBarPeek;
 import com.android.launcher66.TestLauncherApplication;
@@ -25,11 +32,14 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * "Show notification bar" off counts in the settings too (the owner, 2026-12-14, D-144): the bar is hidden there, the
  * pages keep no room for it, a change in "System bars" counts at once, "Stock layout" shows it, and a swipe up under a
- * bar shown for a while hides it without a tap on the row under the finger.
+ * bar shown for a while hides it without a tap on the row under the finger. With a camera cutout at the top (the A55,
+ * 2026-12-15) the action bar, the page under it and a creator screen keep no room for it either while the bar is hidden,
+ * and an open page follows the room the action bar keeps.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
@@ -53,6 +63,49 @@ public class SettingsStatusBarViewTest {
         return activity.getWindow().getDecorView().getWindowInsetsController();
     }
 
+    /**
+     * Insets as a phone with a camera cutout at the top gives them: the cutout counted in the system window insets, as
+     * a window's own insets have it from Android 11 (WindowInsets' compat types: the system bars and the cutout).
+     */
+    private static WindowInsets phoneInsets(int statusBar, int cutout) {
+        android.graphics.Insets cut = android.graphics.Insets.of(0, cutout, 0, 0);
+        WindowInsets insets = new WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.statusBars(), android.graphics.Insets.of(0, statusBar, 0, 0))
+                .setInsets(WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, 120))
+                .setInsets(WindowInsets.Type.displayCutout(), cut)
+                .setDisplayCutout(new DisplayCutout(cut, null, new Rect(500, 0, 580, cutout), null, null))
+                .build();
+        ReflectionHelpers.setField(insets, "mCompatInsetsTypes",
+                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        return insets;
+    }
+
+    /** The window gets the insets and is laid out with them, as on a 1080 x 2340 phone. */
+    private static void layOut(SettingsActivity activity, WindowInsets insets) {
+        View decor = activity.getWindow().getDecorView();
+        decor.dispatchApplyWindowInsets(insets);
+        decor.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2340, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 1080, 2340);
+        idle();
+    }
+
+    private static RecyclerView list(View view) {
+        if (view instanceof RecyclerView) {
+            return (RecyclerView) view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                RecyclerView found = list(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
     @Test
     public void aHiddenBarIsHiddenInTheSettingsTooAndAChangeCountsAtOnce() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", false).apply();
@@ -66,7 +119,8 @@ public class SettingsStatusBarViewTest {
         prefs().edit().putBoolean("show_status_bar", true).apply();
         idle();
         assertFalse(activity.statusBarHiddenByUser());
-        assertEquals(activity.getStatusBarHeight(), activity.statusBarRoom());
+        layOut(activity, phoneInsets(110, 100));
+        assertEquals("the room the bar takes in the window", 110, activity.statusBarRoom());
     }
 
     @Test
@@ -75,7 +129,8 @@ public class SettingsStatusBarViewTest {
         SettingsActivity activity = open();
 
         assertFalse(activity.statusBarHiddenByUser());
-        assertEquals(activity.getStatusBarHeight(), activity.statusBarRoom());
+        layOut(activity, phoneInsets(110, 100));
+        assertEquals(110, activity.statusBarRoom());
     }
 
     @Test
@@ -88,6 +143,74 @@ public class SettingsStatusBarViewTest {
         assertEquals(0, hidden.getInsets(WindowInsetsCompat.Type.systemBars()).top);
         assertEquals("the navigation bar's room stays", 48, hidden.getInsets(WindowInsetsCompat.Type.systemBars()).bottom);
         assertSame(insets, SettingsStatusBar.withoutStatusBar(insets, false));
+    }
+
+    @Test
+    public void norForACameraCutoutAtTheTopWhileTheBarIsHidden() {
+        WindowInsetsCompat shown = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(110, 100));
+        assertEquals("the bar's room, as the action bar keeps it", 110, SettingsStatusBar.contentTop(shown));
+
+        WindowInsetsCompat given = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(0, 100));
+        assertEquals("the cutout alone kept its room before", 100, SettingsStatusBar.contentTop(given));
+        WindowInsetsCompat hidden = SettingsStatusBar.withoutStatusBar(given, true);
+        assertEquals(0, SettingsStatusBar.contentTop(hidden));
+        assertEquals(0, hidden.getInsets(WindowInsetsCompat.Type.displayCutout()).top);
+        assertEquals("the navigation bar's room stays", 120,
+                hidden.getInsets(WindowInsetsCompat.Type.systemBars()).bottom);
+
+        WindowInsetsCompat side = new WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(90, 0, 0, 0))
+                .build();
+        assertEquals("a cutout at the side keeps its room", 90, SettingsStatusBar.withoutStatusBar(side, true)
+                .getInsets(WindowInsetsCompat.Type.displayCutout()).left);
+    }
+
+    @Test
+    public void aCreatorScreenKeepsNoRoomAtTheTopForAHiddenBarOrTheCutout() {
+        WindowInsetsCompat hidden = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(0, 100));
+        assertEquals(Insets.of(0, 0, 0, 120), SettingsStatusBar.creatorRoom(hidden, true));
+        WindowInsetsCompat shown = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(110, 100));
+        assertEquals(Insets.of(0, 110, 0, 120), SettingsStatusBar.creatorRoom(shown, false));
+    }
+
+    @Test
+    public void theWindowIsLaidOutUnderTheCutoutWhileTheBarIsHidden() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", false).apply();
+        SettingsActivity activity = open();
+        assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES,
+                activity.getWindow().getAttributes().layoutInDisplayCutoutMode);
+
+        prefs().edit().putBoolean("show_status_bar", true).apply();
+        idle();
+        assertEquals("the window's own mode again", WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT,
+                activity.getWindow().getAttributes().layoutInDisplayCutoutMode);
+    }
+
+    /**
+     * The page's list starts where the action bar ends, the bar shown or hidden, and an open page follows a change: it
+     * kept its old room before, and lay under the action bar once the bar was shown again (KI-71).
+     */
+    @Test
+    public void thePageStartsUnderTheActionBarAndFollowsTheBar() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", true).apply();
+        SettingsActivity activity = open();
+        View bar = activity.findViewById(androidx.appcompat.R.id.action_bar_container);
+        layOut(activity, phoneInsets(110, 100));
+        RecyclerView list = list(activity.findViewById(android.R.id.content));
+        assertEquals("the bar's room and the action bar", 110 + activity.getActionBarHeight(), list.getPaddingTop());
+        assertEquals(bar.getBottom(), list.getPaddingTop());
+
+        prefs().edit().putBoolean("show_status_bar", false).apply();
+        idle();
+        layOut(activity, phoneInsets(0, 100));
+        assertEquals("the action bar at the top, the cutout over it", 0, bar.getTop() + bar.getPaddingTop());
+        assertEquals(activity.getActionBarHeight(), list.getPaddingTop());
+        assertEquals(bar.getBottom(), list.getPaddingTop());
+
+        prefs().edit().putBoolean("show_status_bar", true).apply();
+        idle();
+        layOut(activity, phoneInsets(110, 100));
+        assertEquals(bar.getBottom(), list.getPaddingTop());
     }
 
     @Test
