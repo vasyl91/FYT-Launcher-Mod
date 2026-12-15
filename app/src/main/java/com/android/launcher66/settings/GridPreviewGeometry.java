@@ -77,7 +77,7 @@ final class GridPreviewGeometry {
         } else {
             boolean portrait = height > width;
             int barHeight = HorizontalBarDimensions.computeBarHeight(prefs, portrait, width, height,
-                    portrait ? 0 : HorizontalBarDimensions.getStatusBarHeight(res));
+                    portrait ? 0 : HorizontalBarDimensions.pageStatusBarHeight(prefs, res));
             float share = prefs.getFloat(VerticalBarDimensions.widthKey(portrait),
                     VerticalBarDimensions.defaultShare(portrait));
             int barWidth = VerticalBarDimensions.width(portrait, Math.max(width, height),

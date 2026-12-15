@@ -1452,9 +1452,9 @@ public class Workspace extends SmoothPagedView
             if (portrait) {
                 return (int) (screenWidth * 0.142);
             }
-            return (int) ((screenHeight - (mLauncher != null ? mLauncher.getStatusBarHeight() : 0)) * 0.1638);
+            return (int) ((screenHeight - (mLauncher != null ? mLauncher.getPageStatusBarHeight() : 0)) * 0.1638);
         }
-        int statusBarHeight = portrait ? 0 : (mLauncher != null ? mLauncher.getStatusBarHeight() : 0);
+        int statusBarHeight = portrait ? 0 : (mLauncher != null ? mLauncher.getPageStatusBarHeight() : 0);
         return HorizontalBarDimensions.computeBarHeight(mPrefs, portrait, screenWidth, screenHeight, statusBarHeight);
     }
 
@@ -1464,7 +1464,7 @@ public class Workspace extends SmoothPagedView
      */
     private float getHorizontalBarScale(int screenWidth, int screenHeight, int horizontalBarHeight) {
         boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT;
-        int statusBarHeight = portrait ? 0 : (mLauncher != null ? mLauncher.getStatusBarHeight() : 0);
+        int statusBarHeight = portrait ? 0 : (mLauncher != null ? mLauncher.getPageStatusBarHeight() : 0);
         int legacyHeight = HorizontalBarDimensions.computeLegacyBarHeight(portrait, screenWidth, screenHeight, statusBarHeight);
         return legacyHeight > 0 ? (float) horizontalBarHeight / legacyHeight : 1f;
     }
@@ -1525,7 +1525,7 @@ public class Workspace extends SmoothPagedView
         }
         // Parent of the bar views as the legacy maths sees it (see getHorizontalBarHeight()).
         int rootWidth = screenWidth;
-        int rootHeight = screenHeight - mLauncher.getStatusBarHeight();
+        int rootHeight = screenHeight - mLauncher.getPageStatusBarHeight();
 
         int barHeight = getHorizontalBarHeight(screenWidth, screenHeight);
         boolean[] changedOut = new boolean[1];
@@ -1668,13 +1668,14 @@ public class Workspace extends SmoothPagedView
             measurePageVerticalBar(root, pageRestLeft, mBarRootAt, mBarBoxPageAt);
         } else if (mBarBox.isEmpty()) {
             int left = 0;
-            int top = mLauncher == null ? 0 : mLauncher.getStatusBarHeight();
+            int top = mLauncher == null ? 0 : mLauncher.getPageStatusBarHeight();
             int right = Launcher.screenWidth;
             View decor = mLauncher == null ? null : mLauncher.getWindow().getDecorView();
             WindowInsets insets = decor == null ? null : decor.getRootWindowInsets();
             if (insets != null) {
                 left = insets.getSystemWindowInsetLeft();
-                top = insets.getSystemWindowInsetTop();
+                // Without the room of a status bar the user hides, as DragLayer lays the page out
+                top = SystemBarRules.layoutTop(mLauncher.statusBarHiddenBySetting(), insets.getSystemWindowInsetTop());
                 right = Launcher.screenWidth - insets.getSystemWindowInsetRight();
             }
             mBarBox.set(left, top, Math.max(left, right), top);

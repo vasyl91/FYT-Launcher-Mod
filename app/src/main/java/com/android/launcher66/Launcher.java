@@ -3833,7 +3833,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * statistics window lay that much lower than in the creator (the owner, 2026-11-18).
      */
     public int getPageTopOnScreen() {
-        int top = mWorkspace != null ? mWorkspace.barBoxOnScreen().top : getStatusBarHeight();
+        int top = mWorkspace != null ? mWorkspace.barBoxOnScreen().top : getPageStatusBarHeight();
         if (top != mPageTopLogged) {
             mPageTopLogged = top;
             Log.i(TAG, "The pages begin " + top + " px from the top of the screen (status bar resource "
@@ -3852,6 +3852,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
+     * The status bar's room at the top of the page, px: {@link #getStatusBarHeight()}, none while the user hides the
+     * bar (the page takes the whole height then, DragLayer). What the bar maths takes off the screen in landscape, as the
+     * screen creator counts the page's box (HorizontalBarDimensions.pageStatusBarHeight).
+     */
+    public int getPageStatusBarHeight() {
+        return HorizontalBarDimensions.pageStatusBarHeight(!statusBarHiddenBySetting(), getStatusBarHeight());
+    }
+
+    /**
      * Current horizontal bar height in px - the same value Workspace uses for the regular bar and the
      * auto-hide overlay. Shortest-edge rule (portrait: screen width, landscape: screen height minus
      * the status bar); the user multiplier when Keys.RESIZABLE_HORIZONTAL_BAR is on, the hardcoded
@@ -3860,7 +3869,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     public int getHorizontalBarHeight() {
         SharedPreferences prefs = mPrefs != null ? mPrefs : HomePrefs.of(this);
         boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-        int statusBarHeight = portrait ? 0 : getStatusBarHeight();
+        int statusBarHeight = portrait ? 0 : getPageStatusBarHeight();
         return HorizontalBarDimensions.computeBarHeight(prefs, portrait, screenWidth, screenHeight, statusBarHeight);
     }
 

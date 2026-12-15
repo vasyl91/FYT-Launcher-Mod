@@ -32,8 +32,9 @@ import java.util.WeakHashMap;
  * code used (0.142 portrait, 0.1638 landscape), so every derived height is bit-identical.
  *
  * <p><b>Shortest edge rule.</b> Portrait: {@code screenWidth * multiplier}. Landscape:
- * {@code (screenHeight - statusBarHeight) * multiplier}. Each caller passes the status bar term it
- * has always used (Helpers never subtracted it and passes 0).
+ * {@code (screenHeight - statusBarHeight) * multiplier}. A caller that counts on the screen passes the
+ * page's status bar term, {@link #pageStatusBarHeight}: none while the user hides the bar; a caller
+ * that counts on the page's measured box passes 0 (Helpers, the creator).
  *
  * <p><b>ConstraintLayout.</b> The XML sizes the bar with layout_constraintDimensionRatio (portrait)
  * and layout_constraintHeight_percent (landscape). {@link #applyExactHeight} clears both before it
@@ -207,6 +208,26 @@ public final class HorizontalBarDimensions {
     public static float computeVerticalBarWidth(boolean portrait, int rootWidth, int rootHeight,
                                             int barHeight) {
         return PipEdgeTrim.computeVerticalBarWidth(portrait, rootWidth, rootHeight, barHeight);
+    }
+
+    /**
+     * The status bar's room the bar maths takes off the screen in landscape ({@link #computeBarHeight}) and off the
+     * screen's height before the page's box is measured ({@link #getBarRootHeight}), px: the status bar's height, none
+     * while the user hides the bar ("Show notification bar" off, D-144; the gated value, so "Stock layout" shows it).
+     *
+     * <p>The rule: the home screen and the screen creator count the same box. With the bar hidden the page takes the
+     * whole height; the creator measured that box, while the home screen still took the bar's room off the screen, so
+     * in landscape the horizontal bar was the bar's room times its share shorter on the home screen than in the
+     * creator, and the rectangles above a bar at the bottom did not line up (the owner, 2026-12-15).
+     */
+    public static int pageStatusBarHeight(@Nullable SharedPreferences prefs, @NonNull Resources res) {
+        boolean shown = prefs == null || HomePrefs.wrap(prefs).getBoolean("show_status_bar", true);
+        return pageStatusBarHeight(shown, getStatusBarHeight(res));
+    }
+
+    /** {@link #pageStatusBarHeight(SharedPreferences, Resources)} for a known state and height. */
+    public static int pageStatusBarHeight(boolean statusBarShown, int statusBarHeight) {
+        return statusBarShown ? statusBarHeight : 0;
     }
 
     /** Same lookup as {@code Launcher.getStatusBarHeight()}, usable without a Launcher instance. */
@@ -632,7 +653,7 @@ public final class HorizontalBarDimensions {
     public static int boxBarHeight(Context context, SharedPreferences prefs) {
         boolean portrait = isPortrait(context);
         Point screen = resolveScreenSize(context);
-        int statusBarHeight = getStatusBarHeight(context.getResources());
+        int statusBarHeight = pageStatusBarHeight(prefs, context.getResources());
         int rootWidth = getBarRootWidth(screen.x);
         int rootHeight = getBarRootHeight(screen.y, statusBarHeight);
         if (rootWidth <= 0 || rootHeight <= 0) {

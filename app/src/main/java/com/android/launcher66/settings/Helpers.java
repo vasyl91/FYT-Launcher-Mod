@@ -1412,7 +1412,7 @@ public class Helpers {
     }
 
     private static BarGeometry getBarGeometry(SharedPreferences prefs, int orientation) {
-        int statusBarHeight = HorizontalBarDimensions.getStatusBarHeight(
+        int statusBarHeight = HorizontalBarDimensions.pageStatusBarHeight(prefs,
                 LauncherApplication.sApp.getResources());
         int rootWidth = HorizontalBarDimensions.getBarRootWidth(Launcher.screenWidth);
         int rootHeight = HorizontalBarDimensions.getBarRootHeight(Launcher.screenHeight, statusBarHeight);

@@ -212,7 +212,7 @@ public class CreatorScreen extends Fragment {
         Geometry(Context context) {
             portrait = HorizontalBarDimensions.isPortrait(context);
             Point screen = HorizontalBarDimensions.resolveScreenSize(context);
-            int statusBarHeight = HorizontalBarDimensions.getStatusBarHeight(context.getResources());
+            int statusBarHeight = HorizontalBarDimensions.pageStatusBarHeight(sharedPrefs, context.getResources());
             // The box the launcher gives the bar and the widgets, and the bar inside it - exactly the
             // geometry Helpers checks the saved positions against.
             rootWidth = HorizontalBarDimensions.getBarRootWidth(screen.x);

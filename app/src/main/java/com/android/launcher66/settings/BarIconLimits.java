@@ -35,7 +35,7 @@ public final class BarIconLimits {
     public static int verticalMax(@NonNull Context context, @NonNull SharedPreferences prefs) {
         boolean portrait = HorizontalBarDimensions.isPortrait(context);
         Point screen = HorizontalBarDimensions.resolveScreenSize(context);
-        int statusBarHeight = HorizontalBarDimensions.getStatusBarHeight(context.getResources());
+        int statusBarHeight = HorizontalBarDimensions.pageStatusBarHeight(prefs, context.getResources());
         int rootWidth = HorizontalBarDimensions.getBarRootWidth(screen.x);
         int rootHeight = HorizontalBarDimensions.getBarRootHeight(screen.y, statusBarHeight);
         // The same height Launcher.getHorizontalBarHeight() gives the bar

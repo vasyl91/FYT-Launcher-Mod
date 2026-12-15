@@ -5286,7 +5286,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                 : com.android.launcher66.settings.HorizontalBarDimensions.getBarRootWidth(Launcher.screenWidth);
         int boxHeight = getHeight() > 0 ? getHeight()
                 : com.android.launcher66.settings.HorizontalBarDimensions.getBarRootHeight(Launcher.screenHeight,
-                        mLauncher != null ? mLauncher.getStatusBarHeight() : 0);
+                        mLauncher != null ? mLauncher.getPageStatusBarHeight() : 0);
         if (boxWidth <= 0 || boxHeight <= 0) {
             return new int[] {x, y, width, height};
         }
