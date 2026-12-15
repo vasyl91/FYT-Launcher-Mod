@@ -254,6 +254,13 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **"Lock screen" for the double tap** is offered only after you turn on "Allow screen lock" at the top of "Screen lock method"; a warning comes first each time, because on a device without physical buttons the screen may not come on again after a lock. With the switch off, "Accessibility" and "Device administrator" are greyed, and a double tap set to "Lock screen" does nothing ("None"). Choosing "Lock screen" keeps you on the list.
 - **"Double tap to wake"** (in "Screen lock method"): a double tap turns the screen on while it is off; a PIN or fingerprint is still asked for. It uses Android's own setting, so it works only where the device supports it (otherwise the row is greyed). The FYT 7862 and Samsung phones do not: their Android does not wake on this setting. A Samsung phone has its own switch, "Double tap to turn on screen" in its settings (Advanced features, Motions and gestures). The launcher changes the setting with its own permission, root or Shizuku; without them, a tap on the row opens a page to grant the permission for good (with Shizuku, root, or an ADB command from a computer). On FYT units it is on by default; elsewhere only you turn it on, and turning it off puts back the value from before.
 
+**2026-12-15:**
+
+- **The hidden status bar over a picture-in-picture window:** the swipes under the shown bar (up hides it, down opens the notifications) work over a picture-in-picture window too, as the Auto-hide handle does; a tap in that window works as before.
+- **Back from an app that shows the status bar,** the bar you hide goes at once.
+- **The status bar follows your finger** (Android 11 and later, with "Show notification bar" off): it comes down and goes up as fast as your finger moves, back and forth in one touch, and finishes the move when you lift the finger. On Android 10 the system's animation stays.
+- **The app drawer follows your finger:** a swipe up brings it up under your finger, and a swipe down with the list at the top takes it down; move the finger back without lifting it and the drawer goes back to where it was, still open on the same tab. When you lift the finger it finishes the move smoothly. A quick flick works as before.
+
 ---
 
 **Night mode:**

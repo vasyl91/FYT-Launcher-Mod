@@ -5,7 +5,8 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
 (2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night, and D-144 with the owner's requests after the test of
-`6dd6598` (a note added after the owner's A55 test of 2026-12-15).
+`6dd6598` (notes added after the owner's A55 tests of 2026-12-15), and D-145 with the owner's requests after the A55 test
+of `ef56509` … `3233066` (2026-12-15).
 
 ## How to read this file
 
@@ -179,6 +180,7 @@ entry that replaces it.
 | D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
 | D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-144 | A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too | ACTIVE (not tried on a device) | Owner / Assistant |
+| D-145 | The status bar and the app drawer move with the finger; the finger may take them back in the same touch | ACTIVE (not tried on a device) | Owner / Assistant |
 
 ---
 
@@ -2062,8 +2064,55 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
       the screen (`HorizontalBarDimensions.pageStatusBarHeight`, `2313edf`).
 - **Where:** `StatusBarPeek` (the rules in its Javadoc), `SystemBars`, `SystemBarRules` (`hideDelayMs`, `downSwipe`,
   `ownBarForSwipe`), `TopEdgeSwipe` (the surface, `firedAction`), `StatusBarMonitorTracker`, `EdgeSwipeMonitor` (a
-  `Judge`), `HomeGestures`, `Launcher` (`topSurfaceBottom`, `onSurfaceSwipe`), `BarSwipeFrame`, `VerticalBarWindow`,
+  `Judge`), `HomeGestures`, `Launcher` (`topSurfaceBottom`, `onTopGesture`; `onSurfaceSwipe` until `31ba16f`), `BarSwipeFrame`, `VerticalBarWindow`,
   `settings/SettingsStatusBar`, `SettingsActivity` (`dispatchTouchEvent`, `statusBarRoom`), `LayoutSettings.systemBars`,
   `AutoHideSeekBarPreference`, `ec69815`, `2bd0c13`, `bb2f960`, `7bc4305`; after the A55 test
   `SettingsStatusBar.contentTop`/`creatorRoom`, `SettingsActivity.followTopRoom`, `TopEdgeSwipe.barHeight`, `faea67f`,
   `82dbc99`; `StatusBarPeek.onEdgeSwipe`/`onTopSwipe`, `6a8d335`.
+- **Added 2026-12-15, after the owner's A55 test of `ef56509` … `3233066`** (the time works, the creator's rectangles line
+  up; "the transparent overlay of the Auto-hide handle lies above everything, the PiP screens included: the surface
+  under the shown bar works beside a PiP pane, not over one"; "the bar must hide by itself on the return from apps that
+  show it"; the owner's answer: at once):
+  - **The surface above the panes.** While the bar is shown for a while and no input monitor watches it, the home
+    screen lays a small window over each PiP pane's part within the surface (`StatusBarSurfaceWindows`, the layer
+    `STATUS_BAR_SURFACE`, above the panes, as the Auto-hide handle's window): a swipe up or down there is the surface's,
+    every other event goes on at once, live, to the window under the finger (`TouchHandOn`, shared with the handle).
+    Only over the panes, not the whole width: the launcher's own windows watch the rest as before. On the FYT units the
+    input monitor watches instead, now while the launcher is on the screen, focused or not (the pinned PiP keeps the
+    focus away) (`a5c889d`).
+  - **The return.** Back on the home screen after a stop of 600 ms or more, the bar shown before is no longer shown, and
+    from Android 11 the window asks for the hidden bar again at its first focus or control (show and hide in one
+    frame). A FYT unit's own stop and start at a wake (~80 ms) keeps a bar within its time. Up to Android 10 only the
+    shown bar ends (`899c60c`). [A] why the A55 kept the bar: the log says what the window saw first.
+
+### D-145 The status bar and the app drawer move with the finger; the finger may take them back in the same touch
+- **Status:** ACTIVE (not tried on a device, KI-72). **By:** the owner, 2026-12-15, after the A55 test of `ef56509` …
+  `3233066`: "smooth out the bar's animation for the gestures: without lifting the finger the user should bring the
+  bar out and hide it by a swipe down and up as fast as the finger moves; the standard animation goes on once the
+  finger is lifted. The same for the app drawer." The owner's answer for the drawer: it follows the finger as it opens
+  and as a swipe down closes it, and "a finger not lifted that swipes up again brings the drawer back to its place
+  (still open) with a nice animation".
+- **Decision:**
+  - **The status bar** the user hides (D-140), from Android 11: one to one with the finger, its height for its height,
+    both ways in one gesture (`StatusBarDrag`, `controlWindowInsetsAnimation`). At the lift it settles shown or hidden
+    by a fling, else from the half way (`SwipeFollow`), in its share of 250 ms. It follows the home screen's swipe down
+    that brings it (from the move that makes it a swipe), the swipe down from the top edge and the swipe up over the
+    surface under it in every window that watches them, and the FYT input monitor's swipe up on Android 11 and later.
+    A swipe that a move back undid leaves the bar where it was and opens nothing: the notifications stay the second
+    swipe down's (D-144). Where the window has no control of the bar or loses it (the system's transient bar, a
+    dialog), the bar comes or goes at once, as before. Android 10 (the 7862) has no such controller: it keeps the
+    system's animation.
+  - **The app drawer:** from the move that makes the home screen's touch a swipe up ("Swipe up to open the app
+    drawer"), and from the move past the slop of a swipe down with its list at the top, its top follows the finger one
+    to one (`DrawerDrag`). The drawer's own opening and closing from a swipe do the work, their animations held and
+    moved by the finger, so the state changes come as before: the home screen goes at once under the drawer coming up
+    (D-132 kept: the plan had it fade with the progress; the drawer's background is transparent, so it would show the
+    home screen through it) and comes back with the drawer's progress as it goes down (D-133). At the lift the
+    gesture's own rule decides, as before the change (`HomeGesture.classify` up, `DrawerSwipeDismiss.isDownSwipe`
+    down), unless the finger flung it back at the end (`SwipeFollow.completes`); else the drawer goes back to where it
+    was, open or closed, decelerating. A drawer brought back keeps its tab and its search. Where the drawer cannot
+    follow, the swipe does what it did before.
+- **Where:** `SwipeFollow`, `StatusBarDrag`, `StatusBarPeek.onTopGesture`, `Launcher.onTopGesture`/`followStatusBar`,
+  `HomeGestures` (`Moves`), `DrawerDrag`, `Launcher` (`beginAllAppsDrag`, `beginAllAppsCloseDrag`, `dragAllApps`,
+  `holdDrawer`, `drawerKeepsItsPlace`), `AppsVerticalView.CloseDrag`, `AppsCustomizePagedView.dispatchTouchEvent`,
+  `AppsCustomizeTabHost.onInterceptTouchEvent`, `DrawerSwipeDismiss.startsFollow`; `31ba16f`, `c3ae128`, `7a5215f`.

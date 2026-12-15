@@ -1,6 +1,12 @@
 # Project state
 
-**Snapshot: 2026-12-15, evening, `testBranch` after `3233066`, 5 code commits `ef56509` … `3233066` (CI runs 695 and
+**Snapshot: 2026-12-15, night, `testBranch` after `7a5215f`, 5 code commits `a5c889d` … `7a5215f` (CI runs 697, 698
+and 699), after the owner's A55 test of `3233066` (the time and the creator's rectangles work; the surface did nothing
+over a PiP pane; the bar stayed on the return from an app): the surface under the shown bar has small windows above the
+PiP panes, as the Auto-hide handle has (a note in D-144); the bar the user hides goes at once on the return from another
+app; from Android 11 the status bar follows the finger both ways in one touch, and on every device the app drawer does,
+opening and closing, a finger brought back restoring it (D-145). None of it was tried on a device (KI-72). Before it,
+the same evening, `testBranch` after `3233066`, 5 code commits `ef56509` … `3233066` (CI runs 695 and
 696), after the owner's test of `6a8d335` on the A55 and the 7862 (the surface, the time, the top of the page and the
 creator's rectangles failed on both): the shown bar keeps the user's time through a resume and a pinned PiP; on FYT units
 the status bar swipe strip rests while the bar is hidden (it lay over the top of the page); the home screen counts the
@@ -287,6 +293,16 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 
 ## Active tasks
 
+**The owner's requests after the A55 test of `3233066` (2026-12-15), `a5c889d` … `7a5215f`, waiting for the owner's test
+(KI-72 has the log lines):**
+- [x] the bar goes after the slider's time, the creator's rectangles line up (the A55) [H]
+- [ ] a swipe up or down under the shown bar over a PiP pane (the A55; the 7862 with a pinned PiP); a tap in the pane
+  there works at once
+- [ ] the bar goes at once on the return from an app that shows it
+- [ ] the status bar follows the finger both ways in one touch, then settles (the A55; the 7862 keeps the system's
+  animation)
+- [ ] the drawer follows the finger as it opens and as a swipe down closes it; a finger brought back restores it
+
 **The owner's A55 test of `7bc4305` (2026-12-15), `faea67f`, `82dbc99`, waiting for the owner's test (KI-71):**
 - [x] the swipes down on the A55: the first the bar, the second the notifications [H]
 - [ ] the settings' pages right under the action bar with the bar hidden and shown, also the page that turned the switch
@@ -488,7 +504,7 @@ The hardcoded OpenWeather key is **not** an open issue: the owner decided to kee
 ## Next priorities
 
 **Confirmed by the owner or the briefs:**
-- The owner's test of the requests of 2026-12-14 (KI-70, KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
+- The owner's test of the requests of 2026-12-15 (KI-72, KI-71), of the requests of 2026-12-14 (KI-70, KI-69), of `dad0684` and its fixes (KI-68), of the folder fix (KI-67), of round 36 (KI-65), of round 35 (KI-64) and of round 34 (KI-63), the longer watch of the leak and the slowness after hours (KI-61), rounds 31
   and 30 on the 7862 (KI-60, KI-59), and what they find.
 - Release 1.2.2 at some point; before it, a fresh Baseline Profile (`ROADMAP.md` P-2, P-3).
 - Deferred ideas, each needing its own brief: day/night mode pinned to the PiP displays; FYT skins in the
