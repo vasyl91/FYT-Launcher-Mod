@@ -14,8 +14,10 @@ package com.android.launcher66;
  *       home screen where it is.</li>
  *   <li><b>The close:</b> the home screen and the panes come back at its start, whole, under the drawer, once the
  *       overlay carries it, and the drawer then slides away with the finger or its animation; the drawer goes at the
- *       end. Not so FYT's pinned PiP: a task above the launcher, which nothing of the launcher can cover, so with a
- *       pinned pane the panes start once the drawer is gone, as before ({@link #panesBackAtCloseStart}).</li>
+ *       end.</li>
+ *   <li><b>FYT's pinned PiP</b> (the 7862) is a task above the launcher, which nothing of the launcher can cover: with a
+ *       pinned pane the panes go at the opening's start and start once the drawer is gone, as before, so that no pane
+ *       lies over the drawer (D-134); the home screen still slides under it ({@link #panesUnderOverlay}).</li>
  *   <li><b>The panes:</b> no new pane starts while a drawer opens (DrawerPipGate), but the panes up keep running under
  *       the drawer until the home screen goes. A drawer that goes starts them only where they went for it
  *       ({@link #panesStartWhenDrawerGoes}): after an opening taken back they never went.</li>
@@ -57,10 +59,10 @@ final class DrawerOverlayRule {
     }
 
     /**
-     * Whether a close by a swipe or the finger starts the panes at its start, under the drawer that still slides away
-     * above them: only where no pane is FYT's pinned PiP, which would lie above the drawer.
+     * Whether the panes lie under the drawer's overlay while it slides: they stay up through an opening until its end,
+     * and a close starts them at its start. Only where no pane is FYT's pinned PiP, which would lie above the drawer.
      */
-    static boolean panesBackAtCloseStart(boolean pinnedPane) {
+    static boolean panesUnderOverlay(boolean pinnedPane) {
         return !pinnedPane;
     }
 

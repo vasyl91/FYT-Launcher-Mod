@@ -9082,7 +9082,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // Its picture moves above the PiP panes (DrawerOverlay, D-146). Once it is there, the home screen, its
                 // bars and the panes come back whole under it, darkened by a shade that lightens with the drawer's way
                 mHomeUnderOverlay = homeWasUnder;
-                final boolean panesEarly = DrawerOverlayRule.panesBackAtCloseStart(WindowUtil.checkIfPinned());
+                final boolean panesEarly = DrawerOverlayRule.panesUnderOverlay(WindowUtil.checkIfPinned());
                 carryDrawerAbovePanes("closing", () -> {
                     if (mStateAnimation != stateAnimation) {
                         return;   // another change took the drawer meanwhile
@@ -9270,9 +9270,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             DrawerPipGate.opening();
             mPipStarter.cancelPendingInit();
             mPipStarter.cancelPipWatchdog();
-            if (homeStays) {
+            if (homeStays && DrawerOverlayRule.panesUnderOverlay(WindowUtil.checkIfPinned())) {
                 Log.d("showAllApps", contentType + ": the panes stay until the drawer is in");
             } else {
+                // A pinned pane is a task above the launcher: it would lie over the drawer (D-134)
                 Log.d("showAllApps", String.valueOf(contentType) + ": removePip");
                 removePanesForDrawer();
             }

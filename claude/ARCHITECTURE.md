@@ -486,8 +486,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   home screen and its bars back whole as soon as the overlay carries the drawer (before that, for a frame or two, they
   follow the slide as in D-133), the shade lightening with the drawer's way, and starts the panes there, under the
   drawer (`onDrawerGone(…, true)`: a forced start, as the drawer's view is still shown, which the panes' own checks
-  take for the drawer in front); the drawer goes at the end. With a pinned pane, which would lie above the drawer, the
-  panes start at the end, as before (`DrawerOverlayRule.panesBackAtCloseStart`).
+  take for the drawer in front); the drawer goes at the end. With a pinned pane (FYT's pinned PiP, a task above the
+  launcher, which would lie over the drawer) the panes go at the opening's start and start at the close's end, as
+  before, while the home screen still slides under the drawer (`DrawerOverlayRule.panesUnderOverlay`).
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only
@@ -665,8 +666,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   close cut by an opening leaves the gate shut: `hideAppsCustomizeHelper` takes the count of openings at its start and
   `DrawerPipGate.closedSince` opens the gate only if none came since (round 37). An opening by a swipe or the finger
   shuts it at its start but leaves the panes up under the drawer until its end (`Launcher.leaveHomeForDrawer`), and
-  the close starts them only where they went (`mPanesLeftForDrawer`), at its start under the drawer's overlay unless a
-  pane is pinned (D-146, section 4).
+  the close starts them only where they went (`mPanesLeftForDrawer`), at its start under the drawer's overlay; with a
+  pinned pane, at the opening's start and at the close's end, as before (D-146, section 4).
 - **Pinned PiP:** `L/PinnedPip`, `U/PinnedPipLaunch`, `L/LauncherPipStarter`. `L/PinnedPipFocus` is a 1×1
   overlay that takes the input focus so the launcher gets the keyboard beside the pinned PiP (D-44; the
   owner confirmed it on 2026-11-12).
