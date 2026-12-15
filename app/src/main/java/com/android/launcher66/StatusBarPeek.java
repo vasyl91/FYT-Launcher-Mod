@@ -141,6 +141,13 @@ public final class StatusBarPeek {
     private boolean mHideOnReturnPending;
     /** How often the window asked for the hidden bar again on a return; for the tests. */
     private int mReturnHides;
+    /**
+     * Back from another app, SystemClock.uptimeMillis(); 0 once the state of the bar after the return was logged at
+     * the window's first focus ({@link #logReturn}).
+     */
+    private long mReturnedAt;
+    /** How long a return's state of the bar is logged a second time after the focus, ms. */
+    private static final long RETURN_LOG_AGAIN_MS = 500L;
     /** The bar moved by the finger, from Android 11; made at the first need. */
     private StatusBarDrag mDrag;
     /** What moves the bar in the tests; null for the window's insets controller. */
@@ -313,6 +320,9 @@ public final class StatusBarPeek {
         mHasFocus = hasFocus;
         if (hasFocus && mHideOnReturnPending) {
             hideOnReturn("the focus");
+        }
+        if (hasFocus && mReturnedAt > 0L) {
+            logReturn();
         }
         if (hasFocus && peeking()) {
             mHadFocusWhileShown = true;
@@ -646,6 +656,7 @@ public final class StatusBarPeek {
         if (mView == null || !SystemBarRules.hideOnReturn(mHidden, awayMs)) {
             return;
         }
+        mReturnedAt = SystemClock.uptimeMillis();
         if (peeking()) {
             Log.i(TAG, mName + ": back after " + awayMs + " ms away: the status bar shown before goes at once");
             hideNow();
@@ -653,6 +664,7 @@ public final class StatusBarPeek {
         mHideOnReturnPending = true;
         if (mView.hasWindowFocus()) {
             hideOnReturn("the focus already");
+            logReturn();
         }
     }
 
@@ -688,6 +700,45 @@ public final class StatusBarPeek {
         } else {
             Log.d(TAG, mName + ": back from another app (" + when + "): the window's flags hide the status bar");
         }
+    }
+
+    /**
+     * What the window sees of the bar the user hides after a return from another app, at its first focus and
+     * {@link #RETURN_LOG_AGAIN_MS} later: the owner's A55 kept the bar shown after some returns (KI-72, KI-73), and the
+     * cause is not known. Only a log: nothing is changed here.
+     */
+    private void logReturn() {
+        final long returnedAt = mReturnedAt;
+        mReturnedAt = 0L;
+        Log.i(TAG, mName + ": back from another app, at the focus: " + barState(returnedAt));
+        if (mView != null) {
+            mView.postDelayed(() -> Log.i(TAG, mName + ": back from another app, " + RETURN_LOG_AGAIN_MS
+                    + " ms after the focus: " + barState(returnedAt)), RETURN_LOG_AGAIN_MS);
+        }
+    }
+
+    /** The bar as the window sees it, for the log. */
+    private String barState(long returnedAt) {
+        StringBuilder state = new StringBuilder();
+        if (mView == null) {
+            state.append("no view");
+        } else if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            WindowInsets insets = mView.getRootWindowInsets();
+            WindowInsetsController controller = controller();
+            state.append("the bar ").append(insets == null ? "unknown"
+                            : insets.isVisible(WindowInsets.Type.statusBars()) ? "shown" : "hidden")
+                    .append(", behavior ").append(controller == null ? "none" : controller.getSystemBarsBehavior())
+                    .append(", control ").append(mControl)
+                    .append(", hidden through the controller ").append(mHiddenThroughController);
+        } else {
+            state.append("flags 0x").append(Integer.toHexString(mView.getSystemUiVisibility()));
+        }
+        state.append(", focus ").append(mView != null && mView.hasWindowFocus())
+                .append(", shown for a while ").append(peeking())
+                .append(", own bar ").append(mOwnBar)
+                .append(", asked again ").append(mReturnHides).append(" times")
+                .append(", ").append(SystemClock.uptimeMillis() - returnedAt).append(" ms after the return");
+        return state.toString();
     }
 
     /** How often the window asked for the hidden bar again on a return. Package-private for the tests. */
