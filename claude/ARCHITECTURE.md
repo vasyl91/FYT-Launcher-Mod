@@ -318,14 +318,17 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `Keys.STATUS_BAR_HIDE_TIMEOUT` (`SystemBarRules.hideDelayMs`, 3 to 15 s); from Android 11 the transient bar is always
   taken over. The home screen's "Swipe down for notifications" asks `SystemBarRules.downSwipe` (`HomeGestures.act`):
   the bar first, the shade with the next swipe. The surface under the shown bar (`TopEdgeSwipe.surface`: three bars'
-  height from the top) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
+  height from the top, the bar's real height in the window, `StatusBarPeek.barHeight`) is a second zone of `TopEdgeSwipe` (`firedAction`: `HIDE_BAR`, `OPEN_SHADE`), in the same three
   windows, acted on by `Launcher.onSurfaceSwipe`/`surfaceSwipeNow`; `HomeGestures.armedAt` leaves a touch that begins
   there alone. With system privileges on Android 10+ an input monitor watches the bar and the surface instead while
   the bar is shown and the window has the focus (`EdgeSwipeMonitor.start(name, Judge)`, `L/StatusBarMonitorTracker`,
   plain Java), and the windows' zone is 0 then (`watchedSurfaceBottom`). The settings: `S/SettingsStatusBar` (read
-  through `CreatorPrefs`, follows its keys) strips the status bar's inset from the window's content root while the user
-  hides it; `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
-  `SettingsActivity.statusBarRoom()`. "System bars" in two categories (`LayoutSettings.systemBars`).
+  through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
+  content root while the user hides it, and lays the window out into the short edges then;
+  `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
+  `SettingsActivity.statusBarRoom()`, the top of the content's insets that AppCompat's action bar keeps above itself
+  (`SettingsStatusBar.contentTop`), and pad again when it changes (`SettingsActivity.followTopRoom`); a creator screen
+  pads by `SettingsStatusBar.creatorRoom`. "System bars" in two categories (`LayoutSettings.systemBars`).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers

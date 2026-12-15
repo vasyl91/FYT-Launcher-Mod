@@ -5,7 +5,7 @@ Important technical and product decisions. Last consolidated on 2026-11-12 from 
 of that day. D-52 … D-57 were added on 2026-11-13 with round 13, D-58 … D-63 on 2026-11-15 with round 14,
 D-64 and D-65 on 2026-11-16 with round 15, D-66 with round 16, D-67 with round 19, D-68 … D-74 with round 22
 (2026-11-18/19), D-75 and D-76 with round 23 (2026-11-20), D-93 … D-100 with round 29 (2026-11-27), D-101 … D-105 with round 30 (2026-11-27, evening), D-106 … D-112 with round 31 (2026-11-28), D-114 … D-118 with round 32 (2026-12-02), D-119 … D-124 with round 33 (2026-12-03), D-125 … D-127 with round 34 and D-128 … D-130 with round 35 (both 2026-12-03), D-131 … D-134 with round 36 (2026-12-10) D-135, D-136 with round 37 (2026-12-10) D-137, D-138 with the owner's requests of 2026-12-14 and D-139 … D-141 with the owner's further requests of the same day, D-142 and D-143 with the owner's requests of the same late night, and D-144 with the owner's requests after the test of
-`6dd6598`.
+`6dd6598` (a note added after the owner's A55 test of 2026-12-15).
 
 ## How to read this file
 
@@ -2024,8 +2024,16 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     changes); their pages keep no room for the hidden bar, so the screen creator has the whole height.
   - "System bars" has two categories: "Status bar" ("Show notification bar", the slider while it is off, "Transparent
     status bar") and "Navigation bar" ("Transparent navigation bar").
+  - **Added 2026-12-15, after the owner's A55 test (KI-71):** "as on the home screen" holds for a camera cutout too.
+    While the bar is hidden the settings keep no room at the top for a cutout there either (the content's insets, the
+    screen creator's padding), as the home screen's page (D-140), and their window is laid out into the short edges
+    then. A phone's page keeps the room AppCompat's action bar keeps above itself, and an open page follows it. The
+    surface's bar is the bar's real height in the window (`StatusBarPeek.barHeight`), not the status_bar_height
+    dimension, which a bar that clears a cutout exceeds.
 - **Where:** `StatusBarPeek` (the rules in its Javadoc), `SystemBars`, `SystemBarRules` (`hideDelayMs`, `downSwipe`,
   `ownBarForSwipe`), `TopEdgeSwipe` (the surface, `firedAction`), `StatusBarMonitorTracker`, `EdgeSwipeMonitor` (a
   `Judge`), `HomeGestures`, `Launcher` (`topSurfaceBottom`, `onSurfaceSwipe`), `BarSwipeFrame`, `VerticalBarWindow`,
   `settings/SettingsStatusBar`, `SettingsActivity` (`dispatchTouchEvent`, `statusBarRoom`), `LayoutSettings.systemBars`,
-  `AutoHideSeekBarPreference`, `ec69815`, `2bd0c13`, `bb2f960`, `7bc4305`.
+  `AutoHideSeekBarPreference`, `ec69815`, `2bd0c13`, `bb2f960`, `7bc4305`; after the A55 test
+  `SettingsStatusBar.contentTop`/`creatorRoom`, `SettingsActivity.followTopRoom`, `TopEdgeSwipe.barHeight`, `faea67f`,
+  `82dbc99`.

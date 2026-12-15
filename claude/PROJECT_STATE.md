@@ -1,7 +1,11 @@
 # Project state
 
-**Snapshot: 2026-12-14, late night, `testBranch` after `7bc4305`, 6 code commits `3f26aea` … `7bc4305` (CI runs 691 and
-692), after the owner's test of `6dd6598`: with "Show notification bar" off the first swipe down shows the bar only and
+**Snapshot: 2026-12-15, `testBranch` after `82dbc99`, 2 code commits `faea67f`, `82dbc99` (CI run 693), after the owner's
+A55 test of `7bc4305` (the swipes down work; three faults): with "Show notification bar" off the settings' pages and
+the screen creator keep no room at the top for a camera cutout either, an open page follows the room the action bar
+keeps, and the surface under the shown bar is measured from the bar's real height (KI-71, a note in D-144). None of it
+was tried on a device. Before it, 2026-12-14, late night, `testBranch` after `7bc4305`, 6 code commits `3f26aea` …
+`7bc4305` (CI runs 691 and 692), after the owner's test of `6dd6598`: with "Show notification bar" off the first swipe down shows the bar only and
 the second the notifications; the bar goes after the user's 3 to 15 s; a surface under it hides it with a swipe up and
 opens the notifications with a swipe down (on FYT units also a swipe up over the bar itself); the settings hide the bar
 too and take the whole height; "System bars" in two categories; the layout pages' rows greyed whole; "Lock screen"
@@ -272,6 +276,12 @@ JUnit 5 JVM tests: 110 files, 1011 tests, no instrumented tests. CI runs on GitH
 - `android_jar/android-36.jar` must stay where it is; `archive/` is read-only reference material [V].
 
 ## Active tasks
+
+**The owner's A55 test of `7bc4305` (2026-12-15), `faea67f`, `82dbc99`, waiting for the owner's test (KI-71):**
+- [x] the swipes down on the A55: the first the bar, the second the notifications [H]
+- [ ] the settings' pages right under the action bar with the bar hidden and shown, also the page that turned the switch
+- [ ] the screen creator without a band at the top
+- [ ] a swipe up under the shown bar hides it on the A55; the log line of the surface's reach
 
 **The owner's requests after the test of `6dd6598`, `3f26aea` … `7bc4305`, waiting for the owner's test (KI-71 has the
 details and the log lines):**
