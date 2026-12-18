@@ -2354,3 +2354,79 @@ Decided in this round:
   Glance's), some ignore it (Allegro, D-66).
 
 Device verification: [P] (KI-75).
+
+### D-152 No provider work on the unlock's main thread that can wait: LeakCanary later, the lazy providers before
+
+**2026-12-18 · testBranch · `3c38ccdb`, `5175922e`, `b3bcae6a`**
+
+The owner's A55 reboot log of 23:38 the same day, from CI's debug standard build with D-150 [V]:
+
+- The user's storage was unlocked at 45.58 s. `LauncherProvider` was made at 45.67 s and `ShizukuProvider` at 45.77 s.
+- `StartupWatch` then saw the main thread stand for 13 711 ms. It was in Android's install of the remaining providers
+  (`handleInstallProvider` → `publishContentProviders`), and was seen only at `UnixFileSystem.canonicalize0` and
+  `BinderProxy.transactNative`.
+- The stall ended at 59.19 s, right after LeakCanary's watchers were installed (its hidden-API lines at 58.54 s), as in
+  the three earlier logs (11–14 s).
+- The hand-off of D-150 worked: the home showed again 33 ms after the stall, drew 22 ms later, and stayed until the next
+  home's first frame.
+
+What LeakCanary 2.14 does there [V: its classes]:
+
+- `LeakCanaryFileProvider` parses its paths when it is installed and resolves `Download/` on shared storage there (the
+  `canonicalize0`).
+- Its installer provider runs `AppWatcher.manualInstall` on the main thread. That registers a receiver, and its
+  "Leaks" shortcut asks ShortcutService for the app's shortcuts. At the first unlock ShortcutService is loading every
+  user's shortcuts under its lock. [A] that this is most of the stall.
+
+Every provider that is not direct boot aware is installed on the main thread after the unlock, one by one, each
+with a call into system_server [V: the merged manifest; AOSP].
+
+Decided in this round:
+
+- **LeakCanary (debug builds only):**
+  - It installs itself from the full start, posted 3 s after it, or 20 s after a boot (`LeakCanaryPlan`). It never
+    installs from its own provider (`leak_canary_watcher_auto_install` false) and never before the unlock.
+  - Its shortcut is off (`leak_canary_add_dynamic_shortcut` false).
+  - Its file provider is replaced by `LeakCanaryDumpFileProvider`: androidx's `FileProvider` with the same authority
+    and paths, which reads them only when a heap dump is shared.
+  - What is gone before the install is not watched.
+- **The providers whose install reads nothing are direct boot aware with the launcher (`${launcherDirectBoot}`, D-99):**
+  `ShizukuProvider`, androidx's and Ackpine's `FileProvider`, and LeakCanary's in debug. Android installs them with
+  the process, before the unlock.
+  - Not `LauncherProvider`, which opens its database in `onCreate`.
+  - Not `WindowHostVdProvider`, nor androidx.startup's (EmojiCompat, ProfileInstaller …).
+- Release builds have no LeakCanary and no direct boot, so nothing changes there. Neither does it on units unlocked
+  from the start (the 7862).
+- `StartupWatch`'s later reports of a stall, and the report of its end, carry the newest sample's frames above the
+  main looper. This round could not tell which call the stall was in.
+
+Device verification: [P] (KI-74).
+
+### D-153 The widget host listens again at every return to the home screen
+
+**2026-12-18 · testBranch · `dd44374e`**
+
+The owner, the same evening, after D-151: the widgets are still not loaded after a restart (Xiaomi, the clock, Claude
+and others; the Xiaomi widget "Not signed in" all the time).
+
+The log of 23:38 [V] ended 15 s after the home's first frame, before D-151's refresh at 20 s, so it shows nothing of
+that refresh. It does show:
+
+- the Samsung clock (85 and 86) with no content from its app 11 s after its bind, nor after D-66's request;
+- the Xiaomi (67), Maps (68) and Claude (83) widgets bound at 09.2–09.7 s with no line about their content. Either it
+  came with the bind, or it did not come in the 6 s the log had left.
+
+The system stops sending a host its updates after one it could not deliver, and keeps them until the host listens
+again [V: AOSP `AppWidgetServiceImpl`]. The launcher listened only when its activity was made and once after a boot,
+so a widget could stay stale until the next start.
+
+Decided in this round:
+
+- At every return to the home screen (`Launcher.onStart`, but its first) the host listens again, posted, as Launcher3
+  does (`LauncherAppWidgetHost.listenAgain()`).
+- That call, and D-151's, counts the contents it brought (the updates the system had kept back) and logs the count:
+  at the return only when it is not 0, after the boot always.
+- [A] that a dropped host is why the widgets stayed stale; the count in the next log says. A widget whose app never
+  sends new content stays as its app left it, as on any launcher.
+
+Device verification: [P] (KI-75).

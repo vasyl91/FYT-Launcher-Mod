@@ -1,5 +1,20 @@
 # Project state
 
+**2026-12-18, late · D-152 and D-153 on testBranch (`3c38ccdb` … `dd44374e`)** follow the owner's A55 log of
+23:38, from CI's build.
+
+- **The black screen (KI-74):**
+  - The 13.7 s stall after the first unlock was in Android's install of the providers, and ended at LeakCanary's install
+    (debug builds only).
+  - LeakCanary now installs from the full start, later. Its shortcut is off, and its file provider reads nothing at its
+    install.
+  - The providers whose install reads nothing are made before the unlock.
+- **The widgets (KI-75):** still stale, but that log ended before D-151's refresh. The widget host now also listens
+  again at every return to the home screen, and logs what the system had kept back.
+
+None of it was tried on a device. The local suite passed whole at `3c38ccdb`, `b3bcae6a` and `dd44374e`. At
+`5175922e` only KI-76's flaky test failed, and that class passed when run alone.
+
 **2026-12-18 · D-150 and D-151 on testBranch (`d6f6b29d` … `92b7abe2`)** follow the A55's reboot log of the same
 day. `StartupWatch` logs where the main thread stalls from the process start; after the first unlock it stood still
 for about 14 s while the system installed the providers, and that stall is not fixed yet (KI-74, P-20). The
