@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Սև</string>
     <string name="cover_splash_transparent">Թափանցիկ</string>
     <string name="swipe_detector">Սահեցման հայտնաբերում կարգավիճակի գոտու համար</string>
-    <string name="swipe_detector_summary">Կարգավիճակի գոտու ներքևի միջին մասը կհայտնաբերի սահեցումները և կթույլատրի էջերի միջև թերթել։ Սա կարող է օգտակար լինել, երբ PiP տեսքը զբաղեցնում է տեսանելի էկրանի մեծ մասը։</string>
+    <string name="swipe_detector_summary">Էջը փոխելու համար մատը կողք սահեցրեք կարգավիճակի տողի ստորին մասի կենտրոնում։ Երբ տողը թաքնված է, ժեստն աշխատում է էկրանի վերին եզրի ողջ երկայնքով։</string>
 
     <string name="widgets_background_preference">Ընտրել ֆոն վիջեթների համար</string>
     <string name="widgets_background_dialog_title">Ընտրեք ֆոն վիջեթների համար՝</string>

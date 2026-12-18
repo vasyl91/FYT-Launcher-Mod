@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Μαύρο</string>
     <string name="cover_splash_transparent">Διαφανές</string>
     <string name="swipe_detector">Ανίχνευση σύρσιμου για τη γραμμή κατάστασης</string>
-    <string name="swipe_detector_summary">Το κάτω κεντρικό τμήμα της γραμμής κατάστασης θα ανιχνεύει σύρσιμο και θα επιτρέπει κύλιση μεταξύ σελίδων. Αυτό μπορεί να είναι χρήσιμο όταν η προβολή PiP καταλαμβάνει το μεγαλύτερο μέρος της ορατής οθόνης.</string>
+    <string name="swipe_detector_summary">Για αλλαγή σελίδας, σύρετε οριζόντια στο κέντρο του κάτω μέρους της γραμμής κατάστασης. Όταν είναι κρυφή, η κίνηση λειτουργεί σε όλο το επάνω άκρο της οθόνης.</string>
 
     <string name="widgets_background_preference">Επιλογή φόντου για γραφικά στοιχεία</string>
     <string name="widgets_background_dialog_title">Επιλέξτε φόντο για τα γραφικά στοιχεία:</string>

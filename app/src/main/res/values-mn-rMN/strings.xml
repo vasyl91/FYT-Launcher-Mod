@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Хар</string>
     <string name="cover_splash_transparent">Тунгалаг</string>
     <string name="swipe_detector">Төлөвийн мөрийн шудрах илрүүлэлт</string>
-    <string name="swipe_detector_summary">Төлөвийн мөрийн доод төвийн хэсэг шудралтыг илрүүлж, хуудас хооронд гүйлгэх боломжийг олгоно. PiP харагдац ихэнх харагдах дэлгэцийг эзэлсэн үед хэрэгтэй байж болно.</string>
+    <string name="swipe_detector_summary">Хуудас солихын тулд төлөвийн мөрийн доод хэсгийн голд хажуу тийш шударна уу. Мөрийг нуусан үед дэлгэцийн дээд ирмэгийн аль ч хэсэгт шударч болно.</string>
 
     <string name="widgets_background_preference">Виджетийн дэвсгэрийг сонгох</string>
     <string name="widgets_background_dialog_title">Виджетийн дэвсгэрийг сонгоно уу:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Omnyama</string>
     <string name="cover_splash_transparent">Obonakalayo</string>
     <string name="swipe_detector">Ukutholwa kokuswayipha kwebha yesimo</string>
-    <string name="swipe_detector_summary">Ingxenye engezansi ephakathi yebha yesimo izotholakala ukuswayipha futhi ivumele ukuskrola phakathi kwamakhasi. Lokhu kungaba usizo lapho isibuko se-PiP sithatha ingxenye enkulu yesikrini esibonakalayo.</string>
+    <string name="swipe_detector_summary">Swayiphela eceleni maphakathi nengxenye engezansi yebha yesimo ukuze ushintshe ikhasi. Uma ibha ifihliwe, swayipha noma kuphi onqenqemeni olungaphezulu lwesikrini.</string>
 
     <string name="widgets_background_preference">Khetha isizinda samawijethi</string>
     <string name="widgets_background_dialog_title">Khetha isizinda samawijethi:</string>

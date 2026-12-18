@@ -356,7 +356,7 @@
     <string name="cover_splash_black">أسود</string>
     <string name="cover_splash_transparent">شفاف</string>
     <string name="swipe_detector">اكتشاف السحب لشريط الحالة</string>
-    <string name="swipe_detector_summary">سيكتشف الجزء الأوسط السفلي من شريط الحالة عمليات السحب ويتيح التنقل بين الصفحات. قد يفيد ذلك عندما يشغل عرض PiP معظم الشاشة المرئية.</string>
+    <string name="swipe_detector_summary">اسحب أفقيًا في منتصف الجزء السفلي من شريط الحالة للتنقل بين الصفحات. عند إخفاء الشريط، تعمل الإيماءة على طول الحافة العلوية للشاشة.</string>
 
     <string name="widgets_background_preference">اختيار خلفية عناصر الواجهة</string>
     <string name="widgets_background_dialog_title">اختر خلفية عناصر الواجهة:</string>

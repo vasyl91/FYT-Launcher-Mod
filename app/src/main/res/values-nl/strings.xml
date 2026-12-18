@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Zwart</string>
     <string name="cover_splash_transparent">Transparant</string>
     <string name="swipe_detector">Veegdetectie voor de statusbalk</string>
-    <string name="swipe_detector_summary">Het onderste middelste deel van de statusbalk detecteert veegbewegingen en maakt scrollen tussen pagina\'s mogelijk. Dit kan handig zijn wanneer de PiP-weergave het grootste deel van het zichtbare scherm beslaat.</string>
+    <string name="swipe_detector_summary">Veeg onderaan in het midden van de statusbalk opzij om van pagina te wisselen. Als de balk verborgen is, werkt dit langs de hele bovenrand van het scherm.</string>
 
     <string name="widgets_background_preference">Achtergrond voor widgets kiezen</string>
     <string name="widgets_background_dialog_title">Selecteer achtergrond voor widgets:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Nero</string>
     <string name="cover_splash_transparent">Trasparente</string>
     <string name="swipe_detector">Rilevamento dello scorrimento per la barra di stato</string>
-    <string name="swipe_detector_summary">La parte centrale inferiore della barra di stato rileverà lo scorrimento e permetterà di passare da una pagina all\'altra. Può essere utile quando la vista PiP occupa gran parte dello schermo visibile.</string>
+    <string name="swipe_detector_summary">Scorri lateralmente al centro della parte inferiore della barra di stato per cambiare pagina. Se la barra è nascosta, puoi usare tutto il bordo superiore dello schermo.</string>
 
     <string name="widgets_background_preference">Scegli lo sfondo dei widget</string>
     <string name="widgets_background_dialog_title">Seleziona lo sfondo dei widget:</string>

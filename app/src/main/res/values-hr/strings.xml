@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Crna</string>
     <string name="cover_splash_transparent">Prozirno</string>
     <string name="swipe_detector">Prepoznavanje povlačenja za statusnu traku</string>
-    <string name="swipe_detector_summary">Donji središnji dio statusne trake prepoznavat će povlačenja i omogućiti listanje između stranica. To može biti korisno kad PiP prikaz zauzima većinu vidljivog zaslona.</string>
+    <string name="swipe_detector_summary">Za promjenu stranice prijeđite prstom u stranu po sredini donjeg dijela statusne trake. Kad je traka skrivena, gesta radi duž cijelog gornjeg ruba zaslona.</string>
 
     <string name="widgets_background_preference">Odaberi pozadinu za widgete</string>
     <string name="widgets_background_dialog_title">Odaberite pozadinu za widgete:</string>

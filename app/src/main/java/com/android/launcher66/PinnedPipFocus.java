@@ -160,7 +160,7 @@ public final class PinnedPipFocus {
     }
 
     /** Whether a pane is the pinned PiP. WindowUtil.checkIfPinned(), without its writes. */
-    private static boolean pinnedPaneSet() {
+    static boolean pinnedPaneSet() {
         if (!LauncherApplication.supportsPinnedPip()) return false;
         SharedPreferences prefs =
                 HomePrefs.of(LauncherApplication.sApp);

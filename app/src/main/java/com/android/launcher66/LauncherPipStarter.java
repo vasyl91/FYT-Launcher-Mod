@@ -141,10 +141,13 @@ final class LauncherPipStarter {
         }
         mPipInitPending = true;
 
-        // mWorkspace.getCurrentPage() is determined with slight delay
+        // The page is stationary while the drawer moves. Do not spend the entire slide waiting for it.
+        final boolean underDrawer = forceOpen && PipStartRule.START_AFTER_DRAWER.equals(whereInitiated);
+        final int drawerGeneration = DrawerPipGate.generation();
         mPipInitRunnable = ()-> {
             mPipInitRunnable = null;
             mPipInitPending = false;
+            if (underDrawer && (mLauncher.mPaused || !DrawerPipGate.stillWanted(drawerGeneration))) return;
             boolean homeReady = mLauncher.helpers.displayStateBoolean()
                     && !mLauncher.helpers.isFirstPreferenceWindow()
                     && !mLauncher.helpers.isWallpaperWindow()
@@ -177,7 +180,11 @@ final class LauncherPipStarter {
             mLauncher.helpers.setWallpaperWindow(false);
             mLauncher.helpers.setWasInRecents(false);
         };
-        mLauncher.mHandler.postDelayed(mPipInitRunnable, 250);
+        if (underDrawer) {
+            mPipInitRunnable.run();
+        } else {
+            mLauncher.mHandler.postDelayed(mPipInitRunnable, 250);
+        }
 
         return true;
     }

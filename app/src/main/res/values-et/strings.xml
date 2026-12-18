@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Must</string>
     <string name="cover_splash_transparent">Läbipaistev</string>
     <string name="swipe_detector">Pühkimise tuvastamine olekuribal</string>
-    <string name="swipe_detector_summary">Olekuriba alumine keskosa tuvastab pühkimisi ja võimaldab lehtede vahel kerida. See võib olla kasulik, kui PiP-vaade hõivab suurema osa nähtavast ekraanist.</string>
+    <string name="swipe_detector_summary">Lehe vahetamiseks nipsake olekuriba allosa keskel küljele. Kui riba on peidetud, toimib žest kogu ekraani ülaservas.</string>
 
     <string name="widgets_background_preference">Vali vidinate taust</string>
     <string name="widgets_background_dialog_title">Valige vidinate taust:</string>

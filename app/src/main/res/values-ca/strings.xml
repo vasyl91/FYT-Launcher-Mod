@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Negre</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Detecció de lliscament per a la barra d\'estat</string>
-    <string name="swipe_detector_summary">La part central inferior de la barra d\'estat detectarà lliscaments i permetrà desplaçar-se entre pàgines. Pot ser útil quan la vista PiP ocupa la major part de la pantalla visible.</string>
+    <string name="swipe_detector_summary">Llisca el dit de costat al centre de la part inferior de la barra d’estat per canviar de pàgina. Si està amagada, el gest funciona a tota la vora superior de la pantalla.</string>
 
     <string name="widgets_background_preference">Tria el fons dels widgets</string>
     <string name="widgets_background_dialog_title">Selecciona el fons dels widgets:</string>

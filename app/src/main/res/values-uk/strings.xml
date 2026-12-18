@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Чорний</string>
     <string name="cover_splash_transparent">Прозорий</string>
     <string name="swipe_detector">Виявлення свайпів для рядка стану</string>
-    <string name="swipe_detector_summary">Нижня центральна частина рядка стану виявлятиме свайпи й дасть змогу гортати сторінки. Це може бути корисно, коли PiP займає більшу частину видимого екрана.</string>
+    <string name="swipe_detector_summary">Щоб змінити сторінку, проведіть пальцем убік посередині нижньої частини рядка стану. Якщо рядок приховано, жест працює вздовж усього верхнього краю екрана.</string>
 
     <string name="widgets_background_preference">Вибрати тло для віджетів</string>
     <string name="widgets_background_dialog_title">Виберіть тло для віджетів:</string>

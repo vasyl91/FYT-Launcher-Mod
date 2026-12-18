@@ -356,7 +356,7 @@
     <string name="cover_splash_black">سیاه</string>
     <string name="cover_splash_transparent">شفاف</string>
     <string name="swipe_detector">تشخیص کشیدن برای نوار وضعیت</string>
-    <string name="swipe_detector_summary">بخش مرکزی پایین نوار وضعیت کشیدن را تشخیص می‌دهد و امکان پیمایش بین صفحه‌ها را فراهم می‌کند. وقتی نمای PiP بیشتر صفحه قابل‌مشاهده را اشغال می‌کند، این می‌تواند مفید باشد.</string>
+    <string name="swipe_detector_summary">برای تغییر صفحه، در وسط بخش پایین نوار وضعیت به چپ یا راست بکشید. وقتی نوار پنهان است، این حرکت در سراسر لبهٔ بالای صفحه کار می‌کند.</string>
 
     <string name="widgets_background_preference">انتخاب پس‌زمینه ویجت‌ها</string>
     <string name="widgets_background_dialog_title">پس‌زمینه ویجت‌ها را انتخاب کنید:</string>

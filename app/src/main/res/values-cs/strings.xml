@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Černá</string>
     <string name="cover_splash_transparent">Průhledná</string>
     <string name="swipe_detector">Detekce přejetí pro stavový řádek</string>
-    <string name="swipe_detector_summary">Spodní střední část stavového řádku bude detekovat přejetí a umožní přepínat mezi stránkami. To může být užitečné, když pohled PiP zabírá většinu viditelné obrazovky.</string>
+    <string name="swipe_detector_summary">Stránku změníte přejetím do strany uprostřed dolní části stavového řádku. Když je skrytý, gesto funguje po celé délce horního okraje obrazovky.</string>
 
     <string name="widgets_background_preference">Vybrat pozadí pro widgety</string>
     <string name="widgets_background_dialog_title">Vyberte pozadí pro widgety:</string>

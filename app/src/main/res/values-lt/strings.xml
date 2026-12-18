@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Juoda</string>
     <string name="cover_splash_transparent">Skaidru</string>
     <string name="swipe_detector">Perbraukimo aptikimas būsenos juostai</string>
-    <string name="swipe_detector_summary">Apatinė centrinė būsenos juostos dalis aptiks perbraukimus ir leis slinkti tarp puslapių. Tai gali būti naudinga, kai PiP rodinys užima didžiąją matomo ekrano dalį.</string>
+    <string name="swipe_detector_summary">Norėdami pakeisti puslapį, braukite į šoną būsenos juostos apatinės dalies viduryje. Kai juosta paslėpta, gestas veikia per visą viršutinį ekrano kraštą.</string>
 
     <string name="widgets_background_preference">Pasirinkti valdiklių foną</string>
     <string name="widgets_background_dialog_title">Pasirinkite valdiklių foną:</string>

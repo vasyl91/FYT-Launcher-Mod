@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Чорны</string>
     <string name="cover_splash_transparent">Празрысты</string>
     <string name="swipe_detector">Распазнаванне правядзення для радка стану</string>
-    <string name="swipe_detector_summary">Ніжняя цэнтральная частка радка стану будзе распазнаваць правядзенні і дазваляць пракручваць паміж старонкамі. Гэта можа быць карысна, калі выгляд PiP займае большую частку бачнага экрана.</string>
+    <string name="swipe_detector_summary">Каб змяніць старонку, правядзіце пальцам убок па цэнтры ніжняй часткі радка стану. Калі радок схаваны, жэст працуе ўздоўж усяго верхняга краю экрана.</string>
 
     <string name="widgets_background_preference">Выбраць фон для віджэтаў</string>
     <string name="widgets_background_dialog_title">Выберыце фон для віджэтаў:</string>

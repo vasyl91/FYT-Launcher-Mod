@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Đen</string>
     <string name="cover_splash_transparent">Trong suốt</string>
     <string name="swipe_detector">Phát hiện vuốt cho thanh trạng thái</string>
-    <string name="swipe_detector_summary">Phần giữa phía dưới của thanh trạng thái sẽ phát hiện thao tác vuốt và cho phép cuộn giữa các trang. Điều này có thể hữu ích khi chế độ xem PiP chiếm phần lớn màn hình hiển thị.</string>
+    <string name="swipe_detector_summary">Vuốt ngang ở giữa phần dưới của thanh trạng thái để đổi trang. Khi thanh bị ẩn, bạn có thể vuốt ở bất kỳ đâu dọc theo mép trên màn hình.</string>
 
     <string name="widgets_background_preference">Chọn nền cho widget</string>
     <string name="widgets_background_dialog_title">Chọn nền cho widget:</string>

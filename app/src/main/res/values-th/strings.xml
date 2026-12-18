@@ -356,7 +356,7 @@
     <string name="cover_splash_black">ดำ</string>
     <string name="cover_splash_transparent">โปร่งใส</string>
     <string name="swipe_detector">การตรวจจับการปัดสำหรับแถบสถานะ</string>
-    <string name="swipe_detector_summary">ส่วนกลางด้านล่างของแถบสถานะจะตรวจจับการปัดและอนุญาตให้เลื่อนระหว่างหน้า อาจมีประโยชน์เมื่อมุมมอง PiP กินพื้นที่ส่วนใหญ่ของหน้าจอที่มองเห็น</string>
+    <string name="swipe_detector_summary">ปัดไปด้านข้างตรงกลางส่วนล่างของแถบสถานะเพื่อเปลี่ยนหน้า เมื่อซ่อนแถบแล้ว คุณปัดได้ตลอดแนวขอบบนของหน้าจอ</string>
 
     <string name="widgets_background_preference">เลือกพื้นหลังสำหรับวิดเจ็ต</string>
     <string name="widgets_background_dialog_title">เลือกพื้นหลังสำหรับวิดเจ็ต:</string>

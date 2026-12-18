@@ -139,7 +139,9 @@ public class DrawerOverlayTest {
         idle(50);
         mOverlay.releaseAfter(mDrawer);
         assertEquals("still there for the drawer's own frame", 1, mWindows.windows.size());
-        idle(210);
+        // The recording window manager never attaches a renderer. Submit the drawer frame explicitly.
+        mOverlay.frameDrawnForTest();
+        idle(20);
         assertTrue(mWindows.windows.isEmpty());
         assertFalse(mOverlay.active());
     }

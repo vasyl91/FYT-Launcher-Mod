@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Melns</string>
     <string name="cover_splash_transparent">Caurspīdīgs</string>
     <string name="swipe_detector">Vilkšanas noteikšana statusa joslai</string>
-    <string name="swipe_detector_summary">Statusa joslas apakšējā vidējā daļa noteiks vilkšanas žestus un ļaus ritināt starp lapām. Tas var noderēt, kad PiP skats aizņem lielāko daļu redzamā ekrāna.</string>
+    <string name="swipe_detector_summary">Lai mainītu lapu, velciet uz sāniem statusa joslas apakšdaļas vidū. Ja josla ir paslēpta, žests darbojas visā ekrāna augšmalā.</string>
 
     <string name="widgets_background_preference">Izvēlēties logrīku fonu</string>
     <string name="widgets_background_dialog_title">Atlasiet logrīku fonu:</string>

@@ -203,10 +203,21 @@ public class StatusBarPeekTest {
     @Test
     public void theWindowsOverThePanesComeAndGoWithTheBar() {
         List<Integer> covers = new ArrayList<>();
+        mPeek.setOnScreen(true);
         mPeek.setSurfaceWindows(new StatusBarPeek.SurfaceWindows() {
             @Override
             public void cover(int surfaceBottom, String why) {
                 covers.add(surfaceBottom);
+            }
+
+            @Override
+            public void hiddenEdge(int height, String why) {
+                covers.add(-height);
+            }
+
+            @Override
+            public void release() {
+                covers.add(0);
             }
 
             @Override
@@ -216,14 +227,21 @@ public class StatusBarPeekTest {
         });
         mPeek.setHidden(true);
         mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
-        assertTrue("none while the bar is hidden", covers.stream().allMatch(c -> c == 0));
+        assertTrue(mPeek.barHeight() > 0);
+        assertEquals(-mPeek.barHeight(), (int) covers.get(covers.size() - 1));
 
         mPeek.peek("test");
         assertEquals("down to the surface's bottom", mPeek.surfaceBottom(), (int) covers.get(covers.size() - 1));
         assertTrue(mPeek.surfaceBottom() > 0);
 
         mPeek.hidePeek("test");
-        assertEquals("gone with the bar", 0, (int) covers.get(covers.size() - 1));
+        assertEquals(-mPeek.barHeight(), (int) covers.get(covers.size() - 1));
+        mPeek.setOnScreen(false);
+        assertEquals(0, (int) covers.get(covers.size() - 1));
+        mPeek.setOnScreen(true);
+        assertEquals(-mPeek.barHeight(), (int) covers.get(covers.size() - 1));
+        mPeek.setHidden(false);
+        assertEquals(0, (int) covers.get(covers.size() - 1));
     }
 
     /**

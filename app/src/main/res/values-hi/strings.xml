@@ -356,7 +356,7 @@
     <string name="cover_splash_black">काला</string>
     <string name="cover_splash_transparent">पारदर्शी</string>
     <string name="swipe_detector">स्टेटस बार के लिए स्वाइप पहचान</string>
-    <string name="swipe_detector_summary">स्टेटस बार का निचला मध्य भाग स्वाइप पहचानेगा और पृष्ठों के बीच स्क्रॉल करने देगा। यह तब उपयोगी हो सकता है जब PiP दृश्य दिखाई देने वाली अधिकांश स्क्रीन घेर ले।</string>
+    <string name="swipe_detector_summary">पेज बदलने के लिए स्टेटस बार के निचले हिस्से के बीच में बाएँ या दाएँ स्वाइप करें। बार छिपा हो तो स्क्रीन के ऊपरी किनारे पर कहीं भी स्वाइप करें।</string>
 
     <string name="widgets_background_preference">विजेट के लिए पृष्ठभूमि चुनें</string>
     <string name="widgets_background_dialog_title">विजेट के लिए पृष्ठभूमि चुनें:</string>

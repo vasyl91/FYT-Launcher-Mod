@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Noir</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Détection du balayage pour la barre d\'état</string>
-    <string name="swipe_detector_summary">La partie centrale inférieure de la barre d\'état détectera les balayages et permettra de défiler entre les pages. Cela peut être utile lorsque la vue PiP occupe la majeure partie de l\'écran visible.</string>
+    <string name="swipe_detector_summary">Balayez horizontalement au centre du bas de la barre d’état pour changer de page. Si elle est masquée, le geste fonctionne sur tout le bord supérieur de l’écran.</string>
 
     <string name="widgets_background_preference">Choisir l\'arrière-plan des widgets</string>
     <string name="widgets_background_dialog_title">Sélectionnez l\'arrière-plan des widgets :</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Sort</string>
     <string name="cover_splash_transparent">Gennemsigtig</string>
     <string name="swipe_detector">Swipe-registrering til statuslinjen</string>
-    <string name="swipe_detector_summary">Den nederste midterste del af statuslinjen registrerer swipes og gør det muligt at rulle mellem sider. Det kan være nyttigt, når PiP-visningen fylder det meste af den synlige skærm.</string>
+    <string name="swipe_detector_summary">Stryg til siden nederst i midten af statuslinjen for at skifte side. Når linjen er skjult, virker bevægelsen langs hele skærmens øverste kant.</string>
 
     <string name="widgets_background_preference">Vælg baggrund til widgets</string>
     <string name="widgets_background_dialog_title">Vælg baggrund til widgets:</string>

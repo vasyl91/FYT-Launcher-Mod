@@ -14,7 +14,7 @@
 
     <string name="cover_splash">PiP splash colour</string>
     <string name="cover_splash_icon">Average colour of the app icon\'s opaque pixels</string>
-    <string name="swipe_detector_summary">Bottom centre part of the status bar will detect swipes and allow scrolling between pages. This might be useful when PiP view occupies most of the visible screen.</string>
+    <string name="swipe_detector_summary">Swipe sideways near the bottom centre of the status bar to switch pages. When the bar is hidden, swipe anywhere along the top edge.</string>
 
     <string name="black_widgets">Widget text and button colour</string>
     <string name="black_bar">Horizontal bar text and button colour</string>

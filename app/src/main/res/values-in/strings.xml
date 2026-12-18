@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Hitam</string>
     <string name="cover_splash_transparent">Transparan</string>
     <string name="swipe_detector">Deteksi gesekan untuk bilah status</string>
-    <string name="swipe_detector_summary">Bagian tengah bawah bilah status akan mendeteksi gesekan dan memungkinkan pengguliran antar-halaman. Ini berguna saat tampilan PiP menempati sebagian besar layar yang terlihat.</string>
+    <string name="swipe_detector_summary">Geser ke samping di tengah bagian bawah bilah status untuk berpindah halaman. Saat bilah disembunyikan, geser di mana saja di sepanjang tepi atas layar.</string>
 
     <string name="widgets_background_preference">Pilih latar belakang untuk widget</string>
     <string name="widgets_background_dialog_title">Pilih latar belakang untuk widget:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Swart</string>
     <string name="cover_splash_transparent">Deursigtig</string>
     <string name="swipe_detector">Veeg-opsporing vir die statusbalk</string>
-    <string name="swipe_detector_summary">Die onderste middelste deel van die statusbalk sal vee opspoor en toelaat dat jy tussen bladsye blaai. Dit kan nuttig wees wanneer die PiP-aansig die meeste van die sigbare skerm beslaan.</string>
+    <string name="swipe_detector_summary">Swiep sywaarts in die middel van die onderste deel van die statusbalk om van bladsy te verander. Wanneer die balk versteek is, werk die gebaar langs die hele boonste skermrand.</string>
 
     <string name="widgets_background_preference">Kies agtergrond vir legstukke</string>
     <string name="widgets_background_dialog_title">Kies agtergrond vir legstukke:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Fekete</string>
     <string name="cover_splash_transparent">Átlátszó</string>
     <string name="swipe_detector">Húzásérzékelés az állapotsorhoz</string>
-    <string name="swipe_detector_summary">Az állapotsor alsó középső része érzékeli a húzásokat, és lehetővé teszi az oldalak közötti görgetést. Ez hasznos lehet, ha a PiP-nézet a látható képernyő nagy részét elfoglalja.</string>
+    <string name="swipe_detector_summary">Lapváltáshoz húzza oldalra az ujját az állapotsáv alsó részének közepén. Ha a sáv rejtett, a mozdulat a képernyő teljes felső szélén működik.</string>
 
     <string name="widgets_background_preference">Widgetek hátterének kiválasztása</string>
     <string name="widgets_background_dialog_title">Válassza ki a widgetek hátterét:</string>

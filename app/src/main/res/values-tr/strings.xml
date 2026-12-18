@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Siyah</string>
     <string name="cover_splash_transparent">Saydam</string>
     <string name="swipe_detector">Durum çubuğu için kaydırma algılama</string>
-    <string name="swipe_detector_summary">Durum çubuğunun alt orta kısmı kaydırmaları algılar ve sayfalar arasında gezinmeye izin verir. PiP görünümü görünür ekranın çoğunu kapladığında yararlı olabilir.</string>
+    <string name="swipe_detector_summary">Sayfa değiştirmek için durum çubuğunun alt orta kısmında yana kaydırın. Çubuk gizliyken ekranın üst kenarının tamamını kullanabilirsiniz.</string>
 
     <string name="widgets_background_preference">Widget\'lar için arka plan seçin</string>
     <string name="widgets_background_dialog_title">Widget\'lar için arka plan seçin:</string>

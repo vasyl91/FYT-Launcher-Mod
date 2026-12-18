@@ -140,7 +140,7 @@ final class DrawerOverlay {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // The whole screen, wherever the bars and a cutout are: the drawer's place on the screen is the picture's
+            // Use the same screen coordinates as the drawer, including cutouts.
             params.setFitInsetsTypes(0);
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -174,6 +174,8 @@ final class DrawerOverlay {
             return;
         }
         stopWaiting();
+        // Include app labels and icons populated since the initial layout in the handoff.
+        mFrame.content.invalidate();
         mFence = new Fence(mFrame, action);
         mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
     }
@@ -190,6 +192,10 @@ final class DrawerOverlay {
         final int generation = ++mGeneration;
         mFence = new Fence(drawer, () -> {
             Log.d(TAG, "Launcher frame ready, handing off generation " + generation);
+            if (!mFrame.isAttachedToWindow()) {
+                releaseNow();
+                return;
+            }
             mFrame.animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> {
                 if (generation == mGeneration) releaseNow();
             }).start();

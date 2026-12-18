@@ -356,7 +356,7 @@
     <string name="cover_splash_black">შავი</string>
     <string name="cover_splash_transparent">გამჭვირვალე</string>
     <string name="swipe_detector">გადაფურცვლის ამოცნობა სტატუსის ზოლისთვის</string>
-    <string name="swipe_detector_summary">სტატუსის ზოლის ქვედა შუა ნაწილი ამოიცნობს გადაფურცვლებს და გვერდებს შორის გადაადგილების საშუალებას მოგცემთ. ეს შეიძლება გამოგადგეთ, როცა PiP ხედი ხილული ეკრანის უმეტეს ნაწილს იკავებს.</string>
+    <string name="swipe_detector_summary">გვერდის შესაცვლელად გადაუსვით თითი გვერდულად სტატუსის ზოლის ქვედა ნაწილის შუაში. თუ ზოლი დამალულია, ჟესტი ეკრანის მთელ ზედა კიდეზე მუშაობს.</string>
 
     <string name="widgets_background_preference">ვიჯეტების ფონის არჩევა</string>
     <string name="widgets_background_dialog_title">აირჩიეთ ვიჯეტების ფონი:</string>

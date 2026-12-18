@@ -427,7 +427,7 @@
     <string name="cover_splash_black">Black</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Swipe detection for status bar</string>
-    <string name="swipe_detector_summary">Bottom center part of the status bar will detect swipes and allow scrolling between pages. This might be useful when PiP view occupies most of the visible screen.</string>
+    <string name="swipe_detector_summary">Swipe sideways near the bottom center of the status bar to switch pages. When the bar is hidden, swipe anywhere along the top edge.</string>
 
     <string name="widgets_background_preference">Choose background for widgets</string>
     <string name="widgets_background_dialog_title">Select background for widgets:</string>

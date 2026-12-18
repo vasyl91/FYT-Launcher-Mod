@@ -1,12 +1,8 @@
 package com.android.launcher66;
 
 /**
- * When a swipe down closes the app drawer: a finger that moves down, mostly straight, far enough or fast enough. Pure, so
- * the vertical list and the pager ask the same rule.
- *
- * <p>Since 2026-12-15 (D-145) the drawer follows such a swipe from the move that leaves the touch slop downward, mostly
- * straight ({@link #startsFollow}); when the finger is lifted it closes by {@link #isDownSwipe}, unless the finger flung
- * it back up, and else goes back up and stays open (DrawerDrag).
+ * The vertical list and the pager use startsFollow to start a drag. DrawerDrag decides on release.
+ * isDownSwipe is only the fallback when the drawer could not follow this touch.
  */
 final class DrawerSwipeDismiss {
     /** The least way down of a slow swipe, in dp. */

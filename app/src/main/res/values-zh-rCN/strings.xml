@@ -356,7 +356,7 @@
     <string name="cover_splash_black">黑色</string>
     <string name="cover_splash_transparent">透明</string>
     <string name="swipe_detector">状态栏滑动检测</string>
-    <string name="swipe_detector_summary">状态栏底部中央区域将检测滑动并允许在页面之间滚动。当画中画视图占据大部分可见屏幕时此功能可能很有用。</string>
+    <string name="swipe_detector_summary">在状态栏底部中央左右滑动可切换页面。状态栏隐藏时，可在屏幕顶部边缘的任意位置滑动。</string>
 
     <string name="widgets_background_preference">选择小部件背景</string>
     <string name="widgets_background_dialog_title">为小部件选择背景：</string>

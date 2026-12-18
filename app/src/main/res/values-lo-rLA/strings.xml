@@ -356,7 +356,7 @@
     <string name="cover_splash_black">ດຳ</string>
     <string name="cover_splash_transparent">ໂປ່ງໃສ</string>
     <string name="swipe_detector">ການກວດຈັບການປັດສຳລັບແຖບສະຖານະ</string>
-    <string name="swipe_detector_summary">ສ່ວນກາງລຸ່ມຂອງແຖບສະຖານະຈະກວດຈັບການປັດ ແລະ ອະນຸຍາດໃຫ້ເລື່ອນລະຫວ່າງໜ້າ. ອາດມີປະໂຫຍດເມື່ອມຸມມອງ PiP ກິນພື້ນທີ່ໜ້າຈໍທີ່ເຫັນສ່ວນໃຫຍ່.</string>
+    <string name="swipe_detector_summary">ປັດໄປທາງຊ້າຍ ຫຼື ຂວາຢູ່ກາງສ່ວນລຸ່ມຂອງແຖບສະຖານະເພື່ອປ່ຽນໜ້າ. ເມື່ອເຊື່ອງແຖບໄວ້ ສາມາດປັດໄດ້ຕະຫຼອດຂອບເທິງຂອງໜ້າຈໍ.</string>
 
     <string name="widgets_background_preference">ເລືອກພື້ນຫຼັງສຳລັບວິດເຈັດ</string>
     <string name="widgets_background_dialog_title">ເລືອກພື້ນຫຼັງສຳລັບວິດເຈັດ:</string>

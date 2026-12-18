@@ -356,7 +356,7 @@
     <string name="cover_splash_black">黒</string>
     <string name="cover_splash_transparent">透明</string>
     <string name="swipe_detector">ステータスバーのスワイプ検出</string>
-    <string name="swipe_detector_summary">ステータスバー下部中央でスワイプを検出し、ページ間をスクロールできるようにします。PiPビューが表示領域の大半を占めるときに便利です。</string>
+    <string name="swipe_detector_summary">ステータスバーの下部中央を左右にスワイプしてページを切り替えます。バーが非表示のときは、画面上端のどこでも操作できます。</string>
 
     <string name="widgets_background_preference">ウィジェットの背景を選択</string>
     <string name="widgets_background_dialog_title">ウィジェットの背景を選んでください:</string>

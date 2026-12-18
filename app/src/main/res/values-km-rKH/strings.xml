@@ -356,7 +356,7 @@
     <string name="cover_splash_black">ខ្មៅ</string>
     <string name="cover_splash_transparent">ថ្លា</string>
     <string name="swipe_detector">ការរកឃើញការអូសសម្រាប់របារស្ថានភាព</string>
-    <string name="swipe_detector_summary">ផ្នែកកណ្តាលខាងក្រោមនៃរបារស្ថានភាពនឹងរកឃើញការអូស ហើយអនុញ្ញាតឱ្យរមូររវាងទំព័រ។ វាអាចមានប្រយោជន៍នៅពេលទិដ្ឋភាព PiP យកអេក្រង់ដែលមើលឃើញភាគច្រើន។</string>
+    <string name="swipe_detector_summary">អូសទៅឆ្វេង ឬស្ដាំនៅកណ្ដាលផ្នែកខាងក្រោមនៃរបារស្ថានភាព ដើម្បីប្ដូរទំព័រ។ នៅពេលលាក់របារ អ្នកអាចអូសនៅគ្រប់កន្លែងតាមគែមខាងលើនៃអេក្រង់។</string>
 
     <string name="widgets_background_preference">ជ្រើសរើសផ្ទៃខាងក្រោយសម្រាប់ធាតុក្រាហ្វិក</string>
     <string name="widgets_background_dialog_title">ជ្រើសរើសផ្ទៃខាងក្រោយសម្រាប់ធាតុក្រាហ្វិក៖</string>

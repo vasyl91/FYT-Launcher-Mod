@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Schwarz</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Wischerkennung für die Statusleiste</string>
-    <string name="swipe_detector_summary">Der untere mittlere Teil der Statusleiste erkennt Wischgesten und ermöglicht das Blättern zwischen Seiten. Das kann nützlich sein, wenn die PiP-Ansicht den Großteil des sichtbaren Bildschirms einnimmt.</string>
+    <string name="swipe_detector_summary">Wische unten in der Mitte der Statusleiste seitwärts, um die Seite zu wechseln. Bei ausgeblendeter Leiste funktioniert das am gesamten oberen Bildschirmrand.</string>
 
     <string name="widgets_background_preference">Hintergrund für Widgets wählen</string>
     <string name="widgets_background_dialog_title">Hintergrund für Widgets auswählen:</string>

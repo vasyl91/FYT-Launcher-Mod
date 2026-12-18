@@ -3176,6 +3176,12 @@ public class Workspace extends SmoothPagedView
                 WidgetStyle.isDark(WidgetStyler.barTint(mPrefs)));
     }
 
+    TouchHandOn.Target statusTarget(int x, int y) {
+        TouchHandOn.Target bar = TouchHandOn.hit(mVerticalWindow == null ? null : mVerticalWindow.view(), x, y);
+        if (bar == null) bar = TouchHandOn.hit(overlayHorizontalBar, x, y);
+        return bar != null ? bar : findHandOnTarget(x, y);
+    }
+
     /**
      * What a touch that the edge handle or the surface under a shown status bar does not take belongs to: a pane under
      * it, else the launcher.
@@ -5307,7 +5313,7 @@ public class Workspace extends SmoothPagedView
      * in the middle of it - is ended here, so that the next touch on a bar does not count as its rest and
      * the pages are not left half way.
      */
-    private void endExternalSwipe(String reason) {
+    void endExternalSwipe(String reason) {
         if (!mExternalSwipeTracking) {
             return;
         }
@@ -5325,7 +5331,7 @@ public class Workspace extends SmoothPagedView
         return mExternalSwipeTracking && mExternalSwipeScrolling;
     }
 
-    private boolean canPageFromExternalSwipe() {
+    boolean canPageFromExternalSwipe() {
         return mEdgeHandleHostVisible // set while the launcher is in front
                 && mLauncher != null
                 && mLauncher.mState == Launcher.State.WORKSPACE

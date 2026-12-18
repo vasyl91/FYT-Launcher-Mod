@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Nair</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Recugnuschientscha da swipe per la bara d\'status</string>
-    <string name="swipe_detector_summary">La part sutvart en il center da la bara d\'status recugnuscha swipes e lubescha da sfegliar tranter las paginas. Quai po esser util, cur che la vista PiP occupescha la gronda part da l\'visur visibel.</string>
+    <string name="swipe_detector_summary">Per midar pagina, stritga per lung amez la part sut da la trav da status. Sche la trav è zuppada, funcziunescha il gest sin l’entir ur sura dal visur.</string>
 
     <string name="widgets_background_preference">Tscherner il fund per widgets</string>
     <string name="widgets_background_dialog_title">Tscherna il fund per widgets:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Svart</string>
     <string name="cover_splash_transparent">Gjennomsiktig</string>
     <string name="swipe_detector">Sveipegjenkjenning for statuslinjen</string>
-    <string name="swipe_detector_summary">Den nedre midtre delen av statuslinjen oppdager sveip og lar deg bla mellom sider. Det kan være nyttig når PiP-visningen tar opp det meste av den synlige skjermen.</string>
+    <string name="swipe_detector_summary">Sveip sidelengs nederst i midten av statuslinjen for å bytte side. Når linjen er skjult, virker bevegelsen langs hele øvre kant av skjermen.</string>
 
     <string name="widgets_background_preference">Velg bakgrunn for widgeter</string>
     <string name="widgets_background_dialog_title">Velg bakgrunn for widgeter:</string>

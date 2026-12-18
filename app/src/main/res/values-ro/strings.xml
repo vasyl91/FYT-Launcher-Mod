@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Negru</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Detectarea glisării pentru bara de stare</string>
-    <string name="swipe_detector_summary">Partea de jos din centru a barei de stare va detecta glisările și va permite derularea între pagini. Poate fi util când vizualizarea PiP ocupă cea mai mare parte a ecranului vizibil.</string>
+    <string name="swipe_detector_summary">Glisați lateral în centrul părții de jos a barei de stare pentru a schimba pagina. Când bara este ascunsă, gestul funcționează pe toată marginea de sus a ecranului.</string>
 
     <string name="widgets_background_preference">Alegeți fundalul pentru widgeturi</string>
     <string name="widgets_background_dialog_title">Selectați fundalul pentru widgeturi:</string>

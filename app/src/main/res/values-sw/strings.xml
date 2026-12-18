@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Nyeusi</string>
     <string name="cover_splash_transparent">Inayoonekana ndani</string>
     <string name="swipe_detector">Utambuzi wa kutelezesha kwa upau wa hali</string>
-    <string name="swipe_detector_summary">Sehemu ya katikati ya chini ya upau wa hali itatambua kutelezesha na kuruhusu kusogeza kati ya kurasa. Hii inaweza kuwa na manufaa wakati mwonekano wa PiP unachukua sehemu kubwa ya skrini inayoonekana.</string>
+    <string name="swipe_detector_summary">Telezesha kidole kando katikati ya sehemu ya chini ya upau wa hali ili kubadilisha ukurasa. Upau unapofichwa, tumia sehemu yoyote ya ukingo wa juu wa skrini.</string>
 
     <string name="widgets_background_preference">Chagua mandharinyuma ya wijeti</string>
     <string name="widgets_background_dialog_title">Chagua mandharinyuma ya wijeti:</string>

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Črna</string>
     <string name="cover_splash_transparent">Prosojno</string>
     <string name="swipe_detector">Zaznavanje potegov za vrstico stanja</string>
-    <string name="swipe_detector_summary">Spodnji srednji del vrstice stanja bo zaznaval poteze in omogočal pomikanje med stranmi. To je lahko uporabno, ko pogled PiP zaseda večino vidnega zaslona.</string>
+    <string name="swipe_detector_summary">Za menjavo strani podrsajte vstran po sredini spodnjega dela vrstice stanja. Ko je vrstica skrita, poteza deluje vzdolž celotnega zgornjega roba zaslona.</string>
 
     <string name="widgets_background_preference">Izberi ozadje za gradnike</string>
     <string name="widgets_background_dialog_title">Izberite ozadje za gradnike:</string>

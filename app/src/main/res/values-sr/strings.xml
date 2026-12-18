@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Црна</string>
     <string name="cover_splash_transparent">Провидно</string>
     <string name="swipe_detector">Препознавање превлачења за статусну траку</string>
-    <string name="swipe_detector_summary">Доњи средишњи део статусне траке препознаваће превлачења и омогућити листање између страница. То може бити корисно када PiP приказ заузима већи део видљивог екрана.</string>
+    <string name="swipe_detector_summary">Превуците прстом у страну по средини доњег дела статусне траке да бисте променили страницу. Када је трака скривена, покрет ради дуж целе горње ивице екрана.</string>
 
     <string name="widgets_background_preference">Изабери позадину за виџете</string>
     <string name="widgets_background_dialog_title">Изаберите позадину за виџете:</string>

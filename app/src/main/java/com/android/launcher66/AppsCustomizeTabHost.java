@@ -374,7 +374,7 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         this.mInTransition = true;
         this.mTransitioningToWorkspace = toWorkspace;
         if (toWorkspace) {
-            if (!l.drawerSliding()) revealWorkspace();
+            if (l == null || !l.drawerSliding()) revealWorkspace();
         } else {
             this.mContent.setVisibility(View.VISIBLE);
             // The pages only when the pager shows them: under a list they stay empty frames (syncPageItems), and
@@ -415,10 +415,10 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     public void onLauncherTransitionEnd(Launcher l, boolean animated, boolean toWorkspace) {
         this.mAppsCustomizePane.onLauncherTransitionEnd(l, animated, toWorkspace);
         this.mInTransition = false;
-        mInSlide = false;
-        if (animated) {
+        if (animated && !mInSlide) {
             setLayerType(View.LAYER_TYPE_NONE, null);
         }
+        mInSlide = false;
         if (!toWorkspace) {
             if (this.mAppsCustomizePane.pagerShown()) {
                 this.mAppsCustomizePane.loadAssociatedPages(this.mAppsCustomizePane.getCurrentPage());

@@ -356,7 +356,7 @@
     <string name="cover_splash_black">ጥቁር</string>
     <string name="cover_splash_transparent">ግልጽ</string>
     <string name="swipe_detector">ለሁኔታ አሞሌ የማንሸራተት ማወቂያ</string>
-    <string name="swipe_detector_summary">የሁኔታ አሞሌው የታችኛው መካከለኛ ክፍል ማንሸራተቻዎችን ይለያል እና በገጾች መካከል ማሸብለልን ይፈቅዳል። የPiP እይታ አብዛኛውን የሚታየውን ማያ ገጽ ሲይዝ ይህ ጠቃሚ ሊሆን ይችላል።</string>
+    <string name="swipe_detector_summary">ገጽ ለመቀየር በሁኔታ አሞሌው የታችኛው ክፍል መሃል ላይ ወደ ጎን ያንሸራትቱ። አሞሌው ሲደበቅ በማያ ገጹ የላይኛው ጠርዝ ላይ በማንኛውም ቦታ ያንሸራትቱ።</string>
 
     <string name="widgets_background_preference">ለምግቦች ዳራ ምረጥ</string>
     <string name="widgets_background_dialog_title">ለምግቦች ዳራ ይምረጡ፦</string>

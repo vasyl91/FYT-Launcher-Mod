@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Musta</string>
     <string name="cover_splash_transparent">Läpinäkyvä</string>
     <string name="swipe_detector">Pyyhkäisyntunnistus tilapalkille</string>
-    <string name="swipe_detector_summary">Tilapalkin alakeskiosa tunnistaa pyyhkäisyt ja mahdollistaa sivujen välillä vierittämisen. Tämä voi olla hyödyllistä, kun PiP-näkymä täyttää suurimman osan näkyvästä näytöstä.</string>
+    <string name="swipe_detector_summary">Vaihda sivua pyyhkäisemällä sivusuunnassa tilapalkin alareunan keskeltä. Kun palkki on piilotettu, ele toimii koko näytön yläreunassa.</string>
 
     <string name="widgets_background_preference">Valitse widgetien tausta</string>
     <string name="widgets_background_dialog_title">Valitse widgetien tausta:</string>

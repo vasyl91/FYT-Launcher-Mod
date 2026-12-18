@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Hitam</string>
     <string name="cover_splash_transparent">Lutsinar</string>
     <string name="swipe_detector">Pengesanan leret untuk bar status</string>
-    <string name="swipe_detector_summary">Bahagian tengah bawah bar status akan mengesan leretan dan membenarkan tatal antara halaman. Ini mungkin berguna apabila paparan PiP menduduki sebahagian besar skrin yang kelihatan.</string>
+    <string name="swipe_detector_summary">Leret ke sisi di tengah bahagian bawah bar status untuk menukar halaman. Apabila bar disembunyikan, leret di mana-mana sepanjang tepi atas skrin.</string>
 
     <string name="widgets_background_preference">Pilih latar belakang untuk widget</string>
     <string name="widgets_background_dialog_title">Pilih latar belakang untuk widget:</string>

@@ -42,6 +42,19 @@ final class TouchHandOn {
         }
     }
 
+    static Target hit(View root, int x, int y) {
+        if (root == null || !root.isAttachedToWindow() || !root.isShown() || root.getAlpha() <= 0f) return null;
+        if (root.getLayoutParams() instanceof android.view.WindowManager.LayoutParams) {
+            android.view.WindowManager.LayoutParams params = (android.view.WindowManager.LayoutParams) root.getLayoutParams();
+            if ((params.flags & android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0
+                    || params.alpha <= 0f) return null;
+        }
+        int[] at = new int[2];
+        root.getLocationOnScreen(at);
+        return x >= at[0] && y >= at[1] && x < at[0] + root.getWidth() && y < at[1] + root.getHeight()
+                ? new Target(root, "bar") : null;
+    }
+
     /** Finds what lies under a point (screen coordinates) among the launcher's own windows. */
     interface Finder {
         Target find(int rawX, int rawY);

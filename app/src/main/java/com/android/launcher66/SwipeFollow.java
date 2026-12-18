@@ -11,14 +11,8 @@ package com.android.launcher66;
  *   <li>Its position is a share of the way, 0 in one state and 1 in the other ({@link #position}). The finger's travel
  *       since the start, over the way's length in px, moves it one to one, both ways, within 0..1: a finger that goes
  *       back brings it back in the same gesture.</li>
- *   <li>When the finger is lifted it settles ({@link #settlesAtOne}): in the direction the finger moved at the end, when
- *       it moved faster than {@link #DIRECTION_DP_PER_S}; else in the state nearer to it, from the half way. The owner
- *       swiped the bar up on the A55 (2026-12-15) and let it go at 56 % of the way, at about 420 dp a second: with the
- *       fling speed of 500 dp a second that was no fling, the half way decided, and the bar stayed. A finger still on
- *       its way says where the user wants it to go. A gesture with a rule
- *       of its own for "far enough" (the app drawer's swipes) goes the same way by the finger's direction, and by that
- *       rule when the finger stopped ({@link #completes}): a fast swipe up the rule judged "not far enough" sent the
- *       drawer back down (the owner's A55 log of 2026-12-15, 5318 px a second up).</li>
+ *   <li>The status bar uses {@link #settlesAtOne} with its own speed threshold. The drawer uses
+ *       {@link #completes} with a strict halfway rule and a 1000 dp/s fling in either direction.</li>
  *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
  * </ul>
  * Pure Java, so that it has a test.
@@ -27,10 +21,7 @@ final class SwipeFollow {
 
     /** How long the whole way takes when it settles, ms: about a standard insets animation. */
     static final long FULL_SETTLE_MS = 250L;
-    /**
-     * The finger's speed at the end above which its direction decides where the status bar or the drawer settles, dp a
-     * second: a finger still on its way, not one that stopped (about 0) or drifted at the lift.
-     */
+    /** Status bar direction threshold in dp/s. The drawer uses HomeGesture.MIN_SPEED_DP_PER_S. */
     static final float DIRECTION_DP_PER_S = 150f;
     /** How far back the finger's speed at the end is measured, ms. */
     static final long VELOCITY_WINDOW_MS = 100L;
@@ -98,7 +89,7 @@ final class SwipeFollow {
      * rule says; a finger that stopped leaves it to the rule.
      *
      * @param speedTowardAim  the finger's speed at the end toward where the gesture aimed, px a second
-     * @param directionPxPerS the speed from which the direction decides ({@link #DIRECTION_DP_PER_S} at the density)
+     * @param directionPxPerS the gesture-specific fling threshold in px/s
      */
     static boolean completes(boolean farEnough, float speedTowardAim, float directionPxPerS) {
         if (speedTowardAim >= directionPxPerS) {

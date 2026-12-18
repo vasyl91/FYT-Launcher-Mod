@@ -13,11 +13,9 @@ package com.android.launcher66;
  * are above everything of the launcher, wherever they are.</b> Until round 33 the two were panels: the revealed bar lay
  * under the vertical bar's window, and the handle under the PiP panes, which took its touches. Now they are in the top
  * layer, and inside it the handle is added again after the bars on every page are added ({@link #handleRaisedAfter}),
- * while the auto-hide bar is added at each reveal, so it is always the highest. The surface under a shown status bar
- * lies over the PiP panes in the same way (the owner on the A55, 2026-12-15: a swipe over a pane did nothing, the
- * surface lay under it), added at each showing of the bar (StatusBarSurfaceWindows). So does the app drawer while it
- * slides in or out after a swipe or under the finger (the owner, 2026-12-15, D-146: "the only acceptable way"): its
- * picture moves in an overlay of the top layer, added at the start of the move, which takes no touch (DrawerOverlay).
+ * while the auto-hide bar is added at each reveal, so it is always the highest. The status bar uses the same layer for the
+ * hidden edge or the strips over panes below a temporarily shown bar (StatusBarSurfaceWindows).
+ * The drawer mirror uses a separate, non-touchable window here during a slide (DrawerOverlay).
  * Nothing of the launcher can lie over FYT's own pinned PiP of the 7862, a task of its own above the launcher. Pure
  * Java, so that it has a test.
  */

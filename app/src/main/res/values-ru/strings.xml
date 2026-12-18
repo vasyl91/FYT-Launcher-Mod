@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Чёрный</string>
     <string name="cover_splash_transparent">Прозрачный</string>
     <string name="swipe_detector">Определение свайпов для строки состояния</string>
-    <string name="swipe_detector_summary">Нижняя центральная часть строки состояния будет распознавать свайпы и позволит переключаться между страницами. Это может быть полезно, когда PiP занимает большую часть видимого экрана.</string>
+    <string name="swipe_detector_summary">Для смены страницы проведите пальцем вбок по центру нижней части строки состояния. Если строка скрыта, жест работает по всей ширине верхнего края экрана.</string>
 
     <string name="widgets_background_preference">Выбрать фон для виджетов</string>
     <string name="widgets_background_dialog_title">Выберите фон для виджетов:</string>

@@ -77,7 +77,10 @@ public final class StatusBarPeek {
         /** Lays the windows over what lies in the surface down to {@code surfaceBottom} px; none for 0. */
         void cover(int surfaceBottom, String why);
 
-        /** Whether some lie there now. */
+        void hiddenEdge(int height, String why);
+        void release();
+
+        /** Whether the hidden edge has an owner, so other windows can skip their fallback. */
         boolean covering();
     }
 
@@ -353,6 +356,12 @@ public final class StatusBarPeek {
                 shownTop = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top;
             }
         }
+        if (mView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowInsets insets = mView.getRootWindowInsets();
+            if (insets != null && insets.getDisplayCutout() != null) {
+                shownTop = Math.max(shownTop, insets.getDisplayCutout().getSafeInsetTop());
+            }
+        }
         return TopEdgeSwipe.barHeight(dimensionHeight(), shownTop);
     }
 
@@ -484,6 +493,10 @@ public final class StatusBarPeek {
         if (verdict == TopEdgeSwipe.Verdict.CANCEL) {
             boolean follows = false;
             if (fired == TopEdgeSwipe.Action.NONE && mHidden && !peeking()) {
+                if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT) && mSurfaceWindows != null) {
+                    peek("swipe down over the hidden bar");
+                    return;
+                }
                 follows = beginDrag(false, rawY, time, "swipe down from the top edge");
             } else if (fired == TopEdgeSwipe.Action.HIDE_BAR && peeking()) {
                 follows = beginDrag(true, rawY, time, "swipe up under the bar");
@@ -948,10 +961,16 @@ public final class StatusBarPeek {
         }
     }
 
-    /** Lays the windows of the surface over the panes while the bar is shown and no monitor watches the surface. */
+    /** Give the top edge to a single owner and retire it when the launcher goes off screen. */
     private void updateSurfaceWindows(String why) {
         if (mSurfaceWindows != null) {
-            mSurfaceWindows.cover(SystemBarRules.surfaceWindowsBottom(peeking(), mMonitor != null, surfaceBottom()), why);
+            if (!mOnScreen) {
+                mSurfaceWindows.release();
+            } else if (mView != null && mHidden && !peeking()) {
+                mSurfaceWindows.hiddenEdge(barHeight(), why);
+            } else {
+                mSurfaceWindows.cover(SystemBarRules.surfaceWindowsBottom(peeking(), mMonitor != null, surfaceBottom()), why);
+            }
         }
     }
 
@@ -960,7 +979,7 @@ public final class StatusBarPeek {
      * one may run (SystemBarRules.monitorWatches).
      */
     private void updateMonitor() {
-        boolean wanted = SystemBarRules.monitorWatches(peeking(), mHasFocus, mOnScreen,
+        boolean wanted = (mSurfaceWindows == null || mOnScreen) && SystemBarRules.monitorWatches(peeking(), mHasFocus, mOnScreen,
                 EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges()),
                 mMonitorUnavailable);
         if (wanted && mMonitor == null) {

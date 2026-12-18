@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Черно</string>
     <string name="cover_splash_transparent">Прозрачно</string>
     <string name="swipe_detector">Разпознаване на плъзгане за лентата на състоянието</string>
-    <string name="swipe_detector_summary">Долната средна част на лентата на състоянието ще разпознава плъзгане и ще позволява превъртане между страниците. Това може да е полезно, когато изгледът PiP заема по-голямата част от видимия екран.</string>
+    <string name="swipe_detector_summary">За да смените страницата, плъзнете настрани в средата на долната част на лентата на състоянието. Когато е скрита, жестът работи по целия горен край на екрана.</string>
 
     <string name="widgets_background_preference">Избор на фон за приспособленията</string>
     <string name="widgets_background_dialog_title">Изберете фон за приспособленията:</string>

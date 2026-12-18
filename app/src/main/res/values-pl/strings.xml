@@ -357,7 +357,7 @@
     <string name="cover_splash_black">Czarny</string>
     <string name="cover_splash_transparent">Przezroczysty</string>
     <string name="swipe_detector">Wykrywanie przesunięcia dla paska stanu</string>
-    <string name="swipe_detector_summary">Środkowo-dolna część paska stanu będzie wykrywać przesunięcia palcem i tym samym pozwoli na przechodzenie pomiędzy ekranami. Funkcja może być przydatna w momencie gdy widok PiP zakrywa większość widocznego ekranu.</string>
+    <string name="swipe_detector_summary">Przesuń palcem w bok na środku dolnej części paska stanu, aby zmienić stronę. Gdy pasek jest ukryty, gest działa na całej szerokości górnej krawędzi ekranu.</string>
 
     <string name="widgets_background_preference">Wybierz tło dla widgetów</string>
     <string name="widgets_background_dialog_title">Wybierz tło dla widgetów:</string>

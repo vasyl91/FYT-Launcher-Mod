@@ -356,7 +356,7 @@
     <string name="cover_splash_black">黑色</string>
     <string name="cover_splash_transparent">透明</string>
     <string name="swipe_detector">狀態列滑動偵測</string>
-    <string name="swipe_detector_summary">狀態列底部中央區域將偵測滑動並允許在頁面之間捲動。當子母畫面檢視佔據大部分可見螢幕時此功能可能很有用。</string>
+    <string name="swipe_detector_summary">在狀態列底部中央左右滑動即可切換頁面。狀態列隱藏時，可在螢幕頂端邊緣的任意位置滑動。</string>
 
     <string name="widgets_background_preference">選擇小工具背景</string>
     <string name="widgets_background_dialog_title">為小工具選擇背景：</string>

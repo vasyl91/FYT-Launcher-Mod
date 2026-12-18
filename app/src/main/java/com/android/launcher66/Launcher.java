@@ -2166,14 +2166,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private SystemBars systemBars() {
         if (mSystemBars == null) {
             mSystemBars = new SystemBars(getWindow());
-            // The surface under the shown status bar over the PiP panes, windows above this one (D-144)
+            // The hidden edge and the surface below a temporarily shown bar share a gesture owner.
             mSurfaceWindows = new StatusBarSurfaceWindows(this,
-                    (x, y) -> mWorkspace != null ? mWorkspace.findHandOnTarget(x, y) : null,
+                    (x, y) -> mWorkspace != null ? mWorkspace.statusTarget(x, y)
+                            : new TouchHandOn.Target(getWindow().getDecorView(), "launcher"),
                     () -> {
                         WindowHost host = getWindowHost();
                         return host != null ? host.paneRects() : java.util.Collections.emptyList();
                     },
-                    this::onTopGesture);
+                    this::onTopGesture,
+                    () -> LauncherApplication.hasSystemPrivileges() && mPrefs != null
+                            && mPrefs.getBoolean(Keys.SWIPE_DETECTOR, false) && mWorkspace != null
+                            && mWorkspace.canPageFromExternalSwipe() ? mWorkspace : null);
             mSystemBars.peek().setSurfaceWindows(mSurfaceWindows);
         }
         return mSystemBars;
@@ -3785,15 +3789,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // lock: on a pause while the panes were being started it held the main thread for 2 s
         // (capture 06-10 17:07), and the sound channel restore queued behind it came 2.9 s late.
         // One serial thread keeps the starts and stops in the order they were decided.
-        // Not while the user hides the status bar: there is no bar to swipe over then, and the strip lay over the top
-        // of the page, which takes the whole height, and took the taps meant for what is there (the owner,
-        // 2026-12-15: "the area of the hidden status bar blocks the touch"). The page pages by itself there.
+        // Auto-hide has its own full-width input strip, including horizontal paging.
         boolean overHiddenBar = statusBarHiddenBySetting();
-        if (statusBarSwipeDetection && overHiddenBar && !mSwipeStripSkipLogged) {
-            mSwipeStripSkipLogged = true;
-            Log.i(TAG, "The status bar swipe strip does not run while the status bar is hidden: it would lie over the"
-                    + " top of the page");
-        }
+        refreshStatusBarSurface("detector settings");
         if (!mPaused && statusBarSwipeDetection && !overHiddenBar && LauncherApplication.hasSystemPrivileges()) {
             setServiceRunningCache(StatusBarSwipeDetector.class, true);
             SWIPE_DETECTOR_EXEC.execute(() -> {
@@ -3812,9 +3810,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             });
         }
     }
-
-    /** The log said once that the strip waits for the status bar to be shown. */
-    private boolean mSwipeStripSkipLogged;
 
     /** Starts and stops StatusBarSwipeDetector off the main thread, in order; see above. */
     private static final Executor SWIPE_DETECTOR_EXEC = Executors.newSingleThreadExecutor(r -> {
@@ -4555,6 +4550,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * (TopEdgeSwipe). For the launcher's window and the bars' windows, at the down of a touch.
      */
     int topEdgeSwipeZone() {
+        if (mSurfaceWindows != null && mSurfaceWindows.covering()) return 0;
         // While the bar is shown for a while the top edge is the bar's, and under it lies its surface
         if (mSystemBars == null || !mSystemBars.statusBarHidden() || mSystemBars.peek().peeking()) {
             return 0;
@@ -8024,7 +8020,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels, changed);
     }
 
-    private boolean mPanesLeftForDrawer;
+    private final DrawerPanes mDrawerPanes = new DrawerPanes();
 
     private DrawerDrag drawerDrag() {
         if (mDrawerDrag == null) {
@@ -8104,8 +8100,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     private void removePanesForDrawer() {
-        WindowUtil.removePipForDrawer();
-        mPanesLeftForDrawer = true;
+        mDrawerPanes.remove(WindowUtil::removePipForDrawer);
     }
 
     private void cancelStateAnimation() {
@@ -8135,7 +8130,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         boolean panesBack;
         boolean preparing;
         boolean carried;
-        boolean pendingOpen;
+        Boolean pendingTarget;
         float position;
 
         DrawerSlide(boolean fromOpen) {
@@ -8149,7 +8144,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 closeItemMenu();
                 mHomeRecovery.stop("drawer swipe");
                 blockStarts();
-                if (pinned) removePanesForDrawer();
+                if (!DrawerOverlayRule.panesUnderOverlay(pinned)) removePanesForDrawer();
                 helpers.setForegroundAppOpened(false);
                 helpers.setInAllApps(true);
                 helpers.setInWidgets(false);
@@ -8190,7 +8185,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         void move(float open) {
             position = open;
             if (preparing || carried) {
-                mDrawerOverlay.follow((1f - open) * travel, 1f, DrawerOverlayRule.shade(open, true));
+                // A close must cover the old, stationary icons before revealing the workspace.
+                // Keep tracking the finger so the first frame after the handoff catches up.
+                float displayed = fromOpen && preparing ? 1f : open;
+                mDrawerOverlay.follow((1f - displayed) * travel, 1f, DrawerOverlayRule.shade(displayed, true));
             } else {
                 DrawerPosition.apply(drawer, open, travel);
             }
@@ -8201,9 +8199,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             preparing = false;
             carried = true;
             drawer.setDrawnElsewhere(true);
-            if (fromOpen) bringHome(true);
+            if (fromOpen) {
+                bringHome(true);
+                Log.d(TAG, "Workspace behind drawer, pinned=" + pinned + ", panels requested=" + panesBack);
+            }
             move(position);
-            if (pendingOpen) finish(true);
+            if (pendingTarget != null) finish(pendingTarget);
         }
 
         void failed() {
@@ -8214,7 +8215,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             if (fromOpen) bringHome(false);
             else hideHome();
             move(position);
-            if (pendingOpen) finish(true);
+            if (pendingTarget != null) finish(pendingTarget);
         }
 
         void bringHome(boolean underOverlay) {
@@ -8230,7 +8231,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 showHotseat(false, true);
                 mWorkspace.updateEdgeHandle("drawer leaving", 0L);
             }
-            if (underOverlay && !pinned && !panesBack) {
+            if (underOverlay && DrawerOverlayRule.panesUnderOverlay(pinned) && !panesBack) {
                 panesBack = true;
                 onDrawerGone(Workspace.State.NORMAL, generation, true);
             }
@@ -8244,18 +8245,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             dispatchOnLauncherTransitionPrepare(mWorkspace, false, false);
             dispatchOnLauncherTransitionStart(mWorkspace, false, false);
             dispatchOnLauncherTransitionEnd(mWorkspace, false, false);
-            if (!mPanesLeftForDrawer) removePanesForDrawer();
+            removePanesForDrawer();
             SysCalls.sendBroadcast(Launcher.this, new Intent(Keys.ALL_APPS));
             mWorkspace.updateEdgeHandle("drawer in", 0L);
         }
 
         void finish(boolean open) {
-            if (open && preparing) {
-                pendingOpen = true;
-                return;
-            }
+            pendingTarget = open;
+            if (preparing && (fromOpen || open)) return;
             if (open && carried) {
-                pendingOpen = true;
                 mDrawerOverlay.whenCovered(() -> complete(true));
             } else {
                 complete(open);
@@ -8278,6 +8276,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             DrawerPosition.finish(drawer, open);
             drawer.setDrawnElsewhere(false);
             if (open) {
+                // Invalidate queued starts before any panel can rise above the final drawer.
                 if (panesBack) blockStarts();
                 helpers.setInAllApps(true);
                 hideHome();
@@ -8286,7 +8285,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 helpers.setInAllApps(false);
                 mState = State.WORKSPACE;
                 bringHome(false);
-                if (!panesBack) onDrawerGone(Workspace.State.NORMAL, generation);
+                if (!panesBack) {
+                    onDrawerGone(Workspace.State.NORMAL, generation);
+                } else if (!mPaused) {
+                    // A long hold can outlast the first watchdog while the drawer still owns focus.
+                    mPipStarter.schedulePipWatchdog(PipStartRule.START_AFTER_DRAWER);
+                }
                 if (mSearchDropTargetBar != null) mSearchDropTargetBar.showSearchBar(false);
                 if (mAllAppsButton != null) mAllAppsButton.requestFocus();
                 mUserPresent = true;
@@ -8442,6 +8446,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** The launcher's window has a new size: the menu goes, the dialog is placed again. */
     void onHomeSizeChanged() {
+        refreshStatusBarSurface("home size");
         interruptDrawer(true);
         prepareDrawerWallpaper(false);
         closeItemMenu();
@@ -8736,8 +8741,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         boolean toHome = toState == Workspace.State.NORMAL;
-        boolean panesWent = mPanesLeftForDrawer;
-        mPanesLeftForDrawer = false;
+        boolean panesWent = mDrawerPanes.takeRestart();
+        if (mPaused) return; // resume owns the next start
+
         if (!DrawerOverlayRule.panesStartWhenDrawerGoes(panesWent, toHome, mHomeFromAllAppsPending)) {
             if (toHome && !panesWent && !mHomeFromAllAppsPending) {
                 Log.d(TAG, "Drawer: the panes never went for it, they keep running");

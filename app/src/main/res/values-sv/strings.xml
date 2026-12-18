@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Svart</string>
     <string name="cover_splash_transparent">Genomskinlig</string>
     <string name="swipe_detector">Svepavkänning för statusfältet</string>
-    <string name="swipe_detector_summary">Den nedre mittdelen av statusfältet känner av svep och gör det möjligt att bläddra mellan sidor. Det kan vara användbart när PiP-vyn tar upp större delen av den synliga skärmen.</string>
+    <string name="swipe_detector_summary">Svep i sidled i mitten av statusfältets nedre del för att byta sida. När fältet är dolt fungerar gesten längs hela skärmens överkant.</string>
 
     <string name="widgets_background_preference">Välj bakgrund för widgets</string>
     <string name="widgets_background_dialog_title">Välj bakgrund för widgets:</string>

@@ -124,7 +124,7 @@
     <string name="fab_overlay_button_left">Mostrar o botão flutuante que alterna apps entre os PiPs: <b>esquerdo duplo/primeiro ↔ terceiro</b></string>
     <string name="fab_overlay_button_right">Mostrar o botão flutuante que alterna apps entre os PiPs: <b>direito duplo/segundo ↔ quarto</b></string>
     <string name="swipe_detector">Detecção de deslize para a barra de estado</string>
-    <string name="swipe_detector_summary">A parte central inferior da barra de estado detectará deslizes e permitirá rolar entre as páginas. Isso pode ser útil quando a visualização PiP ocupa a maior parte do ecrã visível.</string>
+    <string name="swipe_detector_summary">Deslize para os lados no centro da parte inferior da barra de estado para mudar de página. Se a barra estiver oculta, use qualquer ponto do limite superior do ecrã.</string>
 
     <string name="widgets_background_preference">Escolher a imagem de fundo dos widgets</string>
     <string name="widgets_background_dialog_title">Selecione a imagem de fundo dos widgets:</string>

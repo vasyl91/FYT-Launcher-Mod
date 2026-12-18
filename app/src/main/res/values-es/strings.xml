@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Negro</string>
     <string name="cover_splash_transparent">Transparente</string>
     <string name="swipe_detector">Detección de deslizamiento en la barra de estado</string>
-    <string name="swipe_detector_summary">La parte central inferior de la barra de estado detectará deslizamientos y permitirá desplazarse entre páginas. Puede ser útil cuando la vista PiP ocupa la mayor parte de la pantalla visible.</string>
+    <string name="swipe_detector_summary">Desliza el dedo hacia los lados en la parte inferior central de la barra de estado para cambiar de página. Si está oculta, usa cualquier punto del borde superior.</string>
 
     <string name="widgets_background_preference">Elegir el fondo de los widgets</string>
     <string name="widgets_background_dialog_title">Selecciona el fondo de los widgets:</string>

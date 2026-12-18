@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Čierna</string>
     <string name="cover_splash_transparent">Priehľadná</string>
     <string name="swipe_detector">Detekcia potiahnutia pre stavový riadok</string>
-    <string name="swipe_detector_summary">Spodná stredná časť stavového riadka bude detegovať potiahnutia a umožní prepínať medzi stránkami. To môže byť užitočné, keď pohľad PiP zaberá väčšinu viditeľnej obrazovky.</string>
+    <string name="swipe_detector_summary">Ak chcete zmeniť stránku, potiahnite prstom do strany v strede dolnej časti stavového riadka. Keď je skrytý, gesto funguje pozdĺž celého horného okraja obrazovky.</string>
 
     <string name="widgets_background_preference">Vybrať pozadie pre widgety</string>
     <string name="widgets_background_dialog_title">Vyberte pozadie pre widgety:</string>

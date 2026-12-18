@@ -356,7 +356,7 @@
     <string name="cover_splash_black">Itim</string>
     <string name="cover_splash_transparent">Transparent</string>
     <string name="swipe_detector">Pag-detect ng swipe para sa status bar</string>
-    <string name="swipe_detector_summary">Made-detect ng ibabang gitnang bahagi ng status bar ang mga swipe at papayagan ang pag-scroll sa pagitan ng mga pahina. Maaaring maging kapaki-pakinabang ito kapag sinasakop ng PiP view ang karamihan ng nakikitang screen.</string>
+    <string name="swipe_detector_summary">Mag-swipe pakaliwa o pakanan sa gitna ng ibabang bahagi ng status bar para lumipat ng pahina. Kapag nakatago ang bar, puwede kang mag-swipe saanman sa itaas na gilid ng screen.</string>
 
     <string name="widgets_background_preference">Pumili ng background para sa mga widget</string>
     <string name="widgets_background_dialog_title">Piliin ang background para sa mga widget:</string>
