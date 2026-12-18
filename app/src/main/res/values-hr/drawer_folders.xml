@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mape</string>
+    <string name="drawer_folder">Mapa</string>
+    <string name="drawer_folder_unnamed">&lt;bez naziva&gt;</string>
+    <string name="add_drawer_folder">Dodaj mapu u ladicu aplikacija</string>
+    <string name="drawer_folder_edit_action">Uredi</string>
+    <string name="edit_drawer_folder">Uredi mapu u ladici aplikacija</string>
+    <string name="delete_drawer_folder">Izbrisati mapu „%1$s”?</string>
+    <string name="select_tab">Odaberi karticu</string>
+    <string name="drawer_folder_grid">Unutar mapa upotrijebi mrežu ladice aplikacija</string>
+    <string name="drawer_folder_grid_on">Mape koriste isti broj redaka i stupaca kao ladica aplikacija</string>
+    <string name="drawer_folder_order">Redoslijed mapa</string>
+    <string-array name="drawer_folder_positions">
+        <item>Abecedno zajedno s aplikacijama</item>
+        <item>Početak liste</item>
+        <item>Kraj popisa</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Prikaži aplikacije na ovoj kartici i izvan mape</string>
+    <string name="popup_text_icons_color">Boja teksta i ikona</string>
+</resources>

@@ -128,6 +128,7 @@
     <string name="status_bar_background">Status bar background</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">System default</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Match theme</string>
     <string name="status_bar_icons">Icon and text color</string>
     <string name="status_bar_light">Light</string>
@@ -162,7 +163,7 @@
     <string name="wake_autostart_apps">Start on wake</string>
     <string name="wake_autostart_apps_summary">Opened one by one a few seconds after every wake from sleep; then the launcher, or the app from before the sleep, comes back to the front. \"Start on boot\" starts its apps only after a restart of the device.</string>
 
-    <string name="music_widget_category">Music Widget</string>
+    <string name="music_widget_summary">Layout, gestures, text fitting, YouTube, Spotify and other players</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Other</string>
@@ -522,8 +523,10 @@
     <string name="tornado">Tornado</string>
     <string name="horizontal_bar_turned_off">Nothing is left on the horizontal bar: it is turned off</string>
     <string name="widget_bar_fit_apps">Fit the apps to their icons</string>
-    <string name="widget_bar_fit_apps_on">The apps take only the room of their icons; the rest goes to the widgets</string>
-    <string name="widget_bar_fit_apps_off">The apps keep their usual width</string>
+    <string name="widget_bar_fit_apps_summary">If app icons are far apart, moves them closer and shares the freed space among all other visible bar items in proportion to their widths.</string>
+    <string name="tabs_creator">Tabs creator</string>
+    <string name="folders_creator">Folders creator</string>
+    <string name="lock_wake_category">Lock / Wake</string>
     <string name="widget_bar_large_text">Large text</string>
     <string name="widget_bar_large_text_on">As large as the bar has room for</string>
     <string name="widget_bar_large_text_off">Usual text size</string>
@@ -650,6 +653,7 @@
     <string name="widget_list_shortcut">Shortcut</string>
     <string name="hide_apps">Hide apps</string>
     <string name="show_hidden_apps">Show hidden apps</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Apps</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Select apps</string>
@@ -688,6 +692,7 @@
     <string name="widget_overlap_off">Widgets keep to free cells</string>
     <string name="widget_overlap_off_title">Fit widgets to the grid?</string>
     <string name="widget_overlap_off_message">Some widgets may not fit the grid. Widgets that cannot be placed will be removed from the home screen.</string>
+    <string name="bar_restore_default">Restore default</string>
     <string name="bar_order_reset_title">Restore defaults?</string>
     <string name="bar_order_reset_message">The order and widths of the bar\'s elements in this orientation, and the hidden elements, will be set back to the defaults. This cannot be undone.</string>
     <string name="bar_order_reset_confirm">Restore</string>
@@ -731,4 +736,9 @@
     <string name="double_tap_wake_command_copied">Command copied</string>
     <string name="system_bars_status_category">Status bar</string>
     <string name="system_bars_navigation_category">Navigation bar</string>
+    <string name="bar_weekday">Day of the week</string>
+    <string name="bar_time">Time</string>
+    <string name="bar_date_title">%1$s (Bar)</string>
+    <string name="bar_date_formats">Display formats</string>
+    <string name="bar_date_hint">Drag the handles to change the order. Keep at least one item selected.</string>
 </resources>

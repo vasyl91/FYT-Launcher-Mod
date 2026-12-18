@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>neděle</item>
+        <item>pondělí</item>
+        <item>úterý</item>
+        <item>středa</item>
+        <item>čtvrtek</item>
+        <item>pátek</item>
+        <item>sobota</item>
+    </string-array>
+    <string-array name="months">
+        <item>led</item>
+        <item>úno</item>
+        <item>bře</item>
+        <item>dub</item>
+        <item>kvě</item>
+        <item>čvn</item>
+        <item>čvc</item>
+        <item>srp</item>
+        <item>zář</item>
+        <item>říj</item>
+        <item>lis</item>
+        <item>pro</item>
+    </string-array>
+</resources>

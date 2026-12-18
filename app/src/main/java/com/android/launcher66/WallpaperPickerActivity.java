@@ -42,8 +42,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
-import android.view.ViewTreeObserver.OnGlobalLayoutListener;
 import android.view.Window;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
@@ -599,14 +597,9 @@ public class WallpaperPickerActivity extends WallpaperCropActivity {
                 (HorizontalScrollView) findViewById(R.id.wallpaper_scroll_container);
 
         if (scroll.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
-            final ViewTreeObserver observer = scroll.getViewTreeObserver();
-            observer.addOnGlobalLayoutListener(new OnGlobalLayoutListener() {
-                public void onGlobalLayout() {
-                    LinearLayout masterWallpaperList =
-                            (LinearLayout) findViewById(R.id.master_wallpaper_list);
-                    scroll.scrollTo(masterWallpaperList.getWidth(), 0);
-                    scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                }
+            NextViewPass.layout(scroll, () -> {
+                LinearLayout list = findViewById(R.id.master_wallpaper_list);
+                scroll.scrollTo(list.getWidth(), 0);
             });
         }
     }

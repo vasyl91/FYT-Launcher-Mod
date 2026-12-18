@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">پوشه‌ها</string>
+    <string name="drawer_folder">پوشه</string>
+    <string name="drawer_folder_unnamed">&lt;بدون نام&gt;</string>
+    <string name="add_drawer_folder">افزودن پوشه در کشوی برنامه‌ها</string>
+    <string name="drawer_folder_edit_action">ویرایش</string>
+    <string name="edit_drawer_folder">ویرایش پوشه کشوی برنامه‌ها</string>
+    <string name="delete_drawer_folder">آیا پوشه «%1$s» را حذف می‌کنید؟</string>
+    <string name="select_tab">انتخاب برگه</string>
+    <string name="drawer_folder_grid">استفاده از شبکهٔ کشوی برنامه‌ها درون پوشه‌ها</string>
+    <string name="drawer_folder_grid_on">پوشه‌ها از سطور و ستون‌های کشوی برنامه‌ها استفاده می‌کنند</string>
+    <string name="drawer_folder_order">ترتیب پوشه‌ها</string>
+    <string-array name="drawer_folder_positions">
+        <item>به ترتیب الفبا همراه با برنامه‌ها</item>
+        <item>ابتدای لیست</item>
+        <item>پایان لیست</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">برنامه‌های این برگه را در خارج از پوشه نگه دارید.</string>
+    <string name="popup_text_icons_color">رنگ متن و آیکون</string>
+</resources>

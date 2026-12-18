@@ -592,6 +592,22 @@ public class WindowUtil {
         Log.i(TAG, "openPip debounce invalidated");
     }
 
+    /** Main thread. No deferred start or scroll of the previous task owns the new host. */
+    public static void onLauncherReplaced() {
+        DrawerPipGate.launcherChanged();
+        paneOpenWaitingForBoot = false;
+        if (helpers != null && helpers.pipsAdded()) helpers.setPipsAdded(false);
+        synchronized (OPEN_PIP_LOCK) {
+            paneLaunchGeneration++;
+            pendingPaneLaunches = 0;
+            invalidateOpenPipDebounce();
+        }
+        pagesMoving = false;
+        lastScrollOffset = lastRequestedScrollOffset = Integer.MIN_VALUE;
+        lastPipBounds.clear();
+        forcePipBoundsUpdate = true;
+    }
+
     /** Releases the in-flight claim taken by shouldDebounceOpenPip(). */
     private static void clearOpenPipInFlight() {
         synchronized (OPEN_PIP_LOCK) {
@@ -607,7 +623,9 @@ public class WindowUtil {
 
         // openPip() runs on a worker thread and openMultiplePips() follows ~170 ms later on the
         // main thread, so this is the last free moment to resolve icons and launch intents.
+        final int drawerGeneration = DrawerPipGate.generation();
         prewarmConfiguredPipPackages(launcher);
+        if (Launcher.getLauncher() != launcher || drawerGeneration != DrawerPipGate.generation()) return;
 
         if (launcher.allowPip) {
             allowPipRetries = 0;
@@ -618,7 +636,6 @@ public class WindowUtil {
                 return;
             }
             // A drawer opened while this runs: the panes are not marked as up after it (DrawerPipGate.stillWanted)
-            final int drawerGeneration = DrawerPipGate.generation();
             try {
                 if (helpers == null) {
                     helpers = new Helpers();
@@ -672,6 +689,7 @@ public class WindowUtil {
                     // A repeated trigger (onResume / startMapPip / retry) can enter here again
                     // within ~2 s and disrupt the panels that have just been restored. If the configuration
                     // is the same and the panels are still present, there is nothing to rebuild.
+                    if (!DrawerPipGate.stillWanted(drawerGeneration)) return;
                     if (shouldDebounceOpenPip(show)) {
                         Log.i(TAG, "openPip(): debounced - identical layout already on screen");
                         delayMillis = 0;
@@ -696,10 +714,12 @@ public class WindowUtil {
                         // It prevents adding a view twice what results in persistent black rectangle
                         try {
                             // Dismiss windowed activity
-                            final WindowHost host = host();
+                            final WindowHost host = launcher.getWindowHost();
                             if (host != null) {
                                 // Dismiss windowed activity on main thread (existing)
-                                launcher.handler.post(host::dismiss);
+                                launcher.handler.post(() -> {
+                                    if (DrawerPipGate.stillWanted(drawerGeneration)) host.dismiss();
+                                });
                             }
                             // Get and call the setPinnedStackVisible(false) method via reflection to remove pinned PiP.
                             // FYT's framework only; elsewhere there is no pinned PiP to remove.
@@ -722,12 +742,16 @@ public class WindowUtil {
                         if (userMap) {
                             launcher.pipOverview();
                             launcher.handler.postDelayed(() -> {     
-                                if (checkIfPinned()) {
+                                if (DrawerPipGate.stillWanted(drawerGeneration) && checkIfPinned()) {
                                     openPinnedPip();
                                 }
                             }, delayMillis);
-                            launcher.handler.postDelayed(WindowUtil::openMultiplePips, delayMillis + 100);
-                            launcher.handler.postDelayed(launcher::showOverlayFab, delayMillis + 150);
+                            launcher.handler.postDelayed(() -> {
+                                if (DrawerPipGate.stillWanted(drawerGeneration)) openMultiplePips();
+                            }, delayMillis + 100);
+                            launcher.handler.postDelayed(() -> {
+                                if (DrawerPipGate.stillWanted(drawerGeneration)) launcher.showOverlayFab();
+                            }, delayMillis + 150);
                         } else {
                             clearOpenPipInFlight();
                         }
@@ -1535,7 +1559,7 @@ public class WindowUtil {
             openPipInFlight = false;
         }
         // Fresh panes: force the next scroll update through even if the offset has not moved.
-        lastScrollOffset = Integer.MIN_VALUE;
+        lastScrollOffset = lastRequestedScrollOffset = Integer.MIN_VALUE;
         lastSavedBasePos.clear();
 
         final Launcher launcher = Launcher.getLauncher();
@@ -1544,6 +1568,8 @@ public class WindowUtil {
         Workspace workspace = workspace();
         if (workspace == null) return;
 
+        // The previous launcher may have stopped mid-snap without a final traversal.
+        if (!workspace.isPageMoving()) pagesMoving = false;
         suppressMediaSourceSwitch();
         launcher.handler.postDelayed(() -> notifyPanesSettled(PANES_SETTLED_POLLS), 250);
 

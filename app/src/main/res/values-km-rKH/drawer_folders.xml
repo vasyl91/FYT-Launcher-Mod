@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">ថត</string>
+    <string name="drawer_folder">ថត</string>
+    <string name="drawer_folder_unnamed">&lt;គ្មានឈ្មោះ&gt;</string>
+    <string name="add_drawer_folder">បន្ថែមថតក្នុងបន្ទះកម្មវិធី</string>
+    <string name="drawer_folder_edit_action">កែសម្រួល</string>
+    <string name="edit_drawer_folder">កែសម្រួលថតក្នុងបន្ទះកម្មវិធី</string>
+    <string name="delete_drawer_folder">លុបថត «%1$s» ឬ?</string>
+    <string name="select_tab">ជ្រើសផ្ទាំង</string>
+    <string name="drawer_folder_grid">ប្រើក្រឡាចត្រង្គបន្ទះកម្មវិធីក្នុងថត</string>
+    <string name="drawer_folder_grid_on">ថតប្រើចំនួនជួរដេក និងជួរឈរដូចបន្ទះកម្មវិធី</string>
+    <string name="drawer_folder_order">លំដាប់ថត</string>
+    <string-array name="drawer_folder_positions">
+        <item>តាមលំដាប់អក្ខរក្រមជាមួយកម្មវិធី</item>
+        <item>ដើមបញ្ជី</item>
+        <item>ចុងបញ្ជី</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">រក្សាកម្មវិធីក្នុងផ្ទាំងនេះនៅខាងក្រៅថតផងដែរ</string>
+    <string name="popup_text_icons_color">ពណ៌អត្ថបទ និងរូបតំណាង</string>
+</resources>

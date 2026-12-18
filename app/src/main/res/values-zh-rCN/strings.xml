@@ -123,6 +123,7 @@
     <string name="status_bar_background">状态栏背景</string>
     <string name="status_bar_transparent">透明</string>
     <string name="status_bar_system">系统默认</string>
+    <string name="status_bar_standard">标准</string>
     <string name="status_bar_theme">跟随主题</string>
     <string name="status_bar_icons">图标和文字颜色</string>
     <string name="status_bar_light">浅色</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">唤醒时启动</string>
     <string name="wake_autostart_apps_summary">每次从休眠唤醒后几秒逐个打开；随后启动器或休眠前的应用回到前台。“开机自动启动”只在设备重启后启动其应用。</string>
 
-    <string name="music_widget_category">音乐小组件</string>
+    <string name="music_widget_summary">布局、手势、文字大小、YouTube、Spotify 和其他播放器</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">其他</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">请允许安装来自此来源的应用，然后再次点击更新</string>
     <string name="progress_dialog_str">正在下载 %1$s</string>
     <string name="download_in_progress">正在下载...</string>
+    <string name="installing_launcher_update">正在安装启动器更新…</string>
 
     <string name="materialcolorpicker__errHex">十六进制代码格式不正确</string>
     <string name="materialcolorpicker__btnSelectColor">选择</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">天气</string>
     <string name="widget_configuration_unavailable">无法打开该小部件的设置，因此未添加。</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">暂无数据</string>
     <string name="clear_sky">晴</string>
     <string name="few_clouds">少云</string>
     <string name="scattered_clouds">疏云</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">停止 logcat</string>
     <string name="horizontal_bar_turned_off">横栏上已无内容：已关闭</string>
     <string name="widget_bar_fit_apps">让应用适应其图标</string>
-    <string name="widget_bar_fit_apps_on">应用只占用其图标的空间；其余留给小部件</string>
-    <string name="widget_bar_fit_apps_off">应用保持通常的宽度</string>
+    <string name="widget_bar_fit_apps_summary">当应用图标间距较大时，缩小间距，并按宽度比例将腾出的空间分配给栏中所有其他可见项目。</string>
+    <string name="tabs_creator">标签页创建器</string>
+    <string name="folders_creator">文件夹创建器</string>
+    <string name="lock_wake_category">锁定 / 唤醒</string>
     <string name="widget_bar_large_text">大字体</string>
     <string name="widget_bar_large_text_on">尽可能大，以栏内空间为限</string>
     <string name="widget_bar_large_text_off">常规字号</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">快捷方式</string>
     <string name="hide_apps">隐藏应用</string>
     <string name="show_hidden_apps">显示隐藏的应用</string>
+    <string name="drawer_folder_tab">标签页: %1$s</string>
     <string name="drawer_tab_main">应用</string>
     <string name="drawer_tab_default">标签页%1$d</string>
     <string name="select_apps">选择应用</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">小部件保持在空闲网格内</string>
     <string name="widget_overlap_off_title">让小部件适应网格？</string>
     <string name="widget_overlap_off_message">部分小部件可能无法放入网格。无法放置的小部件将从主屏幕中移除。</string>
+    <string name="bar_restore_default">恢复默认设置</string>
     <string name="bar_order_reset_title">恢复默认设置？</string>
     <string name="bar_order_reset_message">此屏幕方向下工具栏元素的顺序和宽度，以及隐藏的元素，都将恢复为默认设置。此操作无法撤销。</string>
     <string name="bar_order_reset_confirm">恢复</string>
     <string name="badges_popup_notifications">弹出菜单中的通知</string>
     <string name="badges_popup_notifications_summary">在长按主屏幕项目时打开的菜单中显示应用的通知</string>
     <string name="item_menu_remove">移除</string>
+    <string name="item_menu_hide">隐藏</string>
     <string name="item_menu_app_info">应用信息</string>
     <string name="item_menu_widgets">小部件</string>
     <string name="item_menu_notifications">通知：%1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">已复制命令</string>
     <string name="system_bars_status_category">状态栏</string>
     <string name="system_bars_navigation_category">导航栏</string>
+    <string name="bar_weekday">星期</string>
+    <string name="bar_time">时间</string>
+    <string name="bar_date_title">%1$s（栏）</string>
+    <string name="bar_date_formats">显示格式</string>
+    <string name="bar_date_hint">拖动手柄可调整顺序。请至少保留一个选中项。</string>
 </resources>

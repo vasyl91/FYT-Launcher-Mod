@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">폴더</string>
+    <string name="drawer_folder">폴더</string>
+    <string name="drawer_folder_unnamed">&lt;이름 없음&gt;</string>
+    <string name="add_drawer_folder">앱 서랍에 폴더 추가</string>
+    <string name="drawer_folder_edit_action">편집</string>
+    <string name="edit_drawer_folder">앱 서랍의 폴더 편집</string>
+    <string name="delete_drawer_folder">‘%1$s’ 폴더를 삭제할까요?</string>
+    <string name="select_tab">탭 선택</string>
+    <string name="drawer_folder_grid">폴더 안에서 앱 서랍 그리드 사용</string>
+    <string name="drawer_folder_grid_on">폴더는 앱 서랍의 행과 열을 사용합니다.</string>
+    <string name="drawer_folder_order">폴더 순서</string>
+    <string-array name="drawer_folder_positions">
+        <item>앱과 함께 알파벳 순서대로</item>
+        <item>목록 시작</item>
+        <item>목록 끝</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">이 탭의 앱을 폴더 밖에도 표시</string>
+    <string name="popup_text_icons_color">텍스트 및 아이콘 색상</string>
+</resources>

@@ -123,6 +123,7 @@
     <string name="status_bar_background">Կարգավիճակի տողի ֆոն</string>
     <string name="status_bar_transparent">Թափանցիկ</string>
     <string name="status_bar_system">Համակարգի լռելյայն</string>
+    <string name="status_bar_standard">Ստանդարտ</string>
     <string name="status_bar_theme">Ըստ թեմայի</string>
     <string name="status_bar_icons">Պատկերակների և տեքստի գույն</string>
     <string name="status_bar_light">Բաց</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Գործարկել արթնանալիս</string>
     <string name="wake_autostart_apps_summary">Բացվում են մեկ առ մեկ՝ քնի ռեժիմից յուրաքանչյուր արթնանալուց մի քանի վայրկյան անց, այնուհետև առաջ է վերադառնում գործարկիչը կամ քնից առաջ բացված հավելվածը։ \"Գործարկել բեռնման ժամանակ\"-ը գործարկում է իր հավելվածները միայն սարքի վերագործարկումից հետո։</string>
 
-    <string name="music_widget_category">Երաժշտության վիջեթ</string>
+    <string name="music_widget_summary">Դասավորություն, ժեստեր, տեքստի չափ, YouTube, Spotify և այլ նվագարկիչներ</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Այլ</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Թույլատրեք հավելվածների տեղադրումն այս աղբյուրից, ապա նորից հպեք ԹԱՐՄԱՑՆԵԼ</string>
     <string name="progress_dialog_str">Ներբեռնվում է %1$s-ը</string>
     <string name="download_in_progress">Ներբեռնումը ընթացքի մեջ է…</string>
+    <string name="installing_launcher_update">Գործարկիչի թարմացումը տեղադրվում է…</string>
 
     <string name="materialcolorpicker__errHex">Hex կոդի ձևաչափը սխալ է</string>
     <string name="materialcolorpicker__btnSelectColor">Ընտրել</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Եղանակ</string>
     <string name="widget_configuration_unavailable">Վիջեթի կարգավորումները չհաջողվեց բացել, ուստի այն չավելացվեց։</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Տվյալ չկա</string>
     <string name="clear_sky">Պարզ երկինք</string>
     <string name="few_clouds">Քիչ ամպեր</string>
     <string name="scattered_clouds">Ցրված ամպեր</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Կանգնեցնել logcat-ը</string>
     <string name="horizontal_bar_turned_off">Հորիզոնական գոտում ոչինչ չմնաց․ այն անջատված է</string>
     <string name="widget_bar_fit_apps">Հարմարեցնել հավելվածները իրենց պատկերակներին</string>
-    <string name="widget_bar_fit_apps_on">Հավելվածները զբաղեցնում են միայն իրենց պատկերակների տեղը, մնացածը տրվում է վիջեթներին</string>
-    <string name="widget_bar_fit_apps_off">Հավելվածները պահպանում են իրենց սովորական լայնությունը</string>
+    <string name="widget_bar_fit_apps_summary">Փոքրացնում է հավելվածների պատկերակների մեծ բացերը և ազատված տեղը բաշխում է գոտու մյուս տեսանելի տարրերի միջև՝ ըստ դրանց լայնության։</string>
+    <string name="tabs_creator">Ներդիրների ստեղծում</string>
+    <string name="folders_creator">Պանակների ստեղծում</string>
+    <string name="lock_wake_category">Կողպում / Արթնացում</string>
     <string name="widget_bar_large_text">Մեծ տեքստ</string>
     <string name="widget_bar_large_text_on">Այնքան մեծ, որքան տեղ կա գոտում</string>
     <string name="widget_bar_large_text_off">Սովորական տեքստի չափ</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Դյուրանցում</string>
     <string name="hide_apps">Թաքցնել հավելվածները</string>
     <string name="show_hidden_apps">Ցուցադրել թաքնված հավելվածները</string>
+    <string name="drawer_folder_tab">Ներդիր: %1$s</string>
     <string name="drawer_tab_main">Հավելվածներ</string>
     <string name="drawer_tab_default">Ներդիր%1$d</string>
     <string name="select_apps">Ընտրել հավելվածներ</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Վիջեթները մնում են ազատ վանդակներում</string>
     <string name="widget_overlap_off_title">Տեղավորե՞լ վիջեթները ցանցում</string>
     <string name="widget_overlap_off_message">ոմանք վիջեթներ կարող է չտեղավորվեն ցանցում։ Վիջեթները, որոնք հնարավոր չէ տեղադրել, կհեռացվեն գլխավոր էկրանից։</string>
+    <string name="bar_restore_default">Վերականգնել լռելյայն կարգավորումները</string>
     <string name="bar_order_reset_title">Վերականգնե՞լ լռելյայն կարգավորումները:</string>
     <string name="bar_order_reset_message">Այս դիրքում վահանակի տարրերի հերթականությունն ու լայնությունները, ինչպես նաև թաքնված տարրերը կվերականգնվեն լռելյայն արժեքներին։ Այս գործողությունը հնարավոր չէ չեղարկել։</string>
     <string name="bar_order_reset_confirm">Վերականգնել</string>
     <string name="badges_popup_notifications">Ծանուցումները ելնող ընտրացանկում</string>
     <string name="badges_popup_notifications_summary">Ցույց է տալիս հավելվածի ծանուցումները ընտրացանկում, որը բացվում է հիմնական էկրանի տարրի վրա երկար սեղմելիս</string>
     <string name="item_menu_remove">Հեռացնել</string>
+    <string name="item_menu_hide">Թաքցնել</string>
     <string name="item_menu_app_info">Հավելվածի մասին</string>
     <string name="item_menu_widgets">Վիջեթներ</string>
     <string name="item_menu_notifications">Ծանուցումներ՝ %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Հրամանը պատճենվեց</string>
     <string name="system_bars_status_category">Կարգավիճակի գոտի</string>
     <string name="system_bars_navigation_category">Նավիգացիայի գոտի</string>
+    <string name="bar_weekday">Շաբաթվա օր</string>
+    <string name="bar_time">Ժամ</string>
+    <string name="bar_date_title">%1$s (Վահանակ)</string>
+    <string name="bar_date_formats">Ցուցադրման ձևաչափեր</string>
+    <string name="bar_date_hint">Քաշեք բռնակները՝ հերթականությունը փոխելու համար։ Առնվազն մեկ տարր պետք է ընտրված մնա։</string>
 </resources>

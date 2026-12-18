@@ -123,6 +123,7 @@
     <string name="status_bar_background">Фон радка стану</string>
     <string name="status_bar_transparent">Празрысты</string>
     <string name="status_bar_system">Сістэмны</string>
+    <string name="status_bar_standard">Стандартны</string>
     <string name="status_bar_theme">Паводле тэмы</string>
     <string name="status_bar_icons">Колер значкоў і тэксту</string>
     <string name="status_bar_light">Светлы</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Запускаць пры абуджэнні</string>
     <string name="wake_autostart_apps_summary">Адкрываюцца па чарзе праз некалькі секунд пасля кожнага абуджэння з рэжыму сну; потым наперад вяртаецца лаўнчар або праграма, што была перад сном. \"Запускаць пры загрузцы\" запускае свае праграмы толькі пасля перазапуску прылады.</string>
 
-    <string name="music_widget_category">Віджэт музыкі</string>
+    <string name="music_widget_summary">Макет, жэсты, памер тэксту, YouTube, Spotify і іншыя прайгравальнікі</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Іншае</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Дазвольце ўсталёўку праграм з гэтай крыніцы, а потым зноў націсніце АБНАВІЦЬ</string>
     <string name="progress_dialog_str">Спампоўваецца %1$s</string>
     <string name="download_in_progress">Ідзе спампоўванне…</string>
+    <string name="installing_launcher_update">Усталёўваецца абнаўленне лаўнчара…</string>
 
     <string name="materialcolorpicker__errHex">Няправільны фармат hex-кода</string>
     <string name="materialcolorpicker__btnSelectColor">Выбраць</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Надвор\'е</string>
     <string name="widget_configuration_unavailable">Не ўдалося адкрыць налады віджэта, таму ён не дададзены.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Няма даных</string>
     <string name="clear_sky">Ясна</string>
     <string name="few_clouds">Малавоблачна</string>
     <string name="scattered_clouds">Рассеяныя воблакі</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Спыніць logcat</string>
     <string name="horizontal_bar_turned_off">На гарызантальнай панэлі нічога не засталося: яна выключана</string>
     <string name="widget_bar_fit_apps">Падагнаць праграмы пад іх значкі</string>
-    <string name="widget_bar_fit_apps_on">Праграмы займаюць толькі месца сваіх значкоў; астатняе аддаецца віджэтам</string>
-    <string name="widget_bar_fit_apps_off">Праграмы захоўваюць звычайную шырыню</string>
+    <string name="widget_bar_fit_apps_summary">Скарачае вялікія прамежкі паміж значкамі праграм і размяркоўвае месца паміж усімі іншымі бачнымі элементамі панэлі прапарцыйна іх шырыні.</string>
+    <string name="tabs_creator">Стварэнне ўкладак</string>
+    <string name="folders_creator">Стварэнне папак</string>
+    <string name="lock_wake_category">Блакіроўка / Абуджэнне</string>
     <string name="widget_bar_large_text">Вялікі тэкст</string>
     <string name="widget_bar_large_text_on">Такі вялікі, наколькі дазваляе месца на панэлі</string>
     <string name="widget_bar_large_text_off">Звычайны памер тэксту</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Ярлык</string>
     <string name="hide_apps">Схаваць праграмы</string>
     <string name="show_hidden_apps">Паказаць схаваныя праграмы</string>
+    <string name="drawer_folder_tab">Укладка: %1$s</string>
     <string name="drawer_tab_main">Праграмы</string>
     <string name="drawer_tab_default">Укладка%1$d</string>
     <string name="select_apps">Выбраць праграмы</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Віджэты застаюцца ў вольных ячэйках</string>
     <string name="widget_overlap_off_title">Падагнаць віджэты пад сетку?</string>
     <string name="widget_overlap_off_message">Некаторыя віджэты могуць не змясціцца ў сетцы. Віджэты, якія нельга размясціць, будуць выдалены з галоўнага экрана.</string>
+    <string name="bar_restore_default">Аднавіць налады па змаўчанні</string>
     <string name="bar_order_reset_title">Аднавіць налады па змаўчанні?</string>
     <string name="bar_order_reset_message">Парадак і шырыня элементаў панэлі ў гэтай арыентацыі, а таксама схаваныя элементы будуць вернуты да значэнняў па змаўчанні. Гэта дзеянне нельга будзе скасаваць.</string>
     <string name="bar_order_reset_confirm">Аднавіць</string>
     <string name="badges_popup_notifications">Апавяшчэнні ва ўсплывальным меню</string>
     <string name="badges_popup_notifications_summary">Паказвае апавяшчэнні праграмы ў меню, якое адкрываецца доўгім націсканнем на элемент галоўнага экрана</string>
     <string name="item_menu_remove">Выдаліць</string>
+    <string name="item_menu_hide">Схаваць</string>
     <string name="item_menu_app_info">Звесткі пра праграму</string>
     <string name="item_menu_widgets">Віджэты</string>
     <string name="item_menu_notifications">Апавяшчэнні: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Каманда скапіявана</string>
     <string name="system_bars_status_category">Радок стану</string>
     <string name="system_bars_navigation_category">Панэль навігацыі</string>
+    <string name="bar_weekday">Дзень тыдня</string>
+    <string name="bar_time">Час</string>
+    <string name="bar_date_title">%1$s (Панэль)</string>
+    <string name="bar_date_formats">Фарматы адлюстравання</string>
+    <string name="bar_date_hint">Перацягвайце маркеры, каб змяніць парадак. Пакіньце выбраным хаця б адзін элемент.</string>
 </resources>

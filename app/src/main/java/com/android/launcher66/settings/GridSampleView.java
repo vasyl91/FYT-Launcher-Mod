@@ -28,15 +28,18 @@ public final class GridSampleView extends View {
     private final List<Drawable> styled=new ArrayList<>();
     private boolean drawer,samples,loaded;
     private GridPreviewGeometry geometry;
+    private AppSearchBar searchBar;
+    private DrawerTabStrip tabStrip;
+    private String tabKey;
 
     void setGeometry(GridPreviewGeometry geometry) {
         this.geometry = geometry;
+        if (geometry != null && geometry.tabs != null) prepareDrawerHeader(geometry);
         invalidate();
     }
 
     void changed(String key) {
-        if ("icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)
-                || Keys.ICON_RESHAPE_LEGACY.equals(key)) refresh();
+        if ((drawer ? IconTarget.DRAWER : IconTarget.HOME).owns(key)) refresh();
         else invalidate();
     }
     private Drawable horizontalBar, verticalBar;
@@ -52,10 +55,8 @@ public final class GridSampleView extends View {
         screen=HomeWallpaperSource.screenSize(c);
     }
     void configure(boolean drawer,boolean samples) {
-        if(!this.samples || !samples) this.drawer=drawer;
+        this.drawer=drawer;
         this.samples=samples;
-        setOnClickListener(samples ? v -> { this.drawer=!this.drawer; refresh(); } : null);
-        setClickable(samples); setFocusable(samples);
         requestLayout();
         if (!loaded) {
             loaded=true;
@@ -128,13 +129,15 @@ public final class GridSampleView extends View {
     void refresh() {
         final int generation=++refreshes;
         final Context c=getContext();
-        final List<Drawable> sources=new ArrayList<>(icons);
-        final List<ComponentName> ids=new ArrayList<>(components);
+        int count = samples ? Math.min(3, icons.size()) : icons.size();
+        final List<Drawable> sources=new ArrayList<>(icons.subList(0, count));
+        final List<ComponentName> ids=new ArrayList<>(components.subList(0, count));
         invalidate();
         if(sources.isEmpty()) return;
+        IconTarget target = drawer ? IconTarget.DRAWER : IconTarget.HOME;
         loader.execute(()->{
             List<Drawable> out=new ArrayList<>(sources.size());
-            for(int i=0;i<sources.size();i++) out.add(IconThemes.resolve(c,ids.get(i),sources.get(i)));
+            for(int i=0;i<sources.size();i++) out.add(IconThemes.resolve(c,ids.get(i),sources.get(i),target));
             post(()->{
                 if(generation!=refreshes) return;
                 styled.clear();styled.addAll(out);invalidate();
@@ -145,6 +148,9 @@ public final class GridSampleView extends View {
         super.onConfigurationChanged(config);
         Point actual = HomeWallpaperSource.screenSize(getContext());
         screen.set(actual.x,actual.y);
+        searchBar = null;
+        tabKey = null;
+        if (geometry != null && geometry.tabs != null) prepareDrawerHeader(geometry);
         requestLayout();
     }
 
@@ -186,7 +192,7 @@ public final class GridSampleView extends View {
         GridPreviewGeometry grid = geometry;
         int[] bars = grid.bars;
         if (drawer) {
-            drawDrawerHeader(c, grid, width, height);
+            drawDrawerHeader(c, grid, height);
         } else {
             if (bars[0] + bars[2] > 0) {
                 int left = bars[0] > 0 ? 0 : width - bars[2];
@@ -224,27 +230,51 @@ public final class GridSampleView extends View {
         c.restoreToCount(save);
     }
 
-    private void drawDrawerHeader(Canvas c, GridPreviewGeometry grid, int width, int height) {
+    // Draw the same views as the drawer at screen size. Detached views cannot take
+    // focus or consume a touch in the settings list. Slider changes reuse their layout.
+    private void prepareDrawerHeader(GridPreviewGeometry grid) {
+        if (grid.search && searchBar == null) {
+            searchBar = new AppSearchBar(SettingsActivity.withoutTextScale(getContext()));
+            searchBar.setPadding(searchBar.getPaddingLeft(), searchBar.getPaddingTop(), searchBar.getPaddingRight(), 0);
+            layoutHeader(searchBar, grid.header.gap() + grid.header.box());
+        }
+        if (!grid.tabs.hasStrip()) return;
+        int accent = ThemeAccent.color(getContext());
+        boolean main = prefs.getBoolean(Keys.DRAWER_OPEN_ON_MAIN, false);
+        String key = grid.tabs.serialize() + "|" + grid.tabsAbove + "|" + main + "|" + accent;
+        if (key.equals(tabKey)) return;
+        tabKey = key;
+        tabStrip = new DrawerTabStrip(SettingsActivity.withoutTextScale(getContext()));
+        tabStrip.setBarOnTop(grid.tabsAbove);
+        tabStrip.setAccent(accent);
+        List<Integer> ids = grid.tabs.ids();
+        List<String> labels = new ArrayList<>(ids.size());
+        for (int id : ids) {
+            labels.add(grid.tabs.nameOf(id, getContext().getString(R.string.drawer_tab_main),
+                    getContext().getString(R.string.drawer_tab_default)));
+        }
+        tabStrip.setTabs(ids, labels, ids.indexOf(DrawerTabs.openingTab(ids, main)), false);
+        layoutHeader(tabStrip, grid.stripHeight);
+        tabStrip.showSelectionImmediately();
+    }
+
+    private void layoutHeader(View view, int height) {
+        view.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+        view.measure(MeasureSpec.makeMeasureSpec(screen.x, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+        view.layout(0, 0, screen.x, height);
+    }
+
+    private void drawDrawerHeader(Canvas c, GridPreviewGeometry grid, int height) {
         c.drawColor(0x88000000);
-        DrawerTopGeometry header = grid.header;
-        int top = header.gap();
-        if (grid.search) {
-            panel(c, width * .07f, top, width * .93f, top + header.box());
-            text(c, getContext().getString(android.R.string.search_go), width / 2f, top + header.box() * .65f,
-                    header.textPx(getResources().getConfiguration().fontScale), Color.WHITE);
-            top += header.box() + header.gap();
-        }
-        DrawerTabs tabs = grid.tabs;
-        if (!tabs.hasStrip()) return;
-        int band = header.strip();
-        int start = grid.tabsAbove ? top : height - band - header.gap();
-        float step = DrawerTabGeometry.tabWidth(width, tabs.ids().size(), width < height);
-        int i = 0;
-        for (int id : tabs.ids()) {
-            String name = tabs.nameOf(id, getContext().getString(R.string.drawer_tab_main),
-                    getContext().getString(R.string.drawer_tab_default));
-            text(c, name, (++i - .5f) * step, start + band * .66f, band * .33f, Color.WHITE);
-        }
+        if (grid.search) searchBar.draw(c);
+        if (!grid.tabs.hasStrip()) return;
+        int save = c.save();
+        int y = grid.tabsAbove ? grid.top - grid.header.gap() - grid.stripHeight
+                : height - grid.stripHeight - grid.header.gap();
+        c.translate(0, y);
+        tabStrip.draw(c);
+        c.restoreToCount(save);
     }
 
     private void drawBar(Canvas canvas, Drawable image, int l, int t, int r, int b, boolean horizontal) {
@@ -256,12 +286,14 @@ public final class GridSampleView extends View {
         panel(canvas,l,t,r,b);
         int size = Math.round(Math.min(r-l,b-t)*.65f);
         // A bar without its own picture shows the first few apps, as many as a short bar holds
-        int count = Math.min(styled.size(), 5);
+        List<Drawable> barIcons = prefs.getBoolean(horizontal ? Keys.ICON_SHAPE_HORIZONTAL_BAR
+                : Keys.ICON_SHAPE_VERTICAL_BAR, false) ? styled : icons;
+        int count = Math.min(barIcons.size(), 5);
         for (int i=0;i<count;i++) {
             float frac = (i+.5f)/count;
             int x = Math.round(l+(r-l)*(horizontal ? frac : .5f))-size/2;
             int y = Math.round(t+(b-t)*(horizontal ? .5f : frac))-size/2;
-            Drawable icon = styled.get(i);
+            Drawable icon = barIcons.get(i);
             icon.setBounds(x,y,x+size,y+size);
             icon.draw(canvas);
         }

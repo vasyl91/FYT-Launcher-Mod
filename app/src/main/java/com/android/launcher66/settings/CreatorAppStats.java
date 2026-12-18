@@ -35,7 +35,7 @@ public class CreatorAppStats extends Fragment {
         inflater = inflater.cloneInContext(mContext);
         View rootView = inflater.inflate(R.layout.creator_screen, container, false);
         ConstraintLayout layout = rootView.findViewById(R.id.creator_screen);
-        DrawViewAppStats canvas = new DrawViewAppStats(inflater, rootView, mContext);
+        DrawViewAppStats canvas = new DrawViewAppStats(rootView, mContext);
         // No bar of the launcher is drawn here and none is counted with: this window is shown inside the apps
         // the user chose, where the launcher's bars do not exist, so its place is a place on the bare screen,
         // whatever the bars are set to (CanbusService puts it at the stored screen coordinates as they are).

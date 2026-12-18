@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 import com.android.launcher66.IconStyle;
+import com.android.launcher66.IconTarget;
 import com.android.launcher66.R;
 import com.android.launcher66.ThemeAccent;
 import java.util.Arrays;
@@ -16,11 +17,14 @@ import java.util.Arrays;
 final class ShapeChoices extends Preference {
     private static final String MORE = "more";
     private final SharedPreferences prefs;
+    private final IconTarget target;
     private AlertDialog dialog;
 
-    ShapeChoices(Context context, SharedPreferences prefs) {
+    ShapeChoices(Context context, SharedPreferences prefs, IconTarget target) {
         super(context);
         this.prefs = prefs;
+        this.target = target;
+        setKey(target.shapeKey);
         setSelectable(false);
         setLayoutResource(R.layout.shape_choices);
     }
@@ -37,7 +41,7 @@ final class ShapeChoices extends Preference {
 
     private void fill(LinearLayout grid, String[] names, int columns) {
         Context c = grid.getContext();
-        String current = prefs.getString("icon_shape","Default");
+        String current = target.shape(prefs);
         float density = c.getResources().getDisplayMetrics().density;
         for (int first=0; first<names.length; first+=columns) {
             LinearLayout row = new LinearLayout(c);
@@ -86,7 +90,7 @@ final class ShapeChoices extends Preference {
                 tile.setOnClickListener(v -> {
                     if (more) showMore();
                     else {
-                        prefs.edit().putString("icon_shape",name).apply();
+                        prefs.edit().putString(target.shapeKey,name).apply();
                         dismiss();
                         notifyChanged();
                     }
@@ -107,7 +111,8 @@ final class ShapeChoices extends Preference {
             case "Square" -> R.string.shape_square;
             case "Crop" -> R.string.shape_crop;
             case "Pentagon" -> R.string.shape_pentagon;
-            case "Hexagon (flat)", "Hexagon (point)" -> R.string.shape_hexagon;
+            case "Hexagon (flat)" -> R.string.shape_hexagon_flat;
+            case "Hexagon (point)" -> R.string.shape_hexagon_point;
             case "Heptagon" -> R.string.shape_heptagon;
             case "Octagon" -> R.string.shape_octagon;
             case "Teardrop" -> R.string.shape_teardrop;

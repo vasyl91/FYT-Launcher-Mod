@@ -22,8 +22,10 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.launcher66.AccentPainter.AccentFill;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
+import com.android.launcher66.ThemeAccent;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -41,7 +43,6 @@ public class CustomPipRestartPreference extends Preference {
     private AppCompatButton mRestartSecondButton;
     private AppCompatButton mRestartThirdButton;
     private AppCompatButton mRestartFourthButton;
-    private int accent;
 
     public CustomPipRestartPreference(Context context) { this(context, null); }
     public CustomPipRestartPreference(Context context, AttributeSet attrs) { this(context, attrs, androidx.preference.R.attr.switchPreferenceCompatStyle); }
@@ -201,9 +202,6 @@ public class CustomPipRestartPreference extends Preference {
         int containerW = container != null && container.getWidth() > 0 ? container.getWidth() : Math.round(prefW * 0.75f);
         int btnW = Math.max(1, Math.round(containerW * 0.235f));
 
-        // Colors
-        accent = com.android.launcher66.ThemeAccent.color(getContext());
-
         for (AppCompatButton button : mRestartButtons) {
             if (button != null) {
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
@@ -220,71 +218,9 @@ public class CustomPipRestartPreference extends Preference {
                 // The whole label on one line inside the height and the width of the button (ButtonTextFit)
                 ButtonTextFit.apply(button, btnH, txtPx, btnW);
                 button.setAllCaps(false);
-                GradientDrawable posBg = new GradientDrawable();
-                if (button == mRestartFirstButton) {
-                    boolean firstPip = sharedPrefs.getBoolean(Keys.PIP_FIRST, false);
-                    boolean dualPip = sharedPrefs.getBoolean(Keys.PIP_DUAL, false);
-                    String firstPackage = sharedPrefs.getString(Keys.PIP_FIRST_PACKAGE, "");
-                    if ((firstPip || dualPip) && !firstPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_FIRST_PACKAGE));
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }   
-                } else if (button == mRestartSecondButton) {
-                    boolean secondPip = sharedPrefs.getBoolean(Keys.PIP_SECOND, false);
-                    boolean dualPip = sharedPrefs.getBoolean(Keys.PIP_DUAL, false);
-                    String secondPackage = sharedPrefs.getString(Keys.PIP_SECOND_PACKAGE, "");
-                    if ((secondPip || dualPip) && !secondPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_SECOND_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                } else if (button == mRestartThirdButton) {
-                    boolean thirdPip = sharedPrefs.getBoolean(Keys.PIP_THIRD, false);
-                    String thirdPackage = sharedPrefs.getString(Keys.PIP_THIRD_PACKAGE, "");
-                    if (thirdPip && !thirdPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_THIRD_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                } else if (button == mRestartFourthButton) {
-                    boolean fourthPip = sharedPrefs.getBoolean(Keys.PIP_FOURTH, false);
-                    String fourthPackage = sharedPrefs.getString(Keys.PIP_FOURTH_PACKAGE, "");
-                    if (fourthPip && !fourthPackage.isEmpty()) { 
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_FOURTH_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                }
-                posBg.setCornerRadius(dp(12));
-                ColorStateList rippleColor = ColorStateList.valueOf(0x33FFFFFF);
-                GradientDrawable mask = new GradientDrawable();
-                mask.setColor(Color.WHITE);
-                mask.setCornerRadius(dp(12));
-                RippleDrawable ripple = new RippleDrawable(rippleColor, posBg, mask);
-                button.setBackground(ripple);
             }
         }
+        refreshButtons();
     }
 
     private float dp(float v) {
@@ -309,73 +245,29 @@ public class CustomPipRestartPreference extends Preference {
     }
 
     public void refreshButtons() {
-        for (AppCompatButton button : mRestartButtons) {
-            if (button != null) {
-                GradientDrawable posBg = new GradientDrawable();
-                if (button == mRestartFirstButton) {
-                    boolean firstPip = sharedPrefs.getBoolean(Keys.PIP_FIRST, false);
-                    boolean dualPip = sharedPrefs.getBoolean(Keys.PIP_DUAL, false);
-                    String firstPackage = sharedPrefs.getString(Keys.PIP_FIRST_PACKAGE, "");
-                    if ((firstPip || dualPip) && !firstPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_FIRST_PACKAGE));
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }   
-                } else if (button == mRestartSecondButton) {
-                    boolean secondPip = sharedPrefs.getBoolean(Keys.PIP_SECOND, false);
-                    boolean dualPip = sharedPrefs.getBoolean(Keys.PIP_DUAL, false);
-                    String secondPackage = sharedPrefs.getString(Keys.PIP_SECOND_PACKAGE, "");
-                    if ((secondPip || dualPip) && !secondPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_SECOND_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                } else if (button == mRestartThirdButton) {
-                    boolean thirdPip = sharedPrefs.getBoolean(Keys.PIP_THIRD, false);
-                    String thirdPackage = sharedPrefs.getString(Keys.PIP_THIRD_PACKAGE, "");
-                    if (thirdPip && !thirdPackage.isEmpty()) {
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_THIRD_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                } else if (button == mRestartFourthButton) {
-                    boolean fourthPip = sharedPrefs.getBoolean(Keys.PIP_FOURTH, false);
-                    String fourthPackage = sharedPrefs.getString(Keys.PIP_FOURTH_PACKAGE, "");
-                    if (fourthPip && !fourthPackage.isEmpty()) {   
-                        button.setOnClickListener(v -> restartPipApp(Keys.PIP_FOURTH_PACKAGE));  
-                        posBg.setColor(accent);
-                        button.setClickable(true);
-                        button.setFocusable(true);
-                    } else {
-                        posBg.setColor(Color.GRAY);
-                        button.setClickable(false);
-                        button.setFocusable(false);
-                    }
-                }
-                posBg.setCornerRadius(dp(12));
-                ColorStateList rippleColor = ColorStateList.valueOf(0x33FFFFFF);
-                GradientDrawable mask = new GradientDrawable();
-                mask.setColor(Color.WHITE);
-                mask.setCornerRadius(dp(12));
-                RippleDrawable ripple = new RippleDrawable(rippleColor, posBg, mask);
-                button.setBackground(ripple);
-            }
-        }
+        if (mBoundItemView == null) return;
+        int accent = ThemeAccent.color(getContext());
+        boolean dual = sharedPrefs.getBoolean(Keys.PIP_DUAL, false);
+        refreshButton(mRestartFirstButton, Keys.PIP_FIRST_PACKAGE, dual || sharedPrefs.getBoolean(Keys.PIP_FIRST, false), accent);
+        refreshButton(mRestartSecondButton, Keys.PIP_SECOND_PACKAGE, dual || sharedPrefs.getBoolean(Keys.PIP_SECOND, false), accent);
+        refreshButton(mRestartThirdButton, Keys.PIP_THIRD_PACKAGE, sharedPrefs.getBoolean(Keys.PIP_THIRD, false), accent);
+        refreshButton(mRestartFourthButton, Keys.PIP_FOURTH_PACKAGE, sharedPrefs.getBoolean(Keys.PIP_FOURTH, false), accent);
+    }
+
+    private void refreshButton(AppCompatButton button, String key, boolean active, int accent) {
+        if (button == null) return;
+        boolean available = active && !sharedPrefs.getString(key, "").isEmpty();
+        button.setOnClickListener(available ? v -> restartPipApp(key) : null);
+        button.setClickable(available);
+        button.setFocusable(available);
+        GradientDrawable fill = available ? new AccentFill(accent) : new GradientDrawable();
+        if (!available) fill.setColor(Color.GRAY);
+        button.setTextColor(ThemeAccent.onColor(available ? accent : Color.GRAY));
+        fill.setCornerRadius(dp(12));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(dp(12));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), fill, mask));
     }
 
     @Override

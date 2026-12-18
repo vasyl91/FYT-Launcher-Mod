@@ -16,6 +16,7 @@ import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.LauncherStrictMode;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -33,8 +34,9 @@ import org.robolectric.shadows.ShadowLooper;
  * (2026-11-27).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
 public class SettingsRowDimViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static SharedPreferences prefs() {
         return PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
@@ -79,7 +81,7 @@ public class SettingsRowDimViewTest {
 
     @Test
     public void theRowsBelowTheBadgeSwitchAreDimmedWhileItIsOffAndFullWhenOn() {
-        prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).commit();
+        prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller, new NotificationBadgesFragment());
         for (String key : BELOW) {
@@ -99,7 +101,7 @@ public class SettingsRowDimViewTest {
 
     @Test
     public void theCreatorsRowIsDimmedWithTheStockLayout() {
-        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, false).commit();
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, false).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentFirst screen = (SettingsFragmentFirst) controller.get().getSupportFragmentManager()
                 .findFragmentById(android.R.id.content);
@@ -109,15 +111,35 @@ public class SettingsRowDimViewTest {
     }
 
     @Test
+    public void fuelSwitchControlsEveryOtherRowWithoutClearingTheEstimate() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.FUEL_ESTIMATE, true).apply();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsFragmentSecond creator = open(controller, new SettingsFragmentSecond());
+        androidx.preference.PreferenceGroup stats = creator.findPreference("stats_category");
+        androidx.preference.Preference toggle = creator.findPreference(Keys.USER_STATS);
+        for (boolean enabled : new boolean[]{false, true, false}) {
+            assertEquals(enabled, prefs().getBoolean(Keys.USER_STATS, false));
+            for (int i = 0; i < stats.getPreferenceCount(); i++) {
+                androidx.preference.Preference row = stats.getPreference(i);
+                assertEquals(row.getKey(), row == toggle || enabled, row.isVisible());
+            }
+            assertEquals(true, prefs().getBoolean(Keys.FUEL_ESTIMATE, false));
+            toggle.performClick();
+        }
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void aCategorysTitleIsNeverDimmed() {
-        prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).commit();
+        prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller, new NotificationBadgesFragment());
         assertEquals("its rows are off", SettingsRowDim.DIMMED, alpha(row(screen, Keys.BADGES_POSITION)), 0.001f);
-        assertEquals("the category's title is not", 1f, alpha(row(screen, "notification_badges_category")), 0.001f);
+        assertEquals(1f, screen.requireView().findViewById(com.android.launcher66.R.id.layout_settings_title)
+                .getAlpha(), 0.001f);
         controller.pause().stop().destroy();
 
-        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
         controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond creator = open(controller, new SettingsFragmentSecond());
         assertEquals(1f, alpha(row(creator, "bars_category")), 0.001f);

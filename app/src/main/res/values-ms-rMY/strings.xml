@@ -30,8 +30,10 @@
     <string name="crash_safe_mode_toast">Pelancar ranap %1$d kali berturut-turut (%2$s). Widget tersuai, anak tetingkap PiP dan tetingkap statistik dimatikan sehingga anda keluar dari tetapan. Laporan: %3$s</string>
     <string name="shizuku_download_button">Ketik untuk memuat turun Shizuku Next (diperlukan untuk panel PiP tanpa root)</string>
     <string name="widget_bar_fit_apps">Muatkan apl mengikut ikonnya</string>
-    <string name="widget_bar_fit_apps_on">Apl hanya mengambil ruang ikonnya; bakinya diberikan kepada widget</string>
-    <string name="widget_bar_fit_apps_off">Apl kekal dengan lebar biasanya</string>
+    <string name="widget_bar_fit_apps_summary">Jika ikon apl berjauhan, rapatkan ikon dan bahagikan ruang yang dikosongkan antara semua item lain yang kelihatan pada bar mengikut nisbah lebarnya.</string>
+    <string name="tabs_creator">Pencipta tab</string>
+    <string name="folders_creator">Pencipta folder</string>
+    <string name="lock_wake_category">Kunci / Bangunkan</string>
     <string name="widget_bar_large_text">Teks besar</string>
     <string name="widget_bar_large_text_on">Sebesar yang ruang bar membenarkan</string>
     <string name="widget_bar_large_text_off">Saiz teks biasa</string>
@@ -88,6 +90,7 @@
     <string name="openweather_key_title">Kunci API OpenWeather sendiri (pilihan)</string>
     <string name="openweather_key_summary">Kosong: kunci terbina dalam digunakan. Dengan kunci percuma anda sendiri daripada openweathermap.org, cuaca tidak bergantung pada kunci kongsi.</string>
     <string name="openweather_key_invalid">Itu bukan kunci OpenWeather (32 huruf dan digit).</string>
+    <string name="bar_restore_default">Pulihkan tetapan lalai</string>
     <string name="bar_order_reset_title">Pulihkan tetapan lalai?</string>
     <string name="bar_order_reset_message">Susunan dan lebar elemen bar dalam orientasi ini, serta elemen tersembunyi, akan dikembalikan kepada tetapan lalai. Tindakan ini tidak boleh dibuat asal.</string>
     <string name="bar_order_reset_confirm">Pulihkan</string>
@@ -136,4 +139,12 @@
     <string name="double_tap_wake_command_copied">Arahan disalin</string>
     <string name="system_bars_status_category">Bar status</string>
     <string name="system_bars_navigation_category">Bar navigasi</string>
+    <string name="bar_weekday">Hari dalam minggu</string>
+    <string name="bar_time">Masa</string>
+    <string name="bar_date_title">%1$s (Bar)</string>
+    <string name="bar_date_formats">Format paparan</string>
+    <string name="bar_date_hint">Seret pemegang untuk menukar susunan. Biarkan sekurang-kurangnya satu item dipilih.</string>
+    <string name="status_bar_standard">Standard</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
+    <string name="music_widget_summary">Reka letak, gerak isyarat, saiz teks, YouTube, Spotify dan pemain lain</string>
 </resources>

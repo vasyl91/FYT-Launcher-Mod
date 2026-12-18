@@ -75,8 +75,8 @@
     <string name="car_file">Fil</string>
     <string name="car_car">Bil</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">a.m.</string>
+    <string name="pm">p.m.</string>
     <string name="dvr_switch">Slå på DVR-bryteren</string>
     <string name="app_name">Tidtaker</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Bakgrunn for statuslinjen</string>
     <string name="status_bar_transparent">Gjennomsiktig</string>
     <string name="status_bar_system">Systemstandard</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Følg temaet</string>
     <string name="status_bar_icons">Ikon- og tekstfarge</string>
     <string name="status_bar_light">Lys</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Start ved oppvåkning</string>
     <string name="wake_autostart_apps_summary">Åpnes én etter én noen sekunder etter hver oppvåkning fra hvilemodus; deretter kommer startprogrammet, eller appen fra før hvilemodus, tilbake i forgrunnen. \"Start ved oppstart\" starter appene sine bare etter en omstart av enheten.</string>
 
-    <string name="music_widget_category">Musikkwidget</string>
+    <string name="music_widget_summary">Oppsett, bevegelser, tekststørrelse, YouTube, Spotify og andre spillere</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Annet</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Tillat installasjon av apper fra denne kilden, og trykk deretter på OPPDATER igjen</string>
     <string name="progress_dialog_str">Laster ned %1$s</string>
     <string name="download_in_progress">Nedlasting pågår…</string>
+    <string name="installing_launcher_update">Installerer oppdatering til startprogrammet…</string>
 
     <string name="materialcolorpicker__errHex">Hex-kodeformatet er feil</string>
     <string name="materialcolorpicker__btnSelectColor">Velg</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Vær</string>
     <string name="widget_configuration_unavailable">Innstillingene for modulen kunne ikke åpnes, så den ble ikke lagt til.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Ingen data</string>
     <string name="clear_sky">Klar himmel</string>
     <string name="few_clouds">Få skyer</string>
     <string name="scattered_clouds">Spredte skyer</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Stopp logcat</string>
     <string name="horizontal_bar_turned_off">Ingenting er igjen på det horisontale feltet: det er slått av</string>
     <string name="widget_bar_fit_apps">Tilpass appene til ikonene</string>
-    <string name="widget_bar_fit_apps_on">Appene tar bare plassen til ikonene; resten går til modulene</string>
-    <string name="widget_bar_fit_apps_off">Appene beholder sin vanlige bredde</string>
+    <string name="widget_bar_fit_apps_summary">Hvis appikonene står langt fra hverandre, flyttes de nærmere. Den frigjorte plassen fordeles mellom alle andre synlige elementer på linjen i forhold til bredden deres.</string>
+    <string name="tabs_creator">Opprett faner</string>
+    <string name="folders_creator">Opprett mapper</string>
+    <string name="lock_wake_category">Lås / Vekk</string>
     <string name="widget_bar_large_text">Stor tekst</string>
     <string name="widget_bar_large_text_on">Så stor som det er plass til i feltet</string>
     <string name="widget_bar_large_text_off">Vanlig tekststørrelse</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Snarvei</string>
     <string name="hide_apps">Skjul apper</string>
     <string name="show_hidden_apps">Vis skjulte apper</string>
+    <string name="drawer_folder_tab">Fane: %1$s</string>
     <string name="drawer_tab_main">Apper</string>
     <string name="drawer_tab_default">Fane%1$d</string>
     <string name="select_apps">Velg apper</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgeter holder seg til ledige ruter</string>
     <string name="widget_overlap_off_title">Tilpasse widgeter til rutenettet?</string>
     <string name="widget_overlap_off_message">Noen widgeter passer kanskje ikke i rutenettet. Widgeter som ikke kan plasseres, fjernes fra startskjermen.</string>
+    <string name="bar_restore_default">Gjenopprett standardinnstillinger</string>
     <string name="bar_order_reset_title">Gjenopprett standardinnstillinger?</string>
     <string name="bar_order_reset_message">Rekkefølgen og breddene på linjens elementer i denne retningen, samt de skjulte elementene, tilbakestilles til standardinnstillingene. Dette kan ikke angres.</string>
     <string name="bar_order_reset_confirm">Gjenopprett</string>
     <string name="badges_popup_notifications">Varsler i popup-menyen</string>
     <string name="badges_popup_notifications_summary">Viser appens varsler i menyen som åpnes med et langt trykk på et element på startskjermen</string>
     <string name="item_menu_remove">Fjern</string>
+    <string name="item_menu_hide">Skjul</string>
     <string name="item_menu_app_info">Appinfo</string>
     <string name="item_menu_widgets">Moduler</string>
     <string name="item_menu_notifications">Varsler: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Kommandoen er kopiert</string>
     <string name="system_bars_status_category">Statusfelt</string>
     <string name="system_bars_navigation_category">Navigasjonsrad</string>
+    <string name="bar_weekday">Ukedag</string>
+    <string name="bar_time">Klokkeslett</string>
+    <string name="bar_date_title">%1$s (Linje)</string>
+    <string name="bar_date_formats">Visningsformater</string>
+    <string name="bar_date_hint">Dra i håndtakene for å endre rekkefølgen. La minst ett element være valgt.</string>
 </resources>

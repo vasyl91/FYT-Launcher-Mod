@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mape</string>
+    <string name="drawer_folder">Mapa</string>
+    <string name="drawer_folder_unnamed">&lt;brez imena&gt;</string>
+    <string name="add_drawer_folder">Dodaj mapo v predal z aplikacijami</string>
+    <string name="drawer_folder_edit_action">Uredi</string>
+    <string name="edit_drawer_folder">Uredi mapo v predalu</string>
+    <string name="delete_drawer_folder">Izbrisati mapo »%1$s«?</string>
+    <string name="select_tab">Izberite zavihek</string>
+    <string name="drawer_folder_grid">V mapah uporabi mrežo predala z aplikacijami</string>
+    <string name="drawer_folder_grid_on">Mape uporabljajo vrstice in stolpce predala z aplikacijami</string>
+    <string name="drawer_folder_order">Vrstni red map</string>
+    <string-array name="drawer_folder_positions">
+        <item>Abecedno skupaj s aplikacijami</item>
+        <item>Začetek seznama</item>
+        <item>Konec seznama</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Aplikacije na tem zavihku prikaži tudi zunaj mape</string>
+    <string name="popup_text_icons_color">Barva besedila in ikon</string>
+</resources>

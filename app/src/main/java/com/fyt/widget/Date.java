@@ -53,7 +53,6 @@ public class Date extends AppCompatTextView implements SharedPreferences.OnShare
     }
 
     void init() {
-        mDate = this;
         mPrefs = HomePrefs.of(LauncherApplication.sApp);
         // Store the default text color for later use
         mDefaultTextColor = getCurrentTextColor();
@@ -62,6 +61,7 @@ public class Date extends AppCompatTextView implements SharedPreferences.OnShare
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        mDate = this;
         // Register preference change listener
         mPrefs.registerOnSharedPreferenceChangeListener(this);
         if (BOX_FIT_TAG.equals(getTag())) {

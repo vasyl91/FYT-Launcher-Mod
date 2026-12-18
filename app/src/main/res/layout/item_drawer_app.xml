@@ -2,12 +2,23 @@
 <!-- One app of "Select apps" / "Hide apps": its name on the left, in the text of a preference's title (the owner,
      2026-11-27), a checkbox on the right, no icon. The whole row is the target of a tap and lights up for a moment when
      it is tapped. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout android:orientation="vertical" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/drawer_app_letter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="4dp"
+        android:textAppearance="?android:attr/textAppearanceListItem"
+        android:textStyle="bold"
+        android:textColor="@color/colorAccent" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -44,4 +55,4 @@
         android:layout_gravity="bottom"
         android:alpha="0.25"
         android:background="@color/settings_divider" />
-</FrameLayout>
+</LinearLayout>

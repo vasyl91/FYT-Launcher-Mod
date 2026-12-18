@@ -52,7 +52,7 @@ public final class ShortcutEditor extends AppCompatActivity {
         String prefix=key(id);
         String old=p.getString(prefix+"mode","");
         p.edit().remove(prefix+"label").remove(prefix+"mode").apply();
-        if (old.startsWith("icon-")) { images.remove(old);new File(c.getFilesDir(),old).delete(); }
+        if (old.startsWith("icon-")) { images.remove(old);deleteLater(c,old); }
     }
     static void open(Launcher c,ShortcutInfo info) {
         ComponentName target=info.intent==null?null:info.intent.getComponent();
@@ -82,19 +82,25 @@ public final class ShortcutEditor extends AppCompatActivity {
         String mode=info.componentName==null?"":HomePrefs.of(c).getString(key(info.componentName)+"mode","");
         Drawable result=null;
         boolean legacy=true;
-        if("original".equals(mode)){result=fallback;legacy=IconThemes.cachedLegacy(info.componentName);}
-        else if(mode.startsWith("icon-")){result=image(c,mode);legacy=LegacyIcons.savedLegacy(mode);}
-        if(result==null) return IconThemes.resolve(c,info.componentName,fallback);
-        return inShape(c,result,legacy,fallback);
+        if ("original".equals(mode)) {
+            if (IconThemes.missing(fallback)) return IconThemes.forView(c, info.componentName, fallback, IconTarget.DRAWER, true);
+            result = fallback;
+            legacy = IconThemes.cachedLegacy(info.componentName);
+        }
+        else if (mode.startsWith("icon-")) {
+            return savedIcon(c, mode, info.componentName, fallback, IconTarget.DRAWER);
+        }
+        if(result==null) return IconThemes.forView(c,info.componentName,fallback,IconTarget.DRAWER);
+        return inShape(c,result,legacy,fallback,IconTarget.DRAWER);
     }
     /**
      * An edited picture in the chosen icon shape, as the other icons are (the owner, 2026-12-14: "the icon shape is not
      * applied after they are changed"), at the size of the icon it replaces.
      */
-    private static Drawable inShape(Context c,Drawable picture,boolean legacy,Drawable fallback) {
-        Rect bounds=fallback.copyBounds();
-        Drawable shaped=IconThemes.shaped(c,picture,legacy);
-        shaped.setBounds(bounds);
+    private static Drawable inShape(Context c,Drawable picture,boolean legacy,Drawable fallback,IconTarget target) {
+        Drawable shaped=IconThemes.shaped(c,picture,legacy,target);
+        if (fallback == null || fallback.getBounds().isEmpty()) Utilities.resizeIconDrawable(shaped);
+        else shaped.setBounds(fallback.getBounds());
         return shaped;
     }
     static CharSequence label(Context c,ShortcutInfo info) {
@@ -103,27 +109,38 @@ public final class ShortcutEditor extends AppCompatActivity {
     static Drawable drawable(Context c,ShortcutInfo info,Drawable fallback) {
         String mode=HomePrefs.of(c).getString(key(info.id)+"mode","");
         ComponentName component=info.intent==null?null:info.intent.getComponent();
-        Drawable result=null;
-        boolean legacy=true;
-        if ("original".equals(mode) && component!=null) try {
-            result=c.getPackageManager().getActivityIcon(component);
-            legacy=!(result instanceof AdaptiveIconDrawable);
-        } catch(PackageManager.NameNotFoundException ignored) {}
-        else if(mode.startsWith("icon-")){result=image(c,mode);legacy=LegacyIcons.savedLegacy(mode);}
-        if(result==null) return IconThemes.resolve(c,component,fallback);
-        return inShape(c,result,legacy,fallback);
+        if ("original".equals(mode) && component != null) {
+            return IconThemes.forView(c, component, fallback, IconTarget.HOME, true);
+        }
+        if (mode.startsWith("icon-")) return savedIcon(c, mode, component, fallback, IconTarget.HOME);
+        return IconThemes.forView(c, component, fallback, IconTarget.HOME);
     }
-    /**
-     * The picture from memory, else read from its file; on the main thread never read (a file read there breaks
-     * StrictMode): there a missing picture gives null, the caller's own icon is shown, and the picture is read on
-     * {@link #io} for the next bind. {@link #preload(Context)} makes that case rare.
-     */
+
+    private static Drawable savedIcon(Context c, String name, ComponentName component, Drawable fallback,
+                                      IconTarget target) {
+        Bitmap cached = images.get(name);
+        boolean legacy = LegacyIcons.savedLegacy(name);
+        if (cached != null) return inShape(c, new BitmapDrawable(c.getResources(), cached), legacy, fallback, target);
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Drawable saved = image(c, name);
+            return saved != null ? inShape(c, saved, legacy, fallback, target)
+                    : IconThemes.resolve(c, component, fallback, target);
+        }
+        Context app = c.getApplicationContext();
+        DrawableWrapper pending = IconThemes.pending(IconThemes.iconBounds(c, fallback, IconThemes.missing(fallback)));
+        io.execute(() -> {
+            Drawable saved = image(app, name);
+            new android.os.Handler(Looper.getMainLooper()).post(() -> pending.setDrawable(
+                    saved != null ? IconThemes.shaped(app, saved, legacy, target)
+                            : IconThemes.forView(app, component, fallback, target)));
+        });
+        return pending;
+    }
+
+    /** Worker only. Recheck the cache because another bind may have loaded the same file. */
     private static Drawable image(Context c,String name) {
         Bitmap b=images.get(name);
-        if(b==null){
-            if(Looper.myLooper()!=Looper.getMainLooper()) b=decode(c,name);
-            else {Context app=c.getApplicationContext();io.execute(()->{if(images.get(name)==null) decode(app,name);});}
-        }
+        if (b == null) b = decode(c, name);
         return b==null?null:new BitmapDrawable(c.getResources(),b);
     }
     /** Reads one picture into memory. Never on the main thread. */
@@ -355,12 +372,13 @@ public final class ShortcutEditor extends AppCompatActivity {
             if(icon==null)return;
             int token=++generation;
             Context c=host;String mode=host.mode;ComponentName app=host.component;
+            IconTarget target = host.getIntent().getBooleanExtra("app",false) ? IconTarget.DRAWER : IconTarget.HOME;
             io.execute(()->{
                 boolean saved=mode!=null && mode.startsWith("icon-");
                 Drawable d=saved?image(c,mode):ShortcutEditor.original(c,app);
                 // The draft as the home screen will show it: in the icon shape too
-                if("".equals(mode))d=IconThemes.resolve(c,app,d);
-                else if(d!=null)d=IconThemes.shaped(c,d,saved?LegacyIcons.savedLegacy(mode):!(d instanceof AdaptiveIconDrawable));
+                if("".equals(mode))d=IconThemes.resolve(c,app,d,target);
+                else if(d!=null)d=IconThemes.shaped(c,d,saved?LegacyIcons.savedLegacy(mode):!(d instanceof AdaptiveIconDrawable),target);
                 Drawable shown=d;
                 host.runOnUiThread(()->{if(live(token)&&icon!=null) icon.setIcon(shown);});
             });
@@ -428,13 +446,21 @@ public final class ShortcutEditor extends AppCompatActivity {
          * view still shows this row: loadIcon() on the main thread read the disk on the A55 (StrictMode, 2026-12-14).
          */
         private final class IconRow extends Preference {
-            private final ResolveInfo info;
-            private final PackageManager pm;
+            private final java.util.function.Supplier<Drawable> load;
             private final String id;
             private ImageView shown;
             IconRow(ResolveInfo info,PackageManager pm){
-                super(host);this.info=info;this.pm=pm;
-                id=info.activityInfo.packageName+"/"+info.activityInfo.name;
+                this(info.activityInfo.packageName+"/"+info.activityInfo.name, () -> info.loadIcon(pm));
+            }
+            IconRow(String id, java.util.function.Supplier<Drawable> load) {
+                super(host);
+                this.id = id;
+                this.load = load;
+                setIcon(android.R.drawable.sym_def_app_icon);
+            }
+            private Drawable picture() {
+                try { return load.get(); }
+                catch (RuntimeException removedOrInvalid) { return null; }
             }
             @Override public void onBindViewHolder(PreferenceViewHolder holder) {
                 super.onBindViewHolder(holder);
@@ -446,7 +472,7 @@ public final class ShortcutEditor extends AppCompatActivity {
                 if(!loading.add(id)) return;
                 int token=generation;
                 io.execute(()->{
-                    Drawable loaded=info.loadIcon(pm);
+                    Drawable loaded=picture();
                     host.runOnUiThread(()->{
                         loading.remove(id);
                         if(loaded==null||token!=generation) return;
@@ -459,9 +485,10 @@ public final class ShortcutEditor extends AppCompatActivity {
             void choose(){
                 Drawable known=icons.get(id);
                 if(known!=null){host.selectDrawable(known);return;}
+                int token = generation;
                 io.execute(()->{
-                    Drawable loaded=info.loadIcon(pm);
-                    host.runOnUiThread(()->{if(!host.isFinishing()&&!host.isDestroyed()) host.selectDrawable(loaded);});
+                    Drawable loaded=picture();
+                    host.runOnUiThread(()->{if(current(token) && !host.isFinishing() && !host.isDestroyed()) host.selectDrawable(loaded);});
                 });
             }
         }
@@ -495,7 +522,6 @@ public final class ShortcutEditor extends AppCompatActivity {
                         IconRow p=new IconRow(info,pm);
                         p.setTitle(labels.get(at++));
                         if (apps) p.setLayoutResource(R.layout.shortcut_icon_tile);
-                        p.setIcon(android.R.drawable.sym_def_app_icon);
                         p.setOnPreferenceClickListener(v->{if(apps) p.choose();else host.navigate("pack",pkg);return true;});
                         getPreferenceScreen().addPreference(p);
                     }
@@ -515,45 +541,53 @@ public final class ShortcutEditor extends AppCompatActivity {
                     Resources r=c.getPackageManager().getResourcesForApplication(pack);
                     Map<String,String> catalogue=IconCatalogue.list(r,pack);
                     String mapped=IconCatalogue.mapped(c,pack,host.component);
+                    Map<String,Integer> ids = new HashMap<>();
+                    for (String name : catalogue.keySet()) {
+                        int id = r.getIdentifier(name, "drawable", pack);
+                        if (id != 0) ids.put(name, id);
+                    }
+                    if (mapped != null && !ids.containsKey(mapped)) {
+                        int id = r.getIdentifier(mapped, "drawable", pack);
+                        if (id != 0) ids.put(mapped, id);
+                    }
                     host.runOnUiThread(()->{
                         if (!current(token)) return;
                         getPreferenceScreen().removeAll();entries.clear();
-                        displayPack(r,catalogue,mapped);
+                        displayPack(r,catalogue,mapped,ids);
                         SettingsScroll.restore(this,screenId());
                     });
                 } catch(Exception e) {host.runOnUiThread(()->{if(current(token)){getPreferenceScreen().removeAll();row(R.string.empty_icon_list,()->{}).setSelectable(false);}});}
             });
         }
-        private void displayPack(Resources r,Map<String,String> catalogue,String mapped){
+        private Preference packRow(Resources resources, int id, String title) {
+            IconRow row = new IconRow(pack + "/" + id + "/" + title, () -> resources.getDrawable(id, null));
+            row.setTitle(title);
+            row.setOnPreferenceClickListener(p -> { row.choose(); return true; });
+            return row;
+        }
+
+        private void displayPack(Resources r,Map<String,String> catalogue,String mapped,Map<String,Integer> ids){
             EditTextPreference search=new EditTextPreference(host);search.setKey("pack_filter");search.setPersistent(false);
             search.setText(filter);search.setTitle(R.string.icon_search);getPreferenceScreen().addPreference(search);
             search.setOnPreferenceChangeListener((p,v)->{filter=v.toString().toLowerCase(Locale.ROOT);
                 for(Preference entry:entries)entry.setVisible((entry.getTitle()+" "+entry.getSummary()).toLowerCase(Locale.ROOT).contains(filter));return true;});
-            try {
-                if(mapped!=null){
-                    int id=r.getIdentifier(mapped,"drawable",pack);
-                    if(id!=0)row(getString(R.string.suggested_icons)+" · "+mapped,()->host.selectDrawable(r.getDrawable(id,null))).setIcon(r.getDrawable(id,null));
-                }
-                PreferenceCategory all=new PreferenceCategory(host);all.setTitle(R.string.all_icons);
-                getPreferenceScreen().addPreference(all);
-                for(Map.Entry<String,String> entry:catalogue.entrySet()){
-                        String name=entry.getKey(),category=entry.getValue();
-                        int id=r.getIdentifier(name,"drawable",pack);
-                        if(id==0)continue;
-                        Preference p=new Preference(host){
-                            @Override public void onBindViewHolder(PreferenceViewHolder h){
-                                super.onBindViewHolder(h);
-                                ImageView image=(ImageView)h.findViewById(android.R.id.icon);
-                                if(image!=null)try{image.setImageDrawable(r.getDrawable(id,null));}catch(RuntimeException ignored){}
-                            }
-                        };
-                        p.setTitle(name);p.setSummary(category);p.setIcon(android.R.drawable.sym_def_app_icon);
-                        p.setOnPreferenceClickListener(v->{try{host.selectDrawable(r.getDrawable(id,null));}catch(RuntimeException e){PopupOperations.unavailable(host);}return true;});
-                        all.addPreference(p);entries.add(p);
-                        p.setVisible((name+" "+category).toLowerCase(Locale.ROOT).contains(filter));
-                }
-                if(entries.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
-            }catch(Exception e){PopupOperations.unavailable(host);}
+            if (mapped != null && ids.containsKey(mapped)) {
+                getPreferenceScreen().addPreference(packRow(r, ids.get(mapped), getString(R.string.suggested_icons) + " · " + mapped));
+            }
+            PreferenceCategory all = new PreferenceCategory(host);
+            all.setTitle(R.string.all_icons);
+            getPreferenceScreen().addPreference(all);
+            for (Map.Entry<String,String> entry : catalogue.entrySet()) {
+                String name = entry.getKey(), category = entry.getValue();
+                Integer id = ids.get(name);
+                if (id == null) continue;
+                Preference row = packRow(r, id, name);
+                row.setSummary(category);
+                all.addPreference(row);
+                entries.add(row);
+                row.setVisible((name+" "+category).toLowerCase(Locale.ROOT).contains(filter));
+            }
+            if (entries.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
         }
         /** "Done" as a button at the end, filled with the accent of "Set global theme color" when it is bound. */
         private Preference doneButton() {
@@ -564,7 +598,9 @@ public final class ShortcutEditor extends AppCompatActivity {
                     button.setOnClickListener(v->host.save());
                     GradientDrawable fill=new GradientDrawable();
                     fill.setCornerRadius(20*getResources().getDisplayMetrics().density);
-                    fill.setColor(ThemeAccent.color(host));
+                    int accent = ThemeAccent.color(host);
+                    fill.setColor(accent);
+                    ((TextView) button).setTextColor(ThemeAccent.onColor(accent));
                     button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),fill,null));
                 }
             };

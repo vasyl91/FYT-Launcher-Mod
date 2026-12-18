@@ -18,6 +18,14 @@ public class HiddenStatusEdgeTest {
         }
     }
 
+    @Test public void aFastDownwardFlickCanFirstCrossSlopOnLift() {
+        edge.event(0, 300, 73, 0, 1, 89, true);
+        assertEquals(REVEAL, edge.event(1, 325, 170, 85, 1, 89, true));
+        assertEquals(PASS, edge.current());
+        edge.event(0, 300, 73, 100, 1, 89, true);
+        assertEquals(PASS, edge.event(3, 325, 170, 185, 1, 89, true));
+    }
+
     @Test public void wholeEdgePagesOnlyWithPermissionAndPreference() {
         for (int y : new int[]{0, 44, 88, 89}) {
             for (boolean pages : new boolean[]{true, false}) {

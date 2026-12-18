@@ -9,6 +9,7 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.SearchManager;
@@ -81,7 +82,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.view.ViewTreeObserver;
+import androidx.core.view.OneShotPreDrawListener;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.animation.DecelerateInterpolator;
@@ -124,10 +125,12 @@ import com.android.launcher66.settings.FytRating;
 import com.android.launcher66.settings.FytRatingBridgeStarter;
 import com.android.launcher66.settings.Helpers;
 import com.android.launcher66.settings.Keys;
+import com.android.launcher66.settings.DrawerAppsFragment;
 import com.android.launcher66.settings.VerticalBarDimensions;
 import com.android.launcher66.settings.MainViewModel;
 import com.android.launcher66.settings.NightModeService;
 import com.android.launcher66.settings.SessionPrefs;
+import com.android.launcher66.settings.HomeDateExit;
 import com.android.launcher66.settings.SettingsActivity;
 import com.android.launcher66.settings.SyuMusicLibrary;
 import com.android.launcher66.settings.StatusBarSwipeDetector;
@@ -242,7 +245,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** Weather on the home screen; see that class. */
     final LauncherWeather mHomeWeather = new LauncherWeather(this);
 
-    private ViewTreeObserver.OnDrawListener onDrawListener;
+    private NextViewPass pendingDraw;
     static final boolean DEBUG_RESUME_TIME = false;
     static final boolean DEBUG_WIDGETS = true;
     static final String DUMP_STATE_PROPERTY = "launcher_dump_state";
@@ -251,6 +254,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     static final boolean LOGD = false;
     private static final String PREFERENCES = "launcher.preferences";
     private static final int REQUEST_BIND_APPWIDGET = 11;
+    private static final int REQUEST_FOLDER_APPS = 12;
+    private Intent mPendingFolderApps;
     private static final int REQUEST_CREATE_APPWIDGET = 5;
     private static final int REQUEST_CREATE_SHORTCUT = 1;
     private static final int REQUEST_PICK_APPLICATION = 6;
@@ -1406,6 +1411,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      */
     private final SharedPreferences.OnSharedPreferenceChangeListener mWidgetStyleListener =
             (prefs, key) -> {
+                // A fast HOME return can skip processPendingUpdateOnResume.
+                if (Launcher.this.mSystemBars != null && ("transparent_navigation".equals(key)
+                        || Keys.STATUS_BAR_BACKGROUND.equals(key) || Keys.STATUS_BAR_ICONS.equals(key)
+                        || "show_status_bar".equals(key) || Keys.USER_LAYOUT.equals(key))) {
+                    applySystemBarSettings();
+                }
                 if (WidgetStyler.isLookSetting(key)) {
                     WidgetStyler.apply(Launcher.this, "setting " + key);
                 }
@@ -1414,20 +1425,20 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.ALL_APPS_TEXT_SIZE.equals(key)
                         || "drawer_margin_x".equals(key) || "drawer_margin_y".equals(key)
                         || "drawer_icon_scale".equals(key)
-                        || "icon_pack".equals(key) || "icon_shape".equals(key) || "themed_icons".equals(key)
-                        || Keys.ICON_RESHAPE_LEGACY.equals(key) || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
+                        || IconTarget.DRAWER.owns(key) || Keys.ALL_APPS_TEXT_COLOR.equals(key)
+                        || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
                         || Keys.USER_LAYOUT.equals(key))) {
                     // Refresh after BadgeModel has received the same preference change.
                     mAppsCustomizeContent.post(mAppsCustomizeContent::refreshGrid);
                 }
                 // "Icon shape" and its "Apply for horizontal/vertical bar": the bars bind their icons again
-                if ("icon_shape".equals(key) || Keys.ICON_SHAPE_HORIZONTAL_BAR.equals(key)
-                        || Keys.ICON_SHAPE_VERTICAL_BAR.equals(key) || Keys.ICON_RESHAPE_LEGACY.equals(key)
+                if (IconTarget.HOME.owns(key) || Keys.ICON_SHAPE_HORIZONTAL_BAR.equals(key)
+                        || Keys.ICON_SHAPE_VERTICAL_BAR.equals(key)
                         || Keys.USER_LAYOUT.equals(key)) {
                     mAppBars.refreshIconShapes();
                 }
                 // the tabs, the hidden apps, "Tab bar placement" (F4, F5, F6): the strip and the apps are made again
-                if (mAppsCustomizeContent != null && (Keys.DRAWER_TABS.equals(key)
+                if (mAppsCustomizeContent != null && (Keys.DRAWER_TABS.equals(key) || Keys.DRAWER_FOLDERS.equals(key)
                         || Keys.DRAWER_TAB_BAR_POSITION.equals(key) || Keys.USER_LAYOUT.equals(key))) {
                     mAppsCustomizeContent.syncTabs();
                 }
@@ -1964,15 +1975,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         };
         final View decor = getWindow().getDecorView();
-        decor.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                decor.getViewTreeObserver().removeOnPreDrawListener(this);
-                // Posted from the traversal that draws the frame, so it runs after it.
-                mHandler.post(once);
-                return true;
-            }
-        });
+        OneShotPreDrawListener.add(decor, () -> mHandler.post(once));
         mHandler.postDelayed(once, AFTER_FIRST_FRAME_BACKSTOP_MS);
     }
 
@@ -1999,17 +2002,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     - android.os.Process.getStartElapsedRealtime())
                     + "ms after the process start" + steps);
         };
-        decor.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                decor.getViewTreeObserver().removeOnPreDrawListener(this);
-                steps.mark("untilDraw");
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    decor.getViewTreeObserver().registerFrameCommitCallback(report);
-                } else {
-                    decor.post(report);
-                }
-                return true;
+        OneShotPreDrawListener.add(decor, () -> {
+            steps.mark("untilDraw");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                decor.getViewTreeObserver().registerFrameCommitCallback(report);
+            } else {
+                decor.post(report);
             }
         });
     }
@@ -2166,6 +2164,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private SystemBars systemBars() {
         if (mSystemBars == null) {
             mSystemBars = new SystemBars(getWindow());
+            mSystemBars.setWallpaperColor(mDrawerWallpaper.wallpaperColor());
             mSystemBars.sampler().panes = () -> {
                 WindowHost host = getWindowHost();
                 return host == null ? java.util.Collections.emptyList() : host.shownPaneSurfaces();
@@ -2187,6 +2186,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     () -> LauncherApplication.hasSystemPrivileges() && mPrefs != null
                             && mPrefs.getBoolean(Keys.SWIPE_DETECTOR, false) && mWorkspace != null
                             && mWorkspace.canPageFromExternalSwipe() ? mWorkspace : null);
+            mSurfaceWindows.setOnEdgeDown(mSystemBars.sampler()::prepareReveal);
             mSystemBars.peek().setSurfaceWindows(mSurfaceWindows);
         }
         return mSystemBars;
@@ -2195,11 +2195,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** The windows of the surface under the shown status bar over the PiP panes (StatusBarSurfaceWindows). */
     private StatusBarSurfaceWindows mSurfaceWindows;
 
+    /** A pane can receive a new touch directly during a status bar transition. */
+    public static FrameLayout newPaneRoot(Activity owner) {
+        if (owner instanceof Launcher launcher && launcher.mSurfaceWindows != null) {
+            return launcher.mSurfaceWindows.newPaneRoot();
+        }
+        return new FrameLayout(owner);
+    }
+
     /** The panes may have moved or gone (the pages, the drawer, the overview): the surface's windows follow them. */
     void refreshStatusBarSurface(String why) {
         if (mSystemBars != null) {
             mSystemBars.peek().refreshSurface(why);
-            mSystemBars.sampler().request(0);
         }
     }
 
@@ -2261,21 +2268,28 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** The configuration before the one onConfigurationChanged() gets, to say what changed. */
     private Configuration mLastConfiguration;
 
-    private void initVariable() {
-        mLastConfiguration = new Configuration(getResources().getConfiguration());
+    // Android can bring a stopped Launcher task back without creating another
+    // activity. Hand the pane host over on that path just as on a fresh start.
+    void claimLauncher() {
         Launcher previous = mLauncher;
         if (previous != null && previous != this) {
+            WindowUtil.onLauncherReplaced();
             WindowHost oldHost = previous.getWindowHost();
             if (oldHost != null) {
                 previous.setWindowHost(null);
                 try {
                     oldHost.retireActivityViews();
                 } catch (Throwable t) {
-                    Log.w(TAG, "onCreate: retiring the previous WindowHost failed", t);
+                    Log.w(TAG, "retiring the previous WindowHost failed", t);
                 }
             }
-        }        
+        }
         mLauncher = this;
+    }
+
+    private void initVariable() {
+        mLastConfiguration = new Configuration(getResources().getConfiguration());
+        claimLauncher();
         app = LauncherApplication.sApp;
                 
         W3Utils.addFilterApp(FytPackage.browserAction);
@@ -2365,6 +2379,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     closeItemMenu();
                     return;
                 }
+                if (mAppsCustomizeContent != null && mAppsCustomizeContent.dismissDrawerFolder()) return;
                 // Android 11+ panes: Back meant for the app the user is working in (see there).
                 if (com.syu.util.WindowHostVdView.forwardBackToFocusedPane()) return;
                 if (isAllAppsVisible()) {
@@ -2415,6 +2430,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private final Runnable mDeferredStopRemovePip = () -> {
         if (!mStopRemovePipPending) return;
         mStopRemovePipPending = false;
+        // The global remove would dismiss the new activity's panes 600 ms after this one stopped.
+        if (mLauncher != this) return;
         Log.d("onStop", "removePip");
         // The home screen's statistics leave with the home screen, whether or not there are panes to remove
         CanbusService.onLauncherStopped();
@@ -2434,6 +2451,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         super.onStart();
+        claimLauncher();
         Log.d(TAG, "---->>> onStart");
         // The shown status bar's monitor runs while the launcher is on the screen, focused or not (D-144)
         systemBars().peek().setOnScreen(true);
@@ -2501,6 +2519,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         super.onResume();
+        // A newly created launcher receives Home through its initial intent.
+        if (getIntent() != null && getIntent().hasCategory(Intent.CATEGORY_HOME)) HomeDateExit.onHome(this);
+        // Fast HOME can skip the settings refresh and a translucent activity need not stop us.
+        systemBars().peek().onResume();
         showCrashToastOnce();
         // The GPS of the fuel statistics, if the permission came after the service started
         CanbusService.onLauncherResumed();
@@ -2608,6 +2630,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             mOnResumeCallbacks.clear();
         }
+        applyFolderApps();
         if (mWaitingForResume != null) {
             mWaitingForResume.setStayPressed(false);
         }
@@ -3277,6 +3300,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        if (mAppsCustomizeContent != null) mAppsCustomizeContent.dismissDrawerFolder();
         AppListDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListPipDialogFragment.dismissListDialog(getSupportFragmentManager());
@@ -3313,8 +3337,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         Log.d(TAG, "---->>> onPause");
         // Sees other apps' processes as the system launcher only; any other has PaneYieldWatcher.
         mHandler.postDelayed(()-> {
-            if (Utils.topApp(FytPackage.hicarAction)
-                || Utils.topApp(FytPackage.fourcamera2Action)) {
+            if (mLauncher == this && (Utils.topApp(FytPackage.hicarAction)
+                || Utils.topApp(FytPackage.fourcamera2Action))) {
                 WindowUtil.removePip();
             }
         }, 100);        
@@ -3422,6 +3446,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(mWidgetStyleListener);
         }
+        mHomeRecovery.release();
+        CanbusService.onLauncherDestroyed(this);
         if (mSystemBars != null) mSystemBars.release();
         if (mSurfaceWindows != null) {
             mSurfaceWindows.release();
@@ -3447,9 +3473,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         + " (" + ConfigChanges.describe(changing) + ")"));
         mWallpaperPicker.hideWallpaperPickerIndicator();
         mPermissionFlow.onDestroy();
-        PinnedPipFocus.release("launcher destroyed");
-        // The home screen's statistics window is a sub-window of this activity's window: it goes with it
-        com.android.launcher66.settings.CanbusService.onLauncherDestroyed();
+        if (mLauncher == this) {
+            PinnedPipFocus.release("launcher destroyed");
+        }
         // Unconditional, and before any field is cleared. onPause() returns early on
         // (mHomeButtonPressed && isOnMainWorkspaceScreen()), so leaving via HOME from the
         // main screen never unregistered the refreshers and the static NOTIFIER_* kept
@@ -3477,8 +3503,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 Log.w(TAG, "onDestroy: handing the panes over failed", t);
             }
         }
-        Log.d("onDestroy", "removePip");
-        WindowUtil.removePip();
+        if (mLauncher == this) {
+            Log.d("onDestroy", "removePip");
+            WindowUtil.removePip();
+        }
         if (mWindowHost != null) {
             try {
                 mWindowHost.cleanup();
@@ -3517,7 +3545,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             handler.removeCallbacksAndMessages(null);
         }
         if (!panesHandedOver) {
-            WindowHostAvReaper.releaseAll();
+            if (mLauncher == this) WindowHostAvReaper.releaseAll();
             // Synchronous, and after every other owner has let go: catches the ActivityViews the
             // panes and the reaper lost track of -- above all the previous host whose delayed
             // retireActivityViews() was just cleared from the handler -- before they pin this
@@ -3565,6 +3593,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         ((ViewGroup) mWorkspace.getParent()).removeAllViews();
         mWorkspace.removeAllViews();
         mWorkspace.onWorkspaceDestroy();
+        ImeAnchor.releaseFor(getWindowManager());
         mDragController = null;
         mWorkspace = null;
         mMusicWidget.ivALbumBg = null;
@@ -4290,6 +4319,39 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return b_return;
     }
 
+    void selectFolderApps(long id, boolean home, String name, java.util.Set<String> apps) {
+        startActivityForResult(DrawerAppsFragment.folderIntent(this, id, home, name, apps), REQUEST_FOLDER_APPS);
+    }
+
+    /** A configuration change may have replaced the original folder view while the picker was open. */
+    private void applyFolderApps() {
+        Intent result = mPendingFolderApps;
+        if (result == null) return;
+        long id = result.getLongExtra(DrawerAppsFragment.FOLDER_ID, -1);
+        ArrayList<String> selection = result.getStringArrayListExtra(DrawerAppsFragment.FOLDER_APPS);
+        if (selection == null || id < 0) {
+            mPendingFolderApps = null;
+            return;
+        }
+        if (result.getBooleanExtra(DrawerAppsFragment.HOME_FOLDER, false)) {
+            if (mWorkspaceLoading || mWorkspace == null) return;
+            FolderInfo info = sFolders.get(id);
+            View icon = info == null ? null : mWorkspace.getViewForTag(info);
+            if (icon instanceof FolderIcon) {
+                ((FolderIcon) icon).getFolder().applySelection(new HashSet<>(selection));
+            }
+        } else {
+            HomePrefs prefs = HomePrefs.of(this);
+            DrawerFolders folders = DrawerFolders.load(prefs, DrawerTabsStore.load(prefs, null));
+            DrawerFolders.Entry entry = folders.get((int) id);
+            if (entry != null) {
+                entry.select(selection);
+                folders.save(prefs);
+            }
+        }
+        mPendingFolderApps = null;
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (mLockedBoot) {
@@ -4297,6 +4359,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_FOLDER_APPS) {
+            if (resultCode == RESULT_OK) mPendingFolderApps = data;
+            return;
+        }
         if (LauncherPermissionFlow.isPermissionFlowRequest(requestCode)) {
             // Only logged here: the next step starts from onPostResume(), once the launcher is
             // really back in front. These results used to fall through into the widget and
@@ -4538,7 +4604,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     : "A swipe under the shown status bar (" + fired + "): the home screen's views do not get it");
             MotionEvent cancel = MotionEvent.obtain(ev);
             cancel.setAction(MotionEvent.ACTION_CANCEL);
-            super.dispatchTouchEvent(cancel);
+            dispatchBelowEdge(cancel);
             cancel.recycle();
             onTopGesture(edge, fired, action, ev.getRawY(), ev.getEventTime());
             return true;
@@ -4548,7 +4614,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             onTopGesture(edge, topEdgeSwipe().firedAction(), action, ev.getRawY(), ev.getEventTime());
             return true;
         }
-        return super.dispatchTouchEvent(ev);
+        return dispatchBelowEdge(ev);
+    }
+
+    private boolean dispatchBelowEdge(MotionEvent ev) {
+        if (mWorkspace == null) return super.dispatchTouchEvent(ev);
+        return mWorkspace.homeGestures().dispatch(ev, super::dispatchTouchEvent);
     }
 
     /** The launcher's window: a swipe down from the top edge that brings a hidden status bar is no tap. */
@@ -4567,21 +4638,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * (TopEdgeSwipe). For the launcher's window and the bars' windows, at the down of a touch.
      */
     int topEdgeSwipeZone() {
-        if (mSurfaceWindows != null && mSurfaceWindows.covering()) return 0;
-        // While the bar is shown for a while the top edge is the bar's, and under it lies its surface
-        if (mSystemBars == null || !mSystemBars.statusBarHidden() || mSystemBars.peek().peeking()) {
-            return 0;
-        }
-        int cutoutTop = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            View decor = getWindow().peekDecorView();
-            android.view.WindowInsets insets = decor == null ? null : decor.getRootWindowInsets();
-            android.view.DisplayCutout cutout = insets == null ? null : insets.getDisplayCutout();
-            if (cutout != null) {
-                cutoutTop = cutout.getSafeInsetTop();
-            }
-        }
-        return TopEdgeSwipe.zone(getStatusBarHeight(), cutoutTop, getResources().getDisplayMetrics().density);
+        if (mSurfaceWindows != null && mSurfaceWindows.ownsDown()) return 0;
+        return mSystemBars == null ? 0 : mSystemBars.peek().edgeZone();
     }
 
     /** {@link #topEdgeSwipeZone()} of the launcher there is now, 0 without one: for the bars' windows. */
@@ -5039,6 +5097,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         // Setup AppsCustomize
         mAppsCustomizeTabHost = (AppsCustomizeTabHost) findViewById(R.id.apps_customize_pane);
+        mAppsCustomizeTabHost.setDrawerWallpaper(mDrawerWallpaper);
         mAppsCustomizeContent = (AppsCustomizePagedView) mAppsCustomizeTabHost.findViewById(R.id.apps_customize_pane_content);
         mAppsCustomizeContent.setup(this, dragController);
 
@@ -5123,9 +5182,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     public void initDateWidgetView(View dateWidgeView) {
         if (dateWidgeView != null) {
             putCustomView(Config.WS_Time, dateWidgeView.findViewById(ResValue.getInstance().ll_time));
-            if (getCustomView(Config.WS_Time) != null) {
-                getCustomView(Config.WS_Time).setOnClickListener(this);
-            }
+            // HomeDateWidget owns its click and long-click listeners, including after reattachment.
         }
     }
 
@@ -5277,7 +5334,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (getCustomView(Config.WS_Showbar) != null) {
             getCustomView(Config.WS_Showbar).setOnClickListener(this);
         }
-        if (getCustomView(Config.WS_Time) != null) {
+        if (getCustomView(Config.WS_Time) != null
+                && !(getCustomView(Config.WS_Time) instanceof com.fyt.widget.HomeDateWidget)) {
             getCustomView(Config.WS_Time).setOnClickListener(this);
         }
         updateView();
@@ -6315,40 +6373,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 final Workspace workspace = mWorkspace;
                 final Runnable buildLayers = mBuildLayersRunnable;
                 removePendingOnDrawListener();
-                ViewTreeObserver observer = workspace.getViewTreeObserver();
-                if (observer == null || !observer.isAlive()) {
-                    clearTypedText();
-                    return;
-                }
-                onDrawListener = new ViewTreeObserver.OnDrawListener() {
-                    private boolean mStarted = false;
-
-                    @Override
-                    public void onDraw() {
-                        if (mStarted) {
-                            return;
-                        }
-                        mStarted = true;
-                        final ViewTreeObserver.OnDrawListener listener = this;
-                        workspace.postDelayed(buildLayers, 500L);
-                        workspace.post(new Runnable() { 
-                            @Override
-                            public void run() {
-                                ViewTreeObserver vto = workspace.getViewTreeObserver();
-                                if (vto != null && vto.isAlive()) {
-                                    try {
-                                        vto.removeOnDrawListener(listener);
-                                    } catch (IllegalStateException ignored) {
-                                    }
-                                }
-                                if (onDrawListener == listener) {
-                                    onDrawListener = null;
-                                }
-                            }
-                        });
-                    }
-                };
-                observer.addOnDrawListener(onDrawListener);
+                pendingDraw = NextViewPass.draw(workspace, () -> {
+                    pendingDraw = null;
+                    workspace.postDelayed(buildLayers, 500L);
+                });
             }
             clearTypedText();
         }
@@ -6359,22 +6387,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * Called before a new one is registered and from onDestroy().
      */
     private void removePendingOnDrawListener() {
-        if (onDrawListener == null) {
-            return;
-        }
-        if (mWorkspace != null) {
-            ViewTreeObserver vto = mWorkspace.getViewTreeObserver();
-            if (vto != null && vto.isAlive()) {
-                try {
-                    vto.removeOnDrawListener(onDrawListener);
-                } catch (IllegalStateException ignored) {
-                }
-            }
-        }
-        onDrawListener = null;
+        if (pendingDraw != null) pendingDraw.cancel();
+        pendingDraw = null;
     }
 
-    
     public void sendAdvanceMessage(long delay) {
         mHandler.removeMessages(1);
         Message msg = mHandler.obtainMessage(1);
@@ -6459,6 +6475,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         // Close the menu
         if (Intent.ACTION_MAIN.equals(intent.getAction())) {
+            // Android can already have removed Settings. Recreate the pending decision before
+            // switching pages or showing widgets from the last saved layout.
+            if (HomeDateExit.onHome(this)) {
+                mOnResumeState = State.WORKSPACE;
+                return;
+            }
             // also will cancel mWaitingForResult.
             closeSystemDialogs();
 
@@ -8040,13 +8062,25 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mSystemBars.setBackdrop(mDrawerWallpaper.topColor(offset, mSystemBars.peek().barHeight()));
     }
 
+    private DrawerWallpaper.Backdrop drawerBackdrop() {
+        float offset = mWorkspace == null || mWorkspace.mWallpaperOffset == null
+                ? .5f : mWorkspace.mWallpaperOffset.getCurrX();
+        return mDrawerWallpaper.snapshot(offset);
+    }
+
     private void prepareDrawerWallpaper(boolean changed) {
         if (mLockedBoot || isDestroyed() || isFinishing()) return;
         View decor = getWindow().getDecorView();
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         mDrawerWallpaper.prepare(this, bg,
                 decor.getWidth() > 0 ? decor.getWidth() : metrics.widthPixels,
-                decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels, changed, this::updateBarBackdrop);
+                decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels, changed, () -> {
+                    if (mSystemBars != null) mSystemBars.setWallpaperColor(mDrawerWallpaper.wallpaperColor());
+                    updateBarBackdrop();
+                    drawerBackdrop();
+                    if (mAppsCustomizeTabHost != null) mAppsCustomizeTabHost.invalidate();
+                });
+        if (changed && mAppsCustomizeTabHost != null) mAppsCustomizeTabHost.invalidate();
     }
 
     private final DrawerPanes mDrawerPanes = new DrawerPanes();
@@ -8069,9 +8103,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 @Override
                 public float takeOpening() {
                     DrawerSlide slide = mDrawerSlide;
-                    if (slide == null || slide.fromOpen || slide.preparing || mState != State.APPS_CUSTOMIZE
-                            || Boolean.FALSE.equals(slide.pendingTarget)) return -1f;
-                    if (slide.carried) mDrawerOverlay.cancelCover();
+                    if (slide == null || !canCatchOpeningDrawer()) return -1f;
+                    // Keep the first-frame fence alive. Only the obsolete settle or final cover
+                    // callback must go when the next finger takes over the same slide.
+                    slide.afterFirstFrame = null;
+                    if (slide.carried && slide.pendingTarget != null) mDrawerOverlay.cancelCover();
                     slide.pendingTarget = null;
                     slide.takenDown = true;
                     return slide.position;
@@ -8100,12 +8136,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 public void finish(boolean open) {
                     if (mDrawerSlide != null) mDrawerSlide.finish(open);
                 }
-            }, HomeGesture.MIN_SPEED_DP_PER_S * getResources().getDisplayMetrics().density);
+            }, getResources().getDisplayMetrics().density);
         }
         return mDrawerDrag;
     }
 
-    private int drawerTravel() {
+    int drawerTravel() {
         View decor = getWindow().getDecorView();
         return decor.getHeight() > 0 ? decor.getHeight() : getResources().getDisplayMetrics().heightPixels;
     }
@@ -8118,12 +8154,26 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return drawerDrag().begin(true, rawY, time, drawerTravel());
     }
 
+    /** A DOWN may miss the moving list or land on a bar. Keep observing through the live frame. */
+    boolean canCatchOpeningDrawer() {
+        if (mState != State.APPS_CUSTOMIZE) return false;
+        if (mDrawerSlide == null) return mDrawerOverlay != null && mDrawerOverlay.onScreen();
+        return (mDrawerDrag != null && mDrawerDrag.opening()) || Boolean.TRUE.equals(mDrawerSlide.pendingTarget);
+    }
+
     void openAllAppsBySwipe() {
         drawerDrag().animate(false);
     }
 
     void closeAllAppsBySwipe() {
         drawerDrag().animate(true);
+    }
+
+    void dragAllApps(MotionEvent event) {
+        if (mDrawerDrag != null && event.getHistorySize() > 0 && event.getActionMasked() != MotionEvent.ACTION_CANCEL) {
+            mDrawerDrag.history(event);
+        }
+        dragAllApps(event.getActionMasked(), event.getRawY(), event.getEventTime());
     }
 
     void dragAllApps(int action, float rawY, long time) {
@@ -8152,6 +8202,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     private void removePanesForDrawer() {
+        // Retire the stats window before handing the overlay off to the in-activity drawer.
+        CanbusService.hideStatsForDrawer(false);
         mDrawerPanes.remove(WindowUtil::removePipForDrawer);
     }
 
@@ -8185,6 +8237,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         WindowHost coveredPanes;
         boolean preparing;
         boolean carried;
+        int coverGeneration;
         Runnable afterFirstFrame;
         Boolean pendingTarget;
         float position;
@@ -8202,13 +8255,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 mHomeRecovery.stop("drawer swipe");
                 blockStarts();
                 if (!DrawerOverlayRule.panesUnderOverlay(pinned)) removePanesForDrawer();
+                else CanbusService.hideStatsForDrawer(true);
                 helpers.setForegroundAppOpened(false);
                 helpers.setInAllApps(true);
                 helpers.setInWidgets(false);
                 helpers.setInOverviewMode(false);
                 helpers.setListOpen(false);
                 drawer.reset();
-                drawer.setContentTypeImmediate(AppsCustomizePagedView.ContentType.Applications);
+                // Transition preparation already refreshes the tabs and vertical list. Avoid
+                // invalidating the hidden pager as well on the first move of every swipe.
+                if (mAppsCustomizeContent == null || mAppsCustomizeContent.pagerShown()
+                        || mAppsCustomizeContent.getContentType() != AppsCustomizePagedView.ContentType.Applications) {
+                    drawer.setContentTypeImmediate(AppsCustomizePagedView.ContentType.Applications);
+                }
                 mState = State.APPS_CUSTOMIZE;
                 mUserPresent = false;
                 updateRunning();
@@ -8224,8 +8283,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             preparing = true;
             if (getWindow().getDecorView().isHardwareAccelerated()) {
                 if (mDrawerOverlay == null) mDrawerOverlay = new DrawerOverlay(Launcher.this);
-                float offset = mWorkspace.mWallpaperOffset == null ? 0.5f : mWorkspace.mWallpaperOffset.getCurrX();
-                if (mDrawerOverlay.show(drawer, drawer::drawForOverlay, mDrawerWallpaper.snapshot(offset),
+                DrawerWallpaper.Backdrop backdrop = fromOpen ? mDrawerWallpaper.staticBackdrop() : null;
+                if (mDrawerOverlay.show(drawer, drawer::drawForOverlay, backdrop != null ? backdrop : drawerBackdrop(),
                         this::shown, this::failed)) {
                     move(position);
                     return;
@@ -8337,7 +8396,20 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             pendingTarget = open;
             if (preparing && (fromOpen || open)) return;
             if (open && carried) {
-                mDrawerOverlay.whenCovered(() -> complete(true));
+                int cover = ++coverGeneration;
+                mDrawerOverlay.whenCovered(() -> {
+                    WindowHost host = home && !pinned ? getWindowHost() : null;
+                    if (host == null) {
+                        complete(true);
+                        return;
+                    }
+                    host.prepareDrawerDismissal(() -> {
+                        if (mDrawerSlide != this || cover != coverGeneration
+                                || !Boolean.TRUE.equals(pendingTarget)) return false;
+                        complete(true);
+                        return true;
+                    });
+                });
             } else {
                 complete(open);
             }
@@ -8373,6 +8445,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 if (!panesBack) {
                     onDrawerGone(Workspace.State.NORMAL, generation);
                 } else if (!mPaused) {
+                    // The panes started under the moving sheet. Only now is the drawer GONE.
+                    CanbusService.onDrawerClosed();
                     // A long hold can outlast the first watchdog while the drawer still owns focus.
                     mPipStarter.schedulePipWatchdog(PipStartRule.START_AFTER_DRAWER);
                 }
@@ -8681,6 +8755,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     private void showAppsCustomizeHelper(final boolean animated, boolean springLoaded, AppsCustomizePagedView.ContentType contentType) {
         interruptDrawer(false);
+        drawerBackdrop();
         cancelStateAnimation();
         Resources res = getResources();
         int duration = res.getInteger(R.integer.config_appsCustomizeZoomInTime);
@@ -8756,14 +8831,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             };
             if (delayAnim) {
-                ViewTreeObserver observer = toView.getViewTreeObserver();
-                observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() { 
-                    @Override
-                    public void onGlobalLayout() {
-                        startAnimRunnable.run();
-                        toView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    }
-                });
+                NextViewPass.layout(toView, startAnimRunnable);
             } else {
                 startAnimRunnable.run();
             }
@@ -8830,6 +8898,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         boolean toHome = toState == Workspace.State.NORMAL;
         boolean panesWent = mDrawerPanes.takeRestart();
         if (mPaused) return; // resume owns the next start
+        if (toHome && !underDrawer) CanbusService.onDrawerClosed();
 
         if (!DrawerOverlayRule.panesStartWhenDrawerGoes(panesWent, toHome, mHomeFromAllAppsPending)) {
             if (toHome && !panesWent && !mHomeFromAllAppsPending) {
@@ -8923,14 +8992,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             };
             if (delayAnim) {
-                ViewTreeObserver observer = workspace.getViewTreeObserver();
-                observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() { 
-                    @Override
-                    public void onGlobalLayout() {
-                        startAnimRunnable.run();
-                        workspace.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    }
-                });
+                NextViewPass.layout(workspace, startAnimRunnable);
                 return;
             } else {
                 startAnimRunnable.run();
@@ -8975,6 +9037,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showWorkspace(boolean animated, Runnable onCompleteRunnable) {
+        if (mAppsCustomizeContent != null) mAppsCustomizeContent.dismissDrawerFolder();
         endStatusPeek("workspace");
         if (mWorkspace.isInOverviewMode()) {
             mWorkspace.exitOverviewMode(animated);
@@ -9409,6 +9472,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         @Override 
         public void onReceive(Context context, Intent intent) {
+            if (mLauncher != Launcher.this) return;
             Log.d(TAG, "CloseSystemDialogsIntentReceiver");
             // FYT's framework sends com.lsec.pipdie whenever the pinned PiP app dies, also when the
             // launcher has force-stopped it to start it again. That restart must not take the user
@@ -9431,23 +9495,27 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             } else if (mWorkspace != null) {
                 mWorkspace.moveToDefaultScreen(true);
             }
-            Intent i = new Intent();
-            i.setAction("android.intent.action.MAIN");
-            i.addCategory("android.intent.category.HOME");
-            android.content.pm.ResolveInfo homeResolveInfo = Launcher.this.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
-            if (homeResolveInfo != null && homeResolveInfo.activityInfo != null && homeResolveInfo.activityInfo.packageName.equals(Launcher.this.getPackageName()) && !helpers.settingsOpenedBoolean()) {
-                if (colsePipAction.equals(intent.getAction())) {
-                    WindowUtil.removePip();
-                    return;
-                } else {
-                    if (!camera360Action.equals(intent.getAction()) && "com.lsec.pipdie".equals(intent.getAction()) && CarStates.mAccState == 1) {
+            // On Samsung, resolving HOME reads enterprise policy storage via Binder.
+            // Keep the immediate page change above and serialize the replies on bg.
+            String action = intent.getAction();
+            int generation = DrawerPipGate.generation();
+            bg.execute(() -> {
+                Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+                android.content.pm.ResolveInfo info = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+                boolean isHome = info != null && info.activityInfo != null
+                        && getPackageName().equals(info.activityInfo.packageName);
+                runOnUiThread(() -> {
+                    if (mLauncher != Launcher.this || !mReceiversWanted
+                            || generation != DrawerPipGate.generation()) return;
+                    if (!isHome || helpers.settingsOpenedBoolean()) {
+                        closeSystemDialogs();
+                    } else if (colsePipAction.equals(action)) {
+                        WindowUtil.removePip();
+                    } else if ("com.lsec.pipdie".equals(action) && CarStates.mAccState == 1) {
                         mPipStarter.initPip("CloseSystemDialogs", null, false);
-                        return;
                     }
-                    return;
-                }
-            }
-            Launcher.this.closeSystemDialogs();
+                });
+            });
         }
     }
 
@@ -10025,6 +10093,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             sPendingAddList.clear();
             endWorkspaceLoading("finishBindingItems");
+            applyFolderApps();
             mLastWorkspaceNullLoaderMs = 0L;
             mLoadWatchRestarts = 0;
             mLoadWatchExtraWaits = 0;

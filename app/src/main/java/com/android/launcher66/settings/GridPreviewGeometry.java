@@ -12,7 +12,7 @@ import com.android.launcher66.*;
 /** One snapshot for the preview and the size slider, even while the preview is off screen. */
 final class GridPreviewGeometry {
     final int[] bars, edges;
-    final int top, bottom, side;
+    final int top, bottom, side, stripHeight;
     final int columns, rows, iconSize, limit;
     final float cellWidth, cellHeight, label;
     final DrawerTopGeometry header;
@@ -42,9 +42,10 @@ final class GridPreviewGeometry {
         tabs = drawer ? DrawerTabsStore.load(prefs, null) : null;
         tabsAbove = !"bottom".equals(prefs.getString(Keys.DRAWER_TAB_BAR_POSITION, "top"));
         boolean strip = drawer && tabs.hasStrip();
+        stripHeight = header.strip() + Math.max(1, Math.round(density));
         top = drawer ? header.gap() + (search ? header.box() + header.gap() : 0)
-                + (strip && tabsAbove ? header.strip() + header.gap() : 0) : 0;
-        bottom = strip && !tabsAbove ? header.strip() + 2 * header.gap() : 0;
+                + (strip && tabsAbove ? stripHeight + header.gap() : 0) : 0;
+        bottom = strip && !tabsAbove ? stripHeight + 2 * header.gap() : 0;
         side = drawer ? ScrollerSize.drawerBand(width, height, density) : 0;
 
         int fitWidth, fitHeight, labelRoom;

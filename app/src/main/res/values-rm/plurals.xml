@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="number_of_items_selected">
+        <item quantity="one">%1$d element selecziunà</item>
+        <item quantity="other">%1$d elements selecziunads</item>
+    </plurals>
+</resources>

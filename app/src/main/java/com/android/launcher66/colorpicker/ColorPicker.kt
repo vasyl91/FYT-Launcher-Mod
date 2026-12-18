@@ -19,12 +19,12 @@ import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.IntRange
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import com.android.launcher66.ColorAlpha
 import com.android.launcher66.R
+import com.android.launcher66.settings.SettingsDialogs
 import com.google.android.flexbox.FlexboxLayout
 
 /**
@@ -285,9 +285,7 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         textView?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx)
 
         hexCode = view.findViewById(R.id.hexCode)
-        activity?.let {
-            hexCode?.setTextColor(ContextCompat.getColor(it, R.color.white))   // the settings' dark dialog (SettingsDialogs)
-        }
+        hexCode?.let { SettingsDialogs.styleField(it) }
         hexCode?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx)
         hexCode?.filters = arrayOf(InputFilter.LengthFilter(6))
         hexCode?.setOnEditorActionListener { v, actionId, event ->

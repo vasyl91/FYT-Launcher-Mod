@@ -123,6 +123,7 @@
     <string name="status_bar_background">Arrière-plan de la barre d’état</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Par défaut du système</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Selon le thème</string>
     <string name="status_bar_icons">Couleur des icônes et du texte</string>
     <string name="status_bar_light">Claire</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Lancer au réveil</string>
     <string name="wake_autostart_apps_summary">Ouvertes une par une quelques secondes après chaque sortie de veille ; ensuite le lanceur, ou l\'application d\'avant la veille, revient au premier plan. « Lancer au démarrage » ne lance ses applications qu\'après un redémarrage de l\'appareil.</string>
 
-    <string name="music_widget_category">Widget musique</string>
+    <string name="music_widget_summary">Disposition, gestes, taille du texte, YouTube, Spotify et autres lecteurs</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Autre</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Autorisez l\'installation d\'applications depuis cette source, puis appuyez de nouveau sur METTRE À JOUR</string>
     <string name="progress_dialog_str">Téléchargement de %1$s</string>
     <string name="download_in_progress">Téléchargement en cours…</string>
+    <string name="installing_launcher_update">Installation de la mise à jour du lanceur…</string>
 
     <string name="materialcolorpicker__errHex">Format du code hexadécimal incorrect</string>
     <string name="materialcolorpicker__btnSelectColor">Sélectionner</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Météo</string>
     <string name="widget_configuration_unavailable">Les paramètres du widget n\'ont pas pu être ouverts : il n\'a pas été ajouté.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Sans données</string>
     <string name="clear_sky">Ciel dégagé</string>
     <string name="few_clouds">Quelques nuages</string>
     <string name="scattered_clouds">Nuages épars</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Arrêter logcat</string>
     <string name="horizontal_bar_turned_off">Il ne reste rien sur la barre horizontale : elle est désactivée</string>
     <string name="widget_bar_fit_apps">Ajuster les applications à leurs icônes</string>
-    <string name="widget_bar_fit_apps_on">Les applications ne prennent que la place de leurs icônes ; le reste va aux widgets</string>
-    <string name="widget_bar_fit_apps_off">Les applications gardent leur largeur habituelle</string>
+    <string name="widget_bar_fit_apps_summary">Réduit les grands espaces entre les icônes des applis et répartit la place libérée entre les autres éléments visibles de la barre selon leur largeur.</string>
+    <string name="tabs_creator">Créateur d’onglets</string>
+    <string name="folders_creator">Créateur de dossiers</string>
+    <string name="lock_wake_category">Verrouillage / Réveil</string>
     <string name="widget_bar_large_text">Grand texte</string>
     <string name="widget_bar_large_text_on">Aussi grand que la barre le permet</string>
     <string name="widget_bar_large_text_off">Taille de texte habituelle</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Raccourci</string>
     <string name="hide_apps">Masquer les applications</string>
     <string name="show_hidden_apps">Afficher les applications masquées</string>
+    <string name="drawer_folder_tab">Onglet: %1$s</string>
     <string name="drawer_tab_main">Applications</string>
     <string name="drawer_tab_default">Onglet%1$d</string>
     <string name="select_apps">Sélectionner des applications</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Les widgets restent dans les cellules libres</string>
     <string name="widget_overlap_off_title">Aligner les widgets sur la grille ?</string>
     <string name="widget_overlap_off_message">Certains widgets risquent de ne pas tenir dans la grille. Les widgets qui ne peuvent pas être placés seront supprimés de l\'écran d\'accueil.</string>
+    <string name="bar_restore_default">Rétablir les paramètres par défaut</string>
     <string name="bar_order_reset_title">Rétablir les paramètres par défaut ?</string>
     <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis par défaut. Cette action est irréversible.</string>
     <string name="bar_order_reset_confirm">Rétablir</string>
     <string name="badges_popup_notifications">Notifications dans le menu contextuel</string>
     <string name="badges_popup_notifications_summary">Affiche les notifications de l\'application dans le menu qui s\'ouvre par un appui long sur un élément de l\'écran d\'accueil</string>
     <string name="item_menu_remove">Supprimer</string>
+    <string name="item_menu_hide">Masquer</string>
     <string name="item_menu_app_info">Infos sur l\'application</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notifications : %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Commande copiée</string>
     <string name="system_bars_status_category">Barre d\'état</string>
     <string name="system_bars_navigation_category">Barre de navigation</string>
+    <string name="bar_weekday">Jour de la semaine</string>
+    <string name="bar_time">Heure</string>
+    <string name="bar_date_title">%1$s (Barre)</string>
+    <string name="bar_date_formats">Formats d’affichage</string>
+    <string name="bar_date_hint">Faites glisser les poignées pour modifier l’ordre. Gardez au moins un élément sélectionné.</string>
 </resources>

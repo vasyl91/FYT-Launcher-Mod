@@ -123,6 +123,7 @@
     <string name="status_bar_background">Tło paska stanu</string>
     <string name="status_bar_transparent">Przezroczyste</string>
     <string name="status_bar_system">Systemowe</string>
+    <string name="status_bar_standard">Standardowy</string>
     <string name="status_bar_theme">Dopasowane do motywu</string>
     <string name="status_bar_icons">Kolor ikon i tekstu</string>
     <string name="status_bar_light">Jasny</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Uruchamiaj po wybudzeniu</string>
     <string name="wake_autostart_apps_summary">Otwierane po kolei kilka sekund po każdym wybudzeniu ze snu; potem na wierzch wraca launcher albo aplikacja sprzed snu. „Uruchamiaj przy starcie systemu” uruchamia swoje aplikacje tylko po ponownym uruchomieniu urządzenia.</string>
 
-    <string name="music_widget_category">Music Widget</string>
+    <string name="music_widget_summary">Układ, gesty, dopasowanie tekstu, YouTube, Spotify i inne odtwarzacze</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Pozostałe</string>
@@ -393,7 +394,7 @@
     <string name="bar_element_weather">Pogoda</string>
     <string name="widget_configuration_unavailable">Nie udało się otworzyć ustawień widżetu, więc nie został dodany.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Brak danych</string>
     <string name="clear_sky">Bezchmurne niebo</string>
     <string name="few_clouds">Niewielkie zachmurzenie</string>
     <string name="scattered_clouds">Rozproszone chmury</string>
@@ -512,8 +513,10 @@
     <string name="logcat_stop_button">Zatrzymaj logcat</string>
     <string name="horizontal_bar_turned_off">Na pasku poziomym nic nie zostało: pasek wyłączono</string>
     <string name="widget_bar_fit_apps">Dopasuj aplikacje do ich ikon</string>
-    <string name="widget_bar_fit_apps_on">Aplikacje zajmują tylko miejsce swoich ikon; reszta przypada widżetom</string>
-    <string name="widget_bar_fit_apps_off">Aplikacje zachowują zwykłą szerokość</string>
+    <string name="widget_bar_fit_apps_summary">Gdy między ikonami aplikacji są duże odstępy, zmniejsza je i dzieli wolne miejsce między wszystkie pozostałe widoczne elementy paska proporcjonalnie do ich szerokości.</string>
+    <string name="tabs_creator">Kreator zakładek</string>
+    <string name="folders_creator">Kreator folderów</string>
+    <string name="lock_wake_category">Blokowanie / Wybudzanie</string>
     <string name="widget_bar_large_text">Duży tekst</string>
     <string name="widget_bar_large_text_on">Tak duży, jak pozwala miejsce na pasku</string>
     <string name="widget_bar_large_text_off">Zwykły rozmiar tekstu</string>
@@ -639,6 +642,7 @@
     <string name="widget_list_shortcut">Skrót</string>
     <string name="hide_apps">Ukryj aplikacje</string>
     <string name="show_hidden_apps">Pokaż ukryte aplikacje</string>
+    <string name="drawer_folder_tab">Zakładka: %1$s</string>
     <string name="drawer_tab_main">Aplikacje</string>
     <string name="drawer_tab_default">Karta%1$d</string>
     <string name="select_apps">Wybierz aplikacje</string>
@@ -677,6 +681,7 @@
     <string name="widget_overlap_off">Widżety pozostają w wolnych komórkach</string>
     <string name="widget_overlap_off_title">Dopasować widżety do siatki?</string>
     <string name="widget_overlap_off_message">Niektóre widżety mogą nie zmieścić się w siatce. Widżety, których nie da się umieścić, zostaną usunięte z ekranu głównego.</string>
+    <string name="bar_restore_default">Przywróć domyślne</string>
     <string name="bar_order_reset_title">Przywrócić ustawienia domyślne?</string>
     <string name="bar_order_reset_message">Kolejność i szerokości elementów paska w tej orientacji oraz ukryte elementy zostaną przywrócone do ustawień domyślnych. Tej operacji nie można cofnąć.</string>
     <string name="bar_order_reset_confirm">Przywróć</string>
@@ -723,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Skopiowano polecenie</string>
     <string name="system_bars_status_category">Pasek stanu</string>
     <string name="system_bars_navigation_category">Pasek nawigacji</string>
+    <string name="bar_weekday">Dzień tygodnia</string>
+    <string name="bar_time">Godzina</string>
+    <string name="bar_date_title">%1$s (Pasek)</string>
+    <string name="bar_date_formats">Format wyświetlania</string>
+    <string name="bar_date_hint">Przeciągnij uchwyt, aby zmienić kolejność. Zostaw zaznaczony co najmniej jeden element.</string>
 </resources>

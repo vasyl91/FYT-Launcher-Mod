@@ -53,17 +53,9 @@ final class GridValueRow extends Preference {
         bar.setOnSeekBarChangeListener(null);
         bar.setMax(high-low);
         updateBar(prefs.getInt(getKey(),initial));
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            boolean tracking;
-            int value;
-            public void onStartTrackingTouch(SeekBar s){tracking=true;value=low+s.getProgress();}
-            public void onProgressChanged(SeekBar s,int progress,boolean user){
-                if(!user)return;
-                value=low+progress;render(value);change.show(getKey(),value);
-                if(!tracking)save();
-            }
-            public void onStopTrackingTouch(SeekBar s){tracking=false;save();}
-            private void save(){prefs.edit().putInt(getKey(),value).apply();}
+        bar.track(prefs, getKey(), low, (key, value) -> {
+            render(value);
+            change.show(key, value);
         });
     }
 }

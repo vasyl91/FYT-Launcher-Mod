@@ -78,8 +78,6 @@ public class AppListCacheDialogFragment extends DialogFragment
     public static final String PREFS_NAME = "AppCachePrefs";
     public static final String KEY_CACHE_APPS = "cache_apps";
 
-    /** #FC6B03 with alpha 90 baked in, as in the stats list. */
-    private static final int COLOR_SELECTED = Color.argb(90, 0xFC, 0x6B, 0x03);
 
     /** Application-context prefs, shared by the dialog and the read side. */
     private static volatile SharedPreferences sPrefs;
@@ -422,6 +420,7 @@ public class AppListCacheDialogFragment extends DialogFragment
      * fragment for as long as the GridView lives.
      */
     static class AppSelectAdapter extends BaseAdapter {
+        private final int selectedColor = SettingsDialogs.appSelection(LauncherApplication.sApp);
         final ArrayList<AppInfo> mData;
         final Set<String> mSelected;
 
@@ -465,7 +464,7 @@ public class AppListCacheDialogFragment extends DialogFragment
             // A recycled cell must always be repainted, or it keeps the colour of the
             // row it was used for before.
             convertView.setBackgroundColor(
-                    mSelected.contains(data.getPackageName()) ? COLOR_SELECTED : Color.TRANSPARENT);
+                    mSelected.contains(data.getPackageName()) ? selectedColor : Color.TRANSPARENT);
             return convertView;
         }
     }

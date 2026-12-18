@@ -14,9 +14,12 @@ import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.ThemeAccent;
 
 import org.junit.After;
 import org.junit.Test;
@@ -35,8 +38,16 @@ import org.robolectric.shadows.ShadowDialog;
  * callbacks, as the network and the file would drive them.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
+        qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class SettingsWorkTurnViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+    private static final int ACCENT = 0xff843265;
+
+    @org.junit.Before public void setAccent() {
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
+                .putBoolean(Keys.USER_LAYOUT, true).putInt(ThemeAccent.KEY, ACCENT).apply();
+    }
 
     @After
     public void forget() {
@@ -51,6 +62,24 @@ public class SettingsWorkTurnViewTest {
 
     private static void idle() {
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test
+    public void wallpaperSpinnerReadsTheAccentWhenShown() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        idle();
+        SettingsFragmentFirst first = (SettingsFragmentFirst) shown(controller);
+        for (boolean custom : new boolean[]{true, false}) {
+            PreferenceManager.getDefaultSharedPreferences(controller.get()).edit()
+                    .putBoolean(Keys.USER_LAYOUT, custom).apply();
+            first.showLoading("Day");
+            idle();
+            ProgressBar spinner = ShadowDialog.getLatestDialog().findViewById(R.id.dialog_loading_progress);
+            assertEquals(custom ? ACCENT : ThemeAccent.DEFAULT, spinner.getIndeterminateTintList().getDefaultColor());
+            first.hideLoading();
+            idle();
+        }
+        controller.pause().stop().destroy();
     }
 
     @Test
@@ -80,6 +109,9 @@ public class SettingsWorkTurnViewTest {
         assertFalse(before.isShowing());
         assertTrue("its dialog again", after.isShowing());
         ProgressBar bar = after.findViewById(R.id.progress_dialog_bar);
+        assertEquals(ACCENT, bar.getProgressTintList().getDefaultColor());
+        assertEquals(ACCENT, bar.getIndeterminateTintList().getDefaultColor());
+        assertEquals(ACCENT, after.findViewById(R.id.progress_dialog_cancel).getBackgroundTintList().getDefaultColor());
         assertEquals("with the percent reached", 30, bar.getProgress());
 
         callbacks.onDownloadProgress(55);
@@ -134,6 +166,7 @@ public class SettingsWorkTurnViewTest {
         Dialog dialog = ShadowDialog.getLatestDialog();
         assertTrue("its dialog again", dialog.isShowing());
         ProgressBar bar = dialog.findViewById(R.id.canbus_library_import_progress);
+        assertEquals(ACCENT, bar.getProgressTintList().getDefaultColor());
         assertEquals(40, bar.getProgress());
         TextView status = dialog.findViewById(R.id.canbus_library_import_status);
         assertEquals(again.getString(R.string.canbus_library_phase_validate, 12, 25), status.getText().toString());

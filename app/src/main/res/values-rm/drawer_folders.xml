@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Cartellas</string>
+    <string name="drawer_folder">Cartella</string>
+    <string name="drawer_folder_unnamed">&lt;senza num&gt;</string>
+    <string name="add_drawer_folder">Agiuntar ina cartella al tirader d’applicaziuns</string>
+    <string name="drawer_folder_edit_action">Modifitgar</string>
+    <string name="edit_drawer_folder">Modifitgar la cartella dal tirader d’applicaziuns</string>
+    <string name="delete_drawer_folder">Stizzar la cartella «%1$s»?</string>
+    <string name="select_tab">Tscherner il tab</string>
+    <string name="drawer_folder_grid">Duvrar la griglia dal tirader en las cartellas</string>
+    <string name="drawer_folder_grid_on">Las cartellas dovran las medemas lingias e colonnas sco il tirader d’applicaziuns</string>
+    <string name="drawer_folder_order">Successiun da las cartellas</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabeticamain ensemen cun las applicaziuns</item>
+        <item>Al cumenzament da la glista</item>
+        <item>A la fin da la glista</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Laschar las applicaziuns da quest tab er ordaifer la cartella</string>
+    <string name="popup_text_icons_color">Colur dal text e dals icons</string>
+</resources>

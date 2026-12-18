@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.os.Looper;
 import android.view.Display;
 import android.view.View;
@@ -23,6 +26,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -185,7 +189,41 @@ public class DrawerOverlayTest {
         }
     }
 
-    @Test public void onlyTheBackdropFadesAndAnotherGestureCanReleaseItImmediately() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void staticWallpaperKeepsItsPixelsThroughHandoffAndTheNextClose() {
+        AppsCustomizeTabHost host = new AppsCustomizeTabHost(mDrawer.getContext(), null);
+        host.layout(0, 0, 40, 60);
+        DrawerWallpaper wallpaper = new DrawerWallpaper();
+        Bitmap image = Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888);
+        image.eraseColor(0xff937755);
+        image.setPixel(50, 20, 0xff143758);
+        ReflectionHelpers.setField(wallpaper, "bitmap", image);
+        host.setDrawerWallpaper(wallpaper);
+        DrawerWallpaper.Backdrop backdrop = wallpaper.snapshot(1f);
+        Bitmap overlay = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(overlay);
+        backdrop.draw(canvas, 40, 60, 0);
+        host.drawForOverlay(canvas);
+        assertEquals(0xff143758, overlay.getPixel(10, 20));
+        Bitmap live = Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888);
+        Canvas screen = new Canvas(live);
+        host.holdBackdrop(backdrop);
+        for (int step = 0; step < 4; step++) {
+            if (step == 1) host.fadeBackdrop();
+            if (step == 2) idle(250);
+            if (step == 3) ReflectionHelpers.setField(host, "mInSlide", true);
+            live.eraseColor(Color.BLACK);
+            host.draw(screen);
+            assertTrue("same brightness and crop at step " + step, overlay.sameAs(live));
+        }
+        org.junit.Assert.assertNull(ReflectionHelpers.getField(host, "mHandoffFade"));
+        wallpaper.clear();
+        live.eraseColor(Color.BLACK);
+        host.draw(screen);
+        assertEquals(Color.BLACK, live.getPixel(10, 20));
+    }
+
+    @Test public void onlyTheFallbackFadesAndAnotherGestureCanReleaseItImmediately() {
         AppsCustomizeTabHost host = new AppsCustomizeTabHost(mDrawer.getContext(), null);
         DrawerWallpaper.Backdrop backdrop = new DrawerWallpaper().snapshot(.5f);
         host.holdBackdrop(backdrop);
@@ -237,6 +275,31 @@ public class DrawerOverlayTest {
         mOverlay.releaseNow();
         assertTrue(mWindows.windows.isEmpty());
         assertFalse(mOverlay.active());
+    }
+
+    @Test public void releaseDropsEvenAFrameWaitingForLayout() {
+        mDrawer.requestLayout();
+        assertTrue(mOverlay.show(mDrawer, mDrawer::draw, null, () -> mShown++, () -> mFailed++));
+        assertTrue(mWindows.windows.isEmpty());
+        mOverlay.releaseNow();
+        org.junit.Assert.assertNull(mOverlay.rootForTest());
+        idle(DrawerOverlay.SHOWN_DEADLINE_MS + 50);
+        assertEquals(0, mFailed);
+    }
+
+    @Test public void detachedPanelIsNotRetainedOrReused() {
+        show();
+        View frame = mOverlay.rootForTest();
+        mWindows.removeViewImmediate(frame);
+        ReflectionHelpers.callInstanceMethod(frame, "onDetachedFromWindow");
+        idle(10);
+        assertEquals(1, mFailed);
+        assertFalse(mOverlay.active());
+        org.junit.Assert.assertNull(mOverlay.rootForTest());
+        show();
+        org.junit.Assert.assertNotSame(frame, mOverlay.rootForTest());
+        mOverlay.releaseNow();
+        org.junit.Assert.assertNull(mOverlay.rootForTest());
     }
 
     @Test public void aColdFirstFrameMayTakeLongerThan250ms() {

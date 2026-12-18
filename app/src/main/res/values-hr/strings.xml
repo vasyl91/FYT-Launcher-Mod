@@ -123,6 +123,7 @@
     <string name="status_bar_background">Pozadina statusne trake</string>
     <string name="status_bar_transparent">Prozirna</string>
     <string name="status_bar_system">Zadana postavka sustava</string>
+    <string name="status_bar_standard">Standardno</string>
     <string name="status_bar_theme">Prema temi</string>
     <string name="status_bar_icons">Boja ikona i teksta</string>
     <string name="status_bar_light">Svijetla</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Pokreni pri buđenju</string>
     <string name="wake_autostart_apps_summary">Otvaraju se jedna po jedna nekoliko sekundi nakon svakog buđenja iz mirovanja; zatim se naprijed vraća pokretač ili aplikacija od prije mirovanja. \"Pokreni pri uključivanju\" pokreće svoje aplikacije samo nakon ponovnog pokretanja uređaja.</string>
 
-    <string name="music_widget_category">Widget glazbe</string>
+    <string name="music_widget_summary">Raspored, geste, veličina teksta, YouTube, Spotify i drugi reproduktori</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Ostalo</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Dopustite instalaciju aplikacija iz ovog izvora, a zatim ponovno dodirnite AŽURIRAJ</string>
     <string name="progress_dialog_str">Preuzimanje %1$s</string>
     <string name="download_in_progress">Preuzimanje u tijeku…</string>
+    <string name="installing_launcher_update">Instalira se ažuriranje pokretača…</string>
 
     <string name="materialcolorpicker__errHex">Format heksadekadskog koda nije ispravan</string>
     <string name="materialcolorpicker__btnSelectColor">Odaberi</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Vrijeme</string>
     <string name="widget_configuration_unavailable">Postavke widgeta nije bilo moguće otvoriti pa nije dodan.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Nema podataka</string>
     <string name="clear_sky">Vedro</string>
     <string name="few_clouds">Malo oblaka</string>
     <string name="scattered_clouds">Raštrkani oblaci</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Zaustavi logcat</string>
     <string name="horizontal_bar_turned_off">Na vodoravnoj traci nije ništa ostalo: isključena je</string>
     <string name="widget_bar_fit_apps">Prilagodi aplikacije njihovim ikonama</string>
-    <string name="widget_bar_fit_apps_on">Aplikacije zauzimaju samo prostor svojih ikona; ostatak ide widgetima</string>
-    <string name="widget_bar_fit_apps_off">Aplikacije zadržavaju uobičajenu širinu</string>
+    <string name="widget_bar_fit_apps_summary">Smanjuje velike razmake između ikona aplikacija i dijeli slobodan prostor među svim drugim vidljivim elementima trake razmjerno njihovoj širini.</string>
+    <string name="tabs_creator">Izrada kartica</string>
+    <string name="folders_creator">Izrada mapa</string>
+    <string name="lock_wake_category">Zaključavanje / Buđenje</string>
     <string name="widget_bar_large_text">Veliki tekst</string>
     <string name="widget_bar_large_text_on">Onoliko velik koliko traka ima mjesta</string>
     <string name="widget_bar_large_text_off">Uobičajena veličina teksta</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Prečac</string>
     <string name="hide_apps">Sakrij aplikacije</string>
     <string name="show_hidden_apps">Prikaži skrivene aplikacije</string>
+    <string name="drawer_folder_tab">Kartica: %1$s</string>
     <string name="drawer_tab_main">Aplikacije</string>
     <string name="drawer_tab_default">Kartica%1$d</string>
     <string name="select_apps">Odaberi aplikacije</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Widgeti ostaju u slobodnim ćelijama</string>
     <string name="widget_overlap_off_title">Prilagoditi widgete mreži?</string>
     <string name="widget_overlap_off_message">Neki se widgeti možda neće uklopiti u mrežu. Widgeti koji se ne mogu smjestiti bit će uklonjeni s početnog zaslona.</string>
+    <string name="bar_restore_default">Vrati zadane postavke</string>
     <string name="bar_order_reset_title">Vratiti zadane postavke?</string>
     <string name="bar_order_reset_message">Redoslijed i širine elemenata trake u ovoj orijentaciji, kao i skriveni elementi, vratit će se na zadane postavke. Ovu radnju nije moguće poništiti.</string>
     <string name="bar_order_reset_confirm">Vrati</string>
     <string name="badges_popup_notifications">Obavijesti u skočnom izborniku</string>
     <string name="badges_popup_notifications_summary">Prikazuje obavijesti aplikacije u izborniku koji se otvara dugim pritiskom na stavku početnog zaslona</string>
     <string name="item_menu_remove">Ukloni</string>
+    <string name="item_menu_hide">Sakrij</string>
     <string name="item_menu_app_info">Informacije o aplikaciji</string>
     <string name="item_menu_widgets">Widgeti</string>
     <string name="item_menu_notifications">Obavijesti: %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Naredba je kopirana</string>
     <string name="system_bars_status_category">Traka statusa</string>
     <string name="system_bars_navigation_category">Navigacijska traka</string>
+    <string name="bar_weekday">Dan u tjednu</string>
+    <string name="bar_time">Vrijeme</string>
+    <string name="bar_date_title">%1$s (Traka)</string>
+    <string name="bar_date_formats">Formati prikaza</string>
+    <string name="bar_date_hint">Povucite ručice za promjenu redoslijeda. Ostavite odabranu barem jednu stavku.</string>
 </resources>

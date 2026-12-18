@@ -75,8 +75,8 @@
     <string name="car_file">Tệp</string>
     <string name="car_car">Xe</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">SA</string>
+    <string name="pm">CH</string>
     <string name="dvr_switch">Vui lòng bật công tắc DVR</string>
     <string name="app_name">Hẹn giờ</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Nền thanh trạng thái</string>
     <string name="status_bar_transparent">Trong suốt</string>
     <string name="status_bar_system">Mặc định hệ thống</string>
+    <string name="status_bar_standard">Tiêu chuẩn</string>
     <string name="status_bar_theme">Theo giao diện</string>
     <string name="status_bar_icons">Màu biểu tượng và văn bản</string>
     <string name="status_bar_light">Sáng</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Khởi chạy khi thức dậy</string>
     <string name="wake_autostart_apps_summary">Được mở lần lượt vài giây sau mỗi lần thức dậy từ chế độ ngủ; sau đó trình khởi chạy, hoặc ứng dụng trước khi ngủ, trở lại phía trước. \"Khởi chạy khi khởi động máy\" chỉ khởi chạy ứng dụng của nó sau khi khởi động lại thiết bị.</string>
 
-    <string name="music_widget_category">Widget nhạc</string>
+    <string name="music_widget_summary">Bố cục, cử chỉ, cỡ chữ, YouTube, Spotify và các trình phát khác</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Khác</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Cho phép cài đặt ứng dụng từ nguồn này, rồi nhấn CẬP NHẬT lần nữa</string>
     <string name="progress_dialog_str">Đang tải xuống %1$s</string>
     <string name="download_in_progress">Đang tải xuống…</string>
+    <string name="installing_launcher_update">Đang cài đặt bản cập nhật trình khởi chạy…</string>
 
     <string name="materialcolorpicker__errHex">Định dạng mã hex không đúng</string>
     <string name="materialcolorpicker__btnSelectColor">Chọn</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Thời tiết</string>
     <string name="widget_configuration_unavailable">Không mở được cài đặt của tiện ích nên tiện ích chưa được thêm.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Không có dữ liệu</string>
     <string name="clear_sky">Trời quang</string>
     <string name="few_clouds">Ít mây</string>
     <string name="scattered_clouds">Mây rải rác</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Dừng logcat</string>
     <string name="horizontal_bar_turned_off">Thanh ngang không còn gì: đã tắt</string>
     <string name="widget_bar_fit_apps">Vừa ứng dụng với biểu tượng của chúng</string>
-    <string name="widget_bar_fit_apps_on">Ứng dụng chỉ chiếm chỗ của biểu tượng; phần còn lại dành cho tiện ích</string>
-    <string name="widget_bar_fit_apps_off">Ứng dụng giữ chiều rộng thông thường</string>
+    <string name="widget_bar_fit_apps_summary">Nếu các biểu tượng ứng dụng cách xa nhau, đưa chúng lại gần nhau và chia khoảng trống vừa giải phóng cho tất cả mục khác đang hiển thị trên thanh theo tỷ lệ chiều rộng của chúng.</string>
+    <string name="tabs_creator">Trình tạo thẻ</string>
+    <string name="folders_creator">Trình tạo thư mục</string>
+    <string name="lock_wake_category">Khóa / Đánh thức</string>
     <string name="widget_bar_large_text">Chữ lớn</string>
     <string name="widget_bar_large_text_on">Lớn tối đa theo chỗ trống trên thanh</string>
     <string name="widget_bar_large_text_off">Cỡ chữ thông thường</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">Lối tắt</string>
     <string name="hide_apps">Ẩn ứng dụng</string>
     <string name="show_hidden_apps">Hiện ứng dụng đã ẩn</string>
+    <string name="drawer_folder_tab">Thẻ: %1$s</string>
     <string name="drawer_tab_main">Ứng dụng</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Chọn ứng dụng</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">Widget nằm trong các ô trống</string>
     <string name="widget_overlap_off_title">Căn widget theo lưới?</string>
     <string name="widget_overlap_off_message">Một số widget có thể không vừa với lưới. Widget không thể đặt vào sẽ bị xóa khỏi màn hình chính.</string>
+    <string name="bar_restore_default">Khôi phục mặc định</string>
     <string name="bar_order_reset_title">Khôi phục mặc định?</string>
     <string name="bar_order_reset_message">Thứ tự và chiều rộng của các thành phần trên thanh trong hướng này, cùng với các thành phần bị ẩn, sẽ được đặt lại về mặc định. Bạn không thể hoàn tác thao tác này.</string>
     <string name="bar_order_reset_confirm">Khôi phục</string>
     <string name="badges_popup_notifications">Thông báo trong menu bật lên</string>
     <string name="badges_popup_notifications_summary">Hiển thị thông báo của ứng dụng trong menu mở ra khi nhấn giữ một mục trên màn hình chính</string>
     <string name="item_menu_remove">Xóa</string>
+    <string name="item_menu_hide">Ẩn</string>
     <string name="item_menu_app_info">Thông tin ứng dụng</string>
     <string name="item_menu_widgets">Tiện ích</string>
     <string name="item_menu_notifications">Thông báo: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">Đã sao chép lệnh</string>
     <string name="system_bars_status_category">Thanh trạng thái</string>
     <string name="system_bars_navigation_category">Thanh điều hướng</string>
+    <string name="bar_weekday">Ngày trong tuần</string>
+    <string name="bar_time">Giờ</string>
+    <string name="bar_date_title">%1$s (Thanh)</string>
+    <string name="bar_date_formats">Định dạng hiển thị</string>
+    <string name="bar_date_hint">Kéo tay cầm để thay đổi thứ tự. Giữ lại ít nhất một mục được chọn.</string>
 </resources>

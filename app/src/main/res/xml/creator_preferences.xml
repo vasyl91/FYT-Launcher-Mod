@@ -20,8 +20,6 @@
             android:title="@string/start_page"
             android:summary="1" />
         <SwitchPreferenceCompat android:key="infinite_scroll" android:title="@string/infinite_scroll" android:summary="@string/infinite_scroll_hint" android:defaultValue="false" />
-        <!-- Opens the colour picker (text mode, with "Default"): the colour of the names under the icons, stored under
-             workspace_text_color (IconTextColor) -->
         <!-- Opens the colour picker (text mode, with "Default"): the colour of the settings' accent (ThemeAccent),
              stored under theme_accent_color -->
         <Preference
@@ -74,6 +72,13 @@
             android:title="@string/widget_overlap"
             android:summaryOn="@string/widget_overlap_on"
             android:summaryOff="@string/widget_overlap_off" />
+        <Preference android:key="home_icons" android:title="@string/home_icons" />
+        <!-- Opens the screen of the notification badges (NotificationBadgesFragment) -->
+        <Preference
+            android:key="notification_badges"
+            android:title="@string/notification_badges"
+            android:summary="@string/notification_badges_summary" />
+        <Preference android:key="popup_editor" android:title="@string/popup_editor" />
 
     </PreferenceCategory>
 
@@ -159,17 +164,17 @@
             android:key="user_date"
             android:defaultValue="true"
             android:title="@string/date_widget"
-            app:summary="@string/adjust_widget" />
+            app:summary="@string/home_date_summary" />
         <com.android.launcher66.settings.CustomWidgetSwitchPreference
             android:key="user_music"
             android:defaultValue="true"
             android:title="@string/music_widget"
-            app:summary="@string/adjust_widget" />
+            app:summary="@string/music_widget_summary" />
         <com.android.launcher66.settings.CustomWidgetSwitchPreference
             android:key="user_radio"
             android:defaultValue="true"
             android:title="@string/radio_widget"
-            app:summary="@string/adjust_widget" />
+            app:summary="@string/radio_widget_summary" />
         <Preference
             android:key="choose_widgets_background"
             android:title="@string/widgets_background_preference"/>
@@ -261,6 +266,11 @@
             android:key="choose_bar_tint"
             android:persistent="false"
             android:title="@string/black_bar"/>
+        <Preference
+            android:key="bar_date_widget"
+            android:persistent="false"
+            app:singleLineTitle="false"
+            android:title="@string/date_widget" />
         <SwitchPreferenceCompat
             android:key="widget_bar_no_cover"
             android:defaultValue="false"
@@ -270,8 +280,7 @@
             android:key="widget_bar_fit_apps"
             android:defaultValue="false"
             android:title="@string/widget_bar_fit_apps"
-            android:summaryOn="@string/widget_bar_fit_apps_on"
-            android:summaryOff="@string/widget_bar_fit_apps_off" />
+            android:summary="@string/widget_bar_fit_apps_summary" />
         <SwitchPreferenceCompat
             android:key="widget_bar_buttons_beside"
             android:defaultValue="false"
@@ -355,7 +364,6 @@
         app:title="@string/all_apps_category">
 
         <Preference android:key="drawer_grid" android:title="@string/drawer_grid_title" />
-        <!-- Opens the colour picker (text mode, with "Default"): the colour of the names under the drawer's icons -->
         <SwitchPreferenceCompat
             android:key="all_apps_search"
             android:defaultValue="false"
@@ -375,6 +383,8 @@
             android:key="drawer_tabs"
             android:title="@string/drawer_tabs"
             android:summary="@string/drawer_tabs_summary" />
+        <Preference android:key="drawer_folders" android:title="@string/drawer_folders" />
+        <Preference android:key="drawer_icons" android:title="@string/drawer_icons" />
 
     </PreferenceCategory>
 

@@ -43,6 +43,49 @@ public class DisplayHorizontalBarViewTest {
     }
 
     @Test
+    public void portraitDateRowFollowsThePortraitCheckboxAndTheWholeBar() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        Preference hidden = open(controller).findPreference(Keys.BAR_DATE_WIDGET);
+        assertNotNull(hidden);
+        assertFalse("portrait starts without the date", hidden.isVisible());
+
+        prefs().edit().putBoolean(Keys.NO_DATE_PORT, false).putBoolean(Keys.WIDGET_BAR_NO_DATE, true).commit();
+        SettingsFragmentSecond screen = open(controller);
+        Preference date = screen.findPreference(Keys.BAR_DATE_WIDGET);
+        assertTrue(date.isVisible());
+        Preference display = screen.findPreference(Keys.DISPLAY_HORIZONTAL_BAR);
+        display.performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse(date.isVisible());
+        display.performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(date.isVisible());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
+    public void landscapeDateOpensItsOwnScreenOnlyWhenShown() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_DATE, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        Preference hidden = open(controller).findPreference(Keys.BAR_DATE_WIDGET);
+        assertNotNull(hidden);
+        assertFalse(hidden.isVisible());
+        prefs().edit().remove(Keys.WIDGET_BAR_NO_DATE).commit();
+        Preference date = open(controller).findPreference(Keys.BAR_DATE_WIDGET);
+        assertTrue(date.isVisible());
+        date.performClick();
+        ShadowLooper.idleMainLooper();
+        FragmentManager manager = controller.get().getSupportFragmentManager();
+        assertTrue(manager.findFragmentById(android.R.id.content) instanceof BarDateFragment);
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        ShadowLooper.idleMainLooper();
+        assertTrue(manager.findFragmentById(android.R.id.content) instanceof SettingsFragmentSecond);
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void offHidesTheBarsRowsAndLocksTheSwipeUpOnAndOnBringsThemBack() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();

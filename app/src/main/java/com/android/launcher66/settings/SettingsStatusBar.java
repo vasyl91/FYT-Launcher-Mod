@@ -54,12 +54,13 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
 
     /** The keys the bar follows: "Show notification bar", the slider under it and "Stock layout". */
     static final String[] KEYS = {"show_status_bar", Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.USER_LAYOUT,
-            Keys.STATUS_BAR_BACKGROUND, Keys.STATUS_BAR_ICONS, ThemeAccent.KEY};
+            Keys.STATUS_BAR_BACKGROUND, Keys.STATUS_BAR_ICONS, "transparent_navigation", ThemeAccent.KEY};
 
     private final Window mWindow;
     private final SharedPreferences mPrefs;
     private final StatusBarPeek mPeek;
     private final StatusBarStyle mStyle;
+    private final com.android.launcher66.NavigationBarStyle navigation;
     /** The view whose top inset is the bar's room: the direct child of the window's decor that holds the content. */
     private View mContentRoot;
     private boolean mHidden;
@@ -74,6 +75,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mPrefs = prefs;
         mPeek = new StatusBarPeek(window, "settings");
         mStyle = new StatusBarStyle(window, window.getContext().getColor(R.color.dark_surface));
+        navigation = new com.android.launcher66.NavigationBarStyle(window, false);
         mPeek.setStyle(mStyle);
     }
 
@@ -95,11 +97,15 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     }
 
     void setOnScreen(boolean shown) {
-        mStyle.setOnScreen(shown);
+        mPeek.setOnScreen(shown);
     }
 
     void stop() {
         mPrefs.unregisterOnSharedPreferenceChangeListener(this);
+        mPeek.release();
+        if (mContentRoot != null) ViewCompat.setOnApplyWindowInsetsListener(mContentRoot, null);
+        mContentRoot = null;
+        mOnContentTopChanged = null;
         mStyle.release();
     }
 
@@ -125,7 +131,9 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         boolean changed = hidden != mHidden;
         mHidden = hidden;
         applyCutoutMode();
+        // Settings match their own window. Only the home window supplies a whole-wallpaper colour.
         mStyle.apply(StatusBarStyle.background(prefs), prefs.getString(Keys.STATUS_BAR_ICONS, StatusBarStyle.AUTO));
+        navigation.apply(prefs.getBoolean("transparent_navigation", false));
         mPeek.setHidden(hidden);
         if (changed) {
             Log.i(TAG, hidden ? "The status bar is hidden here too: the settings take the whole height"

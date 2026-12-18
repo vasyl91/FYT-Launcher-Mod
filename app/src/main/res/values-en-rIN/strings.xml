@@ -30,8 +30,10 @@
     <string name="crash_safe_mode_toast">Launcher crashed %1$d times in a row (%2$s). Custom widgets, PiP panes and the stats window are off until you leave the settings. Report: %3$s</string>
     <string name="shizuku_download_button">Tap to download Shizuku Next (needed for PiP panes without root)</string>
     <string name="widget_bar_fit_apps">Fit the apps to their icons</string>
-    <string name="widget_bar_fit_apps_on">The apps take only the room of their icons; the rest goes to the widgets</string>
-    <string name="widget_bar_fit_apps_off">The apps keep their usual width</string>
+    <string name="widget_bar_fit_apps_summary">If app icons are far apart, moves them closer and shares the freed space among all other visible bar items in proportion to their widths.</string>
+    <string name="tabs_creator">Tabs creator</string>
+    <string name="folders_creator">Folders creator</string>
+    <string name="lock_wake_category">Lock / Wake</string>
     <string name="widget_bar_large_text">Large text</string>
     <string name="widget_bar_large_text_on">As large as the bar has room for</string>
     <string name="widget_bar_large_text_off">Usual text size</string>
@@ -88,6 +90,7 @@
     <string name="openweather_key_title">Own OpenWeather API key (optional)</string>
     <string name="openweather_key_summary">Empty: the built-in key is used. With your own free key from openweathermap.org the weather does not depend on the shared one.</string>
     <string name="openweather_key_invalid">That is not an OpenWeather key (32 letters and digits).</string>
+    <string name="bar_restore_default">Restore default</string>
     <string name="bar_order_reset_title">Restore defaults?</string>
     <string name="bar_order_reset_message">The order and widths of the bar\'s elements in this orientation, and the hidden elements, will be set back to the defaults. This cannot be undone.</string>
     <string name="bar_order_reset_confirm">Restore</string>
@@ -136,4 +139,12 @@
     <string name="double_tap_wake_command_copied">Command copied</string>
     <string name="system_bars_status_category">Status bar</string>
     <string name="system_bars_navigation_category">Navigation bar</string>
+    <string name="bar_weekday">Day of the week</string>
+    <string name="bar_time">Time</string>
+    <string name="bar_date_title">%1$s (Bar)</string>
+    <string name="bar_date_formats">Display formats</string>
+    <string name="bar_date_hint">Drag the handles to change the order. Keep at least one item selected.</string>
+    <string name="status_bar_standard">Standard</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
+    <string name="music_widget_summary">Layout, gestures, text fitting, YouTube, Spotify and other players</string>
 </resources>

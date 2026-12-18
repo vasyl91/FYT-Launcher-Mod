@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mappe</string>
+    <string name="drawer_folder">Map</string>
+    <string name="drawer_folder_unnamed">&lt;geen naam&gt;</string>
+    <string name="add_drawer_folder">Voeg ’n map by die programlys</string>
+    <string name="drawer_folder_edit_action">Bewerk</string>
+    <string name="edit_drawer_folder">Wysig ’n map in die programlys</string>
+    <string name="delete_drawer_folder">Vee die map “%1$s” uit?</string>
+    <string name="select_tab">Kies oortjie</string>
+    <string name="drawer_folder_grid">Gebruik die programlysrooster binne mappe</string>
+    <string name="drawer_folder_grid_on">Mappe gebruik die programlys se rye en kolomme</string>
+    <string name="drawer_folder_order">Mapvolgorde</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabeties saam met programme</item>
+        <item>Begin van die lys</item>
+        <item>Einde van die lys</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Hou die programme op dié oortjie ook buite die map</string>
+    <string name="popup_text_icons_color">Teks- en ikoonkleur</string>
+</resources>

@@ -123,6 +123,7 @@
     <string name="status_bar_background">Hintergrund der Statusleiste</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Systemstandard</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">An Design anpassen</string>
     <string name="status_bar_icons">Symbol- und Textfarbe</string>
     <string name="status_bar_light">Hell</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Beim Aufwachen öffnen</string>
     <string name="wake_autostart_apps_summary">Nacheinander einige Sekunden nach jedem Aufwachen aus dem Ruhezustand geöffnet; danach kommt der Launcher oder die App von vor dem Ruhezustand wieder nach vorn. \"Beim Start öffnen\" startet seine Apps nur nach einem Neustart des Geräts.</string>
 
-    <string name="music_widget_category">Musik-Widget</string>
+    <string name="music_widget_summary">Layout, Gesten, Textgröße, YouTube, Spotify und weitere Player</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Sonstige</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Installation von Apps aus dieser Quelle zulassen und dann erneut auf AKTUALISIEREN tippen</string>
     <string name="progress_dialog_str">%1$s wird heruntergeladen</string>
     <string name="download_in_progress">Download läuft…</string>
+    <string name="installing_launcher_update">Launcher-Update wird installiert…</string>
 
     <string name="materialcolorpicker__errHex">Hex-Code-Format ungültig</string>
     <string name="materialcolorpicker__btnSelectColor">Auswählen</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Wetter</string>
     <string name="widget_configuration_unavailable">Die Einstellungen des Widgets konnten nicht geöffnet werden, daher wurde es nicht hinzugefügt.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Keine Daten</string>
     <string name="clear_sky">Klarer Himmel</string>
     <string name="few_clouds">Wenige Wolken</string>
     <string name="scattered_clouds">Aufgelockerte Bewölkung</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Logcat stoppen</string>
     <string name="horizontal_bar_turned_off">Auf der horizontalen Leiste ist nichts mehr: sie ist ausgeschaltet</string>
     <string name="widget_bar_fit_apps">Apps an ihre Symbole anpassen</string>
-    <string name="widget_bar_fit_apps_on">Die Apps nehmen nur den Platz ihrer Symbole ein; der Rest geht an die Widgets</string>
-    <string name="widget_bar_fit_apps_off">Die Apps behalten ihre übliche Breite</string>
+    <string name="widget_bar_fit_apps_summary">Verkleinert große Abstände zwischen App-Symbolen und verteilt den freien Platz proportional zur Breite aller anderen sichtbaren Elemente der Leiste.</string>
+    <string name="tabs_creator">Tab-Editor</string>
+    <string name="folders_creator">Ordner-Editor</string>
+    <string name="lock_wake_category">Sperren / Aufwecken</string>
     <string name="widget_bar_large_text">Große Schrift</string>
     <string name="widget_bar_large_text_on">So groß, wie die Leiste Platz bietet</string>
     <string name="widget_bar_large_text_off">Übliche Schriftgröße</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Verknüpfung</string>
     <string name="hide_apps">Apps ausblenden</string>
     <string name="show_hidden_apps">Ausgeblendete Apps anzeigen</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Apps</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Apps auswählen</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgets bleiben in freien Zellen</string>
     <string name="widget_overlap_off_title">Widgets am Raster ausrichten?</string>
     <string name="widget_overlap_off_message">Einige Widgets passen möglicherweise nicht ins Raster. Widgets, die nicht platziert werden können, werden vom Startbildschirm entfernt.</string>
+    <string name="bar_restore_default">Standardeinstellungen wiederherstellen</string>
     <string name="bar_order_reset_title">Standardeinstellungen wiederherstellen?</string>
     <string name="bar_order_reset_message">Die Reihenfolge und Breite der Leistenelemente in dieser Ausrichtung sowie die ausgeblendeten Elemente werden auf die Standardeinstellungen zurückgesetzt. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="bar_order_reset_confirm">Wiederherstellen</string>
     <string name="badges_popup_notifications">Benachrichtigungen im Pop-up-Menü</string>
     <string name="badges_popup_notifications_summary">Zeigt die Benachrichtigungen der App im Menü, das sich bei langem Drücken auf ein Element des Startbildschirms öffnet</string>
     <string name="item_menu_remove">Entfernen</string>
+    <string name="item_menu_hide">Ausblenden</string>
     <string name="item_menu_app_info">App-Info</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Benachrichtigungen: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Befehl kopiert</string>
     <string name="system_bars_status_category">Statusleiste</string>
     <string name="system_bars_navigation_category">Navigationsleiste</string>
+    <string name="bar_weekday">Wochentag</string>
+    <string name="bar_time">Uhrzeit</string>
+    <string name="bar_date_title">%1$s (Leiste)</string>
+    <string name="bar_date_formats">Anzeigeformate</string>
+    <string name="bar_date_hint">Ziehe an den Griffen, um die Reihenfolge zu ändern. Mindestens ein Element muss ausgewählt bleiben.</string>
 </resources>

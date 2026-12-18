@@ -399,6 +399,16 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 mCountX, mCountY);
     }
 
+    /** Extra space between fixed folder cells. Keep drop coordinates and child positions in sync. */
+    void setFixedColumnGap(int gap) {
+        if (gap == mWidthGap) return;
+        mOriginalWidthGap = mWidthGap = gap;
+        mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight, mWidthGap, mHeightGap,
+                mCountX, mCountY);
+        mShortcutsAndWidgets.forceLayout();
+        forceLayout();
+    }
+
     public void setGridSize(int x, int y) {
         mCountX = x;
         mCountY = y;
@@ -1239,7 +1249,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         // the pixels left over when that width, of the width this view is about to take, is shared among the columns
         int ownWidth = mFixedWidth > 0 && mFixedHeight > 0 ? newWidth : widthSize;
         int slackX = ownWidth - getPaddingLeft() - getPaddingRight() - mGridInsetLeft - mGridInsetRight
-                - (mCountX * mCellWidth);
+                - (mCountX * mCellWidth) - Math.max(0, numWidthGaps) * mWidthGap;
         mShortcutsAndWidgets.setGridOffsetWhileMeasuring(WorkspaceGrid.firstCellX(mGridInsetLeft, slackX),
                 mGridInsetTop);
         int count = getChildCount();
@@ -4344,7 +4354,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                 layout = R.layout.absolute_music;
                 break;
             default:
-                layout = R.layout.absolute_radio;
+                layout = prefs.getBoolean(Keys.USER_LAYOUT, false) ? R.layout.home_radio : R.layout.absolute_radio;
                 break;
         }
         selectedBackground = prefs.getString(Keys.WIDGETS_SELECTED_BACKGROUND, "bg_custom");
@@ -4440,7 +4450,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                     width = topRightX - topLeftX;
                     height = bottomLeftY - topLeftY;
 
-                    // The sizes come from RadioWidgetSizer (from the size of the widget); the colour here
+                    // The radio widget measures its own labels.
                     setCalculatedTextColor(widgetView, R.id.tv_unit);
                     setCalculatedTextColor(widgetView, R.id.tv_band);
                     setCalculatedTextColor(widgetView, R.id.tv_freq);
@@ -4512,7 +4522,8 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
                 case "radio":
                     mLauncher.initRadioWidgetView(widgetView);
                     mLauncher.bindRadioWidgetOnclickListener();
-                    RadioWidgetSizer.attach(widgetView.findViewById(R.id.rl_radio));
+                    View radio = widgetView.findViewById(R.id.rl_radio);
+                    if (!(radio instanceof HomeRadioWidget)) RadioWidgetSizer.attach(radio);
                     break;
             }
         }
@@ -5138,6 +5149,10 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
             }
         }
         return true;
+    }
+
+    boolean isPipPlaceholder(View view) {
+        return mPipPlaceholderCells.containsKey(view);
     }
 
     public boolean isUserWidget(View view) {

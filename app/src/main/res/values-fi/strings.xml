@@ -75,8 +75,8 @@
     <string name="car_file">Tiedosto</string>
     <string name="car_car">Auto</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ap.</string>
+    <string name="pm">ip.</string>
     <string name="dvr_switch">Kytke DVR-kytkin päälle</string>
     <string name="app_name">Ajastin</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Tilapalkin tausta</string>
     <string name="status_bar_transparent">Läpinäkyvä</string>
     <string name="status_bar_system">Järjestelmän oletus</string>
+    <string name="status_bar_standard">Vakio</string>
     <string name="status_bar_theme">Teeman mukaan</string>
     <string name="status_bar_icons">Kuvakkeiden ja tekstin väri</string>
     <string name="status_bar_light">Vaalea</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Käynnistä herätessä</string>
     <string name="wake_autostart_apps_summary">Avataan yksi kerrallaan muutama sekunti jokaisen lepotilasta heräämisen jälkeen; sitten etualalle palaa käynnistin tai ennen lepotilaa ollut sovellus. \"Käynnistä käynnistyksen yhteydessä\" käynnistää sovelluksensa vain laitteen uudelleenkäynnistyksen jälkeen.</string>
 
-    <string name="music_widget_category">Musiikki-widget</string>
+    <string name="music_widget_summary">Asettelu, eleet, tekstikoko, YouTube, Spotify ja muut soittimet</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Muu</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Salli sovellusten asennus tästä lähteestä ja napauta sitten PÄIVITÄ uudelleen</string>
     <string name="progress_dialog_str">Ladataan %1$s</string>
     <string name="download_in_progress">Lataus käynnissä…</string>
+    <string name="installing_launcher_update">Asennetaan käynnistyssovelluksen päivitystä…</string>
 
     <string name="materialcolorpicker__errHex">Heksakoodin muoto on virheellinen</string>
     <string name="materialcolorpicker__btnSelectColor">Valitse</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Sää</string>
     <string name="widget_configuration_unavailable">Widgetin asetuksia ei voitu avata, joten sitä ei lisätty.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Ei tietoja</string>
     <string name="clear_sky">Selkeä taivas</string>
     <string name="few_clouds">Muutama pilvi</string>
     <string name="scattered_clouds">Hajanaisia pilviä</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Pysäytä logcat</string>
     <string name="horizontal_bar_turned_off">Vaakapalkkiin ei jäänyt mitään: se on poistettu käytöstä</string>
     <string name="widget_bar_fit_apps">Sovita sovellukset kuvakkeisiinsa</string>
-    <string name="widget_bar_fit_apps_on">Sovellukset vievät vain kuvakkeidensa tilan; loput menee widgeteille</string>
-    <string name="widget_bar_fit_apps_off">Sovellukset säilyttävät tavallisen leveytensä</string>
+    <string name="widget_bar_fit_apps_summary">Pienentää sovelluskuvakkeiden suuria välejä ja jakaa vapautuvan tilan palkin kaikille muille näkyville kohteille niiden leveyksien suhteessa.</string>
+    <string name="tabs_creator">Välilehtien luonti</string>
+    <string name="folders_creator">Kansioiden luonti</string>
+    <string name="lock_wake_category">Lukitus / Herätys</string>
     <string name="widget_bar_large_text">Suuri teksti</string>
     <string name="widget_bar_large_text_on">Niin suuri kuin palkissa on tilaa</string>
     <string name="widget_bar_large_text_off">Tavallinen tekstikoko</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Pikakuvake</string>
     <string name="hide_apps">Piilota sovellukset</string>
     <string name="show_hidden_apps">Näytä piilotetut sovellukset</string>
+    <string name="drawer_folder_tab">Välilehti: %1$s</string>
     <string name="drawer_tab_main">Sovellukset</string>
     <string name="drawer_tab_default">Välilehti%1$d</string>
     <string name="select_apps">Valitse sovellukset</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgetit pysyvät vapaissa ruuduissa</string>
     <string name="widget_overlap_off_title">Sovitetaanko widgetit ruudukkoon?</string>
     <string name="widget_overlap_off_message">Kaikki widgetit eivät välttämättä mahdu ruudukkoon. Widgetit, joita ei voi sijoittaa, poistetaan aloitusnäytöltä.</string>
+    <string name="bar_restore_default">Palauta oletukset</string>
     <string name="bar_order_reset_title">Palautetaanko oletukset?</string>
     <string name="bar_order_reset_message">Palkin osien järjestys ja leveydet tässä suunnassa sekä piilotetut osat palautetaan oletusarvoihin. Tätä toimintoa ei voi kumota.</string>
     <string name="bar_order_reset_confirm">Palauta</string>
     <string name="badges_popup_notifications">Ilmoitukset ponnahdusvalikossa</string>
     <string name="badges_popup_notifications_summary">Näyttää sovelluksen ilmoitukset valikossa, joka avautuu, kun aloitusnäytön kohdetta painetaan pitkään</string>
     <string name="item_menu_remove">Poista</string>
+    <string name="item_menu_hide">Piilota</string>
     <string name="item_menu_app_info">Sovelluksen tiedot</string>
     <string name="item_menu_widgets">Widgetit</string>
     <string name="item_menu_notifications">Ilmoitukset: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Komento kopioitu</string>
     <string name="system_bars_status_category">Tilapalkki</string>
     <string name="system_bars_navigation_category">Navigointipalkki</string>
+    <string name="bar_weekday">Viikonpäivä</string>
+    <string name="bar_time">Kellonaika</string>
+    <string name="bar_date_title">%1$s (Palkki)</string>
+    <string name="bar_date_formats">Esitysmuodot</string>
+    <string name="bar_date_hint">Vaihda järjestystä vetämällä kahvoista. Jätä vähintään yksi kohde valituksi.</string>
 </resources>

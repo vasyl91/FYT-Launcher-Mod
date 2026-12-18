@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">مجلدات</string>
+    <string name="drawer_folder">مجلد</string>
+    <string name="drawer_folder_unnamed">&lt;بلا اسم&gt;</string>
+    <string name="add_drawer_folder">إضافة مجلد في درج التطبيقات</string>
+    <string name="drawer_folder_edit_action">تعديل</string>
+    <string name="edit_drawer_folder">تعديل مجلد في درج التطبيقات</string>
+    <string name="delete_drawer_folder">هل تريد حذف المجلد «%1$s»؟</string>
+    <string name="select_tab">اختر علامة تبويب</string>
+    <string name="drawer_folder_grid">استخدم شبكة درج التطبيقات داخل المجلدات</string>
+    <string name="drawer_folder_grid_on">تستخدم المجلدات الصفوف والأعمدة في درج التطبيقات</string>
+    <string name="drawer_folder_order">ترتيب المجلدات</string>
+    <string-array name="drawer_folder_positions">
+        <item>أبجديًا مع التطبيقات</item>
+        <item>بداية القائمة</item>
+        <item>نهاية القائمة</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">أبقِ التطبيقات ظاهرة في علامة التبويب هذه خارج المجلد أيضًا</string>
+    <string name="popup_text_icons_color">لون النص والأيقونات</string>
+</resources>

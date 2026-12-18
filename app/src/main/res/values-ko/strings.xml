@@ -75,8 +75,8 @@
     <string name="car_file">파일</string>
     <string name="car_car">나의 차량</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">오전</string>
+    <string name="pm">오후</string>
     <string name="dvr_switch">DVR 스위치를 켜 주세요</string>
     <string name="app_name">타이머</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">상태 표시줄 배경</string>
     <string name="status_bar_transparent">투명</string>
     <string name="status_bar_system">시스템 기본값</string>
+    <string name="status_bar_standard">표준</string>
     <string name="status_bar_theme">테마에 맞춤</string>
     <string name="status_bar_icons">아이콘 및 텍스트 색상</string>
     <string name="status_bar_light">밝게</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">깨어날 때 시작</string>
     <string name="wake_autostart_apps_summary">절전 모드에서 깨어날 때마다 몇 초 뒤 하나씩 열립니다. 그 다음 런처 또는 절전 전의 앱이 앞으로 돌아옵니다. \"부팅 시 시작\"는 기기를 다시 시작한 뒤에만 앱을 시작합니다.</string>
 
-    <string name="music_widget_category">음악 위젯</string>
+    <string name="music_widget_summary">레이아웃, 제스처, 글자 크기, YouTube, Spotify 및 기타 플레이어</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">기타</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">이 출처의 앱 설치를 허용한 다음 업데이트를 다시 탭하세요</string>
     <string name="progress_dialog_str">%1$s 다운로드 중</string>
     <string name="download_in_progress">다운로드 진행 중…</string>
+    <string name="installing_launcher_update">런처 업데이트 설치 중…</string>
 
     <string name="materialcolorpicker__errHex">16진수 코드 형식이 올바르지 않습니다</string>
     <string name="materialcolorpicker__btnSelectColor">선택</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">날씨</string>
     <string name="widget_configuration_unavailable">위젯 설정을 열 수 없어 위젯이 추가되지 않았습니다.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">데이터 없음</string>
     <string name="clear_sky">맑음</string>
     <string name="few_clouds">구름 조금</string>
     <string name="scattered_clouds">구름 약간</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">logcat 중지</string>
     <string name="horizontal_bar_turned_off">가로 바에 남은 것이 없어 꺼졌습니다</string>
     <string name="widget_bar_fit_apps">앱을 아이콘에 맞추기</string>
-    <string name="widget_bar_fit_apps_on">앱은 아이콘만큼의 자리만 차지하고 나머지는 위젯이 사용합니다</string>
-    <string name="widget_bar_fit_apps_off">앱이 평소 너비를 유지합니다</string>
+    <string name="widget_bar_fit_apps_summary">앱 아이콘 사이의 넓은 간격을 줄이고 남는 공간을 막대에 표시된 다른 모든 항목에 너비에 비례해 나눠 줍니다.</string>
+    <string name="tabs_creator">탭 만들기</string>
+    <string name="folders_creator">폴더 만들기</string>
+    <string name="lock_wake_category">잠금 / 깨우기</string>
     <string name="widget_bar_large_text">큰 글자</string>
     <string name="widget_bar_large_text_on">바에 들어가는 가장 큰 크기</string>
     <string name="widget_bar_large_text_off">일반 글자 크기</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">바로가기</string>
     <string name="hide_apps">앱 숨기기</string>
     <string name="show_hidden_apps">숨긴 앱 표시</string>
+    <string name="drawer_folder_tab">탭: %1$s</string>
     <string name="drawer_tab_main">앱</string>
     <string name="drawer_tab_default">탭%1$d</string>
     <string name="select_apps">앱 선택</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">위젯은 비어 있는 칸에만 놓입니다</string>
     <string name="widget_overlap_off_title">위젯을 격자에 맞출까요?</string>
     <string name="widget_overlap_off_message">일부 위젯은 격자에 맞지 않을 수 있습니다. 배치할 수 없는 위젯은 홈 화면에서 제거됩니다.</string>
+    <string name="bar_restore_default">기본값 복원</string>
     <string name="bar_order_reset_title">기본값으로 복원할까요?</string>
     <string name="bar_order_reset_message">이 방향에서 바의 요소 순서와 너비 및 숨겨진 요소가 기본값으로 복원됩니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="bar_order_reset_confirm">복원</string>
     <string name="badges_popup_notifications">팝업 메뉴의 알림</string>
     <string name="badges_popup_notifications_summary">홈 화면의 항목을 길게 누르면 열리는 메뉴에 앱의 알림을 표시합니다</string>
     <string name="item_menu_remove">삭제</string>
+    <string name="item_menu_hide">숨기기</string>
     <string name="item_menu_app_info">앱 정보</string>
     <string name="item_menu_widgets">위젯</string>
     <string name="item_menu_notifications">알림: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">명령어 복사됨</string>
     <string name="system_bars_status_category">상태 표시줄</string>
     <string name="system_bars_navigation_category">내비게이션 바</string>
+    <string name="bar_weekday">요일</string>
+    <string name="bar_time">시간</string>
+    <string name="bar_date_title">%1$s (바)</string>
+    <string name="bar_date_formats">표시 형식</string>
+    <string name="bar_date_hint">핸들을 드래그하여 순서를 변경하세요. 항목을 하나 이상 선택한 상태로 두세요.</string>
 </resources>

@@ -7,10 +7,17 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
 import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import androidx.preference.*;
 import com.android.launcher66.*;
 import com.android.launcher66.R;
@@ -26,12 +33,19 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * 7862 (the owner, 2026-12-14).
  */
 public class LayoutSettings extends PreferenceFragmentCompat {
-    private static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final String MARSHMALLOW = "builtin:marshmallow";
+    static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
     private int catalogGeneration;
+    private int homeGeneration;
     private String page;
     private SharedPreferences prefs;
     private IconTextSizeRows sizeRows;
     private PreferenceCategory themes;
+    private InlineChoice systemChoice, marshmallowChoice, materialChoice;
+    private final Map<String, CharSequence> installedPacks = new LinkedHashMap<>();
+    private final Map<String, List<Drawable>> packSamples = new LinkedHashMap<>();
+    private IconTarget target;
+    private androidx.appcompat.app.AlertDialog materialDialog;
     private ShapeChoices shapes;
     private boolean iconsChanged;
     private boolean awaitingAccessibility;
@@ -48,11 +62,10 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
         if (preview != null) preview.changed(key);
         if (popupSample != null && "popup_radius".equals(key)) popupSample.updateRadius();
-        if (popupSample != null && "popup_color".equals(key)) popupSample.showMenu(previewDrawer);
+        if (popupSample != null && ("popup_color".equals(key) || PopupAppearance.TEXT_COLOR.equals(key))) popupSample.showMenu(previewDrawer);
         if ("screen_lock_method".equals(key) && "screen_lock_method".equals(page))
             refreshChecks(getPreferenceScreen());
-        if ("icon_pack".equals(key) || "themed_icons".equals(key) || "icon_shape".equals(key)
-                || Keys.ICON_RESHAPE_LEGACY.equals(key)) {
+        if (target != null && target.owns(key)) {
             iconsChanged = true;
             if (themes != null) refreshChecks(themes);
             return;
@@ -62,13 +75,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             // nothing on the pages, so it is no change of the bars
             return;
         }
-        if (page.endsWith("_grid") || page.equals("icon_appearance") || page.equals("system_bars")) {
+        if (page.endsWith("_grid") || target == IconTarget.HOME || page.equals("system_bars")) {
             helpers.setBarSettingsChanged(true);
         }
     };
 
     static void bind(PreferenceFragmentCompat parent) {
-        for (String id : new String[]{"home_grid","drawer_grid","icon_appearance","popup_editor",
+        for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor",
                 "system_bars","screen_lock_method","launcher_management"}) {
             Preference entry = parent.findPreference(id);
             if (entry == null) continue;
@@ -79,7 +92,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             entry.setOnPreferenceClickListener(p -> { open(parent,id); return true; });
         }
         NotDefaultBanner.bind(parent);
-        StockLayoutRows.bind(parent);
     }
 
     static void open(PreferenceFragmentCompat parent, String page) {
@@ -109,7 +121,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         setPreferenceScreen(getPreferenceManager().createPreferenceScreen(requireContext()));
         switch (page) {
             case "home_grid": case "drawer_grid": grid(page.equals("drawer_grid")); break;
-            case "icon_appearance": appearance(); break;
+            case "home_icons": appearance(IconTarget.HOME); break;
+            case "drawer_icons": appearance(IconTarget.DRAWER); break;
             case "system_bars": systemBars(); break;
             case "screen_lock_method": lockMethod(); break;
             case "double_tap_wake_grant": wakeGrant(); break;
@@ -177,44 +190,38 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         return row;
     }
 
-    private void appearance() {
-        addPreview(false,true);
-        // A category like the ones below it ("Icon shape", "Home screen layout"): its title and rows start where
-        // theirs do (the owner, 2026-12-14: the theme's rows stood further in)
+    private void appearance(IconTarget target) {
+        this.target = target;
+        boolean drawer = target == IconTarget.DRAWER;
+        addPreview(drawer, true);
         themes = category(R.string.theme_editor);
+        materialChoice = new InlineChoice(requireContext(), getString(R.string.themed_icons),
+                () -> installedPacks.containsKey(target.pack(prefs)),
+                () -> chooseMaterialSource(installedPacks, packSamples));
+        materialChoice.reserveSamples();
+        materialChoice.setKey(target.themedKey);
+        materialChoice.setSummary(R.string.themed_icons_source);
+        materialChoice.setEnabled(false);
+        systemChoice = builtInChoice("", getString(R.string.system_icons));
+        marshmallowChoice = builtInChoice(MARSHMALLOW, "Marshmallow");
+        themes.addPreference(materialChoice);
         PreferenceCategory shapeSection = category(R.string.shape_editor);
-        shapes = new ShapeChoices(requireContext(), prefs);
+        shapes = new ShapeChoices(requireContext(), prefs, target);
         shapeSection.addPreference(shapes);
-        // The bars keep their icons as they are unless asked (BarIconImage)
-        for (boolean horizontal : new boolean[]{true,false}) {
-            SwitchPreferenceCompat bar = new SwitchPreferenceCompat(requireContext());
-            bar.setKey(horizontal ? Keys.ICON_SHAPE_HORIZONTAL_BAR : Keys.ICON_SHAPE_VERTICAL_BAR);
-            bar.setTitle(horizontal ? R.string.icon_shape_horizontal_bar : R.string.icon_shape_vertical_bar);
-            bar.setDefaultValue(false);
-            shapeSection.addPreference(bar);
+        if (!drawer) {
+            toggle(shapeSection, Keys.ICON_SHAPE_HORIZONTAL_BAR, R.string.icon_shape_horizontal_bar, false);
+            toggle(shapeSection, Keys.ICON_SHAPE_VERTICAL_BAR, R.string.icon_shape_vertical_bar, false);
         }
-        // Legacy icons take the shape too, on a background that matches them (LegacyIcons, IconShapeFit)
-        SwitchPreferenceCompat legacy = new SwitchPreferenceCompat(requireContext());
-        legacy.setKey(Keys.ICON_RESHAPE_LEGACY);
-        legacy.setTitle(R.string.icon_reshape_legacy);
-        legacy.setSummary(R.string.icon_reshape_legacy_summary);
-        legacy.setDefaultValue(LegacyIcons.RESHAPE_BY_DEFAULT);
-        shapeSection.addPreference(legacy);
-        for (boolean drawer : new boolean[]{false,true}) {
-            PreferenceCategory category = new PreferenceCategory(requireContext());
-            category.setTitle(drawer ? R.string.all_apps_category : R.string.home_layout_category);
-            getPreferenceScreen().addPreference(category);
-            Preference size = new Preference(requireContext());
-            size.setTitle(R.string.icon_text_size);
-            size.setKey(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
-            category.addPreference(size);
-            String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
-            Preference color = new Preference(requireContext());
-            color.setTitle(R.string.icon_text_color);
-            color.setKey(key);
-            category.addPreference(color);
-            color.setOnPreferenceClickListener(p -> { pickColor(key,Color.WHITE); return true; });
-        }
+        toggle(shapeSection, target.reshapeKey, R.string.icon_reshape_legacy, target.reshape(prefs))
+                .setSummary(R.string.icon_reshape_legacy_summary);
+
+        separator();
+        Preference size = new Preference(requireContext());
+        size.setTitle(R.string.icon_text_size);
+        size.setKey(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
+        getPreferenceScreen().addPreference(size);
+        String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
+        action(R.string.icon_text_color, () -> pickColor(key, Color.WHITE)).setKey(key);
         sizeRows = new IconTextSizeRows(this,prefs,helpers);
         sizeRows.bind();
     }
@@ -226,7 +233,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     private void popup() {
         Context context = requireContext();
-        action(R.string.popup_background, () -> pickColor("popup_color", context.getColor(R.color.dark_surface)));
         Preference sample = new Preference(requireContext()) {
             @Override public void onBindViewHolder(PreferenceViewHolder holder) {
                 super.onBindViewHolder(holder);
@@ -253,6 +259,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
         getPreferenceScreen().addPreference(radius);
 
+        separator();
         Preference header = new Preference(context);
         header.setLayoutResource(R.layout.popup_action_header);
         header.setSelectable(false);
@@ -260,6 +267,12 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         for (PopupAction option : PopupAction.values()) {
             getPreferenceScreen().addPreference(new PopupChoices(context, option, prefs, this::showPopupSurface));
         }
+        separator();
+        action(R.string.popup_background, () -> pickColor("popup_color", context.getColor(R.color.dark_surface)))
+                .setKey("popup_color");
+        action(R.string.popup_text_icons_color,
+                () -> pickColor(PopupAppearance.TEXT_COLOR, PopupAppearance.textColor(prefs)))
+                .setKey(PopupAppearance.TEXT_COLOR);
     }
 
     private void confirmPopupDefaults() {
@@ -285,7 +298,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     private void resetPopup() {
-        SharedPreferences.Editor edit = prefs.edit().remove("popup_color").remove("popup_radius");
+        SharedPreferences.Editor edit = prefs.edit().remove("popup_color").remove(PopupAppearance.TEXT_COLOR).remove("popup_radius");
         for (PopupAction action : PopupAction.values()) {
             edit.remove(action.key(false)).remove(action.key(true));
         }
@@ -330,35 +343,88 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         Context c = requireContext().getApplicationContext();
         int generation = ++catalogGeneration;
         catalogs.execute(() -> {
-            java.util.Map<String,CharSequence> labels = new java.util.LinkedHashMap<>();
-            labels.put("", c.getString(R.string.system_icons));
-            labels.put("builtin:marshmallow", "Marshmallow");
-            for (ResolveInfo pack : IconThemes.packs(c))
-                labels.put(pack.activityInfo.packageName,pack.loadLabel(c.getPackageManager()));
-            java.util.Map<String,java.util.List<android.graphics.drawable.Drawable>> samples = new java.util.HashMap<>();
-            for (String id : labels.keySet()) samples.put(id,IconThemes.samples(c,id));
-            java.util.List<android.graphics.drawable.Drawable> mono = IconThemes.themedSamples(c);
+            Map<String, CharSequence> packs = new LinkedHashMap<>();
+            Map<String, List<Drawable>> samples = new LinkedHashMap<>();
+            for (ResolveInfo pack : IconThemes.packs(c)) {
+                String id = pack.activityInfo.packageName;
+                packs.put(id, pack.loadLabel(c.getPackageManager()));
+                samples.put(id, IconThemes.themedSamples(c, id));
+            }
+            List<Drawable> system = IconThemes.samples(c, "");
+            List<Drawable> marshmallow = IconThemes.samples(c, MARSHMALLOW);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                if (!isAdded() || getView()==null || generation!=catalogGeneration) return;
-                themes.removeAll();
-                String stored = prefs.getString("icon_pack","");
-                if (!labels.containsKey(stored)) prefs.edit().remove("icon_pack").apply();
-                for (String id : labels.keySet()) {
-                    InlineChoice row = new InlineChoice(requireContext(),labels.get(id),
-                            () -> id.equals(prefs.getString("icon_pack","")),
-                            () -> prefs.edit().putString("icon_pack",id).apply());
-                    row.samples(samples.get(id));
-                    themes.addPreference(row);
-                }
-                InlineChoice material = new InlineChoice(requireContext(),getString(R.string.themed_icons),
-                        () -> prefs.getBoolean("themed_icons",false),
-                        () -> prefs.edit().putBoolean("themed_icons",!prefs.getBoolean("themed_icons",false)).apply());
-                material.samples(mono);
-                themes.addPreference(material);
-                themes.addPreference(new InlineChoice(requireContext(),getString(R.string.more_packs),
-                        null, () -> launch(IconThemes.market())));
+                if (!isAdded() || getView() == null || generation != catalogGeneration) return;
+                installedPacks.clear();
+                installedPacks.putAll(packs);
+                packSamples.clear();
+                packSamples.putAll(samples);
+                systemChoice.samples(system);
+                marshmallowChoice.samples(marshmallow);
+                materialChoice.setEnabled(true);
+                updateMaterialRow(materialChoice, installedPacks);
+                materialChoice.refresh();
             });
         });
+    }
+
+    private InlineChoice builtInChoice(String id, CharSequence title) {
+        InlineChoice row = new InlineChoice(requireContext(), title, () -> {
+            String selected = target.pack(prefs);
+            // An uninstalled pack falls back to system icons without erasing the saved choice.
+            return id.isEmpty() ? !MARSHMALLOW.equals(selected) && !installedPacks.containsKey(selected) : id.equals(selected);
+        }, () -> {
+            target.select(prefs, id, false);
+            updateMaterialRow(materialChoice, installedPacks);
+        });
+        row.reserveSamples();
+        row.setKey(target.packKey + ":" + id);
+        themes.addPreference(row);
+        return row;
+    }
+
+    private void updateMaterialRow(InlineChoice row, Map<String, CharSequence> packs) {
+        String pack = target.pack(prefs);
+        String source = packs.containsKey(pack) ? pack : "";
+        row.setSummary(packs.getOrDefault(source, getString(packs.isEmpty()
+                ? R.string.more_packs : R.string.themed_icons_source)));
+        int generation = catalogGeneration;
+        Context c = requireContext().getApplicationContext();
+        catalogs.execute(() -> {
+            var samples = IconThemes.themedSamples(c, source);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (generation == catalogGeneration && row.getParent() == themes) row.samples(samples);
+            });
+        });
+    }
+
+    private void chooseMaterialSource(Map<String, CharSequence> packs, Map<String, List<Drawable>> samples) {
+        if (packs.isEmpty()) {
+            launch(IconThemes.market());
+            return;
+        }
+        List<String> ids = new ArrayList<>(packs.keySet());
+        var builder = SettingsDialogs.builder(requireContext());
+        var adapter = new ArrayAdapter<CharSequence>(builder.getContext(), R.layout.inline_choice,
+                android.R.id.title, new ArrayList<>(packs.values())) {
+            @Override public View getView(int position, View recycled, android.view.ViewGroup parent) {
+                View row = super.getView(position, recycled, parent);
+                String id = ids.get(position);
+                InlineChoice.bindPack(row, samples.get(id), id.equals(target.pack(prefs)));
+                return row;
+            }
+        };
+        materialDialog = builder.setTitle(R.string.themed_icons)
+                .setAdapter(adapter, (dialog, index) -> {
+                    target.select(prefs, ids.get(index), true);
+                    updateMaterialRow(findPreference(target.themedKey), packs);
+                })
+                .setNeutralButton(R.string.more_packs, (dialog, which) -> launch(IconThemes.market()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        ListView list = materialDialog.getListView();
+        int gap = Math.round(20 * list.getResources().getDisplayMetrics().density);
+        list.setPaddingRelative(list.getPaddingStart(), list.getPaddingTop(), list.getPaddingEnd(),
+                list.getPaddingBottom() + gap);
     }
 
     private InlineChoice lockChoice(PreferenceGroup group, int label, String method, Runnable click) {
@@ -374,6 +440,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
      * category, greyed while locking is not allowed.
      */
     private void lockMethod() {
+        PreferenceCategory lockWake = category(R.string.lock_wake_category);
         SwitchPreferenceCompat allow = new SwitchPreferenceCompat(requireContext());
         allow.setKey(Keys.DOUBLE_TAP_LOCK_ALLOWED);
         // Stored here, after the warning was confirmed, not by the switch itself
@@ -389,7 +456,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             setLockAllowed(false);
             return true;
         });
-        getPreferenceScreen().addPreference(allow);
+        lockWake.addPreference(allow);
         wake = new DoubleTapWakePreference(requireContext());
         wake.setKey(Keys.DOUBLE_TAP_WAKE);
         wake.setTitle(R.string.double_tap_wake);
@@ -400,7 +467,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             DoubleTapWake.sync(requireContext(), "switch");
             return true;
         });
-        getPreferenceScreen().addPreference(wake);
+        lockWake.addPreference(wake);
         refreshWake();
         lockMethods = category(R.string.lock_permission_category);
         lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> {
@@ -554,19 +621,21 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     private void barChoice(PreferenceGroup group, String key, int title, String initial,
-                           String[] values, int... labels) {
+                           String[] values, String... labels) {
         androidx.preference.ListPreference row = new androidx.preference.ListPreference(requireContext());
         row.setKey(key);
         row.setTitle(title);
         row.setDialogTitle(title);
-        CharSequence[] entries = new CharSequence[labels.length];
-        for (int i = 0; i < labels.length; i++) entries[i] = getString(labels[i]);
-        row.setEntries(entries);
+        row.setEntries(labels);
         row.setEntryValues(values);
         row.setDefaultValue(initial);
         row.setSummaryProvider(androidx.preference.ListPreference.SimpleSummaryProvider.getInstance());
         row.setSingleLineTitle(false);
         group.addPreference(row);
+    }
+
+    private String themeLabel(int shade) {
+        return getString(R.string.status_bar_theme) + " (" + getString(shade) + ")";
     }
 
     private void systemBars() {
@@ -590,11 +659,14 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         String background = !prefs.contains(Keys.STATUSBAR) ? StatusBarStyle.SYSTEM
                 : prefs.getBoolean(Keys.STATUSBAR, false) ? StatusBarStyle.TRANSPARENT : StatusBarStyle.THEME;
         barChoice(status, Keys.STATUS_BAR_BACKGROUND, R.string.status_bar_background, background,
-                new String[]{StatusBarStyle.TRANSPARENT, StatusBarStyle.SYSTEM, StatusBarStyle.THEME},
-                R.string.status_bar_transparent, R.string.status_bar_system, R.string.status_bar_theme);
+                new String[]{StatusBarStyle.TRANSPARENT, StatusBarStyle.SYSTEM, StatusBarStyle.THEME,
+                        StatusBarStyle.THEME_DARK, StatusBarStyle.THEME_LIGHT},
+                getString(R.string.status_bar_transparent), getString(R.string.status_bar_system),
+                themeLabel(R.string.status_bar_standard), themeLabel(R.string.status_bar_dark),
+                themeLabel(R.string.status_bar_light));
         barChoice(status, Keys.STATUS_BAR_ICONS, R.string.status_bar_icons, StatusBarStyle.AUTO,
                 new String[]{StatusBarStyle.LIGHT, StatusBarStyle.DARK, StatusBarStyle.AUTO},
-                R.string.status_bar_light, R.string.status_bar_dark, R.string.status_bar_auto);
+                getString(R.string.status_bar_light), getString(R.string.status_bar_dark), getString(R.string.status_bar_auto));
         PreferenceCategory navigation = category(R.string.system_bars_navigation_category);
         toggle(navigation, "transparent_navigation", R.string.navigation_transparent, false);
     }
@@ -620,22 +692,24 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     @Override public View onCreateView(android.view.LayoutInflater inflater, android.view.ViewGroup container, Bundle state) {
         View list = super.onCreateView(inflater, container, state);
-        if (!"popup_editor".equals(page)) return list;
         android.widget.LinearLayout screen = (android.widget.LinearLayout)
-                inflater.inflate(R.layout.popup_editor_screen, container, false);
-        screen.addView(list, 0, new android.widget.LinearLayout.LayoutParams(
+                inflater.inflate(R.layout.layout_settings_screen, container, false);
+        ((android.widget.TextView) screen.findViewById(R.id.layout_settings_title)).setText(title());
+        screen.addView(list, 1, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        screen.findViewById(R.id.popup_restore).setOnClickListener(v -> confirmPopupDefaults());
+        if ("popup_editor".equals(page)) {
+            android.widget.TextView restore = screen.findViewById(R.id.popup_restore);
+            AccentPainter.paintText(restore);
+            restore.setVisibility(View.VISIBLE);
+            restore.setOnClickListener(v -> confirmPopupDefaults());
+        }
         return screen;
     }
 
     @Override public void onViewCreated(View view,Bundle state) {
         super.onViewCreated(view,state);
         setDivider(null);
-        if (!LauncherApplication.isFytDevice()) {
-            if ("popup_editor".equals(page)) SettingsSystemBars.pad(view);
-            else PreferenceScaleHelper.applySystemBarInsets(getListView());
-        }
+        SettingsSystemBars.subpage(this, view);
         SettingsScroll.restore(this,page.hashCode());
         AccentPainter.attach(getListView());
         ColorPickerTargets.rebind(getChildFragmentManager(),prefs,requireContext());
@@ -647,14 +721,17 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "drawer_grid":return R.string.drawer_grid_title;
             case "system_bars":return R.string.system_bars_editor;
             case "screen_lock_method":return R.string.screen_lock_method;
-            case "double_tap_wake_grant":return R.string.double_tap_wake_grant_title;
+            case "double_tap_wake_grant":return R.string.double_tap_wake;
             case "popup_editor":return R.string.popup_editor;
             case "launcher_management":return R.string.launcher_management;
-            default:return R.string.icon_appearance;
+            case "drawer_icons":return R.string.drawer_icons;
+            case "home_icons":return R.string.home_icons;
+            default:throw new IllegalArgumentException(page);
         }
     }
     @Override public void onResume() {
         super.onResume();
+        SettingsScroll.restore(this, page.hashCode());
         prefs.registerOnSharedPreferenceChangeListener(changes);
         if (themes != null) theme();
         if (awaitingAccessibility) {
@@ -670,17 +747,22 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         }
         if ("double_tap_wake_grant".equals(page)) refreshWakeGrant();
         if (preview != null) preview.refresh();
-        androidx.appcompat.app.ActionBar bar=((androidx.appcompat.app.AppCompatActivity)requireActivity()).getSupportActionBar();
-        if (bar != null) bar.setTitle(title());
         Preference home = findPreference("default_home_info");
         if (home != null) {
-            ResolveInfo info = requireContext().getPackageManager().resolveActivity(
-                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0);
-            home.setSummary(info == null ? "" : info.loadLabel(requireContext().getPackageManager()));
+            int generation = ++homeGeneration;
+            android.content.pm.PackageManager pm = requireContext().getApplicationContext().getPackageManager();
+            catalogs.execute(() -> {
+                ResolveInfo info = pm.resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
+                CharSequence label = info == null ? "" : info.loadLabel(pm);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (generation == homeGeneration && isResumed()) home.setSummary(label);
+                });
+            });
         }
     }
     @Override public void onPause() {
-        SettingsScroll.keep(this,page.hashCode());
+        ++homeGeneration;
+        SettingsScroll.keep(this, page.hashCode());
         prefs.unregisterOnSharedPreferenceChangeListener(changes);
         if (iconsChanged) {
             iconsChanged = false;
@@ -703,6 +785,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     @Override public void onDestroyView() {
         ++catalogGeneration;
         if (shapes != null) shapes.dismiss();
+        if (materialDialog != null) materialDialog.dismiss();
+        materialDialog = null;
         popupSample = null;
         if (resetDialog != null) resetDialog.dismiss();
         resetDialog = null;

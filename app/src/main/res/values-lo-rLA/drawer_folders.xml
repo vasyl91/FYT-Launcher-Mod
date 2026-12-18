@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">ໂຟນເດີ</string>
+    <string name="drawer_folder">ໂຟນເດີ</string>
+    <string name="drawer_folder_unnamed">&lt;ບໍ່ມີຊື່&gt;</string>
+    <string name="add_drawer_folder">ເພີ່ມໂຟນເດີໃນລິ້ນຊັກແອັບ</string>
+    <string name="drawer_folder_edit_action">ແກ້ໄຂ</string>
+    <string name="edit_drawer_folder">ແກ້ໄຂໂຟນເດີໃນລິ້ນຊັກແອັບ</string>
+    <string name="delete_drawer_folder">ລຶບໂຟນເດີ “%1$s” ບໍ?</string>
+    <string name="select_tab">ເລືອກແຖບ</string>
+    <string name="drawer_folder_grid">ໃຊ້ຕາໜ່າງລິ້ນຊັກແອັບໃນໂຟນເດີ</string>
+    <string name="drawer_folder_grid_on">ໂຟນເດີໃຊ້ຈຳນວນແຖວ ແລະ ຖັນດຽວກັບລິ້ນຊັກແອັບ</string>
+    <string name="drawer_folder_order">ລຳດັບໂຟນເດີ</string>
+    <string-array name="drawer_folder_positions">
+        <item>ລຽງຕາມຕົວອັກສອນຮ່ວມກັບແອັບ</item>
+        <item>ຕົ້ນລາຍການ</item>
+        <item>ທ້າຍລາຍການ</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">ສະແດງແອັບໃນແຖບນີ້ຢູ່ນອກໂຟນເດີນຳ</string>
+    <string name="popup_text_icons_color">ສີຂໍ້ຄວາມ ແລະ ໄອຄອນ</string>
+</resources>

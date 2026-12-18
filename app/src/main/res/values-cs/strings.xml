@@ -75,8 +75,8 @@
     <string name="car_file">Soubor</string>
     <string name="car_car">Vozidlo</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">dop.</string>
+    <string name="pm">odp.</string>
     <string name="dvr_switch">Zapněte přepínač DVR</string>
     <string name="app_name">Časovač</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Pozadí stavového řádku</string>
     <string name="status_bar_transparent">Průhledné</string>
     <string name="status_bar_system">Systémové</string>
+    <string name="status_bar_standard">Standardní</string>
     <string name="status_bar_theme">Podle motivu</string>
     <string name="status_bar_icons">Barva ikon a textu</string>
     <string name="status_bar_light">Světlá</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Spustit při probuzení</string>
     <string name="wake_autostart_apps_summary">Otevírají se jedna po druhé několik sekund po každém probuzení z režimu spánku; pak se dopředu vrátí launcher, nebo aplikace z doby před spánkem. \"Spustit při startu\" spouští své aplikace jen po restartu zařízení.</string>
 
-    <string name="music_widget_category">Widget hudby</string>
+    <string name="music_widget_summary">Rozložení, gesta, velikost textu, YouTube, Spotify a další přehrávače</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Ostatní</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Povolte instalaci aplikací z tohoto zdroje a poté znovu klepněte na AKTUALIZOVAT</string>
     <string name="progress_dialog_str">Stahování %1$s</string>
     <string name="download_in_progress">Probíhá stahování…</string>
+    <string name="installing_launcher_update">Instalace aktualizace spouštěče…</string>
 
     <string name="materialcolorpicker__errHex">Formát hexadecimálního kódu je nesprávný</string>
     <string name="materialcolorpicker__btnSelectColor">Vybrat</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Počasí</string>
     <string name="widget_configuration_unavailable">Nastavení widgetu se nepodařilo otevřít, proto nebyl přidán.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Bez údajů</string>
     <string name="clear_sky">Jasno</string>
     <string name="few_clouds">Skoro jasno</string>
     <string name="scattered_clouds">Rozptýlená oblačnost</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Zastavit logcat</string>
     <string name="horizontal_bar_turned_off">Na vodorovném panelu nic nezůstalo: je vypnutý</string>
     <string name="widget_bar_fit_apps">Přizpůsobit aplikace jejich ikonám</string>
-    <string name="widget_bar_fit_apps_on">Aplikace zabírají jen místo svých ikon; zbytek připadne widgetům</string>
-    <string name="widget_bar_fit_apps_off">Aplikace si ponechají obvyklou šířku</string>
+    <string name="widget_bar_fit_apps_summary">Zmenší velké mezery mezi ikonami aplikací a rozdělí uvolněné místo mezi všechny ostatní viditelné prvky lišty v poměru k jejich šířce.</string>
+    <string name="tabs_creator">Tvorba karet</string>
+    <string name="folders_creator">Tvorba složek</string>
+    <string name="lock_wake_category">Zamknutí / Probuzení</string>
     <string name="widget_bar_large_text">Velký text</string>
     <string name="widget_bar_large_text_on">Tak velký, jak dovolí místo na panelu</string>
     <string name="widget_bar_large_text_off">Obvyklá velikost textu</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Zkratka</string>
     <string name="hide_apps">Skrýt aplikace</string>
     <string name="show_hidden_apps">Zobrazit skryté aplikace</string>
+    <string name="drawer_folder_tab">Karta: %1$s</string>
     <string name="drawer_tab_main">Aplikace</string>
     <string name="drawer_tab_default">Karta%1$d</string>
     <string name="select_apps">Vybrat aplikace</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Widgety zůstávají ve volných buňkách</string>
     <string name="widget_overlap_off_title">Přizpůsobit widgety mřížce?</string>
     <string name="widget_overlap_off_message">Některé widgety se do mřížky nemusí vejít. Widgety, které nelze umístit, budou z domovské obrazovky odstraněny.</string>
+    <string name="bar_restore_default">Obnovit výchozí nastavení</string>
     <string name="bar_order_reset_title">Obnovit výchozí nastavení?</string>
     <string name="bar_order_reset_message">Pořadí a šířky prvků lišty v této orientaci i skryté prvky budou obnoveny na výchozí hodnoty. Tuto akci nelze vrátit zpět.</string>
     <string name="bar_order_reset_confirm">Obnovit</string>
     <string name="badges_popup_notifications">Oznámení ve vyskakovací nabídce</string>
     <string name="badges_popup_notifications_summary">Zobrazí oznámení aplikace v nabídce, která se otevře dlouhým stisknutím položky na domovské obrazovce</string>
     <string name="item_menu_remove">Odstranit</string>
+    <string name="item_menu_hide">Skrýt</string>
     <string name="item_menu_app_info">Informace o aplikaci</string>
     <string name="item_menu_widgets">Widgety</string>
     <string name="item_menu_notifications">Oznámení: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Příkaz zkopírován</string>
     <string name="system_bars_status_category">Stavový řádek</string>
     <string name="system_bars_navigation_category">Navigační lišta</string>
+    <string name="bar_weekday">Den v týdnu</string>
+    <string name="bar_time">Čas</string>
+    <string name="bar_date_title">%1$s (Lišta)</string>
+    <string name="bar_date_formats">Formáty zobrazení</string>
+    <string name="bar_date_hint">Přetažením úchytů změníte pořadí. Ponechte vybranou alespoň jednu položku.</string>
 </resources>

@@ -15,6 +15,29 @@ public final class GridValueBar extends AppCompatSeekBar {
         line.setStrokeWidth(2*getResources().getDisplayMetrics().density);
         line.setStrokeCap(Paint.Cap.ROUND);
     }
+    /** Preview every user change, writing only at release or after a keyboard step. */
+    void track(android.content.SharedPreferences prefs, String key, int low, GridValueRow.Change change) {
+        setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+            boolean tracking;
+            int value;
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {
+                tracking = true;
+                value = low + bar.getProgress();
+            }
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean user) {
+                if (!user) return;
+                value = low + progress;
+                change.show(key, value);
+                if (!tracking) save();
+            }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                tracking = false;
+                save();
+            }
+            private void save() { prefs.edit().putInt(key, value).apply(); }
+        });
+    }
+
     void limit(float share) {this.share=Math.max(0,Math.min(1,share));invalidate();}
     @Override protected synchronized void onDraw(Canvas c) {
         if (share >= 1) { super.onDraw(c); return; }

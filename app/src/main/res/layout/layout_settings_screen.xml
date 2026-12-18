@@ -3,12 +3,15 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <include layout="@layout/settings_heading" />
+
     <Button
         android:id="@+id/popup_restore"
         style="?android:attr/buttonBarButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/popup_gap"
+        android:visibility="gone"
         android:layout_marginBottom="4dp"
         android:text="@string/popup_default" />
 </LinearLayout>

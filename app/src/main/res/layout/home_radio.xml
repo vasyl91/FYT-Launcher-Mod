@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/absolute_radio"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_custom">
+
+    <com.android.launcher66.HomeRadioWidget
+        android:id="@+id/rl_radio"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

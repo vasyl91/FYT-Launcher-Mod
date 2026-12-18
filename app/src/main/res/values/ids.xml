@@ -118,8 +118,9 @@
     <item type="id" name="view_tint_default_color" />
     <!-- The tint of the music widget's position slider, kept in the slider (PositionSliderLook) -->
     <item type="id" name="position_slider_tint" />
-    <!-- What AccentPainter painted of a view (a bit set), so that a later change of the accent finds it -->
+    <!-- A button's fill and its label can temporarily have the same colour. Track them separately. -->
     <item type="id" name="accent_painted" />
+    <item type="id" name="accent_text" />
     <!-- The badge of an icon in a bar's list (BadgeViews) -->
     <item type="id" name="badge_host" />
     <!-- The vertical list of the app drawer (AppsVerticalView), in apps_customize_pane.xml -->
@@ -153,6 +154,7 @@
     <item type="id" name="hexCode" />
     <item type="id" name="okColorButton" />
 
+    <item type="id" name="bar_widget_time" />
     <!-- Ids for canbus -->
     <item type="id" name="container" />
     <item type="id" name="car_settings" />
@@ -162,4 +164,7 @@
     <item type="id" name="temp" />
     <item type="id" name="scan" />
     <item type="id" name="home" />
+    <item type="id" name="home_date_preview" />
+    <item type="id" name="home_music_preview" />
+    <item type="id" name="home_radio_preview" />
 </resources>

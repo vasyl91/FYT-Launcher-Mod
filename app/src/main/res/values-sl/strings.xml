@@ -75,8 +75,8 @@
     <string name="car_file">Datoteka</string>
     <string name="car_car">Vozilo</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">dop.</string>
+    <string name="pm">pop.</string>
     <string name="dvr_switch">Vklopite stikalo DVR</string>
     <string name="app_name">Časovnik</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Ozadje vrstice stanja</string>
     <string name="status_bar_transparent">Prosojno</string>
     <string name="status_bar_system">Sistemsko privzeto</string>
+    <string name="status_bar_standard">Standardno</string>
     <string name="status_bar_theme">Glede na temo</string>
     <string name="status_bar_icons">Barva ikon in besedila</string>
     <string name="status_bar_light">Svetla</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Zaženi ob prebujanju</string>
     <string name="wake_autostart_apps_summary">Odprejo se ena za drugo nekaj sekund po vsakem prebujanju iz stanja spanja; nato se v ospredje vrne zaganjalnik ali aplikacija izpred spanja. \"Zaženi ob zagonu\" zažene svoje aplikacije samo po ponovnem zagonu naprave.</string>
 
-    <string name="music_widget_category">Gradnik glasbe</string>
+    <string name="music_widget_summary">Postavitev, poteze, velikost besedila, YouTube, Spotify in drugi predvajalniki</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Drugo</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Dovolite nameščanje aplikacij iz tega vira in se znova dotaknite POSODOBI</string>
     <string name="progress_dialog_str">Prenašanje %1$s</string>
     <string name="download_in_progress">Prenos poteka…</string>
+    <string name="installing_launcher_update">Nameščanje posodobitve zaganjalnika…</string>
 
     <string name="materialcolorpicker__errHex">Oblika šestnajstiške kode ni pravilna</string>
     <string name="materialcolorpicker__btnSelectColor">Izberi</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Vreme</string>
     <string name="widget_configuration_unavailable">Nastavitev pripomočka ni bilo mogoče odpreti, zato ni bil dodan.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Ni podatkov</string>
     <string name="clear_sky">Jasno</string>
     <string name="few_clouds">Malo oblakov</string>
     <string name="scattered_clouds">Razpršeni oblaki</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Ustavi logcat</string>
     <string name="horizontal_bar_turned_off">Na vodoravni vrstici ni ostalo nič: izklopljena je</string>
     <string name="widget_bar_fit_apps">Prilagodi aplikacije njihovim ikonam</string>
-    <string name="widget_bar_fit_apps_on">Aplikacije zasedejo le prostor svojih ikon; ostalo dobijo pripomočki</string>
-    <string name="widget_bar_fit_apps_off">Aplikacije obdržijo običajno širino</string>
+    <string name="widget_bar_fit_apps_summary">Če so ikone aplikacij daleč narazen, jih približa in sproščeni prostor razdeli med vse druge vidne elemente vrstice sorazmerno z njihovo širino.</string>
+    <string name="tabs_creator">Ustvarjanje zavihkov</string>
+    <string name="folders_creator">Ustvarjanje map</string>
+    <string name="lock_wake_category">Zaklepanje / Prebujanje</string>
     <string name="widget_bar_large_text">Veliko besedilo</string>
     <string name="widget_bar_large_text_on">Tako veliko, kot dopušča prostor v vrstici</string>
     <string name="widget_bar_large_text_off">Običajna velikost besedila</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Bližnjica</string>
     <string name="hide_apps">Skrij aplikacije</string>
     <string name="show_hidden_apps">Pokaži skrite aplikacije</string>
+    <string name="drawer_folder_tab">Zavihek: %1$s</string>
     <string name="drawer_tab_main">Aplikacije</string>
     <string name="drawer_tab_default">Zavihek%1$d</string>
     <string name="select_apps">Izberi aplikacije</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Pripomočki ostanejo v prostih celicah</string>
     <string name="widget_overlap_off_title">Prilagodim pripomočke mreži?</string>
     <string name="widget_overlap_off_message">Nekateri pripomočki se morda ne bodo prilegali mreži. Pripomočki, ki jih ni mogoče postaviti, bodo odstranjeni z domačega zaslona.</string>
+    <string name="bar_restore_default">Obnovi privzete nastavitve</string>
     <string name="bar_order_reset_title">Obnovi privzete nastavitve?</string>
     <string name="bar_order_reset_message">Vrstni red in širine elementov vrstice v tej usmeritvi ter skriti elementi bodo ponastavljeni na privzete vrednosti. Tega dejanja ni mogoče razveljaviti.</string>
     <string name="bar_order_reset_confirm">Obnovi</string>
     <string name="badges_popup_notifications">Obvestila v pojavnem meniju</string>
     <string name="badges_popup_notifications_summary">Prikaže obvestila aplikacije v meniju, ki se odpre z dolgim pritiskom elementa na začetnem zaslonu</string>
     <string name="item_menu_remove">Odstrani</string>
+    <string name="item_menu_hide">Skrij</string>
     <string name="item_menu_app_info">Podatki o aplikaciji</string>
     <string name="item_menu_widgets">Pripomočki</string>
     <string name="item_menu_notifications">Obvestila: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Ukaz je kopiran</string>
     <string name="system_bars_status_category">Vrstica stanja</string>
     <string name="system_bars_navigation_category">Vrstica za krmarjenje</string>
+    <string name="bar_weekday">Dan v tednu</string>
+    <string name="bar_time">Čas</string>
+    <string name="bar_date_title">%1$s (Vrstica)</string>
+    <string name="bar_date_formats">Oblike prikaza</string>
+    <string name="bar_date_hint">Povlecite ročice, da spremenite vrstni red. Izbran naj ostane vsaj en element.</string>
 </resources>

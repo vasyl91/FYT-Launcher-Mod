@@ -7,8 +7,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +22,7 @@ import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -27,13 +31,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 import com.android.launcher66.ScreenScale;
+import com.android.launcher66.DateWidgetOptions;
 import com.android.launcher66.StatusBarPeek;
 import com.fyt.skin.SkinAttribute;
 import com.fyt.skin.SkinUtils;
@@ -48,6 +55,23 @@ public class SettingsActivity extends AppCompatActivity {
     private static WeakReference<SettingsActivity> mSettingsActivity;
     private SharedPreferences sharedPrefs;
     private static final String TAG = "SettingsActivity";
+    static final String DATE_WIDGET = "com.android.launcher66.DATE_WIDGET";
+
+    static final String MUSIC_WIDGET = "com.android.launcher66.MUSIC_WIDGET";
+
+    static final String RADIO_WIDGET = "com.android.launcher66.RADIO_WIDGET";
+
+    public static Intent radioWidgetIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(RADIO_WIDGET, true);
+    }
+
+    public static Intent musicWidgetIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(MUSIC_WIDGET, true);
+    }
+
+    public static Intent dateWidgetIntent(Context context, DateWidgetOptions options) {
+        return new Intent(context, SettingsActivity.class).putExtra(DATE_WIDGET, options.name());
+    }
     private final Helpers helpers = new Helpers(); 
     private boolean isReceiverRegistered = false;
     public static boolean isPortrait = false;
@@ -70,11 +94,6 @@ public class SettingsActivity extends AppCompatActivity {
     public static int statusBarHeight;
     public static int screenWidth;
     public static int screenHeight;
-    public static int arrowLongDim;
-    public static int arrowShortDim;
-    public static int arrowTextSize;
-    public static int selectionTextSize;
-    public static int confirmTextSize;
     public static int barHeight;
     public static int progressWidth;
     public static int progressHeight;
@@ -207,20 +226,61 @@ public class SettingsActivity extends AppCompatActivity {
         return rowOwn / rowScaledText;
     }
 
-    /**
-     * Fits a label into its button: the text shrinks (down to 6 sp) until it fits, never grows
-     * past maxSp. The creators' CONFIRM button is a share of the bar, its text was not.
-     */
-    public static void fitTextToView(TextView view, float maxSp) {
-        if (view == null) return;
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, maxSp);
-        view.setMinWidth(0);
-        view.setMinHeight(0);
-        view.setMinimumWidth(0);
-        view.setMinimumHeight(0);
-        view.setMaxLines(1);
-        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                view, 6, Math.max(7, Math.round(maxSp)), 1, TypedValue.COMPLEX_UNIT_SP);
+    /** Both creators use the same controls. Their sizes follow the space in creator_bar.xml. */
+    static TextView bindCreatorControls(View root, View.OnClickListener listener) {
+        int accent = ThemeAccent.color(root.getContext());
+        int pressed = ColorUtils.blendARGB(accent,
+                ColorUtils.calculateLuminance(accent) < 0.1 ? Color.WHITE : Color.BLACK, 0.35f);
+        ColorStateList tint = new ColorStateList(
+                new int[][] {{android.R.attr.state_pressed}, {}}, new int[] {pressed, accent});
+        ImageButton[] arrows = {
+                root.findViewById(R.id.top_up), root.findViewById(R.id.top_down),
+                root.findViewById(R.id.bottom_up), root.findViewById(R.id.bottom_down),
+                root.findViewById(R.id.left_to_left), root.findViewById(R.id.left_to_right),
+                root.findViewById(R.id.right_to_left), root.findViewById(R.id.right_to_right)};
+        bindArrows(root.findViewById(R.id.creator_buttons), arrows, tint, listener);
+        bindArrows(root.findViewById(R.id.stats_arrows), new ImageButton[]{
+                root.findViewById(R.id.stats_left), root.findViewById(R.id.stats_up),
+                root.findViewById(R.id.stats_down), root.findViewById(R.id.stats_right)}, tint, listener);
+        TextView confirm = root.findViewById(R.id.confirm_layout);
+        confirm.setTextColor(ThemeAccent.onColor(accent));
+        confirm.setBackgroundColor(accent);
+        confirm.setOnClickListener(listener);
+        if (!LauncherApplication.isFytDevice()) {
+            padForSystemBars(root);
+        }
+        TextView name = root.findViewById(R.id.rectangle_name);
+        name.setSelected(true);
+        return name;
+    }
+
+    private static void bindArrows(View strip, ImageButton[] arrows, ColorStateList tint,
+                                   View.OnClickListener listener) {
+        for (ImageButton arrow : arrows) {
+            arrow.setImageTintList(tint);
+            arrow.setOnClickListener(listener);
+        }
+        strip.addOnLayoutChangeListener(
+                (view, l, t, r, b, oldL, oldT, oldR, oldB) -> sizeCreatorArrows(arrows));
+    }
+
+    /** The four images are rotations of the same triangle. Fit them at one scale, keeping
+     * the full touch targets and a small gap where the LEFT and RIGHT arrows meet. */
+    private static void sizeCreatorArrows(ImageButton[] arrows) {
+        float scale = Float.MAX_VALUE;
+        for (ImageButton button : arrows) {
+            Drawable image = button.getDrawable();
+            scale = Math.min(scale, Math.min(0.92f * button.getWidth() / image.getIntrinsicWidth(),
+                    (float) button.getHeight() / image.getIntrinsicHeight()));
+        }
+        Matrix matrix = new Matrix();
+        for (ImageButton button : arrows) {
+            Drawable image = button.getDrawable();
+            matrix.setScale(scale, scale);
+            matrix.postTranslate((button.getWidth() - image.getIntrinsicWidth() * scale) / 2f,
+                    (button.getHeight() - image.getIntrinsicHeight() * scale) / 2f);
+            button.setImageMatrix(matrix);
+        }
     }
 
     /**
@@ -239,6 +299,8 @@ public class SettingsActivity extends AppCompatActivity {
             getTheme().applyStyle(R.style.SettingsTheme_PhoneRows, true);
         }
         super.onCreate(savedInstanceState);
+        SettingsListDrag.install(getSupportFragmentManager());
+        SettingsDialogs.watchPreferences(getSupportFragmentManager());
         calculateLayoutDimensions();
         mSettingsActivity = new WeakReference<>(this);
         if (!LauncherApplication.isFytDevice()) {
@@ -276,10 +338,30 @@ public class SettingsActivity extends AppCompatActivity {
             SettingsDialogMemory.forget();
             // The drawer opens the list of a tab's apps, or of the hidden ones, on its own (DrawerAppsFragment.intent)
             Intent opened = getIntent();
-            androidx.fragment.app.Fragment first = opened != null && opened.hasExtra(DrawerAppsFragment.EXTRA_TAB)
-                    ? DrawerAppsFragment.newInstance(opened.getIntExtra(DrawerAppsFragment.EXTRA_TAB,
-                            com.android.launcher66.DrawerAppList.HIDDEN), true)
-                    : new SettingsFragmentFirst();
+            androidx.fragment.app.Fragment first = HomeDateExit.take(opened);
+            if (first != null) {
+                getSupportFragmentManager().beginTransaction().replace(android.R.id.content, first).commitNow();
+                return;
+            }
+            String widget = opened == null ? null : opened.getStringExtra(DATE_WIDGET);
+            if (opened != null && opened.getBooleanExtra(MUSIC_WIDGET, false)) {
+                first = new MusicWidgetFragment();
+            } else if (opened != null && opened.getBooleanExtra(RADIO_WIDGET, false)) {
+                first = new RadioWidgetFragment();
+            } else if (DateWidgetOptions.HOME.name().equals(widget)) {
+                first = new HomeDateFragment();
+            } else if (DateWidgetOptions.BAR.name().equals(widget)) {
+                first = new BarDateFragment();
+            } else if (opened != null && (opened.hasExtra(DrawerAppsFragment.EXTRA_TAB)
+                    || opened.hasExtra(DrawerAppsFragment.FOLDER_ID))) {
+                first = DrawerAppsFragment.fromIntent(opened);
+            } else if (opened != null && opened.getBooleanExtra(DrawerFoldersFragment.OPEN_FOLDERS, false)) {
+                first = new DrawerFoldersFragment();
+            } else if (opened != null && opened.getBooleanExtra(SettingsFragmentSecond.OPEN_HOME_FOLDER, false)) {
+                first = SettingsFragmentSecond.forHomeFolder();
+            } else {
+                first = new SettingsFragmentFirst();
+            }
             getSupportFragmentManager()
                 .beginTransaction()
                 .replace(android.R.id.content, first)
@@ -350,19 +432,7 @@ public class SettingsActivity extends AppCompatActivity {
         calculatedRadioMinHeight = wm.radioMinHeight;
         calculatedRadioMinWidth = wm.radioMinWidth;
 
-        arrowLongDim = calculateDimension(orientationDimension, 8.5);
-        arrowShortDim = calculateDimension(orientationDimension, 3.5);
-        // Text sizes in sp, which the scaled density already makes a share of the screen on
-        // non-FYT devices: they are taken from the reference phone instead of this screen,
-        // which would count its size twice.
         boolean proportional = ScreenScale.applies();
-        int textWidth = !proportional ? screenWidth : isPortrait
-                ? ScreenScale.REFERENCE_SHORT_SIDE_PX : ScreenScale.REFERENCE_LONG_SIDE_PX;
-        arrowTextSize = calculateAdaptiveTextSize(textWidth, 14);
-        
-        selectionTextSize = calculateAdaptiveTextSize(textWidth, 20);
-        confirmTextSize = calculateAdaptiveTextSize(textWidth, 22);
-
         barHeight = calculateDimension(orientationDimension, 9.0);
 
         progressWidth = calculateDimension(orientationDimension, 35.0);
@@ -548,6 +618,8 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public int getActionBarHeight() {
+        androidx.appcompat.app.ActionBar bar = getSupportActionBar();
+        if (bar == null || !bar.isShowing()) return 0;
         TypedValue tv = new TypedValue();
         if (this.getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
             int height = TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
@@ -594,32 +666,39 @@ public class SettingsActivity extends AppCompatActivity {
             if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(action)) {
                 String reason = intent.getStringExtra(Keys.SYSTEM_DIALOG_REASON_KEY);
                 if (Keys.SYSTEM_DIALOG_REASON_HOME_KEY.equals(reason)) {
-                    // Left for the home screen: the next opening starts from the top (SettingsScrollMemory)
-                    SettingsScrollMemory.leftForHome();
-                    AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());
-                    AppListPipDialogFragment.dismissListDialog(getSupportFragmentManager());
-                    stopWatch();
-                    Log.i("Home Receiver", "home clicked"); 
-                    helpers.setBackFromCreator(false);
-                    boolean initLayout = sharedPrefs.getBoolean(Keys.USER_INIT_LAYOUT, false);
-                    boolean userLayoutBool = sharedPrefs.getBoolean(Keys.USER_LAYOUT, false);
-                    if (initLayout != userLayoutBool) {
-                        helpers.setLayoutTypeChanged(true);
-                    }
-                    helpers.checkAndResetIfOverlappingOnScreen(-1);
-                    new VersionChecker().cancelDownload();
-                    // Brightness: SettingsFragmentFirst.onStop() applies it, after a home press too.
-
-                    long updateOnce = SystemClock.uptimeMillis();
-                    Log.d(TAG, "Saving pending updateOnce=" + updateOnce);
-                    getSharedPreferences("LauncherPrefs", Context.MODE_PRIVATE)
-                        .edit()
-                        .putLong(Keys.UPDATE_USER_PAGE, updateOnce)
-                        .apply();
+                    if (getSupportFragmentManager().findFragmentById(android.R.id.content)
+                            instanceof HomeWidgetFragment<?> editor && editor.homePressed()) return;
+                    prepareHomeExit();
                 }
             }
         }
     };
+
+    /** With an invalid widget draft the launcher refresh belongs to the confirmed exit. */
+    void prepareHomeExit() {
+        // Left for the home screen: the next opening starts from the top (SettingsScrollMemory)
+        SettingsScrollMemory.leftForHome();
+        AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());
+        AppListPipDialogFragment.dismissListDialog(getSupportFragmentManager());
+        stopWatch();
+        Log.i("Home Receiver", "home clicked");
+        helpers.setBackFromCreator(false);
+        boolean initLayout = sharedPrefs.getBoolean(Keys.USER_INIT_LAYOUT, false);
+        boolean userLayoutBool = sharedPrefs.getBoolean(Keys.USER_LAYOUT, false);
+        if (initLayout != userLayoutBool) {
+            helpers.setLayoutTypeChanged(true);
+        }
+        helpers.checkAndResetIfOverlappingOnScreen(-1);
+        new VersionChecker().cancelDownload();
+        // Brightness: SettingsFragmentFirst.onStop() applies it, after a home press too.
+
+        long updateOnce = SystemClock.uptimeMillis();
+        Log.d(TAG, "Saving pending updateOnce=" + updateOnce);
+        getSharedPreferences("LauncherPrefs", Context.MODE_PRIVATE)
+            .edit()
+            .putLong(Keys.UPDATE_USER_PAGE, updateOnce)
+            .apply();
+    }
 
     private void getSunriseAndSunsetTimes() {
         if (ActivityCompat.checkSelfPermission(LauncherApplication.sApp, 

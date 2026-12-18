@@ -307,17 +307,12 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListHolder>
 
         applyTileMetrics(appListHolder);
 
-        if ("com.android.launcher66.settings.SettingsActivity".equals(appListBean.className)) {
-            BarIconImage.show(appListHolder.mAppIcon, getSettingsIconBitmap(), BarIconImage.shapeOf(mPrefs,
-                    BarIconImage.shape(mPrefs, true), appListBean.packageName, appListBean.className));
-        } else {
-            BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shapeOf(mPrefs,
-                    BarIconImage.shape(mPrefs, true), appListBean.packageName, appListBean.className));
-        }
-
         if (mPrefs == null) {
             mPrefs = HomePrefs.of(this.mLauncher);
         }
+        Bitmap icon = "com.android.launcher66.settings.SettingsActivity".equals(appListBean.className)
+                ? getSettingsIconBitmap() : appListBean.icon;
+        BarIconImage.bind(appListHolder.mAppIcon, icon, mPrefs, true, appListBean);
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         // The number of notifications of the app, over its icon (H1), at every bind: the badge follows the bar's
         // switch ("display_badges_horizontal", with the creator on) itself, and a recycled row drops the badge it had

@@ -91,6 +91,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     public static final int INVALID_RESTORE_PAGE = -1001;
 
     private boolean mFreeScroll = false;
+    private int mOverviewTapShift;
     private int mFreeScrollMinScrollX = -1;
     private int mFreeScrollMaxScrollX = -1;
 
@@ -681,8 +682,13 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
     @Override
     public void scrollTo(int x, int y) {
-        // In free scroll mode, we clamp the scrollX
-        if (mFreeScroll) {
+        // A free fling supplies absolute positions and can cross the seam several times.
+        // Keep the nearest page at its real coordinates so Back and reordering use its index.
+        if (loopingOverview()) {
+            int width = getViewportWidth();
+            int span = mMaxScrollX + width;
+            x = Math.floorMod(x + width / 2, span) - width / 2;
+        } else if (mFreeScroll) {
             x = Math.min(x, mFreeScrollMaxScrollX);
             x = Math.max(x, mFreeScrollMinScrollX);
         }
@@ -1110,6 +1116,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             mMaxScrollX = 0;
         }
 
+        if (mFreeScroll) updateFreescrollBounds();
         if (mScroller.isFinished() && mChildCountOnLastLayout != getChildCount() &&
                 !mDeferringForDelete) {
             if (mRestorePage != INVALID_RESTORE_PAGE) {
@@ -1325,7 +1332,12 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                         drawChild(canvas, v, drawingTime);
                     }
                 }
-                if (circularEnabled()) {
+                if (loopingOverview()) {
+                    // The scaled overview also shows the neighbouring pages while at rest.
+                    int extra = Math.round(halfScreenSize * (1f / Math.max(.01f, getScaleX()) - 1f));
+                    if (getScrollX() < extra) drawOverviewNeighbour(canvas, true, drawingTime);
+                    if (getScrollX() > mMaxScrollX - extra) drawOverviewNeighbour(canvas, false, drawingTime);
+                } else if (circularEnabled()) {
                     dispatchDrawTempCanvas(leftScreen, rightScreen,canvas);
                 }
                 // Draw the drag view on top (if there is one)
@@ -1782,6 +1794,24 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         setEnableFreeScroll(true, -1);
     }
 
+    private boolean loopingOverview() {
+        return mFreeScroll && circularEnabled() && getViewportWidth() > 0 && mMaxScrollX > 0
+                && mFreeScrollMinScrollX == 0 && mFreeScrollMaxScrollX == mMaxScrollX;
+    }
+
+    private View overviewNeighbour(boolean left) {
+        return getPageAt(left == isLayoutRtl() ? 0 : getChildCount() - 1);
+    }
+
+    private void drawOverviewNeighbour(Canvas canvas, boolean left, long time) {
+        View page = overviewNeighbour(left);
+        if (!shouldDrawChild(page)) return;
+        int save = canvas.save();
+        canvas.translate((left ? -1 : 1) * (mMaxScrollX + getViewportWidth()), 0);
+        drawChild(canvas, page, time);
+        canvas.restoreToCount(save);
+    }
+
     protected void disableFreeScroll(int snapPage) {
         setEnableFreeScroll(false, snapPage);
     }
@@ -1805,6 +1835,8 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         }
 
         if (!mFreeScroll) {
+            // Zoom in from the side the user tapped, even with just two pages and both copies visible.
+            if (mOverviewTapShift != 0) scrollTo(getScrollX() - mOverviewTapShift, getScrollY());
             snapToPage(snapPage);
         } else {
             updateFreescrollBounds();
@@ -2124,7 +2156,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             break;
 
         case MotionEvent.ACTION_CANCEL:
-            if (mTouchState == TOUCH_STATE_SCROLLING) {
+            if (mTouchState == TOUCH_STATE_SCROLLING && !loopingOverview()) {
                 snapToDestination();
             }
             resetTouchState();
@@ -2169,6 +2201,26 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
     }
 
     protected void onUnhandledTap(MotionEvent ev) {
+        if (loopingOverview()) {
+            float x = ev.getX() + getScrollX() - getViewportOffsetX();
+            boolean left = x < 0;
+            int span = mMaxScrollX + getViewportWidth();
+            if (left || x >= span) {
+                View page = overviewNeighbour(left);
+                int shift = left ? -span : span;
+                float localX = ev.getX() + getScrollX() - shift - page.getLeft();
+                float localY = ev.getY() + getScrollY() - page.getTop();
+                if (localX >= 0 && localX < page.getWidth() && localY >= 0 && localY < page.getHeight()) {
+                    mOverviewTapShift = shift;
+                    try {
+                        ((Launcher) getContext()).onClick(page);
+                    } finally {
+                        mOverviewTapShift = 0;
+                    }
+                    return;
+                }
+            }
+        }
         ((Launcher) getContext()).onClick(this);
     }
 

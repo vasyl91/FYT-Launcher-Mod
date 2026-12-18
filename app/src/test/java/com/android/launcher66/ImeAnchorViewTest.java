@@ -27,8 +27,33 @@ import java.util.List;
  * older only.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class ImeAnchorViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    @Test public void aLateDetachOrDestroyCannotRemoveAnotherLaunchersAnchor() {
+        ImeAnchor.sSdk = 29;
+        Context app = RuntimeEnvironment.getApplication();
+        Recorder first = new Recorder(), next = new Recorder();
+        ImeAnchor.raise(first, app, null);
+        View previous = first.windows.get(0);
+        ImeAnchor.raise(next, app, null);
+        ImeAnchor.releaseFor(first);
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(previous, "onDetachedFromWindow");
+        assertTrue(ImeAnchor.isUp());
+        ImeAnchor.releaseFor(next);
+        assertFalse(ImeAnchor.isUp());
+        assertTrue(next.windows.isEmpty());
+    }
+
+    @Test public void aPanelRemovedByAndroidDropsItsWindowManager() {
+        ImeAnchor.sSdk = 29;
+        Recorder owner = new Recorder();
+        ImeAnchor.raise(owner, RuntimeEnvironment.getApplication(), null);
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod(owner.windows.get(0), "onDetachedFromWindow");
+        assertFalse(ImeAnchor.isUp());
+        org.junit.Assert.assertNull(org.robolectric.util.ReflectionHelpers.getStaticField(ImeAnchor.class, "sWindowManager"));
+    }
 
     /** A window manager that keeps the order of its windows, as within one layer the system does. */
     private static final class Recorder implements WindowManager {

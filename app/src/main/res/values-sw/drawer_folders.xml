@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Folda</string>
+    <string name="drawer_folder">Folda</string>
+    <string name="drawer_folder_unnamed">&lt;hakuna jina&gt;</string>
+    <string name="add_drawer_folder">Ongeza folda kwenye droo ya programu</string>
+    <string name="drawer_folder_edit_action">Hariri</string>
+    <string name="edit_drawer_folder">Hariri folda ya droo ya programu</string>
+    <string name="delete_drawer_folder">Ufute folda “%1$s”?</string>
+    <string name="select_tab">Chagua kichupo</string>
+    <string name="drawer_folder_grid">Tumia gridi ya droo ndani ya folda</string>
+    <string name="drawer_folder_grid_on">Folda hutumia safu mlalo na wima za droo ya programu</string>
+    <string name="drawer_folder_order">Mpangilio wa folda</string>
+    <string-array name="drawer_folder_positions">
+        <item>Kwa mpangilio wa alfabeti pamoja na programu</item>
+        <item>Mwanzoni mwa orodha</item>
+        <item>Mwishoni mwa orodha</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Weka programu katika kichupo hiki pia nje ya folda</string>
+    <string name="popup_text_icons_color">Rangi ya maandishi na ikoni</string>
+</resources>

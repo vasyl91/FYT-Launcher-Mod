@@ -75,8 +75,8 @@
     <string name="car_file">Fișier</string>
     <string name="car_car">Mașină</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">a.m.</string>
+    <string name="pm">p.m.</string>
     <string name="dvr_switch">Activați comutatorul DVR</string>
     <string name="app_name">Cronometru</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Fundalul barei de stare</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Implicit pentru sistem</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Conform temei</string>
     <string name="status_bar_icons">Culoarea pictogramelor și a textului</string>
     <string name="status_bar_light">Deschisă</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Pornește la trezire</string>
     <string name="wake_autostart_apps_summary">Deschise pe rând la câteva secunde după fiecare trezire din repaus; apoi launcherul, sau aplicația de dinainte de repaus, revine în față. \"Pornește la boot\" își pornește aplicațiile doar după o repornire a dispozitivului.</string>
 
-    <string name="music_widget_category">Widget muzică</string>
+    <string name="music_widget_summary">Aspect, gesturi, dimensiunea textului, YouTube, Spotify și alte playere</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Altele</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Permiteți instalarea aplicațiilor din această sursă, apoi atingeți din nou ACTUALIZARE</string>
     <string name="progress_dialog_str">Se descarcă %1$s</string>
     <string name="download_in_progress">Descărcare în curs…</string>
+    <string name="installing_launcher_update">Se instalează actualizarea lansatorului…</string>
 
     <string name="materialcolorpicker__errHex">Formatul codului hexazecimal este incorect</string>
     <string name="materialcolorpicker__btnSelectColor">Selectați</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Vremea</string>
     <string name="widget_configuration_unavailable">Setările widgetului nu au putut fi deschise, așa că nu a fost adăugat.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Fără date</string>
     <string name="clear_sky">Cer senin</string>
     <string name="few_clouds">Câțiva nori</string>
     <string name="scattered_clouds">Nori împrăștiați</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Oprește logcat</string>
     <string name="horizontal_bar_turned_off">Nu a mai rămas nimic pe bara orizontală: a fost dezactivată</string>
     <string name="widget_bar_fit_apps">Potrivește aplicațiile la pictogramele lor</string>
-    <string name="widget_bar_fit_apps_on">Aplicațiile ocupă doar locul pictogramelor lor; restul revine widgeturilor</string>
-    <string name="widget_bar_fit_apps_off">Aplicațiile își păstrează lățimea obișnuită</string>
+    <string name="widget_bar_fit_apps_summary">Dacă pictogramele aplicațiilor sunt depărtate, le apropie și împarte spațiul eliberat între toate celelalte elemente vizibile ale barei, proporțional cu lățimea lor.</string>
+    <string name="tabs_creator">Creator de file</string>
+    <string name="folders_creator">Creator de dosare</string>
+    <string name="lock_wake_category">Blocare / Trezire</string>
     <string name="widget_bar_large_text">Text mare</string>
     <string name="widget_bar_large_text_on">Cât de mare permite spațiul din bară</string>
     <string name="widget_bar_large_text_off">Dimensiune obișnuită a textului</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Comandă rapidă</string>
     <string name="hide_apps">Ascundeți aplicațiile</string>
     <string name="show_hidden_apps">Afișați aplicațiile ascunse</string>
+    <string name="drawer_folder_tab">Filă: %1$s</string>
     <string name="drawer_tab_main">Aplicații</string>
     <string name="drawer_tab_default">Fila%1$d</string>
     <string name="select_apps">Selectați aplicațiile</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Widgeturile rămân în celule libere</string>
     <string name="widget_overlap_off_title">Potriviți widgeturile în grilă?</string>
     <string name="widget_overlap_off_message">Este posibil ca unele widgeturi să nu încapă în grilă. Widgeturile care nu pot fi plasate vor fi eliminate de pe ecranul principal.</string>
+    <string name="bar_restore_default">Restabiliți valorile implicite</string>
     <string name="bar_order_reset_title">Restabiliți valorile implicite?</string>
     <string name="bar_order_reset_message">Ordinea și lățimile elementelor barei în această orientare, precum și elementele ascunse, vor fi readuse la valorile implicite. Această acțiune nu poate fi anulată.</string>
     <string name="bar_order_reset_confirm">Restabiliți</string>
     <string name="badges_popup_notifications">Notificări în meniul pop-up</string>
     <string name="badges_popup_notifications_summary">Afișează notificările aplicației în meniul care se deschide la apăsarea lungă a unui element de pe ecranul de pornire</string>
     <string name="item_menu_remove">Eliminați</string>
+    <string name="item_menu_hide">Ascunde</string>
     <string name="item_menu_app_info">Informații despre aplicație</string>
     <string name="item_menu_widgets">Widgeturi</string>
     <string name="item_menu_notifications">Notificări: %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Comandă copiată</string>
     <string name="system_bars_status_category">Bara de stare</string>
     <string name="system_bars_navigation_category">Bara de navigare</string>
+    <string name="bar_weekday">Ziua săptămânii</string>
+    <string name="bar_time">Ora</string>
+    <string name="bar_date_title">%1$s (Bară)</string>
+    <string name="bar_date_formats">Formate de afișare</string>
+    <string name="bar_date_hint">Trage de mânere pentru a schimba ordinea. Lasă selectat cel puțin un element.</string>
 </resources>

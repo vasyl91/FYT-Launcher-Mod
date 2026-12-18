@@ -75,8 +75,8 @@
     <string name="car_file">Файл</string>
     <string name="car_car">Мой любимый автомобиль</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">дп</string>
+    <string name="pm">пп</string>
     <string name="dvr_switch">Увімкніть перемикач відеореєстратора</string>
     <string name="app_name">Таймер</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Тло рядка стану</string>
     <string name="status_bar_transparent">Прозоре</string>
     <string name="status_bar_system">Системне</string>
+    <string name="status_bar_standard">Стандартний</string>
     <string name="status_bar_theme">Відповідно до теми</string>
     <string name="status_bar_icons">Колір значків і тексту</string>
     <string name="status_bar_light">Світлий</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Запуск під час пробудження</string>
     <string name="wake_autostart_apps_summary">Відкриваються по черзі за кілька секунд після кожного пробудження зі сну; потім на передній план повертається лаунчер або застосунок, відкритий до сну. \"Запуск під час завантаження\" запускає свої застосунки лише після перезавантаження пристрою.</string>
 
-    <string name="music_widget_category">Віджет музики</string>
+    <string name="music_widget_summary">Макет, жести, розмір тексту, YouTube, Spotify та інші програвачі</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Інше</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Дозвольте встановлення застосунків із цього джерела, а потім знову торкніться ОНОВИТИ</string>
     <string name="progress_dialog_str">Завантаження %1$s</string>
     <string name="download_in_progress">Триває завантаження…</string>
+    <string name="installing_launcher_update">Установлення оновлення лаунчера…</string>
 
     <string name="materialcolorpicker__errHex">Неправильний формат HEX-коду</string>
     <string name="materialcolorpicker__btnSelectColor">Вибрати</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Погода</string>
     <string name="widget_configuration_unavailable">Не вдалося відкрити налаштування віджета, тому його не додано.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Немає даних</string>
     <string name="clear_sky">Ясно</string>
     <string name="few_clouds">Малохмарно</string>
     <string name="scattered_clouds">Розсіяні хмари</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Зупинити logcat</string>
     <string name="horizontal_bar_turned_off">На горизонтальній панелі нічого не залишилося: її вимкнено</string>
     <string name="widget_bar_fit_apps">Підігнати програми під їхні значки</string>
-    <string name="widget_bar_fit_apps_on">Програми займають лише місце своїх значків; решта віддається віджетам</string>
-    <string name="widget_bar_fit_apps_off">Програми зберігають звичайну ширину</string>
+    <string name="widget_bar_fit_apps_summary">Якщо значки програм розташовані далеко один від одного, зближує їх і розподіляє вивільнене місце між усіма іншими видимими елементами панелі пропорційно до їхньої ширини.</string>
+    <string name="tabs_creator">Створення вкладок</string>
+    <string name="folders_creator">Створення папок</string>
+    <string name="lock_wake_category">Блокування / Пробудження</string>
     <string name="widget_bar_large_text">Великий текст</string>
     <string name="widget_bar_large_text_on">Настільки великий, наскільки дозволяє панель</string>
     <string name="widget_bar_large_text_off">Звичайний розмір тексту</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Ярлик</string>
     <string name="hide_apps">Приховати програми</string>
     <string name="show_hidden_apps">Показати приховані програми</string>
+    <string name="drawer_folder_tab">Вкладка: %1$s</string>
     <string name="drawer_tab_main">Програми</string>
     <string name="drawer_tab_default">Вкладка%1$d</string>
     <string name="select_apps">Вибрати програми</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Віджети залишаються у вільних клітинках</string>
     <string name="widget_overlap_off_title">Підігнати віджети під сітку?</string>
     <string name="widget_overlap_off_message">Деякі віджети можуть не поміститися в сітці. Віджети, які неможливо розмістити, буде видалено з головного екрана.</string>
+    <string name="bar_restore_default">Відновити типові налаштування</string>
     <string name="bar_order_reset_title">Відновити налаштування за замовчуванням?</string>
     <string name="bar_order_reset_message">Порядок і ширина елементів панелі в цій орієнтації, а також приховані елементи, повернуться до налаштувань за замовчуванням. Цю дію не можна скасувати.</string>
     <string name="bar_order_reset_confirm">Відновити</string>
     <string name="badges_popup_notifications">Сповіщення у спливаючому меню</string>
     <string name="badges_popup_notifications_summary">Показує сповіщення додатка в меню, яке відкривається довгим натисканням елемента головного екрана</string>
     <string name="item_menu_remove">Вилучити</string>
+    <string name="item_menu_hide">Приховати</string>
     <string name="item_menu_app_info">Про додаток</string>
     <string name="item_menu_widgets">Віджети</string>
     <string name="item_menu_notifications">Сповіщення: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Команду скопійовано</string>
     <string name="system_bars_status_category">Рядок стану</string>
     <string name="system_bars_navigation_category">Панель навігації</string>
+    <string name="bar_weekday">День тижня</string>
+    <string name="bar_time">Час</string>
+    <string name="bar_date_title">%1$s (Панель)</string>
+    <string name="bar_date_formats">Формати відображення</string>
+    <string name="bar_date_hint">Перетягуйте елементи за ручки, щоб змінити порядок. Залиште вибраним принаймні один елемент.</string>
 </resources>

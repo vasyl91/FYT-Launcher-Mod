@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Priečinky</string>
+    <string name="drawer_folder">Priečinok</string>
+    <string name="drawer_folder_unnamed">&lt;bez názvu&gt;</string>
+    <string name="add_drawer_folder">Pridať priečinok do zásuvky aplikácií</string>
+    <string name="drawer_folder_edit_action">Upraviť</string>
+    <string name="edit_drawer_folder">Upraviť priečinok v zásuvke aplikácií</string>
+    <string name="delete_drawer_folder">Odstrániť priečinok „%1$s“?</string>
+    <string name="select_tab">Vyberte kartu</string>
+    <string name="drawer_folder_grid">Používať mriežku zásuvky aplikácií v priečinkoch</string>
+    <string name="drawer_folder_grid_on">Priečinky používajú rovnaký počet riadkov a stĺpcov ako zásuvka aplikácií</string>
+    <string name="drawer_folder_order">Poradie priečinkov</string>
+    <string-array name="drawer_folder_positions">
+        <item>Podľa abecedy spolu s aplikáciami</item>
+        <item>Začiatok zoznamu</item>
+        <item>Koniec zoznamu</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Zobraziť aplikácie na tejto karte aj mimo priečinka</string>
+    <string name="popup_text_icons_color">Farba textu a ikón</string>
+</resources>

@@ -118,8 +118,7 @@ public class VerticalAppListAdapter extends RecyclerView.Adapter<LeftAppListHold
         if (mPrefs == null) {
             mPrefs = HomePrefs.of(this.mLauncher);
         }
-        BarIconImage.show(appListHolder.mAppIcon, appListBean.icon, BarIconImage.shapeOf(mPrefs,
-                BarIconImage.shape(mPrefs, false), appListBean.packageName, appListBean.className));
+        BarIconImage.bind(appListHolder.mAppIcon, appListBean.icon, mPrefs, false, appListBean);
 
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         // The number of notifications of the app, over its icon (H1), at every bind: the badge follows the bar's

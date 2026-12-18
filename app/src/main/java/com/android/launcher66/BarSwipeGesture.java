@@ -1,8 +1,8 @@
 package com.android.launcher66;
 
 /**
- * Who a touch gesture on the auto-hide bar's window belongs to, the bar or the workspace pages.
- * The bar is a window of its own, so its touches never reach the workspace; {@link BarSwipeFrame}
+ * Who a touch gesture on a bar's window belongs to, the bar or the workspace pages.
+ * The bar is a window of its own, so its touches never reach the workspace; {@link BarSwipeDispatcher}
  * therefore shows every event to the workspace's paging as well (Workspace.handleExternalSwipe())
  * and asks this class what to do with it. Kept free of android.* so the rules can be tested; the
  * action constants have the values of the MotionEvent ones, so the frame passes getActionMasked()

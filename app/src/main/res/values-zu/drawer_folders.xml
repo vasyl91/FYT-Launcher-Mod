@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Amafolda</string>
+    <string name="drawer_folder">Ifolda</string>
+    <string name="drawer_folder_unnamed">&lt;akukho gama&gt;</string>
+    <string name="add_drawer_folder">Engeza ifolda kudrowa lezinhlelo zokusebenza</string>
+    <string name="drawer_folder_edit_action">Hlela</string>
+    <string name="edit_drawer_folder">Hlela ifolda esedroweni lezinhlelo zokusebenza</string>
+    <string name="delete_drawer_folder">Susa ifolda ethi “%1$s”?</string>
+    <string name="select_tab">Khetha ithebhu</string>
+    <string name="drawer_folder_grid">Sebenzisa igridi yedrowa ngaphakathi kwamafolda</string>
+    <string name="drawer_folder_grid_on">Amafolda asebenzisa imigqa namakholomu edrowa lezinhlelo zokusebenza</string>
+    <string name="drawer_folder_order">Ukuhleleka kwamafolda</string>
+    <string-array name="drawer_folder_positions">
+        <item>Ngokulandelana kwezinhlamvu kanye nezinhlelo zokusebenza</item>
+        <item>Ekuqaleni kohlu</item>
+        <item>Ekupheleni kohlu</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Gcina izinhlelo zokusebenza kule thebhu nangaphandle kwefolda</string>
+    <string name="popup_text_icons_color">Umbala wombhalo nezithonjana</string>
+</resources>

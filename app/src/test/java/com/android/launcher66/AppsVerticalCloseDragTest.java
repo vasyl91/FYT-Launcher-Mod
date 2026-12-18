@@ -43,9 +43,9 @@ public class AppsVerticalCloseDragTest {
         }
 
         @Override
-        public void follow(int action, float rawY, long time) {
-            actions.add(action);
-            lastY = rawY;
+        public void follow(MotionEvent event) {
+            actions.add(event.getActionMasked());
+            lastY = event.getRawY();
         }
     }
 
@@ -156,6 +156,37 @@ public class AppsVerticalCloseDragTest {
         assertEquals(1, drag.begins);
         assertEquals(800f, drag.lastY, 0f);
         assertEquals(0, mDismissed);
+    }
+
+    @Test
+    public void aShortFlickCanFirstCrossTheSlopAtLiftOff() {
+        Drag drag = new Drag();
+        AppsVerticalView view = view(drag);
+        long down = SystemClock.uptimeMillis();
+        view.dispatchTouchEvent(onMovingDrawer(down, down, MotionEvent.ACTION_DOWN, 500, 200, 0));
+        view.dispatchTouchEvent(onMovingDrawer(down, down + 20, MotionEvent.ACTION_UP, 500, 240, 0));
+        assertEquals(1, drag.begins);
+        assertEquals(List.of(MotionEvent.ACTION_UP), drag.actions);
+        assertEquals(0, mDismissed);
+    }
+
+    @Test
+    public void fallbackUsesHalfOfTheRootHeightAndTheLastBurstOfMotion() {
+        Drag drag = new Drag();
+        drag.can = false;
+        AppsVerticalView view = view(drag);
+        touch(view, 500, 500f, 200f, 900f);
+        assertEquals(0, mDismissed);
+        touch(view, 500, 500f, 200f, 901f);
+        assertEquals(1, mDismissed);
+        long down = SystemClock.uptimeMillis();
+        view.dispatchTouchEvent(onMovingDrawer(down, down, MotionEvent.ACTION_DOWN, 500, 200, 0));
+        view.dispatchTouchEvent(onMovingDrawer(down, down + 300, MotionEvent.ACTION_MOVE, 500, 300, 0));
+        MotionEvent batch = onMovingDrawer(down, down + 480, MotionEvent.ACTION_MOVE, 500, 310, 0);
+        batch.addBatch(down + 500, 500, 360, 1, 1, 0);
+        view.dispatchTouchEvent(batch);
+        view.dispatchTouchEvent(onMovingDrawer(down, down + 510, MotionEvent.ACTION_UP, 500, 360, 0));
+        assertEquals(2, mDismissed);
     }
 
     @Test

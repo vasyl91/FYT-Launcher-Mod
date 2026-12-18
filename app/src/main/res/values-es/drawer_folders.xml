@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Carpetas</string>
+    <string name="drawer_folder">Carpeta</string>
+    <string name="drawer_folder_unnamed">&lt;sin nombre&gt;</string>
+    <string name="add_drawer_folder">Añadir carpeta al cajón de aplicaciones</string>
+    <string name="drawer_folder_edit_action">Editar</string>
+    <string name="edit_drawer_folder">Editar carpeta del cajón</string>
+    <string name="delete_drawer_folder">¿Eliminar la carpeta «%1$s»?</string>
+    <string name="select_tab">Seleccionar pestaña</string>
+    <string name="drawer_folder_grid">Usar la cuadrícula del cajón dentro de las carpetas</string>
+    <string name="drawer_folder_grid_on">Las carpetas usan las filas y columnas del cajón de aplicaciones</string>
+    <string name="drawer_folder_order">Orden de las carpetas</string>
+    <string-array name="drawer_folder_positions">
+        <item>Por orden alfabético junto con las aplicaciones</item>
+        <item>Inicio de la lista</item>
+        <item>Final de la lista</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Mantener las aplicaciones de esta pestaña también fuera de la carpeta</string>
+    <string name="popup_text_icons_color">Color del texto y los iconos</string>
+</resources>

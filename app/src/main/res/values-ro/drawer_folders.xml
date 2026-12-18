@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Foldere</string>
+    <string name="drawer_folder">Folder</string>
+    <string name="drawer_folder_unnamed">&lt;fără nume&gt;</string>
+    <string name="add_drawer_folder">Adaugă un folder în sertarul de aplicații</string>
+    <string name="drawer_folder_edit_action">Editare</string>
+    <string name="edit_drawer_folder">Editează folderul din sertarul de aplicații</string>
+    <string name="delete_drawer_folder">Ștergi folderul „%1$s”?</string>
+    <string name="select_tab">Selectează fila</string>
+    <string name="drawer_folder_grid">Folosește grila sertarului de aplicații în foldere</string>
+    <string name="drawer_folder_grid_on">Folderele folosesc numărul de rânduri și coloane din sertarul de aplicații</string>
+    <string name="drawer_folder_order">Ordinea folderelor</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabetic, împreună cu aplicațiile</item>
+        <item>Începutul listei</item>
+        <item>Sfârșitul listei</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Păstrează aplicațiile din această filă și în afara folderului</string>
+    <string name="popup_text_icons_color">Culoarea textului și a iconițelor</string>
+</resources>

@@ -17,6 +17,11 @@ import java.util.function.BooleanSupplier;
 final class InlineChoice extends Preference {
     private final BooleanSupplier selected;
     private List<Drawable> pictures = Collections.emptyList();
+    private boolean reserveSamples;
+
+    void reserveSamples() {
+        reserveSamples = true;
+    }
 
     InlineChoice(Context context, CharSequence title, BooleanSupplier selected, Runnable click) {
         super(context);
@@ -43,19 +48,61 @@ final class InlineChoice extends Preference {
 
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
-        CheckBox check = (CheckBox) holder.findViewById(R.id.choice_check);
+        CheckBox check = holder.itemView.findViewById(R.id.choice_check);
         check.setVisibility(selected == null ? View.GONE : View.VISIBLE);
-        if (selected != null) {
-            check.setChecked(selected.getAsBoolean());
-
+        if (selected != null) check.setChecked(selected.getAsBoolean());
+        bindSamples(holder.itemView, pictures);
+        // Keep the text column and row height stable until the three pictures arrive.
+        LinearLayout box = holder.itemView.findViewById(R.id.icon_pack_samples);
+        float density = box.getResources().getDisplayMetrics().density;
+        int side = Math.round(36.4f * density);
+        box.setMinimumWidth(reserveSamples ? 3 * side + 2 * Math.round(5 * density) : 0);
+        box.setMinimumHeight(reserveSamples ? side : 0);
+        android.widget.TextView summary = holder.itemView.findViewById(android.R.id.summary);
+        if (reserveSamples && summary != null) {
+            summary.setMaxLines(1);
+            summary.setEllipsize(android.text.TextUtils.TruncateAt.END);
         }
-        LinearLayout box = (LinearLayout) holder.findViewById(R.id.icon_pack_samples);
+    }
+
+    /** The dialog uses the preference layout without AndroidX Preference's icon and summary binding. */
+    static void bindPack(View row, List<Drawable> pictures, boolean selected) {
+        // Leave space for longer pack names in the narrower dialog.
+        float density = row.getResources().getDisplayMetrics().density;
+        int inset = Math.round(16 * density);
+        row.setPaddingRelative(inset, row.getPaddingTop(), inset, row.getPaddingBottom());
+        row.findViewById(android.R.id.title).setPaddingRelative(0, 0, Math.round(6 * density), 0);
+        row.findViewById(android.R.id.summary).setVisibility(View.GONE);
+        View frame = row.findViewById(androidx.preference.R.id.icon_frame);
+        if (frame == null) frame = row.findViewById(android.R.id.icon_frame);
+        if (frame != null) frame.setVisibility(View.GONE);
+        CheckBox check = row.findViewById(R.id.choice_check);
+        ((LinearLayout.LayoutParams) check.getLayoutParams()).setMarginStart(Math.round(12 * density));
+        check.setChecked(selected);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host,
+                    android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setCheckable(true);
+                info.setChecked(check.isChecked());
+            }
+        });
+        com.android.launcher66.AccentPainter.paint(check);
+        bindSamples(row, pictures);
+    }
+
+    private static void bindSamples(View row, List<Drawable> pictures) {
+        LinearLayout box = row.findViewById(R.id.icon_pack_samples);
         box.removeAllViews();
-        int side = Math.round(36.4f * getContext().getResources().getDisplayMetrics().density);
+        float density = row.getResources().getDisplayMetrics().density;
+        int side = Math.round(36.4f * density);
+        int gap = Math.round(5 * density);
         for (Drawable image : pictures) {
-            ImageView icon = new ImageView(getContext());
+            ImageView icon = new ImageView(row.getContext());
             icon.setImageDrawable(image);
-            box.addView(icon,side,side);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(side, side);
+            if (box.getChildCount() != 0) params.setMarginStart(gap);
+            box.addView(icon, params);
         }
     }
 }

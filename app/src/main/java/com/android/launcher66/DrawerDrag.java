@@ -15,8 +15,8 @@ import android.view.animation.DecelerateInterpolator;
  * <p>The rules:
  * <ul>
  *   <li>One host transition owns the whole gesture, including reversals and settling (D-147).</li>
- *   <li>A slow drag must travel strictly past halfway. A fling in either direction wins at release (D-147).</li>
- *   <li>The rest of the way takes its share of {@link SwipeFollow#FULL_SETTLE_MS}, decelerating.</li>
+ *   <li>A slow drag must cross halfway. A fling in either direction wins at release.</li>
+ *   <li>Even a short return gets several frames to decelerate.</li>
  *   <li>Where another change takes the drawer (Back, the home button), the finger lets it go: the other change is the
  *       one that counts.</li>
  * </ul>
@@ -25,6 +25,7 @@ import android.view.animation.DecelerateInterpolator;
 final class DrawerDrag {
 
     private static final String TAG = "DrawerDrag";
+    private static final long MIN_SETTLE_MS = 90L;
 
     interface Host {
         boolean start(boolean fromOpen);
@@ -42,15 +43,13 @@ final class DrawerDrag {
 
     private Phase mPhase = Phase.IDLE;
     private SwipeFollow mFollow;
-    /** Whether the gesture aims at the drawer open (a swipe up on the home screen) or closed (a swipe down on it). */
-    private boolean mAimsOpen;
+    private boolean mFromOpen;
     private ValueAnimator mSettle;
     private boolean settlingOpen;
 
-    /** @param directionPxPerS the finger's speed at the lift from which its direction decides (SwipeFollow.completes) */
-    DrawerDrag(Host host, float directionPxPerS) {
+    DrawerDrag(Host host, float density) {
         mHost = host;
-        mDirectionPxPerS = directionPxPerS;
+        mDirectionPxPerS = DrawerSwipeDismiss.FLING_SPEED_DP * density;
     }
 
     /** Whether the finger moves the drawer, or it settles. */
@@ -61,6 +60,11 @@ final class DrawerDrag {
     /** Whether the finger moves the drawer now. */
     boolean following() {
         return mPhase == Phase.FOLLOWING;
+    }
+
+    /** Includes the wait for the first frame, before the animator itself exists. */
+    boolean opening() {
+        return mPhase == Phase.SETTLING && settlingOpen;
     }
 
     /**
@@ -81,7 +85,7 @@ final class DrawerDrag {
             start = fromOpen ? 1f : 0f;
         }
         mFollow = new SwipeFollow(rawY, time, start, lengthPx, false);
-        mAimsOpen = !fromOpen;
+        mFromOpen = fromOpen;
         mPhase = Phase.FOLLOWING;
         Log.i(TAG, "The drawer follows the finger: " + (fromOpen ? "down" : "up"));
         return true;
@@ -92,6 +96,11 @@ final class DrawerDrag {
         if (begin(fromOpen, 0f, 0L, 1)) {
             settle(!fromOpen);
         }
+    }
+
+    /** Batched samples contribute to release speed without redrawing intermediate frames. */
+    void history(android.view.MotionEvent event) {
+        if (following()) DrawerSwipeDismiss.history(mFollow, event);
     }
 
     /** The finger moved. */
@@ -109,12 +118,11 @@ final class DrawerDrag {
         if (mPhase != Phase.FOLLOWING) {
             return;
         }
-        float position = mFollow.move(rawY, time);
-        float towardOpen = -mFollow.velocityPxPerS();
-        float towardAim = mAimsOpen ? towardOpen : -towardOpen;
-        boolean pastHalf = mAimsOpen ? position > 0.5f : position < 0.5f;
-        boolean reaches = lifted && SwipeFollow.completes(pastHalf, towardAim, mDirectionPxPerS);
-        boolean open = mAimsOpen == reaches;
+        // A synthetic CANCEL may carry the origin or no coordinates. Settle from the last drawn position.
+        float position = lifted ? mFollow.move(rawY, time) : mFollow.position();
+        float towardOpen = -mFollow.drawerVelocityPxPerS();
+        boolean open = lifted ? DrawerSwipeDismiss.settlesOpen(position, mFromOpen, towardOpen, mDirectionPxPerS)
+                : mFromOpen;
         String reason = !lifted ? "cancel" : Math.abs(towardOpen) >= mDirectionPxPerS ? "fling" : "halfway";
         Log.d(TAG, "Released at " + Math.round(position * 100) + "%, " + Math.round(towardOpen)
                 + " px/s up, " + reason + " -> " + (open ? "open" : "closed"));
@@ -156,7 +164,7 @@ final class DrawerDrag {
             return;
         }
         ValueAnimator settle = ValueAnimator.ofFloat(from, open ? 1f : 0f);
-        settle.setDuration(duration);
+        settle.setDuration(Math.max(MIN_SETTLE_MS, duration));
         settle.setInterpolator(new DecelerateInterpolator());
         settle.addUpdateListener(animation -> {
             if (mSettle == animation && !mHost.showAt((float) animation.getAnimatedValue())) {

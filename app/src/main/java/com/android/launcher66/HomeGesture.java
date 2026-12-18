@@ -9,9 +9,8 @@ package com.android.launcher66;
  *       swiped sideways, and a swipe that is not clearly vertical stays theirs.</li>
  *   <li>It is long enough when it covers {@link #MIN_DISTANCE_SHARE} of the screen's shorter side, or fast enough
  *       when it goes at {@link #MIN_SPEED_DP_PER_S} dp a second: a short flick counts.</li>
- *   <li>The gesture does not start where something else owns the touch: an app's widget, an element of the user's
- *       layout, the music slider, the overview, the drawer, an open folder, or while an item is dragged
- *       ({@link #mayStart}).</li>
+ *   <li>Widgets and bars are valid starting points. PiP, editing, the music slider, the overview,
+ *       the drawer, an open folder and a drag keep their own touches ({@link #mayStart}).</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -58,9 +57,9 @@ final class HomeGesture {
     }
 
     /** Whether a swipe that begins here may be a gesture of the home screen at all. */
-    static boolean mayStart(boolean onAppWidget, boolean onUserElement, boolean onSlider, boolean overview,
+    static boolean mayStart(boolean onPip, boolean editing, boolean onSlider, boolean overview,
                             boolean drawerOpen, boolean folderOpen, boolean dragging) {
-        return !(onAppWidget || onUserElement || onSlider || overview || drawerOpen || folderOpen || dragging);
+        return !(onPip || editing || onSlider || overview || drawerOpen || folderOpen || dragging);
     }
 
     /** Whether a gesture is wanted: the matching setting is on. */

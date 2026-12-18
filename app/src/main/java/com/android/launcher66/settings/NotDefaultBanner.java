@@ -21,8 +21,8 @@ import com.android.launcher66.R;
  * {@code onResume} of the screen, so the row is gone as soon as the user comes back from that screen with this
  * launcher chosen.
  *
- * <p>The check is one package manager lookup, the same one "Select default launcher" makes for its summary; it is
- * a binder call, not disk I/O, so it runs where the screen resumes and the row is right before the frame is drawn.
+ * <p>Resolving HOME can read the enterprise policy database via Binder on Samsung devices.
+ * Keep that work off the UI thread and discard replies after the screen has been paused.
  * The launcher never changes the default itself (D-29): the user picks it in the system screen.
  */
 final class NotDefaultBanner {
@@ -39,9 +39,21 @@ final class NotDefaultBanner {
             return true;
         });
         screen.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            private int generation;
+
             @Override public void onResume(@NonNull LifecycleOwner owner) {
-                Context context = screen.getContext();
-                if (context != null) row.setVisible(!isDefault(context));
+                int request = ++generation;
+                Context app = screen.requireContext().getApplicationContext();
+                LayoutSettings.catalogs.execute(() -> {
+                    boolean show = !isDefault(app);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        if (request == generation && screen.isResumed()) row.setVisible(show);
+                    });
+                });
+            }
+
+            @Override public void onPause(@NonNull LifecycleOwner owner) {
+                ++generation;
             }
         });
     }

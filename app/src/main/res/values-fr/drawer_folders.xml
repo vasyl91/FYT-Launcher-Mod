@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Dossiers</string>
+    <string name="drawer_folder">Dossier</string>
+    <string name="drawer_folder_unnamed">&lt;sans nom&gt;</string>
+    <string name="add_drawer_folder">Ajouter un dossier au tiroir d’applications</string>
+    <string name="drawer_folder_edit_action">Modifier</string>
+    <string name="edit_drawer_folder">Modifier un dossier du tiroir d’applications</string>
+    <string name="delete_drawer_folder">Supprimer le dossier « %1$s » ?</string>
+    <string name="select_tab">Sélectionner l\'onglet</string>
+    <string name="drawer_folder_grid">Utiliser la grille du tiroir d’applications dans les dossiers</string>
+    <string name="drawer_folder_grid_on">Les dossiers utilisent les lignes et colonnes du tiroir d\'applications</string>
+    <string name="drawer_folder_order">Ordre des dossiers</string>
+    <string-array name="drawer_folder_positions">
+        <item>Par ordre alphabétique avec les applications</item>
+        <item>Début de la liste</item>
+        <item>Fin de la liste</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Afficher aussi les applications de cet onglet en dehors du dossier</string>
+    <string name="popup_text_icons_color">Couleur du texte et des icônes</string>
+</resources>

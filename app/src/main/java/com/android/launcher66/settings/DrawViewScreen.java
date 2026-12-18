@@ -16,16 +16,13 @@ import android.util.AttributeSet;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.GestureDetector;
-import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -35,7 +32,7 @@ import androidx.preference.PreferenceManager;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.launcher66.CreatorBars;
-import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 
 import java.lang.ref.WeakReference;
@@ -66,7 +63,6 @@ public class DrawViewScreen extends View implements View.OnClickListener {
 
     // Core
     private final SharedPreferences sharedPrefs;
-    private LayoutInflater mInflater;
     private View mRootView;
     private WeakReference<Context> mContextWeakRef;
     private Helpers helpers;
@@ -89,7 +85,6 @@ public class DrawViewScreen extends View implements View.OnClickListener {
 
     // UI
     private GestureDetector gestureDetector;
-    private Button mTopDown, mBottomUp, mLeftToLeft, mLeftToRight, mRightToLeft, mRightToRight, mTopUp, mBottomDown, mConfirmLayout;
     private TextView rectangleName;
     private AlertDialog alertDialog;
 
@@ -161,11 +156,10 @@ public class DrawViewScreen extends View implements View.OnClickListener {
     private static boolean fourthPip = false;
 
     /** @param page the page the creator is for, 0 for the first */
-    public DrawViewScreen(LayoutInflater inflater, View rootView, Context context, int page) {
+    public DrawViewScreen(View rootView, Context context, int page) {
         super(context);
         this.mPage = page;
         this.mContextWeakRef = new WeakReference<>(context);
-        this.mInflater = inflater;
         this.mRootView = rootView;
         this.sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
         this.margin = Integer.parseInt(sharedPrefs.getString(Keys.LAYOUT_MARGIN, "5"));
@@ -329,7 +323,7 @@ public class DrawViewScreen extends View implements View.OnClickListener {
         helpers.setBarSettingsChanged(false);
 
         if (rootView != null) {
-            rectangleName = rootView.findViewById(R.id.rectangle_name);
+            rectangleName = SettingsActivity.bindCreatorControls(rootView, this);
 
             View creatorBar = rootView.findViewById(R.id.creator_bar); 
             View creatorView = rootView.findViewById(R.id.creator_screen);
@@ -370,45 +364,11 @@ public class DrawViewScreen extends View implements View.OnClickListener {
                     if (gestureHandled) return true; 
                     return true; 
                 }
-            });        
-
-            mTopUp = rootView.findViewById(R.id.top_up);
-            mTopDown = rootView.findViewById(R.id.top_down);
-            mBottomUp = rootView.findViewById(R.id.bottom_up);
-            mBottomDown = rootView.findViewById(R.id.bottom_down);
-            mLeftToLeft = rootView.findViewById(R.id.left_to_left);
-            mLeftToRight = rootView.findViewById(R.id.left_to_right);
-            mRightToLeft = rootView.findViewById(R.id.right_to_left);
-            mRightToRight = rootView.findViewById(R.id.right_to_right);
-            mConfirmLayout = rootView.findViewById(R.id.confirm_layout);
-
-            if (mTopUp != null) { mTopUp.setOnClickListener(this); setCalculatedButtonSizes(mTopUp, SettingsActivity.arrowLongDim, SettingsActivity.arrowShortDim); }
-            if (mTopDown != null) { mTopDown.setOnClickListener(this); setCalculatedButtonSizes(mTopDown, SettingsActivity.arrowLongDim, SettingsActivity.arrowShortDim); }
-            if (mBottomUp != null) { mBottomUp.setOnClickListener(this); setCalculatedButtonSizes(mBottomUp, SettingsActivity.arrowLongDim, SettingsActivity.arrowShortDim); }
-            if (mBottomDown != null) { mBottomDown.setOnClickListener(this); setCalculatedButtonSizes(mBottomDown, SettingsActivity.arrowLongDim, SettingsActivity.arrowShortDim); }
-            if (mLeftToLeft != null) { mLeftToLeft.setOnClickListener(this); setCalculatedButtonSizes(mLeftToLeft, SettingsActivity.arrowShortDim, SettingsActivity.arrowLongDim); }
-            if (mLeftToRight != null) { mLeftToRight.setOnClickListener(this); setCalculatedButtonSizes(mLeftToRight, SettingsActivity.arrowShortDim, SettingsActivity.arrowLongDim); }
-            if (mRightToLeft != null) { mRightToLeft.setOnClickListener(this); setCalculatedButtonSizes(mRightToLeft, SettingsActivity.arrowShortDim, SettingsActivity.arrowLongDim); }
-            if (mRightToRight != null) { mRightToRight.setOnClickListener(this); setCalculatedButtonSizes(mRightToRight, SettingsActivity.arrowShortDim, SettingsActivity.arrowLongDim); }
-            if (mConfirmLayout != null) { mConfirmLayout.setOnClickListener(this); SettingsActivity.fitTextToView(mConfirmLayout, SettingsActivity.confirmTextSize); }
-
-            setCalculatedTextSize(rootView, R.id.selected_widget_string, SettingsActivity.selectionTextSize);
-            setCalculatedTextSize(rootView, R.id.rectangle_name, SettingsActivity.selectionTextSize);
-            setCalculatedTextSize(rootView, R.id.top_button_string, SettingsActivity.arrowTextSize);
-            setCalculatedTextSize(rootView, R.id.bottom_button_string, SettingsActivity.arrowTextSize);
-            setCalculatedTextSize(rootView, R.id.left_button_string, SettingsActivity.arrowTextSize);
-            setCalculatedTextSize(rootView, R.id.right_button_string, SettingsActivity.arrowTextSize);
-
-            TextView rectangleName = rootView.findViewById(R.id.rectangle_name);
-            rectangleName.setSelected(true);
+            });
         }
 
         for (RectangleConfig cfg : rectangleConfigs) {
             if (cfg.enabled) initRectangle(cfg);
-        }
-
-        if (!LauncherApplication.isFytDevice()) {
-            applySystemBarInsets();
         }
     }
 
@@ -675,6 +635,8 @@ public class DrawViewScreen extends View implements View.OnClickListener {
 
         // base fill
         canvas.drawRect(r, p);
+        int ink = "date".equals(config.key) ? ThemeAccent.onColor(
+                androidx.core.graphics.ColorUtils.compositeColors(p.getColor(), CANVAS_BACKGROUND_COLOR)) : Color.BLACK;
 
         // red glare only when BOTH rectangles opted-in and overlap
         if (config.shouldIntersect) {
@@ -696,6 +658,7 @@ public class DrawViewScreen extends View implements View.OnClickListener {
                 overlay.setColor(Color.RED);
                 overlay.setAlpha(255);
                 canvas.drawRect(r, overlay);
+                ink = Color.BLACK;
             }
         }
 
@@ -707,20 +670,20 @@ public class DrawViewScreen extends View implements View.OnClickListener {
         canvas.drawRect(r, border);
 
         // coordinates overlay
-        drawCoordinates(canvas, r);
+        drawCoordinates(canvas, r, ink);
 
         // center label
-        drawLabel(canvas, r, config.name);
+        drawLabel(canvas, r, config.name, ink);
     }
 
-    private void drawLabel(Canvas canvas, RectF r, String label) {
+    private void drawLabel(Canvas canvas, RectF r, String label, int ink) {
         if (label == null) return;
         
         // Create text paint
         Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
-        txt.setColor(Color.BLACK);
+        txt.setColor(ink);
         txt.setTextSize(nameTextSize);
-        txt.setShadowLayer(2, 1, 1, Color.WHITE);
+        txt.setShadowLayer(2, 1, 1, ink == Color.BLACK ? Color.WHITE : Color.BLACK);
         
         float textWidth = txt.measureText(label);
         float rectWidth = r.width();
@@ -755,16 +718,16 @@ public class DrawViewScreen extends View implements View.OnClickListener {
     }
 
     // Draw numeric coordinates around the rectangle (top, left, bottom, right)
-    private void drawCoordinates(Canvas canvas, RectF r) {
+    private void drawCoordinates(Canvas canvas, RectF r, int ink) {
         if (r == null || r.isEmpty()) return;
 
         // Text paint for coordinates
         Paint coordinatesText = new Paint(Paint.ANTI_ALIAS_FLAG);
-        coordinatesText.setColor(Color.BLACK);
+        coordinatesText.setColor(ink);
         // Slightly smaller than the name text size for readability
         float size = Math.max(10f, nameTextSize * 0.6f);
         coordinatesText.setTextSize(size);
-        coordinatesText.setShadowLayer(2, 1, 1, Color.WHITE);
+        coordinatesText.setShadowLayer(2, 1, 1, ink == Color.BLACK ? Color.WHITE : Color.BLACK);
 
         // Values to display
         String topVal = String.valueOf((int) r.top);
@@ -836,6 +799,7 @@ public class DrawViewScreen extends View implements View.OnClickListener {
                 activePointerId = event.getPointerId(0);
                 activeRectKey = touchHelper.getActiveKey();
                 selectedWidgetKey = activeRectKey;
+                StatsArrows.show(mRootView, "stats".equals(selectedWidgetKey));
                 updateSelectedLabel();
                 getParent().requestDisallowInterceptTouchEvent(true);
                 invalidate(); // shows the edge highlight before the finger moves
@@ -976,7 +940,9 @@ public class DrawViewScreen extends View implements View.OnClickListener {
         // compile-time constants and cannot be used as case labels.
         final int viewId = v.getId();
 
-        if (viewId == R.id.top_up) {
+        if ("stats".equals(cfg.key) && viewId != R.id.confirm_layout) {
+            cand = StatsArrows.step(viewId, r, margin, minBorderY, maxBorderX - margin, maxBorderY - margin);
+        } else if (viewId == R.id.top_up) {
             cand = new RectF(r.left, r.top - STEP, r.right, r.bottom);
             if (cand.top < minBorderY) cand = null;
 
@@ -1161,25 +1127,6 @@ public class DrawViewScreen extends View implements View.OnClickListener {
         point[ids[3]].x = (int) cand.left;  point[ids[3]].y = (int) cand.bottom;
     }
 
-    private void setCalculatedTextSize(View view, int textViewId, int textSizeSp) {
-        if (view == null) return;
-        TextView tv = view.findViewById(textViewId);
-        if (tv != null) tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp);
-    }
-
-    private void setCalculatedButtonSizes(Button button, int width, int height) {
-        if (button == null) return;
-        ViewGroup.LayoutParams params = button.getLayoutParams();
-        if (params instanceof ViewGroup.MarginLayoutParams) {
-            ViewGroup.MarginLayoutParams mp = (ViewGroup.MarginLayoutParams) params;
-            mp.width = width; mp.height = height;
-            button.setLayoutParams(mp);
-        } else {
-            ViewGroup.MarginLayoutParams mp = new ViewGroup.MarginLayoutParams(width, height);
-            button.setLayoutParams(mp);
-        }
-    }
-
     private AppCompatActivity getActivity() {
         Context context = getSafeContext();
         while (context instanceof ContextWrapper) {
@@ -1231,24 +1178,11 @@ public class DrawViewScreen extends View implements View.OnClickListener {
         alertDialog = null;
         setOnKeyListener(null);
         mContextWeakRef = null;
-        mInflater = null;
         mRootView = null;
     }
 
     private void showLayoutSetToast() {
-        String message = getSafeContext().getString(R.string.layout_set);
-        if (mInflater != null && mRootView != null) {
-            View toastLayout = mInflater.inflate(R.layout.toast, mRootView.findViewById(R.id.toast_layout));
-            TextView text = toastLayout.findViewById(R.id.toast_text);
-            text.setText(message);
-            text.setTextSize(30);
-            Toast toast = Toast.makeText(getSafeContext(), message, Toast.LENGTH_LONG);
-            toast.setGravity(Gravity.CENTER, 0, 0);
-            toast.setView(toastLayout);
-            toast.show();
-        } else {
-            Toast.makeText(getSafeContext(), message, Toast.LENGTH_LONG).show();
-        }
+        SettingsDialogs.showToast(getContext(), getResources().getString(R.string.layout_set));
     }
 
     /**
@@ -1447,33 +1381,6 @@ public class DrawViewScreen extends View implements View.OnClickListener {
             return false;
         }
     }
-
-    /**
-     * Non-FYT devices: keeps the creator clear of the edge-to-edge system bars, and gives the
-     * arrow buttons the 0.75 they always had there. Their size is a share of the screen in pixels,
-     * so SettingsActivity's scaled density (which takes care of all text) does not reach them.
-     */
-    private void applySystemBarInsets() {
-        if (mRootView == null) return;
-
-        for (Button b : new Button[]{ mTopUp, mTopDown, mBottomUp, mBottomDown,
-                mLeftToLeft, mLeftToRight, mRightToLeft, mRightToRight }) {
-            scaleButton(b, 0.75f);
-        }
-
-        SettingsActivity.padForSystemBars(mRootView);
-    }
-
-    private static void scaleButton(Button button, float scaleFactor) {
-        if (button == null) return;
-        ViewGroup.LayoutParams params = button.getLayoutParams();
-        if (params != null && params.width > 0 && params.height > 0) {
-            params.width = Math.round(params.width * scaleFactor);
-            params.height = Math.round(params.height * scaleFactor);
-            button.setLayoutParams(params);
-        }
-    }
-
 
     /**
      * The width a step of an edge keeps: the minimum of the rectangle, but never more than it is now. The statistics window

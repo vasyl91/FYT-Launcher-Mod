@@ -28,7 +28,7 @@ public class StockLayoutLookTest {
         prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, userLayout)
                 .putString("icon_pack", "com.example.pack").putString("icon_shape", "Teardrop")
                 .putBoolean("themed_icons", true).putBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, true)
-                .putInt("popup_color", 0xff123456).putInt("popup_radius", 3)
+                .putInt(PopupAppearance.TEXT_COLOR, 0xffaa1100).putInt("popup_color", 0xff123456).putInt("popup_radius", 3)
                 .putBoolean(PopupAction.STORE.key(false), true).putBoolean(PopupAction.UNINSTALL.key(true), false)
                 .putString(Keys.OPENWEATHER_API_KEY, "own-key").putBoolean(Keys.BADGES_ENABLED, true).commit();
         return prefs;
@@ -42,6 +42,7 @@ public class StockLayoutLookTest {
         assertFalse(home.getBoolean("themed_icons", false));
         assertFalse(home.getBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, false));
         assertFalse(home.contains("popup_color"));
+        assertFalse(home.contains(PopupAppearance.TEXT_COLOR));
         assertEquals(12, home.getInt("popup_radius", 12));
         assertFalse(PopupAction.STORE.enabled(home, false));
         assertTrue("the drawer's Uninstall is on by default", PopupAction.UNINSTALL.enabled(home, true));
@@ -56,6 +57,7 @@ public class StockLayoutLookTest {
         assertEquals("Teardrop", home.getString("icon_shape", "Default"));
         assertTrue(home.getBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, false));
         assertEquals(0xff123456, home.getInt("popup_color", 0));
+        assertEquals(0xffaa1100, home.getInt(PopupAppearance.TEXT_COLOR, 0));
         assertTrue(PopupAction.STORE.enabled(home, false));
         assertFalse(PopupAction.UNINSTALL.enabled(home, true));
         assertEquals("own-key", home.getString(Keys.OPENWEATHER_API_KEY, ""));

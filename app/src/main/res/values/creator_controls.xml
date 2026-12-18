@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Text fits its own cell, including translated side labels with one letter per line. -->
+    <style name="CreatorLabel">
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">1px</item>
+        <item name="autoSizeStepGranularity">1px</item>
+        <item name="autoSizeMaxTextSize">14sp</item>
+    </style>
+
+    <style name="CreatorLabel.Selection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeMaxTextSize">18sp</item>
+    </style>
+
+    <style name="CreatorLabel.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">8</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="CreatorLabel.Vertical">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">8</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Equal shares for the pairs on both axes, with room for the label between them. -->
+    <style name="CreatorArrow">
+        <item name="android:layout_weight">13</item>
+        <item name="android:background">@null</item>
+        <item name="android:paddingVertical">0dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:scaleType">matrix</item>
+    </style>
+
+    <style name="CreatorArrow.UpDown">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+    </style>
+
+    <style name="CreatorArrow.LeftRight">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+    </style>
+</resources>

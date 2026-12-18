@@ -123,6 +123,7 @@
     <string name="status_bar_background">Background ng status bar</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Default ng system</string>
+    <string name="status_bar_standard">Karaniwan</string>
     <string name="status_bar_theme">Itugma sa tema</string>
     <string name="status_bar_icons">Kulay ng mga icon at teksto</string>
     <string name="status_bar_light">Maliwanag</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Simulan sa paggising</string>
     <string name="wake_autostart_apps_summary">Isa-isang binubuksan ilang segundo pagkatapos ng bawat paggising mula sa sleep; pagkatapos ay babalik sa harap ang launcher, o ang app bago ang sleep. Ang \"Simulan sa boot\" ay nagsisimula lang ng mga app nito pagkatapos i-restart ang device.</string>
 
-    <string name="music_widget_category">Widget ng musika</string>
+    <string name="music_widget_summary">Layout, mga galaw, laki ng text, YouTube, Spotify at iba pang player</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Iba pa</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Payagan ang pag-install ng mga app mula sa pinagmulang ito, pagkatapos ay i-tap muli ang I-UPDATE</string>
     <string name="progress_dialog_str">Dina-download ang %1$s</string>
     <string name="download_in_progress">Isinasagawa ang pag-download…</string>
+    <string name="installing_launcher_update">Ini-install ang update ng launcher…</string>
 
     <string name="materialcolorpicker__errHex">Mali ang format ng hex code</string>
     <string name="materialcolorpicker__btnSelectColor">Piliin</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Panahon</string>
     <string name="widget_configuration_unavailable">Hindi mabuksan ang mga setting ng widget, kaya hindi ito naidagdag.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Walang data</string>
     <string name="clear_sky">Maaliwalas na langit</string>
     <string name="few_clouds">Kaunting ulap</string>
     <string name="scattered_clouds">Nakakalat na ulap</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Ihinto ang logcat</string>
     <string name="horizontal_bar_turned_off">Walang natira sa pahalang na bar: pinatay ito</string>
     <string name="widget_bar_fit_apps">Iakma ang mga app sa kanilang mga icon</string>
-    <string name="widget_bar_fit_apps_on">Ang mga app ay kumukuha lamang ng puwang ng kanilang mga icon; ang natitira ay napupunta sa mga widget</string>
-    <string name="widget_bar_fit_apps_off">Pinapanatili ng mga app ang karaniwang lapad nila</string>
+    <string name="widget_bar_fit_apps_summary">Kung magkakalayo ang mga icon ng app, pinaglalapit ang mga ito at hinahati ang nabakanteng espasyo sa lahat ng iba pang nakikitang item sa bar ayon sa proporsyon ng lapad ng mga ito.</string>
+    <string name="tabs_creator">Tagagawa ng mga tab</string>
+    <string name="folders_creator">Tagagawa ng mga folder</string>
+    <string name="lock_wake_category">I-lock / Gisingin</string>
     <string name="widget_bar_large_text">Malaking teksto</string>
     <string name="widget_bar_large_text_on">Kasing laki ng kasya sa bar</string>
     <string name="widget_bar_large_text_off">Karaniwang laki ng teksto</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Shortcut</string>
     <string name="hide_apps">Itago ang mga app</string>
     <string name="show_hidden_apps">Ipakita ang mga nakatagong app</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Mga app</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Pumili ng mga app</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Mananatili ang mga widget sa mga bakanteng cell</string>
     <string name="widget_overlap_off_title">I-fit ang mga widget sa grid?</string>
     <string name="widget_overlap_off_message">Maaaring hindi magkasya sa grid ang ilang widget. Aalisin sa home screen ang mga widget na hindi mailalagay.</string>
+    <string name="bar_restore_default">Ibalik sa mga default</string>
     <string name="bar_order_reset_title">Ibalik sa mga default?</string>
     <string name="bar_order_reset_message">Ibabalik sa mga default ang pagkakasunod-sunod at mga lapad ng mga elemento ng bar sa oryentasyong ito, pati na ang mga nakatagong elemento. Hindi na ito maa-undo.</string>
     <string name="bar_order_reset_confirm">Ibalik</string>
     <string name="badges_popup_notifications">Mga notification sa pop-up menu</string>
     <string name="badges_popup_notifications_summary">Ipinapakita ang mga notification ng app sa menu na bumubukas kapag pinindot nang matagal ang isang item sa home screen</string>
     <string name="item_menu_remove">Alisin</string>
+    <string name="item_menu_hide">Itago</string>
     <string name="item_menu_app_info">Impormasyon ng app</string>
     <string name="item_menu_widgets">Mga Widget</string>
     <string name="item_menu_notifications">Mga notification: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Nakopya ang command</string>
     <string name="system_bars_status_category">Status bar</string>
     <string name="system_bars_navigation_category">Navigation bar</string>
+    <string name="bar_weekday">Araw ng linggo</string>
+    <string name="bar_time">Oras</string>
+    <string name="bar_date_title">%1$s (Bar)</string>
+    <string name="bar_date_formats">Mga format ng pagpapakita</string>
+    <string name="bar_date_hint">I-drag ang mga hawakan para baguhin ang pagkakasunod-sunod. Mag-iwan ng kahit isang napiling item.</string>
 </resources>

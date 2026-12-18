@@ -19,34 +19,29 @@ public class Year extends AppCompatTextView {
 
     public Year(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        init();
         this.mContext = context;
     }
 
     public Year(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.mContext = context;
-        init();
     }
 
     public Year(Context context) {
         super(context);
-        init();
         this.mContext = context;
-    }
-
-    void init() {
-        mDate = this;
     }
 
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        mDate = this;
         setDate();
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        if (mDate == this) mDate = null;
         super.onDetachedFromWindow();
     }
 

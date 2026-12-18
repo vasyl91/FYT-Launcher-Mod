@@ -1,65 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The order of the horizontal bar's elements (BarOrderFragment): the title, a hint, the list to drag, the elements that are off, the bar to scale, "Default" -->
+<!-- Order of the horizontal bar's elements. Both lists scroll independently above the widths and reset button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/bar_order_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/bar_order_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/horizontal_bar_order"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="8dp" />
+    <include layout="@layout/bar_order_heading" />
 
-    <TextView
-        android:id="@+id/bar_order_hint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/horizontal_bar_order_hint"
-        android:textColor="@color/gray_medium"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="12dp" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/bar_order_list"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:clipToPadding="false"
-        android:overScrollMode="never" />
+        android:layout_weight="1">
 
-    <!-- The elements that are off: grey, under the list, above the buttons; gone while there are none -->
-    <View
-        android:id="@+id/bar_order_divider"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"
-        android:background="@color/gray_medium"
-        android:alpha="0.4"
-        android:visibility="gone" />
+        <!-- Leave room for one active row (50dp + 2 x 12dp) and the divider (1dp + 2 x 16dp). -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/bar_order_disabled_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="107dp"
+            android:overScrollMode="never"
+            android:visibility="gone"
+            app:layout_constrainedHeight="true"
+            app:layout_constraintVertical_bias="1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/bar_order_disabled_list"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:overScrollMode="never"
-        android:visibility="gone" />
+        <View
+            android:id="@+id/bar_order_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="@dimen/bar_order_inset"
+            android:layout_marginBottom="16dp"
+            android:background="@color/gray_medium"
+            android:alpha="0.4"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/bar_order_disabled_list" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/bar_order_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginBottom="16dp"
+            android:overScrollMode="never"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/bar_order_divider"
+            app:layout_goneMarginBottom="0dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- The bar to scale, edge to edge: a rectangle for every element that is on, a slider between neighbours; its
          height (15% of the screen's shorter side) is set by the view -->
@@ -69,22 +57,5 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp" />
 
-    <!-- Only "Default": what is changed here is stored when the screen is left (Back, Home) -->
-    <LinearLayout
-        style="?android:attr/buttonBarStyle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="4dp">
-
-        <Button
-            android:id="@+id/bar_order_default"
-            style="?android:attr/buttonBarButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/color_picker_default" />
-    </LinearLayout>
+    <include layout="@layout/bar_order_footer" />
 </LinearLayout>

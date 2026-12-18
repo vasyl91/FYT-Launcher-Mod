@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Cartelle</string>
+    <string name="drawer_folder">Cartella</string>
+    <string name="drawer_folder_unnamed">&lt;nome non specificato&gt;</string>
+    <string name="add_drawer_folder">Aggiungi cartella nel cassetto</string>
+    <string name="drawer_folder_edit_action">Modifica</string>
+    <string name="edit_drawer_folder">Modifica cartella del cassetto delle app</string>
+    <string name="delete_drawer_folder">Elimina la cartella \"%1$s\"?</string>
+    <string name="select_tab">Seleziona scheda</string>
+    <string name="drawer_folder_grid">Usa la griglia del cassetto delle app nelle cartelle</string>
+    <string name="drawer_folder_grid_on">Le cartelle utilizzano le righe e le colonne del cassetto delle app</string>
+    <string name="drawer_folder_order">Ordine delle cartelle</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabetico con le app</item>
+        <item>Inizio della lista</item>
+        <item>Fine della lista</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Mostra le app di questa scheda anche fuori dalla cartella</string>
+    <string name="popup_text_icons_color">Colore testo e icone</string>
+</resources>

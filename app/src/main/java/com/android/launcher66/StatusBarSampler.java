@@ -25,13 +25,15 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Samples only this activity's surface and, for transparent automatic ink, its hosted panes.
+/** Samples this activity's surface and visible hosted panes intersecting the selected band.
  * The system bar and our separate fill window never feed back into the measurement. */
 final class StatusBarSampler {
     static final int COLS = 48, ROWS = 3;
     private static final long MIN_INTERVAL_MS = 200, VIDEO_INTERVAL_MS = 650;
     private static final Executor COPIES = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    enum Band { UNDER_BAR, ADJACENT, ICONS }
 
     interface Reader {
         void read(Window window, Surface pane, Rect source, int w, int h, Consumer<int[]> done);
@@ -48,9 +50,15 @@ final class StatusBarSampler {
     Supplier<List<SurfaceView>> panes = Collections::emptyList;
     Wallpaper wallpaper;
     private final Runnable sample = this::sample;
-    private final ViewTreeObserver.OnDrawListener redraw = () -> request(0);
+    private final Runnable afterLayout = () -> {
+        awaitingFrame = false;
+        request(0);
+    };
+    private final ViewTreeObserver.OnDrawListener redraw = this::onDraw;
+    private ViewTreeObserver observing;
     private int height, backdrop;
-    private boolean theme, scheduled, redrawPending, retryFirstFrame;
+    private Band band;
+    private boolean live, scheduled, redrawPending, awaitingFrame, waitingForDraw, retry;
     private long next;
     private Batch pending;
 
@@ -61,31 +69,67 @@ final class StatusBarSampler {
         this.result = result;
     }
 
-    void watch(int height, boolean theme, int backdrop) {
-        if (this.height == height && this.theme == theme && this.backdrop == backdrop) return;
+    void watch(int height, Band band, int backdrop, boolean live) {
+        if (this.height == height && this.band == band && this.backdrop == backdrop) {
+            if (!live && this.live && !awaitingFrame) cancelSample();
+            if (live && !this.live) request(0);
+            this.live = live;
+            return;
+        }
         stop();
         if (height <= 0) return;
         this.height = height;
-        this.theme = theme;
+        this.band = band;
         this.backdrop = backdrop;
-        retryFirstFrame = true;
-        decor.getViewTreeObserver().addOnDrawListener(redraw);
-        request(0);
+        this.live = live;
+        observing = decor.getViewTreeObserver();
+        observing.addOnDrawListener(redraw);
+        contentChanged();
     }
 
     void stop() {
         if (height == 0) return;
         height = 0;
-        decor.getViewTreeObserver().removeOnDrawListener(redraw);
+        ViewTreeObserver observer = observing.isAlive() ? observing : decor.getViewTreeObserver();
+        if (observer.isAlive()) observer.removeOnDrawListener(redraw);
+        observing = null;
+        decor.removeCallbacks(afterLayout);
+        awaitingFrame = false;
+        cancelSample();
+    }
+
+    private void cancelSample() {
         MAIN.removeCallbacks(sample);
         if (pending != null) pending.done = null; // No activity held by a late buffer copy.
         pending = null;
-        scheduled = redrawPending = false;
+        scheduled = redrawPending = waitingForDraw = false;
         next = 0;
     }
 
-    void request(long delay) {
+    // PixelCopy takes the last submitted buffer. Enqueue the copy after the new page's
+    // traversal, even if an old copy or a video timer was already in flight.
+    void contentChanged() {
         if (height == 0) return;
+        cancelSample();
+        retry = true;
+        if (awaitingFrame) return;
+        awaitingFrame = true;
+        decor.postOnAnimation(afterLayout);
+    }
+
+    private void onDraw() {
+        if (live || waitingForDraw) request(0);
+    }
+
+    // Refresh a parked strip on DOWN, before the edge gesture crosses its threshold.
+    void prepareReveal() {
+        if (live || pending != null) return;
+        next = 0;
+        request(0);
+    }
+
+    private void request(long delay) {
+        if (height == 0 || awaitingFrame) return;
         if (pending != null) {
             redrawPending = true;
             return;
@@ -96,19 +140,48 @@ final class StatusBarSampler {
         MAIN.postAtTime(sample, Math.max(next, SystemClock.uptimeMillis() + delay));
     }
 
+    private Rect strip(int height, Band band) {
+        // A permanent bar has its own space. The first row of content below it can
+        // change independently. Only a temporary reveal matches that adjoining row.
+        int top = switch (band) {
+            case UNDER_BAR -> 0;
+            case ADJACENT -> height;
+            case ICONS -> height / 4;
+        };
+        int bottom = switch (band) {
+            case UNDER_BAR -> height;
+            case ADJACENT -> height + Math.round(12 * decor.getResources().getDisplayMetrics().density);
+            case ICONS -> height - height / 4;
+        };
+        return new Rect(0, top, decor.getWidth(), Math.min(decor.getHeight(), bottom));
+    }
+
+    // The launcher already decoded this crop on its worker. It is also available
+    // during the gap between changing pages and receiving the first window buffer.
+    int[] backdropPixels(int height, Band band, int fallback) {
+        if (wallpaper == null || height == 0) return new int[]{fallback};
+        Rect strip = strip(height, band);
+        if (strip.isEmpty()) return new int[]{fallback};
+        int[] pixels = new int[COLS * ROWS];
+        readBackdrop(strip, pixels, fallback);
+        return pixels;
+    }
+
+    private void readBackdrop(Rect strip, int[] pixels, int fallback) {
+        Arrays.fill(pixels, fallback | Color.BLACK);
+        if (wallpaper != null) wallpaper.behind(strip, pixels);
+    }
+
     private void sample() {
         scheduled = false;
+        waitingForDraw = true;
         if (!decor.isShown() || decor.getWindowVisibility() != View.VISIBLE || decor.getWidth() == 0) return;
-        // Match the band adjoining the bar. For transparent ink use the pixels under the glyphs.
-        int top = theme ? height : height / 4;
-        int bottom = theme ? height + Math.round(12 * decor.getResources().getDisplayMetrics().density)
-                : height - height / 4;
-        Rect strip = new Rect(0, top, decor.getWidth(), Math.min(decor.getHeight(), bottom));
+        Rect strip = strip(height, band);
         if (strip.isEmpty()) return;
+        waitingForDraw = false;
         next = SystemClock.uptimeMillis() + MIN_INTERVAL_MS;
         Batch batch = new Batch();
-        Arrays.fill(batch.pixels, backdrop | Color.BLACK);
-        if (wallpaper != null) wallpaper.behind(strip, batch.pixels);
+        readBackdrop(strip, batch.pixels, backdrop);
         int[] xy = new int[2];
         decor.getLocationOnScreen(xy);
         Rect screen = new Rect(strip);
@@ -117,36 +190,41 @@ final class StatusBarSampler {
         strip.offset(xy[0], xy[1]);
         batch.add(null, strip, new Rect(0, 0, COLS, ROWS));
         boolean intersectsPane = false;
-        if (!theme) {
-            for (SurfaceView pane : panes.get()) {
-                Rect visible = new Rect();
-                if (!pane.getLocalVisibleRect(visible)) continue;
-                pane.getLocationOnScreen(xy);
-                visible.offset(xy[0], xy[1]);
-                if (!visible.intersect(screen)) continue;
-                intersectsPane = true;
-                Surface surface = pane.getHolder().getSurface();
-                Rect frame = pane.getHolder().getSurfaceFrame();
-                if (surface == null || !surface.isValid() || frame == null || frame.isEmpty()) continue;
-                Rect bounds = new Rect(xy[0], xy[1], xy[0] + pane.getWidth(), xy[1] + pane.getHeight());
-                Rect src = project(visible, bounds, frame.width(), frame.height());
-                Rect dst = project(visible, screen, COLS, ROWS);
-                if (!dst.isEmpty() && !src.isEmpty()) batch.add(surface, src, dst);
-            }
+        for (SurfaceView pane : panes.get()) {
+            Rect visible = new Rect();
+            if (!pane.getLocalVisibleRect(visible)) continue;
+            pane.getLocationOnScreen(xy);
+            visible.offset(xy[0], xy[1]);
+            if (!visible.intersect(screen)) continue;
+            intersectsPane = true;
+            Surface surface = pane.getHolder().getSurface();
+            Rect frame = pane.getHolder().getSurfaceFrame();
+            if (surface == null || !surface.isValid() || frame == null || frame.isEmpty()) continue;
+            Rect bounds = new Rect(xy[0], xy[1], xy[0] + pane.getWidth(), xy[1] + pane.getHeight());
+            Rect src = project(visible, bounds, frame.width(), frame.height());
+            Rect dst = project(visible, screen, COLS, ROWS);
+            if (!dst.isEmpty() && !src.isEmpty()) batch.add(surface, src, dst);
         }
         final boolean watchVideo = intersectsPane;
         pending = batch;
         batch.done = pixels -> {
             pending = null;
-            // A just-created window may not have submitted a buffer yet. Retry once even
-            // if the activity is static and there will be no second draw.
-            boolean again = redrawPending || (retryFirstFrame && batch.layers.get(0).colors == null);
-            retryFirstFrame = false;
+            // A missing buffer is not a change of colour. Keep the last usable
+            // measurement through a transient copy failure and retry once.
+            boolean missing = batch.layers.get(0).colors == null;
+            boolean incomplete = missing;
+            for (int i = 1; i < batch.layers.size(); i++) {
+                if (batch.layers.get(i).colors == null) incomplete = true;
+            }
+            boolean retryCopy = retry && incomplete;
+            boolean again = (live && redrawPending) || retryCopy;
+            retry = !incomplete;
             redrawPending = false;
-            result.accept(pixels);
+            // A persistently protected pane falls back to the window underneath it.
+            if (!missing && !retryCopy) result.accept(pixels);
             // Video frames can change independently of the activity's view tree.
             if (again) request(0);
-            else if (watchVideo) request(VIDEO_INTERVAL_MS);
+            else if (live && watchVideo) request(VIDEO_INTERVAL_MS);
         };
         batch.start(window, reader);
     }

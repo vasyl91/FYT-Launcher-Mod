@@ -24,8 +24,48 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class ShortcutEditorTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    @Test @Config(shadows = IconThemesTest.TestPack.class)
+    public void packSuggestionsAndRowsLoadWhenBoundAndCanBeSelected() throws Exception {
+        Context app = RuntimeEnvironment.getApplication();
+        Intent edit = new Intent(app, ShortcutEditor.class).putExtra("id", 42L)
+                .putExtra("component", new ComponentName("example.app", "example.app.Main")).putExtra("title", "Test");
+        ActivityController<ShortcutEditor> controller = Robolectric.buildActivity(ShortcutEditor.class, edit).setup();
+        try {
+            ShortcutEditor host = controller.get();
+            org.robolectric.util.ReflectionHelpers.callInstanceMethod(host, "navigate",
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "pack"),
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, app.getPackageName()));
+            shadowOf(Looper.getMainLooper()).idle();
+            IconThemesTest.drainIconLoader();
+            ShortcutEditor.Page page = (ShortcutEditor.Page) host.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+            int found = 0;
+            for (int i = 0; i < adapter.getItemCount(); i++) {
+                androidx.preference.Preference row = adapter.getItem(i);
+                if (!String.valueOf(row.getTitle()).endsWith("mm_settings")) continue;
+                PreferenceViewHolder holder = adapter.onCreateViewHolder(page.getListView(), adapter.getItemViewType(i));
+                adapter.onBindViewHolder(holder, i);
+                android.widget.ImageView picture = (android.widget.ImageView) holder.findViewById(android.R.id.icon);
+                IconThemesTest.drainIconLoader();
+                // A row that was visible before rebinding can already have its cached picture.
+                assertTrue(picture.getDrawable() instanceof android.graphics.drawable.VectorDrawable);
+                assertNotSame(row.getIcon(), picture.getDrawable());
+                found++;
+            }
+            assertEquals(2, found);
+            adapter.getItem(adapter.getItemCount() - 1).performClick();
+            IconThemesTest.drainIconLoader();
+            assertNotSame(page, host.getSupportFragmentManager().findFragmentById(android.R.id.content));
+        } finally {
+            controller.pause().stop().destroy();
+        }
+    }
+
     @Test public void shortcutNameSurvivesRebindingThePreferenceRow() {
         Context app = RuntimeEnvironment.getApplication();
         Intent edit = new Intent(app, ShortcutEditor.class).putExtra("id", 42L)
@@ -64,7 +104,7 @@ public class ShortcutEditorTest {
         Context app = RuntimeEnvironment.getApplication();
         int red = 0xffe53935;
         PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(
-                com.android.launcher66.settings.Keys.USER_LAYOUT, true).putInt(ThemeAccent.KEY, red).commit();
+                com.android.launcher66.settings.Keys.USER_LAYOUT, true).putInt(ThemeAccent.KEY, red).apply();
         Intent edit = new Intent(app, ShortcutEditor.class).putExtra("id", 42L)
                 .putExtra("component", new ComponentName(app, Launcher.class)).putExtra("title", "Maps");
         ActivityController<ShortcutEditor> controller = Robolectric.buildActivity(ShortcutEditor.class, edit).setup();

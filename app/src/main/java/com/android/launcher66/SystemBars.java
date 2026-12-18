@@ -36,13 +36,11 @@ final class SystemBars {
     private boolean mCutoutChanged;
     private int mOriginalCutoutMode;
 
-    private Integer mOriginalNavigationColor;
-    private boolean mNavigationChanged;
-    private boolean mOriginalTranslucentNavigation;
-    private boolean mOriginalContrastEnforced;
+    private final NavigationBarStyle navigation;
 
     SystemBars(Window window) {
         mWindow = window;
+        navigation = new NavigationBarStyle(window, true);
         mPeek = new StatusBarPeek(window, "home");
         mStyle = new StatusBarStyle(window, Color.DKGRAY);
         mPeek.setStyle(mStyle);
@@ -65,7 +63,7 @@ final class SystemBars {
                int hideAfterSeconds) {
         mWindow.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         mStyle.apply(background, icons);
-        applyNavigationBarColour(transparentNavigationBar);
+        navigation.apply(transparentNavigationBar);
         mStatusBarHidden = !showStatusBar;
         applyCutoutMode();
         mPeek.setHideAfterSeconds(hideAfterSeconds);
@@ -118,45 +116,17 @@ final class SystemBars {
         return mStyle.sampler;
     }
 
+    void setWallpaperColor(Integer color) {
+        mStyle.setWallpaperColor(color);
+    }
+
     void setBackdrop(int color) {
         mStyle.setBackdrop(color);
     }
 
     void release() {
+        mPeek.release();
         mStyle.release();
-    }
-
-    private void applyNavigationBarColour(boolean transparent) {
-        if (mOriginalNavigationColor == null) {
-            mOriginalNavigationColor = mWindow.getNavigationBarColor();
-        }
-        if (transparent) {
-            if (!mNavigationChanged) {
-                mNavigationChanged = true;
-                mOriginalTranslucentNavigation = (mWindow.getAttributes().flags
-                        & WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION) != 0;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    mOriginalContrastEnforced = mWindow.isNavigationBarContrastEnforced();
-                }
-            }
-            mWindow.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            mWindow.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-            mWindow.setNavigationBarColor(Color.TRANSPARENT);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                mWindow.setNavigationBarContrastEnforced(false);
-            }
-        } else {
-            mWindow.setNavigationBarColor(mOriginalNavigationColor);
-            if (mNavigationChanged) {
-                mNavigationChanged = false;
-                if (mOriginalTranslucentNavigation) {
-                    mWindow.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    mWindow.setNavigationBarContrastEnforced(mOriginalContrastEnforced);
-                }
-            }
-        }
     }
 
     private void applyCutoutMode() {

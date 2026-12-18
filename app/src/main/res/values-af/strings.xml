@@ -75,8 +75,8 @@
     <string name="car_file">Lêer</string>
     <string name="car_car">Voertuig</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">vm.</string>
+    <string name="pm">nm.</string>
     <string name="dvr_switch">Skakel asseblief die DVR-skakelaar aan</string>
     <string name="app_name">Tydhouer</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Statusbalkagtergrond</string>
     <string name="status_bar_transparent">Deursigtig</string>
     <string name="status_bar_system">Stelselverstek</string>
+    <string name="status_bar_standard">Standaard</string>
     <string name="status_bar_theme">Pas by tema</string>
     <string name="status_bar_icons">Ikoon- en tekskleur</string>
     <string name="status_bar_light">Lig</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Begin by ontwaking</string>
     <string name="wake_autostart_apps_summary">Een vir een oopgemaak \'n paar sekondes na elke ontwaking uit slaap; dan kom die lanseerder, of die program van voor die slaap, terug na voor. \"Begin by opstart\" begin sy programme net ná \'n herbegin van die toestel.</string>
 
-    <string name="music_widget_category">Musieklegstuk</string>
+    <string name="music_widget_summary">Uitleg, gebare, teksgrootte, YouTube, Spotify en ander spelers</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Ander</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Laat die installering van programme uit hierdie bron toe en tik dan weer OPDATEER</string>
     <string name="progress_dialog_str">Laai %1$s af</string>
     <string name="download_in_progress">Aflaai aan die gang…</string>
+    <string name="installing_launcher_update">Die launcheropdatering word geïnstalleer…</string>
 
     <string name="materialcolorpicker__errHex">Heksadesimale kode-formaat is verkeerd</string>
     <string name="materialcolorpicker__btnSelectColor">Kies</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Weer</string>
     <string name="widget_configuration_unavailable">Die legstuk se instellings kon nie oopgemaak word nie, dus is dit nie bygevoeg nie.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Geen data</string>
     <string name="clear_sky">Helder lug</string>
     <string name="few_clouds">Min wolke</string>
     <string name="scattered_clouds">Verspreide wolke</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Stop logcat</string>
     <string name="horizontal_bar_turned_off">Niks is oor op die horisontale balk nie: dit is afgeskakel</string>
     <string name="widget_bar_fit_apps">Pas die programme by hul ikone aan</string>
-    <string name="widget_bar_fit_apps_on">Die programme neem net die plek van hul ikone in; die res gaan na die widgets</string>
-    <string name="widget_bar_fit_apps_off">Die programme behou hul gewone breedte</string>
+    <string name="widget_bar_fit_apps_summary">Verminder groot gapings tussen programikone en verdeel die ruimte volgens die breedte van die ander sigbare items op die balk.</string>
+    <string name="tabs_creator">Oortjieskepper</string>
+    <string name="folders_creator">Vouerskepper</string>
+    <string name="lock_wake_category">Sluit / Ontwaak</string>
     <string name="widget_bar_large_text">Groot teks</string>
     <string name="widget_bar_large_text_on">So groot as wat die balk ruimte voor het</string>
     <string name="widget_bar_large_text_off">Gewone teksgrootte</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Kortpad</string>
     <string name="hide_apps">Versteek programme</string>
     <string name="show_hidden_apps">Wys versteekte programme</string>
+    <string name="drawer_folder_tab">Oortjie: %1$s</string>
     <string name="drawer_tab_main">Programme</string>
     <string name="drawer_tab_default">Oortjie%1$d</string>
     <string name="select_apps">Kies programme</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Legstukke hou by vrye selle</string>
     <string name="widget_overlap_off_title">Pas legstukke by die rooster?</string>
     <string name="widget_overlap_off_message">Sommige legstukke pas dalk nie by die rooster nie. Legstukke wat nie geplaas kan word nie, sal van die tuisskerm verwyder word.</string>
+    <string name="bar_restore_default">Herstel verstekwaardes</string>
     <string name="bar_order_reset_title">Verstekwaardes herstel?</string>
     <string name="bar_order_reset_message">Die volgorde en breedtes van die balk se elemente in hierdie oriëntasie, asook die versteekte elemente, sal na die verstekwaardes teruggestel word. Dit kan nie ongedaan gemaak word nie.</string>
     <string name="bar_order_reset_confirm">Herstel</string>
     <string name="badges_popup_notifications">Kennisgewings in opspringkieslys</string>
     <string name="badges_popup_notifications_summary">Wys die program se kennisgewings in die kieslys wat \'n lang druk op \'n item van die tuisskerm oopmaak</string>
     <string name="item_menu_remove">Verwyder</string>
+    <string name="item_menu_hide">Verberg</string>
     <string name="item_menu_app_info">Programinligting</string>
     <string name="item_menu_widgets">Legstukke</string>
     <string name="item_menu_notifications">Kennisgewings: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Opdrag gekopieer</string>
     <string name="system_bars_status_category">Statusbalk</string>
     <string name="system_bars_navigation_category">Navigasiebalk</string>
+    <string name="bar_weekday">Dag van die week</string>
+    <string name="bar_time">Tyd</string>
+    <string name="bar_date_title">%1$s (Balk)</string>
+    <string name="bar_date_formats">Vertoonformate</string>
+    <string name="bar_date_hint">Sleep die handvatsels om die volgorde te verander. Hou minstens een item gekies.</string>
 </resources>

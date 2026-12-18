@@ -10,6 +10,12 @@ import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
 
+import com.fyt.thread.ThreadManager;
+
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
+
 /**
  * Owns the PiP panes for a single Launcher instance.
  *
@@ -169,7 +175,34 @@ public class WindowHost {
         dual.setDrawerAbove(above);
     }
 
-    /** Visible hosted surfaces in paint order. Only transparent automatic status icons use them. */
+    /**
+     * A covered drawer may still be pulled down while the VD host drains its surfaces. Keep the
+     * windows alive until all drains finish. If the opening was interrupted, reconnect the same
+     * displays instead of dismissing the panes. Framework ActivityViews have no VD host to drain.
+     */
+    public void prepareDrawerDismissal(BooleanSupplier commit) {
+        ArrayList<Runnable> undo = new ArrayList<>();
+        ArrayList<CompletableFuture<Void>> drains = new ArrayList<>();
+        for (android.view.SurfaceView surface : shownPaneSurfaces()) {
+            if (surface.getParent() instanceof WindowHostVdView pane) {
+                Runnable detach = pane.drawerDetach(undo);
+                if (detach != null) {
+                    drains.add(CompletableFuture.runAsync(detach, ThreadManager.getLongPool()::execute));
+                }
+            }
+        }
+        if (drains.isEmpty()) {
+            commit.getAsBoolean();
+            return;
+        }
+        CompletableFuture.allOf(drains.toArray(new CompletableFuture<?>[0])).whenComplete((ignored, failure) ->
+                mainHandler.post(() -> {
+                    // A failed detach is retried by surfaceDestroyed before the window is removed.
+                    if (!commit.getAsBoolean()) undo.forEach(Runnable::run);
+                }));
+    }
+
+    /** Visible hosted surfaces in paint order. */
     public java.util.List<android.view.SurfaceView> shownPaneSurfaces() {
         java.util.List<android.view.SurfaceView> out = new java.util.ArrayList<>();
         first.addShownSurfaces(out);

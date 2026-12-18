@@ -11,13 +11,15 @@ import android.graphics.drawable.LayerDrawable;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.AbsSeekBar;
+import android.widget.CheckedTextView;
 import android.widget.CompoundButton;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -32,7 +34,8 @@ import androidx.recyclerview.widget.RecyclerView;
  *   <li>What the layouts and the themes colour with the default accent ({@code R.color.colorAccent}) is coloured with
  *       the chosen one: a text in that colour, a progress or a thumb tinted with it, a background or a drawable
  *       (also inside a layer list) that is that colour, a view tagged {@code @string/tag_accent}. The colour a view
- *       was painted with is kept in it ({@code R.id.accent_painted}), so that a later change finds what the
+ *       was painted with is kept in it ({@code R.id.accent_painted}, separately {@code R.id.accent_text} for labels),
+ *       so that a later change finds what the
  *       last one painted: a colour counts as the accent when it is the default or the last painted one.</li>
  *   <li>Every switch of the settings is in the accent ({@link #paintSwitch}): the thumb when on, a lighter tone of
  *       it, half transparent, for the track; off, a light grey thumb on a grey track. Check boxes and radio buttons
@@ -62,11 +65,26 @@ public final class AccentPainter {
         if (root == null) {
             return;
         }
-        paintOne(root, accent);
+        paint(root, accent, false);
+    }
+
+    private static void paint(View root, int accent, boolean parentFilled) {
+        boolean filled = paintOne(root, accent);
+        // Page labels, numbers and toast text sit inside the coloured container.
+        if (!filled && parentFilled) {
+            Drawable background = root.getBackground();
+            filled = background == null || background instanceof ColorDrawable solid
+                    && (solid.getColor() >>> 24) == 0;
+        }
+        if (filled && root instanceof TextView text) {
+            text.setTextColor(ThemeAccent.onColor(accent));
+        } else if (filled && root instanceof android.widget.ImageView image) {
+            image.setImageTintList(ColorStateList.valueOf(ThemeAccent.onColor(accent)));
+        }
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;
             for (int i = 0; i < group.getChildCount(); i++) {
-                paint(group.getChildAt(i), accent);
+                paint(group.getChildAt(i), accent, filled);
             }
         }
     }
@@ -89,9 +107,7 @@ public final class AccentPainter {
             public void onChildViewDetachedFromWindow(View view) {
             }
         });
-        for (int i = 0; i < list.getChildCount(); i++) {
-            paint(list.getChildAt(i));
-        }
+        repaint(list);
     }
 
     /** The colour changed: the rows of the list are painted again, those off the screen when they come. */
@@ -99,42 +115,57 @@ public final class AccentPainter {
         if (list == null) {
             return;
         }
+        // A full rebind can reset titles and reuse the same attached holders. Update the
+        // actual controls synchronously, including while the picker is closing.
+        int accent = ThemeAccent.color(list.getContext());
         for (int i = 0; i < list.getChildCount(); i++) {
-            paint(list.getChildAt(i));
-        }
-        RecyclerView.Adapter<?> adapter = list.getAdapter();
-        if (adapter != null) {
-            adapter.notifyDataSetChanged();
+            paint(list.getChildAt(i), accent);
         }
     }
 
-    /**
-     * Paints a dialog with the accent when it is shown and for the first layouts after it (a list's rows are made by
-     * the first of them). It does not use the dialog's show listener, which its maker may set for itself.
-     */
+    /** A heading or action whose theme may supply a state list instead of the default blue. */
+    public static void paintText(TextView text) {
+        paintText(text, ThemeAccent.color(text.getContext()));
+    }
+
+    private static void paintText(TextView text, int accent) {
+        text.setTextColor(accent);
+        text.setTag(R.id.accent_text, accent);
+    }
+
+    /** A button fill created when a preference is sized, possibly after its first paint. */
+    public static final class AccentFill extends GradientDrawable {
+        public AccentFill(int accent) {
+            setColor(accent);
+        }
+    }
+
+    /** Paint a dialog without taking over its maker's show listener. */
     public static void watch(Dialog dialog) {
         Window window = dialog == null ? null : dialog.getWindow();
         if (window == null) {
             return;
         }
         final View decor = window.getDecorView();
+        ListView list = dialog instanceof AlertDialog alert ? alert.getListView() : null;
+        if (list != null) {
+            // Choice rows are created during layout, including new ones on scroll.
+            list.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
+                @Override public void onChildViewAdded(View parent, View child) {
+                    paint(child);
+                }
+
+                @Override public void onChildViewRemoved(View parent, View child) {}
+            });
+        }
+        if (decor.isAttachedToWindow()) {
+            paint(decor);
+            return;
+        }
         decor.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
                 paint(decor);
-                final int[] passes = {0};
-                decor.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        paint(decor);
-                        if (++passes[0] >= 4) {
-                            ViewTreeObserver observer = decor.getViewTreeObserver();
-                            if (observer.isAlive()) {
-                                observer.removeOnGlobalLayoutListener(this);
-                            }
-                        }
-                    }
-                });
             }
 
             @Override
@@ -146,8 +177,8 @@ public final class AccentPainter {
     // ------------------------------------------------------------------ one view
 
     /** The colour this view was last painted with, 0 if never. */
-    private static int last(View view) {
-        Object tag = view.getTag(R.id.accent_painted);
+    private static int last(View view, int key) {
+        Object tag = view.getTag(key);
         return tag instanceof Integer ? (Integer) tag : 0;
     }
 
@@ -164,21 +195,24 @@ public final class AccentPainter {
         return list != null && isAccent(list.getDefaultColor(), last);
     }
 
-    private static void paintOne(View view, int accent) {
-        int last = last(view);
+    private static boolean paintOne(View view, int accent) {
+        boolean filled = false;
+        int last = last(view, R.id.accent_painted);
         boolean tagged = tagged(view);
         boolean painted = false;
 
         if (view instanceof TextView) {
             TextView text = (TextView) view;
-            if (tagged || isAccent(text.getCurrentTextColor(), last)) {
-                text.setTextColor(accent);
-                painted = true;
+            if (tagged || isAccent(text.getCurrentTextColor(), last(view, R.id.accent_text))) {
+                paintText(text, accent);
             }
         }
 
         if (view instanceof SwitchCompat) {
             paintSwitch((SwitchCompat) view, accent);
+            painted = true;
+        } else if (view instanceof CheckedTextView choice) {
+            choice.setCheckMarkTintList(marks(choice.getContext(), accent));
             painted = true;
         } else if (view instanceof CompoundButton) {
             CompoundButton button = (CompoundButton) view;
@@ -215,15 +249,17 @@ public final class AccentPainter {
         ColorStateList backgroundTint = ViewCompat.getBackgroundTintList(view);
         if (isAccent(backgroundTint, last)) {
             ViewCompat.setBackgroundTintList(view, ColorStateList.valueOf(accent));
+            // An EditText tint normally paints its underline.
+            filled = !(view instanceof android.widget.EditText);
             painted = true;
         }
         Drawable background = view.getBackground();
         if (background != null) {
             if (background instanceof ColorDrawable && (tagged || isAccent(((ColorDrawable) background).getColor(), last))) {
                 view.setBackgroundColor(accent);
-                painted = true;
+                filled = painted = true;
             } else if (!(background instanceof ColorDrawable) && recolor(background, accent, last)) {
-                painted = true;
+                filled = painted = true;
             } else if (tagged && !(view instanceof TextView) && backgroundTint == null
                     && !(background instanceof ColorDrawable)) {
                 ViewCompat.setBackgroundTintList(view, ColorStateList.valueOf(accent));
@@ -233,7 +269,9 @@ public final class AccentPainter {
 
         if (painted) {
             view.setTag(R.id.accent_painted, accent);
+            view.invalidate();
         }
+        return filled;
     }
 
     /**
@@ -245,14 +283,14 @@ public final class AccentPainter {
             LayerDrawable layers = (LayerDrawable) drawable;
             boolean any = false;
             for (int i = 0; i < layers.getNumberOfLayers(); i++) {
-                any |= recolor(layers.getDrawable(i), accent, last);
+                if (layers.getId(i) != android.R.id.mask) any |= recolor(layers.getDrawable(i), accent, last);
             }
             return any;
         }
         if (drawable instanceof GradientDrawable) {
             GradientDrawable shape = (GradientDrawable) drawable;
             ColorStateList fill = shape.getColor();
-            if (fill != null && isAccent(fill.getDefaultColor(), last)) {
+            if (shape instanceof AccentFill || (fill != null && isAccent(fill.getDefaultColor(), last))) {
                 ((GradientDrawable) shape.mutate()).setColor(accent);
                 return true;
             }

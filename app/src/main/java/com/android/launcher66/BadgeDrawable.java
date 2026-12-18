@@ -48,6 +48,7 @@ final class BadgeDrawable extends Drawable {
 
     /** The number, the look and the colour of the number; true when anything changed. */
     boolean set(int count, BadgeStyle style, int textColor) {
+        if (style != null && style.accentText != 0) textColor = style.accentText;
         if (count == mCount && style == mStyle && textColor == mTextColor) {
             return false;
         }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Pastas</string>
+    <string name="drawer_folder">Pasta</string>
+    <string name="drawer_folder_unnamed">&lt;sem nome&gt;</string>
+    <string name="add_drawer_folder">Adicionar pasta à gaveta de aplicações</string>
+    <string name="drawer_folder_edit_action">Editar</string>
+    <string name="edit_drawer_folder">Editar pasta da gaveta</string>
+    <string name="delete_drawer_folder">Eliminar pasta «%1$s»?</string>
+    <string name="select_tab">Selecionar separador</string>
+    <string name="drawer_folder_grid">Usar a grelha da gaveta de aplicações dentro das pastas</string>
+    <string name="drawer_folder_grid_on">As pastas usam as linhas e colunas da gaveta de aplicações</string>
+    <string name="drawer_folder_order">Ordem das pastas</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabeticamente com as aplicações</item>
+        <item>Início da lista</item>
+        <item>Fim da lista</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Manter as aplicações deste separador também fora da pasta</string>
+    <string name="popup_text_icons_color">Cor do texto e dos ícones</string>
+</resources>

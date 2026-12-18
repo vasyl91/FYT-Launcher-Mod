@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:id="@+id/tv_band"
+        android:singleLine="true"
+        android:textColor="@android:color/white"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FM" />
+
+    <Button
+        android:id="@+id/radio_btn_prev"
+        android:contentDescription="@string/home_radio_previous"
+        android:background="@drawable/btn_ic_prev"
+        android:layout_width="0dp"
+        android:layout_height="0dp" />
+
+    <TextView
+        android:id="@+id/tv_freq"
+        android:singleLine="true"
+        android:textColor="@android:color/white"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="87.50" />
+
+    <TextView
+        android:id="@+id/tv_unit"
+        android:singleLine="true"
+        android:textColor="@android:color/white"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MHz" />
+
+    <Button
+        android:id="@+id/radio_btn_next"
+        android:contentDescription="@string/home_radio_next"
+        android:background="@drawable/btn_ic_next"
+        android:layout_width="0dp"
+        android:layout_height="0dp" />
+</merge>

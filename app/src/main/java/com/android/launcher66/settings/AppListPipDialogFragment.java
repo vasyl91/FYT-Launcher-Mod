@@ -53,8 +53,6 @@ public class AppListPipDialogFragment extends DialogFragment implements AdapterV
     /** Argument key - also the SharedPreferences key the selection is written to. */
     private static final String ARG_PIP_KEY = "pip_key";
 
-    /** #FC6B03 with alpha 90 baked in - avoids the getBackground().setAlpha() NPE path. */
-    private static final int COLOR_SELECTED = Color.argb(90, 0xFC, 0x6B, 0x03);
 
     ImageView currentAppIcon;
     TextView currentAppName;
@@ -448,16 +446,6 @@ public class AppListPipDialogFragment extends DialogFragment implements AdapterV
         return otherSelected;
     }
 
-    public int colorToSet(String packageName) {
-        if (apps.contains(packageName)) return Color.TRANSPARENT;
-        else return Color.parseColor("#FC6B03");
-    }
-
-    public int alphaToSet(String packageName) {
-        if (apps.contains(packageName)) return 0;
-        else return 90;
-    }
-
     public boolean isShowing() {
         return getDialog() != null && getDialog().isShowing();
     }
@@ -472,6 +460,7 @@ public class AppListPipDialogFragment extends DialogFragment implements AdapterV
      * holds nothing back.
      */
     static class AppSelectAdapter extends BaseAdapter {
+        private final int selectedColor = SettingsDialogs.appSelection(LauncherApplication.sApp);
         final ArrayList<AppInfo> mData;
         final Set<String> mSelected;
 
@@ -517,7 +506,7 @@ public class AppListPipDialogFragment extends DialogFragment implements AdapterV
             // Highlight belongs here: a recycled cell must always be repainted, otherwise
             // it inherits the colour of whatever row it was used for before.
             convertView.setBackgroundColor(
-                    mSelected.contains(data.getPackageName()) ? COLOR_SELECTED : Color.TRANSPARENT);
+                    mSelected.contains(data.getPackageName()) ? selectedColor : Color.TRANSPARENT);
 
             return convertView;
         }

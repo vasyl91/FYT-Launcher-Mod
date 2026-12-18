@@ -125,8 +125,9 @@ public class PreferenceScreensTest {
         assertEquals(false, keys.contains("widget_bar_no_music"));
         assertEquals(false, keys.contains("horizontal_bar_no_drawer"));
         int tint = keys.indexOf("choose_bar_tint");
-        assertEquals("widget_bar_no_cover", keys.get(tint + 1));
-        assertEquals("widget_bar_fit_apps", keys.get(tint + 2));
+        assertEquals("bar_date_widget", keys.get(tint + 1));
+        assertEquals("widget_bar_no_cover", keys.get(tint + 2));
+        assertEquals("widget_bar_fit_apps", keys.get(tint + 3));
         assertEquals(true, keys.indexOf("widget_bar_large_text") < keys.indexOf("left_bar"));
     }
 

@@ -64,4 +64,6 @@
     <dimen name="settings_row_check_area">60dp</dimen>
     <!-- The space beside a centred bar-order box: (60dp - 27.5dp) / 2. -->
     <dimen name="popup_gap">16.25dp</dimen>
+    <!-- The list's 8dp inset plus half the unused width around the centred checkbox. -->
+    <dimen name="bar_order_inset">24.25dp</dimen>
 </resources>

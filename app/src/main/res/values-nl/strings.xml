@@ -75,8 +75,8 @@
     <string name="car_file">Bestand</string>
     <string name="car_car">Voertuig</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">a.m.</string>
+    <string name="pm">p.m.</string>
     <string name="dvr_switch">Zet de DVR-schakelaar aan</string>
     <string name="app_name">Timer</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Achtergrond van statusbalk</string>
     <string name="status_bar_transparent">Transparant</string>
     <string name="status_bar_system">Systeemstandaard</string>
+    <string name="status_bar_standard">Standaard</string>
     <string name="status_bar_theme">Aanpassen aan thema</string>
     <string name="status_bar_icons">Kleur van pictogrammen en tekst</string>
     <string name="status_bar_light">Licht</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Starten bij ontwaken</string>
     <string name="wake_autostart_apps_summary">Een voor een geopend enkele seconden na elk ontwaken uit de slaapstand; daarna komt de launcher, of de app van vóór de slaapstand, weer naar voren. \"Starten bij opstarten\" start zijn apps alleen na een herstart van het apparaat.</string>
 
-    <string name="music_widget_category">Muziekwidget</string>
+    <string name="music_widget_summary">Indeling, gebaren, tekstgrootte, YouTube, Spotify en andere spelers</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Overig</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Sta het installeren van apps uit deze bron toe en tik daarna opnieuw op BIJWERKEN</string>
     <string name="progress_dialog_str">%1$s wordt gedownload</string>
     <string name="download_in_progress">Download bezig…</string>
+    <string name="installing_launcher_update">Launcher-update wordt geïnstalleerd…</string>
 
     <string name="materialcolorpicker__errHex">Hex-codeformaat onjuist</string>
     <string name="materialcolorpicker__btnSelectColor">Selecteren</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Weer</string>
     <string name="widget_configuration_unavailable">De instellingen van de widget konden niet worden geopend, dus is hij niet toegevoegd.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Geen gegevens</string>
     <string name="clear_sky">Heldere lucht</string>
     <string name="few_clouds">Enkele wolken</string>
     <string name="scattered_clouds">Verspreide wolken</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Logcat stoppen</string>
     <string name="horizontal_bar_turned_off">Er staat niets meer op de horizontale balk: hij is uitgeschakeld</string>
     <string name="widget_bar_fit_apps">Apps aanpassen aan hun pictogrammen</string>
-    <string name="widget_bar_fit_apps_on">De apps nemen alleen de ruimte van hun pictogrammen in; de rest gaat naar de widgets</string>
-    <string name="widget_bar_fit_apps_off">De apps houden hun gewone breedte</string>
+    <string name="widget_bar_fit_apps_summary">Zet app-iconen die ver uit elkaar staan dichter bij elkaar en verdeelt de vrijgekomen ruimte naar rato van de breedte over alle andere zichtbare onderdelen van de balk.</string>
+    <string name="tabs_creator">Tabbladen maken</string>
+    <string name="folders_creator">Mappen maken</string>
+    <string name="lock_wake_category">Vergrendelen / Activeren</string>
     <string name="widget_bar_large_text">Grote tekst</string>
     <string name="widget_bar_large_text_on">Zo groot als de balk ruimte biedt</string>
     <string name="widget_bar_large_text_off">Gebruikelijke tekstgrootte</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Snelkoppeling</string>
     <string name="hide_apps">Apps verbergen</string>
     <string name="show_hidden_apps">Verborgen apps tonen</string>
+    <string name="drawer_folder_tab">Tabblad: %1$s</string>
     <string name="drawer_tab_main">Apps</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Apps selecteren</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgets blijven in vrije cellen</string>
     <string name="widget_overlap_off_title">Widgets aan het raster aanpassen?</string>
     <string name="widget_overlap_off_message">Sommige widgets passen mogelijk niet in het raster. Widgets die niet geplaatst kunnen worden, worden van het startscherm verwijderd.</string>
+    <string name="bar_restore_default">Standaardwaarden herstellen</string>
     <string name="bar_order_reset_title">Standaardwaarden herstellen?</string>
     <string name="bar_order_reset_message">De volgorde en breedte van de elementen op de balk in deze stand, evenals de verborgen elementen, worden teruggezet naar de standaardwaarden. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="bar_order_reset_confirm">Herstellen</string>
     <string name="badges_popup_notifications">Meldingen in pop-upmenu</string>
     <string name="badges_popup_notifications_summary">Toont de meldingen van de app in het menu dat opent als je lang op een item van het startscherm drukt</string>
     <string name="item_menu_remove">Verwijderen</string>
+    <string name="item_menu_hide">Verbergen</string>
     <string name="item_menu_app_info">App-info</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Meldingen: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Opdracht gekopieerd</string>
     <string name="system_bars_status_category">Statusbalk</string>
     <string name="system_bars_navigation_category">Navigatiebalk</string>
+    <string name="bar_weekday">Dag van de week</string>
+    <string name="bar_time">Tijd</string>
+    <string name="bar_date_title">%1$s (Balk)</string>
+    <string name="bar_date_formats">Weergave-indelingen</string>
+    <string name="bar_date_hint">Sleep de grepen om de volgorde te wijzigen. Laat minstens één item geselecteerd.</string>
 </resources>

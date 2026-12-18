@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Thư mục</string>
+    <string name="drawer_folder">Thư mục</string>
+    <string name="drawer_folder_unnamed">&lt;không tên&gt;</string>
+    <string name="add_drawer_folder">Thêm thư mục trong ngăn kéo ứng dụng</string>
+    <string name="drawer_folder_edit_action">Chỉnh sửa</string>
+    <string name="edit_drawer_folder">Chỉnh sửa thư mục trong ngăn kéo ứng dụng</string>
+    <string name="delete_drawer_folder">Xóa thư mục \"%1$s\"?</string>
+    <string name="select_tab">Chọn tab</string>
+    <string name="drawer_folder_grid">Dùng lưới ngăn kéo ứng dụng trong các thư mục</string>
+    <string name="drawer_folder_grid_on">Thư mục sử dụng các hàng và cột của ngăn kéo ứng dụng</string>
+    <string name="drawer_folder_order">Thứ tự thư mục</string>
+    <string-array name="drawer_folder_positions">
+        <item>Theo thứ tự bảng chữ cái cùng với ứng dụng</item>
+        <item>Đầu danh sách</item>
+        <item>Cuối danh sách</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Hiển thị ứng dụng của tab này cả bên ngoài thư mục</string>
+    <string name="popup_text_icons_color">Màu văn bản và biểu tượng</string>
+</resources>

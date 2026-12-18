@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">फोल्डर्स</string>
+    <string name="drawer_folder">फोल्डर</string>
+    <string name="drawer_folder_unnamed">&lt;बिना नाम&gt;</string>
+    <string name="add_drawer_folder">ड्रॉअर फोल्डर जोड़ें</string>
+    <string name="drawer_folder_edit_action">संपादित करें</string>
+    <string name="edit_drawer_folder">ड्रॉअर फोल्डर संपादित करें</string>
+    <string name="delete_drawer_folder">फोल्डर \"%1$s\" हटाएं?</string>
+    <string name="select_tab">टैब चुनें</string>
+    <string name="drawer_folder_grid">फ़ोल्डरों के अंदर ऐप ड्रॉअर का ग्रिड इस्तेमाल करें</string>
+    <string name="drawer_folder_grid_on">फ़ोल्डरों में ऐप ड्रॉअर जितनी ही पंक्तियाँ और कॉलम होते हैं</string>
+    <string name="drawer_folder_order">फोल्डर क्रम</string>
+    <string-array name="drawer_folder_positions">
+        <item>ऐप्स के साथ वर्णमाला क्रम में</item>
+        <item>सूची की शुरुआत</item>
+        <item>सूची का अंत</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">इस टैब में ऐप्स को फ़ोल्डर के बाहर भी दिखाएँ</string>
+    <string name="popup_text_icons_color">टेक्स्ट और आइकन्स का रंग</string>
+</resources>

@@ -218,6 +218,7 @@ final class LetterScroller extends View {
         triangle.close();
         mBubblePath.addPath(triangle);
         mBubble.setColor(accent);
+        mText.setColor(ThemeAccent.onColor(accent));
         mBubble.setAlpha(Math.round(255 * mBubbleAlpha));
         canvas.drawPath(mBubblePath, mBubble);
         mText.setAlpha(Math.round(255 * mBubbleAlpha));

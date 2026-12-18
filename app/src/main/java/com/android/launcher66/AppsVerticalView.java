@@ -52,8 +52,10 @@ public final class AppsVerticalView extends FrameLayout {
     private final RecyclerView mList;
     private final LetterScroller mScroller;
     private final GridLayoutManager mManager;
-    private final Adapter mAdapter = new Adapter();
     private final List<AppInfo> mApps = new ArrayList<>();
+    private final Adapter mAdapter = new Adapter(mApps);
+    private RecyclerView mNeighbour;
+    private int mNeighbourDirection;
     private final List<String> mTitles = new ArrayList<>();
     private Host mHost;
     private IconBinder mBinder = new PagerIcons();
@@ -114,6 +116,8 @@ public final class AppsVerticalView extends FrameLayout {
         /** Whether there is a tab that way: +1 the next one, -1 the previous one. */
         boolean hasTab(int direction);
 
+        List<AppInfo> appsForSwipe(int direction);
+
         /** The list is dragged: {@code fraction} of its width, positive to the right. */
         void onSwipeProgress(float fraction);
 
@@ -161,14 +165,13 @@ public final class AppsVerticalView extends FrameLayout {
         boolean begin(float rawY, long time);
 
         /** A move or the end of it (MotionEvent's masked action). */
-        void follow(int action, float rawY, long time);
+        void follow(MotionEvent event);
     }
 
     private CloseDrag mCloseDrag;
     /** The rest of the touch moves the drawer: the list gets none of it. */
     private boolean mClosing;
-    /** The drawer could not follow this touch: it closes at the lift, as before. */
-    private boolean mCloseRefused;
+    private DrawerSwipeDismiss mCloseFallback;
 
     void setCloseDrag(CloseDrag drag) {
         mCloseDrag = drag;
@@ -182,14 +185,15 @@ public final class AppsVerticalView extends FrameLayout {
         if (mClosing) {
             boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
             if (action == MotionEvent.ACTION_MOVE || ends) {
-                mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime());
+                mCloseDrag.follow(ev);
             }
             if (ends) {
                 mClosing = false;
             }
             return true;
         }
-        if (action != MotionEvent.ACTION_MOVE || !mDismissArmed || mCloseRefused || mCloseDrag == null || mSwiping
+        if ((action != MotionEvent.ACTION_MOVE && action != MotionEvent.ACTION_UP)
+                || !mDismissArmed || mCloseFallback != null || mSwiping
                 || mList.canScrollVertically(-1)) {
             return false;
         }
@@ -199,17 +203,18 @@ public final class AppsVerticalView extends FrameLayout {
         if (!DrawerSwipeDismiss.startsFollow(ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY, mSlop)) {
             return false;
         }
-        if (!mCloseDrag.begin(mDismissDownY, mDismissDownTime)) {
-            mCloseRefused = true;
+        if (mCloseDrag == null || !mCloseDrag.begin(mDismissDownY, mDismissDownTime)) {
+            mCloseFallback = new DrawerSwipeDismiss(true, mDismissDownY, mDismissDownTime, getRootView().getHeight());
             return false;
         }
-        mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime());
-        mClosing = true;
+        // A short flick may first leave the slop on UP. Cancel the icon before releasing the drawer.
+        mClosing = action != MotionEvent.ACTION_UP;
         mDismissArmed = false;
         MotionEvent cancel = MotionEvent.obtain(ev);
         cancel.setAction(MotionEvent.ACTION_CANCEL);
         super.dispatchTouchEvent(cancel);
         cancel.recycle();
+        mCloseDrag.follow(ev);
         return true;
     }
 
@@ -232,7 +237,7 @@ public final class AppsVerticalView extends FrameLayout {
             // before the list gets the touch: a fling it is in goes on until then
             atTop = !mList.canScrollVertically(-1);
             mClosing = false;
-            mCloseRefused = false;
+            mCloseFallback = null;
         } else if (followClose(ev, action)) {
             return true;
         }
@@ -252,18 +257,15 @@ public final class AppsVerticalView extends FrameLayout {
             case MotionEvent.ACTION_MOVE:
                 if (mSwiping || mList.canScrollVertically(-1)) {
                     mDismissArmed = false;
+                } else if (mCloseFallback != null) {
+                    mCloseFallback.track(ev);
                 }
                 break;
             case MotionEvent.ACTION_UP:
-                if (mDismissArmed) {
+                if (mDismissArmed && mCloseFallback != null) {
                     mDismissArmed = false;
-                    if (mSlop < 0) {
-                        mSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-                    }
-                    if (DrawerSwipeDismiss.isDownSwipe(ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY,
-                            ev.getEventTime() - mDismissDownTime, mSlop, getResources().getDisplayMetrics().density)) {
-                        mDismiss.run();
-                    }
+                    mCloseFallback.track(ev);
+                    if (mCloseFallback.commits(getResources().getDisplayMetrics().density)) mDismiss.run();
                 }
                 break;
             case MotionEvent.ACTION_CANCEL:
@@ -299,6 +301,10 @@ public final class AppsVerticalView extends FrameLayout {
         }
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                if (mNeighbour != null) {
+                    resetSlide();
+                    mTabSwipe.onSwipeCancel();
+                }
                 mDownX = ev.getX();
                 mDownY = ev.getY();
                 mDownTime = ev.getEventTime();
@@ -313,6 +319,7 @@ public final class AppsVerticalView extends FrameLayout {
                     track(ev);
                     if (DrawerTabGeometry.sideways(ev.getX() - mDownX, ev.getY() - mDownY, mSlop)) {
                         mSwiping = true;
+                        slide(ev.getX() - mDownX);
                         if (getParent() != null) {
                             getParent().requestDisallowInterceptTouchEvent(true);
                         }
@@ -341,8 +348,7 @@ public final class AppsVerticalView extends FrameLayout {
         float dx = ev.getX() - mDownX;
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
-                mList.setTranslationX(dx);
-                mTabSwipe.onSwipeProgress(getWidth() == 0 ? 0f : dx / getWidth());
+                slide(dx);
                 break;
             case MotionEvent.ACTION_UP:
                 mVelocity.computeCurrentVelocity(1000);
@@ -360,38 +366,70 @@ public final class AppsVerticalView extends FrameLayout {
         return true;
     }
 
-    /** The finger is up: the list goes out and the next tab comes in, or the list goes back. */
+    // Both grids use the same icon binder and geometry. Only bind the visible rows of the neighbour.
+    private void slide(float dx) {
+        int width = Math.max(1, getWidth());
+        int direction = dx < 0 ? 1 : -1;
+        if (dx == 0 || (direction != mNeighbourDirection && !mTabSwipe.hasTab(direction))) direction = 0;
+        if (direction != mNeighbourDirection) {
+            if (mNeighbour != null) removeView(mNeighbour);
+            mNeighbour = null;
+            mNeighbourDirection = direction;
+            if (direction != 0) {
+                mNeighbour = new RecyclerView(getContext());
+                mNeighbour.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                mNeighbour.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+                mNeighbour.setLayoutManager(new GridLayoutManager(getContext(), mColumns));
+                mNeighbour.setClipToPadding(false);
+                mNeighbour.setPadding(mList.getPaddingLeft(), mList.getPaddingTop(),
+                        mList.getPaddingRight(), mList.getPaddingBottom());
+                mNeighbour.setAdapter(new Adapter(mTabSwipe.appsForSwipe(direction)));
+                addView(mNeighbour, 1, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+            }
+        }
+        float offset = direction == 0 ? 0f : Math.max(-width, Math.min(width, dx));
+        mList.setTranslationX(offset);
+        if (mNeighbour != null) mNeighbour.setTranslationX(offset + direction * width);
+        mTabSwipe.onSwipeProgress(offset / width);
+    }
+
+    private void resetSlide() {
+        mList.animate().cancel();
+        mList.setTranslationX(0f);
+        if (mNeighbour != null) {
+            mNeighbour.animate().cancel();
+            removeView(mNeighbour);
+            mNeighbour = null;
+            mNeighbourDirection = 0;
+        }
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        resetSlide();
+        endTracking();
+        mSwiping = false;
+        super.onDetachedFromWindow();
+    }
+
     void finishSwipe(float dx, float vx) {
         mSwiping = false;
         endTracking();
         final int width = Math.max(1, getWidth());
         float flingMin = 600f * getResources().getDisplayMetrics().density;
         final int direction = DrawerTabGeometry.swipeDirection(dx, vx, width, flingMin);
-        // a view that is not on a window cannot animate: it changes the tab at once, so that the swipe is not left half done
-        boolean animate = isAttachedToWindow();
-        if (direction != 0 && mTabSwipe.hasTab(direction)) {
-            // +1: the next tab, the finger went left, the list leaves to the left and the new one comes from the right
-            Runnable commit = () -> {
-                mTabSwipe.onSwipeCommit(direction);
-                if (animate) {
-                    mList.setTranslationX(direction * width);
-                    mList.animate().translationX(0f).setDuration(160).start();
-                } else {
-                    mList.setTranslationX(0f);
-                }
-            };
-            if (animate) {
-                mList.animate().translationX(-direction * width).setDuration(120).withEndAction(commit).start();
-            } else {
-                commit.run();
-            }
+        boolean commit = direction != 0 && mTabSwipe.hasTab(direction);
+        if (commit && direction != mNeighbourDirection) slide(-direction * Math.abs(dx));
+        if (!commit) mTabSwipe.onSwipeCancel();
+        Runnable finish = () -> {
+            resetSlide();
+            if (commit && mTabSwipe.hasTab(direction)) mTabSwipe.onSwipeCommit(direction);
+        };
+        if (isAttachedToWindow() && mNeighbour != null) {
+            float target = commit ? -direction * width : 0f;
+            mNeighbour.animate().translationX(target + mNeighbourDirection * width).setDuration(140).start();
+            mList.animate().translationX(target).setDuration(140).withEndAction(finish).start();
         } else {
-            if (animate) {
-                mList.animate().translationX(0f).setDuration(140).start();
-            } else {
-                mList.setTranslationX(0f);
-            }
-            mTabSwipe.onSwipeCancel();
+            finish.run();
         }
     }
 
@@ -477,11 +515,8 @@ public final class AppsVerticalView extends FrameLayout {
         // The names' colour is read when an icon is bound: a colour changed in the settings binds them again
         HomePrefs prefs = HomePrefs.of(getContext());
         shown.add(IconTextColor.drawer(prefs, 0xffffffff));
-        shown.add(prefs.getString("icon_pack", ""));
-        shown.add(prefs.getString("icon_shape", "Default"));
-        shown.add(prefs.getBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY,
-                LegacyIcons.RESHAPE_BY_DEFAULT));
-        shown.add(prefs.getBoolean("themed_icons", false));
+        shown.add(IconTarget.DRAWER.signature(prefs));
+        shown.add(prefs.getString(com.android.launcher66.settings.Keys.ALL_APPS_TEXT_SIZE, "18"));
         shown.add(prefs.getInt("drawer_icon_scale", 100));
         shown.add(prefs.getInt("drawer_margin_x", 0));
         if (SameItems.of(mShown, shown)) {
@@ -600,6 +635,12 @@ public final class AppsVerticalView extends FrameLayout {
     }
 
     private final class Adapter extends RecyclerView.Adapter<Holder> {
+        private final List<AppInfo> items;
+
+        Adapter(List<AppInfo> items) {
+            this.items = items;
+        }
+
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -610,7 +651,7 @@ public final class AppsVerticalView extends FrameLayout {
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            mBinder.bind(holder.itemView, mApps.get(position), mHost);
+            mBinder.bind(holder.itemView, items.get(position), mHost);
             if (mContentHeight <= 0) {
                 // Every icon of the list has the same size and one line of name: the first one bound gives the height
                 mContentHeight = contentHeight(holder.itemView);
@@ -625,7 +666,7 @@ public final class AppsVerticalView extends FrameLayout {
 
         @Override
         public int getItemCount() {
-            return mApps.size();
+            return items.size();
         }
     }
 

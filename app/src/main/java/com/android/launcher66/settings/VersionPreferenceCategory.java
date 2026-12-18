@@ -9,6 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.launcher66.AccentPainter;
+
 /**
  * The version category: its summary (how the launcher runs here, the device and its Android,
  * and the build) shows line by line, in the title's colour and font, as part of the heading
@@ -31,7 +33,8 @@ public class VersionPreferenceCategory extends PreferenceCategory {
         summary.setSingleLine(false);
         summary.setMaxLines(Integer.MAX_VALUE);
         summary.setEllipsize(null);
-        summary.setTextColor(title.getTextColors());
+        // The adapter paints the title after this bind, including on asynchronous summary changes.
+        AccentPainter.paintText(summary);
         summary.setTextSize(TypedValue.COMPLEX_UNIT_PX, title.getTextSize());
         summary.setTypeface(title.getTypeface());
     }

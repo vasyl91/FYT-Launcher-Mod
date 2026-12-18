@@ -52,7 +52,6 @@ public class WeekDay extends AppCompatTextView implements SharedPreferences.OnSh
     }
 
     void init() {
-        mWeekDay = this;
         mPrefs = HomePrefs.of(LauncherApplication.sApp);
         // Store the default text color for later use
         mDefaultTextColor = getCurrentTextColor();
@@ -61,6 +60,7 @@ public class WeekDay extends AppCompatTextView implements SharedPreferences.OnSh
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        mWeekDay = this;
         // Register preference change listener
         mPrefs.registerOnSharedPreferenceChangeListener(this);
         if (BOX_FIT_TAG.equals(getTag())) {

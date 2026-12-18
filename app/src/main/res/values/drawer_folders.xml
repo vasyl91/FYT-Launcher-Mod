@@ -1,0 +1,20 @@
+<resources>
+    <string name="drawer_folders">Folders</string>
+    <string name="drawer_folder">Folder</string>
+    <string name="drawer_folder_unnamed">&lt;no name&gt;</string>
+    <string name="add_drawer_folder">Add drawer folder</string>
+    <string name="drawer_folder_edit_action">Edit</string>
+    <string name="edit_drawer_folder">Edit drawer folder</string>
+    <string name="delete_drawer_folder">Delete folder “%1$s”?</string>
+    <string name="select_tab">Select tab</string>
+    <string name="drawer_folder_grid">Follow drawer grid inside folders</string>
+    <string name="drawer_folder_grid_on">Folders use the app drawer’s rows and columns</string>
+    <string name="drawer_folder_order">Folder order</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alphabetically with apps</item>
+        <item>Beginning of the list</item>
+        <item>End of the list</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Keep apps in this tab outside the folder</string>
+    <string name="popup_text_icons_color">Text and icons color</string>
+</resources>

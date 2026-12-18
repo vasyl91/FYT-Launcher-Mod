@@ -127,9 +127,10 @@ public class BackgroundSelectorDialog extends DialogFragment {
         if (tag.equals("widgets")) {
             choiceKey = Keys.WIDGETS_SELECTED_BACKGROUND;
             choiceDefault = null;
-        } else if (tag.equals("folders")) {
+        } else if (tag.equals("folders") || tag.equals(Keys.DRAWER_FOLDERS)) {
             // the open folder's background: the pictures of the widgets, the user's colour, and the one the folder has
-            choiceKey = Keys.FOLDERS_SELECTED_BACKGROUND;
+            choiceKey = tag.equals(Keys.DRAWER_FOLDERS)
+                    ? Keys.DRAWER_FOLDERS_BACKGROUND : Keys.FOLDERS_SELECTED_BACKGROUND;
             choiceDefault = BarBackground.FOLDERS_DEFAULT;
         } else if (tag.equals("stats")) {
             // the statistics window: the widgets' pictures, and a tile for no background (what it starts from)
@@ -146,7 +147,7 @@ public class BackgroundSelectorDialog extends DialogFragment {
         BackgroundSelectorDialog dlg = new BackgroundSelectorDialog();
         Bundle args = new Bundle();
         args.putString(ARG_BACKGROUNDS, bgs);
-        args.putString(ARG_NAME, tag);
+        args.putString(ARG_NAME, tag.equals(Keys.DRAWER_FOLDERS) ? "folders" : tag);
         args.putString(ARG_KEY, choiceKey);
         args.putString(ARG_DEFAULT, choiceDefault);
         dlg.setArguments(args);

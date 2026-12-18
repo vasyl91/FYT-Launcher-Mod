@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Папки</string>
+    <string name="drawer_folder">Папка</string>
+    <string name="drawer_folder_unnamed">&lt;без названия&gt;</string>
+    <string name="add_drawer_folder">Добавить папку в меню приложений</string>
+    <string name="drawer_folder_edit_action">Редактировать</string>
+    <string name="edit_drawer_folder">Редактировать папку в меню приложений</string>
+    <string name="delete_drawer_folder">Удалить папку «%1$s»?</string>
+    <string name="select_tab">Выбрать вкладку</string>
+    <string name="drawer_folder_grid">Использовать сетку меню приложений внутри папок</string>
+    <string name="drawer_folder_grid_on">Число строк и столбцов в папках совпадает с меню приложений</string>
+    <string name="drawer_folder_order">Порядок папок</string>
+    <string-array name="drawer_folder_positions">
+        <item>По алфавиту вместе с приложениями</item>
+        <item>Начало списка</item>
+        <item>Конец списка</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Показывать приложения на этой вкладке также вне папки</string>
+    <string name="popup_text_icons_color">Цвет текста и иконок</string>
+</resources>

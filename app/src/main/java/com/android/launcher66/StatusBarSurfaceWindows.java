@@ -13,13 +13,15 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * One transparent edge when hidden, individual strips over the panes when shown. An active
+ * A transparent edge and, while shown, strips over the rest of each pane's gesture area. An active
  * system monitor owns its whole area, so touches there go directly to the underlying windows.
  * A strip retires only at the end of the stream, even after it has cancelled the original target.
  */
@@ -50,8 +52,10 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
     private final TouchHandOn.Finder mFinder;
     private final Panes mPanes;
     private final OnGesture mOnGesture;
+    private Runnable mOnEdgeDown;
     private final Handler mMain = new Handler(Looper.getMainLooper());
 
+    private Strip mEdge;
     private final List<Strip> mStrips = new ArrayList<>();
     /** Windows taken off the surface whose handed-on gesture has not ended yet (EdgeHandlePass). */
     private final List<Strip> mGoing = new ArrayList<>();
@@ -59,7 +63,7 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
     private final List<int[]> mLaid = new ArrayList<>();
     private boolean mAddFailedLogged;
     private boolean mHidden, mPassive, mMonitorFailed;
-    private int mBottom;
+    private int mBottom, mRevealZone;
     private int mGeneration;
     private EdgeStream mMonitorStream;
     private EdgeSwipeMonitor mMonitor;
@@ -81,8 +85,13 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         return w > 0 ? w : mActivity.getResources().getDisplayMetrics().widthPixels;
     }
 
+    void setOnEdgeDown(Runnable listener) {
+        mOnEdgeDown = listener;
+    }
+
     @Override
-    public void hiddenEdge(int height, String why) {
+    public void hiddenEdge(int height, int revealZone, String why) {
+        mRevealZone = height > 0 ? revealZone : 0;
         boolean pinned = height > 0 && !mMonitorFailed
                 && EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges())
                 && PinnedPipFocus.pinnedPaneSet();
@@ -96,30 +105,51 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             if (mMonitorStream != null) {
                 // Capture UI eligibility on the main thread. The receiver never reads a View.
                 mMonitorStream.canPage = mPager.available() != null;
-                mMonitorStream.height = height;
+                mMonitorStream.pageHeight = height;
+                mMonitorStream.height = revealZone;
             }
         } else {
             stopMonitor(false);
         }
-        List<int[]> wanted = new ArrayList<>();
-        if (height > 0) wanted.add(new int[]{0, 0, width(), height});
-        lay(wanted, height, true, mMonitor != null && pinned, why);
+        boolean passive = mMonitor != null && pinned;
+        int w = width();
+        if (mEdge != null && (height <= 0 || mEdge.mWidth != w || mEdge.mHeight != revealZone
+                || mPassive != passive)) {
+            removeEdge();
+        }
+        if (height > 0 && mEdge == null) {
+            Strip edge = new Strip(0, 0, w, revealZone, true);
+            if (edge.add(passive)) mEdge = edge;
+        }
+        lay(Collections.emptyList(), height, true, passive, why);
     }
 
     @Override
     public void cover(int surfaceBottom, String why) {
         stopMonitor(false);
+        // Keep the same input window through a peek. Replacing it on hide leaves a gap
+        // before WindowManager can route a fast second DOWN away from the PiP pane.
+        int bar = surfaceBottom / (1 + TopEdgeSwipe.SURFACE_BARS);
+        int w = width();
+        if (mEdge != null && (surfaceBottom == 0 || mPassive || mEdge.mWidth != w
+                || mEdge.mHeight < bar || Build.VERSION.SDK_INT < Build.VERSION_CODES.R)) {
+            removeEdge();
+        }
         List<int[]> panes = new ArrayList<>();
         if (surfaceBottom > 0 && mPanes != null) {
-            int w = width();
-            int bar = surfaceBottom / (1 + TopEdgeSwipe.SURFACE_BARS);
+            int top = mEdge == null ? bar : mEdge.mHeight;
             for (Rect r : mPanes.shown()) {
                 if (r.left < w && r.right > 0) {
-                    panes.add(new int[]{Math.max(0, r.left), Math.max(bar, r.top), Math.min(w, r.right), r.bottom});
+                    panes.add(new int[]{Math.max(0, r.left), Math.max(top, r.top), Math.min(w, r.right), r.bottom});
                 }
             }
         }
         lay(SurfaceStrips.over(panes, surfaceBottom), surfaceBottom, false, false, why);
+    }
+
+    private void removeEdge() {
+        mEdge.remove();
+        mEdge = null;
     }
 
     private void stopMonitor(boolean force) {
@@ -143,19 +173,70 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         }
         mLaid.clear();
         for (int[] r : wanted) {
-            Strip strip = new Strip(r[0], r[1], r[2] - r[0], r[3] - r[1], surfaceBottom, hidden);
-            if (strip.add()) {
+            Strip strip = new Strip(r[0], r[1], r[2] - r[0], r[3] - r[1], false);
+            if (strip.add(false)) {
                 mStrips.add(strip);
                 mLaid.add(r);
             }
         }
         Log.d(TAG, (hidden ? "Hidden edge 1x" : "Shown surface 2x") + " bottom=" + surfaceBottom
-                + " monitor=" + passive + " windows=" + describe(mLaid) + " (" + why + ")");
+                + " monitor=" + passive + " edge=" + (mEdge == null ? 0 : mEdge.mHeight)
+                + " panes=" + describe(mLaid) + " (" + why + ")");
     }
 
     @Override
     public boolean covering() {
-        return mHidden && (mPassive || !mStrips.isEmpty());
+        return mHidden && (mPassive || (mEdge != null && mEdge.isAttachedToWindow() && mEdge.isLaidOut()));
+    }
+
+    // Another bar in the same window layer can be above the edge. A DOWN delivered
+    // directly to that bar still needs its own detector. Only skip a forwarded copy
+    // (the edge starts its gesture before handOn.forward) or a monitored touch.
+    boolean ownsDown() {
+        return covering() && (mPassive || mEdge.inGesture);
+    }
+
+    /**
+     * InputDispatcher can pick a pane directly even after the edge's first draw. Observe
+     * that stream before the embedded display receives it. A DOWN handed on by the edge
+     * must never arm a second detector. Keep the decision until UP even if the bar moves.
+     */
+    FrameLayout newPaneRoot() {
+        return new FrameLayout(mActivity) {
+            private EdgeStream direct;
+
+            @Override public boolean dispatchTouchEvent(MotionEvent event) {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) direct = paneDown(event);
+                EdgeStream stream = direct;
+                if (stream == null) return super.dispatchTouchEvent(event);
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) direct = null;
+                boolean taken = stream.taken;
+                Runnable take = stream.window(event, mRevealZone);
+                if (take != null) {
+                    MotionEvent cancel = MotionEvent.obtainNoHistory(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    try {
+                        super.dispatchTouchEvent(cancel);
+                    } finally {
+                        cancel.recycle();
+                    }
+                    mMain.post(take);
+                } else if (!taken) {
+                    super.dispatchTouchEvent(event);
+                }
+                return true;
+            }
+        };
+    }
+
+    private EdgeStream paneDown(MotionEvent event) {
+        float y = event.getRawY();
+        if (!mHidden || ownsDown() || y < 0) return null;
+        if (y < Math.max(mRevealZone, TopEdgeSwipe.surface(mBottom))) {
+            Log.d(TAG, "Pane DOWN t=" + event.getDownTime() + " y=" + Math.round(y) + " edge=" + mRevealZone);
+        }
+        return y < mRevealZone ? new EdgeStream() : null;
     }
 
     /** Takes every window away at once: the launcher goes. */
@@ -170,6 +251,10 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             paging.endExternalSwipe("hidden bar released");
         }
         List<Strip> all = new ArrayList<>(mStrips);
+        if (mEdge != null) {
+            all.add(mEdge);
+            mEdge = null;
+        }
         all.addAll(mGoing);
         for (Strip strip : all) {
             if (strip.handOn.active()) {
@@ -183,6 +268,7 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
     }
 
     private boolean allAttached() {
+        if (mStrips.size() != mLaid.size()) return false;
         for (Strip strip : mStrips) {
             if (!strip.attached) {
                 return false;
@@ -216,23 +302,38 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         final HiddenStatusEdge gate = new HiddenStatusEdge(ViewConfiguration.get(mActivity).getScaledTouchSlop(),
                 ViewConfiguration.getLongPressTimeout());
         final int generation = mGeneration;
-        volatile int height;
+        volatile int height, pageHeight;
         volatile boolean canPage, taken;
 
         Runnable monitor(MotionEvent event) {
             int h = height;
             if (h == 0 && !taken) return null;
-            return classify(event, h, canPage);
+            return classify(event, h, canPage && event.getRawY() < pageHeight);
+        }
+
+        Runnable window(MotionEvent event, int h) {
+            boolean page = event.getActionMasked() == MotionEvent.ACTION_DOWN && event.getRawY() < mBottom
+                    && mPager.available() != null;
+            return classify(event, h, page);
         }
 
         Runnable classify(MotionEvent e, int h, boolean pages) {
             int action = e.getActionMasked();
             float x = e.getRawX(), y = e.getRawY();
+            if (action == MotionEvent.ACTION_DOWN && y < h) {
+                mMain.post(() -> {
+                    if (generation == mGeneration && mHidden && mOnEdgeDown != null) mOnEdgeDown.run();
+                });
+            }
             long time = e.getEventTime();
             boolean first = gate.current() == HiddenStatusEdge.Route.PASS;
             HiddenStatusEdge.Route route = gate.event(action, x, y, time, e.getPointerCount(), h, pages);
-            if (route == HiddenStatusEdge.Route.PASS) return null;
             boolean end = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+            if ((first && route != HiddenStatusEdge.Route.PASS) || (end && gate.startY >= 0 && gate.startY < h)) {
+                Log.d(TAG, "Edge " + route + " t=" + e.getDownTime() + " " + MotionEvent.actionToString(action)
+                        + " y=" + Math.round(y));
+            }
+            if (route == HiddenStatusEdge.Route.PASS) return null;
             taken = !end;
             float x0 = gate.startX, y0 = gate.startY;
             long down = gate.startTime;
@@ -278,28 +379,26 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         private final int mY;
         private final int mWidth;
         private final int mHeight;
-        private final int mSurfaceBottom;
         private final TopEdgeSwipe mGate;
         private final EdgeStream edge;
-        private boolean inGesture;
+        private boolean inGesture, hiddenAtDown;
         final TouchHandOn handOn = new TouchHandOn(TAG, "Status bar surface");
         private final EdgeHandlePass mPass = new EdgeHandlePass();
         private WindowManager.LayoutParams mParams;
         boolean attached;
 
-        Strip(int x, int y, int width, int height, int surfaceBottom, boolean hidden) {
+        Strip(int x, int y, int width, int height, boolean fullWidthEdge) {
             super(mActivity);
-            edge = hidden ? new EdgeStream() : null;
+            edge = fullWidthEdge ? new EdgeStream() : null;
             mX = x;
             mY = y;
             mWidth = width;
             mHeight = height;
-            mSurfaceBottom = surfaceBottom;
             mGate = new TopEdgeSwipe(ViewConfiguration.get(mActivity).getScaledTouchSlop(),
                     ViewConfiguration.getLongPressTimeout());
         }
 
-        boolean add() {
+        boolean add(boolean passive) {
             if (mWindowManager == null || mWidth <= 0 || mHeight <= 0) {
                 return false;
             }
@@ -317,7 +416,7 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 mParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             }
-            if (mPassive) mParams.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            if (passive) mParams.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
             mParams.gravity = Gravity.TOP | Gravity.LEFT;
             mParams.x = mX;
             mParams.y = mY;
@@ -336,6 +435,17 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
                 }
             }
             return attached;
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            if (!attached) return; // Normal removal already retired this strip.
+            attached = false;
+            if (mEdge == this) mEdge = null;
+            if (mStrips.remove(this)) mLaid.clear();
+            mGoing.remove(this);
+            mPass.release();
+            if (handOn.active()) handOn.cancel(this, null);
         }
 
         /** Takes the window away, once the gesture it hands on has ended. */
@@ -378,13 +488,17 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             int action = event.getActionMasked();
             boolean down = action == MotionEvent.ACTION_DOWN;
             if (down) {
+                // A reveal can switch the surface to shown before this finger lifts.
+                hiddenAtDown = edge != null && mHidden;
                 inGesture = true;
                 handOn.end();
                 handOn.begin(mFinder, event.getRawX(), event.getRawY());
+                if (edge != null) Log.d(TAG, "Edge DOWN t=" + event.getDownTime() + " y=" + Math.round(event.getRawY())
+                        + " height=" + mHeight + " hidden=" + hiddenAtDown);
             }
-            if (edge != null) {
+            if (hiddenAtDown) {
                 boolean wasTaken = edge.taken;
-                Runnable take = edge.classify(event, mHeight, down && mPager.available() != null);
+                Runnable take = edge.window(event, mHeight);
                 if (take != null) {
                     handOn.cancel(this, event);
                     mMain.post(take);
@@ -393,7 +507,7 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
                 }
             } else {
                 TopEdgeSwipe.Verdict verdict = mGate.onTouch(action, event.getRawX(), event.getRawY(),
-                        event.getEventTime(), 0, mSurfaceBottom);
+                        event.getEventTime(), 0, mBottom);
                 if (verdict == TopEdgeSwipe.Verdict.PASS) {
                     if (handOn.active()) handOn.forward(this, event);
                 } else {

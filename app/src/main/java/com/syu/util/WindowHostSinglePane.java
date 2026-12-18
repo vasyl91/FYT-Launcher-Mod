@@ -26,6 +26,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 
 import com.android.launcher66.HomeFrontGuard;
+import com.android.launcher66.Launcher;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
@@ -605,7 +606,7 @@ public class WindowHostSinglePane {
             try { if (root.isAttachedToWindow()) wm.removeViewImmediate(root); } catch (Throwable ignore) {}
         }
 
-        FrameLayout rootView = new FrameLayout(act);
+        FrameLayout rootView = Launcher.newPaneRoot(act);
         rootView.setBackgroundColor(Color.TRANSPARENT);
         rootView.setWillNotDraw(true);
         rootView.setAlpha(1f);

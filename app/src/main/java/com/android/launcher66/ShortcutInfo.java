@@ -61,6 +61,8 @@ class ShortcutInfo extends ItemInfo {
         this.title = info.title.toString();
         this.intent = new Intent(info.intent);
         this.customIcon = false;
+        // AppInfo holds the unstyled bitmap. Reuse it on a drop without resolving the app again.
+        if (info.iconBitmap != null && !info.iconBitmap.isRecycled()) this.mIcon = info.iconBitmap;
         this.flags = info.flags;
         this.firstInstallTime = info.firstInstallTime;
         this.iconResid = info.getIconResid();
@@ -84,6 +86,10 @@ class ShortcutInfo extends ItemInfo {
 
     public void setIcon(Bitmap b) {
         this.mIcon = b;
+    }
+
+    Bitmap cachedIcon() {
+        return mIcon;
     }
 
     public Bitmap getIcon(IconCache iconCache) {

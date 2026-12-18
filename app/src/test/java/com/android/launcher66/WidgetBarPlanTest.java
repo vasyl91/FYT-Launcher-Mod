@@ -67,46 +67,41 @@ class WidgetBarPlanTest {
         return new float[] {drawer, apps, music, date, weather};
     }
 
-    private static boolean[] hidden(boolean music, boolean date, boolean weather) {
-        return new boolean[] {false, false, music, date, weather};
+    @Test
+    void allCombinationsOfVisibleElementsKeepTheirProportionsAndTotalWidth() {
+        int apps = BarOrder.Element.APPS.ordinal();
+        float[] original = widths(0.09f, 0.4395f, 0.3005f, 0.05f, 0.12f);
+        for (int mask = 0; mask < (1 << original.length); mask++) {
+            boolean[] hidden = new boolean[original.length];
+            float other = 0;
+            for (int i = 0; i < original.length; i++) {
+                hidden[i] = (mask & (1 << i)) != 0;
+                if (i != apps && !hidden[i]) other += original[i];
+            }
+            assertEquals(other > 0, WidgetBarPlan.fitHasTaker(hidden));
+            float[] result = original.clone();
+            WidgetBarPlan.giveUpAppsRoom(result, hidden, 0.2f);
+            boolean fits = !hidden[apps] && other > 0f;
+            float total = 0f;
+            for (int i = 0; i < result.length; i++) {
+                if (!fits || hidden[i]) assertEquals(original[i], result[i], 0f);
+                else if (i == apps) assertEquals(0.2f, result[i], 0f);
+                else assertEquals(1f + (original[apps] - 0.2f) / other, result[i] / original[i], 0.00001f);
+                if (!hidden[i]) total += result[i];
+            }
+            assertEquals(other + (hidden[apps] ? 0f : original[apps]), total, 0.00001f);
+        }
     }
 
     @Test
-    void theRoomAFittedListGivesUpGoesToTheMusic() {
-        float[] widths = widths(0.09f, 0.4395f, 0.3005f, 0.05f, 0.12f);
-        WidgetBarPlan.giveUpAppsRoom(widths, hidden(false, false, false), 0.2f);
-        assertEquals(0.2f, widths[BarOrder.Element.APPS.ordinal()], 0.00001f);
-        assertEquals(0.3005f + 0.2395f, widths[BarOrder.Element.MUSIC.ordinal()], 0.00001f);
-        assertEquals(0.05f, widths[BarOrder.Element.DATE.ordinal()], 0f);
-        assertEquals(0.12f, widths[BarOrder.Element.WEATHER.ordinal()], 0f);
-    }
-
-    @Test
-    void withoutTheMusicTheRoomGoesToTheDateAndTheWeatherInProportion() {
-        float[] widths = widths(0.09f, 0.4395f, 0f, 0.05f, 0.15f);
-        WidgetBarPlan.giveUpAppsRoom(widths, hidden(true, false, false), 0.2395f);
-        assertEquals(0.05f + 0.05f, widths[BarOrder.Element.DATE.ordinal()], 0.00001f);
-        assertEquals(0.15f + 0.15f, widths[BarOrder.Element.WEATHER.ordinal()], 0.00001f);
-        assertEquals(0f, widths[BarOrder.Element.MUSIC.ordinal()], 0f);
-        // Only the weather shown: all to it
-        float[] alone = widths(0.09f, 0.4395f, 0f, 0f, 0.15f);
-        WidgetBarPlan.giveUpAppsRoom(alone, hidden(true, true, false), 0.2395f);
-        assertEquals(0.35f, alone[BarOrder.Element.WEATHER.ordinal()], 0.00001f);
-        assertEquals(0f, alone[BarOrder.Element.DATE.ordinal()], 0f);
-    }
-
-    @Test
-    void withNoWidgetShownTheListIsNotFitted() {
-        assertFalse(WidgetBarPlan.fitHasTaker(hidden(true, true, true)));
-        assertTrue(WidgetBarPlan.fitHasTaker(hidden(true, true, false)));
-        float[] widths = widths(0.09f, 0.4395f, 0f, 0f, 0f);
-        WidgetBarPlan.giveUpAppsRoom(widths, hidden(true, true, true), 0.2f);
-        assertEquals(0.4395f, widths[BarOrder.Element.APPS.ordinal()], 0f, "nothing would take the room");
-        // A list as wide as its tiles already: nothing changes either
-        float[] full = widths(0.09f, 0.2f, 0.3f, 0.05f, 0.12f);
-        WidgetBarPlan.giveUpAppsRoom(full, hidden(false, false, false), 0.25f);
-        assertEquals(0.2f, full[BarOrder.Element.APPS.ordinal()], 0f);
-        assertEquals(0.3f, full[BarOrder.Element.MUSIC.ordinal()], 0f);
+    void sharesAreEqualWhenNoRecipientHasAWidthAndTheListNeverExpands() {
+        float[] widths = widths(0f, 0.4f, 0f, 0f, 0f);
+        boolean[] hidden = {false, false, false, true, true};
+        WidgetBarPlan.giveUpAppsRoom(widths, hidden, 0.2f);
+        WidgetBarPlan.giveUpAppsRoom(widths, hidden, 0.25f);
+        assertEquals(0.1f, widths[BarOrder.Element.DRAWER.ordinal()], 0.00001f);
+        assertEquals(0.1f, widths[BarOrder.Element.MUSIC.ordinal()], 0.00001f);
+        assertEquals(0.2f, widths[BarOrder.Element.APPS.ordinal()], 0f);
     }
 
     @Test

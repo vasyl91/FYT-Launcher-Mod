@@ -20,7 +20,6 @@ import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -173,7 +172,7 @@ final class LauncherAppBars {
     boolean mBottomUsedFallbackIcon = false;
     boolean mLeftUsedFallbackIcon = false;
 
-    boolean mLeftRecyclerLayoutPending = false;
+    private NextViewPass leftLayout;
 
     long mLastAppListSourceSignature = Long.MIN_VALUE;
 
@@ -251,14 +250,7 @@ final class LauncherAppBars {
             recyclerView.requestLayout();
         });
         // Once more after the bar's next layout, when its items have their widths (no timer: HomeLayoutRecovery)
-        recyclerView.getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        recyclerView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        recyclerView.invalidateItemDecorations();
-                    }
-                });
+        NextViewPass.layout(recyclerView, recyclerView::invalidateItemDecorations);
     }
 
     void clearRecyclerDecorations(RecyclerView recyclerView) {
@@ -555,19 +547,7 @@ final class LauncherAppBars {
             if (mInitRetryCount < MAX_INIT_RETRIES) {
                 mAppDataPending = true;
                 // Wait for the workspace to be laid out properly
-                if (mLauncher.mWorkspace.getViewTreeObserver().isAlive()) {
-                    mLauncher.mWorkspace.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                        @Override
-                        public void onGlobalLayout() {
-                            if (mLauncher.mWorkspace != null) {
-                                mLauncher.mWorkspace.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                            }
-                            initAppData();
-                        }
-                    });
-                } else {
-                    mLauncher.mHandler.postDelayed(() -> initAppData(), 1000);
-                }
+                NextViewPass.layout(mLauncher.mWorkspace, this::initAppData);
             } else {
                 Log.e(Launcher.TAG, "Max retries reached for RecyclerView, resetting");
                 mInitRetryCount = 0;
@@ -713,33 +693,15 @@ final class LauncherAppBars {
         RecyclerView mLeftRecyclerView = (RecyclerView) mLauncher.mWorkspace.findViewById(R.id.vertical_recycler_view);
 
         if (mLeftRecyclerView == null) {
-            if (mLeftRecyclerLayoutPending) {
-                Log.d(Launcher.TAG, "Left RecyclerView lookup already pending, skipping duplicate");
-                return;
-            }
-            // Normal while the pages are being (re)created, e.g. recreateView(): the next layout pass has it.
-            Log.d(Launcher.TAG, "Left RecyclerView not inflated yet, waiting for layout");
-            mLeftRecyclerLayoutPending = true;
-            if (mLauncher.mWorkspace.getViewTreeObserver().isAlive()) {
-                mLauncher.mWorkspace.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        if (mLauncher.mWorkspace != null) {
-                            mLauncher.mWorkspace.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        }
-                        mLeftRecyclerLayoutPending = false;
-                        setupLeftRecyclerView();
-                    }
-                });
-            } else {
-                mLauncher.mHandler.postDelayed(() -> {
-                    mLeftRecyclerLayoutPending = false;
-                    setupLeftRecyclerView();
-                }, 500);
-            }
+            if (leftLayout != null && leftLayout.pendingFor(mLauncher.mWorkspace)) return;
+            if (leftLayout != null) leftLayout.cancel();
+            leftLayout = NextViewPass.layout(mLauncher.mWorkspace, this::setupLeftRecyclerView);
             return;
         }
-        mLeftRecyclerLayoutPending = false;
+        if (leftLayout != null) {
+            leftLayout.cancel();
+            leftLayout = null;
+        }
 
         Log.d(Launcher.TAG, "Setting up left RecyclerView");
 

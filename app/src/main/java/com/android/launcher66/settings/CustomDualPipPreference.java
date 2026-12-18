@@ -32,7 +32,9 @@ import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.AccentPainter.AccentFill;
 import com.android.launcher66.R;
+import com.android.launcher66.ThemeAccent;
 
 public class CustomDualPipPreference extends SwitchPreferenceCompat {
 
@@ -183,7 +185,7 @@ public class CustomDualPipPreference extends SwitchPreferenceCompat {
         }
 
         if (mPositionButton != null) {
-            mPositionButton.setTextColor(Color.WHITE);
+            mPositionButton.setTextColor(ThemeAccent.onColor(ThemeAccent.color(getContext())));
             mPositionButton.setAllCaps(false);
             if (mPendingPositionBtnTextColor != Color.TRANSPARENT) {
                 mPositionButton.setTextColor(mPendingPositionBtnTextColor);
@@ -263,7 +265,7 @@ public class CustomDualPipPreference extends SwitchPreferenceCompat {
         float txtPx= Math.max(1, btnH * TXT_PCT_OF_BTN_H);
 
         // Colors
-        int accent = com.android.launcher66.ThemeAccent.color(getContext());
+        int accent = ThemeAccent.color(getContext());
 
         // Screen container
         if (mScreenButtonContainer != null) {
@@ -272,19 +274,18 @@ public class CustomDualPipPreference extends SwitchPreferenceCompat {
             lp.setMarginEnd(gapW);           // gap between buttons
             mScreenButtonContainer.setLayoutParams(lp);
             mScreenButtonContainer.setGravity(Gravity.CENTER_VERTICAL);
-            GradientDrawable scrBg = new GradientDrawable();
-            scrBg.setColor(accent);
+            GradientDrawable scrBg = new AccentFill(accent);
             scrBg.setCornerRadius(dp(12));
             mScreenButtonContainer.setBackground(scrBg);
             mScreenButtonContainer.setOnClickListener(v -> focusScreenInputAndShowIme());
         }
         if (mScreenLabel != null) {
-            mScreenLabel.setTextColor(Color.WHITE);
+            mScreenLabel.setTextColor(ThemeAccent.onColor(accent));
             mScreenLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, txtPx);
             mScreenLabel.setIncludeFontPadding(false);
         }
         if (mScreenInput != null) {
-            mScreenInput.setTextColor(Color.WHITE);
+            mScreenInput.setTextColor(ThemeAccent.onColor(accent));
             mScreenInput.setTextSize(TypedValue.COMPLEX_UNIT_PX, txtPx);
             mScreenInput.setIncludeFontPadding(false);
             mScreenInput.setGravity(Gravity.CENTER);
@@ -302,8 +303,7 @@ public class CustomDualPipPreference extends SwitchPreferenceCompat {
             // The whole line of the text inside the height of the button (ButtonTextFit)
             ButtonTextFit.apply(mPositionButton, btnH, txtPx);
             mPositionButton.setAllCaps(false);
-            GradientDrawable posBg = new GradientDrawable();
-            posBg.setColor(accent);
+            GradientDrawable posBg = new AccentFill(accent);
             posBg.setCornerRadius(dp(12));
             ColorStateList rippleColor = ColorStateList.valueOf(0x33FFFFFF);
             GradientDrawable mask = new GradientDrawable();

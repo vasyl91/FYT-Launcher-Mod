@@ -12,7 +12,7 @@ package com.android.launcher66;
  *       since the start, over the way's length in px, moves it one to one, both ways, within 0..1: a finger that goes
  *       back brings it back in the same gesture.</li>
  *   <li>The status bar uses {@link #settlesAtOne} with its own speed threshold. The drawer uses
- *       {@link #completes} with a strict halfway rule and a 1000 dp/s fling in either direction.</li>
+ *       {@link #completes} with its own release speed and a strict halfway threshold.</li>
  *   <li>The rest of the way takes its share of {@link #FULL_SETTLE_MS} ({@link #settleMs}).</li>
  * </ul>
  * Pure Java, so that it has a test.
@@ -21,10 +21,12 @@ final class SwipeFollow {
 
     /** How long the whole way takes when it settles, ms: about a standard insets animation. */
     static final long FULL_SETTLE_MS = 250L;
-    /** Status bar direction threshold in dp/s. The drawer uses HomeGesture.MIN_SPEED_DP_PER_S. */
+    /** Status bar direction threshold in dp/s. */
     static final float DIRECTION_DP_PER_S = 150f;
     /** How far back the finger's speed at the end is measured, ms. */
     static final long VELOCITY_WINDOW_MS = 100L;
+    // About two frames at 60 Hz. A slower lead-in must not dilute a flick at lift-off.
+    private static final long DRAWER_WINDOW_MS = 32L;
 
     private static final int SAMPLES = 20;
 
@@ -124,20 +126,40 @@ final class SwipeFollow {
      * moves; 0 when they took no time.
      */
     float velocityPxPerS() {
+        return velocityPxPerS(false);
+    }
+
+    float drawerVelocityPxPerS() {
+        return velocityPxPerS(true);
+    }
+
+    private float velocityPxPerS(boolean drawer) {
         if (mSampleCount < 2) {
             return 0f;
         }
-        int last = (mSampleNext - 1 + SAMPLES) % SAMPLES;
-        long lastTime = mSampleTime[last];
+        int newest = (mSampleNext - 1 + SAMPLES) % SAMPLES;
+        int last = newest;
         int first = last;
         for (int i = 1; i < mSampleCount; i++) {
-            int index = (last - i + SAMPLES) % SAMPLES;
-            if (lastTime - mSampleTime[index] > VELOCITY_WINDOW_MS) {
+            int index = (newest - i + SAMPLES) % SAMPLES;
+            long age = mSampleTime[newest] - mSampleTime[index];
+            if (age > VELOCITY_WINDOW_MS) {
                 break;
+            }
+            if (drawer) {
+                // UP often repeats the last MOVE. Ignore a brief duplicate, but count a pause.
+                if (first == last && mSampleY[index] == mSampleY[last]) {
+                    if (age > DRAWER_WINDOW_MS) return 0f;
+                    last = first = index;
+                    continue;
+                }
+                // Keep one interval for sparse events (including a DOWN followed only by UP).
+                if (mSampleTime[last] - mSampleTime[index] > DRAWER_WINDOW_MS
+                        && mSampleTime[first] < mSampleTime[last]) break;
             }
             first = index;
         }
-        long dt = lastTime - mSampleTime[first];
+        long dt = mSampleTime[last] - mSampleTime[first];
         if (dt <= 0L) {
             return 0f;
         }

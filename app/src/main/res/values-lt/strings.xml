@@ -75,8 +75,8 @@
     <string name="car_file">Failas</string>
     <string name="car_car">Automobilis</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">priešpiet</string>
+    <string name="pm">popiet</string>
     <string name="dvr_switch">Įjunkite DVR jungiklį</string>
     <string name="app_name">Laikmatis</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Būsenos juostos fonas</string>
     <string name="status_bar_transparent">Skaidrus</string>
     <string name="status_bar_system">Numatytasis sistemos</string>
+    <string name="status_bar_standard">Standartinis</string>
     <string name="status_bar_theme">Pagal temą</string>
     <string name="status_bar_icons">Piktogramų ir teksto spalva</string>
     <string name="status_bar_light">Šviesi</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Paleisti pabudus</string>
     <string name="wake_autostart_apps_summary">Atidaromos po vieną praėjus kelioms sekundėms po kiekvieno pabudimo iš miego; tada į priekį grįžta paleidimo programa arba programa, buvusi prieš miegą. \"Paleisti įjungiant\" paleidžia savo programas tik iš naujo paleidus įrenginį.</string>
 
-    <string name="music_widget_category">Muzikos valdiklis</string>
+    <string name="music_widget_summary">Išdėstymas, gestai, teksto dydis, „YouTube“, „Spotify“ ir kiti grotuvai</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Kita</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Leiskite diegti programas iš šio šaltinio ir dar kartą palieskite ATNAUJINTI</string>
     <string name="progress_dialog_str">Atsisiunčiama %1$s</string>
     <string name="download_in_progress">Vyksta atsisiuntimas…</string>
+    <string name="installing_launcher_update">Diegiamas leistuvės naujinimas…</string>
 
     <string name="materialcolorpicker__errHex">Neteisingas šešioliktainio kodo formatas</string>
     <string name="materialcolorpicker__btnSelectColor">Pasirinkti</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Orai</string>
     <string name="widget_configuration_unavailable">Nepavyko atidaryti valdiklio nustatymų, todėl jis nepridėtas.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Nėra duomenų</string>
     <string name="clear_sky">Giedras dangus</string>
     <string name="few_clouds">Nedaug debesų</string>
     <string name="scattered_clouds">Išsklaidyti debesys</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Sustabdyti logcat</string>
     <string name="horizontal_bar_turned_off">Horizontaliojoje juostoje nieko neliko: ji išjungta</string>
     <string name="widget_bar_fit_apps">Pritaikyti programas prie jų piktogramų</string>
-    <string name="widget_bar_fit_apps_on">Programos užima tik savo piktogramų vietą; likusi atitenka valdikliams</string>
-    <string name="widget_bar_fit_apps_off">Programos išlaiko įprastą plotį</string>
+    <string name="widget_bar_fit_apps_summary">Jei programų piktogramos toli viena nuo kitos, jas suartina ir atlaisvintą vietą paskirsto visiems kitiems matomiems juostos elementams proporcingai jų pločiui.</string>
+    <string name="tabs_creator">Skirtukų kūrimas</string>
+    <string name="folders_creator">Aplankų kūrimas</string>
+    <string name="lock_wake_category">Užrakinimas / Pažadinimas</string>
     <string name="widget_bar_large_text">Didelis tekstas</string>
     <string name="widget_bar_large_text_on">Toks didelis, kiek leidžia juostos vieta</string>
     <string name="widget_bar_large_text_off">Įprastas teksto dydis</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Nuoroda</string>
     <string name="hide_apps">Slėpti programas</string>
     <string name="show_hidden_apps">Rodyti paslėptas programas</string>
+    <string name="drawer_folder_tab">Skirtukas: %1$s</string>
     <string name="drawer_tab_main">Programos</string>
     <string name="drawer_tab_default">Skirtukas%1$d</string>
     <string name="select_apps">Pasirinkti programas</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Valdikliai lieka laisvuose langeliuose</string>
     <string name="widget_overlap_off_title">Pritaikyti valdiklius prie tinklelio?</string>
     <string name="widget_overlap_off_message">Kai kurie valdikliai gali netilpti tinklelyje. Valdikliai, kurių nepavyks išdėstyti, bus pašalinti iš pagrindinio ekrano.</string>
+    <string name="bar_restore_default">Atkurti numatytąsias reikšmes</string>
     <string name="bar_order_reset_title">Atkurti numatytąsias reikšmes?</string>
     <string name="bar_order_reset_message">Šios padėties juostos elementų tvarka ir plotis bei paslėpti elementai bus grąžinti į numatytąsias reikšmes. Šio veiksmo atšaukti negalima.</string>
     <string name="bar_order_reset_confirm">Atkurti</string>
     <string name="badges_popup_notifications">Pranešimai iššokančiajame meniu</string>
     <string name="badges_popup_notifications_summary">Rodo programos pranešimus meniu, kuris atidaromas ilgai paspaudus pagrindinio ekrano elementą</string>
     <string name="item_menu_remove">Pašalinti</string>
+    <string name="item_menu_hide">Slėpti</string>
     <string name="item_menu_app_info">Programos informacija</string>
     <string name="item_menu_widgets">Valdikliai</string>
     <string name="item_menu_notifications">Pranešimai: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Komanda nukopijuota</string>
     <string name="system_bars_status_category">Būsenos juosta</string>
     <string name="system_bars_navigation_category">Naršymo juosta</string>
+    <string name="bar_weekday">Savaitės diena</string>
+    <string name="bar_time">Laikas</string>
+    <string name="bar_date_title">%1$s (Juosta)</string>
+    <string name="bar_date_formats">Rodymo formatai</string>
+    <string name="bar_date_hint">Vilkite rankenėles, kad pakeistumėte tvarką. Palikite pasirinktą bent vieną elementą.</string>
 </resources>

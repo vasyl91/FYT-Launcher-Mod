@@ -25,8 +25,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class DrawerGridLayoutTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @Test
     @Config(qualifiers = "w384dp-h832dp-port-450dpi")
@@ -107,6 +108,20 @@ public class DrawerGridLayoutTest {
         int mainPages = (apps.size() + capacity - 1) / capacity;
         // The second tab has one empty page.
         assertEquals(mainPages + 1, pager.getPageCount());
+
+        DrawerFolders folders = new DrawerFolders();
+        folders.order = DrawerFolders.Order.FIRST;
+        folders.add().packages.add("test.app0");
+        folders.save(prefs);
+        pager.syncTabs();
+        layout(host, width, height);
+        page = (AppsCustomizeCellLayout) pager.getPageAt(0);
+        assertTrue(page.getShortcutsAndWidgets().getChildAt(0).getTag() instanceof DrawerFolderItem);
+        prefs.edit().putString(Keys.ALL_APPS_SCROLL, "vertical").apply();
+        pager.setContentType(AppsCustomizePagedView.ContentType.Applications);
+        layout(host, width, height);
+        assertTrue(vertical.list().getChildAt(0).getTag() instanceof DrawerFolderItem);
+        assertEquals(80, apps.size());
     }
 
     private static Rect bounds(AppsCustomizeTabHost host, View child) {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">文件夹</string>
+    <string name="drawer_folder">文件夹</string>
+    <string name="drawer_folder_unnamed">&lt;无名称&gt;</string>
+    <string name="add_drawer_folder">在应用抽屉中添加文件夹</string>
+    <string name="drawer_folder_edit_action">编辑</string>
+    <string name="edit_drawer_folder">编辑应用抽屉文件夹</string>
+    <string name="delete_drawer_folder">要删除文件夹“%1$s”吗？</string>
+    <string name="select_tab">选择标签页</string>
+    <string name="drawer_folder_grid">在文件夹内使用应用抽屉的网格</string>
+    <string name="drawer_folder_grid_on">文件夹使用应用抽屉的行和列</string>
+    <string name="drawer_folder_order">文件夹顺序</string>
+    <string-array name="drawer_folder_positions">
+        <item>与应用一起按字母顺序排列</item>
+        <item>列表开头</item>
+        <item>列表末尾</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">同时在文件夹外显示此标签页中的应用</string>
+    <string name="popup_text_icons_color">文本和图标颜色</string>
+</resources>

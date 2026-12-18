@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.android.launcher66.settings.MusicPlayerGroup
+        app:key="music_players_category"
+        app:title="@string/music_players"
+        app:iconSpaceReserved="false">
+
+        <PreferenceCategory
+            app:key="youtube_category"
+            app:title="@string/youtube_category">
+
+            <Preference
+                android:key="oauth_for_youtube_revanced"
+                app:singleLineTitle="false"
+                android:title="@string/oauth_for_youtube_revanced" />
+            <SwitchPreferenceCompat
+                android:key="youtube_revanced_kids"
+                android:defaultValue="false"
+                app:singleLineTitle="false"
+                android:title="@string/youtube_revanced_kids"
+                android:summaryOn="@string/youtube_revanced_kids_on"
+                android:summaryOff="@string/youtube_revanced_kids_off" />
+            <Preference
+                android:key="copy_patch_url"
+                app:singleLineTitle="false"
+                android:title="@string/copy_patch_url"
+                android:summary="@string/copy_patch_url_summary" />
+
+        </PreferenceCategory>
+
+        <Preference
+            android:layout="@layout/preference_separator_within"
+            android:selectable="false" />
+
+        <PreferenceCategory
+            app:key="spotify_category"
+            app:title="@string/spotify_category">
+
+            <Preference
+                android:key="spotify_client_id"
+                app:singleLineTitle="false"
+                android:title="@string/spotify_client_id"
+                android:summary="@string/spotify_client_id_summary" />
+            <Preference
+                android:key="oauth_for_spotify"
+                app:singleLineTitle="false"
+                android:title="@string/oauth_for_spotify" />
+            <Preference
+                android:key="spotify_logout"
+                app:singleLineTitle="false"
+                android:title="@string/spotify_logout"
+                android:summary="@string/spotify_logout_summary" />
+            <Preference
+                android:key="spotify_copy_uri"
+                app:singleLineTitle="false"
+                android:title="@string/spotify_copy_uri" />
+            <Preference
+                android:key="spotify_instruction"
+                app:singleLineTitle="false"
+                android:title="@string/spotify_instruction" />
+
+        </PreferenceCategory>
+
+        <Preference
+            android:layout="@layout/preference_separator_within"
+            android:selectable="false" />
+
+        <PreferenceCategory
+            app:key="music_misc_category"
+            app:title="@string/music_misc_category">
+
+            <Preference
+                android:key="favorite_cache"
+                app:singleLineTitle="false"
+                android:title="@string/favorite_cache"
+                android:summary="@string/favorite_cache_summary" />
+            <com.android.launcher66.settings.CustomNoSwitchPreference
+                android:key="fyt_data"
+                android:defaultValue="false"
+                app:singleLineTitle="false"
+                android:title="@string/fyt_title_source"
+                android:summaryOn="@string/fyt_metadata"
+                android:summaryOff="@string/fyt_file"
+                app:layout="@layout/preference_no_switch" />
+            <SwitchPreferenceCompat
+                android:key="music_only_known_text"
+                android:defaultValue="false"
+                app:singleLineTitle="false"
+                android:title="@string/music_only_known_text"
+                android:summary="@string/music_only_known_text_summary" />
+            <SwitchPreferenceCompat
+                android:key="music_radio_pty"
+                android:defaultValue="false"
+                app:singleLineTitle="false"
+                android:title="@string/music_radio_pty"
+                android:summary="@string/music_radio_pty_summary" />
+
+        </PreferenceCategory>
+
+    </com.android.launcher66.settings.MusicPlayerGroup>
+
+</PreferenceScreen>

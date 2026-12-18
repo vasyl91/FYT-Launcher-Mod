@@ -4,9 +4,12 @@ import android.annotation.SuppressLint;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceViewHolder;
+
+import com.android.launcher66.AccentPainter;
 
 /**
  * The adapter of the settings' lists: the rows of androidx.preference, each drawn dimmed while it is off
@@ -31,6 +34,13 @@ public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
         Preference preference = getItem(position);
+        if (preference instanceof PreferenceCategory
+                && holder.findViewById(android.R.id.title) instanceof android.widget.TextView title) {
+            AccentPainter.paintText(title);
+        } else if (holder.itemView.isAttachedToWindow()) {
+            // A rebind of a visible row does not necessarily trigger another child attach.
+            AccentPainter.paint(holder.itemView);
+        }
         SettingsRowDim.apply(holder.itemView, SettingsRowDim.looksOn(preference));
         if (mWrapAll) {
             // With a larger text no title or summary is cut: it wraps (SettingsTextScale)

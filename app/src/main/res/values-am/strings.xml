@@ -75,8 +75,8 @@
     <string name="car_file">ፋይል</string>
     <string name="car_car">መኪና</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ጥዋት</string>
+    <string name="pm">ከሰዓት</string>
     <string name="dvr_switch">እባክዎ የDVR ማብሪያውን ያብሩ</string>
     <string name="app_name">ሰዓት ቆጣሪ</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">የሁኔታ አሞሌ ዳራ</string>
     <string name="status_bar_transparent">ግልጽ</string>
     <string name="status_bar_system">የስርዓት ነባሪ</string>
+    <string name="status_bar_standard">መደበኛ</string>
     <string name="status_bar_theme">ከገጽታው ጋር አዛምድ</string>
     <string name="status_bar_icons">የአዶዎችና የጽሑፍ ቀለም</string>
     <string name="status_bar_light">ብሩህ</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">በመንቃት ጊዜ ጀምር</string>
     <string name="wake_autostart_apps_summary">ከእንቅልፍ በተነሳ ቁጥር ከጥቂት ሰከንዶች በኋላ አንድ በአንድ ይከፈታሉ፤ ከዚያ ላውንቸሩ ወይም ከእንቅልፍ በፊት የነበረው መተግበሪያ ወደ ፊት ይመለሳል። \"በማስነሳት ጊዜ ጀምር\" መተግበሪያዎቹን የሚጀምረው መሣሪያው እንደገና ሲጀመር ብቻ ነው።</string>
 
-    <string name="music_widget_category">የሙዚቃ ምግብር</string>
+    <string name="music_widget_summary">አቀማመጥ፣ የንክኪ ምልክቶች፣ የጽሑፍ መጠን፣ YouTube፣ Spotify እና ሌሎች ማጫወቻዎች</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">ሌላ</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">ከዚህ ምንጭ መተግበሪያዎችን መጫን ይፍቀዱ፣ ከዚያ አዘምንን እንደገና መታ ያድርጉ</string>
     <string name="progress_dialog_str">%1$sን በማውረድ ላይ</string>
     <string name="download_in_progress">ማውረድ በሂደት ላይ…</string>
+    <string name="installing_launcher_update">የማስጀመሪያ ዝማኔ በመጫን ላይ…</string>
 
     <string name="materialcolorpicker__errHex">የሄክስ ኮድ ቅርጸት ትክክል አይደለም</string>
     <string name="materialcolorpicker__btnSelectColor">ምረጥ</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">የአየር ሁኔታ</string>
     <string name="widget_configuration_unavailable">የምግብሩ ቅንብሮች ሊከፈቱ አልቻሉም፣ ስለዚህ አልታከለም።</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">ውሂብ የለም</string>
     <string name="clear_sky">ጥርት ያለ ሰማይ</string>
     <string name="few_clouds">ጥቂት ደመናዎች</string>
     <string name="scattered_clouds">የተበታተኑ ደመናዎች</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">logcat አቁም</string>
     <string name="horizontal_bar_turned_off">በአግድም አሞሌው ላይ ምንም አልቀረም፤ ጠፍቷል</string>
     <string name="widget_bar_fit_apps">መተግበሪያዎቹን ከአዶዎቻቸው ጋር አስማማ</string>
-    <string name="widget_bar_fit_apps_on">መተግበሪያዎቹ የአዶዎቻቸውን ቦታ ብቻ ይይዛሉ፤ የቀረው ለንዑስ ፕሮግራሞቹ ይሰጣል</string>
-    <string name="widget_bar_fit_apps_off">መተግበሪያዎቹ የተለመደ ስፋታቸውን ይይዛሉ</string>
+    <string name="widget_bar_fit_apps_summary">በመተግበሪያ አዶዎች መካከል ያለውን ሰፊ ክፍተት ይቀንሳል። የተገኘውን ቦታ በአሞሌው ላይ ለሚታዩ ሌሎች ንጥሎች በስፋታቸው መጠን ያከፋፍላል።</string>
+    <string name="tabs_creator">የትሮች ፈጣሪ</string>
+    <string name="folders_creator">የአቃፊዎች ፈጣሪ</string>
+    <string name="lock_wake_category">መቆለፍ / ማንቃት</string>
     <string name="widget_bar_large_text">ትልቅ ጽሑፍ</string>
     <string name="widget_bar_large_text_on">አሞሌው በሚፈቅደው መጠን ትልቅ</string>
     <string name="widget_bar_large_text_off">መደበኛ የጽሑፍ መጠን</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">አቋራጭ</string>
     <string name="hide_apps">መተግበሪያዎችን ደብቅ</string>
     <string name="show_hidden_apps">የተደበቁ መተግበሪያዎችን አሳይ</string>
+    <string name="drawer_folder_tab">ትር: %1$s</string>
     <string name="drawer_tab_main">መተግበሪያዎች</string>
     <string name="drawer_tab_default">ትር%1$d</string>
     <string name="select_apps">መተግበሪያዎችን ምረጥ</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">ምግብሮች በነጻ ህዋሶች ውስጥ ይቆያሉ</string>
     <string name="widget_overlap_off_title">ምግብሮችን ከፍርግርጉ ጋር ልታስማማ?</string>
     <string name="widget_overlap_off_message">አንዳንድ ምግብሮች ከፍርግርጉ ጋር ላይስማሙ ይችላሉ። ሊቀመጡ የማይችሉ ምግብሮች ከመነሻ ማያ ገጹ ይወገዳሉ።</string>
+    <string name="bar_restore_default">ነባሪ ቅንብሮችን ይመልሱ</string>
     <string name="bar_order_reset_title">ነባሪ ቅንብሮችን ይመልሱ?</string>
     <string name="bar_order_reset_message">በዚህ አቅጣጫ ያሉት የአሞሌው ክፍሎች ቅደም ተከተልና ስፋት፣ እንዲሁም የተደበቁ ክፍሎች፣ ወደ ነባሪ ቅንብራቸው ይመለሳሉ። ይህን መቀልበስ አይቻልም።</string>
     <string name="bar_order_reset_confirm">መልስ</string>
     <string name="badges_popup_notifications">ማሳወቂያዎች በብቅ-ባይ ምናሌ ውስጥ</string>
     <string name="badges_popup_notifications_summary">በመነሻ ማያ ገጹ ላይ ያለን ንጥል በረጅሙ ሲጫኑ በሚከፈተው ምናሌ ውስጥ የመተግበሪያውን ማሳወቂያዎች ያሳያል</string>
     <string name="item_menu_remove">አስወግድ</string>
+    <string name="item_menu_hide">ደብቅ</string>
     <string name="item_menu_app_info">የመተግበሪያ መረጃ</string>
     <string name="item_menu_widgets">ፍርግሞች</string>
     <string name="item_menu_notifications">ማሳወቂያዎች፦ %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">ትእዛዝ ተቀድቷል</string>
     <string name="system_bars_status_category">የሁኔታ አሞሌ</string>
     <string name="system_bars_navigation_category">የአሰሳ አሞሌ</string>
+    <string name="bar_weekday">የሳምንቱ ቀን</string>
+    <string name="bar_time">ሰዓት</string>
+    <string name="bar_date_title">%1$s (አሞሌ)</string>
+    <string name="bar_date_formats">የማሳያ ቅርጸቶች</string>
+    <string name="bar_date_hint">ቅደም ተከተሉን ለመቀየር መያዣዎቹን ይጎትቱ። ቢያንስ አንድ ንጥል ተመርጦ ይቆይ።</string>
 </resources>

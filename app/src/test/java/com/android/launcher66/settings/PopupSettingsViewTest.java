@@ -6,6 +6,9 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.os.Looper;
 import android.view.View;
 import android.widget.CheckBox;
@@ -20,6 +23,7 @@ import com.android.launcher66.PopupAction;
 import com.android.launcher66.PopupAppearance;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.ThemeAccent;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -29,6 +33,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 
 @RunWith(RobolectricTestRunner.class)
@@ -58,9 +63,48 @@ public class PopupSettingsViewTest {
     }
 
     private LayoutSettings open(String key) {
-        parent.findPreference(key).performClick();
+        if (key.equals("home_icons") || key.equals("drawer_icons") || key.equals("popup_editor")) {
+            assertNull(parent.findPreference("icon_appearance"));
+            if (parent.isAdded()) {
+                parent.findPreference(Keys.CREATOR_FIRST).performClick();
+                idle();
+            }
+            SettingsFragmentSecond creator = (SettingsFragmentSecond) activity.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            androidx.preference.PreferenceCategory category = creator.findPreference(
+                    key.equals("drawer_icons") ? "all_apps_category" : "home_layout_category");
+            Preference row = category.findPreference(key);
+            assertSame(category, row.getParent());
+            row.performClick();
+        } else {
+            parent.findPreference(key).performClick();
+        }
         idle();
         return (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+    }
+
+    @Test public void editorsShowTheirLocalizedTitleAboveTheList() {
+        String[] pages = {"system_bars", "screen_lock_method", "home_grid", "drawer_grid",
+                "popup_editor", "drawer_icons", "home_icons"};
+        int[] titles = {R.string.system_bars_editor, R.string.screen_lock_method,
+                R.string.home_grid_title, R.string.drawer_grid_title, R.string.popup_editor,
+                R.string.drawer_icons, R.string.home_icons};
+        for (int i = 0; i < pages.length; i++) {
+            LayoutSettings.open(parent, pages[i]);
+            idle();
+            LayoutSettings page = (LayoutSettings) activity.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            LinearLayout screen = (LinearLayout) page.requireView();
+            android.widget.TextView heading = screen.findViewById(R.id.layout_settings_title);
+            assertSame(pages[i], heading, screen.getChildAt(0));
+            assertEquals(pages[i], activity.getString(titles[i]), heading.getText().toString());
+            assertEquals(pages[i], View.VISIBLE, heading.getVisibility());
+            assertEquals(0, activity.getActionBarHeight());
+            activity.getSupportFragmentManager().popBackStackImmediate();
+            assertTrue(pages[i] + " should restore the main title", activity.getSupportActionBar().isShowing());
+            assertEquals(activity.statusBarRoom() + activity.getActionBarHeight(),
+                    parent.getListView().getPaddingTop());
+        }
     }
 
     private View bind(LayoutSettings page, Class<? extends Preference> type) {
@@ -75,22 +119,284 @@ public class PopupSettingsViewTest {
         throw new AssertionError(type.getName());
     }
 
+    @Test public void iconHeadingsKeepTheirAccentWhenTheSameHolderIsRebound() {
+        prefs.edit().putInt(ThemeAccent.KEY, 0xff912375).apply();
+        LayoutSettings page = open("home_icons");
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        int headings = 0;
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            if (!(adapter.getItem(i) instanceof androidx.preference.PreferenceCategory)) continue;
+            PreferenceViewHolder holder = adapter.onCreateViewHolder(page.getListView(), adapter.getItemViewType(i));
+            adapter.onBindViewHolder(holder, i);
+            adapter.onBindViewHolder(holder, i);
+            android.widget.TextView title = holder.itemView.findViewById(android.R.id.title);
+            assertEquals(activity.getString(headings++ == 0 ? R.string.theme_editor : R.string.shape_editor),
+                    title.getText().toString());
+            assertEquals(0xff912375, title.getCurrentTextColor());
+        }
+        assertEquals(2, headings);
+    }
+
+    @Test public void androidXChoiceDialogsUseTheSameAccentAsTheSettings() {
+        prefs.edit().putInt(ThemeAccent.KEY, 0xff912375).putBoolean("show_status_bar", true).apply();
+        LayoutSettings.open(parent, "system_bars");
+        idle();
+        LayoutSettings page = (LayoutSettings) activity.getSupportFragmentManager()
+                .findFragmentById(android.R.id.content);
+        page.findPreference(Keys.STATUS_BAR_BACKGROUND).performClick();
+        idle();
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        android.widget.CheckedTextView item = (android.widget.CheckedTextView) dialog.getListView().getChildAt(0);
+        assertEquals(0xff912375, item.getCheckMarkTintList().getColorForState(
+                new int[]{android.R.attr.state_checked}, 0));
+        assertEquals(0xff912375, dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getCurrentTextColor());
+        dialog.dismiss();
+    }
+
     @Test public void backFromPopupKeepsNavigationAndTheGridSampleBindsThroughAndroidX() {
         open("popup_editor");
         activity.getOnBackPressedDispatcher().onBackPressed();
         idle();
-        assertSame(parent, activity.getSupportFragmentManager().findFragmentById(android.R.id.content));
-        assertTrue(bind(open("icon_appearance"), LayoutPreview.class) instanceof GridSampleView);
+        SettingsFragmentSecond creator = (SettingsFragmentSecond) activity.getSupportFragmentManager()
+                .findFragmentById(android.R.id.content);
+        Preference badges = creator.findPreference(Keys.NOTIFICATION_BADGES);
+        assertSame(creator.findPreference("home_layout_category"), badges.getParent());
+        assertEquals(creator.findPreference("home_icons").getOrder() + 1, badges.getOrder());
+        assertEquals(badges.getOrder() + 1, creator.findPreference("popup_editor").getOrder());
+        badges.performClick();
+        idle();
+        assertTrue(activity.getSupportFragmentManager().findFragmentById(android.R.id.content)
+                instanceof NotificationBadgesFragment);
         activity.getOnBackPressedDispatcher().onBackPressed();
         idle();
-        parent.findPreference(Keys.CREATOR_FIRST).performClick();
+        assertSame(creator, activity.getSupportFragmentManager().findFragmentById(android.R.id.content));
+        assertTrue(bind(open("home_icons"), LayoutPreview.class) instanceof GridSampleView);
+        activity.getOnBackPressedDispatcher().onBackPressed();
         idle();
         assertTrue(activity.getSupportFragmentManager().findFragmentById(android.R.id.content)
                 instanceof SettingsFragmentSecond);
     }
 
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void drawerPreviewUsesRealSearchAndBothStripPositions() {
+        checkDrawerPreviewNames("Tools");
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w800dp-h400dp-land-mdpi")
+    public void landscapeDrawerPreviewShowsLongTabNames() {
+        checkDrawerPreviewNames("Narzędzia i aplikacje do nawigacji samochodowej");
+    }
+
+    private void checkDrawerPreviewNames(String name) {
+        var tabs = com.android.launcher66.DrawerTabsStore.load(prefs, null);
+        tabs.add(name, false);
+        com.android.launcher66.DrawerTabsStore.save(prefs, tabs);
+        prefs.edit().putBoolean(Keys.ALL_APPS_SEARCH, true).putInt(ThemeAccent.KEY, Color.GREEN).apply();
+        GridSampleView preview = new GridSampleView(activity, null);
+        preview.configure(true, false);
+        android.graphics.Point screen = HomeWallpaperSource.screenSize(activity);
+        int w = screen.x / 2, h = screen.y / 2;
+        preview.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        preview.layout(0, 0, w, h);
+        for (String position : new String[]{"top", "bottom"}) {
+            prefs.edit().putString(Keys.DRAWER_TAB_BAR_POSITION, position).apply();
+            GridPreviewGeometry grid = new GridPreviewGeometry(activity, prefs, screen, true, 0, 0, 100);
+            preview.setGeometry(grid);
+            com.android.launcher66.AppSearchBar search =
+                    org.robolectric.util.ReflectionHelpers.getField(preview, "searchBar");
+            com.android.launcher66.DrawerTabStrip strip =
+                    org.robolectric.util.ReflectionHelpers.getField(preview, "tabStrip");
+            assertEquals(screen.x, search.getWidth());
+            assertEquals(2, strip.count());
+            assertEquals(position.equals("top"), strip.isBarOnTop());
+            Bitmap rendered = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            preview.draw(new Canvas(rendered));
+            // At half scale, sample only the names, away from the divider and underline.
+            int y = ((grid.tabsAbove ? grid.top : screen.y) - grid.header.gap() - grid.stripHeight) / 2;
+            int height = grid.stripHeight / 2;
+            int selected = 0, other = 0;
+            for (int row = y + height / 4; row < y + 3 * height / 4; row++) {
+                for (int x = 0; x < w / 2; x++) {
+                    int pixel = rendered.getPixel(x, row);
+                    if (Color.green(pixel) - Color.red(pixel) > 60) selected++;
+                    if (Color.red(rendered.getPixel(x + w / 2, row)) > 150) other++;
+                }
+            }
+            assertTrue(position + " selected name: " + selected, selected > 5);
+            assertTrue(position + " " + name + ": " + other, other > 5);
+        }
+    }
+
+    private Preference materialRow(LayoutSettings page, String prefix) throws Exception {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        Preference initial = page.findPreference(prefix + "_themed_icons");
+        assertNotNull(initial);
+        Preference system = page.findPreference(prefix + "_icon_pack:");
+        Preference marshmallow = page.findPreference(prefix + "_icon_pack:builtin:marshmallow");
+        assertNotNull(system);
+        assertNotNull(marshmallow);
+        while (!initial.isEnabled() && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+            idle();
+        }
+        Preference material = page.findPreference(prefix + "_themed_icons");
+        assertSame(initial, material);
+        assertTrue(material.isEnabled());
+        assertSame(system, page.findPreference(prefix + "_icon_pack:"));
+        assertSame(marshmallow, page.findPreference(prefix + "_icon_pack:builtin:marshmallow"));
+        androidx.preference.PreferenceGroup group = material.getParent();
+        assertEquals(3, group.getPreferenceCount());
+        assertEquals(activity.getString(R.string.system_icons), group.getPreference(0).getTitle());
+        assertEquals("Marshmallow", group.getPreference(1).getTitle());
+        assertSame(material, group.getPreference(2));
+        return material;
+    }
+
+    private void assertMarketOpened() {
+        android.content.Intent started = shadowOf(activity).getNextStartedActivity();
+        assertNotNull(started);
+        assertTrue(com.android.launcher66.IconThemes.market().filterEquals(started));
+    }
+
+    @Test public void noInstalledPacksOpensTheStoreDirectly() throws Exception {
+        Preference material = materialRow(open("home_icons"), "home");
+        material.performClick();
+        assertMarketOpened();
+        assertFalse(prefs.contains("home_icon_pack"));
+    }
+
+    @org.robolectric.annotation.Implements(value = com.android.launcher66.IconThemes.class, isInAndroidSdk = false)
+    public static class PackPictures {
+        @org.robolectric.annotation.Implementation
+        public static java.util.List<android.graphics.drawable.Drawable> samples(android.content.Context c, String pkg) {
+            org.robolectric.util.ReflectionHelpers.callStaticMethod(android.os.StrictMode.class, "noteDiskRead");
+            return java.util.Arrays.asList(c.getDrawable(R.drawable.mm_mail), c.getDrawable(R.drawable.mm_camera),
+                    c.getDrawable(R.drawable.mm_clock));
+        }
+    }
+
+    private void addPack(android.content.Intent intent, String id, String label) {
+        android.content.pm.ResolveInfo pack = new android.content.pm.ResolveInfo();
+        pack.activityInfo = new android.content.pm.ActivityInfo();
+        pack.activityInfo.packageName = id;
+        pack.activityInfo.name = id + ".Picker";
+        pack.nonLocalizedLabel = label;
+        shadowOf(activity.getPackageManager()).addResolveInfoForIntent(intent, pack);
+    }
+
+    private static void assertMaterialPreview(View row) {
+        LinearLayout samples = row.findViewById(R.id.icon_pack_samples);
+        assertEquals(3, samples.getChildCount());
+        for (int i = 0; i < samples.getChildCount(); i++) {
+            android.widget.ImageView icon = (android.widget.ImageView) samples.getChildAt(i);
+            assertTrue("Pack sample " + i + " should already use Material You",
+                    icon.getDrawable().getColorFilter() instanceof android.graphics.ColorMatrixColorFilter);
+            if (i > 0) assertTrue(((LinearLayout.LayoutParams) icon.getLayoutParams()).getMarginStart() > 0);
+        }
+    }
+
+    @Test @Config(shadows = {LauncherStrictMode.Screens.class, PackPictures.class})
+    public void materialPickerUsesAnInstalledPackOnlyForTheOpenPage() throws Exception {
+        android.content.Intent intent = new android.content.Intent("app.lawnchair.icons.THEMED_ICON");
+        addPack(intent, "example.arc", "Arcticons Material You");
+        addPack(intent, "example.lawn", "Lawnicons");
+        try {
+            LayoutSettings page = open("drawer_icons");
+            Preference material = materialRow(page, "drawer");
+            assertNull(page.findPreference("drawer_icon_pack:example.arc"));
+            assertNull(page.findPreference("drawer_icon_pack:example.lawn"));
+            material.performClick();
+            AlertDialog picker = (AlertDialog) ShadowDialog.getLatestDialog();
+            android.widget.ListView choices = picker.getListView();
+            assertEquals(2, choices.getCount());
+            assertEquals("Arcticons Material You", choices.getItemAtPosition(0));
+            assertEquals("Lawnicons", choices.getItemAtPosition(1));
+            assertTrue(choices.getPaddingBottom() >= Math.round(20 * choices.getResources().getDisplayMetrics().density));
+            View row = choices.getAdapter().getView(0, null, choices);
+            assertEquals("Arcticons Material You", ((android.widget.TextView) row.findViewById(android.R.id.title)).getText());
+            assertMaterialPreview(row);
+            assertMaterialPreview(choices.getAdapter().getView(1, null, choices));
+            float density = row.getResources().getDisplayMetrics().density;
+            row.measure(View.MeasureSpec.makeMeasureSpec(Math.round(280 * density), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            assertTrue(row.findViewById(android.R.id.title).getMeasuredWidth() >= Math.round(80 * density));
+            assertFalse(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
+            choices.performItemClick(row, 0, 0);
+            idle();
+            assertFalse(picker.isShowing());
+            assertEquals("example.arc", prefs.getString("drawer_icon_pack", ""));
+            assertTrue(prefs.getBoolean("drawer_themed_icons", false));
+            assertFalse(prefs.contains("home_icon_pack"));
+            assertFalse(prefs.contains("home_themed_icons"));
+            material.performClick();
+            picker = (AlertDialog) ShadowDialog.getLatestDialog();
+            choices = picker.getListView();
+            row = choices.getAdapter().getView(0, null, choices);
+            assertMaterialPreview(row);
+            assertTrue(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
+            assertTrue(row.createAccessibilityNodeInfo().isChecked());
+            row = choices.getAdapter().getView(1, row, choices);
+            assertFalse(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
+            assertFalse(row.createAccessibilityNodeInfo().isChecked());
+            picker.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            idle();
+            assertMarketOpened();
+            page.findPreference("drawer_icon_pack:builtin:marshmallow").performClick();
+            assertFalse(prefs.getBoolean("drawer_themed_icons", true));
+            assertEquals("builtin:marshmallow", prefs.getString("drawer_icon_pack", ""));
+        } finally {
+            shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, "example.arc");
+            shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, "example.lawn");
+        }
+    }
+
+    @Test public void drawerIconsHaveOnlyTheirOwnTextAndShapeControls() {
+        LayoutSettings page = open("drawer_icons");
+        assertNotNull(page.findPreference(Keys.ALL_APPS_TEXT_SIZE));
+        assertNotNull(page.findPreference(Keys.ALL_APPS_TEXT_COLOR));
+        assertNull(page.findPreference(Keys.WORKSPACE_TEXT_SIZE));
+        assertNull(page.findPreference(Keys.WORKSPACE_TEXT_COLOR));
+        assertNull(page.findPreference(Keys.ICON_SHAPE_HORIZONTAL_BAR));
+        assertNull(page.findPreference(Keys.ICON_SHAPE_VERTICAL_BAR));
+        assertSame(page.getPreferenceScreen(), page.findPreference(Keys.ALL_APPS_TEXT_COLOR).getParent());
+        LinearLayout grid = (LinearLayout) bind(page, ShapeChoices.class);
+        ((LinearLayout) grid.getChildAt(0)).getChildAt(1).performClick();
+        assertEquals("Round", prefs.getString("drawer_icon_shape", ""));
+        assertFalse(prefs.contains("home_icon_shape"));
+    }
+
+    @Test public void homeIconsHaveBothBarSwitchesAndOnlyHomeText() {
+        LayoutSettings page = open("home_icons");
+        assertNotNull(page.findPreference(Keys.WORKSPACE_TEXT_SIZE));
+        assertNotNull(page.findPreference(Keys.WORKSPACE_TEXT_COLOR));
+        assertNull(page.findPreference(Keys.ALL_APPS_TEXT_SIZE));
+        assertNull(page.findPreference(Keys.ALL_APPS_TEXT_COLOR));
+        assertNotNull(page.findPreference(Keys.ICON_SHAPE_HORIZONTAL_BAR));
+        assertNotNull(page.findPreference(Keys.ICON_SHAPE_VERTICAL_BAR));
+        assertSame(page.getPreferenceScreen(), page.findPreference(Keys.WORKSPACE_TEXT_SIZE).getParent());
+    }
+
+    @Test public void popupShowsSeparatorsImmediatelyAboveActionsAndBackgroundColor() {
+        LayoutSettings page = open("popup_editor");
+        PreferenceGroupAdapter rows = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        int actions = rows.getPreferenceAdapterPosition("popup_radius") + 2;
+        assertEquals(R.layout.popup_action_header, rows.getItem(actions).getLayoutResource());
+        int background = rows.getPreferenceAdapterPosition("popup_color");
+        for (int position : new int[]{actions, background}) {
+            assertTrue(position > 0);
+            Preference separator = rows.getItem(position - 1);
+            assertEquals(R.layout.preference_separator_within, separator.getLayoutResource());
+            assertFalse(separator.isSelectable());
+        }
+    }
+
     @Test public void headersStayOnOneLineAboveTheCentersOfBothChecks() {
         LayoutSettings page = open("popup_editor");
+        androidx.preference.PreferenceScreen settings = page.getPreferenceScreen();
+        assertEquals("popup_color", settings.getPreference(settings.getPreferenceCount() - 2).getKey());
+        assertEquals(PopupAppearance.TEXT_COLOR, settings.getPreference(settings.getPreferenceCount() - 1).getKey());
         LinearLayout row = (LinearLayout) bind(page, PopupChoices.class);
         LinearLayout header = (LinearLayout) activity.getLayoutInflater().inflate(
                 R.layout.popup_action_header, page.getListView(), false);
@@ -131,20 +437,29 @@ public class PopupSettingsViewTest {
     }
 
     @Test public void portraitShowsTwoRowsAndOpensExtraShapesInADialog() {
-        LayoutSettings page = open("icon_appearance");
+        LayoutSettings page = open("home_icons");
         LinearLayout grid = (LinearLayout) bind(page, ShapeChoices.class);
         assertEquals(2, grid.getChildCount());
         LinearLayout second = (LinearLayout) grid.getChildAt(1);
         second.getChildAt(2).performClick();
         AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
         assertTrue(dialog.isShowing());
+        java.util.ArrayList<View> labels = new java.util.ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(labels, activity.getString(R.string.shape_hexagon_flat),
+                View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, labels.size());
+        labels.clear();
+        dialog.getWindow().getDecorView().findViewsWithText(labels, activity.getString(R.string.shape_hexagon_point),
+                View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, labels.size());
+        assertNotEquals(activity.getString(R.string.shape_hexagon_flat), activity.getString(R.string.shape_hexagon_point));
         assertSame(page, activity.getSupportFragmentManager().findFragmentById(android.R.id.content));
         dialog.dismiss();
     }
 
     @Test @Config(qualifiers = "w800dp-h400dp-land-mdpi")
     public void landscapeShowsAllBasicShapesInOneRow() {
-        LinearLayout grid = (LinearLayout) bind(open("icon_appearance"), ShapeChoices.class);
+        LinearLayout grid = (LinearLayout) bind(open("home_icons"), ShapeChoices.class);
         assertEquals(1, grid.getChildCount());
         assertEquals(6, ((LinearLayout) grid.getChildAt(0)).getChildCount());
     }
@@ -218,7 +533,9 @@ public class PopupSettingsViewTest {
         prefs.edit().putString(Keys.DOUBLE_TAP_ACTION, "none").apply();
         LayoutSettings methods = openLockMethods();
         androidx.preference.SwitchPreferenceCompat allow = methods.findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED);
-        assertSame(allow, methods.getPreferenceScreen().getPreference(0));
+        assertSame(allow.getParent(), methods.getPreferenceScreen().getPreference(0));
+        assertEquals("Lock / Wake", allow.getParent().getTitle());
+        assertSame(allow, allow.getParent().getPreference(0));
         assertFalse(allow.isChecked());
         Preference accessibility = methods.findPreference("lock_method_accessibility");
         // A category always reads as disabled itself; what matters is that it greys its rows
@@ -294,13 +611,24 @@ public class PopupSettingsViewTest {
         androidx.preference.ListPreference icons = (androidx.preference.ListPreference) status.getPreference(3);
         assertEquals(Keys.STATUS_BAR_BACKGROUND, background.getKey());
         assertEquals(Keys.STATUS_BAR_ICONS, icons.getKey());
-        assertEquals(3, background.getEntries().length);
+        assertEquals(5, background.getEntries().length);
+        assertEquals("Match theme (Standard)", background.getEntries()[2]);
+        assertEquals("Match theme (Dark)", background.getEntries()[3]);
+        assertEquals("Match theme (Light)", background.getEntries()[4]);
         assertEquals(3, icons.getEntries().length);
         background.setValue("theme");
         icons.setValue("dark");
         assertEquals("theme", prefs.getString(Keys.STATUS_BAR_BACKGROUND, ""));
         assertEquals("dark", prefs.getString(Keys.STATUS_BAR_ICONS, ""));
         assertEquals("transparent_navigation", navigation.getPreference(0).getKey());
+        boolean contrast = activity.getWindow().isNavigationBarContrastEnforced();
+        navigation.getPreference(0).performClick();
+        idle();
+        assertFalse(activity.getWindow().isNavigationBarContrastEnforced());
+        assertEquals(android.graphics.Color.TRANSPARENT, activity.getWindow().getNavigationBarColor());
+        navigation.getPreference(0).performClick();
+        idle();
+        assertEquals(contrast, activity.getWindow().isNavigationBarContrastEnforced());
         assertTrue(bars.getListView().getAdapter() instanceof DimmingPreferenceAdapter);
 
         androidx.preference.SwitchPreferenceCompat show = bars.findPreference("show_status_bar");
@@ -335,8 +663,10 @@ public class PopupSettingsViewTest {
         LayoutSettings methods = openLockMethods();
         Preference wake = methods.findPreference(Keys.DOUBLE_TAP_WAKE);
         assertTrue(wake instanceof DoubleTapWakePreference);
-        assertSame(wake, methods.getPreferenceScreen().getPreference(1));
-        assertTrue(methods.getPreferenceScreen().getPreference(2) instanceof androidx.preference.PreferenceCategory);
+        assertSame(wake.getParent(), methods.getPreferenceScreen().getPreference(0));
+        assertSame(wake, wake.getParent().getPreference(1));
+        assertSame(methods.findPreference("lock_method_accessibility").getParent(),
+                methods.getPreferenceScreen().getPreference(1));
         // The test framework's resources do not wake on a double tap: greyed with its note, and nothing is stored
         assertFalse(wake.isEnabled());
         assertFalse(((DoubleTapWakePreference) wake).isChecked());
@@ -349,6 +679,8 @@ public class PopupSettingsViewTest {
         LayoutSettings.open(methods, "double_tap_wake_grant");
         idle();
         LayoutSettings grant = (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        assertEquals(activity.getString(R.string.double_tap_wake),
+                ((android.widget.TextView) grant.requireView().findViewById(R.id.layout_settings_title)).getText());
         Preference status = grant.findPreference("wake_grant_status");
         assertEquals(activity.getString(R.string.double_tap_wake_not_granted), status.getTitle().toString());
         // No host is attached in a test
@@ -384,9 +716,14 @@ public class PopupSettingsViewTest {
     }
 
     @Test public void theTwoCheckboxesAreIndependentAndOnlyConfirmationResetsTheMenu() {
-        prefs.edit().putInt("popup_radius", 29).putInt("popup_color", 0xffabcdef)
+        prefs.edit().putInt(ThemeAccent.KEY, 0xff912375)
+                .putInt("popup_radius", 29).putInt("popup_color", 0xffabcdef)
+                .putInt(PopupAppearance.TEXT_COLOR, 0xff121234)
                 .putBoolean("popup_home_save", true).apply();
         LayoutSettings page = open("popup_editor");
+        androidx.preference.PreferenceScreen settings = page.getPreferenceScreen();
+        assertEquals("popup_color", settings.getPreference(settings.getPreferenceCount() - 2).getKey());
+        assertEquals(PopupAppearance.TEXT_COLOR, settings.getPreference(settings.getPreferenceCount() - 1).getKey());
         LinearLayout row = (LinearLayout) bind(page, PopupChoices.class);
         assertEquals(LinearLayout.HORIZONTAL, row.getOrientation());
         CheckBox home = row.findViewById(R.id.popup_home_cell).findViewById(R.id.popup_check);
@@ -400,6 +737,7 @@ public class PopupSettingsViewTest {
         assertFalse(prefs.getBoolean("popup_drawer_uninstall", true));
 
         View reset = page.requireView().findViewById(R.id.popup_restore);
+        assertEquals(0xff912375, ((android.widget.TextView) reset).getCurrentTextColor());
         LinearLayout screen = (LinearLayout) page.requireView();
         assertSame(reset, screen.getChildAt(screen.getChildCount() - 1));
         reset.performClick();
@@ -417,6 +755,7 @@ public class PopupSettingsViewTest {
             assertEquals(action == PopupAction.UNINSTALL, action.enabled(prefs, true));
         }
         assertFalse(prefs.contains("popup_color"));
+        assertFalse(prefs.contains(PopupAppearance.TEXT_COLOR));
         assertFalse(prefs.contains("popup_radius"));
         assertTrue(prefs.getBoolean(Keys.USER_LAYOUT, false));
         SeekBarPreference radius = page.findPreference("popup_radius");

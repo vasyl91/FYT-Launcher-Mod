@@ -5,11 +5,17 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,11 +23,453 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowPackageManager;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class IconThemesTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    @Test public void bothTargetsInheritExistingSettingsUntilEditedAndStockIgnoresBoth() {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString("icon_pack", "old.pack").putString("icon_shape", "Flower")
+                .putBoolean("themed_icons", true).putBoolean("icon_reshape_legacy", false).apply();
+        IconTarget home = IconTarget.HOME, drawer = IconTarget.DRAWER;
+        assertEquals(home.signature(p), drawer.signature(p));
+        home.select(p, "new.pack", false);
+        p.edit().putString(home.shapeKey, "Round").putBoolean(home.reshapeKey, true).apply();
+        assertEquals("old.pack", drawer.pack(p));
+        assertEquals("Flower", drawer.shape(p));
+        assertTrue(drawer.themed(p));
+        assertTrue(!drawer.reshape(p));
+        drawer.select(p, "", false);
+        assertEquals("", drawer.pack(p));
+        assertEquals("new.pack", home.pack(p));
+        assertEquals("Round", home.shape(p));
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, false).apply();
+        for (IconTarget target : IconTarget.values()) {
+            assertEquals("", target.pack(p));
+            assertEquals("Default", target.shape(p));
+            assertTrue(target.reshape(p));
+            assertTrue(!target.themed(p));
+        }
+    }
+
+    @Test public void appFilterPrefersAnExactComponentThenAnAliasAndAcceptsResourceNames() throws Exception {
+        org.xmlpull.v1.XmlPullParser xml = android.util.Xml.newPullParser();
+        xml.setInput(new java.io.StringReader("""
+                <resources>
+                  <item component="ComponentInfo{example.app/example.app.First}" drawable="first" />
+                  <item component="ComponentInfo{example.app/.Second}" drawable="@drawable/second" />
+                  <item component="another.app/another.app.Main" drawable="third" />
+                  <icon package="mono.app" drawable="@drawable/layers" />
+                </resources>"""));
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        IconThemes.parseFilter(xml, names, RuntimeEnvironment.getApplication().getResources());
+        assertEquals("second", IconThemes.lookup(names, new ComponentName("example.app", "example.app.Second")));
+        assertEquals("first", IconThemes.lookup(names, new ComponentName("example.app", "example.app.Alias")));
+        assertEquals("third", IconThemes.lookup(names, new ComponentName("another.app", "another.app.Main")));
+        assertEquals("layers", IconThemes.lookup(names, new ComponentName("mono.app", "Main")));
+        org.junit.Assert.assertNull(IconThemes.lookup(names, new ComponentName("missing.app", "Main")));
+    }
+
+    /** Use this module's real drawable resources as a pack, substituting only its appfilter file. */
+    @org.robolectric.annotation.Implements(value = IconCatalogue.class, isInAndroidSdk = false)
+    public static class TestPack {
+        static volatile boolean onlyGrayscale;
+        static int reads;
+        @org.robolectric.annotation.Implementation
+        protected static void read(android.content.res.Resources resources, String pkg, String file,
+                                   IconCatalogue.Reader reader) throws Exception {
+            // JVM XML fixtures do not touch Android's disk. Emit its disk signal on the actual loading thread.
+            org.robolectric.util.ReflectionHelpers.callStaticMethod(android.os.StrictMode.class, "noteDiskRead");
+            reads++;
+            org.xmlpull.v1.XmlPullParser xml = android.util.Xml.newPullParser();
+            if (onlyGrayscale) {
+                if (!file.equals("grayscale_icon_map")) throw new java.io.FileNotFoundException(file);
+                xml.setInput(new java.io.StringReader("""
+                        <icons><icon package="example.app" drawable="@drawable/mm_settings" /></icons>"""));
+                reader.read(xml);
+                return;
+            }
+            xml.setInput(new java.io.StringReader("""
+                    <resources>
+                        <item component="ComponentInfo{example.app/.Main}" drawable="mm_settings" />
+                        <calendar component="calendar.app/.Main" prefix="date_" />
+                        <item component="clock.app/.Main" drawable="moving_clock" />
+                        <dynamic-clock drawable="moving_clock" hourLayerIndex="0" minuteLayerIndex="1" />
+                    </resources>"""));
+            reader.read(xml);
+        }
+    }
+
+    // Both packages map the same activity to the same resource name and numeric ID.
+    public static void installPack(Context c, String pkg, java.util.function.Supplier<Drawable> icon) {
+        installPack(c, pkg, 0, icon);
+    }
+
+    static void installPack(Context c, String pkg, long update, java.util.function.Supplier<Drawable> icon) {
+        PackageInfo info = new PackageInfo();
+        info.packageName = pkg;
+        info.lastUpdateTime = update;
+        org.robolectric.Shadows.shadowOf(c.getPackageManager()).installPackage(info);
+        Resources base = c.getResources();
+        ShadowPackageManager.resources.put(pkg, new Resources(base.getAssets(), base.getDisplayMetrics(),
+                base.getConfiguration()) {
+            @Override public int getIdentifier(String name, String type, String packageName) {
+                if (!"drawable".equals(type) || !pkg.equals(packageName)) return 0;
+                if ("moving_clock".equals(name)) return 2;
+                return "mm_settings".equals(name) ? 1 : 0;
+            }
+
+            @Override public Drawable getDrawable(int id, Theme theme) {
+                org.robolectric.util.ReflectionHelpers.callStaticMethod(android.os.StrictMode.class, "noteDiskRead");
+                return icon.get();
+            }
+        });
+        // Simulate the package change broadcast, also when a test replaces an installed pack.
+        IconThemes.invalidate(pkg);
+    }
+
+    public static Bitmap drawIcon(Drawable icon) {
+        Bitmap result = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        icon.setBounds(0, 0, 64, 64);
+        icon.draw(new Canvas(result));
+        return result;
+    }
+
+    @Test @Config(shadows = TestPack.class, qualifiers = "night")
+    public void homeAndFolderKeepPackColorsWhileDrawerUsesItsMonochromeLayer() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString(IconTarget.HOME.shapeKey, "Round").putString(IconTarget.DRAWER.shapeKey, "Vessel").apply();
+        int background = 0xff2a3042, foreground = 0xffcedaff;
+        installPack(c, "example.arc", () -> {
+            Drawable icon = new AdaptiveIconDrawable(new ColorDrawable(background),
+                    new InsetDrawable(new ColorDrawable(foreground), .25f));
+            icon.setChangingConfigurations(ActivityInfo.CONFIG_UI_MODE);
+            return icon;
+        });
+        installPack(c, "example.lawn", () -> {
+            Drawable icon = new AdaptiveIconDrawable(new ColorDrawable(Color.RED),
+                    new ColorDrawable(Color.YELLOW), new InsetDrawable(new ColorDrawable(Color.BLACK), .28f));
+            icon.setChangingConfigurations(ActivityInfo.CONFIG_UI_MODE);
+            return icon;
+        });
+        IconTarget.HOME.select(prefs, "example.arc", true);
+        IconTarget.DRAWER.select(prefs, "example.lawn", true);
+        AppInfo app = new AppInfo();
+        app.title = "Example";
+        app.componentName = new ComponentName("example.app", "example.app.Main");
+        app.intent = new android.content.Intent().setComponent(app.componentName);
+        app.iconBitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        ShortcutInfo shortcut = app.makeShortcut();
+        PagedViewIcon drawer = new PagedViewIcon(c);
+        BubbleTextView home = new BubbleTextView(c);
+        drawer.applyFromApplicationInfo(app, true, null);
+        home.bindHomeIcon(shortcut, shortcut.cachedIcon(), null);
+        drainIconLoader();
+        Bitmap first = drawIcon(home.getCompoundDrawables()[1]);
+        Bitmap drawerIcon = drawIcon(drawer.getCompoundDrawables()[1]);
+        BubbleTextView folderItem = new BubbleTextView(c);
+        folderItem.bindHomeIcon(shortcut, shortcut.cachedIcon(), null);
+        assertTrue("cached folder icon differs from the first bind",
+                first.sameAs(drawIcon(folderItem.getCompoundDrawables()[1])));
+        assertEquals(background, first.getPixel(4, 32));
+        assertEquals(foreground, first.getPixel(32, 32));
+        assertEquals(c.getColor(android.R.color.system_accent1_100), drawerIcon.getPixel(32, 32));
+
+        IconTarget.HOME.select(prefs, "example.lawn", true);
+        home.bindHomeIcon(shortcut, shortcut.cachedIcon(), null);
+        assertEquals(drawerIcon.getPixel(32, 32), drawIcon(home.getCompoundDrawables()[1]).getPixel(32, 32));
+        IconTarget.HOME.select(prefs, "example.arc", true);
+        home.bindHomeIcon(shortcut, shortcut.cachedIcon(), null);
+        drawer.applyFromApplicationInfo(app, true, null);
+        assertTrue(first.sameAs(drawIcon(home.getCompoundDrawables()[1])));
+        assertTrue(drawerIcon.sameAs(drawIcon(drawer.getCompoundDrawables()[1])));
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void preloadReadsEachSelectedFilterOnceOnTheWorker() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        installPack(c, "example.arc", () -> new ColorDrawable(Color.RED));
+        IconTarget.HOME.select(prefs, "example.arc", true);
+        installPack(c, "example.lawn", () -> new ColorDrawable(Color.BLUE));
+        IconTarget.DRAWER.select(prefs, "example.lawn", true);
+        int before = TestPack.reads;
+        IconThemes.preload(c, IconTarget.HOME);
+        IconThemes.preload(c, IconTarget.HOME);
+        drainIconLoader();
+        assertEquals(before + 1, TestPack.reads);
+        for (String activity : new String[]{"example.app.Main", "example.app.Alias"}) {
+            IconThemes.forView(c, new ComponentName("example.app", activity), null, IconTarget.HOME);
+        }
+        drainIconLoader();
+        assertEquals(before + 1, TestPack.reads);
+        IconThemes.preload(c, IconTarget.DRAWER);
+        IconThemes.preload(c, IconTarget.DRAWER);
+        drainIconLoader();
+        assertEquals(before + 2, TestPack.reads);
+        IconThemes.invalidate("example.arc");
+        IconThemes.preload(c, IconTarget.HOME);
+        drainIconLoader();
+        assertEquals(before + 3, TestPack.reads);
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void packageUpdatesOnlyEvictAffectedPictures() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        int[] loads = {0, 0};
+        installPack(c, "example.arc", () -> { loads[0]++; return new ColorDrawable(Color.RED); });
+        installPack(c, "example.lawn", () -> { loads[1]++; return new ColorDrawable(Color.BLUE); });
+        IconTarget.HOME.select(prefs, "example.arc", false);
+        IconTarget.DRAWER.select(prefs, "example.lawn", false);
+        ComponentName app = new ComponentName("example.app", "example.app.Main");
+        Runnable bind = () -> {
+            for (IconTarget target : IconTarget.values()) IconThemes.forView(c, app, null, target);
+        };
+        bind.run();
+        drainIconLoader();
+        org.junit.Assert.assertArrayEquals(new int[]{1, 1}, loads);
+        String home = IconTarget.HOME.signature(prefs), drawer = IconTarget.DRAWER.signature(prefs);
+        IconThemes.invalidate("unrelated.package");
+        bind.run();
+        drainIconLoader();
+        org.junit.Assert.assertArrayEquals(new int[]{1, 1}, loads);
+        IconThemes.invalidate("example.lawn");
+        assertEquals(home, IconTarget.HOME.signature(prefs));
+        org.junit.Assert.assertNotEquals(drawer, IconTarget.DRAWER.signature(prefs));
+        bind.run();
+        drainIconLoader();
+        org.junit.Assert.assertArrayEquals(new int[]{1, 2}, loads);
+        IconThemes.invalidate("example.app");
+        bind.run();
+        drainIconLoader();
+        org.junit.Assert.assertArrayEquals(new int[]{2, 3}, loads);
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void anUpdateDuringLoadingCannotPutTheOldIconBackInCache() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        IconTarget.HOME.select(prefs, "example.arc", false);
+        int[] loads = {0};
+        installPack(c, "example.arc", () -> {
+            if (++loads[0] == 1) {
+                IconThemes.invalidate("example.arc");
+                return new ColorDrawable(Color.RED);
+            }
+            return new ColorDrawable(Color.BLUE);
+        });
+        ComponentName app = new ComponentName("example.app", "example.app.Main");
+        IconThemes.forView(c, app, null, IconTarget.HOME);
+        drainIconLoader();
+        Drawable updated = IconThemes.forView(c, app, null, IconTarget.HOME);
+        drainIconLoader();
+        assertEquals(Color.BLUE, drawIcon(updated).getPixel(32, 32));
+        assertEquals(Color.BLUE, drawIcon(IconThemes.forView(c, app, null, IconTarget.HOME)).getPixel(32, 32));
+        assertEquals(2, loads[0]);
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void materialFilterOnAdaptiveLayersSurvivesCacheHits() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString(IconTarget.HOME.shapeKey, "Round").apply();
+        installPack(c, "example.plain", () -> new AdaptiveIconDrawable(new ColorDrawable(Color.BLACK),
+                new InsetDrawable(new ColorDrawable(Color.WHITE), .25f)));
+        IconTarget.HOME.select(prefs, "example.plain", true);
+        ComponentName app = new ComponentName("example.app", "example.app.Main");
+        Drawable first = IconThemes.forView(c, app, null, IconTarget.HOME);
+        drainIconLoader();
+        Bitmap shown = drawIcon(first);
+        org.junit.Assert.assertNotEquals(Color.BLACK, shown.getPixel(4, 32));
+        assertTrue(shown.sameAs(drawIcon(IconThemes.forView(c, app, null, IconTarget.HOME))));
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void downloadedPackReplacesOnlyTheMappedDrawerIconAndKeepsItsSize() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        IconTarget.DRAWER.select(p, c.getPackageName(), true);
+        ComponentName id = new ComponentName("example.app", "example.app.Main");
+        Bitmap bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(Color.RED);
+        Drawable base = Utilities.createIconDrawable(bitmap);
+        base.setBounds(0, 0, 64, 64);
+        Drawable pending = IconThemes.forView(c, id, base, IconTarget.DRAWER);
+        assertEquals(Color.TRANSPARENT, ((android.graphics.drawable.ColorDrawable)
+                ((android.graphics.drawable.DrawableWrapper) pending).getDrawable()).getColor());
+        pending.setBounds(0, 0, 56, 56);
+        drainIconLoader();
+        Drawable shown = ((android.graphics.drawable.DrawableWrapper) pending).getDrawable();
+        org.junit.Assert.assertNotSame(base, shown);
+        assertEquals(new Rect(0, 0, 56, 56), shown.getBounds());
+        org.junit.Assert.assertNotNull(shown.getColorFilter());
+        Drawable again = IconThemes.forView(c, id, Utilities.createIconDrawable(bitmap), IconTarget.DRAWER);
+        org.junit.Assert.assertNotSame(shown, again);
+        org.junit.Assert.assertNotNull(again.getColorFilter());
+        again.setBounds(0, 0, 40, 40);
+        assertEquals(56, shown.getBounds().width());
+        Drawable own = Utilities.createIconDrawable(bitmap);
+        org.junit.Assert.assertSame(own, IconThemes.resolve(c, id, own, IconTarget.HOME));
+        org.junit.Assert.assertSame(own, IconThemes.resolve(c,
+                new ComponentName("unmapped.app", "Main"), own, IconTarget.DRAWER));
+        IconTarget.DRAWER.select(p, "removed.pack", false);
+        org.junit.Assert.assertSame(own, IconThemes.resolve(c, id, own, IconTarget.DRAWER));
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void materialSourceWithOnlyGrayscaleMapLoadsOnWorker() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        IconTarget.HOME.select(p, c.getPackageName(), true);
+        IconThemes.invalidate(c.getPackageName());
+        TestPack.onlyGrayscale = true;
+        try {
+            Drawable view = IconThemes.forView(c, new ComponentName("example.app", "Main"), null, IconTarget.HOME);
+            drainIconLoader();
+            Drawable loaded = ((android.graphics.drawable.DrawableWrapper) view).getDrawable();
+            org.junit.Assert.assertNotNull(loaded.getColorFilter());
+        } finally {
+            TestPack.onlyGrayscale = false;
+            IconThemes.invalidate(c.getPackageName());
+        }
+    }
+
+    @Test @Config(shadows = TestPack.class)
+    public void missingAndRecycledBitmapsStillLoadThePackOffTheMainThread() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        IconTarget.HOME.select(p, c.getPackageName(), true);
+        ComponentName id = new ComponentName("example.app", "example.app.Main");
+        Bitmap recycled = Bitmap.createBitmap(52, 52, Bitmap.Config.ARGB_8888);
+        Drawable stale = Utilities.createIconDrawable(recycled);
+        recycled.recycle();
+        for (Drawable source : new Drawable[]{null, Utilities.createIconDrawable(null), stale}) {
+            IconThemes.invalidate(c.getPackageName());
+            Drawable pending = IconThemes.forView(c, id, source, IconTarget.HOME);
+            assertTrue(pending instanceof android.graphics.drawable.DrawableWrapper);
+            assertTrue(pending.getBounds().width() > 1);
+            pending.setBounds(0, 0, 72, 72);
+            drainIconLoader();
+            Drawable loaded = ((android.graphics.drawable.DrawableWrapper) pending).getDrawable();
+            org.junit.Assert.assertNotNull(loaded.getColorFilter());
+            assertEquals(new Rect(0, 0, 72, 72), loaded.getBounds());
+        }
+    }
+
+    @Test public void originalShortcutAndMissingAppUseTheWorkerForPackageManager() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString("shortcut_style_42_mode", "original").apply();
+        ShortcutInfo home = new ShortcutInfo();
+        home.id = 42;
+        home.intent = new android.content.Intent(c, Launcher.class);
+        Drawable base = Utilities.createIconDrawable(Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888));
+        Drawable own = ShortcutEditor.drawable(c, home, base);
+        assertTrue(own instanceof android.graphics.drawable.DrawableWrapper);
+        Drawable missing = IconThemes.forView(c, new ComponentName("missing.app", "Main"), null, IconTarget.DRAWER);
+        assertTrue(missing instanceof android.graphics.drawable.DrawableWrapper);
+        drainIconLoader();
+        org.junit.Assert.assertNotSame(base, ((android.graphics.drawable.DrawableWrapper) own).getDrawable());
+        org.junit.Assert.assertNotNull(((android.graphics.drawable.DrawableWrapper) missing).getDrawable());
+    }
+
+    public static void drainIconLoader() throws InterruptedException {
+        java.util.concurrent.CountDownLatch loaded = new java.util.concurrent.CountDownLatch(1);
+        ShortcutEditor.later(loaded::countDown);
+        assertTrue(loaded.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    }
+
+    @Test public void savedHomeAndDrawerIconsNeverShowTheSourceDuringAColdBind() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        AppInfo app = new AppInfo();
+        app.componentName = new ComponentName(c, Launcher.class);
+        ShortcutInfo home = new ShortcutInfo();
+        home.id = 73;
+        home.intent = new android.content.Intent().setComponent(app.componentName);
+        for (boolean drawer : new boolean[]{true, false}) {
+            String name = drawer ? "icon-drawer-test.png" : "icon-home-test.png";
+            java.util.concurrent.FutureTask<Boolean> save = new java.util.concurrent.FutureTask<>(() -> {
+                Bitmap picture = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
+                picture.eraseColor(Color.BLUE);
+                try (java.io.OutputStream stream = c.openFileOutput(name, Context.MODE_PRIVATE)) {
+                    return picture.compress(Bitmap.CompressFormat.PNG, 100, stream);
+                }
+            });
+            ShortcutEditor.later(save);
+            assertTrue(save.get(5, java.util.concurrent.TimeUnit.SECONDS));
+            String key = drawer ? ShortcutEditor.key(app.componentName) : "shortcut_style_73_";
+            HomePrefs.of(c).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                    .putString(key + "mode", name).apply();
+            assertEquals(name, HomePrefs.of(c).getString(key + "mode", ""));
+            Drawable base = new android.graphics.drawable.ColorDrawable(Color.RED);
+            base.setBounds(0, 0, 48, 48);
+            Drawable bind = drawer ? ShortcutEditor.drawable(c, app, base) : ShortcutEditor.drawable(c, home, base);
+            android.graphics.drawable.DrawableWrapper pending = (android.graphics.drawable.DrawableWrapper) bind;
+            assertEquals(Color.TRANSPARENT, ((android.graphics.drawable.ColorDrawable) pending.getDrawable()).getColor());
+            bind.setBounds(0, 0, 52, 52);
+            drainIconLoader();
+            org.junit.Assert.assertNotSame(base, pending.getDrawable());
+            assertEquals(bind.getBounds(), pending.getDrawable().getBounds());
+            Drawable warm = drawer ? ShortcutEditor.drawable(c, app, base) : ShortcutEditor.drawable(c, home, base);
+            org.junit.Assert.assertNotSame(base, warm);
+            while (warm instanceof android.graphics.drawable.DrawableWrapper wrapper) warm = wrapper.getDrawable();
+            assertTrue(warm instanceof android.graphics.drawable.BitmapDrawable);
+        }
+    }
+
+    @Test public void materialRetainsDetailOfOpaquePacksEvenWithAnIconShape() {
+        Context c = RuntimeEnvironment.getApplication();
+        Bitmap picture = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        picture.eraseColor(Color.BLACK);
+        android.graphics.Paint white = new android.graphics.Paint();
+        white.setColor(Color.WHITE);
+        new Canvas(picture).drawRect(32, 0, 64, 64, white);
+        Drawable source = new android.graphics.drawable.BitmapDrawable(c.getResources(), picture);
+        Drawable styled = IconStyle.mask(IconThemes.material(c, source), "Round");
+        Bitmap result = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        styled.setBounds(0, 0, 64, 64);
+        styled.draw(new Canvas(result));
+        assertEquals(0, Color.alpha(result.getPixel(1, 1)));
+        org.junit.Assert.assertNotEquals(result.getPixel(16, 32), result.getPixel(48, 32));
+        org.junit.Assert.assertNotEquals(Color.BLACK, result.getPixel(16, 32));
+        assertEquals(Color.BLACK, picture.getPixel(16, 32));
+    }
+
+    @Test public void aDrawerOverrideAndAHomeShortcutUseDifferentShapesForTheSameApp() {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs p = HomePrefs.of(c);
+        AppInfo app = new AppInfo();
+        app.componentName = new ComponentName("example.app", "Main");
+        ShortcutInfo home = new ShortcutInfo();
+        home.intent = new android.content.Intent().setComponent(app.componentName);
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString(IconTarget.DRAWER.shapeKey, "Round")
+                .putString(IconTarget.HOME.shapeKey, "Default")
+                .putString(ShortcutEditor.key(app.componentName) + "mode", "original").apply();
+        Bitmap picture = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        picture.eraseColor(Color.RED);
+        assertEquals(0, cornerAlpha(ShortcutEditor.drawable(c, app, Utilities.createIconDrawable(picture))));
+        assertEquals(255, cornerAlpha(ShortcutEditor.drawable(c, home, Utilities.createIconDrawable(picture))));
+    }
+
     @Test public void defaultAndFlowerPreviewsHaveVisibleSilhouettesAtTileSize() {
         Context context = RuntimeEnvironment.getApplication();
         for (String shape : new String[]{"Default", "Flower"}) {
@@ -46,7 +494,8 @@ public class IconThemesTest {
         Bitmap rendered = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
         for (String shape : new String[]{"Default", "Round"}) {
             for (String pack : new String[]{"", MarshmallowIcons.PACK, ""}) {
-                HomePrefs.of(context).edit().putString("icon_pack", pack).putString("icon_shape", shape).apply();
+                HomePrefs.of(context).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                        .putString("icon_pack", pack).putString("icon_shape", shape).apply();
                 for (String pkg : new String[]{"com.android.settings", "example.unmapped"}) {
                     Drawable source = Utilities.createIconDrawable(original);
                     source.setBounds(0, 0, 64, 64);
@@ -84,7 +533,7 @@ public class IconThemesTest {
         for (boolean reshape : new boolean[]{true, false}) {
             HomePrefs.of(context).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
                     .putString("icon_shape", "Round")
-                    .putBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY, reshape).commit();
+                    .putBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY, reshape).apply();
             Drawable source = Utilities.createIconDrawable(square);
             source.setBounds(0, 0, 64, 64);
             // An activity the icon cache did not draw counts as legacy
@@ -106,7 +555,7 @@ public class IconThemesTest {
         info.iconBitmap.eraseColor(Color.RED);
         HomePrefs.of(context).edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
                 .putString("icon_shape", "Round")
-                .putString(ShortcutEditor.key(info.componentName) + "mode", "original").commit();
+                .putString(ShortcutEditor.key(info.componentName) + "mode", "original").apply();
         Drawable own = Utilities.createIconDrawable(info.iconBitmap);
         own.setBounds(0, 0, 64, 64);
         Drawable shown = ShortcutEditor.drawable(context, info, own);

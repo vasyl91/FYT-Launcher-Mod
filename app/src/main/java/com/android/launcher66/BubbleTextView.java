@@ -124,17 +124,28 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         }
     }
 
-    public void applyFromShortcutInfo(ShortcutInfo info, IconCache iconCache) {
-        Bitmap b = info.getIcon(iconCache);
-        LauncherAppState app = LauncherAppState.getInstance();
-        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
+    private FolderIcon mFolderPreview;
 
-        android.graphics.drawable.Drawable fresh = ShortcutEditor.drawable(getContext(),info,Utilities.createIconDrawable(b));
+    void bindHomeIcon(ShortcutInfo info, Bitmap base, FolderIcon preview) {
+        mFolderPreview = preview;
+        Drawable fresh = ShortcutEditor.drawable(getContext(), info, Utilities.createIconDrawable(base));
         if (mFitIconPx > 0) {
             fresh.setBounds(0, 0, mFitIconPx, mFitIconPx);
         }
         setCompoundDrawables(null, fresh, null, null);
+    }
 
+    @Override public void invalidateDrawable(Drawable who) {
+        super.invalidateDrawable(who);
+        // The folder contents are detached while closed. A pack finishing on the worker
+        // still needs to redraw the separate preview on the workspace.
+        if (mFolderPreview != null) mFolderPreview.invalidate();
+    }
+
+    public void applyFromShortcutInfo(ShortcutInfo info, IconCache iconCache) {
+        bindHomeIcon(info, info.getIcon(iconCache), null);
+        LauncherAppState app = LauncherAppState.getInstance();
+        DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         setCompoundDrawablePadding((int) ((grid.folderIconSizePx - grid.iconSizePx) / 2f));
 
         if ("com.syu.voice.VoiceLaunch".equals(info.intent.getComponent().getClassName()) || "com.syu.voice.Launch".equals(info.intent.getComponent().getClassName())) {

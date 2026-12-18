@@ -123,6 +123,7 @@
     <string name="status_bar_background">Pozadie stavového riadka</string>
     <string name="status_bar_transparent">Priehľadné</string>
     <string name="status_bar_system">Systémové</string>
+    <string name="status_bar_standard">Štandardný</string>
     <string name="status_bar_theme">Podľa motívu</string>
     <string name="status_bar_icons">Farba ikon a textu</string>
     <string name="status_bar_light">Svetlá</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Spustiť pri prebudení</string>
     <string name="wake_autostart_apps_summary">Otvárajú sa jedna po druhej niekoľko sekúnd po každom prebudení z režimu spánku; potom sa dopredu vráti launcher alebo aplikácia spred spánku. \"Spustiť pri štarte\" spúšťa svoje aplikácie len po reštarte zariadenia.</string>
 
-    <string name="music_widget_category">Widget hudby</string>
+    <string name="music_widget_summary">Rozloženie, gestá, veľkosť textu, YouTube, Spotify a ďalšie prehrávače</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Ostatné</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Povoľte inštaláciu aplikácií z tohto zdroja a potom znova klepnite na AKTUALIZOVAŤ</string>
     <string name="progress_dialog_str">Sťahuje sa %1$s</string>
     <string name="download_in_progress">Prebieha sťahovanie…</string>
+    <string name="installing_launcher_update">Inštaluje sa aktualizácia spúšťača…</string>
 
     <string name="materialcolorpicker__errHex">Formát hexadecimálneho kódu je nesprávny</string>
     <string name="materialcolorpicker__btnSelectColor">Vybrať</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Počasie</string>
     <string name="widget_configuration_unavailable">Nastavenia miniaplikácie sa nepodarilo otvoriť, preto nebola pridaná.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Bez údajov</string>
     <string name="clear_sky">Jasno</string>
     <string name="few_clouds">Skoro jasno</string>
     <string name="scattered_clouds">Rozptýlená oblačnosť</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Zastaviť logcat</string>
     <string name="horizontal_bar_turned_off">Na vodorovnom paneli nič nezostalo: je vypnutý</string>
     <string name="widget_bar_fit_apps">Prispôsobiť aplikácie ich ikonám</string>
-    <string name="widget_bar_fit_apps_on">Aplikácie zaberajú len miesto svojich ikon; zvyšok pripadne miniaplikáciám</string>
-    <string name="widget_bar_fit_apps_off">Aplikácie si ponechajú obvyklú šírku</string>
+    <string name="widget_bar_fit_apps_summary">Ak sú ikony aplikácií ďaleko od seba, priblíži ich a uvoľnené miesto rozdelí medzi všetky ostatné viditeľné prvky panela podľa pomeru ich šírok.</string>
+    <string name="tabs_creator">Tvorba kariet</string>
+    <string name="folders_creator">Tvorba priečinkov</string>
+    <string name="lock_wake_category">Uzamknutie / Prebudenie</string>
     <string name="widget_bar_large_text">Veľký text</string>
     <string name="widget_bar_large_text_on">Taký veľký, aký dovolí miesto na paneli</string>
     <string name="widget_bar_large_text_off">Obvyklá veľkosť textu</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Skratka</string>
     <string name="hide_apps">Skryť aplikácie</string>
     <string name="show_hidden_apps">Zobraziť skryté aplikácie</string>
+    <string name="drawer_folder_tab">Karta: %1$s</string>
     <string name="drawer_tab_main">Aplikácie</string>
     <string name="drawer_tab_default">Karta%1$d</string>
     <string name="select_apps">Vybrať aplikácie</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Widgety zostávajú vo voľných bunkách</string>
     <string name="widget_overlap_off_title">Prispôsobiť widgety mriežke?</string>
     <string name="widget_overlap_off_message">Niektoré widgety sa do mriežky nemusia zmestiť. Widgety, ktoré nemožno umiestniť, sa z domovskej obrazovky odstránia.</string>
+    <string name="bar_restore_default">Obnoviť predvolené nastavenia</string>
     <string name="bar_order_reset_title">Obnoviť predvolené nastavenia?</string>
     <string name="bar_order_reset_message">Poradie a šírky prvkov panela v tejto orientácii, ako aj skryté prvky, sa obnovia na predvolené hodnoty. Túto akciu nemožno vrátiť späť.</string>
     <string name="bar_order_reset_confirm">Obnoviť</string>
     <string name="badges_popup_notifications">Upozornenia v kontextovej ponuke</string>
     <string name="badges_popup_notifications_summary">Zobrazuje upozornenia aplikácie v ponuke, ktorá sa otvorí dlhým stlačením položky na ploche</string>
     <string name="item_menu_remove">Odstrániť</string>
+    <string name="item_menu_hide">Skryť</string>
     <string name="item_menu_app_info">Informácie o aplikácii</string>
     <string name="item_menu_widgets">Miniaplikácie</string>
     <string name="item_menu_notifications">Upozornenia: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Príkaz bol skopírovaný</string>
     <string name="system_bars_status_category">Stavový riadok</string>
     <string name="system_bars_navigation_category">Navigačný panel</string>
+    <string name="bar_weekday">Deň v týždni</string>
+    <string name="bar_time">Čas</string>
+    <string name="bar_date_title">%1$s (Lišta)</string>
+    <string name="bar_date_formats">Formáty zobrazenia</string>
+    <string name="bar_date_hint">Potiahnutím úchytov zmeníte poradie. Nechajte vybratú aspoň jednu položku.</string>
 </resources>

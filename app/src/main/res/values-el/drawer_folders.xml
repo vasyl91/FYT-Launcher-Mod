@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Φάκελοι</string>
+    <string name="drawer_folder">Φάκελος</string>
+    <string name="drawer_folder_unnamed">&lt;χωρίς όνομα&gt;</string>
+    <string name="add_drawer_folder">Προσθήκη φακέλου στο συρτάρι εφαρμογών</string>
+    <string name="drawer_folder_edit_action">Επεξεργασία</string>
+    <string name="edit_drawer_folder">Επεξεργασία φακέλου στο συρτάρι εφαρμογών</string>
+    <string name="delete_drawer_folder">Διαγραφή φακέλου «%1$s»;</string>
+    <string name="select_tab">Επιλογή καρτέλας</string>
+    <string name="drawer_folder_grid">Χρήση του πλέγματος του συρταριού εφαρμογών μέσα στους φακέλους</string>
+    <string name="drawer_folder_grid_on">Οι φάκελοι χρησιμοποιούν τις γραμμές και τις στήλες του συρταριού εφαρμογών</string>
+    <string name="drawer_folder_order">Σειρά φακέλων</string>
+    <string-array name="drawer_folder_positions">
+        <item>Αλφαβητικά με τις εφαρμογές</item>
+        <item>Αρχή της λίστας</item>
+        <item>Τέλος της λίστας</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Εμφάνιση των εφαρμογών αυτής της καρτέλας και εκτός του φακέλου</string>
+    <string name="popup_text_icons_color">Χρώμα κειμένου και εικονιδίων</string>
+</resources>

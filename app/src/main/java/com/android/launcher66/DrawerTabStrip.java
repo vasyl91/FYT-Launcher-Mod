@@ -136,6 +136,10 @@ public final class DrawerTabStrip extends LinearLayout {
 
     /** The tabs, in their order, with the names to show; {@code selectedIndex} is the one that is selected. */
     public void setTabs(List<Integer> ids, List<String> names, int selectedIndex) {
+        setTabs(ids, names, selectedIndex, true);
+    }
+
+    public void setTabs(List<Integer> ids, List<String> names, int selectedIndex, boolean marquee) {
         cancelSlide();
         mIds.clear();
         mIds.addAll(ids);
@@ -147,9 +151,15 @@ public final class DrawerTabStrip extends LinearLayout {
             view.setText(names.get(i));
             view.setGravity(Gravity.CENTER);
             view.setSingleLine(true);
-            view.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-            view.setMarqueeRepeatLimit(-1);
-            view.setSelected(true);   // a marquee runs on a view that is selected or focused
+            if (marquee) {
+                view.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+                view.setMarqueeRepeatLimit(-1);
+                view.setSelected(true);   // a marquee runs on a view that is selected or focused
+            } else {
+                // A detached preview has no pre-draw pass to scroll a centred single line into view.
+                view.setHorizontallyScrolling(false);
+                view.setEllipsize(TextUtils.TruncateAt.END);
+            }
             view.setPadding(mTop.px(8f), 0, mTop.px(8f), 0);
             view.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                     mTop.textPx(getResources().getConfiguration().fontScale));
@@ -167,6 +177,11 @@ public final class DrawerTabStrip extends LinearLayout {
     /** The view of a tab's name, for the tests. */
     TextView tabView(int index) {
         return mViews.get(index);
+    }
+
+    /** A detached preview cannot run the scroll animation of an interactive strip. */
+    public void showSelectionImmediately() {
+        mScroll.scrollTo(DrawerTabGeometry.scrollToShow(mSelected, mTabWidth, 0, getWidth(), mIds.size()), 0);
     }
 
     public int selectedIndex() {

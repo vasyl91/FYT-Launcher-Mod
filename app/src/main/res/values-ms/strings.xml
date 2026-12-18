@@ -75,8 +75,8 @@
     <string name="car_file">Fail</string>
     <string name="car_car">Kereta</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">PG</string>
+    <string name="pm">PTG</string>
     <string name="dvr_switch">Sila hidupkan suis DVR</string>
     <string name="app_name">Pemasa</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Latar belakang bar status</string>
     <string name="status_bar_transparent">Lutsinar</string>
     <string name="status_bar_system">Lalai sistem</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Ikut tema</string>
     <string name="status_bar_icons">Warna ikon dan teks</string>
     <string name="status_bar_light">Cerah</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Mula semasa bangun</string>
     <string name="wake_autostart_apps_summary">Dibuka satu demi satu beberapa saat selepas setiap kali bangun daripada tidur; kemudian pelancar, atau apl dari sebelum tidur, kembali ke hadapan. \"Mula semasa but\" hanya memulakan aplnya selepas peranti dimulakan semula.</string>
 
-    <string name="music_widget_category">Widget muzik</string>
+    <string name="music_widget_summary">Reka letak, gerak isyarat, saiz teks, YouTube, Spotify dan pemain lain</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Lain-lain</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Benarkan pemasangan apl daripada sumber ini, kemudian ketik KEMAS KINI semula</string>
     <string name="progress_dialog_str">Memuat turun %1$s</string>
     <string name="download_in_progress">Muat turun sedang berjalan…</string>
+    <string name="installing_launcher_update">Memasang kemas kini pelancar…</string>
 
     <string name="materialcolorpicker__errHex">Format kod hex tidak betul</string>
     <string name="materialcolorpicker__btnSelectColor">Pilih</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Cuaca</string>
     <string name="widget_configuration_unavailable">Tetapan widget tidak dapat dibuka, jadi ia tidak ditambah.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Tiada data</string>
     <string name="clear_sky">Langit cerah</string>
     <string name="few_clouds">Sedikit awan</string>
     <string name="scattered_clouds">Awan bertaburan</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Hentikan logcat</string>
     <string name="horizontal_bar_turned_off">Tiada apa-apa tinggal pada bar mendatar: ia dimatikan</string>
     <string name="widget_bar_fit_apps">Muatkan apl mengikut ikonnya</string>
-    <string name="widget_bar_fit_apps_on">Apl hanya mengambil ruang ikonnya; bakinya diberikan kepada widget</string>
-    <string name="widget_bar_fit_apps_off">Apl kekal dengan lebar biasanya</string>
+    <string name="widget_bar_fit_apps_summary">Jika ikon apl berjauhan, rapatkan ikon dan bahagikan ruang yang dikosongkan antara semua item lain yang kelihatan pada bar mengikut nisbah lebarnya.</string>
+    <string name="tabs_creator">Pencipta tab</string>
+    <string name="folders_creator">Pencipta folder</string>
+    <string name="lock_wake_category">Kunci / Bangunkan</string>
     <string name="widget_bar_large_text">Teks besar</string>
     <string name="widget_bar_large_text_on">Sebesar yang ruang bar membenarkan</string>
     <string name="widget_bar_large_text_off">Saiz teks biasa</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">Pintasan</string>
     <string name="hide_apps">Sembunyikan apl</string>
     <string name="show_hidden_apps">Tunjukkan apl tersembunyi</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Apl</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Pilih apl</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">Widget kekal dalam sel kosong</string>
     <string name="widget_overlap_off_title">Muatkan widget pada grid?</string>
     <string name="widget_overlap_off_message">Sesetengah widget mungkin tidak muat pada grid. Widget yang tidak dapat diletakkan akan dibuang daripada skrin utama.</string>
+    <string name="bar_restore_default">Pulihkan tetapan lalai</string>
     <string name="bar_order_reset_title">Pulihkan tetapan lalai?</string>
     <string name="bar_order_reset_message">Susunan dan lebar elemen bar dalam orientasi ini, serta elemen tersembunyi, akan dikembalikan kepada tetapan lalai. Tindakan ini tidak boleh dibuat asal.</string>
     <string name="bar_order_reset_confirm">Pulihkan</string>
     <string name="badges_popup_notifications">Pemberitahuan dalam menu timbul</string>
     <string name="badges_popup_notifications_summary">Menunjukkan pemberitahuan apl dalam menu yang dibuka dengan tekan lama pada item skrin utama</string>
     <string name="item_menu_remove">Alih keluar</string>
+    <string name="item_menu_hide">Sembunyikan</string>
     <string name="item_menu_app_info">Maklumat apl</string>
     <string name="item_menu_widgets">Widget</string>
     <string name="item_menu_notifications">Pemberitahuan: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">Arahan disalin</string>
     <string name="system_bars_status_category">Bar status</string>
     <string name="system_bars_navigation_category">Bar navigasi</string>
+    <string name="bar_weekday">Hari dalam minggu</string>
+    <string name="bar_time">Masa</string>
+    <string name="bar_date_title">%1$s (Bar)</string>
+    <string name="bar_date_formats">Format paparan</string>
+    <string name="bar_date_hint">Seret pemegang untuk menukar susunan. Biarkan sekurang-kurangnya satu item dipilih.</string>
 </resources>

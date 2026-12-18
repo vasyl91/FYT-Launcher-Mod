@@ -280,6 +280,14 @@ final class FolderOverlayWindow {
         /** The touch that went down closed the menu of an icon of the folder: it does nothing else. */
         private boolean mSwallow;
         private final FolderOverlayWindow mOwner;
+
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            if (mOwner.mMirror != this) return;
+            mOwner.mMirror = null;
+            if (mOwner.mState.hidePending()) mOwner.hideNow();
+            else mOwner.detach();
+        }
         /** A finger is down on the window (its touch is handed to the DragLayer). */
         private boolean mGestureActive;
 

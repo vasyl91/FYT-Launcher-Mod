@@ -51,6 +51,12 @@ public final class ThemeAccent {
                 prefs.getBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, false), DEFAULT);
     }
 
+    /** Black and white have equal contrast when (luminance + .05)² = .05 × 1.05. */
+    public static int onColor(int background) {
+        return androidx.core.graphics.ColorUtils.calculateLuminance(background) + .05 >= Math.sqrt(.0525)
+                ? 0xff000000 : 0xffffffff;
+    }
+
     /** The colour with its lightness raised by a quarter (HSL), alpha as it was. */
     public static int lighter(int color) {
         float[] hsl = new float[3];

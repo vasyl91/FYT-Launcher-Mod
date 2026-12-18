@@ -123,6 +123,7 @@
     <string name="status_bar_background">Latar belakang bilah status</string>
     <string name="status_bar_transparent">Transparan</string>
     <string name="status_bar_system">Default sistem</string>
+    <string name="status_bar_standard">Standar</string>
     <string name="status_bar_theme">Sesuai tema</string>
     <string name="status_bar_icons">Warna ikon dan teks</string>
     <string name="status_bar_light">Terang</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Mulai saat bangun</string>
     <string name="wake_autostart_apps_summary">Dibuka satu per satu beberapa detik setelah setiap bangun dari tidur; lalu peluncur, atau aplikasi dari sebelum tidur, kembali ke depan. \"Mulai saat boot\" hanya memulai aplikasinya setelah perangkat dimulai ulang.</string>
 
-    <string name="music_widget_category">Widget musik</string>
+    <string name="music_widget_summary">Tata letak, gestur, ukuran teks, YouTube, Spotify, dan pemutar lainnya</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Lainnya</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Izinkan pemasangan aplikasi dari sumber ini, lalu ketuk PERBARUI lagi</string>
     <string name="progress_dialog_str">Mengunduh %1$s</string>
     <string name="download_in_progress">Pengunduhan sedang berlangsung…</string>
+    <string name="installing_launcher_update">Memasang pembaruan peluncur…</string>
 
     <string name="materialcolorpicker__errHex">Format kode hex salah</string>
     <string name="materialcolorpicker__btnSelectColor">Pilih</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Cuaca</string>
     <string name="widget_configuration_unavailable">Setelan widget tidak dapat dibuka, jadi widget tidak ditambahkan.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Tidak ada data</string>
     <string name="clear_sky">Langit cerah</string>
     <string name="few_clouds">Sedikit berawan</string>
     <string name="scattered_clouds">Awan tersebar</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Hentikan logcat</string>
     <string name="horizontal_bar_turned_off">Tidak ada yang tersisa di bilah horizontal: bilah dimatikan</string>
     <string name="widget_bar_fit_apps">Sesuaikan aplikasi dengan ikonnya</string>
-    <string name="widget_bar_fit_apps_on">Aplikasi hanya memakai ruang ikonnya; sisanya diberikan ke widget</string>
-    <string name="widget_bar_fit_apps_off">Aplikasi tetap dengan lebar biasanya</string>
+    <string name="widget_bar_fit_apps_summary">Memperkecil jarak yang lebar antarikon aplikasi dan membagi ruang kosong ke semua elemen bilah lain yang terlihat sesuai proporsi lebarnya.</string>
+    <string name="tabs_creator">Pembuat tab</string>
+    <string name="folders_creator">Pembuat folder</string>
+    <string name="lock_wake_category">Kunci / Bangunkan</string>
     <string name="widget_bar_large_text">Teks besar</string>
     <string name="widget_bar_large_text_on">Sebesar yang muat di bilah</string>
     <string name="widget_bar_large_text_off">Ukuran teks biasa</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">Pintasan</string>
     <string name="hide_apps">Sembunyikan aplikasi</string>
     <string name="show_hidden_apps">Tampilkan aplikasi tersembunyi</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Aplikasi</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Pilih aplikasi</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">Widget tetap di sel yang kosong</string>
     <string name="widget_overlap_off_title">Sesuaikan widget dengan grid?</string>
     <string name="widget_overlap_off_message">Beberapa widget mungkin tidak muat di grid. Widget yang tidak dapat ditempatkan akan dihapus dari layar utama.</string>
+    <string name="bar_restore_default">Pulihkan setelan default</string>
     <string name="bar_order_reset_title">Pulihkan setelan default?</string>
     <string name="bar_order_reset_message">Urutan dan lebar elemen bilah dalam orientasi ini, serta elemen yang tersembunyi, akan dikembalikan ke setelan default. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="bar_order_reset_confirm">Pulihkan</string>
     <string name="badges_popup_notifications">Notifikasi di menu pop-up</string>
     <string name="badges_popup_notifications_summary">Menampilkan notifikasi aplikasi di menu yang terbuka saat item di layar utama ditekan lama</string>
     <string name="item_menu_remove">Hapus</string>
+    <string name="item_menu_hide">Sembunyikan</string>
     <string name="item_menu_app_info">Info aplikasi</string>
     <string name="item_menu_widgets">Widget</string>
     <string name="item_menu_notifications">Notifikasi: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">Perintah disalin</string>
     <string name="system_bars_status_category">Bilah status</string>
     <string name="system_bars_navigation_category">Bilah navigasi</string>
+    <string name="bar_weekday">Hari dalam seminggu</string>
+    <string name="bar_time">Waktu</string>
+    <string name="bar_date_title">%1$s (Bilah)</string>
+    <string name="bar_date_formats">Format tampilan</string>
+    <string name="bar_date_hint">Tarik tuas untuk mengubah urutan. Biarkan setidaknya satu item dipilih.</string>
 </resources>

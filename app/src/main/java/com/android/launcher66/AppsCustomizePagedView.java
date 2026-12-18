@@ -678,8 +678,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     }
 
                     @Override
-                    public void follow(int action, float rawY, long time) {
-                        mLauncher.dragAllApps(action, rawY, time);
+                    public void follow(android.view.MotionEvent event) {
+                        mLauncher.dragAllApps(event);
                     }
                 });
                 mVertical.setHost(new AppsVerticalView.Host() {
@@ -690,6 +690,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
                     @Override
                     public boolean onIconLongClick(View icon) {
+                        if (icon.getTag() instanceof DrawerFolderItem) return true;
                         // The item menu first; the drag starts when the finger moves on (dragFromItemMenu)
                         mMenuFromVertical = true;
                         if (mLauncher.openDrawerItemMenu(icon)) {
@@ -755,6 +756,14 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     // ---- the drawer's tabs (F6: DrawerTabs, DrawerTabStrip)
 
     private DrawerTabs mTabs = new DrawerTabs();
+    private DrawerFolders mFolders = new DrawerFolders();
+    boolean dismissDrawerFolder() {
+        DragLayer layer = mLauncher == null ? null : mLauncher.getDragLayer();
+        if (layer == null || layer.drawerFolder == null) return false;
+        layer.drawerFolder.dismiss();
+        return true;
+    }
+
     /** The tab the drawer shows; the main tab again when the one chosen is gone (deleted in the settings). */
     private int mTabId = DrawerTabs.MAIN;
     private DrawerTabStrip mStrip;
@@ -776,6 +785,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private void loadTabs() {
         SharedPreferences prefs = HomePrefs.of(getContext());
         mTabs = DrawerTabsStore.load(prefs, installedPackages());
+        mFolders = DrawerFolders.load(prefs, mTabs);
         if (!mTabs.ids().contains(mTabId)) {
             mTabId = DrawerTabs.MAIN;
         }
@@ -799,13 +809,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         return Math.max(0, mTabs.ids().indexOf(mTabId));
     }
 
-    /** The apps of the tab that is shown now: the hidden ones never, and in another tab only the tab's own. */
-    private List<AppInfo> inCurrentTab(List<AppInfo> all) {
-        return inTab(mTabId, all);
-    }
-
     /** The apps of a tab: the hidden ones never, and in another tab only the tab's own. */
     private List<AppInfo> inTab(int tabId, List<AppInfo> all) {
+        return DrawerFolderItem.merge(tabApps(tabId, all), all, mTabs, mFolders, tabId);
+    }
+
+    private List<AppInfo> tabApps(int tabId, List<AppInfo> all) {
         if (mTabs.hidden().isEmpty() && !mTabs.hasStrip()) {
             return all;
         }
@@ -905,7 +914,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private boolean mStripShown;
 
     private String tabsKey() {
-        return mTabs.serialize() + "|" + mTabId + "|" + mStripOnTop + "|" + mStripShown;
+        return mTabs.serialize() + "|" + mFolders.serialize() + "|" + mTabId + "|" + mStripOnTop + "|" + mStripShown;
     }
 
     private String tabName(int id) {
@@ -1115,6 +1124,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
 
         @Override
+        public List<AppInfo> appsForSwipe(int direction) {
+            int to = DrawerTabGeometry.target(currentTabIndex(), direction, mTabs.count());
+            return filteredApps(mTabs.ids().get(to));
+        }
+
+        @Override
         public void onSwipeProgress(float fraction) {
             if (mStrip != null) {
                 mStrip.followPosition(mTabs.ids().indexOf(mTabId) - fraction);
@@ -1155,8 +1170,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private boolean mClearSearchWhenGone;
     /** The rest of the touch moves the drawer down (D-145): the pages get none of it. */
     private boolean mClosingBySwipe;
-    /** The drawer could not follow this touch: it closes at the lift, as before. */
-    private boolean mCloseRefused;
+    private DrawerSwipeDismiss mCloseFallback;
 
     /**
      * A swipe down closed the drawer: from the top of the vertical list (AppsVerticalView), or anywhere on the pager (the
@@ -1221,7 +1235,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             mAxis.reset();
             mPagerLetGo = false;
             mClosingBySwipe = false;
-            mCloseRefused = false;
+            mCloseFallback = null;
         } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN
                 || action == android.view.MotionEvent.ACTION_CANCEL) {
             mDismissArmed = false;
@@ -1242,19 +1256,19 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             boolean ends = action == android.view.MotionEvent.ACTION_UP
                     || action == android.view.MotionEvent.ACTION_CANCEL;
             if (action == android.view.MotionEvent.ACTION_MOVE || ends) {
-                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
+                mLauncher.dragAllApps(ev);
             }
             if (ends) {
                 mClosingBySwipe = false;
             }
             return true;
         }
-        if (action == android.view.MotionEvent.ACTION_MOVE && mDismissArmed && mAxis.vertical() && !mCloseRefused
+        if ((action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP)
+                && mDismissArmed && mAxis.vertical() && mCloseFallback == null
                 && DrawerSwipeDismiss.startsFollow(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, slop)) {
             // A swipe down on the pager moves the drawer from here on (D-145)
             if (mayDismissBySwipe() && mLauncher.beginAllAppsCloseDrag(mDownRawY, mDownTime)) {
-                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
-                mClosingBySwipe = true;
+                mClosingBySwipe = action != android.view.MotionEvent.ACTION_UP;
                 mDismissArmed = false;
                 if (!mPagerLetGo) {
                     android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
@@ -1263,9 +1277,13 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     cancel.recycle();
                 }
                 mPagerLetGo = false;
+                mLauncher.dragAllApps(ev);
                 return true;
             }
-            mCloseRefused = true;
+            mCloseFallback = new DrawerSwipeDismiss(true, mDownRawY, mDownTime, getRootView().getHeight());
+        }
+        if (mCloseFallback != null && action == android.view.MotionEvent.ACTION_MOVE) {
+            mCloseFallback.track(ev);
         }
         boolean handled;
         if (mPagerLetGo && action != android.view.MotionEvent.ACTION_DOWN) {
@@ -1277,16 +1295,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         } else {
             handled = super.dispatchTouchEvent(ev);
         }
-        if (action == android.view.MotionEvent.ACTION_UP && mDismissArmed) {
+        if (action == android.view.MotionEvent.ACTION_UP && mDismissArmed && mCloseFallback != null) {
             mDismissArmed = false;
-            float dx = ev.getX() - mDownX;
-            float dy = ev.getY() - mDownY;
-            if (mAxis.vertical() && DrawerSwipeDismiss.isDownSwipe(dx, dy, ev.getEventTime() - mDownTime, slop,
-                    getResources().getDisplayMetrics().density)) {
-                Log.i(TAG, "Swipe down on the pages: dx=" + Math.round(dx) + " dy=" + Math.round(dy));
-                dismissBySwipe();
-                return handled;
-            }
+            mCloseFallback.track(ev);
+            if (mCloseFallback.commits(getResources().getDisplayMetrics().density)) dismissBySwipe();
+            return handled;
         }
         if (action == android.view.MotionEvent.ACTION_UP && mAxis.sideways() && getVisibility() == View.VISIBLE
                 && mTabPages == null
@@ -1603,6 +1616,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                 mLauncher.getWorkspace().isSwitchingState()) return;
 
         if (v instanceof PagedViewIcon) {
+            if (v.getTag() instanceof DrawerFolderItem) {
+                dismissDrawerFolder();
+                new DrawerFolder(mLauncher, this, (PagedViewIcon) v).show();
+                return;
+            }
             helpers.setInOverviewMode(false);
             helpers.setListOpen(false);
             helpers.setInAllApps(false);
@@ -1686,7 +1704,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      * A long press of an icon in the vertical list (VerticalDrag): the icon is dragged to the home screen, as from a page
      * of the pager, without the pager's checks of its own pages.
      */
-    private boolean beginVerticalDrag(View v) {
+    boolean beginVerticalDrag(View v) {
         DragController drag = mLauncher.getDragController();
         String refusal = VerticalDrag.refusal(v.isInTouchMode(), mLauncher.isAllAppsVisible(),
                 mLauncher.getWorkspace() == null || mLauncher.getWorkspace().isSwitchingState(),
@@ -2045,6 +2063,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      * is without a menu ({@link Launcher#dragFromItemMenu}).
      */
     void beginDraggingFromMenu(View icon) {
+        DrawerFolder folder = mLauncher.getDragLayer().drawerFolder;
+        if (folder != null && Folder.containing(icon) != null) {
+            folder.beginDrag(icon);
+            return;
+        }
         if (mMenuFromVertical) {
             beginVerticalDrag(icon);
             return;
@@ -2059,6 +2082,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     @Override
     protected boolean beginDragging(final View v) {
+        if (v.getTag() instanceof DrawerFolderItem) return false;
         if (v instanceof PagedViewIcon && !mBeginningFromMenu) {
             // A long press of a page's icon opens the item menu; no drag yet
             mMenuFromVertical = false;
@@ -2906,14 +2930,17 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     /** What shows of the apps: all of them, or those whose name matches the search field ({@link AppSearch}). */
+    private List<AppInfo> filteredApps(int tab) {
+        return AppSearch.filter(inTab(tab, mAllApps), info -> info.title == null ? "" : info.title.toString(), mQuery);
+    }
+
     private void applyFilter() {
-        List<AppInfo> inTab = inCurrentTab(mAllApps);
-        List<AppInfo> shown = AppSearch.filter(inTab, info -> info.title == null ? "" : info.title.toString(), mQuery);
+        List<AppInfo> shown = filteredApps(mTabId);
         mApps = shown == mAllApps ? mAllApps : new ArrayList<AppInfo>(shown);
         if (continuousTabs()) {
             List<List<AppInfo>> lists = new ArrayList<>();
             for (int id : mTabs.ids()) {
-                lists.add(new ArrayList<>(inTab(id, mAllApps)));
+                lists.add(id == mTabId ? mApps : new ArrayList<>(inTab(id, mAllApps)));
             }
             mTabLists = lists;
         } else {

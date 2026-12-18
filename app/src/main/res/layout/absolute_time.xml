@@ -1,104 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>   
-<AbsoluteLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/absolute_time"
-    android:background="@drawable/bg_custom" >
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_custom">
 
-    <com.google.android.flexbox.FlexboxLayout
-        android:id="@+id/ll_time"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        app:flexWrap="nowrap"
-        app:flexDirection="row"
-        app:justifyContent="space_around"
-        app:alignItems="center" >
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/constraint_layout_clock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_flexBasisPercent="70%"
-            app:layout_flexGrow="0"
-            app:layout_flexShrink="0">
-
-            <com.fyt.widget.DigitClock
-                android:id="@+id/digit_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                app:layout_constraintDimensionRatio="1:1"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- Stretched to the height of the row (set by the clock column), so the two text lines below
-             have a definite width and height: AppCompat autosize does not work with wrap_content. -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/constraint_layout_date"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_alignSelf="stretch"
-            app:layout_flexBasisPercent="30%"
-            app:layout_flexGrow="0"
-            app:layout_flexShrink="0">
-
-            <!-- Space, date, space, week day, space: the three gaps are equal. The size of the two
-                 texts is set by BoxTextFit (tag boxFit) from the size of this box. -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" >
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <com.fyt.widget.Date
-                    android:tag="boxFit"
-                    android:textSize="12sp"
-                    android:textColor="@android:color/white"
-                    android:id="@+id/date"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="4dp"
-                    android:maxLines="1" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <com.fyt.widget.WeekDay
-                    android:tag="boxFit"
-                    android:textSize="12sp"
-                    android:textColor="@android:color/white"
-                    android:id="@+id/curWeek"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="4dp"
-                    android:maxLines="1" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-            </LinearLayout>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </com.google.android.flexbox.FlexboxLayout>
-</AbsoluteLayout>
+    <com.fyt.widget.HomeDateWidget
+        android:id="@id/ll_time"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

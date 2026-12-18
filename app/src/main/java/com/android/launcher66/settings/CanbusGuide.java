@@ -9,8 +9,6 @@ import android.view.ViewGroup;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -48,18 +46,10 @@ public class CanbusGuide extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ActionBar actionBar = ((AppCompatActivity) requireActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setTitle(getString(R.string.codes_guide)); 
-        }
-        
+        SettingsSystemBars.subpage(this, view);
+        ((android.widget.TextView) view.findViewById(R.id.layout_settings_title)).setText(R.string.codes_guide);
         RecyclerView recyclerView = view.findViewById(R.id.pictures_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        if (!com.android.launcher66.LauncherApplication.isFytDevice()) {
-            // Below the status bar and the app bar, above the navigation bar, as the screens of the settings
-            // are (SettingsFragmentFirst/Second): the window is edge to edge, and nothing else moves the list
-            PreferenceScaleHelper.applySystemBarInsets(recyclerView);
-        }
 
         List<GuideItem> items = new ArrayList<>();
         items.add(new TitleItem(getString(R.string.codes_guide_detailed_reading_title)));

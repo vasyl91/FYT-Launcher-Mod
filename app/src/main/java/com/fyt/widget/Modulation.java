@@ -28,35 +28,30 @@ public class Modulation extends TextView {
         super(context, attrs, defStyle);
         this.gmeTypeface = null;
         this.bRegister = false;
-        init(context);
     }
 
     public Modulation(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.gmeTypeface = null;
         this.bRegister = false;
-        init(context);
     }
 
     public Modulation(Context context) {
         super(context);
         this.gmeTypeface = null;
         this.bRegister = false;
-        init(context);
-    }
-
-    private void init(Context context) {
-        modulation = this;
     }
 
     @Override
     protected void onAttachedToWindow() {
         setModulation();
         super.onAttachedToWindow();
+        modulation = this;
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        if (modulation == this) modulation = null;
         super.onDetachedFromWindow();
     }
 

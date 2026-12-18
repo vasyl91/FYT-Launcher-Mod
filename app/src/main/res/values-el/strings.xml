@@ -75,8 +75,8 @@
     <string name="car_file">Αρχείο</string>
     <string name="car_car">Όχημα</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">π.μ.</string>
+    <string name="pm">μ.μ.</string>
     <string name="dvr_switch">Ενεργοποιήστε τον διακόπτη DVR</string>
     <string name="app_name">Χρονόμετρο</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Φόντο γραμμής κατάστασης</string>
     <string name="status_bar_transparent">Διαφανές</string>
     <string name="status_bar_system">Προεπιλογή συστήματος</string>
+    <string name="status_bar_standard">Τυπικό</string>
     <string name="status_bar_theme">Σύμφωνα με το θέμα</string>
     <string name="status_bar_icons">Χρώμα εικονιδίων και κειμένου</string>
     <string name="status_bar_light">Ανοιχτό</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Εκκίνηση κατά την αφύπνιση</string>
     <string name="wake_autostart_apps_summary">Ανοίγουν μία μία λίγα δευτερόλεπτα μετά από κάθε αφύπνιση από αναστολή· έπειτα επιστρέφει μπροστά ο εκκινητής ή η εφαρμογή που ήταν πριν από την αναστολή. Η επιλογή \"Εκκίνηση κατά την εκκίνηση συστήματος\" ξεκινά τις εφαρμογές της μόνο μετά από επανεκκίνηση της συσκευής.</string>
 
-    <string name="music_widget_category">Γραφικό στοιχείο μουσικής</string>
+    <string name="music_widget_summary">Διάταξη, χειρονομίες, μέγεθος κειμένου, YouTube, Spotify και άλλες εφαρμογές αναπαραγωγής</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Άλλο</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Επιτρέψτε την εγκατάσταση εφαρμογών από αυτή την πηγή και πατήστε ξανά ΕΝΗΜΕΡΩΣΗ</string>
     <string name="progress_dialog_str">Λήψη %1$s</string>
     <string name="download_in_progress">Λήψη σε εξέλιξη…</string>
+    <string name="installing_launcher_update">Εγκαθίσταται η ενημέρωση της εφαρμογής εκκίνησης…</string>
 
     <string name="materialcolorpicker__errHex">Λανθασμένη μορφή δεκαεξαδικού κωδικού</string>
     <string name="materialcolorpicker__btnSelectColor">Επιλογή</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Καιρός</string>
     <string name="widget_configuration_unavailable">Δεν ήταν δυνατό να ανοίξουν οι ρυθμίσεις του γραφικού στοιχείου, οπότε δεν προστέθηκε.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Χωρίς δεδομένα</string>
     <string name="clear_sky">Αίθριος καιρός</string>
     <string name="few_clouds">Λίγα σύννεφα</string>
     <string name="scattered_clouds">Διάσπαρτα σύννεφα</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Διακοπή του logcat</string>
     <string name="horizontal_bar_turned_off">Δεν έμεινε τίποτα στην οριζόντια γραμμή: απενεργοποιήθηκε</string>
     <string name="widget_bar_fit_apps">Προσαρμογή εφαρμογών στα εικονίδιά τους</string>
-    <string name="widget_bar_fit_apps_on">Οι εφαρμογές πιάνουν μόνο τον χώρο των εικονιδίων τους· ο υπόλοιπος πηγαίνει στα γραφικά στοιχεία</string>
-    <string name="widget_bar_fit_apps_off">Οι εφαρμογές κρατούν το συνηθισμένο πλάτος τους</string>
+    <string name="widget_bar_fit_apps_summary">Μειώνει τα μεγάλα κενά ανάμεσα στα εικονίδια εφαρμογών και μοιράζει τον χώρο σε όλα τα άλλα ορατά στοιχεία της γραμμής ανάλογα με το πλάτος τους.</string>
+    <string name="tabs_creator">Δημιουργία καρτελών</string>
+    <string name="folders_creator">Δημιουργία φακέλων</string>
+    <string name="lock_wake_category">Κλείδωμα / Αφύπνιση</string>
     <string name="widget_bar_large_text">Μεγάλο κείμενο</string>
     <string name="widget_bar_large_text_on">Όσο μεγάλο επιτρέπει ο χώρος της γραμμής</string>
     <string name="widget_bar_large_text_off">Συνηθισμένο μέγεθος κειμένου</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Συντόμευση</string>
     <string name="hide_apps">Απόκρυψη εφαρμογών</string>
     <string name="show_hidden_apps">Εμφάνιση κρυφών εφαρμογών</string>
+    <string name="drawer_folder_tab">Καρτέλα: %1$s</string>
     <string name="drawer_tab_main">Εφαρμογές</string>
     <string name="drawer_tab_default">Καρτέλα%1$d</string>
     <string name="select_apps">Επιλογή εφαρμογών</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Τα widget μένουν σε ελεύθερα κελιά</string>
     <string name="widget_overlap_off_title">Προσαρμογή των widget στο πλέγμα;</string>
     <string name="widget_overlap_off_message">Ορισμένα widget μπορεί να μην χωρούν στο πλέγμα. Τα widget που δεν μπορούν να τοποθετηθούν θα αφαιρεθούν από την αρχική οθόνη.</string>
+    <string name="bar_restore_default">Επαναφορά προεπιλογών</string>
     <string name="bar_order_reset_title">Επαναφορά προεπιλογών;</string>
     <string name="bar_order_reset_message">Η σειρά και τα πλάτη των στοιχείων της γραμμής σε αυτόν τον προσανατολισμό, καθώς και τα κρυφά στοιχεία, θα επανέλθουν στις προεπιλεγμένες τιμές. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
     <string name="bar_order_reset_confirm">Επαναφορά</string>
     <string name="badges_popup_notifications">Ειδοποιήσεις στο αναδυόμενο μενού</string>
     <string name="badges_popup_notifications_summary">Εμφανίζει τις ειδοποιήσεις της εφαρμογής στο μενού που ανοίγει με παρατεταμένο πάτημα ενός στοιχείου της αρχικής οθόνης</string>
     <string name="item_menu_remove">Κατάργηση</string>
+    <string name="item_menu_hide">Απόκρυψη</string>
     <string name="item_menu_app_info">Πληροφορίες εφαρμογής</string>
     <string name="item_menu_widgets">Γραφικά στοιχεία</string>
     <string name="item_menu_notifications">Ειδοποιήσεις: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Η εντολή αντιγράφηκε</string>
     <string name="system_bars_status_category">Γραμμή κατάστασης</string>
     <string name="system_bars_navigation_category">Γραμμή πλοήγησης</string>
+    <string name="bar_weekday">Ημέρα της εβδομάδας</string>
+    <string name="bar_time">Ώρα</string>
+    <string name="bar_date_title">%1$s (Γραμμή)</string>
+    <string name="bar_date_formats">Μορφές εμφάνισης</string>
+    <string name="bar_date_hint">Σύρετε τις λαβές για να αλλάξετε τη σειρά. Αφήστε επιλεγμένο τουλάχιστον ένα στοιχείο.</string>
 </resources>

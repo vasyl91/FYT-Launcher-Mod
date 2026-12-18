@@ -36,8 +36,8 @@ import com.android.recycler.VerticalAppListAdapter;
  * handle on the same side) the window takes the corner of the horizontal bar as well and draws the button
  * there.
  *
- * <p>What a window cannot do, as for the horizontal bar's window: an app dragged from the home screen
- * is not dropped on it, and the page is not swiped by a finger that starts on it. Main thread only.
+ * <p>Horizontal swipes page the workspace underneath the window. An app dragged from the home screen
+ * cannot be dropped on it. Main thread only.
  */
 final class VerticalBarWindow {
 
@@ -196,10 +196,7 @@ final class VerticalBarWindow {
             BarWindows.addEveryPageBar(windowManager, root, params, "Vertical bar window");
         } catch (RuntimeException e) {
             Log.w(TAG, "The vertical bar window could not be added", e);
-            root = null;
-            recycler = null;
-            corner = null;
-            arrow = null;
+            clearWindow();
             return false;
         }
         return true;
@@ -332,6 +329,17 @@ final class VerticalBarWindow {
      */
     private final class CornerPassLayout extends LinearLayout {
         private boolean passing;
+        private final Workspace workspace = launcher.getWorkspace();
+        private final HomeGestures home = new HomeGestures(workspace, this);
+        private final BarSwipeDispatcher paging = new BarSwipeDispatcher(new BarSwipeDispatcher.Host() {
+            @Override public boolean feed(MotionEvent event) {
+                return workspace.handleExternalSwipe(event);
+            }
+
+            @Override public boolean isPaging() {
+                return workspace.isExternalSwipePaging();
+            }
+        }, super::dispatchTouchEvent);
         /** A swipe down from the top edge that brings the hidden status bar is no tap on the bar (TopEdgeSwipe). */
         private final TopEdgeSwipe topEdge;
 
@@ -357,7 +365,7 @@ final class VerticalBarWindow {
                 if (edge == TopEdgeSwipe.Verdict.CANCEL) {
                     MotionEvent cancel = MotionEvent.obtain(event);
                     cancel.setAction(MotionEvent.ACTION_CANCEL);
-                    super.dispatchTouchEvent(cancel);
+                    home.dispatch(cancel, paging);
                     cancel.recycle();
                 }
                 if (edge != TopEdgeSwipe.Verdict.PASS) {
@@ -365,7 +373,7 @@ final class VerticalBarWindow {
                     launcher.onTopGesture(edge, topEdge.firedAction(), action, event.getRawY(), event.getEventTime());
                     return true;
                 }
-                return super.dispatchTouchEvent(event);
+                return home.dispatch(event, paging);
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 passing = false;
@@ -386,6 +394,20 @@ final class VerticalBarWindow {
                 copy.recycle();
             }
             return true;
+        }
+
+        @Override
+        public void requestDisallowInterceptTouchEvent(boolean disallow) {
+            paging.disallowIntercept(disallow);
+            super.requestDisallowInterceptTouchEvent(disallow);
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            home.cancel();
+            paging.detach();
+            super.onDetachedFromWindow();
+            if (root == this) clearWindow();
         }
     }
 
@@ -615,6 +637,18 @@ final class VerticalBarWindow {
         if (root == null) {
             return;
         }
+        View retired = root;
+        clearWindow();
+        try {
+            windowManager.removeViewImmediate(retired);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Removing the vertical bar window failed", e);
+        }
+    }
+
+    // The launcher shares this adapter with the inline bar. Drop its RecyclerView observer
+    // even if addView failed or Android dismissed the sub-window itself.
+    private void clearWindow() {
         root.animate().cancel();
         if (cornerAnimator != null) {
             cornerAnimator.cancel();
@@ -622,14 +656,7 @@ final class VerticalBarWindow {
         }
         cornerInset = 0;
         cornerInsetTarget = 0;
-        try {
-            if (recycler != null) {
-                recycler.setAdapter(null);
-            }
-            windowManager.removeViewImmediate(root);
-        } catch (RuntimeException e) {
-            Log.w(TAG, "Removing the vertical bar window failed", e);
-        }
+        if (recycler != null) recycler.setAdapter(null);
         root = null;
         recycler = null;
         corner = null;

@@ -53,6 +53,7 @@ import com.android.launcher66.Folder;
 import com.android.launcher66.BackgroundChoice;
 import com.android.launcher66.BarBackground;
 import com.android.launcher66.BarWindows;
+import com.android.launcher66.DrawerPipGate;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.RoundedColorDrawable;
 import com.android.launcher66.LauncherApplication;
@@ -192,6 +193,8 @@ public class CanbusService extends Service implements PropertyChangeListener {
 
     private Workspace workspaceRef = null;
     private ViewTreeObserver.OnScrollChangedListener workspaceScrollListener = null;
+    private ViewTreeObserver workspaceObserver;
+    private java.lang.ref.WeakReference<Launcher> statsOwner;
     private WindowManager.LayoutParams statsLayoutParams = null;
     /** The stats window is in the WindowManager (StatsOverlayAlpha has been told). */
     private boolean statsWindowAdded;
@@ -620,6 +623,10 @@ public class CanbusService extends Service implements PropertyChangeListener {
                             }, 1000);
                             break;
                         case Keys.ALL_APPS, Keys.ALL_APPS_VISIBLE:
+                            // A quick close can finish before the opening broadcast arrives.
+                            Launcher owner = Launcher.getLauncher();
+                            if (!DrawerPipGate.blocks() && owner != null && owner.mAppsCustomizeTabHost != null
+                                    && owner.mAppsCustomizeTabHost.getVisibility() != View.VISIBLE) break;
                             curForegroundApp = "com.android.launcher66";
                             mPropertyChangeClass.setBoolean(Keys.ALLAPPS, true);
                             mPropertyChangeClass.setString(Keys.FUELSTATS, curForegroundApp);
@@ -807,32 +814,37 @@ public class CanbusService extends Service implements PropertyChangeListener {
         return currentApp;
     }
     
-    private void addStatsViewMainScreen() {
-        if (CrashLoopGuard.isSafeMode()) {
-            return;
+    /** Main thread. Only the home sub-window can stay underneath the moving drawer. */
+    public static void hideStatsForDrawer(boolean slidingAboveHome) {
+        CanbusService service = sInstance;
+        if (service == null || (slidingAboveHome && service.statsAsSubWindow)) return;
+        if (StatsWindowRule.shown(service.prevView) == StatsWindowRule.Shown.HOME) {
+            service.removeView(true);
         }
-        userLayout = prefs.getBoolean(Keys.USER_LAYOUT, false);
-        new Handler(Looper.getMainLooper()).postDelayed(()-> {
-            Launcher launcher = Launcher.getLauncher();
-            if (launcher == null || launcher.mAppsCustomizeTabHost == null) {
-                return;
-            }
-            // Over the home screen only. hasPipStarted() is a pref, still the one from before a
-            // restart: at a cold boot with LAUNCHER_HOME_COLD_START off the last app was back in
-            // front at 27.5 s, this service started at 29.5 s, and the home screen's stats came
-            // up over that app (capture 13-10-2026 00:11). The panes coming up on the home screen
-            // add them anyway (PIP_STARTED).
-            if (!launcher.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
-                return;
-            }
-            if (userLayout 
-                && prefs.getBoolean("main_screen_stats", true)
-                && helpers.hasPipStarted()
-                && !helpers.allAppsVisibility(launcher.mAppsCustomizeTabHost.getVisibility())) {
+    }
 
-                addStatsView(false);
-            }
-        }, 200);
+    /** PIP_STARTED may already have run while the drawer was still sliding away. Main thread. */
+    public static void onDrawerClosed() {
+        CanbusService service = sInstance;
+        if (service != null) service.showHomeStatsIfReady();
+    }
+
+    private void addStatsViewMainScreen() {
+        uiHandler.postDelayed(this::showHomeStatsIfReady, 200);
+    }
+
+    private void showHomeStatsIfReady() {
+        if (sInstance != this || CrashLoopGuard.isSafeMode() || DrawerPipGate.blocks()) return;
+        Launcher launcher = Launcher.getLauncher();
+        if (launcher == null || launcher.mAppsCustomizeTabHost == null
+                || helpers.allAppsVisibility(launcher.mAppsCustomizeTabHost.getVisibility())) return;
+        // hasPipStarted survives a restart. Never show home stats over a restored foreground app.
+        if (launcher.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)
+                && prefs.getBoolean(Keys.USER_LAYOUT, false)
+                && prefs.getBoolean("main_screen_stats", true)
+                && helpers.hasPipStarted()) {
+            addStatsView(false);
+        }
     }
 
     /** An app of the list has been reported in front since the process started (StatsWindowRule.mayShowAppWindow). */
@@ -973,6 +985,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
                 try {
                     // compute workspace & page metrics early
                     Launcher mainLauncher = Launcher.getLauncher();
+                    statsOwner = new java.lang.ref.WeakReference<>(mainLauncher);
                     workspaceRef = mainLauncher != null ? mainLauncher.getWorkspace() : null;
                     if (workspaceRef != null) {
                         try {
@@ -1055,7 +1068,8 @@ public class CanbusService extends Service implements PropertyChangeListener {
                             try { scrollX = wsFinal.mUnboundedScrollX; } catch (Throwable t) { scrollX = wsFinal.getScrollX(); }
                             updateStatsPositionForScroll(scrollX);
                         };
-                        workspaceRef.getViewTreeObserver().addOnScrollChangedListener(workspaceScrollListener);
+                        workspaceObserver = workspaceRef.getViewTreeObserver();
+                        workspaceObserver.addOnScrollChangedListener(workspaceScrollListener);
                         // update once
                         updateStatsPositionForScroll(currentScroll);
                     }
@@ -1090,6 +1104,22 @@ public class CanbusService extends Service implements PropertyChangeListener {
                 }
             }
 
+            if (!statsAsSubWindow && !statsWindowAdded) {
+                // Both attempts failed. Drop the workspace and allow a later show to retry.
+                removeView();
+                return;
+            }
+            View added = statsHost != null ? statsHost : absoluteStats;
+            added.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View view) {}
+                @Override public void onViewDetachedFromWindow(View view) {
+                    view.removeOnAttachStateChangeListener(this);
+                    if (view == (statsHost != null ? statsHost : absoluteStats)) {
+                        // This window was closed independently of the service.
+                        clearStatsReferences();
+                    }
+                }
+            });
             // existing post-add calls
             mUpdaterOilExpend();
             mUpdaterDrivingMileage();
@@ -1131,14 +1161,12 @@ public class CanbusService extends Service implements PropertyChangeListener {
         onStatsWindowAdded();
     }
 
-    /**
-     * The launcher's activity is destroyed: a statistics window that is its sub-window goes with it now, before
-     * the system closes it as leaked. The next launcher adds it again on its resume.
-     */
-    public static void onLauncherDestroyed() {
+    // A fallback overlay follows the same workspace as a sub-window. A replacement
+    // launcher can already own the current stats when the previous one is destroyed.
+    public static void onLauncherDestroyed(Launcher owner) {
         CanbusService service = sInstance;
-        if (service != null && service.statsAsSubWindow) {
-            service.removeView();
+        if (service != null && service.statsOwner != null && service.statsOwner.get() == owner) {
+            service.removeView(true);
         }
     }
 
@@ -1157,39 +1185,48 @@ public class CanbusService extends Service implements PropertyChangeListener {
     }
 
     public void removeView() {
-        if (absoluteStats != null) {
-            // detach listeners, remove from WM as before...
-            try {
-                if (workspaceRef != null && workspaceScrollListener != null) {
-                    try { workspaceRef.getViewTreeObserver().removeOnScrollChangedListener(workspaceScrollListener); } catch (Exception ignored) {}
-                    workspaceScrollListener = null;
-                }
-                if (wm != null) {
-                    // reset translation before removing to leave the view in a known state
-                    try { absoluteStats.setTranslationX(0f); } catch (Exception ignored) {}
-                    wm.removeView(statsHost != null ? statsHost : absoluteStats);
-                    if (statsHost != null) {
-                        statsHost.removeView(absoluteStats);
-                    }
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Error removing stats view: " + e.getMessage());
-            } finally {
-                if (statsWindowAdded) {
-                    statsWindowAdded = false;
-                    StatsOverlayAlpha.onWindowHidden(this);
-                }
-                statsAsSubWindow = false;
-                absoluteStats = null;
-                statsHost = null;
-                statsLayoutParams = null;
-                workspaceRef = null;
-                statsAbsoluteBaseX = 0;
-                statsPageWidth = 0;
-                consumptionTextView = null;
-                mileageTextView = null;
-                prevView = "";
+        removeView(false);
+    }
+
+    private void removeView(boolean immediate) {
+        if (absoluteStats == null) return;
+        View window = statsHost != null ? statsHost : absoluteStats;
+        boolean added = statsAsSubWindow || statsWindowAdded;
+        clearStatsReferences();
+        if (wm == null || !added) return;
+        try {
+            if (immediate) wm.removeViewImmediate(window);
+            else wm.removeView(window);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Error removing stats view", e);
+        }
+    }
+
+    private void clearStatsReferences() {
+        if (workspaceObserver != null && workspaceScrollListener != null) {
+            if (!workspaceObserver.isAlive() && workspaceRef != null) {
+                workspaceObserver = workspaceRef.getViewTreeObserver();
             }
+            if (workspaceObserver.isAlive()) {
+                workspaceObserver.removeOnScrollChangedListener(workspaceScrollListener);
+            }
+        }
+        workspaceScrollListener = null;
+        workspaceObserver = null;
+        workspaceRef = null;
+        statsOwner = null;
+        statsAsSubWindow = false;
+        absoluteStats = null;
+        statsHost = null;
+        statsLayoutParams = null;
+        statsAbsoluteBaseX = 0;
+        statsPageWidth = 0;
+        consumptionTextView = null;
+        mileageTextView = null;
+        prevView = "";
+        if (statsWindowAdded) {
+            statsWindowAdded = false;
+            StatsOverlayAlpha.onWindowHidden(this);
         }
     }
 

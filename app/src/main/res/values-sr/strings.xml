@@ -123,6 +123,7 @@
     <string name="status_bar_background">Позадина статусне траке</string>
     <string name="status_bar_transparent">Провидна</string>
     <string name="status_bar_system">Подразумевана системска</string>
+    <string name="status_bar_standard">Стандардно</string>
     <string name="status_bar_theme">Према теми</string>
     <string name="status_bar_icons">Боја икона и текста</string>
     <string name="status_bar_light">Светла</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Покрени при буђењу</string>
     <string name="wake_autostart_apps_summary">Отварају се једна по једна неколико секунди након сваког буђења из мировања; затим се напред враћа покретач или апликација од пре мировања. \"Покрени при укључивању\" покреће своје апликације само после поновног покретања уређаја.</string>
 
-    <string name="music_widget_category">Виџет музике</string>
+    <string name="music_widget_summary">Распоред, покрети, величина текста, YouTube, Spotify и други плејери</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Остало</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Дозволите инсталацију апликација из овог извора, па поново додирните АЖУРИРАЈ</string>
     <string name="progress_dialog_str">Преузима се %1$s</string>
     <string name="download_in_progress">Преузимање је у току…</string>
+    <string name="installing_launcher_update">Инсталира се ажурирање лаунчера…</string>
 
     <string name="materialcolorpicker__errHex">Формат хексадецималног кода није исправан</string>
     <string name="materialcolorpicker__btnSelectColor">Изабери</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Време</string>
     <string name="widget_configuration_unavailable">Подешавања виџета нису могла да се отворе, па није додат.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Нема података</string>
     <string name="clear_sky">Ведро</string>
     <string name="few_clouds">Мало облака</string>
     <string name="scattered_clouds">Расути облаци</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Заустави logcat</string>
     <string name="horizontal_bar_turned_off">На хоризонталној траци ништа није остало: искључена је</string>
     <string name="widget_bar_fit_apps">Прилагоди апликације њиховим иконама</string>
-    <string name="widget_bar_fit_apps_on">Апликације заузимају само простор својих икона; остатак иде виџетима</string>
-    <string name="widget_bar_fit_apps_off">Апликације задржавају уобичајену ширину</string>
+    <string name="widget_bar_fit_apps_summary">Ако су иконе апликација превише размакнуте, приближава их и дели ослобођени простор свим осталим видљивим елементима траке сразмерно њиховој ширини.</string>
+    <string name="tabs_creator">Прављење картица</string>
+    <string name="folders_creator">Прављење директоријума</string>
+    <string name="lock_wake_category">Закључавање / Буђење</string>
     <string name="widget_bar_large_text">Велики текст</string>
     <string name="widget_bar_large_text_on">Онолико велики колико трака има места</string>
     <string name="widget_bar_large_text_off">Уобичајена величина текста</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Пречица</string>
     <string name="hide_apps">Сакриј апликације</string>
     <string name="show_hidden_apps">Прикажи скривене апликације</string>
+    <string name="drawer_folder_tab">Картица: %1$s</string>
     <string name="drawer_tab_main">Апликације</string>
     <string name="drawer_tab_default">Картица%1$d</string>
     <string name="select_apps">Изабери апликације</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Виџети остају у слободним ћелијама</string>
     <string name="widget_overlap_off_title">Прилагодити виџете мрежи?</string>
     <string name="widget_overlap_off_message">Неки виџети се можда неће уклопити у мрежу. Виџети који не могу да се поставе биће уклоњени са почетног екрана.</string>
+    <string name="bar_restore_default">Врати подразумевана подешавања</string>
     <string name="bar_order_reset_title">Вратити подразумевана подешавања?</string>
     <string name="bar_order_reset_message">Редослед и ширине елемената траке у овој оријентацији, као и скривени елементи, биће враћени на подразумеване вредности. Ова радња се не може опозвати.</string>
     <string name="bar_order_reset_confirm">Врати</string>
     <string name="badges_popup_notifications">Обавештења у искачућем менију</string>
     <string name="badges_popup_notifications_summary">Приказује обавештења апликације у менију који се отвара дугим притиском на ставку почетног екрана</string>
     <string name="item_menu_remove">Уклони</string>
+    <string name="item_menu_hide">Сакри</string>
     <string name="item_menu_app_info">Информације о апликацији</string>
     <string name="item_menu_widgets">Виџети</string>
     <string name="item_menu_notifications">Обавештења: %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Команда је копирана</string>
     <string name="system_bars_status_category">Статусна трака</string>
     <string name="system_bars_navigation_category">Трака за навигацију</string>
+    <string name="bar_weekday">Дан у недељи</string>
+    <string name="bar_time">Време</string>
+    <string name="bar_date_title">%1$s (Трака)</string>
+    <string name="bar_date_formats">Формати приказа</string>
+    <string name="bar_date_hint">Превуците ручице да бисте променили редослед. Оставите изабрану бар једну ставку.</string>
 </resources>

@@ -58,7 +58,12 @@ public final class DrawerPipGate {
         return sShown;
     }
 
-    /** The number of the drawer's openings so far: taken at the start of a start, asked at its end. */
+    /** Invalidate pending launches and close animations from the previous launcher task. */
+    public static synchronized void launcherChanged() {
+        sGeneration++;
+    }
+
+    /** Snapshot before a delayed pane start or drawer close. */
     public static int generation() {
         return sGeneration;
     }

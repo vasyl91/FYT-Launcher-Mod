@@ -75,8 +75,8 @@
     <string name="car_file">ملف</string>
     <string name="car_car">السيارة</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ص</string>
+    <string name="pm">م</string>
     <string name="dvr_switch">يُرجى تشغيل مفتاح DVR</string>
     <string name="app_name">المؤقت</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">خلفية شريط الحالة</string>
     <string name="status_bar_transparent">شفافة</string>
     <string name="status_bar_system">إعداد النظام الافتراضي</string>
+    <string name="status_bar_standard">قياسي</string>
     <string name="status_bar_theme">مطابقة للمظهر</string>
     <string name="status_bar_icons">لون الرموز والنص</string>
     <string name="status_bar_light">فاتح</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">البدء عند الاستيقاظ</string>
     <string name="wake_autostart_apps_summary">تُفتح واحدًا تلو الآخر بعد ثوانٍ من كل استيقاظ من السكون؛ ثم يعود المشغّل، أو التطبيق الذي كان قبل السكون، إلى الواجهة. \"البدء عند التشغيل\" يشغّل تطبيقاته فقط بعد إعادة تشغيل الجهاز.</string>
 
-    <string name="music_widget_category">عنصر واجهة الموسيقى</string>
+    <string name="music_widget_summary">التخطيط والإيماءات وحجم النص وYouTube وSpotify ومشغّلات أخرى</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">أخرى</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">اسمح بتثبيت التطبيقات من هذا المصدر، ثم المس \"تحديث\" مرة أخرى</string>
     <string name="progress_dialog_str">جارٍ تنزيل %1$s</string>
     <string name="download_in_progress">التنزيل قيد التقدم…</string>
+    <string name="installing_launcher_update">جارٍ تثبيت تحديث مشغّل التطبيقات…</string>
 
     <string name="materialcolorpicker__errHex">تنسيق الرمز السداسي عشري غير صحيح</string>
     <string name="materialcolorpicker__btnSelectColor">تحديد</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">الطقس</string>
     <string name="widget_configuration_unavailable">تعذّر فتح إعدادات الأداة، لذا لم تتم إضافتها.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">لا بيانات</string>
     <string name="clear_sky">سماء صافية</string>
     <string name="few_clouds">غيوم قليلة</string>
     <string name="scattered_clouds">غيوم متفرقة</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">إيقاف logcat</string>
     <string name="horizontal_bar_turned_off">لم يبقَ شيء في الشريط الأفقي: تم إيقافه</string>
     <string name="widget_bar_fit_apps">ملاءمة التطبيقات مع أيقوناتها</string>
-    <string name="widget_bar_fit_apps_on">تشغل التطبيقات مساحة أيقوناتها فقط؛ ويذهب الباقي إلى الأدوات</string>
-    <string name="widget_bar_fit_apps_off">تحتفظ التطبيقات بعرضها المعتاد</string>
+    <string name="widget_bar_fit_apps_summary">يقلّل المسافات الكبيرة بين أيقونات التطبيقات ويوزّع المساحة المتاحة على جميع عناصر الشريط الأخرى الظاهرة بما يتناسب مع عرضها.</string>
+    <string name="tabs_creator">منشئ علامات التبويب</string>
+    <string name="folders_creator">منشئ المجلدات</string>
+    <string name="lock_wake_category">القفل / الإيقاظ</string>
     <string name="widget_bar_large_text">نص كبير</string>
     <string name="widget_bar_large_text_on">بأكبر حجم يتسع له الشريط</string>
     <string name="widget_bar_large_text_off">حجم النص المعتاد</string>
@@ -642,6 +646,7 @@
     <string name="widget_list_shortcut">اختصار</string>
     <string name="hide_apps">إخفاء التطبيقات</string>
     <string name="show_hidden_apps">إظهار التطبيقات المخفية</string>
+    <string name="drawer_folder_tab">علامة التبويب: %1$s</string>
     <string name="drawer_tab_main">التطبيقات</string>
     <string name="drawer_tab_default">علامة التبويب %1$d</string>
     <string name="select_apps">اختيار التطبيقات</string>
@@ -680,12 +685,14 @@
     <string name="widget_overlap_off">تبقى الأدوات في الخلايا الحرة</string>
     <string name="widget_overlap_off_title">ملاءمة الأدوات مع الشبكة؟</string>
     <string name="widget_overlap_off_message">قد لا تناسب بعض الأدوات الشبكة. ستُزال الأدوات التي لا يمكن وضعها من الشاشة الرئيسية.</string>
+    <string name="bar_restore_default">استعادة الإعدادات الافتراضية</string>
     <string name="bar_order_reset_title">استعادة الإعدادات الافتراضية؟</string>
     <string name="bar_order_reset_message">ستُعاد إلى الإعدادات الافتراضية مواضع عناصر الشريط وعروضها في هذا الاتجاه، وكذلك العناصر المخفية. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="bar_order_reset_confirm">استعادة</string>
     <string name="badges_popup_notifications">الإشعارات في القائمة المنبثقة</string>
     <string name="badges_popup_notifications_summary">يعرض إشعارات التطبيق في القائمة التي تفتحها ضغطة طويلة على عنصر في الشاشة الرئيسية</string>
     <string name="item_menu_remove">إزالة</string>
+    <string name="item_menu_hide">إخفاء</string>
     <string name="item_menu_app_info">معلومات التطبيق</string>
     <string name="item_menu_widgets">الأدوات</string>
     <string name="item_menu_notifications">الإشعارات: %1$d</string>
@@ -725,4 +732,9 @@
     <string name="double_tap_wake_command_copied">تم نسخ الأمر</string>
     <string name="system_bars_status_category">شريط الحالة</string>
     <string name="system_bars_navigation_category">شريط التنقل</string>
+    <string name="bar_weekday">يوم الأسبوع</string>
+    <string name="bar_time">الوقت</string>
+    <string name="bar_date_title">%1$s (الشريط)</string>
+    <string name="bar_date_formats">تنسيقات العرض</string>
+    <string name="bar_date_hint">اسحب المقابض لتغيير الترتيب. أبقِ عنصرًا واحدًا على الأقل محددًا.</string>
 </resources>

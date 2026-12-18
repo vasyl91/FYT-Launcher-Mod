@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mapes</string>
+    <string name="drawer_folder">Mape</string>
+    <string name="drawer_folder_unnamed">&lt;bez nosaukuma&gt;</string>
+    <string name="add_drawer_folder">Pievienot mapi lietotņu atvilktnē</string>
+    <string name="drawer_folder_edit_action">Rediģēt</string>
+    <string name="edit_drawer_folder">Rediģēt mapi lietotņu atvilktnē</string>
+    <string name="delete_drawer_folder">Dzēst mapi “%1$s”?</string>
+    <string name="select_tab">Izvēlēties cilni</string>
+    <string name="drawer_folder_grid">Mapēs izmantot lietotņu atvilktnes režģi</string>
+    <string name="drawer_folder_grid_on">Mapes izmanto lietotņu atvilktnes rindas un kolonnas</string>
+    <string name="drawer_folder_order">Mapju secība</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabētiskā secībā kopā ar lietotnēm</item>
+        <item>Saraksta sākumā</item>
+        <item>Saraksta beigās</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Rādīt šīs cilnes lietotnes arī ārpus mapes</string>
+    <string name="popup_text_icons_color">Teksta un ikonu krāsa</string>
+</resources>

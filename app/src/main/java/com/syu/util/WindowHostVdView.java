@@ -533,6 +533,19 @@ public class WindowHostVdView extends ViewGroup {
         try { mListener.onDestroyed(); } catch (Throwable t) { Log.w(TAG, "onDestroyed failed", t); }
     }
 
+    /** Invalidate pending attaches on the UI thread. Only the display call goes to a worker. */
+    Runnable drawerDetach(java.util.List<Runnable> undo) {
+        WindowHostVdDisplay display = mVirtualDisplay;
+        if (display == null || !mOpened) return null;
+        int generation = ++mAttachGen;
+        undo.add(() -> {
+            if (generation == mAttachGen && display == mVirtualDisplay && mOpened && isAttachedToWindow()) {
+                scheduleSurfaceAttach();
+            }
+        });
+        return display.drawerDetach();
+    }
+
     /** Longest wait for the window's frame before the surface is handed over regardless. */
     private static final long SURFACE_ATTACH_BACKSTOP_MS = 500;
     /** After that frame, so its sync with the window manager is through as well. */

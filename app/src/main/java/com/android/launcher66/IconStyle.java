@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class IconStyle {
+    /** Largest raster of a pack vector, both when drawn and when restored from disk. */
+    static final int MAX_RENDER_SIZE = 512;
     public static final String[] BASIC = {"Default","Round","Squircle","Rounded square","Flower"};
     public static final String[] MORE = {"Square","Crop","Pentagon","Hexagon (flat)","Hexagon (point)",
             "Heptagon","Octagon","Teardrop","Pebble","Vessel"};
@@ -37,8 +39,12 @@ public final class IconStyle {
      * pack keeps ticking and is only cut by the shape.
      */
     public static Drawable mask(Drawable source,String shape) {
+        return mask(source, shape, null);
+    }
+
+    static Drawable mask(Drawable source, String shape, IconPackDiskCache.Frame frame) {
         if (source == null || "Default".equals(shape)) return source;
-        return new Shaped(source, shape);
+        return new Shaped(source, shape, frame);
     }
 
     /** Adds the outline of {@code shape} around the centre, {@code radius} from it at its widest. */
@@ -136,24 +142,24 @@ public final class IconStyle {
     }
 
     /** True for a live clock of an icon pack, which must be drawn as it ticks, not once into a picture. */
-    private static boolean ticking(Drawable d) {
+    static boolean ticking(Drawable d) {
         return d instanceof ClockIcon
                 || d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() instanceof ClockIcon;
     }
 
     private static final class Shaped extends DrawableWrapper {
-        /** The largest picture made of an icon that is not a picture, e.g. an icon pack's vector. */
-        private static final int MOST = 512;
         private final String shape;
+        private final IconPackDiskCache.Frame frame;
         private final Path path = new Path();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Paint color = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Bitmap rendered;
         private int alpha = 255;
 
-        Shaped(Drawable source, String shape) {
+        Shaped(Drawable source, String shape, IconPackDiskCache.Frame frame) {
             super(source);
             this.shape = shape;
+            this.frame = frame;
         }
 
         @Override protected void onBoundsChange(Rect bounds) {
@@ -179,16 +185,27 @@ public final class IconStyle {
                 else super.draw(canvas);
                 canvas.restoreToCount(save);
             } else {
-                Bitmap shaped = reshape(picture(d, b), shape);
+                boolean cacheable = frame != null && alpha == 255 && paint.getColorFilter() == null
+                        && !(d instanceof BitmapDrawable && d.getColorFilter() == null);
+                Bitmap shaped = cacheable ? frame.get(shape, size(b)) : null;
+                if (shaped == null) {
+                    shaped = reshape(picture(d, b), shape);
+                    if (cacheable && shaped != null) frame.remember(shape, shaped);
+                }
                 if (shaped != null && !shaped.isRecycled()) canvas.drawBitmap(shaped, null, b, paint);
             }
+        }
+
+        private static int size(Rect b) {
+            return Math.max(1, Math.min(MAX_RENDER_SIZE, Math.max(b.width(), b.height())));
         }
 
         /** The picture of the source: its own bitmap, or the source drawn once into one at the size shown. */
         private Bitmap picture(Drawable d, Rect b) {
             if (d instanceof FastBitmapDrawable) return ((FastBitmapDrawable) d).getBitmap();
-            if (d instanceof BitmapDrawable) return ((BitmapDrawable) d).getBitmap();
-            int size = Math.max(1, Math.min(MOST, Math.max(b.width(), b.height())));
+            // A Material You pack may have a colour filter that the raw bitmap does not contain.
+            if (d instanceof BitmapDrawable && d.getColorFilter() == null) return ((BitmapDrawable) d).getBitmap();
+            int size = size(b);
             if (rendered != null && rendered.getWidth() == size) return rendered;
             Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(out);
@@ -217,12 +234,15 @@ public final class IconStyle {
         }
 
         @Override public void setAlpha(int alpha) {
+            // A temporary view effect must not become the persisted picture on the next draw.
+            if (frame != null && this.alpha != alpha) rendered = null;
             super.setAlpha(alpha);
             this.alpha = alpha;
             paint.setAlpha(alpha);
         }
 
         @Override public void setColorFilter(ColorFilter filter) {
+            if (frame != null && paint.getColorFilter() != filter) rendered = null;
             super.setColorFilter(filter);
             paint.setColorFilter(filter);
             color.setColorFilter(filter);

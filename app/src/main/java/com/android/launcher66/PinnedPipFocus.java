@@ -111,10 +111,12 @@ public final class PinnedPipFocus {
         }
         FocusView view = sView;
         if (view == null) return;
+        WindowManager manager = sWindowManager;
         sView = null;
+        sWindowManager = null;
         view.closeKeyboard();
         try {
-            sWindowManager.removeViewImmediate(view);
+            manager.removeViewImmediate(view);
         } catch (RuntimeException e) {
             Log.w(TAG, "Removing the focus window failed: " + e);
         }
@@ -234,6 +236,10 @@ public final class PinnedPipFocus {
                 mObserved.removeOnGlobalFocusChangeListener(mFocusListener);
             }
             mObserved = null;
+            if (sView == this) {
+                sView = null;
+                sWindowManager = null;
+            }
             super.onDetachedFromWindow();
         }
 

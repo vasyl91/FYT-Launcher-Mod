@@ -103,6 +103,9 @@ public final class Keys {
     public static final String ALL_APPS_SEARCH = "all_apps_search";
     public static final String ALL_APPS_SCROLL = "all_apps_scroll";
     public static final String DRAWER_TABS = "drawer_tabs";
+    public static final String DRAWER_FOLDERS = "drawer_folders";
+    public static final String DRAWER_FOLDER_GRID = "drawer_folder_follow_grid";
+    public static final String DRAWER_FOLDERS_BACKGROUND = "drawer_folders_selected_background";
     /** Where the drawer's strip of tabs is: "top" (the default) or "bottom" (the tab creator, DrawerTabsFragment). */
     public static final String DRAWER_TAB_BAR_POSITION = "drawer_tab_bar_position";
     /**
@@ -114,7 +117,7 @@ public final class Keys {
      * "Notification badges" (BadgeModel, BadgeStyle): the settings of the number of notifications on an icon. They are
      * the launcher's own, not the creator's (CreatorKeys has none of them): they work with the stock layout too.
      */
-    /** The row of "Launcher settings" that opens the screen of the badges (NotificationBadgesFragment). */
+    /** The row of "Home screen layout" that opens the screen of the badges (NotificationBadgesFragment). */
     public static final String NOTIFICATION_BADGES = "notification_badges";
     /** "Apply for horizontal bar" / "Apply for vertical bar" under Icon shape: the bars' icons take the shape too */
     public static final String ICON_SHAPE_HORIZONTAL_BAR = "icon_shape_horizontal_bar";
@@ -176,6 +179,47 @@ public final class Keys {
 
     public static final String DISPLAY_PIP = "display_pip";
     public static final String USER_DATE = "user_date";
+    public static final String HOME_MUSIC_LAYOUT = "home_music_layout";
+    public static final String HOME_MUSIC_OUTER_X = "home_music_outer_x";
+    public static final String HOME_MUSIC_OUTER_Y = "home_music_outer_y";
+    public static final String HOME_MUSIC_SPLIT_MARGINS = "home_music_split_margins";
+    public static final String HOME_MUSIC_OUTER_LEFT = "home_music_outer_left";
+    public static final String HOME_MUSIC_OUTER_RIGHT = "home_music_outer_right";
+    public static final String HOME_MUSIC_OUTER_TOP = "home_music_outer_top";
+    public static final String HOME_MUSIC_OUTER_BOTTOM = "home_music_outer_bottom";
+    public static final String HOME_MUSIC_INNER = "home_music_inner";
+    public static final String HOME_MUSIC_LINE_MODE = "home_music_line_mode";
+    public static final String HOME_MUSIC_CLICK = "home_music_click";
+    public static final String HOME_MUSIC_LONG_CLICK = "home_music_long_click";
+    public static final String HOME_MUSIC_FIT_TITLE = "home_music_fit_title";
+    public static final String HOME_MUSIC_FIT_ARTIST = "home_music_fit_artist";
+
+    public static final String HOME_RADIO_LAYOUT = "home_radio_layout";
+    public static final String HOME_RADIO_OUTER_X = "home_radio_outer_x";
+    public static final String HOME_RADIO_OUTER_Y = "home_radio_outer_y";
+    public static final String HOME_RADIO_SPLIT_MARGINS = "home_radio_split_margins";
+    public static final String HOME_RADIO_OUTER_LEFT = "home_radio_outer_left";
+    public static final String HOME_RADIO_OUTER_RIGHT = "home_radio_outer_right";
+    public static final String HOME_RADIO_OUTER_TOP = "home_radio_outer_top";
+    public static final String HOME_RADIO_OUTER_BOTTOM = "home_radio_outer_bottom";
+    public static final String HOME_RADIO_INNER = "home_radio_inner";
+    public static final String HOME_RADIO_CLICK = "home_radio_click";
+    public static final String HOME_RADIO_LONG_CLICK = "home_radio_long_click";
+    public static final String HOME_RADIO_FIT_BAND = "home_radio_fit_band";
+    public static final String HOME_RADIO_FIT_FREQUENCY = "home_radio_fit_frequency";
+    public static final String HOME_RADIO_FIT_UNIT = "home_radio_fit_unit";
+    public static final String HOME_DATE_LAYOUT = "home_date_layout";
+    public static final String HOME_DATE_OUTER_X = "home_date_outer_x";
+    public static final String HOME_DATE_OUTER_Y = "home_date_outer_y";
+    public static final String HOME_DATE_SPLIT_MARGINS = "home_date_split_margins";
+    public static final String HOME_DATE_OUTER_LEFT = "home_date_outer_left";
+    public static final String HOME_DATE_OUTER_RIGHT = "home_date_outer_right";
+    public static final String HOME_DATE_OUTER_TOP = "home_date_outer_top";
+    public static final String HOME_DATE_OUTER_BOTTOM = "home_date_outer_bottom";
+    public static final String HOME_DATE_INNER = "home_date_inner";
+    public static final String HOME_DATE_FORMAT = "home_date_format";
+    public static final String HOME_WEEKDAY_FORMAT = "home_weekday_format";
+    public static final String HOME_TIME_FORMAT = "home_time_format";
     public static final String USER_MUSIC = "user_music";
     public static final String USER_RADIO = "user_radio";
     /** "Estimate below the car's threshold" (Fuel statistics, a creator setting, off by default): FuelModel.setEstimateOn. */
@@ -367,6 +411,11 @@ public final class Keys {
     public static final String VERTICAL_BAR_ICONS_LAND = "vertical_bar_icons_land";
     /** The row that opens the dialog of the horizontal bar's order; nothing is stored under it (BarOrderDialog). */
     public static final String HORIZONTAL_BAR_ORDER = "horizontal_bar_order";
+    public static final String BAR_DATE_WIDGET = "bar_date_widget";
+    public static final String BAR_DATE_LINES = "bar_date_lines";
+    public static final String BAR_DATE_FORMAT = "bar_date_format";
+    public static final String BAR_WEEKDAY_FORMAT = "bar_weekday_format";
+    public static final String BAR_TIME_FORMAT = "bar_time_format";
     /** The order of the horizontal bar's elements, per orientation (BarOrder.format); absent = the default order. */
     public static final String HORIZONTAL_BAR_ORDER_PORT = "horizontal_bar_order_port";
     public static final String HORIZONTAL_BAR_ORDER_LAND = "horizontal_bar_order_land";

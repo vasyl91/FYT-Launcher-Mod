@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mappar</string>
+    <string name="drawer_folder">Mapp</string>
+    <string name="drawer_folder_unnamed">&lt;inget namn&gt;</string>
+    <string name="add_drawer_folder">Lägg till mapp i applådan</string>
+    <string name="drawer_folder_edit_action">Redigera</string>
+    <string name="edit_drawer_folder">Redigera mapp i applådan</string>
+    <string name="delete_drawer_folder">Ta bort mappen ”%1$s”?</string>
+    <string name="select_tab">Välj flik</string>
+    <string name="drawer_folder_grid">Använd applådans rutnät i mappar</string>
+    <string name="drawer_folder_grid_on">Mappar använder applådans rader och kolumner</string>
+    <string name="drawer_folder_order">Mappordning</string>
+    <string-array name="drawer_folder_positions">
+        <item>I bokstavsordning tillsammans med apparna</item>
+        <item>Listans början</item>
+        <item>Listans slut</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Visa även apparna på den här fliken utanför mappen</string>
+    <string name="popup_text_icons_color">Text- och ikonfärg</string>
+</resources>

@@ -123,6 +123,7 @@
     <string name="status_bar_background">ផ្ទៃខាងក្រោយរបារស្ថានភាព</string>
     <string name="status_bar_transparent">ថ្លា</string>
     <string name="status_bar_system">លំនាំដើមរបស់ប្រព័ន្ធ</string>
+    <string name="status_bar_standard">ស្តង់ដារ</string>
     <string name="status_bar_theme">តាមរូបរាង</string>
     <string name="status_bar_icons">ពណ៌រូបតំណាង និងអត្ថបទ</string>
     <string name="status_bar_light">ភ្លឺ</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">ចាប់ផ្តើមពេលភ្ញាក់</string>
     <string name="wake_autostart_apps_summary">បើកម្តងមួយៗ ពីរបីវិនាទីបន្ទាប់ពីភ្ញាក់ពីការដេកម្តងៗ បន្ទាប់មកកម្មវិធីចាប់ផ្តើម ឬកម្មវិធីមុនពេលដេក ត្រឡប់មកខាងមុខវិញ។ \"ចាប់ផ្តើមពេលបើកម៉ាស៊ីន\" ចាប់ផ្តើមកម្មវិធីរបស់វាតែបន្ទាប់ពីចាប់ផ្តើមឧបករណ៍ឡើងវិញប៉ុណ្ណោះ។</string>
 
-    <string name="music_widget_category">ធាតុក្រាហ្វិកតន្ត្រី</string>
+    <string name="music_widget_summary">ប្លង់ កាយវិការ ទំហំអក្សរ YouTube, Spotify និងកម្មវិធីចាក់ផ្សេងទៀត</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">ផ្សេងៗ</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">អនុញ្ញាតការដំឡើងកម្មវិធីពីប្រភពនេះ បន្ទាប់មកប៉ះ ធ្វើបច្ចុប្បន្នភាព ម្តងទៀត</string>
     <string name="progress_dialog_str">កំពុងទាញយក %1$s</string>
     <string name="download_in_progress">កំពុងទាញយក…</string>
+    <string name="installing_launcher_update">កំពុងដំឡើងបច្ចុប្បន្នភាព Launcher…</string>
 
     <string name="materialcolorpicker__errHex">ទម្រង់កូដ Hex មិនត្រឹមត្រូវ</string>
     <string name="materialcolorpicker__btnSelectColor">ជ្រើសរើស</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">អាកាសធាតុ</string>
     <string name="widget_configuration_unavailable">មិនអាចបើកការកំណត់របស់ធាតុក្រាហ្វិកបានទេ ដូច្នេះវាមិនត្រូវបានបន្ថែមទេ។</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">គ្មានទិន្នន័យ</string>
     <string name="clear_sky">មេឃច្បាស់</string>
     <string name="few_clouds">មានពពកតិចតួច</string>
     <string name="scattered_clouds">ពពកខ្ចាត់ខ្ចាយ</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">បញ្ឈប់ logcat</string>
     <string name="horizontal_bar_turned_off">គ្មានអ្វីនៅសល់លើរបារផ្ដេកទេ៖ វាត្រូវបានបិទ</string>
     <string name="widget_bar_fit_apps">សម្រួលកម្មវិធីតាមរូបតំណាងរបស់វា</string>
-    <string name="widget_bar_fit_apps_on">កម្មវិធីយកតែកន្លែងនៃរូបតំណាងរបស់វា នៅសល់ត្រូវផ្តល់ឱ្យធាតុក្រាហ្វិក</string>
-    <string name="widget_bar_fit_apps_off">កម្មវិធីរក្សាទទឹងធម្មតារបស់វា</string>
+    <string name="widget_bar_fit_apps_summary">បន្ថយចន្លោះធំរវាងរូបតំណាងកម្មវិធី ហើយបែងចែកកន្លែងទំនេរដល់ធាតុផ្សេងទៀតដែលមើលឃើញលើរបារ តាមសមាមាត្រទទឹងរបស់វា។</string>
+    <string name="tabs_creator">បង្កើតផ្ទាំង</string>
+    <string name="folders_creator">បង្កើតថត</string>
+    <string name="lock_wake_category">ចាក់សោ / ដាស់</string>
     <string name="widget_bar_large_text">អក្សរធំ</string>
     <string name="widget_bar_large_text_on">ធំតាមដែលរបារមានកន្លែង</string>
     <string name="widget_bar_large_text_off">ទំហំអក្សរធម្មតា</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">ផ្លូវកាត់</string>
     <string name="hide_apps">លាក់កម្មវិធី</string>
     <string name="show_hidden_apps">បង្ហាញកម្មវិធីដែលបានលាក់</string>
+    <string name="drawer_folder_tab">ផ្ទាំង: %1$s</string>
     <string name="drawer_tab_main">កម្មវិធី</string>
     <string name="drawer_tab_default">ផ្ទាំង%1$d</string>
     <string name="select_apps">ជ្រើសរើសកម្មវិធី</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">ធាតុក្រាហ្វិកនៅក្នុងក្រឡាទំនេរ</string>
     <string name="widget_overlap_off_title">តម្រឹមធាតុក្រាហ្វិកទៅក្រឡាចត្រង្គ?</string>
     <string name="widget_overlap_off_message">ធាតុក្រាហ្វិកខ្លះប្រហែលជាមិនសមនឹងក្រឡាចត្រង្គទេ។ ធាតុក្រាហ្វិកដែលមិនអាចដាក់បានត្រូវបានយកចេញពីអេក្រង់ដើម។</string>
+    <string name="bar_restore_default">ស្ដារតម្លៃលំនាំដើម</string>
     <string name="bar_order_reset_title">ស្ដារតម្លៃលំនាំដើមឬ?</string>
     <string name="bar_order_reset_message">លំដាប់ និងទទឹងរបស់ធាតុនៅលើរបារក្នុងទិសនេះ ព្រមទាំងធាតុដែលបានលាក់ នឹងត្រូវបានកំណត់ត្រឡប់ទៅតម្លៃលំនាំដើម។ មិនអាចត្រឡប់សកម្មភាពនេះវិញបានទេ។</string>
     <string name="bar_order_reset_confirm">ស្ដារ</string>
     <string name="badges_popup_notifications">ការជូនដំណឹងក្នុងម៉ឺនុយលោតឡើង</string>
     <string name="badges_popup_notifications_summary">បង្ហាញការជូនដំណឹងរបស់កម្មវិធីក្នុងម៉ឺនុយដែលបើកដោយការចុចឱ្យយូរលើធាតុមួយនៃអេក្រង់ដើម</string>
     <string name="item_menu_remove">លុប​ចេញ</string>
+    <string name="item_menu_hide">លាក់</string>
     <string name="item_menu_app_info">ព័ត៌មានកម្មវិធី</string>
     <string name="item_menu_widgets">ធាតុ​ក្រាហ្វិក</string>
     <string name="item_menu_notifications">ការជូនដំណឹង៖ %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">បានចម្លងពាក្យបញ្ជា</string>
     <string name="system_bars_status_category">របារស្ថានភាព</string>
     <string name="system_bars_navigation_category">របាររុករក</string>
+    <string name="bar_weekday">ថ្ងៃនៃសប្តាហ៍</string>
+    <string name="bar_time">ម៉ោង</string>
+    <string name="bar_date_title">%1$s (របារ)</string>
+    <string name="bar_date_formats">ទម្រង់បង្ហាញ</string>
+    <string name="bar_date_hint">អូសចំណុចទាញដើម្បីប្តូរលំដាប់។ ទុកធាតុយ៉ាងតិចមួយឱ្យនៅតែបានជ្រើសរើស។</string>
 </resources>

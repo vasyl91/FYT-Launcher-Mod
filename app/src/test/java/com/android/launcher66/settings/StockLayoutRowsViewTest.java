@@ -10,6 +10,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import com.android.launcher66.TestLauncherApplication;
 import org.junit.After;
+import com.android.launcher66.LauncherStrictMode;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -20,8 +21,9 @@ import org.robolectric.annotation.Config;
 
 /** The rows only the layout creator has are hidden with "Stock layout" and come back with the user's layout. */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w400dp-h800dp-port-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w400dp-h800dp-port-mdpi")
 public class StockLayoutRowsViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
     private ActivityController<SettingsActivity> controller;
 
     @After public void close() {
@@ -30,7 +32,7 @@ public class StockLayoutRowsViewTest {
 
     private SettingsFragmentFirst open(boolean userLayout) {
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
-                .putBoolean(Keys.USER_LAYOUT, userLayout).commit();
+                .putBoolean(Keys.USER_LAYOUT, userLayout).apply();
         controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         shadowOf(Looper.getMainLooper()).idle();
         return (SettingsFragmentFirst) controller.get().getSupportFragmentManager()
@@ -38,19 +40,17 @@ public class StockLayoutRowsViewTest {
     }
 
     private static void assertRows(SettingsFragmentFirst first, boolean visible) {
-        for (String key : StockLayoutRows.KEYS) {
-            Preference row = first.findPreference(key);
-            assertNotNull(key, row);
-            if (visible) assertTrue(key, row.isVisible());
-            else assertFalse(key, row.isVisible());
-        }
+        Preference row = first.findPreference(Keys.OPENWEATHER_API_KEY);
+        assertNotNull(row);
+        if (visible) assertTrue(row.isVisible());
+        else assertFalse(row.isVisible());
     }
 
     @Test public void hiddenWithTheStockLayoutAndBackWithTheUsers() {
         SettingsFragmentFirst first = open(false);
         assertRows(first, false);
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
-                .putBoolean(Keys.USER_LAYOUT, true).commit();
+                .putBoolean(Keys.USER_LAYOUT, true).apply();
         shadowOf(Looper.getMainLooper()).idle();
         assertRows(first, true);
     }

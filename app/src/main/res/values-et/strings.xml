@@ -123,6 +123,7 @@
     <string name="status_bar_background">Olekuriba taust</string>
     <string name="status_bar_transparent">Läbipaistev</string>
     <string name="status_bar_system">Süsteemi vaikeväärtus</string>
+    <string name="status_bar_standard">Tavaline</string>
     <string name="status_bar_theme">Teema järgi</string>
     <string name="status_bar_icons">Ikoonide ja teksti värv</string>
     <string name="status_bar_light">Hele</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Käivita ärkamisel</string>
     <string name="wake_autostart_apps_summary">Avatakse ükshaaval mõni sekund pärast igat unerežiimist ärkamist; seejärel tuleb esiplaanile tagasi käivitaja või enne und avatud rakendus. \"Käivita käivitumisel\" käivitab oma rakendused ainult pärast seadme taaskäivitamist.</string>
 
-    <string name="music_widget_category">Muusika vidin</string>
+    <string name="music_widget_summary">Paigutus, žestid, teksti suurus, YouTube, Spotify ja muud pleierid</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Muu</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Lubage rakenduste installimine sellest allikast ja puudutage uuesti VÄRSKENDA</string>
     <string name="progress_dialog_str">Allalaadimine: %1$s</string>
     <string name="download_in_progress">Allalaadimine käib…</string>
+    <string name="installing_launcher_update">Käiviti värskenduse paigaldamine…</string>
 
     <string name="materialcolorpicker__errHex">Heksakoodi vorming on vale</string>
     <string name="materialcolorpicker__btnSelectColor">Vali</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Ilm</string>
     <string name="widget_configuration_unavailable">Vidina seadeid ei õnnestunud avada, seega seda ei lisatud.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Andmed puuduvad</string>
     <string name="clear_sky">Selge taevas</string>
     <string name="few_clouds">Mõni pilv</string>
     <string name="scattered_clouds">Hajusad pilved</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Peata logcat</string>
     <string name="horizontal_bar_turned_off">Horisontaalsele ribale ei jäänud midagi: see on välja lülitatud</string>
     <string name="widget_bar_fit_apps">Sobita rakendused nende ikoonidega</string>
-    <string name="widget_bar_fit_apps_on">Rakendused võtavad ainult oma ikoonide ruumi; ülejäänu läheb vidinatele</string>
-    <string name="widget_bar_fit_apps_off">Rakendused säilitavad oma tavalise laiuse</string>
+    <string name="widget_bar_fit_apps_summary">Vähendab rakenduste ikoonide suuri vahesid ja jagab vaba ruumi teiste nähtavate ribaosade vahel vastavalt nende laiusele.</string>
+    <string name="tabs_creator">Vahekaartide looja</string>
+    <string name="folders_creator">Kaustade looja</string>
+    <string name="lock_wake_category">Lukustamine / Äratamine</string>
     <string name="widget_bar_large_text">Suur tekst</string>
     <string name="widget_bar_large_text_on">Nii suur, kui riba ruum võimaldab</string>
     <string name="widget_bar_large_text_off">Tavaline tekstisuurus</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Otsetee</string>
     <string name="hide_apps">Peida rakendused</string>
     <string name="show_hidden_apps">Näita peidetud rakendusi</string>
+    <string name="drawer_folder_tab">Vahekaart: %1$s</string>
     <string name="drawer_tab_main">Rakendused</string>
     <string name="drawer_tab_default">Vaheleht%1$d</string>
     <string name="select_apps">Vali rakendused</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Vidinad jäävad vabadesse lahtritesse</string>
     <string name="widget_overlap_off_title">Kas sobitada vidinad ruudustikuga?</string>
     <string name="widget_overlap_off_message">Mõned vidinad ei pruugi ruudustikku mahtuda. Vidinad, mida ei saa paigutada, eemaldatakse avakuvalt.</string>
+    <string name="bar_restore_default">Taasta vaikeväärtused</string>
     <string name="bar_order_reset_title">Taasta vaikeväärtused?</string>
     <string name="bar_order_reset_message">Riba elementide järjekord ja laiused selles paigutuses ning peidetud elemendid taastatakse vaikeväärtustele. Seda ei saa tagasi võtta.</string>
     <string name="bar_order_reset_confirm">Taasta</string>
     <string name="badges_popup_notifications">Teavitused hüpikmenüüs</string>
     <string name="badges_popup_notifications_summary">Näitab rakenduse teavitusi menüüs, mis avaneb avakuva üksuse pikal vajutamisel</string>
     <string name="item_menu_remove">Eemalda</string>
+    <string name="item_menu_hide">Peida</string>
     <string name="item_menu_app_info">Rakenduse teave</string>
     <string name="item_menu_widgets">Vidinad</string>
     <string name="item_menu_notifications">Teavitused: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Käsk kopeeriti</string>
     <string name="system_bars_status_category">Olekuriba</string>
     <string name="system_bars_navigation_category">Navigeerimisriba</string>
+    <string name="bar_weekday">Nädalapäev</string>
+    <string name="bar_time">Kellaaeg</string>
+    <string name="bar_date_title">%1$s (Riba)</string>
+    <string name="bar_date_formats">Kuvavormingud</string>
+    <string name="bar_date_hint">Järjestuse muutmiseks lohista pidemeid. Jäta vähemalt üks üksus valituks.</string>
 </resources>

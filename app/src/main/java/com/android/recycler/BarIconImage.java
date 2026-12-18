@@ -3,15 +3,20 @@ package com.android.recycler;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 import com.android.launcher66.IconStyle;
+import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconThemes;
 import com.android.launcher66.LegacyIcons;
 import com.android.launcher66.settings.Keys;
 
 /**
  * Puts an app's icon into a row of the bars' lists. The icons are loaded off the main thread and the rows are
- * bound before they arrive: such a row shows nothing until its icon is there (the list binds it again then).
+ * bound before they arrive. A themed row can already show its pack icon while the base bitmap loads.
  * ImageView.setImageBitmap(null) made a BitmapDrawable of no bitmap for that, which the system logs every time
  * ("BitmapDrawable created with null Bitmap", 14 times at the A55's start, 2026-11-19); no drawable shows the
  * same nothing.
@@ -32,20 +37,39 @@ final class BarIconImage {
 
     /** Shows {@code icon} in {@code shape}, or as it is when {@code shape} is null. */
     static void show(ImageView view, Bitmap icon, String shape) {
-        if (icon == null) {
+        if (icon == null || icon.isRecycled()) {
             view.setImageDrawable(null);
         } else {
             view.setImageBitmap(shape == null ? icon : IconStyle.reshape(icon, shape));
         }
     }
 
+    static void bind(ImageView view, Bitmap icon, SharedPreferences prefs, boolean horizontal, AppListBean app) {
+        boolean hasBase = icon != null && !icon.isRecycled();
+        if (enabled(prefs, horizontal) && app.packageName != null && !app.packageName.isEmpty()
+                && (hasBase || (app.className != null && !app.className.isEmpty()))
+                && (!IconTarget.HOME.pack(prefs).isEmpty() || IconTarget.HOME.themed(prefs))) {
+            ComponentName name = new ComponentName(app.packageName, app.className == null ? "" : app.className);
+            // LauncherAppBars already loads the base. A transparent fallback avoids a second
+            // request for it and uses the same pack cache entry as a fully bound home shortcut.
+            Drawable base = hasBase ? new BitmapDrawable(view.getResources(), icon)
+                    : new ColorDrawable(Color.TRANSPARENT);
+            if (hasBase) base.setBounds(0, 0, icon.getWidth(), icon.getHeight());
+            view.setImageDrawable(IconThemes.forView(view.getContext(), name, base, IconTarget.HOME));
+        } else {
+            show(view, icon, shapeOf(prefs, shape(prefs, horizontal), app.packageName, app.className));
+        }
+    }
+
+    private static boolean enabled(SharedPreferences prefs, boolean horizontal) {
+        return prefs != null && prefs.getBoolean(
+                horizontal ? Keys.ICON_SHAPE_HORIZONTAL_BAR : Keys.ICON_SHAPE_VERTICAL_BAR, false);
+    }
+
     /** The shape for the icons of one bar: the chosen icon shape while the bar's switch is on, otherwise null. */
     static String shape(SharedPreferences prefs, boolean horizontal) {
-        if (prefs == null || !prefs.getBoolean(
-                horizontal ? Keys.ICON_SHAPE_HORIZONTAL_BAR : Keys.ICON_SHAPE_VERTICAL_BAR, false)) {
-            return null;
-        }
-        String shape = prefs.getString("icon_shape", "Default");
+        if (!enabled(prefs, horizontal)) return null;
+        String shape = IconTarget.HOME.shape(prefs);
         return "Default".equals(shape) ? null : shape;
     }
 
@@ -54,13 +78,12 @@ final class BarIconImage {
         if (barShape == null) return null;
         ComponentName component = packageName == null || className == null ? null
                 : new ComponentName(packageName, className);
-        String shape = IconThemes.shape(prefs, IconThemes.cachedLegacy(component));
+        String shape = IconThemes.shape(prefs, IconThemes.cachedLegacy(component), IconTarget.HOME);
         return LegacyIcons.NONE.equals(shape) ? null : barShape;
     }
 
     /** What the bar's icons depend on beyond the icons themselves, for the adapters' data signatures. */
     static String signature(SharedPreferences prefs, boolean horizontal) {
-        return shape(prefs, horizontal) + ":" + (prefs != null && prefs.getBoolean(Keys.ICON_RESHAPE_LEGACY,
-                LegacyIcons.RESHAPE_BY_DEFAULT));
+        return enabled(prefs, horizontal) ? IconTarget.HOME.signature(prefs) : "";
     }
 }

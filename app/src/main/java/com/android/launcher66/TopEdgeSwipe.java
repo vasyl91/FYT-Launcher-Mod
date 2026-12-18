@@ -110,7 +110,8 @@ final class TopEdgeSwipe {
                 if (!mArmed) {
                     return Verdict.PASS;
                 }
-                if (eventTime - mDownTime > mLongPressMs || Math.abs(dx) > mSlop || dy < -mSlop) {
+                if (eventTime - mDownTime > mLongPressMs || dy < -mSlop
+                        || (Math.abs(dx) > mSlop && Math.abs(dx) >= dy)) {
                     mArmed = false; // a long press, a sideways swipe or a move up: not the system's swipe
                     return Verdict.PASS;
                 }
@@ -124,9 +125,14 @@ final class TopEdgeSwipe {
             case ACTION_UP:
             case ACTION_CANCEL: {
                 boolean swallowing = mSwallowing;
+                // A fast flick may cross the threshold between the last delivered MOVE and UP.
+                float dy = rawY - mDownY;
+                boolean reveal = mArmed && action == ACTION_UP && eventTime - mDownTime <= mLongPressMs
+                        && dy > mSlop && dy > Math.abs(rawX - mDownX);
                 mSwallowing = false;
                 mArmed = false;
                 mSurfaceArmed = false;
+                if (reveal) return Verdict.CANCEL;
                 return swallowing ? Verdict.SWALLOW : Verdict.PASS;
             }
             default:

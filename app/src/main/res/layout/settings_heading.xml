@@ -1,0 +1,11 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/layout_settings_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:paddingHorizontal="@dimen/bar_order_inset"
+    android:paddingTop="16dp"
+    android:paddingBottom="8dp"
+    android:textColor="@color/white"
+    android:textSize="20sp"
+    android:textStyle="bold" />

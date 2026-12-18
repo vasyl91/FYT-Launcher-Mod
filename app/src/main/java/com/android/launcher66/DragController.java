@@ -250,6 +250,14 @@ public class DragController {
         }
     }
 
+    /** The drawer can scroll or disappear during pickup. Anchor both the image and the
+     * drop coordinates to the touch in the drag layer, independent of the source cell. */
+    void startDrawerIconDrag(Bitmap bitmap, DragSource source, AppInfo app, int inset) {
+        Rect region = new Rect(inset, inset, bitmap.getWidth() - inset, bitmap.getHeight() - inset);
+        startDrag(bitmap, mMotionDownX - region.centerX(), mMotionDownY - region.centerY(),
+                source, app, DRAG_ACTION_MOVE, new Point(-inset, inset), region, 1f);
+    }
+
     /**
      * Starts a drag.
      *

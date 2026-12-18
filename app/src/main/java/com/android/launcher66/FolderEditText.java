@@ -31,7 +31,7 @@ public class FolderEditText extends EditText {
         // (its dispatchKeyEventPreIme()), i.e. while that window has the focus: after a touch on
         // the PiP it is the PiP app's.
         // Catch the back button on the soft keyboard so that we can just close the activity
-        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
+        if (mFolder != null && event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
             mFolder.doneEditingFolderName(true);
         }
         return super.onKeyPreIme(keyCode, event);

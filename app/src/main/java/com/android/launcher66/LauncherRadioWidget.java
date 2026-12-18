@@ -121,6 +121,8 @@ final class LauncherRadioWidget {
                         img_freq_point.setTargetMarkAnim(ints[0], 522, 1620);
                     }
                 }
+                // A fixed-width TextView can redraw new text without remeasuring its font.
+                if (tvCurFreq != null && tvCurFreq.getParent() instanceof HomeRadioWidget home) home.requestLayout();
             }
         }
     };
@@ -142,8 +144,11 @@ final class LauncherRadioWidget {
             tvCurFreq = radioWidgetView.findViewById(ResValue.getInstance().tv_freq);
             mLauncher.mTvRadio = radioWidgetView.findViewById(ResValue.getInstance().tv_radio);
             mLauncher.putCustomView(Config.WS_Radio, radioWidgetView.findViewById(ResValue.getInstance().rl_radio));
-            if (mLauncher.getCustomView(Config.WS_Radio) != null) {
-                mLauncher.getCustomView(Config.WS_Radio).setOnClickListener(mLauncher);
+            View root = mLauncher.getCustomView(Config.WS_Radio);
+            if (root instanceof HomeRadioWidget home) {
+                DateWidgetActions.bindPlayer(home, home.prefs, WidgetGestures.RADIO, mLauncher);
+            } else if (root != null) {
+                root.setOnClickListener(mLauncher);
             }
         }
     }

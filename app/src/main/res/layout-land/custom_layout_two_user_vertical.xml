@@ -98,7 +98,7 @@
     </LinearLayout>
 
     <!-- Horizontal Bar Date -->
-    <com.google.android.flexbox.FlexboxLayout
+    <com.fyt.widget.BarDateWidget
         android:id="@+id/bar_widget_date"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -107,31 +107,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/iv_list_bg"
         app:layout_constraintRight_toRightOf="@id/bar_widget_weather"
-        app:layout_constraintLeft_toRightOf="@id/rl_music_two"
-        app:alignItems="center"
-        app:flexWrap="wrap"
-        app:flexDirection="column"
-        app:justifyContent="space_around" >
-
-        <com.fyt.widget.DateTwo
-            android:textSize="0sp"
-            android:textColor="@android:color/white"
-            android:id="@+id/date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:singleLine="true" />
-
-        <com.fyt.widget.WeekDayTwo
-            android:textSize="0sp"
-            android:textColor="@android:color/white"
-            android:id="@+id/curWeek"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:singleLine="true"/>
-
-    </com.google.android.flexbox.FlexboxLayout>
+        app:layout_constraintLeft_toRightOf="@id/rl_music_two" />
 
     <!-- Horizontal Bar Weather -->
     <androidx.constraintlayout.widget.ConstraintLayout

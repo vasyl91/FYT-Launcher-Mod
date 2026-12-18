@@ -7,6 +7,8 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsAnimation;
 import android.view.WindowManager;
 import android.view.WindowInsetsController;
 
@@ -15,16 +17,46 @@ import androidx.core.view.WindowCompat;
 
 import com.android.launcher66.settings.Keys;
 
+import java.lang.ref.WeakReference;
+import java.util.List;
+import java.util.WeakHashMap;
+
 /** Status bar appearance shared by home and settings. The theme fill also covers pane windows. */
 public final class StatusBarStyle {
     public static final String TRANSPARENT = "transparent", SYSTEM = "system", THEME = "theme";
     public static final String AUTO = "auto", LIGHT = "light", DARK = "dark";
+
+    public static final String THEME_DARK = "theme_dark", THEME_LIGHT = "theme_light";
+    private Integer wallpaperColor;
+
+    private static boolean isTheme(String mode) {
+        return THEME.equals(mode) || THEME_DARK.equals(mode) || THEME_LIGHT.equals(mode);
+    }
+
+    private int shade(int color) {
+        if (THEME_DARK.equals(background)) return ColorUtils.blendARGB(color, Color.BLACK, .3f);
+        if (THEME_LIGHT.equals(background)) return ColorUtils.blendARGB(color, Color.WHITE, .3f);
+        return color;
+    }
+
+    void setWallpaperColor(Integer color) {
+        if (java.util.Objects.equals(wallpaperColor, color)) return;
+        wallpaperColor = color;
+        if (!hiddenByUser && isTheme(background)) {
+            useBackdrop();
+            applyIcons();
+            refresh();
+        }
+    }
 
     private final Window window;
     private final View decor;
     private final WindowManager manager;
     private final int originalFlags, originalColor;
     private final boolean originalContrast;
+    // Activity-local window managers. A settings window and the launcher can both have a fill.
+    // Main thread only. Neither the keys nor the values may keep a destroyed activity alive.
+    private static final WeakHashMap<WindowManager, WeakReference<StatusBarStyle>> fills = new WeakHashMap<>();
     private View fill;
     final StatusBarSampler sampler;
     private int accent, fillColor;
@@ -38,6 +70,9 @@ public final class StatusBarStyle {
     private int backdrop;
     private int height;
     private float fraction;
+    private boolean hiddenByUser, stale;
+    private boolean deferredColor;
+    private int animatedTop = -1;
     private boolean disposed;
     private final Runnable sync = this::syncFill;
 
@@ -66,8 +101,12 @@ public final class StatusBarStyle {
 
     public void apply(String mode, String ink) {
         if (disposed) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && isTheme(mode) != isTheme(background)) {
+            watchAnimation(isTheme(mode));
+        }
         if (!background.equals(mode) || !icons.equals(ink)) {
             sampler.stop();
+            deferredColor = false;
             sampledInk = null;
             if (!background.equals(mode)) fillColor = 0;
         }
@@ -85,9 +124,10 @@ public final class StatusBarStyle {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setStatusBarContrastEnforced(SYSTEM.equals(mode) && originalContrast);
         }
-        if (THEME.equals(mode)) {
+        if (isTheme(mode)) {
+            int previous = accent;
             accent = ThemeAccent.color(window.getContext());
-            if (fillColor == 0) fillColor = StatusBarSampler.blend(new int[]{backdrop}, accent);
+            if (fillColor == 0 || previous != accent) useBackdrop();
         }
         applyIcons();
         refresh();
@@ -96,24 +136,56 @@ public final class StatusBarStyle {
     void setBackdrop(int color) {
         if (backdrop == color) return;
         backdrop = color;
+        if (fraction == 0) stale = true;
         if (AUTO.equals(icons) && (SYSTEM.equals(background)
                 || (TRANSPARENT.equals(background) && sampledInk == null))) applyIcons();
         refresh();
     }
 
+    void contentChanged() {
+        if (disposed) return;
+        stale = hiddenByUser;
+        sampler.contentChanged();
+    }
+
+    private StatusBarSampler.Band band() {
+        if (TRANSPARENT.equals(background)) return StatusBarSampler.Band.ICONS;
+        return hiddenByUser ? StatusBarSampler.Band.ADJACENT : StatusBarSampler.Band.UNDER_BAR;
+    }
+
+    // Keep an outgoing animation's colour until it ends. If a new reveal races
+    // the first buffer of the incoming page, start with that page's cached backdrop.
+    private void useBackdrop() {
+        sampledInk = null;
+        deferredColor = false;
+        if (isTheme(background)) {
+            fillColor = shade(!hiddenByUser && wallpaperColor != null ? wallpaperColor
+                    : StatusBarSampler.blend(sampler.backdropPixels(height, band(), backdrop), accent));
+            if (fill != null) fill.setBackgroundColor(fillColor);
+        }
+        stale = false;
+    }
+
     private void measured(int[] pixels) {
-        if (THEME.equals(background)) {
-            int color = StatusBarSampler.blend(pixels, accent);
+        stale = false;
+        if (isTheme(background)) {
+            int color = shade(StatusBarSampler.blend(pixels, accent));
             if (color == fillColor) return;
             fillColor = color;
-            if (fill != null) fill.setBackgroundColor(color);
-            if (AUTO.equals(icons)) applyIcons();
+            deferredColor = fraction == 0 && animatedTop > 0;
+            if (!deferredColor) paintFill();
         } else {
             boolean dark = StatusBarSampler.darkInk(pixels, sampledInk);
             if (sampledInk != null && sampledInk == dark) return;
             sampledInk = dark;
             applyIcons();
         }
+    }
+
+    private void paintFill() {
+        deferredColor = false;
+        if (fill != null) fill.setBackgroundColor(fillColor);
+        if (AUTO.equals(icons)) applyIcons();
     }
 
     static boolean darkInk(String choice, int color) {
@@ -125,7 +197,7 @@ public final class StatusBarStyle {
 
     void applyIcons() {
         if (disposed) return;
-        int base = THEME.equals(background) ? fillColor : backdrop;
+        int base = isTheme(background) ? fillColor : backdrop;
         if (SYSTEM.equals(background) && Build.VERSION.SDK_INT < 35
                 && (originalFlags & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) == 0) {
             base = ColorUtils.compositeColors(originalColor, backdrop);
@@ -142,12 +214,70 @@ public final class StatusBarStyle {
         }
     }
 
-    void progress(float shown, int barHeight) {
+    // The fill is a separate window above PiP. During a system reveal it must use the
+    // current inset even if its first frame arrives partway through that animation.
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private void watchAnimation(boolean watch) {
+        animatedTop = -1;
+        decor.setWindowInsetsAnimationCallback(watch ? new WindowInsetsAnimation.Callback(
+                WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            private WindowInsetsAnimation current;
+            private boolean progressed;
+
+            @Override public void onPrepare(WindowInsetsAnimation animation) {
+                if ((animation.getTypeMask() & WindowInsets.Type.statusBars()) == 0) return;
+                current = animation;
+                progressed = false;
+                if (animatedTop < 0) animatedTop = Math.round(fraction * height);
+                // Android 11 can cancel before onStart without sending onEnd. A
+                // prepared animation alone must never pin the fill off screen.
+                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.R) {
+                    decor.postOnAnimation(() -> decor.post(() -> {
+                        if (!progressed && animation == current) onEnd(animation);
+                    }));
+                }
+            }
+
+            @Override public WindowInsets onProgress(WindowInsets insets, List<WindowInsetsAnimation> running) {
+                if (current != null && running.contains(current)) {
+                    progressed = true;
+                    animatedTop = insets.getInsets(WindowInsets.Type.statusBars()).top;
+                    if (fill != null) position(fill);
+                }
+                return insets;
+            }
+
+            @Override public void onEnd(WindowInsetsAnimation animation) {
+                if (animation != current) return;
+                current = null;
+                animatedTop = -1;
+                if (fill != null) position(fill);
+                if (deferredColor) paintFill();
+            }
+        } : null);
+    }
+
+    private void position(View strip) {
+        float top = animatedTop >= 0 && (fraction == 0f || fraction == 1f)
+                ? Math.min(height, animatedTop) : fraction * height;
+        strip.setTranslationY(top - height);
+    }
+
+    void progress(float shown, int barHeight, boolean hiddenByUser) {
         if (disposed) return;
-        boolean changed = height != barHeight || (fraction > 0) != (shown > 0);
+        boolean layoutChanged = height != barHeight || this.hiddenByUser != hiddenByUser;
+        boolean revealing = fraction == 0 && shown > 0;
+        boolean changed = layoutChanged || (fraction > 0) != (shown > 0);
+        this.hiddenByUser = hiddenByUser;
         height = barHeight;
         fraction = shown;
-        if (fill != null) fill.setTranslationY((fraction - 1f) * height);
+        if (layoutChanged || (revealing && stale)) {
+            useBackdrop();
+            if (AUTO.equals(icons)) applyIcons();
+        } else if (revealing && deferredColor) {
+            paintFill();
+        }
+        if (fill != null) position(fill);
         if (changed) refresh();
     }
 
@@ -159,39 +289,56 @@ public final class StatusBarStyle {
     }
 
     private void suspend() {
+        animatedTop = -1;
+        deferredColor = false;
+        stale = true;
         decor.removeCallbacks(sync);
         sampler.stop();
         removeFill();
     }
 
-    private boolean visible() {
-        return !disposed && onScreen && decor.isAttachedToWindow() && fraction > 0 && height > 0;
+    private boolean ready() {
+        return !disposed && onScreen && decor.isAttachedToWindow() && height > 0;
+    }
+
+    // Lay out the non-touchable window before SystemUI starts a reveal, also in
+    // settings and on Android 8–10 where the fullscreen flag changes immediately.
+    private boolean needsFill() {
+        return isTheme(background) && ready();
     }
 
     private void refresh() {
-        boolean theme = THEME.equals(background);
-        boolean sample = theme || (TRANSPARENT.equals(background) && AUTO.equals(icons));
-        if (visible() && sample) {
-            sampler.watch(height, theme, backdrop);
-            sampler.request(0);
+        boolean theme = isTheme(background);
+        boolean sample = (theme && (hiddenByUser || wallpaperColor == null)) || (TRANSPARENT.equals(background) && AUTO.equals(icons));
+        if (ready() && sample) {
+            if (fill == null && stale && fraction > 0) {
+                useBackdrop();
+                if (AUTO.equals(icons)) applyIcons();
+            }
+            sampler.watch(height, band(), backdrop, fraction > 0);
         } else sampler.stop();
         decor.removeCallbacks(sync);
-        if (fill != null || (visible() && theme)) decor.post(sync);
+        if (fill != null || needsFill()) decor.post(sync);
     }
 
     private void syncFill() {
-        if (!visible() || !THEME.equals(background)) {
+        if (!needsFill()) {
             removeFill();
             return;
         }
         if (decor.getWindowToken() == null || manager == null) return;
         View strip = fill;
         if (strip == null) {
-            strip = new View(window.getContext());
+            strip = new View(window.getContext()) {
+                @Override protected void onDetachedFromWindow() {
+                    super.onDetachedFromWindow();
+                    if (fill == this) forgetFill();
+                }
+            };
             strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        strip.setBackgroundColor(fillColor);
-        strip.setTranslationY((fraction - 1f) * height);
+        if (fill == null || !deferredColor) strip.setBackgroundColor(fillColor);
+        position(strip);
         if (fill != null && strip.getLayoutParams().height == height) return;
         // A statusBarColor alone is ineffective with enforced edge-to-edge. Anchor an opaque,
         // touch-through strip to this activity below SystemUI, even when a PiP pane is underneath.
@@ -212,8 +359,13 @@ public final class StatusBarStyle {
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
         try {
-            if (fill != null) manager.updateViewLayout(strip, lp);
-            else manager.addView(strip, lp);
+            if (fill != null) {
+                lp.type = ((WindowManager.LayoutParams) strip.getLayoutParams()).type;
+                manager.updateViewLayout(strip, lp);
+            } else {
+                BarWindows.addAbovePanes(manager, strip, lp, "Status bar background");
+                fills.put(manager, new WeakReference<>(this));
+            }
             fill = strip;
         } catch (RuntimeException e) {
             Log.w("StatusBarStyle", "Unable to place the theme fill over panes", e);
@@ -222,10 +374,39 @@ public final class StatusBarStyle {
         }
     }
 
+    // Equal-layer sub-windows stack in add order. The strip stays attached even when parked
+    // above the screen, so a later bar would cover it on the next reveal. Reattach only
+    // after a new sibling, never per animation frame. Keep the current colour and translation.
+    static void raiseAbove(WindowManager manager, WindowManager.LayoutParams sibling) {
+        WeakReference<StatusBarStyle> reference = fills.get(manager);
+        StatusBarStyle style = reference == null ? null : reference.get();
+        if (style == null || style.fill == null || !style.needsFill()) return;
+        View strip = style.fill;
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) strip.getLayoutParams();
+        if (sibling.type < lp.type || (sibling.token != null && sibling.token != lp.token)) return;
+        try {
+            // This is a deliberate move to the top of the layer, not a lost window.
+            style.fill = null;
+            manager.removeViewImmediate(strip);
+            BarWindows.addAbovePanes(manager, strip, lp, "Status bar background");
+            style.fill = strip;
+        } catch (RuntimeException e) {
+            Log.w("StatusBarStyle", "Unable to raise status bar background", e);
+            style.forgetFill();
+            style.window.setStatusBarColor(style.fillColor);
+        }
+    }
+
+    private void forgetFill() {
+        fill = null;
+        WeakReference<StatusBarStyle> reference = fills.get(manager);
+        if (reference != null && reference.get() == this) fills.remove(manager);
+    }
+
     private void removeFill() {
         View retired = fill;
-        fill = null;
         if (retired == null) return;
+        forgetFill();
         try {
             manager.removeViewImmediate(retired);
         } catch (IllegalArgumentException alreadyRemoved) {
@@ -237,6 +418,7 @@ public final class StatusBarStyle {
 
     public void release() {
         disposed = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && isTheme(background)) watchAnimation(false);
         decor.removeOnAttachStateChangeListener(attachment);
         suspend();
     }

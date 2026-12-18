@@ -59,7 +59,17 @@ public final class ImeAnchor {
             return;
         }
         remove();
-        View view = new View(context.getApplicationContext());
+        View view = new View(context.getApplicationContext()) {
+            @Override protected void onDetachedFromWindow() {
+                super.onDetachedFromWindow();
+                // The system can remove a sub-window along with its parent. A late detach
+                // of the previous anchor must leave its replacement alone.
+                if (sView == this) {
+                    sView = null;
+                    sWindowManager = null;
+                }
+            }
+        };
         view.setWillNotDraw(true);
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(1, 1, BarWindows.EVERY_PAGE_TYPE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -82,6 +92,10 @@ public final class ImeAnchor {
         } catch (RuntimeException e) {
             Log.w(TAG, "The keyboard's anchor could not be added: the keyboard may lie under the bars (" + e + ")");
         }
+    }
+
+    static void releaseFor(WindowManager owner) {
+        if (sWindowManager == owner) remove();
     }
 
     /** The anchor goes (it is added again above the next window). */

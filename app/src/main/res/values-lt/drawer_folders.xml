@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Aplankai</string>
+    <string name="drawer_folder">Aplankas</string>
+    <string name="drawer_folder_unnamed">&lt;be pavadinimo&gt;</string>
+    <string name="add_drawer_folder">Pridėti aplanką programų stalčiuje</string>
+    <string name="drawer_folder_edit_action">Redaguoti</string>
+    <string name="edit_drawer_folder">Redaguoti programų stalčiaus aplanką</string>
+    <string name="delete_drawer_folder">Ištrinti aplanką „%1$s“?</string>
+    <string name="select_tab">Pasirinkti skirtuką</string>
+    <string name="drawer_folder_grid">Aplankuose naudoti programų stalčiaus tinklelį</string>
+    <string name="drawer_folder_grid_on">Aplankai naudoja programų stalčiaus eilutes ir stulpelius</string>
+    <string name="drawer_folder_order">Aplankų tvarka</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabetiškai su programomis</item>
+        <item>Sąrašo pradžia</item>
+        <item>Sąrašo pabaiga</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Rodyti šio skirtuko programas ir už aplanko ribų</string>
+    <string name="popup_text_icons_color">Teksto ir piktogramų spalva</string>
+</resources>

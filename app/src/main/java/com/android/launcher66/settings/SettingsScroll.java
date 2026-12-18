@@ -18,14 +18,17 @@ public final class SettingsScroll {
             SettingsScrollMemory.forget();   // the settings are closed
             return;
         }
-        RecyclerView list = screen.getListView();
+        keepList(screen.getListView(), number);
+    }
+
+    static void keepList(RecyclerView list, int number) {
         if (list == null || !(list.getLayoutManager() instanceof LinearLayoutManager)) {
             return;
         }
         LinearLayoutManager layout = (LinearLayoutManager) list.getLayoutManager();
         int item = layout.findFirstVisibleItemPosition();
         View first = item >= 0 ? layout.findViewByPosition(item) : null;
-        int offset = first != null ? first.getTop() - list.getPaddingTop() : 0;
+        int offset = first != null ? layout.getDecoratedTop(first) - list.getPaddingTop() : 0;
         SettingsScrollMemory.left(number, item, offset);
     }
 
@@ -34,8 +37,11 @@ public final class SettingsScroll {
      * layout, so it is drawn there the first time and nothing moves.
      */
     public static void restore(PreferenceFragmentCompat screen, int number) {
+        restoreList(screen.getListView(), number);
+    }
+
+    static void restoreList(RecyclerView list, int number) {
         SettingsScrollMemory.Position kept = SettingsScrollMemory.takeFor(number);
-        RecyclerView list = screen.getListView();
         if (kept == null || list == null || !(list.getLayoutManager() instanceof LinearLayoutManager)) {
             return;
         }

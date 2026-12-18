@@ -123,6 +123,7 @@
     <string name="status_bar_background">Mandharinyuma ya upau wa hali</string>
     <string name="status_bar_transparent">Wazi</string>
     <string name="status_bar_system">Chaguomsingi la mfumo</string>
+    <string name="status_bar_standard">Kawaida</string>
     <string name="status_bar_theme">Lingana na mandhari</string>
     <string name="status_bar_icons">Rangi ya aikoni na maandishi</string>
     <string name="status_bar_light">Angavu</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Anza kifaa kinapoamka</string>
     <string name="wake_autostart_apps_summary">Hufunguliwa moja baada ya nyingine sekunde chache baada ya kila kuamka kutoka usingizini; kisha kizindua, au programu ya kabla ya usingizi, hurudi mbele. \"Anza kifaa kinapowashwa\" huanzisha programu zake tu baada ya kifaa kuwashwa upya.</string>
 
-    <string name="music_widget_category">Wijeti ya muziki</string>
+    <string name="music_widget_summary">Mpangilio, ishara, ukubwa wa maandishi, YouTube, Spotify na vichezaji vingine</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Nyingine</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Ruhusu usakinishaji wa programu kutoka chanzo hiki, kisha uguse SASISHA tena</string>
     <string name="progress_dialog_str">Inapakua %1$s</string>
     <string name="download_in_progress">Upakuaji unaendelea…</string>
+    <string name="installing_launcher_update">Inasakinisha sasisho la kizindua…</string>
 
     <string name="materialcolorpicker__errHex">Umbizo la msimbo wa hex si sahihi</string>
     <string name="materialcolorpicker__btnSelectColor">Chagua</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Hali ya hewa</string>
     <string name="widget_configuration_unavailable">Mipangilio ya wijeti haikuweza kufunguliwa, kwa hivyo haikuongezwa.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Hakuna data</string>
     <string name="clear_sky">Anga safi</string>
     <string name="few_clouds">Mawingu machache</string>
     <string name="scattered_clouds">Mawingu yaliyotawanyika</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Simamisha logcat</string>
     <string name="horizontal_bar_turned_off">Hakuna kilichobaki kwenye upau mlalo: umezimwa</string>
     <string name="widget_bar_fit_apps">Linganisha programu na aikoni zake</string>
-    <string name="widget_bar_fit_apps_on">Programu zinachukua nafasi ya aikoni zake tu; iliyobaki inaenda kwa wijeti</string>
-    <string name="widget_bar_fit_apps_off">Programu zinabaki na upana wake wa kawaida</string>
+    <string name="widget_bar_fit_apps_summary">Ikiwa aikoni za programu ziko mbali, huzisogeza karibu na kugawa nafasi iliyopatikana kwa vipengele vingine vyote vinavyoonekana kwenye upau kulingana na upana wake.</string>
+    <string name="tabs_creator">Kiunda vichupo</string>
+    <string name="folders_creator">Kiunda folda</string>
+    <string name="lock_wake_category">Funga / Amsha</string>
     <string name="widget_bar_large_text">Maandishi makubwa</string>
     <string name="widget_bar_large_text_on">Makubwa kadiri upau unavyoruhusu</string>
     <string name="widget_bar_large_text_off">Ukubwa wa kawaida wa maandishi</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Njia ya mkato</string>
     <string name="hide_apps">Ficha programu</string>
     <string name="show_hidden_apps">Onyesha programu zilizofichwa</string>
+    <string name="drawer_folder_tab">Kichupo: %1$s</string>
     <string name="drawer_tab_main">Programu</string>
     <string name="drawer_tab_default">Kichupo%1$d</string>
     <string name="select_apps">Chagua programu</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Wijeti hubaki katika seli huru</string>
     <string name="widget_overlap_off_title">Pangilia wijeti kwenye gridi?</string>
     <string name="widget_overlap_off_message">Baadhi ya wijeti huenda zisitoshee kwenye gridi. Wijeti zisizoweza kuwekwa zitaondolewa kwenye skrini ya kwanza.</string>
+    <string name="bar_restore_default">Rejesha mipangilio chaguomsingi</string>
     <string name="bar_order_reset_title">Rejesha mipangilio chaguomsingi?</string>
     <string name="bar_order_reset_message">Mpangilio na upana wa vipengele vya upau katika mwelekeo huu, pamoja na vipengele vilivyofichwa, vitarejeshwa kwenye mipangilio chaguomsingi. Kitendo hiki hakiwezi kutenduliwa.</string>
     <string name="bar_order_reset_confirm">Rejesha</string>
     <string name="badges_popup_notifications">Arifa kwenye menyu ibukizi</string>
     <string name="badges_popup_notifications_summary">Huonyesha arifa za programu kwenye menyu inayofunguka kwa kubonyeza kwa muda mrefu kipengee cha skrini ya kwanza</string>
     <string name="item_menu_remove">Ondoa</string>
+    <string name="item_menu_hide">Ficha</string>
     <string name="item_menu_app_info">Maelezo ya programu</string>
     <string name="item_menu_widgets">Wijeti</string>
     <string name="item_menu_notifications">Arifa: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Amri imenakiliwa</string>
     <string name="system_bars_status_category">Upau wa hali</string>
     <string name="system_bars_navigation_category">Upau wa kusogeza</string>
+    <string name="bar_weekday">Siku ya wiki</string>
+    <string name="bar_time">Saa</string>
+    <string name="bar_date_title">%1$s (Upau)</string>
+    <string name="bar_date_formats">Miundo ya kuonyesha</string>
+    <string name="bar_date_hint">Buruta vipini ili kubadilisha mpangilio. Acha angalau kipengee kimoja kikiwa kimechaguliwa.</string>
 </resources>

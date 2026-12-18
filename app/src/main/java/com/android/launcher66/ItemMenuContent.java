@@ -223,6 +223,10 @@ final class ItemMenuContent {
                 icon = R.drawable.ic_menu_save; text = R.string.action_save; break;
             case EDIT:
                 icon = R.drawable.ic_menu_edit; text = R.string.action_edit; break;
+            case EDIT_FOLDER:
+                icon = R.drawable.ic_menu_edit; text = R.string.drawer_folder_edit_action; break;
+            case SELECT_APPS:
+                icon = R.drawable.ic_menu_choose_app; text = R.string.select_apps; break;
             case CHOOSE_APP:
                 icon = R.drawable.ic_menu_choose_app;
                 text = R.string.title_select_application;

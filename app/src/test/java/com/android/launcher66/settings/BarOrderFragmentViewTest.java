@@ -24,9 +24,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.BarOrder;
 import com.android.launcher66.BarOrderLayout;
+import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -46,8 +48,10 @@ import java.util.List;
  * nothing stored.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
+        qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class BarOrderFragmentViewTest {
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @org.junit.After
     public void forget() {
@@ -96,7 +100,7 @@ public class BarOrderFragmentViewTest {
     public void aMoveAndOkStoreTheOrderAndDefaultPutsTheOldOneBack() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
-                .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).remove(Keys.HORIZONTAL_BAR_ORDER_LAND).commit();
+                .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).remove(Keys.HORIZONTAL_BAR_ORDER_LAND).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         activity.getSupportFragmentManager().beginTransaction()
@@ -190,21 +194,47 @@ public class BarOrderFragmentViewTest {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
-    /**
-     * The owner, 2026-12-03: a row's check box at 55 % of its handle. The theme's box (about 18dp) cannot be sized, so
-     * the row has its own drawable (settings_check), the box edge to edge, checked or not.
-     */
+    @Test
+    public void fourHiddenRowsLeaveRoomForTheRemainingRowAndRestoreButton() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true)
+                .putBoolean(Keys.WIDGET_BAR_NO_DATE, true).putBoolean(Keys.WIDGET_BAR_NO_MUSIC, true)
+                .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, true).putBoolean(Keys.WIDGET_BAR_NO_APPS, true).apply();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        activity.getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new BarOrderFragment()).commitNow();
+        View root = current(activity).requireView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 2000, 1000);
+        RecyclerView active = root.findViewById(R.id.bar_order_list);
+        RecyclerView off = root.findViewById(R.id.bar_order_disabled_list);
+        View restore = root.findViewById(R.id.bar_order_default);
+        assertTrue("the active list has room", active.getHeight() >=
+                root.getResources().getDimensionPixelSize(R.dimen.settings_row_handle));
+        assertTrue("hidden rows are accessible", off.getHeight() > 0);
+        assertTrue("restore stays on screen", restore.getHeight() > 0
+                && ((View) restore.getParent()).getBottom() <= root.getHeight());
+        controller.pause().stop().destroy();
+    }
+
+    /** The checkbox is 55 % of its handle and the two outside margins match. */
     @Test
     public void theCheckBoxIsFiftyFivePercentOfTheHandle() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
-        clean.commit();
+        clean.apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         activity.getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, new BarOrderFragment()).commitNow();
         Fragment screen = current(activity);
         RecyclerView list = screen.requireView().findViewById(R.id.bar_order_list);
+        screen.requireView().measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY));
+        screen.requireView().layout(0, 0, 2000, 1200);
+        assertEquals("all rows enabled", ((View) list.getParent()).getHeight(), list.getHeight());
         list.measure(View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.AT_MOST));
         list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
@@ -213,6 +243,10 @@ public class BarOrderFragmentViewTest {
         View handle = holder.itemView.findViewById(R.id.bar_order_handle);
         CompoundButton check = holder.itemView.findViewById(R.id.bar_order_check);
         assertTrue(handle.getWidth() > 0);
+        View area = holder.itemView.findViewById(R.id.bar_order_check_area);
+        assertEquals(handle.getLeft(), list.getWidth() - area.getLeft() - check.getRight(), 1);
+        assertEquals(24 * handle.getResources().getDisplayMetrics().density,
+                holder.itemView.getHeight() - handle.getHeight(), 2);
         assertTrue(check.isChecked());
         android.graphics.drawable.Drawable box = CompoundButtonCompat.getButtonDrawable(check);
         assertNotNull(box);
@@ -233,7 +267,7 @@ public class BarOrderFragmentViewTest {
     public void aTapBesideTheCheckBoxTurnsTheElementOff() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
-        clean.commit();
+        clean.apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         activity.getSupportFragmentManager().beginTransaction()
@@ -279,7 +313,7 @@ public class BarOrderFragmentViewTest {
     public void aHiddenDrawerButtonIsNotInTheSummaryNorGivenWidth() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
-        clean.commit();
+        clean.apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         activity.getSupportFragmentManager().beginTransaction()
@@ -315,7 +349,7 @@ public class BarOrderFragmentViewTest {
     public void hideAndDefaultInOneOrientationKeepTheOtherBarWhole() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         SharedPreferences.Editor clean = prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true);
-        clean.commit();
+        clean.apply();
         assertEquals(1f, shownTotal(prefs, true), 0.0002f);
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
@@ -345,7 +379,7 @@ public class BarOrderFragmentViewTest {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.WIDGET_BAR_NO_WEATHER, false).putBoolean(Keys.WIDGET_BAR_NO_DATE, false)
-                .remove(Keys.HORIZONTAL_BAR_ORDER_LAND).remove(Keys.HORIZONTAL_BAR_ORDER_PORT).commit();
+                .remove(Keys.HORIZONTAL_BAR_ORDER_LAND).remove(Keys.HORIZONTAL_BAR_ORDER_PORT).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsActivity activity = controller.get();
         activity.getSupportFragmentManager().beginTransaction()

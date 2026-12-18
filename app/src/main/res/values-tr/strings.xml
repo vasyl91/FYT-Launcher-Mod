@@ -75,8 +75,8 @@
     <string name="car_file">Dosya</string>
     <string name="car_car">Araç</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ÖÖ</string>
+    <string name="pm">ÖS</string>
     <string name="dvr_switch">Lütfen DVR anahtarını açın</string>
     <string name="app_name">Zamanlayıcı</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Durum çubuğu arka planı</string>
     <string name="status_bar_transparent">Şeffaf</string>
     <string name="status_bar_system">Sistem varsayılanı</string>
+    <string name="status_bar_standard">Standart</string>
     <string name="status_bar_theme">Temayla eşleştir</string>
     <string name="status_bar_icons">Simge ve metin rengi</string>
     <string name="status_bar_light">Açık</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Uyanınca başlat</string>
     <string name="wake_autostart_apps_summary">Uykudan her uyanıştan birkaç saniye sonra tek tek açılır; ardından başlatıcı ya da uykudan önceki uygulama öne döner. \"Açılışta başlat\" uygulamalarını yalnızca cihaz yeniden başlatıldıktan sonra başlatır.</string>
 
-    <string name="music_widget_category">Müzik widget\'ı</string>
+    <string name="music_widget_summary">Düzen, hareketler, metin boyutu, YouTube, Spotify ve diğer oynatıcılar</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Diğer</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Bu kaynaktan uygulama yüklemeye izin verin, sonra GÜNCELLE\'ye tekrar dokunun</string>
     <string name="progress_dialog_str">%1$s indiriliyor</string>
     <string name="download_in_progress">İndirme sürüyor…</string>
+    <string name="installing_launcher_update">Başlatıcı güncellemesi yükleniyor…</string>
 
     <string name="materialcolorpicker__errHex">Onaltılık kod biçimi hatalı</string>
     <string name="materialcolorpicker__btnSelectColor">Seç</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Hava durumu</string>
     <string name="widget_configuration_unavailable">Widget\'ın ayarları açılamadı, bu yüzden eklenmedi.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Veri yok</string>
     <string name="clear_sky">Açık hava</string>
     <string name="few_clouds">Az bulutlu</string>
     <string name="scattered_clouds">Dağınık bulutlu</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Logcat’i durdur</string>
     <string name="horizontal_bar_turned_off">Yatay çubukta bir şey kalmadı: kapatıldı</string>
     <string name="widget_bar_fit_apps">Uygulamaları simgelerine sığdır</string>
-    <string name="widget_bar_fit_apps_on">Uygulamalar yalnızca simgelerinin yerini kaplar; kalanı widget\'lara gider</string>
-    <string name="widget_bar_fit_apps_off">Uygulamalar olağan genişliklerini korur</string>
+    <string name="widget_bar_fit_apps_summary">Uygulama simgeleri birbirinden uzaksa simgeleri yakınlaştırır ve boşalan alanı çubuktaki diğer tüm görünür öğelere genişlikleri oranında dağıtır.</string>
+    <string name="tabs_creator">Sekme oluşturucu</string>
+    <string name="folders_creator">Klasör oluşturucu</string>
+    <string name="lock_wake_category">Kilitle / Uyandır</string>
     <string name="widget_bar_large_text">Büyük metin</string>
     <string name="widget_bar_large_text_on">Çubukta yer olduğu kadar büyük</string>
     <string name="widget_bar_large_text_off">Olağan metin boyutu</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Kısayol</string>
     <string name="hide_apps">Uygulamaları gizle</string>
     <string name="show_hidden_apps">Gizli uygulamaları göster</string>
+    <string name="drawer_folder_tab">Sekme: %1$s</string>
     <string name="drawer_tab_main">Uygulamalar</string>
     <string name="drawer_tab_default">Sekme%1$d</string>
     <string name="select_apps">Uygulamaları seç</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widget\'lar boş hücrelerde kalır</string>
     <string name="widget_overlap_off_title">Widget\'lar ızgaraya uydurulsun mu?</string>
     <string name="widget_overlap_off_message">Bazı widget\'lar ızgaraya sığmayabilir. Yerleştirilemeyen widget\'lar ana ekrandan kaldırılır.</string>
+    <string name="bar_restore_default">Varsayılanları geri yükle</string>
     <string name="bar_order_reset_title">Varsayılanlar geri yüklensin mi?</string>
     <string name="bar_order_reset_message">Bu yöndeki çubuk öğelerinin sırası ve genişlikleri ile gizli öğeler varsayılan ayarlara döndürülecek. Bu işlem geri alınamaz.</string>
     <string name="bar_order_reset_confirm">Geri yükle</string>
     <string name="badges_popup_notifications">Açılır menüde bildirimler</string>
     <string name="badges_popup_notifications_summary">Ana ekrandaki bir öğeye uzun basıldığında açılan menüde uygulamanın bildirimlerini gösterir</string>
     <string name="item_menu_remove">Kaldır</string>
+    <string name="item_menu_hide">Gizle</string>
     <string name="item_menu_app_info">Uygulama bilgileri</string>
     <string name="item_menu_widgets">Widget\'lar</string>
     <string name="item_menu_notifications">Bildirimler: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Komut kopyalandı</string>
     <string name="system_bars_status_category">Durum çubuğu</string>
     <string name="system_bars_navigation_category">Gezinme çubuğu</string>
+    <string name="bar_weekday">Haftanın günü</string>
+    <string name="bar_time">Saat</string>
+    <string name="bar_date_title">%1$s (Çubuk)</string>
+    <string name="bar_date_formats">Görüntüleme biçimleri</string>
+    <string name="bar_date_hint">Sırayı değiştirmek için tutamaçları sürükleyin. En az bir öğe seçili kalmalıdır.</string>
 </resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>ວັນອາທິດ</item>
+        <item>ວັນຈັນ</item>
+        <item>ວັນອັງຄານ</item>
+        <item>ວັນພຸດ</item>
+        <item>ວັນພະຫັດ</item>
+        <item>ວັນສຸກ</item>
+        <item>ວັນເສົາ</item>
+    </string-array>
+    <string-array name="months">
+        <item>ມ.ກ.</item>
+        <item>ກ.ພ.</item>
+        <item>ມ.ນ.</item>
+        <item>ມ.ສ.</item>
+        <item>ພ.ພ.</item>
+        <item>ມິ.ຖ.</item>
+        <item>ກ.ລ.</item>
+        <item>ສ.ຫ.</item>
+        <item>ກ.ຍ.</item>
+        <item>ຕ.ລ.</item>
+        <item>ພ.ຈ.</item>
+        <item>ທ.ວ.</item>
+    </string-array>
+</resources>

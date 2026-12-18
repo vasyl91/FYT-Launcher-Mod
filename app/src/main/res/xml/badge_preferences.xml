@@ -7,74 +7,69 @@
     android:layout_height="match_parent"
     android:layout_width="match_parent" >
 
-    <PreferenceCategory
-        app:key="notification_badges_category"
-        app:title="@string/notification_badges">
-
-        <SwitchPreferenceCompat
-            android:key="badges_enabled"
-            android:defaultValue="true"
-            android:title="@string/badges_enabled" />
-        <Preference
-            android:layout="@layout/preference_separator_within"
-            android:selectable="false" />
-        <com.android.launcher66.settings.BadgePreviewPreference
-            android:key="badges_preview" />
-        <Preference
-            android:layout="@layout/preference_separator_within"
-            android:selectable="false" />
-        <!-- A tap steps through the corners; the summary is the one chosen -->
-        <com.android.launcher66.settings.CustomThreePreference
-            android:key="badges_position"
-            android:defaultValue="top_right"
-            android:title="@string/badges_position"
-            android:entries="@array/badges_position_entries"
-            android:entryValues="@array/badges_position_values"
-            app:layout="@layout/preference_no_switch" />
-        <!-- The size: a slider of 15 to 35 per cent of the seen icon (BadgeGeometry), under badges_size_percent -->
-        <Preference
-            android:key="badges_size_title"
-            android:title="@string/badges_size"
-            android:selectable="false" />
-        <com.android.launcher66.settings.BadgeSizeSeekBarPreference
-            android:key="badges_size_percent" />
-        <Preference
-            android:key="badges_corner_title"
-            android:title="@string/badges_corner"
-            android:selectable="false" />
-        <com.android.launcher66.settings.BadgeCornerSeekBarPreference
-            android:key="badges_corner" />
-        <Preference
-            android:key="badges_offset_title"
-            android:title="@string/badges_offset"
-            android:selectable="false" />
-        <com.android.launcher66.settings.BadgeOffsetSeekBarPreference
-            android:key="badges_offset" />
-        <!-- Opens the colour picker (text mode, with "Default": the accent); stored under badges_color -->
-        <Preference
-            android:key="badges_color"
-            android:title="@string/badges_color" />
-        <SwitchPreferenceCompat
-            android:key="badges_outline"
-            android:defaultValue="false"
-            android:title="@string/badges_outline"
-            android:summaryOn="@string/badges_outline_on"
-            android:summaryOff="@string/badges_outline_off" />
-        <!-- Round 35: the app's notifications in the item menu of a long press; only with the badges on, so it is dimmed
-             with the rows above it (NotificationBadgesFragment.BELOW). Last row of the screen. -->
-        <SwitchPreferenceCompat
-            android:key="badges_popup_notifications"
-            android:defaultValue="true"
-            android:title="@string/badges_popup_notifications"
-            android:summary="@string/badges_popup_notifications_summary" />
-        <SwitchPreferenceCompat
-            android:key="display_badges_horizontal"
-            android:defaultValue="false"
-            android:title="@string/display_badges_horizontal" />
-        <SwitchPreferenceCompat
-            android:key="display_badges_vertical"
-            android:defaultValue="false"
-            android:title="@string/display_badges_vertical" />
-    </PreferenceCategory>
+    <SwitchPreferenceCompat
+        android:key="badges_enabled"
+        android:defaultValue="true"
+        android:title="@string/badges_enabled" />
+    <Preference
+        android:layout="@layout/preference_separator_within"
+        android:selectable="false" />
+    <com.android.launcher66.settings.BadgePreviewPreference
+        android:key="badges_preview" />
+    <Preference
+        android:layout="@layout/preference_separator_within"
+        android:selectable="false" />
+    <!-- A tap steps through the corners; the summary is the one chosen -->
+    <com.android.launcher66.settings.CustomThreePreference
+        android:key="badges_position"
+        android:defaultValue="top_right"
+        android:title="@string/badges_position"
+        android:entries="@array/badges_position_entries"
+        android:entryValues="@array/badges_position_values"
+        app:layout="@layout/preference_no_switch" />
+    <!-- The size: a slider of 15 to 35 per cent of the seen icon (BadgeGeometry), under badges_size_percent -->
+    <Preference
+        android:key="badges_size_title"
+        android:title="@string/badges_size"
+        android:selectable="false" />
+    <com.android.launcher66.settings.BadgeSizeSeekBarPreference
+        android:key="badges_size_percent" />
+    <Preference
+        android:key="badges_corner_title"
+        android:title="@string/badges_corner"
+        android:selectable="false" />
+    <com.android.launcher66.settings.BadgeCornerSeekBarPreference
+        android:key="badges_corner" />
+    <Preference
+        android:key="badges_offset_title"
+        android:title="@string/badges_offset"
+        android:selectable="false" />
+    <com.android.launcher66.settings.BadgeOffsetSeekBarPreference
+        android:key="badges_offset" />
+    <!-- Opens the colour picker (text mode, with "Default": the accent); stored under badges_color -->
+    <Preference
+        android:key="badges_color"
+        android:title="@string/badges_color" />
+    <SwitchPreferenceCompat
+        android:key="badges_outline"
+        android:defaultValue="false"
+        android:title="@string/badges_outline"
+        android:summaryOn="@string/badges_outline_on"
+        android:summaryOff="@string/badges_outline_off" />
+    <!-- Round 35: the app's notifications in the item menu of a long press; only with the badges on, so it is dimmed
+         with the rows above it (NotificationBadgesFragment.BELOW). Last row of the screen. -->
+    <SwitchPreferenceCompat
+        android:key="badges_popup_notifications"
+        android:defaultValue="true"
+        android:title="@string/badges_popup_notifications"
+        android:summary="@string/badges_popup_notifications_summary" />
+    <SwitchPreferenceCompat
+        android:key="display_badges_horizontal"
+        android:defaultValue="false"
+        android:title="@string/display_badges_horizontal" />
+    <SwitchPreferenceCompat
+        android:key="display_badges_vertical"
+        android:defaultValue="false"
+        android:title="@string/display_badges_vertical" />
 
 </PreferenceScreen>

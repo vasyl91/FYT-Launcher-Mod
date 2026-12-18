@@ -123,6 +123,7 @@
     <string name="status_bar_background">Fund da la trav da status</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Standard dal sistem</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Tenor il tema</string>
     <string name="status_bar_icons">Colur da las iconas e dal text</string>
     <string name="status_bar_light">Clera</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Partir cun sveglias</string>
     <string name="wake_autostart_apps_summary">Avertas ina suenter l\'autra intgins secundas suenter mintga sveglia dal sien; lura returna il launcher u l\'applicaziun d\'avant il sien davant. \"Partir cun l\'enviar\" avra sias applicaziuns mo suenter ina reaviaziun da l\'apparat.</string>
 
-    <string name="music_widget_category">Widget da musica</string>
+    <string name="music_widget_summary">Disposiziun, gests, grondezza dal text, YouTube, Spotify ed auters reproducturs</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Auter</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Permetta l\'installaziun d\'apps or da questa funtauna e tutga lura danovamain ACTUALISAR</string>
     <string name="progress_dialog_str">Telechargiar %1$s</string>
     <string name="download_in_progress">Telechargiada en cuors…</string>
+    <string name="installing_launcher_update">L’actualisaziun dal launcher vegn installada…</string>
 
     <string name="materialcolorpicker__errHex">Il format dal code hex è sbagl</string>
     <string name="materialcolorpicker__btnSelectColor">Tscherner</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Aura</string>
     <string name="widget_configuration_unavailable">Ils parameters dal widget n\'han betg pudì vegnir averts, perquai n\'è el betg vegnì agiuntà.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Naginas datas</string>
     <string name="clear_sky">Tschiel cler</string>
     <string name="few_clouds">Paucs nivels</string>
     <string name="scattered_clouds">Nivels sparpagliads</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Fermar logcat</string>
     <string name="horizontal_bar_turned_off">I na resta nagut sin la bara orizontala: ella è deactivada</string>
     <string name="widget_bar_fit_apps">Adattar las apps a lur icons</string>
-    <string name="widget_bar_fit_apps_on">Las apps occupan mo il plaz da lur icons; il rest va als widgets</string>
-    <string name="widget_bar_fit_apps_off">Las apps mantegnan lur ladezza usitada</string>
+    <string name="widget_bar_fit_apps_summary">Sche las iconas da las apps èn lunsch ina da l’autra, las avischina e reparta il spazi liberà sin tut ils auters elements visibels da la trav en proporziun a lur ladezza.</string>
+    <string name="tabs_creator">Crear tabs</string>
+    <string name="folders_creator">Crear ordinaturs</string>
+    <string name="lock_wake_category">Bloccar / Sveglier</string>
     <string name="widget_bar_large_text">Text grond</string>
     <string name="widget_bar_large_text_on">Uschè grond sco che la bara lubescha</string>
     <string name="widget_bar_large_text_off">Grondezza da text usitada</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Scursanida</string>
     <string name="hide_apps">Zuppentar applicaziuns</string>
     <string name="show_hidden_apps">Mussar applicaziuns zuppadas</string>
+    <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="drawer_tab_main">Applicaziuns</string>
     <string name="drawer_tab_default">Tab%1$d</string>
     <string name="select_apps">Tscherner applicaziuns</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Ils widgets restan en cellas libras</string>
     <string name="widget_overlap_off_title">Adattar ils widgets a la rasté?</string>
     <string name="widget_overlap_off_message">Intgins widgets na pon forsa betg star en la rasté. Ils widgets che na pon betg vegnir messs vegnan allontanads da la surfatscha da partenza.</string>
+    <string name="bar_restore_default">Restabilir ils parameters da standard</string>
     <string name="bar_order_reset_title">Restabilir ils parameters da standard?</string>
     <string name="bar_order_reset_message">L’urden e la ladezza dals elements da la trav en questa orientaziun, sco er ils elements zuppentads, vegnan restabilids als parameters da standard. Questa acziun na po betg vegnir revocada.</string>
     <string name="bar_order_reset_confirm">Restabilir</string>
     <string name="badges_popup_notifications">Notificaziuns en il menu pop-up</string>
     <string name="badges_popup_notifications_summary">Mussa las notificaziuns da l\'applicaziun en il menu che s\'avra cun smatgar ditg sin in element dal visur da partenza</string>
     <string name="item_menu_remove">Allontanar</string>
+    <string name="item_menu_hide">Zuppentar</string>
     <string name="item_menu_app_info">Infurmaziuns davart l\'applicaziun</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificaziuns: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Cumond copià</string>
     <string name="system_bars_status_category">Trav da status</string>
     <string name="system_bars_navigation_category">Trav da navigaziun</string>
+    <string name="bar_weekday">Di da l’emna</string>
+    <string name="bar_time">Ura</string>
+    <string name="bar_date_title">%1$s (Trav)</string>
+    <string name="bar_date_formats">Formats da visualisaziun</string>
+    <string name="bar_date_hint">Tira las manetschas per midar la successiun. Lascha tschernì almain in element.</string>
 </resources>

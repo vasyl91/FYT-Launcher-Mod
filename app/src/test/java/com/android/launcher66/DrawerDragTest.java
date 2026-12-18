@@ -5,12 +5,16 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.animation.ValueAnimator;
+import android.app.Application;
 import android.os.Looper;
+import android.view.MotionEvent;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -22,11 +26,10 @@ import java.util.List;
  * stays open.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
+// The fake host needs only the animation looper. Boot log capture can outlive a Robolectric test.
+@Config(application = Application.class)
 public class DrawerDragTest {
     @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
-
-    private static final float FLING = 1000f;
 
     /** The Launcher's held opening and closing, faked. */
     private static final class FakeHost implements DrawerDrag.Host {
@@ -73,7 +76,7 @@ public class DrawerDragTest {
     }
 
     private final FakeHost mHost = new FakeHost();
-    private final DrawerDrag mDrag = new DrawerDrag(mHost, FLING);
+    private final DrawerDrag mDrag = new DrawerDrag(mHost, 1f);
 
     private static void idle(long ms) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
@@ -177,16 +180,22 @@ public class DrawerDragTest {
     }
 
     @Test
-    public void onlyPastHalfwayChangesTheStateInEitherDirection() {
+    public void aGentleSwipeMustCrossHalfTheHeightInEitherDirection() {
+        DrawerDrag drag = new DrawerDrag(mHost, 3f);
         for (boolean fromOpen : new boolean[] {false, true}) {
-            for (int travel : new int[] {10, 380, 490, 500, 510, 690, 990, 1000}) {
-                float y = fromOpen ? travel : 1000 - travel;
-                assertTrue(mDrag.begin(fromOpen, fromOpen ? 0f : 1000f, 0L, 1000));
-                mDrag.move(y, 1000L);
-                assertTrue(mDrag.following());
-                mDrag.end(y, 1300L, true);
+            for (int travel : new int[] {50, 168, 210, 1169, 1170, 1171, 1800}) {
+                float start = fromOpen ? 200f : 2100f;
+                float y = start + (fromOpen ? travel : -travel);
+                assertTrue(drag.begin(fromOpen, start, 0L, 2340));
+                drag.move(y, 500L);
+                assertTrue(drag.following());
+                float beforeRelease = mHost.at;
+                drag.end(y, 800L, true);
+                assertEquals(beforeRelease, mHost.at, 0.001f);
+                ValueAnimator settle = ReflectionHelpers.getField(drag, "mSettle");
+                assertTrue(settle.getDuration() >= 90L);
                 idle(320);
-                assertEquals(fromOpen != (travel > 500) ? 1f : 0f, mHost.at, 0f);
+                assertEquals(fromOpen != (travel > 1170) ? 1f : 0f, mHost.at, 0f);
             }
         }
     }
@@ -194,7 +203,69 @@ public class DrawerDragTest {
     @Test
     public void aShortFastSwipeDownClosesEvenAtTheThreshold() {
         assertTrue(mDrag.begin(true, 0f, 0L, 1000));
-        mDrag.end(80f, 80L, true);
+        mDrag.end(48f, 80L, true);
+        idle(320);
+        assertEquals(0f, mHost.at, 0f);
+    }
+
+    @Test public void catchingAnOpeningUsesTheActualPosition() {
+        mHost.opening = true;
+        mHost.at = .32f;
+        assertTrue(mDrag.begin(true, 400, 0, 1000));
+        mDrag.move(430, 250);
+        mDrag.end(430, 500, true);
+        idle(320);
+        assertEquals(0f, mHost.at, 0f);
+    }
+
+    @Test public void onlyTheFinalFlickDecidesAfterASlowDragInEitherDirection() {
+        for (boolean fromOpen : new boolean[]{true, false}) {
+            int sign = fromOpen ? 1 : -1;
+            float start = fromOpen ? 100f : 900f;
+            assertTrue(mDrag.begin(fromOpen, start, 0, 1000));
+            mDrag.move(start + sign * 100, 400);
+            mDrag.move(start + sign * 106, 470);
+            mDrag.move(start + sign * 124, 490);
+            mDrag.end(start + sign * 124, 500, true);
+            idle(320);
+            assertEquals(fromOpen ? 0f : 1f, mHost.at, 0f);
+        }
+    }
+
+    @Test public void aFastStartFollowedByASlowFinishOrPauseReturns() {
+        for (boolean pause : new boolean[]{false, true}) {
+            assertTrue(mDrag.begin(false, 900, 0, 1000));
+            mDrag.move(700, 50);
+            mDrag.move(699, 70);
+            mDrag.end(pause ? 699 : 698, pause ? 150 : 90, true);
+            idle(320);
+            assertEquals(0f, mHost.at, 0f);
+        }
+    }
+
+    @Test public void aFastReversalWinsEvenBeyondHalfway() {
+        assertTrue(mDrag.begin(false, 900, 0, 1000));
+        mDrag.move(200, 700);
+        mDrag.move(190, 768);
+        mDrag.end(215, 790, true);
+        idle(320);
+        assertEquals(0f, mHost.at, 0f);
+    }
+
+    @Test public void batchedFlickOnAMovingDrawerUsesScreenCoordinates() {
+        assertTrue(mDrag.begin(true, 200, 0, 1000));
+        mDrag.move(300, 400);
+        MotionEvent event = MotionEvent.obtain(0, 580, MotionEvent.ACTION_MOVE, 0f, 305f, 0);
+        try {
+            event.addBatch(600, 0f, 330f, 1f, 1f, 0);
+            event.offsetLocation(0, -100);
+            mDrag.history(event);
+            assertEquals(.9f, mHost.at, .001f);
+            mDrag.move(event.getRawY(), event.getEventTime());
+            mDrag.end(event.getRawY(), 610, true);
+        } finally {
+            event.recycle();
+        }
         idle(320);
         assertEquals(0f, mHost.at, 0f);
     }
@@ -222,6 +293,26 @@ public class DrawerDragTest {
         mDrag.end(900, 210, false);
         idle(350);
         assertEquals(List.of("finish open at 1.0"), mHost.calls);
+    }
+
+    @Test public void aDownSwipeCanWinBeforeTheFirstFrameIsSubmitted() {
+        mHost.preparing = true;
+        assertTrue(mDrag.begin(false, 1000, 0, 1000));
+        mDrag.move(700, 45);
+        mDrag.end(700, 50, true);
+        assertTrue(mDrag.opening());
+        Runnable firstFrame = mHost.pending;
+        mHost.opening = true;
+        assertTrue(mDrag.begin(true, 400, 60, 1000));
+        assertFalse(mDrag.opening());
+        mDrag.move(460, 80);
+        firstFrame.run();
+        idle(350);
+        assertEquals(.24f, mHost.at, .001f);
+        mHost.preparing = false;
+        mDrag.end(540, 100, true);
+        idle(350);
+        assertEquals(List.of("open fresh", "finish closed at 0.0"), mHost.calls);
     }
 
     @Test public void aFlingWaitsForTheFirstFrameAndStaleCallbacksCannotMoveTheNextDrawer() {

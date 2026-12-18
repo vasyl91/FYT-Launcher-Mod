@@ -29,6 +29,24 @@ class TopEdgeSwipeTest {
     }
 
     @Test
+    void aDiagonalDownwardMoveMayCrossBothThresholdsInOneFrame() {
+        mGate.onTouch(ACTION_DOWN, 300, 73, 0, ZONE);
+        assertEquals(CANCEL, mGate.onTouch(ACTION_MOVE, 330, 155, 60, 0));
+        assertEquals(SWALLOW, mGate.onTouch(ACTION_UP, 340, 220, 85, 0));
+    }
+
+    @Test
+    void theLiftCanCompleteAFastFlickButACancelCannot() {
+        mGate.onTouch(ACTION_DOWN, 300, 73, 0, ZONE);
+        assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 301, 80, 40, 0));
+        assertEquals(CANCEL, mGate.onTouch(ACTION_UP, 325, 170, 85, 0));
+        assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, 73, 100, ZONE));
+        assertEquals(PASS, mGate.onTouch(ACTION_CANCEL, 325, 170, 185, 0));
+        mGate.onTouch(ACTION_DOWN, 300, 73, 200, ZONE);
+        assertEquals(PASS, mGate.onTouch(ACTION_UP, 325, 170, 700, 0));
+    }
+
+    @Test
     void aTapAtTheTopStaysATap() {
         assertEquals(PASS, mGate.onTouch(ACTION_DOWN, 300, 20, 0, ZONE));
         assertEquals(PASS, mGate.onTouch(ACTION_MOVE, 305, 30, 50, 0));

@@ -4,15 +4,11 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,7 +27,6 @@ import com.android.launcher66.AccentPainter;
 import com.android.launcher66.BarOrder;
 import com.android.launcher66.BarOrderLayout;
 import com.android.launcher66.BarShares;
-import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 import com.android.launcher66.WidgetBarLayout;
 
@@ -48,7 +43,7 @@ import java.util.Map;
  *
  * <p>Two lists. The upper one holds the elements that are on (their check box is checked): they are dragged by the
  * handle at once, or by the row after a long press. The lower one, pinned above the buttons, holds the elements that
- * are off (the "hide ..." option of the element is true): they never leave the screen, they are grey (the handle and
+ * are off (the "hide ..." option of the element is true): they scroll separately and are grey (the handle and
  * the name), they cannot be dragged. The check box stores its option at once ({@link #toggle}) and the element goes to
  * the other list, back to the place it had in the upper one when it was on in this visit, else to the place of the
  * order stored.
@@ -71,7 +66,7 @@ import java.util.Map;
  *
  * <p>There is no OK: the order of the upper list is stored whenever the screen is left, by Back, by Home, by a turn
  * of the screen ({@link #onPause}, {@link #onConfigurationChanged}), for the orientation the lists were loaded for
- * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Default" asks first
+ * ({@link #saveOrder}; BarOrder.merge: an element that is off keeps its place). "Restore default" asks first
  * ({@link #confirmDefaults}); on a yes it puts the order, the widths and the "hide ..." options back to the defaults
  * ({@link #resetToDefaults}); an element it turns on again there is turned on in the other orientation too, whose widths
  * then go back to the defaults as well. Back goes to "Bars". The bar is built again when the settings are
@@ -95,7 +90,7 @@ public class BarOrderFragment extends Fragment {
     private List<BarOrder.Element> fullOrder = new ArrayList<>();
     /** The place an element had in the upper list when it was turned off in this visit. */
     private final Map<BarOrder.Element, Integer> memory = new HashMap<>();
-    /** The "Default" question while it is on the screen. */
+    /** The "Restore default" question while it is on the screen. */
     private AlertDialog confirmDialog;
 
     @Override
@@ -130,7 +125,7 @@ public class BarOrderFragment extends Fragment {
         bar = view.findViewById(R.id.bar_order_widths);
         bar.setOnWidthChanged(this::widthChanged);
         active = new Adapter(true, this::toggle);
-        // the bar follows every change of the upper list: a move, an element turned on or off, "Default"
+        // the bar follows every change of the upper list: a move, an element turned on or off, "Restore default"
         active.onChanged = this::refreshBar;
         list.setAdapter(active);
         ItemTouchHelper touch = new ItemTouchHelper(new Moves(active));
@@ -149,13 +144,12 @@ public class BarOrderFragment extends Fragment {
 
         loadLists();
 
-        // "Default" asks first; on a yes everything of this orientation goes back to the defaults
-        view.findViewById(R.id.bar_order_default)
-                .setOnClickListener(v -> confirmDefaults());
+        // "Restore default" asks first; on a yes everything of this orientation goes back to the defaults
+        TextView restore = view.findViewById(R.id.bar_order_default);
+        AccentPainter.paintText(restore);
+        restore.setOnClickListener(v -> confirmDefaults());
 
-        if (!LauncherApplication.isFytDevice()) {
-            SettingsSystemBars.pad(view);
-        }
+        SettingsSystemBars.subpage(this, view);
     }
 
     @Override
@@ -429,7 +423,7 @@ public class BarOrderFragment extends Fragment {
 
     // ------------------------------------------------------------------ storing
 
-    /** "Default" was pressed: nothing changes until the user says yes. */
+    /** "Restore default" was pressed: nothing changes until the user says yes. */
     private void confirmDefaults() {
         if (confirmDialog != null && confirmDialog.isShowing()) {
             return;
@@ -512,7 +506,7 @@ public class BarOrderFragment extends Fragment {
      * One of the two lists: the elements that are on (rows with the handle, dragged) or the ones that are off (grey
      * rows, not dragged). {@link #move} is what a drag does.
      */
-    static final class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
+    static final class Adapter extends RecyclerView.Adapter<BarOrderRow> {
 
         /** The check box of an element was changed to {@code on}. */
         interface OnToggle {
@@ -557,7 +551,7 @@ public class BarOrderFragment extends Fragment {
             }
         }
 
-        /** A new list from what is stored (a turn of the screen, "Default"): no move is kept. */
+        /** A new list from what is stored (a turn of the screen, "Restore default"): no move is kept. */
         void reload(List<BarOrder.Element> order) {
             setItems(order);
         }
@@ -593,25 +587,20 @@ public class BarOrderFragment extends Fragment {
 
         @NonNull
         @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_bar_order, parent, false));
+        public BarOrderRow onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new BarOrderRow(parent);
         }
 
-        @SuppressLint("ClickableViewAccessibility")
         @Override
-        public void onBindViewHolder(@NonNull Holder holder, int position) {
+        public void onBindViewHolder(@NonNull BarOrderRow holder, int position) {
             BarOrder.Element element = items.get(position);
-            holder.name.setText(nameOf(element));
-            DialogText.body(holder.name);
+            holder.bind(nameOf(element), on, true, on ? dragger : null);
             // the marker: the colour of the element's rectangle in the bar, grey while the element is off
             GradientDrawable marker = new GradientDrawable();
             marker.setCornerRadius(3 * holder.itemView.getResources().getDisplayMetrics().density);
             marker.setColor(on ? colorOf(element)
                     : ContextCompat.getColor(holder.itemView.getContext(), R.color.gray_medium));
             holder.color.setBackground(marker);
-            holder.check.setOnCheckedChangeListener(null);
-            holder.check.setChecked(on);
-            holder.check.setContentDescription(holder.name.getText());
             holder.check.setOnCheckedChangeListener((button, checked) -> {
                 int now = holder.getBindingAdapterPosition();
                 if (now != RecyclerView.NO_POSITION) {
@@ -620,25 +609,6 @@ public class BarOrderFragment extends Fragment {
                     button.post(() -> onToggle.toggled(changed, checked));
                 }
             });
-            // The box alone was hard to hit (the owner, 2026-12-03): a tap around it clicks it
-            holder.checkArea.setOnClickListener(v -> holder.check.performClick());
-            if (on) {
-                holder.handle.setOnTouchListener((v, event) -> {
-                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN && dragger != null) {
-                        dragger.startDrag(holder);
-                    }
-                    return false;
-                });
-            } else {
-                holder.handle.setOnTouchListener(null);
-                int grey = ContextCompat.getColor(holder.itemView.getContext(), R.color.gray_medium);
-                holder.name.setTextColor(grey);
-                if (holder.handle instanceof ImageView) {
-                    ((ImageView) holder.handle).setColorFilter(grey, PorterDuff.Mode.SRC_IN);
-                } else {
-                    holder.handle.setAlpha(0.38f);
-                }
-            }
         }
 
         @Override
@@ -646,23 +616,6 @@ public class BarOrderFragment extends Fragment {
             return items.size();
         }
 
-        static final class Holder extends RecyclerView.ViewHolder {
-            final View handle;
-            final View color;
-            final TextView name;
-            final CheckBox check;
-            /** The area of a finger's tap around the box. */
-            final View checkArea;
-
-            Holder(View item) {
-                super(item);
-                handle = item.findViewById(R.id.bar_order_handle);
-                color = item.findViewById(R.id.bar_order_color);
-                name = item.findViewById(R.id.bar_order_name);
-                check = item.findViewById(R.id.bar_order_check);
-                checkArea = item.findViewById(R.id.bar_order_check_area);
-            }
-        }
     }
 
     /**

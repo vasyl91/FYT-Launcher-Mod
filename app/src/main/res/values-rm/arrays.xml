@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>dumengia</item>
+        <item>glindesdi</item>
+        <item>mardi</item>
+        <item>mesemna</item>
+        <item>gievgia</item>
+        <item>venderdi</item>
+        <item>sonda</item>
+    </string-array>
+    <string-array name="months">
+        <item>schan.</item>
+        <item>favr.</item>
+        <item>mars</item>
+        <item>avr.</item>
+        <item>matg</item>
+        <item>zercl.</item>
+        <item>fan.</item>
+        <item>avust</item>
+        <item>sett.</item>
+        <item>oct.</item>
+        <item>nov.</item>
+        <item>dec.</item>
+    </string-array>
+</resources>

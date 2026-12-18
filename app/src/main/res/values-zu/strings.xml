@@ -123,6 +123,7 @@
     <string name="status_bar_background">Ingemuva lebha yesimo</string>
     <string name="status_bar_transparent">Okubonisa ngale</string>
     <string name="status_bar_system">Okuzenzakalelayo kwesistimu</string>
+    <string name="status_bar_standard">Okuvamile</string>
     <string name="status_bar_theme">Fanisa netimu</string>
     <string name="status_bar_icons">Umbala wezithonjana nombhalo</string>
     <string name="status_bar_light">Okukhanyayo</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Qala ekuvukeni</string>
     <string name="wake_autostart_apps_summary">Kuvulwa ngamunye imizuzwana embalwa ngemuva kokuvuka ngakunye ekulaleni; bese isiqalisi, noma uhlelo lokusebenza olwangaphambi kokulala, lubuyela phambili. I-\"Qala ekuqaleni\" iqala izinhlelo zayo kuphela ngemuva kokuqala kabusha idivayisi.</string>
 
-    <string name="music_widget_category">Iwijethi yomculo</string>
+    <string name="music_widget_summary">Isakhiwo, ukuthinta, usayizi wombhalo, i-YouTube, i-Spotify nezinye izidlali</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Okunye</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Vumela ukufakwa kwezinhlelo zokusebenza kulo mthombo, bese uthepha BUYEKEZA futhi</string>
     <string name="progress_dialog_str">Iyalanda i-%1$s</string>
     <string name="download_in_progress">Ukulanda kuyaqhubeka…</string>
+    <string name="installing_launcher_update">Kufakwa isibuyekezo sesiqalisi…</string>
 
     <string name="materialcolorpicker__errHex">Ifomethi yekhodi ye-hex ayilungile</string>
     <string name="materialcolorpicker__btnSelectColor">Khetha</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Isimo sezulu</string>
     <string name="widget_configuration_unavailable">Izilungiselelo zewijethi azikwazanga ukuvulwa, ngakho ayengezwanga.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Ayikho idatha</string>
     <string name="clear_sky">Isibhakabhaka esikhanyayo</string>
     <string name="few_clouds">Amafu ambalwa</string>
     <string name="scattered_clouds">Amafu ahlakazekile</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Misa i-logcat</string>
     <string name="horizontal_bar_turned_off">Akukho okusele ebheni evundlile: icishiwe</string>
     <string name="widget_bar_fit_apps">Lungisa izinhlelo zifane nezithonjana zazo</string>
-    <string name="widget_bar_fit_apps_on">Izinhlelo zithatha kuphela indawo yezithonjana zazo; okusele kuya kumawijethi</string>
-    <string name="widget_bar_fit_apps_off">Izinhlelo zigcina ububanzi bazo obujwayelekile</string>
+    <string name="widget_bar_fit_apps_summary">Uma izithonjana zezinhlelo zokusebenza ziqhelelene, ziyasondezwa bese isikhala esivulekile sabelwa zonke ezinye izinto ezibonakalayo kubha ngokulingana nobubanzi bazo.</string>
+    <string name="tabs_creator">Isidali samathebhu</string>
+    <string name="folders_creator">Isidali samafolda</string>
+    <string name="lock_wake_category">Khiya / Vusa</string>
     <string name="widget_bar_large_text">Umbhalo omkhulu</string>
     <string name="widget_bar_large_text_on">Mkhulu njengoba ibha inendawo</string>
     <string name="widget_bar_large_text_off">Usayizi wombhalo ojwayelekile</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Isinqamuleli</string>
     <string name="hide_apps">Fihla izinhlelo zokusebenza</string>
     <string name="show_hidden_apps">Bonisa izinhlelo zokusebenza ezifihliwe</string>
+    <string name="drawer_folder_tab">Ithebhu: %1$s</string>
     <string name="drawer_tab_main">Izinhlelo zokusebenza</string>
     <string name="drawer_tab_default">Ithebhu%1$d</string>
     <string name="select_apps">Khetha izinhlelo zokusebenza</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Amawijethi ahlala emaseli akhululekile</string>
     <string name="widget_overlap_off_title">Lungisa amawijethi egridini?</string>
     <string name="widget_overlap_off_message">Amanye amawijethi angase angangeni egridini. Amawijethi angeke abekwe azosuswa esikrinini sasekhaya.</string>
+    <string name="bar_restore_default">Buyisela okumisiwe</string>
     <string name="bar_order_reset_title">Buyisela okumisiwe?</string>
     <string name="bar_order_reset_message">Ukuhleleka nobubanzi bezinto zebha kule ndlela, kanye nezinto ezifihliwe, kuzobuyiselwa kokumisiwe. Lokhu ngeke kuhlehliswe.</string>
     <string name="bar_order_reset_confirm">Buyisela</string>
     <string name="badges_popup_notifications">Izaziso kumenyu evelayo</string>
     <string name="badges_popup_notifications_summary">Ibonisa izaziso zohlelo lokusebenza kumenyu evuleka uma ucindezela isikhathi eside into esikrinini sasekhaya</string>
     <string name="item_menu_remove">Susa</string>
+    <string name="item_menu_hide">Fihla</string>
     <string name="item_menu_app_info">Ulwazi lohlelo lokusebenza</string>
     <string name="item_menu_widgets">Amawijethi</string>
     <string name="item_menu_notifications">Izaziso: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Umyalo ukopishiwe</string>
     <string name="system_bars_status_category">Ibha yesimo</string>
     <string name="system_bars_navigation_category">Ibha yokuzulazula</string>
+    <string name="bar_weekday">Usuku lweviki</string>
+    <string name="bar_time">Isikhathi</string>
+    <string name="bar_date_title">%1$s (Ibha)</string>
+    <string name="bar_date_formats">Amafomethi okubonisa</string>
+    <string name="bar_date_hint">Hudula izibambo ukuze ushintshe ukuhleleka. Shiya okungenani into eyodwa ikhethiwe.</string>
 </resources>

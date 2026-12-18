@@ -35,6 +35,17 @@ class DrawerPipGateTest {
     }
 
     @Test
+    void switchingTasksAndBackInvalidatesBothDelayedStarts() {
+        int first = DrawerPipGate.generation();
+        DrawerPipGate.launcherChanged();
+        int second = DrawerPipGate.generation();
+        DrawerPipGate.launcherChanged();
+        assertFalse(DrawerPipGate.stillWanted(first));
+        assertFalse(DrawerPipGate.markIfStillWanted(second, () -> { throw new AssertionError(); }));
+        assertTrue(DrawerPipGate.stillWanted(DrawerPipGate.generation()));
+    }
+
+    @Test
     void theDrawerStopsEvenAForcedStart() {
         assertFalse(PipStartRule.shouldStart(true, false, false, true));
         assertFalse(PipStartRule.shouldStart(false, true, false, true), "the list of apps open");

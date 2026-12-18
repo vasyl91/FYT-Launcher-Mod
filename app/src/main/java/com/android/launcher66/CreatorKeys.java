@@ -9,11 +9,10 @@ import java.util.Set;
  * The preference keys that belong to the layout creator: every key of {@code res/xml/creator_preferences.xml}, and the
  * keys that rows of that screen store under names of their own.
  *
- * <p>The rule (the owner's, 2026-11-25, D-85): "Stock layout" turns off everything from LAYOUT CREATOR, the new
- * settings of every round included. The values of these keys are stored, and come back when the creator is
- * turned on again, but while the stock layout is on the launcher reads the default of each ({@link CreatorPrefs}).
- * Every new row of the creator's screen must be here: {@code CreatorKeysTest} compares this set with the XML
- * and fails when a row is missing, so that no setting can slip past "Stock layout". Pure Java, so that it has a test.
+ * <p>With "Stock layout", the launcher reads defaults for creator keys and keeps their stored values for
+ * the next switch to the user layout. {@code CreatorKeysTest} checks every row of the creator's XML.
+ * Only the YouTube, Spotify and Other sections of Music widget are shared with Stock layout.
+ * The music and radio editors reserve home_music_ and home_radio_ for layout, gestures and text fitting.
  *
  * <p>Some rows of the first screen ("Launcher settings") count as the creator's too ({@link #FIRST_SCREEN}, the owner,
  * 2026-12-14): "Stock layout" gets the basic look only, so those rows are hidden with it and their values are not read.
@@ -30,11 +29,17 @@ public final class CreatorKeys {
             // "System bars" (LayoutSettings), the slider of the time a status bar a swipe showed stays included
             "show_status_bar", "transparent_navigation", "transparent_statusbar", "status_bar_hide_timeout",
             "status_bar_background", "status_bar_icons",
+            // Home and Drawer have separate themes. The former shared keys seed both on upgrade.
+            "icon_pack", "themed_icons", "icon_shape", "icon_reshape_legacy",
+            "icon_shape_horizontal_bar", "icon_shape_vertical_bar",
+            "home_icon_pack", "home_themed_icons", "home_icon_shape", "home_icon_reshape_legacy",
+            "drawer_icon_pack", "drawer_themed_icons", "drawer_icon_shape", "drawer_icon_reshape_legacy",
             "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer
             // always opens on the main tab; the tabs themselves are the key of the row that opens it, drawer_tabs
             "drawer_tab_bar_position", "drawer_open_on_main",
+            "drawer_folder_follow_grid", "drawer_folders_selected_background", "drawer_folders_custom_background_color",
             // the colour rows of "Choose background for ..." and "Set ... text and button color"
             "widgets_selected_background", "bar_selected_background", "vertical_bar_selected_background",
             "stats_selected_background",
@@ -48,6 +53,14 @@ public final class CreatorKeys {
             "horizontal_bar_icons_port", "horizontal_bar_icons_land",
             "vertical_bar_icons_port", "vertical_bar_icons_land",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
+            "home_date_click", "home_date_long_click", "home_date_fit_date", "home_date_fit_weekday", "home_date_fit_time",
+            "bar_date_click", "bar_date_long_click", "bar_date_fit_date", "bar_date_fit_weekday", "bar_date_fit_time",
+            "home_date_split_margins", "home_date_outer_left", "home_date_outer_right",
+            "home_date_outer_top", "home_date_outer_bottom",
+            "home_date_layout", "home_date_outer_x", "home_date_outer_y", "home_date_inner",
+            "home_date_format", "home_weekday_format", "home_time_format",
+            // Inside the bar's date widget the same lines and formats apply in either orientation.
+            "bar_date_lines", "bar_date_format", "bar_weekday_format", "bar_time_format",
             // what the order screen (BarOrderFragment, "horizontal_bar_order") stores: which elements are hidden
             // (BarOrderLayout.hideKey; the date has a key of its own in portrait) and the widths the user gave the
             // elements, per orientation (BarShares.widthKey)
@@ -56,6 +69,8 @@ public final class CreatorKeys {
             "drawer_land_width", "drawer_port_width", "apps_land_width", "apps_port_width",
             "music_land_width", "music_port_width", "date_land_width", "date_port_width",
             "weather_land_width", "weather_port_width",
+            // The page fields beside the music and radio switches belong to the user layout.
+            "music_screen", "radio_screen",
             // the PiP rows (pip_dual … pip_fourth): the app each chose, how it is shown, and the page it is on
             "pip_first_package", "pip_second_package", "pip_third_package", "pip_fourth_package",
             "pip_first_mode", "pip_second_mode", "pip_third_mode", "pip_fourth_mode",
@@ -65,16 +80,13 @@ public final class CreatorKeys {
 
     /**
      * Keys of the first screen that "Stock layout" turns off as well, with their rows hidden there (the owner,
-     * 2026-12-14): "Icon appearance" (the icon theme, the shape, its switches for the bars and "Reshape legacy
-     * icons"; its text sizes and colours are in {@link #STORED_ELSEWHERE}), "Popup menu" (its colour, corner radius
+     * 2026-12-14): "Popup menu" (its colour, corner radius
      * and actions) and "Own OpenWeather API key" (without it the built-in key is used). "Notification badges" is off
      * with the stock layout as well, but its switch is on by default, so the default cannot turn it off:
      * BadgeStyle.enabled() does.
      */
     static final Set<String> FIRST_SCREEN = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "icon_pack", "themed_icons", "icon_shape", "icon_shape_horizontal_bar", "icon_shape_vertical_bar",
-            "icon_reshape_legacy",
-            "popup_color", "popup_radius",
+            "popup_color", PopupAppearance.TEXT_COLOR, "popup_radius",
             "popup_home_uninstall", "popup_home_store", "popup_home_close", "popup_home_relaunch", "popup_home_save",
             "popup_drawer_uninstall", "popup_drawer_store", "popup_drawer_close", "popup_drawer_relaunch",
             "popup_drawer_save",
@@ -90,17 +102,17 @@ public final class CreatorKeys {
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "home_grid", "drawer_grid", "system_bars", "infinite_scroll", "screen_lock_method",
+            "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "screen_lock_method",
             "start_page", "theme_accent_color",
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap",
-            "all_apps_search", "all_apps_scroll", "drawer_tabs",
+            "all_apps_search", "all_apps_scroll", "drawer_tabs", "drawer_folders",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",
             "extended_divider", "cover_splash_mode", "swipe_detector", "user_date", "user_music", "user_radio",
             "choose_widgets_background", "choose_widgets_tint", "layout_margin", "horizontal_bar_top",
             "bottom_bar_every_page", "auto_hide_bottom_bar", "auto_hide_timeout", "edge_handle_right",
             "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title", "horizontal_bar_icons",
-            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "widget_bar_no_cover",
+            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "bar_date_widget", "widget_bar_no_cover",
             "widget_bar_fit_apps",
             "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
             "widget_bar_large_text", "left_bar", "vertical_bar_right", "vertical_bar_every_page",
@@ -120,6 +132,7 @@ public final class CreatorKeys {
     /** Whether a key belongs to the layout creator. */
     public static boolean contains(String key) {
         if (key == null) return false;
+        if (key.startsWith("home_music_") || key.startsWith("home_radio_")) return true;
         if (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key) || FIRST_SCREEN.contains(key)) return true;
         for (String prefix : ITEM_STYLE_PREFIXES) {
             if (key.startsWith(prefix)) return true;

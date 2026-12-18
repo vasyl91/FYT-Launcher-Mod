@@ -1,12 +1,10 @@
 package com.android.launcher66.settings;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
@@ -15,7 +13,6 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.AccentPainter;
-import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.colorpicker.ColorPicker;
@@ -41,19 +38,6 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
     };
 
     private SharedPreferences sharedPrefs;
-
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        OnBackPressedCallback callback = new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                requireActivity().getSupportFragmentManager().beginTransaction()
-                        .replace(android.R.id.content, new SettingsFragmentFirst()).commit();
-            }
-        };
-        requireActivity().getOnBackPressedDispatcher().addCallback(this, callback);
-    }
 
     /** The rows are drawn dimmed while they are off (SettingsRowDim). */
     @NonNull
@@ -84,15 +68,24 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
     }
 
     @Override
+    public View onCreateView(@NonNull android.view.LayoutInflater inflater,
+                             @Nullable android.view.ViewGroup container, @Nullable Bundle state) {
+        android.widget.LinearLayout root = (android.widget.LinearLayout)
+                inflater.inflate(R.layout.layout_settings_screen, container, false);
+        ((android.widget.TextView) root.findViewById(R.id.layout_settings_title)).setText(R.string.notification_badges);
+        root.addView(super.onCreateView(inflater, root, state), 1, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        return root;
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         // The accent of the settings on every row as it is attached (ThemeAccent)
         AccentPainter.attach(getListView());
         setDivider(null);
         setDividerHeight(0);
-        if (!LauncherApplication.isFytDevice()) {
-            PreferenceScaleHelper.applySystemBarInsets(getListView());
-        }
+        SettingsSystemBars.subpage(this, view);
         // A colour picker the screen brought back stores its colour as before
         view.post(() -> ColorPickerTargets.rebind(getParentFragmentManager(), sharedPrefs,
                 requireContext().getApplicationContext()));

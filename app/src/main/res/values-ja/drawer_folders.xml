@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">フォルダー</string>
+    <string name="drawer_folder">フォルダー</string>
+    <string name="drawer_folder_unnamed">&lt;名前なし&gt;</string>
+    <string name="add_drawer_folder">アプリドロワーにフォルダーを追加</string>
+    <string name="drawer_folder_edit_action">編集</string>
+    <string name="edit_drawer_folder">アプリドロワーのフォルダーを編集</string>
+    <string name="delete_drawer_folder">フォルダー「%1$s」を削除しますか？</string>
+    <string name="select_tab">タブを選択</string>
+    <string name="drawer_folder_grid">フォルダー内でアプリドロワーと同じグリッドを使う</string>
+    <string name="drawer_folder_grid_on">フォルダーはアプリドロワーの行と列を使用します</string>
+    <string name="drawer_folder_order">フォルダーの順序</string>
+    <string-array name="drawer_folder_positions">
+        <item>アプリと一緒にアルファベット順</item>
+        <item>リストの先頭</item>
+        <item>リストの末尾</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">このタブのアプリをフォルダーの外にも表示する</string>
+    <string name="popup_text_icons_color">テキストとアイコンの色</string>
+</resources>

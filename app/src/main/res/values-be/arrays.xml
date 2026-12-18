@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>нядзеля</item>
+        <item>панядзелак</item>
+        <item>аўторак</item>
+        <item>серада</item>
+        <item>чацвер</item>
+        <item>пятніца</item>
+        <item>субота</item>
+    </string-array>
+    <string-array name="months">
+        <item>сту</item>
+        <item>лют</item>
+        <item>сак</item>
+        <item>кра</item>
+        <item>май</item>
+        <item>чэр</item>
+        <item>ліп</item>
+        <item>жні</item>
+        <item>вер</item>
+        <item>кас</item>
+        <item>ліс</item>
+        <item>сне</item>
+    </string-array>
+</resources>

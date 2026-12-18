@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mappák</string>
+    <string name="drawer_folder">Mappa</string>
+    <string name="drawer_folder_unnamed">&lt;névtelen&gt;</string>
+    <string name="add_drawer_folder">Mappa hozzáadása az alkalmazásfiókhoz</string>
+    <string name="drawer_folder_edit_action">Szerkesztés</string>
+    <string name="edit_drawer_folder">Mappa szerkesztése az alkalmazásfiókban</string>
+    <string name="delete_drawer_folder">Törli a(z) „%1$s” mappát?</string>
+    <string name="select_tab">Lap kiválasztása</string>
+    <string name="drawer_folder_grid">Az alkalmazásfiók rácsának használata a mappákban</string>
+    <string name="drawer_folder_grid_on">A mappák az alkalmazásfiók sorait és oszlopait használják</string>
+    <string name="drawer_folder_order">Mappák sorrendje</string>
+    <string-array name="drawer_folder_positions">
+        <item>Ábécésorrendben az alkalmazásokkal</item>
+        <item>Lista eleje</item>
+        <item>Lista vége</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Ezen a lapon a mappán kívül is jelenjenek meg az alkalmazások</string>
+    <string name="popup_text_icons_color">Szöveg és ikonok színe</string>
+</resources>

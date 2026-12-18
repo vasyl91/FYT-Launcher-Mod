@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>Ням</item>
+        <item>Даваа</item>
+        <item>Мягмар</item>
+        <item>Лхагва</item>
+        <item>Пүрэв</item>
+        <item>Баасан</item>
+        <item>Бямба</item>
+    </string-array>
+    <string-array name="months">
+        <item>1-р сар</item>
+        <item>2-р сар</item>
+        <item>3-р сар</item>
+        <item>4-р сар</item>
+        <item>5-р сар</item>
+        <item>6-р сар</item>
+        <item>7-р сар</item>
+        <item>8-р сар</item>
+        <item>9-р сар</item>
+        <item>10-р сар</item>
+        <item>11-р сар</item>
+        <item>12-р сар</item>
+    </string-array>
+</resources>

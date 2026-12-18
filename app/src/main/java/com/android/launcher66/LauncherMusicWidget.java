@@ -1104,7 +1104,14 @@ final class LauncherMusicWidget {
      * on the first line and the second one gone.
      */
     void render() {
-        renderPair(tvMusicName, tvAritst, mHomeCompact, false);
+        if (tvMusicName != null && tvMusicName.getParent() instanceof HomeMusicWidget home) {
+            WidgetBarLines.Text lines = home.lines();
+            if (tvMusicName.getVisibility() == View.VISIBLE) {
+                renderPair(tvMusicName, tvAritst, lines.oneLine(), lines == WidgetBarLines.Text.TITLE_ARTIST);
+            }
+        } else {
+            renderPair(tvMusicName, tvAritst, mHomeCompact, false);
+        }
         renderPair(tvMusicNameTwo, tvAritstTwo, mBarCompact, barTitleFirst());
     }
 
@@ -1182,8 +1189,10 @@ final class LauncherMusicWidget {
             firstText = mTitle.isEmpty() ? mLauncher.getString(R.string.music_name) : mTitle;
             secondText = mSecond.isEmpty() ? mLauncher.getString(R.string.music_author) : mSecond;
         }
+        boolean changed = false;
         if (first != null) {
             if (!first.getText().toString().equals(firstText)) {
+                changed = true;
                 first.setText(firstText);
             } else if (mediaSource != null && !mediaSource.equals(mLauncher.helpers.returnMediaSourcePre())) {
                 // restarts the marquee when the source changed but the text did not
@@ -1198,11 +1207,14 @@ final class LauncherMusicWidget {
             } else {
                 second.setVisibility(View.VISIBLE);
                 if (!second.getText().toString().equals(secondText)) {
+                    changed = true;
                     second.setText(secondText);
                 }
                 second.setSelected(true);
             }
         }
+        // A single-line TextView may keep its old measured bounds after a text change.
+        if (changed && first != null && first.getParent() instanceof HomeMusicWidget home) home.requestLayout();
     }
 
     private void showPlayerTrack(String rawTitle, String rawArtist, boolean radio, boolean live) {
@@ -1398,13 +1410,15 @@ final class LauncherMusicWidget {
             ViewTint.tintText(musicWidgetView.findViewById(ResValue.getInstance().tv_musicName), widgetTint);
             ViewTint.tintText(musicWidgetView.findViewById(ResValue.getInstance().tv_artist), widgetTint);
             mLauncher.putCustomView(Config.WS_Music, musicWidgetView.findViewById(ResValue.getInstance().rl_music));
-            if (mLauncher.getCustomView(Config.WS_Music) != null) {
-                mLauncher.getCustomView(Config.WS_Music).setOnClickListener(mLauncher);
+            View root = mLauncher.getCustomView(Config.WS_Music);
+            if (root instanceof HomeMusicWidget home) {
+                mHomeSizer = null;
+                home.bind(mLauncher, this::render);
+            } else {
+                if (root != null) root.setOnClickListener(mLauncher);
+                mHomeSizer = MusicWidgetSizer.attach(root, false, this::onCompactChanged);
+                render();
             }
-            // For the default layout the view is rl_music itself, which findViewById returns as well
-            mHomeSizer = MusicWidgetSizer.attach(musicWidgetView.findViewById(ResValue.getInstance().rl_music),
-                    false, this::onCompactChanged);
-            render();
         }
     }
 

@@ -1,206 +1,162 @@
 package com.android.launcher66;
 
-import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 
-import com.android.launcher66.settings.Keys;
-
 /**
- * The gestures of the home screen that are not paging: a swipe up opens the app drawer, a swipe down opens the
- * notification shade ("Swipe up to open the app drawer", "Swipe down for notifications").
+ * One observer per launcher window. A child gets the original touch until a vertical gesture wins,
+ * then one CANCEL. Observing before the view tree also works when a widget disallows interception
+ * or the drawer moves between DOWN and MOVE. The status bar's edge gets first refusal.
  *
- * <p>The rules (the owner, 2026-11-25, D-91; the arithmetic is {@link HomeGesture}):
- * <ul>
- *   <li>Both are settings of the layout creator, off by default, and so off with "Stock layout" ({@link CreatorPrefs}).
- *       The swipe up is on whatever is stored when the drawer has no other way to be opened ({@link DrawerAccess}).</li>
- *   <li>A touch is looked at only on the home screen at rest: not in the overview, the drawer or an open folder, not while
- *       an item is dragged, and not when it begins on an app's widget, on an element of the user's layout or on the
- *       music slider (the touches those own). The pages keep every other touch until it is a clearly vertical
- *       move made before the long press timeout: then this takes it (the pages do not scroll). It fires as soon as the
- *       swipe is long enough, and a short fast flick when the finger is lifted ({@link HomeSwipe}).</li>
- *   <li>The drawer comes up from the bottom with a slide (Launcher.showAllApps with {@code fromSwipe}); the shade is
- *       opened by {@link StatusBarPanel}. With "Show notification bar" off the first swipe down shows the status bar
- *       for a while, and the shade comes with the next one, while the bar is shown (SystemBarRules.downSwipe, D-144).</li>
- *   <li>From Android 11 that bar follows the finger from the moment the touch is a swipe down (the owner, 2026-12-15,
- *       D-145): it comes in as fast as the finger moves, goes back with a finger that goes back, and settles shown or
- *       hidden when the finger is lifted (StatusBarPeek.followDown). The rest of the touch is the bar's: it does not
- *       open the drawer or the shade. Where the bar cannot follow it comes as before.</li>
- *   <li>The drawer follows the finger the same way from the moment the touch is a swipe up (D-145; DrawerDrag): when
- *       the finger is lifted it opens if the swipe went far or fast enough by the rule above and the finger did not
- *       fling it back, else it goes back down and the home screen comes back.</li>
- * </ul>
- * Main thread only; made and used by {@link Workspace}.
+ * The home screen and both bars use the same screen coordinates. Only the workspace handles
+ * empty-space double taps. A second touch during a drawer opening stays eligible through handoff.
  */
 final class HomeGestures {
-
     private static final String TAG = "HomeGestures";
 
-    private final Workspace mWorkspace;
-    private final int mSlop;
-    private final float mDensity;
-
-    private final DoubleTap mDoubleTap = new DoubleTap();
-    private long mLastTapEvent = -1L;
-
-    private final HomeSwipe mSwipe;
-    private VelocityTracker mVelocity;
-    /** What the rest of the touch moves, once it is a swipe (D-145): then it fires nothing of its own. */
-    private enum Moves { NOTHING, BAR, DRAWER }
-
-    private Moves mMoves = Moves.NOTHING;
-    private int mShortSidePx;
-    private float mDownRawY;
-
-    HomeGestures(Workspace workspace) {
-        mWorkspace = workspace;
-        Context context = workspace.getContext();
-        mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-        mDensity = context.getResources().getDisplayMetrics().density;
-        mSwipe = new HomeSwipe(mSlop, ViewConfiguration.getLongPressTimeout());
+    interface Target {
+        boolean dispatch(MotionEvent event);
     }
 
-    /** Whether this is a gesture of the home screen now: the pages and the touch's other users leave it alone. */
-    boolean taking() {
-        return mSwipe.taking();
+    private final Workspace mWorkspace;
+    private final View mRoot;
+    private final float mDensity;
+    private final DoubleTap mDoubleTap = new DoubleTap();
+    private long mLastTapEvent = -1L;
+    private final HomeSwipe mSwipe;
+    private final HomeSwipeTarget mTarget = new HomeSwipeTarget();
+    private VelocityTracker mVelocity;
+    private enum Moves { NOTHING, BAR, DRAWER }
+    private Moves mMoves = Moves.NOTHING;
+    private DrawerSwipeDismiss mOpenFallback;
+    private float mDownRawY;
+    private long mDownTime;
+
+    HomeGestures(Workspace workspace, View root) {
+        mWorkspace = workspace;
+        mRoot = root;
+        mDensity = root.getResources().getDisplayMetrics().density;
+        mSwipe = new HomeSwipe(ViewConfiguration.get(root.getContext()).getScaledTouchSlop(),
+                ViewConfiguration.getLongPressTimeout());
     }
 
     private SharedPreferences prefs() {
         return mWorkspace.homePrefs();
     }
 
-    /** The settings are kept between their changes (TouchSettings): this is asked at every touch. */
-    private boolean wantsUp() {
-        return prefs() != null && TouchSettings.swipeUp(mWorkspace.getContext());
-    }
-
-    private boolean wantsDown() {
-        return prefs() != null && TouchSettings.swipeDown(mWorkspace.getContext());
-    }
-
-    /** Whether a touch that begins at x, y (the workspace's coordinates) may become a gesture. */
-    private boolean armedAt(MotionEvent down) {
-        Launcher launcher = mWorkspace.homeLauncher();
-        if (launcher == null || !(wantsUp() || wantsDown())) {
-            return false;
-        }
-        // A touch that begins on the surface under the shown status bar is the surface's (TopEdgeSwipe, StatusBarPeek)
-        int surface = launcher.statusBarSurfaceBottom();
-        if (surface > 0 && down.getRawY() < surface) {
-            return false;
-        }
-        View item = mWorkspace.itemAt(down.getX(), down.getY());
-        boolean onAppWidget = item instanceof LauncherAppWidgetHostView;
-        boolean onUserElement = item != null && mWorkspace.isUserElement(item);
-        boolean onSlider = TouchOwner.wants(down.getRawX(), down.getRawY());
+    private boolean busy(Launcher launcher) {
         DragController drag = launcher.getDragController();
-        return HomeGesture.mayStart(onAppWidget, onUserElement, onSlider,
-                mWorkspace.isInOverviewMode() || mWorkspace.isSmall(),
-                launcher.mState != Launcher.State.WORKSPACE,
-                mWorkspace.getOpenFolder() != null,
-                drag != null && drag.isDragging());
+        DragLayer layer = launcher.getDragLayer();
+        return layer == null || layer.isWidgetBeingResized() || launcher.isItemMenuShowing()
+                || (drag != null && drag.isDragging());
     }
 
-    /**
-     * Workspace.onInterceptTouchEvent: true when this touch has become a gesture of the home screen, that is, when it has
-     * moved clearly upward or downward from a place where nothing else owns it.
-     */
-    boolean onIntercept(MotionEvent ev) {
-        switch (ev.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: {
-                recycleVelocity();
-                mMoves = Moves.NOTHING;
-                boolean armed = armedAt(ev);
-                mShortSidePx = Math.min(mWorkspace.getWidth(), mWorkspace.getHeight());
-                mSwipe.down(ev.getEventTime(), ev.getX(), ev.getY(), armed, armed && wantsUp(), armed && wantsDown(),
-                        mShortSidePx);
-                mDownRawY = ev.getRawY();
-                if (mSwipe.armed()) {
-                    mVelocity = VelocityTracker.obtain();
-                    track(ev);
-                }
-                return false;
-            }
-            case MotionEvent.ACTION_MOVE:
-                return maybeTake(ev);
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                release();
-                return false;
-            default:
-                return mSwipe.taking();
+    private void down(MotionEvent ev) {
+        cancel();
+        Launcher launcher = mWorkspace.homeLauncher();
+        float x = ev.getRawX(), y = ev.getRawY();
+        if (launcher == null || busy(launcher) || y < launcher.statusBarSurfaceBottom()) return;
+        mDownRawY = y;
+        mDownTime = ev.getEventTime();
+        if (launcher.canCatchOpeningDrawer()) {
+            mSwipe.downOnDrawer(mDownTime, x, y);
+            return;
+        }
+        if (launcher.mState != Launcher.State.WORKSPACE || prefs() == null) return;
+        boolean up = TouchSettings.swipeUp(mRoot.getContext());
+        boolean down = TouchSettings.swipeDown(mRoot.getContext());
+        if (!up && !down) return;
+
+        // Only the activity can hit a placeholder. A bar above a pane has its own touch target.
+        boolean pip = mRoot == mWorkspace && mWorkspace.onPip(x, y);
+        if (!HomeGesture.mayStart(pip, mWorkspace.isSwitchingState(), TouchOwner.wants(x, y),
+                mWorkspace.isSmall(), launcher.isAllAppsVisible(), mWorkspace.getOpenFolder() != null,
+                mWorkspace.mIsDragOccuring)) return;
+        int scroll = mTarget.scrollDirections(mRoot, x, y);
+        mSwipe.down(mDownTime, x, y, true, up && (scroll & HomeSwipeTarget.UP) == 0,
+                down && (scroll & HomeSwipeTarget.DOWN) == 0, Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
+        if (mSwipe.armed()) {
+            mVelocity = VelocityTracker.obtain();
+            mVelocity.addMovement(ev);
         }
     }
 
-    /**
-     * A move of a touch that was armed: whether it has become a gesture of the home screen ({@link HomeSwipe}). Asked
-     * from {@link #onIntercept} when an icon has the touch, and from {@link Workspace#onTouchEvent} when the workspace
-     * has it itself (a touch on empty space never passes the intercept again after its first event). A drag that has
-     * begun disarms it.
-     */
-    boolean maybeTake(MotionEvent ev) {
+    /** Dispatch to the original target even on DOWN. Empty parts of a window must keep getting moves. */
+    boolean dispatch(MotionEvent ev, Target target) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            down(ev);
+            return target.dispatch(ev) || mSwipe.armed();
+        }
+        if (!mSwipe.armed()) return target.dispatch(ev);
         if (mSwipe.taking()) {
+            follow(ev);
             return true;
         }
-        if (!mSwipe.armed()) {
-            return false;
+        if (action != MotionEvent.ACTION_MOVE && action != MotionEvent.ACTION_UP) {
+            if (action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_CANCEL) cancel();
+            return target.dispatch(ev);
         }
-        Launcher launcher = mWorkspace.homeLauncher();
-        DragController drag = launcher == null ? null : launcher.getDragController();
-        if (drag != null && drag.isDragging()) {
-            mSwipe.cancel();
-            recycleVelocity();
-            return false;
-        }
-        track(ev);
-        HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY());
-        if (mSwipe.taking() && startMoving(ev)) {
-            return true;
-        }
-        act(step, ev, 0f);
-        if (!mSwipe.armed() && !mSwipe.taking()) {
-            recycleVelocity();
-        }
-        return mSwipe.taking();
-    }
 
-    /** The touch ended without being a gesture of this class. */
-    void release() {
+        Launcher launcher = mWorkspace.homeLauncher();
+        if (launcher == null || busy(launcher) || (!mSwipe.onDrawer() && (TouchOwner.claimed()
+                || launcher.mState != Launcher.State.WORKSPACE || mWorkspace.isSmall()))) {
+            cancel();
+            return target.dispatch(ev);
+        }
+        if (mVelocity != null) mVelocity.addMovement(ev);
+        HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getRawX(), ev.getRawY());
         if (!mSwipe.taking()) {
-            mSwipe.cancel();
-            recycleVelocity();
+            if (!mSwipe.armed() || action == MotionEvent.ACTION_UP) cancel();
+            return target.dispatch(ev);
         }
+        if (mSwipe.onDrawer()) {
+            if (!launcher.beginAllAppsCloseDrag(mDownRawY, mDownTime)) {
+                cancel();
+                return target.dispatch(ev);
+            }
+            mMoves = Moves.DRAWER;
+        }
+        MotionEvent stop = MotionEvent.obtainNoHistory(ev);
+        stop.setAction(MotionEvent.ACTION_CANCEL);
+        try {
+            target.dispatch(stop);
+        } finally {
+            stop.recycle();
+        }
+
+        if (mSwipe.onDrawer()) {
+            if (action == MotionEvent.ACTION_MOVE) launcher.dragAllApps(ev);
+        } else if (!startMoving(launcher, ev)) {
+            act(step, ev, 0f);
+        }
+        if (mMoves != Moves.NOTHING || mOpenFallback != null) recycleVelocity();
+        // A batched flick can first cross the slop on the terminal sample.
+        if (action == MotionEvent.ACTION_UP) follow(ev);
+        return true;
     }
 
-    /**
-     * At the move that makes the touch a swipe of the home screen: a swipe down that brings the hidden status bar moves
-     * it with the finger from here, where it can (StatusBarPeek.followDown), and a swipe up moves the drawer
-     * (Launcher.beginAllAppsDrag).
-     */
-    private boolean startMoving(MotionEvent ev) {
-        Launcher launcher = mWorkspace.homeLauncher();
-        float dy = mSwipe.dy(ev.getY());
-        if (launcher == null || dy == 0f) {
-            return false;
-        }
+    private boolean startMoving(Launcher launcher, MotionEvent ev) {
+        float dy = ev.getRawY() - mDownRawY;
         if (dy < 0f) {
-            if (!wantsUp() || !launcher.beginAllAppsDrag(mDownRawY, ev.getDownTime())) {
-                return false;
+            if (!launcher.beginAllAppsDrag(mDownRawY, mDownTime)) {
+                mOpenFallback = new DrawerSwipeDismiss(false, mDownRawY, mDownTime, launcher.drawerTravel());
+                if (ev.getActionMasked() == MotionEvent.ACTION_MOVE) mOpenFallback.track(ev);
+                return true;
             }
-            launcher.dragAllApps(MotionEvent.ACTION_MOVE, ev.getRawY(), ev.getEventTime());
             mMoves = Moves.DRAWER;
+            if (ev.getActionMasked() == MotionEvent.ACTION_MOVE) launcher.dragAllApps(ev);
+            if (mRoot instanceof BarSwipeFrame) mWorkspace.hideOverlayForSwipe();
             Log.i(TAG, "Home swipe up: the app drawer follows the finger (dy " + Math.round(dy) + " px)");
             return true;
         }
-        if (!wantsDown() || SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
-                != SystemBarRules.DownSwipe.BAR) {
-            return false;
-        }
-        if (!launcher.followStatusBarDown(ev.getRawY(), ev.getEventTime())) {
+        if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+                != SystemBarRules.DownSwipe.BAR || !launcher.followStatusBarDown(ev.getRawY(), ev.getEventTime())) {
             return false;
         }
         mMoves = Moves.BAR;
@@ -208,94 +164,71 @@ final class HomeGestures {
         return true;
     }
 
-    /**
-     * Gives the finger's speed the event where it was on the screen: the workspace's own coordinates change under the
-     * finger while the drawer comes (its state changes), and a speed taken from them was wrong.
-     */
-    private void track(MotionEvent ev) {
-        if (mVelocity == null) {
-            return;
-        }
-        MotionEvent onScreen = MotionEvent.obtain(ev);
-        onScreen.setLocation(ev.getRawX(), ev.getRawY());
-        mVelocity.addMovement(onScreen);
-        onScreen.recycle();
+    /** Called on a window detach as well as a cancellation from Android. */
+    void cancel() {
+        if (mMoves != Moves.NOTHING) move(MotionEvent.ACTION_CANCEL, mDownRawY, SystemClock.uptimeMillis());
+        mOpenFallback = null;
+        mMoves = Moves.NOTHING;
+        mSwipe.cancel();
+        recycleVelocity();
     }
 
-    /** Workspace.onTouchEvent while {@link #taking()}: follows the finger, fires when the swipe is long enough. */
-    boolean onTouch(MotionEvent ev) {
-        if (mMoves != Moves.NOTHING) {
-            int action = ev.getActionMasked();
-            track(ev);
-            Launcher launcher = mWorkspace.homeLauncher();
-            if (launcher != null) {
-                if (mMoves == Moves.BAR) {
-                    launcher.followStatusBar(action, ev.getRawY(), ev.getEventTime());
-                } else {
-                    launcher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
-                }
-            }
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                mMoves = Moves.NOTHING;
-                mSwipe.cancel();
-                recycleVelocity();
-            }
-            return true;
+    private void move(int action, float y, long time) {
+        Launcher launcher = mWorkspace.homeLauncher();
+        if (launcher == null) return;
+        if (mMoves == Moves.BAR) launcher.followStatusBar(action, y, time);
+        else if (mMoves == Moves.DRAWER) launcher.dragAllApps(action, y, time);
+    }
+
+    private void follow(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_CANCEL) {
+            cancel();
+            return;
         }
-        track(ev);
-        switch (ev.getActionMasked()) {
-            case MotionEvent.ACTION_MOVE:
-                act(mSwipe.move(ev.getEventTime(), ev.getX(), ev.getY()), ev, 0f);
-                break;
-            case MotionEvent.ACTION_UP: {
+        if (action != MotionEvent.ACTION_MOVE && action != MotionEvent.ACTION_UP) return;
+        if (mOpenFallback != null) {
+            mOpenFallback.track(ev);
+            if (action == MotionEvent.ACTION_UP) {
+                Launcher launcher = mWorkspace.homeLauncher();
+                if (launcher != null && mOpenFallback.commits(mDensity)) launcher.openAllAppsBySwipe();
+                mOpenFallback = null;
+            }
+        } else if (mMoves == Moves.DRAWER) {
+            Launcher launcher = mWorkspace.homeLauncher();
+            if (launcher != null) launcher.dragAllApps(ev);
+        } else if (mMoves == Moves.BAR) {
+            move(action, ev.getRawY(), ev.getEventTime());
+        } else {
+            if (mVelocity != null) mVelocity.addMovement(ev);
+            if (action == MotionEvent.ACTION_MOVE) {
+                act(mSwipe.move(ev.getEventTime(), ev.getRawX(), ev.getRawY()), ev, 0f);
+            } else {
                 float speed = 0f;
                 if (mVelocity != null) {
                     mVelocity.computeCurrentVelocity(1000);
                     speed = mVelocity.getYVelocity() / mDensity;
                 }
-                boolean firedBefore = mSwipe.fired();
-                float dy = mSwipe.dy(ev.getY());
-                HomeSwipe.Step step = mSwipe.up(ev.getX(), ev.getY(), speed);
-                if (step == HomeSwipe.Step.NONE && !firedBefore) {
-                    Log.d(TAG, "Home swipe: nothing to do (dy " + Math.round(dy) + " px, " + Math.round(speed)
-                            + " dp/s)");
-                }
-                act(step, ev, speed);
-                recycleVelocity();
-                break;
+                act(mSwipe.up(ev.getRawX(), ev.getRawY(), speed), ev, speed);
             }
-            case MotionEvent.ACTION_CANCEL:
-                mSwipe.cancel();
-                recycleVelocity();
-                break;
-            default:
-                break;
         }
-        return true;
+        if (action == MotionEvent.ACTION_UP) {
+            mMoves = Moves.NOTHING;
+            mSwipe.cancel();
+            recycleVelocity();
+        }
     }
 
-    /** Opens what a swipe that fired asks for. */
     private void act(HomeSwipe.Step step, MotionEvent ev, float speed) {
-        if (step != HomeSwipe.Step.UP && step != HomeSwipe.Step.DOWN) {
-            return;
-        }
+        if (step != HomeSwipe.Step.DOWN) return;
         Launcher launcher = mWorkspace.homeLauncher();
-        if (launcher == null) {
-            return;
-        }
-        String how = "(dy " + Math.round(mSwipe.dy(ev.getY())) + " px"
-                + (ev.getActionMasked() == MotionEvent.ACTION_UP ? ", " + Math.round(speed) + " dp/s, lifted)"
-                : ", moving)");
-        if (step == HomeSwipe.Step.UP) {
-            Log.i(TAG, "Home swipe up: the app drawer " + how);
-            launcher.openAllAppsBySwipe();
-        } else if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+        if (launcher == null) return;
+        Log.i(TAG, "Home swipe " + step + " (dy " + Math.round(ev.getRawY() - mDownRawY)
+                + " px, " + Math.round(speed) + " dp/s)");
+        if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
                 == SystemBarRules.DownSwipe.BAR) {
-            // The first swipe brings the bar the user hides, the second the notifications (StatusBarPeek)
-            Log.i(TAG, "Home swipe down: the hidden status bar, the notifications with the next one " + how);
             launcher.peekStatusBar("home swipe down");
         } else {
-            Log.i(TAG, "Home swipe down: the notification shade " + how);
             StatusBarPanel.expand(launcher);
         }
     }

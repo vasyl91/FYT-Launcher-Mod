@@ -9,6 +9,7 @@ import android.app.Activity;
 import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.FrameLayout;
 
 import org.junit.Before;
@@ -212,7 +213,9 @@ public class StatusBarPeekTest {
             }
 
             @Override
-            public void hiddenEdge(int height, String why) {
+            public void hiddenEdge(int height, int revealZone, String why) {
+                assertEquals(mPeek.edgeZone(), revealZone);
+                assertTrue(revealZone >= height);
                 covers.add(-height);
             }
 
@@ -300,6 +303,71 @@ public class StatusBarPeekTest {
         assertEquals(0, mPeek.returnHides());
     }
 
+    private void attachWithVisibleInsets() {
+        Activity activity = mController.get();
+        mRoot = new FrameLayout(activity) {
+            @Override public WindowInsets getRootWindowInsets() {
+                return new WindowInsets.Builder().setVisible(WindowInsets.Type.statusBars(), true).build();
+            }
+        };
+        activity.setContentView(mRoot);
+        mPeek.setOnScreen(true);
+        mPeek.setHidden(true);
+        mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
+        mPeek.onStatusBarControl(true);
+    }
+
+    @Test public void visibleBarAfterControlThenFocusGetsOneCorrection() {
+        attachWithVisibleInsets();
+        mPeek.onWindowFocusChanged(false);
+        mController.windowFocusChanged(false);
+        mPeek.onStatusBarControl(false);
+        mPeek.setOnScreen(false);
+        idle(1200);
+        mPeek.setOnScreen(true);
+        mPeek.onStatusBarControl(true);
+        assertEquals(1, mPeek.returnHides());
+        mController.windowFocusChanged(true);
+        mPeek.onWindowFocusChanged(true);
+        idle(550);
+        assertEquals(2, mPeek.returnHides());
+        idle(2000);
+        assertEquals("no polling", 2, mPeek.returnHides());
+        assertTrue(mReports.isEmpty());
+    }
+
+    @Test public void focusReturnWithoutStopDoesNotTurnOldControlLossIntoASwipe() {
+        attachWithVisibleInsets();
+        mPeek.onStatusBarControl(false);
+        mPeek.onWindowFocusChanged(false);
+        mPeek.onWindowFocusChanged(true);
+        idle(200);
+        assertFalse(mPeek.peeking());
+        mPeek.onStatusBarControl(true);
+        idle(550);
+        assertEquals(1, mPeek.returnHides());
+        mPeek.onWindowFocusChanged(false);
+        mPeek.onWindowFocusChanged(true);
+        mPeek.peek("new gesture");
+        idle(600);
+        assertTrue(mPeek.peeking());
+        assertEquals(1, mPeek.returnHides());
+    }
+
+    @Test public void aLateCheckCannotInterruptADragOrRunOffScreen() {
+        attachWithVisibleInsets();
+        mPeek.setMoverForTest(new FakeMover());
+        mPeek.onWindowFocusChanged(true);
+        assertTrue(mPeek.followDown(10, 1000));
+        idle(600);
+        assertTrue(mPeek.following());
+        mPeek.onContentChanged("cancel");
+        mPeek.onWindowFocusChanged(true);
+        mPeek.setOnScreen(false);
+        idle(600);
+        assertEquals(0, mPeek.returnHides());
+    }
+
     /** The window's insets controller, faked: it may always move the bar, and records where it was put. */
     private static final class FakeMover implements StatusBarDrag.Mover {
         final List<Float> positions = new ArrayList<>();
@@ -346,6 +414,95 @@ public class StatusBarPeekTest {
         mPeek.attach(mRoot, SystemBars.LAYOUT_FLAGS);
         assertTrue(mPeek.barHeight() > 0);
         return mover;
+    }
+
+    @Test
+    public void aSingleDiagonalMoveRevealsOnceWithoutCompetingWithSystemUi() {
+        FakeMover mover = hiddenBarWithFakeMover(4);
+        float y = 5 + Math.max(100, mPeek.barHeight());
+        MotionEvent down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 300, 5, 0);
+        MotionEvent move = MotionEvent.obtain(0, 60, MotionEvent.ACTION_MOVE, 340, y, 0);
+        MotionEvent up = MotionEvent.obtain(0, 85, MotionEvent.ACTION_UP, 340, y, 0);
+        try {
+            assertEquals(StatusBarPeek.Touch.PASS, mPeek.filterTouch(down));
+            assertEquals(StatusBarPeek.Touch.CANCEL, mPeek.filterTouch(move));
+            assertEquals(StatusBarPeek.Touch.SWALLOW, mPeek.filterTouch(up));
+        } finally {
+            down.recycle();
+            move.recycle();
+            up.recycle();
+        }
+        idle(50);
+        assertTrue("no fractional reveal for SystemUI to cancel", mover.positions.isEmpty());
+        assertTrue(mPeek.peeking());
+        assertEquals(List.of(true), mReports);
+        idle(4000);
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    @Test public void edgeRevealTakesFractionalControlOnlyOnReversal() {
+        FakeMover mover = hiddenBarWithFakeMover(4);
+        int h = mPeek.barHeight();
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.NONE,
+                MotionEvent.ACTION_MOVE, h, 100);
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 4 * h, 200);
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 4 * h - 1, 210);
+        assertTrue(mPeek.peeking());
+        assertTrue(mover.positions.isEmpty());
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 3.5f * h, 300);
+        assertEquals(.5f, mover.last(), .001f);
+        mPeek.followTouch(MotionEvent.ACTION_UP, 3 * h, 400);
+        idle(300);
+        assertEquals(Boolean.FALSE, mover.released);
+        assertEquals(List.of(true, false), mReports);
+    }
+
+    @Test public void aNewHomeEdgeSwipeWinsBeforeThePreviousHideCallbackArrives() {
+        FakeMover mover = hiddenBarWithFakeMover(4);
+        mPeek.setOnScreen(true);
+        StatusBarSurfaceWindows strips = new StatusBarSurfaceWindows(mController.get(), null,
+                List::of, mPeek::onTopGesture, () -> null);
+        mPeek.setSurfaceWindows(strips);
+        try {
+            idle(50);
+            mPeek.peek("first");
+            int h = mPeek.barHeight();
+            mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR,
+                    MotionEvent.ACTION_MOVE, 2 * h, 100);
+            mPeek.followTouch(MotionEvent.ACTION_MOVE, 0, 130);
+            mPeek.followTouch(MotionEvent.ACTION_UP, 0, 140);
+            assertEquals(Boolean.FALSE, mover.released);
+            assertTrue("the next DOWN can already reveal", strips.covering());
+            mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.NONE,
+                    MotionEvent.ACTION_MOVE, h, 180);
+            assertTrue(mPeek.following());
+            idle(100);
+            assertTrue("stale hide ignored", mPeek.peeking());
+            mPeek.followTouch(MotionEvent.ACTION_UP, 2 * h, 240);
+            idle(3999);
+            assertTrue(mPeek.peeking());
+            idle(1);
+            assertFalse(mPeek.peeking());
+            assertEquals(List.of(true, false), mReports);
+        } finally {
+            mPeek.setOnScreen(false);
+        }
+    }
+
+    @Test public void losingFocusBeforeLiftCannotLeaveAnUntimedBar() {
+        hiddenBarWithFakeMover(4);
+        mPeek.setOnScreen(true);
+        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.NONE,
+                MotionEvent.ACTION_MOVE, 55, 100);
+        assertTrue(mPeek.following());
+        mPeek.onWindowFocusChanged(false);
+        mPeek.followTouch(MotionEvent.ACTION_UP, 180, 130);
+        mPeek.onResume();
+        mPeek.onWindowFocusChanged(true);
+        idle(550);
+        assertFalse(mPeek.following());
+        assertFalse(mPeek.peeking());
+        assertEquals(List.of(true, false), mReports);
     }
 
     /** The home screen's swipe down moves the bar as far as the finger went, and it settles shown (D-145). */

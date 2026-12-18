@@ -238,15 +238,21 @@ class DrawerTabsTest {
     }
 
     @Test
-    void switchingToNoneKeepsAnAppInTheFirstTabThatHasIt() {
+    void switchingToNonePreservesExistingSelectionsButBlocksNewDuplicates() {
         DrawerTabs m = model();
         int t = m.add("T", false);
         int u = m.add("U", false);
         m.setPackages(t, Arrays.asList("a", "b"));
         m.setPackages(u, Arrays.asList("b", "c"));
         m.setRepeat(DrawerTabs.Repeat.NONE);
+        m = DrawerTabs.parse(m.serialize());
         assertEquals(new HashSet<>(Arrays.asList("a", "b")), m.packagesOf(t));
-        assertEquals(new HashSet<>(Arrays.asList("c")), m.packagesOf(u));
+        assertEquals(new HashSet<>(Arrays.asList("b", "c")), m.packagesOf(u));
+        assertEquals(Arrays.asList("b", "c", "d", "e"), m.candidates(u, ALL, false));
+        m.setPackages(u, Arrays.asList("a", "b", "c", "d"));
+        assertEquals(new HashSet<>(Arrays.asList("b", "c", "d")), m.packagesOf(u));
+        m.setPackages(u, Arrays.asList("c", "d"));
+        assertFalse(m.candidates(u, ALL, false).contains("b"));
     }
 
     @Test

@@ -24,16 +24,13 @@ import org.robolectric.annotation.Config;
 import java.util.List;
 
 /**
- * "Fit the apps to their icons" (WidgetBarPlan; the owner's choice of 2026-12-03, "tight to the icons"): the widget bar's
- * tiles stand as close as two icons may, the list is as wide as its tiles, also with every icon it has room for, the
- * music widget is wider by the room the list gives up (the date and the weather when the music is hidden), nothing
- * overlaps, and the window's widths (WidgetBarLayout.barShares, as forceOriginalSizes uses them) are the page's. In
- * portrait the list keeps its height. With the switch off, or no widget shown to take the room, nothing changes. "Hide
- * the apps": no list, and nothing else changes its width.
+ * Test both orientations with the same shares used by the bar window and the page.
+ * Fitting keeps icon sizes and gives all other visible elements a proportional share.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class WidgetBarFitViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @After
     public void screen() {
@@ -45,7 +42,7 @@ public class WidgetBarFitViewTest {
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
                 .putBoolean(Keys.WIDGET_BAR_FIT_APPS, fit).putBoolean(Keys.WIDGET_BAR_NO_APPS, false)
                 .putInt(portrait ? Keys.HORIZONTAL_BAR_ICONS_PORT : Keys.HORIZONTAL_BAR_ICONS_LAND, icons)
-                .remove(BarOrderLayout.key(portrait)).commit();
+                .remove(BarOrderLayout.key(portrait)).apply();
         return prefs;
     }
 
@@ -97,7 +94,8 @@ public class WidgetBarFitViewTest {
         assertTrue("the list holds its " + shown + " tiles: " + list + " >= " + shown * tile, list >= shown * tile);
         assertTrue("and no more than a pixel or two: " + list, list <= shown * tile + 2);
 
-        // The widgets: wider by their parts; the page as the window
+        assertEquals((int) (width * shares.share(BarOrder.Element.DRAWER)), width(page, R.id.rl_allapps), 2);
+        // The page and the window should agree on every width.
         assertEquals((int) (width * shares.share(BarOrder.Element.MUSIC)), width(page, R.id.rl_music_two), 2);
         assertEquals((int) (width * shares.share(BarOrder.Element.WEATHER)), width(page, R.id.bar_widget_weather), 2);
         if (icons > 0) {
@@ -147,37 +145,40 @@ public class WidgetBarFitViewTest {
 
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
-    public void withTheSwitchOffOrNoWidgetToTakeTheRoomNothingChanges() {
+    public void theDrawerButtonCanTakeAllTheFreedRoomButTheListAloneKeepsItsWidth() {
         Launcher.screenWidth = 2000;
         SharedPreferences prefs = prefs(false, false, 2);
         assertEquals(0.4395f, WidgetBarLayout.barShares(prefs, false).share(BarOrder.Element.APPS), 0.0001f);
         assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
 
-        // The music, the date and the weather all hidden: nothing would take the room
+        // The drawer button is the only other visible element.
         prefs(false, true, 2);
         prefs.edit().putBoolean(BarOrderLayout.hideKey(BarOrder.Element.MUSIC, false), true)
                 .putBoolean(BarOrderLayout.hideKey(BarOrder.Element.DATE, false), true)
-                .putBoolean(BarOrderLayout.hideKey(BarOrder.Element.WEATHER, false), true).commit();
+                .putBoolean(BarOrderLayout.hideKey(BarOrder.Element.WEATHER, false), true).apply();
+        BarShares.Result fitted = WidgetBarLayout.barShares(prefs, false);
+        float drawer = fitted.share(BarOrder.Element.DRAWER);
+        assertTrue(drawer > BarShares.usual(BarOrder.Element.DRAWER, false));
+        assertEquals(0.09f + 0.4395f, drawer + fitted.share(BarOrder.Element.APPS), 0.0001f);
+        assertEquals(Math.round(2000 * drawer), width(bar(false, 2000, 1200), R.id.rl_allapps), 2);
+
+        prefs.edit().putBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, true).apply();
         assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
         assertEquals(0.4395f, WidgetBarLayout.barShares(prefs, false).share(BarOrder.Element.APPS), 0.0001f);
 
         // Without the widget bar the switch does nothing
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).commit();
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).apply();
         assertEquals(0, WidgetBarLayout.fittedTilePx(prefs, false));
     }
 
-    /**
-     * The music hidden: the room the fitted list gives up goes to the date and the weather in proportion to their
-     * widths; before, it went to the hidden music and was lost.
-     */
     @Test
     @Config(qualifiers = "w2000dp-h1200dp-land-mdpi")
-    public void withTheMusicHiddenTheDateAndTheWeatherTakeTheRoom() {
+    public void withMusicHiddenTheDrawerDateAndWeatherShareTheRoom() {
         Launcher.screenWidth = 2000;
         SharedPreferences prefs = prefs(false, false, 2);
-        prefs.edit().putBoolean(BarOrderLayout.hideKey(BarOrder.Element.MUSIC, false), true).commit();
+        prefs.edit().putBoolean(BarOrderLayout.hideKey(BarOrder.Element.MUSIC, false), true).apply();
         BarShares.Result off = WidgetBarLayout.barShares(prefs, false);
-        prefs.edit().putBoolean(Keys.WIDGET_BAR_FIT_APPS, true).commit();
+        prefs.edit().putBoolean(Keys.WIDGET_BAR_FIT_APPS, true).apply();
         BarShares.Result on = WidgetBarLayout.barShares(prefs, false);
 
         float freed = off.share(BarOrder.Element.APPS) - on.share(BarOrder.Element.APPS);
@@ -185,8 +186,10 @@ public class WidgetBarFitViewTest {
         assertEquals(0f, on.share(BarOrder.Element.MUSIC), 0f);
         float date = on.share(BarOrder.Element.DATE);
         float weather = on.share(BarOrder.Element.WEATHER);
-        assertEquals("all the room taken", off.share(BarOrder.Element.DATE) + off.share(BarOrder.Element.WEATHER) + freed,
-                date + weather, 0.0001f);
+        float drawer = on.share(BarOrder.Element.DRAWER);
+        assertEquals(freed, drawer - off.share(BarOrder.Element.DRAWER)
+                + date - off.share(BarOrder.Element.DATE) + weather - off.share(BarOrder.Element.WEATHER), 0.0001f);
+        assertEquals(off.share(BarOrder.Element.DRAWER) / off.share(BarOrder.Element.DATE), drawer / date, 0.0001f);
         assertEquals("in proportion", off.share(BarOrder.Element.DATE) / off.share(BarOrder.Element.WEATHER),
                 date / weather, 0.0001f);
 
@@ -210,7 +213,7 @@ public class WidgetBarFitViewTest {
     private static void hidden(boolean portrait, int width, int height) {
         Launcher.screenWidth = width;
         SharedPreferences prefs = prefs(portrait, false, 0);
-        prefs.edit().putBoolean(Keys.WIDGET_BAR_NO_APPS, true).commit();
+        prefs.edit().putBoolean(Keys.WIDGET_BAR_NO_APPS, true).apply();
         BarShares.Result shares = WidgetBarLayout.barShares(prefs, portrait);
         assertEquals(0f, shares.share(BarOrder.Element.APPS), 0.0001f);
         View page = bar(portrait, width, height);
@@ -231,9 +234,9 @@ public class WidgetBarFitViewTest {
         assertTrue("inside the bar: " + end, end <= width + 1);
 
         // The widget bar off: the list is shown whatever is stored
-        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).commit();
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).apply();
         assertEquals(View.VISIBLE, WidgetBarLayout.appsListVisibility(prefs));
         assertTrue(BarOrderLayout.shown(prefs, portrait).contains(BarOrder.Element.APPS));
-        prefs.edit().putBoolean(Keys.WIDGET_BAR_NO_APPS, false).commit();
+        prefs.edit().putBoolean(Keys.WIDGET_BAR_NO_APPS, false).apply();
     }
 }

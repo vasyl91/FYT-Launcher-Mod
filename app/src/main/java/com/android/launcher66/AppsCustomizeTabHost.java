@@ -331,9 +331,15 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         return this.mContent;
     }
 
+    private DrawerWallpaper mWallpaper;
     private DrawerWallpaper.Backdrop mHandoff;
     private ValueAnimator mHandoffFade;
     private int mHandoffAlpha;
+
+    void setDrawerWallpaper(DrawerWallpaper wallpaper) {
+        mWallpaper = wallpaper;
+        invalidate();
+    }
 
     void holdBackdrop(DrawerWallpaper.Backdrop backdrop) {
         clearHandoff();
@@ -344,6 +350,12 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
 
     void fadeBackdrop() {
         if (mHandoff == null) return;
+        if (mWallpaper != null && mHandoff == mWallpaper.staticBackdrop()) {
+            // Both windows draw the same bitmap. Fading it would reveal Android's differently
+            // composited wallpaper and change the brightness even after the icons stopped.
+            clearHandoff();
+            return;
+        }
         mHandoffFade = ValueAnimator.ofInt(255, 0).setDuration(160);
         mHandoffFade.addUpdateListener(a -> {
             mHandoffAlpha = (int) a.getAnimatedValue();
@@ -401,8 +413,13 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         if (mDrawnElsewhere && !mDrawingOverlay) {
             return;
         }
-        if (!mDrawingOverlay && mHandoff != null) {
-            mHandoff.draw(canvas, getWidth(), getHeight(), 0, mHandoffAlpha);
+        if (!mDrawingOverlay) {
+            // A close leaves the stationary drawer visible until the overlay's first frame.
+            if (mWallpaper != null && (!mInSlide || getTranslationY() == 0f)) {
+                DrawerWallpaper.Backdrop image = mWallpaper.staticBackdrop();
+                if (image != null && image != mHandoff) image.draw(canvas, getWidth(), getHeight(), 0);
+            }
+            if (mHandoff != null) mHandoff.draw(canvas, getWidth(), getHeight(), 0, mHandoffAlpha);
         }
         super.dispatchDraw(canvas);
         if (!mDrawingOverlay) mDrawCount++;

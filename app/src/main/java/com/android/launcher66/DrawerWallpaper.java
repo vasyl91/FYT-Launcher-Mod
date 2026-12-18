@@ -22,7 +22,40 @@ final class DrawerWallpaper {
     private volatile int generation;
     private volatile Bitmap bitmap;
     private volatile int color = DEFAULT_COLOR;
+    private Integer wallpaperColor;
+
+    Integer wallpaperColor() { return wallpaperColor; }
+
+    // Average in linear light so a bright region contributes its actual share of the light.
+    // Read one row at a time on the wallpaper worker, before publishing the image to the UI.
+    static int average(Bitmap image, int fallback) {
+        if (image == null || image.getConfig() == Bitmap.Config.HARDWARE) return fallback;
+        double[] linear = new double[256];
+        for (int i = 0; i < linear.length; i++) {
+            double c = i / 255.0;
+            linear[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+        }
+        int[] row = new int[image.getWidth()];
+        double r = 0, g = 0, b = 0, weight = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            image.getPixels(row, 0, row.length, 0, y, row.length, 1);
+            for (int pixel : row) {
+                int alpha = pixel >>> 24;
+                r += linear[(pixel >> 16) & 255] * alpha;
+                g += linear[(pixel >> 8) & 255] * alpha;
+                b += linear[pixel & 255] * alpha;
+                weight += alpha;
+            }
+        }
+        return weight == 0 ? fallback : android.graphics.Color.rgb(
+                srgb(r / weight), srgb(g / weight), srgb(b / weight));
+    }
+
+    private static int srgb(double c) {
+        return (int) Math.round(255 * (c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055));
+    }
     private volatile int wallpaperId = -1;
+    private Backdrop drawer;
     private int width, height;
 
     void prepare(Context context, Executor worker, int w, int h, boolean changed, Runnable ready) {
@@ -37,6 +70,7 @@ final class DrawerWallpaper {
             int id = -1;
             int background = DEFAULT_COLOR;
             Bitmap image = null;
+            Integer averageColor = null;
             try {
                 WallpaperManager manager = WallpaperManager.getInstance(app);
                 id = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM);
@@ -44,20 +78,26 @@ final class DrawerWallpaper {
                 background = HomeWallpaperSource.primaryColor(app) | 0xff000000;
                 if (manager.getWallpaperInfo() == null && ticket == generation) {
                     image = HomeWallpaperSource.read(app, w, h);
-                    if (image != null) image.prepareToDraw();
+                    if (image != null) {
+                        averageColor = average(image, background);
+                        image.prepareToDraw();
+                    }
                 }
             } catch (RuntimeException | OutOfMemoryError error) {
                 Log.w("DrawerWallpaper", "Using the wallpaper colour", error);
                 image = null;
             }
             final Bitmap result = image;
+            final int blend = averageColor == null ? background : averageColor;
             final int resultColor = background;
             final int resultId = id;
             main.post(() -> {
                 if (ticket != generation) return;
                 wallpaperId = resultId;
                 color = resultColor;
+                wallpaperColor = blend;
                 bitmap = result;
+                drawer = null;
                 ready.run();
             });
         });
@@ -65,6 +105,7 @@ final class DrawerWallpaper {
 
     void clear() {
         generation++;
+        drawer = null;
         bitmap = null;
         wallpaperId = -1;
     }
@@ -103,7 +144,15 @@ final class DrawerWallpaper {
     }
 
     Backdrop snapshot(float offset) {
-        return new Backdrop(bitmap, color, offset);
+        if (drawer == null || drawer.image != bitmap || drawer.offset != offset) {
+            drawer = new Backdrop(bitmap, color, offset);
+        }
+        return drawer;
+    }
+
+    /** The same crop stays behind the live icons. Never pin a fallback colour over a live wallpaper. */
+    Backdrop staticBackdrop() {
+        return drawer != null && drawer.image != null ? drawer : null;
     }
 
     static Rect crop(int w, int h, int screenWidth, int screenHeight, float offset) {

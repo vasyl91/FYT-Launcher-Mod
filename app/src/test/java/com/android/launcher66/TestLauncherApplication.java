@@ -8,6 +8,15 @@ package com.android.launcher66;
 public class TestLauncherApplication extends LauncherApplication {
 
     @Override
+    public void onCreate() {
+        // Robolectric tears the Android process down after every method. A real logcat
+        // capture can outlive it and unregister its clock receiver in the next test.
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean(com.android.launcher66.settings.Keys.LOGCAT_SERVICE, false).apply();
+        super.onCreate();
+    }
+
+    @Override
     public void onTerminate() {
         // LauncherAppState was never made in a test
     }

@@ -17,6 +17,8 @@ import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
 
+import com.android.launcher66.settings.SettingsDialogs;
+
 /**
  * The search field of the app drawer (and of the widget list): at the top of the drawer's content, always in view whatever the
  * list has scrolled to, in rounded colours of the settings with a magnifying glass on its left. The keyboard comes only
@@ -26,7 +28,7 @@ import androidx.core.content.ContextCompat;
 public final class AppSearchBar extends FrameLayout {
 
     /** Told every change of the text. */
-    interface Listener {
+    public interface Listener {
         void onQuery(String query);
     }
 
@@ -122,7 +124,12 @@ public final class AppSearchBar extends FrameLayout {
         box.addView(mField, fieldParams);
     }
 
-    void setListener(Listener listener) {
+    /** The app selection screen uses the settings' cursor and text selection colours. */
+    public void applySettingsTheme() {
+        SettingsDialogs.styleField(mField);
+    }
+
+    public void setListener(Listener listener) {
         mListener = listener;
     }
 
@@ -131,7 +138,7 @@ public final class AppSearchBar extends FrameLayout {
         mField.setHint(resource);
     }
 
-    String query() {
+    public String query() {
         return mField.getText().toString();
     }
 
@@ -145,8 +152,8 @@ public final class AppSearchBar extends FrameLayout {
         mField.clearFocus();
     }
 
-    /** For a test: types without the keyboard. */
-    void type(String text) {
+    /** Restores the query without opening the keyboard. */
+    public void type(String text) {
         mField.setText(text);
     }
 

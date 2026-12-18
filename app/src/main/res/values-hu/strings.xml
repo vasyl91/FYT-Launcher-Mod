@@ -75,8 +75,8 @@
     <string name="car_file">Fájl</string>
     <string name="car_car">Autó</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">de.</string>
+    <string name="pm">du.</string>
     <string name="dvr_switch">Kapcsolja be a DVR-kapcsolót</string>
     <string name="app_name">Időzítő</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Állapotsáv háttere</string>
     <string name="status_bar_transparent">Átlátszó</string>
     <string name="status_bar_system">Rendszer alapértelmezése</string>
+    <string name="status_bar_standard">Normál</string>
     <string name="status_bar_theme">Témához igazítva</string>
     <string name="status_bar_icons">Ikonok és szöveg színe</string>
     <string name="status_bar_light">Világos</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Indítás ébredéskor</string>
     <string name="wake_autostart_apps_summary">Minden alvó állapotból való ébredés után néhány másodperccel egyenként nyílnak meg; utána az indító vagy az alvás előtti alkalmazás kerül vissza előtérbe. A(z) \"Indítás rendszerindításkor\" csak az eszköz újraindítása után indítja el az alkalmazásait.</string>
 
-    <string name="music_widget_category">Zenewidget</string>
+    <string name="music_widget_summary">Elrendezés, kézmozdulatok, szövegméret, YouTube, Spotify és más lejátszók</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Egyéb</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Engedélyezze az alkalmazások telepítését erről a forrásról, majd koppintson újra a FRISSÍTÉS gombra</string>
     <string name="progress_dialog_str">%1$s letöltése</string>
     <string name="download_in_progress">Letöltés folyamatban…</string>
+    <string name="installing_launcher_update">Az indító frissítésének telepítése…</string>
 
     <string name="materialcolorpicker__errHex">A hexadecimális kód formátuma helytelen</string>
     <string name="materialcolorpicker__btnSelectColor">Kiválasztás</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Időjárás</string>
     <string name="widget_configuration_unavailable">A modul beállításait nem sikerült megnyitni, ezért nem lett hozzáadva.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Nincs adat</string>
     <string name="clear_sky">Tiszta ég</string>
     <string name="few_clouds">Kevés felhő</string>
     <string name="scattered_clouds">Szórványos felhőzet</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">A logcat leállítása</string>
     <string name="horizontal_bar_turned_off">Semmi sem maradt a vízszintes sávon: kikapcsolva</string>
     <string name="widget_bar_fit_apps">Alkalmazások igazítása az ikonjaikhoz</string>
-    <string name="widget_bar_fit_apps_on">Az alkalmazások csak az ikonjaik helyét foglalják el; a többi a widgeteké</string>
-    <string name="widget_bar_fit_apps_off">Az alkalmazások megtartják szokásos szélességüket</string>
+    <string name="widget_bar_fit_apps_summary">Csökkenti az alkalmazásikonok közötti nagy hézagokat, és a felszabaduló helyet szélességük arányában osztja el a sáv többi látható eleme között.</string>
+    <string name="tabs_creator">Lapok létrehozása</string>
+    <string name="folders_creator">Mappák létrehozása</string>
+    <string name="lock_wake_category">Zárolás / Ébresztés</string>
     <string name="widget_bar_large_text">Nagy szöveg</string>
     <string name="widget_bar_large_text_on">Akkora, amekkorának a sávban van hely</string>
     <string name="widget_bar_large_text_off">Szokásos szövegméret</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Parancsikon</string>
     <string name="hide_apps">Alkalmazások elrejtése</string>
     <string name="show_hidden_apps">Rejtett alkalmazások megjelenítése</string>
+    <string name="drawer_folder_tab">Lap: %1$s</string>
     <string name="drawer_tab_main">Alkalmazások</string>
     <string name="drawer_tab_default">Lap%1$d</string>
     <string name="select_apps">Alkalmazások kiválasztása</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">A widgetek a szabad cellákban maradnak</string>
     <string name="widget_overlap_off_title">Rácshoz igazítja a widgeteket?</string>
     <string name="widget_overlap_off_message">Egyes widgetek nem biztos, hogy elférnek a rácsban. Az el nem helyezhető widgetek törlődnek a kezdőképernyőről.</string>
+    <string name="bar_restore_default">Alapértékek visszaállítása</string>
     <string name="bar_order_reset_title">Visszaállítja az alapértelmezett értékeket?</string>
     <string name="bar_order_reset_message">A sáv elemeinek sorrendje és szélessége ebben a tájolásban, valamint a rejtett elemek visszaállnak az alapértelmezett értékekre. Ez a művelet nem vonható vissza.</string>
     <string name="bar_order_reset_confirm">Visszaállítás</string>
     <string name="badges_popup_notifications">Értesítések a felugró menüben</string>
     <string name="badges_popup_notifications_summary">Megjeleníti az alkalmazás értesítéseit abban a menüben, amely a kezdőképernyő egy elemének hosszú megnyomására nyílik meg</string>
     <string name="item_menu_remove">Eltávolítás</string>
+    <string name="item_menu_hide">Rejtés</string>
     <string name="item_menu_app_info">Alkalmazásinformáció</string>
     <string name="item_menu_widgets">Modulok</string>
     <string name="item_menu_notifications">Értesítések: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Parancs másolva</string>
     <string name="system_bars_status_category">Állapotsor</string>
     <string name="system_bars_navigation_category">Navigációs sáv</string>
+    <string name="bar_weekday">A hét napja</string>
+    <string name="bar_time">Idő</string>
+    <string name="bar_date_title">%1$s (Sáv)</string>
+    <string name="bar_date_formats">Megjelenítési formátumok</string>
+    <string name="bar_date_hint">A sorrend a fogantyúk húzásával módosítható. Legalább egy elem maradjon kijelölve.</string>
 </resources>

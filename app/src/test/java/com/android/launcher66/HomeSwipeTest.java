@@ -77,11 +77,34 @@ class HomeSwipeTest {
     }
 
     @Test
-    void aDirectionWhoseSettingIsOffDoesNotFire() {
+    void aDirectionWhoseSettingIsOffStaysWithTheWidget() {
         HomeSwipe swipe = armed(true, false);
-        assertEquals(HomeSwipe.Step.TAKE, swipe.move(1050, 500f, 640f));
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(1050, 500f, 640f));
+        assertFalse(swipe.taking());
+        assertFalse(swipe.armed());
         assertEquals(HomeSwipe.Step.NONE, swipe.move(1080, 500f, 900f));
         assertEquals(HomeSwipe.Step.NONE, swipe.up(500f, 900f, 4000f));
+    }
+
+    @Test
+    void aPageSwipeCannotTurnIntoADrawerDrag() {
+        HomeSwipe swipe = armed(true, true);
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(1010, 550f, 602f));
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(1030, 550f, 230f));
+        assertFalse(swipe.taking());
+    }
+
+    @Test
+    void theRisingDrawerTakesTheFirstDownwardMoveWithoutFiringNotifications() {
+        HomeSwipe swipe = new HomeSwipe(SLOP, LONG_PRESS);
+        swipe.downOnDrawer(1000, 500f, 600f);
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(1010, 500f, 616f));
+        assertEquals(HomeSwipe.Step.TAKE, swipe.move(1020, 500f, 617f));
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(1030, 500f, 800f));
+        assertEquals(HomeSwipe.Step.NONE, swipe.up(500f, 900f, 4000f));
+        swipe.downOnDrawer(2000, 500f, 600f);
+        assertEquals(HomeSwipe.Step.NONE, swipe.move(2010, 500f, 560f));
+        assertFalse(swipe.armed());
     }
 
     @Test

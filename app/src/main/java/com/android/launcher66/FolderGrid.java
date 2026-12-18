@@ -1,17 +1,8 @@
 package com.android.launcher66;
 
 /**
- * The columns and rows an open folder arranges its icons in.
- *
- * <p>Two ways, by the setting "Follow home screen grid inside folders" (D-92):
- * <ul>
- *   <li><b>Its own grid</b> (the setting off, as it always was): the grid grows and shrinks with the number of
- *       icons, nearly square, up to the home screen's number of columns and rows ({@link #own}, the arithmetic
- *       of {@code Folder.setupContentDimensions} moved here so that it can be tested).</li>
- *   <li><b>The home screen's grid</b>: always the home screen's columns, and as many rows as the icons need
- *       ({@link #followGrid}); a folder of one icon is one cell wide in a row of columns, never a single column of icons.</li>
- * </ul>
- * Pure Java, so that it has a test.
+ * Home and drawer folders fill the first row, then grow to a square before adding a column.
+ * Empty trailing cells and rows do not take space.
  */
 final class FolderGrid {
 
@@ -23,6 +14,34 @@ final class FolderGrid {
      * {@code maxY} rows. Returns {columns, rows}.
      */
     static int[] own(int count, int countX, int countY, int maxX, int maxY) {
+        return arrange(count, countX, countY, maxX, maxY, 3);
+    }
+
+    /** Count whole screen cells inside the narrowest folder, excluding its side padding. */
+    static int firstColumns(int minWidthPx, int cellWidthPx, int maxX) {
+        int fit = cellWidthPx > 0 ? Math.max(1, minWidthPx / cellWidthPx) : 1;
+        return Math.min(fit, Math.max(1, maxX));
+    }
+
+    /** Compare the centred original row only, even when the previous layout was wider. */
+    static boolean needsExtraColumn(int spareWidth, int left, int right, int top) {
+        int spare = Math.max(0, spareWidth);
+        return Math.min(left + spare / 2, right + spare - spare / 2) > top;
+    }
+
+    static int[] followGrid(int count, int start, int maxX, int maxY) {
+        return arrange(count, 0, 0, Math.max(1, maxX), Math.max(1, maxY), start);
+    }
+
+    private static int[] arrange(int count, int countX, int countY, int maxX, int maxY, int start) {
+        // The user may have switched grids since the folder was last opened.
+        countX = Math.min(countX, maxX);
+        countY = Math.min(countY, maxY);
+        // Fill the first row before starting a second, even when shrinking a larger folder.
+        int firstRow = Math.min(Math.max(1, count), Math.min(start, maxX));
+        if (firstRow > 0 && count <= firstRow * Math.min(firstRow, maxY)) {
+            return new int[] {firstRow, Math.max(1, (count + firstRow - 1) / firstRow)};
+        }
         boolean done = false;
         while (!done) {
             int oldCountX = countX;
@@ -45,15 +64,5 @@ final class FolderGrid {
             done = countX == oldCountX && countY == oldCountY;
         }
         return new int[] {countX, countY};
-    }
-
-    /**
-     * The grid of a folder that follows the home screen: the size and the order of filling are those of {@link #own}
-     * (nearly square, growing and shrinking with the number of icons, row by row), and the home screen's grid, without
-     * the bars, is only the limit: at most {@code homeColumns} columns and {@code homeRows} rows.
-     * Returns {columns, rows}.
-     */
-    static int[] followGrid(int count, int countX, int countY, int homeColumns, int homeRows) {
-        return own(count, countX, countY, Math.max(1, homeColumns), Math.max(1, homeRows));
     }
 }

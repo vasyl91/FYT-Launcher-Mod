@@ -39,7 +39,7 @@ class SystemBarRulesTest {
         for (int sdk = 26; sdk <= 29; sdk++) {
             assertFalse(SystemBarRules.transientBars(sdk), "Android " + sdk + ": the launcher hides it again");
         }
-        for (int sdk = 30; sdk <= 36; sdk++) {
+        for (int sdk = 30; sdk <= 37; sdk++) {
             assertTrue(SystemBarRules.transientBars(sdk), "Android " + sdk + ": a transient bar");
         }
     }

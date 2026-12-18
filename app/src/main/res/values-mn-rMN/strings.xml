@@ -75,8 +75,8 @@
     <string name="car_file">Файл</string>
     <string name="car_car">Машин</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ү.ө.</string>
+    <string name="pm">ү.х.</string>
     <string name="dvr_switch">DVR унтраалгыг асаана уу</string>
     <string name="app_name">Таймер</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Төлөвийн мөрийн дэвсгэр</string>
     <string name="status_bar_transparent">Тунгалаг</string>
     <string name="status_bar_system">Системийн өгөгдмөл</string>
+    <string name="status_bar_standard">Стандарт</string>
     <string name="status_bar_theme">Загварт тохируулах</string>
     <string name="status_bar_icons">Дүрс болон бичвэрийн өнгө</string>
     <string name="status_bar_light">Цайвар</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Сэрэхэд эхлүүлэх</string>
     <string name="wake_autostart_apps_summary">Унтах горимоос сэрэх бүрийн дараа хэдэн секундын дотор нэг нэгээр нээгдэнэ; дараа нь лаунчер эсвэл унтахаас өмнөх апп урд гарч ирнэ. \"Асахад эхлүүлэх\" аппуудаа зөвхөн төхөөрөмжийг дахин асаасны дараа эхлүүлнэ.</string>
 
-    <string name="music_widget_category">Хөгжмийн виджет</string>
+    <string name="music_widget_summary">Байрлал, дохио зангаа, бичвэрийн хэмжээ, YouTube, Spotify болон бусад тоглуулагч</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Бусад</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Энэ эх сурвалжаас апп суулгахыг зөвшөөрч, дараа нь ШИНЭЧЛЭХ дээр дахин товшино уу</string>
     <string name="progress_dialog_str">%1$s татаж байна</string>
     <string name="download_in_progress">Татаж байна…</string>
+    <string name="installing_launcher_update">Лаунчерын шинэчлэлийг суулгаж байна…</string>
 
     <string name="materialcolorpicker__errHex">Hex кодын формат буруу байна</string>
     <string name="materialcolorpicker__btnSelectColor">Сонгох</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Цаг агаар</string>
     <string name="widget_configuration_unavailable">Виджетийн тохиргоог нээж чадсангүй, тиймээс нэмэгдсэнгүй.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Өгөгдөлгүй</string>
     <string name="clear_sky">Цэлмэг тэнгэр</string>
     <string name="few_clouds">Бага зэрэг үүлтэй</string>
     <string name="scattered_clouds">Тарамдаг үүлтэй</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">logcat зогсоох</string>
     <string name="horizontal_bar_turned_off">Хэвтээ самбарт юу ч үлдсэнгүй: унтраалаа</string>
     <string name="widget_bar_fit_apps">Аппуудыг дүрс тэмдэгтэй нь тааруулах</string>
-    <string name="widget_bar_fit_apps_on">Аппууд зөвхөн дүрс тэмдгийнхээ зайг эзэлнэ; үлдсэн нь виджетүүдэд очно</string>
-    <string name="widget_bar_fit_apps_off">Аппууд ердийн өргөнөө хадгална</string>
+    <string name="widget_bar_fit_apps_summary">Аппын дүрс хоорондын зай их бол ойртуулж, чөлөөлөгдсөн зайг мөрөнд харагдаж буй бусад бүх элементэд өргөнтэй нь хувь тэнцүүлэн хуваарилна.</string>
+    <string name="tabs_creator">Таб үүсгэгч</string>
+    <string name="folders_creator">Хавтас үүсгэгч</string>
+    <string name="lock_wake_category">Түгжих / Сэрээх</string>
     <string name="widget_bar_large_text">Том текст</string>
     <string name="widget_bar_large_text_on">Самбарт багтах хэмжээгээрээ том</string>
     <string name="widget_bar_large_text_off">Энгийн текстийн хэмжээ</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Товчлол</string>
     <string name="hide_apps">Апп нуух</string>
     <string name="show_hidden_apps">Нуусан аппуудыг харуулах</string>
+    <string name="drawer_folder_tab">Таб: %1$s</string>
     <string name="drawer_tab_main">Апп</string>
     <string name="drawer_tab_default">Таб%1$d</string>
     <string name="select_apps">Апп сонгох</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Виджетүүд чөлөөтэй нүдэнд үлдэнэ</string>
     <string name="widget_overlap_off_title">Виджетийг торонд тохируулах уу?</string>
     <string name="widget_overlap_off_message">Зарим виджет торонд багтахгүй байж магадгүй. Байрлуулах боломжгүй виджетүүд нүүр дэлгэцээс хасагдана.</string>
+    <string name="bar_restore_default">Үндсэн тохиргоог сэргээх</string>
     <string name="bar_order_reset_title">Үндсэн тохиргоог сэргээх үү?</string>
     <string name="bar_order_reset_message">Энэ чиглэл дэх самбарын элементүүдийн дараалал, өргөн болон нуусан элементүүдийг үндсэн тохиргоонд буцаана. Үүнийг буцаах боломжгүй.</string>
     <string name="bar_order_reset_confirm">Сэргээх</string>
     <string name="badges_popup_notifications">Гарч ирэх цэсэн дэх мэдэгдэл</string>
     <string name="badges_popup_notifications_summary">Нүүр дэлгэцийн зүйлийг удаан дарахад нээгдэх цэсэнд аппын мэдэгдлийг харуулна</string>
     <string name="item_menu_remove">Устгах</string>
+    <string name="item_menu_hide">Нуух</string>
     <string name="item_menu_app_info">Аппын мэдээлэл</string>
     <string name="item_menu_widgets">Виджет</string>
     <string name="item_menu_notifications">Мэдэгдэл: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Командыг хуулсан</string>
     <string name="system_bars_status_category">Төлөвийн мөр</string>
     <string name="system_bars_navigation_category">Навигацийн мөр</string>
+    <string name="bar_weekday">Гараг</string>
+    <string name="bar_time">Цаг</string>
+    <string name="bar_date_title">%1$s (Самбар)</string>
+    <string name="bar_date_formats">Харуулах хэлбэрүүд</string>
+    <string name="bar_date_hint">Дарааллыг өөрчлөхийн тулд бариулыг чирнэ үү. Дор хаяж нэг зүйл сонгосон хэвээр байх ёстой.</string>
 </resources>

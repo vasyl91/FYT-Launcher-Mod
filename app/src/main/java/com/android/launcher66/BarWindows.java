@@ -110,6 +110,15 @@ public final class BarWindows {
      */
     static void addEveryPageBar(WindowManager windowManager, View root, WindowManager.LayoutParams params,
                                 String what) {
+        addAbovePanes(windowManager, root, params, what);
+        StatusBarStyle.raiseAbove(windowManager, params);
+        ImeAnchor.raise(windowManager, root.getContext(), params.token);
+    }
+
+    // The status bar background also needs the layer fallback, including in settings
+    // where it must leave the home window's keyboard anchor alone.
+    static void addAbovePanes(WindowManager windowManager, View root, WindowManager.LayoutParams params,
+                              String what) {
         for (int i = 0; i < EVERY_PAGE_TYPES.length; i++) {
             params.type = EVERY_PAGE_TYPES[i];
             try {
@@ -117,8 +126,6 @@ public final class BarWindows {
                 if (i > 0) {
                     Log.w(TAG, what + ": added with the window type " + params.type);
                 }
-                // The keyboard stays above it (ImeAnchor): the anchor is put above the window just added
-                ImeAnchor.raise(windowManager, root.getContext(), params.token);
                 return;
             } catch (RuntimeException e) {
                 if (i == EVERY_PAGE_TYPES.length - 1) {

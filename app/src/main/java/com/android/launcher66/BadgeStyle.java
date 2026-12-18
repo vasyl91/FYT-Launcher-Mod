@@ -27,6 +27,7 @@ final class BadgeStyle {
     final int sizePercent;
     final int corner;
     final int color;
+    final int accentText;
     final boolean outline;
     final float outsideShare;
     /** Whether the icons of the horizontal bar show their badges ({@link #inBar}). */
@@ -46,6 +47,12 @@ final class BadgeStyle {
 
     BadgeStyle(boolean enabled, BadgeGeometry.Position position, int sizePercent, int corner, int color,
                boolean outline, float outsideShare, boolean horizontalBar, boolean verticalBar) {
+        this(enabled, position, sizePercent, corner, color, outline, outsideShare, horizontalBar, verticalBar, 0);
+    }
+
+    private BadgeStyle(boolean enabled, BadgeGeometry.Position position, int sizePercent, int corner, int color,
+                       boolean outline, float outsideShare, boolean horizontalBar, boolean verticalBar, int accentText) {
+        this.accentText = accentText;
         this.enabled = enabled;
         this.position = position;
         this.sizePercent = BadgeGeometry.percent(sizePercent);
@@ -92,7 +99,8 @@ final class BadgeStyle {
                 prefs.getInt(Keys.BADGES_CORNER, DEFAULT_CORNER), color, prefs.getBoolean(Keys.BADGES_OUTLINE, false),
                 prefs.getFloat(Keys.BADGES_OFFSET, BadgeGeometry.OUTSIDE_SHARE),
                 barShows(prefs.getBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, false), userLayout),
-                barShows(prefs.getBoolean(Keys.DISPLAY_BADGES_VERTICAL, false), userLayout));
+                barShows(prefs.getBoolean(Keys.DISPLAY_BADGES_VERTICAL, false), userLayout),
+                prefs.contains(Keys.BADGES_COLOR) ? 0 : ThemeAccent.onColor(color));
     }
 
     /** Whether a key is one of the badge settings. */

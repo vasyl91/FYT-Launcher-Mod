@@ -35,7 +35,7 @@ final class DrawerOverlay {
     private boolean mOnScreen;
     private int mGeneration;
     private View mDrawer;
-    private ViewTreeObserver.OnPreDrawListener mLayout;
+    private androidx.core.view.OneShotPreDrawListener mLayout;
     private Fence mFence;
     private Runnable mOnShown;
     private Runnable mOnFailed;
@@ -84,14 +84,12 @@ final class DrawerOverlay {
         // Arm before waiting for layout. A detached or never measured drawer must also time out.
         mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
         if (drawer.isLayoutRequested() || drawer.getWidth() == 0 || drawer.getHeight() == 0) {
-            mLayout = () -> {
+            mLayout = androidx.core.view.OneShotPreDrawListener.add(drawer, () -> {
                 if (generation == mGeneration) {
-                    removeLayoutListener();
+                    mLayout = null;
                     prepare(generation);
                 }
-                return true;
-            };
-            drawer.getViewTreeObserver().addOnPreDrawListener(mLayout);
+            });
             drawer.invalidate();
         } else {
             prepare(generation);
@@ -199,8 +197,7 @@ final class DrawerOverlay {
         stopWaiting();
     }
 
-    /** Put the same backdrop behind the live icons for the first frame. Only the backdrop
-     * blends away, so text, labels and touches become live together without a double image. */
+    /** Keep the same crop behind the live icons. Only a temporary fallback needs to fade. */
     void releaseAfter(View drawer) {
         if (!onScreen() || drawer.getWindowToken() == null) {
             releaseNow();
@@ -232,8 +229,7 @@ final class DrawerOverlay {
 
     private void removeLayoutListener() {
         if (mLayout != null) {
-            ViewTreeObserver observer = mDrawer.getViewTreeObserver();
-            if (observer.isAlive()) observer.removeOnPreDrawListener(mLayout);
+            mLayout.removeListener();
             mLayout = null;
         }
     }
@@ -258,14 +254,16 @@ final class DrawerOverlay {
     }
 
     private void removeNow() {
+        // Also drop a frame whose layout or window registration was interrupted.
+        Frame frame = mFrame;
+        mFrame = null;
         if (!mAttached) return;
         mAttached = false;
         try {
-            mWindowManager.removeViewImmediate(mFrame);
+            mWindowManager.removeViewImmediate(frame);
         } catch (RuntimeException e) {
             Log.w(TAG, "Removing overlay failed", e);
         }
-        mFrame = null;
     }
 
     /** One-shot callback tied to a specific window and generation. */
@@ -274,6 +272,7 @@ final class DrawerOverlay {
         final int generation = mGeneration;
         final Runnable action;
         final int previousDraw;
+        ViewTreeObserver registered;
         final Runnable submit = () -> {
             if (Looper.myLooper() == mMain.getLooper()) deliver();
             else mMain.post(this::deliver);
@@ -284,12 +283,13 @@ final class DrawerOverlay {
             this.view = view;
             this.action = action;
             previousDraw = view instanceof AppsCustomizeTabHost host ? host.drawCount() : -1;
-            view.getViewTreeObserver().addOnPreDrawListener(this);
+            registered = view.getViewTreeObserver();
+            registered.addOnPreDrawListener(this);
             view.invalidate();
         }
 
         @Override public boolean onPreDraw() {
-            ViewTreeObserver observer = view.getViewTreeObserver();
+            ViewTreeObserver observer = registered = view.getViewTreeObserver();
             observer.removeOnPreDrawListener(this);
             if (generation != mGeneration || mFence != this) return true;
             if (mOnFailed != null) {
@@ -325,7 +325,7 @@ final class DrawerOverlay {
         }
 
         void cancel() {
-            ViewTreeObserver observer = view.getViewTreeObserver();
+            ViewTreeObserver observer = registered.isAlive() ? registered : view.getViewTreeObserver();
             if (!observer.isAlive()) return;
             observer.removeOnPreDrawListener(this);
             observer.removeOnDrawListener(this);
@@ -342,6 +342,22 @@ final class DrawerOverlay {
         DrawerWallpaper.Backdrop wallpaper;
         int x, y;
         float shade;
+
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            // The window manager may dismiss a panel independently of releaseNow().
+            if (mFrame != this) return;
+            mAttached = false;
+            Runnable fallback = mOnFailed;
+            reset();
+            mFrame = null;
+            if (fallback != null) {
+                int generation = mGeneration;
+                mMain.post(() -> {
+                    if (generation == mGeneration) fallback.run();
+                });
+            }
+        }
 
         Frame() {
             super(mContext);

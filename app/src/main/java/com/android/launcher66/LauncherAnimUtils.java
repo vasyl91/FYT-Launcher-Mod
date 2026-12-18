@@ -6,9 +6,7 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.view.View;
-import android.view.ViewTreeObserver;
 
-import java.lang.ref.WeakReference;
 import java.util.HashSet;
 import java.util.Iterator;
 
@@ -54,80 +52,10 @@ public class LauncherAnimUtils {
             return;
         }
 
-        final ViewTreeObserver registeredOn = view.getViewTreeObserver();
-        if (registeredOn == null || !registeredOn.isAlive()) {
-            return;
-        }
-
-        // View trzymany słabo: jeśli Activity zginie przed kolejnym rysowaniem,
-        // nic tutaj nie przedłuża mu życia.
-        final WeakReference<View> viewRef = new WeakReference<>(view);
-
-        // Jednoelementowa tablica pozwala anonimowej klasie wyrejestrować samą siebie
-        // z zagnieżdżonego Runnable (zamiast statycznego pola, które było źródłem wycieku).
-        final ViewTreeObserver.OnDrawListener[] self = new ViewTreeObserver.OnDrawListener[1];
-
-        self[0] = new ViewTreeObserver.OnDrawListener() {
-            private boolean mStarted = false;
-
-            @Override
-            public void onDraw() {
-                if (this.mStarted) {
-                    return;
-                }
-                this.mStarted = true;
-
-                final View target = viewRef.get();
-                final ViewTreeObserver.OnDrawListener listener = self[0];
-                self[0] = null;
-
-                // Wyrejestrowanie BEZWARUNKOWE. Stary kod robił to tylko gdy
-                // getDuration() != 0, więc anulowana (0 ms) animacja zostawiała
-                // listener podpięty na zawsze. removeOnDrawListener() nie może być
-                // wołane w trakcie dispatchu onDraw(), stąd post().
-                if (target != null) {
-                    target.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            detach(target, registeredOn, listener);
-                        }
-                    });
-                } else {
-                    detach(null, registeredOn, listener);
-                }
-
-                // getDuration() == 0 jest umownym sygnałem "animacja anulowana".
-                if (target != null && animator.getDuration() != 0) {
-                    animator.start();
-                }
-            }
-        };
-
-        registeredOn.addOnDrawListener(self[0]);
-    }
-
-    /**
-     * Zdejmuje listener z aktualnego obserwatora View (po attach/detach ViewTreeObserver
-     * jest podmieniany przez merge()), a w razie potrzeby z tego, na którym rejestrowaliśmy.
-     */
-    private static void detach(View view, ViewTreeObserver registeredOn,
-                               ViewTreeObserver.OnDrawListener listener) {
-        if (listener == null) {
-            return;
-        }
-        ViewTreeObserver current = (view != null) ? view.getViewTreeObserver() : null;
-        if (current != null && current.isAlive()) {
-            try {
-                current.removeOnDrawListener(listener);
-            } catch (IllegalStateException ignored) {
-            }
-        }
-        if (registeredOn != null && registeredOn != current && registeredOn.isAlive()) {
-            try {
-                registeredOn.removeOnDrawListener(listener);
-            } catch (IllegalStateException ignored) {
-            }
-        }
+        NextViewPass.draw(view, () -> {
+            // A zero duration marks a cancelled transition.
+            if (animator.getDuration() != 0) animator.start();
+        });
     }
 
     public static void onDestroyActivity() {

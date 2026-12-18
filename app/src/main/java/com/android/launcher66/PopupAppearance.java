@@ -11,6 +11,8 @@ import android.widget.TextView;
 import java.util.List;
 
 public final class PopupAppearance {
+    public static final String TEXT_COLOR = "popup_text_color";
+
     private PopupAppearance() {}
 
     public static int defaultRadiusDp(Context context) {
@@ -30,10 +32,14 @@ public final class PopupAppearance {
 
     static void applyContrast(View view) {
         SharedPreferences prefs = HomePrefs.of(view.getContext());
-        if (!prefs.contains("popup_color")) return;
+        if (prefs.contains(TEXT_COLOR) || prefs.contains("popup_color")) {
+            tint(view, textColor(prefs));
+        }
+    }
+
+    public static int textColor(SharedPreferences prefs) {
         int fill = prefs.getInt("popup_color", Color.BLACK);
-        int ink = Color.luminance(fill) > 0.179f ? Color.BLACK : Color.WHITE;
-        tint(view, ink);
+        return prefs.getInt(TEXT_COLOR, Color.luminance(fill) > 0.179f ? Color.BLACK : Color.WHITE);
     }
 
     private static void tint(View view, int ink) {

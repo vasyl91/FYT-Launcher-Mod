@@ -46,6 +46,7 @@
     <string name="status_bar_background">Fundo da barra de estado</string>
     <string name="status_bar_transparent">Transparente</string>
     <string name="status_bar_system">Predefinição do sistema</string>
+    <string name="status_bar_standard">Padrão</string>
     <string name="status_bar_theme">De acordo com o tema</string>
     <string name="status_bar_icons">Cor dos ícones e do texto</string>
     <string name="status_bar_light">Clara</string>
@@ -122,6 +123,7 @@
     <string name="app_type_user">App do utilizador</string>
     <string name="update_version_button">Toque para transferir e atualizar o app</string>
     <string name="update_version_button_file">Toque para transferir e atualizar o app (%1$s)</string>
+    <string name="installing_launcher_update">A instalar a atualização do lançador…</string>
     <string name="install_release_button_file">Toque para transferir e instalar a versão de lançamento %1$s (%2$s)</string>
     <string name="shizuku_download_button">Toque para transferir o Shizuku Next (necessário para os painéis PiP sem root)</string>
     <string name="progress_dialog_str">A transferir %1$s</string>
@@ -150,8 +152,10 @@
     <string name="crash_restarted_toast">O launcher foi reiniciado após um erro: %1$s. Relatório: %2$s</string>
     <string name="crash_safe_mode_toast">O launcher falhou %1$d vezes seguidas (%2$s). Widgets próprios, painéis PiP e a janela de estatísticas ficam desativados até sair das definições. Relatório: %3$s</string>
     <string name="widget_bar_fit_apps">Ajustar os apps aos seus ícones</string>
-    <string name="widget_bar_fit_apps_on">Os apps ocupam apenas o espaço dos seus ícones; o resto vai para os widgets</string>
-    <string name="widget_bar_fit_apps_off">Os apps mantêm a largura habitual</string>
+    <string name="widget_bar_fit_apps_summary">Se os ícones das aplicações estiverem afastados, aproxima-os e distribui o espaço libertado por todos os outros elementos visíveis da barra em proporção à sua largura.</string>
+    <string name="tabs_creator">Criador de separadores</string>
+    <string name="folders_creator">Criador de pastas</string>
+    <string name="lock_wake_category">Bloquear / Ativar</string>
     <string name="widget_bar_large_text">Texto grande</string>
     <string name="widget_bar_large_text_on">O maior que o espaço da barra permitir</string>
     <string name="widget_bar_large_text_off">Tamanho de texto normal</string>
@@ -208,6 +212,7 @@
     <string name="openweather_key_title">Chave própria da API OpenWeather (opcional)</string>
     <string name="openweather_key_summary">Vazio: é utilizada a chave incorporada. Com a sua própria chave gratuita do openweathermap.org, a meteorologia não depende da chave partilhada.</string>
     <string name="openweather_key_invalid">Isso não é uma chave do OpenWeather (32 letras e algarismos).</string>
+    <string name="bar_restore_default">Restaurar predefinições</string>
     <string name="bar_order_reset_title">Restaurar predefinições?</string>
     <string name="bar_order_reset_message">A ordem e as larguras dos elementos da barra nesta orientação, bem como os elementos ocultos, serão repostas para os valores predefinidos. Esta ação não pode ser desfeita.</string>
     <string name="bar_order_reset_confirm">Restaurar</string>
@@ -217,6 +222,7 @@
     <string name="badges_popup_notifications">Notificações no menu pop-up</string>
     <string name="badges_popup_notifications_summary">Mostra as notificações da app no menu que se abre ao premir longamente um item do ecrã principal</string>
     <string name="item_menu_remove">Remover</string>
+    <string name="item_menu_hide">Ocultar</string>
     <string name="item_menu_app_info">Informações da app</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificações: %1$d</string>
@@ -257,4 +263,14 @@
     <string name="double_tap_wake_command_copied">Comando copiado</string>
     <string name="system_bars_status_category">Barra de estado</string>
     <string name="system_bars_navigation_category">Barra de navegação</string>
+    <string name="bar_weekday">Dia da semana</string>
+    <string name="bar_time">Hora</string>
+    <string name="bar_date_title">%1$s (Barra)</string>
+    <string name="bar_date_formats">Formatos de apresentação</string>
+    <string name="bar_date_hint">Arraste as pegas para alterar a ordem. Mantenha pelo menos um item selecionado.</string>
+    <string name="drawer_folder_tab">Separador: %1$s</string>
+    <string name="music_widget_summary">Disposição, gestos, tamanho do texto, YouTube, Spotify e outros leitores</string>
+    <string name="weather_not_available">Sem dados</string>
+    <string name="am">a.m.</string>
+    <string name="pm">p.m.</string>
 </resources>

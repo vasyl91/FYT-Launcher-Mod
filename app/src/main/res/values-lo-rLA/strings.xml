@@ -75,8 +75,8 @@
     <string name="car_file">ໄຟລ໌</string>
     <string name="car_car">ລົດ</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ກ່ອນທ່ຽງ</string>
+    <string name="pm">ຫຼັງທ່ຽງ</string>
     <string name="dvr_switch">ກະລຸນາເປີດສະວິດ DVR</string>
     <string name="app_name">ໂມງຈັບເວລາ</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">ພື້ນຫຼັງແຖບສະຖານະ</string>
     <string name="status_bar_transparent">ໂປ່ງໃສ</string>
     <string name="status_bar_system">ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ</string>
+    <string name="status_bar_standard">ມາດຕະຖານ</string>
     <string name="status_bar_theme">ຕາມຮູບແບບ</string>
     <string name="status_bar_icons">ສີໄອຄອນ ແລະ ຂໍ້ຄວາມ</string>
     <string name="status_bar_light">ສະຫວ່າງ</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">ເລີ່ມເມື່ອຕື່ນ</string>
     <string name="wake_autostart_apps_summary">ເປີດເທື່ອລະອັນ ສອງສາມວິນາທີຫຼັງຈາກຕື່ນຈາກການນອນແຕ່ລະເທື່ອ; ຈາກນັ້ນລັອນເຊີ ຫຼື ແອັບກ່ອນການນອນ ກັບມາຢູ່ທາງໜ້າ. \"ເລີ່ມເມື່ອເປີດເຄື່ອງ\" ເລີ່ມແອັບຂອງມັນພຽງແຕ່ຫຼັງຈາກເລີ່ມອຸປະກອນໃໝ່ເທົ່ານັ້ນ.</string>
 
-    <string name="music_widget_category">ວິດເຈັດເພງ</string>
+    <string name="music_widget_summary">ການຈັດວາງ, ທ່າທາງສຳຜັດ, ຂະໜາດຂໍ້ຄວາມ, YouTube, Spotify ແລະ ເຄື່ອງຫຼິ້ນອື່ນໆ</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">ອື່ນໆ</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">ອະນຸຍາດໃຫ້ຕິດຕັ້ງແອັບຈາກແຫຼ່ງນີ້ ແລ້ວແຕະ ອັບເດດ ອີກຄັ້ງ</string>
     <string name="progress_dialog_str">ກຳລັງດາວໂຫຼດ %1$s</string>
     <string name="download_in_progress">ກຳລັງດາວໂຫຼດ…</string>
+    <string name="installing_launcher_update">ກຳລັງຕິດຕັ້ງການອັບເດດ Launcher…</string>
 
     <string name="materialcolorpicker__errHex">ຮູບແບບລະຫັດ Hex ບໍ່ຖືກຕ້ອງ</string>
     <string name="materialcolorpicker__btnSelectColor">ເລືອກ</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">ສະພາບອາກາດ</string>
     <string name="widget_configuration_unavailable">ບໍ່ສາມາດເປີດການຕັ້ງຄ່າຂອງວິດເຈັດໄດ້ ຈຶ່ງບໍ່ໄດ້ເພີ່ມມັນ.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">ບໍ່ມີຂໍ້ມູນ</string>
     <string name="clear_sky">ທ້ອງຟ້າແຈ່ມໃສ</string>
     <string name="few_clouds">ມີເມກໜ້ອຍ</string>
     <string name="scattered_clouds">ເມກກະຈັດກະຈາຍ</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">ຢຸດ logcat</string>
     <string name="horizontal_bar_turned_off">ບໍ່ມີຫຍັງເຫຼືອຢູ່ແຖບແນວນອນ: ປິດແລ້ວ</string>
     <string name="widget_bar_fit_apps">ປັບແອັບໃຫ້ພໍດີກັບໄອຄອນຂອງມັນ</string>
-    <string name="widget_bar_fit_apps_on">ແອັບໃຊ້ພຽງແຕ່ບ່ອນຂອງໄອຄອນຂອງມັນ; ສ່ວນທີ່ເຫຼືອໃຫ້ວິດເຈັດ</string>
-    <string name="widget_bar_fit_apps_off">ແອັບຮັກສາຄວາມກວ້າງປົກກະຕິຂອງມັນ</string>
+    <string name="widget_bar_fit_apps_summary">ຫຼຸດຊ່ອງຫວ່າງທີ່ກວ້າງລະຫວ່າງໄອຄອນແອັບ ແລະ ແບ່ງພື້ນທີ່ວ່າງໃຫ້ທຸກລາຍການອື່ນທີ່ເຫັນໃນແຖບຕາມສັດສ່ວນຄວາມກວ້າງ.</string>
+    <string name="tabs_creator">ສ້າງແຖບ</string>
+    <string name="folders_creator">ສ້າງໂຟນເດີ</string>
+    <string name="lock_wake_category">ລັອກ / ປຸກ</string>
     <string name="widget_bar_large_text">ຕົວອັກສອນໃຫຍ່</string>
     <string name="widget_bar_large_text_on">ໃຫຍ່ເທົ່າທີ່ແຖບມີບ່ອນ</string>
     <string name="widget_bar_large_text_off">ຂະໜາດຕົວອັກສອນປົກກະຕິ</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">ທາງລັດ</string>
     <string name="hide_apps">ເຊື່ອງແອັບ</string>
     <string name="show_hidden_apps">ສະແດງແອັບທີ່ເຊື່ອງໄວ້</string>
+    <string name="drawer_folder_tab">ແຖບ: %1$s</string>
     <string name="drawer_tab_main">ແອັບ</string>
     <string name="drawer_tab_default">ແຖບ%1$d</string>
     <string name="select_apps">ເລືອກແອັບ</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">ວິດເຈັດຢູ່ໃນຊ່ອງວ່າງ</string>
     <string name="widget_overlap_off_title">ປັບວິດເຈັດໃຫ້ພໍດີກັບຕາຕະລາງບໍ?</string>
     <string name="widget_overlap_off_message">ວິດເຈັດບາງອັນອາດບໍ່ພໍດີກັບຕາຕະລາງ. ວິດເຈັດທີ່ວາງບໍ່ໄດ້ຈະຖືກລຶບອອກຈາກໜ້າຈໍຫຼັກ.</string>
+    <string name="bar_restore_default">ກູ້ຄືນຄ່າເລີ່ມຕົ້ນ</string>
     <string name="bar_order_reset_title">ກູ້ຄືນຄ່າເລີ່ມຕົ້ນບໍ?</string>
     <string name="bar_order_reset_message">ລຳດັບ ແລະ ຄວາມກວ້າງຂອງອົງປະກອບແຖບໃນທິດທາງນີ້ ລວມທັງອົງປະກອບທີ່ເຊື່ອງໄວ້ ຈະຖືກຕັ້ງຄ່າກັບເປັນຄ່າເລີ່ມຕົ້ນ. ບໍ່ສາມາດຍົກເລີກໄດ້.</string>
     <string name="bar_order_reset_confirm">ກູ້ຄືນ</string>
     <string name="badges_popup_notifications">ການແຈ້ງເຕືອນໃນເມນູປັອບອັບ</string>
     <string name="badges_popup_notifications_summary">ສະແດງການແຈ້ງເຕືອນຂອງແອັບໃນເມນູທີ່ເປີດເມື່ອກົດຄ້າງໄວ້ໃສ່ລາຍການໃນໜ້າຈໍຫຼັກ</string>
     <string name="item_menu_remove">ລຶບ</string>
+    <string name="item_menu_hide">ເຊື່ອງ</string>
     <string name="item_menu_app_info">ຂໍ້ມູນແອັບ</string>
     <string name="item_menu_widgets">ວິດເຈັດ</string>
     <string name="item_menu_notifications">ການແຈ້ງເຕືອນ: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">ສຳເນົາຄຳສັ່ງແລ້ວ</string>
     <string name="system_bars_status_category">ແຖບສະຖານະ</string>
     <string name="system_bars_navigation_category">ແຖບນຳທາງ</string>
+    <string name="bar_weekday">ມື້ໃນອາທິດ</string>
+    <string name="bar_time">ເວລາ</string>
+    <string name="bar_date_title">%1$s (ແຖບ)</string>
+    <string name="bar_date_formats">ຮູບແບບການສະແດງ</string>
+    <string name="bar_date_hint">ລາກຕົວຈັບເພື່ອປ່ຽນລຳດັບ. ຕ້ອງເລືອກໄວ້ຢ່າງໜ້ອຍໜຶ່ງລາຍການ.</string>
 </resources>

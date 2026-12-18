@@ -33,8 +33,10 @@
     <string name="crash_safe_mode_toast">Käivitaja jooksis %1$d korda järjest kokku (%2$s). Oma vidinad, PiP-paneelid ja statistikaaken on välja lülitatud, kuni seadetest väljute. Aruanne: %3$s</string>
     <string name="shizuku_download_button">Puudutage Shizuku Next allalaadimiseks (vajalik PiP-paneelide jaoks ilma rootita)</string>
     <string name="widget_bar_fit_apps">Sobita rakendused nende ikoonidega</string>
-    <string name="widget_bar_fit_apps_on">Rakendused võtavad ainult oma ikoonide ruumi; ülejäänu läheb vidinatele</string>
-    <string name="widget_bar_fit_apps_off">Rakendused säilitavad oma tavalise laiuse</string>
+    <string name="widget_bar_fit_apps_summary">Vähendab rakenduste ikoonide suuri vahesid ja jagab vaba ruumi teiste nähtavate ribaosade vahel vastavalt nende laiusele.</string>
+    <string name="tabs_creator">Vahekaartide looja</string>
+    <string name="folders_creator">Kaustade looja</string>
+    <string name="lock_wake_category">Lukustamine / Äratamine</string>
     <string name="widget_bar_large_text">Suur tekst</string>
     <string name="widget_bar_large_text_on">Nii suur, kui riba ruum võimaldab</string>
     <string name="widget_bar_large_text_off">Tavaline tekstisuurus</string>
@@ -91,6 +93,7 @@
     <string name="openweather_key_title">Oma OpenWeather API võti (valikuline)</string>
     <string name="openweather_key_summary">Tühi: kasutatakse sisseehitatud võtit. Oma tasuta võtmega saidilt openweathermap.org ei sõltu ilm jagatud võtmest.</string>
     <string name="openweather_key_invalid">See ei ole OpenWeatheri võti (32 tähte ja numbrit).</string>
+    <string name="bar_restore_default">Taasta vaikeväärtused</string>
     <string name="bar_order_reset_title">Taasta vaikeväärtused?</string>
     <string name="bar_order_reset_message">Riba elementide järjekord ja laiused selles paigutuses ning peidetud elemendid taastatakse vaikeväärtustele. Seda ei saa tagasi võtta.</string>
     <string name="bar_order_reset_confirm">Taasta</string>
@@ -139,4 +142,12 @@
     <string name="double_tap_wake_command_copied">Käsk kopeeriti</string>
     <string name="system_bars_status_category">Olekuriba</string>
     <string name="system_bars_navigation_category">Navigeerimisriba</string>
+    <string name="bar_weekday">Nädalapäev</string>
+    <string name="bar_time">Kellaaeg</string>
+    <string name="bar_date_title">%1$s (Riba)</string>
+    <string name="bar_date_formats">Kuvavormingud</string>
+    <string name="bar_date_hint">Järjestuse muutmiseks lohista pidemeid. Jäta vähemalt üks üksus valituks.</string>
+    <string name="status_bar_standard">Tavaline</string>
+    <string name="drawer_folder_tab">Vahekaart: %1$s</string>
+    <string name="music_widget_summary">Paigutus, žestid, teksti suurus, YouTube, Spotify ja muud pleierid</string>
 </resources>

@@ -75,8 +75,8 @@
     <string name="car_file">Archivo</string>
     <string name="car_car">Coche</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">a. m.</string>
+    <string name="pm">p. m.</string>
     <string name="dvr_switch">Activa el interruptor del DVR</string>
     <string name="app_name">Temporizador</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Fondo de la barra de estado</string>
     <string name="status_bar_transparent">Transparente</string>
     <string name="status_bar_system">Predeterminado del sistema</string>
+    <string name="status_bar_standard">Estándar</string>
     <string name="status_bar_theme">Según el tema</string>
     <string name="status_bar_icons">Color de los iconos y del texto</string>
     <string name="status_bar_light">Claro</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Iniciar al despertar</string>
     <string name="wake_autostart_apps_summary">Se abren una a una unos segundos después de cada despertar del reposo; luego vuelve al frente el launcher, o la aplicación de antes del reposo. \"Iniciar al arrancar\" solo inicia sus aplicaciones tras reiniciar el dispositivo.</string>
 
-    <string name="music_widget_category">Widget de música</string>
+    <string name="music_widget_summary">Diseño, gestos, tamaño del texto, YouTube, Spotify y otros reproductores</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Otras</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Permite instalar aplicaciones desde esta fuente y vuelve a tocar ACTUALIZAR</string>
     <string name="progress_dialog_str">Descargando %1$s</string>
     <string name="download_in_progress">Descarga en curso…</string>
+    <string name="installing_launcher_update">Instalando actualización del lanzador…</string>
 
     <string name="materialcolorpicker__errHex">Formato del código hexadecimal incorrecto</string>
     <string name="materialcolorpicker__btnSelectColor">Seleccionar</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Tiempo</string>
     <string name="widget_configuration_unavailable">No se pudieron abrir los ajustes del widget, así que no se ha añadido.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Sin datos</string>
     <string name="clear_sky">Cielo despejado</string>
     <string name="few_clouds">Pocas nubes</string>
     <string name="scattered_clouds">Nubes dispersas</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Detener logcat</string>
     <string name="horizontal_bar_turned_off">No queda nada en la barra horizontal: se ha desactivado</string>
     <string name="widget_bar_fit_apps">Ajustar las aplicaciones a sus iconos</string>
-    <string name="widget_bar_fit_apps_on">Las aplicaciones solo ocupan el espacio de sus iconos; el resto es para los widgets</string>
-    <string name="widget_bar_fit_apps_off">Las aplicaciones mantienen su ancho habitual</string>
+    <string name="widget_bar_fit_apps_summary">Reduce los espacios grandes entre los iconos de las apps y reparte el espacio libre entre los demás elementos visibles de la barra en proporción a su ancho.</string>
+    <string name="tabs_creator">Creador de pestañas</string>
+    <string name="folders_creator">Creador de carpetas</string>
+    <string name="lock_wake_category">Bloquear / Activar</string>
     <string name="widget_bar_large_text">Texto grande</string>
     <string name="widget_bar_large_text_on">Tan grande como permita el espacio de la barra</string>
     <string name="widget_bar_large_text_off">Tamaño de texto habitual</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Acceso directo</string>
     <string name="hide_apps">Ocultar aplicaciones</string>
     <string name="show_hidden_apps">Mostrar aplicaciones ocultas</string>
+    <string name="drawer_folder_tab">Pestaña: %1$s</string>
     <string name="drawer_tab_main">Aplicaciones</string>
     <string name="drawer_tab_default">Pestaña%1$d</string>
     <string name="select_apps">Seleccionar aplicaciones</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Los widgets se quedan en celdas libres</string>
     <string name="widget_overlap_off_title">¿Ajustar los widgets a la cuadrícula?</string>
     <string name="widget_overlap_off_message">Es posible que algunos widgets no quepan en la cuadrícula. Los widgets que no se puedan colocar se quitarán de la pantalla de inicio.</string>
+    <string name="bar_restore_default">Restablecer valores predeterminados</string>
     <string name="bar_order_reset_title">¿Restablecer valores predeterminados?</string>
     <string name="bar_order_reset_message">El orden y el ancho de los elementos de la barra en esta orientación, así como los elementos ocultos, volverán a sus valores predeterminados. Esta acción no se puede deshacer.</string>
     <string name="bar_order_reset_confirm">Restablecer</string>
     <string name="badges_popup_notifications">Notificaciones en el menú emergente</string>
     <string name="badges_popup_notifications_summary">Muestra las notificaciones de la aplicación en el menú que se abre al mantener pulsado un elemento de la pantalla de inicio</string>
     <string name="item_menu_remove">Eliminar</string>
+    <string name="item_menu_hide">Ocultar</string>
     <string name="item_menu_app_info">Información de la aplicación</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificaciones: %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Comando copiado</string>
     <string name="system_bars_status_category">Barra de estado</string>
     <string name="system_bars_navigation_category">Barra de navegación</string>
+    <string name="bar_weekday">Día de la semana</string>
+    <string name="bar_time">Hora</string>
+    <string name="bar_date_title">%1$s (Barra)</string>
+    <string name="bar_date_formats">Formatos de visualización</string>
+    <string name="bar_date_hint">Arrastra los controles para cambiar el orden. Deja al menos un elemento seleccionado.</string>
 </resources>

@@ -43,6 +43,11 @@
         android:layout_height="1dp"
         android:background="@color/settings_divider" />
 
+    <com.android.launcher66.AppSearchBar
+        android:id="@+id/drawer_apps_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/drawer_apps_list"
         android:layout_width="match_parent"

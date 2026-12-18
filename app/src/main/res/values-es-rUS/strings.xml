@@ -58,8 +58,10 @@
     <string name="crash_safe_mode_toast">El lanzador falló %1$d veces seguidas (%2$s). Los widgets propios, los paneles PiP y la ventana de estadísticas están desactivados hasta que salgas de los ajustes. Informe: %3$s</string>
     <string name="shizuku_download_button">Toca para descargar Shizuku Next (necesario para los paneles PiP sin root)</string>
     <string name="widget_bar_fit_apps">Ajustar las aplicaciones a sus iconos</string>
-    <string name="widget_bar_fit_apps_on">Las aplicaciones solo ocupan el espacio de sus iconos; el resto es para los widgets</string>
-    <string name="widget_bar_fit_apps_off">Las aplicaciones mantienen su ancho habitual</string>
+    <string name="widget_bar_fit_apps_summary">Reduce los espacios grandes entre los iconos de las apps y reparte el espacio libre entre los demás elementos visibles de la barra en proporción a su ancho.</string>
+    <string name="tabs_creator">Creador de pestañas</string>
+    <string name="folders_creator">Creador de carpetas</string>
+    <string name="lock_wake_category">Bloquear / Activar</string>
     <string name="widget_bar_large_text">Texto grande</string>
     <string name="widget_bar_large_text_on">Tan grande como permita el espacio de la barra</string>
     <string name="widget_bar_large_text_off">Tamaño de texto habitual</string>
@@ -116,6 +118,7 @@
     <string name="openweather_key_title">Clave propia de la API de OpenWeather (opcional)</string>
     <string name="openweather_key_summary">Vacío: se usa la clave integrada. Con tu propia clave gratuita de openweathermap.org, el clima no depende de la compartida.</string>
     <string name="openweather_key_invalid">Eso no es una clave de OpenWeather (32 letras y números).</string>
+    <string name="bar_restore_default">Restablecer valores predeterminados</string>
     <string name="bar_order_reset_title">¿Restablecer valores predeterminados?</string>
     <string name="bar_order_reset_message">El orden y el ancho de los elementos de la barra en esta orientación, así como los elementos ocultos, volverán a sus valores predeterminados. Esta acción no se puede deshacer.</string>
     <string name="bar_order_reset_confirm">Restablecer</string>
@@ -164,4 +167,12 @@
     <string name="double_tap_wake_command_copied">Comando copiado</string>
     <string name="system_bars_status_category">Barra de estado</string>
     <string name="system_bars_navigation_category">Barra de navegación</string>
+    <string name="bar_weekday">Día de la semana</string>
+    <string name="bar_time">Hora</string>
+    <string name="bar_date_title">%1$s (Barra)</string>
+    <string name="bar_date_formats">Formatos de visualización</string>
+    <string name="bar_date_hint">Arrastra los controles para cambiar el orden. Deja al menos un elemento seleccionado.</string>
+    <string name="status_bar_standard">Estándar</string>
+    <string name="drawer_folder_tab">Pestaña: %1$s</string>
+    <string name="music_widget_summary">Diseño, gestos, tamaño del texto, YouTube, Spotify y otros reproductores</string>
 </resources>

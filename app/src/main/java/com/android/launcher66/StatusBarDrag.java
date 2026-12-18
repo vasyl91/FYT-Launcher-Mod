@@ -23,8 +23,8 @@ import java.util.concurrent.Executor;
  * finger moves, both ways in one gesture, and settles shown or hidden with the rest of a standard animation when the
  * finger is lifted ({@link SwipeFollow}). StatusBarPeek starts it and is told how it ended ({@link Host}).
  *
- * <p>Use fractional insets while control is available. If Android takes over the bar, keep
- * tracking the same stream and use show/hide until the controller can move it again.
+ * <p>SystemUI animates the initial top-edge reveal. Use fractional insets for a reversal,
+ * the home gesture and a swipe up. If Android takes over, keep tracking the same stream.
  *
  * <p>The host hears of the drag's end on a later turn of the main thread, never from within the insets controller's
  * callbacks ({@link #StatusBarDrag}'s {@code post}). The system cancels the window's control of the bar from within its
@@ -65,11 +65,14 @@ final class StatusBarDrag {
         void onProgress(float shown);
     }
 
-    private enum Phase { IDLE, TAKING, FOLLOWING, FALLBACK, SETTLING }
+    enum Origin { HOME, TOP_EDGE, SHOWN }
+    private enum Phase { IDLE, EDGE_REVEAL, TAKING, FOLLOWING, FALLBACK, SETTLING }
 
     private final Host mHost;
     private final Mover mMover;
     private final float mDirectionPxPerS;
+    private final int mTouchSlop;
+    private float mReversalSlop;
     /** Runs the host's calls on a later turn of the main thread. */
     private final Executor mPost;
 
@@ -85,13 +88,14 @@ final class StatusBarDrag {
 
     /**
      * @param directionPxPerS the finger's speed at the lift from which its direction decides (SwipeFollow.settlesAtOne)
-     * @param post runs the host's calls ({@link Host#onSettled}, {@link Host#onLost}) on a later turn of the main thread:
+     * @param post runs the host's calls from insets callbacks on a later turn of the main thread:
      *             they show or hide the bar, which may not be asked for from within the insets controller's callbacks
      */
-    StatusBarDrag(Host host, Mover mover, float directionPxPerS, Executor post) {
+    StatusBarDrag(Host host, Mover mover, float directionPxPerS, int touchSlop, Executor post) {
         mHost = host;
         mMover = mover;
         mDirectionPxPerS = directionPxPerS;
+        mTouchSlop = touchSlop;
         mPost = post;
     }
 
@@ -102,27 +106,41 @@ final class StatusBarDrag {
 
     /** Whether the finger moves the bar now (not settling yet). */
     boolean following() {
-        return !mLifted && (mPhase == Phase.TAKING || mPhase == Phase.FOLLOWING || mPhase == Phase.FALLBACK);
+        return !mLifted && active() && mPhase != Phase.SETTLING;
+    }
+
+    /** The finger has left, but the controller has yet to confirm the hide. */
+    boolean settlingHidden() {
+        return active() && mLifted && !mTarget;
     }
 
     /**
      * Starts moving the bar with the finger at {@code rawY}.
      *
-     * @param fromShown whether the bar is shown now (a swipe up hides it) or hidden (a swipe down shows it)
+     * @param origin which gesture took the bar
      * @param lengthPx  how far the finger goes from hidden to shown: the bar's height, one to one
      * @return false for an overlapping gesture or an unmeasured bar
      */
-    boolean begin(boolean fromShown, float rawY, long time, int lengthPx) {
+    boolean begin(Origin origin, float rawY, long time, int lengthPx) {
         if (mPhase != Phase.IDLE || lengthPx <= 0) {
             return false;
         }
-        mFollow = new SwipeFollow(rawY, time, fromShown ? 1f : 0f, lengthPx, true);
-        mFromShown = fromShown;
+        mFromShown = origin == Origin.SHOWN;
+        mFollow = new SwipeFollow(rawY, time, mFromShown ? 1f : 0f, lengthPx, true);
         mLifted = false;
-        mPhase = Phase.TAKING;
         mRetried = false;
         ++mGeneration;
-        take(fromShown);
+        if (origin == Origin.TOP_EDGE && mMover != null) {
+            // SystemUI sees this same swipe. On the A55 its show cancels every fractional
+            // reveal. Ask for the window's bar once and only take control on reversal.
+            mPhase = Phase.EDGE_REVEAL;
+            mReversalSlop = Math.min(.25f, (float) mTouchSlop / lengthPx);
+            mFollow.barAt(true);
+            mHost.onFallback(true);
+        } else {
+            mPhase = Phase.TAKING;
+            take(mFromShown);
+        }
         return true;
     }
 
@@ -158,6 +176,13 @@ final class StatusBarDrag {
         float position = mFollow.moveBar(rawY, time);
         if (mPhase == Phase.FOLLOWING) {
             moveController(position);
+        } else if (mPhase == Phase.EDGE_REVEAL) {
+            // Jitter during the system animation must not start a second animation.
+            if (1f - position > mReversalSlop) {
+                mPhase = Phase.TAKING;
+                mRetried = true;
+                take(true);
+            }
         } else if (mPhase == Phase.FALLBACK) {
             // The transient bar often cancels the first request. Try once on reversal,
             // outside the cancellation callback. If refused, keep both directions working.
@@ -183,7 +208,12 @@ final class StatusBarDrag {
         mFollow.moveBar(rawY, time);
         mLifted = true;
         mTarget = lifted ? mFollow.settlesAtOne(mDirectionPxPerS) : mFollow.position() >= 0.5f;
-        if (mPhase == Phase.FALLBACK) fallback(mTarget, true);
+        if (mPhase == Phase.EDGE_REVEAL) {
+            if (!lifted || 1f - mFollow.position() <= mReversalSlop) mTarget = true;
+            mPhase = Phase.IDLE;
+            if (!mTarget) mHost.onFallback(false);
+            mHost.onSettled(mTarget, false);
+        } else if (mPhase == Phase.FALLBACK) fallback(mTarget, true);
         else if (mPhase == Phase.FOLLOWING) settle();
     }
 
@@ -278,11 +308,11 @@ final class StatusBarDrag {
 
     private void release(boolean shown) {
         final boolean fromShown = mFromShown;
+        int generation = mGeneration;
         mMover.release(shown, () -> {
-            if (mPhase != Phase.SETTLING) {
+            if (generation != mGeneration || mPhase != Phase.SETTLING) {
                 return;
             }
-            int generation = mGeneration;
             mPost.execute(() -> {
                 if (generation != mGeneration || mPhase != Phase.SETTLING) return;
                 mPhase = Phase.IDLE;

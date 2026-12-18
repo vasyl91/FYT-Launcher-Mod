@@ -23,15 +23,12 @@ import com.syu.utils.W3Utils;
 
 import java.util.ArrayList;
 
-import share.ResValue;
 
 public class AppListView extends ListView {
-    public static LauncherList_Adapter Adapter_AppList;
-    public static ListView View_AppList;
-    private static Context context;
+    private LauncherList_Adapter adapter;
     BroadcastReceiver receiver;
     public static int hide_num = 0;
-    public static ArrayList<String> Array_AppList = new ArrayList<>();
+    private final ArrayList<String> labels = new ArrayList<>();
     public static int[] StringId_Action = {R.string.car_dvr, R.string.car_bt, R.string.car_settings, R.string.car_file, R.string.car_video, R.string.car_radio, R.string.car_music, R.string.car_setting, R.string.car_navi};
     private static final String[][] String_ActionPack = {new String[]{FytPackage.INNER_DVR, "com.syu.dvr.activity.MainActivity"}, new String[]{"com.syu.bt", "com.syu.bt.BtAct"}, new String[]{FytPackage.sysSetAction, "com.android.settings.Settings"}, new String[]{FytPackage.filemanagerAction, "com.syu.filemanager.FileManagerActivity"}, new String[]{"com.syu.video", "com.syu.video.main.VideoListActivity"}, new String[]{"com.syu.radio", "com.syu.radio.Launch"}, new String[]{"com.syu.music", "com.syu.music.MAct"}, new String[]{"com.syu.settings", "com.syu.settings.MainActivity"}, new String[]{FytPackage.naviAction, "com.syu.onekeynavi.MainActivity"}};
 
@@ -43,7 +40,6 @@ public class AppListView extends ListView {
                 AppListView.this.updateStr();
             }
         };
-        context = context2;
         init(context2);
     }
 
@@ -55,7 +51,6 @@ public class AppListView extends ListView {
                 AppListView.this.updateStr();
             }
         };
-        context = context2;
         init(context2);
     }
 
@@ -67,50 +62,48 @@ public class AppListView extends ListView {
                 AppListView.this.updateStr();
             }
         };
-        context = context2;
         init(context2);
     }
 
     private void init(Context context2) {
-        View_AppList = findViewById(ResValue.getInstance().Collect_AppList);
         Log.d("adapter", "  ***  init  *** ");
         for (int i = 0; i < StringId_Action.length; i++) {
             Log.d("adapter", " appname = " + StringId_Action[i] + " i = " + i);
-            Array_AppList.add(getResources().getString(StringId_Action[i]));
+            labels.add(getResources().getString(StringId_Action[i]));
         }
-        Adapter_AppList = new LauncherList_Adapter(Array_AppList, context2);
-        View_AppList.setAdapter(Adapter_AppList);
-        View_AppList.setOnItemClickListener(new AdapterView.OnItemClickListener() { 
+        adapter = new LauncherList_Adapter(labels, context2);
+        setAdapter(adapter);
+        setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
-                AppListView.ItemClick(arg2);
+                itemClick(arg2);
             }
         });
-        View_AppList.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() { 
+        setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
                 Log.d("gandy", " ** LongClick  ");
                 return false;
             }
         });
-        View_AppList.setOnScrollListener(new AbsListView.OnScrollListener() { 
+        setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(AbsListView view, int scrollState) {
                 switch (scrollState) {
                     case 0:
-                        AppListView.hide_num = AppListView.View_AppList.getFirstVisiblePosition();
-                        if (AppListView.View_AppList.getChildAt(0).getTop() < -42) {
-                            AppListView.hide_num = AppListView.View_AppList.getFirstVisiblePosition() + 1;
+                        AppListView.hide_num = view.getFirstVisiblePosition();
+                        if (view.getChildCount() > 0 && view.getChildAt(0).getTop() < -42) {
+                            AppListView.hide_num = view.getFirstVisiblePosition() + 1;
                         }
-                        AppListView.View_AppList.setSelection(AppListView.hide_num);
-                        Log.d("gdy", " ** kong xian getFirstVisiblePosition = " + AppListView.View_AppList.getFirstVisiblePosition() + "  hide_num = " + AppListView.hide_num);
+                        view.setSelection(AppListView.hide_num);
+                        Log.d("gdy", " ** kong xian getFirstVisiblePosition = " + view.getFirstVisiblePosition() + "  hide_num = " + AppListView.hide_num);
                         break;
                     case 1:
                         Log.d("gdy", " ** chu mo hou gun dong");
                         break;
                     case 2:
                         Log.d("gdy", " ** gun dong");
-                        AppListView.View_AppList.clearFocus();
+                        view.clearFocus();
                         break;
                 }
             }
@@ -121,14 +114,14 @@ public class AppListView extends ListView {
         });
     }
 
-    static void ItemClick(int arg) {
-        Adapter_AppList.setfocus(arg);
-        Adapter_AppList.notifyDataSetChanged();
+    private void itemClick(int arg) {
+        adapter.setfocus(arg);
+        adapter.notifyDataSetChanged();
         if (arg == 8) {
             if (startResolvedNavigation()) {
                 return;
             }
-            CarStates.getCar(context).mTools.sendInt(0, 24, 0);
+            CarStates.getCar(getContext()).mTools.sendInt(0, 24, 0);
             return;
         }
         if (arg < String_ActionPack.length) {
@@ -138,7 +131,8 @@ public class AppListView extends ListView {
         }
     }
 
-    private static boolean startResolvedNavigation() {
+    private boolean startResolvedNavigation() {
+        Context context = getContext();
         String navigationPackage = FytPackage.resolveNavigationPackage(context);
         if (navigationPackage == null || navigationPackage.equals("")) {
             return false;
@@ -152,7 +146,8 @@ public class AppListView extends ListView {
         return true;
     }
 
-    static void startActivitySafely(Intent intent) {
+    private void startActivitySafely(Intent intent) {
+        Context context = getContext();
         if (intent == null) {
             Toast.makeText(context, R.string.activity_not_found, Toast.LENGTH_LONG).show();
         }
@@ -184,8 +179,8 @@ public class AppListView extends ListView {
 
     public void updateStr() {
         Log.i("AppListView", "updateStr");
-        if (Adapter_AppList != null) {
-            Adapter_AppList.notifyDataSetChanged();
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
         }
     }
 }

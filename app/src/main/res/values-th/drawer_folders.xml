@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">โฟลเดอร์ในลิ้นชักแอป</string>
+    <string name="drawer_folder">โฟลเดอร์</string>
+    <string name="drawer_folder_unnamed">&lt;ไม่มีชื่อ&gt;</string>
+    <string name="add_drawer_folder">เพิ่มโฟลเดอร์ในลิ้นชักแอป</string>
+    <string name="drawer_folder_edit_action">แก้ไข</string>
+    <string name="edit_drawer_folder">แก้ไขโฟลเดอร์ในลิ้นชักแอป</string>
+    <string name="delete_drawer_folder">ลบโฟลเดอร์ “%1$s” หรือไม่</string>
+    <string name="select_tab">เลือกแท็บ</string>
+    <string name="drawer_folder_grid">ใช้ตารางลิ้นชักแอปในโฟลเดอร์</string>
+    <string name="drawer_folder_grid_on">โฟลเดอร์ใช้จำนวนแถวและคอลัมน์เดียวกับลิ้นชักแอป</string>
+    <string name="drawer_folder_order">ลำดับโฟลเดอร์</string>
+    <string-array name="drawer_folder_positions">
+        <item>เรียงตามตัวอักษรรวมกับแอป</item>
+        <item>จุดเริ่มต้นของรายการ</item>
+        <item>ด้านท้ายรายการ</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">แสดงแอปในแท็บนี้นอกโฟลเดอร์ด้วย</string>
+    <string name="popup_text_icons_color">สีตัวอักษรและไอคอน</string>
+</resources>

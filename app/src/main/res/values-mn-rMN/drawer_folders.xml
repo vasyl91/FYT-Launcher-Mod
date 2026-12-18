@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Хавтаснууд</string>
+    <string name="drawer_folder">Хавтас</string>
+    <string name="drawer_folder_unnamed">&lt;нэргүй&gt;</string>
+    <string name="add_drawer_folder">Аппын жагсаалтад хавтас нэмэх</string>
+    <string name="drawer_folder_edit_action">Засах</string>
+    <string name="edit_drawer_folder">Аппын жагсаалтын хавтсыг засах</string>
+    <string name="delete_drawer_folder">“%1$s” хавтсыг устгах уу?</string>
+    <string name="select_tab">Таб сонгох</string>
+    <string name="drawer_folder_grid">Хавтас дотор аппын жагсаалтын торыг ашиглах</string>
+    <string name="drawer_folder_grid_on">Хавтаснууд аппын жагсаалттай ижил тооны мөр, баганатай байна</string>
+    <string name="drawer_folder_order">Хавтасны дараалал</string>
+    <string-array name="drawer_folder_positions">
+        <item>Аппуудтай хамт цагаан толгойн дарааллаар</item>
+        <item>Жагсаалтын эхэнд</item>
+        <item>Жагсаалтын төгсгөлд</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Энэ табын аппуудыг хавтасны гадна мөн харуулах</string>
+    <string name="popup_text_icons_color">Бичвэр болон дүрсний өнгө</string>
+</resources>

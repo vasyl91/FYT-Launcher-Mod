@@ -88,13 +88,23 @@ final class HorizontalBarEdgeHandle {
     private int offsetX;
     private int topOffset;
 
-    HorizontalBarEdgeHandle(Context context, Runnable onTrigger, TouchHandOn.Finder finder) {
+    private final java.util.function.Consumer<HorizontalBarEdgeHandle> onLost;
+
+    HorizontalBarEdgeHandle(Context context, Runnable onTrigger, TouchHandOn.Finder finder,
+                            java.util.function.Consumer<HorizontalBarEdgeHandle> onLost) {
+        this.onLost = onLost;
         this.context = context;
         // The launcher's own window manager: a panel is added to the launcher's window (BarWindows)
         windowManager = context instanceof android.app.Activity
                 ? ((android.app.Activity) context).getWindowManager()
                 : (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         view = new StripView(context, onTrigger, finder, this::onPassEnded);
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) {
+                if (attached) windowLost();
+            }
+        });
         // No inset handling, on purpose: the bar overlay's inset listener only pads its content and
         // never resizes its window, so a window of exactly the bar height is what lines up with it.
         view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateMonitorArea());
@@ -263,6 +273,12 @@ final class HorizontalBarEdgeHandle {
         view.setVisibility(View.INVISIBLE);
     }
 
+    private void windowLost() {
+        attached = false;
+        onLost.accept(this);
+        release();
+    }
+
     /** Removes the window; the instance must not be used afterwards. */
     void release() {
         shown = false;
@@ -271,12 +287,12 @@ final class HorizontalBarEdgeHandle {
         view.animate().cancel();
         view.cancelGesture();
         if (attached) {
+            attached = false;
             try {
                 windowManager.removeViewImmediate(view);
             } catch (RuntimeException e) {
                 Log.w(TAG, "Removing the edge handle failed", e);
             }
-            attached = false;
         }
     }
 
@@ -335,11 +351,13 @@ final class HorizontalBarEdgeHandle {
             return;
         }
         try {
+            attached = false;
             windowManager.removeViewImmediate(view);
             BarWindows.addEveryPageBar(windowManager, view, params, "Edge handle");
+            attached = true;
             Log.d(TAG, "Edge handle raised above the " + why);
         } catch (RuntimeException e) {
-            attached = false;
+            windowLost();
             Log.w(TAG, "Raising the edge handle failed; it is added again at its next showing: " + e);
         }
     }

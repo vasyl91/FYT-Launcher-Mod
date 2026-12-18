@@ -741,7 +741,7 @@ public class WindowHostDualPane {
             try { if (root.isAttachedToWindow()) wm.removeViewImmediate(root); } catch (Throwable ignore) {}
         }
 
-        FrameLayout rootView = new FrameLayout(act);
+        FrameLayout rootView = Launcher.newPaneRoot(act);
         rootView.setBackgroundColor(Color.TRANSPARENT);
         rootView.setWillNotDraw(true);
         rootView.setClickable(false);

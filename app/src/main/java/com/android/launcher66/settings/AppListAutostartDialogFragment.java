@@ -78,8 +78,6 @@ public class AppListAutostartDialogFragment extends DialogFragment
     /** The argument that names the list the dialog edits: one of the two keys above. */
     private static final String ARG_LIST = "list";
 
-    /** #FC6B03 with alpha 90 baked in, as in the other lists. */
-    private static final int COLOR_SELECTED = Color.argb(90, 0xFC, 0x6B, 0x03);
 
     /** Application-context prefs, shared by the dialog and the read side. */
     private static volatile SharedPreferences sPrefs;
@@ -539,6 +537,7 @@ public class AppListAutostartDialogFragment extends DialogFragment
      * for as long as the GridView lives.
      */
     static class AppSelectAdapter extends BaseAdapter {
+        private final int selectedColor = SettingsDialogs.appSelection(LauncherApplication.sApp);
         final ArrayList<AppInfo> mData;
         /** The fragment's own list, so ticks show up without copying. */
         final List<String> mSelected;
@@ -583,7 +582,7 @@ public class AppListAutostartDialogFragment extends DialogFragment
             // and the number of the row it was used for before.
             int order = mSelected.indexOf(data.getPackageName());
             viewHolder.appName.setText(order >= 0 ? (order + 1) + ". " + data.title : data.title);
-            convertView.setBackgroundColor(order >= 0 ? COLOR_SELECTED : Color.TRANSPARENT);
+            convertView.setBackgroundColor(order >= 0 ? selectedColor : Color.TRANSPARENT);
             return convertView;
         }
     }

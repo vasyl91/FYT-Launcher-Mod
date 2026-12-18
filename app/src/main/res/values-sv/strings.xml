@@ -75,8 +75,8 @@
     <string name="car_file">Fil</string>
     <string name="car_car">Bil</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">fm</string>
+    <string name="pm">em</string>
     <string name="dvr_switch">Slå på DVR-omkopplaren</string>
     <string name="app_name">Timer</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Statusfältets bakgrund</string>
     <string name="status_bar_transparent">Genomskinlig</string>
     <string name="status_bar_system">Systemstandard</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Följ temat</string>
     <string name="status_bar_icons">Ikon- och textfärg</string>
     <string name="status_bar_light">Ljus</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Starta vid uppvaknande</string>
     <string name="wake_autostart_apps_summary">Öppnas en i taget några sekunder efter varje uppvaknande ur viloläge; sedan kommer startprogrammet, eller appen från före viloläget, tillbaka i förgrunden. \"Starta vid uppstart\" startar sina appar bara efter en omstart av enheten.</string>
 
-    <string name="music_widget_category">Musikwidget</string>
+    <string name="music_widget_summary">Layout, gester, textstorlek, YouTube, Spotify och andra spelare</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Övrigt</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Tillåt installation av appar från den här källan och tryck sedan på UPPDATERA igen</string>
     <string name="progress_dialog_str">Laddar ned %1$s</string>
     <string name="download_in_progress">Nedladdning pågår…</string>
+    <string name="installing_launcher_update">Installerar uppdateringen av startappen…</string>
 
     <string name="materialcolorpicker__errHex">Hex-kodens format är felaktigt</string>
     <string name="materialcolorpicker__btnSelectColor">Välj</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Väder</string>
     <string name="widget_configuration_unavailable">Widgetens inställningar kunde inte öppnas, så den lades inte till.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Inga data</string>
     <string name="clear_sky">Klar himmel</string>
     <string name="few_clouds">Några moln</string>
     <string name="scattered_clouds">Utspridda moln</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Stoppa logcat</string>
     <string name="horizontal_bar_turned_off">Inget finns kvar på det horisontella fältet: det är avstängt</string>
     <string name="widget_bar_fit_apps">Anpassa apparna efter deras ikoner</string>
-    <string name="widget_bar_fit_apps_on">Apparna tar bara upp sina ikoners plats; resten går till widgetarna</string>
-    <string name="widget_bar_fit_apps_off">Apparna behåller sin vanliga bredd</string>
+    <string name="widget_bar_fit_apps_summary">Om appikonerna står långt ifrån varandra flyttas de närmare. Det frigjorda utrymmet fördelas mellan alla andra synliga objekt i fältet i proportion till deras bredd.</string>
+    <string name="tabs_creator">Skapa flikar</string>
+    <string name="folders_creator">Skapa mappar</string>
+    <string name="lock_wake_category">Lås / Väck</string>
     <string name="widget_bar_large_text">Stor text</string>
     <string name="widget_bar_large_text_on">Så stor som det finns plats för i fältet</string>
     <string name="widget_bar_large_text_off">Vanlig textstorlek</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Genväg</string>
     <string name="hide_apps">Dölj appar</string>
     <string name="show_hidden_apps">Visa dolda appar</string>
+    <string name="drawer_folder_tab">Flik: %1$s</string>
     <string name="drawer_tab_main">Appar</string>
     <string name="drawer_tab_default">Flik%1$d</string>
     <string name="select_apps">Välj appar</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgets håller sig till lediga rutor</string>
     <string name="widget_overlap_off_title">Anpassa widgets till rutnätet?</string>
     <string name="widget_overlap_off_message">Vissa widgets kanske inte ryms i rutnätet. Widgets som inte kan placeras tas bort från startskärmen.</string>
+    <string name="bar_restore_default">Återställ standardinställningarna</string>
     <string name="bar_order_reset_title">Återställa standardinställningarna?</string>
     <string name="bar_order_reset_message">Ordningen och bredden på fältets element i den här orienteringen, samt dolda element, återställs till standardinställningarna. Det går inte att ångra.</string>
     <string name="bar_order_reset_confirm">Återställ</string>
     <string name="badges_popup_notifications">Aviseringar i popup-menyn</string>
     <string name="badges_popup_notifications_summary">Visar appens aviseringar i menyn som öppnas med en lång tryckning på ett objekt på startskärmen</string>
     <string name="item_menu_remove">Ta bort</string>
+    <string name="item_menu_hide">Dölj</string>
     <string name="item_menu_app_info">Appinformation</string>
     <string name="item_menu_widgets">Widgetar</string>
     <string name="item_menu_notifications">Aviseringar: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Kommandot har kopierats</string>
     <string name="system_bars_status_category">Statusfält</string>
     <string name="system_bars_navigation_category">Navigeringsfält</string>
+    <string name="bar_weekday">Veckodag</string>
+    <string name="bar_time">Klockslag</string>
+    <string name="bar_date_title">%1$s (Fält)</string>
+    <string name="bar_date_formats">Visningsformat</string>
+    <string name="bar_date_hint">Dra i handtagen för att ändra ordningen. Låt minst ett objekt vara markerat.</string>
 </resources>

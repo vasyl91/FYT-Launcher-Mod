@@ -123,6 +123,7 @@
     <string name="status_bar_background">Фон на лентата на състоянието</string>
     <string name="status_bar_transparent">Прозрачен</string>
     <string name="status_bar_system">Системен</string>
+    <string name="status_bar_standard">Стандартен</string>
     <string name="status_bar_theme">Според темата</string>
     <string name="status_bar_icons">Цвят на иконите и текста</string>
     <string name="status_bar_light">Светъл</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Стартиране при събуждане</string>
     <string name="wake_autostart_apps_summary">Отварят се едно по едно няколко секунди след всяко събуждане от сън; след това отпред се връща лаунчърът или приложението отпреди съня. \"Стартиране при зареждане\" стартира приложенията си само след рестарт на устройството.</string>
 
-    <string name="music_widget_category">Приспособление за музика</string>
+    <string name="music_widget_summary">Оформление, жестове, размер на текста, YouTube, Spotify и други плейъри</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Друго</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Разрешете инсталирането на приложения от този източник, след което докоснете отново ОБНОВЯВАНЕ</string>
     <string name="progress_dialog_str">Изтегляне на %1$s</string>
     <string name="download_in_progress">Изтеглянето е в ход…</string>
+    <string name="installing_launcher_update">Инсталиране на актуализацията на стартера…</string>
 
     <string name="materialcolorpicker__errHex">Форматът на шестнадесетичния код е неправилен</string>
     <string name="materialcolorpicker__btnSelectColor">Избор</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Времето</string>
     <string name="widget_configuration_unavailable">Настройките на приспособлението не можаха да се отворят, затова то не беше добавено.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Няма данни</string>
     <string name="clear_sky">Ясно небе</string>
     <string name="few_clouds">Малко облаци</string>
     <string name="scattered_clouds">Разпръснати облаци</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Спиране на logcat</string>
     <string name="horizontal_bar_turned_off">На хоризонталната лента не остана нищо: тя е изключена</string>
     <string name="widget_bar_fit_apps">Нагласяне на приложенията към иконите им</string>
-    <string name="widget_bar_fit_apps_on">Приложенията заемат само мястото на иконите си; останалото отива за уиджетите</string>
-    <string name="widget_bar_fit_apps_off">Приложенията запазват обичайната си ширина</string>
+    <string name="widget_bar_fit_apps_summary">Намалява големите разстояния между иконите на приложенията и разпределя мястото между всички други видими елементи на лентата пропорционално на ширината им.</string>
+    <string name="tabs_creator">Създаване на раздели</string>
+    <string name="folders_creator">Създаване на папки</string>
+    <string name="lock_wake_category">Заключване / Събуждане</string>
     <string name="widget_bar_large_text">Едър текст</string>
     <string name="widget_bar_large_text_on">Толкова голям, колкото позволява лентата</string>
     <string name="widget_bar_large_text_off">Обичаен размер на текста</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Пряк път</string>
     <string name="hide_apps">Скриване на приложения</string>
     <string name="show_hidden_apps">Показване на скритите приложения</string>
+    <string name="drawer_folder_tab">Раздел: %1$s</string>
     <string name="drawer_tab_main">Приложения</string>
     <string name="drawer_tab_default">Раздел%1$d</string>
     <string name="select_apps">Избор на приложения</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Джаджите остават в свободни клетки</string>
     <string name="widget_overlap_off_title">Нагласяване на джаджите към мрежата?</string>
     <string name="widget_overlap_off_message">Някои джаджи може да не се поберат в мрежата. Джаджите, които не могат да бъдат поставени, ще бъдат премахнати от началния екран.</string>
+    <string name="bar_restore_default">Възстановяване на настройките по подразбиране</string>
     <string name="bar_order_reset_title">Възстановяване на настройките по подразбиране?</string>
     <string name="bar_order_reset_message">Редът и ширината на елементите на лентата в тази ориентация, както и скритите елементи, ще бъдат върнати към настройките по подразбиране. Това действие не може да бъде отменено.</string>
     <string name="bar_order_reset_confirm">Възстанови</string>
     <string name="badges_popup_notifications">Известия в изскачащото меню</string>
     <string name="badges_popup_notifications_summary">Показва известията на приложението в менюто, което се отваря с продължително докосване на елемент от началния екран</string>
     <string name="item_menu_remove">Премахване</string>
+    <string name="item_menu_hide">Скриване</string>
     <string name="item_menu_app_info">Информация за приложението</string>
     <string name="item_menu_widgets">Приспособления</string>
     <string name="item_menu_notifications">Известия: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Командата е копирана</string>
     <string name="system_bars_status_category">Лента на състоянието</string>
     <string name="system_bars_navigation_category">Лента за навигация</string>
+    <string name="bar_weekday">Ден от седмицата</string>
+    <string name="bar_time">Час</string>
+    <string name="bar_date_title">%1$s (Лента)</string>
+    <string name="bar_date_formats">Формати на показване</string>
+    <string name="bar_date_hint">Плъзнете дръжките, за да промените реда. Оставете избран поне един елемент.</string>
 </resources>

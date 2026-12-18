@@ -15,7 +15,7 @@ import com.android.launcher66.settings.Keys;
  * Builds the widget bar from the user's settings: the elements that are hidden are out of the way, and every other one
  * has the width the user gave it (BarShares; nothing is worked out for a hidden element, the order screen gave its
  * width to the neighbours when it was hidden). The apps list fitted to its icons gives the room it does not need to
- * the music widget (WidgetBarPlan). One piece of code for the four layouts (custom_layout_two_user and
+ * the other visible elements (WidgetBarPlan). One piece of code for the four layouts (custom_layout_two_user and
  * custom_layout_two_user_vertical, in layout-land and layout-port), for the bar of the first page and
  * for the overlay of the auto-hide bar.
  *
@@ -80,7 +80,7 @@ public final class WidgetBarLayout {
     /**
      * The elements' widths now: the user's, none for a hidden element, fitted to the bar (BarShares.fit: the last
      * elements of the order narrowed where together they are wider than the bar), and, with "Fit the apps to their
-     * icons", the apps list as wide as its tiles and the room it gives up handed to the widgets (WidgetBarPlan).
+     * icons", the apps list as wide as its tiles and the room it gives up shared by the other visible elements (WidgetBarPlan).
      */
     static BarShares.Result barShares(SharedPreferences prefs, boolean portrait) {
         boolean[] hidden = hiddenElements(prefs, portrait);
@@ -112,7 +112,7 @@ public final class WidgetBarLayout {
     /**
      * The width of a tile of the widget bar's apps list in px when "Fit the apps to their icons" fits it
      * (WidgetBarPlan.fittedTilePx), or 0 where it does not: the switch off, not the user layout, the list hidden, or no
-     * widget shown to take the room it gives up. AppListAdapter makes its tiles this wide, and barShares makes the
+     * other element shown to take the room it gives up. AppListAdapter makes its tiles this wide, and barShares makes the
      * list as wide as they are, from the same count of icons.
      */
     public static int fittedTilePx(SharedPreferences prefs, boolean portrait) {

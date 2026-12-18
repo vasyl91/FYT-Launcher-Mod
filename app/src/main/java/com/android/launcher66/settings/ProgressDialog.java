@@ -36,9 +36,7 @@ public class ProgressDialog {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
 
                 if (dialog == null) {
-                    dialog = new Dialog(activity, SettingsDialogs.THEME);
-                    dialog.setContentView(R.layout.progress_dialog);
-                    dialog.setCancelable(false);
+                    dialog = SettingsDialogs.progress(activity, R.layout.progress_dialog);
                     
                     Window window = dialog.getWindow();
                     if (window != null) {

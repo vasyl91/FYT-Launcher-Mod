@@ -7,7 +7,6 @@ import android.animation.ValueAnimator.AnimatorUpdateListener;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
@@ -25,8 +24,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.BlendModeColorFilterCompat;
-import androidx.core.graphics.BlendModeCompat;
 
 import com.android.launcher66.DropTarget.DragObject;
 import com.android.launcher66.FolderInfo.FolderListener;
@@ -76,7 +73,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     // These variables are all associated with the drawing of the preview; they are stored
     // as member variables for shared usage and to avoid computation on each frame
-    private int mIntrinsicIconSize;
+    private int mPreviewIconSize;
     private float mBaselineIconScale;
     private int mBaselineIconSize;
     private int mAvailableSpaceInPreview;
@@ -85,10 +82,9 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     private int mPreviewOffsetY;
     private float mMaxPerspectiveShift;
     boolean mAnimating = false;
-    private Rect mOldBounds = new Rect();
 
-    private PreviewItemDrawingParams mParams = new PreviewItemDrawingParams(0, 0, 0, 0);
-    private PreviewItemDrawingParams mAnimParams = new PreviewItemDrawingParams(0, 0, 0, 0);
+    private PreviewItemDrawingParams mParams = new PreviewItemDrawingParams();
+    private PreviewItemDrawingParams mAnimParams = new PreviewItemDrawingParams();
     private ArrayList<ShortcutInfo> mHiddenItems = new ArrayList<ShortcutInfo>();
 
     public FolderIcon(Context context, AttributeSet attrs) {
@@ -342,8 +338,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
         // These correspond two the drawable and view that the icon was dropped _onto_
         Drawable animateDrawable = ((TextView) destView).getCompoundDrawables()[1];
-        computePreviewDrawingParams(animateDrawable.getIntrinsicWidth(),
-                destView.getMeasuredWidth());
+        computePreviewDrawingParams(animateDrawable, destView.getMeasuredWidth());
 
         // This will animate the first item from it's position as an icon into its
         // position as the first item in the preview
@@ -356,8 +351,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     public void performDestroyAnimation(final View finalView, Runnable onCompleteRunnable) {
         Drawable animateDrawable = ((TextView) finalView).getCompoundDrawables()[1];
-        computePreviewDrawingParams(animateDrawable.getIntrinsicWidth(), 
-                finalView.getMeasuredWidth());
+        computePreviewDrawingParams(animateDrawable, finalView.getMeasuredWidth());
 
         // This will animate the first item from it's position as an icon into its
         // position as the first item in the preview
@@ -473,12 +467,14 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         }
     }
 
-    private void computePreviewDrawingParams(int drawableSize, int totalSize) {
-        if (mIntrinsicIconSize != drawableSize || mTotalWidth != totalSize) {
+    private void computePreviewDrawingParams(Drawable icon, int totalSize) {
+        // Themed layers and the placeholder used while a pack loads can have no intrinsic size.
+        int drawableSize = Math.max(1, icon.getBounds().width());
+        if (mPreviewIconSize != drawableSize || mTotalWidth != totalSize) {
             LauncherAppState app = LauncherAppState.getInstance();
             DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
 
-            mIntrinsicIconSize = drawableSize;
+            mPreviewIconSize = drawableSize;
             mTotalWidth = totalSize;
 
             final int previewSize = mPreviewBackground.getLayoutParams().height;
@@ -488,10 +484,10 @@ public class FolderIcon extends LinearLayout implements FolderListener {
             // cos(45) = 0.707  + ~= 0.1) = 0.8f
             int adjustedAvailableSpace = (int) ((mAvailableSpaceInPreview / 2) * (1 + 0.8f));
 
-            int unscaledHeight = (int) (mIntrinsicIconSize * (1 + PERSPECTIVE_SHIFT_FACTOR));
+            int unscaledHeight = (int) (mPreviewIconSize * (1 + PERSPECTIVE_SHIFT_FACTOR));
             mBaselineIconScale = (1.0f * adjustedAvailableSpace / unscaledHeight);
 
-            mBaselineIconSize = (int) (mIntrinsicIconSize * mBaselineIconScale);
+            mBaselineIconSize = (int) (mPreviewIconSize * mBaselineIconScale);
             mMaxPerspectiveShift = mBaselineIconSize * PERSPECTIVE_SHIFT_FACTOR;
 
             mPreviewOffsetX = (mTotalWidth - mAvailableSpaceInPreview) / 2;
@@ -499,21 +495,10 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         }
     }
 
-    private void computePreviewDrawingParams(Drawable d) {
-        computePreviewDrawingParams(d.getIntrinsicWidth(), getMeasuredWidth());
-    }
-
     class PreviewItemDrawingParams {
-        PreviewItemDrawingParams(float transX, float transY, float scale, int overlayAlpha) {
-            this.transX = transX;
-            this.transY = transY;
-            this.scale = scale;
-            this.overlayAlpha = overlayAlpha;
-        }
         float transX;
         float transY;
         float scale;
-        int overlayAlpha;
         Drawable drawable;
     }
 
@@ -522,8 +507,8 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
         mParams.transX += mPreviewOffsetX;
         mParams.transY += mPreviewOffsetY;
-        float offsetX = mParams.transX + (mParams.scale * mIntrinsicIconSize) / 2;
-        float offsetY = mParams.transY + (mParams.scale * mIntrinsicIconSize) / 2;
+        float offsetX = mParams.transX + (mParams.scale * mPreviewIconSize) / 2;
+        float offsetY = mParams.transY + (mParams.scale * mPreviewIconSize) / 2;
 
         center[0] = (int) Math.round(offsetX);
         center[1] = (int) Math.round(offsetY);
@@ -545,37 +530,26 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         float transY = mAvailableSpaceInPreview - (offset + scaledSize + scaleOffsetCorrection) + getPaddingTop();
         float transX = offset + scaleOffsetCorrection;
         float totalScale = mBaselineIconScale * scale;
-        final int overlayAlpha = (int) (80 * (1 - r));
-
-        if (params == null) {
-            params = new PreviewItemDrawingParams(transX, transY, totalScale, overlayAlpha);
-        } else {
-            params.transX = transX;
-            params.transY = transY;
-            params.scale = totalScale;
-            params.overlayAlpha = overlayAlpha;
-        }
+        if (params == null) params = new PreviewItemDrawingParams();
+        params.transX = transX;
+        params.transY = transY;
+        params.scale = totalScale;
         return params;
     }
 
     private void drawPreviewItem(Canvas canvas, PreviewItemDrawingParams params) {
-        canvas.save();
-        canvas.translate(params.transX + mPreviewOffsetX, params.transY + mPreviewOffsetY);
-        canvas.scale(params.scale, params.scale);
         Drawable d = params.drawable;
-
-        if (d != null) {
-            mOldBounds.set(d.getBounds());
-            d.setBounds(0, 0, mIntrinsicIconSize, mIntrinsicIconSize);
-            d.setFilterBitmap(true);
-            int color = Color.argb(params.overlayAlpha, 255, 255, 255);
-            d.setColorFilter(BlendModeColorFilterCompat.createBlendModeColorFilterCompat(color, BlendModeCompat.SRC_ATOP));
-            d.draw(canvas);
-            d.clearColorFilter();
-            d.setFilterBitmap(false);
-            d.setBounds(mOldBounds);
-        }
-        canvas.restore();
+        if (d == null || d.getBounds().isEmpty()) return;
+        // The open folder owns this drawable, including its Home icon mask and Material tint.
+        // Transform the canvas so even nested layers retain their filters and original bounds.
+        Rect bounds = d.getBounds();
+        float size = params.scale * mPreviewIconSize;
+        int save = canvas.save();
+        canvas.translate(params.transX + mPreviewOffsetX, params.transY + mPreviewOffsetY);
+        canvas.scale(size / bounds.width(), size / bounds.height());
+        canvas.translate(-bounds.left, -bounds.top);
+        d.draw(canvas);
+        canvas.restoreToCount(save);
     }
 
     // ---- the notification badge (H1): the sum of the numbers of the apps in the folder
@@ -706,11 +680,11 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
         // Update our drawing parameters if necessary
         if (mAnimating) {
-            computePreviewDrawingParams(mAnimParams.drawable);
+            computePreviewDrawingParams(mAnimParams.drawable, getMeasuredWidth());
         } else {
             v = (TextView) items.get(0);
             d = v.getCompoundDrawables()[1];
-            computePreviewDrawingParams(d);
+            computePreviewDrawingParams(d, getMeasuredWidth());
         }
 
         int nItemsInPreview = Math.min(items.size(), NUM_ITEMS_IN_PREVIEW);
@@ -734,8 +708,8 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         final PreviewItemDrawingParams finalParams = computePreviewItemDrawingParams(0, null);
 
         final float scale0 = 1.0f;
-        final float transX0 = (mAvailableSpaceInPreview - d.getIntrinsicWidth()) / 2;
-        final float transY0 = (mAvailableSpaceInPreview - d.getIntrinsicHeight()) / 2 + getPaddingTop();
+        final float transX0 = (mAvailableSpaceInPreview - mPreviewIconSize) / 2f;
+        final float transY0 = transX0 + getPaddingTop();
         mAnimParams.drawable = d;
 
         ValueAnimator va = LauncherAnimUtils.ofFloat(this, 0f, 1.0f);

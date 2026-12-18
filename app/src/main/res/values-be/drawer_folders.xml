@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Папкі</string>
+    <string name="drawer_folder">Папка</string>
+    <string name="drawer_folder_unnamed">&lt;без назвы&gt;</string>
+    <string name="add_drawer_folder">Дадаць папку ў меню праграм</string>
+    <string name="drawer_folder_edit_action">Рэдагаваць</string>
+    <string name="edit_drawer_folder">Рэдагаваць папку ў меню праграм</string>
+    <string name="delete_drawer_folder">Выдаліць папку «%1$s»?</string>
+    <string name="select_tab">Выбраць укладку</string>
+    <string name="drawer_folder_grid">Выкарыстоўваць сетку меню праграм у папках</string>
+    <string name="drawer_folder_grid_on">Папкі маюць столькі ж радкоў і слупкоў, колькі меню праграм</string>
+    <string name="drawer_folder_order">Парадак папак</string>
+    <string-array name="drawer_folder_positions">
+        <item>Па алфавіце разам з праграмамі</item>
+        <item>Пачатак спісу</item>
+        <item>Канец спісу</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Пакінуць праграмы ў гэтай укладцы таксама па-за папкай</string>
+    <string name="popup_text_icons_color">Колер тэксту і значкоў</string>
+</resources>

@@ -13,7 +13,8 @@ package com.android.launcher66;
  * are above everything of the launcher, wherever they are.</b> Until round 33 the two were panels: the revealed bar lay
  * under the vertical bar's window, and the handle under the PiP panes, which took its touches. Now they are in the top
  * layer, and inside it the handle is added again after the bars on every page are added ({@link #handleRaisedAfter}),
- * while the auto-hide bar is added at each reveal, so it is always the highest. The status bar uses the same layer for the
+ * while the auto-hide bar is added at each reveal. The non-touchable status bar background is raised above all of
+ * these when a window joins this layer (StatusBarStyle.raiseAbove). The status bar uses the same layer for the
  * hidden edge or the strips over panes below a temporarily shown bar (StatusBarSurfaceWindows).
  * The drawer mirror uses a separate, non-touchable window here during a slide (DrawerOverlay).
  * Nothing of the launcher can lie over FYT's own pinned PiP of the 7862, a task of its own above the launcher. Pure

@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import com.android.launcher66.BarOrder;
 import com.android.launcher66.BarShares;
 import com.android.launcher66.R;
+import com.android.launcher66.ThemeAccent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,7 +104,7 @@ public class BarWidthsView extends View {
         super(context, attrs, defStyleAttr);
         density = context.getResources().getDisplayMetrics().density;
         hit = 28 * density;
-        int accent = ContextCompat.getColor(context, R.color.colorAccent);
+        int accent = ThemeAccent.color(context);
         track.setColor(ContextCompat.getColor(context, R.color.gray_medium));
         track.setAlpha(64);
         text.setColor(0xFFFFFFFF);

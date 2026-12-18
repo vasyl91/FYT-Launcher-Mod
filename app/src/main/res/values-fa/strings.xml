@@ -75,8 +75,8 @@
     <string name="car_file">فایل</string>
     <string name="car_car">خودرو</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">ق.ظ.</string>
+    <string name="pm">ب.ظ.</string>
     <string name="dvr_switch">لطفاً کلید DVR را روشن کنید</string>
     <string name="app_name">تایمر</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">پس‌زمینهٔ نوار وضعیت</string>
     <string name="status_bar_transparent">شفاف</string>
     <string name="status_bar_system">پیش‌فرض سیستم</string>
+    <string name="status_bar_standard">استاندارد</string>
     <string name="status_bar_theme">هماهنگ با زمینه</string>
     <string name="status_bar_icons">رنگ نمادها و متن</string>
     <string name="status_bar_light">روشن</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">شروع هنگام بیدار شدن</string>
     <string name="wake_autostart_apps_summary">چند ثانیه پس از هر بیدار شدن از خواب، یکی‌یکی باز می‌شوند؛ سپس لانچر، یا برنامه‌ی پیش از خواب، به جلو برمی‌گردد. \"شروع هنگام روشن شدن\" برنامه‌هایش را فقط پس از راه‌اندازی دوباره‌ی دستگاه شروع می‌کند.</string>
 
-    <string name="music_widget_category">ویجت موسیقی</string>
+    <string name="music_widget_summary">چیدمان، حرکات لمسی، اندازه متن، YouTube، Spotify و سایر پخش‌کننده‌ها</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">سایر</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">نصب برنامه از این منبع را مجاز کنید و دوباره «به‌روزرسانی» را لمس کنید</string>
     <string name="progress_dialog_str">در حال دانلود %1$s</string>
     <string name="download_in_progress">دانلود در حال انجام است…</string>
+    <string name="installing_launcher_update">در حال نصب به‌روزرسانی لانچر…</string>
 
     <string name="materialcolorpicker__errHex">قالب کد هگز نادرست است</string>
     <string name="materialcolorpicker__btnSelectColor">انتخاب</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">آب و هوا</string>
     <string name="widget_configuration_unavailable">تنظیمات ابزارک باز نشد، بنابراین اضافه نشد.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">بدون داده</string>
     <string name="clear_sky">آسمان صاف</string>
     <string name="few_clouds">کمی ابری</string>
     <string name="scattered_clouds">ابرهای پراکنده</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">توقف logcat</string>
     <string name="horizontal_bar_turned_off">چیزی روی نوار افقی نماند: خاموش شد</string>
     <string name="widget_bar_fit_apps">هماهنگ کردن برنامه‌ها با نمادهایشان</string>
-    <string name="widget_bar_fit_apps_on">برنامه‌ها فقط جای نمادهایشان را می‌گیرند؛ بقیه به ابزارک‌ها می‌رسد</string>
-    <string name="widget_bar_fit_apps_off">برنامه‌ها پهنای معمول خود را نگه می‌دارند</string>
+    <string name="widget_bar_fit_apps_summary">فاصله‌های زیاد بین نمادهای برنامه‌ها را کم می‌کند و فضای آزاد را به نسبت پهنای سایر عناصر قابل مشاهدهٔ نوار بین آن‌ها تقسیم می‌کند.</string>
+    <string name="tabs_creator">سازندهٔ برگه‌ها</string>
+    <string name="folders_creator">سازندهٔ پوشه‌ها</string>
+    <string name="lock_wake_category">قفل / بیدارسازی</string>
     <string name="widget_bar_large_text">متن بزرگ</string>
     <string name="widget_bar_large_text_on">تا جایی که نوار جا دارد بزرگ</string>
     <string name="widget_bar_large_text_off">اندازه معمول متن</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">میان‌بر</string>
     <string name="hide_apps">پنهان کردن برنامه‌ها</string>
     <string name="show_hidden_apps">نمایش برنامه‌های پنهان</string>
+    <string name="drawer_folder_tab">برگه: %1$s</string>
     <string name="drawer_tab_main">برنامه‌ها</string>
     <string name="drawer_tab_default">زبانه%1$d</string>
     <string name="select_apps">انتخاب برنامه‌ها</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">ویجت‌ها در خانه‌های آزاد می‌مانند</string>
     <string name="widget_overlap_off_title">ویجت‌ها با شبکه تنظیم شوند؟</string>
     <string name="widget_overlap_off_message">ممکن است برخی ویجت‌ها در شبکه جا نشوند. ویجت‌هایی که نتوان جایشان داد از صفحهٔ اصلی حذف می‌شوند.</string>
+    <string name="bar_restore_default">بازیابی پیش‌فرض‌ها</string>
     <string name="bar_order_reset_title">بازیابی پیش‌فرض‌ها؟</string>
     <string name="bar_order_reset_message">ترتیب و عرض عناصر نوار در این جهت، و همچنین عناصر پنهان، به حالت پیش‌فرض بازگردانده می‌شوند. این کار قابل بازگشت نیست.</string>
     <string name="bar_order_reset_confirm">بازیابی</string>
     <string name="badges_popup_notifications">اعلان‌ها در منوی بازشو</string>
     <string name="badges_popup_notifications_summary">اعلان‌های برنامه را در منویی نشان می‌دهد که با فشار طولانی روی یک مورد از صفحه اصلی باز می‌شود</string>
     <string name="item_menu_remove">حذف</string>
+    <string name="item_menu_hide">پنهان کردن</string>
     <string name="item_menu_app_info">اطلاعات برنامه</string>
     <string name="item_menu_widgets">ابزارک‌ها</string>
     <string name="item_menu_notifications">اعلان‌ها: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">فرمان کپی شد</string>
     <string name="system_bars_status_category">نوار وضعیت</string>
     <string name="system_bars_navigation_category">نوار پیمایش</string>
+    <string name="bar_weekday">روز هفته</string>
+    <string name="bar_time">ساعت</string>
+    <string name="bar_date_title">%1$s (نوار)</string>
+    <string name="bar_date_formats">قالب‌های نمایش</string>
+    <string name="bar_date_hint">برای تغییر ترتیب، دستگیره‌ها را بکشید. حداقل یک مورد باید انتخاب‌شده بماند.</string>
 </resources>

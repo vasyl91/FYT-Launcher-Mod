@@ -24,9 +24,8 @@ import java.util.Set;
  *       repeat everywhere, and "keep apps in the main tab" does nothing ({@link #keepApplies}). With
  *       {@link Repeat#EXCEPT_MAIN} and {@link Repeat#NONE} the main tab shows the apps that are in no other tab, and
  *       the apps of the tabs that keep their apps in the main tab (the owner, 2026-11-27).</li>
- *   <li>With {@code ALL} and {@code EXCEPT_MAIN} an app may be in several of the other tabs; with {@code NONE} in
- *       one at most, and the list an app is picked from leaves out the apps of the other tabs
- *       ({@link #candidates}). Switching to {@code NONE} keeps an app in the first tab that has it.</li>
+ *   <li>{@code NONE} prevents new duplicates in other tabs. Changing the rule never removes
+ *       existing selections; they stay editable in their original tabs.</li>
  *   <li>A name is any text of at most {@link #MAX_NAME} characters; a longer one is cut. A name of nothing but blanks
  *       and invisible characters is no name: it adds no tab and changes none.</li>
  *   <li>Deleting a tab gives its apps back to where the rules put them (the main tab, if they are in no other tab);
@@ -274,16 +273,8 @@ public final class DrawerTabs {
         return repeat;
     }
 
-    /** Sets the rule; {@code NONE} keeps an app that is in several tabs in the first one that has it. */
     public void setRepeat(Repeat value) {
         repeat = value == null ? Repeat.ALL : value;
-        if (repeat == Repeat.NONE) {
-            Set<String> seen = new LinkedHashSet<>();
-            for (Tab tab : others) {
-                tab.packages.removeAll(seen);
-                seen.addAll(tab.packages);
-            }
-        }
     }
 
     /** Whether "keep apps in the main tab" does anything with the rule now: not with ALL, where every app is there. */
@@ -320,22 +311,25 @@ public final class DrawerTabs {
         if (tab == null || id == MAIN) {
             return;
         }
+        Set<String> previous = packagesOf(id);
         tab.packages.clear();
         for (String pkg : packages) {
-            if (repeat == Repeat.NONE && inAnotherTab(pkg, id)) {
+            if (!previous.contains(pkg) && !canAdd(id, pkg)) {
                 continue;
             }
             tab.packages.add(pkg);
         }
     }
 
-    private boolean inAnotherTab(String pkg, int id) {
+    /** The repeat rule controls new assignments only. An existing tick is always removable. */
+    boolean canAdd(int id, String pkg) {
+        if (repeat != Repeat.NONE) return true;
         for (Tab other : others) {
             if (other.id != id && other.packages.contains(pkg)) {
-                return true;
+                return false;
             }
         }
-        return false;
+        return true;
     }
 
     /**
@@ -343,12 +337,13 @@ public final class DrawerTabs {
      * ones too when they are asked for); with the rule {@code NONE} not the apps of the other tabs, but those of this one.
      */
     public List<String> candidates(int id, List<String> all, boolean showHidden) {
+        Set<String> previous = packagesOf(id);
         List<String> result = new ArrayList<>();
         for (String pkg : all) {
             if (isHidden(pkg) && !showHidden) {
                 continue;
             }
-            if (repeat == Repeat.NONE && inAnotherTab(pkg, id)) {
+            if (!previous.contains(pkg) && !canAdd(id, pkg)) {
                 continue;
             }
             result.add(pkg);
@@ -361,6 +356,10 @@ public final class DrawerTabs {
      * Hidden apps are never shown.
      */
     public List<String> appsOf(int id, List<String> all) {
+        return appsOf(id, all, false);
+    }
+
+    List<String> appsOf(int id, List<String> all, boolean showHidden) {
         List<String> result = new ArrayList<>();
         if (find(id) == null) {
             return result;
@@ -375,7 +374,7 @@ public final class DrawerTabs {
         }
         Set<String> own = packagesOf(id);
         for (String pkg : all) {
-            if (isHidden(pkg)) {
+            if (!showHidden && isHidden(pkg)) {
                 continue;
             }
             boolean show;
@@ -415,7 +414,7 @@ public final class DrawerTabs {
 
     // ------------------------------------------------------------------ the stored form
 
-    private static String enc(String text) {
+    static String enc(String text) {
         try {
             return URLEncoder.encode(text, "UTF-8");
         } catch (UnsupportedEncodingException e) {
@@ -423,7 +422,7 @@ public final class DrawerTabs {
         }
     }
 
-    private static String dec(String text) {
+    static String dec(String text) {
         try {
             return URLDecoder.decode(text, "UTF-8");
         } catch (UnsupportedEncodingException | IllegalArgumentException e) {
@@ -500,9 +499,6 @@ public final class DrawerTabs {
             } catch (NumberFormatException e) {
                 // a damaged line is left out
             }
-        }
-        if (model.repeat == Repeat.NONE) {
-            model.setRepeat(Repeat.NONE);   // an old multiple membership is cut to the first tab
         }
         model.mainAt = Math.min(model.mainAt, model.others.size());   // a place past the tabs: last
         return model;

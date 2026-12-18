@@ -123,6 +123,7 @@
     <string name="status_bar_background">狀態列背景</string>
     <string name="status_bar_transparent">透明</string>
     <string name="status_bar_system">系統預設</string>
+    <string name="status_bar_standard">標準</string>
     <string name="status_bar_theme">配合主題</string>
     <string name="status_bar_icons">圖示和文字顏色</string>
     <string name="status_bar_light">淺色</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">喚醒時啟動</string>
     <string name="wake_autostart_apps_summary">每次從休眠喚醒後幾秒逐一開啟；隨後啟動器或休眠前的應用程式回到前景。「開機自動啟動」只在裝置重新啟動後啟動其應用程式。</string>
 
-    <string name="music_widget_category">音樂小工具</string>
+    <string name="music_widget_summary">版面配置、手勢、文字大小、YouTube、Spotify 和其他播放器</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">其他</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">請允許安裝來自此來源的應用程式，然後再次點選更新</string>
     <string name="progress_dialog_str">正在下載 %1$s</string>
     <string name="download_in_progress">正在下載...</string>
+    <string name="installing_launcher_update">正在安裝桌面應用程式更新…</string>
 
     <string name="materialcolorpicker__errHex">十六進位代碼格式不正確</string>
     <string name="materialcolorpicker__btnSelectColor">選擇</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">天氣</string>
     <string name="widget_configuration_unavailable">無法開啟此小工具的設定，因此未新增。</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">無資料</string>
     <string name="clear_sky">晴</string>
     <string name="few_clouds">少雲</string>
     <string name="scattered_clouds">疏雲</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">停止 logcat</string>
     <string name="horizontal_bar_turned_off">橫欄上已無內容：已關閉</string>
     <string name="widget_bar_fit_apps">讓應用程式配合其圖示</string>
-    <string name="widget_bar_fit_apps_on">應用程式只佔用其圖示的空間；其餘留給小工具</string>
-    <string name="widget_bar_fit_apps_off">應用程式保持一般的寬度</string>
+    <string name="widget_bar_fit_apps_summary">當應用程式圖示間距較大時，縮小間距，並依寬度比例將騰出的空間分配給列上其他所有可見項目。</string>
+    <string name="tabs_creator">分頁建立工具</string>
+    <string name="folders_creator">資料夾建立工具</string>
+    <string name="lock_wake_category">鎖定 / 喚醒</string>
     <string name="widget_bar_large_text">大字體</string>
     <string name="widget_bar_large_text_on">盡可能大，以欄內空間為限</string>
     <string name="widget_bar_large_text_off">一般字級</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">捷徑</string>
     <string name="hide_apps">隱藏應用程式</string>
     <string name="show_hidden_apps">顯示隱藏的應用程式</string>
+    <string name="drawer_folder_tab">分頁: %1$s</string>
     <string name="drawer_tab_main">應用程式</string>
     <string name="drawer_tab_default">分頁%1$d</string>
     <string name="select_apps">選擇應用程式</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">小工具保持在空閒格線內</string>
     <string name="widget_overlap_off_title">讓小工具配合格線？</string>
     <string name="widget_overlap_off_message">部分小工具可能無法放入格線。無法放置的小工具將從主畫面中移除。</string>
+    <string name="bar_restore_default">還原預設值</string>
     <string name="bar_order_reset_title">還原預設值？</string>
     <string name="bar_order_reset_message">此螢幕方向下工具列元素的順序和寬度，以及隱藏的元素，都會還原為預設值。此操作無法復原。</string>
     <string name="bar_order_reset_confirm">還原</string>
     <string name="badges_popup_notifications">彈出式選單中的通知</string>
     <string name="badges_popup_notifications_summary">在長按主畫面項目時開啟的選單中顯示應用程式的通知</string>
     <string name="item_menu_remove">移除</string>
+    <string name="item_menu_hide">隱藏</string>
     <string name="item_menu_app_info">應用程式資訊</string>
     <string name="item_menu_widgets">小工具</string>
     <string name="item_menu_notifications">通知：%1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">已複製指令</string>
     <string name="system_bars_status_category">狀態列</string>
     <string name="system_bars_navigation_category">導覽列</string>
+    <string name="bar_weekday">星期</string>
+    <string name="bar_time">時間</string>
+    <string name="bar_date_title">%1$s（列）</string>
+    <string name="bar_date_formats">顯示格式</string>
+    <string name="bar_date_hint">拖曳控點即可變更順序。請至少保留一個勾選項目。</string>
 </resources>

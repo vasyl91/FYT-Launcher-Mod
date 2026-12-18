@@ -2149,6 +2149,7 @@ public class LauncherModel extends BroadcastReceiver {
 
             // The grid of each page for this load, and the items arranged for it if it has changed
             final SharedPreferences gridPrefs = HomePrefs.of(context);
+            IconThemes.preload(context, IconTarget.HOME);
             final boolean landscape = WorkspaceGrids.landscape(LauncherApplication.sApp);
             mGrids = WorkspaceGrids.signature(gridPrefs, landscape);
             try {
@@ -3013,6 +3014,7 @@ public class LauncherModel extends BroadcastReceiver {
                 return;
             }
 
+            IconThemes.preload(mContext, IconTarget.DRAWER);
             final PackageManager packageManager = mContext.getPackageManager();
             final Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -3125,6 +3127,8 @@ public class LauncherModel extends BroadcastReceiver {
 
             final String[] packages = mPackages;
             final int N = packages.length;
+            // Drop old pack resources before posting any icon rebinds, even without a live launcher.
+            for (String changed : packages) IconThemes.invalidate(changed);
             switch (mOp) {
                 case OP_ADD:
                     for (int i=0; i<N; i++) {
@@ -3302,9 +3306,10 @@ public class LauncherModel extends BroadcastReceiver {
                 }
             });
 
-            String pack=HomePrefs.of(context).getString("icon_pack","");
-            for (String changed:packages) IconThemes.invalidate(changed);
-            if (!pack.isEmpty() && java.util.Arrays.asList(packages).contains(pack)) {
+            HomePrefs prefs = HomePrefs.of(context);
+            java.util.List<String> changedPackages = java.util.Arrays.asList(packages);
+            if (changedPackages.contains(IconTarget.HOME.pack(prefs))
+                    || changedPackages.contains(IconTarget.DRAWER.pack(prefs))) {
                 mHandler.post(() -> forceReload("icon pack changed"));
             }
 

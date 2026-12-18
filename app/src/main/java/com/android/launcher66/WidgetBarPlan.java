@@ -8,12 +8,9 @@ package com.android.launcher66;
  * <p>The apps list fitted to its icons ("Fit the apps to their icons", the owner's choice of 2026-12-03, "tight to the
  * icons"): the tiles stand as close as two icons may anywhere on the bars, {@link BarCapacity#MIN_SLOT_PITCH} times the
  * icon ({@link #fittedTilePx}), and the list is as wide as its tiles ({@link #fittedAppsShare}), never wider than the
- * width the user gave it. The room it gives up goes to the music widget when that is shown, else to the date and the
- * weather in proportion to their widths ({@link #giveUpAppsRoom}); with none of them shown nothing would take it, and
- * the list is not fitted ({@link #fitHasTaker}). Until then a tile kept the width it had with the most icons the list
- * had room for, so a list that showed them all (no "App icons" chosen) did not change at all, and the room went to the
- * music even when that was hidden, where it was lost (the owner, 2026-12-03: "it does practically nothing"). An element
- * whose height comes from its own width (the portrait list and weather) keeps the height of its width as the user set
+ * width the user gave it. All other visible elements, including the drawer button, share the freed width
+ * in proportion to their configured widths. With only the apps list visible its width stays unchanged.
+ * An element whose height comes from its own width (the portrait list and weather) keeps the height of its width as the user set
  * it ({@link #keptRatio}).
  */
 public final class WidgetBarPlan {
@@ -97,49 +94,32 @@ public final class WidgetBarPlan {
         return Math.min(usual, (shown * tilePx + FIT_SLACK_PX) / (float) basePx);
     }
 
-    /** Whether the room a fitted list gives up has a taker: the music widget, the date or the weather is shown. */
     static boolean fitHasTaker(boolean[] hidden) {
-        return !hidden[BarOrder.Element.MUSIC.ordinal()] || !hidden[BarOrder.Element.DATE.ordinal()]
-                || !hidden[BarOrder.Element.WEATHER.ordinal()];
+        for (int i = 0; i < hidden.length; i++) {
+            if (i != BarOrder.Element.APPS.ordinal() && !hidden[i]) return true;
+        }
+        return false;
     }
 
-    /**
-     * The apps list gets its fitted share and the room it gives up is handed on, in place: all to the music widget when
-     * it is shown, else to the date and the weather in proportion to their widths (half each where both have none, all
-     * to the one shown). With no taker ({@link #fitHasTaker}) nothing changes. The widths still add up to what they did.
-     *
-     * @param widths     the elements' shares, by {@code Element.ordinal()}; 0 for a hidden one
-     * @param hidden     the hidden elements, by {@code Element.ordinal()}
-     * @param fittedApps {@link #fittedAppsShare}
-     */
+    /** Preserve the total occupied width and the relative widths of all other visible elements.
+     * Hidden elements can still have a stored width. They neither contribute to nor receive a share. */
     static void giveUpAppsRoom(float[] widths, boolean[] hidden, float fittedApps) {
         int apps = BarOrder.Element.APPS.ordinal();
         float freed = widths[apps] - fittedApps;
-        if (freed <= 0f || hidden[apps] || !fitHasTaker(hidden)) {
-            return;
+        if (freed <= 0f || hidden[apps]) return;
+        float total = 0f;
+        int count = 0;
+        for (int i = 0; i < widths.length; i++) {
+            if (i == apps || hidden[i]) continue;
+            total += widths[i];
+            count++;
         }
+        if (count == 0) return;
         widths[apps] = fittedApps;
-        int music = BarOrder.Element.MUSIC.ordinal();
-        if (!hidden[music]) {
-            widths[music] += freed;
-            return;
+        for (int i = 0; i < widths.length; i++) {
+            if (i == apps || hidden[i]) continue;
+            widths[i] += freed * (total > 0f ? widths[i] / total : 1f / count);
         }
-        int date = BarOrder.Element.DATE.ordinal();
-        int weather = BarOrder.Element.WEATHER.ordinal();
-        float dateWidth = hidden[date] ? 0f : widths[date];
-        float weatherWidth = hidden[weather] ? 0f : widths[weather];
-        float toDate;
-        if (hidden[weather]) {
-            toDate = freed;
-        } else if (hidden[date]) {
-            toDate = 0f;
-        } else if (dateWidth + weatherWidth > 0f) {
-            toDate = freed * dateWidth / (dateWidth + weatherWidth);
-        } else {
-            toDate = freed / 2f;
-        }
-        widths[date] += toDate;
-        widths[weather] += freed - toDate;
     }
 
     /**

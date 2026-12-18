@@ -3,16 +3,112 @@ package com.android.launcher66;
 import android.content.*;
 import android.content.pm.*;
 import android.content.res.*;
+import android.graphics.ColorFilter;
 import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.Build;
+import com.android.launcher66.IconPackDiskCache.Mapping;
 import org.xmlpull.v1.XmlPullParser;
 import java.util.*;
 
 public final class IconThemes {
     private static final String[] ACTIONS={"org.adw.launcher.THEMES","com.novalauncher.THEME",
-            "com.anddoes.launcher.THEME","com.teslacoilsw.launcher.THEME"};
-    private static final android.util.LruCache<String,Map<String,String>> cache = new android.util.LruCache<>(6);
+            "com.anddoes.launcher.THEME","com.teslacoilsw.launcher.THEME",
+            "com.fede.launcher.THEME_ICONPACK","com.gau.go.launcherex.theme",
+            "org.adw.launcher.icons.ACTION_PICK_ICON","com.dlto.atom.launcher.THEME",
+            "org.adw.ActivityStarter.THEMES","app.lawnchair.icons.THEMED_ICON","ch.deletescape.lawnchair.ICONPACK"};
+    // Keep resources and mappings together for Home, Drawer and the pack being previewed.
+    // A package broadcast drops the whole entry, even if a worker is still parsing it.
+    private record PackKey(String pkg, int configuration) {}
+    private static final android.util.LruCache<PackKey, Pack> packCache = new android.util.LruCache<>(3) {
+        @Override protected Pack create(PackKey key) { return new Pack(); }
+    };
+
+    private static final class Pack {
+        Resources resources;
+        Map<String, String> mappings;
+        IconPackDiskCache disk;
+
+        // Worker only. The settings preview and the icon loader can request the same large XML.
+        synchronized void load(Context app, String pkg) throws PackageManager.NameNotFoundException {
+            if (resources != null) return;
+            disk = IconPackDiskCache.open(app, pkg);
+            resources = app.getPackageManager().getResourcesForApplication(pkg);
+            if (disk == null || disk.isEmpty()) readMappings(pkg);
+        }
+
+        private void readMappings(String pkg) {
+            mappings = new HashMap<>();
+            for (String file : new String[]{"appfilter", "grayscale_icon_map", "greyscale_icon_map"}) {
+                try {
+                    IconCatalogue.read(resources, pkg, file, xml -> parseFilter(xml, mappings, resources));
+                } catch (Exception ignored) {
+                    // A partial filter can still serve this session. Do not persist incomplete results.
+                    if (!mappings.isEmpty()) disk = null;
+                }
+                if (!mappings.isEmpty()) break;
+            }
+        }
+
+        synchronized Mapping find(String pkg, ComponentName component) {
+            String activity = component.flattenToString();
+            Mapping saved = disk == null ? null : disk.get(activity);
+            if (saved != null) return new Mapping(today(saved.name()), saved.clock());
+            if (mappings == null) readMappings(pkg);
+            String raw = rawName(mappings, component);
+            String name = today(raw);
+            Mapping mapping = new Mapping(name, name == null ? null : mappings.get("clock:" + name));
+            // An unmapped component is useful too. Store the calendar prefix, never today's date.
+            if (disk != null && !mappings.isEmpty()) disk.put(activity, new Mapping(raw, mapping.clock()));
+            return mapping;
+        }
+
+        Replacement loadIcon(Context app, PictureKey key, IconTarget target) {
+            Mapping mapping = find(key.pack, key.component);
+            if (mapping.name() == null) return Replacement.NONE;
+            int id = resources.getIdentifier(mapping.name(), "drawable", key.pack);
+            if (id == 0) return Replacement.NONE;
+            Drawable icon = clock(resources.getDrawable(id, null), mapping.clock());
+            Replacement live = key.themed ? themedPackIcon(app, icon) : new Replacement(icon);
+            // Keep the original layers even on a hit. Another view may use a different size or mask.
+            if (target == null || disk == null || mapping.clock() != null || icon.isStateful()
+                    || icon instanceof Animatable || icon instanceof ColorDrawable
+                    || (live.icon instanceof BitmapDrawable && live.filter == null)) return live;
+            String shape = shape(HomePrefs.of(app), !(live.icon instanceof AdaptiveIconDrawable), target);
+            if (LegacyIcons.NONE.equals(shape)) return live;
+            return new Replacement(live.icon, live.filter, disk.frame(id, key.themed, key.ink, key.paper, shape));
+        }
+    }
+
+    // The unshaped picture can be shared when both targets use the same pack and palette.
+    private record PictureKey(ComponentName component, String pack, boolean themed, boolean original,
+                              boolean absent, int configuration, int ink, int paper) {}
+
+    // AdaptiveIconDrawable forwards setColorFilter to its layers but getColorFilter returns null.
+    // Keep the filter we applied so copies look the same as the first bind.
+    private record Replacement(Drawable icon, ColorFilter filter, IconPackDiskCache.Frame frame) {
+        static final Replacement NONE = new Replacement(null);
+
+        Replacement(Drawable icon) {
+            this(icon, icon == null ? null : icon.getColorFilter(), null);
+        }
+    }
+
+    private record Picture(Drawable.ConstantState state, ColorFilter filter, IconPackDiskCache.Frame frame, long expires) {
+        Replacement copy() {
+            if (state == null) return Replacement.NONE; // confirmed unmapped, use this bind's own source
+            Drawable copy = state.newDrawable().mutate();
+            if (filter != null) copy.setColorFilter(filter);
+            return new Replacement(copy, filter, frame);
+        }
+    }
+    private static final android.util.LruCache<PictureKey, Picture> pictures = new android.util.LruCache<>(128);
+    private static volatile int pictureRevision;
+    private static final android.util.LruCache<String, Integer> packRevisions = new android.util.LruCache<>(6);
+    static int packRevision(String pkg) {
+        Integer revision = packRevisions.get(pkg);
+        return revision == null ? 0 : revision;
+    }
     private IconThemes() {}
     public static Intent market() { return new Intent(Intent.ACTION_VIEW,Uri.parse("market://search?q=icon%20pack")); }
     public static List<ResolveInfo> packs(Context c) {
@@ -20,25 +116,57 @@ public final class IconThemes {
         PackageManager pm=c.getPackageManager();
         for(String action:ACTIONS) for(ResolveInfo info:pm.queryIntentActivities(new Intent(action),0))
             packs.put(info.activityInfo.packageName,info);
+        for (String category : new String[]{"com.teslacoilsw.launcher.category.APP_ICON_THEME", "com.anddoes.launcher.THEME"}) {
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(category);
+            for (ResolveInfo info : pm.queryIntentActivities(intent, 0)) packs.put(info.activityInfo.packageName, info);
+        }
         List<ResolveInfo> result=new ArrayList<>(packs.values());
         result.sort(new ResolveInfo.DisplayNameComparator(pm));
         return result;
     }
-    private static Map<String,String> mappings(Context c,String pkg,Resources r) throws Exception {
-        String key=pkg+":"+c.getPackageManager().getPackageInfo(pkg,0).lastUpdateTime;
-        Map<String,String> result=cache.get(key);
-        if(result!=null) return result;
-        result=new HashMap<>();
-        int xml=r.getIdentifier("appfilter","xml",pkg);
-        if(xml!=0) try(XmlResourceParser p=r.getXml(xml)) {
-            parseFilter(p,result);
-        } else try(java.io.InputStream in=r.getAssets().open("appfilter.xml")) {
-            XmlPullParser p=android.util.Xml.newPullParser(); p.setInput(in,"UTF-8"); parseFilter(p,result);
-        }
-        cache.put(key,result); return result;
+    private static Pack pack(Context c, String pkg) throws PackageManager.NameNotFoundException {
+        Context app = c.getApplicationContext();
+        Pack pack = packCache.get(new PackKey(pkg, app.getResources().getConfiguration().hashCode()));
+        pack.load(app, pkg);
+        return pack;
     }
-    static void invalidate(String pkg) {
-        for (String key : cache.snapshot().keySet()) if (key.startsWith(pkg+":")) cache.remove(key);
+
+    /** Overlap pack parsing with the corresponding model load, without delaying either bind. */
+    static void preload(Context context, IconTarget target) {
+        Context app = context.getApplicationContext();
+        String pkg = target.pack(HomePrefs.of(app));
+        if (pkg.isEmpty() || MarshmallowIcons.PACK.equals(pkg)) return;
+        ShortcutEditor.later(() -> {
+            try { pack(app, pkg); }
+            catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+                // A missing pack is retried when the first icon is bound.
+            }
+        });
+    }
+
+    static synchronized void invalidate(String pkg) {
+        boolean packChanged = false;
+        for (PackKey key : packCache.snapshot().keySet()) {
+            if (pkg.equals(key.pkg)) {
+                packCache.remove(key);
+                packChanged = true;
+            }
+        }
+        pictureRevision++;
+        for (PictureKey key : pictures.snapshot().keySet()) {
+            if (pkg.equals(key.pack)) {
+                packChanged = true;
+                pictures.remove(key);
+            } else if (key.component != null && pkg.equals(key.component.getPackageName())) {
+                pictures.remove(key);
+            }
+        }
+        if (packChanged) packRevisions.put(pkg, pictureRevision);
+    }
+
+    // A load that overlapped a package change must not put stale data back after invalidate().
+    private static synchronized void remember(PictureKey key, Picture picture, int revision) {
+        if (revision == pictureRevision) pictures.put(key, picture);
     }
 
     /** Preview pictures from the same mappings used by the app drawer. Run on a worker. */
@@ -56,16 +184,21 @@ public final class IconThemes {
             Resources resources=c.getPackageManager().getResourcesForApplication(pkg);
             for (String name:IconCatalogue.list(resources,pkg).keySet()) {
                 int id=resources.getIdentifier(name,"drawable",pkg);
-                if (id!=0) pictures.add(resources.getDrawable(id,null));
+                if (id == 0) continue;
+                try { pictures.add(resources.getDrawable(id, null)); }
+                catch (Resources.NotFoundException invalid) { continue; }
                 if (pictures.size()==3) break;
             }
         } catch (Exception ignored) {}
         return pictures;
     }
 
-    /** Use actual monochrome layers where available. Other apps retain their normal icon. */
-    public static List<Drawable> themedSamples(Context context) {
+    public static List<Drawable> themedSamples(Context context, String pack) {
         List<Drawable> result = new ArrayList<>();
+        if (!pack.isEmpty()) {
+            for (Drawable icon : samples(context, pack)) result.add(material(context, icon));
+            if (!result.isEmpty()) return result;
+        }
         PackageManager pm = context.getPackageManager();
         for (ResolveInfo app : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
@@ -77,23 +210,68 @@ public final class IconThemes {
         return result;
     }
 
-    static Drawable monochrome(Context c, Drawable source) {
-        if (Build.VERSION.SDK_INT < 33 || !(source instanceof AdaptiveIconDrawable)) return null;
-        Drawable mono=((AdaptiveIconDrawable)source).getMonochrome();
-        if (mono==null) return null;
-        boolean night=(c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
-        int ink=c.getColor(night ? android.R.color.system_accent1_100 : android.R.color.system_accent1_700);
-        int fill=c.getColor(night ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100);
-        mono=mono.mutate();
-        mono.setTint(ink);
-        return new AdaptiveIconDrawable(new ColorDrawable(fill),mono);
+    private static int tone(Context c, boolean ink) {
+        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        boolean light = night == ink;
+        if (Build.VERSION.SDK_INT >= 31) {
+            return c.getColor(light ? android.R.color.system_accent1_100 : android.R.color.system_accent1_700);
+        }
+        return androidx.core.graphics.ColorUtils.blendARGB(ThemeAccent.color(c),
+                light ? android.graphics.Color.WHITE : android.graphics.Color.BLACK, light ? .8f : .45f);
     }
 
-    private static void parseFilter(XmlPullParser p,Map<String,String> result) throws Exception {
+    static Drawable monochrome(Context c, Drawable source) {
+        if (Build.VERSION.SDK_INT < 33 || !(source instanceof AdaptiveIconDrawable)) return null;
+        Drawable mono = ((AdaptiveIconDrawable)source).getMonochrome();
+        if (mono == null) return null;
+        mono = mono.mutate();
+        mono.setTint(tone(c, true));
+        return new AdaptiveIconDrawable(new ColorDrawable(tone(c, false)), mono);
+    }
+
+    static Drawable material(Context c, Drawable picture) {
+        return themedPackIcon(c, picture).icon;
+    }
+
+    private static Replacement themedPackIcon(Context c, Drawable picture) {
+        Drawable mono = monochrome(c, picture);
+        if (mono != null) return new Replacement(mono);
+        // Packs such as Arcticons Material You supply their own day/night foreground and
+        // background. A second luminance mapping can even invert their dark palette.
+        if (picture instanceof AdaptiveIconDrawable adaptive && adaptive.getBackground() != null
+                && adaptive.getForeground() != null
+                && (picture.getChangingConfigurations() & ActivityInfo.CONFIG_UI_MODE) != 0) {
+            return new Replacement(picture.mutate());
+        }
+        // Keep the detail of a complete PNG/vector instead of tinting it as a mask.
+        int ink = tone(c, true), paper = tone(c, false);
+        float[] matrix = new float[20];
+        for (int channel = 0; channel < 3; channel++) {
+            int shift = 16 - 8 * channel;
+            int start = (ink >> shift) & 255;
+            float range = (((paper >> shift) & 255) - start) / 255f;
+            int row = channel * 5;
+            matrix[row] = .2126f * range;
+            matrix[row + 1] = .7152f * range;
+            matrix[row + 2] = .0722f * range;
+            matrix[row + 4] = start;
+        }
+        matrix[18] = 1;
+        picture = picture.mutate();
+        ColorFilter filter = new android.graphics.ColorMatrixColorFilter(matrix);
+        picture.setColorFilter(filter);
+        return new Replacement(picture, filter, null);
+    }
+
+    static void parseFilter(XmlPullParser p,Map<String,String> result, Resources resources) throws Exception {
         while(p.next()!=XmlPullParser.END_DOCUMENT) {
             if(p.getEventType()!=XmlPullParser.START_TAG) continue;
-            String name=p.getName(); String component=p.getAttributeValue(null,"component");
-            String icon=p.getAttributeValue(null,"calendar".equals(name) ? "prefix" : "drawable");
+            String name = p.getName();
+            String component = p.getAttributeValue(null, "component");
+            if (component == null && "icon".equals(name)) component = p.getAttributeValue(null, "package");
+            String icon = "calendar".equals(name) ? p.getAttributeValue(null, "prefix")
+                    : IconCatalogue.drawableName(p, resources);
             if ("dynamic-clock".equals(name) && icon != null) {
                 String[] attributes = {"hourLayerIndex","minuteLayerIndex","secondLayerIndex","defaultHour","defaultMinute","defaultSecond"};
                 StringBuilder values = new StringBuilder();
@@ -104,13 +282,33 @@ public final class IconThemes {
                 }
                 result.put("clock:"+icon,values.toString());
             }
-            if(component!=null && icon!=null) result.put(component,"calendar".equals(name) ? "@day:"+icon : icon);
+            if (component == null || icon == null) continue;
+            if (component.startsWith("ComponentInfo{") && component.endsWith("}")) {
+                component = component.substring("ComponentInfo{".length(), component.length() - 1);
+            }
+            String value = "calendar".equals(name) ? "@day:" + icon : icon;
+            result.put(component, value);
+            // Aliases and manufacturer-specific activities can differ from the pack's launcher activity.
+            int slash = component.indexOf('/');
+            if (slash > 0) result.putIfAbsent(component.substring(0, slash), value);
         }
     }
-    static String name(Context c,String pkg,ComponentName component,Resources res) throws Exception {
-        Map<String,String> map=mappings(c,pkg,res);
-        String name=map.get(component.toString());
-        if(name==null) name=map.get("ComponentInfo{"+component.flattenToShortString()+"}");
+    static String name(Context c,String pkg,ComponentName component) throws PackageManager.NameNotFoundException {
+        return pack(c, pkg).find(pkg, component).name();
+    }
+
+    static String lookup(Map<String, String> map, ComponentName component) {
+        return today(rawName(map, component));
+    }
+
+    private static String rawName(Map<String, String> map, ComponentName component) {
+        String name = map.get(component.flattenToString());
+        if (name == null) name = map.get(component.flattenToShortString());
+        if (name == null) name = map.get(component.getPackageName());
+        return name;
+    }
+
+    private static String today(String name) {
         if(name!=null && name.startsWith("@day:"))name=name.substring(5)+Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
         return name;
     }
@@ -139,57 +337,165 @@ public final class IconThemes {
     }
 
     /** The shape a picture takes now: the chosen one, or none for a legacy one while "Reshape legacy icons" is off. */
-    public static String shape(SharedPreferences p, boolean legacy) {
-        return LegacyIcons.shape(p.getString("icon_shape", LegacyIcons.NONE), legacy,
-                p.getBoolean(com.android.launcher66.settings.Keys.ICON_RESHAPE_LEGACY, LegacyIcons.RESHAPE_BY_DEFAULT));
+    public static String shape(SharedPreferences p, boolean legacy, IconTarget target) {
+        return LegacyIcons.shape(target.shape(p), legacy, target.reshape(p));
     }
 
-    /** {@code picture} in the shape it takes now ({@link #shape}), the size it had. */
     public static Drawable shaped(Context c, Drawable picture, boolean legacy) {
+        return shaped(c, picture, legacy, IconTarget.HOME);
+    }
+
+    public static Drawable shaped(Context c, Drawable picture, boolean legacy, IconTarget target) {
+        return shaped(c, picture, legacy, target, null);
+    }
+
+    private static Drawable shaped(Context c, Drawable picture, boolean legacy, IconTarget target,
+                                   IconPackDiskCache.Frame frame) {
         if (picture == null) return null;
         android.graphics.Rect bounds = picture.copyBounds();
-        Drawable out = IconStyle.mask(picture, shape(HomePrefs.of(c), legacy));
+        Drawable out = IconStyle.mask(picture, shape(HomePrefs.of(c.getApplicationContext()), legacy, target), frame);
         if (out != picture) out.setBounds(bounds);
         return out;
     }
 
-    public static Drawable resolve(Context c,ComponentName component,Drawable source) {
-        SharedPreferences p=HomePrefs.of(c);
-        String pkg=p.getString("icon_pack","");
-        Drawable icon=null;
-        if (MarshmallowIcons.PACK.equals(pkg) && component!=null) icon=MarshmallowIcons.mapped(c,component);
-        else if(!pkg.isEmpty() && component!=null) try {
-            Resources r=c.getPackageManager().getResourcesForApplication(pkg);
-            String name=name(c,pkg,component,r);
-            if(name!=null) {
-                int id=r.getIdentifier(name,"drawable",pkg);
-                if(id!=0) icon=clock(r.getDrawable(id,null),mappings(c,pkg,r).get("clock:"+name));
+    public static Drawable resolve(Context c, ComponentName component, Drawable source) {
+        return resolve(c, component, source, IconTarget.HOME);
+    }
+
+    public static Drawable forView(Context c, ComponentName component, Drawable source, IconTarget target) {
+        return forView(c, component, source, target, false);
+    }
+
+    /** PackageManager may open another app's files even for the original icon. Each bind owns its
+     * wrapper so a delayed result cannot overwrite a recycled row or reset a size set by the grid. */
+    static Drawable forView(Context c, ComponentName component, Drawable source, IconTarget target, boolean original) {
+        Context app = c.getApplicationContext();
+        SharedPreferences prefs = HomePrefs.of(app);
+        String pack = original ? "" : target.pack(prefs);
+        boolean themed = !original && target.themed(prefs);
+        boolean absent = missing(source);
+        boolean local = component == null || (!original && !themed && (pack.isEmpty() || MarshmallowIcons.PACK.equals(pack)));
+        if ((!absent && local) || android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            return resolve(c, component, source, target, pack, themed, original);
+        }
+
+        boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
+        boolean palette = themed || (external && Build.VERSION.SDK_INT >= 31);
+        PictureKey key = new PictureKey(component, pack, themed, original, absent,
+                app.getResources().getConfiguration().hashCode(), palette ? tone(app, true) : 0,
+                palette ? tone(app, false) : 0);
+        android.graphics.Rect bounds = iconBounds(c, source, absent);
+        Picture ready = cached(key);
+        if (ready != null) {
+            Drawable result = styleReplacement(c, ready.copy(), source, component, target);
+            result.setBounds(bounds);
+            return result;
+        }
+
+        // Do not expose the original for a frame before the loader finds its replacement.
+        DrawableWrapper pending = pending(bounds);
+        ShortcutEditor.later(() -> {
+            Picture loaded = cached(key);
+            Replacement resolved;
+            if (loaded != null) {
+                resolved = loaded.copy();
+            } else {
+                int revision = pictureRevision;
+                resolved = replacement(app, key, target);
+                Drawable picture = resolved.icon;
+                if (picture == null && !absent) {
+                    // A temporarily unavailable pack or a missing calendar day must be retried.
+                    remember(key, new Picture(null, null, null, System.currentTimeMillis() + 60_000L), revision);
+                } else if (picture != null && !IconStyle.ticking(picture) && picture.getConstantState() != null) {
+                    // Calendar mappings depend on local date. Compute the boundary on the worker.
+                    Calendar tomorrow = Calendar.getInstance();
+                    tomorrow.add(Calendar.DAY_OF_MONTH, 1);
+                    tomorrow.set(Calendar.HOUR_OF_DAY, 0);
+                    tomorrow.set(Calendar.MINUTE, 0);
+                    tomorrow.set(Calendar.SECOND, 0);
+                    tomorrow.set(Calendar.MILLISECOND, 0);
+                    remember(key, new Picture(picture.getConstantState(), resolved.filter, resolved.frame,
+                            tomorrow.getTimeInMillis()), revision);
+                }
             }
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+                    pending.setDrawable(styleReplacement(app, resolved, source, component, target)));
+        });
+        return pending;
+    }
+
+    private static Picture cached(PictureKey key) {
+        Picture entry = pictures.get(key);
+        return entry != null && System.currentTimeMillis() < entry.expires ? entry : null;
+    }
+
+    static DrawableWrapper pending(android.graphics.Rect bounds) {
+        DrawableWrapper wrapper = new DrawableWrapper(new ColorDrawable(android.graphics.Color.TRANSPARENT)) {};
+        wrapper.setBounds(bounds);
+        return wrapper;
+    }
+
+    private static Drawable styleReplacement(Context c, Replacement replacement, Drawable source,
+                                             ComponentName component, IconTarget target) {
+        Drawable picture = replacement.icon;
+        boolean legacy = picture != null ? !(picture instanceof AdaptiveIconDrawable) : cachedLegacy(component);
+        return shaped(c, picture == null ? source : picture, legacy, target, replacement.frame);
+    }
+
+    private static Drawable appIcon(Context c, ComponentName component, boolean useDefault) {
+        PackageManager pm = c.getPackageManager();
+        if (component != null) try { return pm.getActivityIcon(component); }
+        catch (PackageManager.NameNotFoundException ignored) {}
+        return useDefault ? pm.getDefaultActivityIcon() : null;
+    }
+
+    private static Replacement replacement(Context c, PictureKey key, IconTarget target) {
+        ComponentName component = key.component;
+        if (key.original) return new Replacement(appIcon(c, component, key.absent));
+        if (MarshmallowIcons.PACK.equals(key.pack) && component != null) {
+            Drawable icon = MarshmallowIcons.mapped(c, component);
+            if (icon != null) return key.themed ? themedPackIcon(c, icon) : new Replacement(icon);
+        } else if (!key.pack.isEmpty() && component != null) try {
+            Replacement packIcon = pack(c, key.pack).loadIcon(c, key, target);
+            if (packIcon.icon != null) return packIcon;
         } catch(Exception ignored) { /* A missing mapping or removed package uses the app icon. */ }
-        if(icon==null && Build.VERSION.SDK_INT>=33 && p.getBoolean("themed_icons",false) && component!=null) try {
-            Drawable original=c.getPackageManager().getActivityIcon(component);
-            icon=monochrome(c,original);
-        } catch(PackageManager.NameNotFoundException ignored) {}
-        android.graphics.Rect bounds = source == null ? null : source.copyBounds();
-        boolean missing = source == null || (source instanceof FastBitmapDrawable bitmap
+        if (key.themed && Build.VERSION.SDK_INT >= 33 && component != null) {
+            Drawable own = appIcon(c, component, key.absent);
+            Drawable mono = monochrome(c, own);
+            return new Replacement(mono == null && key.absent ? own : mono);
+        }
+        return key.absent ? new Replacement(appIcon(c, component, true)) : Replacement.NONE;
+    }
+
+    static boolean missing(Drawable source) {
+        return source == null || (source instanceof FastBitmapDrawable bitmap
                 && (bitmap.getBitmap() == null || bitmap.getBitmap().isRecycled()));
-        if (icon == null && missing) {
-            PackageManager pm = c.getPackageManager();
-            if (component != null) try { icon = pm.getActivityIcon(component); }
-            catch (PackageManager.NameNotFoundException ignored) {}
-            if (icon == null) icon = pm.getDefaultActivityIcon();
-        }
-        // A picture found here shows what it is; the icon cache's picture of an adaptive icon does not (cachedLegacy)
-        boolean legacy = icon != null ? !(icon instanceof AdaptiveIconDrawable) : cachedLegacy(component);
-        Drawable out=IconStyle.mask(icon==null?source:icon,shape(p,legacy));
-        if (bounds != null && !bounds.isEmpty() && !(missing && bounds.width() == 1)) {
-            out.setBounds(bounds);
-        } else {
-            android.util.DisplayMetrics metrics = c.getResources().getDisplayMetrics();
-            int nominal = IconTextureSize.or(Utilities.sIconTextureWidth,
-                    IconTextureSize.fallbackPx(metrics.widthPixels, metrics.heightPixels));
-            out.setBounds(0, 0, nominal, nominal);
-        }
+    }
+
+    /** Synchronous preview. Resolve external packs on a worker, use forView for a UI bind. */
+    public static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target) {
+        SharedPreferences p = HomePrefs.of(c);
+        return resolve(c, component, source, target, target.pack(p), target.themed(p), false);
+    }
+
+    private static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target,
+                                    String pack, boolean themed, boolean original) {
+        boolean absent = missing(source);
+        android.graphics.Rect bounds = iconBounds(c, source, absent);
+        // A synchronous preview needs the live drawable only. Its size may differ from the actual grid.
+        PictureKey request = new PictureKey(component, pack, themed, original, absent, 0, 0, 0);
+        Drawable out = styleReplacement(c, replacement(c, request, null), source, component, target);
+        out.setBounds(bounds);
         return out;
+    }
+
+    static android.graphics.Rect iconBounds(Context c, Drawable source, boolean absent) {
+        if (source != null && !source.getBounds().isEmpty() && !(absent && source.getBounds().width() == 1)) {
+            return source.copyBounds();
+        }
+        android.util.DisplayMetrics metrics = c.getResources().getDisplayMetrics();
+        int nominal = IconTextureSize.or(Utilities.sIconTextureWidth,
+                IconTextureSize.fallbackPx(metrics.widthPixels, metrics.heightPixels));
+        return new android.graphics.Rect(0, 0, nominal, nominal);
     }
 }

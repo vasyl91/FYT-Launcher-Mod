@@ -27,8 +27,9 @@ import org.robolectric.annotation.Config;
  * start to scroll, nor intercept, while the slider has the touch, also when the pager is still settling.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class PositionSeekBarTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static final int W = 800;
     private static final int H = 60;
@@ -202,6 +203,36 @@ public class PositionSeekBarTest {
         pager.circular = false;
         assertEquals(0, pager.pageOffsetForPane(0, -W / 2, W));
         assertEquals(0, pager.pageOffsetForPane(2, last + W / 2, W));
+    }
+
+    @Test
+    public void overviewFreeScrollWrapsDragsAndMultiPageFlingsAndKeepsTheNearestRealPage() throws Exception {
+        installBareAppState(RuntimeEnvironment.getApplication());
+        PagerForTest pager = new PagerForTest(RuntimeEnvironment.getApplication());
+        pager.setDataIsReady();
+        for (int i = 0; i < 3; i++) {
+            pager.addView(new View(pager.getContext()), new PagedView.LayoutParams(W, H));
+        }
+        pager.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        pager.layout(0, 0, W, H);
+        pager.setScaleX(.58f);
+        pager.enableFreeScroll();
+        pager.scrollTo(-W, 0);
+        assertEquals(0, pager.getScrollX());
+        pager.circular = true;
+        pager.scrollBy(-W / 4, 0);
+        assertEquals(-W / 4, pager.getScrollX());
+        pager.scrollBy(-W / 2, 0);
+        assertEquals(2, pager.getPageNearestToCenterOfScreen());
+        pager.scrollBy(W, 0);
+        assertEquals(0, pager.getPageNearestToCenterOfScreen());
+        pager.scrollTo(9 * W, 0);
+        assertEquals(0, pager.getScrollX());
+        pager.scrollTo(-7 * W, 0);
+        assertEquals(2 * W, pager.getScrollX());
+        pager.disableFreeScroll(-1);
+        assertEquals(2, pager.getNextPage());
     }
 
     /** A pager with nothing of its own, for the touch handling of PagedView. */

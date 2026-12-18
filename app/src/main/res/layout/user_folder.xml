@@ -10,30 +10,14 @@
         android:layout_width="fill_parent"
         android:layout_height="fill_parent">
 
-        <com.android.launcher66.CellLayout
+        <com.android.launcher66.FolderContent
             android:id="@+id/folder_content"
+            android:layout_gravity="center_horizontal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:cacheColorHint="#ff333333"
             android:hapticFeedbackEnabled="false" />
     </ScrollView>
 
-    <com.android.launcher66.FolderEditText
-        android:textSize="14.0sp"
-        android:textColor="#ff333333"
-        android:textColorHint="#ff808080"
-        android:textColorHighlight="#ffcccccc"
-        android:gravity="center_horizontal"
-        android:id="@+id/folder_name"
-        android:background="@drawable/folder_name_bg"
-        android:paddingTop="@dimen/folder_name_padding"
-        android:paddingBottom="@dimen/folder_name_padding"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/folder_hint_text"
-        android:singleLine="true"
-        android:layout_centerHorizontal="true"
-        android:imeOptions="flagNoExtractUi"
-        android:textCursorDrawable="@null"
-        android:fontFamily="sans-serif-condensed" />
+    <include layout="@layout/folder_footer" />
 </com.android.launcher66.Folder>

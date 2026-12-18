@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.android.launcher66.settings.HomeDateScroll
+        android:id="@+id/home_date_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@id/bar_date_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include layout="@layout/bar_order_heading" />
+
+            <LinearLayout
+                android:id="@+id/home_date_checks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <FrameLayout
+                android:id="@+id/home_date_strip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/home_date_wallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/popup_gap"
+                    android:layout_marginVertical="12dp"
+                    android:background="#263238"
+                    android:scaleType="centerCrop"
+                    android:importantForAccessibility="no" />
+
+                <!-- Wide landscape widgets can extend past the wallpaper. Pan from the padding
+                     to reach either edge without taking drags away from the rectangle editor. -->
+                <HorizontalScrollView
+                    android:id="@+id/home_date_pan"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/popup_gap"
+                    android:layout_marginVertical="12dp"
+                    android:scrollbars="none"
+                    android:fillViewport="true">
+
+                    <FrameLayout
+                        android:id="@+id/home_preview_slot"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent" />
+                </HorizontalScrollView>
+            </FrameLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </com.android.launcher66.settings.HomeDateScroll>
+
+</LinearLayout>

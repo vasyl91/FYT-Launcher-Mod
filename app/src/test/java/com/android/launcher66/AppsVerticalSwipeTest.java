@@ -49,6 +49,13 @@ public class AppsVerticalSwipeTest {
         }
 
         @Override
+        public List<AppInfo> appsForSwipe(int direction) {
+            AppInfo app = new AppInfo();
+            app.title = direction == 1 ? "Next" : "Previous";
+            return java.util.Collections.singletonList(app);
+        }
+
+        @Override
         public void onSwipeProgress(float fraction) {
             progress.add(fraction);
         }
@@ -105,6 +112,49 @@ public class AppsVerticalSwipeTest {
             view.dispatchTouchEvent(MotionEvent.obtain(down, t, MotionEvent.ACTION_MOVE, x, y, 0));
         }
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + millis, MotionEvent.ACTION_UP, x1, y1, 0));
+    }
+
+    @Test
+    public void neighbourIsVisibleBeforeLiftAndChangesWhenReversing() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        long start = SystemClock.uptimeMillis();
+        view.dispatchTouchEvent(MotionEvent.obtain(start, start, MotionEvent.ACTION_DOWN, 500, 700, 0));
+        for (int direction : new int[]{1, -1}) {
+            view.dispatchTouchEvent(MotionEvent.obtain(start, start + (direction == 1 ? 50 : 100),
+                    MotionEvent.ACTION_MOVE, 500 - direction * 200, 700, 0));
+            view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
+            view.layout(0, 0, 1000, 1400);
+            ViewGroup neighbour = (ViewGroup) view.getChildAt(1);
+            assertEquals(direction * 800f, neighbour.getTranslationX(), 0f);
+            assertEquals(direction == 1 ? "Next" : "Previous", ((TextView) neighbour.getChildAt(0)).getText());
+            assertTrue(swipe.commits.isEmpty());
+        }
+        view.dispatchTouchEvent(MotionEvent.obtain(start, start + 130, MotionEvent.ACTION_CANCEL, 700, 700, 0));
+        assertEquals(2, view.getChildCount());
+        assertEquals(0f, view.getChildAt(0).getTranslationX(), 0f);
+    }
+
+    @Test
+    public void attachedGridsSettleTogetherAndThePreviewIsReleased() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        org.robolectric.android.controller.ActivityController<android.app.Activity> controller =
+                org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup();
+        try {
+            controller.get().setContentView(view);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            int w = view.getWidth();
+            drag(view, .8f * w, 80, .2f * w, 80, 450);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(350));
+            assertEquals(1, swipe.commits.size());
+            assertEquals(2, view.getChildCount());
+            assertEquals(0f, view.getChildAt(0).getTranslationX(), 0f);
+        } finally {
+            controller.pause().stop().destroy();
+        }
     }
 
     @Test

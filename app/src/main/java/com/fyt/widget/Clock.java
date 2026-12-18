@@ -22,33 +22,28 @@ public class Clock extends TextView {
     public Clock(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         this.gmeTypeface = null;
-        init(context);
     }
 
     public Clock(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.gmeTypeface = null;
-        init(context);
     }
 
     public Clock(Context context) {
         super(context);
         this.gmeTypeface = null;
-        init(context);
-    }
-
-    private void init(Context context) {
-        clock = this;
     }
 
     @Override
     protected void onAttachedToWindow() {
         setTime();
         super.onAttachedToWindow();
+        clock = this;
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        if (clock == this) clock = null;
         super.onDetachedFromWindow();
     }
 

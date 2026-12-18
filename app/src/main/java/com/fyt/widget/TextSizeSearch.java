@@ -1,37 +1,53 @@
 package com.fyt.widget;
 
+import android.graphics.Paint;
+import android.text.Layout;
+import android.text.TextPaint;
+import android.widget.TextView;
+
 /**
- * The size search of the widget bar's date texts ({@link DateTwo}, {@link WeekDayTwo}): the largest text size, in
- * sp, whose laid-out height fits a target height, found by halving the range down to {@link #STEP}. The views give
- * the height of a size (a StaticLayout in the width the text may use); the search itself has no Android in it.
+ * Finds the largest text size that fits by halving the range down to {@link #STEP}.
+ * {@link BarDateLine} measures in pixels and rejects sizes that exceed the available width.
  *
  * <p>Rule: the result is never below the floor, and never above the upper end the search arrived at; while no tried
  * size fits, the start size is kept (within those bounds).
  */
-final class TextSizeSearch {
+public final class TextSizeSearch {
 
-    /** The search stops when the range is this narrow, in sp. */
+    public static float fit(TextView line, int width, int height, float heightShare) {
+        TextPaint paint = new TextPaint(line.getPaint());
+        Paint.FontMetricsInt metrics = new Paint.FontMetricsInt();
+        int target = Math.max(1, (int) (height * heightShare));
+        return largest(0f, height, 0f, target, px -> {
+            paint.setTextSize(px);
+            if (Layout.getDesiredWidth(line.getText(), paint) > width - 1) return Integer.MAX_VALUE;
+            paint.getFontMetricsInt(metrics);
+            return metrics.bottom - metrics.top;
+        }, 1f);
+    }
+
+    /** The search stops when the range is this narrow. */
     static final float STEP = 0.25f;
 
-    /** The height in px a text of the given size in sp needs. */
+    /** The height in px a text of the given size needs. */
     interface Height {
-        int at(float sp);
+        int at(float size);
     }
 
     private TextSizeSearch() {
     }
 
     /**
-     * @param minSp the lower end of the search
-     * @param maxSp the upper end of the search
-     * @param startSp the size kept while no tried size fits
+     * @param lower the lower end of the search
+     * @param upper the upper end of the search
+     * @param start the size kept while no tried size fits
      * @param targetHeight the height in px the text may take
-     * @param floorSp the smallest size the result may have
+     * @param floor the smallest size the result may have
      */
-    static float largest(float minSp, float maxSp, float startSp, int targetHeight, Height height, float floorSp) {
-        float min = minSp;
-        float max = maxSp;
-        float best = startSp;
+    static float largest(float lower, float upper, float start, int targetHeight, Height height, float floor) {
+        float min = lower;
+        float max = upper;
+        float best = start;
         while (max - min > STEP) {
             float test = (min + max) / 2f;
             if (height.at(test) <= targetHeight) {
@@ -41,6 +57,6 @@ final class TextSizeSearch {
                 max = test;
             }
         }
-        return Math.max(floorSp, Math.min(best, max));
+        return Math.max(floor, Math.min(best, max));
     }
 }

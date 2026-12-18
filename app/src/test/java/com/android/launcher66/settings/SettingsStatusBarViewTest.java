@@ -62,6 +62,29 @@ public class SettingsStatusBarViewTest {
         return activity;
     }
 
+    @Test
+    public void destroyedSettingsRemoveTheirListenerFromTheSurvivingInsetsController() {
+        var activity = Robolectric.buildActivity(SettingsActivity.class).setup();
+        idle();
+        SettingsActivity settings = activity.get();
+        SettingsStatusBar bars = ReflectionHelpers.getField(settings, "mStatusBar");
+        Object watch = ReflectionHelpers.getField(bars.peek(), "mControlWatch");
+        java.util.List<?> listeners = ReflectionHelpers.getField(controller(settings),
+                "mControllableInsetsChangedListeners");
+        assertTrue(listeners.contains(watch));
+        activity.recreate();
+        idle();
+        assertFalse(listeners.contains(watch));
+        SettingsStatusBar current = ReflectionHelpers.getField(activity.get(), "mStatusBar");
+        Object replacement = ReflectionHelpers.getField(current.peek(), "mControlWatch");
+        java.util.List<?> active = ReflectionHelpers.getField(controller(activity.get()),
+                "mControllableInsetsChangedListeners");
+        assertTrue(active.contains(replacement));
+        assertFalse(active.contains(watch));
+        activity.pause().stop().destroy();
+        assertFalse(active.contains(replacement));
+    }
+
     private static WindowInsetsController controller(SettingsActivity activity) {
         return activity.getWindow().getDecorView().getWindowInsetsController();
     }

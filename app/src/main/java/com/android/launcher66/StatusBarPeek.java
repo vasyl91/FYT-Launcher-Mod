@@ -53,9 +53,9 @@ import com.android.launcher66.settings.Keys;
  *       that shows the bar, the bar stayed): the bar shown for a while before it was left ends, and the window asks
  *       for the hidden bar again at its first focus or control of the bar ({@link #setOnScreen}). Not after a stop as
  *       brief as a FYT unit's own at a wake (SystemBarRules.hideOnReturn).</li>
- *   <li>From Android 11 the bar follows the finger (the owner, 2026-12-15, D-145; {@link StatusBarDrag}): a swipe down
- *       that brings it ({@link #followDown}, the home screen's; {@link #onTopGesture}, the swipe from the top edge) and a
- *       swipe up over the surface that hides it move it as fast as the finger, both ways in one gesture, and it settles
+ *   <li>From Android 11 the bar follows the finger ({@link StatusBarDrag}) on a home swipe down and a swipe up
+ *       under the bar. SystemUI animates the initial top-edge reveal. Reversing any of these gestures moves the
+ *       bar back in the same gesture, and it settles
  *       shown or hidden when the finger is lifted. A swipe up that a move back down undid leaves the bar shown, never
  *       the notifications: they come only with a swipe down over the surface. Where the window may not move the bar
  *       (no control of it, or it lost it on the way) the bar comes or goes at once, as before.</li>
@@ -77,7 +77,7 @@ public final class StatusBarPeek {
         /** Lays the windows over what lies in the surface down to {@code surfaceBottom} px; none for 0. */
         void cover(int surfaceBottom, String why);
 
-        void hiddenEdge(int height, String why);
+        void hiddenEdge(int height, int revealZone, String why);
         void release();
 
         /** Whether the hidden edge has an owner, so other windows can skip their fallback. */
@@ -115,7 +115,7 @@ public final class StatusBarPeek {
     private boolean mOwnBar;
     /** From Android 11: whether the window has the control of the status bar; null before the first report. */
     private Boolean mControl;
-    private boolean mControlWatched;
+    private ControlWatch mControlWatch;
     private long mHideAfterMs = SystemBarRules.hideDelayMs(Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT);
 
     private Listener mListener;
@@ -128,12 +128,27 @@ public final class StatusBarPeek {
 
     private void refreshStyle() {
         if (mStyle != null && mView != null) {
-            mStyle.progress(!mHidden || peeking() ? 1f : 0f, barHeight());
+            mStyle.progress(!mHidden || peeking() ? 1f : 0f, styleHeight(), mHidden);
         }
+    }
+
+    // The edge target can be taller than the actual bar, especially in landscape.
+    // Never let that extra touch area pull the first row of content into the fill.
+    @SuppressWarnings("deprecation")
+    private int styleHeight() {
+        WindowInsets insets = mView.getRootWindowInsets();
+        if (insets != null) {
+            int top = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+                    : insets.getStableInsetTop();
+            if (top > 0) return top;
+        }
+        return barHeight();
     }
 
     /** End a transient reveal, including a pending controller callback, on a change of content. */
     public void onContentChanged(String why) {
+        if (mStyle != null) mStyle.contentChanged();
         if (mView == null || !mHidden) return;
         mView.removeCallbacks(mCheckTransient);
         if (!peeking() && (mDrag == null || !mDrag.active())) return;
@@ -165,13 +180,8 @@ public final class StatusBarPeek {
     private boolean mHideOnReturnPending;
     /** How often the window asked for the hidden bar again on a return; for the tests. */
     private int mReturnHides;
-    /**
-     * Back from another app, SystemClock.uptimeMillis(); 0 once the state of the bar after the return was logged at
-     * the window's first focus ({@link #logReturn}).
-     */
-    private long mReturnedAt;
-    /** How long a return's state of the bar is logged a second time after the focus, ms. */
-    private static final long RETURN_LOG_AGAIN_MS = 500L;
+    private static final long RETURN_CHECK_MS = 500L;
+    private final Runnable mVerifyHidden = this::verifyHidden;
     /** The bar moved by the finger, from Android 11; made at the first need. */
     private StatusBarDrag mDrag;
     /** What moves the bar in the tests; null for the window's insets controller. */
@@ -199,7 +209,7 @@ public final class StatusBarPeek {
         }
 
         @Override public void onProgress(float shown) {
-            if (mStyle != null) mStyle.progress(shown, barHeight());
+            if (mStyle != null) mStyle.progress(shown, styleHeight(), mHidden);
         }
     };
 
@@ -232,11 +242,15 @@ public final class StatusBarPeek {
         if (!onScreen && mDrag != null && mDrag.active()) onContentChanged("window stopped");
         long now = SystemClock.uptimeMillis();
         if (!onScreen) {
+            mMain.removeCallbacks(mVerifyHidden);
+            if (mView != null) mView.removeCallbacks(mCheckTransient);
+            mHideOnReturnPending = false;
             mOffScreenSince = now;
         } else if (mOffScreenSince > 0L) {
             long away = now - mOffScreenSince;
             mOffScreenSince = 0L;
             onReturn(away);
+            scheduleVisibilityCheck();
         }
         updateMonitor();
         updateSurfaceWindows(onScreen ? "on the screen" : "off the screen");
@@ -245,6 +259,7 @@ public final class StatusBarPeek {
     /** What lies under the surface may have moved or gone (the pages, the drawer, a pane): the windows follow it. */
     public void refreshSurface(String why) {
         if (mDrag == null || !mDrag.active()) refreshStyle();
+        if (mStyle != null) mStyle.contentChanged();
         updateSurfaceWindows(why);
     }
 
@@ -253,12 +268,24 @@ public final class StatusBarPeek {
         mHideAfterMs = SystemBarRules.hideDelayMs(seconds);
     }
 
+    /** Reassert the cached policy even on a quick HOME return with no settings rebuild. */
+    void onResume() {
+        if (!mOnScreen || !mHidden || mView == null || peekInTime() || (mDrag != null && mDrag.active())) return;
+        if (mStyle != null) mStyle.applyIcons();
+        showOrHide();
+        scheduleVisibilityCheck();
+    }
+
     /**
      * Whether the user wants the bar hidden. Ends a peek, the bar is as the user wants it; but not a peek within its time
      * when nothing changed: the launcher applies the settings at every resume, which a FYT unit makes by itself while the
      * bar is shown, and the bar went before the user's time.
      */
     public void setHidden(boolean hidden) {
+        if (!hidden) {
+            mHideOnReturnPending = false;
+            mMain.removeCallbacks(mVerifyHidden);
+        }
         boolean keep = hidden == mHidden && peekInTime();
         mHidden = hidden;
         if (keep) {
@@ -306,7 +333,7 @@ public final class StatusBarPeek {
         if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             view.setOnSystemUiVisibilityChangeListener(this::onLegacyVisibilityChanged);
         } else {
-            watchStatusBarControl();
+            if (mControlWatch == null) mControlWatch = new ControlWatch(mWindow.getDecorView());
         }
         view.setSystemUiVisibility(legacyFlags());
         showOrHide();
@@ -356,13 +383,17 @@ public final class StatusBarPeek {
      */
     public void onWindowFocusChanged(boolean hasFocus) {
         mHasFocus = hasFocus;
-        if (hasFocus && mStyle != null) mStyle.applyIcons();
+        // A loss of control across a focus change was another window, not a swipe.
+        if (mView != null) mView.removeCallbacks(mCheckTransient);
+        if (!hasFocus && following()) onContentChanged("lost focus during swipe");
+        if (hasFocus && mStyle != null) {
+            if (mDrag == null || !mDrag.active()) refreshStyle();
+            mStyle.applyIcons();
+        }
         if (hasFocus && mHideOnReturnPending) {
             hideOnReturn("the focus");
         }
-        if (hasFocus && mReturnedAt > 0L) {
-            logReturn();
-        }
+        scheduleVisibilityCheck();
         if (hasFocus && peeking()) {
             mHadFocusWhileShown = true;
             scheduleRehide();
@@ -434,6 +465,7 @@ public final class StatusBarPeek {
     private void noteEdgeTouchDown(float rawY) {
         int zone = edgeZone();
         if (zone > 0 && rawY < zone) {
+            if (mStyle != null) mStyle.sampler.prepareReveal();
             Log.d(TAG, mName + ": a touch at y=" + Math.round(rawY) + " px in the top edge (" + zone
                     + " px), the status bar hidden: a swipe down from here brings it");
         }
@@ -444,7 +476,14 @@ public final class StatusBarPeek {
      * watches it, so that no swipe acts twice.
      */
     public int watchedSurfaceBottom() {
-        return mMonitor != null ? 0 : surfaceBottom();
+        return mMonitor != null || homeHiding() ? 0 : surfaceBottom();
+    }
+
+    // On home the next DOWN can otherwise go straight to a pane while finish(false)
+    // is still waiting for its callback. Keep the visual fraction until the drag settles.
+    private boolean homeHiding() {
+        return mSurfaceWindows != null && mMonitor == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                && mDrag != null && mDrag.settlingHidden();
     }
 
     /**
@@ -460,7 +499,7 @@ public final class StatusBarPeek {
      * while the bar is shown, for good or for a while: the top is the bar's then, and under it lies the surface.
      */
     public int edgeZone() {
-        if (!mHidden || mView == null || peeking()) {
+        if (!mHidden || mView == null || (peeking() && !homeHiding())) {
             return 0;
         }
         int cutoutTop = 0;
@@ -471,7 +510,7 @@ public final class StatusBarPeek {
                 cutoutTop = cutout.getSafeInsetTop();
             }
         }
-        return TopEdgeSwipe.zone(dimensionHeight(), cutoutTop, Resources.getSystem().getDisplayMetrics().density);
+        return TopEdgeSwipe.zone(barHeight(), cutoutTop, Resources.getSystem().getDisplayMetrics().density);
     }
 
     /**
@@ -517,8 +556,8 @@ public final class StatusBarPeek {
 
     /**
      * A gesture at the top that a window's TopEdgeSwipe took from its views: its start ({@link TopEdgeSwipe.Verdict#CANCEL},
-     * {@code fired} says what it asks for) and the rest of it ({@link TopEdgeSwipe.Verdict#SWALLOW}). From Android 11 the
-     * bar follows the finger from the start: the swipe down from the top edge moves the hidden bar in, a swipe up over the
+     * {@code fired} says what it asks for) and the rest of it ({@link TopEdgeSwipe.Verdict#SWALLOW}).
+     * A swipe down from the top edge brings the hidden bar in, a swipe up over the
      * surface moves the shown bar out, and a move back undoes either (D-145). A swipe down over the surface opens the
      * notifications. Where the bar cannot follow, it comes or goes at once ({@link #onTopSwipe}).
      *
@@ -527,18 +566,30 @@ public final class StatusBarPeek {
     public void onTopGesture(TopEdgeSwipe.Verdict verdict, TopEdgeSwipe.Action fired, int action, float rawY,
                              long time) {
         if (verdict == TopEdgeSwipe.Verdict.CANCEL) {
+            if (fired == TopEdgeSwipe.Action.NONE && homeHiding()) {
+                // Invalidate the old finish callback before a new reveal, including a fast UP.
+                cancelDrag();
+                mOwnBar = false;
+                mRehideAt = 0L;
+                mView.removeCallbacks(mRehide);
+                if (mStyle != null) mStyle.applyIcons();
+            }
+            // If UP was the first sample past the threshold, starting a drag here would
+            // settle at zero and leave SystemUI's transient bar without our style or timer.
+            if (action == MotionEvent.ACTION_UP) {
+                onTopSwipe(fired);
+                return;
+            }
             boolean follows = false;
             if (fired == TopEdgeSwipe.Action.NONE && mHidden && !peeking()) {
-                follows = beginDrag(false, rawY, time, "swipe down from the top edge");
+                follows = beginDrag(StatusBarDrag.Origin.TOP_EDGE, rawY, time);
             } else if (fired == TopEdgeSwipe.Action.HIDE_BAR && peeking()) {
-                follows = beginDrag(true, rawY, time, "swipe up under the bar");
+                follows = beginDrag(StatusBarDrag.Origin.SHOWN, rawY, time);
             }
             if (!follows) {
                 onTopSwipe(fired);
             }
-            if (action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL) {
-                return;
-            }
+            return;
         }
         followTouch(action, rawY, time);
     }
@@ -549,7 +600,7 @@ public final class StatusBarPeek {
      * same touch can still switch between visible and hidden.
      */
     public boolean followDown(float rawY, long time) {
-        return mHidden && !peeking() && beginDrag(false, rawY, time, "home swipe down");
+        return mHidden && !peeking() && beginDrag(StatusBarDrag.Origin.HOME, rawY, time);
     }
 
     /** A move ({@code action} ACTION_MOVE) or the end (ACTION_UP, ACTION_CANCEL) of a gesture the bar follows. */
@@ -559,10 +610,9 @@ public final class StatusBarPeek {
         }
         if (action == MotionEvent.ACTION_MOVE) {
             mDrag.move(rawY, time);
-        } else if (action == MotionEvent.ACTION_UP) {
-            mDrag.end(rawY, time, true);
-        } else if (action == MotionEvent.ACTION_CANCEL) {
-            mDrag.end(rawY, time, false);
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            mDrag.end(rawY, time, action == MotionEvent.ACTION_UP);
+            if (peeking() && homeHiding()) updateSurfaceWindows("settling hidden");
         }
     }
 
@@ -572,17 +622,13 @@ public final class StatusBarPeek {
     }
 
     /** Start tracking one touch in both directions. */
-    private boolean beginDrag(boolean fromShown, float rawY, long time, String why) {
+    private boolean beginDrag(StatusBarDrag.Origin origin, float rawY, long time) {
         if (mView == null || !mHidden) {
             return false;
         }
-        StatusBarDrag drag = drag();
-        if (drag == null || !drag.begin(fromShown, rawY, time, barHeight())) {
-            Log.d(TAG, mName + ": the status bar cannot follow the finger (" + why + "): it "
-                    + (fromShown ? "goes" : "comes") + " at once");
-            return false;
-        }
-        Log.i(TAG, mName + ": the status bar follows the finger (" + why + ", " + barHeight() + " px)");
+        int height = barHeight();
+        if (!drag().begin(origin, rawY, time, height)) return false;
+        Log.i(TAG, mName + ": tracking status bar gesture (" + origin + ", " + height + " px)");
         return true;
     }
 
@@ -593,7 +639,8 @@ public final class StatusBarPeek {
                 mover = new StatusBarDrag.InsetsMover(mWindow);
             }
             float density = mWindow.getContext().getResources().getDisplayMetrics().density;
-            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.DIRECTION_DP_PER_S * density, mMain::post);
+            int slop = ViewConfiguration.get(mWindow.getContext()).getScaledTouchSlop();
+            mDrag = new StatusBarDrag(mDragHost, mover, SwipeFollow.DIRECTION_DP_PER_S * density, slop, mMain::post);
         }
         return mDrag;
     }
@@ -637,12 +684,9 @@ public final class StatusBarPeek {
      * (InsetsPolicy.showTransient). Waiting for the transient bar did not work: the window keeps a fake control of the
      * status bar while one is shown (Android 16's InsetsSourceProvider.getControl), so its controllable types do not
      * change and {@link #onStatusBarControl} never heard it (the A55, 2026-12-15: no surface, swipes up and down under
-     * the bar did nothing). Up to Android 10 the system shows the bar for good and the window hears it.
+     * the bar did nothing). Up to Android 10 clear the fullscreen flag if the system hasn't already.
      */
     void onEdgeSwipe() {
-        if (!SystemBarRules.transientBars(Build.VERSION.SDK_INT) || !mHidden || peeking()) {
-            return;
-        }
         peek("swipe down from the top edge");
     }
 
@@ -672,11 +716,16 @@ public final class StatusBarPeek {
     /** From Android 11: the window got or lost the control of the status bar. Package-private for the tests. */
     void onStatusBarControl(boolean controlled) {
         boolean lost = Boolean.TRUE.equals(mControl) && !controlled;
+        boolean regained = Boolean.FALSE.equals(mControl) && controlled;
         mControl = controlled;
         if (controlled && mHideOnReturnPending) {
             hideOnReturn("the control of the bar");
         }
-        if (lost && mView != null && mHidden && !mOwnBar) {
+        if (regained) {
+            if (mOnScreen && mStyle != null) mStyle.applyIcons();
+            scheduleVisibilityCheck();
+        }
+        if (lost && mView != null && mHidden && !mOwnBar && mHasFocus && mOffScreenSince == 0L) {
             Log.d(TAG, mName + ": the window lost the control of the status bar: a transient bar, unless the focus went");
             mView.removeCallbacks(mCheckTransient);
             mView.postDelayed(mCheckTransient, SystemBarRules.TRANSIENT_CHECK_MS);
@@ -695,7 +744,6 @@ public final class StatusBarPeek {
         if (mView == null || !SystemBarRules.hideOnReturn(mHidden, awayMs)) {
             return;
         }
-        mReturnedAt = SystemClock.uptimeMillis();
         if (peeking()) {
             Log.i(TAG, mName + ": back after " + awayMs + " ms away: the status bar shown before goes at once");
             hideNow();
@@ -703,7 +751,6 @@ public final class StatusBarPeek {
         mHideOnReturnPending = true;
         if (mView.hasWindowFocus()) {
             hideOnReturn("the focus already");
-            logReturn();
         }
     }
 
@@ -718,12 +765,13 @@ public final class StatusBarPeek {
      */
     private void hideOnReturn(String when) {
         mHideOnReturnPending = false;
-        if (mView == null || !mHidden || peeking()) {
+        if (mView == null || !mHidden || peeking() || (mDrag != null && mDrag.active())) {
             return;
         }
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             WindowInsetsController controller = controller();
             if (controller == null) {
+                mHideOnReturnPending = true;
                 return;
             }
             WindowInsets insets = mView.getRootWindowInsets();
@@ -732,6 +780,7 @@ public final class StatusBarPeek {
                     ? "shown" : "hidden") + ", control " + mControl + ", focus " + mView.hasWindowFocus());
             mOwnBar = false;
             mReturnHides++;
+            controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             setBarShown(controller, true);
             setBarShown(controller, false);
             mHiddenThroughController = true;
@@ -741,43 +790,22 @@ public final class StatusBarPeek {
         }
     }
 
-    /**
-     * What the window sees of the bar the user hides after a return from another app, at its first focus and
-     * {@link #RETURN_LOG_AGAIN_MS} later: the owner's A55 kept the bar shown after some returns (KI-72, KI-73), and the
-     * cause is not known. Only a log: nothing is changed here.
-     */
-    private void logReturn() {
-        final long returnedAt = mReturnedAt;
-        mReturnedAt = 0L;
-        Log.i(TAG, mName + ": back from another app, at the focus: " + barState(returnedAt));
-        if (mView != null) {
-            mView.postDelayed(() -> Log.i(TAG, mName + ": back from another app, " + RETURN_LOG_AGAIN_MS
-                    + " ms after the focus: " + barState(returnedAt)), RETURN_LOG_AGAIN_MS);
+    // Focus and control can arrive in either order, even without an onStop. Check once
+    // after the transition, using the current root instead of the pre-resume view.
+    private void scheduleVisibilityCheck() {
+        mMain.removeCallbacks(mVerifyHidden);
+        if (mOnScreen && mHasFocus && mHidden && SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
+            mMain.postDelayed(mVerifyHidden, RETURN_CHECK_MS);
         }
     }
 
-    /** The bar as the window sees it, for the log. */
-    private String barState(long returnedAt) {
-        StringBuilder state = new StringBuilder();
-        if (mView == null) {
-            state.append("no view");
-        } else if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
-            WindowInsets insets = mView.getRootWindowInsets();
-            WindowInsetsController controller = controller();
-            state.append("the bar ").append(insets == null ? "unknown"
-                            : insets.isVisible(WindowInsets.Type.statusBars()) ? "shown" : "hidden")
-                    .append(", behavior ").append(controller == null ? "none" : controller.getSystemBarsBehavior())
-                    .append(", control ").append(mControl)
-                    .append(", hidden through the controller ").append(mHiddenThroughController);
-        } else {
-            state.append("flags 0x").append(Integer.toHexString(mView.getSystemUiVisibility()));
+    private void verifyHidden() {
+        if (!mOnScreen || !mHasFocus || !mHidden || mView == null || !mView.hasWindowFocus()
+                || peeking() || (mDrag != null && mDrag.active())) return;
+        WindowInsets insets = mView.getRootWindowInsets();
+        if (insets != null && insets.isVisible(WindowInsets.Type.statusBars())) {
+            hideOnReturn("still visible after focus or control returned");
         }
-        state.append(", focus ").append(mView != null && mView.hasWindowFocus())
-                .append(", shown for a while ").append(peeking())
-                .append(", own bar ").append(mOwnBar)
-                .append(", asked again ").append(mReturnHides).append(" times")
-                .append(", ").append(SystemClock.uptimeMillis() - returnedAt).append(" ms after the return");
-        return state.toString();
     }
 
     /** How often the window asked for the hidden bar again on a return. Package-private for the tests. */
@@ -832,17 +860,58 @@ public final class StatusBarPeek {
      * app took it with the focus (SystemBarRules.ownBarForSwipe declines then). A transient bar does not take it on AOSP:
      * the window keeps a fake control ({@link #onEdgeSwipe}). Kept for a system whose transient bar does take it.
      */
-    private void watchStatusBarControl() {
-        if (mControlWatched) {
-            return;
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private final class ControlWatch implements View.OnAttachStateChangeListener,
+            WindowInsetsController.OnControllableInsetsChangedListener {
+        private final View decor;
+        private WindowInsetsController watched;
+
+        ControlWatch(View decor) {
+            this.decor = decor;
+            decor.addOnAttachStateChangeListener(this);
+            // Before attachment the controller can be a temporary proxy. Register on the real root.
+            if (decor.isAttachedToWindow()) onViewAttachedToWindow(decor);
         }
-        WindowInsetsController controller = controller();
-        if (controller == null) {
-            return;
+
+        @Override public void onViewAttachedToWindow(View view) {
+            watched = view.getWindowInsetsController();
+            if (watched != null) watched.addOnControllableInsetsChangedListener(this);
         }
-        mControlWatched = true;
-        controller.addOnControllableInsetsChangedListener((c, types) ->
-                onStatusBarControl((types & WindowInsets.Type.statusBars()) != 0));
+
+        @Override public void onControllableInsetsChanged(WindowInsetsController source, int types) {
+            if (source == watched) onStatusBarControl((types & WindowInsets.Type.statusBars()) != 0);
+        }
+
+        @Override public void onViewDetachedFromWindow(View view) {
+            if (watched != null) watched.removeOnControllableInsetsChangedListener(this);
+            watched = null;
+            mControl = null;
+        }
+
+        void release() {
+            decor.removeOnAttachStateChangeListener(this);
+            onViewDetachedFromWindow(decor);
+        }
+    }
+
+    /** Android may keep the same ViewRoot and its insets controller across activity recreation. */
+    @SuppressWarnings("deprecation")
+    public void release() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && mControlWatch != null) {
+            mControlWatch.release();
+            mControlWatch = null;
+        }
+        setOnScreen(false);
+        cancelDrag();
+        mMain.removeCallbacks(mVerifyHidden);
+        if (mView != null) {
+            mView.removeCallbacks(mRehide);
+            mView.removeCallbacks(mCheckTransient);
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) mView.setOnSystemUiVisibilityChangeListener(null);
+            mView = null;
+        }
+        mListener = null;
+        mStyle = null;
     }
 
     /**
@@ -879,6 +948,7 @@ public final class StatusBarPeek {
         if (SystemBarRules.transientBars(Build.VERSION.SDK_INT)) {
             WindowInsetsController controller = controller();
             if (controller == null) {
+                refreshStyle();
                 return;
             }
             // The state the user wants, whatever a swipe brought before
@@ -981,6 +1051,10 @@ public final class StatusBarPeek {
     /** Tells the listener when the bar starts or stops being shown for a while. */
     private void report() {
         boolean peeking = peeking();
+        if (peeking) {
+            mHideOnReturnPending = false;
+            mMain.removeCallbacks(mVerifyHidden);
+        }
         refreshStyle();
         updateMonitor();
         updateSurfaceWindows(peeking ? "the bar shown" : "the bar hidden");
@@ -988,6 +1062,7 @@ public final class StatusBarPeek {
             return;
         }
         mReportedPeeking = peeking;
+        if (peeking && mStyle != null) mStyle.applyIcons();
         // Whether there is a focus to wait for at the end of the bar's time (SystemBarRules.rehide)
         mHadFocusWhileShown = peeking && mView != null && mView.hasWindowFocus();
         Log.d(TAG, mName + ": " + (peeking ? "the status bar is shown for a while; the surface under it reaches "
@@ -1002,8 +1077,8 @@ public final class StatusBarPeek {
         if (mSurfaceWindows != null) {
             if (!mOnScreen) {
                 mSurfaceWindows.release();
-            } else if (mView != null && mHidden && !peeking()) {
-                mSurfaceWindows.hiddenEdge(barHeight(), why);
+            } else if (mView != null && mHidden && (!peeking() || homeHiding())) {
+                mSurfaceWindows.hiddenEdge(barHeight(), edgeZone(), why);
             } else {
                 mSurfaceWindows.cover(SystemBarRules.surfaceWindowsBottom(peeking(), mMonitor != null, surfaceBottom()), why);
             }
@@ -1015,11 +1090,12 @@ public final class StatusBarPeek {
      * one may run (SystemBarRules.monitorWatches).
      */
     private void updateMonitor() {
-        boolean wanted = (mSurfaceWindows == null || mOnScreen) && SystemBarRules.monitorWatches(peeking(), mHasFocus, mOnScreen,
+        // Only home can have a pinned pane holding focus on its behalf.
+        boolean wanted = mOnScreen && SystemBarRules.monitorWatches(peeking(), mHasFocus, mSurfaceWindows != null,
                 EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges()),
                 mMonitorUnavailable);
         // The pilfered touch cannot be transferred to the hidden strip in mid-stream.
-        if (mMonitor != null && following() && (mSurfaceWindows == null || mOnScreen)) return;
+        if (mMonitor != null && following() && mOnScreen) return;
         if (wanted && mMonitor == null) {
             ViewConfiguration configuration = ViewConfiguration.get(mWindow.getContext());
             StatusBarMonitorTracker tracker = new StatusBarMonitorTracker(configuration.getScaledTouchSlop(),

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/settings_row_handle"
+    android:layout_marginHorizontal="@dimen/bar_order_inset"
+    android:layout_marginVertical="12dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="0dp"
+    android:button="@drawable/settings_check" />

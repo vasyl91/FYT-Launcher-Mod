@@ -75,8 +75,8 @@
     <string name="car_file">Fitxer</string>
     <string name="car_car">Vehicle</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">a. m.</string>
+    <string name="pm">p. m.</string>
     <string name="dvr_switch">Activa l\'interruptor del DVR</string>
     <string name="app_name">Temporitzador</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Fons de la barra d’estat</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Predeterminat del sistema</string>
+    <string name="status_bar_standard">Estàndard</string>
     <string name="status_bar_theme">Segons el tema</string>
     <string name="status_bar_icons">Color de les icones i el text</string>
     <string name="status_bar_light">Clar</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Inicia en despertar</string>
     <string name="wake_autostart_apps_summary">S\'obren una per una uns segons després de cada despertar del repòs; després torna al davant el llançador, o l\'aplicació d\'abans del repòs. \"Inicia en arrencar\" només inicia les seves aplicacions després de reiniciar el dispositiu.</string>
 
-    <string name="music_widget_category">Widget de música</string>
+    <string name="music_widget_summary">Disseny, gestos, mida del text, YouTube, Spotify i altres reproductors</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Altres</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Permet instal·lar aplicacions d\'aquesta font i torna a tocar ACTUALITZA</string>
     <string name="progress_dialog_str">S\'està baixant %1$s</string>
     <string name="download_in_progress">Baixada en curs…</string>
+    <string name="installing_launcher_update">S’està instal·lant l’actualització del llançador…</string>
 
     <string name="materialcolorpicker__errHex">El format del codi hexadecimal és incorrecte</string>
     <string name="materialcolorpicker__btnSelectColor">Selecciona</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Temps</string>
     <string name="widget_configuration_unavailable">No s\'han pogut obrir els paràmetres del widget, així que no s\'ha afegit.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Sense dades</string>
     <string name="clear_sky">Cel serè</string>
     <string name="few_clouds">Pocs núvols</string>
     <string name="scattered_clouds">Núvols dispersos</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Atura logcat</string>
     <string name="horizontal_bar_turned_off">No queda res a la barra horitzontal: s’ha desactivat</string>
     <string name="widget_bar_fit_apps">Ajusta les aplicacions a les seves icones</string>
-    <string name="widget_bar_fit_apps_on">Les aplicacions només ocupen l\'espai de les seves icones; la resta és per als ginys</string>
-    <string name="widget_bar_fit_apps_off">Les aplicacions mantenen la seva amplada habitual</string>
+    <string name="widget_bar_fit_apps_summary">Redueix els espais grans entre icones i reparteix l’espai lliure entre la resta d’elements visibles de la barra segons la seva amplada.</string>
+    <string name="tabs_creator">Creador de pestanyes</string>
+    <string name="folders_creator">Creador de carpetes</string>
+    <string name="lock_wake_category">Bloqueig / Activació</string>
     <string name="widget_bar_large_text">Text gran</string>
     <string name="widget_bar_large_text_on">Tan gran com permeti l\'espai de la barra</string>
     <string name="widget_bar_large_text_off">Mida de text habitual</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Drecera</string>
     <string name="hide_apps">Amaga aplicacions</string>
     <string name="show_hidden_apps">Mostra les aplicacions amagades</string>
+    <string name="drawer_folder_tab">Pestanya: %1$s</string>
     <string name="drawer_tab_main">Aplicacions</string>
     <string name="drawer_tab_default">Pestanya%1$d</string>
     <string name="select_apps">Selecciona aplicacions</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Els ginys es queden a les cel·les lliures</string>
     <string name="widget_overlap_off_title">Voleu ajustar els ginys a la quadrícula?</string>
     <string name="widget_overlap_off_message">Alguns ginys potser no cabran a la quadrícula. Els ginys que no es puguin col·locar se suprimiran de la pantalla d\'inici.</string>
+    <string name="bar_restore_default">Restaura els valors predeterminats</string>
     <string name="bar_order_reset_title">Voleu restaurar els valors predeterminats?</string>
     <string name="bar_order_reset_message">L’ordre i l’amplada dels elements de la barra en aquesta orientació, així com els elements ocults, es restabliran als valors predeterminats. Aquesta acció no es pot desfer.</string>
     <string name="bar_order_reset_confirm">Restaura</string>
     <string name="badges_popup_notifications">Notificacions al menú emergent</string>
     <string name="badges_popup_notifications_summary">Mostra les notificacions de l\'aplicació al menú que s\'obre en mantenir premut un element de la pantalla d\'inici</string>
     <string name="item_menu_remove">Suprimeix</string>
+    <string name="item_menu_hide">Amagar</string>
     <string name="item_menu_app_info">Informació de l\'aplicació</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notificacions: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">S\'ha copiat l\'ordre</string>
     <string name="system_bars_status_category">Barra d\'estat</string>
     <string name="system_bars_navigation_category">Barra de navegació</string>
+    <string name="bar_weekday">Dia de la setmana</string>
+    <string name="bar_time">Hora</string>
+    <string name="bar_date_title">%1$s (Barra)</string>
+    <string name="bar_date_formats">Formats de visualització</string>
+    <string name="bar_date_hint">Arrossegueu les nanses per canviar l’ordre. Deixeu seleccionat almenys un element.</string>
 </resources>

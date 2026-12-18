@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Պանակներ</string>
+    <string name="drawer_folder">Պանակ</string>
+    <string name="drawer_folder_unnamed">&lt;անանուն&gt;</string>
+    <string name="add_drawer_folder">Պանակ ավելացնել հավելվածների դարակում</string>
+    <string name="drawer_folder_edit_action">Խմբագրել</string>
+    <string name="edit_drawer_folder">Խմբագրել հավելվածների դարակի պանակը</string>
+    <string name="delete_drawer_folder">Ջնջե՞լ «%1$s» պանակը։</string>
+    <string name="select_tab">Ընտրեք ներդիրը</string>
+    <string name="drawer_folder_grid">Պանակներում օգտագործել հավելվածների դարակի ցանցը</string>
+    <string name="drawer_folder_grid_on">Պանակներն օգտագործում են հավելվածների դարակի տողերի և սյունակների քանակը</string>
+    <string name="drawer_folder_order">Պանակների հերթականություն</string>
+    <string-array name="drawer_folder_positions">
+        <item>Ըստ այբբենական կարգի՝ հավելվածների հետ միասին</item>
+        <item>Ցանկի սկզբում</item>
+        <item>Ցանկի վերջում</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Այս ներդիրի հավելվածները պահել նաև պանակից դուրս</string>
+    <string name="popup_text_icons_color">Տեքստի և պատկերակների գույնը</string>
+</resources>

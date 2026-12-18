@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Folder</string>
+    <string name="drawer_folder">Folder</string>
+    <string name="drawer_folder_unnamed">&lt;tanpa nama&gt;</string>
+    <string name="add_drawer_folder">Tambahkan folder ke laci aplikasi</string>
+    <string name="drawer_folder_edit_action">Edit</string>
+    <string name="edit_drawer_folder">Edit folder di laci aplikasi</string>
+    <string name="delete_drawer_folder">Hapus folder \"%1$s\"?</string>
+    <string name="select_tab">Pilih tab</string>
+    <string name="drawer_folder_grid">Gunakan kisi laci aplikasi di dalam folder</string>
+    <string name="drawer_folder_grid_on">Folder menggunakan baris dan kolom di laci aplikasi</string>
+    <string name="drawer_folder_order">Urutan folder</string>
+    <string-array name="drawer_folder_positions">
+        <item>Urut abjad bersama aplikasi</item>
+        <item>Awal daftar</item>
+        <item>Akhir daftar</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Tetap tampilkan aplikasi di tab ini di luar folder</string>
+    <string name="popup_text_icons_color">Warna teks dan ikon</string>
+</resources>

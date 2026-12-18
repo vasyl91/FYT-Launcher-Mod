@@ -72,6 +72,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
      * takes the gesture from its children (no page scrolls, no click), and a move past the touch slop closes the menu
      * and starts the item's drag with that move (MenuDragGate).
      */
+    DrawerFolder drawerFolder;
     private final MenuDragGate mMenuGate = new MenuDragGate();
     private boolean mFingerDown;
     private float mFingerDownX;
@@ -208,6 +209,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             return true;
         }
 
+        if (intercept && drawerFolder != null && drawerFolder.outside(x, y)) return true;
         Folder currentFolder = mLauncher.getWorkspace().getOpenFolder();
         if (currentFolder != null && intercept) {
             if (currentFolder.isEditingName()) {
@@ -226,6 +228,21 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return false;
     }
 
+    /** A widget may disallow interception on DOWN. Its pending long press still ends on a
+     * window-level cancellation, even when neither intercept nor onTouchEvent sees it. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            mFingerDown = false;
+            if (mTouchCompleteListener != null) {
+                mTouchCompleteListener.onTouchComplete();
+                mTouchCompleteListener = null;
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         int action = ev.getAction();
@@ -238,13 +255,8 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             if (handleTouchDown(ev, true)) {
                 return true;
             }
-        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            mFingerDown = false;
-            if (mTouchCompleteListener != null) {
-                mTouchCompleteListener.onTouchComplete();
-            }
-            mTouchCompleteListener = null;
         }
+        if (drawerFolder != null && drawerFolder.dragging()) return drawerFolder.drag(ev);
         if (mMenuGate.armed()) {
             // The event that is taken from the children is not given to onTouchEvent(): it is handled here
             handleMenuGesture(ev);
@@ -290,6 +302,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             case MotionEvent.ACTION_MOVE:
                 if (mMenuGate.move(ev.getX(), ev.getY()) == MenuDragGate.Step.DRAG) {
                     mLauncher.dragFromItemMenu();
+                    if (drawerFolder != null && drawerFolder.drag(ev)) return true;
                     if (mDragController.isDragging()) {
                         mDragController.onTouchEvent(ev);
                     }
@@ -413,9 +426,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         int x = (int) ev.getX();
         int y = (int) ev.getY();
 
-        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            mFingerDown = false;
-        }
+        if (drawerFolder != null && drawerFolder.drag(ev)) return true;
         if (handleMenuGesture(ev)) {
             return true;
         }
@@ -424,11 +435,6 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             if (handleTouchDown(ev, false)) {
                 return true;
             }
-        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            if (mTouchCompleteListener != null) {
-                mTouchCompleteListener.onTouchComplete();
-            }
-            mTouchCompleteListener = null;
         }
 
         if (mCurrentResizeFrame != null) {

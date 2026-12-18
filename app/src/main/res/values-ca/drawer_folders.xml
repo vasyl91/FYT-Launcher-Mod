@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Carpetes</string>
+    <string name="drawer_folder">Carpeta</string>
+    <string name="drawer_folder_unnamed">&lt;sense nom&gt;</string>
+    <string name="add_drawer_folder">Afegeix una carpeta al calaix d’aplicacions</string>
+    <string name="drawer_folder_edit_action">Edita</string>
+    <string name="edit_drawer_folder">Edita la carpeta del calaix d’aplicacions</string>
+    <string name="delete_drawer_folder">Suprimeix la carpeta «%1$s»?</string>
+    <string name="select_tab">Selecciona pestanya</string>
+    <string name="drawer_folder_grid">Utilitza la graella del calaix d’aplicacions dins de les carpetes</string>
+    <string name="drawer_folder_grid_on">Les carpetes utilitzen les files i les columnes del calaix d’aplicacions</string>
+    <string name="drawer_folder_order">Ordre de carpetes</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabèticament amb les aplicacions</item>
+        <item>Començament de la llista</item>
+        <item>Final de la llista</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Mostra les aplicacions d’aquesta pestanya també fora de la carpeta</string>
+    <string name="popup_text_icons_color">Color del text i de les icones</string>
+</resources>

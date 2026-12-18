@@ -11,7 +11,6 @@ import android.text.format.DateFormat;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -31,7 +30,7 @@ public class DigitClock extends RelativeLayout {
     private int mDotWidth;
     private int mViewHeight;
     private int mViewWidth;
-    private Handler timeHandler;
+    private final Handler timeHandler = new Handler(Looper.getMainLooper());
     private final Runnable timeRunnable;
     private TextView tv1;
     private TextView tv2;
@@ -40,7 +39,6 @@ public class DigitClock extends RelativeLayout {
     private TextView tv5;
     private SharedPreferences prefs;
     private int blackTintWidgets;
-    private boolean layoutInitialized = false;
     private static final float DIGIT_WIDTH_RATIO = 0.22f;
     private static final float DIGIT_HEIGHT_RATIO = 0.22f;
     private static final float DOT_WIDTH_RATIO = 0.08f;
@@ -54,7 +52,6 @@ public class DigitClock extends RelativeLayout {
         this.timeRunnable = createTimeRunnable();
         init(context);
         initViews();
-        setupLayoutListener();
     }
 
     public DigitClock(Context context, AttributeSet arg1) {
@@ -65,7 +62,6 @@ public class DigitClock extends RelativeLayout {
         this.timeRunnable = createTimeRunnable();
         init(context);
         initViews();
-        setupLayoutListener();
     }
 
     public DigitClock(Context context) {
@@ -76,7 +72,6 @@ public class DigitClock extends RelativeLayout {
         this.timeRunnable = createTimeRunnable();
         init(context);
         initViews();
-        setupLayoutListener();
     }
 
     private void initPreferences() {
@@ -112,19 +107,12 @@ public class DigitClock extends RelativeLayout {
         };
     }
 
-    private void setupLayoutListener() {
-        ViewTreeObserver observer = getViewTreeObserver();
-        observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                if (!layoutInitialized && getWidth() > 0) {
-                    recalculateSizes();
-                    updateViewSizes();
-                    layoutInitialized = true;
-                    getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                }
-            }
-        });
+    @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight);
+        if (width > 0 && width != oldWidth) {
+            recalculateSizes();
+            updateViewSizes();
+        }
     }
 
     private void recalculateSizes() {
@@ -207,8 +195,6 @@ public class DigitClock extends RelativeLayout {
         
         this.tv3.setBackgroundResource(ResValue.getInstance().timedot);
         applyStyle(blackTintWidgets);
-
-        timeRun();
     }
 
     private void updateViewSizes() {
@@ -230,9 +216,9 @@ public class DigitClock extends RelativeLayout {
         }
     }
 
-    private void timeRun() {
-        this.timeHandler = new Handler(Looper.getMainLooper());
-        this.timeHandler.post(this.timeRunnable);
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        timeHandler.post(timeRunnable);
     }
 
     @Override
@@ -242,9 +228,7 @@ public class DigitClock extends RelativeLayout {
     }
 
     public void removeClockCallbacks() {
-        if (timeHandler != null) {
-            timeHandler.removeCallbacks(timeRunnable);
-        }
+        timeHandler.removeCallbacks(timeRunnable);
     }
 
     private void init(Context context) {

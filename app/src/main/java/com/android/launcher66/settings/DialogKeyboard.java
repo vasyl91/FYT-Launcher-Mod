@@ -2,6 +2,7 @@ package com.android.launcher66.settings;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
@@ -40,17 +41,30 @@ final class DialogKeyboard {
                     | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
         field.requestFocus();
-        field.getViewTreeObserver().addOnWindowFocusChangeListener(new ViewTreeObserver.OnWindowFocusChangeListener() {
-            @Override
-            public void onWindowFocusChanged(boolean hasFocus) {
-                if (!hasFocus) {
-                    return;
-                }
-                ViewTreeObserver observer = field.getViewTreeObserver();
-                if (observer.isAlive()) {
-                    observer.removeOnWindowFocusChangeListener(this);
-                }
+        class FocusRequest implements View.OnAttachStateChangeListener,
+                ViewTreeObserver.OnWindowFocusChangeListener {
+            private ViewTreeObserver observer;
+
+            @Override public void onViewAttachedToWindow(View view) {
+                observer = view.getViewTreeObserver();
+                observer.addOnWindowFocusChangeListener(this);
+            }
+
+            @Override public void onViewDetachedFromWindow(View view) {
+                cancel();
+            }
+
+            private void cancel() {
+                field.removeOnAttachStateChangeListener(this);
+                if (observer != null && observer.isAlive()) observer.removeOnWindowFocusChangeListener(this);
+                observer = null;
+            }
+
+            @Override public void onWindowFocusChanged(boolean hasFocus) {
+                if (!hasFocus || observer == null) return;
+                cancel();
                 field.post(() -> {
+                    if (!field.isAttachedToWindow() || !field.hasWindowFocus()) return;
                     field.requestFocus();
                     InputMethodManager imm = (InputMethodManager) field.getContext()
                             .getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -60,6 +74,9 @@ final class DialogKeyboard {
                     field.setSelection(field.getText().length());
                 });
             }
-        });
+        }
+        FocusRequest request = new FocusRequest();
+        field.addOnAttachStateChangeListener(request);
+        if (field.isAttachedToWindow()) request.onViewAttachedToWindow(field);
     }
 }

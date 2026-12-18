@@ -9,7 +9,6 @@ import android.view.ViewTreeObserver;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.android.launcher66.settings.Keys;
-import com.syu.util.WindowUtil;
 
 /**
  * Keeps the home screen whole: the workspace, the hotseat, the bars and the creator's elements. Split out of
@@ -46,6 +45,8 @@ final class HomeLayoutRecovery {
     private String mWaitingFor;
     private boolean mRepairing;
     private View mListenedDecor;
+    private ViewTreeObserver mObserver;
+    private boolean released;
     private View mSizeWatchedDecor;
 
     private final ViewTreeObserver.OnGlobalLayoutListener mLayoutPass = this::onLayoutPass;
@@ -76,6 +77,7 @@ final class HomeLayoutRecovery {
      *                       (out of the overview, the workspace shown) once, at the first judgement
      */
     void check(String reason, boolean wantsWorkspace) {
+        if (released) return;
         if (mLauncher.mWorkspace == null) {
             Log.w(TAG, "no workspace (" + reason + "): reloading it");
             mLauncher.requestWorkspaceReloadFromRecovery("home check:" + reason);
@@ -131,6 +133,15 @@ final class HomeLayoutRecovery {
         end();
     }
 
+    void release() {
+        released = true;
+        end();
+        if (mSizeWatchedDecor != null) {
+            mSizeWatchedDecor.removeOnLayoutChangeListener(mWindowSize);
+            mSizeWatchedDecor = null;
+        }
+    }
+
     private void end() {
         mEpisode = null;
         unlisten();
@@ -138,7 +149,8 @@ final class HomeLayoutRecovery {
 
     private void unlisten() {
         if (mListenedDecor != null) {
-            ViewTreeObserver observer = mListenedDecor.getViewTreeObserver();
+            ViewTreeObserver observer = mObserver.isAlive() ? mObserver : mListenedDecor.getViewTreeObserver();
+            mObserver = null;
             if (observer.isAlive()) {
                 observer.removeOnGlobalLayoutListener(mLayoutPass);
             }
@@ -147,7 +159,7 @@ final class HomeLayoutRecovery {
     }
 
     private void listen(View decor) {
-        if (mListenedDecor == decor && decor.getViewTreeObserver().isAlive()) {
+        if (mListenedDecor == decor && mObserver != null && mObserver == decor.getViewTreeObserver() && mObserver.isAlive()) {
             return;
         }
         unlisten();
@@ -155,6 +167,7 @@ final class HomeLayoutRecovery {
         if (observer.isAlive()) {
             observer.addOnGlobalLayoutListener(mLayoutPass);
             mListenedDecor = decor;
+            mObserver = observer;
         }
     }
 
@@ -203,7 +216,7 @@ final class HomeLayoutRecovery {
                     }
                     run(repair);
                 }
-                WindowUtil.updatePipPositionsForScroll(mLauncher.mWorkspace.mUnboundedScrollX);
+                mLauncher.mWorkspace.onPageScrollPosition(mLauncher.mWorkspace.mUnboundedScrollX);
             } finally {
                 mRepairing = false;
             }

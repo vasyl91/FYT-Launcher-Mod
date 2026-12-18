@@ -48,8 +48,6 @@ public class AppListStatsDialogFragment extends DialogFragment implements Adapte
     private static final String PREFS_NAME = "AppStatsPrefs";
     private static final String KEY_STATS_APPS = "stats_apps";
 
-    /** #FC6B03 with alpha 90 baked in - avoids the getBackground().setAlpha() NPE path. */
-    private static final int COLOR_SELECTED = Color.argb(90, 0xFC, 0x6B, 0x03);
 
     ImageView currentAppIcon;
     TextView currentAppName;
@@ -270,16 +268,6 @@ public class AppListStatsDialogFragment extends DialogFragment implements Adapte
                 .apply();
     }
 
-    public int colorToSet(String packageName) {
-        if (apps.contains(packageName)) return Color.TRANSPARENT;
-        else return Color.parseColor("#FC6B03");
-    }
-
-    public int alphaToSet(String packageName) {
-        if (apps.contains(packageName)) return 0;
-        else return 90;
-    }
-
     public boolean isShowing() {
         return getDialog() != null && getDialog().isShowing();
     }
@@ -290,6 +278,7 @@ public class AppListStatsDialogFragment extends DialogFragment implements Adapte
      * and holds nothing back.
      */
     static class AppSelectAdapter extends BaseAdapter {
+        private final int selectedColor = SettingsDialogs.appSelection(LauncherApplication.sApp);
         final ArrayList<AppInfo> mData;
         final Set<String> mSelected;
 
@@ -335,7 +324,7 @@ public class AppListStatsDialogFragment extends DialogFragment implements Adapte
             // Highlight belongs here: a recycled cell must always be repainted, otherwise
             // it inherits the colour of whatever row it was used for before.
             convertView.setBackgroundColor(
-                    mSelected.contains(data.getPackageName()) ? COLOR_SELECTED : Color.TRANSPARENT);
+                    mSelected.contains(data.getPackageName()) ? selectedColor : Color.TRANSPARENT);
 
             return convertView;
         }

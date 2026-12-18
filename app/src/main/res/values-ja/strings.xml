@@ -75,8 +75,8 @@
     <string name="car_file">ファイル</string>
     <string name="car_car">マイカー</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">午前</string>
+    <string name="pm">午後</string>
     <string name="dvr_switch">DVRスイッチをオンにしてください</string>
     <string name="app_name">タイマー</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">ステータスバーの背景</string>
     <string name="status_bar_transparent">透明</string>
     <string name="status_bar_system">システムのデフォルト</string>
+    <string name="status_bar_standard">標準</string>
     <string name="status_bar_theme">テーマに合わせる</string>
     <string name="status_bar_icons">アイコンとテキストの色</string>
     <string name="status_bar_light">明るい色</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">スリープ解除時に開始</string>
     <string name="wake_autostart_apps_summary">スリープから復帰するたびに数秒後に1つずつ開きます。その後、ランチャーまたはスリープ前のアプリが前面に戻ります。「起動時に開始」はデバイスの再起動後にだけアプリを開始します。</string>
 
-    <string name="music_widget_category">ミュージックウィジェット</string>
+    <string name="music_widget_summary">レイアウト、ジェスチャー、文字サイズ、YouTube、Spotify、その他のプレーヤー</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">その他</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">この提供元からのアプリのインストールを許可してから、もう一度「更新」をタップしてください</string>
     <string name="progress_dialog_str">%1$sをダウンロード中</string>
     <string name="download_in_progress">ダウンロード中…</string>
+    <string name="installing_launcher_update">ランチャーの更新をインストール中…</string>
 
     <string name="materialcolorpicker__errHex">16進コードの形式が正しくありません</string>
     <string name="materialcolorpicker__btnSelectColor">選択</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">天気</string>
     <string name="widget_configuration_unavailable">ウィジェットの設定を開けなかったため、追加されませんでした。</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">データなし</string>
     <string name="clear_sky">快晴</string>
     <string name="few_clouds">晴れ時々曇り</string>
     <string name="scattered_clouds">所々に雲</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">logcatを停止</string>
     <string name="horizontal_bar_turned_off">横バーに何も残っていないため、オフにしました</string>
     <string name="widget_bar_fit_apps">アプリをアイコンに合わせる</string>
-    <string name="widget_bar_fit_apps_on">アプリはアイコンの分だけの場所を使い、残りはウィジェットに使われます</string>
-    <string name="widget_bar_fit_apps_off">アプリは通常の幅のままです</string>
+    <string name="widget_bar_fit_apps_summary">アプリのアイコンの間隔が広い場合に間隔を詰め、空いたスペースをバーに表示中の他のすべての項目に幅の比率に応じて割り振ります。</string>
+    <string name="tabs_creator">タブの作成</string>
+    <string name="folders_creator">フォルダの作成</string>
+    <string name="lock_wake_category">ロック / スリープ解除</string>
     <string name="widget_bar_large_text">大きな文字</string>
     <string name="widget_bar_large_text_on">バーに収まる最大の大きさ</string>
     <string name="widget_bar_large_text_off">通常の文字サイズ</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">ショートカット</string>
     <string name="hide_apps">アプリを非表示</string>
     <string name="show_hidden_apps">非表示のアプリを表示</string>
+    <string name="drawer_folder_tab">タブ: %1$s</string>
     <string name="drawer_tab_main">アプリ</string>
     <string name="drawer_tab_default">タブ%1$d</string>
     <string name="select_apps">アプリを選択</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">ウィジェットは空いているマスに収まります</string>
     <string name="widget_overlap_off_title">ウィジェットをグリッドに合わせますか？</string>
     <string name="widget_overlap_off_message">グリッドに収まらないウィジェットがある場合があります。配置できないウィジェットはホーム画面から削除されます。</string>
+    <string name="bar_restore_default">デフォルトに戻す</string>
     <string name="bar_order_reset_title">デフォルトに戻しますか？</string>
     <string name="bar_order_reset_message">この向きでのバーの各要素の順序と幅、および非表示の要素がデフォルトに戻ります。この操作は元に戻せません。</string>
     <string name="bar_order_reset_confirm">戻す</string>
     <string name="badges_popup_notifications">ポップアップ メニューの通知</string>
     <string name="badges_popup_notifications_summary">ホーム画面のアイテムを長押しすると開くメニューにアプリの通知を表示します</string>
     <string name="item_menu_remove">削除</string>
+    <string name="item_menu_hide">非表示</string>
     <string name="item_menu_app_info">アプリ情報</string>
     <string name="item_menu_widgets">ウィジェット</string>
     <string name="item_menu_notifications">通知: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">コマンドをコピーしました</string>
     <string name="system_bars_status_category">ステータスバー</string>
     <string name="system_bars_navigation_category">ナビゲーションバー</string>
+    <string name="bar_weekday">曜日</string>
+    <string name="bar_time">時刻</string>
+    <string name="bar_date_title">%1$s（バー）</string>
+    <string name="bar_date_formats">表示形式</string>
+    <string name="bar_date_hint">ハンドルをドラッグして順序を変更できます。少なくとも 1 項目は選択したままにしてください。</string>
 </resources>

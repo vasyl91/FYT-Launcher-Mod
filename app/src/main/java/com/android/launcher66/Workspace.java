@@ -56,7 +56,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
-import android.view.ViewTreeObserver;
+import androidx.core.view.OneShotPreDrawListener;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
@@ -549,7 +549,7 @@ public class Workspace extends SmoothPagedView
         // The settings are in the field before the first touch: a touch can come before the first page is built.
         mPrefs = HomePrefs.of(context);
         mUserLayout = new UserLayoutFlag(mPrefs);
-        mHomeGestures = new HomeGestures(this);
+        mHomeGestures = new HomeGestures(this, this);
         final Resources res = getResources();
         mWorkspaceFadeInAdjacentScreens = res.getBoolean(R.bool.config_workspaceFadeAdjacentScreens);
         mFadeInAdjacentScreens = false;
@@ -780,7 +780,7 @@ public class Workspace extends SmoothPagedView
         for (int i = 0; i < count; i++) {
             View child = dragLayer.getChildAt(i);
             if (child instanceof Folder folder) {
-                if (folder.getInfo().opened)
+                if (folder.getInfo() != null && folder.getInfo().opened)
                     return folder;
             }
         }
@@ -2045,10 +2045,22 @@ public class Workspace extends SmoothPagedView
                 WidgetBarLayout.arrangeLines(barContent, mPrefs);
             }
             applyBarConstraints(barContent, false);
-            final BarSwipeFrame barFrame = new BarSwipeFrame(getContext(), mBarSwipeHost);
+            final BarSwipeFrame barFrame = new BarSwipeFrame(this, mBarSwipeHost);
             barFrame.addView(barContent, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             overlayHorizontalBar = barFrame;
+            barFrame.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {}
+                @Override public void onViewDetachedFromWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    // Let normal removal finish before checking whether the system took the window.
+                    mainHandler.post(() -> {
+                        if (overlayHorizontalBar == v && !v.isAttachedToWindow()) {
+                            cleanupOverlayImmediately(true);
+                        }
+                    });
+                }
+            });
 
             final boolean barOnTop = CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false);
             overlayHorizontalBar.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -2137,16 +2149,7 @@ public class Workspace extends SmoothPagedView
      * the page's own bar. Activating it later changes no size.
      */
     private void primeStandbyWindowAfterLayout(final View bar) {
-        bar.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                ViewTreeObserver observer = bar.getViewTreeObserver();
-                if (observer.isAlive()) {
-                    observer.removeOnGlobalLayoutListener(this);
-                }
-                mainHandler.post(() -> primeStandbyWindow(bar));
-            }
-        });
+        NextViewPass.layout(bar, () -> mainHandler.post(() -> primeStandbyWindow(bar)));
     }
 
     private void primeStandbyWindow(View bar) {
@@ -2639,41 +2642,33 @@ public class Workspace extends SmoothPagedView
         final View bar = overlayHorizontalBar;
         if (bar == null) return;
 
-        bar.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                ViewTreeObserver observer = bar.getViewTreeObserver();
-                if (observer.isAlive()) {
-                    observer.removeOnPreDrawListener(this);
-                }
-                if (bar != overlayHorizontalBar || mOverlayHideAnimating) {
-                    return true; // replaced, or already on its way out
-                }
-
-                // This frame is drawn below the edge; the slide starts from there.
-                bar.setTranslationY(CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false) ? -bar.getHeight() : bar.getHeight());
-                bar.setAlpha(1f);
-                bar.animate()
-                        .translationY(0f)
-                        .setDuration(BAR_SHOW_DURATION_MS)
-                        .setInterpolator(new DecelerateInterpolator(1.5f))
-                        .start();
-
-                // Bounce animation for all apps icon
-                ImageView overlayAllApps = bar.findViewById(R.id.rl_allapps);
-                if (overlayAllApps != null) {
-                    ObjectAnimator scaleUpX = ObjectAnimator.ofFloat(overlayAllApps, "scaleX", 1f, 1.1f, 1f);
-                    ObjectAnimator scaleUpY = ObjectAnimator.ofFloat(overlayAllApps, "scaleY", 1f, 1.1f, 1f);
-                    scaleUpX.setDuration(250);
-                    scaleUpY.setDuration(250);
-                    scaleUpX.start();
-                    scaleUpY.start();
-                }
-
-                mBarRevealed = true;
-                setCollapsedBarShown(false, COLLAPSED_BAR_FADE_OUT_MS);
-                return true;
+        OneShotPreDrawListener.add(bar, () -> {
+            if (bar != overlayHorizontalBar || mOverlayHideAnimating) {
+                return; // replaced, or already on its way out
             }
+
+            // This frame is drawn below the edge; the slide starts from there.
+            bar.setTranslationY(CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false) ? -bar.getHeight() : bar.getHeight());
+            bar.setAlpha(1f);
+            bar.animate()
+                    .translationY(0f)
+                    .setDuration(BAR_SHOW_DURATION_MS)
+                    .setInterpolator(new DecelerateInterpolator(1.5f))
+                    .start();
+
+            // Bounce animation for all apps icon
+            ImageView overlayAllApps = bar.findViewById(R.id.rl_allapps);
+            if (overlayAllApps != null) {
+                ObjectAnimator scaleUpX = ObjectAnimator.ofFloat(overlayAllApps, "scaleX", 1f, 1.1f, 1f);
+                ObjectAnimator scaleUpY = ObjectAnimator.ofFloat(overlayAllApps, "scaleY", 1f, 1.1f, 1f);
+                scaleUpX.setDuration(250);
+                scaleUpY.setDuration(250);
+                scaleUpX.start();
+                scaleUpY.start();
+            }
+
+            mBarRevealed = true;
+            setCollapsedBarShown(false, COLLAPSED_BAR_FADE_OUT_MS);
         });
     }
 
@@ -2709,15 +2704,15 @@ public class Workspace extends SmoothPagedView
     }
 
     /**
-     * A page swipe has started on the bar's window: the bar slides away as it does for a swipe on
+     * A page or drawer swipe has started on the bar's window. The bar slides away as it does for a swipe on
      * the grid, but its window stays until the finger is lifted. Removing it, or changing its
      * flags, would cancel the gesture that is paging the workspace.
      */
-    private void hideOverlayForSwipe() {
-        if (mOverlayPersistent) {
+    void hideOverlayForSwipe() {
+        if (mOverlayPersistent || !isOverlayShowing) {
             return;   // the persistent bar stays while the pages move under the finger
         }
-        Log.d(TAG, "Hiding the auto-hide bar: page swipe on the bar");
+        Log.d(TAG, "Hiding the auto-hide bar after a swipe on the bar");
         hideOverlay(true, true);
     }
 
@@ -3095,7 +3090,9 @@ public class Workspace extends SmoothPagedView
         if (shouldShowEdgeHandle()) {
             if (mEdgeHandle == null) {
                 mEdgeHandle = new HorizontalBarEdgeHandle(mLauncher != null ? mLauncher : getContext(), this::onEdgeHandleTriggered,
-                        this::findHandOnTarget);
+                        this::findHandOnTarget, lost -> {
+                            if (mEdgeHandle == lost) mEdgeHandle = null;
+                        });
             }
             applyEdgeHandleGeometry();
             if (mEdgeHandle.show(durationMs, showDelayMs)) {
@@ -3560,39 +3557,8 @@ public class Workspace extends SmoothPagedView
         if (view == null) {
             return false;
         }
-        if (!view.isAttachedToWindow()) {
-            if (!waitForAttach) {
-                return false;
-            }
-            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                @Override
-                public void onViewAttachedToWindow(View v) {
-                    v.removeOnAttachStateChangeListener(this);
-                    inNextFrame(v, false, then);
-                }
-
-                @Override
-                public void onViewDetachedFromWindow(View v) {
-                    v.removeOnAttachStateChangeListener(this);
-                }
-            });
-            return true;
-        }
-        final ViewTreeObserver observer = view.getViewTreeObserver();
-        if (!observer.isAlive()) {
-            return false;
-        }
-        observer.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                ViewTreeObserver now = view.getViewTreeObserver();
-                if (now.isAlive()) {
-                    now.removeOnPreDrawListener(this);
-                }
-                then.run();
-                return true;
-            }
-        });
+        if (!waitForAttach && !view.isAttachedToWindow()) return false;
+        OneShotPreDrawListener.add(view, then);
         view.invalidate();
         return true;
     }
@@ -4214,6 +4180,10 @@ public class Workspace extends SmoothPagedView
     }
 
     private void cleanupOverlayImmediately() {
+        cleanupOverlayImmediately(false);
+    }
+
+    private void cleanupOverlayImmediately(boolean alreadyDetached) {
         synchronized (overlayLock) {
             // Both flags guard against re-entry: clearOverlayReferences() calls
             // Launcher.cleanWidgetBar(), which calls hideOverlayHorizontalBar() again.
@@ -4221,11 +4191,15 @@ public class Workspace extends SmoothPagedView
             mOverlayHideAnimating = true;
             if (overlayHorizontalBar != null) {
                 overlayHorizontalBar.animate().cancel();
-                if (overlayWindowManager != null) {
+                try {
+                    cleanupOverlayRecyclerView();
+                } catch (RuntimeException e) {
+                    Log.w("OverlayHorizontalBar", "Could not clear the overlay list", e);
+                }
+                if (!alreadyDetached && overlayWindowManager != null) {
                     try {
-                        cleanupOverlayRecyclerView();
                         overlayWindowManager.removeView(overlayHorizontalBar);
-                    } catch (Exception e) {
+                    } catch (RuntimeException e) {
                         Log.e("OverlayHorizontalBar", "Error in immediate cleanup", e);
                     }
                 }
@@ -4849,10 +4823,11 @@ public class Workspace extends SmoothPagedView
                 + plan.order + " prefs=" + plan.prefChanges);
         // The panes follow their placeholders now, not at the next scroll: the scroll offset may be
         // the same as before, and then nothing else moves them.
+        if (!ownsPaneScroll()) return;
         WindowUtil.onPaneScreensChanged();
 
         mainHandler.postDelayed(() -> {
-            if (mLauncher == null || mLauncher.mAppsCustomizeTabHost == null) {
+            if (!ownsPaneScroll() || mLauncher.mAppsCustomizeTabHost == null) {
                 return;
             }
             // Once more after the layout of the remaining pages.
@@ -5028,10 +5003,6 @@ public class Workspace extends SmoothPagedView
         if (TouchOwner.claimed()) {
             return false;   // the position slider of the music widget has this touch, pages and taps included
         }
-        // A clear swipe up or down, where the settings ask for one, is not the pages' (HomeGestures)
-        if (mHomeGestures != null && mHomeGestures.onIntercept(ev)) {
-            return true;
-        }
         switch (ev.getAction() & MotionEvent.ACTION_MASK) {
         case MotionEvent.ACTION_DOWN:
             mXDown = ev.getX();
@@ -5053,19 +5024,9 @@ public class Workspace extends SmoothPagedView
         return super.onInterceptTouchEvent(ev);
     }
 
-    /** A touch that HomeGestures has taken is followed to its end here; the pages never see it. */
-    @Override
-    public boolean onTouchEvent(MotionEvent ev) {
-        if (mHomeGestures != null) {
-            int action = ev.getActionMasked();
-            if (mHomeGestures.taking() || (action == MotionEvent.ACTION_MOVE && mHomeGestures.maybeTake(ev))) {
-                return mHomeGestures.onTouch(ev);
-            }
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                mHomeGestures.release();
-            }
-        }
-        return super.onTouchEvent(ev);
+    /** Window dispatch runs before children can block interception. External paging skips it. */
+    HomeGestures homeGestures() {
+        return mHomeGestures;
     }
 
     /**
@@ -5193,11 +5154,14 @@ public class Workspace extends SmoothPagedView
         return null;
     }
 
-    /** Whether a view of the current page is an element of the user's layout (the date, the music, a pane...). */
-    boolean isUserElement(View view) {
-        return getCurrentPage() >= 0 && getCurrentPage() < getChildCount()
-                && getChildAt(getCurrentPage()) instanceof CellLayout
-                && ((CellLayout) getChildAt(getCurrentPage())).isUserWidget(view);
+    private final int[] mHomeLocation = new int[2];
+
+    /** Hosted panes normally get their own input. Also leave their placeholders alone. */
+    boolean onPip(float rawX, float rawY) {
+        getLocationOnScreen(mHomeLocation);
+        View item = itemAt(rawX - mHomeLocation[0], rawY - mHomeLocation[1]);
+        return item != null && getChildAt(getCurrentPage()) instanceof CellLayout page
+                && page.isPipPlaceholder(item);
     }
 
     // Status bar swipe strip (StatusBarSwipeDetector): its touches run through this view's own
@@ -5460,11 +5424,18 @@ public class Workspace extends SmoothPagedView
      * on, and still behind the pages; this is the part of the delay that remained.
      */
     private boolean mPaneFramePosted = false;
+
+    // A previous activity can stay attached with its snap unfinished. WindowUtil and
+    // CanbusService address the current launcher, so never feed them that old scroll.
+    boolean ownsPaneScroll() {
+        return mLauncher != null && mLauncher == Launcher.getLauncher() && mLauncher.getWorkspace() == this;
+    }
+
     private final Choreographer.FrameCallback mPaneFrame = new Choreographer.FrameCallback() {
         @Override
         public void doFrame(long frameTimeNanos) {
             mPaneFramePosted = false;
-            if (!isPageMoving() || !isAttachedToWindow()) {
+            if (!ownsPaneScroll() || !isPageMoving() || !isAttachedToWindow()) {
                 return; // the callback ends with the scroll
             }
             int scrollX = scrollXForThisFrame();
@@ -5491,10 +5462,10 @@ public class Workspace extends SmoothPagedView
         // Round 35: the item menu points at an item of the page that moves away
         if (mLauncher != null) mLauncher.closeItemMenu();
         if (mLauncher != null) mLauncher.endStatusPeek("workspace swipe");
-        WindowUtil.onPagesBeginMoving();
-        postPaneFrame();
-        if (getChildCount() > 1) {
-            WindowUtil.removePinnedPip();
+        if (ownsPaneScroll()) {
+            WindowUtil.onPagesBeginMoving();
+            postPaneFrame();
+            if (getChildCount() > 1) WindowUtil.removePinnedPip();
         }
         if (isHardwareAccelerated()) {
             updateChildrenLayersEnabled(false);
@@ -5528,7 +5499,7 @@ public class Workspace extends SmoothPagedView
 
     protected void onPageEndMoving() {
         super.onPageEndMoving(); 
-        WindowUtil.onPagesSettled();
+        if (ownsPaneScroll()) WindowUtil.onPagesSettled();
         /*Log.d(TAG, "onPageEndMoving: " + "isInOverviewMode() = " + String.valueOf(helpers.isInOverviewMode())
                                        + "; openedFromOverviewBoolean() = " + String.valueOf(helpers.openedFromOverviewBoolean())
                                        + "; getChildCount() = " + String.valueOf(getChildCount())
@@ -5541,7 +5512,7 @@ public class Workspace extends SmoothPagedView
             if (mLauncher == null || mLauncher.mAppsCustomizeTabHost == null) {
                 return;
             }
-            if (!pipInitialized
+            if (ownsPaneScroll() && !isPageMoving() && !pipInitialized
                 && !helpers.isInOverviewMode() 
                 && !helpers.openedFromOverviewBoolean() 
                 && getChildCount() > 1 
@@ -5593,7 +5564,7 @@ public class Workspace extends SmoothPagedView
 
     @Override
     protected void onPageScrollPosition(int offset) {
-        WindowUtil.updatePipPositionsForScroll(offset);
+        if (ownsPaneScroll()) WindowUtil.updatePipPositionsForScroll(offset);
     }
 
     private int mLastBarPage = INVALID_PAGE;
@@ -5602,7 +5573,11 @@ public class Workspace extends SmoothPagedView
     protected void notifyPageSwitchListener() {
         super.notifyPageSwitchListener();
         if (mLastBarPage != mCurrentPage) {
-            if (mLastBarPage != INVALID_PAGE && mLauncher != null) mLauncher.endStatusPeek("page changed");
+            // onPageBeginMoving already ended the old peek. A new edge swipe can
+            // arrive on the final frame before the scroller commits mCurrentPage.
+            if (mLastBarPage != INVALID_PAGE && mLauncher != null && !isPageMoving()) {
+                mLauncher.endStatusPeek("page changed");
+            }
             mLastBarPage = mCurrentPage;
         }
         Launcher.setScreen(mCurrentPage);
@@ -5831,7 +5806,7 @@ public class Workspace extends SmoothPagedView
         mWallpaperOffset.syncWithScroll();
         
         // Update PiP positions during fling animation
-        WindowUtil.updatePipPositionsForScroll(mUnboundedScrollX);
+        onPageScrollPosition(mUnboundedScrollX);
     }
 
     void showOutlines() {
@@ -6049,7 +6024,7 @@ public class Workspace extends SmoothPagedView
         enableHwLayersOnVisiblePages();
 
         // Update PiP positions based on scroll
-        WindowUtil.updatePipPositionsForScroll(mUnboundedScrollX);
+        onPageScrollPosition(mUnboundedScrollX);
         if (mState == State.NORMAL && mVerticalWindow != null) {
             // The vertical bar takes the corner or gives it back as the first page's horizontal bar moves
             updateVerticalCorner(true, "pages moving");
@@ -6120,6 +6095,11 @@ public class Workspace extends SmoothPagedView
     }
 
     protected void onDetachedFromWindow() {
+        mHomeGestures.cancel();
+        if (mPaneFramePosted) {
+            Choreographer.getInstance().removeFrameCallback(mPaneFrame);
+            mPaneFramePosted = false;
+        }
         super.onDetachedFromWindow();
         mWindowToken = null;
     }
@@ -7032,8 +7012,11 @@ public class Workspace extends SmoothPagedView
 
         if (v instanceof TextView) {
             Drawable d = ((TextView) v).getCompoundDrawables()[1];
-            b = Bitmap.createBitmap(d.getIntrinsicWidth() + padding,
-                    d.getIntrinsicHeight() + padding, Bitmap.Config.ARGB_8888);
+            // PagedViewIcon sizes the drawable to the drawer grid, independently of its texture.
+            boolean fitted = v instanceof PagedViewIcon && !d.getBounds().isEmpty();
+            int width = fitted ? d.getBounds().width() : d.getIntrinsicWidth();
+            int height = fitted ? d.getBounds().height() : d.getIntrinsicHeight();
+            b = Bitmap.createBitmap(width + padding, height + padding, Bitmap.Config.ARGB_8888);
         } else if (v instanceof FolderIcon) {
             ((FolderIcon) v).getPreviewBounds(mTempRect);
             b = Bitmap.createBitmap(mTempRect.width() + padding, mTempRect.height() + padding,
@@ -7092,10 +7075,14 @@ public class Workspace extends SmoothPagedView
     public void beginDragShared(View child, DragSource source, float widgetScale) {
         // Create original drag bitmap
         Bitmap originalBitmap = createDragBitmap(child, new Canvas(), DRAG_BITMAP_PADDING);
+        if (child instanceof PagedViewIcon && child.getTag() instanceof AppInfo) {
+            mDragController.startDrawerIconDrag(originalBitmap, source, (AppInfo) child.getTag(),
+                    DRAG_BITMAP_PADDING / 2);
+            return;
+        }
         Bitmap finalBitmap = originalBitmap;
 
         final int bmpWidth = originalBitmap.getWidth();
-        final int bmpHeight = originalBitmap.getHeight();
 
         // Apply scaling only to widgets
         if (widgetScale != 1.0f) {
@@ -8232,6 +8219,9 @@ public class Workspace extends SmoothPagedView
             }
 
             ItemInfo info = (ItemInfo) d.dragInfo;
+            // A drawer app follows the pointer. Only its drop outline tracks the grid,
+            // including when a delayed reorder makes space for it.
+            boolean snapPicture = !(item instanceof AppInfo);
             Rect slot = snappedSlot(mDragTargetLayout, item, child);
             if (slot != null) {
                 useSnappedSlot(slot, null);
@@ -8246,7 +8236,7 @@ public class Workspace extends SmoothPagedView
                         mTargetCell[0], mTargetCell[1], item.spanX, item.spanY, false,
                         d.dragView.getDragVisualizeOffset(), d.dragView.getDragRegion(),
                         halfCell);
-                snapDragPicture(mDragTargetLayout, d.dragView);
+                if (snapPicture) snapDragPicture(mDragTargetLayout, d.dragView);
                 return;
             }
 
@@ -8297,13 +8287,14 @@ public class Workspace extends SmoothPagedView
                 // Otherwise, if we aren't adding to or creating a folder and there's no pending
                 // reorder, then we schedule a reorder
                 mDragTargetLayout.clearDragOutlines();
-                ReorderAlarmListener listener = new ReorderAlarmListener(usesSnap(mDragTargetLayout, item),
+                ReorderAlarmListener listener = new ReorderAlarmListener(snapPicture && usesSnap(mDragTargetLayout, item),
                         minSpanX, minSpanY, item.spanX, item.spanY, d.dragView, child);
                 mReorderAlarm.setOnAlarmListener(listener);
                 mReorderAlarm.setAlarm(REORDER_TIMEOUT);
             }
 
-            if ((!nearestDropOccupied || mDragMode == DRAG_MODE_REORDER) && usesSnap(mDragTargetLayout, item)) {
+            if (snapPicture && (!nearestDropOccupied || mDragMode == DRAG_MODE_REORDER)
+                    && usesSnap(mDragTargetLayout, item)) {
                 snapDragPicture(mDragTargetLayout, d.dragView);
             }
 
@@ -9227,7 +9218,8 @@ public class Workspace extends SmoothPagedView
     }
 
     @Override protected boolean circularEnabled() {
-        return getChildCount() > 1 && mState == State.NORMAL && !mIsDragOccuring && !hasExtraEmptyScreen()
+        return getChildCount() > 1 && (mState == State.NORMAL || mState == State.OVERVIEW)
+                && !isReordering(false) && !mIsDragOccuring && !hasExtraEmptyScreen()
                 && mPrefs != null && mPrefs.getBoolean("infinite_scroll", false);
     }
 

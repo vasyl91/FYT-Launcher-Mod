@@ -123,6 +123,7 @@
     <string name="status_bar_background">Statuslinjens baggrund</string>
     <string name="status_bar_transparent">Gennemsigtig</string>
     <string name="status_bar_system">Systemstandard</string>
+    <string name="status_bar_standard">Standard</string>
     <string name="status_bar_theme">Match tema</string>
     <string name="status_bar_icons">Ikon- og tekstfarve</string>
     <string name="status_bar_light">Lys</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Start ved opvågning</string>
     <string name="wake_autostart_apps_summary">Åbnes én ad gangen et par sekunder efter hver opvågning fra dvale; derefter kommer launcheren, eller appen fra før dvalen, tilbage i forgrunden. \"Start ved opstart\" starter kun sine apps efter en genstart af enheden.</string>
 
-    <string name="music_widget_category">Musikwidget</string>
+    <string name="music_widget_summary">Layout, bevægelser, tekststørrelse, YouTube, Spotify og andre afspillere</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Andet</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Tillad installation af apps fra denne kilde, og tryk derefter på OPDATER igen</string>
     <string name="progress_dialog_str">Downloader %1$s</string>
     <string name="download_in_progress">Download i gang…</string>
+    <string name="installing_launcher_update">Installerer opdatering til launcheren…</string>
 
     <string name="materialcolorpicker__errHex">Hex-kodens format er forkert</string>
     <string name="materialcolorpicker__btnSelectColor">Vælg</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Vejr</string>
     <string name="widget_configuration_unavailable">Widgettens indstillinger kunne ikke åbnes, så den blev ikke tilføjet.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Ingen data</string>
     <string name="clear_sky">Klar himmel</string>
     <string name="few_clouds">Få skyer</string>
     <string name="scattered_clouds">Spredte skyer</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Stop logcat</string>
     <string name="horizontal_bar_turned_off">Der er intet tilbage på den vandrette bjælke: den er slået fra</string>
     <string name="widget_bar_fit_apps">Tilpas apps til deres ikoner</string>
-    <string name="widget_bar_fit_apps_on">Apps fylder kun deres ikoners plads; resten går til widgets</string>
-    <string name="widget_bar_fit_apps_off">Apps beholder deres normale bredde</string>
+    <string name="widget_bar_fit_apps_summary">Mindsker store mellemrum mellem appikoner og fordeler pladsen mellem alle andre synlige elementer på bjælken i forhold til deres bredde.</string>
+    <string name="tabs_creator">Opret faner</string>
+    <string name="folders_creator">Opret mapper</string>
+    <string name="lock_wake_category">Lås / Væk</string>
     <string name="widget_bar_large_text">Stor tekst</string>
     <string name="widget_bar_large_text_on">Så stor som der er plads til på bjælken</string>
     <string name="widget_bar_large_text_off">Almindelig tekststørrelse</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">Genvej</string>
     <string name="hide_apps">Skjul apps</string>
     <string name="show_hidden_apps">Vis skjulte apps</string>
+    <string name="drawer_folder_tab">Fane: %1$s</string>
     <string name="drawer_tab_main">Apps</string>
     <string name="drawer_tab_default">Fane%1$d</string>
     <string name="select_apps">Vælg apps</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">Widgets holder sig til frie felter</string>
     <string name="widget_overlap_off_title">Tilpas widgets til gitteret?</string>
     <string name="widget_overlap_off_message">Nogle widgets passer muligvis ikke til gitteret. Widgets, der ikke kan placeres, fjernes fra startskærmen.</string>
+    <string name="bar_restore_default">Gendan standardindstillinger</string>
     <string name="bar_order_reset_title">Gendan standardindstillinger?</string>
     <string name="bar_order_reset_message">Rækkefølgen og bredden af bjælkens elementer i denne retning samt de skjulte elementer gendannes til standardindstillingerne. Dette kan ikke fortrydes.</string>
     <string name="bar_order_reset_confirm">Gendan</string>
     <string name="badges_popup_notifications">Notifikationer i pop op-menuen</string>
     <string name="badges_popup_notifications_summary">Viser appens notifikationer i den menu, der åbnes ved et langt tryk på et element på startskærmen</string>
     <string name="item_menu_remove">Fjern</string>
+    <string name="item_menu_hide">Skjul</string>
     <string name="item_menu_app_info">Appinfo</string>
     <string name="item_menu_widgets">Widgets</string>
     <string name="item_menu_notifications">Notifikationer: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">Kommandoen er kopieret</string>
     <string name="system_bars_status_category">Statuslinje</string>
     <string name="system_bars_navigation_category">Navigationslinje</string>
+    <string name="bar_weekday">Ugedag</string>
+    <string name="bar_time">Klokkeslæt</string>
+    <string name="bar_date_title">%1$s (Bjælke)</string>
+    <string name="bar_date_formats">Visningsformater</string>
+    <string name="bar_date_hint">Træk i håndtagene for at ændre rækkefølgen. Lad mindst ét element være valgt.</string>
 </resources>

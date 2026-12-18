@@ -138,6 +138,7 @@ public final class DrawerTabDialogs {
         Fields(View root, DrawerTabs model, boolean main) {
             this.root = root;
             name = root.findViewById(R.id.drawer_tab_name);
+            SettingsDialogs.styleField(name);
             check = root.findViewById(R.id.drawer_tab_keep_check);
             View row = root.findViewById(R.id.drawer_tab_keep_row);
             TextView note = root.findViewById(R.id.drawer_tab_keep_note);

@@ -123,6 +123,7 @@
     <string name="status_bar_background">სტატუსის ზოლის ფონი</string>
     <string name="status_bar_transparent">გამჭვირვალე</string>
     <string name="status_bar_system">სისტემის ნაგულისხმევი</string>
+    <string name="status_bar_standard">სტანდარტული</string>
     <string name="status_bar_theme">თემის მიხედვით</string>
     <string name="status_bar_icons">ხატულებისა და ტექსტის ფერი</string>
     <string name="status_bar_light">ღია</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">გაშვება გაღვიძებისას</string>
     <string name="wake_autostart_apps_summary">იხსნება სათითაოდ ძილიდან ყოველი გაღვიძებიდან რამდენიმე წამში; შემდეგ წინ ბრუნდება გამშვები ან ძილამდე გახსნილი აპი. \"გაშვება ჩატვირთვისას\" თავის აპებს მხოლოდ მოწყობილობის გადატვირთვის შემდეგ უშვებს.</string>
 
-    <string name="music_widget_category">მუსიკის ვიჯეტი</string>
+    <string name="music_widget_summary">განლაგება, ჟესტები, ტექსტის ზომა, YouTube, Spotify და სხვა დამკვრელები</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">სხვა</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">დაუშვით აპების ინსტალაცია ამ წყაროდან, შემდეგ ისევ შეეხეთ განახლებას</string>
     <string name="progress_dialog_str">მიმდინარეობს %1$s-ის ჩამოტვირთვა</string>
     <string name="download_in_progress">მიმდინარეობს ჩამოტვირთვა…</string>
+    <string name="installing_launcher_update">გამშვების განახლება ყენდება…</string>
 
     <string name="materialcolorpicker__errHex">hex კოდის ფორმატი არასწორია</string>
     <string name="materialcolorpicker__btnSelectColor">არჩევა</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">ამინდი</string>
     <string name="widget_configuration_unavailable">ვიჯეტის პარამეტრების გახსნა ვერ მოხერხდა, ამიტომ ის არ დაემატა.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">მონაცემები არაა</string>
     <string name="clear_sky">მოწმენდილი ცა</string>
     <string name="few_clouds">მცირე ღრუბლიანობა</string>
     <string name="scattered_clouds">გაფანტული ღრუბლები</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">logcat-ის გაჩერება</string>
     <string name="horizontal_bar_turned_off">ჰორიზონტალურ ზოლზე აღარაფერი დარჩა: გამორთულია</string>
     <string name="widget_bar_fit_apps">აპების მორგება მათ ხატულებზე</string>
-    <string name="widget_bar_fit_apps_on">აპები მხოლოდ თავიანთი ხატულების ადგილს იკავებს; დანარჩენი ვიჯეტებს ეძლევა</string>
-    <string name="widget_bar_fit_apps_off">აპები ინარჩუნებს ჩვეულ სიგანეს</string>
+    <string name="widget_bar_fit_apps_summary">ამცირებს აპების ხატულებს შორის დიდ შუალედებს და თავისუფალ ადგილს ზოლის სხვა ხილულ ელემენტებს მათი სიგანის პროპორციულად უნაწილებს.</string>
+    <string name="tabs_creator">ჩანართების შექმნა</string>
+    <string name="folders_creator">საქაღალდეების შექმნა</string>
+    <string name="lock_wake_category">დაბლოკვა / გაღვიძება</string>
     <string name="widget_bar_large_text">დიდი ტექსტი</string>
     <string name="widget_bar_large_text_on">იმდენად დიდი, რამდენსაც ზოლი იტევს</string>
     <string name="widget_bar_large_text_off">ჩვეულებრივი ტექსტის ზომა</string>
@@ -634,6 +638,7 @@
     <string name="widget_list_shortcut">მალსახმობი</string>
     <string name="hide_apps">აპების დამალვა</string>
     <string name="show_hidden_apps">დამალული აპების ჩვენება</string>
+    <string name="drawer_folder_tab">ჩანართი: %1$s</string>
     <string name="drawer_tab_main">აპები</string>
     <string name="drawer_tab_default">ჩანართი%1$d</string>
     <string name="select_apps">აპების არჩევა</string>
@@ -672,12 +677,14 @@
     <string name="widget_overlap_off">ვიჯეტები რჩება თავისუფალ უჯრედებში</string>
     <string name="widget_overlap_off_title">მოვარგოთ ვიჯეტები ბადეს?</string>
     <string name="widget_overlap_off_message">ზოგი ვიჯეტი შეიძლება ბადეში ვერ დაეტიოს. ვიჯეტები, რომლებიც ვერ განთავსდება, მთავარი ეკრანიდან წაიშლება.</string>
+    <string name="bar_restore_default">ნაგულისხმევი პარამეტრების აღდგენა</string>
     <string name="bar_order_reset_title">ნაგულისხმევი პარამეტრების აღდგენა?</string>
     <string name="bar_order_reset_message">ამ ორიენტაციაში ზოლის ელემენტების მიმდევრობა და სიგანეები, ასევე დამალული ელემენტები, ნაგულისხმევ მნიშვნელობებს დაუბრუნდება. ამ მოქმედების გაუქმება შეუძლებელია.</string>
     <string name="bar_order_reset_confirm">აღდგენა</string>
     <string name="badges_popup_notifications">შეტყობინებები ამომხტარ მენიუში</string>
     <string name="badges_popup_notifications_summary">აჩვენებს აპის შეტყობინებებს მენიუში, რომელიც მთავარი ეკრანის ელემენტზე ხანგრძლივი დაჭერით იხსნება</string>
     <string name="item_menu_remove">წაშლა</string>
+    <string name="item_menu_hide">დამალვა</string>
     <string name="item_menu_app_info">აპის ინფორმაცია</string>
     <string name="item_menu_widgets">ვიჯეტები</string>
     <string name="item_menu_notifications">შეტყობინებები: %1$d</string>
@@ -717,4 +724,9 @@
     <string name="double_tap_wake_command_copied">ბრძანება დაკოპირდა</string>
     <string name="system_bars_status_category">სტატუსის ზოლი</string>
     <string name="system_bars_navigation_category">ნავიგაციის ზოლი</string>
+    <string name="bar_weekday">კვირის დღე</string>
+    <string name="bar_time">დრო</string>
+    <string name="bar_date_title">%1$s (ზოლი)</string>
+    <string name="bar_date_formats">ჩვენების ფორმატები</string>
+    <string name="bar_date_hint">რიგის შესაცვლელად გადაათრიეთ სახელურები. დატოვეთ არჩეული მინიმუმ ერთი ელემენტი.</string>
 </resources>

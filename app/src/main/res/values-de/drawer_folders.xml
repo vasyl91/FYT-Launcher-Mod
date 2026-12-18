@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Ordner</string>
+    <string name="drawer_folder">Ordner</string>
+    <string name="drawer_folder_unnamed">&lt;keine Bezeichnung&gt;</string>
+    <string name="add_drawer_folder">Ordner zur App-Übersicht hinzufügen</string>
+    <string name="drawer_folder_edit_action">Bearbeiten</string>
+    <string name="edit_drawer_folder">Ordner in der App-Übersicht bearbeiten</string>
+    <string name="delete_drawer_folder">Ordner „%1$s“ löschen?</string>
+    <string name="select_tab">Tab auswählen</string>
+    <string name="drawer_folder_grid">Raster der App-Übersicht in Ordnern verwenden</string>
+    <string name="drawer_folder_grid_on">Ordner verwenden die Zeilen und Spalten der App-Übersicht</string>
+    <string name="drawer_folder_order">Reihenfolge der Ordner</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alphabetisch zusammen mit den Apps</item>
+        <item>Anfang der Liste</item>
+        <item>Ende der Liste</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Apps in diesem Tab auch außerhalb des Ordners anzeigen</string>
+    <string name="popup_text_icons_color">Text- und Symbolfarbe</string>
+</resources>

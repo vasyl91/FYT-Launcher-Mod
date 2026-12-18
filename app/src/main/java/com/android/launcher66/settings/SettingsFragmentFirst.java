@@ -5,8 +5,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.app.WallpaperManager;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -30,7 +28,6 @@ import android.text.Html;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,9 +42,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -59,11 +54,12 @@ import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.async.AsyncTask;
+import com.android.launcher66.AccentPainter;
 import com.android.launcher66.ColdStart;
 import com.android.launcher66.DeviceIdentity;
 import com.android.launcher66.LauncherApplication;
-import com.android.launcher66.MediaFavoriteController;
 import com.android.launcher66.R;
+import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.perf.BaselineProfileCompiler;
 import com.syu.util.WindowHostVdClient;
 import com.fyt.skin.SkinAttribute;
@@ -101,8 +97,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     private int padding;
     private boolean initLayout;
     private boolean userLayoutBool;
-    private boolean initFyt;
-    private boolean userFytBool;
     private boolean nightModeBool;
     private boolean defaultWallpapersBool;
     private boolean wallpaperSet = false;
@@ -115,13 +109,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     private boolean logcatServiceWakeBool;
     private boolean tickRunnableBool = false;
     private Preference settingsSecondFragment;
-    private Preference oauthForYoutubeRevanced;
-    private Preference youtubeRevancedKids;
-    private AlertDialog alertClientIdDialog;
-    private EditText clientIdEditText;
-    private Preference clientIdPreference;
-    private Preference oauthForSpotify;
-    private WeakReference<AppListCacheDialogFragment> appListCacheDialog;
     private WeakReference<AppListAutostartDialogFragment> appListAutostartDialog;
     private Preference nightMode;
     private Preference nightModeLights;
@@ -162,7 +149,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
      * dialog that opens over another one before that one.
      */
     private static final String[] TURN_DIALOGS = {
-            TURN_BASELINE_FULL_RESET, KEY_BASELINE_PROFILE_RESET, Keys.SPOTIFY_CLIENT_ID,
+            TURN_BASELINE_FULL_RESET, KEY_BASELINE_PROFILE_RESET,
             Keys.LOGCAT_SERVICE_TIMEOUT, Keys.APP_VERSION_UPDATE, Keys.OPENWEATHER_API_KEY, TURN_WALLPAPER_PICK
     };
     /** The download of an update, through a turn of the screen (HandedWork has the rule); package-private for its test. */
@@ -213,19 +200,14 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
 
         imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        ActionBar actionBar = ((AppCompatActivity) requireActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setTitle(getString(R.string.launcher_settings)); 
-        }
+        SettingsSystemBars.mainPage(this, R.string.launcher_settings);
 
         if (loadingDialog != null && loadingDialog.isShowing()) {
             loadingDialog.dismiss();
         }
 
-        loadingDialog = new Dialog(requireContext(), SettingsDialogs.THEME);
-        loadingDialog.setContentView(R.layout.dialog_loading); 
+        loadingDialog = SettingsDialogs.progress(requireContext(), R.layout.dialog_loading);
         loadingDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        loadingDialog.setCancelable(false); // Prevent dismissing by touching outside
 
         return rootView;
     }
@@ -234,8 +216,8 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mPropertyChangeClass.addObserver(Keys.DOWNLOAD_PERCENTAGE, this);
-        // The accent of the settings (ThemeAccent) on every row as it is attached
-        com.android.launcher66.AccentPainter.attach(getListView());
+        AccentPainter.attach(getListView());
+        sharedPrefs.registerOnSharedPreferenceChangeListener(accentListener);
         // Back from a window this screen was left for: where it was (SettingsScrollMemory)
         SettingsScroll.restore(this, 1);
         if (accessibilityShortcut()) scrollToPreference(Keys.ACCESSIBILITY_SETTINGS);
@@ -287,7 +269,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                     return;
                 }
                 userLayoutBool = sharedPrefs.getBoolean(Keys.USER_LAYOUT, false);
-                userFytBool = sharedPrefs.getBoolean(Keys.FYT_DATA, false);
                 if (initLayout != userLayoutBool) {
                     helpers.setLayoutTypeChanged(true);
                 }
@@ -316,39 +297,17 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this.requireContext());
         editor = sharedPrefs.edit();
         initLayout = sharedPrefs.getBoolean(Keys.USER_INIT_LAYOUT, false);
-        initFyt = sharedPrefs.getBoolean(Keys.FYT_DATA, false);
         addPreferencesFromResource(R.xml.launcher_preferences);
+        StockLayoutRows.bind(this);
         LayoutSettings.bind(this);
         padding = SettingsActivity.dialogPadding;
         CustomNoSwitchPreference userLayout = findPreference(Keys.USER_LAYOUT);
         settingsSecondFragment = findPreference(Keys.CREATOR_FIRST);
         bindTextScale();
 
-        Preference favoriteCache = findPreference(Keys.FAVORITE_CACHE);
-        oauthForYoutubeRevanced = findPreference(Keys.OAUTH_FOR_YOUTUBE_REVANCED);
-        youtubeRevancedKids = findPreference(Keys.YOUTUBE_REVANCED_KIDS);
-        Preference copyPatchUrl = findPreference(Keys.COPY_PATCH_URL);
-        Preference fytData = findPreference(Keys.FYT_DATA);
-        if (fytData != null && !LauncherApplication.showsFytOptions()) {
-            fytData.setVisible(false);
-        }
-        // The programme type comes from the FYT radio (com.syu.ms): there is none elsewhere
-        Preference radioPty = findPreference(Keys.MUSIC_RADIO_PTY);
-        if (radioPty != null && !LauncherApplication.showsFytOptions()) {
-            radioPty.setVisible(false);
-        }
-
-        clientIdPreference = findPreference(Keys.SPOTIFY_CLIENT_ID);
-        dialogClientIdEditText();
-        oauthForSpotify = findPreference(Keys.OAUTH_FOR_SPOTIFY);
-        Preference spotifyLogout = findPreference(Keys.SPOTIFY_LOGOUT);
-        Preference spotifyUri = findPreference(Keys.SPOTIFY_COPY_URI);
-        Preference spotifyInstruction = findPreference(Keys.SPOTIFY_INSTRUCTION);
-
         Preference deviceSettings = findPreference(Keys.DEVICE_SETTINGS);
         Preference notificationPreference = findPreference(Keys.NOTIFICATION_SETTINGS);
         Preference accessibilityPreference = findPreference(Keys.ACCESSIBILITY_SETTINGS);
-        Preference notificationBadges = findPreference(Keys.NOTIFICATION_BADGES);
         Preference wallpaperPicker = findPreference(Keys.WALLPAPER_PICKER);
         CustomNoSwitchPreference wallpaperPickerSource = findPreference(Keys.WALLPAPER_PICKER_SOURCE);
         weatherKeyRow = new WeatherKeyRow(this, sharedPrefs);
@@ -415,34 +374,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 settingsSecondFragment.setSummary(Html.fromHtml(summaryText, Html.FROM_HTML_MODE_LEGACY));
             }
         }
-        if (favoriteCache != null) {
-            favoriteCache.setOnPreferenceClickListener(this);
-        }
-        if (oauthForYoutubeRevanced != null && youtubeRevancedKids != null) {
-            oauthForYoutubeRevanced.setOnPreferenceClickListener(this);
-            youtubeRevancedKids.setOnPreferenceClickListener(this);       
-        }
-        if (copyPatchUrl != null) {
-            copyPatchUrl.setOnPreferenceClickListener(this);
-        }
-        if (clientIdPreference != null) {
-            clientIdPreference.setOnPreferenceClickListener(this);
-        }
-        if (oauthForSpotify != null) {
-            oauthForSpotify.setOnPreferenceClickListener(this);
-        }
-        if (spotifyLogout != null) {
-            spotifyLogout.setOnPreferenceClickListener(this);
-        }
-        if (spotifyUri != null) {
-            spotifyUri.setOnPreferenceClickListener(this);
-        }
-        if (spotifyInstruction != null) {
-            spotifyInstruction.setOnPreferenceClickListener(this);
-        }
-        if (fytData != null) {
-            fytData.setOnPreferenceClickListener(this);
-        }
         if (deviceSettings != null) {
             deviceSettings.setOnPreferenceClickListener(this);
         }
@@ -453,9 +384,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             accessibilityPreference.setOnPreferenceClickListener(this);
             // Not needed when the foreground app comes from the task stack (system privileges).
             accessibilityPreference.setVisible(accessibilityShortcut() || !ForegroundAppTracker.isActive());
-        }
-        if (notificationBadges != null) {
-            notificationBadges.setOnPreferenceClickListener(this);
         }
         if (wallpaperPicker != null) {
             wallpaperPicker.setOnPreferenceClickListener(this);
@@ -652,57 +580,22 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     @Override
     public void onResume() {
         super.onResume();
-        // A list that was kept has its position; what was kept for it is not needed (SettingsScrollMemory)
-        SettingsScrollMemory.takeFor(1);
+        // External activities can resize the existing list without recreating the fragment.
+        SettingsScroll.restore(this, 1);
         retryPendingWallpaperSave();
-        if (oauthForYoutubeRevanced != null && youtubeRevancedKids != null) {
-            FytRating.syncPreference(requireContext(), oauthForYoutubeRevanced, youtubeRevancedKids);
-            // Drawn again after each answer of the starter (or its silence)
-            FytRating.setStateListener(() -> {
-                if (isAdded() && oauthForYoutubeRevanced != null) {
-                    FytRating.syncPreference(requireContext(), oauthForYoutubeRevanced, youtubeRevancedKids);
-                }
-            });
-            // Back from the bridge: its answer is asked for at once, and if it does not come the whole
-            // sequence of the starter runs
-            if (FytRating.consumeOpenedFromSettings()) {
-                FytRatingBridgeStarter.start(requireContext(), "settings");
-            }
-        }
-        // The browser is a task of its own, so coming back from the Spotify
-        // sign-in lands here and nowhere else. Everything drawn is read from
-        // SharedPreferences, so unlike the call above there is nothing to wait
-        // for and no background refresh to start.
-        SpotifyRating.syncPreference(requireContext(), clientIdPreference, oauthForSpotify);
-        // The sign-in ends on a background thread, possibly after this screen was resumed: the
-        // summary follows the tokens and the exchange instead of waiting for the next resume.
-        SpotifyRating.setStateListener(() ->
-                SpotifyRating.syncPreference(requireContext(), clientIdPreference, oauthForSpotify));
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .registerOnSharedPreferenceChangeListener(mSpotifyStateListener);
         updateShizukuDownload();
         updateLastCrashReport();
     }
 
-    private final SharedPreferences.OnSharedPreferenceChangeListener mSpotifyStateListener =
-            (sharedPreferences, key) -> {
-                if (Keys.SPOTIFY_REFRESH_TOKEN.equals(key) || Keys.SPOTIFY_ACCESS_TOKEN.equals(key)
-                        || Keys.SPOTIFY_TOKEN_EXPIRY.equals(key) || Keys.SPOTIFY_CLIENT_ID.equals(key)) {
-                    if (isAdded()) {
-                        SpotifyRating.syncPreference(requireContext(), clientIdPreference, oauthForSpotify);
-                    }
-                }
-            };
+    private final SharedPreferences.OnSharedPreferenceChangeListener accentListener = (prefs, key) -> {
+        if (Keys.USER_LAYOUT.equals(key) || ThemeAccent.KEY.equals(key)) {
+            AccentPainter.repaint(getListView());
+        }
+    };
 
     @Override
     public void onPause() {
         SettingsScroll.keep(this, 1);
-        SpotifyRating.setStateListener(null);
-        FytRating.setStateListener(null);
-        if (getContext() != null) {
-            PreferenceManager.getDefaultSharedPreferences(getContext())
-                    .unregisterOnSharedPreferenceChangeListener(mSpotifyStateListener);
-        }
         super.onPause();
     }
 
@@ -832,86 +725,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             case Keys.CREATOR_FIRST:
                 SettingsScrollMemory.betweenScreens();
                 requireActivity().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SettingsFragmentSecond()).commit();
-                break;
-            case Keys.NOTIFICATION_BADGES:
-                requireActivity().getSupportFragmentManager().beginTransaction()
-                        .replace(android.R.id.content, new NotificationBadgesFragment()).commit();
-                break;
-            case Keys.OAUTH_FOR_YOUTUBE_REVANCED:
-                FytRating.handlePreferenceClick(requireActivity());
-                break;
-            case Keys.YOUTUBE_REVANCED_KIDS:
-                MediaFavoriteController.refreshWidget(requireContext());
-                break;
-            case Keys.COPY_PATCH_URL:
-                ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("URL", "https://raw.githubusercontent.com/vasyl91/Expose-like-status-in-MediaSession/main/patches-bundle.json");
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(clip);
-                    Toast.makeText(LauncherApplication.sApp, R.string.url_copied, Toast.LENGTH_SHORT).show();
-                }
-                break;
-            case Keys.SPOTIFY_CLIENT_ID:
-                alertClientIdDialog = displayClientIdDialog().create();
-
-                alertClientIdDialog.setOnShowListener(dialog -> {
-                    Button negativeButtonClientId = alertClientIdDialog.getButton(DialogInterface.BUTTON_NEGATIVE);
-                    negativeButtonClientId.setLayoutParams(params);
-
-                    ViewGroup.LayoutParams editClientIdTextParams = clientIdEditText.getLayoutParams();
-                    if (editClientIdTextParams instanceof ViewGroup.MarginLayoutParams clientIdParams) {
-                        clientIdParams.setMargins(padding, padding, padding, padding);
-                        clientIdEditText.setLayoutParams(clientIdParams);
-                    }
-
-                    clientIdEditText.requestFocus();
-                    imm.showSoftInput(clientIdEditText, InputMethodManager.SHOW_IMPLICIT);
-                    clientIdEditText.setSelection(clientIdEditText.getText().length());
-                });
-
-                // One field: the keyboard opens with the dialog (DialogKeyboard)
-                DialogKeyboard.openFor(alertClientIdDialog, clientIdEditText);
-                alertClientIdDialog.show();
-                break;                
-            case Keys.OAUTH_FOR_SPOTIFY:
-                // The missing Client ID check lives in SpotifyRating, not
-                // here. startLogin has to repeat it anyway - it is public and
-                // reachable from elsewhere - and two copies of one rule are
-                // two copies that can drift.
-                SpotifyRating.handlePreferenceClick(requireContext());
-                break;
-            case Keys.SPOTIFY_LOGOUT:
-                SpotifyRating.logout(requireContext());
-                SpotifyRating.syncPreference(requireContext(), clientIdPreference, oauthForSpotify);
-                // The favorite button is drawn from the Spotify account while
-                // one is linked, so it has to be redrawn now that none is.
-                MediaFavoriteController.refreshWidget(requireContext());
-                Toast.makeText(
-                        LauncherApplication.sApp,
-                        R.string.spotify_logged_out,
-                        Toast.LENGTH_SHORT).show();
-                break;            
-            case Keys.SPOTIFY_COPY_URI:
-                ClipboardManager clipboardUri = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clipUri = ClipData.newPlainText("Spotify callback URI", "launcher66://spotify-callback");
-                if (clipboardUri != null) {
-                    clipboardUri.setPrimaryClip(clipUri);
-                    Toast.makeText(LauncherApplication.sApp, R.string.uri_copied, Toast.LENGTH_SHORT).show();
-                }
-                break;            
-            case Keys.SPOTIFY_INSTRUCTION:
-                requireActivity().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SpotifyGuide()).commit();
-                break;
-            case Keys.FAVORITE_CACHE:
-                AppListCacheDialogFragment cachePrevious =
-                        (appListCacheDialog != null) ? appListCacheDialog.get() : null;
-                if (cachePrevious != null && cachePrevious.isShowing()) {
-                    cachePrevious.dismiss();
-                }
-                AppListCacheDialogFragment cacheDialog = new AppListCacheDialogFragment();
-                appListCacheDialog = new WeakReference<>(cacheDialog);
-                cacheDialog.show(requireActivity().getSupportFragmentManager(),
-                        AppListCacheDialogFragment.TAG);
                 break;
             case Keys.DEVICE_SETTINGS:
                 Intent intentSettings = new Intent(Settings.ACTION_SETTINGS);
@@ -1116,6 +929,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
 
     @Override
     public void onDestroyView() {
+        sharedPrefs.unregisterOnSharedPreferenceChangeListener(accentListener);
         // Gone for a turn of the screen: the dialog that is open comes back with the new screen
         DialogTurn.keep(this, 1, TURN_DIALOGS, this::turnDialog, this::turnArg);
         super.onDestroyView();
@@ -1579,58 +1393,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         }
     }
 
-    private AlertDialog.Builder displayClientIdDialog() {
-        AlertDialog.Builder builder = SettingsDialogs.builder(this.requireContext());
-        builder.setTitle(R.string.spotify_client_id);
-        builder.setMessage(R.string.spotify_client_id_dialog);
-        if (clientIdEditText.getParent() != null) {
-            ((ViewGroup) clientIdEditText.getParent()).removeView(clientIdEditText);
-        }
-        builder.setView(clientIdEditText);
-        clientIdEditText.setText(clientIdPreference.getSharedPreferences().getString(Keys.SPOTIFY_CLIENT_ID, ""));
-        SettingsDialogs.styleField(clientIdEditText);
-        builder.setPositiveButton(R.string.set_btn, (dialog, which) -> saveClientId());
-        builder.setNegativeButton(R.string.cancel_btn, (dialog, which) -> dialog.dismiss());
-        return builder;
-    }
-
-    private void dialogClientIdEditText() {
-        clientIdEditText = new EditText(this.getContext());
-        clientIdEditText.setInputType(InputType.TYPE_CLASS_TEXT);
-        clientIdEditText.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        clientIdEditText.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                saveClientId();
-                alertClientIdDialog.dismiss();
-            }
-            return false;
-        });
-    }
-
-    private void saveClientId() {
-        String newValue = clientIdEditText.getText().toString();
-        String oldValue = clientIdPreference.getSharedPreferences()
-                .getString(Keys.SPOTIFY_CLIENT_ID, "");
-
-        if (newValue.equals(oldValue)) {
-            return;
-        }
-
-        SpotifyRating.logout(requireContext());
-
-        clientIdPreference.getSharedPreferences()
-                .edit()
-                .putString(Keys.SPOTIFY_CLIENT_ID, newValue)
-                .apply();
-
-        handler.post(() -> {
-            if (isAdded()) {
-                SpotifyRating.syncPreference(
-                        requireContext(), clientIdPreference, oauthForSpotify);
-            }
-        });
-    }
-
     private AlertDialog.Builder displayDownloadConfirmationDialog() {
         AlertDialog.Builder builder = SettingsDialogs.builder(this.requireContext());
         builder.setTitle(getString(R.string.confirmation_dialog, latestAppVersion));
@@ -1899,8 +1661,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 return alertBaselineFullResetDialog;
             case KEY_BASELINE_PROFILE_RESET:
                 return alertBaselineResetDialog;
-            case Keys.SPOTIFY_CLIENT_ID:
-                return alertClientIdDialog;
             case Keys.LOGCAT_SERVICE_TIMEOUT:
                 return alertLogcatServiceTimeoutDialog;
             case Keys.APP_VERSION_UPDATE:
@@ -1961,13 +1721,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             alertWallpaperPickDialog.dismiss();
         }
         alertWallpaperPickDialog = null;
-        if (appListCacheDialog != null) {
-            AppListCacheDialogFragment cacheDialog = appListCacheDialog.get();
-            if (!turning && cacheDialog != null && cacheDialog.isAdded()) {
-                cacheDialog.dismissAllowingStateLoss();
-            }
-            appListCacheDialog = null;
-        }
         if (appListAutostartDialog != null) {
             AppListAutostartDialogFragment autostartDialog = appListAutostartDialog.get();
             if (!turning && autostartDialog != null && autostartDialog.isAdded()) {
@@ -1975,10 +1728,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
             }
             appListAutostartDialog = null;
         }
-        if (alertClientIdDialog != null && alertClientIdDialog.isShowing()) {
-            alertClientIdDialog.dismiss();
-            alertClientIdDialog = null;
-        } 
         if (loadingDialog != null && loadingDialog.isShowing()) {
             loadingDialog.dismiss();
             loadingDialog = null;
@@ -2014,7 +1763,6 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
 
     private boolean restartLauncher() {
         return (initLayout != userLayoutBool) 
-        || initFyt != userFytBool 
         || helpers.isBackFromCreator() 
         || wallpaperSet 
         || helpers.hasCorrectionChanged();
@@ -2280,15 +2028,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
         }
 
         private void showToast(String message) {
-            LayoutInflater inflater = LayoutInflater.from(LauncherApplication.sApp);
-            View toastLayout = inflater.inflate(R.layout.toast, null);
-            TextView text = toastLayout.findViewById(R.id.toast_text);
-            text.setText(message);
-            text.setTextSize(30);
-            Toast toast = Toast.makeText(LauncherApplication.sApp, message, Toast.LENGTH_LONG);
-            toast.setGravity(Gravity.CENTER, 0, 0);
-            toast.setView(toastLayout);
-            toast.show();
+            SettingsDialogs.showToast(LauncherApplication.sApp, message);
         }
 
         /** On the main thread: the end of the save, shown on the screen of now; nothing without one. */

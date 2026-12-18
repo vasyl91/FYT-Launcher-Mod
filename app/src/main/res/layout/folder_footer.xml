@@ -1,0 +1,37 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/folder_footer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <com.android.launcher66.FolderEditText
+        android:textSize="14.0sp"
+        android:textColor="#ff333333"
+        android:textColorHint="#ff808080"
+        android:textColorHighlight="#ffcccccc"
+        android:gravity="center"
+        android:id="@+id/folder_name"
+        android:background="@drawable/folder_name_bg"
+        android:paddingTop="@dimen/folder_name_padding"
+        android:paddingBottom="@dimen/folder_name_padding"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:hint="@string/folder_hint_text"
+        android:singleLine="true"
+        android:layout_centerHorizontal="true"
+        android:imeOptions="flagNoExtractUi"
+        android:textCursorDrawable="@null"
+        android:fontFamily="sans-serif-condensed" />
+
+    <ImageButton
+        android:id="@+id/folder_more"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_more_vert"
+        android:contentDescription="@string/abc_action_menu_overflow_description" />
+</LinearLayout>

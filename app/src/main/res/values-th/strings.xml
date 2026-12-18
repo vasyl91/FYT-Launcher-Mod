@@ -123,6 +123,7 @@
     <string name="status_bar_background">พื้นหลังแถบสถานะ</string>
     <string name="status_bar_transparent">โปร่งใส</string>
     <string name="status_bar_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="status_bar_standard">มาตรฐาน</string>
     <string name="status_bar_theme">ตามธีม</string>
     <string name="status_bar_icons">สีไอคอนและข้อความ</string>
     <string name="status_bar_light">สว่าง</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">เริ่มเมื่อตื่น</string>
     <string name="wake_autostart_apps_summary">เปิดทีละแอปไม่กี่วินาทีหลังการตื่นจากโหมดสลีปทุกครั้ง จากนั้นตัวเรียกใช้ หรือแอปก่อนสลีป จะกลับมาอยู่ด้านหน้า \"เริ่มเมื่อเปิดเครื่อง\" เริ่มแอปของตัวเองหลังการรีสตาร์ทอุปกรณ์เท่านั้น</string>
 
-    <string name="music_widget_category">วิดเจ็ตเพลง</string>
+    <string name="music_widget_summary">เลย์เอาต์ ท่าทางสัมผัส ขนาดข้อความ YouTube, Spotify และเครื่องเล่นอื่นๆ</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">อื่น ๆ</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">อนุญาตการติดตั้งแอปจากแหล่งนี้ แล้วแตะ \"อัปเดต\" อีกครั้ง</string>
     <string name="progress_dialog_str">กำลังดาวน์โหลด %1$s</string>
     <string name="download_in_progress">กำลังดาวน์โหลด…</string>
+    <string name="installing_launcher_update">กำลังติดตั้งการอัปเดตตัวเรียกใช้งาน…</string>
 
     <string name="materialcolorpicker__errHex">รูปแบบรหัสเลขฐานสิบหกไม่ถูกต้อง</string>
     <string name="materialcolorpicker__btnSelectColor">เลือก</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">สภาพอากาศ</string>
     <string name="widget_configuration_unavailable">เปิดการตั้งค่าของวิดเจ็ตไม่ได้ จึงไม่ได้เพิ่มวิดเจ็ตนี้</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">ไม่มีข้อมูล</string>
     <string name="clear_sky">ท้องฟ้าโปร่ง</string>
     <string name="few_clouds">เมฆเล็กน้อย</string>
     <string name="scattered_clouds">เมฆกระจาย</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">หยุด logcat</string>
     <string name="horizontal_bar_turned_off">ไม่มีอะไรเหลือบนแถบแนวนอน จึงปิดแถบแล้ว</string>
     <string name="widget_bar_fit_apps">ปรับแอปให้พอดีกับไอคอน</string>
-    <string name="widget_bar_fit_apps_on">แอปใช้พื้นที่เท่ากับไอคอนเท่านั้น ส่วนที่เหลือเป็นของวิดเจ็ต</string>
-    <string name="widget_bar_fit_apps_off">แอปคงความกว้างปกติไว้</string>
+    <string name="widget_bar_fit_apps_summary">หากไอคอนแอปอยู่ห่างกันมาก จะเลื่อนให้ชิดกันขึ้นและแบ่งพื้นที่ว่างให้กับรายการอื่นทั้งหมดที่มองเห็นบนแถบตามสัดส่วนความกว้าง</string>
+    <string name="tabs_creator">สร้างแท็บ</string>
+    <string name="folders_creator">สร้างโฟลเดอร์</string>
+    <string name="lock_wake_category">ล็อก / ปลุก</string>
     <string name="widget_bar_large_text">ข้อความขนาดใหญ่</string>
     <string name="widget_bar_large_text_on">ใหญ่เท่าที่แถบมีที่ว่าง</string>
     <string name="widget_bar_large_text_off">ขนาดข้อความปกติ</string>
@@ -632,6 +636,7 @@
     <string name="widget_list_shortcut">ทางลัด</string>
     <string name="hide_apps">ซ่อนแอป</string>
     <string name="show_hidden_apps">แสดงแอปที่ซ่อน</string>
+    <string name="drawer_folder_tab">แท็บ: %1$s</string>
     <string name="drawer_tab_main">แอป</string>
     <string name="drawer_tab_default">แท็บ%1$d</string>
     <string name="select_apps">เลือกแอป</string>
@@ -670,12 +675,14 @@
     <string name="widget_overlap_off">วิดเจ็ตอยู่ในช่องที่ว่าง</string>
     <string name="widget_overlap_off_title">จัดวิดเจ็ตให้พอดีกับตารางหรือไม่</string>
     <string name="widget_overlap_off_message">วิดเจ็ตบางรายการอาจไม่พอดีกับตาราง วิดเจ็ตที่วางไม่ได้จะถูกลบออกจากหน้าจอหลัก</string>
+    <string name="bar_restore_default">คืนค่าเริ่มต้น</string>
     <string name="bar_order_reset_title">คืนค่าเริ่มต้นหรือไม่</string>
     <string name="bar_order_reset_message">ลำดับและความกว้างขององค์ประกอบในแถบสำหรับการวางแนวนี้ รวมถึงองค์ประกอบที่ซ่อนอยู่ จะถูกคืนค่าเป็นค่าเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
     <string name="bar_order_reset_confirm">คืนค่า</string>
     <string name="badges_popup_notifications">การแจ้งเตือนในเมนูป๊อปอัป</string>
     <string name="badges_popup_notifications_summary">แสดงการแจ้งเตือนของแอปในเมนูที่เปิดขึ้นเมื่อกดรายการบนหน้าจอหลักค้างไว้</string>
     <string name="item_menu_remove">ลบ</string>
+    <string name="item_menu_hide">ซ่อน</string>
     <string name="item_menu_app_info">ข้อมูลแอป</string>
     <string name="item_menu_widgets">วิดเจ็ต</string>
     <string name="item_menu_notifications">การแจ้งเตือน: %1$d</string>
@@ -715,4 +722,9 @@
     <string name="double_tap_wake_command_copied">คัดลอกคำสั่งแล้ว</string>
     <string name="system_bars_status_category">แถบสถานะ</string>
     <string name="system_bars_navigation_category">แถบนำทาง</string>
+    <string name="bar_weekday">วันในสัปดาห์</string>
+    <string name="bar_time">เวลา</string>
+    <string name="bar_date_title">%1$s (แถบ)</string>
+    <string name="bar_date_formats">รูปแบบการแสดงผล</string>
+    <string name="bar_date_hint">ลากที่จับเพื่อเปลี่ยนลำดับ ต้องเลือกไว้อย่างน้อยหนึ่งรายการ</string>
 </resources>

@@ -37,7 +37,7 @@ final class ItemMenuRows {
 
     enum Action {
         REMOVE,
-        CHOOSE_APP, STORE, CLOSE, RELAUNCH, SAVE, EDIT,
+        CHOOSE_APP, SELECT_APPS, EDIT_FOLDER, STORE, CLOSE, RELAUNCH, SAVE, EDIT,
         UNINSTALL,
         HIDE,
         WIDGETS,

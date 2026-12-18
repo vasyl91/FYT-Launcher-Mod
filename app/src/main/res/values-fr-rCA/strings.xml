@@ -37,8 +37,10 @@
     <string name="crash_safe_mode_toast">Le lanceur a planté %1$d fois de suite (%2$s). Les widgets personnalisés, les fenêtres PiP et la fenêtre de statistiques sont désactivés jusqu\'à ce que vous quittiez les paramètres. Rapport : %3$s</string>
     <string name="shizuku_download_button">Appuyez pour télécharger Shizuku Next (nécessaire pour les volets PiP sans root)</string>
     <string name="widget_bar_fit_apps">Ajuster les applications à leurs icônes</string>
-    <string name="widget_bar_fit_apps_on">Les applications ne prennent que la place de leurs icônes ; le reste va aux widgets</string>
-    <string name="widget_bar_fit_apps_off">Les applications gardent leur largeur habituelle</string>
+    <string name="widget_bar_fit_apps_summary">Réduit les grands espaces entre les icônes des applis et répartit la place libérée entre les autres éléments visibles de la barre selon leur largeur.</string>
+    <string name="tabs_creator">Créateur d’onglets</string>
+    <string name="folders_creator">Créateur de dossiers</string>
+    <string name="lock_wake_category">Verrouillage / Réveil</string>
     <string name="widget_bar_large_text">Grand texte</string>
     <string name="widget_bar_large_text_on">Aussi grand que la barre le permet</string>
     <string name="widget_bar_large_text_off">Taille de texte habituelle</string>
@@ -95,6 +97,7 @@
     <string name="openweather_key_title">Clé API OpenWeather personnelle (facultatif)</string>
     <string name="openweather_key_summary">Vide : la clé intégrée est utilisée. Avec votre propre clé gratuite d\'openweathermap.org, la météo ne dépend pas de la clé partagée.</string>
     <string name="openweather_key_invalid">Ce n\'est pas une clé OpenWeather (32 lettres et chiffres).</string>
+    <string name="bar_restore_default">Rétablir les valeurs par défaut</string>
     <string name="bar_order_reset_title">Rétablir les valeurs par défaut?</string>
     <string name="bar_order_reset_message">L’ordre et la largeur des éléments de la barre dans cette orientation, ainsi que les éléments masqués, seront rétablis aux valeurs par défaut. Cette action est irréversible.</string>
     <string name="bar_order_reset_confirm">Rétablir</string>
@@ -143,4 +146,12 @@
     <string name="double_tap_wake_command_copied">Commande copiée</string>
     <string name="system_bars_status_category">Barre d\'état</string>
     <string name="system_bars_navigation_category">Barre de navigation</string>
+    <string name="bar_weekday">Jour de la semaine</string>
+    <string name="bar_time">Heure</string>
+    <string name="bar_date_title">%1$s (Barre)</string>
+    <string name="bar_date_formats">Formats d’affichage</string>
+    <string name="bar_date_hint">Faites glisser les poignées pour modifier l’ordre. Gardez au moins un élément sélectionné.</string>
+    <string name="status_bar_standard">Standard</string>
+    <string name="drawer_folder_tab">Onglet: %1$s</string>
+    <string name="music_widget_summary">Disposition, gestes, taille du texte, YouTube, Spotify et autres lecteurs</string>
 </resources>

@@ -29,6 +29,17 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     private boolean mLockDrawableState = false;
 
     private Bitmap mIcon;
+    private boolean mFolderStyle;
+
+    void useFolderStyle(DeviceProfile profile) {
+        mFolderStyle = true;
+        setShadowLayer(0, 0, 0, 0);
+        setCompoundDrawablePadding((profile.folderIconSizePx - profile.iconSizePx) / 2);
+    }
+
+    boolean usesFolderStyle() {
+        return mFolderStyle;
+    }
 
     public PagedViewIcon(Context context) {
         this(context, null);
@@ -52,9 +63,16 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         mIcon = info.iconBitmap;
         mPressedCallback = cb;
         // The name and picture saved in "Edit shortcut" for the drawer, else the app's own (with the icon theme)
-        setCompoundDrawables(null, ShortcutEditor.drawable(getContext(),info,Utilities.createIconDrawable(mIcon)),
-                null, null);
-        setText(ShortcutEditor.label(getContext(),info));
+        if (info instanceof DrawerFolderItem) {
+            setCompoundDrawables(null, ((DrawerFolderItem) info).preview(getContext()), null, null);
+            setText(info.title);
+            setContentDescription(getContext().getString(R.string.folder_name_format, info.title));
+        } else {
+            setCompoundDrawables(null, ShortcutEditor.drawable(getContext(), info, Utilities.createIconDrawable(mIcon)),
+                    null, null);
+            setText(ShortcutEditor.label(getContext(), info));
+            setContentDescription(null);
+        }
         setTag(info);
         // White, or the colour of "App drawer: Set icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.drawer(HomePrefs.of(getContext()),
@@ -72,13 +90,15 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     @Override protected void onMeasure(int ws,int hs) {
         android.graphics.drawable.Drawable icon = getCompoundDrawables()[1];
         if (icon != null) {
-            int scale = HomePrefs.of(getContext()).getInt("drawer_icon_scale",100);
+            int scale = mFolderStyle ? 100 : HomePrefs.of(getContext()).getInt("drawer_icon_scale",100);
             int nominal = Utilities.sIconTextureWidth;
             int width = MeasureSpec.getSize(ws) - getPaddingLeft() - getPaddingRight();
             int height = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? Integer.MAX_VALUE
                     : MeasureSpec.getSize(hs) - getPaddingTop() - getPaddingBottom();
-            if (width > 0 && nominal > 0) {
-                int px = GridMargins.iconSize(nominal,width,height,getLineHeight()+getCompoundDrawablePadding(),scale);
+            if (width > 0 && (mFolderStyle || nominal > 0)) {
+                // In an independent folder the row height follows the image and label, not vice versa.
+                int px = mFolderStyle ? width
+                        : GridMargins.iconSize(nominal,width,height,getLineHeight()+getCompoundDrawablePadding(),scale);
                 if (icon.getBounds().width() != px) {
                     icon.setBounds(0,0,px,px);
                     setCompoundDrawables(null,icon,null,null);

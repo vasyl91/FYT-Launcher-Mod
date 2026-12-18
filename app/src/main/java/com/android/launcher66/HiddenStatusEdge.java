@@ -30,6 +30,9 @@ final class HiddenStatusEdge {
             route = Route.PASS;
         } else if (action == TopEdgeSwipe.ACTION_UP || action == TopEdgeSwipe.ACTION_CANCEL) {
             Route last = route;
+            float dy = y - startY;
+            if (armed && action == TopEdgeSwipe.ACTION_UP && count == 1 && time - startTime < timeout
+                    && dy > slop && dy > Math.abs(x - startX)) last = Route.REVEAL;
             armed = false;
             route = Route.PASS;
             return last;

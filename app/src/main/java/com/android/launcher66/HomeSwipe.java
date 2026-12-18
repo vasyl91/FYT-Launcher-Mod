@@ -12,7 +12,8 @@ package com.android.launcher66;
  *       before the touch became a gesture: by then the touch is a long press, of an icon (a drag) or of the
  *       empty space (the overview), and a move after it is not a swipe.</li>
  *   <li>It becomes a gesture ({@link Step#TAKE}) when it has moved past the touch slop and steeper than
- *       {@link HomeGesture#MIN_ANGLE_DEG}, before the long press timeout.</li>
+ *       {@link HomeGesture#MIN_ANGLE_DEG}, before the long press timeout. A sideways start or a
+ *       disabled direction leaves the rest of the touch with its original target.</li>
  *   <li>It fires as soon as it is long enough, on the move that reaches {@link HomeGesture#MIN_DISTANCE_SHARE} of the
  *       screen's shorter side, in a direction whose setting is on; not when the finger is lifted. A short fast flick
  *       fires when the finger is lifted, by its speed ({@link HomeGesture#classify}).</li>
@@ -33,6 +34,7 @@ final class HomeSwipe {
     private boolean mFired;
     private boolean mUpOn;
     private boolean mDownOn;
+    private boolean mDrawer;
     private long mDownTime;
     private float mDownX;
     private float mDownY;
@@ -50,10 +52,17 @@ final class HomeSwipe {
         mFired = false;
         mUpOn = upOn;
         mDownOn = downOn;
+        mDrawer = false;
         mDownTime = time;
         mDownX = x;
         mDownY = y;
         mShortSidePx = shortSidePx;
+    }
+
+    /** A second touch during opening can only pull the drawer down, even if notifications are off. */
+    void downOnDrawer(long time, float x, float y) {
+        down(time, x, y, true, false, true, 0);
+        mDrawer = true;
     }
 
     /** A move: {@link Step#TAKE} when the touch becomes a gesture, UP or DOWN when it fires, else NONE. */
@@ -64,25 +73,33 @@ final class HomeSwipe {
             if (!mArmed) {
                 return Step.NONE;
             }
-            if (time - mDownTime >= mLongPressMs) {
-                // A long press by now: not a swipe for the rest of this touch
+            if (time - mDownTime >= mLongPressMs || DrawerTabGeometry.sideways(dx, dy, mSlopPx)) {
                 mArmed = false;
                 return Step.NONE;
             }
+            if (mDrawer) {
+                if (dy < -mSlopPx) mArmed = false;
+                mTaking = DrawerSwipeDismiss.startsFollow(dx, dy, mSlopPx);
+                return mTaking ? Step.TAKE : Step.NONE;
+            }
             if (Math.abs(dy) > mSlopPx && HomeGesture.steep(dx, dy)) {
+                if (dy < 0f ? !mUpOn : !mDownOn) {
+                    mArmed = false;
+                    return Step.NONE;
+                }
                 mTaking = true;
                 Step fired = fire(HomeGesture.classify(dx, dy, mShortSidePx, 0f));
                 return fired == Step.NONE ? Step.TAKE : fired;
             }
             return Step.NONE;
         }
-        return fire(HomeGesture.classify(dx, dy, mShortSidePx, 0f));
+        return mDrawer ? Step.NONE : fire(HomeGesture.classify(dx, dy, mShortSidePx, 0f));
     }
 
     /** The finger is lifted: UP or DOWN when a short fast flick fires now, else NONE. */
     Step up(float x, float y, float speedDpPerS) {
         Step step = Step.NONE;
-        if (mTaking) {
+        if (mTaking && !mDrawer) {
             step = fire(HomeGesture.classify(x - mDownX, y - mDownY, mShortSidePx, speedDpPerS));
         }
         reset();
@@ -97,6 +114,10 @@ final class HomeSwipe {
     /** Whether the touch is a gesture now (the pages leave it alone). */
     boolean taking() {
         return mTaking;
+    }
+
+    boolean onDrawer() {
+        return mDrawer;
     }
 
     /** Whether the touch may still become a gesture. */

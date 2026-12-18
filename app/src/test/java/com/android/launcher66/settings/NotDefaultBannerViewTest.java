@@ -27,8 +27,10 @@ import org.robolectric.annotation.Config;
  * home screen setting, and is gone when the settings resume with this launcher chosen.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w400dp-h800dp-port-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = com.android.launcher66.LauncherStrictMode.Screens.class, qualifiers = "w400dp-h800dp-port-mdpi")
 public class NotDefaultBannerViewTest {
+    @org.junit.Rule public final com.android.launcher66.LauncherStrictMode strictMode =
+            new com.android.launcher66.LauncherStrictMode();
     private static final Intent HOME = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
     private ActivityController<SettingsActivity> controller;
 
@@ -38,6 +40,12 @@ public class NotDefaultBannerViewTest {
     }
 
     private static void idle() {
+        try {
+            // Wait for the HOME lookup queued by onResume before draining the UI callbacks.
+            LayoutSettings.catalogs.submit(() -> {}).get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
         shadowOf(Looper.getMainLooper()).idle();
     }
 
@@ -59,8 +67,9 @@ public class NotDefaultBannerViewTest {
         return row;
     }
 
-    @Test public void hiddenWhileThisLauncherIsTheHomeApp() {
-        assertTrue(NotDefaultBanner.isDefault(RuntimeEnvironment.getApplication()));
+    @Test public void hiddenWhileThisLauncherIsTheHomeApp() throws Exception {
+        assertTrue(LayoutSettings.catalogs.submit(() ->
+                NotDefaultBanner.isDefault(RuntimeEnvironment.getApplication())).get(5, java.util.concurrent.TimeUnit.SECONDS));
         assertFalse(banner().isVisible());
     }
 

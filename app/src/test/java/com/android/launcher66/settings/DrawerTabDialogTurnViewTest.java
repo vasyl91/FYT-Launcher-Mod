@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.DrawerTabs;
 import com.android.launcher66.DrawerTabsStore;
+import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 
@@ -36,8 +38,10 @@ import org.robolectric.shadows.ShadowDialog;
  * tab" and "Edit drawer tab" are open again on the new screen, with the name typed and the flag as it was.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
+        qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class DrawerTabDialogTurnViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @After
     public void forget() {
@@ -61,7 +65,45 @@ public class DrawerTabDialogTurnViewTest {
         controller.get().getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, new DrawerTabsFragment()).commitNow();
         idle();
+        assertEquals(controller.get().getString(R.string.drawer_tabs),
+                ((android.widget.TextView) controller.get().findViewById(R.id.drawer_settings_title)).getText());
         return controller;
+    }
+
+    @Test
+    public void returningFromAppsRestoresTheTabsListWithItsCreatorCategory() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
+        DrawerTabs model = DrawerTabsStore.load(prefs, null);
+        for (int i = 0; i < 30; i++) model.add("Group " + i, true);
+        DrawerTabsStore.save(prefs, model);
+        ActivityController<SettingsActivity> controller = open(prefs);
+        SettingsActivity activity = controller.get();
+        assertEquals(0, activity.getActionBarHeight());
+        View header = row(controller, 0);
+        TextView category = header.findViewById(R.id.drawer_tabs_header_title);
+        assertEquals(View.VISIBLE, category.getVisibility());
+        assertEquals("Tabs creator", category.getText());
+        assertEquals(View.VISIBLE, header.findViewById(R.id.drawer_tabs_add).getVisibility());
+        RecyclerView list = activity.findViewById(R.id.drawer_tabs_list);
+        androidx.recyclerview.widget.LinearLayoutManager layout =
+                (androidx.recyclerview.widget.LinearLayoutManager) list.getLayoutManager();
+        layout.scrollToPositionWithOffset(12, -9);
+        idle();
+        int item = layout.findFirstVisibleItemPosition();
+        int top = layout.findViewByPosition(item).getTop();
+        assertTrue(item > 0);
+        DrawerTabsFragment tabs = (DrawerTabsFragment) activity.getSupportFragmentManager()
+                .findFragmentById(android.R.id.content);
+        tabs.openApps(model.ids().get(12));
+        idle();
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        list = activity.findViewById(R.id.drawer_tabs_list);
+        layout = (androidx.recyclerview.widget.LinearLayoutManager) list.getLayoutManager();
+        assertEquals(item, layout.findFirstVisibleItemPosition());
+        assertEquals(top, layout.findViewByPosition(item).getTop());
+        controller.pause().stop().destroy();
     }
 
     @Test
@@ -69,7 +111,7 @@ public class DrawerTabDialogTurnViewTest {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         DrawerTabs model = DrawerTabsStore.load(prefs, null);
         model.setRepeat(DrawerTabs.Repeat.EXCEPT_MAIN);   // where the flag decides
-        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
         DrawerTabsStore.save(prefs, model);
         ActivityController<SettingsActivity> controller = open(prefs);
 
@@ -101,7 +143,7 @@ public class DrawerTabDialogTurnViewTest {
     @Test
     public void theEditDialogComesBackForItsTab() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).putInt(ThemeAccent.KEY, 0xff912375).apply();
         DrawerTabs model = DrawerTabsStore.load(prefs, null);
         model.add("Tools", false);
         DrawerTabsStore.save(prefs, model);
@@ -120,6 +162,7 @@ public class DrawerTabDialogTurnViewTest {
         assertNotSame(before, after);
         assertTrue(after.isShowing());
         assertEquals("Tools and maps", ((TextView) after.findViewById(R.id.drawer_tab_name)).getText().toString());
+        assertEquals(0xff912375, after.findViewById(R.id.drawer_tab_name).getBackgroundTintList().getDefaultColor());
         after.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         idle();
         DrawerTabs stored = DrawerTabsStore.load(prefs, null);

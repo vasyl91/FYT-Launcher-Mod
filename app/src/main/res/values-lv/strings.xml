@@ -75,8 +75,8 @@
     <string name="car_file">Fails</string>
     <string name="car_car">Auto</string>
     <string name="car_miu_drive">Miu Drive</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
+    <string name="am">priekšp.</string>
+    <string name="pm">pēcp.</string>
     <string name="dvr_switch">Lūdzu, ieslēdziet DVR slēdzi</string>
     <string name="app_name">Taimeris</string>
     <string name="car_speed" />
@@ -123,6 +123,7 @@
     <string name="status_bar_background">Statusa joslas fons</string>
     <string name="status_bar_transparent">Caurspīdīgs</string>
     <string name="status_bar_system">Sistēmas noklusējums</string>
+    <string name="status_bar_standard">Standarta</string>
     <string name="status_bar_theme">Atbilstoši motīvam</string>
     <string name="status_bar_icons">Ikonu un teksta krāsa</string>
     <string name="status_bar_light">Gaiša</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Palaist pamostoties</string>
     <string name="wake_autostart_apps_summary">Tiek atvērtas pa vienai dažas sekundes pēc katras pamošanās no miega; pēc tam priekšplānā atgriežas palaidējs vai lietotne no pirms miega. \"Palaist startēšanas laikā\" palaiž savas lietotnes tikai pēc ierīces restartēšanas.</string>
 
-    <string name="music_widget_category">Mūzikas logrīks</string>
+    <string name="music_widget_summary">Izkārtojums, žesti, teksta lielums, YouTube, Spotify un citi atskaņotāji</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Cits</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Atļaujiet lietotņu instalēšanu no šī avota un vēlreiz pieskarieties pie ATJAUNINĀT</string>
     <string name="progress_dialog_str">Notiek %1$s lejupielāde</string>
     <string name="download_in_progress">Notiek lejupielāde…</string>
+    <string name="installing_launcher_update">Tiek instalēts palaidēja atjauninājums…</string>
 
     <string name="materialcolorpicker__errHex">Heksadecimālā koda formāts nav pareizs</string>
     <string name="materialcolorpicker__btnSelectColor">Atlasīt</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Laikapstākļi</string>
     <string name="widget_configuration_unavailable">Logrīka iestatījumus neizdevās atvērt, tāpēc tas netika pievienots.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Nav datu</string>
     <string name="clear_sky">Skaidras debesis</string>
     <string name="few_clouds">Nedaudz mākoņu</string>
     <string name="scattered_clouds">Izkaisīti mākoņi</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Apturēt logcat</string>
     <string name="horizontal_bar_turned_off">Uz horizontālās joslas nekas nav palicis: tā ir izslēgta</string>
     <string name="widget_bar_fit_apps">Pielāgot lietotnes to ikonām</string>
-    <string name="widget_bar_fit_apps_on">Lietotnes aizņem tikai savu ikonu vietu; pārējā tiek logrīkiem</string>
-    <string name="widget_bar_fit_apps_off">Lietotnes saglabā ierasto platumu</string>
+    <string name="widget_bar_fit_apps_summary">Ja lietotņu ikonas ir tālu cita no citas, tās satuvina un atbrīvoto vietu sadala starp visiem pārējiem redzamajiem joslas elementiem proporcionāli to platumam.</string>
+    <string name="tabs_creator">Ciļņu veidotājs</string>
+    <string name="folders_creator">Mapju veidotājs</string>
+    <string name="lock_wake_category">Bloķēšana / Aktivizēšana</string>
     <string name="widget_bar_large_text">Liels teksts</string>
     <string name="widget_bar_large_text_on">Tik liels, cik joslā ir vietas</string>
     <string name="widget_bar_large_text_off">Parastais teksta izmērs</string>
@@ -636,6 +640,7 @@
     <string name="widget_list_shortcut">Saīsne</string>
     <string name="hide_apps">Paslēpt lietotnes</string>
     <string name="show_hidden_apps">Rādīt paslēptās lietotnes</string>
+    <string name="drawer_folder_tab">Cilne: %1$s</string>
     <string name="drawer_tab_main">Lietotnes</string>
     <string name="drawer_tab_default">Cilne%1$d</string>
     <string name="select_apps">Izvēlēties lietotnes</string>
@@ -674,12 +679,14 @@
     <string name="widget_overlap_off">Logrīki paliek brīvās šūnās</string>
     <string name="widget_overlap_off_title">Pielāgot logrīkus režģim?</string>
     <string name="widget_overlap_off_message">Daži logrīki var neiekļauties režģī. Logrīki, kurus nevar novietot, tiks noņemti no sākuma ekrāna.</string>
+    <string name="bar_restore_default">Atjaunot noklusējuma iestatījumus</string>
     <string name="bar_order_reset_title">Atjaunot noklusējuma iestatījumus?</string>
     <string name="bar_order_reset_message">Joslas elementu secība un platums šajā orientācijā, kā arī paslēptie elementi, tiks atjaunoti uz noklusējuma iestatījumiem. Šo darbību nevar atsaukt.</string>
     <string name="bar_order_reset_confirm">Atjaunot</string>
     <string name="badges_popup_notifications">Paziņojumi uznirstošajā izvēlnē</string>
     <string name="badges_popup_notifications_summary">Rāda lietotnes paziņojumus izvēlnē, kas tiek atvērta, ilgi nospiežot sākuma ekrāna vienumu</string>
     <string name="item_menu_remove">Noņemt</string>
+    <string name="item_menu_hide">Slēpt</string>
     <string name="item_menu_app_info">Lietotnes informācija</string>
     <string name="item_menu_widgets">Logrīki</string>
     <string name="item_menu_notifications">Paziņojumi: %1$d</string>
@@ -719,4 +726,9 @@
     <string name="double_tap_wake_command_copied">Komanda nokopēta</string>
     <string name="system_bars_status_category">Statusa josla</string>
     <string name="system_bars_navigation_category">Navigācijas josla</string>
+    <string name="bar_weekday">Nedēļas diena</string>
+    <string name="bar_time">Laiks</string>
+    <string name="bar_date_title">%1$s (Josla)</string>
+    <string name="bar_date_formats">Attēlošanas formāti</string>
+    <string name="bar_date_hint">Velciet rokturus, lai mainītu secību. Atstājiet atlasītu vismaz vienu vienumu.</string>
 </resources>

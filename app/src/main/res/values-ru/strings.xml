@@ -123,6 +123,7 @@
     <string name="status_bar_background">Фон строки состояния</string>
     <string name="status_bar_transparent">Прозрачный</string>
     <string name="status_bar_system">Системный</string>
+    <string name="status_bar_standard">Стандартный</string>
     <string name="status_bar_theme">По теме оформления</string>
     <string name="status_bar_icons">Цвет значков и текста</string>
     <string name="status_bar_light">Светлый</string>
@@ -157,7 +158,7 @@
     <string name="wake_autostart_apps">Запуск при пробуждении</string>
     <string name="wake_autostart_apps_summary">Открываются по очереди через несколько секунд после каждого пробуждения из сна; затем на передний план возвращается лаунчер или приложение, открытое до сна. \"Запуск при загрузке\" запускает свои приложения только после перезагрузки устройства.</string>
 
-    <string name="music_widget_category">Виджет музыки</string>
+    <string name="music_widget_summary">Макет, жесты, размер текста, YouTube, Spotify и другие проигрыватели</string>
     <string name="youtube_category">YouTube</string>
     <string name="spotify_category">Spotify</string>
     <string name="music_misc_category">Другое</string>
@@ -329,6 +330,7 @@
     <string name="update_allow_install">Разрешите установку приложений из этого источника, затем снова нажмите ОБНОВИТЬ</string>
     <string name="progress_dialog_str">Загрузка %1$s</string>
     <string name="download_in_progress">Идёт загрузка…</string>
+    <string name="installing_launcher_update">Устанавливается обновление лаунчера…</string>
 
     <string name="materialcolorpicker__errHex">Неверный формат HEX-кода</string>
     <string name="materialcolorpicker__btnSelectColor">Выбрать</string>
@@ -392,7 +394,7 @@
     <string name="bar_element_weather">Погода</string>
     <string name="widget_configuration_unavailable">Не удалось открыть настройки виджета, поэтому он не добавлен.</string>
 
-    <string name="weather_not_available">N/A</string>
+    <string name="weather_not_available">Нет данных</string>
     <string name="clear_sky">Ясно</string>
     <string name="few_clouds">Малооблачно</string>
     <string name="scattered_clouds">Рассеянные облака</string>
@@ -511,8 +513,10 @@
     <string name="logcat_stop_button">Остановить logcat</string>
     <string name="horizontal_bar_turned_off">На горизонтальной панели ничего не осталось: она выключена</string>
     <string name="widget_bar_fit_apps">Подогнать приложения под их значки</string>
-    <string name="widget_bar_fit_apps_on">Приложения занимают только место своих значков; остальное отдаётся виджетам</string>
-    <string name="widget_bar_fit_apps_off">Приложения сохраняют обычную ширину</string>
+    <string name="widget_bar_fit_apps_summary">Если значки приложений далеко друг от друга, сближает их и распределяет освободившееся место между всеми остальными видимыми элементами панели пропорционально их ширине.</string>
+    <string name="tabs_creator">Создание вкладок</string>
+    <string name="folders_creator">Создание папок</string>
+    <string name="lock_wake_category">Блокировка / Пробуждение</string>
     <string name="widget_bar_large_text">Крупный текст</string>
     <string name="widget_bar_large_text_on">Настолько крупный, насколько позволяет панель</string>
     <string name="widget_bar_large_text_off">Обычный размер текста</string>
@@ -638,6 +642,7 @@
     <string name="widget_list_shortcut">Ярлык</string>
     <string name="hide_apps">Скрыть приложения</string>
     <string name="show_hidden_apps">Показать скрытые приложения</string>
+    <string name="drawer_folder_tab">Вкладка: %1$s</string>
     <string name="drawer_tab_main">Приложения</string>
     <string name="drawer_tab_default">Вкладка%1$d</string>
     <string name="select_apps">Выбрать приложения</string>
@@ -676,12 +681,14 @@
     <string name="widget_overlap_off">Виджеты остаются в свободных ячейках</string>
     <string name="widget_overlap_off_title">Подогнать виджеты под сетку?</string>
     <string name="widget_overlap_off_message">Некоторые виджеты могут не поместиться в сетку. Виджеты, которые нельзя разместить, будут удалены с главного экрана.</string>
+    <string name="bar_restore_default">Восстановить настройки по умолчанию</string>
     <string name="bar_order_reset_title">Восстановить настройки по умолчанию?</string>
     <string name="bar_order_reset_message">Порядок и ширина элементов панели в этой ориентации, а также скрытые элементы будут возвращены к настройкам по умолчанию. Это действие нельзя отменить.</string>
     <string name="bar_order_reset_confirm">Восстановить</string>
     <string name="badges_popup_notifications">Уведомления во всплывающем меню</string>
     <string name="badges_popup_notifications_summary">Показывает уведомления приложения в меню, которое открывается долгим нажатием на элемент главного экрана</string>
     <string name="item_menu_remove">Удалить</string>
+    <string name="item_menu_hide">Скрыть</string>
     <string name="item_menu_app_info">О приложении</string>
     <string name="item_menu_widgets">Виджеты</string>
     <string name="item_menu_notifications">Уведомления: %1$d</string>
@@ -721,4 +728,9 @@
     <string name="double_tap_wake_command_copied">Команда скопирована</string>
     <string name="system_bars_status_category">Строка состояния</string>
     <string name="system_bars_navigation_category">Панель навигации</string>
+    <string name="bar_weekday">День недели</string>
+    <string name="bar_time">Время</string>
+    <string name="bar_date_title">%1$s (Панель)</string>
+    <string name="bar_date_formats">Форматы отображения</string>
+    <string name="bar_date_hint">Перетаскивайте элементы за ручки, чтобы изменить порядок. Оставьте выбранным хотя бы один элемент.</string>
 </resources>

@@ -23,12 +23,12 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
-    <string-array name="wallpapers">
+    <string-array name="wallpapers" translatable="false">
         <item>def_bg</item>
         <item>fyt_home_bk_01</item>
         <item>fyt_home_bk_02</item>
     </string-array>
-    <string-array name="wallpapers_n">
+    <string-array name="wallpapers_n" translatable="false">
         <item>def_bg_n</item>
         <item>fyt_home_bk_01_n</item>
         <item>fyt_home_bk_02_n</item>

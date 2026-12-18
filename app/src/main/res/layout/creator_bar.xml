@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/creator_bar"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorPrimaryDark">
+
+    <LinearLayout
+        android:id="@+id/creator_selection"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintWidth_percent="0.20"
+        app:layout_constraintHeight_percent="0.72"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/creator_buttons"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/selected_widget_string"
+            style="@style/CreatorLabel.Selection"
+            android:gravity="start|bottom"
+            android:text="@string/selected_widget" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/rectangle_name"
+            style="@style/CreatorLabel.Selection"
+            android:gravity="start|top"
+            android:singleLine="true"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:scrollHorizontally="true" />
+    </LinearLayout>
+
+    <!-- Each edge has a fixed share. Only the label between its arrows can shrink. -->
+    <LinearLayout
+        android:id="@+id/creator_buttons"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="horizontal"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false"
+        app:layout_constraintWidth_percent="0.60"
+        app:layout_constraintHeight_percent="0.94"
+        app:layout_constraintLeft_toRightOf="@id/creator_selection"
+        app:layout_constraintRight_toLeftOf="@id/confirm_layout"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:id="@+id/buttons_top"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/top_up"
+                style="@style/CreatorArrow.UpDown"
+                android:src="@drawable/arrow_up" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/top_button_string"
+                style="@style/CreatorLabel.Horizontal"
+                android:text="@string/top" />
+
+            <ImageButton
+                android:id="@+id/top_down"
+                style="@style/CreatorArrow.UpDown"
+                android:src="@drawable/arrow_down" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttons_bottom"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/bottom_up"
+                style="@style/CreatorArrow.UpDown"
+                android:src="@drawable/arrow_up" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/bottom_button_string"
+                style="@style/CreatorLabel.Horizontal"
+                android:text="@string/bottom" />
+
+            <ImageButton
+                android:id="@+id/bottom_down"
+                style="@style/CreatorArrow.UpDown"
+                android:src="@drawable/arrow_down" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttons_left"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/left_to_left"
+                style="@style/CreatorArrow.LeftRight"
+                android:src="@drawable/arrow_left" />
+
+            <com.android.launcher66.settings.CreatorSideLabel
+                android:id="@+id/left_button_string"
+                style="@style/CreatorLabel.Vertical"
+                android:text="@string/left" />
+
+            <ImageButton
+                android:id="@+id/left_to_right"
+                style="@style/CreatorArrow.LeftRight"
+                android:src="@drawable/arrow_right" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttons_right"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/right_to_left"
+                style="@style/CreatorArrow.LeftRight"
+                android:src="@drawable/arrow_left" />
+
+            <com.android.launcher66.settings.CreatorSideLabel
+                android:id="@+id/right_button_string"
+                style="@style/CreatorLabel.Vertical"
+                android:text="@string/right" />
+
+            <ImageButton
+                android:id="@+id/right_to_right"
+                style="@style/CreatorArrow.LeftRight"
+                android:src="@drawable/arrow_right" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/stats_arrows"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintLeft_toLeftOf="@id/creator_buttons"
+        app:layout_constraintRight_toRightOf="@id/creator_buttons"
+        app:layout_constraintTop_toTopOf="@id/creator_buttons"
+        app:layout_constraintBottom_toBottomOf="@id/creator_buttons">
+
+        <ImageButton
+            android:id="@+id/stats_left"
+            style="@style/CreatorArrow.LeftRight"
+            android:contentDescription="@string/left"
+            android:src="@drawable/arrow_left" />
+        <ImageButton
+            android:id="@+id/stats_up"
+            style="@style/CreatorArrow.LeftRight"
+            android:contentDescription="@string/top"
+            android:src="@drawable/arrow_up" />
+        <ImageButton
+            android:id="@+id/stats_down"
+            style="@style/CreatorArrow.LeftRight"
+            android:contentDescription="@string/bottom"
+            android:src="@drawable/arrow_down" />
+        <ImageButton
+            android:id="@+id/stats_right"
+            style="@style/CreatorArrow.LeftRight"
+            android:contentDescription="@string/right"
+            android:src="@drawable/arrow_right" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/confirm_layout"
+        style="@style/CreatorLabel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/colorAccent"
+        android:padding="6dp"
+        android:maxLines="1"
+        android:text="@string/confirm_layout"
+        android:textColor="@color/white"
+        app:autoSizeMaxTextSize="20sp"
+        app:layout_constraintWidth_percent="0.15"
+        app:layout_constraintHeight_percent="0.80"
+        app:layout_constraintLeft_toRightOf="@id/creator_buttons"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

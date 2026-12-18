@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Složky</string>
+    <string name="drawer_folder">Složka</string>
+    <string name="drawer_folder_unnamed">&lt;bez názvu&gt;</string>
+    <string name="add_drawer_folder">Přidat složku do nabídky aplikací</string>
+    <string name="drawer_folder_edit_action">Upravit</string>
+    <string name="edit_drawer_folder">Upravit složku v nabídce aplikací</string>
+    <string name="delete_drawer_folder">Smazat složku „%1$s“?</string>
+    <string name="select_tab">Vybrat kartu</string>
+    <string name="drawer_folder_grid">Používat ve složkách mřížku nabídky aplikací</string>
+    <string name="drawer_folder_grid_on">Složky používají stejný počet řádků a sloupců jako nabídka aplikací</string>
+    <string name="drawer_folder_order">Pořadí složek</string>
+    <string-array name="drawer_folder_positions">
+        <item>Abecedně společně s aplikacemi</item>
+        <item>Začátek seznamu</item>
+        <item>Konec seznamu</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Zobrazovat aplikace na této kartě i mimo složku</string>
+    <string name="popup_text_icons_color">Barva textu a ikon</string>
+</resources>

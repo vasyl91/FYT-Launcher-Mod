@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mapper</string>
+    <string name="drawer_folder">Mappe</string>
+    <string name="drawer_folder_unnamed">&lt;uden navn&gt;</string>
+    <string name="add_drawer_folder">Tilføj en mappe i appskuffen</string>
+    <string name="drawer_folder_edit_action">Rediger</string>
+    <string name="edit_drawer_folder">Rediger en mappe i appskuffen</string>
+    <string name="delete_drawer_folder">Slet mappen »%1$s«?</string>
+    <string name="select_tab">Vælg fane</string>
+    <string name="drawer_folder_grid">Brug appskuffens gitter i mapperne</string>
+    <string name="drawer_folder_grid_on">Mapper bruger appskuffens rækker og kolonner</string>
+    <string name="drawer_folder_order">Mappernes rækkefølge</string>
+    <string-array name="drawer_folder_positions">
+        <item>Alfabetisk med apps</item>
+        <item>Start af listen</item>
+        <item>Slut af listen</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Vis også apps på denne fane uden for mappen</string>
+    <string name="popup_text_icons_color">Farve på tekst og ikoner</string>
+</resources>

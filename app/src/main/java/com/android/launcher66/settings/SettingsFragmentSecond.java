@@ -45,9 +45,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -62,6 +60,8 @@ import androidx.preference.SwitchPreferenceCompat;
 import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.launcher66.BarOrder;
+import com.android.launcher66.BarOrderLayout;
 import com.android.launcher66.CustomElement;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.LauncherModel;
@@ -118,7 +118,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private boolean autoHideBool = false;
     private boolean resizableBarBool = false;
     private boolean dualPipGuard = false;
-    private boolean userStatsBool = false;
     private boolean displayCanbusReaderBool = false;
     private boolean tickRunnableBool = false;
     private boolean countDownTimerBool = false;
@@ -127,6 +126,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private IconTextSizeRows iconTextSizeRows;
     /** The row "Order of the bar's elements": opens BarOrderFragment. */
     private Preference barOrderRow;
+    private Preference barDateRow;
     private EditText startPageEditText;
     private AlertDialog alertStartPageDialog;
     private SwitchPreferenceCompat autoHidePreference;
@@ -219,6 +219,24 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private WeakReference<ColorPicker> tintPicker;
     private InputMethodManager imm;
     private RecyclerView recyclerView;
+    private FolderSettingsFocus folderFocus;
+    static final String OPEN_HOME_FOLDER = "com.android.launcher66.OPEN_HOME_FOLDER";
+
+    public static Intent homeFolderIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(OPEN_HOME_FOLDER, true);
+    }
+
+    static SettingsFragmentSecond forHomeFolder() {
+        SettingsFragmentSecond screen = new SettingsFragmentSecond();
+        Bundle args = new Bundle();
+        args.putBoolean(OPEN_HOME_FOLDER, true);
+        screen.setArguments(args);
+        return screen;
+    }
+
+    private boolean fromHomeFolder() {
+        return getArguments() != null && getArguments().getBoolean(OPEN_HOME_FOLDER);
+    }
 
     private CustomDualPipPreference pipDualPref;
     private CustomPipSwitchPreference pipFirstPref;
@@ -304,10 +322,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
         imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        ActionBar actionBar = ((AppCompatActivity) requireActivity()).getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setTitle(getString(R.string.launcher_creator));
-        }
+        SettingsSystemBars.mainPage(this, R.string.launcher_creator);
 
         return rootView;
     }
@@ -317,8 +332,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         super.onResume();
         LayoutSettings.bind(this);
         refreshDoubleTapChoices();
-        // A list that was kept has its position; what was kept for it is not needed (SettingsScrollMemory)
-        SettingsScrollMemory.takeFor(2);
+        // External activities can resize the existing list without recreating the fragment.
+        SettingsScroll.restore(this, 2);
     }
 
     @Override
@@ -351,6 +366,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             recyclerView = findRecyclerView(view);
             PreferenceScaleHelper.applySystemBarInsets(recyclerView);
         }
+        if (savedInstanceState == null && fromHomeFolder()) {
+            folderFocus = new FolderSettingsFocus(getListView());
+            folderFocus.show();
+        }
     }
 
     private RecyclerView findRecyclerView(View view) {
@@ -376,6 +395,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         OnBackPressedCallback callback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (fromHomeFolder()) {
+                    requireActivity().finish();
+                    return;
+                }
                 helpers.setBackFromCreator(true);
                 SettingsScrollMemory.betweenScreens();
                 requireActivity().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SettingsFragmentFirst()).commit();
@@ -398,6 +421,14 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this.requireContext());
         editor = sharedPrefs.edit();
         addPreferencesFromResource(R.xml.creator_preferences);
+        StockLayoutRows.bind(this);
+        Preference badges = findPreference(Keys.NOTIFICATION_BADGES);
+        badges.setOnPreferenceClickListener(row -> {
+            getParentFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new NotificationBadgesFragment())
+                    .addToBackStack(Keys.NOTIFICATION_BADGES).commit();
+            return true;
+        });
         LayoutSettings.bind(this);
         padding = SettingsActivity.dialogPadding;
         if (!LauncherApplication.showsFytOptions()) {
@@ -471,6 +502,14 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         Preference drawerTextRow = findPreference(Keys.ALL_APPS_TEXT_COLOR);
         bindDoubleTap();
         bindDrawerTabs();
+        Preference drawerFolders = findPreference(Keys.DRAWER_FOLDERS);
+        if (drawerFolders != null) {
+            drawerFolders.setOnPreferenceClickListener(preference -> {
+                getParentFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new DrawerFoldersFragment()).commit();
+                return true;
+            });
+        }
         bindWidgetOverlap();
         // On an FYT unit the framework shows its panel of quick settings for this swipe, not the notifications
         SwitchPreferenceCompat swipeDown = findPreference(Keys.SWIPE_DOWN_NOTIFICATIONS);
@@ -627,19 +666,33 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         pipBool = sharedPrefs.getBoolean(Keys.DISPLAY_PIP, true);
         setPipGroupVisible(pipBool);
         if (userDate != null) {
-            userDate.setOnPreferenceClickListener(this);
+            userDate.setOnPreferenceClickListener(row -> {
+                getParentFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new HomeDateFragment()).commit();
+                return true;
+            });
             userDate.setScreenValuePrefKey(Keys.DATE_SCREEN);
             userDate.setOnPositionClickListener(pref -> openPipAdjuster(Keys.DATE_SCREEN));  
             userDate.setOnPreferenceValuesChangedListener(this::refreshAllWidgetPreferences);    
         }
         if (userMusic != null) {
-            userMusic.setOnPreferenceClickListener(this);
+            userMusic.setOnPreferenceClickListener(row -> {
+                getParentFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new MusicWidgetFragment())
+                        .addToBackStack(Keys.USER_MUSIC).commit();
+                return true;
+            });
             userMusic.setScreenValuePrefKey(Keys.MUSIC_SCREEN);
             userMusic.setOnPositionClickListener(pref -> openPipAdjuster(Keys.MUSIC_SCREEN));
             userMusic.setOnPreferenceValuesChangedListener(this::refreshAllWidgetPreferences);
         }
         if (userRadio != null) {
-            userRadio.setOnPreferenceClickListener(this);
+            userRadio.setOnPreferenceClickListener(row -> {
+                getParentFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new RadioWidgetFragment())
+                        .addToBackStack(Keys.USER_RADIO).commit();
+                return true;
+            });
             userRadio.setScreenValuePrefKey(Keys.RADIO_SCREEN);
             userRadio.setOnPositionClickListener(pref -> openPipAdjuster(Keys.RADIO_SCREEN));
             userRadio.setOnPreferenceValuesChangedListener(this::refreshAllWidgetPreferences);
@@ -799,13 +852,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             margin.setOnPreferenceClickListener(this);
         }
         initUserStats();
-        userStatsBool = sharedPrefs.getBoolean(Keys.USER_STATS, false);
+        userStatsSwitch();
         if (statsScreen != null) {
             statsScreen.setOnPreferenceClickListener(this);
             statsScreen.setScreenValuePrefKey(Keys.STATS_SCREEN);
             statsScreen.setOnPositionClickListener(pref -> openPipAdjuster(Keys.STATS_SCREEN));  
             statsScreen.setOnPreferenceValuesChangedListener(this::refreshAllWidgetPreferences);  
-            statsScreen.setVisible(userStatsBool);
         }
         if (statsCodes != null) {
             statsCodes.setSummary(statsCodesSummary());
@@ -816,20 +868,16 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 }
             });
             statsCodes.setOnPreferenceClickListener(this);
-            statsCodes.setVisible(userStatsBool);
         }
         if (extraStatsCodes != null) {
             extraStatsCodes.setSummary(extraStatsCodesSummary());
             extraStatsCodes.setOnPreferenceClickListener(this);
-            extraStatsCodes.setVisible(userStatsBool);
         }
         if (mainScreenStats != null) {
             mainScreenStats.setOnPreferenceClickListener(this);
-            mainScreenStats.setVisible(userStatsBool);
         }
         if (colorPickerPref != null) {
             colorPickerPref.setOnPreferenceClickListener(this);
-            colorPickerPref.setVisible(userStatsBool);
         }
         if (statsBg != null) {
             // "Choose background for statistics": the selector the widgets and the bars have
@@ -838,15 +886,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                         "stats", "bg_custom");
                 return true;
             });
-            statsBg.setVisible(userStatsBool);
         }
         if (appList != null) {
             appList.setOnPreferenceClickListener(this);
-            appList.setVisible(userStatsBool);
         }
         if (appStatsCoordinates != null) {
             appStatsCoordinates.setOnPreferenceClickListener(this);
-            appStatsCoordinates.setVisible(userStatsBool);
         }
         if (displayCanbusReader != null) {
             displayCanbusReader.setOnPreferenceClickListener(this);
@@ -901,7 +946,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference preference) {
-        userStatsBool = sharedPrefs.getBoolean(Keys.USER_STATS, false);
         displayCanbusReaderBool = sharedPrefs.getBoolean(Keys.DISPLAY_CANBUS_READER, false);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1191,15 +1235,22 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
     private void bindBarOrder() {
         barOrderRow = findPreference(Keys.HORIZONTAL_BAR_ORDER);
-        if (barOrderRow == null) {
-            return;
+        barDateRow = findPreference(Keys.BAR_DATE_WIDGET);
+        if (barDateRow != null) {
+            barDateRow.setOnPreferenceClickListener(preference -> {
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new BarDateFragment()).commit();
+                return true;
+            });
+        }
+        if (barOrderRow != null) {
+            barOrderRow.setOnPreferenceClickListener(preference -> {
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new BarOrderFragment()).commit();
+                return true;
+            });
         }
         updateBarOrderSummary();
-        barOrderRow.setOnPreferenceClickListener(preference -> {
-            requireActivity().getSupportFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new BarOrderFragment()).commit();
-            return true;
-        });
     }
 
     /** The row's summary: the elements shown, in their order (also after a change of what is shown). */
@@ -1207,6 +1258,16 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (barOrderRow != null && isAdded()) {
             barOrderRow.setSummary(BarOrderFragment.summary(requireContext(), sharedPrefs));
         }
+        updateBarDateRow();
+    }
+
+    private void updateBarDateRow() {
+        if (barDateRow == null || !isAdded()) return;
+        boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        boolean visible = sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)
+                && BarOrderLayout.seen(sharedPrefs, portrait).contains(BarOrder.Element.DATE);
+        barDateRow.setVisible(visible);
+        if (visible) barDateRow.setSummary(BarDateFragment.summary(requireContext(), sharedPrefs));
     }
 
     /**
@@ -1424,7 +1485,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
      * app read the wallpaper; asking for them there put a request, or its refusal, before every opening of a
      * selector. The selector reads the wallpaper through HomeWallpaperSource and has its own fallback.
      */
-    private static List<String> getMissingReadWallpaperPermissions(@NonNull Context ctx) {
+    static List<String> getMissingReadWallpaperPermissions(@NonNull Context ctx) {
         List<String> perms = new ArrayList<>();
         boolean systemApp = android.os.Process.myUid() == android.os.Process.SYSTEM_UID;
         if (WallpaperAccess.storagePermissionHelps(Build.VERSION.SDK_INT, systemApp)
@@ -1495,6 +1556,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
     @Override
     public void onDestroyView() {
+        if (folderFocus != null) {
+            folderFocus.cancel();
+            folderFocus = null;
+        }
         if (sharedPrefs != null) {
             sharedPrefs.unregisterOnSharedPreferenceChangeListener(accentListener);
         }
@@ -1601,7 +1666,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private static final String[] HORIZONTAL_BAR_ROWS = {
             Keys.HORIZONTAL_BAR_TOP, Keys.HORIZONTAL_BAR_EVERY_PAGE, Keys.AUTO_HIDE_HORIZONTAL_BAR, "auto_hide_timeout",
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
-            "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER,
+            "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER, Keys.BAR_DATE_WIDGET,
             Keys.WIDGET_BAR_NO_COVER, "widget_bar_fit_apps", Keys.WIDGET_BAR_BUTTONS_BESIDE,
             "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text"};
 
@@ -1662,6 +1727,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (sharedPrefs == null || !sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)) {
             return;
         }
+        updateBarDateRow();
         boolean music = !sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
         boolean apps = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
                 sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
@@ -2180,24 +2246,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     private void userStatsSwitch() {
-        if (userStatsBool) {
-            statsScreen.setVisible(true);
-            statsCodes.setVisible(true);
-            extraStatsCodes.setVisible(true);
-            mainScreenStats.setVisible(true);
-            colorPickerPref.setVisible(true);
-            statsBg.setVisible(true);
-            appList.setVisible(true);
-            appStatsCoordinates.setVisible(true);
-        } else {
-            statsScreen.setVisible(false);
-            statsCodes.setVisible(false);
-            extraStatsCodes.setVisible(false);
-            mainScreenStats.setVisible(false);
-            colorPickerPref.setVisible(false);
-            statsBg.setVisible(false);
-            appList.setVisible(false);
-            appStatsCoordinates.setVisible(false);
+        PreferenceGroup stats = findPreference("stats_category");
+        if (stats == null) return;
+        boolean enabled = sharedPrefs.getBoolean(Keys.USER_STATS, false);
+        for (int i = 0; i < stats.getPreferenceCount(); i++) {
+            Preference row = stats.getPreference(i);
+            if (!Keys.USER_STATS.equals(row.getKey())) row.setVisible(enabled);
         }
     }
 

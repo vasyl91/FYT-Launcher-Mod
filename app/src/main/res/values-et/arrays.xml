@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekday">
+        <item>pühapäev</item>
+        <item>esmaspäev</item>
+        <item>teisipäev</item>
+        <item>kolmapäev</item>
+        <item>neljapäev</item>
+        <item>reede</item>
+        <item>laupäev</item>
+    </string-array>
+    <string-array name="months">
+        <item>jaan</item>
+        <item>veebr</item>
+        <item>märts</item>
+        <item>apr</item>
+        <item>mai</item>
+        <item>juuni</item>
+        <item>juuli</item>
+        <item>aug</item>
+        <item>sept</item>
+        <item>okt</item>
+        <item>nov</item>
+        <item>dets</item>
+    </string-array>
+</resources>

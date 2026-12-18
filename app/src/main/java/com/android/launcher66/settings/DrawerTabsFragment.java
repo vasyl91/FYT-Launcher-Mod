@@ -28,7 +28,6 @@ import com.android.launcher66.AppInfo;
 import com.android.launcher66.CreatorPrefs;
 import com.android.launcher66.DrawerTabs;
 import com.android.launcher66.DrawerTabsStore;
-import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 
 import java.util.ArrayList;
@@ -42,7 +41,7 @@ import java.util.List;
  * bars and cannot be deleted. Every tab, the main one too (round 32), is dragged by its handle (up and down,
  * {@link DrawerTabs#move}); the others are deleted with the bin after a question, and every tab is edited with the gear
  * at the right end of the row ({@link DrawerTabDialogs#showEdit}). The handles, the names and the gears are in the same columns on
- * every row, and the margins are those of the settings (16 dp). A name that does not fit runs as a marquee.
+ * every row, and the margins follow the bar order screen. A name that does not fit runs as a marquee.
  *
  * <p>"Miscellaneous" holds "Apps in several tabs" (a tap steps through the three rules; under the chosen one a line for
  * each tab that keeps its apps in the main tab, where the flag applies), "Tab bar placement" (top or bottom) and "Always
@@ -109,14 +108,13 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
         list.setLayoutManager(new LinearLayoutManager(context));
         adapter = new RowsAdapter();
         list.setAdapter(adapter);
+        SettingsScroll.restoreList(list, R.string.drawer_tabs);
         touch = new ItemTouchHelper(new Moves());
         touch.attachToRecyclerView(list);
         // the accent of the settings on every row as it is attached (AccentPainter)
         AccentPainter.attach(list);
         list.setClipToPadding(false);
-        if (!LauncherApplication.isFytDevice()) {
-            SettingsSystemBars.pad(view);
-        }
+        SettingsSystemBars.subpage(this, view);
         reopenAfterTurn();
     }
 
@@ -207,6 +205,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
 
     @Override
     public void openApps(int tab) {
+        SettingsScroll.keepList(requireView().findViewById(R.id.drawer_tabs_list), R.string.drawer_tabs);
         requireActivity().getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, DrawerAppsFragment.newInstance(tab, false)).commit();
     }
@@ -330,7 +329,7 @@ public class DrawerTabsFragment extends Fragment implements DrawerTabDialogs.Hos
             if (holder instanceof HeaderHolder) {
                 HeaderHolder header = (HeaderHolder) holder;
                 boolean tabsHeader = type == TYPE_HEADER_TABS;
-                header.title.setText(tabsHeader ? R.string.drawer_tabs : R.string.misc_category);
+                header.title.setText(tabsHeader ? R.string.tabs_creator : R.string.misc_category);
                 header.add.setVisibility(tabsHeader ? View.VISIBLE : View.GONE);
                 header.add.setContentDescription(getString(R.string.add_drawer_tab));
                 header.add.setOnClickListener(v -> openAdd());

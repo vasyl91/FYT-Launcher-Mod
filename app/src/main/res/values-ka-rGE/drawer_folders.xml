@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">საქაღალდეები</string>
+    <string name="drawer_folder">საქაღალდე</string>
+    <string name="drawer_folder_unnamed">&lt;უსახელო&gt;</string>
+    <string name="add_drawer_folder">საქაღალდის დამატება აპების უჯრაში</string>
+    <string name="drawer_folder_edit_action">რედაქტირება</string>
+    <string name="edit_drawer_folder">აპების უჯრის საქაღალდის რედაქტირება</string>
+    <string name="delete_drawer_folder">წაიშალოს საქაღალდე „%1$s“?</string>
+    <string name="select_tab">ჩანართის არჩევა</string>
+    <string name="drawer_folder_grid">აპების უჯრის ბადის გამოყენება საქაღალდეებში</string>
+    <string name="drawer_folder_grid_on">საქაღალდეები იყენებს აპების უჯრის მწკრივებისა და სვეტების რაოდენობას</string>
+    <string name="drawer_folder_order">საქაღალდეების რიგი</string>
+    <string-array name="drawer_folder_positions">
+        <item>ანბანის მიხედვით აპებთან ერთად</item>
+        <item>სიის დასაწყისში</item>
+        <item>სიის ბოლოში</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">ამ ჩანართის აპების ჩვენება საქაღალდის გარეთაც</string>
+    <string name="popup_text_icons_color">ტექსტისა და ხატულების ფერი</string>
+</resources>

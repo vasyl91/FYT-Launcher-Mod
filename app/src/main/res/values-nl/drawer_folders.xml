@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_folders">Mappen</string>
+    <string name="drawer_folder">Map</string>
+    <string name="drawer_folder_unnamed">&lt;geen naam&gt;</string>
+    <string name="add_drawer_folder">Map toevoegen aan de app-lade</string>
+    <string name="drawer_folder_edit_action">Bewerken</string>
+    <string name="edit_drawer_folder">Map in de app-lade bewerken</string>
+    <string name="delete_drawer_folder">Map ‘%1$s’ verwijderen?</string>
+    <string name="select_tab">Tab selecteren</string>
+    <string name="drawer_folder_grid">Het raster van de app-lade in mappen gebruiken</string>
+    <string name="drawer_folder_grid_on">Mappen gebruiken de rijen en kolommen van de app-lade</string>
+    <string name="drawer_folder_order">Volgorde van mappen</string>
+    <string-array name="drawer_folder_positions">
+        <item>Op alfabetische volgorde samen met de apps</item>
+        <item>Begin van de lijst</item>
+        <item>Einde van de lijst</item>
+    </string-array>
+    <string name="keep_folder_apps_in_tab">Apps op dit tabblad ook buiten de map tonen</string>
+    <string name="popup_text_icons_color">Tekst- en icoonkleur</string>
+</resources>
