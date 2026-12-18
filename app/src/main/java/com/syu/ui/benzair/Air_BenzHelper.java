@@ -25,21 +25,14 @@ public class Air_BenzHelper implements Runnable {
         @Override
         public void run() {
             Air_BenzHelper.this.mWindow.dismiss();
+            LauncherApplication.removeRootView(Air_BenzHelper.this.mWindow);
         }
     };
     private final Runnable SHOW = new Runnable() { 
         @Override
         public void run() {
             Air_BenzHelper.this.mTick = 6;
-            if (!Air_BenzHelper.this.mWindow.isShowing()) {
-                LauncherApplication.addRootView(Air_BenzHelper.this.mWindow);
-                if (LauncherApplication.rootViewWindowToken() != null) {
-                    LauncherApplication.showWindow(Air_BenzHelper.this.mWindow, 48, 0, LauncherApplication.getScreenHeight());
-                } else {
-                    HandlerUI.getInstance().postDelayed(this, 1L);
-                    return;
-                }
-            }
+                LauncherApplication.showWindow(Air_BenzHelper.this.mWindow, 48, 0, LauncherApplication.getScreenHeight());
             View view = Air_BenzHelper.this.mWindow.getContentView();
             if (view != null) {
                 view.invalidate();
@@ -62,12 +55,6 @@ public class Air_BenzHelper implements Runnable {
             this.mWindow.setHeight(-2);
             this.mWindow.setBackgroundDrawable(new ColorDrawable(0));
             this.mWindow.setOutsideTouchable(true);
-            this.mWindow.setOnDismissListener(new PopupWindow.OnDismissListener() { 
-                @Override
-                public void onDismiss() {
-                    //LauncherApplication.removeRootView(Air_BenzHelper.this.mWindow);
-                }
-            });
         }
     }
 

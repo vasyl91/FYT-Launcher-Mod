@@ -38,15 +38,6 @@ public class DoorHelper implements IUiNotify, Runnable {
         public void run() {
             if (DataCanbus.DATA[DoorHelper.sUcDoorEngine] != 0 || DataCanbus.DATA[DoorHelper.sUcDoorFl] != 0 || DataCanbus.DATA[DoorHelper.sUcDoorFr] != 0 || DataCanbus.DATA[DoorHelper.sUcDoorRl] != 0 || DataCanbus.DATA[DoorHelper.sUcDoorRr] != 0 || DataCanbus.DATA[DoorHelper.sUcDoorBack] != 0) {
                 DoorHelper.this.mTick = 6;
-                if (!DoorHelper.this.mWindow.isShowing()) {
-                    LauncherApplication.addRootView(DoorHelper.this.mWindow);
-                    if (LauncherApplication.rootViewWindowToken() != null) {
-                        //LauncherApplication.showWindow(DoorHelper.this.mWindow, 17, 0, 0);
-                    } else {
-                        //HandlerUI.getInstance().postDelayed(this, 1L);
-                        return;
-                    }
-                }
                 View view = DoorHelper.this.mWindow.getContentView();
                 if (view != null) {
                     view.invalidate();
@@ -74,12 +65,6 @@ public class DoorHelper implements IUiNotify, Runnable {
             this.mWindow.setHeight(-2);
             this.mWindow.setBackgroundDrawable(new ColorDrawable(0));
             this.mWindow.setOutsideTouchable(true);
-            this.mWindow.setOnDismissListener(new PopupWindow.OnDismissListener() { 
-                @Override
-                public void onDismiss() {
-                    //LauncherApplication.removeRootView(DoorHelper.this.mWindow);
-                }
-            });
         }
     }
 

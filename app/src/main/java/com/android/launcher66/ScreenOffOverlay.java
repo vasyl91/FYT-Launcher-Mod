@@ -81,6 +81,14 @@ final class ScreenOffOverlay {
                 super.onAttachedToWindow();
                 hideSystemBars(this);
             }
+
+            @Override protected void onDetachedFromWindow() {
+                super.onDetachedFromWindow();
+                if (mView != this) return;
+                mView = null;
+                if (sShown == ScreenOffOverlay.this) sShown = null;
+                remove("detached");
+            }
         };
         black.setBackgroundColor(Color.BLACK);
         black.setFocusable(true);
@@ -124,13 +132,14 @@ final class ScreenOffOverlay {
             }
             mScreenOffReceiver = null;
         }
-        if (mView != null) {
+        View retired = mView;
+        mView = null;
+        if (retired != null) {
             try {
-                mWindowManager.removeView(mView);
+                mWindowManager.removeView(retired);
             } catch (RuntimeException alreadyGone) {
                 // the window went with its process
             }
-            mView = null;
         }
         Log.i(TAG, "The black window " + why);
     }

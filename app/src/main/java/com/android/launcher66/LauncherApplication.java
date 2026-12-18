@@ -20,7 +20,6 @@ import android.graphics.Point;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
 import android.os.StrictMode;
 import android.os.SystemClock;
@@ -96,13 +95,12 @@ public class LauncherApplication extends Application {
     private static ActivityManager sActivityManager;
     private static AssetManager sAssetManager;
     private static Handler sHandler;
-    private static boolean sIsRootViewAdd;
     private static Resources sResources;
     private static View sRootView;
     private static WindowManager.LayoutParams sRootViewLp;
     private static WindowManager sWindowManager;
     private static int sScreenSizeId = 0;
-    private static final ArrayList<Object> ROOT_VIEW_OBJ = new ArrayList<>();
+    private static final ArrayList<PopupWindow> rootOwners = new ArrayList<>();
     private static final String TAG = "LauncherApplication";
     // The wallpaper picker runs in its own process (android:process=":wallpaper_chooser" in the
     // manifest), which creates this class too; see initWallpaperPickerProcess().
@@ -439,7 +437,6 @@ public class LauncherApplication extends Application {
         } catch (RuntimeException e) {
             Log.w(TAG, "No screen size id", e);
         }
-        sRootView = new View(this);
     }
 
     /**
@@ -697,7 +694,49 @@ public class LauncherApplication extends Application {
     }
 
     public static void showWindow(PopupWindow window, int gravity, int x, int y) {
-        window.showAtLocation(sRootView, gravity, x, y);
+        if (window == null || window.isShowing() || window.getContentView() == null
+                || sWindowManager == null || sRootViewLp == null || rootOwners.contains(window)) return;
+        if (sRootView == null) {
+            View root = new View(sApp) {
+                @Override protected void onDetachedFromWindow() {
+                    super.onDetachedFromWindow();
+                    if (sRootView == this) {
+                        sRootView = null;
+                        // Dismiss callbacks can mutate the owner list. Retire this window first.
+                        ArrayList<PopupWindow> abandoned = new ArrayList<>(rootOwners);
+                        rootOwners.clear();
+                        for (PopupWindow popup : abandoned) dismissOrphanedPopup(popup);
+                    }
+                }
+            };
+            try {
+                sWindowManager.addView(root, sRootViewLp);
+                sRootView = root;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Cannot add the popup root", e);
+                return;
+            }
+        }
+        View root = sRootView;
+        rootOwners.add(window);
+        window.setOnDismissListener(() -> removeRootView(window));
+        // A newly added window has no token until its first traversal. One post is enough,
+        // even when overlay permission is revoked or the popup is cancelled before then.
+        Runnable show = () -> {
+            if (sRootView != root || !rootOwners.contains(window)) return;
+            try {
+                if (root.getWindowToken() != null) window.showAtLocation(root, gravity, x, y);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Cannot show the popup", e);
+                // PopupWindow can set its showing flag before WindowManager rejects the token.
+                dismissOrphanedPopup(window);
+                removeRootView(window);
+                return;
+            }
+            if (!window.isShowing()) removeRootView(window);
+        };
+        if (root.isAttachedToWindow()) show.run();
+        else root.post(show);
     }
 
     /**
@@ -796,7 +835,6 @@ public class LauncherApplication extends Application {
         lp.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         lp.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
         sRootViewLp = lp;
-        sRootView = new View(this);
         DebugView msgView = ObjApp.getMsgView();
         if (msgView.isDbg()) {
             ObjApp.getWindowManager().addView(msgView, msgView.getWindowLayoutParams());
@@ -872,41 +910,27 @@ public class LauncherApplication extends Application {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
-    /**
-     * The flag is set only once the window is really there. It used to be set before addView(),
-     * so a failed addView() (no overlay permission, no window manager in this process) left it
-     * set, and the matching removeRootView() then crashed on a view that was never added.
-     */
-    public static void addRootView(Object obj) {
-        if (obj != null && !ROOT_VIEW_OBJ.contains(obj)) {
-            ROOT_VIEW_OBJ.add(obj);
-        }
-        if (!sIsRootViewAdd && sWindowManager != null && sRootViewLp != null) {
-            try {
-                sWindowManager.addView(sRootView, sRootViewLp);
-                sIsRootViewAdd = true;
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Cannot add the root view", e);
-            }
+    private static void dismissOrphanedPopup(PopupWindow popup) {
+        if (!popup.isShowing()) return;
+        try {
+            popup.dismiss();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Cannot dismiss a popup after its window was lost", e);
         }
     }
 
-    public static void removeRootView(Object obj) {
-        if (obj != null && ROOT_VIEW_OBJ.contains(obj)) {
-            ROOT_VIEW_OBJ.remove(obj);
-        }
-        if (sIsRootViewAdd && ROOT_VIEW_OBJ.size() == 0) {
-            sIsRootViewAdd = false;
+    /** Release the shared popup window only after its last user has gone. Main thread. */
+    public static void removeRootView(PopupWindow window) {
+        if (!rootOwners.remove(window) || !rootOwners.isEmpty()) return;
+        View retired = sRootView;
+        sRootView = null;
+        if (retired != null) {
             try {
-                sWindowManager.removeView(sRootView);
-            } catch (IllegalArgumentException e) {
-                Log.w(TAG, "Root view was not attached", e);
+                sWindowManager.removeView(retired);
+            } catch (IllegalArgumentException alreadyGone) {
+                Log.d(TAG, "Popup root already removed");
             }
         }
-    }
-
-    public static IBinder rootViewWindowToken() {
-        return sRootView.getWindowToken();
     }
 
     public static boolean hasSystemPrivileges() {

@@ -128,7 +128,15 @@ final class LogcatStopButton implements LogcatWorker.CaptureEndListener {
         this.prefs = PreferenceManager.getDefaultSharedPreferences(app);
         refreshMetrics();
 
-        view = new TextView(app);
+        view = new TextView(app) {
+            @Override protected void onDetachedFromWindow() {
+                super.onDetachedFromWindow();
+                if (added) {
+                    if (sInstance == LogcatStopButton.this) sInstance = null;
+                    unregister();
+                }
+            }
+        };
         view.setText(R.string.logcat_stop_button);
         view.setGravity(Gravity.CENTER);
         view.setSingleLine(true);
@@ -218,13 +226,15 @@ final class LogcatStopButton implements LogcatWorker.CaptureEndListener {
         return true;
     }
 
-    private void remove() {
+    private void unregister() {
+        added = false;
         LogcatWorker.get().removeCaptureEndListener(this);
         app.unregisterComponentCallbacks(configurationCallbacks);
-        if (!added) {
-            return;
-        }
-        added = false;
+    }
+
+    private void remove() {
+        if (!added) return;
+        unregister();
         try {
             windowManager.removeViewImmediate(view);
         } catch (RuntimeException e) {

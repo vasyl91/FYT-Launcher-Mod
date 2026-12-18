@@ -30,19 +30,6 @@ public class ParkingHelper implements IUiNotify, Runnable {
         @Override
         public void run() {
             Log.d("gandy", " ****PackingHelper  Runnable SHOW ****");
-            if (!ParkingHelper.this.mWindow.isShowing()) {
-                LauncherApplication.addRootView(ParkingHelper.this.mWindow);
-                if (LauncherApplication.rootViewWindowToken() == null) {
-                    HandlerUI.getInstance().postDelayed(this, 1L);
-                    return;
-                }
-                Log.d("gandy", " ****PackingHelper  Width = " + LauncherApplication.getScreenWidth() + "  Height = " + LauncherApplication.getScreenHeight());
-                if (LauncherApplication.getScreenHeight() > LauncherApplication.getScreenWidth()) {
-                    //LauncherApplication.showWindow(ParkingHelper.this.mWindow, 48, 0, LauncherApplication.getScreenHeight() - ((LauncherApplication.getScreenWidth() * 840) / 768));
-                } else {
-                    //LauncherApplication.showWindow(ParkingHelper.this.mWindow, 48, 0, 0);
-                }
-            }
             View view = ParkingHelper.this.mWindow.getContentView();
             if (view != null) {
                 view.invalidate();
@@ -62,12 +49,6 @@ public class ParkingHelper implements IUiNotify, Runnable {
             this.mWindow.setHeight(-2);
             this.mWindow.setBackgroundDrawable(new ColorDrawable(0));
             this.mWindow.setOutsideTouchable(true);
-            this.mWindow.setOnDismissListener(new PopupWindow.OnDismissListener() { 
-                @Override
-                public void onDismiss() {
-                    //LauncherApplication.removeRootView(ParkingHelper.this.mWindow);
-                }
-            });
         }
     }
 

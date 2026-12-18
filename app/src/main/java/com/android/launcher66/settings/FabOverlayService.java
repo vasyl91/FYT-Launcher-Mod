@@ -421,6 +421,12 @@ public class FabOverlayService extends Service {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 excludeFromSystemGestures(fab.view);
             }
+            fab.view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {}
+                @Override public void onViewDetachedFromWindow(View v) {
+                    if (fab.view == v) fab.clear();
+                }
+            });
             windowManager.addView(fab.view, fab.params);
             fab.added = true;
         } catch (RuntimeException e) {
@@ -428,7 +434,7 @@ public class FabOverlayService extends Service {
             // One failing button must not crash the launcher process (with START_STICKY that
             // would also turn into a restart loop).
             Log.e(TAG, "Unable to add the " + fab.name + " overlay button", e);
-            fab.added = false;
+            fab.clear();
             return;
         }
 
@@ -911,11 +917,12 @@ public class FabOverlayService extends Service {
         if (!fab.added || windowManager == null) {
             return;
         }
-        fab.added = false; // Also turns callbacks that are still pending into no-ops.
+        View retired = fab.view;
+        fab.clear();
         try {
             // removeView() is asynchronous, so the ViewRootImpl would survive one more
             // message-loop pass after the service is already gone.
-            windowManager.removeViewImmediate(fab.view);
+            windowManager.removeViewImmediate(retired);
         } catch (RuntimeException e) {
             Log.w(TAG, "Failed to remove the " + fab.name + " overlay button", e);
         }
@@ -964,6 +971,14 @@ public class FabOverlayService extends Service {
         boolean dragging;
         /** The next touch event starts a new reference point (a finger was added or lifted). */
         boolean reanchor;
+
+        void clear() {
+            added = false;
+            dragging = false;
+            view = null;
+            params = null;
+            iconTint = null;
+        }
 
         OverlayFab(String name, @DrawableRes int iconRes, String keyX, String keyY,
                    String keySaved, Runnable action) {

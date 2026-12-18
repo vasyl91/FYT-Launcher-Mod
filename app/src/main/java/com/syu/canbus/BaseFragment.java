@@ -9,7 +9,7 @@ import android.view.ViewGroup;
 import android.widget.CheckedTextView;
 
 public abstract class BaseFragment extends Fragment {
-    public static Activity mActivity;
+    public Activity mActivity;
     public View mView;
 
     public abstract void addNotify();
@@ -28,6 +28,13 @@ public abstract class BaseFragment extends Fragment {
         initView();
         initListener();
         return this.mView;
+    }
+
+    @Override
+    public void onDestroyView() {
+        mView = null;
+        mActivity = null;
+        super.onDestroyView();
     }
 
     @Override

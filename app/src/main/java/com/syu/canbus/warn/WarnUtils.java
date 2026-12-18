@@ -16,10 +16,6 @@ public class WarnUtils {
         @Override
         public void run() {
             PopupWindow window = WarnUtils.getWindow();
-            LauncherApplication.addRootView(window);
-            if (LauncherApplication.rootViewWindowToken() == null) {
-                HandlerUI.getInstance().postDelayed(this, 1L);
-            }
             if (!window.isShowing()) {
                 switch (DataCanbus.DATA[1000]) {
                     case FinalCanbus.CAR_455_LZ_CG_Toyota_4Runner_Auto /* 65991 */:
@@ -45,7 +41,7 @@ public class WarnUtils {
                     case FinalCanbus.CAR_454_LZ_Toyota_FJ_CRUISER_3 /* 16253382 */:
                     case FinalCanbus.CAR_454_LZ_6606_Toyota_FJ_CRUISER /* 16318918 */:
                     case FinalCanbus.CAR_454_LZ_6606_Toyota_FJ_CRUISER_3 /* 16384454 */:
-                        window.showAtLocation(LauncherApplication.getInstance().getRootView(), 83, 0, 0);
+                        LauncherApplication.showWindow(window, 83, 0, 0);
                         break;
                     case FinalCanbus.CAR_450_ZHTD_Audi /* 131522 */:
                     case FinalCanbus.CAR_444_WC2_Nissan_Yunche_S15_Auto /* 197052 */:
@@ -73,10 +69,10 @@ public class WarnUtils {
                     case FinalCanbus.CAR_452_Luz_Audi_Q7_Low /* 15204804 */:
                     case FinalCanbus.CAR_452_Luz_Audi_Q7_H /* 15270340 */:
                     case FinalCanbus.CAR_453_OD_Modernin /* 16384453 */:
-                        window.showAtLocation(LauncherApplication.getInstance().getRootView(), 3, 0, 0);
+                        LauncherApplication.showWindow(window, 3, 0, 0);
                         break;
                     default:
-                        window.showAtLocation(LauncherApplication.getInstance().getRootView(), 17, WarnUtils.LocationX, WarnUtils.LocationY);
+                        LauncherApplication.showWindow(window, 17, WarnUtils.LocationX, WarnUtils.LocationY);
                         break;
                 }
             }
@@ -104,6 +100,8 @@ public class WarnUtils {
                         break;
                 }
                 window.dismiss();
+            } else {
+                LauncherApplication.removeRootView(window);
             }
         }
     };

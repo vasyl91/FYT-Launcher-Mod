@@ -15,7 +15,8 @@ public class LogPreview {
     String debugSwith;
     TextView logPreview;
     Context mContext;
-    boolean mDebug;
+    volatile boolean mDebug;
+    private volatile boolean destroyed;
     Handler mHandler;
     WindowManager.LayoutParams mParams;
     FrameLayout rootView;
@@ -33,7 +34,6 @@ public class LogPreview {
     LogPreview(Context mContext, String swith) {
         this.mContext = mContext.getApplicationContext();
         this.wm = (WindowManager) this.mContext.getSystemService(Context.WINDOW_SERVICE);
-        init();
         this.mHandler = new Handler(Looper.getMainLooper());
         this.debugSwith = swith;
         this.checkWork.start();
@@ -42,18 +42,7 @@ public class LogPreview {
             @Override
             public void run() {
                 LogPreview.this.checkDebug();
-                LogPreview.this.mHandler.post(new Runnable() { 
-                    @Override
-                    public void run() {
-                        if (LogPreview.this.mDebug) {
-                            if (LogPreview.this.rootView.getParent() == null) {
-                                LogPreview.this.wm.addView(LogPreview.this.rootView, LogPreview.this.mParams);
-                            }
-                        } else if (LogPreview.this.rootView.getParent() != null) {
-                            LogPreview.this.wm.removeView(LogPreview.this.rootView);
-                        }
-                    }
-                });
+                mHandler.post(LogPreview.this::updateWindow);
                 handler.removeCallbacks(this);
                 handler.postDelayed(this, 25000L);
             }
@@ -61,9 +50,41 @@ public class LogPreview {
         handler.post(check);
     }
 
-    public void init() {
+    private void updateWindow() {
+        if (destroyed || !mDebug) {
+            FrameLayout old = rootView;
+            rootView = null;
+            logPreview = null;
+            if (old != null && old.getParent() != null) {
+                try {
+                    wm.removeView(old);
+                } catch (IllegalArgumentException alreadyGone) {
+                    android.util.Log.d("LogPreview", "Window already removed");
+                }
+            }
+        } else if (rootView == null) {
+            init();
+            try {
+                wm.addView(rootView, mParams);
+            } catch (RuntimeException unavailable) {
+                rootView = null;
+                logPreview = null;
+                android.util.Log.w("LogPreview", "Cannot show log preview", unavailable);
+            }
+        }
+    }
+
+    private void init() {
         this.mParams = new WindowManager.LayoutParams(-1, -1, 0, 0, 2003, 56, 1);
-        this.rootView = new FrameLayout(this.mContext);
+        this.rootView = new FrameLayout(this.mContext) {
+            @Override protected void onDetachedFromWindow() {
+                super.onDetachedFromWindow();
+                if (rootView == this) {
+                    rootView = null;
+                    logPreview = null;
+                }
+            }
+        };
         this.logPreview = new TextView(this.mContext);
         this.logPreview.setGravity(83);
         this.logPreview.setTextColor(-16711936);
@@ -90,21 +111,19 @@ public class LogPreview {
             this.mHandler.post(new Runnable() { 
                 @Override
                 public void run() {
-                    LogPreview.this.logPreview.setText(LogPreview.this.logs.toString());
+                    if (logPreview != null) logPreview.setText(logs.toString());
                 }
             });
         }
     }
 
     public void destroy() {
-        if (this.checkWork != null) {
-            try {
-                this.checkWork.getLooper().quit();
-                this.checkWork.join();
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
+        destroyed = true;
+        if (instance == this) instance = null;
+        checkWork.quit();
+        mHandler.removeCallbacksAndMessages(null);
+        if (Looper.myLooper() == Looper.getMainLooper()) updateWindow();
+        else mHandler.post(this::updateWindow);
     }
 
     public static void show(String msg) {

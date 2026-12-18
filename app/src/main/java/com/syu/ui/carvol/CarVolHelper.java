@@ -44,15 +44,6 @@ public class CarVolHelper implements Runnable {
         @Override
         public void run() {
             CarVolHelper.this.mTick = 6;
-            if (!CarVolHelper.this.mWindow.isShowing()) {
-                LauncherApplication.addRootView(CarVolHelper.this.mWindow);
-                if (LauncherApplication.rootViewWindowToken() != null) {
-                    //LauncherApplication.showWindow(CarVolHelper.this.mWindow, 48, 0, 12);
-                } else {
-                    HandlerUI.getInstance().postDelayed(this, 1L);
-                    return;
-                }
-            }
             View view = CarVolHelper.this.mWindow.getContentView();
             if (view != null) {
                 view.invalidate();
@@ -75,12 +66,6 @@ public class CarVolHelper implements Runnable {
             this.mWindow.setHeight(-2);
             this.mWindow.setBackgroundDrawable(new ColorDrawable(R.color.transparent));
             this.mWindow.setOutsideTouchable(true);
-            this.mWindow.setOnDismissListener(new PopupWindow.OnDismissListener() { 
-                @Override
-                public void onDismiss() {
-                    //LauncherApplication.removeRootView(CarVolHelper.this.mWindow);
-                }
-            });
         }
     }
 
