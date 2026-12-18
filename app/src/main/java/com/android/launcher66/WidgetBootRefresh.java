@@ -11,7 +11,8 @@ import java.util.Arrays;
  * again (the owner, 2026-12-18). At a boot the launcher binds its widgets while their apps are still starting, and
  * the request D-66 sends (twice, a second apart) goes only to a widget whose content failed. And the system stops
  * sending updates to a host after one it could not deliver (AppWidgetServiceImpl sets the host's callbacks to
- * null) until the host calls startListening() again, which the launcher did only when its activity was made.
+ * null) until the host calls startListening() again, which the launcher did only when its activity was made (since
+ * the A55's log of 23:38 that day also at every return to the home screen: LauncherAppWidgetHost.listenAgain()).
  *
  * <p>The rules:
  * <ul>

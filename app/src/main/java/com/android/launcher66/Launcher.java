@@ -2088,6 +2088,29 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** Whether this process has scheduled the widgets' refresh after a boot (WidgetBootRefresh): once. */
     private static boolean sWidgetBootRefreshScheduled;
     private final Runnable mWidgetBootRefresh = this::refreshWidgetsAfterBoot;
+    /** Whether this activity has started before: its first start follows onCreate(), whose host listens already. */
+    private boolean mStartedBefore;
+    private final Runnable mWidgetsListenAgain = this::widgetsListenAgain;
+
+    /**
+     * At a return to the home screen the widget host listens again (LauncherAppWidgetHost.listenAgain()): the
+     * updates the system kept back since it last could not deliver one are applied now, not at the next start.
+     */
+    private void widgetsListenAgain() {
+        final LauncherAppWidgetHost host = mAppWidgetHost;
+        if (host == null || isDestroyed() || isFinishing()) {
+            return;
+        }
+        try {
+            int kept = host.listenAgain();
+            if (kept > 0) {
+                Log.i("WidgetUpdate", "back on the home screen: the host listened again, " + kept
+                        + " widget updates the system had kept back");
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "widgets: the host did not listen again: " + e);
+        }
+    }
 
     /**
      * After a boot (WidgetBootRefresh): the host asks the system again for the updates it missed - the system stops
@@ -2100,7 +2123,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         try {
-            host.startListening();
+            int kept = host.listenAgain();
+            Log.i("WidgetUpdate", "after the boot: the host listened again, " + kept
+                    + " widget updates the system had kept back");
         } catch (RuntimeException e) {
             Log.w(TAG, "widgets after the boot: the host did not listen again: " + e);
         }
@@ -2556,6 +2581,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         super.onStart();
         claimLauncher();
         Log.d(TAG, "---->>> onStart");
+        if (mStartedBefore) {
+            // Posted: the return's first frame does not wait for the binder call
+            mHandler.removeCallbacks(mWidgetsListenAgain);
+            mHandler.post(mWidgetsListenAgain);
+        }
+        mStartedBefore = true;
         // The shown status bar's monitor runs while the launcher is on the screen, focused or not (D-144)
         systemBars().peek().setOnScreen(true);
         prepareDrawerWallpaper(false);
@@ -3688,6 +3719,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         app.setLauncher(null);
         mHandler.removeCallbacks(mWidgetBootRefresh);
+        mHandler.removeCallbacks(mWidgetsListenAgain);
         try {
             mAppWidgetHost.stopListening();
             mAppWidgetHost = null;

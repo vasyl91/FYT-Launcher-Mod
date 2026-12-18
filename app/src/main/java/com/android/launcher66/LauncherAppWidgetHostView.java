@@ -19,6 +19,7 @@ import android.widget.RemoteViews;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import androidx.appcompat.view.ContextThemeWrapper;
 
@@ -71,6 +72,19 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
     /** When this view was made (the uptime clock), for the line of its first content (updateAppWidget()). */
     private final long mCreatedAt = SystemClock.uptimeMillis();
     private boolean mHadContent;
+
+    /** Contents from the widgets' apps that the launcher's widgets were given, all of them (LauncherAppWidgetHost). */
+    private static final AtomicInteger sContentsGiven = new AtomicInteger();
+
+    /** How many contents from their apps the launcher's widgets have been given in this process. */
+    static int contentsGiven() {
+        return sContentsGiven.get();
+    }
+
+    /** One content from its app was given to a widget. */
+    static void countContentGiven() {
+        sContentsGiven.incrementAndGet();
+    }
 
     public LauncherAppWidgetHostView(Context context, Launcher launcher) {
         super(context);
@@ -304,6 +318,9 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
     public void updateAppWidget(RemoteViews remoteViews) {
         // Store the orientation in which the widget was inflated
         mPreviousOrientation = mContext.getResources().getConfiguration().orientation;
+        if (remoteViews != null) {
+            countContentGiven();
+        }
         if (remoteViews != null && !mHadContent) {
             mHadContent = true;
             long waited = SystemClock.uptimeMillis() - mCreatedAt;

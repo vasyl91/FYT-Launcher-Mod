@@ -26,6 +26,29 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
         this.listener = listener;
     }
 
+    /**
+     * Listens again (startListening()) and returns how many widget contents that brought: the updates the system
+     * had kept back for this host. Rules:
+     * <ul>
+     *   <li>Why: the system stops sending a host its widgets' updates after one it could not deliver (it sets the
+     *       host's callbacks to null, AppWidgetServiceImpl), and keeps the newest of each widget until the host
+     *       listens again. A widget then shows what its app drew before, "not signed in" after a restart, until
+     *       the launcher starts again (the owner, 2026-12-18; KI-75).</li>
+     *   <li>When: at every return to the home screen (Launcher.onStart(), but its first, which follows the
+     *       listening in onCreate()), as Launcher3 does, and once after a boot (WidgetBootRefresh).</li>
+     *   <li>Cheap: one binder call; the system keeps the host's state in memory and returns only the updates this
+     *       host has not been given. They are applied at once, on this thread, the main one, as every update is.</li>
+     *   <li>Counted by the contents the launcher's widgets were given during the call
+     *       (LauncherAppWidgetHostView.contentsGiven()): updates the system sends on its own wait for the main
+     *       thread, which this call holds, so they are not counted.</li>
+     * </ul>
+     */
+    int listenAgain() {
+        int before = LauncherAppWidgetHostView.contentsGiven();
+        startListening();
+        return LauncherAppWidgetHostView.contentsGiven() - before;
+    }
+
     @Override
     protected AppWidgetHostView onCreateView(Context context, int appWidgetId,
             AppWidgetProviderInfo appWidget) {
