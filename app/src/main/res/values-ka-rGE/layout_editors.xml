@@ -49,6 +49,9 @@
     <string name="shortcut_label">აპის სახელი</string>
     <string name="app_notifications_link">აპის შეტყობინებების პარამეტრები ↗</string>
     <string name="themed_icons">თემატური ხატულები / Material You</string>
+    <string name="icon_style_alternate">ალტერნატიული</string>
+    <string name="icon_style_custom_colors">მორგებული ფერები</string>
+    <string name="icon_foreground_color">ხატულას ფერი</string>
     <string name="screen_preview">წინასწარი ნახვა</string>
     <string name="save_shortcut">მზადაა</string>
     <string name="empty_icon_list">თავსებადი ხატულები არ არის</string>

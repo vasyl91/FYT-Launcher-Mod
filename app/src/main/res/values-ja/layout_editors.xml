@@ -49,6 +49,9 @@
     <string name="shortcut_label">アプリのラベル</string>
     <string name="app_notifications_link">アプリ通知設定 ↗</string>
     <string name="themed_icons">テーマ付きアイコン / Material You</string>
+    <string name="icon_style_alternate">別デザイン</string>
+    <string name="icon_style_custom_colors">カスタムカラー</string>
+    <string name="icon_foreground_color">アイコンの色</string>
     <string name="screen_preview">プレビュー</string>
     <string name="save_shortcut">完了</string>
     <string name="empty_icon_list">対応するアイコンがありません</string>

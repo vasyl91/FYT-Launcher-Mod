@@ -49,6 +49,9 @@
     <string name="shortcut_label">Uygulama etiketi</string>
     <string name="app_notifications_link">Uygulama bildirim ayarları ↗</string>
     <string name="themed_icons">Temalı ikonlar / Material You</string>
+    <string name="icon_style_alternate">Alternatif</string>
+    <string name="icon_style_custom_colors">Özel renkler</string>
+    <string name="icon_foreground_color">Simge rengi</string>
     <string name="screen_preview">Önizleme</string>
     <string name="save_shortcut">Tamam</string>
     <string name="empty_icon_list">Uygun ikon bulunamadı</string>

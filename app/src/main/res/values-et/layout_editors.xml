@@ -49,6 +49,9 @@
     <string name="shortcut_label">Rakenduse nimetus</string>
     <string name="app_notifications_link">Rakenduse teavituste seaded ↗</string>
     <string name="themed_icons">Teemakohased ikoonid / Material You</string>
+    <string name="icon_style_alternate">Alternatiivne</string>
+    <string name="icon_style_custom_colors">Kohandatud värvid</string>
+    <string name="icon_foreground_color">Ikooni värv</string>
     <string name="screen_preview">Eelvaade</string>
     <string name="save_shortcut">Valmis</string>
     <string name="empty_icon_list">Ühilduvaid ikoone pole</string>

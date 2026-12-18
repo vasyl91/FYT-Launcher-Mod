@@ -49,6 +49,9 @@
     <string name="shortcut_label">Num da l’applicaziun</string>
     <string name="app_notifications_link">Parameters da notificaziuns da l’applicaziun ↗</string>
     <string name="themed_icons">Icons tematics / Material You</string>
+    <string name="icon_style_alternate">Alternativ</string>
+    <string name="icon_style_custom_colors">Colurs persunalisadas</string>
+    <string name="icon_foreground_color">Colur da l’icona</string>
     <string name="screen_preview">Prevista</string>
     <string name="save_shortcut">Terminà</string>
     <string name="empty_icon_list">I n’èn disponibels nagins icons cumpatibels</string>

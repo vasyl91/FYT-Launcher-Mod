@@ -49,6 +49,9 @@
     <string name="shortcut_label">Appnavn</string>
     <string name="app_notifications_link">Indstillinger for appens notifikationer ↗</string>
     <string name="themed_icons">Tematiske ikoner / Material You</string>
+    <string name="icon_style_alternate">Alternativ</string>
+    <string name="icon_style_custom_colors">Brugerdefinerede farver</string>
+    <string name="icon_foreground_color">Ikonfarve</string>
     <string name="screen_preview">Forhåndsvisning</string>
     <string name="save_shortcut">Færdigt</string>
     <string name="empty_icon_list">Ingen kompatible ikoner tilgængelige</string>

@@ -49,6 +49,9 @@
     <string name="shortcut_label">Аппын нэр</string>
     <string name="app_notifications_link">Аппын мэдэгдлийн тохиргоо ↗</string>
     <string name="themed_icons">Загварт тохирсон дүрснүүд / Material You</string>
+    <string name="icon_style_alternate">Өөр загвар</string>
+    <string name="icon_style_custom_colors">Өөрийн өнгө</string>
+    <string name="icon_foreground_color">Дүрсний өнгө</string>
     <string name="screen_preview">Урьдчилан харах</string>
     <string name="save_shortcut">Болсон</string>
     <string name="empty_icon_list">Тохирох дүрс олдсонгүй</string>

@@ -1,6 +1,8 @@
 package com.android.launcher66.settings;
 
 import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.IconColors;
+import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconVariant;
 
 import static org.junit.Assert.*;
@@ -279,6 +281,12 @@ public class PopupSettingsViewTest {
                 var pictures = new java.util.ArrayList<android.graphics.drawable.Drawable>();
                 for (int id : new int[]{R.drawable.mm_mail, R.drawable.mm_camera, R.drawable.mm_clock}) {
                     var icon = c.getDrawable(id).mutate();
+                    if (pkg.equals("example.colors") && style == IconVariant.STANDARD) {
+                        icon = new android.graphics.drawable.AdaptiveIconDrawable(
+                                new android.graphics.drawable.ColorDrawable(Color.WHITE),
+                                new android.graphics.drawable.InsetDrawable(
+                                        new android.graphics.drawable.ColorDrawable(Color.BLACK), .3f));
+                    }
                     if (style == IconVariant.MATERIAL) icon.setColorFilter(new android.graphics.ColorMatrixColorFilter(
                             new android.graphics.ColorMatrix()));
                     pictures.add(icon);
@@ -306,6 +314,125 @@ public class PopupSettingsViewTest {
             assertTrue("Pack sample " + i + " should already use Material You",
                     icon.getDrawable().getColorFilter() instanceof android.graphics.ColorMatrixColorFilter);
             if (i > 0) assertTrue(((LinearLayout.LayoutParams) icon.getLayoutParams()).getMarginStart() > 0);
+        }
+    }
+
+    private android.app.Dialog openColors(Preference material) {
+        material.performClick();
+        android.widget.ListView list = ((AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+        int index = list.getCount() - 1;
+        assertEquals(activity.getString(R.string.icon_style_custom_colors), list.getItemAtPosition(index));
+        list.performItemClick(list.getAdapter().getView(index, null, list), index, index);
+        idle();
+        return ShadowDialog.getLatestDialog();
+    }
+
+    private void chooseLayer(android.app.Dialog dialog, int label) {
+        java.util.ArrayList<View> buttons = new java.util.ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(buttons, activity.getString(label), View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(1, buttons.size());
+        buttons.get(0).performClick();
+    }
+
+    private static Bitmap palettePreview(android.app.Dialog dialog) {
+        shadowOf(Looper.getMainLooper()).idleFor(40, java.util.concurrent.TimeUnit.MILLISECONDS);
+        LinearLayout row = dialog.findViewById(R.id.icon_pack_samples);
+        assertEquals(3, row.getChildCount());
+        View icon = row.getChildAt(0);
+        assertTrue(icon.getWidth() > 0 && icon.getHeight() > 0);
+        Bitmap result = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(result);
+        canvas.scale(64f / icon.getWidth(), 64f / icon.getHeight());
+        icon.draw(canvas);
+        return result;
+    }
+
+    @Test @Config(shadows = {LauncherStrictMode.Screens.class, PackPictures.class})
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void paletteSlidersAndHexPreviewTheDraftUntilConfirmed() throws Exception {
+        android.content.Intent intent = new android.content.Intent("app.lawnchair.icons.THEMED_ICON");
+        String pack = "example.colors";
+        addPack(intent, pack, "Examples");
+        try {
+            Preference material = materialRow(open("home_icons"), "home");
+            IconColors drawer = new IconColors(Color.YELLOW, Color.BLUE);
+            IconTarget.DRAWER.selectColors(prefs, pack, drawer);
+            android.app.Dialog dialog = openColors(material);
+            android.widget.EditText hex = dialog.findViewById(R.id.hexCode);
+            hex.setText("AAB");
+            assertFalse(dialog.findViewById(R.id.okColorButton).isEnabled());
+            hex.setText("BB3344");
+            chooseLayer(dialog, R.string.popup_background);
+            hex.setText("123456");
+            assertTrue(dialog.findViewById(R.id.okColorButton).isEnabled());
+            Bitmap painted = palettePreview(dialog);
+            assertEquals(0xffbb3344, painted.getPixel(32, 32));
+            assertEquals(0xff123456, painted.getPixel(9, 32));
+            RuntimeEnvironment.setQualifiers("w800dp-h380dp-land-mdpi");
+            controller.recreate();
+            activity = controller.get();
+            idle();
+            LayoutSettings restored = (LayoutSettings) activity.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            material = materialRow(restored, "home");
+            dialog = ShadowDialog.getLatestDialog();
+            assertTrue(dialog.isShowing());
+            assertEquals(0xffbb3344, palettePreview(dialog).getPixel(32, 32));
+            android.widget.SeekBar red = dialog.findViewById(R.id.redSeekBar);
+            red.setProgress(0x66);
+            assertEquals(0xff663456, palettePreview(dialog).getPixel(9, 32));
+            chooseLayer(dialog, R.string.icon_foreground_color);
+            red.setProgress(0x77);
+            assertEquals(0xff773344, palettePreview(dialog).getPixel(32, 32));
+            assertFalse(prefs.contains(IconTarget.HOME.packKey));
+            dialog.findViewById(R.id.okColorButton).performClick();
+            idle();
+            IconColors saved = new IconColors(0xff773344, 0xff663456);
+            assertEquals(IconVariant.CUSTOM, IconTarget.HOME.variant(prefs));
+            assertEquals(saved, IconTarget.HOME.colors(activity, prefs, pack));
+            assertEquals(drawer, IconTarget.DRAWER.colors(activity, prefs, pack));
+            dialog = openColors(material);
+            assertEquals(saved.ink(), palettePreview(dialog).getPixel(32, 32));
+            dialog.findViewById(R.id.defaultColorButton).performClick();
+            assertEquals(IconColors.defaults(activity).ink(), palettePreview(dialog).getPixel(32, 32));
+            dialog.cancel();
+            idle();
+            assertEquals(saved, IconTarget.HOME.colors(activity, prefs, pack));
+        } finally {
+            shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, pack);
+        }
+    }
+
+    @Test @Config(shadows = {LauncherStrictMode.Screens.class, PackPictures.class})
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void drawerPickerRecolorsTheSameShapedSamplesWithoutChangingHome() throws Exception {
+        android.content.Intent intent = new android.content.Intent("app.lawnchair.icons.THEMED_ICON");
+        String pack = "example.colors";
+        addPack(intent, pack, "Examples");
+        try {
+            IconColors home = new IconColors(Color.GREEN, Color.BLUE);
+            IconTarget.HOME.selectColors(prefs, pack, home);
+            prefs.edit().putString(IconTarget.DRAWER.shapeKey, "Round").apply();
+            android.app.Dialog dialog = openColors(materialRow(open("drawer_icons"), "drawer"));
+            LinearLayout samples = dialog.findViewById(R.id.icon_pack_samples);
+            android.widget.ImageView first = (android.widget.ImageView) samples.getChildAt(0);
+            var picture = first.getDrawable();
+            android.widget.EditText hex = dialog.findViewById(R.id.hexCode);
+            hex.setText("FF4488");
+            assertEquals(0xffff4488, palettePreview(dialog).getPixel(32, 32));
+            chooseLayer(dialog, R.string.popup_background);
+            hex.setText("142738");
+            Bitmap result = palettePreview(dialog);
+            assertEquals(0xff142738, result.getPixel(9, 32));
+            assertEquals(0, Color.alpha(result.getPixel(10, 10)));
+            assertSame(picture, first.getDrawable());
+            dialog.findViewById(R.id.okColorButton).performClick();
+            idle();
+            assertEquals(IconVariant.CUSTOM, IconTarget.DRAWER.variant(prefs));
+            assertEquals(new IconColors(0xffff4488, 0xff142738), IconTarget.DRAWER.colors(activity, prefs, pack));
+            assertEquals(home, IconTarget.HOME.colors(activity, prefs, pack));
+        } finally {
+            shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, pack);
         }
     }
 

@@ -49,6 +49,9 @@
     <string name="shortcut_label">Igama lohlelo lokusebenza</string>
     <string name="app_notifications_link">Izilungiselelo zezaziso zohlelo lokusebenza ↗</string>
     <string name="themed_icons">Izithonjana zetimu / Material You</string>
+    <string name="icon_style_alternate">Okunye</string>
+    <string name="icon_style_custom_colors">Imibala yangokwezifiso</string>
+    <string name="icon_foreground_color">Umbala wesithonjana</string>
     <string name="screen_preview">Ukubuka kuqala</string>
     <string name="save_shortcut">Kwenziwe</string>
     <string name="empty_icon_list">Azikho izithonjana ezihambisanayo</string>

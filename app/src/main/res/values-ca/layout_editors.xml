@@ -49,6 +49,9 @@
     <string name="shortcut_label">Etiqueta de l\'aplicació</string>
     <string name="app_notifications_link">Configuració de notificacions de l\'aplicació ↗</string>
     <string name="themed_icons">Icones temàtiques / Material You</string>
+    <string name="icon_style_alternate">Alternatiu</string>
+    <string name="icon_style_custom_colors">Colors personalitzats</string>
+    <string name="icon_foreground_color">Color de la icona</string>
     <string name="screen_preview">Vista prèvia</string>
     <string name="save_shortcut">Fet</string>
     <string name="empty_icon_list">No hi ha icones compatibles disponibles</string>

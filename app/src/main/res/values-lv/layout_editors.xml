@@ -49,6 +49,9 @@
     <string name="shortcut_label">Lietotnes nosaukums</string>
     <string name="app_notifications_link">Lietotnes paziņojumu iestatījumi ↗</string>
     <string name="themed_icons">Motīvam pielāgotas ikonas / Material You</string>
+    <string name="icon_style_alternate">Alternatīvs</string>
+    <string name="icon_style_custom_colors">Pielāgotas krāsas</string>
+    <string name="icon_foreground_color">Ikonas krāsa</string>
     <string name="screen_preview">Priekšskatījums</string>
     <string name="save_shortcut">Gatavs</string>
     <string name="empty_icon_list">Nav saderīgu ikonu</string>

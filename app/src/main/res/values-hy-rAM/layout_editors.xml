@@ -49,6 +49,9 @@
     <string name="shortcut_label">Հավելվածի անունը</string>
     <string name="app_notifications_link">Հավելվածի ծանուցումների կարգավորումներ ↗</string>
     <string name="themed_icons">Թեմատիկ պատկերակներ / Material You</string>
+    <string name="icon_style_alternate">Այլընտրանքային</string>
+    <string name="icon_style_custom_colors">Սեփական գույներ</string>
+    <string name="icon_foreground_color">Պատկերակի գույնը</string>
     <string name="screen_preview">Նախադիտում</string>
     <string name="save_shortcut">Պատրաստ է</string>
     <string name="empty_icon_list">Համատեղելի պատկերակներ չկան</string>

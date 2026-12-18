@@ -49,6 +49,9 @@
     <string name="shortcut_label">Oznaka aplikacije</string>
     <string name="app_notifications_link">Nastavitve obvestil aplikacije ↗</string>
     <string name="themed_icons">Tematske ikone / Material You</string>
+    <string name="icon_style_alternate">Alternativni</string>
+    <string name="icon_style_custom_colors">Barve po meri</string>
+    <string name="icon_foreground_color">Barva ikone</string>
     <string name="screen_preview">Predogled</string>
     <string name="save_shortcut">Končano</string>
     <string name="empty_icon_list">Ni združljivih ikon</string>

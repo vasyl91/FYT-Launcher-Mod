@@ -49,6 +49,9 @@
     <string name="shortcut_label">Alkalmazás neve</string>
     <string name="app_notifications_link">Az alkalmazás értesítési beállításai ↗</string>
     <string name="themed_icons">Témás ikonok / Material You</string>
+    <string name="icon_style_alternate">Alternatív</string>
+    <string name="icon_style_custom_colors">Egyéni színek</string>
+    <string name="icon_foreground_color">Ikon színe</string>
     <string name="screen_preview">Előnézet</string>
     <string name="save_shortcut">Kész</string>
     <string name="empty_icon_list">Nincsenek kompatibilis ikonok</string>

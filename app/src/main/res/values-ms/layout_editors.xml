@@ -49,6 +49,9 @@
     <string name="shortcut_label">Label aplikasi</string>
     <string name="app_notifications_link">Tetapan pemberitahuan aplikasi ↗</string>
     <string name="themed_icons">Ikon bertema / Material You</string>
+    <string name="icon_style_alternate">Alternatif</string>
+    <string name="icon_style_custom_colors">Warna tersuai</string>
+    <string name="icon_foreground_color">Warna ikon</string>
     <string name="screen_preview">Pratonton</string>
     <string name="save_shortcut">Selesai</string>
     <string name="empty_icon_list">Tiada ikon yang serasi</string>

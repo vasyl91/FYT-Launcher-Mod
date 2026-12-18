@@ -49,6 +49,9 @@
     <string name="shortcut_label">ຊື່ແອັບ</string>
     <string name="app_notifications_link">ການຕັ້ງຄ່າການແຈ້ງເຕືອນຂອງແອັບ ↗</string>
     <string name="themed_icons">ໄອຄອນຕາມທີມ / Material You</string>
+    <string name="icon_style_alternate">ແບບອື່ນ</string>
+    <string name="icon_style_custom_colors">ສີກຳນົດເອງ</string>
+    <string name="icon_foreground_color">ສີໄອຄອນ</string>
     <string name="screen_preview">ເບິ່ງຕົວຢ່າງ</string>
     <string name="save_shortcut">ສຳເລັດ</string>
     <string name="empty_icon_list">ບໍ່ມີໄອຄອນທີ່ໃຊ້ຮ່ວມກັນໄດ້</string>

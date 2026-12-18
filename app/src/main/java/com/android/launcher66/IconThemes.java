@@ -76,7 +76,11 @@ public final class IconThemes {
             int id = variant.drawable(selected, key.pack, mapping.name());
             if (id == 0) return Replacement.NONE;
             Drawable icon = clock(selected.getDrawable(id, null), mapping.clock());
-            Replacement live = key.themed() ? themedPackIcon(app, icon) : new Replacement(icon);
+            Replacement live = switch (key.variant) {
+                case CUSTOM -> new Replacement(new IconColors(key.ink, key.paper).apply(icon));
+                case MATERIAL -> themedPackIcon(app, icon);
+                default -> new Replacement(icon);
+            };
             // Keep the original layers even on a hit. Another view may use a different size or mask.
             if (target == null || disk == null || mapping.clock() != null || icon.isStateful()
                     || icon instanceof Animatable || icon instanceof ColorDrawable
@@ -219,7 +223,7 @@ public final class IconThemes {
         return result;
     }
 
-    private static int tone(Context c, boolean ink) {
+    static int tone(Context c, boolean ink) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         boolean light = night == ink;
@@ -386,14 +390,15 @@ public final class IconThemes {
         boolean absent = missing(source);
         boolean local = component == null || (!original && !themed && (pack.isEmpty() || MarshmallowIcons.PACK.equals(pack)));
         if ((!absent && local) || android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            return resolve(c, component, source, target, pack, variant, original);
+            return resolve(c, component, source, target, pack, variant, original, prefs);
         }
 
         boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
-        boolean palette = themed || (external && Build.VERSION.SDK_INT >= 31);
+        IconColors palette = variant == IconVariant.CUSTOM ? target.colors(app, prefs, pack)
+                : themed || (external && Build.VERSION.SDK_INT >= 31) ? IconColors.defaults(app) : null;
         PictureKey key = new PictureKey(component, pack, variant, original, absent,
-                app.getResources().getConfiguration().hashCode(), palette ? tone(app, true) : 0,
-                palette ? tone(app, false) : 0);
+                app.getResources().getConfiguration().hashCode(), palette == null ? 0 : palette.ink(),
+                palette == null ? 0 : palette.paper());
         android.graphics.Rect bounds = iconBounds(c, source, absent);
         Picture ready = cached(key);
         if (ready != null) {
@@ -485,15 +490,17 @@ public final class IconThemes {
     /** Synchronous preview. Resolve external packs on a worker, use forView for a UI bind. */
     public static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target) {
         SharedPreferences p = HomePrefs.of(c);
-        return resolve(c, component, source, target, target.pack(p), target.variant(p), false);
+        return resolve(c, component, source, target, target.pack(p), target.variant(p), false, p);
     }
 
     private static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target,
-                                    String pack, IconVariant variant, boolean original) {
+                                    String pack, IconVariant variant, boolean original, SharedPreferences prefs) {
         boolean absent = missing(source);
         android.graphics.Rect bounds = iconBounds(c, source, absent);
         // A synchronous preview needs the live drawable only. Its size may differ from the actual grid.
-        PictureKey request = new PictureKey(component, pack, variant, original, absent, 0, 0, 0);
+        IconColors custom = variant == IconVariant.CUSTOM ? target.colors(c, prefs, pack) : null;
+        PictureKey request = new PictureKey(component, pack, variant, original, absent, 0,
+                custom == null ? 0 : custom.ink(), custom == null ? 0 : custom.paper());
         Drawable out = styleReplacement(c, replacement(c, request, null), source, component, target);
         out.setBounds(bounds);
         return out;

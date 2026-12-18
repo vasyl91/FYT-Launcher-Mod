@@ -49,6 +49,9 @@
     <string name="shortcut_label">ชื่อแอป</string>
     <string name="app_notifications_link">ตั้งค่าการแจ้งเตือนแอป ↗</string>
     <string name="themed_icons">ไอคอนตามธีม / Material You</string>
+    <string name="icon_style_alternate">แบบอื่น</string>
+    <string name="icon_style_custom_colors">สีที่กำหนดเอง</string>
+    <string name="icon_foreground_color">สีไอคอน</string>
     <string name="screen_preview">ดูตัวอย่าง</string>
     <string name="save_shortcut">เสร็จสิ้น</string>
     <string name="empty_icon_list">ไม่มีไอคอนที่เข้ากันได้</string>

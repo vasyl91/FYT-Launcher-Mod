@@ -49,6 +49,9 @@
     <string name="shortcut_label">Ετικέτα εφαρμογής</string>
     <string name="app_notifications_link">Ρυθμίσεις ειδοποιήσεων εφαρμογής ↗</string>
     <string name="themed_icons">Εικονίδια με θέμα / Material You</string>
+    <string name="icon_style_alternate">Εναλλακτικό</string>
+    <string name="icon_style_custom_colors">Προσαρμοσμένα χρώματα</string>
+    <string name="icon_foreground_color">Χρώμα εικονιδίου</string>
     <string name="screen_preview">Προεπισκόπηση</string>
     <string name="save_shortcut">Έτοιμο</string>
     <string name="empty_icon_list">Δεν υπάρχουν διαθέσιμα συμβατά εικονίδια</string>

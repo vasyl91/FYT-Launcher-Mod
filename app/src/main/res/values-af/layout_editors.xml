@@ -49,6 +49,9 @@
     <string name="shortcut_label">Programnaam</string>
     <string name="app_notifications_link">App-kennisgewingsinstellings ↗</string>
     <string name="themed_icons">Tematiese ikone / Material You</string>
+    <string name="icon_style_alternate">Alternatief</string>
+    <string name="icon_style_custom_colors">Eie kleure</string>
+    <string name="icon_foreground_color">Ikoonkleur</string>
     <string name="screen_preview">Voorskou</string>
     <string name="save_shortcut">Gereed</string>
     <string name="empty_icon_list">Geen versoenbare ikone beskikbaar nie</string>

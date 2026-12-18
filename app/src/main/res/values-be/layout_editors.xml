@@ -49,6 +49,9 @@
     <string name="shortcut_label">Назва праграмы</string>
     <string name="app_notifications_link">Налады апавяшчэнняў праграмы ↗</string>
     <string name="themed_icons">Тэматычныя значкі / Material You</string>
+    <string name="icon_style_alternate">Альтэрнатыўны</string>
+    <string name="icon_style_custom_colors">Уласныя колеры</string>
+    <string name="icon_foreground_color">Колер значка</string>
     <string name="screen_preview">Перадпрагляд</string>
     <string name="save_shortcut">Гатова</string>
     <string name="empty_icon_list">Няма сумяшчальных значкоў</string>

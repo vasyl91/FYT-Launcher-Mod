@@ -17,7 +17,7 @@ import java.util.Set;
 
 /** Styles exposed by a pack's own drawable resources, plus the launcher's Material You treatment. */
 public enum IconVariant {
-    STANDARD, LIGHT, DARK, ALTERNATIVE, MATERIAL;
+    STANDARD, LIGHT, DARK, ALTERNATIVE, MATERIAL, CUSTOM;
 
     public String label(Context context) {
         return switch (this) {
@@ -26,6 +26,7 @@ public enum IconVariant {
             case DARK -> context.getString(R.string.status_bar_dark);
             case ALTERNATIVE -> context.getString(R.string.icon_style_alternate);
             case MATERIAL -> "Material You";
+            case CUSTOM -> context.getString(R.string.icon_style_custom_colors);
         };
     }
 

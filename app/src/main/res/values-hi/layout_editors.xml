@@ -49,6 +49,9 @@
     <string name="shortcut_label">ऐप लेबल</string>
     <string name="app_notifications_link">ऐप नोटिफिकेशन सेटिंग्स ↗</string>
     <string name="themed_icons">थीम वाले आइकन / Material You</string>
+    <string name="icon_style_alternate">वैकल्पिक</string>
+    <string name="icon_style_custom_colors">पसंद के रंग</string>
+    <string name="icon_foreground_color">आइकॉन का रंग</string>
     <string name="screen_preview">नमूना देखें</string>
     <string name="save_shortcut">हो गया</string>
     <string name="empty_icon_list">उपयुक्त आइकन उपलब्ध नहीं हैं</string>

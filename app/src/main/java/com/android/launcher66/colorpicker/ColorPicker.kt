@@ -20,6 +20,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.IntRange
 import androidx.core.graphics.toColorInt
+import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import com.android.launcher66.ColorAlpha
@@ -35,19 +36,18 @@ import com.google.android.flexbox.FlexboxLayout
  *  - the background mode ([newBackgroundInstance]): a fourth slider below the three, "Alpha: NN%", in steps of
  *    exactly 1 % (ColorAlpha), and the colour comes back with that transparency.
  *
- * The rule for both: nothing is reported while the sliders move. The colour goes to the callback only when
- * "Select" is pressed; closing the picker any other way reports nothing, so the caller keeps what it had.
+ * The selection callback runs only on "Select". A picker can also paint a local, unsaved preview.
  *
  * A turn of the screen creates the picker again from its arguments (on a phone the settings are created again for
  * the other orientation): the colour, the mode, whether it closes on "Select" ([enableAutoClose]) and where its
  * colour goes ([storesUnder]). The callbacks are not in them; the screen that opened the picker binds them again from
  * [storeKey] and [storeExtra] (settings.ColorPickerTargets), so "Select" stores the colour after a turn too.
  */
-class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
+open class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
     private var colorView: View? = null
     private var alphaLabel: TextView? = null
     private var defaultCallback: Runnable? = null
-    private var allowDefault = false
+    protected var allowDefault = false
     private var alphaSeekBar: SeekBar? = null
     private var redSeekBar: SeekBar? = null
     private var greenSeekBar: SeekBar? = null
@@ -60,6 +60,8 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
     private var green = 0
     private var blue = 0
     private var callback: ColorPickerCallback? = null
+    private var preview: ColorPickerCallback? = null
+    private var syncing = false
 
     private var withAlpha = false
     private var autoclose = false
@@ -291,7 +293,7 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         hexCode?.setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                 actionId == EditorInfo.IME_ACTION_DONE ||
-                (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ENTER)
+                (event?.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ENTER)
             ) {
                 updateColorView(v.text.toString())
                 val imm = activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -401,7 +403,19 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         defaultCallback = listener
     }
 
-    private fun initUi() {
+    /** A local preview can follow both the sliders and a complete RGB code without committing it. */
+    protected fun enablePreview(listener: ColorPickerCallback) {
+        preview = listener
+        val select = requireView().findViewById<Button>(R.id.okColorButton)
+        hexCode?.doAfterTextChanged { text ->
+            val valid = text != null && text.length == 6 && text.all { it.digitToIntOrNull(16) != null }
+            select.isEnabled = valid
+            if (valid && !syncing) updateColorView(text.toString())
+        }
+    }
+
+    protected fun initUi() {
+        syncing = true
         colorView?.setBackgroundColor(getColor())
 
         alphaSeekBar?.progress = alphaPercent
@@ -415,6 +429,7 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
 
         // The hex field holds red, green and blue in both modes; the transparency has its own slider
         hexCode?.setText(ColorFormatHelper.formatColorValues(red, green, blue))
+        syncing = false
     }
 
     private fun showAlphaPercent() {
@@ -444,9 +459,12 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
 
             colorView?.setBackgroundColor(getColor())
 
+            syncing = true
             redSeekBar?.progress = red
             greenSeekBar?.progress = green
             blueSeekBar?.progress = blue
+            syncing = false
+            preview?.onColorChosen(getColor())
         } catch (ignored: IllegalArgumentException) {
             activity?.resources?.getText(R.string.materialcolorpicker__errHex)?.let {
                 hexCode?.error = it
@@ -455,6 +473,7 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
     }
 
     override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+        if (syncing) return
         when (seekBar.id) {
             R.id.alphaSeekBar -> {
                 alphaPercent = progress
@@ -468,8 +487,10 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
 
         colorView?.setBackgroundColor(getColor())
 
-        // Setting the inputText hex color
+        syncing = true
         hexCode?.setText(ColorFormatHelper.formatColorValues(red, green, blue))
+        syncing = false
+        preview?.onColorChosen(getColor())
     }
 
     override fun onStopTrackingTouch(seekBar: SeekBar) {}
@@ -541,6 +562,7 @@ class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         hexCode = null
         alphaLabel = null
         defaultCallback = null
-        callback = null  
+        callback = null
+        preview = null
     }
 }

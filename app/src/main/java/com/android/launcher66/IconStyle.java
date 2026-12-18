@@ -44,7 +44,12 @@ public final class IconStyle {
 
     static Drawable mask(Drawable source, String shape, IconPackDiskCache.Frame frame) {
         if (source == null || "Default".equals(shape)) return source;
-        return new Shaped(source, shape, frame);
+        return new Shaped(source, shape, frame, ticking(source));
+    }
+
+    /** The colour picker updates both adaptive layers in place. Never freeze them into a bitmap. */
+    public static Drawable liveSample(AdaptiveIconDrawable source, String shape) {
+        return LegacyIcons.NONE.equals(shape) ? source : new Shaped(source, shape, null, true);
     }
 
     /** Adds the outline of {@code shape} around the centre, {@code radius} from it at its widest. */
@@ -150,16 +155,18 @@ public final class IconStyle {
     private static final class Shaped extends DrawableWrapper {
         private final String shape;
         private final IconPackDiskCache.Frame frame;
+        private final boolean live;
         private final Path path = new Path();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Paint color = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Bitmap rendered;
         private int alpha = 255;
 
-        Shaped(Drawable source, String shape, IconPackDiskCache.Frame frame) {
+        Shaped(Drawable source, String shape, IconPackDiskCache.Frame frame, boolean live) {
             super(source);
             this.shape = shape;
             this.frame = frame;
+            this.live = live;
         }
 
         @Override protected void onBoundsChange(Rect bounds) {
@@ -178,7 +185,7 @@ public final class IconStyle {
                 color.setColor(c);
                 color.setAlpha(Color.alpha(c) * alpha / 255);
                 canvas.drawPath(path, color);
-            } else if (ticking(d)) {
+            } else if (live) {
                 int save = canvas.save();
                 canvas.clipPath(path);
                 if (d instanceof AdaptiveIconDrawable) layers((AdaptiveIconDrawable) d, canvas, b);

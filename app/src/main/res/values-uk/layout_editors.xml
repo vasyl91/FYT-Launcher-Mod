@@ -49,6 +49,9 @@
     <string name="shortcut_label">Назва додатку</string>
     <string name="app_notifications_link">Налаштування сповіщень додатку ↗</string>
     <string name="themed_icons">Тематичні іконки / Material You</string>
+    <string name="icon_style_alternate">Альтернативний</string>
+    <string name="icon_style_custom_colors">Власні кольори</string>
+    <string name="icon_foreground_color">Колір піктограми</string>
     <string name="screen_preview">Попередній перегляд</string>
     <string name="save_shortcut">Готово</string>
     <string name="empty_icon_list">Сумісних значків немає</string>

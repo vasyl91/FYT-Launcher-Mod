@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.android.launcher66.settings.Keys;
@@ -10,18 +11,20 @@ public enum IconTarget {
     HOME("home_"), DRAWER("drawer_");
 
     public final String packKey, themedKey, variantKey, shapeKey, reshapeKey;
+    private final String colorsPrefix;
 
     IconTarget(String prefix) {
         packKey = prefix + "icon_pack";
         themedKey = prefix + "themed_icons";
         variantKey = prefix + "icon_variant";
+        colorsPrefix = prefix + "icon_colors:";
         shapeKey = prefix + "icon_shape";
         reshapeKey = prefix + Keys.ICON_RESHAPE_LEGACY;
     }
 
     public boolean owns(String key) {
         return packKey.equals(key) || themedKey.equals(key) || variantKey.equals(key)
-                || shapeKey.equals(key) || reshapeKey.equals(key);
+                || shapeKey.equals(key) || reshapeKey.equals(key) || (key != null && key.startsWith(colorsPrefix));
     }
 
     public String pack(SharedPreferences prefs) {
@@ -52,16 +55,32 @@ public enum IconTarget {
     }
 
     public void select(SharedPreferences prefs, String pack, IconVariant variant) {
+        selection(prefs, pack, variant).apply();
+    }
+
+    private SharedPreferences.Editor selection(SharedPreferences prefs, String pack, IconVariant variant) {
         SharedPreferences.Editor edit = prefs.edit().putString(packKey, pack)
                 .putBoolean(themedKey, variant == IconVariant.MATERIAL);
         if (variant == IconVariant.STANDARD || variant == IconVariant.MATERIAL) edit.remove(variantKey);
         else edit.putString(variantKey, variant.name());
-        edit.apply();
+        return edit;
+    }
+
+    public IconColors colors(Context context, SharedPreferences prefs, String pack) {
+        // Both colours are opaque, so even black on black has a nonzero packed value.
+        long stored = prefs.getLong(colorsPrefix + pack, 0L);
+        return stored == 0L ? IconColors.defaults(context) : IconColors.unpack(stored);
+    }
+
+    public void selectColors(SharedPreferences prefs, String pack, IconColors colors) {
+        selection(prefs, pack, IconVariant.CUSTOM).putLong(colorsPrefix + pack, colors.packed()).apply();
     }
 
     public String signature(SharedPreferences prefs) {
         String pack = pack(prefs);
-        return pack + ":" + variant(prefs) + ":" + shape(prefs) + ":" + reshape(prefs)
+        IconVariant variant = variant(prefs);
+        String colors = variant == IconVariant.CUSTOM ? ":" + prefs.getLong(colorsPrefix + pack, 0L) : "";
+        return pack + ":" + variant + colors + ":" + shape(prefs) + ":" + reshape(prefs)
                 + ":" + (pack.isEmpty() ? 0 : IconThemes.packRevision(pack));
     }
 }

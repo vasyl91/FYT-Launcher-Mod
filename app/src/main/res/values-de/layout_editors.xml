@@ -49,6 +49,9 @@
     <string name="shortcut_label">App-Bezeichnung</string>
     <string name="app_notifications_link">App-Benachrichtigungseinstellungen ↗</string>
     <string name="themed_icons">Symbole passend zum Design / Material You</string>
+    <string name="icon_style_alternate">Alternativ</string>
+    <string name="icon_style_custom_colors">Eigene Farben</string>
+    <string name="icon_foreground_color">Symbolfarbe</string>
     <string name="screen_preview">Vorschau</string>
     <string name="save_shortcut">Fertig</string>
     <string name="empty_icon_list">Keine kompatiblen Symbole verfügbar</string>

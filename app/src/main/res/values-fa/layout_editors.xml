@@ -49,6 +49,9 @@
     <string name="shortcut_label">برچسب برنامه</string>
     <string name="app_notifications_link">تنظیمات اعلان برنامه ↗</string>
     <string name="themed_icons">آیکون‌های هماهنگ با تم / Material You</string>
+    <string name="icon_style_alternate">جایگزین</string>
+    <string name="icon_style_custom_colors">رنگ‌های سفارشی</string>
+    <string name="icon_foreground_color">رنگ نماد</string>
     <string name="screen_preview">پیش‌نمایش</string>
     <string name="save_shortcut">انجام شد</string>
     <string name="empty_icon_list">آیکون مناسب موجود نیست</string>

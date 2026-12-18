@@ -49,6 +49,9 @@
     <string name="shortcut_label">Sovelluksen nimi</string>
     <string name="app_notifications_link">Sovelluksen ilmoitusasetukset ↗</string>
     <string name="themed_icons">Teeman mukaiset kuvakkeet / Material You</string>
+    <string name="icon_style_alternate">Vaihtoehtoinen</string>
+    <string name="icon_style_custom_colors">Omat värit</string>
+    <string name="icon_foreground_color">Kuvakkeen väri</string>
     <string name="screen_preview">Esikatselu</string>
     <string name="save_shortcut">Valmis</string>
     <string name="empty_icon_list">Yhteensopivia kuvakkeita ei ole saatavilla</string>

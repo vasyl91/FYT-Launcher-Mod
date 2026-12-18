@@ -49,6 +49,9 @@
     <string name="shortcut_label">Programos pavadinimas</string>
     <string name="app_notifications_link">Programos pranešimų nustatymai ↗</string>
     <string name="themed_icons">Tematinės ikonos / Material You</string>
+    <string name="icon_style_alternate">Alternatyvus</string>
+    <string name="icon_style_custom_colors">Pasirinktinės spalvos</string>
+    <string name="icon_foreground_color">Piktogramos spalva</string>
     <string name="screen_preview">Peržiūra</string>
     <string name="save_shortcut">Atlikta</string>
     <string name="empty_icon_list">Nėra suderinamų piktogramų</string>

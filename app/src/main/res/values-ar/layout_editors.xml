@@ -49,6 +49,9 @@
     <string name="shortcut_label">تسمية التطبيق</string>
     <string name="app_notifications_link">إعدادات إشعارات التطبيق ↗</string>
     <string name="themed_icons">أيقونات متوافقة مع المظهر / Material You</string>
+    <string name="icon_style_alternate">بديل</string>
+    <string name="icon_style_custom_colors">ألوان مخصّصة</string>
+    <string name="icon_foreground_color">لون الأيقونة</string>
     <string name="screen_preview">معاينة</string>
     <string name="save_shortcut">تم</string>
     <string name="empty_icon_list">لا توجد أيقونات متوافقة متاحة</string>

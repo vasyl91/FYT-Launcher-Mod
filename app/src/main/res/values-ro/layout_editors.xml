@@ -49,6 +49,9 @@
     <string name="shortcut_label">Numele aplicației</string>
     <string name="app_notifications_link">Setările notificărilor aplicației ↗</string>
     <string name="themed_icons">Iconițe tematice / Material You</string>
+    <string name="icon_style_alternate">Alternativ</string>
+    <string name="icon_style_custom_colors">Culori personalizate</string>
+    <string name="icon_foreground_color">Culoarea pictogramei</string>
     <string name="screen_preview">Previzualizare</string>
     <string name="save_shortcut">Gata</string>
     <string name="empty_icon_list">Nu sunt disponibile iconițe compatibile</string>

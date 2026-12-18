@@ -49,6 +49,9 @@
     <string name="shortcut_label">Label ng app</string>
     <string name="app_notifications_link">Mga setting ng notification ng app ↗</string>
     <string name="themed_icons">Mga icon na may tema / Material You</string>
+    <string name="icon_style_alternate">Alternatibo</string>
+    <string name="icon_style_custom_colors">Mga custom na kulay</string>
+    <string name="icon_foreground_color">Kulay ng icon</string>
     <string name="screen_preview">Paunang tingin</string>
     <string name="save_shortcut">Tapos</string>
     <string name="empty_icon_list">Walang tugmang mga icon</string>

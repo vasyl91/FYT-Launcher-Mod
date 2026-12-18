@@ -49,6 +49,9 @@
     <string name="shortcut_label">ឈ្មោះកម្មវិធី</string>
     <string name="app_notifications_link">ការកំណត់ការជូនដំណឹងរបស់កម្មវិធី ↗</string>
     <string name="themed_icons">រូបតំណាងតាមរចនាបថ / Material You</string>
+    <string name="icon_style_alternate">ជម្រើសផ្សេង</string>
+    <string name="icon_style_custom_colors">ពណ៌ផ្ទាល់ខ្លួន</string>
+    <string name="icon_foreground_color">ពណ៌រូបតំណាង</string>
     <string name="screen_preview">មើលជាមុន</string>
     <string name="save_shortcut">រួចរាល់</string>
     <string name="empty_icon_list">គ្មានរូបតំណាងដែលត្រូវគ្នា</string>

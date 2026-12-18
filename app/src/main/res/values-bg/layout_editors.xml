@@ -49,6 +49,9 @@
     <string name="shortcut_label">Име на приложението</string>
     <string name="app_notifications_link">Настройки на известията на приложението ↗</string>
     <string name="themed_icons">Тематични икони / Material You</string>
+    <string name="icon_style_alternate">Алтернативен</string>
+    <string name="icon_style_custom_colors">Цветове по избор</string>
+    <string name="icon_foreground_color">Цвят на иконата</string>
     <string name="screen_preview">Преглед</string>
     <string name="save_shortcut">Готово</string>
     <string name="empty_icon_list">Няма налични съвместими иконки</string>

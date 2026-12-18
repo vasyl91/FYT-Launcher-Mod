@@ -49,6 +49,9 @@
     <string name="shortcut_label">App-naam</string>
     <string name="app_notifications_link">App-meldingsinstellingen ↗</string>
     <string name="themed_icons">Thematische iconen / Material You</string>
+    <string name="icon_style_alternate">Alternatief</string>
+    <string name="icon_style_custom_colors">Aangepaste kleuren</string>
+    <string name="icon_foreground_color">Pictogramkleur</string>
     <string name="screen_preview">Voorbeeld</string>
     <string name="save_shortcut">Klaar</string>
     <string name="empty_icon_list">Geen compatibele iconen beschikbaar</string>

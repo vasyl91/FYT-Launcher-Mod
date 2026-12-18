@@ -109,10 +109,22 @@ final class InlineChoice extends Preference {
                 if (image.getColorFilter() != null) copy.setColorFilter(image.getColorFilter());
                 image = copy;
             }
-            icon.setImageDrawable(image);
+            showSample(icon, image);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(side, side);
             if (box.getChildCount() != 0) params.setMarginStart(gap);
             box.addView(icon, params);
         }
+    }
+
+    static void showSample(ImageView icon, Drawable image) {
+        // ImageView skips draw entirely at intrinsic size zero, which can occur when adaptive
+        // layers have no preferred size. The square preview already provides the right bounds.
+        if (image.getIntrinsicWidth() == 0 || image.getIntrinsicHeight() == 0) {
+            image = new android.graphics.drawable.DrawableWrapper(image) {
+                @Override public int getIntrinsicWidth() { return -1; }
+                @Override public int getIntrinsicHeight() { return -1; }
+            };
+        }
+        icon.setImageDrawable(image);
     }
 }

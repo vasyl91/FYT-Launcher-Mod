@@ -49,6 +49,9 @@
     <string name="shortcut_label">Název aplikace</string>
     <string name="app_notifications_link">Nastavení upozornění aplikace ↗</string>
     <string name="themed_icons">Tématické ikony / Material You</string>
+    <string name="icon_style_alternate">Alternativní</string>
+    <string name="icon_style_custom_colors">Vlastní barvy</string>
+    <string name="icon_foreground_color">Barva ikony</string>
     <string name="screen_preview">Náhled</string>
     <string name="save_shortcut">Hotovo</string>
     <string name="empty_icon_list">K dispozici nejsou žádné kompatibilní ikony</string>

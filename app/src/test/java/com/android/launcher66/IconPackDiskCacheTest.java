@@ -150,6 +150,34 @@ public class IconPackDiskCacheTest {
         });
     }
 
+    @Test public void customPaletteSurvivesColdBindsAndChangingEitherColorInvalidatesIt() throws Exception {
+        HomePrefs prefs = HomePrefs.of(context);
+        IconThemesTest.installPack(context, PACK, 456, () -> new AdaptiveIconDrawable(
+                new ColorDrawable(Color.WHITE),
+                new android.graphics.drawable.InsetDrawable(new ColorDrawable(Color.BLACK), .30f)));
+        IconColors first = new IconColors(Color.RED, Color.BLUE);
+        IconColors second = new IconColors(Color.GREEN, Color.BLUE);
+        IconColors third = new IconColors(Color.GREEN, Color.YELLOW);
+        String old = IconTarget.HOME.signature(prefs);
+        for (IconColors palette : new IconColors[]{first, second, third, first}) {
+            IconTarget.HOME.selectColors(prefs, PACK, palette);
+            assertNotEquals(old, IconTarget.HOME.signature(prefs));
+            old = IconTarget.HOME.signature(prefs);
+            Bitmap initial = drawIcon(bind());
+            assertEquals(palette.ink(), initial.getPixel(32, 32));
+            assertEquals(palette.paper(), initial.getPixel(9, 32));
+            assertTrue(initial.sameAs(drawIcon(IconThemes.forView(context, APP, null, IconTarget.HOME))));
+            dropRam();
+            assertTrue(initial.sameAs(drawIcon(bind())));
+        }
+        IconTarget.HOME.selectColors(prefs, "example.elsewhere", second);
+        assertEquals(first, IconTarget.HOME.colors(context, prefs, PACK));
+        assertEquals(second, IconTarget.HOME.colors(context, prefs, "example.elsewhere"));
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).apply();
+        assertEquals(IconVariant.STANDARD, IconTarget.HOME.variant(prefs));
+        assertEquals(IconColors.defaults(context), IconTarget.HOME.colors(context, prefs, PACK));
+    }
+
     @Test public void clockStaysLiveAndCalendarStoresOnlyItsPrefix() throws Exception {
         ComponentName clock = new ComponentName("clock.app", "clock.app.Main");
         ComponentName calendar = new ComponentName("calendar.app", "calendar.app.Main");

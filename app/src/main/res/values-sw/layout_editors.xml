@@ -49,6 +49,9 @@
     <string name="shortcut_label">Jina la programu</string>
     <string name="app_notifications_link">Mipangilio ya arifa za programu ↗</string>
     <string name="themed_icons">Ikoni zenye mandhari / Material You</string>
+    <string name="icon_style_alternate">Mbadala</string>
+    <string name="icon_style_custom_colors">Rangi maalum</string>
+    <string name="icon_foreground_color">Rangi ya aikoni</string>
     <string name="screen_preview">Onyesho la awali</string>
     <string name="save_shortcut">Nimemaliza</string>
     <string name="empty_icon_list">Hakuna ikoni zinazooana</string>

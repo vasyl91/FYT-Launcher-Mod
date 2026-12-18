@@ -49,6 +49,9 @@
     <string name="shortcut_label">የመተግበሪያ ስም</string>
     <string name="app_notifications_link">የመተግበሪያ ማሳወቂያ ቅንብሮች ↗</string>
     <string name="themed_icons">ከገጽታው ጋር የሚስማሙ አዶዎች / Material You</string>
+    <string name="icon_style_alternate">አማራጭ</string>
+    <string name="icon_style_custom_colors">ብጁ ቀለሞች</string>
+    <string name="icon_foreground_color">የአዶ ቀለም</string>
     <string name="screen_preview">ቅድመ እይታ</string>
     <string name="save_shortcut">ተከናውኗል</string>
     <string name="empty_icon_list">ተኳሃኝ አዶዎች የሉም</string>

@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
+import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 import com.android.launcher66.colorpicker.ColorPicker;
@@ -35,8 +36,10 @@ import org.robolectric.annotation.Config;
  * (recreate()), as {@code controller.recreate()} does here.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
+        qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class ColorPickerTurnViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @After
     public void forget() {
@@ -69,7 +72,7 @@ public class ColorPickerTurnViewTest {
     public void theTintPickerStoresItsColourAfterATurn() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
-                .putInt(Keys.BAR_TINT_COLOR, Color.rgb(10, 20, 30)).commit();
+                .putInt(Keys.BAR_TINT_COLOR, Color.rgb(10, 20, 30)).apply();
         ActivityController<SettingsActivity> controller = secondScreen();
         shown(controller).findPreference(Keys.BAR_TINT).performClick();
         idle();
@@ -99,7 +102,7 @@ public class ColorPickerTurnViewTest {
     public void defaultForgetsTheTintAfterATurn() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true)
-                .putInt(Keys.WIDGETS_TINT_COLOR, Color.rgb(10, 20, 30)).commit();
+                .putInt(Keys.WIDGETS_TINT_COLOR, Color.rgb(10, 20, 30)).apply();
         ActivityController<SettingsActivity> controller = secondScreen();
         shown(controller).findPreference(Keys.WIDGETS_TINT).performClick();
         idle();
@@ -119,7 +122,7 @@ public class ColorPickerTurnViewTest {
     @Test
     public void theStatisticsColourIsStoredAsTextAfterATurn() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().putString("stats_color", "#FFFFFFFF").commit();
+        prefs.edit().putString("stats_color", "#FFFFFFFF").apply();
         ActivityController<SettingsActivity> controller = secondScreen();
         shown(controller).findPreference(Keys.COLOR_PICKER).performClick();
         idle();

@@ -49,6 +49,9 @@
     <string name="shortcut_label">Nhãn ứng dụng</string>
     <string name="app_notifications_link">Cài đặt thông báo ứng dụng ↗</string>
     <string name="themed_icons">Biểu tượng theo chủ đề / Material You</string>
+    <string name="icon_style_alternate">Thay thế</string>
+    <string name="icon_style_custom_colors">Màu tùy chỉnh</string>
+    <string name="icon_foreground_color">Màu biểu tượng</string>
     <string name="screen_preview">Xem trước</string>
     <string name="save_shortcut">Hoàn thành</string>
     <string name="empty_icon_list">Không có biểu tượng tương thích nào</string>

@@ -49,6 +49,9 @@
     <string name="shortcut_label">應用程式標籤</string>
     <string name="app_notifications_link">應用程式通知設定 ↗</string>
     <string name="themed_icons">主題圖示 / Material You</string>
+    <string name="icon_style_alternate">其他樣式</string>
+    <string name="icon_style_custom_colors">自訂顏色</string>
+    <string name="icon_foreground_color">圖示顏色</string>
     <string name="screen_preview">預覽</string>
     <string name="save_shortcut">完成</string>
     <string name="empty_icon_list">無相容的圖示可用</string>

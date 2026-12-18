@@ -342,6 +342,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     private void theme() {
         Context c = requireContext().getApplicationContext();
+        IconTarget surface = target;
+        SharedPreferences settings = prefs;
         int generation = ++catalogGeneration;
         catalogs.execute(() -> {
             Map<String, CharSequence> packs = new LinkedHashMap<>();
@@ -350,6 +352,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 String id = pack.activityInfo.packageName;
                 Map<IconVariant, List<Drawable>> variants = IconVariant.previews(c, id);
                 if (variants.isEmpty()) continue;
+                var custom = surface.colors(c, settings, id).samples(variants.get(IconVariant.STANDARD));
+                if (!custom.isEmpty()) variants.put(IconVariant.CUSTOM, new ArrayList<>(custom));
                 packs.put(id, pack.loadLabel(c.getPackageManager()));
                 samples.put(id, variants);
             }
@@ -368,6 +372,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 materialChoice.setEnabled(true);
                 updateMaterialRow();
                 materialChoice.refresh();
+                // A restored picker can be visible before the worker has loaded the pack again.
+                if (ColorPickerTargets.find(getChildFragmentManager(), IconColorPicker.TAG)
+                        instanceof IconColorPicker picker && picker.getView() != null) bindIconSamples(picker);
             });
         });
     }
@@ -402,11 +409,27 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             return;
         }
         IconVariant variant = selectedVariant(pack);
+        // A restored picker can save while the worker is still preparing the catalog.
+        var choices = packSamples.get(pack);
+        if (variant == IconVariant.CUSTOM) {
+            IconColors colors = target.colors(requireContext(), prefs, pack);
+            choices.put(variant, new ArrayList<>(colors.samples(choices.get(IconVariant.STANDARD))));
+        }
         materialChoice.setSummary(installedPacks.get(pack) + " · " + variant.label(requireContext()));
-        materialChoice.samples(packSamples.get(pack).get(variant));
+        materialChoice.samples(choices.get(variant));
     }
 
     private record StyleRow(String pack, IconVariant variant, List<Drawable> pictures) {}
+
+    void bindIconSamples(IconColorPicker picker) {
+        var choices = packSamples.get(picker.storeKey());
+        if (choices != null) picker.showSamples(choices.get(IconVariant.STANDARD), target.shape(prefs));
+    }
+
+    void saveIconColors(String id, IconColors colors) {
+        target.selectColors(prefs, id, colors);
+        updateMaterialRow();
+    }
 
     private void chooseMaterialSource() {
         if (installedPacks.isEmpty()) {
@@ -441,6 +464,11 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 .setAdapter(adapter, (dialog, index) -> {
                     StyleRow item = rows.get(index);
                     if (item.variant == null) return;
+                    if (item.variant == IconVariant.CUSTOM) {
+                        IconColorPicker.create(item.pack, target.colors(requireContext(), prefs, item.pack))
+                                .show(getChildFragmentManager(), IconColorPicker.TAG);
+                        return;
+                    }
                     target.select(prefs, item.pack, item.variant);
                     updateMaterialRow();
                 })

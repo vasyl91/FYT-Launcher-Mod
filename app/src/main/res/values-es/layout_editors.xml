@@ -49,6 +49,9 @@
     <string name="shortcut_label">Etiqueta de aplicación</string>
     <string name="app_notifications_link">Configuración de notificaciones de la aplicación ↗</string>
     <string name="themed_icons">Iconos temáticos / Material You</string>
+    <string name="icon_style_alternate">Alternativo</string>
+    <string name="icon_style_custom_colors">Colores personalizados</string>
+    <string name="icon_foreground_color">Color del icono</string>
     <string name="screen_preview">Vista previa</string>
     <string name="save_shortcut">Listo</string>
     <string name="empty_icon_list">No hay iconos compatibles disponibles</string>
