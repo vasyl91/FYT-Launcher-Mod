@@ -20,6 +20,7 @@ import android.widget.ImageView;
 import androidx.preference.PreferenceManager;
 import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconThemesTest;
+import com.android.launcher66.IconVariant;
 import com.android.launcher66.TestLauncherApplication;
 import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.settings.Keys;
@@ -39,6 +40,46 @@ public class BarIconShapeTest {
 
     private static SharedPreferences prefs() {
         return PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+    }
+
+    @Test @Config(shadows = IconThemesTest.TestPack.class)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void unmatchedIconsStaySquareAcrossSleepResizeAndWarmRebind() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        SharedPreferences p = prefs();
+        p.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, true)
+                .putBoolean(Keys.ICON_SHAPE_VERTICAL_BAR, true).apply();
+        IconThemesTest.installPack(c, "example.partial", () -> new ColorDrawable(Color.YELLOW));
+        IconTarget.HOME.select(p, "example.partial", IconVariant.STANDARD);
+        for (boolean bottom : new boolean[]{true, false}) {
+            ImageView view = new ImageView(c);
+            Bitmap base = Bitmap.createBitmap(bottom ? 40 : 192, bottom ? 40 : 192, Bitmap.Config.ARGB_8888);
+            base.eraseColor(Color.GREEN);
+            AppListBean app = new AppListBean("Other", base, "other.app", bottom ? "Bottom" : "Side");
+            BarIconImage.bind(view, base, p, bottom, app);
+            view.layout(0, 0, 30, 30);
+            view.layout(0, 0, 0, 0);
+            view.layout(0, 0, bottom ? 136 : 80, bottom ? 80 : 136);
+            IconThemesTest.drainIconLoader();
+            assertFitted(view);
+            BarIconImage.bind(view, base, p, bottom, app);
+            view.layout(0, 0, bottom ? 46 : 78, bottom ? 78 : 46);
+            assertFitted(view);
+        }
+    }
+
+    private static void assertFitted(ImageView view) {
+        int width = view.getWidth(), height = view.getHeight();
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        view.draw(new android.graphics.Canvas(bitmap));
+        int count = 0;
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+            if (bitmap.getPixel(x, y) == Color.GREEN) count++;
+        }
+        int side = Math.min(width, height);
+        assertEquals(side * side, count);
+        assertEquals(Color.GREEN, bitmap.getPixel(width / 2, height / 2));
+        assertEquals(Color.TRANSPARENT, bitmap.getPixel(0, 0));
     }
 
     @Test @Config(shadows = IconThemesTest.TestPack.class, qualifiers = "night")
@@ -102,6 +143,11 @@ public class BarIconShapeTest {
         if (view.getDrawable() instanceof BitmapDrawable shown) assertNotSame(bitmap, shown.getBitmap());
         BarIconImage.bind(view, bitmap, p, true, app);
         assertSame(bitmap, ((BitmapDrawable) view.getDrawable()).getBitmap());
+        IconTarget.HOME.select(p, "partial.pack", IconVariant.LIGHT);
+        String light = BarIconImage.signature(p, false);
+        IconTarget.HOME.select(p, "partial.pack", IconVariant.DARK);
+        assertNotEquals(light, BarIconImage.signature(p, false));
+        assertEquals(horizontal, BarIconImage.signature(p, true));
     }
 
     @Test public void eachBarFollowsItsOwnSwitch() {

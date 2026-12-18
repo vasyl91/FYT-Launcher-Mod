@@ -9,17 +9,19 @@ import com.android.launcher66.settings.Keys;
 public enum IconTarget {
     HOME("home_"), DRAWER("drawer_");
 
-    public final String packKey, themedKey, shapeKey, reshapeKey;
+    public final String packKey, themedKey, variantKey, shapeKey, reshapeKey;
 
     IconTarget(String prefix) {
         packKey = prefix + "icon_pack";
         themedKey = prefix + "themed_icons";
+        variantKey = prefix + "icon_variant";
         shapeKey = prefix + "icon_shape";
         reshapeKey = prefix + Keys.ICON_RESHAPE_LEGACY;
     }
 
     public boolean owns(String key) {
-        return packKey.equals(key) || themedKey.equals(key) || shapeKey.equals(key) || reshapeKey.equals(key);
+        return packKey.equals(key) || themedKey.equals(key) || variantKey.equals(key)
+                || shapeKey.equals(key) || reshapeKey.equals(key);
     }
 
     public String pack(SharedPreferences prefs) {
@@ -28,6 +30,13 @@ public enum IconTarget {
 
     public boolean themed(SharedPreferences prefs) {
         return prefs.getBoolean(themedKey, prefs.getBoolean("themed_icons", false));
+    }
+
+    public IconVariant variant(SharedPreferences prefs) {
+        if (themed(prefs)) return IconVariant.MATERIAL;
+        String value = prefs.getString(variantKey, "");
+        for (IconVariant variant : IconVariant.values()) if (variant.name().equals(value)) return variant;
+        return IconVariant.STANDARD;
     }
 
     public String shape(SharedPreferences prefs) {
@@ -39,12 +48,20 @@ public enum IconTarget {
     }
 
     public void select(SharedPreferences prefs, String pack, boolean themed) {
-        prefs.edit().putString(packKey, pack).putBoolean(themedKey, themed).apply();
+        select(prefs, pack, themed ? IconVariant.MATERIAL : IconVariant.STANDARD);
+    }
+
+    public void select(SharedPreferences prefs, String pack, IconVariant variant) {
+        SharedPreferences.Editor edit = prefs.edit().putString(packKey, pack)
+                .putBoolean(themedKey, variant == IconVariant.MATERIAL);
+        if (variant == IconVariant.STANDARD || variant == IconVariant.MATERIAL) edit.remove(variantKey);
+        else edit.putString(variantKey, variant.name());
+        edit.apply();
     }
 
     public String signature(SharedPreferences prefs) {
         String pack = pack(prefs);
-        return pack + ":" + themed(prefs) + ":" + shape(prefs) + ":" + reshape(prefs)
+        return pack + ":" + variant(prefs) + ":" + shape(prefs) + ":" + reshape(prefs)
                 + ":" + (pack.isEmpty() ? 0 : IconThemes.packRevision(pack));
     }
 }

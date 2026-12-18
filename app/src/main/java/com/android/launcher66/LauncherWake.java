@@ -55,6 +55,9 @@ final class LauncherWake {
                 return;
             }
             mWidgetBarWakeRefreshPending = false;
+            // Both the inline and overlay lists share these adapters. Rebind even with unchanged
+            // app rows, once the display metrics have settled after unlocking.
+            mLauncher.mAppBars.refreshBarIconsAfterWake();
             mLauncher.mWorkspace.refreshWidgetBarAfterWake(source);
         };
         mLauncher.mHandler.postDelayed(mWidgetBarWakeRefreshRunnable, WIDGET_BAR_WAKE_REFRESH_DELAY_MS);

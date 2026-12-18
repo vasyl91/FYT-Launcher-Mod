@@ -32,8 +32,8 @@ public final class CreatorKeys {
             // Home and Drawer have separate themes. The former shared keys seed both on upgrade.
             "icon_pack", "themed_icons", "icon_shape", "icon_reshape_legacy",
             "icon_shape_horizontal_bar", "icon_shape_vertical_bar",
-            "home_icon_pack", "home_themed_icons", "home_icon_shape", "home_icon_reshape_legacy",
-            "drawer_icon_pack", "drawer_themed_icons", "drawer_icon_shape", "drawer_icon_reshape_legacy",
+            "home_icon_pack", "home_themed_icons", "home_icon_variant", "home_icon_shape", "home_icon_reshape_legacy",
+            "drawer_icon_pack", "drawer_themed_icons", "drawer_icon_variant", "drawer_icon_shape", "drawer_icon_reshape_legacy",
             "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer

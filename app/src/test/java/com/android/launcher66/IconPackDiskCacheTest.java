@@ -131,6 +131,25 @@ public class IconPackDiskCacheTest {
         assertEquals(2, draws);
     }
 
+    @Test public void forcedDayAndNightHaveSeparateFilesEvenWithTheSameResourceAndPalette() throws Exception {
+        worker(() -> {
+            IconPackDiskCache disk = IconPackDiskCache.open(context, PACK);
+            for (IconVariant variant : new IconVariant[]{IconVariant.LIGHT, IconVariant.DARK}) {
+                Bitmap image = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+                image.eraseColor(variant == IconVariant.LIGHT ? Color.WHITE : Color.BLACK);
+                disk.frame(1, variant, 0, 0, "Round").remember("Round", image);
+            }
+        });
+        dropRam();
+        worker(() -> {
+            IconPackDiskCache disk = IconPackDiskCache.open(context, PACK);
+            assertEquals(Color.WHITE, disk.frame(1, IconVariant.LIGHT, 0, 0, "Round")
+                    .get("Round", 64).getPixel(0, 0));
+            assertEquals(Color.BLACK, disk.frame(1, IconVariant.DARK, 0, 0, "Round")
+                    .get("Round", 64).getPixel(0, 0));
+        });
+    }
+
     @Test public void clockStaysLiveAndCalendarStoresOnlyItsPrefix() throws Exception {
         ComponentName clock = new ComponentName("clock.app", "clock.app.Main");
         ComponentName calendar = new ComponentName("calendar.app", "calendar.app.Main");

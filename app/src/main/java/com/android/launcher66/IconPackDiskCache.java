@@ -169,8 +169,8 @@ final class IconPackDiskCache {
         }
     }
 
-    Frame frame(int id, boolean themed, int ink, int paper, String shape) {
-        ObjectKey key = new ObjectKey(stamp + ":" + id + ":" + themed + ":" + ink + ":" + paper + ":" + shape);
+    Frame frame(int id, IconVariant variant, int ink, int paper, String shape) {
+        ObjectKey key = new ObjectKey(stamp + ":" + id + ":" + variant + ":" + ink + ":" + paper + ":" + shape);
         Frame frame = new Frame(key, shape);
         try {
             if (Frame.ready.get(key) != null) {

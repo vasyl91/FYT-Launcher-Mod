@@ -48,6 +48,7 @@
     <string name="shortcut_label">Nazwa skrótu</string>
     <string name="app_notifications_link">Ustawienia powiadomień aplikacji ↗</string>
     <string name="themed_icons">Ikony tematyczne / Material You</string>
+    <string name="icon_style_alternate">Alternatywny</string>
     <string name="screen_preview">Podgląd</string>
     <string name="save_shortcut">Gotowe</string>
     <string name="empty_icon_list">Brak zgodnych ikon</string>

@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.IconVariant;
 
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
@@ -267,13 +268,24 @@ public class PopupSettingsViewTest {
         assertFalse(prefs.contains("home_icon_pack"));
     }
 
-    @org.robolectric.annotation.Implements(value = com.android.launcher66.IconThemes.class, isInAndroidSdk = false)
+    @org.robolectric.annotation.Implements(value = IconVariant.class, isInAndroidSdk = false)
     public static class PackPictures {
         @org.robolectric.annotation.Implementation
-        public static java.util.List<android.graphics.drawable.Drawable> samples(android.content.Context c, String pkg) {
+        public static java.util.Map<IconVariant, java.util.List<android.graphics.drawable.Drawable>>
+        previews(android.content.Context c, String pkg) {
             org.robolectric.util.ReflectionHelpers.callStaticMethod(android.os.StrictMode.class, "noteDiskRead");
-            return java.util.Arrays.asList(c.getDrawable(R.drawable.mm_mail), c.getDrawable(R.drawable.mm_camera),
-                    c.getDrawable(R.drawable.mm_clock));
+            var result = new java.util.EnumMap<IconVariant, java.util.List<android.graphics.drawable.Drawable>>(IconVariant.class);
+            for (IconVariant style : new IconVariant[]{IconVariant.STANDARD, IconVariant.DARK, IconVariant.MATERIAL}) {
+                var pictures = new java.util.ArrayList<android.graphics.drawable.Drawable>();
+                for (int id : new int[]{R.drawable.mm_mail, R.drawable.mm_camera, R.drawable.mm_clock}) {
+                    var icon = c.getDrawable(id).mutate();
+                    if (style == IconVariant.MATERIAL) icon.setColorFilter(new android.graphics.ColorMatrixColorFilter(
+                            new android.graphics.ColorMatrix()));
+                    pictures.add(icon);
+                }
+                result.put(style, pictures);
+            }
+            return result;
         }
     }
 
@@ -310,20 +322,30 @@ public class PopupSettingsViewTest {
             material.performClick();
             AlertDialog picker = (AlertDialog) ShadowDialog.getLatestDialog();
             android.widget.ListView choices = picker.getListView();
-            assertEquals(2, choices.getCount());
+            assertEquals(8, choices.getCount());
             assertEquals("Arcticons Material You", choices.getItemAtPosition(0));
-            assertEquals("Lawnicons", choices.getItemAtPosition(1));
+            assertEquals("Lawnicons", choices.getItemAtPosition(4));
+            assertEquals(activity.getString(R.string.status_bar_standard), choices.getItemAtPosition(1));
+            assertEquals(activity.getString(R.string.status_bar_dark), choices.getItemAtPosition(2));
+            assertFalse(choices.getAdapter().isEnabled(0));
+            assertTrue(choices.getAdapter().isEnabled(1));
             assertTrue(choices.getPaddingBottom() >= Math.round(20 * choices.getResources().getDisplayMetrics().density));
             View row = choices.getAdapter().getView(0, null, choices);
             assertEquals("Arcticons Material You", ((android.widget.TextView) row.findViewById(android.R.id.title)).getText());
+            assertEquals(View.GONE, row.findViewById(R.id.choice_check).getVisibility());
+            assertEquals(View.GONE, row.findViewById(R.id.icon_pack_samples).getVisibility());
+            int headerStart = row.getPaddingStart();
+            row = choices.getAdapter().getView(3, row, choices);
+            assertTrue(row.getPaddingStart() > headerStart);
+            assertEquals(View.VISIBLE, row.findViewById(R.id.choice_check).getVisibility());
             assertMaterialPreview(row);
-            assertMaterialPreview(choices.getAdapter().getView(1, null, choices));
+            assertMaterialPreview(choices.getAdapter().getView(7, null, choices));
             float density = row.getResources().getDisplayMetrics().density;
             row.measure(View.MeasureSpec.makeMeasureSpec(Math.round(280 * density), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             assertTrue(row.findViewById(android.R.id.title).getMeasuredWidth() >= Math.round(80 * density));
             assertFalse(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
-            choices.performItemClick(row, 0, 0);
+            choices.performItemClick(row, 3, 3);
             idle();
             assertFalse(picker.isShowing());
             assertEquals("example.arc", prefs.getString("drawer_icon_pack", ""));
@@ -333,19 +355,33 @@ public class PopupSettingsViewTest {
             material.performClick();
             picker = (AlertDialog) ShadowDialog.getLatestDialog();
             choices = picker.getListView();
-            row = choices.getAdapter().getView(0, null, choices);
+            row = choices.getAdapter().getView(3, null, choices);
             assertMaterialPreview(row);
             assertTrue(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
             assertTrue(row.createAccessibilityNodeInfo().isChecked());
-            row = choices.getAdapter().getView(1, row, choices);
+            row = choices.getAdapter().getView(2, row, choices);
             assertFalse(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
             assertFalse(row.createAccessibilityNodeInfo().isChecked());
+            choices.performItemClick(row, 2, 2);
+            idle();
+            assertEquals("DARK", prefs.getString("drawer_icon_variant", ""));
+            assertFalse(prefs.getBoolean("drawer_themed_icons", true));
+            assertFalse(prefs.contains("home_icon_variant"));
+            material.performClick();
+            picker = (AlertDialog) ShadowDialog.getLatestDialog();
+            choices = picker.getListView();
+            row = choices.getAdapter().getView(2, null, choices);
+            assertTrue(((CheckBox) row.findViewById(R.id.choice_check)).isChecked());
+            row = choices.getAdapter().getView(4, row, choices);
+            assertEquals(View.GONE, row.findViewById(R.id.choice_check).getVisibility());
+            assertFalse(row.createAccessibilityNodeInfo().isCheckable());
             picker.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
             idle();
             assertMarketOpened();
             page.findPreference("drawer_icon_pack:builtin:marshmallow").performClick();
             assertFalse(prefs.getBoolean("drawer_themed_icons", true));
             assertEquals("builtin:marshmallow", prefs.getString("drawer_icon_pack", ""));
+            assertFalse(prefs.contains("drawer_icon_variant"));
         } finally {
             shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, "example.arc");
             shadowOf(activity.getPackageManager()).removeResolveInfosForIntent(intent, "example.lawn");

@@ -28,6 +28,7 @@ public final class IconThemes {
         Resources resources;
         Map<String, String> mappings;
         IconPackDiskCache disk;
+        final Map<IconVariant, Resources> styles = new EnumMap<>(IconVariant.class);
 
         // Worker only. The settings preview and the icon loader can request the same large XML.
         synchronized void load(Context app, String pkg) throws PackageManager.NameNotFoundException {
@@ -63,26 +64,34 @@ public final class IconThemes {
             return mapping;
         }
 
+        private synchronized Resources resources(Context app, PictureKey key) {
+            return styles.computeIfAbsent(key.variant, variant -> variant.resources(app, key.pack, resources));
+        }
+
         Replacement loadIcon(Context app, PictureKey key, IconTarget target) {
             Mapping mapping = find(key.pack, key.component);
             if (mapping.name() == null) return Replacement.NONE;
-            int id = resources.getIdentifier(mapping.name(), "drawable", key.pack);
+            Resources selected = resources(app, key);
+            IconVariant variant = mapping.clock() == null ? key.variant : IconVariant.STANDARD;
+            int id = variant.drawable(selected, key.pack, mapping.name());
             if (id == 0) return Replacement.NONE;
-            Drawable icon = clock(resources.getDrawable(id, null), mapping.clock());
-            Replacement live = key.themed ? themedPackIcon(app, icon) : new Replacement(icon);
+            Drawable icon = clock(selected.getDrawable(id, null), mapping.clock());
+            Replacement live = key.themed() ? themedPackIcon(app, icon) : new Replacement(icon);
             // Keep the original layers even on a hit. Another view may use a different size or mask.
             if (target == null || disk == null || mapping.clock() != null || icon.isStateful()
                     || icon instanceof Animatable || icon instanceof ColorDrawable
                     || (live.icon instanceof BitmapDrawable && live.filter == null)) return live;
             String shape = shape(HomePrefs.of(app), !(live.icon instanceof AdaptiveIconDrawable), target);
             if (LegacyIcons.NONE.equals(shape)) return live;
-            return new Replacement(live.icon, live.filter, disk.frame(id, key.themed, key.ink, key.paper, shape));
+            return new Replacement(live.icon, live.filter, disk.frame(id, key.variant, key.ink, key.paper, shape));
         }
     }
 
     // The unshaped picture can be shared when both targets use the same pack and palette.
-    private record PictureKey(ComponentName component, String pack, boolean themed, boolean original,
-                              boolean absent, int configuration, int ink, int paper) {}
+    private record PictureKey(ComponentName component, String pack, IconVariant variant, boolean original,
+                              boolean absent, int configuration, int ink, int paper) {
+        boolean themed() { return variant == IconVariant.MATERIAL; }
+    }
 
     // AdaptiveIconDrawable forwards setColorFilter to its layers but getColorFilter returns null.
     // Keep the filter we applied so copies look the same as the first bind.
@@ -372,16 +381,17 @@ public final class IconThemes {
         Context app = c.getApplicationContext();
         SharedPreferences prefs = HomePrefs.of(app);
         String pack = original ? "" : target.pack(prefs);
-        boolean themed = !original && target.themed(prefs);
+        IconVariant variant = original ? IconVariant.STANDARD : target.variant(prefs);
+        boolean themed = variant == IconVariant.MATERIAL;
         boolean absent = missing(source);
         boolean local = component == null || (!original && !themed && (pack.isEmpty() || MarshmallowIcons.PACK.equals(pack)));
         if ((!absent && local) || android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            return resolve(c, component, source, target, pack, themed, original);
+            return resolve(c, component, source, target, pack, variant, original);
         }
 
         boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
         boolean palette = themed || (external && Build.VERSION.SDK_INT >= 31);
-        PictureKey key = new PictureKey(component, pack, themed, original, absent,
+        PictureKey key = new PictureKey(component, pack, variant, original, absent,
                 app.getResources().getConfiguration().hashCode(), palette ? tone(app, true) : 0,
                 palette ? tone(app, false) : 0);
         android.graphics.Rect bounds = iconBounds(c, source, absent);
@@ -454,12 +464,12 @@ public final class IconThemes {
         if (key.original) return new Replacement(appIcon(c, component, key.absent));
         if (MarshmallowIcons.PACK.equals(key.pack) && component != null) {
             Drawable icon = MarshmallowIcons.mapped(c, component);
-            if (icon != null) return key.themed ? themedPackIcon(c, icon) : new Replacement(icon);
+            if (icon != null) return key.themed() ? themedPackIcon(c, icon) : new Replacement(icon);
         } else if (!key.pack.isEmpty() && component != null) try {
             Replacement packIcon = pack(c, key.pack).loadIcon(c, key, target);
             if (packIcon.icon != null) return packIcon;
         } catch(Exception ignored) { /* A missing mapping or removed package uses the app icon. */ }
-        if (key.themed && Build.VERSION.SDK_INT >= 33 && component != null) {
+        if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {
             Drawable own = appIcon(c, component, key.absent);
             Drawable mono = monochrome(c, own);
             return new Replacement(mono == null && key.absent ? own : mono);
@@ -475,15 +485,15 @@ public final class IconThemes {
     /** Synchronous preview. Resolve external packs on a worker, use forView for a UI bind. */
     public static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target) {
         SharedPreferences p = HomePrefs.of(c);
-        return resolve(c, component, source, target, target.pack(p), target.themed(p), false);
+        return resolve(c, component, source, target, target.pack(p), target.variant(p), false);
     }
 
     private static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target,
-                                    String pack, boolean themed, boolean original) {
+                                    String pack, IconVariant variant, boolean original) {
         boolean absent = missing(source);
         android.graphics.Rect bounds = iconBounds(c, source, absent);
         // A synchronous preview needs the live drawable only. Its size may differ from the actual grid.
-        PictureKey request = new PictureKey(component, pack, themed, original, absent, 0, 0, 0);
+        PictureKey request = new PictureKey(component, pack, variant, original, absent, 0, 0, 0);
         Drawable out = styleReplacement(c, replacement(c, request, null), source, component, target);
         out.setBounds(bounds);
         return out;

@@ -43,7 +43,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private PreferenceCategory themes;
     private InlineChoice systemChoice, marshmallowChoice, materialChoice;
     private final Map<String, CharSequence> installedPacks = new LinkedHashMap<>();
-    private final Map<String, List<Drawable>> packSamples = new LinkedHashMap<>();
+    private final Map<String, Map<IconVariant, List<Drawable>>> packSamples = new LinkedHashMap<>();
+    private List<Drawable> systemSamples = java.util.Collections.emptyList();
     private IconTarget target;
     private androidx.appcompat.app.AlertDialog materialDialog;
     private ShapeChoices shapes;
@@ -197,7 +198,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         themes = category(R.string.theme_editor);
         materialChoice = new InlineChoice(requireContext(), getString(R.string.themed_icons),
                 () -> installedPacks.containsKey(target.pack(prefs)),
-                () -> chooseMaterialSource(installedPacks, packSamples));
+                this::chooseMaterialSource);
         materialChoice.reserveSamples();
         materialChoice.setKey(target.themedKey);
         materialChoice.setSummary(R.string.themed_icons_source);
@@ -344,12 +345,15 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         int generation = ++catalogGeneration;
         catalogs.execute(() -> {
             Map<String, CharSequence> packs = new LinkedHashMap<>();
-            Map<String, List<Drawable>> samples = new LinkedHashMap<>();
+            Map<String, Map<IconVariant, List<Drawable>>> samples = new LinkedHashMap<>();
             for (ResolveInfo pack : IconThemes.packs(c)) {
                 String id = pack.activityInfo.packageName;
+                Map<IconVariant, List<Drawable>> variants = IconVariant.previews(c, id);
+                if (variants.isEmpty()) continue;
                 packs.put(id, pack.loadLabel(c.getPackageManager()));
-                samples.put(id, IconThemes.themedSamples(c, id));
+                samples.put(id, variants);
             }
+            List<Drawable> fallback = IconThemes.themedSamples(c, "");
             List<Drawable> system = IconThemes.samples(c, "");
             List<Drawable> marshmallow = IconThemes.samples(c, MARSHMALLOW);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -358,10 +362,11 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 installedPacks.putAll(packs);
                 packSamples.clear();
                 packSamples.putAll(samples);
+                systemSamples = fallback;
                 systemChoice.samples(system);
                 marshmallowChoice.samples(marshmallow);
                 materialChoice.setEnabled(true);
-                updateMaterialRow(materialChoice, installedPacks);
+                updateMaterialRow();
                 materialChoice.refresh();
             });
         });
@@ -374,7 +379,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             return id.isEmpty() ? !MARSHMALLOW.equals(selected) && !installedPacks.containsKey(selected) : id.equals(selected);
         }, () -> {
             target.select(prefs, id, false);
-            updateMaterialRow(materialChoice, installedPacks);
+            updateMaterialRow();
         });
         row.reserveSamples();
         row.setKey(target.packKey + ":" + id);
@@ -382,41 +387,62 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         return row;
     }
 
-    private void updateMaterialRow(InlineChoice row, Map<String, CharSequence> packs) {
-        String pack = target.pack(prefs);
-        String source = packs.containsKey(pack) ? pack : "";
-        row.setSummary(packs.getOrDefault(source, getString(packs.isEmpty()
-                ? R.string.more_packs : R.string.themed_icons_source)));
-        int generation = catalogGeneration;
-        Context c = requireContext().getApplicationContext();
-        catalogs.execute(() -> {
-            var samples = IconThemes.themedSamples(c, source);
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                if (generation == catalogGeneration && row.getParent() == themes) row.samples(samples);
-            });
-        });
+    private IconVariant selectedVariant(String pack) {
+        IconVariant variant = target.variant(prefs);
+        // Existing Material You selections on self-coloured packs already used their native artwork.
+        var choices = packSamples.get(pack);
+        return choices != null && choices.containsKey(variant) ? variant : IconVariant.STANDARD;
     }
 
-    private void chooseMaterialSource(Map<String, CharSequence> packs, Map<String, List<Drawable>> samples) {
-        if (packs.isEmpty()) {
+    private void updateMaterialRow() {
+        String pack = target.pack(prefs);
+        if (!installedPacks.containsKey(pack)) {
+            materialChoice.setSummary(installedPacks.isEmpty() ? R.string.more_packs : R.string.themed_icons_source);
+            materialChoice.samples(systemSamples);
+            return;
+        }
+        IconVariant variant = selectedVariant(pack);
+        materialChoice.setSummary(installedPacks.get(pack) + " · " + variant.label(requireContext()));
+        materialChoice.samples(packSamples.get(pack).get(variant));
+    }
+
+    private record StyleRow(String pack, IconVariant variant, List<Drawable> pictures) {}
+
+    private void chooseMaterialSource() {
+        if (installedPacks.isEmpty()) {
             launch(IconThemes.market());
             return;
         }
-        List<String> ids = new ArrayList<>(packs.keySet());
+        List<StyleRow> rows = new ArrayList<>();
+        List<CharSequence> labels = new ArrayList<>();
+        for (String id : installedPacks.keySet()) {
+            rows.add(new StyleRow(id, null, java.util.Collections.emptyList()));
+            labels.add(installedPacks.get(id));
+            for (var entry : packSamples.get(id).entrySet()) {
+                rows.add(new StyleRow(id, entry.getKey(), entry.getValue()));
+                labels.add(entry.getKey().label(requireContext()));
+            }
+        }
         var builder = SettingsDialogs.builder(requireContext());
         var adapter = new ArrayAdapter<CharSequence>(builder.getContext(), R.layout.inline_choice,
-                android.R.id.title, new ArrayList<>(packs.values())) {
+                android.R.id.title, labels) {
+            @Override public boolean areAllItemsEnabled() { return false; }
+            @Override public boolean isEnabled(int position) { return rows.get(position).variant != null; }
+
             @Override public View getView(int position, View recycled, android.view.ViewGroup parent) {
                 View row = super.getView(position, recycled, parent);
-                String id = ids.get(position);
-                InlineChoice.bindPack(row, samples.get(id), id.equals(target.pack(prefs)));
+                StyleRow item = rows.get(position);
+                boolean selected = item.pack.equals(target.pack(prefs)) && item.variant == selectedVariant(item.pack);
+                InlineChoice.bindPack(row, item.pictures, item.variant == null, selected);
                 return row;
             }
         };
         materialDialog = builder.setTitle(R.string.themed_icons)
                 .setAdapter(adapter, (dialog, index) -> {
-                    target.select(prefs, ids.get(index), true);
-                    updateMaterialRow(findPreference(target.themedKey), packs);
+                    StyleRow item = rows.get(index);
+                    if (item.variant == null) return;
+                    target.select(prefs, item.pack, item.variant);
+                    updateMaterialRow();
                 })
                 .setNeutralButton(R.string.more_packs, (dialog, which) -> launch(IconThemes.market()))
                 .setNegativeButton(android.R.string.cancel, null)

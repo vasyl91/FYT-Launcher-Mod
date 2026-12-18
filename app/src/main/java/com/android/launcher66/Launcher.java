@@ -1274,6 +1274,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 switch (intent.getAction()) {
                     case "android.intent.action.SCREEN_OFF":
                         Launcher.this.mUserPresent = false;
+                        // The receiver is unregistered in onStop and can miss USER_PRESENT.
+                        mDeviceWake.mWidgetBarWakeRefreshPending = true;
                         if (Launcher.this.mDragLayer != null) {
                             Launcher.this.mDragLayer.clearAllResizeFrames();
                         }
@@ -1285,6 +1287,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     case Intent.ACTION_USER_PRESENT:
                         Launcher.this.mUserPresent = true;
                         Launcher.this.updateRunning();
+                        mDeviceWake.scheduleWidgetBarWakeRefresh("userPresent");
                         break;                     
                     case WakeDetection.ACTION_WAKE_REFRESH:
                         mHomeRecovery.onWake(intent.getStringExtra("phase"));

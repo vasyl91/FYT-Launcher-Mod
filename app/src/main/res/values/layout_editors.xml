@@ -48,6 +48,7 @@
     <string name="shortcut_label">App label</string>
     <string name="app_notifications_link">App notification settings ↗</string>
     <string name="themed_icons">Themed icons / Material You</string>
+    <string name="icon_style_alternate">Alternative</string>
     <string name="screen_preview">Preview</string>
     <string name="save_shortcut">Done</string>
     <string name="empty_icon_list">No compatible icons available</string>

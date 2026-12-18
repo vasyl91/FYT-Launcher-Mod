@@ -2160,6 +2160,13 @@ final class LauncherAppBars {
         if (mVerticalAppListAdapter != null) mVerticalAppListAdapter.refreshShape();
     }
 
+    void refreshBarIconsAfterWake() {
+        // The usual data signature deliberately ignores transient window and tile dimensions.
+        // The adapters recompute tile metrics and each ImageView's bounds on the next layout.
+        if (mAppListAdapter != null) mAppListAdapter.notifyDataSetChanged();
+        if (mVerticalAppListAdapter != null) mVerticalAppListAdapter.notifyDataSetChanged();
+    }
+
     public void enableRecycler() {
         if (mRecyclerView != null) {
             mRecyclerView.setEnabled(true);

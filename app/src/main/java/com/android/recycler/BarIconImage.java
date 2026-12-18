@@ -4,9 +4,11 @@ import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
 import android.widget.ImageView;
 import com.android.launcher66.IconStyle;
 import com.android.launcher66.IconTarget;
@@ -45,6 +47,7 @@ final class BarIconImage {
     }
 
     static void bind(ImageView view, Bitmap icon, SharedPreferences prefs, boolean horizontal, AppListBean app) {
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
         boolean hasBase = icon != null && !icon.isRecycled();
         if (enabled(prefs, horizontal) && app.packageName != null && !app.packageName.isEmpty()
                 && (hasBase || (app.className != null && !app.className.isEmpty()))
@@ -55,9 +58,27 @@ final class BarIconImage {
             Drawable base = hasBase ? new BitmapDrawable(view.getResources(), icon)
                     : new ColorDrawable(Color.TRANSPARENT);
             if (hasBase) base.setBounds(0, 0, icon.getWidth(), icon.getHeight());
-            view.setImageDrawable(IconThemes.forView(view.getContext(), name, base, IconTarget.HOME));
+            view.setImageDrawable(new BarDrawable(IconThemes.forView(view.getContext(), name, base, IconTarget.HOME)));
         } else {
             show(view, icon, shapeOf(prefs, shape(prefs, horizontal), app.packageName, app.className));
+        }
+    }
+
+    /**
+     * The portrait side bar has 1:1.7 cells. ImageView must not fit a transparent placeholder, then
+     * keep that matrix for a pack drawable or a fallback bitmap with different intrinsic dimensions.
+     * Let it give us the whole cell and fit the icon to its shorter side on every layout.
+     */
+    private static final class BarDrawable extends DrawableWrapper {
+        BarDrawable(Drawable icon) { super(icon); }
+        @Override public int getIntrinsicWidth() { return -1; }
+        @Override public int getIntrinsicHeight() { return -1; }
+
+        @Override protected void onBoundsChange(Rect bounds) {
+            int side = Math.min(bounds.width(), bounds.height());
+            int x = bounds.left + (bounds.width() - side) / 2;
+            int y = bounds.top + (bounds.height() - side) / 2;
+            getDrawable().setBounds(x, y, x + side, y + side);
         }
     }
 
