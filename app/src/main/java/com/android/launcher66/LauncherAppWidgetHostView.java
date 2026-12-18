@@ -58,6 +58,20 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
         return t;
     });
 
+    /**
+     * Where the update broadcasts sent through the VD host go (WidgetRecovery.Way.HOST): a blocking call into the
+     * host, which waited on WidgetApply before every widget's content behind it.
+     */
+    private static final Executor HOST_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "WidgetHostUpdate");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** When this view was made (the uptime clock), for the line of its first content (updateAppWidget()). */
+    private final long mCreatedAt = SystemClock.uptimeMillis();
+    private boolean mHadContent;
+
     public LauncherAppWidgetHostView(Context context, Launcher launcher) {
         super(context);
         // The task queues the content for the main thread as it ends: a fit posted after it runs
@@ -148,14 +162,23 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
         APPLY_EXECUTOR.execute(() -> {
             android.graphics.drawable.Drawable picture = null;
             CharSequence label = null;
+            // Each read on its own: a preview that throws still leaves the icon (an empty view was shown)
             try {
                 label = info.loadLabel(context.getPackageManager());
-                picture = info.loadPreviewImage(context, density);
-                if (picture == null) {
-                    picture = info.loadIcon(context, density);
-                }
             } catch (RuntimeException e) {
-                Log.w(UPDATE_TAG, "widget " + info.provider.flattenToShortString() + ": no preview: " + e);
+                Log.w(UPDATE_TAG, "widget " + info.provider.flattenToShortString() + ": no label: " + e);
+            }
+            try {
+                picture = info.loadPreviewImage(context, density);
+            } catch (RuntimeException e) {
+                Log.w(UPDATE_TAG, "widget " + info.provider.flattenToShortString() + ": no preview, its icon: " + e);
+            }
+            if (picture == null) {
+                try {
+                    picture = info.loadIcon(context, density);
+                } catch (RuntimeException e) {
+                    Log.w(UPDATE_TAG, "widget " + info.provider.flattenToShortString() + ": no icon: " + e);
+                }
             }
             final android.graphics.drawable.Drawable shown = picture;
             final CharSequence name = label;
@@ -175,9 +198,11 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
     /** At most this many update requests per widget view, a moment apart. */
     private static final String UPDATE_TAG = "WidgetUpdate";
     /** The launcher's own option key: changed to have the widget's app draw it again. */
-    private static final String OPTION_REDRAW_REQUEST = "com.android.launcher66.redraw_request";
+    static final String OPTION_REDRAW_REQUEST = "com.android.launcher66.redraw_request";
     private static final int MAX_UPDATE_REQUESTS = 2;
     private static final long UPDATE_REQUEST_DELAY_MS = 1000L;
+    /** A widget's first content this long after its bind is logged: its app was late (after a boot, mostly). */
+    private static final long FIRST_CONTENT_LOG_MS = 1000L;
     private int mUpdateRequests;
 
     /**
@@ -204,17 +229,47 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
         mUpdateRequests++;
         postDelayed(() -> {
             sendWidgetUpdate(way, info, appWidgetId);
-            try {
-                AppWidgetManager manager = AppWidgetManager.getInstance(getContext());
-                Bundle options = manager.getAppWidgetOptions(appWidgetId);
-                options.putLong(OPTION_REDRAW_REQUEST, SystemClock.elapsedRealtime());
-                manager.updateAppWidgetOptions(appWidgetId, options);
+            if (askToRedraw(AppWidgetManager.getInstance(getContext()), appWidgetId)) {
                 Log.i(UPDATE_TAG, "widget " + appWidgetId + " (" + info.provider.flattenToShortString()
                         + ") failed to show: asked its app to draw it again");
-            } catch (RuntimeException e) {
-                Log.w(UPDATE_TAG, "widget " + appWidgetId + ": redraw not requested: " + e);
             }
         }, UPDATE_REQUEST_DELAY_MS);
+    }
+
+    /**
+     * Asks the widget's app to draw it again: its options change by the launcher's own key
+     * ({@link #OPTION_REDRAW_REQUEST}, always a new value), so the app gets APPWIDGET_OPTIONS_CHANGED, as at a
+     * resize. Used for a widget whose content failed (requestProviderUpdate()) and for every widget after a boot
+     * (WidgetBootRefresh). Binder calls into the system: a caller off the main thread is better. Never throws;
+     * returns whether the options changed.
+     */
+    static boolean askToRedraw(AppWidgetManager manager, int appWidgetId) {
+        try {
+            // A copy: the options given back may be a shared empty bundle
+            Bundle options = new Bundle(manager.getAppWidgetOptions(appWidgetId));
+            options.putLong(OPTION_REDRAW_REQUEST, SystemClock.elapsedRealtime());
+            manager.updateAppWidgetOptions(appWidgetId, options);
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(UPDATE_TAG, "widget " + appWidgetId + ": redraw not requested: " + e);
+            return false;
+        }
+    }
+
+    /**
+     * After a boot: asks the apps of all these widgets to draw them again (WidgetBootRefresh). Off the main
+     * thread, one line for all of them.
+     */
+    static void askToRedrawAfterBoot(Context context, int[] appWidgetIds) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int asked = 0;
+        for (int appWidgetId : appWidgetIds) {
+            if (askToRedraw(manager, appWidgetId)) {
+                asked++;
+            }
+        }
+        Log.i(UPDATE_TAG, "after the boot: asked the apps of " + asked + " of " + appWidgetIds.length
+                + " widgets to draw them again");
     }
 
     /** The system's update broadcast for this widget, by the way WidgetRecovery gave. */
@@ -231,8 +286,9 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
             }
         } else if (way == WidgetRecovery.Way.HOST) {
             final String flat = info.provider.flattenToString();
-            // A blocking call into the host: off the main thread
-            APPLY_EXECUTOR.execute(() -> {
+            // A blocking call into the host: off the main thread, and not on WidgetApply, where every widget's
+            // content would wait for it
+            HOST_EXECUTOR.execute(() -> {
                 try {
                     String report = com.syu.util.WindowHostVdClient.sendWidgetUpdate(flat, appWidgetId);
                     Log.i(UPDATE_TAG, "widget " + appWidgetId + " (" + provider + "): APPWIDGET_UPDATE through the host: "
@@ -248,6 +304,17 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
     public void updateAppWidget(RemoteViews remoteViews) {
         // Store the orientation in which the widget was inflated
         mPreviousOrientation = mContext.getResources().getConfiguration().orientation;
+        if (remoteViews != null && !mHadContent) {
+            mHadContent = true;
+            long waited = SystemClock.uptimeMillis() - mCreatedAt;
+            // Content the system had kept comes with the bind; a line only for a widget that waited for its app
+            if (waited >= FIRST_CONTENT_LOG_MS) {
+                AppWidgetProviderInfo info = getAppWidgetInfo();
+                Log.i(UPDATE_TAG, "widget " + getAppWidgetId() + " ("
+                        + (info != null && info.provider != null ? info.provider.flattenToShortString() : "?")
+                        + "): first content from its app " + waited + " ms after it was bound");
+            }
+        }
         super.updateAppWidget(remoteViews);
         // New content may take another part of the widget (applied later, see the constructor;
         // here for what is applied at once: the default and the error view).

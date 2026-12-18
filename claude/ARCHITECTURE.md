@@ -663,6 +663,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **App widgets:** `L/LauncherAppWidgetHostView` applies the content off the main thread; a widget whose
   content fails shows its preview and opens its app on a tap, and `L/WidgetRecovery` says how its app is asked
   to send it again (options change always; APPWIDGET_UPDATE as the system or through a root host, D-66).
+  After a boot (`L/WidgetBootRefresh`, pure, tested; 2026-12-18), 20 s after the home's first frame, the host calls
+  `startListening()` again (the system stops sending updates to a host after one it could not deliver) and every
+  bound widget's app is asked to draw it again by the same options change (`LauncherAppWidgetHostView.askToRedraw`,
+  off the main thread). A widget whose first content came more than 1 s after its bind logs it once (`WidgetUpdate`).
   A widget's configuration screen is opened by the system for the launcher as the widget's host
   (`Launcher.startWidgetConfiguration`, `L/WidgetConfigure`, 2026-11-19), so a screen its app does not export
   opens too; if it cannot, a widget with optional configuration is added without it, any other is not added.

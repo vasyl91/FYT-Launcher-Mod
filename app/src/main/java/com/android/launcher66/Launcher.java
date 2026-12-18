@@ -2067,6 +2067,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             steps.mark("draw");
             // The start's watch ends a little after this frame (StartupWatchPlan)
             StartupWatch.onHomeDrawn();
+            if (WidgetBootRefresh.schedule(LauncherApplication.startedAtBoot(), sWidgetBootRefreshScheduled)) {
+                sWidgetBootRefreshScheduled = true;
+                mHandler.postDelayed(mWidgetBootRefresh, WidgetBootRefresh.DELAY_MS);
+            }
             Log.d(TAG, "first frame: " + (SystemClock.elapsedRealtime()
                     - android.os.Process.getStartElapsedRealtime())
                     + "ms after the process start" + steps);
@@ -2079,6 +2083,36 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 decor.post(report);
             }
         });
+    }
+
+    /** Whether this process has scheduled the widgets' refresh after a boot (WidgetBootRefresh): once. */
+    private static boolean sWidgetBootRefreshScheduled;
+    private final Runnable mWidgetBootRefresh = this::refreshWidgetsAfterBoot;
+
+    /**
+     * After a boot (WidgetBootRefresh): the host asks the system again for the updates it missed - the system stops
+     * sending them to a host after one it could not deliver, until startListening(), as recreateView() and
+     * onAppWidgetReset() do - and every widget's app is asked to draw its widget again, off the main thread.
+     */
+    private void refreshWidgetsAfterBoot() {
+        final LauncherAppWidgetHost host = mAppWidgetHost;
+        if (host == null || isDestroyed() || isFinishing()) {
+            return;
+        }
+        try {
+            host.startListening();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "widgets after the boot: the host did not listen again: " + e);
+        }
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                int[] ids = WidgetBootRefresh.idsToAsk(host.getAppWidgetIds());
+                LauncherAppWidgetHostView.askToRedrawAfterBoot(app, ids);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "widgets after the boot: not refreshed: " + e);
+            }
+        }, "WidgetBootRefresh").start();
     }
 
     private void calculateLayoutDimensions() {
@@ -3653,6 +3687,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mAppsCustomizeTabHost = null;
         }
         app.setLauncher(null);
+        mHandler.removeCallbacks(mWidgetBootRefresh);
         try {
             mAppWidgetHost.stopListening();
             mAppWidgetHost = null;

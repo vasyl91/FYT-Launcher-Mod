@@ -255,6 +255,12 @@ public class LauncherApplication extends Application {
         return mFullStartDone;
     }
 
+    /** Whether this process is the first of the launcher's after a device restart (ColdStart); false before it knows. */
+    static boolean startedAtBoot() {
+        LauncherApplication app = sApp;
+        return app != null && app.coldStart != null && app.coldStart.isColdBoot();
+    }
+
     private static LauncherApplication appOf(Context context) {
         return context.getApplicationContext() instanceof LauncherApplication
                 ? (LauncherApplication) context.getApplicationContext() : sApp;
