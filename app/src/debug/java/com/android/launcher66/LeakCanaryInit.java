@@ -1,14 +1,23 @@
 package com.android.launcher66;
 
+import android.app.Application;
+import android.os.StrictMode;
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import leakcanary.AppWatcher;
 import leakcanary.LeakCanary;
 import shark.AndroidReferenceMatchers;
 import shark.ReferenceMatcher;
 
 final class LeakCanaryInit {
 
+    private static final String TAG = "LeakCanaryInit";
+
+    /** The install may run once per process: AppWatcher throws on a second one. */
+    private static boolean sDone;
 
     /**
      * Binder stub created by the framework in NotificationListenerService.onBind()
@@ -29,7 +38,35 @@ final class LeakCanaryInit {
     private static final String ACCESSIBILITY_WRAPPER =
             "android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper";
 
-    static void init() {
+    /**
+     * Installs LeakCanary and sets its configuration, on the main thread, once; the launcher's start posts it when
+     * {@link LeakCanaryPlan} says. LeakCanary's own provider no longer does it (debug {@code res/values/bools.xml}).
+     */
+    static void init(Application app) {
+        if (sDone) {
+            return;
+        }
+        sDone = true;
+        long began = android.os.SystemClock.uptimeMillis();
+        // From its provider LeakCanary installed with StrictMode not yet on, inside ActivityThread's own allowance
+        // for a provider's install. The same allowance here, for this call only: what LeakCanary reads and writes
+        // is the tool's, not the launcher's.
+        StrictMode.ThreadPolicy policy = StrictMode.allowThreadDiskWrites();
+        try {
+            if (!AppWatcher.INSTANCE.isInstalled()) {
+                AppWatcher.INSTANCE.manualInstall(app);
+            }
+            configure();
+            Log.i(TAG, "LeakCanary installed in " + (android.os.SystemClock.uptimeMillis() - began) + " ms");
+        } catch (Throwable t) {
+            // A debug tool must never take the launcher down.
+            Log.w(TAG, "LeakCanary not installed", t);
+        } finally {
+            StrictMode.setThreadPolicy(policy);
+        }
+    }
+
+    private static void configure() {
         List<ReferenceMatcher> matchers =
                 new ArrayList<>(AndroidReferenceMatchers.Companion.getAppDefaults());
 

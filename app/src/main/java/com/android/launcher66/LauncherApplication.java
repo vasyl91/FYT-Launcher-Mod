@@ -420,8 +420,10 @@ public class LauncherApplication extends Application {
                 new Intent(this, WakeDetectionService.class),
                 "wake detection"
         ), "StartWakeDetection").start(), 1000);
-        LeakCanaryInit.init();
-        steps.mark("leakCanary");
+        // LeakCanary (debug builds only) installs itself from here, later, no longer from its own content provider
+        // on the unlock's main thread; see LeakCanaryPlan.
+        handler.postDelayed(() -> LeakCanaryInit.init(this),
+                LeakCanaryPlan.installDelayMs(coldStart != null && coldStart.isColdBoot()));
         handler.postDelayed(this::runDeferredStartupWork,
                 Math.max(DEFERRED_STARTUP_WORK_MS, ColdStart.bootStallDelayMs()));
         Log.d(TAG, "onCreate(): " + (SystemClock.elapsedRealtime() - start) + "ms" + steps);

@@ -19,7 +19,7 @@ The class Javadoc is the detailed reference; this file is the map.
 |---|---|
 | `app/` | The launcher. Main code is under `app/src/main/java`: about 1,900 Java and 9 Kotlin files. |
 | `app/src/system/AndroidManifest.xml` | The `system` flavor's manifest: `android:sharedUserId="android.uid.system"` and the launcher permissions it defines. |
-| `app/src/{debug,release}/` | `LeakCanaryInit` (LeakCanary is debug only). |
+| `app/src/{debug,release}/` | `LeakCanaryInit` (LeakCanary is debug only). In debug also `AndroidManifest.xml` with `LeakCanaryDumpFileProvider` (LeakCanary's file provider, reading nothing at its install) and `res/values/bools.xml`, which turns LeakCanary's own installer and its shortcut off. |
 | `app/src/main/assets/` | `canbus_library.txt`, `canbus_library_7870.txt` (the CAN bus libraries), `firenze.apk` (the skin package `SkinManager` opens), `litepal.xml`, `Can_Back.ogg`. |
 | `app/src/main/generated/baselineProfiles/` | The committed Baseline Profile (`baseline-prof.txt`, `startup-prof.txt`). |
 | `app/libs/cn.jar` | Kuwo auto SDK (`cn.kuwo.autosdk`), a prebuilt jar. |
@@ -832,7 +832,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   thread.
 - **Debug only:** `L/MediaDebugDump.kt`, `L/MemoryTracker`/`L/MemoryDumpActivity`, LeakCanary. Since round 32
   `LeakCanaryInit` also marks the framework's `AccessibilityService$IAccessibilityServiceClientWrapper` references
-  (`mContext`, `mCallback`) as not the app's, as it did for the notification listener's wrapper.
+  (`mContext`, `mCallback`) as not the app's, as it did for the notification listener's wrapper. Since 2026-12-18
+  LeakCanary installs itself from the full start, later (`L/LeakCanaryPlan`, pure, tested: 3 s, 20 s after a boot),
+  not from its own provider, which Android installed on the main thread after the first unlock (KI-74, D-152); its
+  "Leaks" shortcut is off, and its file provider is `LeakCanaryDumpFileProvider`, androidx's, which reads its paths
+  only when a heap dump is shared.
 
 ## 13. Settings, updater, skins, performance
 

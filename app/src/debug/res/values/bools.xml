@@ -2,4 +2,12 @@
 <resources>
     <!-- A debug build captures logs unless the user turns the settings off; see main/values/bools.xml. -->
     <bool name="logcat_on_by_default">true</bool>
+
+    <!-- LeakCanary installs itself from the launcher's start (LeakCanaryInit, LeakCanaryPlan), not from its own
+         content provider: after the user's first unlock Android installed that provider on the main thread, and
+         the install made calls into system_server there (KI-74). -->
+    <bool name="leak_canary_watcher_auto_install">false</bool>
+    <!-- No "Leaks" shortcut on the launcher's own icon: adding it asks ShortcutService on the main thread, which
+         after a restart is busy loading every app's shortcuts. The leaks stay in LeakCanary's notification. -->
+    <bool name="leak_canary_add_dynamic_shortcut">false</bool>
 </resources>

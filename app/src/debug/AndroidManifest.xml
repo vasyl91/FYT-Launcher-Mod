@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: LeakCanary's components, see LeakCanaryPlan. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- LeakCanary's own file provider reads its paths, Download/ on shared storage among them, when Android
+             installs it; after the user's first unlock that install runs on the main thread, and the A55's reboot
+             log showed the main thread there (KI-74). LeakCanaryDumpFileProvider takes its place: the same
+             authority and paths, read only when a heap dump is shared. -->
+        <provider
+            android:name="leakcanary.internal.LeakCanaryFileProvider"
+            android:authorities="com.squareup.leakcanary.fileprovider.${applicationId}"
+            tools:node="remove" />
+        <provider
+            android:name="com.android.launcher66.LeakCanaryDumpFileProvider"
+            android:authorities="com.squareup.leakcanary.fileprovider.${applicationId}"
+            android:directBootAware="${launcherDirectBoot}"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/leak_canary_file_paths" />
+        </provider>
+    </application>
+</manifest>
