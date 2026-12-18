@@ -195,11 +195,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 
 ### Round 28 additions to the home screen (2026-11-26)
 
-- **Gestures:** `L/HomeGesture` (plain Java: UP, DOWN or NONE from dx, dy, time and speed), `L/HomeSwipe` (plain
-  Java, since round 29: the course of one touch; it fires on the move that is long enough, a flick on the lift, and a
-  touch that rested for the long press timeout is no swipe) and `L/HomeGestures` follow a touch for `Workspace`; UP
-  opens the drawer (`Launcher.showAllApps(..., fromSwipe)`), DOWN asks
-  `L/StatusBarPanel` for the notification shade (the accessibility service when the system service refuses).
+- **Gestures:** `L/HomeGestures` observes screen coordinates in `Launcher.dispatchTouchEvent`,
+  `BarSwipeFrame` and `VerticalBarWindow.CornerPassLayout` after the status bar's edge. Each window
+  has its own `HomeSwipe`. `HomeSwipeTarget` checks the scroll directions available under the finger
+  at touch down. A vertical gesture cancels the original target once, including a widget that disallows
+  interception. The horizontal bar's paging copy only handles page movement. PiP, the music slider,
+  editing and long presses stay with their owners. Up moves the drawer and down follows the notification
+  setting, using `L/StatusBarPanel` for the shade.
   `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`
   has a step `ACCESSIBILITY`.
@@ -249,8 +251,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off. Since round
   36 the home screen takes its preferences only from `L/HomePrefs` (a `SharedPreferences` that puts every read through
   `CreatorPrefs`, its listeners too; D-131); `HomePrefsSitesTest` lists the settings screens that may read the stored
-  values. Since 2026-12-14 (D-137) the gate also holds the first screen's look (`CreatorKeys.FIRST_SCREEN`: icon pack,
-  themed icons, shape and its bar switches, the popup menu's colour, radius and actions, the own OpenWeather key);
+  values. The gate covers the first screen's popup menu and OpenWeather key (`CreatorKeys.FIRST_SCREEN`).
+  The keys in `CreatorKeys.STORED_ELSEWHERE` include both icon editors and their old shared defaults.
   `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows. The
   shortcut editor's names and pictures are held there too (`CreatorKeys.ITEM_STYLE_PREFIXES`), and `L/ItemMenu` offers
   no "Edit shortcut" with the stock layout.
@@ -297,7 +299,7 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
   free-standing logo sits at 70 % of its side on a shape in a colour that matches it, `IconShapeFit.matching`: a pale
   tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"
-  (`Keys.ICON_RESHAPE_LEGACY`, D-139; `L/LegacyIcons`, plain Java) decides whether a legacy picture (not an
+  (`IconTarget.reshapeKey`, D-139, `L/LegacyIcons`, plain Java) decides whether a legacy picture (not an
   `AdaptiveIconDrawable`) takes the shape: `IconCache` keeps which components have an adaptive icon (`isLegacy`), the
   disk cache stores it (`AppIconDiskCache`, format 3), `IconThemes.resolve`/`shaped` and `BarIconImage.shapeOf` ask
   them, and a picture the editor saves says it in its name (`icon-adaptive-<id>.png`). The editor's pictures take the
@@ -441,54 +443,27 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`PersistentBarWindow.drawerReveal`), without touch until the end (D-133). `L/DrawerTransition` (plain Java) holds
   the rule of one `LauncherViewPropertyAnimator` per view in a set and the deadline after which a close that did not
   end is cancelled. Where the drawer becomes wholly gone, `Launcher.onDrawerGone` opens the PiP gate (section 7).
-- **The drawer under the finger (2026-12-15, D-145):** `L/DrawerDrag` moves the drawer with the finger, one to one
-  (`SwipeFollow`), from the move that makes the home screen's touch a swipe up (`HomeGestures.startMoving`,
-  `Launcher.beginAllAppsDrag`/`dragAllApps`). It uses the drawer's own opening and closing from a swipe, held:
-  with `Launcher.mHoldDrawer` set, `showAppsCustomizeHelper` and `hideAppsCustomizeHelper` make their state changes as
-  before and build their sets without starting them (a linear slide), `Launcher.showHeldDrawerAt` puts the set at the
-  finger's place (`AnimatorSet.setCurrentPlayTime`), and `finishHeldDrawer` starts and ends it, so that its own end runs
-  (the transition's end, or `onDrawerGone`). From Android 14 a set put at a place tells its listeners of a start and an
-  end (at its end while the finger still holds it, again on the way back, and when the next change cancels it;
-  `HeldDrawerSetTest`); Android 13 and older tell of nothing. The drawer's listeners ignore what a held set tells
-  (`Launcher.heldByFinger`, D-146): a held change ends only from `finishHeldDrawer`, or not at all when another change
-  replaces it, and a change that does not carry the drawer drops the overlay a replaced one left
-  (`dropDrawerOverlayLeftBehind`). At the lift a finger still moving (150 dp/s or faster) decides by its
-  direction, and one that stopped leaves it to the gesture's own rule (`SwipeFollow.completes`; `HomeGesture.classify`
-  and `DrawerSwipeDismiss.isDownSwipe`, both on the screen's coordinates, D-146); going back starts the other one, held
-  at the drawer's place. A change
-  that takes the drawer meanwhile (Back, Home) replaces `mStateAnimation`, and the finger lets go. The swipe down that
-  closes the drawer, with its list at the top, moves it the same way from the move past the slop
-  (`DrawerSwipeDismiss.startsFollow`): the vertical list (`AppsVerticalView.CloseDrag`) and the pages
-  (`AppsCustomizePagedView.dispatchTouchEvent`) cancel their own touch and pass the rest to
-  `Launcher.beginAllAppsCloseDrag`/`dragAllApps`, with `DrawerSwipeDismiss.isDownSwipe` at the lift; where the drawer
-  cannot follow (`mayDismissBySwipe`, a refused hold) the swipe closes it at the lift, as before. While the finger moves
-  it, `AppsCustomizeTabHost` does not take the touch from its closing drawer (`Launcher.allAppsFollowing`), and a change
-  the finger holds keeps the drawer's tab and search (`Launcher.drawerKeepsItsPlace`): a drawer brought back is as it
-  was, and the search empties once the drawer is gone.
-- **The drawer above the panes (2026-12-15, D-146):** an opening or a close by a swipe or the finger
-  (`L/DrawerOverlayRule.overlayCarries`) shows the drawer in a window of its own above the panes, the bars and the
-  stats (`L/DrawerOverlay`, layer `WindowLayers` `DRAWER_OVERLAY`, no touch and no focus). The overlay records the
-  drawer once into a `Picture` (`AppsCustomizeTabHost.drawForPicture`), draws it at the drawer's place on the screen
-  in a hardware layer, and each frame of the change only moves it and sets its alpha and a black shade's
-  (`Launcher.mirrorDrawer`, view properties). The drawer in the launcher's window stops drawing
-  (`AppsCustomizeTabHost.setDrawnElsewhere`) only after the overlay's first frame is on the screen, and keeps its
-  touch. At the change's end the drawer draws again and the overlay is removed two frames later, so the two never
-  leave a frame without the drawer; an overlay that cannot come (no window token, no frame within 250 ms) leaves the
-  drawer in its own window, as before. `onStop` and `onDestroy` remove it at once. Such an opening leaves the home
-  screen, its hotseat, its bars, the statistics window and the panes under the drawer until it is in
-  (`Launcher.mHomeUnderDrawer`, read by `Workspace.homeInFront` for the bars and the edge handle), darkened to 40 %
-  with the drawer's way (`DrawerOverlayRule.shade`); the gate (section 7) shuts at its start for new panes only. At
-  its end, with the finger only after the lift, `Launcher.leaveHomeForDrawer` makes the steps D-132 made at the start
-  (the hotseat, the pages' `SMALL` state and their transition, `removePanesForDrawer`, the `ALL_APPS` broadcast, the
-  bars), and the shade goes with the home screen. An opening cut or taken back leaves all of it where it is: its close
-  neither hides nor reveals the home screen, and `onDrawerGone` starts the panes only where they went
-  (`mPanesLeftForDrawer`, `DrawerOverlayRule.panesStartWhenDrawerGoes`). A close by a swipe or the finger brings the
-  home screen and its bars back whole as soon as the overlay carries the drawer (before that, for a frame or two, they
-  follow the slide as in D-133), the shade lightening with the drawer's way, and starts the panes there, under the
-  drawer (`onDrawerGone(…, true)`: a forced start, as the drawer's view is still shown, which the panes' own checks
-  take for the drawer in front); the drawer goes at the end. With a pinned pane (FYT's pinned PiP, a task above the
-  launcher, which would lie over the drawer) the panes go at the opening's start and start at the close's end, as
-  before, while the home screen still slides under the drawer (`DrawerOverlayRule.panesUnderOverlay`).
+- **The drawer under the finger (D-145 to D-149, updated 2026-12-16).** `DrawerDrag` and
+  `Launcher.DrawerSlide` use one slide from the first vertical move to the last submitted frame.
+  `SwipeFollow` tracks screen Y. A slow drag must pass halfway. A fling at 1000 dp/s or faster
+  over the last 100 ms decides by direction. Cancellation restores the origin. Settling takes
+  up to 250 ms in proportion to the remaining distance.
+  While opening, the activity and both bars can catch a new downward swipe before the first
+  frame, during settling or while waiting for the real drawer to draw. The window that got
+  DOWN keeps following even across handoff. Taking over drops the old completion callback
+  and starts from the current position. At rest `AppsVerticalView` and `AppsCustomizePagedView`
+  handle dismissal, leaving list scrolling, the letter index and sideways paging intact.
+- **The drawer above the panes.** `DrawerOverlay` is a non-touchable window above the panes,
+  bars and statistics. It draws the fixed wallpaper and sliding drawer above a darkening shade.
+  `DrawerOverlay.Fence` waits for submitted frames of the cover and then the real drawer.
+  Only the temporary backdrop fades at handoff. The activity draws the drawer directly if
+  the overlay is unavailable.
+  Once covered, `WindowHost.prepareDrawerDismissal` drains hosted displays in parallel off
+  the UI thread, keeping the surfaces attached until the host finishes. A reversed opening
+  reconnects the displays. Only the current cover can complete the transition. A successful
+  detach is reused at surface destruction. `DrawerPanes` pairs removal with restart, and
+  `DrawerPipGate` blocks new starts until closing. Ordinary panes return under the closing
+  overlay. Pinned FYT panes leave on opening and return when the drawer is gone.
 - **Gestures and badges (round 37):** on the horizontal pages each touch goes one way, decided when the finger leaves the
   touch slop and kept to its end (`L/DrawerAxisLock`, plain Java, with `DrawerTabGeometry.sideways`): only a sideways
   one starts the pages (`AppsCustomizePagedView.determineScrollingStart`) and may change the tab past their end, only
@@ -592,10 +567,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   and the creators), `L/BackgroundAngle` + `L/RotatedDrawable` (the picture turned for the side the bar is
   on; the view is not turned), `L/RoundedColorDrawable`. The bar backgrounds are part of the live look
   (`WidgetStyler.isLookSetting`, `Workspace.applyBarBackgrounds`).
-- **The bars' icon shape** (2026-12-14): the two switches under "Icon shape" (`Keys.ICON_SHAPE_HORIZONTAL_BAR`,
-  `ICON_SHAPE_VERTICAL_BAR`) decide whether a bar's icons take the shape: `com/android/recycler/BarIconImage`
-  (`shape`, `show`) for `AppListAdapter` and `VerticalAppListAdapter` (the shape is part of their data signature),
-  and `L/LauncherAppBars.refreshIconShapes` when a key changes.
+- **Home icons and Drawer icons** use separate `L/IconTarget` keys. Each reads the old shared values until the
+  user makes a choice. `L/IconThemes.forView` loads external pictures off the UI thread. `L/IconCatalogue` reads
+  appfilter, grayscale_icon_map and greyscale_icon_map from XML resources, raw resources or assets. The two switches in Home icons
+  let `com/android/recycler/BarIconImage.bind` apply the home theme and shape independently to each bar.
+  `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.
   - `L/HorizontalBarEdgeGesture` recognises the inward swipe; `L/EdgeHandleGeometry`, `L/EdgeHandleInput`
@@ -887,7 +863,7 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     summary, so a divider below never sits under its title; "Bars" has three sections with a divider between.
   - The first screen (2026-12-14): `S/LayoutSettings` builds "Layout"; above it `S/NotDefaultBanner` shows a red
     framed row while another app is the home app (checked at every `onResume`, `resolveActivity` of the HOME intent)
-    and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Icon appearance", "Popup menu",
+    and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Popup menu",
     "Notification badges" and "Own OpenWeather API key" with the stock layout (D-137). "Restart launcher" asks in a
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).

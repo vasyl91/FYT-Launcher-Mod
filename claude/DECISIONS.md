@@ -2139,6 +2139,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   the home screen stays under the drawer, which slides over it in an overlay window, and goes at the opening's end.
 
 ### D-146 The drawer slides over the home screen and the PiP panes, in an overlay; both go only at its end
+
+D-147 supersedes the animation, rendering and release rules below.
 - **Status:** ACTIVE (not tried on a device, KI-73). **By:** the owner, 2026-12-15, after the A55 test of `a5c889d` …
   `7a5215f` ("neither works"; "the app drawer's opening turns the whole home screen off at once: it should slide over
   it smoothly, over the PiPs too (overlay?); the screen may go with the animation's end"). The owner's answers: a swipe
@@ -2180,3 +2182,119 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `homeUnderDrawer`, `removePanesForDrawer`, `heldByFinger`, `onDrawerGone`), `Workspace.homeInFront`,
   `SwipeFollow.completes` / `settlesAtOne`, `HomeGestures`, `AppsVerticalView`, `AppsCustomizePagedView`;
   `36be3ba`, `2698b27`, `5d2b838`, `bf43f6c`, `a90b0e5`, `5410af9`, `187fdb2`, `00a2f89`.
+
+### D-147 Drawer gestures, frame handoff and the hidden status bar
+
+**2026-12-15 · testBranch · baseline c9960f41f**
+
+The A55 logs placed the search field at Y = 2340 on a 2340 px screen after a swipe.
+The drawer host is transparent. Recording that view alone omitted the wallpaper and took
+249–370 ms on first use. A slow release at 38% also completed an opening. The owner confirmed
+that the status bar stayed hidden after returning from other apps. Keep the existing return logic.
+
+#### Drawer
+
+- One `Launcher.DrawerSlide` lasts through drag, reversal, settling and handoff. `DrawerDrag` uses
+  raw screen Y from touch down. Up to and including half the screen, a slow drag returns to
+  its origin. Beyond half it completes. At 1000 dp/s or faster, the direction over the last
+  100 ms decides. Cancellation restores the origin. Settling takes up to 250 ms in proportion
+  to the remaining distance. `StatusBarDrag` keeps its own velocity rule.
+- The overlay draws black at 0.60 times the open fraction, then an opaque wallpaper clipped to
+  the revealed area, then the moving contents on a hardware canvas. `DrawerWallpaper` reads
+  `HomeWallpaperSource` off the UI thread, caches by wallpaper and size, and fixes the current
+  page offset for the slide. A live or unreadable wallpaper uses the primary color if available
+  and a neutral fallback otherwise. The overlay fades out over 90 ms after handoff.
+- Opening waits for a fully covered frame before removing the workspace and ordinary panels.
+  The launcher restores visibility, zero translation, unit scale and full opacity, then draws
+  the real drawer. `DrawerOverlay.Fence` checks the drawer draw count and the submitted frame
+  on hardware from API 29. Older devices use pre-draw, draw and the next animation frame.
+  Generations discard stale callbacks. Deadlines recover from missing submissions.
+- Closing covers the stationary drawer before showing the workspace and starting ordinary
+  panels under the overlay. Reversing keeps the selected tab, search and list position.
+  `DrawerPipGate` invalidates pending requests and `DrawerPanes` pairs dismissal with restart.
+  Pinned FYT panes leave on opening and return after closing. The drawer button, Back, Home
+  and icon drags keep their existing paths.
+
+#### Status bar
+
+- With auto-hide active, `StatusBarSurfaceWindows` supplies a transparent, non-focusable edge
+  one bar high across the launcher. Height includes the cutout. While peeking, the launcher
+  and pane strips cover the next two bar heights below the bar. Off screen, release all strips.
+- `HiddenStatusEdge` selects a downward reveal or, with the system privilege and the existing
+  swipe setting, horizontal paging. `TouchHandOn` relays other input to bars, panes or the
+  launcher and sends a cancellation when the edge takes over. Retire a strip after the last
+  event of its stream. Horizontal paging also hides the Auto-hide bar.
+- For pinned FYT the input monitor can own the hidden edge. The window then passes touches
+  through, and the monitor claims a recognized gesture once. If monitoring is unavailable,
+  only windows within the launcher can be covered. The separate detector service runs only
+  for an always visible bar. No new permission, preference or schema change is required.
+
+Device acceptance remains open in KI-73.
+
+### D-148 Independent pane positions, drawer appearance and status bar controls
+
+**2026-12-15 · testBranch · baseline 35aff693e**
+
+The A55 log at 22:41:44.251 shows the dual pane moving 1080 px onto the screen and
+the third pane moving off it. At 22:41:44.278 both move back. The drawer's pager was
+sending its own scroll offset to the workspace panes. Only Workspace now forwards
+scroll positions to WindowUtil. A drawer notification cannot move another page's PiP.
+
+The launcher took over 400 ms to show the first overlay at 22:41:39. A 250 ms timer
+discarded it. A committed frame now starts the remaining fling animation, with separate
+one-second failure guards for delayed layout and drawing. The occasional flash reported
+after leaving settings was not isolated in the recordings. Verify it visually on a cold launch.
+
+The wallpaper and icon list share one clipped view above the independent shade. Its
+opacity is 0.1 plus 1.8 times open progress, capped at 1. The top radius eases from
+24 dp to zero over the final 48 dp. Reversing uses the same geometry.
+
+At 22:32:20.726 the system took the status bar during a swipe. StatusBarDrag keeps
+the finger's position clamped at either end so reversal takes effect immediately.
+If the controller cancels, defer show or hide outside its callback and retry control
+once on reversal. On systems without fractional control the gesture still works in
+both directions with the system animation. A page or view change ends a temporary
+reveal and invalidates queued callbacks. Reaching the top of the drawer does the same.
+
+System bars offers two separate lists. The background can be transparent, follow
+the system or use an opaque strip in the launcher's theme accent. Android can also
+make the system default transparent. The old boolean stays readable. True maps to
+transparent, false to the theme, and an absent key to system default. Automatic icon
+color compares black and white contrast against the estimated background. The wallpaper
+sample follows the current crop and uses the primary color if an image is unavailable.
+The launcher does not capture content from other apps in PiP.
+
+### D-149 Status bar sampling and a second swipe on the rising drawer
+
+**2026-12-16 · testBranch · baseline f98989dbe**
+
+The owner's A55 report covers two detached status bar views and an opening drawer
+that ignored a second swipe until the mirror was replaced. This revises the D-148
+color rules. The two existing preferences and stored values are unchanged.
+
+- Each activity measures its own window. Match theme uses a 12 dp band immediately
+  below the bar. Its opaque fill is 92% mean sampled color and 8% theme accent.
+  The sample includes visible hosted panes where they overlap that band, even with
+  manual icon colors. The separate fill window stays out of the sample.
+- Automatic icons use the resulting fill or the system background over the wallpaper.
+  With a transparent bar they use a 48 by 3 grid behind the glyphs. Visible hosted
+  surfaces are composited in screen order and scaled to their buffer bounds. Contrast
+  gives the clock and indicator regions more weight. A small dead band avoids toggling
+  near equal contrast. A protected or unavailable buffer falls back to the underlying
+  window or cached wallpaper. A separate pinned FYT task has no launcher-owned surface.
+- PixelCopy results stay in memory for one measurement. No images are stored or logged.
+  Redraws trigger at most one sample per 200 ms during steady display. A pane overlapping
+  the sampled band also refreshes after 650 ms without a decor redraw. Stopping or hiding
+  cancels pending delivery. Manual ink with a transparent bar skips sampling entirely.
+- Both LeakCanary paths ended at StatusBarStyle.fill. Removing the strip now drops
+  that reference and the next reveal creates a new view. An activity stop retires its
+  window even with a permanently visible bar.
+- The live drawer follows the mirror in screen coordinates for hit testing. Hosted panes
+  pass new touches through while covered. A down gesture can take the current position
+  from the opening animator or its pending frame callback. The first live frame reuses
+  the same wallpaper crop. Only that temporary background fades over 160 ms.
+- The local Robolectric UI tests install the launcher's disk, network and VM checks
+  with failure listeners. Control cases inject Android policy signals without real
+  network traffic. The fixture supplies a page to the independent startup screen query
+  to avoid provider finalization across sandboxes. Cold startup, the real database,
+  system Binder calls, GPU buffers and on-device leak detection require separate checks.

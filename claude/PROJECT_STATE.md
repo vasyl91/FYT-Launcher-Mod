@@ -1,5 +1,24 @@
 # Project state
 
+**2026-12-16 · D-149 on testBranch** adjusts the status bar to each activity and lets a
+downward swipe take over an opening drawer. The theme blend excludes panels. Automatic
+contrast on transparent bars includes readable hosted surfaces. Both activities release the
+detached strip reported by LeakCanary. Local Robolectric coverage includes StrictMode checks
+during the UI tests. Device verification remains with the owner in KI-73.
+
+**2026-12-15 · D-148 on testBranch** follows the A55 reports on D-147. Only the workspace
+moves PiP panels. The drawer fades and rounds its leading edge during a slide. A temporary
+bar follows gesture reversals and hides on navigation. Two lists control the background
+and icon colors in System bars. Visual acceptance on the A55 and 7862 remains open.
+
+**2026-12-15 · D-147 on testBranch** supersedes the drawer and status bar details in the
+D-146 snapshot below. The drawer uses a reversible slide, a fixed wallpaper crop and a
+frame-based handoff above ordinary PiP panes. Slow drags must pass halfway in either direction.
+The hidden status bar owns a full-width edge one bar high. The owner confirmed normal hiding
+on return from another app. Device acceptance remains open in KI-73.
+
+## Earlier snapshots
+
 **Snapshot: 2026-12-15, late night, `testBranch` after `119853e`, 9 code commits `36be3ba` … `119853e` (CI runs 700, 701
 and 702), after the owner's A55 test of `7a5215f` (none of it worked; a swipe from the top edge took the
 launcher down; the drawer's opening turned the home screen off at once): the drawer opened or closed by a swipe or

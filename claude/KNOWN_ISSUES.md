@@ -790,6 +790,40 @@ only the bar's lift rule failed. The return's cause is not known: `119853e` logs
 The 7862 was not tested.
 
 ### KI-73 The drawer over the home screen and the panes, the lift, the bar's crash, on a device
+
+**D-149, 2026-12-16.** On the A55, reverse a fast opening with a fresh swipe down before
+the drawer stops, including over a pane. Check the first and later pages, a scrolled list,
+and an unavailable or live wallpaper. Watch for position changes, doubled labels and flashes.
+Compare the theme fill across home and settings with light and dark panels. Transparent
+automatic icons should react to a readable panel under the clock or indicators. Check for
+retained status bar views after repeated show, hide and activity switches with LeakCanary.
+The owner will run device checks. Repeat with hosted and pinned panes on the 7862.
+
+**D-148, 2026-12-15.** The owner reports good behavior on the first page with D-147.
+The A55 logs at 22:32 and 22:41 show lost status bar control, a delayed first frame and
+a PiP jump on another page. After D-148, check the drawer on each page with a fast upward
+swipe immediately after leaving settings. Check the fade at halfway, square corners at
+full travel, and PiP alignment on reversal. Verify one continuous down-up gesture over
+PiP, early hiding on page changes, and all background and icon choices. A transient flash
+after returning from settings has no confirmed reproduction in the logs.
+
+**D-147, 2026-12-15.** The A55 recordings at 21:06 and 21:13 and the owner's report on D-146
+document a blank drawer after a swipe, missing wallpaper, flicker, a slow opening accepted at 38%
+and inconsistent status bar gestures over panes. Returning from another app hid the bar as expected.
+D-147 changes the drawer slide and top edge. Device verification is still pending.
+
+- On the A55, check the first slide after launch, a stationary background, icons during and after
+  handoff, dimming, touch response, no flash and no pane showing through the revealed drawer.
+  Check 49%, 50%, 51%, fast reversals, a hold at full travel and cancellation in both directions.
+  A scrolled list must return to the top before a downward drag closes the drawer.
+- Check the hidden edge over the workspace and panes, taps and long presses, hiding the shown
+  bar, notifications, returning from apps, rotation, Back, Home, the drawer button and icon drags.
+- On the 7862, repeat with ordinary and pinned panes. Check the full hidden strip with horizontal
+  detection enabled and disabled. A pinned pane must leave at the start of opening and return
+  only after closing. Check for duplicate starts and a duplicate page turn.
+
+#### Earlier reports through D-146
+
 The owner's A55 test of `a5c889d` … `7a5215f` (2026-12-15, later; logs `crash_pid_15-12-2026_17-15-28.txt`,
 `start_pid_15-12-2026_17-15-30.txt`): "neither works", and a swipe from the top edge took the launcher down. What the
 logs showed [V: the logs and the code]:
