@@ -31,6 +31,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -72,8 +73,16 @@ public class LauncherProvider extends ContentProvider {
     @Override
     public boolean onCreate() {
         Context context = getContext();
+        long began = SystemClock.uptimeMillis();
         this.mOpenHelper = new DatabaseHelper(context);
         LauncherAppState.setLauncherProvider(this);
+        // Android makes this provider on the main thread: at the process start, or after the user's first unlock when
+        // the process started before it (direct boot; the provider is not direct boot aware). The time it took tells
+        // whether opening the database here is a part of a stall after the unlock (StartupWatch, the A55's log of
+        // 2026-12-18).
+        Log.i(TAG, "created in " + (SystemClock.uptimeMillis() - began) + " ms, "
+                + (SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime())
+                + " ms after the process start");
         return true;
     }
 

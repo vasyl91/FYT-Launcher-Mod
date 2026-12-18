@@ -2001,6 +2001,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         final View decor = getWindow().getDecorView();
         final Runnable report = () -> {
             steps.mark("draw");
+            // The start's watch ends a little after this frame (StartupWatchPlan)
+            StartupWatch.onHomeDrawn();
             Log.d(TAG, "first frame: " + (SystemClock.elapsedRealtime()
                     - android.os.Process.getStartElapsedRealtime())
                     + "ms after the process start" + steps);

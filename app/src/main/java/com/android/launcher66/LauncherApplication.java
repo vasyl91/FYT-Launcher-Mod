@@ -116,6 +116,11 @@ public class LauncherApplication extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
+        // First, before Android installs the process's content providers: on the A55 the main thread stood still
+        // for 12 s after the first unlock and no line said where (2026-12-18). It only logs and reads no storage.
+        if (!isWallpaperPickerProcess()) {
+            StartupWatch.start(base);
+        }
         // LitePal only keeps the context here (Operator.initialize: no file is opened), so it is ready before
         // anything can read the bars' tables. A content provider did this until round 36, but the system installs
         // a process's providers at its start only once its own processes are ready: the launcher started earlier
