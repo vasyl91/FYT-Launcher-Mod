@@ -173,6 +173,8 @@ public class LauncherApplication extends Application {
     private boolean mStartedLocked;
     /** The full steps have been run (at the start, or at the unlock). Main thread. */
     private boolean mFullStartDone;
+    /** The wallpaper-only homes made and not destroyed (onWallpaperOnlyHome); main thread. */
+    private int mWallpaperOnlyHomes;
 
     /**
      * A start before the first unlock (direct boot): nothing here reads the app's credential encrypted storage and
@@ -190,7 +192,17 @@ public class LauncherApplication extends Application {
             @Override
             public void onReceive(Context context, Intent intent) {
                 unregisterReceiver(this);
-                completeStartAfterUnlock(LauncherApplication.this);
+                if (DirectBootPlan.completeAtUnlockBroadcast(mWallpaperOnlyHomes > 0)) {
+                    completeStartAfterUnlock(LauncherApplication.this);
+                    return;
+                }
+                // The wallpaper-only home ends first, before StrictMode is on; the next home's onCreate completes the
+                // start. Here only when none comes (another home is the user's): it does nothing when done already.
+                Log.i(TAG, "LauncherApplication: unlocked; the wallpaper-only home hands off first, the next home"
+                        + " completes the start");
+                new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> completeStartAfterUnlock(LauncherApplication.this),
+                        DirectBootPlan.FULL_START_BACKSTOP_MS);
             }
         };
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -216,8 +228,7 @@ public class LauncherApplication extends Application {
      * activity's): the same steps an unlocked start takes at once. Main thread.
      */
     static void completeStartAfterUnlock(Context context) {
-        LauncherApplication app = context.getApplicationContext() instanceof LauncherApplication
-                ? (LauncherApplication) context.getApplicationContext() : sApp;
+        LauncherApplication app = appOf(context);
         if (app == null || !DirectBootPlan.completeOnUnlock(
                 app.mStartedLocked ? DirectBootPlan.Start.WALLPAPER_ONLY : DirectBootPlan.Start.FULL,
                 app.mFullStartDone)) {
@@ -226,6 +237,27 @@ public class LauncherApplication extends Application {
         Log.i(TAG, "LauncherApplication: unlocked, starting");
         // The preferences are read from here on; the unlocked start begins with this
         app.runFullStartAfterUnlock();
+    }
+
+    /**
+     * A wallpaper-only home was made (true) or destroyed (false). While there is one, the unlock broadcast leaves the
+     * start to the home's hand-off (DirectBootPlan.completeAtUnlockBroadcast). Main thread.
+     */
+    static void onWallpaperOnlyHome(Context context, boolean made) {
+        LauncherApplication app = appOf(context);
+        if (app != null) {
+            app.mWallpaperOnlyHomes = Math.max(0, app.mWallpaperOnlyHomes + (made ? 1 : -1));
+        }
+    }
+
+    /** Whether the start has run its full part (for a test of a start that began locked). */
+    boolean fullStartDone() {
+        return mFullStartDone;
+    }
+
+    private static LauncherApplication appOf(Context context) {
+        return context.getApplicationContext() instanceof LauncherApplication
+                ? (LauncherApplication) context.getApplicationContext() : sApp;
     }
 
     private void runFullStartAfterUnlock() {

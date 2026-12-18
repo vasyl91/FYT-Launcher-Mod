@@ -1,6 +1,7 @@
 package com.android.launcher66;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -10,6 +11,8 @@ import android.os.Looper;
 import android.os.UserManager;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+
+import java.time.Duration;
 
 import org.junit.After;
 import org.junit.Test;
@@ -72,9 +75,37 @@ public class LockedStartViewTest {
         shadowOf(users()).setUserUnlocked(true);
         RuntimeEnvironment.getApplication().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
         shadowOf(Looper.getMainLooper()).idle();
+        // Its window is not shown (never made visible here): it waits for it, a while
+        assertFalse("not before its window is shown and drawn", controller.get().isFinishing());
 
         // It ends, and the system starts the home the user chose; made again in place it crashed on the A55
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
         assertTrue("the wallpaper-only home ends at the unlock", controller.get().isFinishing());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aShownWallpaperOnlyHomeEndsAtItsFirstFrameAfterTheUnlock() {
+        shadowOf(users()).setUserUnlocked(false);
+        LockedTestApplication.sLocked = true;
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        controller.create().start().resume().visible();
+        shadowOf(Looper.getMainLooper()).idle();
+        ViewGroup content = controller.get().findViewById(android.R.id.content);
+        LockedHomeView view = (LockedHomeView) content.getChildAt(0);
+
+        LockedTestApplication.sLocked = false;
+        shadowOf(users()).setUserUnlocked(true);
+        RuntimeEnvironment.getApplication().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
+        shadowOf(Looper.getMainLooper()).idle();
+        // The lock screen goes, the system shows the window again: it waits for a frame there
+        LockedHomeViewTest.setAppVisible(view, true);
+        assertTrue(view.isWindowShown());
+        assertFalse("not before it has drawn", controller.get().isFinishing());
+
+        // Its frame: the wallpaper is on the screen, and stays there until the next home draws
+        view.onFrameCommitted(view.shownGeneration());
+        assertTrue("ends at its first frame", controller.get().isFinishing());
         controller.pause().stop().destroy();
     }
 }

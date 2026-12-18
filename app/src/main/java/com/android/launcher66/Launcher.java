@@ -1785,26 +1785,37 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      */
     private boolean mLockedBoot;
     private BroadcastReceiver mLockedBootReceiver;
+    /** The wallpaper-only home's view, its hand-off at the unlock and when the unlock was seen (DirectBootPlan). */
+    private LockedHomeView mLockedHomeView;
+    private Handler mLockedHandler;
+    private Runnable mHandOffCheck;
+    private boolean mHandedOff;
+    private long mUnlockSeenAt;
 
     /**
      * The start of an activity whose user has not unlocked the device: no storage of the app can be read, so no
-     * preferences, no database and no service. An empty window with the theme's wallpaper, and the unlock makes
-     * the activity again, once the application has completed its own start (LauncherApplication.startAfterUnlock).
+     * preferences, no database and no service. An empty window with the theme's wallpaper (LockedHomeView). At the
+     * unlock it ends once its window is shown and has drawn (startHandOff), and the next home completes the start:
+     * it never ends with StrictMode on (DirectBootPlan).
      */
     private void onCreateLocked() {
         mLockedBoot = true;
         super.onCreate(null);
-        setContentView(new FrameLayout(this));
+        mLockedHomeView = new LockedHomeView(this);
+        setContentView(mLockedHomeView);
+        mLockedHandler = new Handler(Looper.getMainLooper());
+        mHandOffCheck = this::checkHandOff;
+        LauncherApplication.onWallpaperOnlyHome(this, true);
         Log.i("Launcher", "Launcher: direct boot, waiting for the user's unlock");
         mLockedBootReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                // Whichever of this receiver and the application's comes first completes the start; once
-                LauncherApplication.completeStartAfterUnlock(Launcher.this);
                 unregisterLockedBootReceiver();
                 if (DirectBootPlan.finishActivityOnUnlock(DirectBootPlan.Start.WALLPAPER_ONLY)) {
-                    Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home ends; the system starts the chosen home");
-                    finish();
+                    // It ends first, before the start is completed (by the next home): DirectBootPlan
+                    startHandOff();
+                } else {
+                    LauncherApplication.completeStartAfterUnlock(Launcher.this);
                 }
             }
         };
@@ -1824,6 +1835,59 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             });
         }
+    }
+
+    /**
+     * The unlock: this wallpaper-only home ends once its window is shown and has drawn, at the latest
+     * DirectBootPlan.HAND_OFF_MAX_WAIT_MS later. Posted, so that what came with the unlock (the window shown again)
+     * runs first. Any failure ends it at once, as before.
+     */
+    private void startHandOff() {
+        try {
+            mUnlockSeenAt = SystemClock.uptimeMillis();
+            mLockedHandler.post(mHandOffCheck);
+            mLockedHandler.postDelayed(mHandOffCheck, DirectBootPlan.HAND_OFF_MAX_WAIT_MS);
+        } catch (Throwable e) {
+            Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);
+            handOff("failed");
+        }
+    }
+
+    private void checkHandOff() {
+        if (mHandedOff) {
+            return;
+        }
+        try {
+            LockedHomeView view = mLockedHomeView;
+            boolean shown = view != null && view.isWindowShown();
+            boolean drawn = view != null && view.drewSinceShown();
+            if (DirectBootPlan.handOffNow(shown, drawn, SystemClock.uptimeMillis() - mUnlockSeenAt)) {
+                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn" : "not shown");
+            } else if (view != null) {
+                // Again after its next frame; the deadline posted with the first check ends the wait
+                view.setOnFrameShown(mHandOffCheck);
+            }
+        } catch (Throwable e) {
+            Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);
+            handOff("failed");
+        }
+    }
+
+    private void handOff(String why) {
+        if (mHandedOff) {
+            return;
+        }
+        mHandedOff = true;
+        if (mLockedHandler != null) {
+            mLockedHandler.removeCallbacks(mHandOffCheck);
+        }
+        if (mLockedHomeView != null) {
+            mLockedHomeView.setOnFrameShown(null);
+        }
+        Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off "
+                + (SystemClock.uptimeMillis() - mUnlockSeenAt) + " ms after the unlock (" + why
+                + "); the system starts the chosen home");
+        finish();
     }
 
     private void unregisterLockedBootReceiver() {
@@ -3443,6 +3507,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     public void onDestroy() {
         if (mLockedBoot) {
             unregisterLockedBootReceiver();
+            if (mLockedHandler != null) {
+                mLockedHandler.removeCallbacks(mHandOffCheck);
+            }
+            if (mLockedHomeView != null) {
+                mLockedHomeView.setOnFrameShown(null);
+            }
+            LauncherApplication.onWallpaperOnlyHome(this, false);
             super.onDestroy();
             return;
         }

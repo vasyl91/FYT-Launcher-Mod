@@ -1,0 +1,76 @@
+package com.android.launcher66;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Looper;
+import android.os.UserManager;
+
+import java.time.Duration;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+/**
+ * The unlock of a process that started locked, with a wallpaper-only home (DirectBootPlan): the home ends first,
+ * and the start is completed after it. Completed first, the full start turned StrictMode on before the home ended,
+ * and its end made Android report seven disk reads of system_server to the main thread (the A55, 2026-12-18).
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = LockedAtStartTestApplication.class)
+public class LockedHandOffTest {
+
+    private static LauncherApplication app() {
+        return (LauncherApplication) RuntimeEnvironment.getApplication();
+    }
+
+    private static UserManager users() {
+        return (UserManager) app().getSystemService(Context.USER_SERVICE);
+    }
+
+    @After
+    public void unlock() {
+        shadowOf(users()).setUserUnlocked(true);
+    }
+
+    @Test
+    public void theWallpaperOnlyHomeEndsBeforeTheStartIsCompleted() {
+        assertFalse("the process started locked", app().fullStartDone());
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        controller.create().start().resume();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        shadowOf(users()).setUserUnlocked(true);
+        app().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse("the unlock leaves the start to the home's hand-off", app().fullStartDone());
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+        assertTrue("the home ends", controller.get().isFinishing());
+        assertFalse("and it did not complete the start (StrictMode stays off while it ends)", app().fullStartDone());
+        controller.pause().stop().destroy();
+
+        // No home of this launcher came: the application completes the start itself
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
+                DirectBootPlan.FULL_START_BACKSTOP_MS - DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+        assertTrue("the start is completed", app().fullStartDone());
+    }
+
+    @Test
+    public void withoutAWallpaperOnlyHomeTheUnlockCompletesTheStartAtOnce() {
+        assertFalse(app().fullStartDone());
+        shadowOf(users()).setUserUnlocked(true);
+        app().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(app().fullStartDone());
+    }
+}

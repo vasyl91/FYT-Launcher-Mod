@@ -368,6 +368,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
   (`StorageAtClassLoadTest`, `LockedStartViewTest`). The package receiver no longer builds the launcher's state.
+  Since 2026-12-18 the wallpaper-only home (`L/LockedHomeView`, which knows whether its window is shown and has drawn)
+  ends at the unlock once it has drawn again, at the latest 1.5 s later (`DirectBootPlan.handOffNow`), and the start
+  is completed after it: by the next home's `onCreate`, or by the application 3 s after the unlock when none comes
+  (`LockedHandOffTest`). So the home never ends with StrictMode on.
 
 ### The app drawer (round 28)
 
