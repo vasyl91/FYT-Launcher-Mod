@@ -26,8 +26,9 @@ import java.util.List;
  * launcher's grid), which is the point of {@link AppsVerticalView.IconBinder}.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class AppsVerticalViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static AppInfo app(String title) {
         AppInfo info = new AppInfo();

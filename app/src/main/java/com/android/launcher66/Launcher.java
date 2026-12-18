@@ -2166,6 +2166,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private SystemBars systemBars() {
         if (mSystemBars == null) {
             mSystemBars = new SystemBars(getWindow());
+            mSystemBars.sampler().panes = () -> {
+                WindowHost host = getWindowHost();
+                return host == null ? java.util.Collections.emptyList() : host.shownPaneSurfaces();
+            };
+            mSystemBars.sampler().wallpaper = (strip, pixels) -> {
+                float offset = mWorkspace == null || mWorkspace.mWallpaperOffset == null
+                        ? .5f : mWorkspace.mWallpaperOffset.getCurrX();
+                mDrawerWallpaper.sampleStrip(offset, strip, pixels);
+            };
             // The hidden edge and the surface below a temporarily shown bar share a gesture owner.
             mSurfaceWindows = new StatusBarSurfaceWindows(this,
                     (x, y) -> mWorkspace != null ? mWorkspace.statusTarget(x, y)
@@ -2190,6 +2199,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     void refreshStatusBarSurface(String why) {
         if (mSystemBars != null) {
             mSystemBars.peek().refreshSurface(why);
+            mSystemBars.sampler().request(0);
         }
     }
 
@@ -2225,9 +2235,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    void endStatusPeek(String reason) {
+        if (mSystemBars != null) mSystemBars.peek().onContentChanged(reason);
+    }
+
     private void applySystemBarSettings() {
         systemBars().apply(mPrefs.getBoolean("show_status_bar", true),
-                mPrefs.getBoolean("transparent_statusbar", false),
+                StatusBarStyle.background(CreatorPrefs.of(mPrefs)),
+                mPrefs.getString(Keys.STATUS_BAR_ICONS, StatusBarStyle.AUTO),
                 mPrefs.getBoolean("transparent_navigation", false),
                 mPrefs.getInt(Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.STATUS_BAR_HIDE_TIMEOUT_DEFAULT));
     }
@@ -3407,6 +3422,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(mWidgetStyleListener);
         }
+        if (mSystemBars != null) mSystemBars.release();
         if (mSurfaceWindows != null) {
             mSurfaceWindows.release();
         }
@@ -4473,6 +4489,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     protected void startSettings() {
+        endStatusPeek("settings");
     }
 
     public QSBScroller addToCustomContentPage(View customContent, CustomContentCallbacks callbacks, String description) {
@@ -5080,6 +5097,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void onClickSettingsButton(View v) {
+        endStatusPeek("settings");
         if (LOGD) Log.d(TAG, "onClickSettingsButton");
         helpers.setOpenedFromOverviewBoolean(true);
         if (mWorkspace.isInOverviewMode()) {
@@ -7799,6 +7817,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void openFolder(FolderIcon folderIcon) {
+        endStatusPeek("folder opened");
         closeItemMenu();
         Folder folder = folderIcon.getFolder();
         FolderInfo info = folder.mInfo;
@@ -7835,6 +7854,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void closeFolder(Folder folder) {
+        endStatusPeek("folder closed");
         if (mItemMenu != null && mItemMenu.isFromFolder()) {
             // The menu of an icon of the folder does not outlive it
             mItemMenu.close();
@@ -7953,6 +7973,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (!mItemMenu.show(info, fingerDown)) {
             return false;
         }
+        endStatusPeek("item menu");
         info.cell.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                 HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         if (fingerDown) {
@@ -7970,6 +7991,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (!mItemMenu.showForDrawer(icon, fingerDown)) {
             return false;
         }
+        endStatusPeek("item menu");
         icon.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                 HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         if (fingerDown) {
@@ -7993,6 +8015,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (!mItemMenu.showForFolder(icon, fingerDown)) {
             return false;
         }
+        endStatusPeek("item menu");
         icon.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                 HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         if (fingerDown) {
@@ -8011,13 +8034,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private DrawerOverlay mDrawerOverlay;
     private final DrawerWallpaper mDrawerWallpaper = new DrawerWallpaper();
 
+    void updateBarBackdrop() {
+        if (mSystemBars == null || mWorkspace == null) return;
+        float offset = mWorkspace.mWallpaperOffset == null ? 0.5f : mWorkspace.mWallpaperOffset.getCurrX();
+        mSystemBars.setBackdrop(mDrawerWallpaper.topColor(offset, mSystemBars.peek().barHeight()));
+    }
+
     private void prepareDrawerWallpaper(boolean changed) {
         if (mLockedBoot || isDestroyed() || isFinishing()) return;
         View decor = getWindow().getDecorView();
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         mDrawerWallpaper.prepare(this, bg,
                 decor.getWidth() > 0 ? decor.getWidth() : metrics.widthPixels,
-                decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels, changed);
+                decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels, changed, this::updateBarBackdrop);
     }
 
     private final DrawerPanes mDrawerPanes = new DrawerPanes();
@@ -8038,10 +8067,33 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
 
                 @Override
+                public float takeOpening() {
+                    DrawerSlide slide = mDrawerSlide;
+                    if (slide == null || slide.fromOpen || slide.preparing || mState != State.APPS_CUSTOMIZE
+                            || Boolean.FALSE.equals(slide.pendingTarget)) return -1f;
+                    if (slide.carried) mDrawerOverlay.cancelCover();
+                    slide.pendingTarget = null;
+                    slide.takenDown = true;
+                    return slide.position;
+                }
+
+                @Override
                 public boolean showAt(float open) {
                     if (mDrawerSlide == null) return false;
                     mDrawerSlide.move(open);
                     return true;
+                }
+
+                @Override
+                public void whenReady(boolean target, Runnable settle) {
+                    DrawerSlide slide = mDrawerSlide;
+                    if (slide != null && slide.preparing && target != slide.fromOpen) {
+                        // A fling can finish before the first traversal after returning from settings.
+                        // Start its animation clock only once the overlay has a submitted frame.
+                        slide.afterFirstFrame = settle;
+                    } else {
+                        settle.run();
+                    }
                 }
 
                 @Override
@@ -8118,6 +8170,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             slide.interrupt(restoreOrigin);
         }
         if (mDrawerOverlay != null) mDrawerOverlay.releaseNow();
+        if (mAppsCustomizeTabHost != null) mAppsCustomizeTabHost.clearHandoff();
     }
 
     private final class DrawerSlide {
@@ -8128,8 +8181,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         int generation;
         boolean home;
         boolean panesBack;
+        boolean takenDown;
+        WindowHost coveredPanes;
         boolean preparing;
         boolean carried;
+        Runnable afterFirstFrame;
         Boolean pendingTarget;
         float position;
 
@@ -8140,6 +8196,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
 
         void start() {
+            if (fromOpen) endStatusPeek("closing drawer");
             if (!fromOpen) {
                 closeItemMenu();
                 mHomeRecovery.stop("drawer swipe");
@@ -8157,6 +8214,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 updateRunning();
             }
             generation = DrawerPipGate.generation();
+            if (!fromOpen) drawer.clearHandoff();
             drawer.setDrawnElsewhere(false);
             DrawerPosition.finish(drawer, true);
             DrawerPosition.apply(drawer, position, travel);
@@ -8183,14 +8241,20 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
 
         void move(float open) {
+            if (open >= 1f && position < 1f) endStatusPeek("drawer at top");
             position = open;
             if (preparing || carried) {
                 // A close must cover the old, stationary icons before revealing the workspace.
                 // Keep tracking the finger so the first frame after the handoff catches up.
                 float displayed = fromOpen && preparing ? 1f : open;
-                mDrawerOverlay.follow((1f - displayed) * travel, 1f, DrawerOverlayRule.shade(displayed, true));
+                // The non-touchable overlay draws the icons. Keep the actual list under the
+                // same screen coordinates so the next DOWN can reach it before handoff.
+                if (carried) drawer.setTranslationY((1f - displayed) * travel);
+                mDrawerOverlay.follow((1f - displayed) * travel, DrawerOverlayRule.sheetAlpha(displayed),
+                        DrawerOverlayRule.shade(displayed, true));
             } else {
                 DrawerPosition.apply(drawer, open, travel);
+                drawer.setAlpha(DrawerOverlayRule.sheetAlpha(open));
             }
         }
 
@@ -8199,23 +8263,42 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             preparing = false;
             carried = true;
             drawer.setDrawnElsewhere(true);
+            drawer.clearHandoff();
+            if (!fromOpen && !pinned) {
+                coveredPanes = getWindowHost();
+                if (coveredPanes != null) coveredPanes.setDrawerAbove(true);
+            }
             if (fromOpen) {
                 bringHome(true);
                 Log.d(TAG, "Workspace behind drawer, pinned=" + pinned + ", panels requested=" + panesBack);
             }
             move(position);
-            if (pendingTarget != null) finish(pendingTarget);
+            resumeSlide();
+        }
+
+        void releasePaneTouches() {
+            if (coveredPanes != null) coveredPanes.setDrawerAbove(false);
+            coveredPanes = null;
         }
 
         void failed() {
             if (mDrawerSlide != this) return;
+            releasePaneTouches();
+            drawer.clearHandoff();
             preparing = false;
             carried = false;
             drawer.setDrawnElsewhere(false);
             if (fromOpen) bringHome(false);
             else hideHome();
             move(position);
-            if (pendingTarget != null) finish(pendingTarget);
+            resumeSlide();
+        }
+
+        void resumeSlide() {
+            Runnable settle = afterFirstFrame;
+            afterFirstFrame = null;
+            if (settle != null) settle.run();
+            else if (pendingTarget != null) finish(pendingTarget);
         }
 
         void bringHome(boolean underOverlay) {
@@ -8262,8 +8345,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         void interrupt(boolean restoreOrigin) {
             if (restoreOrigin) {
-                complete(fromOpen);
+                complete(fromOpen || takenDown);
             } else {
+                releasePaneTouches();
                 // A normal Launcher transition (Back, Home or drag) now owns the state and the PiP gate.
                 mDrawerSlide = null;
                 drawer.setDrawnElsewhere(false);
@@ -8276,6 +8360,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             DrawerPosition.finish(drawer, open);
             drawer.setDrawnElsewhere(false);
             if (open) {
+                if (!fromOpen) endStatusPeek("drawer opened");
                 // Invalidate queued starts before any panel can rise above the final drawer.
                 if (panesBack) blockStarts();
                 helpers.setInAllApps(true);
@@ -8297,6 +8382,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 updateRunning();
                 updateWallpaperVisibility(true);
             }
+            releasePaneTouches();
             dispatchOnLauncherTransitionEnd(drawer, true, !open);
             mDrawerSlide = null;
             mWorkspace.updateEdgeHandle("drawer settled", 0L);
@@ -8406,6 +8492,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         NotificationsDialog dialog = new NotificationsDialog(this, packageName);
         if (dialog.show(title)) {
+            endStatusPeek("notifications");
             mNotificationsDialog = dialog;
             // The open folder stays. Its overlay window (over the other windows) would cover the dialog, so it
             // gives way while the dialog is shown
@@ -8888,6 +8975,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showWorkspace(boolean animated, Runnable onCompleteRunnable) {
+        endStatusPeek("workspace");
         if (mWorkspace.isInOverviewMode()) {
             mWorkspace.exitOverviewMode(animated);
         }
@@ -8926,6 +9014,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showOverviewMode(boolean animated) {
+        endStatusPeek("overview");
         closeItemMenu();
         mWorkspace.setVisibility(android.view.View.VISIBLE);
         hideAppsCustomizeHelper(Workspace.State.OVERVIEW, false, false, null);
@@ -8946,6 +9035,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void showAllApps(boolean animated, AppsCustomizePagedView.ContentType contentType, boolean resetPageToZero) {
+        endStatusPeek("apps or widgets");
         closeItemMenu();
         if (contentType == AppsCustomizePagedView.ContentType.Widgets) {
             startWidgetSort("widget picker opened");
@@ -10671,7 +10761,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         Runnable remove = chooseApp == null
                 ? () -> mAppBars.updateLeftCycle(app, true)
                 : () -> mAppBars.clearHorizontalSlot(app.rowId);
-        return mItemMenu.showForBar(icon, app, remove, chooseApp);
+        boolean opened = mItemMenu.showForBar(icon, app, remove, chooseApp);
+        if (opened) endStatusPeek("bar menu");
+        return opened;
     }
 
     public void refreshLeftCycle(AppListBean bean) {

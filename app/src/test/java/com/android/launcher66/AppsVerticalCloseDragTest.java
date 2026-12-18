@@ -26,8 +26,9 @@ import java.util.List;
  * drawer cannot follow, the swipe closes it at the lift, as before.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class AppsVerticalCloseDragTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static final class Drag implements AppsVerticalView.CloseDrag {
         boolean can = true;

@@ -90,6 +90,19 @@ final class DrawerOverlayRule {
         return homeUnder ? MAX_SHADE * clamp(open) : 0f;
     }
 
+    /** The wallpaper and icons fade as a single sheet over an independently shaded workspace. */
+    static float sheetAlpha(float open) {
+        return open >= 0.5f ? 1f : 0.1f + 1.8f * clamp(open);
+    }
+
+    static float topRadius(float top, float density, int width) {
+        // Ease the rounding away over the last two radii so it meets the display edge exactly.
+        float radius = Math.min(24f * density, width / 2f);
+        if (radius <= 0f) return 0f;
+        float t = clamp(top / (radius * 2f));
+        return radius * t * t * (3f - 2f * t);
+    }
+
     private static float clamp(float value) {
         return Math.max(0f, Math.min(1f, value));
     }

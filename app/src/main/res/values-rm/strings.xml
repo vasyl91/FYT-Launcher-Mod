@@ -120,7 +120,14 @@
     <string name="start_page">Fixar la pagina da partenza</string>
     <string name="start_page_str">Fixar la pagina da partenza (1 è standard):</string>
     <string name="margins_str">Margins (maximal 25)</string>
-    <string name="transparent_statusbar">Bara d\'status transparenta</string>
+    <string name="status_bar_background">Fund da la trav da status</string>
+    <string name="status_bar_transparent">Transparent</string>
+    <string name="status_bar_system">Standard dal sistem</string>
+    <string name="status_bar_theme">Tenor il tema</string>
+    <string name="status_bar_icons">Colur da las iconas e dal text</string>
+    <string name="status_bar_light">Clera</string>
+    <string name="status_bar_dark">Stgira</string>
+    <string name="status_bar_auto">Automatica</string>
     <string name="notification_str">Parameters da l\'access a las annunzias</string>
     <string name="accessibility_str">Parameters dal servetsch d\'accessibilitad</string>
     <string name="wallpaper_picker">Selecziun da maletgs dal fund</string>

@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
@@ -13,6 +14,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
@@ -21,8 +23,9 @@ import java.util.function.Consumer;
 /** Draws the drawer above the pane windows. Only the original view receives input (D-147). */
 final class DrawerOverlay {
     private static final String TAG = "DrawerOverlay";
-    static final long SHOWN_DEADLINE_MS = 250L;
-    private static final long FADE_MS = 90L;
+    // On a cold layout the first frame alone took over 400 ms on the A55.
+    // These are failure guards. A successful frame always hands off immediately.
+    static final long SHOWN_DEADLINE_MS = 1000L;
 
     private final Context mContext;
     private final WindowManager mWindowManager;
@@ -57,6 +60,8 @@ final class DrawerOverlay {
 
     boolean show(View drawer, Consumer<Canvas> draw, DrawerWallpaper.Backdrop backdrop,
                  Runnable onShown, Runnable onFailed) {
+        // A close just after the opening committed already has a full, submitted cover.
+        boolean reuse = onScreen() && mDrawer == drawer && mOnFailed == null;
         reset();
         if (mWindowManager == null || drawer.getWindowToken() == null) {
             removeNow();
@@ -72,6 +77,10 @@ final class DrawerOverlay {
         mFrame.content.invalidate();
         mFrame.invalidate();
         int generation = mGeneration;
+        if (reuse) {
+            shown(generation);
+            return true;
+        }
         // Arm before waiting for layout. A detached or never measured drawer must also time out.
         mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
         if (drawer.isLayoutRequested() || drawer.getWidth() == 0 || drawer.getHeight() == 0) {
@@ -100,6 +109,9 @@ final class DrawerOverlay {
         mFrame.x = location[0] - Math.round(mDrawer.getTranslationX());
         mFrame.y = location[1] - Math.round(mDrawer.getTranslationY());
         mFrame.requestLayout();
+        // Keep the cost of the launcher layout out of the new window's first frame budget.
+        mMain.removeCallbacks(mDeadline);
+        mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
         mFence = new Fence(mFrame, () -> shown(generation));
     }
 
@@ -161,8 +173,10 @@ final class DrawerOverlay {
 
     void follow(float translationY, float alpha, float shade) {
         if (mFrame == null) return;
-        mFrame.content.setTranslationY(translationY);
-        mFrame.content.setAlpha(alpha);
+        mFrame.sheet.setTranslationY(translationY);
+        mFrame.sheet.setAlpha(alpha);
+        mFrame.sheet.invalidateOutline();
+        mFrame.sheet.invalidate();
         mFrame.shade = shade;
         mFrame.invalidate();
     }
@@ -180,7 +194,13 @@ final class DrawerOverlay {
         mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
     }
 
-    /** Wait for the original drawer to render at its final position, then blend to the real wallpaper. */
+    /** A second gesture took the opening before the last cover frame was submitted. */
+    void cancelCover() {
+        stopWaiting();
+    }
+
+    /** Put the same backdrop behind the live icons for the first frame. Only the backdrop
+     * blends away, so text, labels and touches become live together without a double image. */
     void releaseAfter(View drawer) {
         if (!onScreen() || drawer.getWindowToken() == null) {
             releaseNow();
@@ -189,22 +209,17 @@ final class DrawerOverlay {
         stopWaiting();
         mOnFailed = null;
         mOnShown = null;
-        final int generation = ++mGeneration;
-        mFence = new Fence(drawer, () -> {
-            Log.d(TAG, "Launcher frame ready, handing off generation " + generation);
-            if (!mFrame.isAttachedToWindow()) {
-                releaseNow();
-                return;
-            }
-            mFrame.animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> {
-                if (generation == mGeneration) releaseNow();
-            }).start();
-        });
-        // Backstop for a window stopped between pre-draw and submission or disabled animations.
-        mMain.postDelayed(mReleaseDeadline, SHOWN_DEADLINE_MS + FADE_MS);
+        ++mGeneration;
+        if (drawer instanceof AppsCustomizeTabHost host) host.holdBackdrop(mFrame.wallpaper);
+        mFence = new Fence(drawer, mReleaseDeadline);
+        mMain.postDelayed(mReleaseDeadline, SHOWN_DEADLINE_MS);
     }
 
-    private final Runnable mReleaseDeadline = this::releaseNow;
+    private final Runnable mReleaseDeadline = () -> {
+        View live = mDrawer;
+        releaseNow();
+        if (live instanceof AppsCustomizeTabHost host) host.fadeBackdrop();
+    };
 
     private void stopWaiting() {
         mMain.removeCallbacks(mDeadline);
@@ -232,8 +247,6 @@ final class DrawerOverlay {
         mOnFailed = null;
         mDrawer = null;
         if (mFrame != null) {
-            mFrame.animate().cancel();
-            mFrame.setAlpha(1f);
             mFrame.drawDrawer = null;
             mFrame.wallpaper = null;
         }
@@ -261,7 +274,10 @@ final class DrawerOverlay {
         final int generation = mGeneration;
         final Runnable action;
         final int previousDraw;
-        final Runnable submit = () -> mMain.post(this::deliver);
+        final Runnable submit = () -> {
+            if (Looper.myLooper() == mMain.getLooper()) deliver();
+            else mMain.post(this::deliver);
+        };
         boolean waitingForDraw;
 
         Fence(View view, Runnable action) {
@@ -275,6 +291,11 @@ final class DrawerOverlay {
         @Override public boolean onPreDraw() {
             ViewTreeObserver observer = view.getViewTreeObserver();
             observer.removeOnPreDrawListener(this);
+            if (generation != mGeneration || mFence != this) return true;
+            if (mOnFailed != null) {
+                mMain.removeCallbacks(mDeadline);
+                mMain.postDelayed(mDeadline, SHOWN_DEADLINE_MS);
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && view.isHardwareAccelerated()) {
                 observer.registerFrameCommitCallback(submit);
             } else {
@@ -315,6 +336,8 @@ final class DrawerOverlay {
     @SuppressLint("ViewConstructor")
     private final class Frame extends ViewGroup {
         final View content;
+        final ViewGroup sheet;
+        final int[] origin = new int[2];
         Consumer<Canvas> drawDrawer;
         DrawerWallpaper.Backdrop wallpaper;
         int x, y;
@@ -336,28 +359,57 @@ final class DrawerOverlay {
                     }
                 }
             };
-            addView(content);
+            // Isolate alpha and clipping on one hardware layer. The icon display list can be
+            // reused while the fixed wallpaper is drawn in screen coordinates below it.
+            sheet = new ViewGroup(mContext) {
+                @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                    setMeasuredDimension(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
+                    if (mDrawer == null) return;
+                    content.measure(MeasureSpec.makeMeasureSpec(mDrawer.getWidth(), MeasureSpec.EXACTLY),
+                            MeasureSpec.makeMeasureSpec(mDrawer.getHeight(), MeasureSpec.EXACTLY));
+                }
+
+                @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+                    Frame.this.getLocationOnScreen(origin);
+                    int left = x - origin[0], top = y - origin[1];
+                    content.layout(left, top, left + content.getMeasuredWidth(), top + content.getMeasuredHeight());
+                }
+
+
+                @Override protected void onDraw(Canvas canvas) {
+                    if (wallpaper == null) return;
+                    int saved = canvas.save();
+                    canvas.translate(0f, -getTranslationY());
+                    wallpaper.draw(canvas, getWidth(), getHeight(), getTranslationY());
+                    canvas.restoreToCount(saved);
+                }
+            };
+            sheet.setWillNotDraw(false);
+            sheet.setOutlineProvider(new ViewOutlineProvider() {
+                @Override public void getOutline(View view, Outline outline) {
+                    float radius = DrawerOverlayRule.topRadius(view.getTranslationY(),
+                            getResources().getDisplayMetrics().density, view.getWidth());
+                    // Extend the lower corners beyond the view. Only the leading edge is rounded.
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight() + (int) Math.ceil(radius), radius);
+                }
+            });
+            sheet.setClipToOutline(true);
+            sheet.addView(content);
+            addView(sheet);
         }
 
         @Override protected void onMeasure(int widthSpec, int heightSpec) {
             setMeasuredDimension(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
-            if (mDrawer == null) return;
-            content.measure(MeasureSpec.makeMeasureSpec(mDrawer.getWidth(), MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(mDrawer.getHeight(), MeasureSpec.EXACTLY));
+            sheet.measure(MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
         }
 
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-            int[] at = new int[2];
-            getLocationOnScreen(at);
-            int left = x - at[0], top = y - at[1];
-            content.layout(left, top, left + content.getMeasuredWidth(), top + content.getMeasuredHeight());
+            sheet.layout(0, 0, getWidth(), getHeight());
         }
 
         @Override protected void onDraw(Canvas canvas) {
             canvas.drawColor(Color.argb(Math.round(255f * shade), 0, 0, 0));
-            if (wallpaper != null) {
-                wallpaper.draw(canvas, getWidth(), getHeight(), content.getTranslationY());
-            }
         }
     }
 
@@ -367,5 +419,5 @@ final class DrawerOverlay {
     }
 
     View rootForTest() { return mFrame; }
-    View pictureForTest() { return mFrame == null ? null : mFrame.content; }
+    View pictureForTest() { return mFrame == null ? null : mFrame.sheet; }
 }

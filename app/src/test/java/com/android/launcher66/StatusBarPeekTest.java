@@ -28,8 +28,9 @@ import java.util.List;
  * swipe, for the user's seconds, gone at once when asked; nothing of it while the user wants the bar shown.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class StatusBarPeekTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private ActivityController<Activity> mController;
     private View mRoot;
@@ -455,7 +456,7 @@ public class StatusBarPeekTest {
         mPeek.followTouch(MotionEvent.ACTION_MOVE, 100f + bar * 0.3f, 1100L);
         mover.lost.run();
         assertFalse("not from within the controller's callback", mPeek.peeking());
-        assertFalse(mPeek.following());
+        assertTrue(mPeek.following());
         idle(0);
         assertTrue(mPeek.peeking());
         assertEquals(List.of(true), mReports);
@@ -463,15 +464,56 @@ public class StatusBarPeekTest {
 
     /** Where the window may not move the bar, it comes and goes at once, as before. */
     @Test
-    public void whereTheBarCannotFollowItComesAndGoesAtOnce() {
+    public void deniedControlStillFollowsReversalsUntilLift() {
         FakeMover mover = hiddenBarWithFakeMover(5);
         mover.refuse = true;
-        assertFalse(mPeek.followDown(100f, 1000L));
-        mPeek.peek("test");
-        mPeek.onTopGesture(TopEdgeSwipe.Verdict.CANCEL, TopEdgeSwipe.Action.HIDE_BAR, MotionEvent.ACTION_MOVE, 300f,
-                1000L);
+        int bar = mPeek.barHeight();
+        assertTrue(mPeek.followDown(10f, 1000L));
+        idle(1);
+        assertTrue(mPeek.peeking());
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 10 + 9 * bar, 1300);
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 10 + 8 * bar, 1500);
+        idle(1);
         assertFalse(mPeek.peeking());
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 10 + 9 * bar, 1900);
+        idle(1);
+        assertTrue(mPeek.peeking());
+        mPeek.followTouch(MotionEvent.ACTION_UP, 10 + 9 * bar, 2000);
+        idle(1);
+        assertFalse(mPeek.following());
         assertTrue(mover.positions.isEmpty());
+    }
+
+    @Test public void reversalAfterTheSystemTakesTheBarUsesTheSameFinger() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        int h = mPeek.barHeight();
+        mPeek.followDown(0, 0);
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 10 * h, 100);
+        mover.lost.run();
+        idle(5);
+        assertTrue(mPeek.peeking());
+        mPeek.followTouch(MotionEvent.ACTION_MOVE, 9.5f * h, 200);
+        assertEquals(0.5f, mover.last(), 1e-3);
+        mPeek.followTouch(MotionEvent.ACTION_UP, 9 * h, 300);
+        idle(300);
+        assertFalse(mPeek.peeking());
+        assertEquals(Boolean.FALSE, mover.released);
+    }
+
+    @Test public void changingPageEndsThePeekAndDropsQueuedLoss() {
+        FakeMover mover = hiddenBarWithFakeMover(5);
+        mPeek.peek("edge");
+        mPeek.onContentChanged("workspace swipe");
+        assertFalse(mPeek.peeking());
+        mPeek.followDown(0, 0);
+        mover.lost.run();
+        mPeek.onContentChanged("drawer at top");
+        idle(100);
+        assertFalse(mPeek.peeking());
+        assertFalse(mPeek.following());
+        mPeek.setHidden(false);
+        mPeek.onContentChanged("folder opened");
+        assertFalse(mPeek.hidden());
     }
 
     @Test

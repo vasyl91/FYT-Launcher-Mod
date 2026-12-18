@@ -22,8 +22,9 @@ import java.util.List;
  * stays open.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class DrawerDragTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static final float FLING = 1000f;
 
@@ -33,6 +34,18 @@ public class DrawerDragTest {
         float at = -1f;
         boolean holdFails;
         boolean taken;
+        boolean opening;
+
+        @Override public float takeOpening() {
+            return opening ? at : -1f;
+        }
+        boolean preparing;
+        Runnable pending;
+
+        @Override public void whenReady(boolean target, Runnable settle) {
+            if (preparing) pending = settle;
+            else settle.run();
+        }
 
         @Override
         public boolean start(boolean fromOpen) {
@@ -184,5 +197,52 @@ public class DrawerDragTest {
         mDrag.end(80f, 80L, true);
         idle(320);
         assertEquals(0f, mHost.at, 0f);
+    }
+
+    @Test public void aDownFlingTakesOverTheOpeningWithoutANewWindowOrJump() {
+        assertTrue(mDrag.begin(false, 1000, 0, 1000));
+        mDrag.move(280, 100);
+        mDrag.end(280, 105, true);
+        mHost.opening = true;
+        float current = mHost.at;
+        assertTrue(mDrag.begin(true, 400, 110, 1000));
+        mDrag.move(460, 130);
+        idle(350);
+        assertEquals(current - .06f, mHost.at, .001f);
+        mDrag.end(520, 160, true);
+        idle(350);
+        assertEquals(List.of("open fresh", "finish closed at 0.0"), mHost.calls);
+    }
+
+    @Test public void secondTouchDuringLastFrameCanCancelBackToOpen() {
+        mHost.at = 1f;
+        mHost.opening = true;
+        assertTrue(mDrag.begin(true, 200, 30, 1000));
+        mDrag.move(900, 200);
+        mDrag.end(900, 210, false);
+        idle(350);
+        assertEquals(List.of("finish open at 1.0"), mHost.calls);
+    }
+
+    @Test public void aFlingWaitsForTheFirstFrameAndStaleCallbacksCannotMoveTheNextDrawer() {
+        mHost.preparing = true;
+        assertTrue(mDrag.begin(false, 1000, 0, 1000));
+        mDrag.move(900, 45);
+        mDrag.end(900, 50, true);
+        idle(420);
+        assertEquals(.1f, mHost.at, .001f);
+        assertTrue(mDrag.active());
+        Runnable old = mHost.pending;
+        mDrag.cancel();
+        assertTrue(mDrag.begin(false, 1000, 900, 1000));
+        mDrag.move(800, 950);
+        mDrag.end(800, 960, true);
+        old.run();
+        idle(300);
+        assertEquals(.2f, mHost.at, .001f);
+        mHost.pending.run();
+        idle(300);
+        assertEquals(1f, mHost.at, .001f);
+        assertFalse(mDrag.active());
     }
 }

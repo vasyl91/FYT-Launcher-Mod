@@ -255,6 +255,9 @@ public class SettingsActivity extends AppCompatActivity {
         // A page open while the room at the top changes pads again: it kept the old room (KI-71)
         mStatusBar.setOnContentTopChanged(this::padFollowedTops);
         mStatusBar.start();
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            if (mStatusBar != null) mStatusBar.peek().onContentChanged("settings page");
+        });
         boolean nightMode = sharedPrefs.getBoolean("night_mode", false); 
         if (!nightMode) {
             getSunriseAndSunsetTimes();
@@ -690,12 +693,14 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        if (mStatusBar != null) mStatusBar.setOnScreen(true);
         startWatch();
     }
 
     @Override
     protected void onStop() {
         stopWatch();
+        if (mStatusBar != null) mStatusBar.setOnScreen(false);
         super.onStop();
     }
 

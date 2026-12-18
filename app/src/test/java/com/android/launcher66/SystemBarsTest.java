@@ -32,8 +32,9 @@ import java.time.Duration;
  * bars can be transparent whether the status bar is shown or not.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class SystemBarsTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static final int THEME_FLAGS = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
             | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
@@ -198,5 +199,77 @@ public class SystemBarsTest {
         layer.setStatusBarHidden(false);
         layer.fitSystemWindows(new Rect(0, 60, 0, 48));
         assertEquals(60, params.topMargin);
+    }
+
+    @Test public void iconChoiceAndAutomaticContrast() {
+        assertTrue(StatusBarStyle.darkInk("auto", Color.WHITE));
+        assertFalse(StatusBarStyle.darkInk("auto", Color.BLACK));
+        assertTrue(StatusBarStyle.darkInk("dark", Color.BLACK));
+        assertFalse(StatusBarStyle.darkInk("light", Color.WHITE));
+        SystemBars bars = new SystemBars(mWindow);
+        bars.apply(true, "theme", "dark", false, 3);
+        bars.attach(mRoot, null);
+        assertTrue((controller().getSystemBarsAppearance() & WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) != 0);
+        bars.apply(true, "transparent", "light", false, 3);
+        assertEquals(0, controller().getSystemBarsAppearance() & WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+        bars.release();
+    }
+
+    @Test public void legacyBooleanNeverBecomesAStringPreference() {
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(mActivity);
+        CreatorPrefs gated = CreatorPrefs.of(prefs);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).putBoolean("transparent_statusbar", true).apply();
+        assertEquals("transparent", StatusBarStyle.background(gated));
+        prefs.edit().putBoolean("transparent_statusbar", false).apply();
+        assertEquals("theme", StatusBarStyle.background(gated));
+        prefs.edit().putString("status_bar_background", "system").apply();
+        assertEquals("system", StatusBarStyle.background(gated));
+    }
+
+    @Test public void hiddenAndShownStatusWindowsRetireWithoutLeavingASecondGestureOwner() {
+        StatusBarSurfaceWindows strips = new StatusBarSurfaceWindows(mActivity,
+                (x, y) -> new TouchHandOn.Target(mRoot, "home"),
+                () -> java.util.List.of(new Rect(0, 0, 320, 500)),
+                (verdict, fired, action, y, t) -> {}, () -> null);
+        try {
+            strips.hiddenEdge(80, "test");
+            assertTrue(strips.covering());
+            strips.cover(240, "test");
+            assertFalse(strips.covering());
+            strips.hiddenEdge(80, "test");
+            assertTrue(strips.covering());
+        } finally {
+            strips.release();
+        }
+        assertFalse(strips.covering());
+    }
+
+    @Test public void themeIsOpaqueAbovePanesAndItsStripRetiresWhenHiddenOrTransparent() {
+        StatusBarStyle style = new StatusBarStyle(mWindow, Color.WHITE);
+        style.apply("theme", "auto");
+        style.progress(1f, 89);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        View fill = style.fillForTest();
+        assertTrue(fill.isAttachedToWindow());
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) fill.getLayoutParams();
+        assertEquals(89, lp.height);
+        assertTrue((lp.flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0);
+        int color = ((android.graphics.drawable.ColorDrawable) fill.getBackground()).getColor();
+        assertEquals(255, Color.alpha(color));
+        assertEquals(StatusBarSampler.blend(new int[]{Color.WHITE}, ThemeAccent.color(mActivity)), color);
+        style.progress(0.5f, 89);
+        assertEquals(-44.5f, fill.getTranslationY(), .01f);
+        style.progress(0f, 89);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(fill.isAttachedToWindow());
+        org.junit.Assert.assertNull(style.fillForTest());
+        style.progress(1f, 89);
+        shadowOf(Looper.getMainLooper()).idle();
+        org.junit.Assert.assertNotSame(fill, style.fillForTest());
+        assertTrue(style.fillForTest().isAttachedToWindow());
+        style.apply("transparent", "dark");
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(fill.isAttachedToWindow());
+        style.release();
     }
 }

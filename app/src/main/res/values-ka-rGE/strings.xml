@@ -120,7 +120,14 @@
     <string name="start_page">საწყისი გვერდის დაყენება</string>
     <string name="start_page_str">საწყისი გვერდის დაყენება (ნაგულისხმევია 1):</string>
     <string name="margins_str">ველები (მაქს. 25)</string>
-    <string name="transparent_statusbar">გამჭვირვალე სტატუსის ზოლი</string>
+    <string name="status_bar_background">სტატუსის ზოლის ფონი</string>
+    <string name="status_bar_transparent">გამჭვირვალე</string>
+    <string name="status_bar_system">სისტემის ნაგულისხმევი</string>
+    <string name="status_bar_theme">თემის მიხედვით</string>
+    <string name="status_bar_icons">ხატულებისა და ტექსტის ფერი</string>
+    <string name="status_bar_light">ღია</string>
+    <string name="status_bar_dark">მუქი</string>
+    <string name="status_bar_auto">ავტომატური</string>
     <string name="notification_str">შეტყობინებებზე წვდომის პარამეტრები</string>
     <string name="accessibility_str">ხელმისაწვდომობის სერვისის პარამეტრები</string>
     <string name="wallpaper_picker">ფონის ამრჩევი</string>

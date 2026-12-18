@@ -120,7 +120,14 @@
     <string name="start_page">ຕັ້ງໜ້າເລີ່ມຕົ້ນ</string>
     <string name="start_page_str">ຕັ້ງໜ້າເລີ່ມຕົ້ນ (1 ແມ່ນຄ່າເລີ່ມຕົ້ນ):</string>
     <string name="margins_str">ຂອບ (ສູງສຸດ 25)</string>
-    <string name="transparent_statusbar">ແຖບສະຖານະໂປ່ງໃສ</string>
+    <string name="status_bar_background">ພື້ນຫຼັງແຖບສະຖານະ</string>
+    <string name="status_bar_transparent">ໂປ່ງໃສ</string>
+    <string name="status_bar_system">ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ</string>
+    <string name="status_bar_theme">ຕາມຮູບແບບ</string>
+    <string name="status_bar_icons">ສີໄອຄອນ ແລະ ຂໍ້ຄວາມ</string>
+    <string name="status_bar_light">ສະຫວ່າງ</string>
+    <string name="status_bar_dark">ມືດ</string>
+    <string name="status_bar_auto">ອັດຕະໂນມັດ</string>
     <string name="notification_str">ການຕັ້ງຄ່າຕົວຮັບຟັງການແຈ້ງເຕືອນ</string>
     <string name="accessibility_str">ການຕັ້ງຄ່າບໍລິການການເຂົ້າເຖິງ</string>
     <string name="wallpaper_picker">ຕົວເລືອກພາບພື້ນຫຼັງ</string>

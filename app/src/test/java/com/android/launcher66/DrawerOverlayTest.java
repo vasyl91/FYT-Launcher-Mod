@@ -14,6 +14,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import com.syu.util.WindowHost;
+import org.robolectric.util.ReflectionHelpers;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,8 +34,9 @@ import java.util.List;
  * go, unless it is shown again meanwhile.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class DrawerOverlayTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     /** A window manager that records its windows. */
     private static final class Recorder implements WindowManager {
@@ -157,7 +161,62 @@ public class DrawerOverlayTest {
         idle(100);
         assertEquals(1, mWindows.windows.size());
         assertEquals("added once", 1, mWindows.adds);
+        assertEquals("already submitted, no extra wait for closing", 2, mShown);
         assertTrue(mOverlay.active());
+    }
+
+    @Test public void videoStaysInPlaceButTouchesReachTheDrawerUntilRelease() {
+        WindowHost host = new WindowHost((Activity) mDrawer.getContext());
+        for (String name : List.of("first", "dual")) {
+            Object pane = ReflectionHelpers.getField(host, name);
+            java.util.concurrent.atomic.AtomicBoolean visible = ReflectionHelpers.getField(pane, "visible");
+            visible.set(true);
+            ReflectionHelpers.setField(pane, "wm", mWindows);
+            ReflectionHelpers.setField(pane, "root", mDrawer.getParent());
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
+            lp.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            ReflectionHelpers.setField(pane, "lp", lp);
+            host.setDrawerAbove(true);
+            assertTrue((lp.flags & WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) != 0);
+            assertTrue(visible.get());
+            host.setDrawerAbove(false);
+            assertEquals(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, lp.flags);
+            visible.set(false);
+        }
+    }
+
+    @Test public void onlyTheBackdropFadesAndAnotherGestureCanReleaseItImmediately() {
+        AppsCustomizeTabHost host = new AppsCustomizeTabHost(mDrawer.getContext(), null);
+        DrawerWallpaper.Backdrop backdrop = new DrawerWallpaper().snapshot(.5f);
+        host.holdBackdrop(backdrop);
+        host.fadeBackdrop();
+        idle(40);
+        assertEquals(1f, host.getAlpha(), 0f);
+        host.clearHandoff();
+        host.holdBackdrop(backdrop);
+        idle(300);
+        assertEquals(backdrop, ReflectionHelpers.getField(host, "mHandoff"));
+        host.fadeBackdrop();
+        idle(300);
+        org.junit.Assert.assertNull(ReflectionHelpers.getField(host, "mHandoff"));
+        assertEquals(1f, host.getAlpha(), 0f);
+    }
+
+    @Test public void staleCoverCannotFinishAnOpeningTakenOverByTheFinger() {
+        show();
+        mOverlay.frameDrawnForTest();
+        idle(50);
+        int[] completed = {0};
+        mOverlay.whenCovered(() -> completed[0]++);
+        mOverlay.frameDrawnForTest();
+        mOverlay.cancelCover();
+        mOverlay.follow(200, 1, .4f);
+        idle(DrawerOverlay.SHOWN_DEADLINE_MS + 50);
+        assertEquals(0, completed[0]);
+        assertEquals(0, mFailed);
+        assertTrue(mOverlay.onScreen());
+        assertEquals(200f, mOverlay.pictureForTest().getTranslationY(), 0f);
+        mOverlay.releaseNow();
     }
 
     @Test
@@ -178,5 +237,39 @@ public class DrawerOverlayTest {
         mOverlay.releaseNow();
         assertTrue(mWindows.windows.isEmpty());
         assertFalse(mOverlay.active());
+    }
+
+    @Test public void aColdFirstFrameMayTakeLongerThan250ms() {
+        show();
+        idle(410);
+        assertEquals(0, mFailed);
+        mOverlay.frameDrawnForTest();
+        idle(20);
+        assertEquals(1, mShown);
+        assertTrue(mOverlay.onScreen());
+    }
+
+    @Test public void wallpaperAndAppsShareOneFadeInBothDirections() {
+        show();
+        View root = mOverlay.rootForTest();
+        root.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 800, 1200);
+        View sheet = mOverlay.pictureForTest();
+        assertTrue(sheet.getClipToOutline());
+        assertEquals(800, sheet.getWidth());
+        assertEquals(1200, sheet.getHeight());
+        for (float open : new float[]{0f, .25f, .5f, .75f, 1f, .5f, .25f, 0f}) {
+            float top = 1200 * (1f - open);
+            mOverlay.follow(top, DrawerOverlayRule.sheetAlpha(open), DrawerOverlayRule.shade(open, true));
+            assertEquals(Math.min(1f, .1f + 1.8f * open), sheet.getAlpha(), .001f);
+            assertEquals(top, sheet.getTranslationY(), .001f);
+            android.graphics.Outline outline = new android.graphics.Outline();
+            sheet.getOutlineProvider().getOutline(sheet, outline);
+            assertEquals(open < 1f, outline.getRadius() > 0f);
+        }
+        assertEquals(0f, DrawerOverlayRule.topRadius(0, 2, 1080), 0);
+        assertEquals(48f, DrawerOverlayRule.topRadius(100, 2, 1080), 0);
+        assertEquals(24f, DrawerOverlayRule.topRadius(48, 2, 1080), .001f);
     }
 }

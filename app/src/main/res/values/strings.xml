@@ -125,7 +125,14 @@
     <string name="start_page">Set the start page</string> 
     <string name="start_page_str">Set the start page (1 is default):</string> 
     <string name="margins_str">Margins (max. 25)</string> 
-    <string name="transparent_statusbar">Transparent status bar</string>  
+    <string name="status_bar_background">Status bar background</string>
+    <string name="status_bar_transparent">Transparent</string>
+    <string name="status_bar_system">System default</string>
+    <string name="status_bar_theme">Match theme</string>
+    <string name="status_bar_icons">Icon and text color</string>
+    <string name="status_bar_light">Light</string>
+    <string name="status_bar_dark">Dark</string>
+    <string name="status_bar_auto">Automatic</string>
     <string name="notification_str">Notification listener settings</string> 
     <string name="accessibility_str">Accessibility service settings</string> 
     <string name="wallpaper_picker">Wallpaper picker</string>  

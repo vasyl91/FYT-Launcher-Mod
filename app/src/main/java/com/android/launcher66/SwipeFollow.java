@@ -63,6 +63,18 @@ final class SwipeFollow {
         return mPosition;
     }
 
+    /** The short bar can travel much less than the finger. Ignore excess travel at either stop. */
+    float moveBar(float y, long time) {
+        float last = mSampleY[(mSampleNext - 1 + SAMPLES) % SAMPLES];
+        mPosition = clamp(mPosition + (y - last) / mLengthPx);
+        sample(y, time);
+        return mPosition;
+    }
+
+    void barAt(boolean shown) {
+        mPosition = shown ? 1f : 0f;
+    }
+
     /** The share of the way the thing has come, 0..1. */
     float position() {
         return mPosition;

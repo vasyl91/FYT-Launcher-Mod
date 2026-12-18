@@ -1015,6 +1015,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             showTabPage(Math.min(getPageCount() - 1, mTabPages.firstPage(index)));
             return;
         }
+        if (mLauncher != null && !mLauncher.drawerSliding()) mLauncher.endStatusPeek("drawer tab");
         mTabId = id;
         mTabsKey = tabsKey();
         applyFilter();
@@ -1034,10 +1035,18 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         post(() -> showTabPage(DrawerTabGeometry.pageAfterTab(last, getPageCount())));
     }
 
-    /** The tab at this place of the strip is the one shown: the strip, the apps of the list and the key follow. */
+    @Override protected void onPageBeginMoving() {
+        super.onPageBeginMoving();
+        if (mLauncher != null && !mLauncher.drawerSliding()) mLauncher.endStatusPeek("drawer page");
+    }
+
     private void selectTab(int index) {
         if (index < 0 || index >= mTabs.count()) {
             return;
+        }
+        if (mLauncher != null && !mLauncher.drawerSliding()
+                && mTabId != mTabs.ids().get(index)) {
+            mLauncher.endStatusPeek("drawer tab");
         }
         mTabId = mTabs.ids().get(index);
         if (mTabLists != null && index < mTabLists.size()) {

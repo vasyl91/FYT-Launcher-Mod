@@ -120,7 +120,14 @@
     <string name="start_page">Stel die beginbladsy</string>
     <string name="start_page_str">Stel die beginbladsy (1 is die verstek):</string>
     <string name="margins_str">Kantlyne (maks. 25)</string>
-    <string name="transparent_statusbar">Deursigtige statusbalk</string>
+    <string name="status_bar_background">Statusbalkagtergrond</string>
+    <string name="status_bar_transparent">Deursigtig</string>
+    <string name="status_bar_system">Stelselverstek</string>
+    <string name="status_bar_theme">Pas by tema</string>
+    <string name="status_bar_icons">Ikoon- en tekskleur</string>
+    <string name="status_bar_light">Lig</string>
+    <string name="status_bar_dark">Donker</string>
+    <string name="status_bar_auto">Outomaties</string>
     <string name="notification_str">Instellings vir kennisgewingtoegang</string>
     <string name="accessibility_str">Instellings vir toeganklikheidsdiens</string>
     <string name="wallpaper_picker">Agtergrondkieser</string>

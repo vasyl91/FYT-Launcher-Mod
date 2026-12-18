@@ -26,8 +26,9 @@ import java.util.List;
  * short one goes back; a vertical drag is the list's own.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class AppsVerticalSwipeTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static final class Swipe implements AppsVerticalView.TabSwipe {
         boolean can = true;

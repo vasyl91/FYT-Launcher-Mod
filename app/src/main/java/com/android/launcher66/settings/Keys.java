@@ -23,7 +23,9 @@ public final class Keys {
     public static final String NIGHT_MODE = "night_mode"; 
     public static final String NIGHT_MODE_LIGHTS = "night_mode_lights";
     public static final String DOWNLOAD_PERCENTAGE = "download_percentage";
-    public static final String STATUSBAR = "transparent_statusbar";
+    public static final String STATUSBAR = "transparent_statusbar"; // Legacy boolean, read only.
+    public static final String STATUS_BAR_BACKGROUND = "status_bar_background";
+    public static final String STATUS_BAR_ICONS = "status_bar_icons";
     public static final String CREATOR_FIRST = "launcher_creator_first";
 
     public static final String FAVORITE_CACHE = "favorite_cache";

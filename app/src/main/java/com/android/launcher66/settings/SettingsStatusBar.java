@@ -16,6 +16,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.android.launcher66.CreatorPrefs;
 import com.android.launcher66.StatusBarPeek;
+import com.android.launcher66.StatusBarStyle;
+import com.android.launcher66.ThemeAccent;
+import com.android.launcher66.R;
 
 /**
  * The settings window's status bar as "System bars" asks, as on the home screen (the owner, 2026-12-14, D-144): with
@@ -50,11 +53,13 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     private static final String TAG = "SettingsStatusBar";
 
     /** The keys the bar follows: "Show notification bar", the slider under it and "Stock layout". */
-    static final String[] KEYS = {"show_status_bar", Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.USER_LAYOUT};
+    static final String[] KEYS = {"show_status_bar", Keys.STATUS_BAR_HIDE_TIMEOUT, Keys.USER_LAYOUT,
+            Keys.STATUS_BAR_BACKGROUND, Keys.STATUS_BAR_ICONS, ThemeAccent.KEY};
 
     private final Window mWindow;
     private final SharedPreferences mPrefs;
     private final StatusBarPeek mPeek;
+    private final StatusBarStyle mStyle;
     /** The view whose top inset is the bar's room: the direct child of the window's decor that holds the content. */
     private View mContentRoot;
     private boolean mHidden;
@@ -68,6 +73,8 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mWindow = window;
         mPrefs = prefs;
         mPeek = new StatusBarPeek(window, "settings");
+        mStyle = new StatusBarStyle(window, window.getContext().getColor(R.color.dark_surface));
+        mPeek.setStyle(mStyle);
     }
 
     /** Hides the bar as the user wants and follows the user's changes; once the window has its views. */
@@ -87,8 +94,13 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         apply();
     }
 
+    void setOnScreen(boolean shown) {
+        mStyle.setOnScreen(shown);
+    }
+
     void stop() {
         mPrefs.unregisterOnSharedPreferenceChangeListener(this);
+        mStyle.release();
     }
 
     /** Run when the room at the top of the content changes ({@link #statusBarRoom}): the open pages pad again. */
@@ -113,6 +125,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         boolean changed = hidden != mHidden;
         mHidden = hidden;
         applyCutoutMode();
+        mStyle.apply(StatusBarStyle.background(prefs), prefs.getString(Keys.STATUS_BAR_ICONS, StatusBarStyle.AUTO));
         mPeek.setHidden(hidden);
         if (changed) {
             Log.i(TAG, hidden ? "The status bar is hidden here too: the settings take the whole height"

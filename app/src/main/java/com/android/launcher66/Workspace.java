@@ -5490,6 +5490,7 @@ public class Workspace extends SmoothPagedView
         Log.i(TAG, "onPageBeginMoving()");
         // Round 35: the item menu points at an item of the page that moves away
         if (mLauncher != null) mLauncher.closeItemMenu();
+        if (mLauncher != null) mLauncher.endStatusPeek("workspace swipe");
         WindowUtil.onPagesBeginMoving();
         postPaneFrame();
         if (getChildCount() > 1) {
@@ -5586,12 +5587,24 @@ public class Workspace extends SmoothPagedView
             mStripScreensOnPageStopMoving = false;
         }
 
+        if (mLauncher != null) mLauncher.updateBarBackdrop();
         updateEdgeHandle("page settled");
     }
 
     @Override
+    protected void onPageScrollPosition(int offset) {
+        WindowUtil.updatePipPositionsForScroll(offset);
+    }
+
+    private int mLastBarPage = INVALID_PAGE;
+
+    @Override
     protected void notifyPageSwitchListener() {
         super.notifyPageSwitchListener();
+        if (mLastBarPage != mCurrentPage) {
+            if (mLastBarPage != INVALID_PAGE && mLauncher != null) mLauncher.endStatusPeek("page changed");
+            mLastBarPage = mCurrentPage;
+        }
         Launcher.setScreen(mCurrentPage);
 
         if (hasCustomContent() && getNextPage() == 0 && !mCustomContentShowing) {
@@ -6488,6 +6501,7 @@ public class Workspace extends SmoothPagedView
     }
 
     public boolean enterOverviewMode() {
+        if (mLauncher != null) mLauncher.endStatusPeek("overview change");
         // Do not allow to enter if widget has been long clicked
         if (helpers.isWidgetClickedBool()) return false;
         // Round 35: the item menu belongs to the normal home screen
@@ -6530,6 +6544,7 @@ public class Workspace extends SmoothPagedView
     }
 
     public void exitOverviewMode(int snapPage, boolean animated) {
+        if (mLauncher != null) mLauncher.endStatusPeek("overview change");
         helpers.setInOverviewMode(false);
         helpers.setListOpen(false);
         mPrefs = HomePrefs.of(getContext());

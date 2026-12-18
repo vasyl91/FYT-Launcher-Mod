@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.preference.*;
 import com.android.launcher66.*;
 import com.android.launcher66.R;
+import com.android.launcher66.StatusBarStyle;
 import com.android.launcher66.colorpicker.ColorPicker;
 
 /**
@@ -552,13 +553,22 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         return p;
     }
 
-    /**
-     * "System bars" in two categories, as the other pages are laid out (the owner, 2026-12-14): the status bar's rows,
-     * then the navigation bar's. Under "Show notification bar" switched off comes the slider of the time a status bar a
-     * swipe showed stays (Keys.STATUS_BAR_HIDE_TIMEOUT), as the slider under "Auto-hide horizontal bar" comes when that
-     * one is on; the switch's summary says the time. "Transparent status bar" counts with the bar hidden too: the bar a
-     * swipe brings is drawn in the window's colours (SystemBars).
-     */
+    private void barChoice(PreferenceGroup group, String key, int title, String initial,
+                           String[] values, int... labels) {
+        androidx.preference.ListPreference row = new androidx.preference.ListPreference(requireContext());
+        row.setKey(key);
+        row.setTitle(title);
+        row.setDialogTitle(title);
+        CharSequence[] entries = new CharSequence[labels.length];
+        for (int i = 0; i < labels.length; i++) entries[i] = getString(labels[i]);
+        row.setEntries(entries);
+        row.setEntryValues(values);
+        row.setDefaultValue(initial);
+        row.setSummaryProvider(androidx.preference.ListPreference.SimpleSummaryProvider.getInstance());
+        row.setSingleLineTitle(false);
+        group.addPreference(row);
+    }
+
     private void systemBars() {
         PreferenceCategory status = category(R.string.system_bars_status_category);
         SwitchPreferenceCompat show = toggle(status, "show_status_bar", R.string.status_visible, true);
@@ -577,7 +587,14 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             View list = getListView();
             if (list != null) list.post(() -> { if (isAdded()) show.setSummaryOff(hideTimeSummary(value)); });
         });
-        toggle(status, "transparent_statusbar", R.string.transparent_statusbar, false);
+        String background = !prefs.contains(Keys.STATUSBAR) ? StatusBarStyle.SYSTEM
+                : prefs.getBoolean(Keys.STATUSBAR, false) ? StatusBarStyle.TRANSPARENT : StatusBarStyle.THEME;
+        barChoice(status, Keys.STATUS_BAR_BACKGROUND, R.string.status_bar_background, background,
+                new String[]{StatusBarStyle.TRANSPARENT, StatusBarStyle.SYSTEM, StatusBarStyle.THEME},
+                R.string.status_bar_transparent, R.string.status_bar_system, R.string.status_bar_theme);
+        barChoice(status, Keys.STATUS_BAR_ICONS, R.string.status_bar_icons, StatusBarStyle.AUTO,
+                new String[]{StatusBarStyle.LIGHT, StatusBarStyle.DARK, StatusBarStyle.AUTO},
+                R.string.status_bar_light, R.string.status_bar_dark, R.string.status_bar_auto);
         PreferenceCategory navigation = category(R.string.system_bars_navigation_category);
         toggle(navigation, "transparent_navigation", R.string.navigation_transparent, false);
     }

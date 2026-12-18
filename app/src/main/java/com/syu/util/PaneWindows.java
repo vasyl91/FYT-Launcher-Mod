@@ -17,6 +17,22 @@ public final class PaneWindows {
 
     private PaneWindows() {}
 
+    static void routeTouch(WindowManager manager, android.view.View root, WindowManager.LayoutParams params,
+                           boolean drawerAbove) {
+        if (root == null || !root.isAttachedToWindow() || params == null || params.alpha <= 0) return;
+        routeTouch(params, drawerAbove);
+        try {
+            manager.updateViewLayout(root, params);
+        } catch (IllegalArgumentException detached) {
+            android.util.Log.d("PaneWindows", "Pane retired during drawer gesture");
+        }
+    }
+
+    static void routeTouch(WindowManager.LayoutParams params, boolean drawerAbove) {
+        if (drawerAbove) params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        else params.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+    }
+
     /** WindowManager.LayoutParams.setCanPlayMoveAnimation() is public from API 34. */
     static boolean usesPublicApi(int sdkInt) {
         return sdkInt >= 34;

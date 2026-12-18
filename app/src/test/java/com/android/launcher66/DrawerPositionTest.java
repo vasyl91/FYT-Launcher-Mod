@@ -13,8 +13,9 @@ import org.robolectric.annotation.Config;
 
 /** The actual drawer after an overlay handoff, including a stale off-screen start on the A55. */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class DrawerPositionTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
     @Test
     public void aSettledDrawerIsVisibleAtRestAndAcceptsTouches() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();

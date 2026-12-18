@@ -23,11 +23,8 @@ import java.util.concurrent.Executor;
  * finger moves, both ways in one gesture, and settles shown or hidden with the rest of a standard animation when the
  * finger is lifted ({@link SwipeFollow}). StatusBarPeek starts it and is told how it ended ({@link Host}).
  *
- * <p>From Android 11 only: the window moves the bar through its insets controller
- * (WindowInsetsController.controlWindowInsetsAnimation), which needs the control of the bar. Where the window may not
- * have it, or loses it on the way (a transient bar of the system, a dialog), the bar does at once what the gesture asked
- * for, as before ({@link Host#onLost}). Up to Android 10 there is no such controller, and the bar keeps the system's
- * animation (the 7862).
+ * <p>Use fractional insets while control is available. If Android takes over the bar, keep
+ * tracking the same stream and use show/hide until the controller can move it again.
  *
  * <p>The host hears of the drag's end on a later turn of the main thread, never from within the insets controller's
  * callbacks ({@link #StatusBarDrag}'s {@code post}). The system cancels the window's control of the bar from within its
@@ -64,11 +61,11 @@ final class StatusBarDrag {
         /** The bar settled: {@code shown}, after a drag that began with the bar shown or not. */
         void onSettled(boolean shown, boolean fromShown);
 
-        /** The window could not move the bar on (it lost the control): the gesture's end comes at once instead. */
-        void onLost(boolean fromShown);
+        void onFallback(boolean shown);
+        void onProgress(float shown);
     }
 
-    private enum Phase { IDLE, TAKING, FOLLOWING, SETTLING }
+    private enum Phase { IDLE, TAKING, FOLLOWING, FALLBACK, SETTLING }
 
     private final Host mHost;
     private final Mover mMover;
@@ -79,7 +76,9 @@ final class StatusBarDrag {
     private Phase mPhase = Phase.IDLE;
     private SwipeFollow mFollow;
     private boolean mFromShown;
-    private boolean mStarting;
+    private int mGeneration;
+    private boolean mFallbackShown;
+    private boolean mRetried;
     private boolean mLifted;
     private boolean mTarget;
     private ValueAnimator mSettle;
@@ -103,7 +102,7 @@ final class StatusBarDrag {
 
     /** Whether the finger moves the bar now (not settling yet). */
     boolean following() {
-        return mPhase == Phase.TAKING || mPhase == Phase.FOLLOWING;
+        return !mLifted && (mPhase == Phase.TAKING || mPhase == Phase.FOLLOWING || mPhase == Phase.FALLBACK);
     }
 
     /**
@@ -111,8 +110,7 @@ final class StatusBarDrag {
      *
      * @param fromShown whether the bar is shown now (a swipe up hides it) or hidden (a swipe down shows it)
      * @param lengthPx  how far the finger goes from hidden to shown: the bar's height, one to one
-     * @return false when the bar cannot be moved (another drag runs, or the window has no control of it): the caller does
-     *         what it did before
+     * @return false for an overlapping gesture or an unmeasured bar
      */
     boolean begin(boolean fromShown, float rawY, long time, int lengthPx) {
         if (mPhase != Phase.IDLE || lengthPx <= 0) {
@@ -122,10 +120,33 @@ final class StatusBarDrag {
         mFromShown = fromShown;
         mLifted = false;
         mPhase = Phase.TAKING;
-        mStarting = true;
-        mMover.take(fromShown, this::onReady, this::onLost);
-        mStarting = false;
-        return mPhase != Phase.IDLE;
+        mRetried = false;
+        ++mGeneration;
+        take(fromShown);
+        return true;
+    }
+
+    private void take(boolean shown) {
+        if (mMover == null) {
+            onLost();
+            return;
+        }
+        int generation = mGeneration;
+        try {
+            mMover.take(shown, () -> {
+                if (generation == mGeneration) onReady();
+            }, () -> {
+                if (generation == mGeneration) onLost();
+            });
+        } catch (IllegalStateException unavailable) {
+            Log.w(TAG, "Insets control unavailable", unavailable);
+            onLost();
+        }
+    }
+
+    private void moveController(float position) {
+        mMover.moveTo(position);
+        mHost.onProgress(position);
     }
 
     /** The finger moved. */
@@ -133,9 +154,21 @@ final class StatusBarDrag {
         if (!following()) {
             return;
         }
-        float position = mFollow.move(rawY, time);
+        float previous = mFollow.position();
+        float position = mFollow.moveBar(rawY, time);
         if (mPhase == Phase.FOLLOWING) {
-            mMover.moveTo(position);
+            moveController(position);
+        } else if (mPhase == Phase.FALLBACK) {
+            // The transient bar often cancels the first request. Try once on reversal,
+            // outside the cancellation callback. If refused, keep both directions working.
+            if (mMover != null && !mRetried && position != previous
+                    && (position < previous) == mFallbackShown) {
+                mRetried = true;
+                mPhase = Phase.TAKING;
+                take(mFallbackShown);
+            } else if ((position >= 0.5f) != mFallbackShown) {
+                fallback(position >= 0.5f, false);
+            }
         }
     }
 
@@ -147,16 +180,16 @@ final class StatusBarDrag {
         if (!following()) {
             return;
         }
-        mFollow.move(rawY, time);
+        mFollow.moveBar(rawY, time);
         mLifted = true;
         mTarget = lifted ? mFollow.settlesAtOne(mDirectionPxPerS) : mFollow.position() >= 0.5f;
-        if (mPhase == Phase.FOLLOWING) {
-            settle();
-        }
+        if (mPhase == Phase.FALLBACK) fallback(mTarget, true);
+        else if (mPhase == Phase.FOLLOWING) settle();
     }
 
     /** Gives the bar up where it is: the window goes. */
     void cancel() {
+        ++mGeneration;
         if (mPhase == Phase.IDLE) {
             return;
         }
@@ -165,7 +198,7 @@ final class StatusBarDrag {
             mSettle.cancel();
             mSettle = null;
         }
-        mMover.cancel();
+        if (mMover != null) mMover.cancel();
     }
 
     private void onReady() {
@@ -173,29 +206,34 @@ final class StatusBarDrag {
             return;
         }
         mPhase = Phase.FOLLOWING;
-        mMover.moveTo(mFollow.position());
+        moveController(mFollow.position());
         if (mLifted) {
             settle();
         }
     }
 
     private void onLost() {
-        if (mStarting) {
-            mPhase = Phase.IDLE; // begin() says so; the caller does what it did before
-            return;
-        }
-        if (mPhase == Phase.IDLE) {
-            return;
-        }
-        mPhase = Phase.IDLE;
+        if (mPhase == Phase.IDLE || mPhase == Phase.FALLBACK) return;
+        mPhase = Phase.FALLBACK;
         if (mSettle != null) {
             mSettle.cancel();
             mSettle = null;
         }
-        final boolean fromShown = mFromShown;
-        Log.i(TAG, "The window lost the control of the status bar while the finger moved it (the system took the bar,"
-                + " or another window): it " + (fromShown ? "goes" : "comes") + " at once, on the next turn");
-        mPost.execute(() -> mHost.onLost(fromShown));
+        if (!mRetried && !mLifted) mFollow.barAt(!mFromShown);
+        fallback(mLifted ? mTarget : mFollow.position() >= 0.5f, mLifted);
+    }
+
+    private void fallback(boolean shown, boolean done) {
+        mFallbackShown = shown;
+        int generation = mGeneration;
+        mPost.execute(() -> {
+            if (mGeneration != generation || mPhase != Phase.FALLBACK || shown != mFallbackShown) return;
+            mHost.onFallback(shown);
+            if (done) {
+                mPhase = Phase.IDLE;
+                mHost.onSettled(shown, mFromShown);
+            }
+        });
     }
 
     private void settle() {
@@ -215,7 +253,7 @@ final class StatusBarDrag {
         settle.setInterpolator(new DecelerateInterpolator());
         settle.addUpdateListener(animation -> {
             if (mSettle == animation) {
-                mMover.moveTo((float) animation.getAnimatedValue());
+                moveController((float) animation.getAnimatedValue());
             }
         });
         settle.addListener(new AnimatorListenerAdapter() {
@@ -244,8 +282,12 @@ final class StatusBarDrag {
             if (mPhase != Phase.SETTLING) {
                 return;
             }
-            mPhase = Phase.IDLE;
-            mPost.execute(() -> mHost.onSettled(shown, fromShown));
+            int generation = mGeneration;
+            mPost.execute(() -> {
+                if (generation != mGeneration || mPhase != Phase.SETTLING) return;
+                mPhase = Phase.IDLE;
+                mHost.onSettled(shown, fromShown);
+            });
         });
     }
 
@@ -278,11 +320,12 @@ final class StatusBarDrag {
             mController = null;
             mOnDone = null;
             mUnusable = false;
-            mCancel = new CancellationSignal();
+            final CancellationSignal request = mCancel = new CancellationSignal();
             controller.controlWindowInsetsAnimation(WindowInsets.Type.statusBars(), -1L, null, mCancel,
                     new WindowInsetsAnimationControlListener() {
                         @Override
                         public void onReady(WindowInsetsAnimationController animationController, int types) {
+                            if (request != mCancel) return;
                             Insets hidden = animationController.getHiddenStateInsets();
                             Insets shown = animationController.getShownStateInsets();
                             if ((types & WindowInsets.Type.statusBars()) == 0 || shown.top <= hidden.top) {
@@ -300,6 +343,7 @@ final class StatusBarDrag {
 
                         @Override
                         public void onFinished(WindowInsetsAnimationController animationController) {
+                            if (request != mCancel) return;
                             mController = null;
                             Runnable done = mOnDone;
                             mOnDone = null;
@@ -310,6 +354,7 @@ final class StatusBarDrag {
 
                         @Override
                         public void onCancelled(WindowInsetsAnimationController animationController) {
+                            if (request != mCancel) return;
                             mController = null;
                             mOnDone = null;
                             if (!mUnusable) {
@@ -348,7 +393,9 @@ final class StatusBarDrag {
         public void cancel() {
             mOnDone = null;
             if (mCancel != null) {
-                mCancel.cancel();
+                CancellationSignal old = mCancel;
+                mCancel = null;
+                old.cancel();
             }
             mController = null;
         }

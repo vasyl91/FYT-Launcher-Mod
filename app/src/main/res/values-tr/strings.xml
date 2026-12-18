@@ -120,7 +120,14 @@
     <string name="start_page">Başlangıç sayfasını ayarla</string>
     <string name="start_page_str">Başlangıç sayfasını ayarla (varsayılan 1):</string>
     <string name="margins_str">Kenar boşlukları (en fazla 25)</string>
-    <string name="transparent_statusbar">Saydam durum çubuğu</string>
+    <string name="status_bar_background">Durum çubuğu arka planı</string>
+    <string name="status_bar_transparent">Şeffaf</string>
+    <string name="status_bar_system">Sistem varsayılanı</string>
+    <string name="status_bar_theme">Temayla eşleştir</string>
+    <string name="status_bar_icons">Simge ve metin rengi</string>
+    <string name="status_bar_light">Açık</string>
+    <string name="status_bar_dark">Koyu</string>
+    <string name="status_bar_auto">Otomatik</string>
     <string name="notification_str">Bildirim erişimi ayarları</string>
     <string name="accessibility_str">Erişilebilirlik hizmeti ayarları</string>
     <string name="wallpaper_picker">Duvar kâğıdı seçici</string>

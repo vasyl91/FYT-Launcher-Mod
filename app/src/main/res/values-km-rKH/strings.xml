@@ -120,7 +120,14 @@
     <string name="start_page">កំណត់ទំព័រចាប់ផ្តើម</string>
     <string name="start_page_str">កំណត់ទំព័រចាប់ផ្តើម (លំនាំដើមគឺ 1)៖</string>
     <string name="margins_str">រឹម (អតិបរមា 25)</string>
-    <string name="transparent_statusbar">របារស្ថានភាពថ្លា</string>
+    <string name="status_bar_background">ផ្ទៃខាងក្រោយរបារស្ថានភាព</string>
+    <string name="status_bar_transparent">ថ្លា</string>
+    <string name="status_bar_system">លំនាំដើមរបស់ប្រព័ន្ធ</string>
+    <string name="status_bar_theme">តាមរូបរាង</string>
+    <string name="status_bar_icons">ពណ៌រូបតំណាង និងអត្ថបទ</string>
+    <string name="status_bar_light">ភ្លឺ</string>
+    <string name="status_bar_dark">ងងឹត</string>
+    <string name="status_bar_auto">ស្វ័យប្រវត្តិ</string>
     <string name="notification_str">ការកំណត់អ្នកស្តាប់ការជូនដំណឹង</string>
     <string name="accessibility_str">ការកំណត់សេវាកម្មភាពងាយស្រួល</string>
     <string name="wallpaper_picker">កម្មវិធីជ្រើសរើសផ្ទាំងរូបភាព</string>

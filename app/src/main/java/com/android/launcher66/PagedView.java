@@ -39,7 +39,6 @@ import android.view.animation.LinearInterpolator;
 import android.widget.Scroller;
 
 import com.android.launcher66.settings.Helpers;
-import com.syu.util.WindowUtil;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -618,6 +617,10 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         mRestorePage = restorePage;
     }
 
+    /** Each pager owns its offset. Only Workspace translates PiP windows. */
+    protected void onPageScrollPosition(int offset) {
+    }
+
     protected void notifyPageSwitchListener() {
         if (mPageSwitchListener != null) {
             mPageSwitchListener.onPageSwitch(getPageAt(mCurrentPage), mCurrentPage);
@@ -628,7 +631,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             mPageIndicator.setActiveMarker(getNextPage());
         }
 
-        WindowUtil.updatePipPositionsForScroll(mUnboundedScrollX);
+        onPageScrollPosition(mUnboundedScrollX);
     }
     protected void pageBeginMoving() {
         if (!mIsPageMoving) {
@@ -792,7 +795,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                 scrollTo(scrollX, mScroller.getCurrY());
             }
 
-            WindowUtil.updatePipPositionsForScroll(mUnboundedScrollX);
+            onPageScrollPosition(mUnboundedScrollX);
 
             // With the ease-out (t^5) a snap has the pages on their last pixel for its last fifth
             // or more: half a pixel of 2000 is left at 81 % of the time. The screen has stopped,
@@ -833,8 +836,6 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
             }
 
             notifyPageSwitchListener();
-
-            WindowUtil.updatePipPositionsForScroll(mUnboundedScrollX);
 
             // Load the associated pages if necessary
             if (mDeferLoadAssociatedPagesUntilScrollCompletes) {

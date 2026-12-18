@@ -331,6 +331,44 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         return this.mContent;
     }
 
+    private DrawerWallpaper.Backdrop mHandoff;
+    private ValueAnimator mHandoffFade;
+    private int mHandoffAlpha;
+
+    void holdBackdrop(DrawerWallpaper.Backdrop backdrop) {
+        clearHandoff();
+        mHandoff = backdrop;
+        mHandoffAlpha = 255;
+        invalidate();
+    }
+
+    void fadeBackdrop() {
+        if (mHandoff == null) return;
+        mHandoffFade = ValueAnimator.ofInt(255, 0).setDuration(160);
+        mHandoffFade.addUpdateListener(a -> {
+            mHandoffAlpha = (int) a.getAnimatedValue();
+            invalidate();
+        });
+        mHandoffFade.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                if (animation == mHandoffFade) {
+                    mHandoff = null;
+                    mHandoffFade = null;
+                    invalidate();
+                }
+            }
+        });
+        mHandoffFade.start();
+    }
+
+    void clearHandoff() {
+        if (mHandoffFade != null) mHandoffFade.cancel();
+        if (mHandoff != null) {
+            mHandoff = null;
+            invalidate();
+        }
+    }
+
     /** Whether the drawer is drawn in the overlay above the panes instead of here (DrawerOverlay, D-146). */
     void setDrawnElsewhere(boolean elsewhere) {
         if (mDrawnElsewhere != elsewhere) {
@@ -362,6 +400,9 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         // A view group with nothing of its own to draw is drawn from here alone
         if (mDrawnElsewhere && !mDrawingOverlay) {
             return;
+        }
+        if (!mDrawingOverlay && mHandoff != null) {
+            mHandoff.draw(canvas, getWidth(), getHeight(), 0, mHandoffAlpha);
         }
         super.dispatchDraw(canvas);
         if (!mDrawingOverlay) mDrawCount++;

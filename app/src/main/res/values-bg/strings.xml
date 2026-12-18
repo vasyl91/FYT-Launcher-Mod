@@ -120,7 +120,14 @@
     <string name="start_page">Задаване на начална страница</string>
     <string name="start_page_str">Задаване на начална страница (по подразбиране 1):</string>
     <string name="margins_str">Полета (макс. 25)</string>
-    <string name="transparent_statusbar">Прозрачна лента на състоянието</string>
+    <string name="status_bar_background">Фон на лентата на състоянието</string>
+    <string name="status_bar_transparent">Прозрачен</string>
+    <string name="status_bar_system">Системен</string>
+    <string name="status_bar_theme">Според темата</string>
+    <string name="status_bar_icons">Цвят на иконите и текста</string>
+    <string name="status_bar_light">Светъл</string>
+    <string name="status_bar_dark">Тъмен</string>
+    <string name="status_bar_auto">Автоматично</string>
     <string name="notification_str">Настройки за достъп до известията</string>
     <string name="accessibility_str">Настройки на услугата за достъпност</string>
     <string name="wallpaper_picker">Избор на тапет</string>

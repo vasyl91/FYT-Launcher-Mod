@@ -120,7 +120,14 @@
     <string name="start_page">የመነሻ ገጽን አቀናብር</string>
     <string name="start_page_str">የመነሻ ገጽን አቀናብር (ነባሪው 1 ነው)፦</string>
     <string name="margins_str">ጠርዞች (ከፍተኛ 25)</string>
-    <string name="transparent_statusbar">ግልጽ የሁኔታ አሞሌ</string>
+    <string name="status_bar_background">የሁኔታ አሞሌ ዳራ</string>
+    <string name="status_bar_transparent">ግልጽ</string>
+    <string name="status_bar_system">የስርዓት ነባሪ</string>
+    <string name="status_bar_theme">ከገጽታው ጋር አዛምድ</string>
+    <string name="status_bar_icons">የአዶዎችና የጽሑፍ ቀለም</string>
+    <string name="status_bar_light">ብሩህ</string>
+    <string name="status_bar_dark">ጨለማ</string>
+    <string name="status_bar_auto">ራስ-ሰር</string>
     <string name="notification_str">የማሳወቂያ መዳረሻ ቅንብሮች</string>
     <string name="accessibility_str">የተደራሽነት አገልግሎት ቅንብሮች</string>
     <string name="wallpaper_picker">የልጣፍ መራጭ</string>

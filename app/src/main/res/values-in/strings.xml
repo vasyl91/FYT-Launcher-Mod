@@ -120,7 +120,14 @@
     <string name="start_page">Setel halaman awal</string>
     <string name="start_page_str">Setel halaman awal (default adalah 1):</string>
     <string name="margins_str">Margin (maks. 25)</string>
-    <string name="transparent_statusbar">Bilah status transparan</string>
+    <string name="status_bar_background">Latar belakang bilah status</string>
+    <string name="status_bar_transparent">Transparan</string>
+    <string name="status_bar_system">Default sistem</string>
+    <string name="status_bar_theme">Sesuai tema</string>
+    <string name="status_bar_icons">Warna ikon dan teks</string>
+    <string name="status_bar_light">Terang</string>
+    <string name="status_bar_dark">Gelap</string>
+    <string name="status_bar_auto">Otomatis</string>
     <string name="notification_str">Setelan akses notifikasi</string>
     <string name="accessibility_str">Setelan layanan aksesibilitas</string>
     <string name="wallpaper_picker">Pemilih wallpaper</string>

@@ -120,7 +120,14 @@
     <string name="start_page">Aseta aloitussivu</string>
     <string name="start_page_str">Aseta aloitussivu (oletus on 1):</string>
     <string name="margins_str">Marginaalit (enintään 25)</string>
-    <string name="transparent_statusbar">Läpinäkyvä tilapalkki</string>
+    <string name="status_bar_background">Tilapalkin tausta</string>
+    <string name="status_bar_transparent">Läpinäkyvä</string>
+    <string name="status_bar_system">Järjestelmän oletus</string>
+    <string name="status_bar_theme">Teeman mukaan</string>
+    <string name="status_bar_icons">Kuvakkeiden ja tekstin väri</string>
+    <string name="status_bar_light">Vaalea</string>
+    <string name="status_bar_dark">Tumma</string>
+    <string name="status_bar_auto">Automaattinen</string>
     <string name="notification_str">Ilmoituksiin pääsyn asetukset</string>
     <string name="accessibility_str">Esteettömyyspalvelun asetukset</string>
     <string name="wallpaper_picker">Taustakuvan valitsin</string>

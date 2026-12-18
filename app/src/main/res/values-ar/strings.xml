@@ -120,7 +120,14 @@
     <string name="start_page">ضبط الصفحة الأولى</string>
     <string name="start_page_str">ضبط الصفحة الأولى (الافتراضية هي 1):</string>
     <string name="margins_str">الهوامش (الحد الأقصى 25)</string>
-    <string name="transparent_statusbar">شريط حالة شفاف</string>
+    <string name="status_bar_background">خلفية شريط الحالة</string>
+    <string name="status_bar_transparent">شفافة</string>
+    <string name="status_bar_system">إعداد النظام الافتراضي</string>
+    <string name="status_bar_theme">مطابقة للمظهر</string>
+    <string name="status_bar_icons">لون الرموز والنص</string>
+    <string name="status_bar_light">فاتح</string>
+    <string name="status_bar_dark">داكن</string>
+    <string name="status_bar_auto">تلقائي</string>
     <string name="notification_str">إعدادات الوصول إلى الإشعارات</string>
     <string name="accessibility_str">إعدادات خدمة تيسير الوصول</string>
     <string name="wallpaper_picker">منتقي الخلفيات</string>

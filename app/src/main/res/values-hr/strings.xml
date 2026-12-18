@@ -120,7 +120,14 @@
     <string name="start_page">Postavi početnu stranicu</string>
     <string name="start_page_str">Postavi početnu stranicu (zadana je 1):</string>
     <string name="margins_str">Margine (maks. 25)</string>
-    <string name="transparent_statusbar">Prozirna statusna traka</string>
+    <string name="status_bar_background">Pozadina statusne trake</string>
+    <string name="status_bar_transparent">Prozirna</string>
+    <string name="status_bar_system">Zadana postavka sustava</string>
+    <string name="status_bar_theme">Prema temi</string>
+    <string name="status_bar_icons">Boja ikona i teksta</string>
+    <string name="status_bar_light">Svijetla</string>
+    <string name="status_bar_dark">Tamna</string>
+    <string name="status_bar_auto">Automatski</string>
     <string name="notification_str">Postavke pristupa obavijestima</string>
     <string name="accessibility_str">Postavke usluge pristupačnosti</string>
     <string name="wallpaper_picker">Birač pozadine</string>

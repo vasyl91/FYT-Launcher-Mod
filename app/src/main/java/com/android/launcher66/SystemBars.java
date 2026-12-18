@@ -26,6 +26,7 @@ final class SystemBars {
     private final Window mWindow;
     /** Hides and shows the status bar the user hides, and shows it for a while. */
     private final StatusBarPeek mPeek;
+    private final StatusBarStyle mStyle;
 
     /** Lays the page out: told whether the status bar keeps room at the top. */
     private DragLayer mDragLayer;
@@ -43,6 +44,8 @@ final class SystemBars {
     SystemBars(Window window) {
         mWindow = window;
         mPeek = new StatusBarPeek(window, "home");
+        mStyle = new StatusBarStyle(window, Color.DKGRAY);
+        mPeek.setStyle(mStyle);
     }
 
     /**
@@ -54,8 +57,14 @@ final class SystemBars {
                int hideAfterSeconds) {
         // The versions before hid the bar with this flag; on Android 12 and later a swipe over the bar it hides pulls
         // the notifications down at once (SystemBarRules). Clearing it is what they did with the bar shown.
+        apply(showStatusBar, transparentStatusBar ? StatusBarStyle.TRANSPARENT : StatusBarStyle.SYSTEM,
+                StatusBarStyle.AUTO, transparentNavigationBar, hideAfterSeconds);
+    }
+
+    void apply(boolean showStatusBar, String background, String icons, boolean transparentNavigationBar,
+               int hideAfterSeconds) {
         mWindow.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        applyStatusBarColour(transparentStatusBar);
+        mStyle.apply(background, icons);
         applyNavigationBarColour(transparentNavigationBar);
         mStatusBarHidden = !showStatusBar;
         applyCutoutMode();
@@ -105,22 +114,18 @@ final class SystemBars {
         return mPeek.peeking();
     }
 
-    private void applyStatusBarColour(boolean transparent) {
-        if (transparent) {
-            mWindow.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            mWindow.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-            mWindow.setStatusBarColor(Color.TRANSPARENT);
-        } else {
-            // The theme's own flag (windowTranslucentStatus): a no-op unless the switch was on before.
-            mWindow.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        }
+    StatusBarSampler sampler() {
+        return mStyle.sampler;
     }
 
-    /**
-     * The navigation bar's colour is ignored while the theme's translucent flag is on, and from Android 10 the system
-     * lays a scrim over a transparent bar of buttons unless the window says it needs no contrast: the switch did
-     * nothing with either of them. Both go while it is on and come back when it is off.
-     */
+    void setBackdrop(int color) {
+        mStyle.setBackdrop(color);
+    }
+
+    void release() {
+        mStyle.release();
+    }
+
     private void applyNavigationBarColour(boolean transparent) {
         if (mOriginalNavigationColor == null) {
             mOriginalNavigationColor = mWindow.getNavigationBarColor();

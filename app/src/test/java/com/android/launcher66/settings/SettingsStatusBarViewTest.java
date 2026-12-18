@@ -1,5 +1,7 @@
 package com.android.launcher66.settings;
 
+import com.android.launcher66.LauncherStrictMode;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -42,8 +44,9 @@ import org.robolectric.util.ReflectionHelpers;
  * and an open page follows the room the action bar keeps.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class SettingsStatusBarViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private static void idle() {
         shadowOf(Looper.getMainLooper()).idle();

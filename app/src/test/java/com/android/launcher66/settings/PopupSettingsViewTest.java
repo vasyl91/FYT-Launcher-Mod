@@ -1,5 +1,7 @@
 package com.android.launcher66.settings;
 
+import com.android.launcher66.LauncherStrictMode;
+
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -30,8 +32,9 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w400dp-h800dp-port-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w400dp-h800dp-port-mdpi")
 public class PopupSettingsViewTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
     private ActivityController<SettingsActivity> controller;
     private SettingsActivity activity;
     private SharedPreferences prefs;
@@ -287,7 +290,16 @@ public class PopupSettingsViewTest {
         androidx.preference.PreferenceGroup navigation = (androidx.preference.PreferenceGroup) screen.getPreference(1);
         assertEquals("show_status_bar", status.getPreference(0).getKey());
         assertEquals(Keys.STATUS_BAR_HIDE_TIMEOUT, status.getPreference(1).getKey());
-        assertEquals("transparent_statusbar", status.getPreference(2).getKey());
+        androidx.preference.ListPreference background = (androidx.preference.ListPreference) status.getPreference(2);
+        androidx.preference.ListPreference icons = (androidx.preference.ListPreference) status.getPreference(3);
+        assertEquals(Keys.STATUS_BAR_BACKGROUND, background.getKey());
+        assertEquals(Keys.STATUS_BAR_ICONS, icons.getKey());
+        assertEquals(3, background.getEntries().length);
+        assertEquals(3, icons.getEntries().length);
+        background.setValue("theme");
+        icons.setValue("dark");
+        assertEquals("theme", prefs.getString(Keys.STATUS_BAR_BACKGROUND, ""));
+        assertEquals("dark", prefs.getString(Keys.STATUS_BAR_ICONS, ""));
         assertEquals("transparent_navigation", navigation.getPreference(0).getKey());
         assertTrue(bars.getListView().getAdapter() instanceof DimmingPreferenceAdapter);
 

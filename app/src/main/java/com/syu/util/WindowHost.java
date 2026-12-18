@@ -160,6 +160,33 @@ public class WindowHost {
         return out;
     }
 
+    /** Keep video playing, but let a new DOWN reach the live drawer under its touch-through mirror. */
+    public void setDrawerAbove(boolean above) {
+        first.setDrawerAbove(above);
+        second.setDrawerAbove(above);
+        third.setDrawerAbove(above);
+        fourth.setDrawerAbove(above);
+        dual.setDrawerAbove(above);
+    }
+
+    /** Visible hosted surfaces in paint order. Only transparent automatic status icons use them. */
+    public java.util.List<android.view.SurfaceView> shownPaneSurfaces() {
+        java.util.List<android.view.SurfaceView> out = new java.util.ArrayList<>();
+        first.addShownSurfaces(out);
+        second.addShownSurfaces(out);
+        third.addShownSurfaces(out);
+        fourth.addShownSurfaces(out);
+        dual.addShownSurfaces(out);
+        return out;
+    }
+
+    static void addSurface(java.util.List<android.view.SurfaceView> out, Object embedded) {
+        if (!(embedded instanceof View)) return;
+        android.view.SurfaceView surface = WindowHostActivityView.findSurfaceView((View) embedded);
+        if (surface != null && surface.isShown() && surface.getWindowVisibility() == View.VISIBLE
+                && surface.getAlpha() > 0) out.add(surface);
+    }
+
     /** Whether this view is a WindowHostVdView, which injects touches through the VD host itself. */
     public static boolean isHostedView(View v) {
         return v instanceof WindowHostVdView;

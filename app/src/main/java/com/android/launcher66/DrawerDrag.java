@@ -28,7 +28,10 @@ final class DrawerDrag {
 
     interface Host {
         boolean start(boolean fromOpen);
+        /** Take over an opening while it settles or waits for its last frame. */
+        float takeOpening();
         boolean showAt(float open);
+        void whenReady(boolean target, Runnable settle);
         void finish(boolean open);
     }
 
@@ -42,6 +45,7 @@ final class DrawerDrag {
     /** Whether the gesture aims at the drawer open (a swipe up on the home screen) or closed (a swipe down on it). */
     private boolean mAimsOpen;
     private ValueAnimator mSettle;
+    private boolean settlingOpen;
 
     /** @param directionPxPerS the finger's speed at the lift from which its direction decides (SwipeFollow.completes) */
     DrawerDrag(Host host, float directionPxPerS) {
@@ -67,13 +71,16 @@ final class DrawerDrag {
      * @return false when it cannot: the gesture does what it did before
      */
     boolean begin(boolean fromOpen, float rawY, long time, int lengthPx) {
-        if (mPhase != Phase.IDLE || lengthPx <= 0) {
-            return false;
+        if (lengthPx <= 0 || following()) return false;
+        if (mPhase == Phase.SETTLING && (!fromOpen || !settlingOpen)) return false;
+        float start = fromOpen ? mHost.takeOpening() : -1f;
+        if (start >= 0f) {
+            cancel(); // Suppress the animator's end action before replacing the gesture.
+        } else {
+            if (mPhase != Phase.IDLE || !mHost.start(fromOpen)) return false;
+            start = fromOpen ? 1f : 0f;
         }
-        if (!mHost.start(fromOpen)) {
-            return false;
-        }
-        mFollow = new SwipeFollow(rawY, time, fromOpen ? 1f : 0f, lengthPx, false);
+        mFollow = new SwipeFollow(rawY, time, start, lengthPx, false);
         mAimsOpen = !fromOpen;
         mPhase = Phase.FOLLOWING;
         Log.i(TAG, "The drawer follows the finger: " + (fromOpen ? "down" : "up"));
@@ -133,8 +140,16 @@ final class DrawerDrag {
     }
 
     private void settle(boolean open) {
-        float from = mFollow.position();
         mPhase = Phase.SETTLING;
+        settlingOpen = open;
+        SwipeFollow gesture = mFollow;
+        mHost.whenReady(open, () -> {
+            if (mPhase == Phase.SETTLING && mFollow == gesture) animateRest(open);
+        });
+    }
+
+    private void animateRest(boolean open) {
+        float from = mFollow.position();
         long duration = mFollow.settleMs(open);
         if (duration <= 0L) {
             finish(open);

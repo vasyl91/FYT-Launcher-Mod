@@ -242,6 +242,20 @@ public class WindowHostDualPane {
         out.add(new android.graphics.Rect(at[0], at[1], at[0] + r.getWidth(), at[1] + r.getHeight()));
     }
 
+    private boolean drawerAbove;
+
+    void setDrawerAbove(boolean above) {
+        if (drawerAbove == above) return;
+        drawerAbove = above;
+        if (visible.get()) PaneWindows.routeTouch(wm, root, lp, above);
+    }
+
+    void addShownSurfaces(java.util.List<SurfaceView> out) {
+        if (!visible.get() || root == null || root.getAlpha() <= 0) return;
+        WindowHost.addSurface(out, leftAV);
+        WindowHost.addSurface(out, rightAV);
+    }
+
     /** The embedded app's view of either side when it is on screen and covers the point. */
     View embeddedViewAt(int rawX, int rawY) {
         View v = WindowHostActivityView.viewAt(leftAV, visible.get(), rawX, rawY);
@@ -830,7 +844,7 @@ public class WindowHostDualPane {
         lp.height = Math.max(1, b.height());
         lp.x = b.left; lp.y = b.top;
         lp.alpha = 1f;
-        lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        PaneWindows.routeTouch(lp, drawerAbove);
         moveRequestedNs = System.nanoTime();
         try { wm.updateViewLayout(root, lp); } catch (Throwable ignore) {}
 

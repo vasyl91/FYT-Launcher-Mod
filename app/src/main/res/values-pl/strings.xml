@@ -120,7 +120,14 @@
     <string name="start_page">Ustaw ekran startowy</string>
     <string name="start_page_str">Ustaw ekran startowy (1 domyślny):</string>
     <string name="margins_str">Marginesy (max. 25)</string>
-    <string name="transparent_statusbar">Transparentny pasek stanu</string>
+    <string name="status_bar_background">Tło paska stanu</string>
+    <string name="status_bar_transparent">Przezroczyste</string>
+    <string name="status_bar_system">Systemowe</string>
+    <string name="status_bar_theme">Dopasowane do motywu</string>
+    <string name="status_bar_icons">Kolor ikon i tekstu</string>
+    <string name="status_bar_light">Jasny</string>
+    <string name="status_bar_dark">Ciemny</string>
+    <string name="status_bar_auto">Automatyczny</string>
     <string name="notification_str">Ustawienia Notification listener</string>
     <string name="accessibility_str">Ustawienia Accessibility service</string>
     <string name="wallpaper_picker">Tapety</string>

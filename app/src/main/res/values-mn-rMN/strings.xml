@@ -120,7 +120,14 @@
     <string name="start_page">Эхлэх хуудсыг тохируулах</string>
     <string name="start_page_str">Эхлэх хуудсыг тохируулах (анхдагч нь 1):</string>
     <string name="margins_str">Захын зай (дээд тал нь 25)</string>
-    <string name="transparent_statusbar">Тунгалаг төлөвийн мөр</string>
+    <string name="status_bar_background">Төлөвийн мөрийн дэвсгэр</string>
+    <string name="status_bar_transparent">Тунгалаг</string>
+    <string name="status_bar_system">Системийн өгөгдмөл</string>
+    <string name="status_bar_theme">Загварт тохируулах</string>
+    <string name="status_bar_icons">Дүрс болон бичвэрийн өнгө</string>
+    <string name="status_bar_light">Цайвар</string>
+    <string name="status_bar_dark">Бараан</string>
+    <string name="status_bar_auto">Автомат</string>
     <string name="notification_str">Мэдэгдэл сонсогчийн тохиргоо</string>
     <string name="accessibility_str">Хандалтын үйлчилгээний тохиргоо</string>
     <string name="wallpaper_picker">Ханын зураг сонгогч</string>

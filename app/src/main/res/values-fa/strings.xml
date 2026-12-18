@@ -120,7 +120,14 @@
     <string name="start_page">تنظیم صفحه شروع</string>
     <string name="start_page_str">تنظیم صفحه شروع (پیش‌فرض ۱ است):</string>
     <string name="margins_str">حاشیه‌ها (حداکثر ۲۵)</string>
-    <string name="transparent_statusbar">نوار وضعیت شفاف</string>
+    <string name="status_bar_background">پس‌زمینهٔ نوار وضعیت</string>
+    <string name="status_bar_transparent">شفاف</string>
+    <string name="status_bar_system">پیش‌فرض سیستم</string>
+    <string name="status_bar_theme">هماهنگ با زمینه</string>
+    <string name="status_bar_icons">رنگ نمادها و متن</string>
+    <string name="status_bar_light">روشن</string>
+    <string name="status_bar_dark">تیره</string>
+    <string name="status_bar_auto">خودکار</string>
     <string name="notification_str">تنظیمات دسترسی به اعلان‌ها</string>
     <string name="accessibility_str">تنظیمات سرویس دسترس‌پذیری</string>
     <string name="wallpaper_picker">انتخاب‌گر تصویر زمینه</string>

@@ -120,7 +120,14 @@
     <string name="start_page">Establecer la página de inicio</string>
     <string name="start_page_str">Establecer la página de inicio (1 es la predeterminada):</string>
     <string name="margins_str">Márgenes (máx. 25)</string>
-    <string name="transparent_statusbar">Barra de estado transparente</string>
+    <string name="status_bar_background">Fondo de la barra de estado</string>
+    <string name="status_bar_transparent">Transparente</string>
+    <string name="status_bar_system">Predeterminado del sistema</string>
+    <string name="status_bar_theme">Según el tema</string>
+    <string name="status_bar_icons">Color de los iconos y del texto</string>
+    <string name="status_bar_light">Claro</string>
+    <string name="status_bar_dark">Oscuro</string>
+    <string name="status_bar_auto">Automático</string>
     <string name="notification_str">Ajustes de acceso a notificaciones</string>
     <string name="accessibility_str">Ajustes del servicio de accesibilidad</string>
     <string name="wallpaper_picker">Selector de fondos de pantalla</string>
