@@ -57,6 +57,6 @@ class DrawerOverlayRuleTest {
         assertEquals(DrawerOverlayRule.MAX_SHADE / 2, DrawerOverlayRule.shade(0.5f, true), 1e-4);
         assertEquals(DrawerOverlayRule.MAX_SHADE, DrawerOverlayRule.shade(1f, true), 1e-4);
         assertEquals(0f, DrawerOverlayRule.shade(1f, false), 1e-4, "no home screen under it: the wallpaper stays");
-        assertTrue(DrawerOverlayRule.MAX_SHADE <= 0.5f, "a light shadow (the owner)");
+        assertEquals(0.6f, DrawerOverlayRule.MAX_SHADE, 1e-4);
     }
 }

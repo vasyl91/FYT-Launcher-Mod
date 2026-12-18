@@ -25,35 +25,22 @@ import java.util.List;
 @Config(application = TestLauncherApplication.class)
 public class DrawerDragTest {
 
-    private static final float FLING = 500f;
+    private static final float FLING = 1000f;
 
     /** The Launcher's held opening and closing, faked. */
     private static final class FakeHost implements DrawerDrag.Host {
         final List<String> calls = new ArrayList<>();
         float at = -1f;
-        boolean opens;
         boolean holdFails;
         boolean taken;
 
         @Override
-        public boolean holdOpen(float open, boolean fresh) {
+        public boolean start(boolean fromOpen) {
             if (holdFails) {
                 return false;
             }
-            calls.add("open " + (fresh ? "fresh" : "again"));
-            opens = true;
-            at = open;
-            return true;
-        }
-
-        @Override
-        public boolean holdClose(float open) {
-            if (holdFails) {
-                return false;
-            }
-            calls.add("close");
-            opens = false;
-            at = open;
+            calls.add(fromOpen ? "close" : "open fresh");
+            at = fromOpen ? 1f : 0f;
             return true;
         }
 
@@ -67,7 +54,7 @@ public class DrawerDragTest {
         }
 
         @Override
-        public void finishHeld() {
+        public void finish(boolean opens) {
             calls.add("finish " + (opens ? "open" : "closed") + " at " + at);
         }
     }
@@ -82,25 +69,25 @@ public class DrawerDragTest {
     @Test
     public void anOpeningFarEnoughOpensFromWhereTheFingerLeftIt() {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
-        mDrag.move(700f, 1000L);
-        assertEquals("one to one with the finger", 0.3f, mHost.at, 1e-3);
-        mDrag.end(700f, 1500L, true, true);
+        mDrag.move(300f, 1000L);
+        assertEquals("one to one with the finger", 0.7f, mHost.at, 1e-3);
+        mDrag.end(300f, 1500L, true);
         assertTrue(mDrag.active());
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
         assertEquals(List.of("open fresh", "finish open at 1.0"), mHost.calls);
         assertFalse(mDrag.active());
     }
 
-    /** The finger brought the opening back: the drawer goes back down, through the closing, so the state is right. */
+    /** The finger brought the opening back: the drawer goes back down in the very same transition. */
     @Test
     public void anOpeningTheFingerBroughtBackCloses() {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
         mDrag.move(600f, 1000L);
         mDrag.move(950f, 2000L);
         assertEquals(0.05f, mHost.at, 1e-3);
-        mDrag.end(950f, 2500L, true, false);
+        mDrag.end(950f, 2500L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
-        assertEquals(List.of("open fresh", "close", "finish closed at 0.0"), mHost.calls);
+        assertEquals(List.of("open fresh", "finish closed at 0.0"), mHost.calls);
     }
 
     @Test
@@ -108,9 +95,9 @@ public class DrawerDragTest {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
         mDrag.move(500f, 1000L);
         mDrag.move(560f, 1050L); // 1200 px/s down at the end
-        mDrag.end(560f, 1050L, true, true);
+        mDrag.end(560f, 1050L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
-        assertEquals(List.of("open fresh", "close", "finish closed at 0.0"), mHost.calls);
+        assertEquals(List.of("open fresh", "finish closed at 0.0"), mHost.calls);
     }
 
     /**
@@ -122,7 +109,7 @@ public class DrawerDragTest {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
         mDrag.move(950f, 1000L);
         mDrag.move(880f, 1020L); // 3500 px/s up
-        mDrag.end(880f, 1020L, true, false);
+        mDrag.end(880f, 1020L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
         assertEquals(List.of("open fresh", "finish open at 1.0"), mHost.calls);
     }
@@ -134,16 +121,16 @@ public class DrawerDragTest {
         mDrag.move(600f, 1000L);
         assertEquals(0.7f, mHost.at, 1e-3);
         mDrag.move(320f, 2000L);
-        mDrag.end(320f, 2500L, true, false);
+        mDrag.end(320f, 2500L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
-        assertEquals(List.of("close", "open again", "finish open at 1.0"), mHost.calls);
+        assertEquals(List.of("close", "finish open at 1.0"), mHost.calls);
     }
 
     @Test
     public void aClosingFarEnoughCloses() {
         assertTrue(mDrag.begin(true, 300f, 0L, 1000));
-        mDrag.move(500f, 1000L);
-        mDrag.end(500f, 1500L, true, true);
+        mDrag.move(900f, 1000L);
+        mDrag.end(900f, 1500L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
         assertEquals(List.of("close", "finish closed at 0.0"), mHost.calls);
     }
@@ -152,9 +139,9 @@ public class DrawerDragTest {
     public void aCancelledGestureGoesBack() {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
         mDrag.move(400f, 1000L);
-        mDrag.end(400f, 1500L, false, true);
+        mDrag.end(400f, 1500L, false);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
-        assertEquals(List.of("open fresh", "close", "finish closed at 0.0"), mHost.calls);
+        assertEquals(List.of("open fresh", "finish closed at 0.0"), mHost.calls);
     }
 
     /** Back or the home button took the drawer: the finger lets it go, and the other change counts. */
@@ -162,9 +149,9 @@ public class DrawerDragTest {
     public void anotherChangeTakesTheDrawerFromTheFinger() {
         assertTrue(mDrag.begin(false, 1000f, 0L, 1000));
         mHost.taken = true;
-        mDrag.move(700f, 1000L);
+        mDrag.move(300f, 1000L);
         assertFalse(mDrag.active());
-        mDrag.end(700f, 1500L, true, true);
+        mDrag.end(300f, 1500L, true);
         idle(SwipeFollow.FULL_SETTLE_MS + 50);
         assertEquals(List.of("open fresh"), mHost.calls);
     }
@@ -174,5 +161,28 @@ public class DrawerDragTest {
         mHost.holdFails = true;
         assertFalse(mDrag.begin(false, 1000f, 0L, 1000));
         assertFalse(mDrag.active());
+    }
+
+    @Test
+    public void onlyPastHalfwayChangesTheStateInEitherDirection() {
+        for (boolean fromOpen : new boolean[] {false, true}) {
+            for (int travel : new int[] {10, 380, 490, 500, 510, 690, 990, 1000}) {
+                float y = fromOpen ? travel : 1000 - travel;
+                assertTrue(mDrag.begin(fromOpen, fromOpen ? 0f : 1000f, 0L, 1000));
+                mDrag.move(y, 1000L);
+                assertTrue(mDrag.following());
+                mDrag.end(y, 1300L, true);
+                idle(320);
+                assertEquals(fromOpen != (travel > 500) ? 1f : 0f, mHost.at, 0f);
+            }
+        }
+    }
+
+    @Test
+    public void aShortFastSwipeDownClosesEvenAtTheThreshold() {
+        assertTrue(mDrag.begin(true, 0f, 0L, 1000));
+        mDrag.end(80f, 80L, true);
+        idle(320);
+        assertEquals(0f, mHost.at, 0f);
     }
 }

@@ -678,8 +678,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     }
 
                     @Override
-                    public void follow(int action, float rawY, long time, boolean farEnough) {
-                        mLauncher.dragAllApps(action, rawY, time, farEnough);
+                    public void follow(int action, float rawY, long time) {
+                        mLauncher.dragAllApps(action, rawY, time);
                     }
                 });
                 mVertical.setHost(new AppsVerticalView.Host() {
@@ -1233,10 +1233,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             boolean ends = action == android.view.MotionEvent.ACTION_UP
                     || action == android.view.MotionEvent.ACTION_CANCEL;
             if (action == android.view.MotionEvent.ACTION_MOVE || ends) {
-                boolean far = action == android.view.MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
-                        ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, ev.getEventTime() - mDownTime, slop,
-                        getResources().getDisplayMetrics().density);
-                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime(), far);
+                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
             }
             if (ends) {
                 mClosingBySwipe = false;
@@ -1244,9 +1241,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             return true;
         }
         if (action == android.view.MotionEvent.ACTION_MOVE && mDismissArmed && mAxis.vertical() && !mCloseRefused
-                && DrawerSwipeDismiss.startsFollow(ev.getX() - mDownX, ev.getY() - mDownY, slop)) {
+                && DrawerSwipeDismiss.startsFollow(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, slop)) {
             // A swipe down on the pager moves the drawer from here on (D-145)
-            if (mayDismissBySwipe() && mLauncher.beginAllAppsCloseDrag(ev.getRawY(), ev.getEventTime())) {
+            if (mayDismissBySwipe() && mLauncher.beginAllAppsCloseDrag(mDownRawY, mDownTime)) {
+                mLauncher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
                 mClosingBySwipe = true;
                 mDismissArmed = false;
                 if (!mPagerLetGo) {

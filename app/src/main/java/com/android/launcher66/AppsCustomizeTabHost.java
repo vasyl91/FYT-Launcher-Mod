@@ -47,8 +47,14 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
      * lies here and takes the touches.
      */
     private boolean mDrawnElsewhere;
-    /** The overlay records the drawer's picture now: it is drawn for that. */
-    private boolean mDrawingPicture;
+    private boolean mInSlide;
+    /** The mirror calls draw on its hardware canvas. */
+    private boolean mDrawingOverlay;
+    private int mDrawCount;
+
+    int drawCount() {
+        return mDrawCount;
+    }
 
     public AppsCustomizeTabHost(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -309,7 +315,7 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
             post(new Runnable() {
                 @Override
                 public void run() {
-                    if (getWindowToken() != null && 
+                    if (!mDrawnElsewhere && !mInSlide && getWindowToken() != null &&
                         getVisibility() == View.VISIBLE && 
                         getWidth() > 0 && 
                         getHeight() > 0) {
@@ -333,19 +339,19 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         }
     }
 
-    /** Draws the drawer into the overlay's picture, also while it is not drawn here. */
-    void drawForPicture(Canvas canvas) {
-        mDrawingPicture = true;
+    /** Draws directly into the overlay, including while normal drawing is suppressed. */
+    void drawForOverlay(Canvas canvas) {
+        mDrawingOverlay = true;
         try {
             draw(canvas);
         } finally {
-            mDrawingPicture = false;
+            mDrawingOverlay = false;
         }
     }
 
     @Override
     public void draw(Canvas canvas) {
-        if (mDrawnElsewhere && !mDrawingPicture) {
+        if (mDrawnElsewhere && !mDrawingOverlay) {
             return;
         }
         super.draw(canvas);
@@ -354,10 +360,11 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     @Override
     protected void dispatchDraw(Canvas canvas) {
         // A view group with nothing of its own to draw is drawn from here alone
-        if (mDrawnElsewhere && !mDrawingPicture) {
+        if (mDrawnElsewhere && !mDrawingOverlay) {
             return;
         }
         super.dispatchDraw(canvas);
+        if (!mDrawingOverlay) mDrawCount++;
     }
 
     @Override
@@ -367,7 +374,7 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
         this.mInTransition = true;
         this.mTransitioningToWorkspace = toWorkspace;
         if (toWorkspace) {
-            setVisibilityOfSiblingsWithLowerZOrder(0);
+            if (!l.drawerSliding()) revealWorkspace();
         } else {
             this.mContent.setVisibility(View.VISIBLE);
             // The pages only when the pager shows them: under a list they stay empty frames (syncPageItems), and
@@ -386,7 +393,8 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
 
     @Override
     public void onLauncherTransitionStart(Launcher l, boolean animated, boolean toWorkspace) {
-        if (animated) {
+        mInSlide = l != null && l.drawerSliding();
+        if (animated && !mInSlide) {
             enableAndBuildHardwareLayer();
         }
         if (!toWorkspace && mOpenPreparedAt > 0) {
@@ -407,6 +415,7 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
     public void onLauncherTransitionEnd(Launcher l, boolean animated, boolean toWorkspace) {
         this.mAppsCustomizePane.onLauncherTransitionEnd(l, animated, toWorkspace);
         this.mInTransition = false;
+        mInSlide = false;
         if (animated) {
             setLayerType(View.LAYER_TYPE_NONE, null);
         }
@@ -424,6 +433,10 @@ public class AppsCustomizeTabHost extends TabHost implements LauncherTransitiona
                 mOpenStartedAfter = -1;
             }
         }
+    }
+
+    void revealWorkspace() {
+        setVisibilityOfSiblingsWithLowerZOrder(View.VISIBLE);
     }
 
     private void setVisibilityOfSiblingsWithLowerZOrder(int visibility) {

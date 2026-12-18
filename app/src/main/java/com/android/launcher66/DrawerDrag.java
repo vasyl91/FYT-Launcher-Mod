@@ -14,15 +14,8 @@ import android.view.animation.DecelerateInterpolator;
  *
  * <p>The rules:
  * <ul>
- *   <li>The drawer's own opening and closing do the work (Launcher.showAllApps, closeAllAppsBySwipe): their state
- *       changes come at the start, as before (the home screen goes at once under the drawer coming up, D-132, and comes
- *       back as the drawer goes down, D-133), and their animations are held there and moved by the finger
- *       ({@link Host}), one to one: the drawer's top follows the finger ({@link SwipeFollow}).</li>
- *   <li>When the finger is lifted it goes the way the finger was still going (SwipeFollow.completes); a finger that
- *       stopped leaves it to the gesture's own rule for far enough (the home screen's swipe up, HomeGesture; the
- *       drawer's swipe down, DrawerSwipeDismiss, both on the screen's coordinates): then the drawer goes on to where the
- *       gesture aimed; else it goes back. Going back starts the other of the two, held at
- *       the drawer's place, so the state is right when it ends.</li>
+ *   <li>One host transition owns the whole gesture, including reversals and settling (D-147).</li>
+ *   <li>A slow drag must travel strictly past halfway. A fling in either direction wins at release (D-147).</li>
  *   <li>The rest of the way takes its share of {@link SwipeFollow#FULL_SETTLE_MS}, decelerating.</li>
  *   <li>Where another change takes the drawer (Back, the home button), the finger lets it go: the other change is the
  *       one that counts.</li>
@@ -33,25 +26,10 @@ final class DrawerDrag {
 
     private static final String TAG = "DrawerDrag";
 
-    /** The drawer's opening and closing, held where the finger puts them (the Launcher). */
     interface Host {
-        /**
-         * Starts the drawer's opening, its animation held at {@code open} (0 at the bottom, unseen; 1 open).
-         *
-         * @param fresh from the home screen: the drawer at its first page and the top of its list, as an opening from a
-         *              swipe; false for the drawer the finger took down and brings back
-         * @return false when it cannot open now
-         */
-        boolean holdOpen(float open, boolean fresh);
-
-        /** Starts the drawer's closing, its animation held at {@code open}; false when it cannot close now. */
-        boolean holdClose(float open);
-
-        /** Puts the held animation at {@code open}; false when another change took the drawer. */
+        boolean start(boolean fromOpen);
         boolean showAt(float open);
-
-        /** Ends the held animation where the finger let it settle: its own end runs (the drawer open, or gone). */
-        void finishHeld();
+        void finish(boolean open);
     }
 
     private enum Phase { IDLE, FOLLOWING, SETTLING }
@@ -61,8 +39,6 @@ final class DrawerDrag {
 
     private Phase mPhase = Phase.IDLE;
     private SwipeFollow mFollow;
-    /** Whether the held animation is the opening (else the closing). */
-    private boolean mHeldOpens;
     /** Whether the gesture aims at the drawer open (a swipe up on the home screen) or closed (a swipe down on it). */
     private boolean mAimsOpen;
     private ValueAnimator mSettle;
@@ -94,16 +70,21 @@ final class DrawerDrag {
         if (mPhase != Phase.IDLE || lengthPx <= 0) {
             return false;
         }
-        boolean held = fromOpen ? mHost.holdClose(1f) : mHost.holdOpen(0f, true);
-        if (!held) {
+        if (!mHost.start(fromOpen)) {
             return false;
         }
         mFollow = new SwipeFollow(rawY, time, fromOpen ? 1f : 0f, lengthPx, false);
-        mHeldOpens = !fromOpen;
         mAimsOpen = !fromOpen;
         mPhase = Phase.FOLLOWING;
         Log.i(TAG, "The drawer follows the finger: " + (fromOpen ? "down" : "up"));
         return true;
+    }
+
+    /** A recognised swipe whose stream could not be followed from the start. */
+    void animate(boolean fromOpen) {
+        if (begin(fromOpen, 0f, 0L, 1)) {
+            settle(!fromOpen);
+        }
     }
 
     /** The finger moved. */
@@ -116,23 +97,20 @@ final class DrawerDrag {
         }
     }
 
-    /**
-     * The gesture ended. Lifted, the drawer goes the way the finger was still going, or where the gesture aimed when the
-     * finger stopped and {@code farEnough} (the gesture's own rule for a swipe long or fast enough); else, and when the
-     * gesture was cancelled, it goes back.
-     */
-    void end(float rawY, long time, boolean lifted, boolean farEnough) {
+    /** Screen coordinates throughout, including the last sample. A cancel always restores the origin. */
+    void end(float rawY, long time, boolean lifted) {
         if (mPhase != Phase.FOLLOWING) {
             return;
         }
-        mFollow.move(rawY, time);
-        // Up is toward the drawer open
+        float position = mFollow.move(rawY, time);
         float towardOpen = -mFollow.velocityPxPerS();
         float towardAim = mAimsOpen ? towardOpen : -towardOpen;
-        boolean reaches = lifted && SwipeFollow.completes(farEnough, towardAim, mDirectionPxPerS);
+        boolean pastHalf = mAimsOpen ? position > 0.5f : position < 0.5f;
+        boolean reaches = lifted && SwipeFollow.completes(pastHalf, towardAim, mDirectionPxPerS);
         boolean open = mAimsOpen == reaches;
-        Log.d(TAG, "The finger let the drawer go at " + Math.round(mFollow.position() * 100) + " % (far enough "
-                + farEnough + ", " + Math.round(towardOpen) + " px/s up): it settles " + (open ? "open" : "closed"));
+        String reason = !lifted ? "cancel" : Math.abs(towardOpen) >= mDirectionPxPerS ? "fling" : "halfway";
+        Log.d(TAG, "Released at " + Math.round(position * 100) + "%, " + Math.round(towardOpen)
+                + " px/s up, " + reason + " -> " + (open ? "open" : "closed"));
         settle(open);
     }
 
@@ -156,16 +134,6 @@ final class DrawerDrag {
 
     private void settle(boolean open) {
         float from = mFollow.position();
-        if (open != mHeldOpens) {
-            // Back the other way: the other change, held at the drawer's place, so that the state is right at its end
-            boolean held = open ? mHost.holdOpen(from, false) : mHost.holdClose(from);
-            if (!held) {
-                Log.w(TAG, "The drawer could not go back " + (open ? "up" : "down") + ": left to its own change");
-                mPhase = Phase.IDLE;
-                return;
-            }
-            mHeldOpens = open;
-        }
         mPhase = Phase.SETTLING;
         long duration = mFollow.settleMs(open);
         if (duration <= 0L) {
@@ -199,7 +167,7 @@ final class DrawerDrag {
         }
         mPhase = Phase.IDLE;
         if (mHost.showAt(open ? 1f : 0f)) {
-            mHost.finishHeld();
+            mHost.finish(open);
         }
     }
 }

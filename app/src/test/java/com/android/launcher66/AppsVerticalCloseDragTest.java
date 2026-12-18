@@ -33,7 +33,7 @@ public class AppsVerticalCloseDragTest {
         boolean can = true;
         int begins;
         final List<Integer> actions = new ArrayList<>();
-        boolean farEnough;
+        float lastY;
 
         @Override
         public boolean begin(float rawY, long time) {
@@ -42,9 +42,9 @@ public class AppsVerticalCloseDragTest {
         }
 
         @Override
-        public void follow(int action, float rawY, long time, boolean far) {
+        public void follow(int action, float rawY, long time) {
             actions.add(action);
-            farEnough = far;
+            lastY = rawY;
         }
     }
 
@@ -98,7 +98,7 @@ public class AppsVerticalCloseDragTest {
         touch(view, 20, 500f, 200f, 260f, 400f, 600f, 800f);
         assertEquals(1, drag.begins);
         assertEquals(MotionEvent.ACTION_UP, (int) drag.actions.get(drag.actions.size() - 1));
-        assertTrue("far enough", drag.farEnough);
+        assertEquals(800f, drag.lastY, 0f);
         assertEquals("the drawer's own drag closes it, not the old swipe", 0, mDismissed);
     }
 
@@ -110,7 +110,7 @@ public class AppsVerticalCloseDragTest {
         assertEquals(1, drag.begins);
         assertTrue(drag.actions.contains(MotionEvent.ACTION_MOVE));
         assertEquals(MotionEvent.ACTION_UP, (int) drag.actions.get(drag.actions.size() - 1));
-        assertFalse("back where it started", drag.farEnough);
+        assertEquals(200f, drag.lastY, 0f);
         assertEquals(0, mDismissed);
     }
 
@@ -153,7 +153,7 @@ public class AppsVerticalCloseDragTest {
         view.dispatchTouchEvent(onMovingDrawer(down, down + 20L * raw.length, MotionEvent.ACTION_UP, 500f,
                 raw[raw.length - 1], raw[raw.length - 1] - raw[1]));
         assertEquals(1, drag.begins);
-        assertTrue("far enough on the screen", drag.farEnough);
+        assertEquals(800f, drag.lastY, 0f);
         assertEquals(0, mDismissed);
     }
 

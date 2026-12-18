@@ -93,7 +93,7 @@ public class DrawerOverlayTest {
     }
 
     private void show() {
-        assertTrue(mOverlay.show(mDrawer, mDrawer::draw, () -> mShown++, () -> mFailed++));
+        assertTrue(mOverlay.show(mDrawer, mDrawer::draw, new DrawerWallpaper().snapshot(0.5f), () -> mShown++, () -> mFailed++));
         idle(0);
     }
 
@@ -133,13 +133,13 @@ public class DrawerOverlayTest {
     }
 
     @Test
-    public void aReleasedOverlayGoesTwoFramesLater() {
+    public void aReleasedOverlayWaitsForTheDrawerAndFades() {
         show();
         mOverlay.frameDrawnForTest();
         idle(50);
-        mOverlay.release();
+        mOverlay.releaseAfter(mDrawer);
         assertEquals("still there for the drawer's own frame", 1, mWindows.windows.size());
-        idle(100);
+        idle(210);
         assertTrue(mWindows.windows.isEmpty());
         assertFalse(mOverlay.active());
     }
@@ -150,7 +150,7 @@ public class DrawerOverlayTest {
         show();
         mOverlay.frameDrawnForTest();
         idle(50);
-        mOverlay.release();
+        mOverlay.releaseAfter(mDrawer);
         show();
         idle(100);
         assertEquals(1, mWindows.windows.size());

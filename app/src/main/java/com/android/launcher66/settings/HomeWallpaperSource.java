@@ -78,7 +78,7 @@ public final class HomeWallpaperSource {
         return read(context, 0, 0);
     }
 
-    static int primaryColor(Context context) {
+    public static int primaryColor(Context context) {
         if (Build.VERSION.SDK_INT >= 27) {
             try {
                 android.app.WallpaperColors colors = WallpaperManager.getInstance(context)
@@ -96,7 +96,7 @@ public final class HomeWallpaperSource {
      * @param coverHeight the height the picture must still cover
      * @return the home screen's wallpaper decoded no bigger than it must be to cover that size, or null
      */
-    static Bitmap read(Context context, int coverWidth, int coverHeight) {
+    public static Bitmap read(Context context, int coverWidth, int coverHeight) {
         Context app = context.getApplicationContext();
         for (WallpaperAccess.Level level : levels(app)) {
             Bitmap bitmap = null;

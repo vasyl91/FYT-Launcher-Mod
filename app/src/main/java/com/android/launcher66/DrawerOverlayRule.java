@@ -29,7 +29,7 @@ package com.android.launcher66;
 final class DrawerOverlayRule {
 
     /** The shade over the home screen with the drawer wholly over it: black at this alpha. */
-    static final float MAX_SHADE = 0.4f;
+    static final float MAX_SHADE = 0.6f;
 
     private DrawerOverlayRule() {
     }

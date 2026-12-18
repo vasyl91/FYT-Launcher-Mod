@@ -160,8 +160,8 @@ public final class AppsVerticalView extends FrameLayout {
         /** The swipe down began (DrawerSwipeDismiss.startsFollow): the drawer follows the finger; false where it cannot. */
         boolean begin(float rawY, long time);
 
-        /** A move or the end of it (MotionEvent's masked action); {@code farEnough} at the lift (DrawerSwipeDismiss). */
-        void follow(int action, float rawY, long time, boolean farEnough);
+        /** A move or the end of it (MotionEvent's masked action). */
+        void follow(int action, float rawY, long time);
     }
 
     private CloseDrag mCloseDrag;
@@ -181,11 +181,8 @@ public final class AppsVerticalView extends FrameLayout {
     private boolean followClose(MotionEvent ev, int action) {
         if (mClosing) {
             boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
-            boolean far = action == MotionEvent.ACTION_UP && DrawerSwipeDismiss.isDownSwipe(
-                    ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY, ev.getEventTime() - mDismissDownTime, mSlop,
-                    getResources().getDisplayMetrics().density);
             if (action == MotionEvent.ACTION_MOVE || ends) {
-                mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime(), far);
+                mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime());
             }
             if (ends) {
                 mClosing = false;
@@ -202,10 +199,11 @@ public final class AppsVerticalView extends FrameLayout {
         if (!DrawerSwipeDismiss.startsFollow(ev.getRawX() - mDismissDownX, ev.getRawY() - mDismissDownY, mSlop)) {
             return false;
         }
-        if (!mCloseDrag.begin(ev.getRawY(), ev.getEventTime())) {
+        if (!mCloseDrag.begin(mDismissDownY, mDismissDownTime)) {
             mCloseRefused = true;
             return false;
         }
+        mCloseDrag.follow(action, ev.getRawY(), ev.getEventTime());
         mClosing = true;
         mDismissArmed = false;
         MotionEvent cancel = MotionEvent.obtain(ev);

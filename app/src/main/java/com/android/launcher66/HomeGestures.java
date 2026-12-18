@@ -54,8 +54,6 @@ final class HomeGestures {
 
     private Moves mMoves = Moves.NOTHING;
     private int mShortSidePx;
-    /** Where the touch came down on the screen: the drawer's swipe is judged there at its lift ({@link #drawerFarEnough}). */
-    private float mDownRawX;
     private float mDownRawY;
 
     HomeGestures(Workspace workspace) {
@@ -120,7 +118,6 @@ final class HomeGestures {
                 mShortSidePx = Math.min(mWorkspace.getWidth(), mWorkspace.getHeight());
                 mSwipe.down(ev.getEventTime(), ev.getX(), ev.getY(), armed, armed && wantsUp(), armed && wantsDown(),
                         mShortSidePx);
-                mDownRawX = ev.getRawX();
                 mDownRawY = ev.getRawY();
                 if (mSwipe.armed()) {
                     mVelocity = VelocityTracker.obtain();
@@ -191,9 +188,10 @@ final class HomeGestures {
             return false;
         }
         if (dy < 0f) {
-            if (!wantsUp() || !launcher.beginAllAppsDrag(ev.getRawY(), ev.getEventTime())) {
+            if (!wantsUp() || !launcher.beginAllAppsDrag(mDownRawY, ev.getDownTime())) {
                 return false;
             }
+            launcher.dragAllApps(MotionEvent.ACTION_MOVE, ev.getRawY(), ev.getEventTime());
             mMoves = Moves.DRAWER;
             Log.i(TAG, "Home swipe up: the app drawer follows the finger (dy " + Math.round(dy) + " px)");
             return true;
@@ -208,22 +206,6 @@ final class HomeGestures {
         mMoves = Moves.BAR;
         Log.i(TAG, "Home swipe down: the hidden status bar follows the finger (dy " + Math.round(dy) + " px)");
         return true;
-    }
-
-    /**
-     * At the lift of a swipe up that moves the drawer: whether it went far or fast enough to open it, by the rule of the
-     * swipe that opens it (HomeGesture.classify), on the screen. The workspace's own coordinates are not the screen's once
-     * the drawer is on its way (the owner's A55 log of 2026-12-15: a swipe up at 5318 px a second was "not far enough"
-     * and the drawer went back down).
-     */
-    private boolean drawerFarEnough(MotionEvent ev) {
-        float speed = 0f;
-        if (mVelocity != null) {
-            mVelocity.computeCurrentVelocity(1000);
-            speed = mVelocity.getYVelocity() / mDensity;
-        }
-        return HomeGesture.classify(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY, mShortSidePx, speed)
-                == HomeGesture.Result.UP;
     }
 
     /**
@@ -250,8 +232,7 @@ final class HomeGestures {
                 if (mMoves == Moves.BAR) {
                     launcher.followStatusBar(action, ev.getRawY(), ev.getEventTime());
                 } else {
-                    launcher.dragAllApps(action, ev.getRawY(), ev.getEventTime(),
-                            action == MotionEvent.ACTION_UP && drawerFarEnough(ev));
+                    launcher.dragAllApps(action, ev.getRawY(), ev.getEventTime());
                 }
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
@@ -307,7 +288,7 @@ final class HomeGestures {
                 : ", moving)");
         if (step == HomeSwipe.Step.UP) {
             Log.i(TAG, "Home swipe up: the app drawer " + how);
-            launcher.showAllApps(true, AppsCustomizePagedView.ContentType.Applications, true, true);
+            launcher.openAllAppsBySwipe();
         } else if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
                 == SystemBarRules.DownSwipe.BAR) {
             // The first swipe brings the bar the user hides, the second the notifications (StatusBarPeek)
