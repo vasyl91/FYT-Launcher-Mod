@@ -140,15 +140,18 @@ public final class StartupWatch {
                     case FIRST_REPORT:
                         Log.w(TAG, "Main thread not responding for " + (now - last) + " ms (since "
                                 + since(processStart, now - last) + " ms after the process start), it is at:"
-                                + format(lastStack));
+                                + format(lastStack, STACK_FRAMES));
                         break;
                     case REPEAT_REPORT:
                         Log.w(TAG, "Main thread still not responding after " + (now - last) + " ms, seen at: "
-                                + places.describe());
+                                + places.describe() + "; now at:"
+                                + format(lastStack, StartupWatchPlan.framesAboveLooper(lastStack)));
                         break;
                     case RECOVERED:
+                        // The last sample: where the stall was just before it ended
                         Log.w(TAG, "Main thread responding again after " + plan.endedStallMs() + " ms, seen at: "
-                                + places.describe());
+                                + places.describe() + "; last at:"
+                                + format(lastStack, StartupWatchPlan.framesAboveLooper(lastStack)));
                         break;
                     default:
                         break;
@@ -186,12 +189,13 @@ public final class StartupWatch {
         return since(processStart) - agoMs;
     }
 
-    private static String format(StackTraceElement[] stack) {
+    /** The top frames of a stack, at most maxFrames, one per line. */
+    private static String format(StackTraceElement[] stack, int maxFrames) {
         if (stack == null || stack.length == 0) {
             return " (no stack)";
         }
         StringBuilder sb = new StringBuilder();
-        int shown = Math.min(stack.length, STACK_FRAMES);
+        int shown = Math.min(stack.length, maxFrames);
         for (int i = 0; i < shown; i++) {
             sb.append("\n    at ").append(stack[i]);
         }

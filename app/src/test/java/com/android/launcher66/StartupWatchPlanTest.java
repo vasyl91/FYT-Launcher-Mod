@@ -130,4 +130,39 @@ class StartupWatchPlanTest {
         // The stall it is for comes right after the unlock, however long the lock screen waited
         assertFalse(StartupWatchPlan.ends(true, StartupWatchPlan.MAX_WATCH_MS * 100, -1));
     }
+
+    @Test
+    void aShortStackShowsTheFramesAboveTheMainLooper() {
+        // The A55's unlock of 2026-12-18: a provider's install under the looper's frames
+        StackTraceElement[] stack = {
+                frame("android.os.BinderProxy", "transactNative"),
+                frame("android.app.IActivityManager$Stub$Proxy", "publishContentProviders"),
+                frame("android.app.ActivityThread", "installContentProviders"),
+                frame("android.app.ActivityThread", "handleInstallProvider"),
+                frame("android.app.ActivityThread$H", "handleMessage"),
+                frame("android.os.Handler", "dispatchMessage"),
+                frame("android.os.Looper", "loopOnce"),
+                frame("android.os.Looper", "loop"),
+                frame("android.app.ActivityThread", "main"),
+        };
+        assertEquals(6, StartupWatchPlan.framesAboveLooper(stack));
+    }
+
+    @Test
+    void aShortStackHasALimit() {
+        StackTraceElement[] deep = new StackTraceElement[StartupWatchPlan.SHORT_STACK_FRAMES + 20];
+        for (int i = 0; i < deep.length; i++) {
+            deep[i] = frame(i == deep.length - 2 ? "android.os.Looper" : "com.example.Deep", "call" + i);
+        }
+        assertEquals(StartupWatchPlan.SHORT_STACK_FRAMES, StartupWatchPlan.framesAboveLooper(deep));
+        // Without a looper's frame (not the main thread's usual stack): the top frames
+        StackTraceElement[] shallow = {frame("com.example.A", "a"), frame("com.example.B", "b")};
+        assertEquals(2, StartupWatchPlan.framesAboveLooper(shallow));
+        assertEquals(0, StartupWatchPlan.framesAboveLooper(null));
+        assertEquals(0, StartupWatchPlan.framesAboveLooper(new StackTraceElement[0]));
+    }
+
+    private static StackTraceElement frame(String className, String method) {
+        return new StackTraceElement(className, method, null, -1);
+    }
 }

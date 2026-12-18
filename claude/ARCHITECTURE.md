@@ -175,7 +175,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (always through `L/LauncherProvider`) drops them and has them read again (`L/ScreenIdsMemory`, pure, tested).
   `L/StartupWatch` (2026-12-18) watches the main thread from `LauncherApplication.attachBaseContext()`, before the
   content providers, until 10 s after the home's first frame: it logs a stall's stack and places
-  (`S/MainStallPlaces`), a pause of the whole process and the moment of the first unlock, under the tag
+  (`S/MainStallPlaces`), in its later reports and at its end the newest sample's frames above the main looper, a
+  pause of the whole process and the moment of the first unlock, under the tag
   `StartupWatch`; its rules are `L/StartupWatchPlan` (pure, tested). `LauncherProvider.onCreate` logs its own time.
 - **A whole home screen** (2026-11-20, KI-43): `L/HomeIntegrity` (pure, tested) judges a snapshot of the views
   (the window's, the pages' and the hotseat's sizes, the bars' lists, the buttons, the creator's elements) and gives

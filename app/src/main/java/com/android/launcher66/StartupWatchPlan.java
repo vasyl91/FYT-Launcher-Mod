@@ -15,7 +15,10 @@ package com.android.launcher66;
  *       run, so a thread that is only busy is not reported as stuck.</li>
  *   <li>The main thread is stalled once the ping has waited {@link #STALL_REPORT_MS}. The first report of a stall
  *       carries the whole stack; while it lasts it is reported again every {@link #STALL_REPEAT_MS} with the places
- *       seen; its end is reported once, with its length.</li>
+ *       seen; its end is reported once, with its length. A repeated report and the report of the end carry the
+ *       latest sample's frames above the main looper ({@link #framesAboveLooper}): after the A55's unlock of
+ *       2026-12-18 the places alone ("canonicalize0; transactNative") could not say which of several system calls
+ *       the 13.7 s stall was in, nor where it ended.</li>
  *   <li>The whole process was paused (frozen by the system, or starved) when the watch's own sleep of
  *       {@link #TICK_MS} took {@link #PAUSE_MS} longer. The main thread did not run either then, so a stall the pause
  *       explains is not reported as one: its count starts again. A pause in which the uptime clock stood still
@@ -39,6 +42,8 @@ final class StartupWatchPlan {
     static final int MAX_REPORTS = 12;
     static final long END_AFTER_HOME_DRAWN_MS = 10_000L;
     static final long MAX_WATCH_MS = 120_000L;
+    /** The most frames a repeated report and the report of a stall's end show. */
+    static final int SHORT_STACK_FRAMES = 25;
 
     /** What one tick found out about the main thread. */
     enum Stall { NONE, FIRST_REPORT, REPEAT_REPORT, RECOVERED }
@@ -92,6 +97,25 @@ final class StartupWatchPlan {
             }
         }
         return Stall.NONE;
+    }
+
+    /**
+     * How many of a stalled main thread's top frames a repeated report and the report of a stall's end show: those
+     * above the main looper's frames, which are the code the stalled message runs, at most
+     * {@link #SHORT_STACK_FRAMES}. The looper's frames and those under them are the same in every report. Without a
+     * looper's frame, the top {@link #SHORT_STACK_FRAMES}.
+     */
+    static int framesAboveLooper(StackTraceElement[] stack) {
+        if (stack == null) {
+            return 0;
+        }
+        int shown = Math.min(stack.length, SHORT_STACK_FRAMES);
+        for (int i = 0; i < shown; i++) {
+            if ("android.os.Looper".equals(stack[i].getClassName())) {
+                return i;
+            }
+        }
+        return shown;
     }
 
     /** Whether the main thread's stack is worth a sample now: the ping is late, a stall may be starting. */
