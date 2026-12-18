@@ -1,0 +1,399 @@
+package com.android.launcher66;
+
+import static android.view.MotionEvent.ACTION_CANCEL;
+import static android.view.MotionEvent.ACTION_DOWN;
+import static android.view.MotionEvent.ACTION_MOVE;
+import static android.view.MotionEvent.ACTION_UP;
+import static org.junit.Assert.*;
+import static org.robolectric.util.ReflectionHelpers.getField;
+import static org.robolectric.util.ReflectionHelpers.setField;
+
+import android.text.method.ScrollingMovementMethod;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import com.android.launcher66.settings.Keys;
+import com.android.recycler.AppListBean;
+import com.android.recycler.VerticalAppListAdapter;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
+public class HomeWindowSwipeTest {
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    public static class Home extends Launcher {
+        final List<String> moves = new ArrayList<>();
+        final List<String> endedPeeks = new ArrayList<>();
+        @Override void endStatusPeek(String reason) { endedPeeks.add(reason); }
+        boolean refuseDrag;
+        @Override int drawerTravel() { return 1200; }
+        @Override void openAllAppsBySwipe() { moves.add("open at release"); }
+        @Override boolean beginAllAppsDrag(float y, long time) {
+            moves.add("open " + y);
+            return !refuseDrag;
+        }
+        @Override boolean beginAllAppsCloseDrag(float y, long time) {
+            moves.add("close " + y);
+            return !refuseDrag;
+        }
+        @Override void closeAllAppsBySwipe() { moves.add("close at release"); }
+        @Override void dragAllApps(int action, float y, long time) {
+            moves.add(action + " " + y);
+        }
+        @Override boolean statusBarHiddenBySetting() { return true; }
+        @Override boolean followStatusBarDown(float y, long time) {
+            moves.add("bar " + y);
+            return true;
+        }
+        @Override void followStatusBar(int action, float y, long time) {
+            moves.add("bar " + action);
+        }
+    }
+
+    private Home home;
+    private Workspace workspace;
+    private final List<Integer> child = new ArrayList<>();
+
+    @Before public void setup() {
+        home = Robolectric.buildActivity(Home.class).get();
+        LauncherAppState.setApplicationContext(home);
+        LauncherAppState.getInstance().initDynamicGrid(home, 800, 1200, 800, 1200, 800, 1200);
+        home.mPrefs = HomePrefs.of(home);
+        home.mPrefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.SWIPE_UP_APP_DRAWER, true)
+                .putBoolean(Keys.SWIPE_DOWN_NOTIFICATIONS, true).apply();
+        setField(home, "mDragController", new DragController(home));
+        home.mDragLayer = new DragLayer(home, null);
+        home.mDragLayer.setup(home, home.getDragController());
+        workspace = home.mWorkspace = new Workspace(home, null);
+    }
+
+    private View button() {
+        View view = new View(home);
+        view.setOnTouchListener((v, event) -> {
+            child.add(event.getActionMasked());
+            if (event.getActionMasked() == ACTION_DOWN) v.getParent().requestDisallowInterceptTouchEvent(true);
+            return true;
+        });
+        return view;
+    }
+
+    private static void layout(View view, int width, int height) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, width, height);
+    }
+
+    private static void send(HomeGestures.Target window, int action, int dt, float rawY, float offset) {
+        MotionEvent event = MotionEvent.obtain(1000, 1000 + dt, action, 60f, rawY, 0);
+        event.offsetLocation(0, -offset);
+        try {
+            window.dispatch(event);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    @Test public void fallbackAlsoWaitsForReleaseAndUsesScreenHeightOrFinalSpeed() {
+        home.refuseDrag = true;
+        FrameLayout root = new FrameLayout(home);
+        layout(root, 800, 1200);
+        HomeGestures gestures = new HomeGestures(workspace, root);
+        HomeGestures.Target window = e -> gestures.dispatch(e, event -> child.add(event.getActionMasked()));
+        for (int travel : new int[]{200, 600, 601}) {
+            send(window, ACTION_DOWN, 0, 900, 0);
+            send(window, ACTION_MOVE, 120, 700, 0);
+            send(window, ACTION_MOVE, 800, 900 - travel, 0);
+            assertEquals(List.of("open 900.0"), home.moves);
+            send(window, ACTION_UP, 950, 900 - travel, 0);
+            assertEquals(travel > 600, home.moves.contains("open at release"));
+            home.moves.clear();
+        }
+        send(window, ACTION_DOWN, 0, 900, 0);
+        send(window, ACTION_MOVE, 120, 800, 0);
+        send(window, ACTION_MOVE, 500, 780, 0);
+        send(window, ACTION_UP, 520, 730, 0);
+        assertEquals(List.of("open 900.0", "open at release"), home.moves);
+    }
+
+    @Test public void pagerAcceptsATerminalFlickAndUsesFullHeightWhenFollowingIsUnavailable() {
+        home.mState = Launcher.State.APPS_CUSTOMIZE;
+        AppsCustomizePagedView pager = new AppsCustomizePagedView(home, null);
+        pager.setup(home, home.getDragController());
+        FrameLayout root = new FrameLayout(home);
+        root.addView(pager, new FrameLayout.LayoutParams(800, 900));
+        layout(root, 800, 1200);
+        send(pager::dispatchTouchEvent, ACTION_DOWN, 0, 100, 0);
+        send(pager::dispatchTouchEvent, ACTION_UP, 20, 150, 0);
+        assertEquals(List.of("close 100.0", "1 150.0"), home.moves);
+        home.refuseDrag = true;
+        for (int travel : new int[]{500, 600, 601}) {
+            home.moves.clear();
+            send(pager::dispatchTouchEvent, ACTION_DOWN, 0, 100, 0);
+            send(pager::dispatchTouchEvent, ACTION_MOVE, 500, 100 + travel, 0);
+            send(pager::dispatchTouchEvent, ACTION_UP, 800, 100 + travel, 0);
+            assertEquals(travel > 600, home.moves.contains("close at release"));
+        }
+    }
+
+    @Test public void aWidgetThatDisallowsInterceptionGetsItsTapOrOneCancel() {
+        LauncherAppWidgetHostView widget = new LauncherAppWidgetHostView(home, home);
+        widget.addView(button());
+        home.mDragLayer.addView(widget);
+        home.getWindow().setContentView(home.mDragLayer);
+        layout(home.getWindow().getDecorView(), 800, 1200);
+        send(home::dispatchTouchEvent, ACTION_DOWN, 0, 650, 0);
+        send(home::dispatchTouchEvent, ACTION_UP, 20, 650, 0);
+        assertEquals(List.of(ACTION_DOWN, ACTION_UP), child);
+        child.clear();
+        send(home::dispatchTouchEvent, ACTION_DOWN, 0, 650, 0);
+        assertTrue(home.mDragLayer.isFingerDown());
+        send(home::dispatchTouchEvent, ACTION_MOVE, 15, 590, 0);
+        assertFalse(home.mDragLayer.isFingerDown());
+        assertNull(getField(home.mDragLayer, "mTouchCompleteListener"));
+        assertEquals(List.of("open 650.0", "2 590.0"), home.moves);
+        send(home::dispatchTouchEvent, ACTION_MOVE, 35, 510, 0);
+        send(home::dispatchTouchEvent, ACTION_UP, 60, 480, 0);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+        assertEquals(List.of("open 650.0", "2 590.0", "2 510.0", "1 480.0"), home.moves);
+    }
+
+    @Test public void theSamePointWorksOnEachLauncherWidgetButNotOnAPipPlaceholder() {
+        workspace.disableLayoutTransitions();
+        CellLayout page = new CellLayout(home);
+        page.setGridSize(4, 3);
+        workspace.addView(page);
+        workspace.setCurrentPage(workspace.indexOfChild(page));
+        View item = new View(home);
+        assertTrue(page.addViewToCellLayout(item, -1, 1, new CellLayout.LayoutParams(0, 0, 1, 1), false));
+        item.layout(0, 0, 300, 800);
+        assertSame(item, workspace.itemAt(60, 500));
+        HomeGestures.Target window = e -> workspace.homeGestures().dispatch(e, event -> child.add(event.getActionMasked()));
+        for (String widget : List.of("mUserMusicWidget", "mUserDateWidget", "mUserRadioWidget")) {
+            setField(page, widget, item);
+            assertTrue(page.isUserWidget(item));
+            send(window, ACTION_DOWN, 0, 500, 0);
+            send(window, ACTION_MOVE, 20, 430, 0);
+            send(window, ACTION_UP, 40, 390, 0);
+            assertEquals(List.of("open 500.0", "2 430.0", "1 390.0"), home.moves);
+            assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+            setField(page, widget, null);
+            home.moves.clear();
+            child.clear();
+        }
+        java.util.Map<View, int[]> panes = getField(page, "mPipPlaceholderCells");
+        panes.put(item, new int[] {0, 0, 1, 1});
+        send(window, ACTION_DOWN, 0, 500, 0);
+        send(window, ACTION_MOVE, 20, 430, 0);
+        send(window, ACTION_UP, 40, 390, 0);
+        assertTrue(home.moves.isEmpty());
+        assertEquals(List.of(ACTION_DOWN, ACTION_MOVE, ACTION_UP), child);
+    }
+
+    private BarSwipeFrame horizontalBar(List<Integer> paging) {
+        return new BarSwipeFrame(workspace, new BarSwipeFrame.Host() {
+            @Override public boolean feed(MotionEvent e) {
+                paging.add(e.getActionMasked());
+                return true;
+            }
+            @Override public boolean isPaging() { return false; }
+            @Override public void onTouchStarted() {}
+            @Override public void onPagingStarted() { fail("A drawer drag is not paging"); }
+            @Override public void onTouchEnded() { paging.add(-1); }
+        });
+    }
+
+    @Test public void horizontalBarUsesScreenPositionAndEndsPagingExactlyOnce() {
+        List<Integer> paging = new ArrayList<>();
+        BarSwipeFrame bar = horizontalBar(paging);
+        bar.addView(button());
+        layout(bar, 800, 120);
+        send(bar::dispatchTouchEvent, ACTION_DOWN, 0, 1150, 1080);
+        send(bar::dispatchTouchEvent, ACTION_MOVE, 20, 1080, 1080);
+        send(bar::dispatchTouchEvent, ACTION_UP, 40, 930, 1080);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL, -1), paging);
+        assertEquals(List.of("open 1150.0", "2 1080.0", "1 930.0"), home.moves);
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void clippedWeekdayTitleAndArtistAllowBothSwipesOnTheHorizontalBar() {
+        BarSwipeFrame bar = horizontalBar(new ArrayList<>());
+        TextView label = new TextView(home);
+        label.setSingleLine();
+        label.setText("Wednesday");
+        label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 100f);
+        bar.addView(label);
+        FrameLayout screen = new FrameLayout(home);
+        FrameLayout.LayoutParams slot = new FrameLayout.LayoutParams(800, 40);
+        slot.topMargin = 600;
+        screen.addView(bar, slot);
+        layout(screen, 800, 800);
+        label.scrollTo(0, 3);
+        assertTrue(label.canScrollVertically(1));
+        assertTrue(label.canScrollVertically(-1));
+        for (int id : new int[] {R.id.curWeek, R.id.tv_musicName_two, R.id.tv_artist_two}) {
+            label.setId(id);
+            send(bar::dispatchTouchEvent, ACTION_DOWN, 0, 620, 600);
+            send(bar::dispatchTouchEvent, ACTION_MOVE, 20, 550, 600);
+            send(bar::dispatchTouchEvent, ACTION_UP, 40, 510, 600);
+            send(bar::dispatchTouchEvent, ACTION_DOWN, 0, 620, 600);
+            send(bar::dispatchTouchEvent, ACTION_MOVE, 20, 690, 600);
+            send(bar::dispatchTouchEvent, ACTION_UP, 40, 730, 600);
+            assertEquals(List.of("open 620.0", "2 550.0", "1 510.0", "bar 690.0", "bar 1"), home.moves);
+            home.moves.clear();
+        }
+        label.setMovementMethod(ScrollingMovementMethod.getInstance());
+        assertEquals(HomeSwipeTarget.UP | HomeSwipeTarget.DOWN, new HomeSwipeTarget().scrollDirections(bar, 60, 620));
+    }
+
+    @Test public void finishingAScrollDoesNotCancelANewEdgeRevealButAnInstantPageChangeStillDoes() {
+        workspace.setup(home.getDragController());
+        workspace.disableLayoutTransitions();
+        workspace.addView(new CellLayout(home));
+        workspace.addView(new CellLayout(home));
+        layout(workspace, 800, 1200);
+        workspace.setCurrentPage(0);
+        home.endedPeeks.clear();
+        workspace.pageBeginMoving();
+        assertEquals(List.of("workspace swipe"), home.endedPeeks);
+        // The user revealed the bar after this swipe, just before the page settled.
+        workspace.setCurrentPage(1);
+        assertEquals(List.of("workspace swipe"), home.endedPeeks);
+        workspace.pageEndMoving();
+        workspace.setCurrentPage(0);
+        assertEquals(List.of("workspace swipe", "page changed"), home.endedPeeks);
+    }
+
+    @Test public void swipeFromRightBarGoesToNextPage() {
+        checkVerticalBarSwipe(true);
+    }
+
+    @Test public void swipeFromLeftBarGoesToPreviousPage() {
+        checkVerticalBarSwipe(false);
+    }
+
+    private void checkVerticalBarSwipe(boolean right) {
+        workspace = home.mWorkspace = new Workspace(home, null) {
+            @Override boolean canPageFromExternalSwipe() { return true; }
+        };
+        workspace.disableLayoutTransitions();
+        workspace.addView(new CellLayout(home));
+        workspace.addView(new CellLayout(home));
+        layout(workspace, 800, 1200);
+        workspace.setCurrentPage(right ? 0 : 1);
+        int start = workspace.getScrollX();
+        int left = right ? 680 : 0;
+        int direction = right ? -1 : 1;
+        home.mAppBars.mVerticalAppListAdapter = new VerticalAppListAdapter(home,
+                List.of(new AppListBean("Music", "example.music", "example.music.Player")));
+        VerticalBarWindow bar = new VerticalBarWindow(home, null);
+        assertTrue(bar.build(new int[] {left, 0, 120, 1100}, 0, false, false, right, false, 800));
+        try {
+            View root = bar.view();
+            layout(root, 120, 1100);
+            ViewGroup list = getField(bar, "recycler");
+            View icon = list.getChildAt(0);
+            icon.setOnClickListener(v -> {});
+            icon.setOnTouchListener((v, event) -> {
+                child.add(event.getActionMasked());
+                return false;
+            });
+            float y = icon.getY() + icon.getHeight() / 2f;
+            sendFromBar(root, left, ACTION_DOWN, 0, 60, y);
+            sendFromBar(root, left, ACTION_UP, 20, 60, y);
+            assertEquals(List.of(ACTION_DOWN, ACTION_UP), child);
+            child.clear();
+            sendFromBar(root, left, ACTION_DOWN, 0, 60, y);
+            sendFromBar(root, left, ACTION_MOVE, 20, 60 + direction * 110, y);
+            assertTrue(workspace.isExternalSwipePaging());
+            sendFromBar(root, left, ACTION_MOVE, 40, 60 + direction * 500, y);
+            assertTrue((start - workspace.getScrollX()) * direction > 0);
+            sendFromBar(root, left, ACTION_UP, 60, 60 + direction * 570, y);
+            assertFalse(workspace.isExternalSwipePaging());
+            assertEquals(right ? 1 : 0, workspace.getNextPage());
+            assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+            assertTrue(home.moves.isEmpty());
+            assertTrue(bar.isShown());
+        } finally {
+            bar.remove();
+        }
+    }
+
+    private static void sendFromBar(View root, int left, int action, int dt, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(1000, 1000 + dt, action, left + x, y, 0);
+        event.offsetLocation(-left, 0);
+        try {
+            root.dispatchTouchEvent(event);
+        } finally {
+            event.recycle();
+        }
+    }
+
+    @Test public void verticalBarTakesBothDirectionsOutsideTheStatusEdge() {
+        VerticalBarWindow bar = new VerticalBarWindow(home, null);
+        assertTrue(bar.build(new int[] {0, 0, 120, 1100}, 0, false, false, false, false, 800));
+        try {
+            View root = bar.view();
+            layout(root, 120, 1100);
+            send(root::dispatchTouchEvent, ACTION_DOWN, 0, 600, 0);
+            send(root::dispatchTouchEvent, ACTION_MOVE, 20, 510, 0);
+            send(root::dispatchTouchEvent, ACTION_UP, 30, 470, 0);
+            send(root::dispatchTouchEvent, ACTION_DOWN, 0, 500, 0);
+            send(root::dispatchTouchEvent, ACTION_MOVE, 20, 580, 0);
+            send(root::dispatchTouchEvent, ACTION_UP, 30, 620, 0);
+            assertEquals(List.of("open 600.0", "2 510.0", "1 470.0", "bar 580.0", "bar 1"), home.moves);
+        } finally {
+            bar.remove();
+        }
+    }
+
+    @Test public void aDownBeforeHandoffCanStartClosingAfterTheOverlayHasGone() {
+        home.mState = Launcher.State.APPS_CUSTOMIZE;
+        home.mPrefs.edit().putBoolean(Keys.SWIPE_DOWN_NOTIFICATIONS, false).apply();
+        DrawerOverlay overlay = new DrawerOverlay(home);
+        setField(home, "mDrawerOverlay", overlay);
+        setField(overlay, "mAttached", true);
+        setField(overlay, "mOnScreen", true);
+        HomeGestures.Target target = e -> child.add(e.getActionMasked());
+        HomeGestures gestures = workspace.homeGestures();
+        send(e -> gestures.dispatch(e, target), ACTION_DOWN, 0, 300, 0);
+        setField(overlay, "mOnScreen", false);
+        send(e -> gestures.dispatch(e, target), ACTION_MOVE, 20, 360, 60);
+        send(e -> gestures.dispatch(e, target), ACTION_UP, 40, 500, 200);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+        assertEquals(List.of("close 300.0", "2 360.0", "1 500.0"), home.moves);
+    }
+
+    @Test public void aListKeepsItsOwnScrollButGivesTheOtherDirectionToHome() {
+        FrameLayout root = new FrameLayout(home);
+        root.addView(new View(home) {
+            @Override public boolean canScrollVertically(int direction) { return direction > 0; }
+        });
+        layout(root, 800, 1200);
+        HomeGestures gestures = new HomeGestures(workspace, root);
+        HomeGestures.Target window = e -> gestures.dispatch(e, event -> child.add(event.getActionMasked()));
+        send(window, ACTION_DOWN, 0, 500, 0);
+        send(window, ACTION_MOVE, 20, 430, 0);
+        send(window, ACTION_UP, 40, 380, 0);
+        assertEquals(List.of(ACTION_DOWN, ACTION_MOVE, ACTION_UP), child);
+        assertTrue(home.moves.isEmpty());
+        send(window, ACTION_DOWN, 0, 500, 0);
+        send(window, ACTION_UP, 40, 620, 0);
+        assertEquals(List.of("bar 620.0", "bar 1"), home.moves);
+    }
+}

@@ -1,0 +1,181 @@
+package com.android.launcher66;
+
+import static com.android.launcher66.IconThemesTest.drainIconLoader;
+import static com.android.launcher66.IconThemesTest.drawIcon;
+import static org.junit.Assert.*;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.StrictMode;
+import android.util.LruCache;
+
+import com.android.launcher66.settings.Keys;
+import com.bumptech.glide.load.engine.cache.DiskCache;
+
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class,
+        shadows = {LauncherStrictMode.Screens.class, IconThemesTest.TestPack.class})
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class IconPackDiskCacheTest {
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+    private static final String PACK = "example.disk";
+    private static final ComponentName APP = new ComponentName("example.app", "example.app.Main");
+    private static final ComponentName OTHER = new ComponentName("missing.app", "Main");
+    private Context context;
+    private int draws;
+
+    @Before public void setup() {
+        context = new ContextWrapper(RuntimeEnvironment.getApplication()) {
+            @Override public Context getApplicationContext() { return this; }
+            @Override public File getCacheDir() {
+                ReflectionHelpers.callStaticMethod(StrictMode.class, "noteDiskRead");
+                return super.getCacheDir();
+            }
+        };
+        HomePrefs prefs = HomePrefs.of(context);
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putString(IconTarget.HOME.shapeKey, "Round").apply();
+        IconTarget.HOME.select(prefs, PACK, false);
+        install(123, Color.RED);
+    }
+
+    private void install(long update, int color) {
+        IconThemesTest.installPack(context, PACK, update, () -> new AdaptiveIconDrawable(
+                new ColorDrawable(Color.BLACK), new ColorDrawable(color) {
+                    @Override public void draw(Canvas canvas) {
+                        draws++;
+                        super.draw(canvas);
+                    }
+                }));
+    }
+
+    private static void worker(Runnable task) throws Exception {
+        FutureTask<Void> job = new FutureTask<>(task, null);
+        ShortcutEditor.later(job);
+        job.get(10, TimeUnit.SECONDS);
+    }
+
+    private void dropRam() throws Exception {
+        drainIconLoader();
+        IconThemes.invalidate(PACK);
+        LruCache<?, ?> frames = ReflectionHelpers.getStaticField(IconPackDiskCache.Frame.class, "ready");
+        frames.evictAll();
+    }
+
+    @After public void closeCache() throws Exception {
+        dropRam();
+        worker(() -> {
+            DiskCache images = ReflectionHelpers.getStaticField(IconPackDiskCache.class, "images");
+            if (images != null) images.clear();
+            ReflectionHelpers.setStaticField(IconPackDiskCache.class, "images", null);
+        });
+    }
+
+    private Drawable bind() throws Exception {
+        IconThemes.preload(context, IconTarget.HOME);
+        Drawable picture = IconThemes.forView(context, APP, null, IconTarget.HOME);
+        Drawable fallback = new ColorDrawable(Color.GREEN);
+        Drawable missing = IconThemes.forView(context, OTHER, fallback, IconTarget.HOME);
+        drainIconLoader();
+        assertEquals(Color.GREEN, drawIcon(missing).getPixel(32, 32));
+        return picture;
+    }
+
+    @Test public void coldBindReusesPixelsAndBothPositiveAndNegativeMappings() throws Exception {
+        Bitmap first = drawIcon(bind());
+        int reads = IconThemesTest.TestPack.reads;
+        assertEquals(Color.RED, first.getPixel(32, 32));
+        assertEquals(1, draws);
+        dropRam();
+        Drawable restored = bind();
+        assertTrue(first.sameAs(drawIcon(restored)));
+        assertEquals(reads, IconThemesTest.TestPack.reads);
+        assertEquals("the vector was drawn again", 1, draws);
+
+        restored.setBounds(0, 0, 93, 93);
+        restored.draw(new Canvas(Bitmap.createBitmap(93, 93, Bitmap.Config.ARGB_8888)));
+        assertEquals("different size needs the original layers", 2, draws);
+        dropRam();
+        HomePrefs.of(context).edit().putString(IconTarget.HOME.shapeKey, "Square").apply();
+        assertEquals(Color.RED, drawIcon(bind()).getPixel(1, 1));
+        assertEquals(3, draws);
+        assertEquals(reads, IconThemesTest.TestPack.reads);
+    }
+
+    @Test public void updatedPackWithTheSameDrawableIdReplacesTheOldPicture() throws Exception {
+        assertEquals(Color.RED, drawIcon(bind()).getPixel(32, 32));
+        dropRam();
+        int reads = IconThemesTest.TestPack.reads;
+        install(456, Color.BLUE);
+        assertEquals(Color.BLUE, drawIcon(bind()).getPixel(32, 32));
+        assertEquals(reads + 1, IconThemesTest.TestPack.reads);
+        assertEquals(2, draws);
+    }
+
+    @Test public void clockStaysLiveAndCalendarStoresOnlyItsPrefix() throws Exception {
+        ComponentName clock = new ComponentName("clock.app", "clock.app.Main");
+        ComponentName calendar = new ComponentName("calendar.app", "calendar.app.Main");
+        IconThemesTest.installPack(context, PACK, 789, () -> new android.graphics.drawable.LayerDrawable(
+                new Drawable[]{new ColorDrawable(Color.RED), new ColorDrawable(Color.BLUE)}));
+        int reads = IconThemesTest.TestPack.reads;
+        for (int pass = 0; pass < 2; pass++) {
+            Drawable view = IconThemes.forView(context, clock, null, IconTarget.HOME);
+            IconThemes.forView(context, calendar, null, IconTarget.HOME);
+            drainIconLoader();
+            while (view instanceof android.graphics.drawable.DrawableWrapper wrapper && !(view instanceof ClockIcon)) {
+                view = wrapper.getDrawable();
+            }
+            assertTrue(view instanceof ClockIcon);
+            dropRam();
+            worker(() -> {
+                IconPackDiskCache file = IconPackDiskCache.open(context, PACK);
+                assertEquals("@day:date_", file.get(calendar.flattenToString()).name());
+                assertEquals("0,1,-1,0,0,0", file.get(clock.flattenToString()).clock());
+            });
+            assertEquals(reads + 1, IconThemesTest.TestPack.reads);
+        }
+    }
+
+    @Test public void truncatedIndexAndImageAreRebuiltFromThePack() throws Exception {
+        Bitmap original = drawIcon(bind());
+        dropRam();
+        worker(() -> {
+            File dir = context.getCacheDir();
+            File[] indices = dir.listFiles(f -> f.isFile() && f.getName().startsWith("pack-"));
+            File[] images = new File(dir, "pack-images").listFiles(f -> f.getName().endsWith(".0"));
+            assertEquals(1, indices.length);
+            assertEquals(1, images.length);
+            for (File file : new File[]{indices[0], images[0]}) {
+                try (FileOutputStream stream = new FileOutputStream(file)) { stream.write(0); }
+                catch (java.io.IOException e) { throw new AssertionError(e); }
+            }
+        });
+        int reads = IconThemesTest.TestPack.reads;
+        assertTrue(original.sameAs(drawIcon(bind())));
+        assertEquals(reads + 1, IconThemesTest.TestPack.reads);
+        assertEquals(2, draws);
+        dropRam();
+        assertTrue(original.sameAs(drawIcon(bind())));
+        assertEquals(reads + 1, IconThemesTest.TestPack.reads);
+        assertEquals(2, draws);
+    }
+}
