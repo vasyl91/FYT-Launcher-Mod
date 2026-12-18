@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 2026-11-27 (round 29; the milestones after round 14 are summed up in one row).
+As of 2026-11-27 (round 29; the milestones after round 14 are summed up in one row); P-20 added 2026-12-18.
 
 - **Completed milestones** are backed by git (commits, tags) and, where given, a chat report.
 - **Confirmed** items come from the owner, the briefs or the user-facing docs, with a source.
@@ -63,6 +63,7 @@ round 29 waited for its review (KI-55), and the owner's results for rounds 27 an
 | P-19 | **The owner's device review of round 15** (KI-36): the statistics window, the grid guard, the bars under the floating buttons, access to all files | the same report, "Round 15" | the 7862 and the A55; the module built from this version for the root daemon |
 | P-17 | UI tests with Robolectric (KI-06), approved by the owner and left for a later round | D-62 | a network that reaches Maven Central's mirror for `nativeruntime-dist-compat` |
 | P-18 | ~~*If the A55 shows the wallpaper service refusing the shell:* the host grants the launcher access to all files~~ **Done 2026-11-16** in the permission flow (D-60, `932d61d1c`) | D-60 | — |
+| P-20 | **The stall after the first unlock on the A55** (KI-74): its fix, chosen by where `StartupWatch` shows the main thread (the providers made direct boot aware in the debug manifest with a lazy database, the libraries' automatic start moved to the full start, or the launcher's own work off the main thread) | the owner, 2026-12-18: the black screen before the first window; D-150 | the owner's next reboot log from the A55 |
 
 ## Recommendations (not decided)
 

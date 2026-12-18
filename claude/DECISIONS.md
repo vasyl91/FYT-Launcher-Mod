@@ -2298,3 +2298,59 @@ color rules. The two existing preferences and stored values are unchanged.
   network traffic. The fixture supplies a page to the independent startup screen query
   to avoid provider finalization across sandboxes. Cold startup, the real database,
   system Binder calls, GPU buffers and on-device leak detection require separate checks.
+
+## Added on 2026-12-18 (the A55's reboot log: the black screen at the unlock, StrictMode, the widgets)
+
+### D-150 The wallpaper-only home hands off once it has drawn; the start is completed after it
+
+**2026-12-18 · testBranch · `d6f6b29d`, `e0d35757`**
+
+The owner's request: after a restart and the PIN the A55 stays black for many seconds before the first window,
+where other launchers show the wallpaper at once; no change may risk a boot loop (the owner recently had to start
+the phone in safe mode); fix the StrictMode reports of the log. Log `reboot_full_18-12-2026_18-33-45` (debug
+standard build, direct boot of D-99) [V]:
+
+- The process started locked at 24.70 s and the wallpaper-only home drew at 25.67 s; the lock screen hid it at 28.56 s.
+- After the unlock the system installed the providers that are not direct boot aware on the main thread
+  (`ShizukuProvider` at 30.82 s); then the process wrote nothing until 44.57 s ("Skipped 1395 frames").
+- The full start ran at 44.59 s (586 ms) and turned StrictMode on; the home called `finish()` at 45.21 s, 35 ms
+  before its window was shown again; the next home's first frame came at 46.24 s.
+- All seven StrictMode reports were DiskRead "via Binder call" from system_server at 45.236–45.384 s, caused by
+  that `finish()` and that pause (Samsung `PowerManagerUtil.readFromFile`, Knox in `resolveHomeActivity`,
+  `LockSettingsStorage`).
+
+Decided in this round:
+
+- The wallpaper-only home ends at the unlock once its window is shown again and has drawn a frame
+  (`LockedHomeView`), at the latest 1.5 s after the unlock (`DirectBootPlan.handOffNow`). A window that has drawn
+  stays on the screen until the next one draws.
+- The start is completed after the home has ended: by the next home's `onCreate`, or by the application 3 s after
+  the unlock when no home of this launcher comes. So the home never ends with StrictMode on.
+- Every new step falls back to the old behavior on a failure. Release builds and units unlocked from the start
+  (the 7862) never take this path.
+- The stall of about 14 s itself is not fixed here: `StartupWatch` (from `attachBaseContext`, before the
+  providers) logs where the main thread stands, and the fix waits for the next reboot log (KI-74).
+
+Device verification: [P] (KI-74).
+
+### D-151 After a boot the widget host listens again and every widget is asked to draw again, once
+
+**2026-12-18 · testBranch · `92b7abe2`**
+
+The owner's report: after a restart some widgets sometimes stay without content (no preview) or show "not signed
+in" and similar. The log of D-150 [V] shows the widgets bound 49–54 s into the boot while their apps were still
+starting; the Samsung clock (ids 85 and 86) had no content at its bind and showed its preview (D-66).
+
+Decided in this round:
+
+- Once per process that started at a boot (`ColdStart`), 20 s after the home's first frame, the host calls
+  `startListening()` again: the system stops sending updates to a host after one it could not deliver
+  (`AppWidgetServiceImpl` sets its callbacks to null) [V: AOSP], and this call also returns the updates missed.
+- Every bound widget's app is then asked to draw it again by the options change of D-66 (`APPWIDGET_OPTIONS_CHANGED`,
+  as at a resize), off the main thread (`WidgetBootRefresh`, `LauncherAppWidgetHostView.askToRedraw`).
+- A widget whose first content comes more than 1 s after its bind logs it once; the preview, the label and the icon
+  are read each on its own; the update through the VD host no longer waits on the `WidgetApply` thread.
+- [A] that the apps that showed "not signed in" redraw on `APPWIDGET_OPTIONS_CHANGED`; most do (all of Jetpack
+  Glance's), some ignore it (Allegro, D-66).
+
+Device verification: [P] (KI-75).

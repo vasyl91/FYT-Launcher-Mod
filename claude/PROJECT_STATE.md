@@ -1,5 +1,13 @@
 # Project state
 
+**2026-12-18 · D-150 and D-151 on testBranch (`d6f6b29d` … `92b7abe2`)** follow the A55's reboot log of the same
+day. `StartupWatch` logs where the main thread stalls from the process start; after the first unlock it stood still
+for about 14 s while the system installed the providers, and that stall is not fixed yet (KI-74, P-20). The
+wallpaper-only home now ends once it has drawn again and before StrictMode is on, which removes a second of black and
+the seven StrictMode reports of that log. After a boot the widget host listens again and every widget's app is asked
+to draw its widget again (KI-75). None of it was tried on a device; the local suite's only failures are KI-76's, which
+`4aa3ff5f` has too.
+
 **2026-12-16 · D-149 on testBranch** adjusts the status bar to each activity and lets a
 downward swipe take over an opening drawer. The theme blend excludes panels. Automatic
 contrast on transparent bars includes readable hosted surfaces. Both activities release the
