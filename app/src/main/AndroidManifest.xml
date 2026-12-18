@@ -440,10 +440,15 @@
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
 
-        <!-- Receives Shizuku's binder: the last-resort pane host without root (WindowHostVdShizuku). -->
+        <!-- Receives Shizuku's binder: the last-resort pane host without root (WindowHostVdShizuku).
+             Direct boot aware with the launcher (D-99): Android then installs it with the process, before the
+             user's unlock, not on the main thread after it, where every provider install waits on system_server
+             (KI-74). Safe there: its install checks its own attributes and asks system_server for Sui, it reads
+             no storage, and the launcher's Shizuku listeners register only in the full start. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
+            android:directBootAware="${launcherDirectBoot}"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
@@ -537,15 +542,26 @@
             </intent-filter>
         </activity>
 
+        <!-- The two file providers are direct boot aware with the launcher (D-99), like ShizukuProvider above:
+             installed with the process before the user's unlock, not on the main thread after it (KI-74). Safe
+             there: androidx's FileProvider reads its paths only when a file is shared or opened, which needs an
+             unlocked user. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
+            android:directBootAware="${launcherDirectBoot}"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- Ackpine's (the app installer's) provider, declared by the library; only the attribute is added. -->
+        <provider
+            android:name="ru.solrudev.ackpine.AckpineFileProvider"
+            android:authorities="${applicationId}.AckpineFileProvider"
+            android:directBootAware="${launcherDirectBoot}"
+            tools:node="merge" />
 
     </application>
 </manifest>
