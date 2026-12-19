@@ -384,9 +384,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
   (`StorageAtClassLoadTest`, `LockedStartViewTest`). The package receiver no longer builds the launcher's state.
   Since 2026-12-18 the wallpaper-only home (`L/LockedHomeView`, which knows whether its window is shown and has drawn)
-  ends at the unlock once it has drawn again, at the latest 1.5 s later (`DirectBootPlan.handOffNow`), and the start
-  is completed after it: by the next home's `onCreate`, or by the application 3 s after the unlock when none comes
-  (`LockedHandOffTest`). So the home never ends with StrictMode on. The providers whose install reads nothing are
+  ends at the unlock once it has drawn again (`DirectBootPlan.handOffNow`). Since 2026-12-19 no deadline ends it while
+  the lock screen still hides it; shown, it waits at most 1.5 s for its frame, never shown at most 10 s after the
+  unlock. The start is completed after it: by the next home's `onCreate`, or by the application 11.5 s after the
+  unlock when none comes (`LockedHandOffTest`). So the home never ends with StrictMode on. The providers whose install reads nothing are
   direct boot aware with the launcher (`ShizukuProvider`, androidx's and Ackpine's `FileProvider`, in debug
   LeakCanary's): Android installs them with the process, not one by one on the main thread after the unlock, where
   each waits on system_server (D-152). `LauncherProvider` (it opens its database), `WindowHostVdProvider` and

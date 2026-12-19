@@ -23,7 +23,9 @@ import android.widget.FrameLayout;
  *       it has not drawn since it was shown until it draws again.</li>
  *   <li>A frame counts once it is committed (ViewTreeObserver.registerFrameCommitCallback, Android 10 and later,
  *       with a hardware renderer); otherwise once the draw that follows the pre-draw has run (a post).</li>
- *   <li>The listener hears of every frame drawn while shown; it runs on the main thread.</li>
+ *   <li>The listener hears of the window being shown (posted, so not inside the traversal that shows it) and of
+ *       every frame drawn while shown; it runs on the main thread. The home starts its wait for a frame when it
+ *       hears the window is shown (DirectBootPlan.HAND_OFF_MAX_WAIT_MS).</li>
  * </ul>
  * It reads no storage: it is made while the user's storage is locked.
  */
@@ -58,7 +60,12 @@ final class LockedHomeView extends FrameLayout {
         return mShown;
     }
 
-    /** Runs after every frame drawn while the window is shown; null for none. */
+    /** When the window was last shown (SystemClock.uptimeMillis()), or -1 when it never was. */
+    long shownAt() {
+        return mShownAt;
+    }
+
+    /** Runs when the window is shown and after every frame drawn while it is; null for none. */
     void setOnFrameShown(Runnable listener) {
         mOnFrameShown = listener;
     }
@@ -93,6 +100,8 @@ final class LockedHomeView extends FrameLayout {
         if (shown) {
             mShownAt = SystemClock.uptimeMillis();
             Log.i(TAG, "Launcher: the wallpaper-only home is shown");
+            final int generation = mShownGeneration;
+            post(() -> onShown(generation));
         } else {
             Log.i(TAG, "Launcher: the wallpaper-only home is hidden");
         }
@@ -112,6 +121,13 @@ final class LockedHomeView extends FrameLayout {
         } else {
             // Software drawing: the draw runs right after the pre-draw, before this post
             post(() -> onFrameCommitted(generation));
+        }
+    }
+
+    private void onShown(int generation) {
+        Runnable listener = mOnFrameShown;
+        if (generation == mShownGeneration && mShown && listener != null) {
+            listener.run();
         }
     }
 

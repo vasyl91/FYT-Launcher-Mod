@@ -55,9 +55,10 @@ public class LockedHomeViewTest {
         setAppVisible(view, true);
         assertTrue("shown", view.isWindowShown());
         assertFalse("not drawn before a frame", view.drewSinceShown());
+        int heard = frames.get();
         view.onFrameCommitted(view.shownGeneration());
         assertTrue("drawn", view.drewSinceShown());
-        assertEquals("the listener heard of the frame", 1, frames.get());
+        assertEquals("the listener heard of the frame", heard + 1, frames.get());
 
         // The lock screen hides it
         setAppVisible(view, false);
@@ -72,6 +73,25 @@ public class LockedHomeViewTest {
         assertFalse("a frame asked for while hidden is not this one", view.drewSinceShown());
         view.onFrameCommitted(view.shownGeneration());
         assertTrue("drew after it was shown again", view.drewSinceShown());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void theListenerHearsTheWindowShownAgain() {
+        // The home starts its wait for a frame when its window is shown again after the lock screen
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup();
+        LockedHomeView view = viewIn(controller);
+        setAppVisible(view, false);
+        AtomicInteger heard = new AtomicInteger();
+        view.setOnFrameShown(heard::incrementAndGet);
+
+        setAppVisible(view, true);
+        assertEquals("heard once that it is shown", 1, heard.get());
+        assertTrue(view.shownAt() >= 0);
+        assertFalse(view.drewSinceShown());
+        // Hidden again: it is not told of that
+        setAppVisible(view, false);
+        assertEquals(1, heard.get());
         controller.pause().stop().destroy();
     }
 

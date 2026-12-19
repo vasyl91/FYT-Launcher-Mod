@@ -1840,15 +1840,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
-     * The unlock: this wallpaper-only home ends once its window is shown and has drawn, at the latest
-     * DirectBootPlan.HAND_OFF_MAX_WAIT_MS later. Posted, so that what came with the unlock (the window shown again)
-     * runs first. Any failure ends it at once, as before.
+     * The unlock: this wallpaper-only home ends once its window is shown and has drawn. A window that is not shown yet
+     * is waited for (the lock screen leaves on its own time), and the deadlines are DirectBootPlan's. Posted, so that
+     * what came with the unlock (the window shown again) runs first. Any failure ends it at once, as before.
      */
     private void startHandOff() {
         try {
             mUnlockSeenAt = SystemClock.uptimeMillis();
+            if (mLockedHomeView != null) {
+                // Hears the window shown again and its frames; the check sets its next deadline itself
+                mLockedHomeView.setOnFrameShown(mHandOffCheck);
+            }
             mLockedHandler.post(mHandOffCheck);
-            mLockedHandler.postDelayed(mHandOffCheck, DirectBootPlan.HAND_OFF_MAX_WAIT_MS);
         } catch (Throwable e) {
             Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);
             handOff("failed");
@@ -1863,11 +1866,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             LockedHomeView view = mLockedHomeView;
             boolean shown = view != null && view.isWindowShown();
             boolean drawn = view != null && view.drewSinceShown();
-            if (DirectBootPlan.handOffNow(shown, drawn, SystemClock.uptimeMillis() - mUnlockSeenAt)) {
-                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn" : "not shown");
-            } else if (view != null) {
-                // Again after its next frame; the deadline posted with the first check ends the wait
-                view.setOnFrameShown(mHandOffCheck);
+            long now = SystemClock.uptimeMillis();
+            long sinceUnlock = now - mUnlockSeenAt;
+            long sinceShown = shown ? now - Math.max(view.shownAt(), mUnlockSeenAt) : 0L;
+            if (DirectBootPlan.handOffNow(shown, drawn, sinceUnlock, sinceShown)) {
+                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn" : "never shown");
+            } else {
+                // Again when the window is shown or draws (the view's listener), and at the next deadline
+                mLockedHandler.removeCallbacks(mHandOffCheck);
+                mLockedHandler.postDelayed(mHandOffCheck,
+                        DirectBootPlan.nextDeadlineInMs(shown, sinceUnlock, sinceShown));
             }
         } catch (Throwable e) {
             Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);

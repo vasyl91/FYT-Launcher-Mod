@@ -75,11 +75,15 @@ public class LockedStartViewTest {
         shadowOf(users()).setUserUnlocked(true);
         RuntimeEnvironment.getApplication().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
         shadowOf(Looper.getMainLooper()).idle();
-        // Its window is not shown (never made visible here): it waits for it, a while
+        // Its window is not shown (never made visible here): it waits for it, past the limit of a shown one's frame
         assertFalse("not before its window is shown and drawn", controller.get().isFinishing());
-
-        // It ends, and the system starts the home the user chose; made again in place it crashed on the A55
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+        assertFalse("a window that is not shown yet is waited for", controller.get().isFinishing());
+
+        // Never shown (the user unlocked into another app): it ends, and the system starts the home the user chose
+        // when one is asked for; made again in place it crashed on the A55
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
+                DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS - DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
         assertTrue("the wallpaper-only home ends at the unlock", controller.get().isFinishing());
         controller.pause().stop().destroy();
     }
@@ -106,6 +110,59 @@ public class LockedStartViewTest {
         // Its frame: the wallpaper is on the screen, and stays there until the next home draws
         view.onFrameCommitted(view.shownGeneration());
         assertTrue("ends at its first frame", controller.get().isFinishing());
+        controller.pause().stop().destroy();
+    }
+
+    /** The lock screen over the window: shown and hidden as the system does it. */
+    private static LockedHomeView hiddenByTheLockScreen(ActivityController<Launcher> controller) {
+        shadowOf(users()).setUserUnlocked(false);
+        LockedTestApplication.sLocked = true;
+        controller.create().start().resume().visible();
+        shadowOf(Looper.getMainLooper()).idle();
+        ViewGroup content = controller.get().findViewById(android.R.id.content);
+        LockedHomeView view = (LockedHomeView) content.getChildAt(0);
+        LockedHomeViewTest.setAppVisible(view, false);
+        assertFalse(view.isWindowShown());
+        return view;
+    }
+
+    private static void unlockNow() {
+        LockedTestApplication.sLocked = false;
+        shadowOf(users()).setUserUnlocked(true);
+        RuntimeEnvironment.getApplication().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test
+    public void aLockScreenThatLeavesLateDoesNotEndTheHomeBeforeItDraws() {
+        // The A55, 2026-12-19 15:53: the lock screen left 1.5 s after the unlock; a deadline ended the home 4 ms
+        // after the system showed it again, before it drew, and the screen stayed black for 2.5 s
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        LockedHomeView view = hiddenByTheLockScreen(controller);
+        unlockNow();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS + 3_000));
+        assertFalse("still under the lock screen: it waits", controller.get().isFinishing());
+
+        LockedHomeViewTest.setAppVisible(view, true);
+        assertFalse("shown, not drawn yet", controller.get().isFinishing());
+        view.onFrameCommitted(view.shownGeneration());
+        assertTrue("ends at its first frame after the lock screen left", controller.get().isFinishing());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aShownWindowThatDoesNotDrawEndsTheWaitAfterTheFramesLimit() {
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        LockedHomeView view = hiddenByTheLockScreen(controller);
+        unlockNow();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(3_000));
+
+        // Shown again (setAppVisible lets 100 ms pass), and no frame comes: the limit counts from when it was shown
+        LockedHomeViewTest.setAppVisible(view, true);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS - 300));
+        assertFalse("waits for a frame", controller.get().isFinishing());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+        assertTrue("a window that does not draw never holds it up", controller.get().isFinishing());
         controller.pause().stop().destroy();
     }
 }

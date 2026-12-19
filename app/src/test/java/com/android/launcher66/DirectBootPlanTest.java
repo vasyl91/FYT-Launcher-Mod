@@ -29,17 +29,43 @@ class DirectBootPlanTest {
 
     @Test
     void theWallpaperOnlyHomeHandsOffOnceShownAndDrawn() {
-        assertTrue(DirectBootPlan.handOffNow(true, true, 0));
+        assertTrue(DirectBootPlan.handOffNow(true, true, 0, 0));
         // Shown again after the lock screen, but no frame yet: it waits for one
-        assertFalse(DirectBootPlan.handOffNow(true, false, 0));
-        // Not shown (the lock screen still over it, or the main thread stalled): it waits too
-        assertFalse(DirectBootPlan.handOffNow(false, false, DirectBootPlan.HAND_OFF_MAX_WAIT_MS - 1));
+        assertFalse(DirectBootPlan.handOffNow(true, false, 0, 0));
     }
 
     @Test
-    void theWallpaperOnlyHomeNeverWaitsLongerThanTheLimit() {
-        assertTrue(DirectBootPlan.handOffNow(false, false, DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
-        assertTrue(DirectBootPlan.handOffNow(true, false, DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+    void aWindowNotShownYetIsWaitedForPastTheFramesLimit() {
+        // The A55, 2026-12-19 15:53: the lock screen left 1.5 s after the unlock, and a 1.5 s deadline ended the home
+        // 4 ms after the system had shown it again, before it drew; black until the next home drew
+        assertFalse(DirectBootPlan.handOffNow(false, false, DirectBootPlan.HAND_OFF_MAX_WAIT_MS, 0));
+        assertFalse(DirectBootPlan.handOffNow(false, false, DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS - 1, 0));
+        // The lock screen stayed 5 s after the unlock (2026-12-19 01:59): the wait for a shown window is longer
+        assertTrue(DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS > 5_000L);
+    }
+
+    @Test
+    void theWallpaperOnlyHomeNeverWaitsLongerThanTheLimits() {
+        // Shown, and no frame comes: the frame's limit counts from when it was shown
+        assertFalse(DirectBootPlan.handOffNow(true, false, 5_000, DirectBootPlan.HAND_OFF_MAX_WAIT_MS - 1));
+        assertTrue(DirectBootPlan.handOffNow(true, false, 5_000, DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+        // Never shown (the user unlocked into another app)
+        assertTrue(DirectBootPlan.handOffNow(false, false, DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS, 0));
+        // Shown just before the long limit: that limit still holds
+        assertTrue(DirectBootPlan.handOffNow(true, false, DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS, 10));
+    }
+
+    @Test
+    void theNextCheckComesAtTheNearestDeadline() {
+        long notShown = DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS;
+        long frame = DirectBootPlan.HAND_OFF_MAX_WAIT_MS;
+        assertEquals(notShown, DirectBootPlan.nextDeadlineInMs(false, 0, 0));
+        assertEquals(notShown - 4_000, DirectBootPlan.nextDeadlineInMs(false, 4_000, 0));
+        assertEquals(frame - 100, DirectBootPlan.nextDeadlineInMs(true, 4_000, 100));
+        // Shown close to the long limit: that one comes first
+        assertEquals(500, DirectBootPlan.nextDeadlineInMs(true, notShown - 500, 0));
+        assertEquals(0, DirectBootPlan.nextDeadlineInMs(false, notShown + 5, 0));
+        assertEquals(0, DirectBootPlan.nextDeadlineInMs(true, 2_000, frame + 5));
     }
 
     @Test
@@ -47,7 +73,8 @@ class DirectBootPlanTest {
         assertTrue(DirectBootPlan.completeAtUnlockBroadcast(false));
         assertFalse(DirectBootPlan.completeAtUnlockBroadcast(true));
         // The application's own completion comes after the home's longest wait, so it never comes first
-        assertTrue(DirectBootPlan.FULL_START_BACKSTOP_MS > DirectBootPlan.HAND_OFF_MAX_WAIT_MS);
+        assertTrue(DirectBootPlan.FULL_START_BACKSTOP_MS > DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS);
+        assertTrue(DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS > DirectBootPlan.HAND_OFF_MAX_WAIT_MS);
     }
 
     @Test

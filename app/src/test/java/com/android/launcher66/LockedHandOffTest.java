@@ -54,14 +54,15 @@ public class LockedHandOffTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertFalse("the unlock leaves the start to the home's hand-off", app().fullStartDone());
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+        // Its window is never shown here (as when the user unlocks into another app): it ends at the long limit
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS));
         assertTrue("the home ends", controller.get().isFinishing());
         assertFalse("and it did not complete the start (StrictMode stays off while it ends)", app().fullStartDone());
         controller.pause().stop().destroy();
 
         // No home of this launcher came: the application completes the start itself
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
-                DirectBootPlan.FULL_START_BACKSTOP_MS - DirectBootPlan.HAND_OFF_MAX_WAIT_MS));
+                DirectBootPlan.FULL_START_BACKSTOP_MS - DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS));
         assertTrue("the start is completed", app().fullStartDone());
     }
 
