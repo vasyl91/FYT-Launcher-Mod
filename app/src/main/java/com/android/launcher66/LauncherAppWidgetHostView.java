@@ -272,9 +272,9 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
 
     /**
      * After a boot: asks the apps of all these widgets to draw them again (WidgetBootRefresh). Off the main
-     * thread, one line for all of them.
+     * thread, one line for all of them, which also says how many widgets the launcher shows.
      */
-    static void askToRedrawAfterBoot(Context context, int[] appWidgetIds) {
+    static void askToRedrawAfterBoot(Context context, int[] appWidgetIds, int shown) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int asked = 0;
         for (int appWidgetId : appWidgetIds) {
@@ -283,7 +283,7 @@ public class LauncherAppWidgetHostView extends AppWidgetHostView implements Touc
             }
         }
         Log.i(UPDATE_TAG, "after the boot: asked the apps of " + asked + " of " + appWidgetIds.length
-                + " widgets to draw them again");
+                + " widgets to draw them again (" + shown + " shown)");
     }
 
     /** The system's update broadcast for this widget, by the way WidgetRecovery gave. */

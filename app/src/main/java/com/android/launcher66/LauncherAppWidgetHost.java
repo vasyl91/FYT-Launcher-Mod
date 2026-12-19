@@ -15,6 +15,8 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
     private Launcher mLauncher;
     private Context mContext;
     private OnWidgetClickListener listener;
+    /** The widgets the launcher shows (ShownWidgetIds): the system's own list names only those the host owns. */
+    private final ShownWidgetIds mShownIds = new ShownWidgetIds();
 
     public LauncherAppWidgetHost(Context context, Launcher launcher, int hostId) {
         super(context, hostId);
@@ -55,12 +57,25 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
 
         LauncherAppWidgetHostView hostView = new LauncherAppWidgetHostView(context.getApplicationContext(), mLauncher);
         hostView.setOnWidgetClickListener(listener);
+        mShownIds.shown(appWidgetId);
         return hostView;
     }
 
     @Override
+    public void deleteAppWidgetId(int appWidgetId) {
+        mShownIds.deleted(appWidgetId);
+        super.deleteAppWidgetId(appWidgetId);
+    }
+
+    @Override
     public void clearViews() {
+        mShownIds.clear();
         super.clearViews();
+    }
+
+    /** The ids of the widgets the launcher shows (a view made, not deleted), in the order their views were made. */
+    int[] shownIds() {
+        return mShownIds.toArray();
     }
 
     @Override

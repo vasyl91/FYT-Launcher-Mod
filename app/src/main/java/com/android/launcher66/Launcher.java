@@ -440,7 +440,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     TextView weatherWeather;
     public TextView weatherWeather1;
     TextView weatherWind;
-    static final int APPWIDGET_HOST_ID = LauncherApplication.appWidget_Host_Id;
+    /** The widget host's id: the same in every start (WidgetHostId), a constant that no start order can change. */
+    static final int APPWIDGET_HOST_ID = WidgetHostId.ID;
     private static final Object sLock = new Object();
     private static final Object sServiceRunningCacheLock = new Object();
     private static final Map<String, Boolean> sServiceRunningCache = new HashMap<>();
@@ -2115,7 +2116,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /**
      * After a boot (WidgetBootRefresh): the host asks the system again for the updates it missed - the system stops
      * sending them to a host after one it could not deliver, until startListening(), as recreateView() and
-     * onAppWidgetReset() do - and every widget's app is asked to draw its widget again, off the main thread.
+     * onAppWidgetReset() do - and the app of every widget shown that the host owns is asked to draw its widget
+     * again, off the main thread. A widget shown that another host id owns (WidgetHostId) is logged.
      */
     private void refreshWidgetsAfterBoot() {
         final LauncherAppWidgetHost host = mAppWidgetHost;
@@ -2130,10 +2132,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.w(TAG, "widgets after the boot: the host did not listen again: " + e);
         }
         final Context app = getApplicationContext();
+        final int[] shown = host.shownIds();
         new Thread(() -> {
             try {
-                int[] ids = WidgetBootRefresh.idsToAsk(host.getAppWidgetIds());
-                LauncherAppWidgetHostView.askToRedrawAfterBoot(app, ids);
+                int[] owned = null;
+                try {
+                    owned = host.getAppWidgetIds();
+                } catch (RuntimeException e) {
+                    Log.w("WidgetUpdate", "after the boot: the host's widgets not read, all are asked: " + e);
+                }
+                for (int id : WidgetBootRefresh.notOwned(shown, owned)) {
+                    Log.w("WidgetUpdate", "widget " + id + " is shown but host " + APPWIDGET_HOST_ID
+                            + " does not own it: its app's updates go to another host; remove it and add it again");
+                }
+                LauncherAppWidgetHostView.askToRedrawAfterBoot(app, WidgetBootRefresh.idsToAsk(shown, owned),
+                        shown.length);
             } catch (RuntimeException e) {
                 Log.w(TAG, "widgets after the boot: not refreshed: " + e);
             }

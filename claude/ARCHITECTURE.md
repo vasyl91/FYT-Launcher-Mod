@@ -668,12 +668,19 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **App widgets:** `L/LauncherAppWidgetHostView` applies the content off the main thread; a widget whose
   content fails shows its preview and opens its app on a tap, and `L/WidgetRecovery` says how its app is asked
   to send it again (options change always; APPWIDGET_UPDATE as the system or through a root host, D-66).
+  The host's id is a constant, `L/WidgetHostId.ID` = 0, in every start (`Launcher.APPWIDGET_HOST_ID`): the system sends
+  a widget's updates only to the host whose id allocated it, and the users' widgets belong to host 0. Until 2026-12-19
+  the id was read when the `Launcher` class loaded: 0 in a start with the user unlocked (`LauncherProvider` loads the
+  class before the application set the FYT value), 1090 in the start before the first unlock (D-154, KI-75).
+  `LauncherAppWidgetHost` keeps the ids of the widgets it shows (`L/ShownWidgetIds`), its own list beside the
+  system's (`getAppWidgetIds()`, which names only the widgets the host owns).
   The host listens again (`LauncherAppWidgetHost.listenAgain()`, which counts and logs the updates the system had
   kept back: the system stops sending updates to a host after one it could not deliver) at every return to the home
   screen (`Launcher.onStart`, D-153) and after a boot (`L/WidgetBootRefresh`, pure, tested; 2026-12-18), 20 s after
-  the home's first frame, where every
-  bound widget's app is asked to draw it again by the same options change (`LauncherAppWidgetHostView.askToRedraw`,
-  off the main thread). A widget whose first content came more than 1 s after its bind logs it once (`WidgetUpdate`).
+  the home's first frame, where the app of every
+  widget shown that the host owns is asked to draw it again by the same options change
+  (`LauncherAppWidgetHostView.askToRedraw`, off the main thread); a widget shown that the host does not own is
+  logged ("does not own it": remove it and add it again). A widget whose first content came more than 1 s after its bind logs it once (`WidgetUpdate`).
   A widget's configuration screen is opened by the system for the launcher as the widget's host
   (`Launcher.startWidgetConfiguration`, `L/WidgetConfigure`, 2026-11-19), so a screen its app does not export
   opens too; if it cannot, a widget with optional configuration is added without it, any other is not added.

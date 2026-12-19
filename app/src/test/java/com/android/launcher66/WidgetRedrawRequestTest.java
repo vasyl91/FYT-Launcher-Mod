@@ -70,7 +70,7 @@ public class WidgetRedrawRequestTest {
         bind(83, "com.example.usage");
         ShadowLog.clear();
 
-        LauncherAppWidgetHostView.askToRedrawAfterBoot(RuntimeEnvironment.getApplication(), new int[] {85, 83});
+        LauncherAppWidgetHostView.askToRedrawAfterBoot(RuntimeEnvironment.getApplication(), new int[] {85, 83}, 2);
 
         assertTrue(manager().getAppWidgetOptions(85).containsKey(LauncherAppWidgetHostView.OPTION_REDRAW_REQUEST));
         assertTrue(manager().getAppWidgetOptions(83).containsKey(LauncherAppWidgetHostView.OPTION_REDRAW_REQUEST));

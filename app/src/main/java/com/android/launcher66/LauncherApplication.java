@@ -89,7 +89,6 @@ public class LauncherApplication extends Application {
     public static Handler handler = new Handler(Looper.getMainLooper());
     public static boolean sForeign = false;
     public static boolean isHaveDvd = false;
-    public static int appWidget_Host_Id = 0;
     public static float shadow_Large_Radius = 0.0f;
     public static float shadow_Small_Radius = 0.0f;
     private static ActivityManager sActivityManager;
@@ -179,13 +178,12 @@ public class LauncherApplication extends Application {
     /**
      * A start before the first unlock (direct boot): nothing here reads the app's credential encrypted storage and
      * nothing is started that does, so only the statics the launcher activity's class reads when it loads are set
-     * (they need no storage), and the unlock is waited for (DirectBootPlan).
+     * (they need no storage), and the unlock is waited for (DirectBootPlan). The widget host's id is not one of them:
+     * it is a constant (WidgetHostId), the same as in a start with the user unlocked.
      */
     private void startLocked() {
         mStartedLocked = true;
         sApp = this;
-        // Launcher.APPWIDGET_HOST_ID is a static final read when that class loads, which is now: it must be right
-        appWidget_Host_Id = Utils.getNameToInteger("appwidget_host_id") + 1024;
         Log.i(TAG, "LauncherApplication: locked, only the wallpaper until the user unlocks");
         IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
         BroadcastReceiver unlocked = new BroadcastReceiver() {
@@ -509,7 +507,6 @@ public class LauncherApplication extends Application {
         sForeign = true;
         frontview_endble = Boolean.valueOf(SystemProperties.getBoolean("persist.fyt.zh_frontview_enable", true));
         justfrontView = Boolean.valueOf(SystemProperties.getBoolean("persist.fyt.justfrontView", false));
-        appWidget_Host_Id = Utils.getNameToInteger("appwidget_host_id") + 1024;
         boolean textShadow = Utils.getNameToBool("apps_textview_shadow");
         if (textShadow) {
             shadow_Large_Radius = 4.0f;
