@@ -23,6 +23,8 @@ final class IconCacheNotes {
         OTHER_INSTALL("other install"),
         /** In the file at another icon size. */
         OTHER_SIZE("other size"),
+        /** In the file for its name or install time only, without an icon. */
+        NO_ICON("no icon"),
         /** In the file, but its picture could not be read back. */
         UNREADABLE("unreadable"),
         /** Written: a new name. */

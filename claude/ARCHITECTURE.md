@@ -319,7 +319,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"
   (`IconTarget.reshapeKey`, D-139, `L/LegacyIcons`, plain Java) decides whether a legacy picture (not an
   `AdaptiveIconDrawable`) takes the shape: `IconCache` keeps which components have an adaptive icon (`isLegacy`), the
-  disk cache stores it (`AppIconDiskCache`, format 3), `IconThemes.resolve`/`shaped` and `BarIconImage.shapeOf` ask
+  disk cache stores it (`AppIconDiskCache`, format 3; only another language empties it at a start, not the SIM card's
+  network, `L/LocaleCheck`, plain Java), `IconThemes.resolve`/`shaped` and `BarIconImage.shapeOf` ask
   them, and a picture the editor saves says it in its name (`icon-adaptive-<id>.png`). The editor's pictures take the
   shape too (`ShortcutEditor.drawable`). "Gallery app" lists each app that gives a picture once (`L/PictureSources`,
   plain Java: the first of each package and of each name).

@@ -101,6 +101,8 @@ final class AppIconDiskCache {
     });
 
     private boolean mLoaded;
+    /** clear() came before the file was read: what it holds is dropped once it is read. */
+    private boolean mDropOnLoad;
     private boolean mDirty;
     private boolean mSaveScheduled;
     private String mLauncherStamp = "";
@@ -135,6 +137,11 @@ final class AppIconDiskCache {
     synchronized Bitmap getIcon(ComponentName cn, ApplicationInfo ai) {
         Entry e = validEntry(cn, ai, true);
         if (e == null) {
+            return null;
+        }
+        if (e.icon == null && e.png == null) {
+            // An entry made for its install time or its name only (putFirstInstallTime): it never had an icon
+            mNotes.note(IconCacheNotes.Reason.NO_ICON, cn.flattenToShortString());
             return null;
         }
         if (mIconWidth <= 0 || e.iconWidth != mIconWidth || e.iconHeight != mIconHeight) {
@@ -230,8 +237,15 @@ final class AppIconDiskCache {
         }
     }
 
+    /**
+     * Forgets every entry. Before the file is read this reads nothing (it may run on the main thread, where StrictMode
+     * forbids it): the entries are dropped once the file is read.
+     */
     synchronized void clear() {
-        ensureLoadedLocked();
+        if (!mLoaded) {
+            mDropOnLoad = true;
+            return;
+        }
         if (!mEntries.isEmpty()) {
             mEntries.clear();
             markDirty();
@@ -418,6 +432,14 @@ final class AppIconDiskCache {
         } finally {
             Log.d(TAG, "loaded " + mEntries.size() + " of " + count + " entries in "
                     + (System.nanoTime() - start) / 1_000_000L + " ms");
+            if (mDropOnLoad) {
+                mDropOnLoad = false;
+                Log.i(TAG, "dropped as it was read: the icons were thrown away before");
+                if (!mEntries.isEmpty()) {
+                    mEntries.clear();
+                    markDirty();
+                }
+            }
         }
     }
 

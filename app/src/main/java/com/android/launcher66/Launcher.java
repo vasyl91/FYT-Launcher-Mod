@@ -4351,7 +4351,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             sLocaleConfiguration.mcc = mcc;
             sLocaleConfiguration.mnc = mnc;
 
-            mIconCache.flush();
+            // Only another language throws the icons away, not the SIM card's network, which a boot often changes
+            // (LocaleCheck)
+            boolean flush = LocaleCheck.flushesIcons(previousLocale, locale);
+            Log.i(TAG, "Since the last start: " + LocaleCheck.describe(previousLocale, locale, previousMcc, mcc,
+                    previousMnc, mnc) + (flush ? "; the icons and their names are read again" : "; the icons stay"));
+            if (flush) {
+                mIconCache.flush();
+            }
 
             final LocaleConfiguration localeConfiguration = sLocaleConfiguration;
             new Thread("WriteLocaleConfiguration") {
