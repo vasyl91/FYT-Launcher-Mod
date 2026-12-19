@@ -626,6 +626,10 @@ public class Workspace extends SmoothPagedView
 
     public void onDragStart(final DragSource source, Object info, int dragAction) {
         mIsDragOccuring = true;
+        // A long press inside a resize frame keeps it until its widget is picked up: the widget leaves the frame
+        // (ResizeFrameTouch); the drop brings a new one
+        DragLayer frames = mLauncher != null ? mLauncher.getDragLayer() : null;
+        if (frames != null) frames.clearResizeFrames("an item is picked up");
         updatePersistentBar("drag start");
         updateChildrenLayersEnabled(false);
         mLauncher.lockScreenOrientation();
@@ -5459,9 +5463,8 @@ public class Workspace extends SmoothPagedView
     protected void onPageBeginMoving() {
         super.onPageBeginMoving();
         Log.i(TAG, "onPageBeginMoving()");
-        // Round 35: the item menu points at an item of the page that moves away; so does a widget's resize frame
+        // Round 35: the item menu points at an item of the page that moves away
         if (mLauncher != null) mLauncher.closeItemMenu();
-        if (mLauncher != null) mLauncher.clearWidgetFrames("a page moves");
         if (mLauncher != null) mLauncher.endStatusPeek("workspace swipe");
         if (ownsPaneScroll()) {
             WindowUtil.onPagesBeginMoving();

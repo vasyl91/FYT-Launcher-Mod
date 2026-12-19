@@ -354,14 +354,18 @@ final class VerticalBarWindow {
         public boolean dispatchTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
-                passing = cornerInset > 0 && (cornerInsetTop ? event.getY() < cornerInset
-                        : event.getY() >= getHeight() - cornerInset);
+                // The free corner, and a widget's resize frame under the bar (ResizeFrameTouch), are the launcher's
+                passing = (cornerInset > 0 && (cornerInsetTop ? event.getY() < cornerInset
+                        : event.getY() >= getHeight() - cornerInset))
+                        || Launcher.isOnWidgetFrameNow(event.getRawX(), event.getRawY());
             }
             // A touch that closes the item menu does nothing else on the bar (OutsideTouchSwallow); one handed on to
             // the launcher's window is the DragLayer's, which closes the menu itself
+            final float rawX = event.getRawX();
+            final float rawY = event.getRawY();
             if (!passing && menuTouch.swallows(action == MotionEvent.ACTION_DOWN,
                     action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL, event.getDownTime(),
-                    launcher::touchDownOutsideHome)) {
+                    downTime -> launcher.touchDownOutsideHome(downTime, rawX, rawY))) {
                 return true;
             }
             if (!passing) {

@@ -12,6 +12,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
  * A ViewGroup that coordinates dragging across its descendants
  */
 public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChangeListener {
+    private static final String TAG = "Launcher.DragLayer";
     private DragController mDragController;
     private int[] mTmpXY = new int[2];
 
@@ -186,9 +188,11 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         // shown with the menu, still starts a resize
         boolean menuClosed = intercept && mLauncher.closeItemMenuForTouch(ev.getDownTime());
 
+        boolean onFrame = false;
         for (AppWidgetResizeFrame child: mResizeFrames) {
             child.getHitRect(hitRect);
             if (hitRect.contains(x, y)) {
+                onFrame = true;
                 if (child.isOnFitToggle(x - child.getLeft(), y - child.getTop())) {
                     // Handled here: anything else on the frame would close it first. The same
                     // down comes again to onTouchEvent() once intercepted: toggled once only.
@@ -204,8 +208,12 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
                 }
             }
         }
+        if (intercept && !onFrame) {
+            // A finger down beside every frame puts them away; the touch goes on as if none had been there
+            // (ResizeFrameTouch), unless it closed the menu
+            clearResizeFrames("a touch beside it");
+        }
         if (menuClosed) {
-            clearAllResizeFrames();
             return true;
         }
 
@@ -262,7 +270,6 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             handleMenuGesture(ev);
             return true;
         }
-        clearAllResizeFrames();
         return mDragController.onInterceptTouchEvent(ev);
     }
 
@@ -613,6 +620,33 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return mCurrentResizeFrame != null;
     }
 
+    /**
+     * Puts the frames away (their sizes committed) and logs why; one that is being resized by its handle stays until
+     * its finger is lifted.
+     */
+    void clearResizeFrames(String why) {
+        if (mResizeFrames.isEmpty() || isWidgetBeingResized()) {
+            return;
+        }
+        Log.i(TAG, "A widget's resize frame goes: " + why);
+        clearAllResizeFrames();
+    }
+
+    /** Whether a point on the screen lies in a resize frame's area (ResizeFrameTouch). */
+    boolean isOnResizeFrame(float rawX, float rawY) {
+        if (mResizeFrames.isEmpty()) {
+            return false;
+        }
+        int[][] areas = new int[mResizeFrames.size()][];
+        int[] at = new int[2];
+        for (int i = 0; i < areas.length; i++) {
+            AppWidgetResizeFrame frame = mResizeFrames.get(i);
+            frame.getLocationOnScreen(at);
+            areas[i] = new int[] {at[0], at[1], at[0] + frame.getWidth(), at[1] + frame.getHeight()};
+        }
+        return ResizeFrameTouch.onAnyFrame(areas, rawX, rawY);
+    }
+
     public void addResizeFrame(ItemInfo itemInfo, LauncherAppWidgetHostView widget,
             CellLayout cellLayout) {
         AppWidgetResizeFrame resizeFrame = new AppWidgetResizeFrame(getContext(),
@@ -621,11 +655,12 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         LayoutParams lp = new LayoutParams(-1, -1);
         lp.customPosition = true;
 
-        // Before the frame is there: leaving the overview can snap the pages, and a page that moves puts the frames
-        // away (Launcher.clearWidgetFrames)
-        mLauncher.getWorkspace().exitOverviewMode(false);
+        // One frame at a time: a long press inside a frame keeps it (ResizeFrameTouch) and brings the widget's frame
+        // again when its finger is lifted
+        clearResizeFrames("another frame comes");
         addView(resizeFrame, lp);
         mResizeFrames.add(resizeFrame);
+        mLauncher.getWorkspace().exitOverviewMode(false);
 
         resizeFrame.snapToWidget(false);
     }

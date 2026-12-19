@@ -528,9 +528,11 @@ final class HorizontalBarEdgeHandle {
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             int masked = event.getActionMasked();
+            final float rawX = event.getRawX();
+            final float rawY = event.getRawY();
             if (menuTouch.swallows(masked == MotionEvent.ACTION_DOWN,
                     masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL, event.getDownTime(),
-                    Launcher::touchDownOutsideHomeNow)) {
+                    downTime -> Launcher.touchDownOutsideHomeNow(downTime, rawX, rawY))) {
                 // The touch closed the item menu and does nothing else: the bar does not open (OutsideTouchSwallow)
                 if (masked == MotionEvent.ACTION_DOWN) {
                     removeCallbacks(timeout);

@@ -35,6 +35,8 @@ final class BarSwipeFrame extends FrameLayout {
     private final TopEdgeSwipe topEdge;
     /** A touch that closes the item menu does nothing else on the bar (the owner, 2026-12-19). */
     private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
+    /** The gesture went down in a widget's resize frame under this window: it is the launcher's (ResizeFrameTouch). */
+    private boolean handingOn;
     private boolean touching;
 
     BarSwipeFrame(Workspace workspace, Host host) {
@@ -60,7 +62,23 @@ final class BarSwipeFrame extends FrameLayout {
 
         final boolean down = action == MotionEvent.ACTION_DOWN;
         final boolean end = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
-        if (menuTouch.swallows(down, end, ev.getDownTime(), Launcher::touchDownOutsideHomeNow)) {
+        if (down) {
+            handingOn = Launcher.isOnWidgetFrameNow(ev.getRawX(), ev.getRawY());
+        }
+        if (handingOn) {
+            // The frame's handle or its widget, not the bar: the launcher's window closes the menu itself
+            HomeWindowHandOn.dispatch(this, ev);
+            if (end) {
+                handingOn = false;
+                touching = false;
+                host.onTouchEnded();
+            }
+            return true;
+        }
+        final float rawX = ev.getRawX();
+        final float rawY = ev.getRawY();
+        if (menuTouch.swallows(down, end, ev.getDownTime(),
+                downTime -> Launcher.touchDownOutsideHomeNow(downTime, rawX, rawY))) {
             // The touch closed the item menu and does nothing else: no tap on the bar's icon, no swipe of the pages
             if (end) {
                 touching = false;
@@ -102,6 +120,7 @@ final class BarSwipeFrame extends FrameLayout {
     @Override
     protected void onDetachedFromWindow() {
         menuTouch.reset();
+        handingOn = false;
         home.cancel();
         super.onDetachedFromWindow();
         if (touching) {
