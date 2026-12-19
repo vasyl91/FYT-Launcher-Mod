@@ -939,11 +939,25 @@ package manager calls per item.
   mcc/mnc 0 differed from the saved ones, and `checkForLocaleChange` flushed the icon cache, its disk cache too.
   **Fixed in `494f7865` (D-161):** only a language change flushes it; the log says `Since the last start: …`. The
   next log shows the loader with the cache intact; what else is slow is decided then.
+- **17:23 and 19:37 on 2026-12-19 [V]** (still the 15:53 install, the cache intact): `workspace loaded: 22 items, 5
+  widgets in 2314 / 1747 ms` (`info 1512 / 1167`); `app list loaded: 194 apps in 4805 / 8021 ms` (`labels 458 / 691`,
+  `icons 4058 / 6828`); the disk cache missed only Tasker's two activities (`new install time`), yet was saved whole
+  again (1.4 / 2.6 s, on its own thread). The `icons` step, 21-35 ms per app from the cache, decodes each picture and
+  draws it again on the plate (`IconCache.setIcon`, under the drawing lock of `Utilities`); not changed yet. The main
+  thread's stalls of 1.5-2.4 s had in them: `IconShapeFit.of` at the first draw of shaped icons (**changed in
+  `a3901b19`:** made on IconThemes' worker, `IconStyle.prepare`), `getInstalledProviders()` from the widget host's
+  `onProvidersChanged` (2.4 s; **changed in `2e05866d`:** on the loader's thread, `OnePending`), and JaCoCo's
+  `$jacocoInit` (**changed in `a1f0898a`:** the debug APK has no coverage probes, D-165).
+- **The widgets of Clock and Xiaomi (the owner, 2026-12-19 evening: slow after a restart) [V]:** Samsung's digital
+  clock has no initial layout, so the launcher shows its preview until the app sends its view; the launcher asked it to
+  draw again 2 s after the bind (`failed to show: asked its app to draw it again`). Xiaomi's widget was bound 8 s after
+  the unlock, its content is not logged. Both wait for their apps' own start after the boot (10-11 s at 01:59), which
+  the launcher cannot make sooner; it asks them at the bind and again 20 s after the first frame (D-151).
 
 ### KI-80 The owner's requests of 2026-12-19 on a device
 
 Not tried on a device; the Robolectric tests cover each (`ShortcutEditorTest`, `ItemMenuRowsTest`,
-`OutsideTouchSwallowTest`, `DrawerFoldersViewTest`, `ResizeFrameRulesTest` and `ResizeFrameTouchTest`).
+`OutsideTapTest`, `OutsideTapViewTest`, `DrawerFoldersViewTest`, `ResizeFrameRulesTest` and `ResizeFrameTouchTest`).
 
 **The owner, 2026-12-19 15:53 [H]:** the bars' menus, a folder's Edit and "Default" work as they should. The frame
 did not: every touch put it away, one inside it too, so the widget could not be dragged. D-160 replaces D-158 (below).
@@ -962,6 +976,18 @@ did not: every touch put it away, one inside it too, so the widget could not be 
   `Launcher.DragLayer: A widget's resize frame goes: <why>`.
 - On the 7862 the bars, the menus and the frame behave as on the A55 (the same code).
 
+**The owner, 2026-12-19 17:23 and 19:37 [H]:** a tap inside the frame put it away (the menu should close, the frame
+stay); a long press on the widget with the menu open should close the menu and pick the widget up. Both logs came from
+the 15:53 install (`b049b2c4`), so D-160 was not on the phone. D-163 (`72093718`) sets the rule for both: only a single
+tap beside the menu or the frame does nothing else.
+
+- **To try (D-163):** with a widget's menu and frame shown, a tap inside the frame closes only the menu; a long press on
+  the widget closes the menu and the widget follows the finger; a tap beside both closes them and opens nothing; a swipe
+  beside them moves the pages at once (or brings the drawer), and so does one begun inside the frame, which then puts the
+  frame away; the same on both bars. In a folder a touch beside the menu still only closes it.
+- **First check the log's header:** `===== app=…, commit=…, installed … in …` must name the commit installed and a new
+  install folder (`2c4363dc`).
+
 ### KI-81 The black screen after the unlock, again
 
 The A55's reboot log of 2026-12-19 15:53 [V], from CI's build of `b049b2c4` (debug, direct boot of D-99): the lock
@@ -978,3 +1004,10 @@ first draw (`untilDraw 1110`). At 01:59 the lock screen stayed 5 s after the unl
   unlock (shown and drawn)`, then the next home's `first frame`. The wallpaper should show from the lock screen's exit
   to that frame.
 - **Left:** the next home's own start (about 2.5 s on the A55 in a debug build) is not made shorter here.
+- **17:23 and 19:37 on 2026-12-19 [V]:** still the 15:53 install (`hands off 1500 / 1501 ms after the unlock (not
+  shown)`, a text `7f4c2ebf` no longer has; the same install folder). The lock screen left 7.6 / 7.1 s after the unlock;
+  the next home, made behind it, ran its deferred binds in `onResume` when shown (1.1 s) and the screen was black for 2
+  / 2.4 s. `7f4c2ebf` waits for the window; **`be906ad8` (D-164)** makes the wait for one not shown end at the lock
+  screen's end (`ACTION_USER_PRESENT`) plus 3 s, or 30 s after the unlock, so a lock screen of 7.6 s is waited for. The
+  next log names the reason: `shown and drawn`, `shown, not drawn`, `never shown, the lock screen has gone` or `never
+  shown, the lock screen stayed`.

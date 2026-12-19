@@ -279,9 +279,10 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 **2026-12-19**
 
 - **Edit shortcut, "Default"** (bottom left, away from "Done"): after a dialog that says what it does, it removes the name and picture you set there; the shortcut shows the app's own name and the icon theme again, and the editor closes. It is grey while nothing is set.
-- **The bars' long-press menu** has the actions you check under **Popup menu** > **Actions** > **Home** (Uninstall, Store, Close, Relaunch, Save), on the horizontal and the vertical bar. A tap outside a bar's menu only closes it: it no longer opens what is under your finger.
+- **The bars' long-press menu** has the actions you check under **Popup menu** > **Actions** > **Home** (Uninstall, Store, Close, Relaunch, Save), on the horizontal and the vertical bar. A tap outside a bar's menu only closes it: it no longer opens what is under your finger. A swipe or a long press outside it closes it and works as usual.
 - **A folder's "Edit"** (the three dots of a folder on the home screen) opens the folder's settings alone: the rest of the list is dark and cannot be changed, and the list does not scroll. Back closes the settings.
-- **A widget's resize frame** stays while you touch inside it, so you can still drag or resize the widget. Your first touch outside it hides the frame and also does its normal action: swipe the pages, open the app drawer, or tap an icon or a bar. Picking up an item also hides it.
+- **A widget's resize frame** stays while you touch inside it, so you can still drag or resize the widget. A tap outside it only hides the frame; a swipe or a long press outside it hides the frame and works as usual (the pages move, the app drawer opens). A swipe that starts inside the frame and moves the pages or opens the drawer also hides it, and so does picking up an item.
+- **The menu and the frame together** (after a long press on a widget): a tap inside the frame closes only the menu, a long press on the widget closes the menu and picks the widget up, and a tap beside both closes both and opens nothing. On the home screen, in the drawer and on both bars, only a single tap beside a menu does nothing else; in an open folder any touch beside the menu only closes it.
 
 ---
 

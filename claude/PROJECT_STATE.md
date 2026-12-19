@@ -1,5 +1,24 @@
 # Project state
 
+**2026-12-19, night · D-163 to D-165 on testBranch (`72093718` … `9d99aeec`)** follow the owner's A55 reboot logs of
+17:23 and 19:37 and the owner's requests of the evening.
+
+- **Both logs came from the 15:53 install** (CI's build of `b049b2c4`): the same install folder under /data/app in all
+  three, and a hand-off line "(not shown)" that `7f4c2ebf` no longer writes. D-160 to D-162 were not on the phone. Every
+  log's header now names the build's commit, install time and folder (`BuildIdentity`).
+- **The touch beside the menu or the frame (D-163, the owner):** only a single tap beside the item menu or a widget's
+  frame closes them and does nothing else; swipes, the drawer's gesture and a long press go on at once. With the menu
+  open, a tap inside the frame closes only the menu and a long press on the widget picks it up (`OutsideTap`).
+- **The black screen (KI-81):** the lock screen stayed 7.6 / 7.1 s after the unlock. The wallpaper-only home now waits
+  for the lock screen's end (`ACTION_USER_PRESENT`) plus 3 s, at most 30 s (D-164).
+- **The start (KI-79):** the main thread's stalls of 1.5-2.4 s were the shape fit of every icon at its first draw
+  (now made on IconThemes' worker for bitmap pictures), the widget list after a providers change (2.4 s in a binder
+  call, now on the loader's thread) and JaCoCo's probes in the debug APK (removed, D-165). The app list's `icons` step
+  (4-6.8 s from a warm cache) and the clock's and Xiaomi's widgets (they wait for their apps' start) are not changed.
+
+Not tried on a device (KI-79 to KI-81). The local suite passed whole at `9d99aeec` (2561 tests), and the standard
+flavor compiled in release.
+
 **2026-12-19, evening · D-160 to D-162 on testBranch (`25fd5ec1`, `494f7865`, `7f4c2ebf`)** follow the owner's A55
 reboot log of 15:53, from CI's build of `b049b2c4`.
 

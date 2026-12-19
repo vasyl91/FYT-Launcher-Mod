@@ -2502,7 +2502,8 @@ Decided:
 - "Popup menu" has two lists: the drawer's for the drawer's menu, the home's for every other app's menu, the bars'
   included (`ItemMenuRows.takesPopupActions`). A bar's app goes by its package; it has no "Edit shortcut".
 - A touch that closes the item menu does nothing else on the bars' own windows (the horizontal bar, the vertical bar,
-  the edge handle), from its finger down to its up (`OutsideTouchSwallow`).
+  the edge handle), from its finger down to its up (`OutsideTouchSwallow`). **Amended by D-163:** only a single tap
+  does nothing else; a gesture and a long press go on (`OutsideTap`).
 
 Device verification: [P] (KI-80).
 
@@ -2559,7 +2560,7 @@ Device verification: [P] (KI-78, KI-79).
 
 ### D-160 A widget's resize frame goes only for a touch outside it, and that touch goes on
 
-**2026-12-19 · testBranch · `25fd5ec1` · Owner · ACTIVE (replaces D-158)**
+**2026-12-19 · testBranch · `25fd5ec1` · Owner · ACTIVE (replaces D-158; amended by D-163)**
 
 The owner, on CI's build of `b049b2c4`: every touch put the frame away, even one inside it, so the widget could not be
 dragged. Restore the old state; the change is only to put the frame away for a touch outside its area, and that touch
@@ -2595,7 +2596,7 @@ Device verification: [P] (KI-79).
 
 ### D-162 The wallpaper-only home waits for the lock screen to leave
 
-**2026-12-19 · testBranch · `7f4c2ebf` · Assistant · UNDER_REVIEW (amends D-150)**
+**2026-12-19 · testBranch · `7f4c2ebf` · Assistant · UNDER_REVIEW (amends D-150; its limits amended by D-164)**
 
 The 15:53 log [V]: the unlock broadcast came at 45.216; the lock screen left at 46.748, when the system showed the
 wallpaper-only home again; 4 ms later D-150's 1.5 s deadline ended it "not shown", before it drew. Black until the next
@@ -2611,3 +2612,59 @@ Decided (`DirectBootPlan.handOffNow`):
 The cost: with a lock screen that lingers (5 s at 01:59) the next home starts only after it has gone, so the
 wallpaper shows for the home's own start (about 2.5 s on the A55) where the home could have been ready. Direct boot is
 on in debug builds only; release builds and the FYT units take the old path. Device verification: [P] (KI-81).
+
+## Added on 2026-12-19, night (the A55's reboot logs of 17:23 and 19:37: the touch outside, the hand-off, the start)
+
+Both logs came from the install of 15:53 (CI's build of `b049b2c4`): the APK's folder under /data/app is the same in
+the three logs, and their hand-off line reads "(not shown)", a text `7f4c2ebf` no longer has. So D-160 to D-162 were
+not on the phone yet. Since `2c4363dc` every log's header names the build's commit and its install (`BuildIdentity`).
+
+### D-163 A single tap beside the item menu or a widget's frame only closes them; gestures and a long press go on
+
+**2026-12-19 · testBranch · `72093718` · Owner · ACTIVE (amends D-156 and D-160)**
+
+The owner, on the 17:23 build: a tap inside the frame put it away, though only the item menu should close and the
+frame stay; with the menu open, a long press on the widget should close the menu and pick the widget up. And for both
+the menu and the frame: only a single tap outside them may have no effect; gestures and a long press work as usual,
+also when a long press on a widget left both the frame and the menu.
+
+Decided (`OutsideTap`, plain Java; its Javadoc and `ItemMenu`'s hold the rules):
+
+- The finger down closes the menu and, beside a frame, puts the frame away, on the home screen (`DragLayer`) and on the
+  bars' windows. The views get every event as it comes, so a swipe of the pages, the drawer's gesture, a second finger
+  or a long press go on at once; only the up of a single tap reaches them as a cancel, so it opens nothing.
+- With the menu open, a tap inside the frame closes only the menu; a long press on the menu's item picks it up
+  (`DragLayer.touchClosedMenuOf`, `Launcher.onLongClick`).
+- In an open folder the whole touch that closes the menu still only closes it, so that the folder stays.
+- A gesture that began inside a frame puts it away once it moves the pages (`Workspace.determineScrollingStart`) or
+  brings the drawer (`Launcher.clearWidgetFramesForDrawer`): the frame would stay over nothing. A page that snaps by
+  itself or a pause still leaves it (D-160).
+
+Device verification: [P] (KI-80).
+
+### D-164 The wallpaper-only home waits for the lock screen's end, at most 30 s
+
+**2026-12-19 · testBranch · `be906ad8` · Assistant · UNDER_REVIEW (amends D-162)**
+
+The 17:23 and 19:37 logs [V]: the lock screen left 7.6 s and 7.1 s after the unlock (5 s at 01:59). D-162's limit for a
+window not shown, 10 s, was too close to that.
+
+Decided (`DirectBootPlan.handOffNow`):
+
+- Not shown, the home waits for the system's word that the user is present (`ACTION_USER_PRESENT`: the lock screen has
+  gone), then 3 s more for its window; still not shown, the user unlocked into another app, and it ends.
+- Without that word it ends 30 s after the unlock at the latest (a safety limit only).
+- Its end after the hand-off completes the start too, where no home of this launcher follows; the application's own
+  limit is 31.5 s after the unlock.
+
+Device verification: [P] (KI-81).
+
+### D-165 The debug APK has no coverage probes
+
+**2026-12-19 · testBranch · `a1f0898a` · Assistant · UNDER_REVIEW**
+
+`enableAndroidTestCoverage` put JaCoCo's probes into every class of the debug APK, the libraries' too; the 17:23 log
+caught the main thread in `$jacocoInit` in two of its three stalls of 1.5 s. There are no instrumented tests, so it
+measured nothing. Decided: off; the unit tests' coverage stays (it is not in the APK). The debug build is the one the
+owner tests, so its start was slower than a release build's for no gain. To measure an instrumented test's coverage
+again, turn it on for that run only.
