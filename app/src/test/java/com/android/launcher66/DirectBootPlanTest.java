@@ -116,4 +116,18 @@ class DirectBootPlanTest {
         assertTrue(DirectBootPlan.finishActivityOnUnlock(DirectBootPlan.Start.WALLPAPER_ONLY));
         assertFalse(DirectBootPlan.finishActivityOnUnlock(DirectBootPlan.Start.FULL));
     }
+
+    @Test
+    void theNextHomeReplacesTheWallpaperOnlyOneOnlyWhenItIsThisLauncherAndTheWindowIsShown() {
+        String pkg = "com.android.launcher66";
+        String launcher = "com.android.launcher66.Launcher";
+        // The A55 after the SIM card's PIN: ended, the wallpaper-only home left the screen black for 1.5 s
+        assertTrue(DirectBootPlan.replaceInPlace(true, pkg, launcher, pkg, launcher));
+        assertFalse(DirectBootPlan.replaceInPlace(false, pkg, launcher, pkg, launcher), "not shown: nothing to keep on the screen");
+        assertFalse(DirectBootPlan.replaceInPlace(true, "other.home", "other.home.Main", pkg, launcher), "another home is the user's");
+        assertFalse(DirectBootPlan.replaceInPlace(true, "android",
+                "com.android.internal.app.ResolverActivity", pkg, launcher), "no home chosen: the system's chooser");
+        assertFalse(DirectBootPlan.replaceInPlace(true, null, null, pkg, launcher), "nothing answers");
+        assertFalse(DirectBootPlan.replaceInPlace(true, pkg, pkg + ".Other", pkg, launcher), "another activity of this package");
+    }
 }

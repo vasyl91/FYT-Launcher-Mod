@@ -1796,6 +1796,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** When the system said the user is present (the lock screen has gone), 0 before; and its receiver. */
     private long mPresentSeenAt;
     private BroadcastReceiver mPresentReceiver;
+    /** The next home was asked to replace this wallpaper-only one (DirectBootPlan.replaceInPlace), and its time limit. */
+    private boolean mReplaceAsked;
+    private Runnable mReplaceBackstop;
 
     /**
      * The start of an activity whose user has not unlocked the device: no storage of the app can be read, so no
@@ -1923,10 +1926,57 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mLockedHomeView.setOnFrameShown(null);
         }
         unregisterPresentReceiver();
-        Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off "
-                + (SystemClock.uptimeMillis() - mUnlockSeenAt) + " ms after the unlock (" + why
-                + "); the system starts the chosen home");
+        long sinceUnlock = SystemClock.uptimeMillis() - mUnlockSeenAt;
+        if (replaceWithNextHome(mLockedHomeView != null && mLockedHomeView.isWindowShown())) {
+            Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off " + sinceUnlock
+                    + " ms after the unlock (" + why + "); the next home replaces it once it has drawn");
+            return;
+        }
+        Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off " + sinceUnlock
+                + " ms after the unlock (" + why + "); the system starts the chosen home");
         finish();
+    }
+
+    /**
+     * Asks for this launcher's next home in place of this wallpaper-only one, when the home the user chose is this
+     * launcher and this window is on the screen (DirectBootPlan.replaceInPlace). Started with the task cleared, the
+     * system keeps this window, the wallpaper, until the new home has drawn, and then ends this activity; ended with
+     * finish(), its window went at once and the screen was black until the next home drew (the A55, 2026-12-19). No
+     * animation: the new home's first frame takes the wallpaper's place. Before the full start, so StrictMode is off
+     * for the request and for this activity's pause. False when it was not asked: the caller ends this home as before.
+     */
+    private boolean replaceWithNextHome(boolean windowShown) {
+        if (!windowShown) {
+            return false;
+        }
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            android.content.pm.ResolveInfo chosen =
+                    getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            ActivityInfo info = chosen == null ? null : chosen.activityInfo;
+            String chosenActivity = info == null ? null
+                    : info.targetActivity != null ? info.targetActivity : info.name;
+            if (!DirectBootPlan.replaceInPlace(true, info == null ? null : info.packageName, chosenActivity,
+                    getPackageName(), Launcher.class.getName())) {
+                return false;
+            }
+            home.setPackage(getPackageName());
+            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(home, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
+        } catch (RuntimeException e) {
+            Log.w("Launcher", "Launcher: the next home could not be asked to replace the wallpaper-only home", e);
+            return false;
+        }
+        mReplaceAsked = true;
+        mReplaceBackstop = () -> {
+            if (!isDestroyed() && !isFinishing() && mLauncher == null) {
+                Log.w("Launcher", "Launcher: no next home " + DirectBootPlan.REPLACE_MAX_WAIT_MS
+                        + " ms after it was asked for; the wallpaper-only home ends, the system starts the chosen home");
+                finish();
+            }
+        };
+        mLockedHandler.postDelayed(mReplaceBackstop, DirectBootPlan.REPLACE_MAX_WAIT_MS);
+        return true;
     }
 
     private void unregisterPresentReceiver() {
@@ -3653,6 +3703,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             unregisterPresentReceiver();
             if (mLockedHandler != null) {
                 mLockedHandler.removeCallbacks(mHandOffCheck);
+                if (mReplaceBackstop != null) {
+                    mLockedHandler.removeCallbacks(mReplaceBackstop);
+                }
             }
             if (mLockedHomeView != null) {
                 mLockedHomeView.setOnFrameShown(null);
@@ -6697,6 +6750,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     protected void onNewIntent(Intent intent) {
         if (mLockedBoot) {
             super.onNewIntent(intent);
+            if (mReplaceAsked && !isFinishing()) {
+                // The next home came to this activity instead of a new one: it ends, as before the replacement
+                Log.w("Launcher", "Launcher: the next home was given to the wallpaper-only home itself; it ends, the"
+                        + " system starts the chosen home");
+                finish();
+            }
             return;
         }
         closeItemMenu();

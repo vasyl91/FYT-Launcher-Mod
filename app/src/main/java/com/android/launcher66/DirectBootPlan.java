@@ -16,6 +16,13 @@ package com.android.launcher66;
  *   <li>The unlock ends the activity: the system starts the home the user chose (this launcher, fresh, or another
  *       one). Made again with recreate() it crashed on the A55 (2026-11-27: the kept window attached the views before
  *       the drag controller was there), and it kept this launcher in front where the user had chosen another home.</li>
+ *   <li><b>When the home the user chose is this launcher and the wallpaper-only home is on the screen, the next home
+ *       replaces it in place</b> ({@link #replaceInPlace}): it is started with the task cleared, and the system keeps
+ *       the wallpaper-only window until the new home has drawn its first frame. Ended with finish(), its window went at
+ *       once, no window showed the wallpaper, and the screen was black for the 1.5 s until the next home drew (the A55,
+ *       2026-12-19 21:18 and 21:20, after the SIM card's PIN). Another home, or a window that is not shown: it ends
+ *       as before. No home of this launcher made {@link #REPLACE_MAX_WAIT_MS} after the request, or the request come
+ *       to the wallpaper-only home itself: it ends then, as before.</li>
  *   <li><b>The wallpaper-only home hands off first, the start is completed after it.</b> It ends once its window is
  *       shown again (the lock screen hid it) and has drawn a frame ({@link #handOffNow}): ended before it drew, no
  *       window showed the wallpaper until the next home's first frame, a black second on the A55 (2026-12-18).
@@ -81,6 +88,14 @@ final class DirectBootPlan {
      */
     static final long FULL_START_BACKSTOP_MS = HAND_OFF_NOT_SHOWN_MAX_WAIT_MS + 1500L;
 
+    /**
+     * How long the wallpaper-only home waits, after it asked for the next home in its place ({@link #replaceInPlace}),
+     * for a home of this launcher to be made. The system ends the wallpaper-only home itself once the new one has
+     * drawn; with no new home by then, it ends itself, and the system starts the home the user chose. The new home was
+     * made 0.1 s after the hand-off on the A55 (2026-12-19 21:18).
+     */
+    static final long REPLACE_MAX_WAIT_MS = 5_000L;
+
     private DirectBootPlan() {
     }
 
@@ -104,6 +119,20 @@ final class DirectBootPlan {
      */
     static boolean finishActivityOnUnlock(Start activityStartedAs) {
         return activityStartedAs == Start.WALLPAPER_ONLY;
+    }
+
+    /**
+     * Whether the wallpaper-only home asks for the next home in its place instead of only ending: its window is on the
+     * screen, and the home the user chose (the system's answer to a home intent) is this launcher's activity. Another
+     * home, or no choice made (the system's chooser answers), is not started by this launcher.
+     *
+     * @param chosenPackage  the package of the activity a home intent goes to, null when none
+     * @param chosenActivity that activity's class (an alias's target), null when none
+     */
+    static boolean replaceInPlace(boolean windowShown, String chosenPackage, String chosenActivity,
+                                  String ownPackage, String ownActivity) {
+        return windowShown && chosenPackage != null && chosenActivity != null
+                && chosenPackage.equals(ownPackage) && chosenActivity.equals(ownActivity);
     }
 
     /** What {@link #handOffNow} is given for the user's presence before the system has said it. */
