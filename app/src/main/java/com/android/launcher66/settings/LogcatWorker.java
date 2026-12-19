@@ -755,6 +755,10 @@ public final class LogcatWorker {
                         : "===== written up to the end of the capture ("
                                 + new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date(cutoffWallMs))
                                 + ") =====");
+                // The full part was cut while behind: the launcher's own lines to the end (OwnLogTail)
+                if (drainTimedOut && fullLog) {
+                    writeOwnTail(myPid, lastWritten, lineFormat);
+                }
             }
 
         } catch (IOException ioe) {
@@ -1166,6 +1170,58 @@ public final class LogcatWorker {
                 }
             }
         }, "LogcatLateDump").start();
+    }
+
+    /**
+     * After a full part that was cut while logcat was behind (cutDrain): the launcher's own lines from the last line it
+     * wrote to the end of the capture, read as the app (OwnLogTail). The capture's own thread; at most
+     * OwnLogTail.MAX_LINES lines and OwnLogTail.MAX_MS.
+     */
+    private void writeOwnTail(int pid, String lastWritten, SimpleDateFormat lineFormat) throws Exception {
+        long fromMs = lineWallMs(lineFormat, lastWritten, cutoffWallMs);
+        String since = fromMs > 0L && fromMs <= cutoffWallMs ? lineFormat.format(new Date(fromMs)) : null;
+        writeLine(OwnLogTail.header(since));
+        fileWriter.flush();
+        long lines = 0L;
+        boolean cut = false;
+        String failed = null;
+        Process tail = null;
+        Runnable stopTail = null;
+        long until = SystemClock.elapsedRealtime() + OwnLogTail.MAX_MS;
+        try {
+            // As the app, not through the host: logcat then gives this app's own lines only
+            tail = new ProcessBuilder(OwnLogTail.command(STREAM_BUFFER, pid, since)).redirectErrorStream(true).start();
+            stopTail = tail::destroy;
+            mainHandler.postDelayed(stopTail, OwnLogTail.MAX_MS);
+            try (BufferedReader tailReader = new BufferedReader(new InputStreamReader(tail.getInputStream()))) {
+                String line;
+                while ((line = tailReader.readLine()) != null) {
+                    if (lines >= OwnLogTail.MAX_LINES || SystemClock.elapsedRealtime() > until) {
+                        cut = true;
+                        break;
+                    }
+                    // After the end of the capture: not this capture's any more
+                    if (isNewerThan(lineFormat, line, cutoffWallMs)) break;
+                    if (!shouldWriteAppLine(line)) continue;
+                    fileWriter.write(line);
+                    fileWriter.write('\n');
+                    lines++;
+                }
+            }
+        } catch (IOException e) {
+            failed = e.getClass().getSimpleName();
+            if (SystemClock.elapsedRealtime() > until) {
+                failed = null;     // the time limit closed the stream
+                cut = true;
+            }
+        } finally {
+            if (stopTail != null) mainHandler.removeCallbacks(stopTail);
+            if (tail != null) tail.destroy();
+        }
+        writeLine(OwnLogTail.footer(lines, cut, failed));
+        fileWriter.flush();
+        Log.i(TAG, "The launcher's own log after the cut: " + lines + " lines" + (cut ? ", cut" : "")
+                + (failed != null ? ", not read: " + failed : ""));
     }
 
     /** How long a late dump may take at the most. */

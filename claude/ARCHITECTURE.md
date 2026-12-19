@@ -852,6 +852,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - The rest: `S/LogcatDefaults` (off in release, on in debug), `S/LogClockShift`, `S/MainStallPlaces`,
     `S/LogcatStopButton` (an overlay stop button).
   - The full log needs uid 1000 or a host (`S/HostProcess`).
+  - A full part cut on time while logcat is behind (`DrainPlan`, D-84) is followed by the launcher's own lines from
+    its last line to the end of the capture, read as the app (`S/OwnLogTail`, plain Java: `logcat -d --pid`, 5 s and
+    20,000 lines at most; 2026-12-19).
 - **Reports** in `Download/Launcher66_Logs`: `crash_pid_<time>.txt` (`S/CrashLogger`) and
   `compat_pid_<time>.txt` (`S/FytCompat`).
 - **Health line (round 32):** every 30 minutes the Launcher logs one line built by `L/HealthLine` (plain Java):
