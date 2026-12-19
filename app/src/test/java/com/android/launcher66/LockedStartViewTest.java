@@ -151,6 +151,24 @@ public class LockedStartViewTest {
     }
 
     @Test
+    public void anUnlockIntoAnotherAppEndsTheHomeSoonAfterTheLockScreenHasGone() {
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        hiddenByTheLockScreen(controller);
+        unlockNow();
+        // The lock screen stayed 7.6 s after the unlock (the A55, 2026-12-19 17:23): it is waited for
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(7_600));
+        assertFalse("under the lock screen: it waits", controller.get().isFinishing());
+
+        // The lock screen goes and the window does not come back: the user went into another app
+        RuntimeEnvironment.getApplication().sendBroadcast(new Intent(Intent.ACTION_USER_PRESENT));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_PRESENT_NOT_SHOWN_MS - 100));
+        assertFalse("the window can still come", controller.get().isFinishing());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+        assertTrue("ends soon after the lock screen, not at the safety limit", controller.get().isFinishing());
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void aShownWindowThatDoesNotDrawEndsTheWaitAfterTheFramesLimit() {
         ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
         LockedHomeView view = hiddenByTheLockScreen(controller);

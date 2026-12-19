@@ -1793,6 +1793,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private Runnable mHandOffCheck;
     private boolean mHandedOff;
     private long mUnlockSeenAt;
+    /** When the system said the user is present (the lock screen has gone), 0 before; and its receiver. */
+    private long mPresentSeenAt;
+    private BroadcastReceiver mPresentReceiver;
 
     /**
      * The start of an activity whose user has not unlocked the device: no storage of the app can be read, so no
@@ -1826,6 +1829,26 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             registerReceiver(mLockedBootReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(mLockedBootReceiver, filter);
+        }
+        // The lock screen's end, for the hand-off's wait (DirectBootPlan.HAND_OFF_PRESENT_NOT_SHOWN_MS). From here,
+        // not from the unlock: the two broadcasts can come in either order.
+        mPresentReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (mPresentSeenAt == 0L) {
+                    mPresentSeenAt = SystemClock.uptimeMillis();
+                    Log.i("Launcher", "Launcher: the lock screen has gone (the user is present)");
+                }
+                if (mUnlockSeenAt != 0L && mLockedHandler != null && mHandOffCheck != null) {
+                    mLockedHandler.post(mHandOffCheck);
+                }
+            }
+        };
+        IntentFilter present = new IntentFilter(Intent.ACTION_USER_PRESENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(mPresentReceiver, present, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(mPresentReceiver, present);
         }
         // Unlocked between the check at the start and the registration: the broadcast is not coming. Posted:
         // an activity is not made again from inside its own onCreate.
@@ -1869,13 +1892,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             long now = SystemClock.uptimeMillis();
             long sinceUnlock = now - mUnlockSeenAt;
             long sinceShown = shown ? now - Math.max(view.shownAt(), mUnlockSeenAt) : 0L;
-            if (DirectBootPlan.handOffNow(shown, drawn, sinceUnlock, sinceShown)) {
-                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn" : "never shown");
+            long sincePresent = mPresentSeenAt == 0L ? DirectBootPlan.NOT_PRESENT
+                    : now - Math.max(mPresentSeenAt, mUnlockSeenAt);
+            if (DirectBootPlan.handOffNow(shown, drawn, sinceUnlock, sinceShown, sincePresent)) {
+                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn"
+                        : mPresentSeenAt != 0L ? "never shown, the lock screen has gone"
+                        : "never shown, the lock screen stayed");
             } else {
-                // Again when the window is shown or draws (the view's listener), and at the next deadline
+                // Again when the window is shown or draws (the view's listener), when the lock screen goes, and at
+                // the next deadline
                 mLockedHandler.removeCallbacks(mHandOffCheck);
                 mLockedHandler.postDelayed(mHandOffCheck,
-                        DirectBootPlan.nextDeadlineInMs(shown, sinceUnlock, sinceShown));
+                        DirectBootPlan.nextDeadlineInMs(shown, sinceUnlock, sinceShown, sincePresent));
             }
         } catch (Throwable e) {
             Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);
@@ -1894,10 +1922,23 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mLockedHomeView != null) {
             mLockedHomeView.setOnFrameShown(null);
         }
+        unregisterPresentReceiver();
         Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off "
                 + (SystemClock.uptimeMillis() - mUnlockSeenAt) + " ms after the unlock (" + why
                 + "); the system starts the chosen home");
         finish();
+    }
+
+    private void unregisterPresentReceiver() {
+        BroadcastReceiver receiver = mPresentReceiver;
+        mPresentReceiver = null;
+        if (receiver != null) {
+            try {
+                unregisterReceiver(receiver);
+            } catch (IllegalArgumentException alreadyGone) {
+                // not registered any more
+            }
+        }
     }
 
     private void unregisterLockedBootReceiver() {
@@ -3609,6 +3650,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     public void onDestroy() {
         if (mLockedBoot) {
             unregisterLockedBootReceiver();
+            unregisterPresentReceiver();
             if (mLockedHandler != null) {
                 mLockedHandler.removeCallbacks(mHandOffCheck);
             }
@@ -3617,6 +3659,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             LauncherApplication.onWallpaperOnlyHome(this, false);
             super.onDestroy();
+            if (DirectBootPlan.completeAtHomesEnd(mHandedOff)) {
+                // Ended after the unlock: StrictMode may come now. Nothing when the next home has completed it.
+                final Context app = getApplicationContext();
+                new Handler(Looper.getMainLooper()).post(() -> LauncherApplication.completeStartAfterUnlock(app));
+            }
             return;
         }
         closeItemMenu();

@@ -60,9 +60,9 @@ public class LockedHandOffTest {
         assertFalse("and it did not complete the start (StrictMode stays off while it ends)", app().fullStartDone());
         controller.pause().stop().destroy();
 
-        // No home of this launcher came: the application completes the start itself
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
-                DirectBootPlan.FULL_START_BACKSTOP_MS - DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS));
+        // No home of this launcher came: the wallpaper-only home's end completes the start, without the wait for the
+        // application's own limit (DirectBootPlan.FULL_START_BACKSTOP_MS)
+        shadowOf(Looper.getMainLooper()).idle();
         assertTrue("the start is completed", app().fullStartDone());
     }
 

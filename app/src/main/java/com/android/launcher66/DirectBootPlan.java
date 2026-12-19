@@ -22,11 +22,14 @@ package com.android.launcher66;
  *       <b>No deadline ends it while its window is not shown</b>: the lock screen leaves when the system is done with
  *       it, not when the launcher expects it. A 1.5 s deadline after the unlock ended the home 4 ms after the system
  *       had shown it again, before it drew, and the screen was black for 2.5 s until the next home drew (the A55,
- *       2026-12-19 15:53). Shown, it waits for its frame at most {@link #HAND_OFF_MAX_WAIT_MS}; never shown (the user
- *       unlocked into another app), it ends {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock. The start is
- *       completed once, with the same
- *       steps an unlocked start takes at once, by the next home's onCreate (this launcher's), or by the application
- *       {@link #FULL_START_BACKSTOP_MS} after the unlock when none comes (another home is the user's). So the
+ *       2026-12-19 15:53). Shown, it waits for its frame at most {@link #HAND_OFF_MAX_WAIT_MS}. Not shown, it waits
+ *       for the lock screen: that one is gone once the system says the user is present (ACTION_USER_PRESENT), and a
+ *       window still not shown {@link #HAND_OFF_PRESENT_NOT_SHOWN_MS} after that means the user unlocked into another
+ *       app; it ends then. Without that word it ends {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock at the
+ *       latest. The start is completed once, with the same
+ *       steps an unlocked start takes at once, by the next home's onCreate (this launcher's), by the wallpaper-only
+ *       home's end once it has handed off ({@link #completeAtHomesEnd}), or by the application
+ *       {@link #FULL_START_BACKSTOP_MS} after the unlock when neither comes. So the
  *       activity never ends with StrictMode on, which the full start turns on: its end and its pause made Android
  *       read files inside system_server for it, and StrictMode reported seven of those reads to the main thread
  *       (the A55, 2026-12-18; KNOWN_ISSUES KI-31). Without a wallpaper-only home the unlock completes the start at
@@ -56,16 +59,25 @@ final class DirectBootPlan {
     static final long HAND_OFF_MAX_WAIT_MS = 1500L;
 
     /**
-     * How long the wallpaper-only home waits after the unlock for its window to be shown at all: the lock screen
-     * stayed up to 5 s after the unlock on the A55 (2026-12-19 01:59). Only an unlock into another app, where the
-     * home is not shown, waits this long.
+     * How long the wallpaper-only home waits after the unlock for its window to be shown at all, when the system does
+     * not say that the lock screen has gone. The lock screen stayed 5 s after the unlock on the A55 (2026-12-19 01:59),
+     * 7.6 s and 7.1 s later that day (17:23, 19:37); a home that ended under it left the screen black for 2 s until
+     * the next home had drawn. A safety limit only: the lock screen's end ({@link #HAND_OFF_PRESENT_NOT_SHOWN_MS})
+     * ends the wait of an unlock into another app much sooner.
      */
-    static final long HAND_OFF_NOT_SHOWN_MAX_WAIT_MS = 10_000L;
+    static final long HAND_OFF_NOT_SHOWN_MAX_WAIT_MS = 30_000L;
+
+    /**
+     * How long the wallpaper-only home waits for its window after the system has said the user is present (the lock
+     * screen has gone): still not shown then, the user unlocked into another app. Not at once: the broadcast and the
+     * window's return come in either order, and both can be late on a phone that has just booted.
+     */
+    static final long HAND_OFF_PRESENT_NOT_SHOWN_MS = 3_000L;
 
     /**
      * When the application completes the start itself after an unlock that a wallpaper-only home hands off: after the
-     * home's longest wait, and the next home's start has completed it long before, unless no home of this launcher
-     * comes.
+     * home's longest wait. The next home's start, or the wallpaper-only home's end, has completed it long before; this
+     * is for a home that neither ends nor hands off.
      */
     static final long FULL_START_BACKSTOP_MS = HAND_OFF_NOT_SHOWN_MAX_WAIT_MS + 1500L;
 
@@ -94,18 +106,28 @@ final class DirectBootPlan {
         return activityStartedAs == Start.WALLPAPER_ONLY;
     }
 
+    /** What {@link #handOffNow} is given for the user's presence before the system has said it. */
+    static final long NOT_PRESENT = -1L;
+
     /**
      * Whether the wallpaper-only home ends now, after the unlock: its window is shown and has drawn since, or it is
      * shown and has waited {@link #HAND_OFF_MAX_WAIT_MS} for a frame (a window that does not draw never holds it up),
-     * or its window has not been shown {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock. A window that is not
-     * shown yet is waited for: it is the lock screen's, and it leaves on its own time.
+     * or its window is not shown {@link #HAND_OFF_PRESENT_NOT_SHOWN_MS} after the lock screen has gone, or
+     * {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock. A window that is not shown yet is waited for: it is
+     * under the lock screen, and that leaves on its own time.
      *
      * @param sinceUnlockMs how long ago the unlock was seen
      * @param sinceShownMs how long the window has been shown after the unlock (from the unlock when it was shown
      *     already); ignored when it is not shown
+     * @param sincePresentMs how long ago the system said the user is present (from the unlock when it said so
+     *     before), or {@link #NOT_PRESENT}
      */
-    static boolean handOffNow(boolean shown, boolean drawnSinceShown, long sinceUnlockMs, long sinceShownMs) {
+    static boolean handOffNow(boolean shown, boolean drawnSinceShown, long sinceUnlockMs, long sinceShownMs,
+                              long sincePresentMs) {
         if (shown && (drawnSinceShown || sinceShownMs >= HAND_OFF_MAX_WAIT_MS)) {
+            return true;
+        }
+        if (!shown && sincePresentMs >= HAND_OFF_PRESENT_NOT_SHOWN_MS) {
             return true;
         }
         return sinceUnlockMs >= HAND_OFF_NOT_SHOWN_MAX_WAIT_MS;
@@ -113,14 +135,26 @@ final class DirectBootPlan {
 
     /**
      * How long from now until the wait's next deadline ({@link #handOffNow}), never less than 0: the frame's when the
-     * window is shown, and the one for a window that is never shown.
+     * window is shown, the lock screen's end's when it is not and the user is present, and the safety limit.
      */
-    static long nextDeadlineInMs(boolean shown, long sinceUnlockMs, long sinceShownMs) {
+    static long nextDeadlineInMs(boolean shown, long sinceUnlockMs, long sinceShownMs, long sincePresentMs) {
         long left = HAND_OFF_NOT_SHOWN_MAX_WAIT_MS - sinceUnlockMs;
         if (shown) {
             left = Math.min(left, HAND_OFF_MAX_WAIT_MS - sinceShownMs);
+        } else if (sincePresentMs != NOT_PRESENT) {
+            left = Math.min(left, HAND_OFF_PRESENT_NOT_SHOWN_MS - sincePresentMs);
         }
         return Math.max(0L, left);
+    }
+
+    /**
+     * Whether the wallpaper-only home's end completes the start: only once it has handed off (the user has unlocked;
+     * it is also destroyed while locked, when it is made again for a new configuration, and then nothing may read the
+     * storage). Usually the next home has completed it already; this is for an unlock where none comes (another home
+     * is the user's), so that it does not wait for {@link #FULL_START_BACKSTOP_MS}.
+     */
+    static boolean completeAtHomesEnd(boolean handedOff) {
+        return handedOff;
     }
 
     /**
