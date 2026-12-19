@@ -48,8 +48,8 @@ import java.util.List;
  *       it, a cancel closes it ({@link MenuDragGate}, in {@link DragLayer}). The menu and a drag are never both
  *       there.</li>
  *   <li>The menu takes no touch while the finger of its long press is still down.</li>
- *   <li>A touch outside the menu closes it and does nothing else on the home screen ({@link #closedByTouch}); on a bar's
- *       window the bar works. Back closes it. So do leaving the home screen, the drawer, the overview, a folder, a page
+ *   <li>A touch outside the menu closes it and does nothing else, on the home screen ({@link #closedByTouch}) and on
+ *       the bars' own windows ({@link OutsideTouchSwallow}, the owner, 2026-12-19). Back closes it. So do leaving the home screen, the drawer, the overview, a folder, a page
  *       moving, a new size of the screen and a new loading of the items.</li>
  *   <li>An action closes the menu, then acts.</li>
  *   <li>The app's notifications ({@link ItemMenuRows#showsNotifications}) follow the badges' model while the menu is
@@ -498,11 +498,8 @@ final class ItemMenu {
         if (mFromDrawer && !creatorOn) {
             actions.remove(ItemMenuRows.Action.HIDE);
         }
-        if (mChooseApp != null) {
-            actions.add(1, ItemMenuRows.Action.CHOOSE_APP);
-        }
-        if (mPackage != null && (mKind == ItemMenuRows.Kind.ICON_DRAWER || mKind == ItemMenuRows.Kind.ICON)
-                && mRemoveFromBar == null) {
+        if (ItemMenuRows.takesPopupActions(mKind, mPackage)) {
+            // The drawer's list in the drawer, the home's on the home screen and on both bars (PopupAction)
             PopupAction.configure(actions, HomePrefs.of(mLauncher), mFromDrawer);
             // "Edit shortcut" only with the user layout: "Stock layout" shows no name or picture of its own (the
             // owner, 2026-12-14), so an edit there would change nothing that can be seen
@@ -514,6 +511,10 @@ final class ItemMenu {
             if (creatorOn && mFromDrawer && mItem instanceof AppInfo && ((AppInfo) mItem).componentName != null) {
                 actions.add(ItemMenuRows.Action.EDIT);
             }
+        }
+        // A bar's app: "Choose app" next to "Remove from bar", before the actions of "Popup menu"
+        if (mChooseApp != null) {
+            actions.add(1, ItemMenuRows.Action.CHOOSE_APP);
         }
         return actions;
     }

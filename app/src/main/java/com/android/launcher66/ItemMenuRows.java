@@ -85,6 +85,15 @@ final class ItemMenuRows {
         return actions;
     }
 
+    /**
+     * Whether the menu takes the optional actions of "Popup menu" ({@link PopupAction}): an app's icon, known by its
+     * package, on the home screen, in the drawer and on both bars. A bar's app is an {@link Kind#ICON}, so its menu takes
+     * the actions checked under "Home" (the owner, 2026-12-19: the bars' menus had none of them).
+     */
+    static boolean takesPopupActions(Kind kind, String pkg) {
+        return pkg != null && (kind == Kind.ICON || kind == Kind.ICON_DRAWER);
+    }
+
     /** Whether the item stands for an app of its own: known and not the launcher. */
     static boolean ownApp(String pkg, String launcherPkg) {
         return pkg != null && !pkg.isEmpty() && !pkg.equals(launcherPkg);

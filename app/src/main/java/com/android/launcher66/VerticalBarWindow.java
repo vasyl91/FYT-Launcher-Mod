@@ -329,6 +329,7 @@ final class VerticalBarWindow {
      */
     private final class CornerPassLayout extends LinearLayout {
         private boolean passing;
+        private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
         private final Workspace workspace = launcher.getWorkspace();
         private final HomeGestures home = new HomeGestures(workspace, this);
         private final BarSwipeDispatcher paging = new BarSwipeDispatcher(new BarSwipeDispatcher.Host() {
@@ -355,6 +356,13 @@ final class VerticalBarWindow {
             if (action == MotionEvent.ACTION_DOWN) {
                 passing = cornerInset > 0 && (cornerInsetTop ? event.getY() < cornerInset
                         : event.getY() >= getHeight() - cornerInset);
+            }
+            // A touch that closes the item menu does nothing else on the bar (OutsideTouchSwallow); one handed on to
+            // the launcher's window is the DragLayer's, which closes the menu itself
+            if (!passing && menuTouch.swallows(action == MotionEvent.ACTION_DOWN,
+                    action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL, event.getDownTime(),
+                    launcher::touchDownOutsideHome)) {
+                return true;
             }
             if (!passing) {
                 // The launcher's window watches the touches handed on to it itself
@@ -404,6 +412,7 @@ final class VerticalBarWindow {
 
         @Override
         protected void onDetachedFromWindow() {
+            menuTouch.reset();
             home.cancel();
             paging.detach();
             super.onDetachedFromWindow();

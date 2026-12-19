@@ -33,6 +33,8 @@ final class BarSwipeFrame extends FrameLayout {
     private final BarSwipeDispatcher paging;
     /** A swipe down from the top edge that brings the hidden status bar is no tap on the bar (TopEdgeSwipe). */
     private final TopEdgeSwipe topEdge;
+    /** A touch that closes the item menu does nothing else on the bar (the owner, 2026-12-19). */
+    private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
     private boolean touching;
 
     BarSwipeFrame(Workspace workspace, Host host) {
@@ -57,6 +59,15 @@ final class BarSwipeFrame extends FrameLayout {
         }
 
         final boolean down = action == MotionEvent.ACTION_DOWN;
+        final boolean end = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+        if (menuTouch.swallows(down, end, ev.getDownTime(), Launcher::touchDownOutsideHomeNow)) {
+            // The touch closed the item menu and does nothing else: no tap on the bar's icon, no swipe of the pages
+            if (end) {
+                touching = false;
+                host.onTouchEnded();
+            }
+            return true;
+        }
         final TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
                 down ? Launcher.topEdgeSwipeZoneNow() : 0, down ? Launcher.topSurfaceBottomNow() : 0);
         if (edge != TopEdgeSwipe.Verdict.PASS) {
@@ -90,6 +101,7 @@ final class BarSwipeFrame extends FrameLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        menuTouch.reset();
         home.cancel();
         super.onDetachedFromWindow();
         if (touching) {

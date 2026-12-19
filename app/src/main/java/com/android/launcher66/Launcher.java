@@ -8647,6 +8647,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return closes;
     }
 
+    /**
+     * A finger went down on a window the DragLayer does not see: a bar's own window or the edge handle. Closes the item
+     * menu; true when the touch closed it, here or as a touch outside the menu's window, and then the window does
+     * nothing with the whole gesture (OutsideTouchSwallow), as the home screen does (the owner, 2026-12-19).
+     */
+    boolean touchDownOutsideHome(long downTime) {
+        return closeItemMenuForTouch(downTime);
+    }
+
+    /** {@link #touchDownOutsideHome} of the launcher that is there; false without one. */
+    static boolean touchDownOutsideHomeNow(long downTime) {
+        Launcher launcher = getLauncher();
+        return launcher != null && launcher.touchDownOutsideHome(downTime);
+    }
+
     /** The finger of the menu's long press moved on: the menu goes, the item is dragged as before. */
     void dragFromItemMenu() {
         if (mItemMenu != null && mItemMenu.isFromFolder()) {

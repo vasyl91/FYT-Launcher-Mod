@@ -425,6 +425,8 @@ final class HorizontalBarEdgeHandle {
         /** The gesture handed on to what is under the finger, once it is known not to be the handle's. */
         private final TouchHandOn handOn = new TouchHandOn(TAG, "Edge handle");
         private final Runnable timeout = this::onTimeout;
+        /** A touch that closes the item menu does nothing else: the bar does not open (the owner, 2026-12-19). */
+        private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
 
         StripView(Context context, Runnable onTrigger, TouchHandOn.Finder finder, Runnable onPassEnded) {
             super(context);
@@ -460,6 +462,7 @@ final class HorizontalBarEdgeHandle {
         }
 
         void cancelGesture() {
+            menuTouch.reset();
             removeCallbacks(timeout);
             if (handOn.active()) {
                 handOn.cancel(this, null);
@@ -524,7 +527,18 @@ final class HorizontalBarEdgeHandle {
         @SuppressLint("ClickableViewAccessibility") // the tap is reported through trigger()
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            switch (event.getActionMasked()) {
+            int masked = event.getActionMasked();
+            if (menuTouch.swallows(masked == MotionEvent.ACTION_DOWN,
+                    masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL, event.getDownTime(),
+                    Launcher::touchDownOutsideHomeNow)) {
+                // The touch closed the item menu and does nothing else: the bar does not open (OutsideTouchSwallow)
+                if (masked == MotionEvent.ACTION_DOWN) {
+                    removeCallbacks(timeout);
+                    endGesture();
+                }
+                return true;
+            }
+            switch (masked) {
                 case MotionEvent.ACTION_DOWN: {
                     endGesture();
                     removeCallbacks(timeout);
