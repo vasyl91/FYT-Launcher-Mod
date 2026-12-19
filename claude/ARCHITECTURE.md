@@ -53,7 +53,9 @@ briefs and chat reports cite files inside it under their older paths.
   - The flavor is read at runtime only in `VersionChecker`, `CrashLogger` and the Shizuku download button [H].
 - **Build types:**
   - `release`: R8 minify and shrink, `proguard-rules.pro`, `IS_DEBUG_FEATURES_ENABLED=false`.
-  - `debug`: LeakCanary, coverage, no Baseline Profile.
+  - `debug`: LeakCanary, no Baseline Profile; coverage of the unit tests only (since 2026-12-19 the APK has no
+    JaCoCo probes: `enableAndroidTestCoverage = false`, there are no instrumented tests).
+  - Every build carries `BuildConfig.GIT_COMMIT` (the short commit, "unknown" without git) for the logs' header.
   - The Baseline Profile plugin adds `nonMinifiedRelease` and `benchmarkRelease`; its other variants are
     disabled.
 - **Version:** `versionName` is set by hand (now `1.2.1`). `versionCode = major*10000 + minor*100 + patch`.
@@ -317,7 +319,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the edited item: `L/ShortcutRestyle.apply` / `applyToDrawer` find its views (pages, folders; the drawer's pages),
   build the picture off the main thread and set it with `BubbleTextView.applyShortcutStyle` /
   `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
-  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap) by the rules of
+  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap; for an icon that
+  `IconThemes.forView` resolves on its worker, made there before the main thread draws it, `IconStyle.prepare`,
+  2026-12-19) by the rules of
   `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
   free-standing logo sits at 70 % of its side on a shape in a colour that matches it, `IconShapeFit.matching`: a pale
   tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"
@@ -698,6 +702,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   class before the application set the FYT value), 1090 in the start before the first unlock (D-154, KI-75).
   `LauncherAppWidgetHost` keeps the ids of the widgets it shows (`L/ShownWidgetIds`), its own list beside the
   system's (`getAppWidgetIds()`, which names only the widgets the host owns).
+  When the system says the widgets changed (`onProvidersChanged`), the picker's list is made on the loader's thread
+  (`LauncherModel.runOnWorkerThread`), one waiting list covering the messages that come meanwhile (`L/OnePending`,
+  plain Java; on the main thread it waited 2.4 s for system_server at the A55's restart, 2026-12-19).
   The host listens again (`LauncherAppWidgetHost.listenAgain()`, which counts and logs the updates the system had
   kept back: the system stops sending updates to a host after one it could not deliver) at every return to the home
   screen (`Launcher.onStart`, D-153) and after a boot (`L/WidgetBootRefresh`, pure, tested; 2026-12-18), 20 s after
@@ -865,6 +872,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - A full part cut on time while logcat is behind (`DrainPlan`, D-84) is followed by the launcher's own lines from
     its last line to the end of the capture, read as the app (`S/OwnLogTail`, plain Java: `logcat -d --pid`, 5 s and
     20,000 lines at most; 2026-12-19).
+  - Every capture's header names the build: version, git commit (`BuildConfig.GIT_COMMIT`, from `git rev-parse` at
+    configuration), variant, install time and install folder (`S/BuildIdentity`, plain Java; 2026-12-19: three logs
+    came from an older install than the owner believed). The crash report and the app's first line name the commit.
 - **Reports** in `Download/Launcher66_Logs`: `crash_pid_<time>.txt` (`S/CrashLogger`) and
   `compat_pid_<time>.txt` (`S/FytCompat`).
 - **Health line (round 32):** every 30 minutes the Launcher logs one line built by `L/HealthLine` (plain Java):
