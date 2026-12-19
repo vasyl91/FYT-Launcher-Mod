@@ -52,12 +52,16 @@ final class WindowHostVdShizuku {
                 return thread;
             });
     private static long sGraceStart;
+    /** When the host was last asked for (elapsedRealtime), for the time its process takes to start; 0 before. */
+    private static volatile long sBindAt;
     private static Shizuku.UserServiceArgs sArgs;
 
     private static final ServiceConnection sConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
-            Log.i(TAG, "Shizuku VD host connected");
+            long bound = sBindAt;
+            Log.i(TAG, "Shizuku VD host connected"
+                    + (bound > 0L ? " " + (SystemClock.elapsedRealtime() - bound) + " ms after the bind" : ""));
             if (!WindowHostVdClient.onShizukuAttached(binder)) unbind();
         }
 
@@ -177,6 +181,7 @@ final class WindowHostVdShizuku {
             }
 
             sBound = true;
+            sBindAt = SystemClock.elapsedRealtime();
             Shizuku.bindUserService(args(), sConnection);
             Log.i(TAG, "binding the Shizuku VD host (Shizuku uid " + Shizuku.getUid() + ")");
         } catch (Throwable t) {
@@ -202,7 +207,11 @@ final class WindowHostVdShizuku {
                     new ComponentName(sApp.getPackageName(), WindowHostVdShizukuService.class.getName()))
                     .daemon(false)                      // dies with the launcher process
                     .processNameSuffix("vdhost")
-                    .debuggable(BuildConfig.DEBUG)
+                    // Not debuggable, in debug builds too: Shizuku then starts the host's process with the debugger's
+                    // options, which are thought to make it run its code without the system's compiled code [A]. In
+                    // seven A55 starts of debug builds (December 2026) the host connected 10-18 s after the bind; the
+                    // log line of onServiceConnected measures it now. The price: no debugger on the host's process.
+                    .debuggable(false)
                     // A new launcher build must not keep talking to the old build's service.
                     .version(BuildConfig.VERSION_CODE * 100 + VdHostProtocol.VERSION);
         }
