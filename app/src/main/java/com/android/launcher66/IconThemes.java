@@ -448,8 +448,10 @@ public final class IconThemes {
                             tomorrow.getTimeInMillis()), revision);
                 }
             }
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                    pending.setDrawable(styleReplacement(app, resolved, source, component, target)));
+            // Shaped here, on the worker: the main thread only draws the picture in its shape (IconStyle.prepare)
+            Drawable styled = styleReplacement(app, resolved, source, component, target);
+            IconStyle.prepare(styled, bounds, resolved.icon != null);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> pending.setDrawable(styled));
         });
         return pending;
     }
