@@ -1,5 +1,23 @@
 # Project state
 
+**2026-12-19 · D-154 and the icon pack's log on testBranch (`4889d09c`, `34e6d661`)** follow the owner's A55 reboot
+logs of 01:12 and 01:14, from CI's build of `dd44374e`.
+
+- **The black screen (KI-74): gone,** the owner confirmed, so D-150 and D-152 are verified and KI-74 is closed. The
+  wallpaper stays until the home's first frame. Two 1.7 s stalls are left before that frame, while the home inflates its
+  views (`Launcher.initVariable`, `getQsbBar`) [V]; not changed.
+- **The widgets (KI-75):** the cause found and fixed in code (D-154). A start before the first unlock (debug builds)
+  gave the widget host the id 1090; every other start used 0, the host that owns the widgets. The system sends a
+  widget's updates only to that host, so after a boot none arrived ("asked the apps of 0 of 0 widgets"). The id is now
+  0 in every start.
+- **The icon pack (KI-77):** Camera and Google Drive keep their own icons under Arcticons. Why is [U]: the pack's
+  public appfilter maps both. A pack that gives no icon now logs why, once per app (`Icons:` lines).
+- **StrictMode:** one report in each log, from system_server's `LockSettingsStorage` at the launcher's first pause
+  after the boot (KI-31): framework code, left.
+
+Not tried on a device. The local suite passed whole at `34e6d661` (2492 tests), and the standard flavor compiled in
+debug and release.
+
 **2026-12-18, late · D-152 and D-153 on testBranch (`3c38ccdb` … `dd44374e`)** follow the owner's A55 log of
 23:38, from CI's build.
 

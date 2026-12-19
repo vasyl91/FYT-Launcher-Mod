@@ -1,6 +1,6 @@
 # Known issues
 
-As of 2026-12-18, late (`testBranch` after `dd44374e`: the owner's A55 log of 23:38; LeakCanary's install off the unlock's main thread and the lazy providers made before the unlock, D-152; the widget host listening again at every return to the home screen, D-153; not tried on a device, KI-74 and KI-75). Before it, the same day (`testBranch` after `92b7abe2`: the A55's reboot log; the start watched from the process start, the wallpaper-only home handing off once drawn and before StrictMode, the widgets refreshed after a boot; not tried on a device, KI-74 and KI-75). Before it, 2026-12-15, late night (`testBranch` after `119853e`: the owner's A55 test of `7a5215f`; the drawer over the home screen and the PiP panes in an overlay window, both going only at its end; the lift's rules; no crash when the system shows the bar during a drag; the bar's state logged after a return; not tried on a device, KI-73). Before it, the same night (`testBranch` after `7a5215f`: the surface under the shown bar over the PiP panes, the bar hidden at once on the return, the status bar and the app drawer under the finger; not tried on a device, KI-72). Before it, the same evening (`testBranch` after `3233066`: the user's time held by the shown bar, no swipe strip over the top of the page, the home screen's horizontal bar counted on the creator's box, the item menu's text on a 2000x1200 screen, the double tap to wake log; not tried on a device, KI-71). Before it, the same day, later (`testBranch` after `6a8d335`: the bar a swipe from the top brings taken as the window's own at once, so that the surface under it works; not tried on a device, KI-71). Before it, the same day (`testBranch` after `82dbc99`: the owner's A55 test of KI-71 and its two fixes, the settings and the screen creator with no room for a hidden bar's camera cutout, the pages that follow the action bar, the surface under the bar from the bar's real height; not tried on a device, KI-71). Before it, 2026-12-14, late night (`testBranch` after `7bc4305`: a hidden status bar's second swipe down, its time, the surface under it and the settings without it, "System bars" in two categories, the layout pages' greyed rows, "Lock screen" chosen without a jump; not tried on a device, KI-71). Before it (`testBranch` after `6dd6598`: the item menu's text on FYT units, "Allow screen lock" and "Double tap to wake"; not tried on a device, KI-70). Before it (`testBranch` after `c58f592`: on FYT units the new screens of the settings, the shortcut editor and the item menu at the unit's own density; not tried on a device, KI-70). Before it, the same night (`testBranch` after the owner's last requests of the day, `02383fa` … `951817b`, CI run 688; none of it was tried on a device, KI-70). Before it, the same evening (`testBranch` after the owner's further requests of the same day, `d3f1304` … `071ae68`, CI run 687; none of it was tried on a device, KI-70). Before it, the same day, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
+As of 2026-12-19 (`testBranch` after `34e6d661`: the owner's A55 reboot logs of 01:12 and 01:14; the black screen is gone, so KI-74 is closed; the widget host's id the same in every start, D-154, not tried on a device, KI-75; a pack that gives no icon says why, KI-77). Before it, 2026-12-18, late (`testBranch` after `dd44374e`: the owner's A55 log of 23:38; LeakCanary's install off the unlock's main thread and the lazy providers made before the unlock, D-152; the widget host listening again at every return to the home screen, D-153; not tried on a device, KI-74 and KI-75). Before it, the same day (`testBranch` after `92b7abe2`: the A55's reboot log; the start watched from the process start, the wallpaper-only home handing off once drawn and before StrictMode, the widgets refreshed after a boot; not tried on a device, KI-74 and KI-75). Before it, 2026-12-15, late night (`testBranch` after `119853e`: the owner's A55 test of `7a5215f`; the drawer over the home screen and the PiP panes in an overlay window, both going only at its end; the lift's rules; no crash when the system shows the bar during a drag; the bar's state logged after a return; not tried on a device, KI-73). Before it, the same night (`testBranch` after `7a5215f`: the surface under the shown bar over the PiP panes, the bar hidden at once on the return, the status bar and the app drawer under the finger; not tried on a device, KI-72). Before it, the same evening (`testBranch` after `3233066`: the user's time held by the shown bar, no swipe strip over the top of the page, the home screen's horizontal bar counted on the creator's box, the item menu's text on a 2000x1200 screen, the double tap to wake log; not tried on a device, KI-71). Before it, the same day, later (`testBranch` after `6a8d335`: the bar a swipe from the top brings taken as the window's own at once, so that the surface under it works; not tried on a device, KI-71). Before it, the same day (`testBranch` after `82dbc99`: the owner's A55 test of KI-71 and its two fixes, the settings and the screen creator with no room for a hidden bar's camera cutout, the pages that follow the action bar, the surface under the bar from the bar's real height; not tried on a device, KI-71). Before it, 2026-12-14, late night (`testBranch` after `7bc4305`: a hidden status bar's second swipe down, its time, the surface under it and the settings without it, "System bars" in two categories, the layout pages' greyed rows, "Lock screen" chosen without a jump; not tried on a device, KI-71). Before it (`testBranch` after `6dd6598`: the item menu's text on FYT units, "Allow screen lock" and "Double tap to wake"; not tried on a device, KI-70). Before it (`testBranch` after `c58f592`: on FYT units the new screens of the settings, the shortcut editor and the item menu at the unit's own density; not tried on a device, KI-70). Before it, the same night (`testBranch` after the owner's last requests of the day, `02383fa` … `951817b`, CI run 688; none of it was tried on a device, KI-70). Before it, the same evening (`testBranch` after the owner's further requests of the same day, `d3f1304` … `071ae68`, CI run 687; none of it was tried on a device, KI-70). Before it, the same day, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
 and in the reports (`reports/`, `chat_archive/`). Sources: the code, git, CI, the briefs, the chat reports and
 the owner's results.
@@ -60,9 +60,9 @@ file and named in the round's report.
 | KI-71 | A hidden status bar: the second swipe down, the user's time, the surface under it (a swipe up over the bar itself only on FYT units), the settings without it; the layout pages' greyed rows; "Lock screen" without a jump. The A55, 2026-12-15: the swipes down work; three faults fixed by `faea67f`, `82dbc99`; then nothing under the bar reacted, the bar was never the window's own, fixed by `6a8d335`. Both devices, the same day: the time, the top of the page and the creator's rectangles fixed by `ef56509`, `4dfde68`, `2313edf`; the surface on the A55 not found. The A55, later: the time and the rectangles work; the surface works beside a PiP pane but not over one, and the bar stayed on the return from an app: both in KI-72 | unverified | watching | the owner's test of `ef56509` … `2313edf` on the 7862, with the log lines named below |
 | KI-72 | The surface under the shown bar over the PiP panes, the bar hidden at once on the return, the status bar and the app drawer under the finger (D-144 note, D-145). The A55, 2026-12-15, later: none of it worked, and a swipe from the top edge took the launcher down; the causes and their fixes in KI-73 | unverified | watching | the owner's test of KI-73 on the A55 and the 7862 (the surface over a pane comes with it) |
 | KI-73 | The drawer over the home screen and the PiP panes in an overlay window, both going at its end (D-146); the lift's rules; no crash when the system shows the bar during a drag; the bar's state after a return | unverified | watching | the owner's test on the A55 and the 7862, with the log lines named below |
-| KI-74 | The black screen after the first unlock on the A55: a stall of the main thread of about 14 s while the system installs the providers, then the hand-off of D-150 | problem | fixed in code, not on a device (the hand-off in `e0d35757`; the stall, LeakCanary's install in debug builds, by D-152) | the owner's next reboot log from the A55 |
-| KI-75 | Widgets without content or with what their app drew too early after a restart (D-151, D-153) | problem | open (the owner, 2026-12-18 evening: still so; the log ended before D-151's refresh) | a reboot log of at least 60 s with the `WidgetUpdate` lines |
+| KI-75 | Widgets without content or with what their app drew too early after a restart (D-151, D-153); the cause, the host's id at a boot, fixed by D-154 | problem | fixed in code, not on a device (`4889d09c`) | the owner's next reboot log from the A55, with the `WidgetUpdate` lines |
 | KI-76 | `SettingsStatusBarViewTest` fails locally in the full suite: a StrictMode disk read in `SettingsTextScaleSeekBarPreference.getValue` | problem | open | a look at why the default preference file is not loaded there |
+| KI-77 | Under Arcticons the A55's Camera and Google Drive show their own icons, also after the launcher starts again | unverified | open (why is [U]; the `Icons` lines since `34e6d661` say it) | the owner's next log, with its `Icons:` lines |
 
 ## Problems
 
@@ -93,7 +93,7 @@ force-stop; panes ready 6–7 s after a cold start. This ROM blocks calls into `
 seconds at boot (`ColdStart`). `69aac3b1` moved the widget list and class verification off the critical path.
 Next: profiling on a device (P-8). Since `d6f6b29d` (2026-12-18) `StartupWatch` logs from `attachBaseContext` where the
 main thread stalls in the start, on every unit (the 7862's cold start too), and `LauncherProvider` how long opening
-its database took (KI-74).
+its database took (KI-74, closed 2026-12-19).
 
 ### KI-17 Lint is weak in this project
 `lint.checkReleaseBuilds = false`; `lintConfig` is commented out, so `app/lint.xml` is not used; the
@@ -115,11 +115,12 @@ through the binder to `CanbusService.isApp` (answered once per package and kept)
 `LauncherApplication.isRooted` reports there were fixed (`63e556151`). The A55's reboot log of 2026-12-18 [V] had
 seven DiskRead reports "via Binder call" from system_server (Samsung `PowerManagerUtil`, Knox in `resolveHomeActivity`,
 `LockSettingsStorage`), all caused by the wallpaper-only home's `finish()` and pause after the full start had turned
-StrictMode on; since `e0d35757` the home ends before that (D-150) [V in code; P on a device, KI-74]. Its log of
+StrictMode on; since `e0d35757` the home ends before that (D-150) [V: none of the seven in the A55's logs of 2026-12-19]. Its log of
 23:38 [V] had two left: DiskRead "via Binder call" in system_server's `LockSettingsStorage` (Samsung's
 `isRemoteLock`, read for `isKeyguardSecure`) during the launcher's own `activityPaused`. The framework's
 `PauseActivityItem` made that call when the user opened the first app after the boot: not the launcher's code, and
-left as the others are.
+left as the others are. The logs of 01:12 and 01:14 on 2026-12-19 [V] have one report each, the same one, at the
+launcher's first pause after the boot: nothing else.
 
 ### KI-33 Some settings of the home screen only with the user layout on
 The second settings screen opens only with "User layout" on [V]. Its "Home screen layout" holds the grid, the
@@ -888,48 +889,6 @@ not tried on a device]. What to look at, on the A55 and the 7862, with the log f
   stays after a return.
 - **Not changed:** the drawer's button, Back, Home, a drag out of the drawer, the surface windows under the bar.
 
-### KI-74 The black screen after the first unlock on the A55
-
-From the A55's reboot log of 2026-12-18 (debug standard build, direct boot, D-99) [V]: after the unlock the main
-thread did not run for about 14 s, from `ShizukuProvider`'s `onCreate` (30.82 s) to LeakCanary's installer provider
-(44.57 s), so no window could draw. The system's part of the log had ended (it was 49 s behind), and the process wrote
-no line in that time. The merged manifest's providers after `ShizukuProvider`, which the system installs one by one on
-the main thread at the unlock, each followed by a `publishContentProviders` call into system_server [V]:
-`androidx.core.content.FileProvider`, `androidx.startup.InitializationProvider` (Ackpine, EmojiCompat,
-ProcessLifecycle, ProfileInstaller, okhttp's PlatformInitializer), `AckpineFileProvider`, `LeakCanaryFileProvider`,
-then LeakCanary's two installers. Where in that the thread stood is [U].
-
-- **Fixed (`e0d35757`, D-150):** the wallpaper-only home ended before it was shown again, a second of black before
-  the next home's first frame, and with StrictMode on (KI-31).
-- **Logged (`d6f6b29d`):** `StartupWatch` from `attachBaseContext`: `Main thread not responding for N ms (since N ms
-  after the process start), it is at:` with the stack, `Main thread still not responding after N ms, seen at:`, `Main
-  thread responding again after N ms`, `The whole process did not run for N ms` (frozen or starved by the system),
-  `The user's storage is unlocked (seen N ms after the process start)`; `Launcher.LauncherProvider: created in N ms`.
-- **On the A55:** restart, unlock, and look for: the wallpaper from the unlock until the home screen (except during
-  the stall, which is still there); `Launcher: the wallpaper-only home is shown`, `… drew N ms after it was shown`,
-  `… hands off N ms after the unlock (shown and drawn)`; no "StrictMode policy violation"; the `StartupWatch` lines.
-- **The cause (the owner's log of 23:38, CI's build with D-150) [V]:**
-  - The user's storage was unlocked at 45.58 s. `StartupWatch` then saw the main thread stand for 13 711 ms in
-    Android's install of the providers, seen at `canonicalize0` and `transactNative`.
-  - The stall ended right after LeakCanary's watchers were installed, as in all three earlier logs.
-  - LeakCanary's file provider resolves `Download/` on shared storage at its install. Its installer registers a
-    receiver and, for its shortcut, asks ShortcutService, which loads every user's shortcuts at the first unlock
-    ([A] the bulk).
-  - Debug builds only: release builds have no LeakCanary.
-- **Fixed in code (D-152):**
-  - LeakCanary installs from the full start, 3 s after it, or 20 s after a boot; its shortcut is off; its file provider
-    reads nothing at its install.
-  - The providers whose install reads nothing are direct boot aware with the launcher, so they are installed before
-    the unlock.
-  - Left after the unlock: `LauncherProvider`, `WindowHostVdProvider`, androidx.startup's and LeakCanary's plumber.
-  - A later stall report shows the frames where the thread stands.
-- **On the A55 (next log):**
-  - Nothing of `StartupWatch` between `The user's storage is unlocked` and `the wallpaper-only home hands off`.
-  - The wallpaper within about a second of the unlock.
-  - `LeakCanaryInit: LeakCanary installed in N ms` about 20 s after the full start.
-- **Also in that log:** a 1.2 s stall while the next home inflated its views (`DrawerBadgeLayer`) and a 1.0 s one at
-  `BubbleTextView` in `LauncherAppBars`, both after its first frame [V]: not changed here.
-
 ### KI-75 Widgets after a restart
 
 The owner, 2026-12-18: after a restart some widgets sometimes stay without content (no preview), others show "not
@@ -954,6 +913,21 @@ was bound` for each widget whose app was late (a widget with no such line and no
 - **For the next log:** "Timeout" of at least 60 s. Look at the widgets 30 s after the home appears, and again after
   opening an app and coming back.
 
+**The owner, 2026-12-19 (logs of 01:12 and 01:14):** the widgets still stale; only a start of the launcher again
+shows them right.
+
+- **What the logs show [V]:** D-151's refresh ran in both: `the host listened again, 0 widget updates the system had
+  kept back` and `asked the apps of 0 of 0 widgets to draw them again`, with five widgets on the pages. The system's
+  list of the host's widgets was empty.
+- **The cause [V in the code]:** the host's id. A start before the first unlock (debug builds) used 1090, every other
+  start 0, the host that owns the widgets. The system sends a widget's updates only to the host that owns it, so at a
+  boot no update reached the launcher (D-154).
+- **Fixed in code (D-154, `4889d09c`):** the id is 0 in every start. The boot refresh asks the widgets the launcher
+  shows that the host owns, and names any it does not own.
+- **On the A55:** restart, unlock, and look at the widgets about 30 s after the home appears. In the log:
+  `WidgetUpdate: after the boot: asked the apps of 5 of 5 widgets to draw them again (5 shown)`, no `does not own
+  it`, and `first content from its app` lines.
+
 ### KI-76 `SettingsStatusBarViewTest` fails locally in the full suite
 
 In a cloud session (4 CPUs, 2 test forks) the full `testSystemDebugUnitTest` fails 1 to 4 tests of
@@ -961,3 +935,20 @@ In a cloud session (4 CPUs, 2 test forks) the full `testSystemDebugUnitTest` fai
 `SettingsTextScaleSeekBarPreference.getValue` (`SharedPreferencesImpl.awaitLoadedLocked`) during
 `ActivityController.setup()` [V: three runs, 2026-12-18]. The class alone and the whole `settings` package pass, and
 CI was green on the same commit. Why the default preference file is not loaded there is [U].
+
+### KI-77 Icons the pack does not replace
+
+The owner, 2026-12-19: under Arcticons (`com.donnnno.arcticons.you.play`) Camera and Google Drive show their own icons,
+also after the launcher starts again.
+
+- **What is known [V]:** the public Arcticons appfilter maps `com.sec.android.app.camera/.Camera` to
+  `samsung_camera` and four Drive activities to `google_drive`, and the launcher maps any activity of a package the
+  appfilter names. Both drawables exist in the pack's sources. The logs had no line about icons: `IconThemes`
+  dropped every miss and error of a pack in silence.
+- **Why is [U].** Candidates: the installed pack's appfilter or drawables differ from its sources; the picture fails
+  to load or style; the items open no activity (a shortcut of an app, not the app); or their picture was chosen in
+  Edit shortcut.
+- **Logged (`34e6d661`):** one line per pack and app or item, `Icons: pack … gives no icon for …: <why>; the app's own
+  icon is shown` (`IconPackMisses`, at most 64 lines a process).
+- **For the next log:** the lines that name `com.sec.android.app.camera`, `com.google.android.apps.docs` or a `home
+  item`. The fix follows from the reason.

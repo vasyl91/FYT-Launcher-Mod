@@ -2331,7 +2331,7 @@ Decided in this round:
 - The stall of about 14 s itself is not fixed here: `StartupWatch` (from `attachBaseContext`, before the
   providers) logs where the main thread stands, and the fix waits for the next reboot log (KI-74).
 
-Device verification: [P] (KI-74).
+Device verification: [V] the owner, 2026-12-19: the black screen is gone (the A55's reboot logs of 01:12 and 01:14; KI-74 closed).
 
 ### D-151 After a boot the widget host listens again and every widget is asked to draw again, once
 
@@ -2400,7 +2400,7 @@ Decided in this round:
 - `StartupWatch`'s later reports of a stall, and the report of its end, carry the newest sample's frames above the
   main looper. This round could not tell which call the stall was in.
 
-Device verification: [P] (KI-74).
+Device verification: [V] the owner, 2026-12-19: the black screen is gone (the A55's reboot logs of 01:12 and 01:14; KI-74 closed).
 
 ### D-153 The widget host listens again at every return to the home screen
 
@@ -2428,5 +2428,39 @@ Decided in this round:
   at the return only when it is not 0, after the boot always.
 - [A] that a dropped host is why the widgets stayed stale; the count in the next log says. A widget whose app never
   sends new content stays as its app left it, as on any launcher.
+
+Device verification: [P] (KI-75).
+
+## Added on 2026-12-19 (the A55's reboot logs of 01:12 and 01:14: the widgets, the icon pack)
+
+### D-154 The widget host has one id in every start: 0
+
+**2026-12-19 · testBranch · `4889d09c`**
+
+The owner, after D-150 to D-153: the black screen is gone, but the widgets still show what they had at the bind until
+the launcher is started again (the Xiaomi widget "Not signed in", the clock's preview).
+
+Both logs [V] show D-151's refresh at last: `the host listened again, 0 widget updates the system had kept back` and
+`asked the apps of 0 of 0 widgets to draw them again`, while the launcher showed five widgets. The system's list of the
+host's widgets was empty.
+
+- The system keeps every widget with the host that allocated its id (package, uid and host id) and sends its updates
+  only to that host's callbacks; any host of the package may read a widget's current views [V: AOSP
+  `AppWidgetServiceImpl.scheduleNotifyUpdateAppWidgetLocked`, `getAppWidgetIdsForHost`, `canAccessAppWidget`, from
+  `archive/decompiled/7862`].
+- `Launcher.APPWIDGET_HOST_ID` was read from `LauncherApplication.appWidget_Host_Id` when the `Launcher` class loaded
+  [V]. With the user unlocked, `LauncherProvider` (its `DatabaseHelper`) loads that class while Android installs the
+  providers, before `LauncherApplication.onCreate()` set the FYT value 66 + 1024: the id was 0, and the users' widgets
+  belong to host 0. The start before the first unlock (D-99, since `baa2432f`, 2026-11-26) set the value first: host
+  1090, which owns none of them.
+
+Decided:
+
+- `WidgetHostId.ID` = 0 in every start, a constant (`Launcher.APPWIDGET_HOST_ID`); the old static and the resource
+  `appwidget_host_id` are gone. Release builds and the FYT units never start locked, so nothing changes for them.
+- The host keeps the ids of the widgets it shows (`ShownWidgetIds`). After a boot the refresh asks those the host owns
+  and logs a widget shown that another host id owns ("does not own it"): such a widget, added during a start before
+  the first unlock in a debug build, gets its updates only once it is removed and added again. [A] there are none on
+  the A55: the list of host 1090 was empty.
 
 Device verification: [P] (KI-75).
