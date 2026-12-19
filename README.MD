@@ -281,7 +281,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **Edit shortcut, "Default"** (bottom left, away from "Done"): after a dialog that says what it does, it removes the name and picture you set there; the shortcut shows the app's own name and the icon theme again, and the editor closes. It is grey while nothing is set.
 - **The bars' long-press menu** has the actions you check under **Popup menu** > **Actions** > **Home** (Uninstall, Store, Close, Relaunch, Save), on the horizontal and the vertical bar. A tap outside a bar's menu only closes it: it no longer opens what is under your finger.
 - **A folder's "Edit"** (the three dots of a folder on the home screen) opens the folder's settings alone: the rest of the list is dark and cannot be changed, and the list does not scroll. Back closes the settings.
-- **A widget's resize frame** goes with anything you do outside it: opening the app drawer (by its button or a swipe), swiping the pages, touching a bar or opening an app.
+- **A widget's resize frame** stays while you touch inside it, so you can still drag or resize the widget. Your first touch outside it hides the frame and also does its normal action: swipe the pages, open the app drawer, or tap an icon or a bar. Picking up an item also hides it.
 
 ---
 

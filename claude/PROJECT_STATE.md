@@ -1,5 +1,23 @@
 # Project state
 
+**2026-12-19, evening · D-160 to D-162 on testBranch (`25fd5ec1`, `494f7865`, `7f4c2ebf`)** follow the owner's A55
+reboot log of 15:53, from CI's build of `b049b2c4`.
+
+- **Confirmed by the owner:** the bars' menus (D-156), a folder's Edit (D-157) and "Default" in Edit shortcut (D-155).
+- **The resize frame (D-160, replaces D-158):** D-158 put it away at every touch, one inside it too, so a widget could
+  not be dragged. Now a touch inside keeps it, and the first touch outside puts it away and goes on at once (pages,
+  drawer, icons, both bars).
+- **The black screen came back for 2.5 s (KI-81):** the lock screen left 1.5 s after the unlock, just as D-150's
+  deadline ended the wallpaper-only home, 4 ms before its window saw it was shown. The home now waits for the lock
+  screen to leave and for its frame (D-162); with a lingering lock screen the wallpaper shows while the next home starts.
+- **The slow start (KI-79):** the SIM was not ready at onCreate, so the saved mcc/mnc differed, and the launcher took it
+  for a new language and emptied the icon cache: the app list took 18.4 s, its icons 11.3 s. Only a language change
+  empties it now (D-161).
+- **Shizuku (KI-78):** 10.8 s with `debuggable(false)`, within the old range. **StrictMode:** the KI-31 report only.
+
+Not tried on a device (KI-79 to KI-81). The local suite passed whole at `7f4c2ebf` (2537 tests), and the standard flavor compiled in debug and
+release.
+
 **2026-12-19, later · D-155 to D-159 on testBranch (`7609ab98` … `b049b2c4`)** follow the owner's A55 reboot log of
 01:59, from CI's build of `34e6d661`, and the owner's requests of the same day.
 

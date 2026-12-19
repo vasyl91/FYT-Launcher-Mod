@@ -2332,6 +2332,8 @@ Decided in this round:
   providers) logs where the main thread stands, and the fix waits for the next reboot log (KI-74).
 
 Device verification: [V] the owner, 2026-12-19: the black screen is gone (the A55's reboot logs of 01:12 and 01:14; KI-74 closed).
+It came back at 15:53, when the lock screen left just as the 1.5 s deadline ran out: amended by D-162 (no deadline while
+the window is not shown).
 
 ### D-151 After a boot the widget host listens again and every widget is asked to draw again, once
 
@@ -2401,6 +2403,8 @@ Decided in this round:
   main looper. This round could not tell which call the stall was in.
 
 Device verification: [V] the owner, 2026-12-19: the black screen is gone (the A55's reboot logs of 01:12 and 01:14; KI-74 closed).
+It came back at 15:53, when the lock screen left just as the 1.5 s deadline ran out: amended by D-162 (no deadline while
+the window is not shown).
 
 ### D-153 The widget host listens again at every return to the home screen
 
@@ -2528,7 +2532,8 @@ button, follows the finger or opens by a swipe, when a page moves, at every touc
 launcher is paused, besides the touches on the launcher's window and the item menu's actions as before. A frame that is
 being dragged by its handle stays until the finger is lifted.
 
-Device verification: [P] (KI-80).
+Device verification: the owner, 2026-12-19 15:53: every touch put the frame away, one inside it too, so the widget
+could not be dragged. **SUPERSEDED by D-160** (`25fd5ec1` undoes `e61fa0af`).
 
 ### D-159 The launcher's start: measured first, made faster after
 
@@ -2549,3 +2554,60 @@ Decided:
   several binder calls per item, the icons not rendered again, the home bound from the saved items first.
 
 Device verification: [P] (KI-78, KI-79).
+
+## Added on 2026-12-19, evening (the A55's reboot log of 15:53: the frame, the black screen, the icon cache)
+
+### D-160 A widget's resize frame goes only for a touch outside it, and that touch goes on
+
+**2026-12-19 · testBranch · `25fd5ec1` · Owner · ACTIVE (replaces D-158)**
+
+The owner, on CI's build of `b049b2c4`: every touch put the frame away, even one inside it, so the widget could not be
+dragged. Restore the old state; the change is only to put the frame away for a touch outside its area, and that touch
+(a swipe of the pages, the drawer's gesture and the rest) must go on at once.
+
+Decided (`ResizeFrameTouch`, its Javadoc holds the rules):
+
+- A finger down inside a frame keeps it: a handle resizes, the widget takes the touch as always (a long press picks it
+  up).
+- A finger down outside every frame puts them away (sizes committed) and goes on as if none had been there, unless it
+  closed the item menu (D-156).
+- A bar's window does the same: outside the frame it puts the frame away; inside it (a handle can lie under a bar) the
+  touch is handed to the launcher's window, where the frame is (`HomeWindowHandOn`).
+- Nothing else puts the frame away but an item picked up and another frame: not the drawer's button, a page that moves
+  or a pause (D-158's exits are gone).
+
+The log says `Launcher.DragLayer: A widget's resize frame goes: <why>`. Device verification: [P] (KI-80).
+
+### D-161 The SIM card's network no longer empties the icon cache
+
+**2026-12-19 · testBranch · `494f7865` · Assistant · UNDER_REVIEW**
+
+The 15:53 log [V]: the SIM was not ready at onCreate, so mcc/mnc were 0 and differed from the saved ones
+(`onConfigurationChanged: changed=0x3 (mcc|mnc)` 2.5 s later). `checkForLocaleChange` took that for a change of the
+language and called `IconCache.flush()`, which empties the icons' disk cache too: every icon and name was made again
+(the app list 18.4 s, its icons 11.3 s; "other size 159" were entries made without an icon after the clear).
+
+Decided: only a change of the language empties the icon cache (`LocaleCheck.flushesIcons`); a new network is saved as
+before and logged (`Since the last start: …; the icons stay`). A clear before the disk cache is read drops what the read
+brings instead of reading the file on the main thread. An entry kept without an icon is logged as `no icon`.
+
+Device verification: [P] (KI-79).
+
+### D-162 The wallpaper-only home waits for the lock screen to leave
+
+**2026-12-19 · testBranch · `7f4c2ebf` · Assistant · UNDER_REVIEW (amends D-150)**
+
+The 15:53 log [V]: the unlock broadcast came at 45.216; the lock screen left at 46.748, when the system showed the
+wallpaper-only home again; 4 ms later D-150's 1.5 s deadline ended it "not shown", before it drew. Black until the next
+home's first frame at 49.293 (2.5 s).
+
+Decided (`DirectBootPlan.handOffNow`):
+
+- No deadline ends the home while its window is not shown: the lock screen leaves on its own time.
+- Shown, it waits at most 1.5 s for a frame, counted from when it was shown (the view tells it).
+- Never shown (an unlock into another app), it ends 10 s after the unlock; the application completes the start
+  11.5 s after the unlock when no home of this launcher comes.
+
+The cost: with a lock screen that lingers (5 s at 01:59) the next home starts only after it has gone, so the
+wallpaper shows for the home's own start (about 2.5 s on the A55) where the home could have been ready. Direct boot is
+on in debug builds only; release builds and the FYT units take the old path. Device verification: [P] (KI-81).
