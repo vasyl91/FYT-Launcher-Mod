@@ -6,6 +6,8 @@ import static android.view.MotionEvent.ACTION_MOVE;
 import static android.view.MotionEvent.ACTION_UP;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.view.MotionEvent;
@@ -29,6 +31,8 @@ import java.util.List;
  * A touch beside the item menu or a resize frame, on the home screen's DragLayer and on a bar's window: a single tap only
  * closes them (its views get a cancel for its finger up), a swipe or a long press reaches the views as it is, and a long
  * press on the item whose menu the touch closed is known to the launcher (the owner, 2026-12-19, evening; OutsideTap).
+ * An open folder is the frame of the touch (the owner, 2026-12-19, night): beside it the folder closes and the touch goes
+ * on the same way, on it the folder stays and only the menu closes.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
@@ -55,6 +59,16 @@ public class OutsideTapViewTest {
         @Override
         boolean touchDownOutsideHome(long downTime, float rawX, float rawY) {
             return closeItemMenuForTouch(downTime);
+        }
+
+        /** As the launcher's, without its animation and its icon: the folder is marked closed and taken away. */
+        @Override
+        public void closeFolder() {
+            Folder folder = mWorkspace.getOpenFolder();
+            if (folder != null) {
+                folder.getInfo().opened = false;
+                mDragLayer.removeView(folder);
+            }
         }
     }
 
@@ -199,5 +213,84 @@ public class OutsideTapViewTest {
         send(bar, ACTION_UP, 60, 600, 60);
         assertFalse(seen.contains(ACTION_CANCEL));
         assertEquals(ACTION_UP, (int) seen.get(seen.size() - 1));
+    }
+
+    /** An open folder of the home screen, at 200..600 x 200..600 of the layer, over the views. */
+    private Folder openFolder() {
+        Folder folder = Folder.fromXml(home);
+        FolderInfo info = new FolderInfo();
+        info.opened = true;
+        ReflectionHelpers.setField(folder, "mInfo", info);
+        DragLayer.LayoutParams params = new DragLayer.LayoutParams(400, 400);
+        params.customPosition = true;
+        params.x = 200;
+        params.y = 200;
+        layer.addView(folder, params);
+        // Placed with the size a measure would give, not measured: its cells are not bound here, and the touch only
+        // asks where it is
+        ReflectionHelpers.setField(View.class, folder, "mMeasuredWidth", 400);
+        ReflectionHelpers.setField(View.class, folder, "mMeasuredHeight", 400);
+        folder.layout(200, 200, 600, 600);
+        // Opened: the scale its opening animation ends at
+        folder.setScaleX(1);
+        folder.setScaleY(1);
+        assertNotNull(home.mWorkspace.getOpenFolder());
+        return folder;
+    }
+
+    @Test
+    public void aTapBesideAnOpenFolderOnlyClosesIt() {
+        Folder folder = openFolder();
+        send(layer, ACTION_DOWN, 0, 400, 1000);
+        assertNull("closed at the finger down", folder.getParent());
+        send(layer, ACTION_UP, 80, 401, 1000);
+        assertEquals("the views under it saw no tap", List.of(ACTION_DOWN, ACTION_CANCEL), seen);
+    }
+
+    @Test
+    public void aSwipeBesideAnOpenFolderClosesItAndGoesOn() {
+        Folder folder = openFolder();
+        send(layer, ACTION_DOWN, 0, 400, 1000);
+        assertNull(folder.getParent());
+        send(layer, ACTION_MOVE, 30, 400, 850);
+        send(layer, ACTION_UP, 60, 400, 700);
+        assertEquals("the page moves at once", List.of(ACTION_DOWN, ACTION_MOVE, ACTION_UP), seen);
+    }
+
+    @Test
+    public void aLongPressBesideAnOpenFolderClosesItAndGoesOn() {
+        Folder folder = openFolder();
+        send(layer, ACTION_DOWN, 0, 400, 1000);
+        send(layer, ACTION_UP, longPress() + 50, 400, 1000);
+        assertNull(folder.getParent());
+        assertEquals(List.of(ACTION_DOWN, ACTION_UP), seen);
+    }
+
+    @Test
+    public void aTouchOnTheFolderWithTheMenuOpenClosesOnlyTheMenu() {
+        Folder folder = openFolder();
+        View icon = new View(home);
+        home.menuItem = icon;
+        home.menuOpen = true;
+        send(layer, ACTION_DOWN, 0, 400, 400);
+        assertFalse("the menu closes", home.menuOpen);
+        assertNotNull("the folder stays", folder.getParent());
+        // A long press of this touch on the icon whose menu it closed picks the icon up (Folder.onLongClick)
+        assertTrue(layer.touchClosedMenuOf(icon));
+        send(layer, ACTION_UP, 80, 400, 400);
+        assertNotNull(folder.getParent());
+        assertTrue("nothing under the folder saw it", seen.isEmpty());
+    }
+
+    @Test
+    public void aTapBesideTheFolderWithTheMenuOpenClosesBoth() {
+        Folder folder = openFolder();
+        home.menuItem = new View(home);
+        home.menuOpen = true;
+        send(layer, ACTION_DOWN, 0, 400, 1000);
+        assertFalse(home.menuOpen);
+        assertNull(folder.getParent());
+        send(layer, ACTION_UP, 80, 400, 1000);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), seen);
     }
 }

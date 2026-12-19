@@ -237,32 +237,57 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             // only the menu
             frameGone = clearResizeFrames("a touch beside it");
         }
-        if (menuClosed && (drawerFolder != null || mLauncher.getWorkspace().getOpenFolder() != null)) {
-            // In an open folder the touch that closes an icon's menu does nothing else: the folder stays
-            return true;
-        }
         if (intercept) {
-            mMenuClosedOf = menuClosed ? menuItem : null;
-            outsideTap().down(menuClosed || frameGone, ev.getRawX(), ev.getRawY(), ev.getDownTime());
-        }
-
-        if (intercept && drawerFolder != null && drawerFolder.outside(x, y)) return true;
-        Folder currentFolder = mLauncher.getWorkspace().getOpenFolder();
-        if (currentFolder != null && intercept) {
-            if (currentFolder.isEditingName()) {
-                if (!isEventOverFolderTextRegion(currentFolder, ev)) {
-                    currentFolder.dismissEditingName();
-                    return true;
-                }
-            }
-
-            getDescendantRectRelativeToSelf(currentFolder, hitRect);
-            if (!isEventOverFolder(currentFolder, ev)) {
-                mLauncher.closeFolder();
+            // An open folder is the frame of the touch (the owner, 2026-12-19): one beside it closes it, one on it keeps
+            // it and closes only the menu, and either goes on as the frame's does
+            FolderDown folder = folderTouchDown(ev, x, y);
+            if (folder == FolderDown.NAME_ENDED) {
+                // The touch ends the editing of the folder's name and nothing else, as before
                 return true;
             }
+            mMenuClosedOf = menuClosed ? menuItem : null;
+            outsideTap().down(menuClosed || frameGone || folder == FolderDown.CLOSED, ev.getRawX(), ev.getRawY(),
+                    ev.getDownTime());
         }
         return false;
+    }
+
+    /** What a finger down did to the open folder, the home screen's or the app drawer's. */
+    enum FolderDown { NONE, NAME_ENDED, CLOSED }
+
+    /**
+     * A finger down and the open folder, of the home screen or of the app drawer: the folder is the frame of the touch
+     * (OutsideTap). Beside it, the folder closes, and the touch goes on to what is under it: a single tap does nothing
+     * else, a swipe moves the page or the drawer, a long press is the long press of what is under the finger. On it,
+     * the folder stays. While its name is edited, a touch beside the name (anywhere beside the folder) only ends the
+     * editing and takes nothing else, as before.
+     */
+    private FolderDown folderTouchDown(MotionEvent ev, int x, int y) {
+        DrawerFolder drawer = drawerFolder;
+        if (drawer != null) {
+            if (drawer.contains(x, y)) {
+                return FolderDown.NONE;
+            }
+            if (drawer.endNameEditing()) {
+                return FolderDown.NAME_ENDED;
+            }
+            drawer.dismiss();
+            return FolderDown.CLOSED;
+        }
+        Workspace workspace = mLauncher.getWorkspace();
+        Folder currentFolder = workspace != null ? workspace.getOpenFolder() : null;
+        if (currentFolder == null) {
+            return FolderDown.NONE;
+        }
+        if (currentFolder.isEditingName() && !isEventOverFolderTextRegion(currentFolder, ev)) {
+            currentFolder.dismissEditingName();
+            return FolderDown.NAME_ENDED;
+        }
+        if (isEventOverFolder(currentFolder, ev)) {
+            return FolderDown.NONE;
+        }
+        mLauncher.closeFolder();
+        return FolderDown.CLOSED;
     }
 
     /** A widget may disallow interception on DOWN. Its pending long press still ends on a

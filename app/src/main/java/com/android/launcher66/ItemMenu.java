@@ -114,9 +114,6 @@ final class ItemMenu {
     private long mOutsideDownTime = Long.MIN_VALUE;
     /** The view whose menu the touch outside at mOutsideDownTime closed. */
     private View mOutsideAnchor;
-    /** When a touch outside closed a menu of an icon of a folder (uptime), see {@link #justClosedFromFolderByTouch}. */
-    private long mOutsideFromFolderAt;   // 0: never
-    private static final long FOLDER_KEEP_AFTER_OUTSIDE_MS = 300;
 
     ItemMenu(Launcher launcher) {
         mLauncher = launcher;
@@ -144,15 +141,6 @@ final class ItemMenu {
     /** Whether the menu is of an icon inside an open folder; false without a menu. */
     boolean isFromFolder() {
         return mFromFolder;
-    }
-
-    /**
-     * Whether a touch outside closed the menu of an icon of a folder an instant ago. That touch must not close the
-     * folder too, whatever the order in which the windows get it ({@link Launcher#closeFolder()} asks).
-     */
-    boolean justClosedFromFolderByTouch() {
-        long at = mOutsideFromFolderAt;
-        return at != 0 && android.os.SystemClock.uptimeMillis() - at < FOLDER_KEEP_AFTER_OUTSIDE_MS;
     }
 
     /** What a long-pressed view is, or null when it has no menu. */
@@ -729,9 +717,6 @@ final class ItemMenu {
     private void onOutsideTouch(MotionEvent event) {
         mOutsideDownTime = event.getDownTime();
         mOutsideAnchor = mAnchor;
-        if (mFromFolder) {
-            mOutsideFromFolderAt = android.os.SystemClock.uptimeMillis();
-        }
         close();
     }
 

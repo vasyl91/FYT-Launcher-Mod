@@ -60,11 +60,16 @@ final class DrawerFolder {
         folder.setPivotY(anchor.centerY() - params.y);
     }
 
-    boolean outside(int x, int y) {
+    /** Whether the point, in the DragLayer, is on the folder. */
+    boolean contains(int x, int y) {
         folder.getHitRect(bounds);
-        if (bounds.contains(x, y)) return false;
-        if (folder.isEditingName()) folder.dismissEditingName();
-        else dismiss();
+        return bounds.contains(x, y);
+    }
+
+    /** Ends the editing of the folder's name; false when it was not being edited. */
+    boolean endNameEditing() {
+        if (!folder.isEditingName()) return false;
+        folder.dismissEditingName();
         return true;
     }
 
@@ -116,7 +121,9 @@ final class DrawerFolder {
 
     boolean longClick(View icon) {
         if (folder.isEditingName()) folder.dismissEditingName();
-        if (!launcher.openDrawerItemMenu(icon)) beginDrag(icon);
+        // A long press of the touch that closed this icon's menu picks the icon up, as on the home screen (the owner,
+        // 2026-12-19); any other opens its menu
+        if (layer.touchClosedMenuOf(icon) || !launcher.openDrawerItemMenu(icon)) beginDrag(icon);
         return true;
     }
 

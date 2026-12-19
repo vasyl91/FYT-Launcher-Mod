@@ -472,6 +472,13 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             // A long press is not a swipe up or down, but it leaves the keyboard where it is: the menu of the icon
             // is over it, and the keyboard goes with the folder (or with the next tap)
             mGestureUndecided = false;
+            // A long press of the touch that closed this icon's menu picks the icon up at once, as on the home screen
+            // (the owner, 2026-12-19)
+            DragLayer dragLayer = mLauncher.getDragLayer();
+            if (dragLayer != null && dragLayer.touchClosedMenuOf(v)) {
+                beginDragOf(v, item);
+                return true;
+            }
             if (mLauncher.openFolderItemMenu(v)) {
                 return true;
             }

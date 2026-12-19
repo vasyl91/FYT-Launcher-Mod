@@ -277,8 +277,6 @@ final class FolderOverlayWindow {
         private final Launcher mLauncher;
         private final DragLayer mDragLayer;
         private final Folder mFolder;
-        /** The touch that went down closed the menu of an icon of the folder: it does nothing else. */
-        private boolean mSwallow;
         private final FolderOverlayWindow mOwner;
 
         @Override protected void onDetachedFromWindow() {
@@ -330,16 +328,8 @@ final class FolderOverlayWindow {
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                // A touch outside the menu of an icon of the folder closes the menu and nothing else: the folder stays
-                mSwallow = mLauncher.closeItemMenuForTouch(event.getDownTime());
-            }
-            if (mSwallow) {
-                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    mSwallow = false;
-                }
-                return true;
-            }
+            // Every touch goes to the DragLayer, the one that closed an icon's menu too: there the folder is the frame
+            // of the touch, and a single tap that closed the menu or the folder does nothing else (OutsideTap)
             if (action == MotionEvent.ACTION_DOWN) {
                 mGestureActive = true;
             }

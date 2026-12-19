@@ -1,15 +1,16 @@
 package com.android.launcher66;
 
 /**
- * A touch that goes down outside the item menu, or beside a widget's resize frame, while one of them is shown. Its
- * finger down closes the menu and puts the frame away (beside it), and then (the owner, 2026-12-19, evening):
+ * A touch that goes down outside the item menu, beside a widget's resize frame or beside an open folder, while one of
+ * them is shown. Its finger down closes the menu, puts the frame away and closes the folder (beside each), and then
+ * (the owner, 2026-12-19, evening; the folder the same night):
  * <ul>
  *   <li><b>A single tap does nothing else.</b> Its window gives its views a cancel instead of its finger up, so no icon
  *       opens, no widget is clicked, no bar opens ({@link #endsTap}).</li>
  *   <li><b>Anything else goes on at once, as if nothing had been shown:</b> a move past the touch slop (the pages, the
  *       drawer's gesture, a swipe on a bar), a second finger, or a finger held as long as a long press. The long press
- *       does what it always does; on the home-screen item whose menu the touch closed it picks the item up
- *       (Launcher.onLongClick).</li>
+ *       does what it always does; on the item whose menu the touch closed it picks the item up (Launcher.onLongClick,
+ *       in a folder Folder.onLongClick and DrawerFolder.longClick).</li>
  * </ul>
  * The views get every event as it comes, the finger down too, so that a gesture or a long press starts at once; only the
  * last finger up of a tap is changed. Before, the whole gesture that closed the menu did nothing (round 35), so a swipe
@@ -17,8 +18,11 @@ package com.android.launcher66;
  *
  * <p>Whether the finger down closed something is the launcher's answer (Launcher.touchDownOutsideHome, on the home screen
  * DragLayer.handleTouchDown): the menu's own window and the window under it get the same touch in either order, and the
- * menu remembers a touch outside it (ItemMenu.closedByTouch). In an open folder the touch that closes an icon's menu
- * still does nothing else, so that the folder stays (FolderOverlayWindow, DragLayer).
+ * menu remembers a touch outside it (ItemMenu.closedByTouch). <b>An open folder is the frame of the touch</b>, the home
+ * screen's and the app drawer's (DragLayer.folderTouchDown): a touch on it keeps it and closes only the menu, one beside
+ * it closes the folder and the menu, and either goes on as above. The folder's overlay window over the panes hands
+ * every touch to the DragLayer (FolderOverlayWindow). Before, the whole touch that closed an icon's menu in a folder
+ * did nothing, and one beside the folder only closed it.
  *
  * <p>Plain Java, for one window; main thread only, as its touches are.
  */

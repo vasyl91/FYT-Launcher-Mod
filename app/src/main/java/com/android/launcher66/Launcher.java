@@ -8155,10 +8155,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void closeFolder() {
-        // A touch that only closed the menu of an icon of the folder does not close the folder as well
-        if (mItemMenu != null && mItemMenu.justClosedFromFolderByTouch()) {
-            return;
-        }
+        // A touch on the folder that closes an icon's menu keeps the folder, one beside it closes both: the DragLayer
+        // decides (an open folder is the frame of the touch, DragLayer.folderTouchDown), not a time after the menu
         Folder folder = mWorkspace.getOpenFolder();
         if (folder != null) {
             if (folder.isEditingName()) {

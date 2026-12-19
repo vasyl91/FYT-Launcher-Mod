@@ -94,9 +94,15 @@ class ResizeFrameRulesTest {
         // The owner, 2026-12-19, evening: a single tap only closes; a swipe or a long press goes on (OutsideTap)
         String dragLayer = source("DragLayer.java");
         String down = body(dragLayer, "private boolean handleTouchDown(MotionEvent ev, boolean intercept)");
-        assertTrue(down.contains("outsideTap().down(menuClosed || frameGone"), down);
-        // The finger down that closed the menu is no longer taken from the views, but in an open folder
-        assertTrue(down.contains("if (menuClosed && (drawerFolder != null"), down);
+        assertTrue(down.contains("outsideTap().down(menuClosed || frameGone || folder == FolderDown.CLOSED"), down);
+        // The finger down that closed the menu is no longer taken from the views, in an open folder neither: the folder
+        // is the frame of the touch (the owner, 2026-12-19, night)
+        assertFalse(down.contains("if (menuClosed && (drawerFolder != null"), down);
+        assertTrue(down.contains("folderTouchDown(ev, x, y)"), down);
+        String overlay = body(source("FolderOverlayWindow.java"), "public boolean onTouchEvent(MotionEvent event)");
+        assertFalse(overlay.contains("closeItemMenuForTouch"), overlay);
+        assertTrue(body(source("Folder.java"), "public boolean onLongClick(View v)").contains("touchClosedMenuOf(v)"));
+        assertTrue(body(source("DrawerFolder.java"), "boolean longClick(View icon)").contains("touchClosedMenuOf(icon)"));
         assertTrue(body(dragLayer, "public boolean dispatchTouchEvent(MotionEvent ev)").contains(".endsTap("));
         for (String bar : new String[] {"BarSwipeFrame.java", "VerticalBarWindow.java", "HorizontalBarEdgeHandle.java"}) {
             assertTrue(source(bar).contains("menuTouch.endsTap("), bar);
