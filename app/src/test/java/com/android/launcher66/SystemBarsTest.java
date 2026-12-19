@@ -500,4 +500,105 @@ public class SystemBarsTest {
         assertFalse(fill.isAttachedToWindow());
         style.release();
     }
+
+    private static long windowsNamed(String title) {
+        return WindowInspector.getGlobalWindowViews().stream()
+                .filter(v -> v.getLayoutParams() instanceof WindowManager.LayoutParams lp
+                        && title.contentEquals(lp.getTitle()) && v.isAttachedToWindow())
+                .count();
+    }
+
+    private boolean lightStatusBar() {
+        return (controller().getSystemBarsAppearance() & WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) != 0;
+    }
+
+    @Test public void theHomesStatusBarKeepsTheThemeUntilItIsStableAndThenChangesOnce() {
+        // The owner, 2026-12-19: with every step of the load the bar changed its colour
+        int flags = flags();
+        int status = mWindow.getStatusBarColor();
+        boolean light = lightStatusBar();
+        SystemBars bars = new SystemBars(mWindow);
+        bars.holdStyleUntilStable();
+        bars.setWallpaperColor(Color.BLUE);
+        bars.apply(true, "theme", "dark", false, 3);
+        bars.attach(mRoot, null);
+        StatusBarPeek peek = bars.peek();
+        peek.setOnScreen(true);
+        try {
+            shadowOf(Looper.getMainLooper()).idle();
+            bars.setWallpaperColor(Color.RED);
+            bars.setBackdrop(Color.GREEN);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(bars.styleHeld());
+            assertEquals("the window's bar is the theme's", flags, flags());
+            assertEquals(status, mWindow.getStatusBarColor());
+            assertEquals("the icons keep the theme's tint", light, lightStatusBar());
+            assertEquals("no fill window", 0, windowsNamed("LauncherStatusBarBackground"));
+
+            bars.releaseStyle();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(bars.styleHeld());
+            assertEquals(0, flags() & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            assertTrue("dark icons, as chosen", lightStatusBar());
+            View fill = windowNamed("LauncherStatusBarBackground");
+            assertEquals("the latest wallpaper colour, at once", Color.RED,
+                    ((android.graphics.drawable.ColorDrawable) fill.getBackground()).getColor());
+            bars.releaseStyle();
+            assertSame("a second release changes nothing", fill, windowNamed("LauncherStatusBarBackground"));
+        } finally {
+            peek.setOnScreen(false);
+            bars.release();
+        }
+    }
+
+    @Test public void aSampledColourIsMeasuredBeforeTheHeldStyleComes() {
+        SystemBars bars = new SystemBars(mWindow);
+        bars.holdStyleUntilStable();
+        // No wallpaper colour: the colour is measured from the screen
+        bars.apply(true, "theme", "auto", false, 3);
+        bars.attach(mRoot, null);
+        StatusBarPeek peek = bars.peek();
+        peek.setOnScreen(true);
+        try {
+            shadowOf(Looper.getMainLooper()).idle();
+            bars.releaseStyle();
+            shadowOf(Looper.getMainLooper()).idle();
+            // The measurement does not come here: the style comes at the time limit, not before
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(StatusBarStyle.RELEASE_MEASURE_MAX_MS - 50));
+            assertEquals(0, windowsNamed("LauncherStatusBarBackground"));
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+            assertFalse(bars.styleHeld());
+            assertEquals(1, windowsNamed("LauncherStatusBarBackground"));
+        } finally {
+            peek.setOnScreen(false);
+            bars.release();
+        }
+    }
+
+    @Test public void theFillIsRaisedOverANewSiblingWithoutAGap() {
+        // The A55, 2026-12-19 21:24: removed and added again, the bar flickered at every swipe of the drawer
+        StatusBarStyle style = new StatusBarStyle(mWindow, Color.WHITE);
+        style.setWallpaperColor(Color.BLUE);
+        style.apply("theme", "dark");
+        style.progress(1f, 89, false);
+        shadowOf(Looper.getMainLooper()).idle();
+        View old = style.fillForTest();
+        assertTrue(old.isAttachedToWindow());
+        WindowManager.LayoutParams sibling = new WindowManager.LayoutParams(
+                ((WindowManager.LayoutParams) old.getLayoutParams()).type);
+        StatusBarStyle.raiseAbove(mWindow.getWindowManager(), sibling);
+        View raised = style.fillForTest();
+        assertTrue("a new strip", raised != old);
+        assertTrue("the old one stays until the new one has drawn", old.isAttachedToWindow());
+        assertEquals(((android.graphics.drawable.ColorDrawable) old.getBackground()).getColor(),
+                ((android.graphics.drawable.ColorDrawable) raised.getBackground()).getColor());
+        assertEquals(old.getTranslationY(), raised.getTranslationY(), .01f);
+        assertEquals(89, raised.getLayoutParams().height);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(StatusBarStyle.RAISED_OLD_STRIP_MAX_MS + 50));
+        assertFalse("then it goes", old.isAttachedToWindow());
+        assertTrue(raised.isAttachedToWindow());
+        assertSame(raised, style.fillForTest());
+        style.release();
+        assertFalse(raised.isAttachedToWindow());
+    }
 }

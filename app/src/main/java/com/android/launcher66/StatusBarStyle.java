@@ -6,6 +6,7 @@ import android.os.Build;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsAnimation;
@@ -88,7 +89,7 @@ public final class StatusBarStyle {
         originalFlags = window.getAttributes().flags;
         originalColor = window.getStatusBarColor();
         originalContrast = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && window.isStatusBarContrastEnforced();
-        sampler = new StatusBarSampler(window, reader, this::measured);
+        sampler = new StatusBarSampler(window, reader, this::onMeasured);
         decor.addOnAttachStateChangeListener(attachment);
     }
 
@@ -112,18 +113,7 @@ public final class StatusBarStyle {
         }
         background = mode;
         icons = ink;
-        int translucent = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
-        int draws = WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
-        if (SYSTEM.equals(mode)) {
-            window.setFlags(originalFlags, translucent | draws);
-            window.setStatusBarColor(originalColor);
-        } else {
-            window.setFlags(draws, translucent | draws);
-            window.setStatusBarColor(Color.TRANSPARENT);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.setStatusBarContrastEnforced(SYSTEM.equals(mode) && originalContrast);
-        }
+        if (!held) applyWindow();
         if (isTheme(mode)) {
             int previous = accent;
             accent = ThemeAccent.color(window.getContext());
@@ -131,6 +121,72 @@ public final class StatusBarStyle {
         }
         applyIcons();
         refresh();
+    }
+
+    /** The window's own status bar for the chosen background: its colour and flags. */
+    private void applyWindow() {
+        int translucent = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS;
+        int draws = WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
+        if (SYSTEM.equals(background)) {
+            window.setFlags(originalFlags, translucent | draws);
+            window.setStatusBarColor(originalColor);
+        } else {
+            window.setFlags(draws, translucent | draws);
+            window.setStatusBarColor(Color.TRANSPARENT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(SYSTEM.equals(background) && originalContrast);
+        }
+    }
+
+    /**
+     * Held while the home loads (the owner, 2026-12-19): nothing of the style reaches the screen, not the window's
+     * status bar colour and flags, not the fill, not the icons' tint; the bar is what the theme gives the window. With
+     * every step of the load the bar changed its colour before (the wallpaper's colour came, the pages were bound, the
+     * bars' windows came). Released ({@link #releaseHold}) when the home is stable, the style comes once: where its
+     * colour is sampled from the screen, that is measured first ({@link #RELEASE_MEASURE_MAX_MS} at most). Only the
+     * launcher holds it (SystemBars.holdStyleUntilStable); the settings never do.
+     */
+    private boolean held;
+    private boolean releasing;
+    private final Runnable finishRelease = this::finishRelease;
+    /** How long a release waits for the first measurement of a sampled colour before it applies the style anyway. */
+    static final long RELEASE_MEASURE_MAX_MS = 400;
+
+    /** Holds the style back until {@link #releaseHold}: called before the first {@link #apply}. */
+    void hold() {
+        if (!disposed) held = true;
+    }
+
+    boolean held() {
+        return held;
+    }
+
+    /** The home is stable: the style comes, once, measured first where it is sampled. */
+    void releaseHold() {
+        if (!held || releasing || disposed) return;
+        if (ready() && sampled()) {
+            releasing = true;
+            refresh();
+            decor.postDelayed(finishRelease, RELEASE_MEASURE_MAX_MS);
+        } else {
+            finishRelease();
+        }
+    }
+
+    private void finishRelease() {
+        if (!held || disposed) return;
+        held = false;
+        releasing = false;
+        decor.removeCallbacks(finishRelease);
+        applyWindow();
+        applyIcons();
+        refresh();
+    }
+
+    private void onMeasured(int[] pixels) {
+        measured(pixels);
+        if (releasing) finishRelease();
     }
 
     void setBackdrop(int color) {
@@ -196,7 +252,7 @@ public final class StatusBarStyle {
     }
 
     void applyIcons() {
-        if (disposed) return;
+        if (disposed || held) return;
         int base = isTheme(background) ? fillColor : backdrop;
         if (SYSTEM.equals(background) && Build.VERSION.SDK_INT < 35
                 && (originalFlags & WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) == 0) {
@@ -304,13 +360,18 @@ public final class StatusBarStyle {
     // Lay out the non-touchable window before SystemUI starts a reveal, also in
     // settings and on Android 8–10 where the fullscreen flag changes immediately.
     private boolean needsFill() {
-        return isTheme(background) && ready();
+        return !held && isTheme(background) && ready();
+    }
+
+    /** Whether the colour (theme) or the icons' tint (transparent, automatic) is measured from the screen. */
+    private boolean sampled() {
+        boolean theme = isTheme(background);
+        return (theme && (hiddenByUser || wallpaperColor == null)) || (TRANSPARENT.equals(background) && AUTO.equals(icons));
     }
 
     private void refresh() {
-        boolean theme = isTheme(background);
-        boolean sample = (theme && (hiddenByUser || wallpaperColor == null)) || (TRANSPARENT.equals(background) && AUTO.equals(icons));
-        if (ready() && sample) {
+        // Held, the screen is not measured either (the start's main thread has better to do), but for the release
+        if (ready() && sampled() && (!held || releasing)) {
             if (fill == null && stale && fraction > 0) {
                 useBackdrop();
                 if (AUTO.equals(icons)) applyIcons();
@@ -329,35 +390,12 @@ public final class StatusBarStyle {
         if (decor.getWindowToken() == null || manager == null) return;
         View strip = fill;
         if (strip == null) {
-            strip = new View(window.getContext()) {
-                @Override protected void onDetachedFromWindow() {
-                    super.onDetachedFromWindow();
-                    if (fill == this) forgetFill();
-                }
-            };
-            strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            strip = newStrip();
         }
         if (fill == null || !deferredColor) strip.setBackgroundColor(fillColor);
         position(strip);
         if (fill != null && strip.getLayoutParams().height == height) return;
-        // A statusBarColor alone is ineffective with enforced edge-to-edge. Anchor an opaque,
-        // touch-through strip to this activity below SystemUI, even when a PiP pane is underneath.
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT, height,
-                WindowLayers.type(WindowLayers.Window.STATUS_BAR_SURFACE),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.LEFT;
-        lp.token = decor.getWindowToken();
-        lp.setTitle("LauncherStatusBarBackground");
-        lp.windowAnimations = 0;
-        if (Build.VERSION.SDK_INT >= 30) {
-            lp.setFitInsetsTypes(0);
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        } else if (Build.VERSION.SDK_INT >= 28) {
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        WindowManager.LayoutParams lp = stripParams(height);
         try {
             if (fill != null) {
                 lp.type = ((WindowManager.LayoutParams) strip.getLayoutParams()).type;
@@ -374,27 +412,104 @@ public final class StatusBarStyle {
         }
     }
 
+    private View newStrip() {
+        View strip = new View(window.getContext()) {
+            @Override protected void onDetachedFromWindow() {
+                super.onDetachedFromWindow();
+                if (fill == this) forgetFill();
+            }
+        };
+        strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return strip;
+    }
+
+    // A statusBarColor alone is ineffective with enforced edge-to-edge. Anchor an opaque,
+    // touch-through strip to this activity below SystemUI, even when a PiP pane is underneath.
+    private WindowManager.LayoutParams stripParams(int stripHeight) {
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, stripHeight,
+                WindowLayers.type(WindowLayers.Window.STATUS_BAR_SURFACE),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.token = decor.getWindowToken();
+        lp.setTitle("LauncherStatusBarBackground");
+        lp.windowAnimations = 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            lp.setFitInsetsTypes(0);
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        } else if (Build.VERSION.SDK_INT >= 28) {
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        return lp;
+    }
+
+    /** How long a strip that was raised over waits for its successor's first frame before it goes anyway. */
+    static final long RAISED_OLD_STRIP_MAX_MS = 250;
+    /** Strips a raise has replaced, kept until the new strip has drawn (raiseAbove). */
+    private final List<View> retiring = new java.util.ArrayList<>();
+
     // Equal-layer sub-windows stack in add order. The strip stays attached even when parked
     // above the screen, so a later bar would cover it on the next reveal. Reattach only
     // after a new sibling, never per animation frame. Keep the current colour and translation.
+    // Make before break: a new strip is added above the sibling, and the old one goes once
+    // the new one has drawn. Removed first, the bar showed what is under it until the new
+    // window's first frame (80 ms), a flicker at every swipe of the drawer, whose overlay
+    // window is such a sibling (the A55, 2026-12-19 21:24).
     static void raiseAbove(WindowManager manager, WindowManager.LayoutParams sibling) {
         WeakReference<StatusBarStyle> reference = fills.get(manager);
         StatusBarStyle style = reference == null ? null : reference.get();
         if (style == null || style.fill == null || !style.needsFill()) return;
-        View strip = style.fill;
-        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) strip.getLayoutParams();
+        View old = style.fill;
+        WindowManager.LayoutParams lp = (WindowManager.LayoutParams) old.getLayoutParams();
         if (sibling.type < lp.type || (sibling.token != null && sibling.token != lp.token)) return;
+        View strip = style.newStrip();
+        strip.setBackgroundColor(old.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                ? ((android.graphics.drawable.ColorDrawable) old.getBackground()).getColor() : style.fillColor);
+        strip.setTranslationY(old.getTranslationY());
         try {
-            // This is a deliberate move to the top of the layer, not a lost window.
-            style.fill = null;
-            manager.removeViewImmediate(strip);
-            BarWindows.addAbovePanes(manager, strip, lp, "Status bar background");
-            style.fill = strip;
+            BarWindows.addAbovePanes(manager, strip, style.stripParams(lp.height), "Status bar background");
         } catch (RuntimeException e) {
+            // The old strip stays where it was: under the sibling, but still the bar's colour elsewhere
             Log.w("StatusBarStyle", "Unable to raise status bar background", e);
-            style.forgetFill();
-            style.window.setStatusBarColor(style.fillColor);
+            return;
         }
+        style.fill = strip;
+        style.retireAfterFirstFrame(old, strip);
+    }
+
+    private void retireAfterFirstFrame(View old, View raised) {
+        retiring.add(old);
+        final Runnable retire = () -> retire(old);
+        raised.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                ViewTreeObserver observer = raised.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && raised.isHardwareAccelerated()) {
+                    // The frame is on the screen by then; the callback can come on the render thread
+                    observer.registerFrameCommitCallback(() -> raised.post(retire));
+                } else {
+                    raised.post(retire);
+                }
+                return true;
+            }
+        });
+        // A window that does not draw (the launcher no longer on the screen) does not keep the old one
+        decor.postDelayed(retire, RAISED_OLD_STRIP_MAX_MS);
+    }
+
+    private void retire(View old) {
+        if (!retiring.remove(old)) return;
+        try {
+            manager.removeViewImmediate(old);
+        } catch (IllegalArgumentException alreadyRemoved) {
+            Log.d("StatusBarStyle", "Raised-over window already detached");
+        }
+    }
+
+    private void retireAll() {
+        for (View old : new java.util.ArrayList<>(retiring)) retire(old);
     }
 
     private void forgetFill() {
@@ -404,6 +519,7 @@ public final class StatusBarStyle {
     }
 
     private void removeFill() {
+        retireAll();
         View retired = fill;
         if (retired == null) return;
         forgetFill();
@@ -418,6 +534,7 @@ public final class StatusBarStyle {
 
     public void release() {
         disposed = true;
+        decor.removeCallbacks(finishRelease);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && isTheme(background)) watchAnimation(false);
         decor.removeOnAttachStateChangeListener(attachment);
         suspend();

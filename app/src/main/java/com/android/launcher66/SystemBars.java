@@ -112,6 +112,23 @@ final class SystemBars {
         return mPeek.peeking();
     }
 
+    /**
+     * The launcher's start: the status bar's colour and its icons' tint wait until the home is stable
+     * ({@link #releaseStyle}); until then the bar is the theme's (StatusBarStyle.hold). Before the first {@link #apply}.
+     */
+    void holdStyleUntilStable() {
+        mStyle.hold();
+    }
+
+    /** The home is stable: the status bar's colour and its icons' tint come, once. Nothing when not held. */
+    void releaseStyle() {
+        mStyle.releaseHold();
+    }
+
+    boolean styleHeld() {
+        return mStyle.held();
+    }
+
     StatusBarSampler sampler() {
         return mStyle.sampler;
     }

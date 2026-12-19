@@ -2417,9 +2417,30 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** The window's system bars as "System bars" in the settings asks (SystemBars, SystemBarRules). */
     private SystemBars mSystemBars;
 
+    /**
+     * How long the status bar's colours wait at most for the home's first bind: the bind ended 6.2 s after the first
+     * frame on the A55 at a restart (2026-12-19 21:18). A bind that does not end does not leave the bar unstyled.
+     */
+    static final long STATUS_BAR_HOLD_MAX_MS = 15_000L;
+    private final Runnable mStatusBarStyleBackstop = () -> releaseStatusBarStyle("its time limit");
+
+    /** The home is stable (or the time limit has come): the status bar's colour and its icons' tint come, once. */
+    private void releaseStatusBarStyle(String why) {
+        mHandler.removeCallbacks(mStatusBarStyleBackstop);
+        SystemBars bars = mSystemBars;
+        if (bars != null && bars.styleHeld()) {
+            Log.i(TAG, "Status bar: its colours come now (" + why + ")");
+            bars.releaseStyle();
+        }
+    }
+
     private SystemBars systemBars() {
         if (mSystemBars == null) {
             mSystemBars = new SystemBars(getWindow());
+            // The status bar's colours wait for the stable home (StatusBarStyle.hold): its first bind, at the latest
+            // STATUS_BAR_HOLD_MAX_MS from here
+            mSystemBars.holdStyleUntilStable();
+            mHandler.postDelayed(mStatusBarStyleBackstop, STATUS_BAR_HOLD_MAX_MS);
             mSystemBars.setWallpaperColor(mDrawerWallpaper.wallpaperColor());
             mSystemBars.sampler().panes = () -> {
                 WindowHost host = getWindowHost();
@@ -3736,6 +3757,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         super.onDestroy();
         mHandler.removeCallbacks(mStartWidgetSortRunnable);
         mHandler.removeCallbacks(mHealthLine);
+        mHandler.removeCallbacks(mStatusBarStyleBackstop);
         // This activity's worker thread ends with it: what was handed to it still runs, nothing new is
         // (the only user is onStart(), which does not come after this)
         mDrawerWallpaper.clear();
@@ -10458,6 +10480,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     Launcher.this.onFinishBindingItems();
                 }
             });
+            // The pages, their items and the bars' windows are in place: the status bar's colours come with the next
+            // frame, once (StatusBarStyle.hold)
+            mWorkspace.postOnAnimation(() -> releaseStatusBarStyle("the home is bound"));
             // Every screen and item is in place now, so the conflict handling of the custom elements
             // sees all of them.
             placeCustomElements("finishBindingItems");

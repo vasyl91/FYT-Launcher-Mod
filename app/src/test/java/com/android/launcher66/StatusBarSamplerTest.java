@@ -334,13 +334,19 @@ public class StatusBarSamplerTest {
             BarWindows.addEveryPageBar(manager, vertical, new WindowManager.LayoutParams(64, 800),
                     "Vertical bar window");
             idle(50);
+            // Raised make before break: a new strip above the sibling, the old one until the new one has drawn
+            View previous = strip;
+            strip = style.fillForTest();
             assertAbove(strip, vertical);
             assertEquals(-80f, strip.getTranslationY(), .01f);
+            idle((int) StatusBarStyle.RAISED_OLD_STRIP_MAX_MS);
+            assertFalse(previous.isAttachedToWindow());
             style.progress(.5f, 80, true);
             int color = fill();
             BarWindows.addEveryPageBar(manager, drawer, new WindowManager.LayoutParams(400, 800),
                     "Drawer overlay");
             idle(50);
+            strip = style.fillForTest();
             assertAbove(strip, drawer);
             assertEquals(-40f, strip.getTranslationY(), .01f);
             assertEquals(color, fill());
