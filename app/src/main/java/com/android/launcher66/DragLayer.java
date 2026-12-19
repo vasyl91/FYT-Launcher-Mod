@@ -621,9 +621,11 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         LayoutParams lp = new LayoutParams(-1, -1);
         lp.customPosition = true;
 
+        // Before the frame is there: leaving the overview can snap the pages, and a page that moves puts the frames
+        // away (Launcher.clearWidgetFrames)
+        mLauncher.getWorkspace().exitOverviewMode(false);
         addView(resizeFrame, lp);
         mResizeFrames.add(resizeFrame);
-        mLauncher.getWorkspace().exitOverviewMode(false);
 
         resizeFrame.snapToWidget(false);
     }

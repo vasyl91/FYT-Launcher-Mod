@@ -223,7 +223,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **Widgets:** `L/WidgetFrame` / `L/WidgetFrames` keep a freely placed widget as fractions of the page's content area
   (the file `widget_frames`); since round 29 ("Freeform widgets") `L/FreePlace` (plain Java) puts a dropped widget
   at the pixels it was let go, or at the nearest place over free cells, and `L/ResizeGeometry` (plain Java) keeps the
-  resize frame round the widget; with "Allow widgets to overlap" a widget is placed by pixels too, nothing is pushed
+  resize frame round the widget (the frame lives until the next action outside it: `Launcher.clearWidgetFrames` from
+  the DragLayer's touch, the bars' windows, the drawer's button and gesture, `Workspace.onPageBeginMoving` and
+  `onPause`, 2026-12-19); with "Allow widgets to overlap" a widget is placed by pixels too, nothing is pushed
   while it is dragged, and `L/PipEdge` (plain Java) moves one let go over a PiP edge to edge with it;
   `CellLayout.isPixelPlaced()` and `ShortcutAndWidgetContainer` lay out by pixels the
   elements of the user's layout and those widgets; since round 30 a widget's frame is the rectangle it is seen in, and

@@ -5459,8 +5459,9 @@ public class Workspace extends SmoothPagedView
     protected void onPageBeginMoving() {
         super.onPageBeginMoving();
         Log.i(TAG, "onPageBeginMoving()");
-        // Round 35: the item menu points at an item of the page that moves away
+        // Round 35: the item menu points at an item of the page that moves away; so does a widget's resize frame
         if (mLauncher != null) mLauncher.closeItemMenu();
+        if (mLauncher != null) mLauncher.clearWidgetFrames("a page moves");
         if (mLauncher != null) mLauncher.endStatusPeek("workspace swipe");
         if (ownsPaneScroll()) {
             WindowUtil.onPagesBeginMoving();

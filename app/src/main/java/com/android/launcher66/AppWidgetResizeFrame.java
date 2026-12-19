@@ -13,6 +13,11 @@ import android.widget.ImageView;
 
 import com.syu.ipc.data.FinalCanbus;
 
+/**
+ * The frame with the handles that resizes a widget on the home screen. It lives only until the next action outside it:
+ * a touch elsewhere, a bar, the drawer, a page moving, the launcher leaving the screen (Launcher.clearWidgetFrames,
+ * the owner, 2026-12-19).
+ */
 public class AppWidgetResizeFrame extends FrameLayout {
     public static final int BOTTOM = 3;
     public static final int LEFT = 0;

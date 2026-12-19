@@ -3447,6 +3447,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        clearWidgetFrames("the launcher is paused");
         if (mAppsCustomizeContent != null) mAppsCustomizeContent.dismissDrawerFolder();
         AppListDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());
@@ -8303,7 +8304,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     boolean beginAllAppsDrag(float rawY, long time) {
-        return drawerDrag().begin(false, rawY, time, drawerTravel());
+        boolean began = drawerDrag().begin(false, rawY, time, drawerTravel());
+        if (began) {
+            clearWidgetFrames("the drawer follows the finger");
+        }
+        return began;
     }
 
     boolean beginAllAppsCloseDrag(float rawY, long time) {
@@ -8318,6 +8323,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void openAllAppsBySwipe() {
+        clearWidgetFrames("the drawer opens by a swipe");
         drawerDrag().animate(false);
     }
 
@@ -8653,7 +8659,25 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * nothing with the whole gesture (OutsideTouchSwallow), as the home screen does (the owner, 2026-12-19).
      */
     boolean touchDownOutsideHome(long downTime) {
-        return closeItemMenuForTouch(downTime);
+        boolean closed = closeItemMenuForTouch(downTime);
+        clearWidgetFrames("a touch on a bar");
+        return closed;
+    }
+
+    /**
+     * A widget's resize frame lives only until the next action outside it (the owner, 2026-12-19): a touch on the
+     * launcher's window that is not on the frame (DragLayer), on a bar's window, the drawer opening by its button or by a
+     * gesture, a page moving, the launcher leaving the screen, an action of the item menu. Before, the drawer, a swipe of
+     * the pages and the bars left it standing over the widget. The frame commits the widget's size as it goes; one that
+     * is being dragged by its handle stays until its finger is lifted.
+     */
+    void clearWidgetFrames(String why) {
+        DragLayer dragLayer = mDragLayer;
+        if (dragLayer == null || !dragLayer.hasResizeFrames() || dragLayer.isWidgetBeingResized()) {
+            return;
+        }
+        Log.i(TAG, "A widget's resize frame goes: " + why);
+        dragLayer.clearAllResizeFrames();
     }
 
     /** {@link #touchDownOutsideHome} of the launcher that is there; false without one. */
@@ -9271,6 +9295,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     void showAllApps(boolean animated, AppsCustomizePagedView.ContentType contentType, boolean resetPageToZero) {
         endStatusPeek("apps or widgets");
         closeItemMenu();
+        clearWidgetFrames("the drawer opens");
         if (contentType == AppsCustomizePagedView.ContentType.Widgets) {
             startWidgetSort("widget picker opened");
         }
