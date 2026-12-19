@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s (របារ)</string>
     <string name="bar_date_formats">ទម្រង់បង្ហាញ</string>
     <string name="bar_date_hint">អូសចំណុចទាញដើម្បីប្តូរលំដាប់។ ទុកធាតុយ៉ាងតិចមួយឱ្យនៅតែបានជ្រើសរើស។</string>
+    <string name="shortcut_default">លំនាំដើម</string>
+    <string name="shortcut_default_message">ឈ្មោះ និងរូបភាពដែលបានកំណត់នៅទីនេះនឹងត្រូវលុប។ ផ្លូវកាត់នឹងប្រើឈ្មោះកម្មវិធី និងរចនាប័ទ្មរូបតំណាងរបស់ launcher វិញ។</string>
 </resources>

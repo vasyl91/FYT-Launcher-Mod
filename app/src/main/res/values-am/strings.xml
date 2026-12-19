@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (አሞሌ)</string>
     <string name="bar_date_formats">የማሳያ ቅርጸቶች</string>
     <string name="bar_date_hint">ቅደም ተከተሉን ለመቀየር መያዣዎቹን ይጎትቱ። ቢያንስ አንድ ንጥል ተመርጦ ይቆይ።</string>
+    <string name="shortcut_default">ነባሪ</string>
+    <string name="shortcut_default_message">እዚህ የተቀመጡት ስም እና ምስል ይወገዳሉ። አቋራጩ እንደገና የመተግበሪያውን ስም እና የአስጀማሪውን የአዶ ገጽታ ይጠቀማል።</string>
 </resources>

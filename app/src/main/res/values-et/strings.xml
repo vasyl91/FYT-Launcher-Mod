@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Riba)</string>
     <string name="bar_date_formats">Kuvavormingud</string>
     <string name="bar_date_hint">Järjestuse muutmiseks lohista pidemeid. Jäta vähemalt üks üksus valituks.</string>
+    <string name="shortcut_default">Vaikimisi</string>
+    <string name="shortcut_default_message">Siin määratud nimi ja pilt eemaldatakse. Otsetee kasutab taas rakenduse enda nime ja käivitaja ikooniteemat.</string>
 </resources>

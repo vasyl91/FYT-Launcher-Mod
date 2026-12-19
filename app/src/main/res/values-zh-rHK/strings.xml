@@ -161,4 +161,6 @@
     <string name="drawer_folder_tab">分頁: %1$s</string>
     <string name="music_widget_summary">版面配置、手勢、文字大小、YouTube、Spotify 和其他播放器</string>
     <string name="weather_not_available">暫無資料</string>
+    <string name="shortcut_default">預設</string>
+    <string name="shortcut_default_message">在此設定的名稱和圖片將被移除。捷徑會再次使用應用程式本身的名稱和啟動器的圖示主題。</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Balk)</string>
     <string name="bar_date_formats">Vertoonformate</string>
     <string name="bar_date_hint">Sleep die handvatsels om die volgorde te verander. Hou minstens een item gekies.</string>
+    <string name="shortcut_default">Verstek</string>
+    <string name="shortcut_default_message">Die naam en prent wat hier gestel is, word verwyder. Die kortpad gebruik weer die program se eie naam en die lanseerder se ikoontema.</string>
 </resources>

@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Bară)</string>
     <string name="bar_date_formats">Formate de afișare</string>
     <string name="bar_date_hint">Trage de mânere pentru a schimba ordinea. Lasă selectat cel puțin un element.</string>
+    <string name="shortcut_default">Implicit</string>
+    <string name="shortcut_default_message">Numele și imaginea setate aici vor fi eliminate. Comanda rapidă va folosi din nou numele aplicației și tema de pictograme a lansatorului.</string>
 </resources>

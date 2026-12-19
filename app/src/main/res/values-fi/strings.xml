@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Palkki)</string>
     <string name="bar_date_formats">Esitysmuodot</string>
     <string name="bar_date_hint">Vaihda järjestystä vetämällä kahvoista. Jätä vähintään yksi kohde valituksi.</string>
+    <string name="shortcut_default">Oletus</string>
+    <string name="shortcut_default_message">Tässä asetettu nimi ja kuva poistetaan. Pikakuvake käyttää taas sovelluksen omaa nimeä ja käynnistimen kuvaketeemaa.</string>
 </resources>

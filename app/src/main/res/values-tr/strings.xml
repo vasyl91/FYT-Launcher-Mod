@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Çubuk)</string>
     <string name="bar_date_formats">Görüntüleme biçimleri</string>
     <string name="bar_date_hint">Sırayı değiştirmek için tutamaçları sürükleyin. En az bir öğe seçili kalmalıdır.</string>
+    <string name="shortcut_default">Varsayılan</string>
+    <string name="shortcut_default_message">Burada ayarlanan ad ve resim kaldırılacak. Kısayol yeniden uygulamanın kendi adını ve başlatıcının simge temasını kullanacak.</string>
 </resources>

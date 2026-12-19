@@ -147,4 +147,6 @@
     <string name="status_bar_standard">Standard</string>
     <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="music_widget_summary">Reka letak, gerak isyarat, saiz teks, YouTube, Spotify dan pemain lain</string>
+    <string name="shortcut_default">Lalai</string>
+    <string name="shortcut_default_message">Nama dan gambar yang ditetapkan di sini akan dialih keluar. Pintasan akan menggunakan semula nama apl dan tema ikon pelancar.</string>
 </resources>

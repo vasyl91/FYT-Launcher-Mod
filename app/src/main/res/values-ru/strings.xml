@@ -733,4 +733,6 @@
     <string name="bar_date_title">%1$s (Панель)</string>
     <string name="bar_date_formats">Форматы отображения</string>
     <string name="bar_date_hint">Перетаскивайте элементы за ручки, чтобы изменить порядок. Оставьте выбранным хотя бы один элемент.</string>
+    <string name="shortcut_default">По умолчанию</string>
+    <string name="shortcut_default_message">Название и картинка, заданные здесь, будут удалены. Ярлык снова будет использовать название приложения и тему значков лаунчера.</string>
 </resources>

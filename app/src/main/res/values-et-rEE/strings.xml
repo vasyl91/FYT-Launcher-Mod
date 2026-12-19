@@ -150,4 +150,6 @@
     <string name="status_bar_standard">Tavaline</string>
     <string name="drawer_folder_tab">Vahekaart: %1$s</string>
     <string name="music_widget_summary">Paigutus, žestid, teksti suurus, YouTube, Spotify ja muud pleierid</string>
+    <string name="shortcut_default">Vaikimisi</string>
+    <string name="shortcut_default_message">Siin määratud nimi ja pilt eemaldatakse. Otsetee kasutab taas rakenduse enda nime ja käivitaja ikooniteemat.</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Barra)</string>
     <string name="bar_date_formats">Formats de visualització</string>
     <string name="bar_date_hint">Arrossegueu les nanses per canviar l’ordre. Deixeu seleccionat almenys un element.</string>
+    <string name="shortcut_default">Per defecte</string>
+    <string name="shortcut_default_message">Se suprimiran el nom i la imatge definits aquí. La drecera tornarà a fer servir el nom de l\'aplicació i el tema d\'icones del launcher.</string>
 </resources>

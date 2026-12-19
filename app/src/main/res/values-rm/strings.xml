@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Trav)</string>
     <string name="bar_date_formats">Formats da visualisaziun</string>
     <string name="bar_date_hint">Tira las manetschas per midar la successiun. Lascha tschernì almain in element.</string>
+    <string name="shortcut_default">Standard</string>
+    <string name="shortcut_default_message">Il num e il maletg definids qua vegnan allontanads. La scursanida dovra puspè il num da l\'app ed il tema d\'icons dal launcher.</string>
 </resources>

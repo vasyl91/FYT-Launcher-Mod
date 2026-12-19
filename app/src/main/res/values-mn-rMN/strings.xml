@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Самбар)</string>
     <string name="bar_date_formats">Харуулах хэлбэрүүд</string>
     <string name="bar_date_hint">Дарааллыг өөрчлөхийн тулд бариулыг чирнэ үү. Дор хаяж нэг зүйл сонгосон хэвээр байх ёстой.</string>
+    <string name="shortcut_default">Өгөгдмөл</string>
+    <string name="shortcut_default_message">Энд тохируулсан нэр болон зураг устгагдана. Товчлол дахин аппын нэр болон лаунчерын дүрсний загварыг ашиглана.</string>
 </resources>

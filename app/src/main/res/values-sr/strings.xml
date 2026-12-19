@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Трака)</string>
     <string name="bar_date_formats">Формати приказа</string>
     <string name="bar_date_hint">Превуците ручице да бисте променили редослед. Оставите изабрану бар једну ставку.</string>
+    <string name="shortcut_default">Подразумевано</string>
+    <string name="shortcut_default_message">Назив и слика подешени овде биће уклоњени. Пречица ће поново користити назив апликације и тему икона покретача.</string>
 </resources>

@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s (Bar)</string>
     <string name="bar_date_formats">Format paparan</string>
     <string name="bar_date_hint">Seret pemegang untuk menukar susunan. Biarkan sekurang-kurangnya satu item dipilih.</string>
+    <string name="shortcut_default">Lalai</string>
+    <string name="shortcut_default_message">Nama dan gambar yang ditetapkan di sini akan dialih keluar. Pintasan akan menggunakan semula nama apl dan tema ikon pelancar.</string>
 </resources>

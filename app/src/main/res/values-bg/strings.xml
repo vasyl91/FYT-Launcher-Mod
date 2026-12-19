@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Лента)</string>
     <string name="bar_date_formats">Формати на показване</string>
     <string name="bar_date_hint">Плъзнете дръжките, за да промените реда. Оставете избран поне един елемент.</string>
+    <string name="shortcut_default">По подразбиране</string>
+    <string name="shortcut_default_message">Името и изображението, зададени тук, ще бъдат премахнати. Прекият път отново ще използва името на приложението и темата на иконите на стартера.</string>
 </resources>

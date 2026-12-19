@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Barra)</string>
     <string name="bar_date_formats">Formatos de visualización</string>
     <string name="bar_date_hint">Arrastra los controles para cambiar el orden. Deja al menos un elemento seleccionado.</string>
+    <string name="shortcut_default">Predeterminado</string>
+    <string name="shortcut_default_message">Se quitarán el nombre y la imagen definidos aquí. El acceso directo volverá a usar el nombre de la app y el tema de iconos del launcher.</string>
 </resources>

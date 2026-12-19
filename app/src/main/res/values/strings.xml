@@ -741,4 +741,6 @@
     <string name="bar_date_title">%1$s (Bar)</string>
     <string name="bar_date_formats">Display formats</string>
     <string name="bar_date_hint">Drag the handles to change the order. Keep at least one item selected.</string>
+    <string name="shortcut_default">Default</string>
+    <string name="shortcut_default_message">The name and picture set here will be removed. The shortcut will use the app\'s own name and the launcher\'s icon theme again.</string>
 </resources>

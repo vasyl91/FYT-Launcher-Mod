@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Barre)</string>
     <string name="bar_date_formats">Formats d’affichage</string>
     <string name="bar_date_hint">Faites glisser les poignées pour modifier l’ordre. Gardez au moins un élément sélectionné.</string>
+    <string name="shortcut_default">Par défaut</string>
+    <string name="shortcut_default_message">Le nom et l\'image définis ici seront supprimés. Le raccourci utilisera de nouveau le nom de l\'application et le thème d\'icônes du lanceur.</string>
 </resources>

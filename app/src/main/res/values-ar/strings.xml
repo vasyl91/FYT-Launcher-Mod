@@ -737,4 +737,6 @@
     <string name="bar_date_title">%1$s (الشريط)</string>
     <string name="bar_date_formats">تنسيقات العرض</string>
     <string name="bar_date_hint">اسحب المقابض لتغيير الترتيب. أبقِ عنصرًا واحدًا على الأقل محددًا.</string>
+    <string name="shortcut_default">الافتراضي</string>
+    <string name="shortcut_default_message">ستتم إزالة الاسم والصورة المحددين هنا. سيستخدم الاختصار مجددًا اسم التطبيق وسمة أيقونات المشغّل.</string>
 </resources>

@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Josla)</string>
     <string name="bar_date_formats">Attēlošanas formāti</string>
     <string name="bar_date_hint">Velciet rokturus, lai mainītu secību. Atstājiet atlasītu vismaz vienu vienumu.</string>
+    <string name="shortcut_default">Noklusējums</string>
+    <string name="shortcut_default_message">Šeit iestatītais nosaukums un attēls tiks noņemts. Saīsne atkal izmantos lietotnes nosaukumu un palaidēja ikonu motīvu.</string>
 </resources>

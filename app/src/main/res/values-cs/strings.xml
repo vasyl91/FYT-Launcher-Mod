@@ -733,4 +733,6 @@
     <string name="bar_date_title">%1$s (Lišta)</string>
     <string name="bar_date_formats">Formáty zobrazení</string>
     <string name="bar_date_hint">Přetažením úchytů změníte pořadí. Ponechte vybranou alespoň jednu položku.</string>
+    <string name="shortcut_default">Výchozí</string>
+    <string name="shortcut_default_message">Název a obrázek nastavené zde budou odstraněny. Zástupce opět použije název aplikace a motiv ikon launcheru.</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (बार)</string>
     <string name="bar_date_formats">दिखाने के फ़ॉर्मैट</string>
     <string name="bar_date_hint">क्रम बदलने के लिए हैंडल खींचें। कम से कम एक आइटम चुना हुआ रखें।</string>
+    <string name="shortcut_default">डिफ़ॉल्ट</string>
+    <string name="shortcut_default_message">यहाँ सेट किया गया नाम और चित्र हटा दिया जाएगा। शॉर्टकट फिर से ऐप का अपना नाम और लॉन्चर की आइकन थीम इस्तेमाल करेगा।</string>
 </resources>

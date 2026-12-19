@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Γραμμή)</string>
     <string name="bar_date_formats">Μορφές εμφάνισης</string>
     <string name="bar_date_hint">Σύρετε τις λαβές για να αλλάξετε τη σειρά. Αφήστε επιλεγμένο τουλάχιστον ένα στοιχείο.</string>
+    <string name="shortcut_default">Προεπιλογή</string>
+    <string name="shortcut_default_message">Το όνομα και η εικόνα που ορίστηκαν εδώ θα αφαιρεθούν. Η συντόμευση θα χρησιμοποιεί ξανά το όνομα της εφαρμογής και το θέμα εικονιδίων του launcher.</string>
 </resources>

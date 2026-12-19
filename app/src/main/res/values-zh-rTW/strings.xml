@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s（列）</string>
     <string name="bar_date_formats">顯示格式</string>
     <string name="bar_date_hint">拖曳控點即可變更順序。請至少保留一個勾選項目。</string>
+    <string name="shortcut_default">預設</string>
+    <string name="shortcut_default_message">在此設定的名稱和圖片將被移除。捷徑會再次使用應用程式本身的名稱和啟動器的圖示主題。</string>
 </resources>

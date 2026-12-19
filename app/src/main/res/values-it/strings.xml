@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Barra)</string>
     <string name="bar_date_formats">Formati di visualizzazione</string>
     <string name="bar_date_hint">Trascina le maniglie per cambiare l’ordine. Lascia selezionato almeno un elemento.</string>
+    <string name="shortcut_default">Predefinito</string>
+    <string name="shortcut_default_message">Il nome e l\'immagine impostati qui verranno rimossi. La scorciatoia userà di nuovo il nome dell\'app e il tema delle icone del launcher.</string>
 </resources>

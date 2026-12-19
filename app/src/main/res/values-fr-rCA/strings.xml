@@ -154,4 +154,6 @@
     <string name="status_bar_standard">Standard</string>
     <string name="drawer_folder_tab">Onglet: %1$s</string>
     <string name="music_widget_summary">Disposition, gestes, taille du texte, YouTube, Spotify et autres lecteurs</string>
+    <string name="shortcut_default">Par défaut</string>
+    <string name="shortcut_default_message">Le nom et l\'image définis ici seront supprimés. Le raccourci utilisera de nouveau le nom de l\'application et le thème d\'icônes du lanceur.</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Bjælke)</string>
     <string name="bar_date_formats">Visningsformater</string>
     <string name="bar_date_hint">Træk i håndtagene for at ændre rækkefølgen. Lad mindst ét element være valgt.</string>
+    <string name="shortcut_default">Standard</string>
+    <string name="shortcut_default_message">Navnet og billedet, der er valgt her, fjernes. Genvejen bruger igen appens eget navn og launcherens ikontema.</string>
 </resources>

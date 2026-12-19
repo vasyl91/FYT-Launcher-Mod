@@ -273,4 +273,6 @@
     <string name="weather_not_available">Sem dados</string>
     <string name="am">a.m.</string>
     <string name="pm">p.m.</string>
+    <string name="shortcut_default">Predefinição</string>
+    <string name="shortcut_default_message">O nome e a imagem definidos aqui serão removidos. O atalho voltará a usar o nome da app e o tema de ícones do launcher.</string>
 </resources>

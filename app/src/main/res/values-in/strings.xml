@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s (Bilah)</string>
     <string name="bar_date_formats">Format tampilan</string>
     <string name="bar_date_hint">Tarik tuas untuk mengubah urutan. Biarkan setidaknya satu item dipilih.</string>
+    <string name="shortcut_default">Default</string>
+    <string name="shortcut_default_message">Nama dan gambar yang ditetapkan di sini akan dihapus. Pintasan kembali memakai nama aplikasi dan tema ikon launcher.</string>
 </resources>

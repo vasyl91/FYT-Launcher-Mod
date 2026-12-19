@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s (Thanh)</string>
     <string name="bar_date_formats">Định dạng hiển thị</string>
     <string name="bar_date_hint">Kéo tay cầm để thay đổi thứ tự. Giữ lại ít nhất một mục được chọn.</string>
+    <string name="shortcut_default">Mặc định</string>
+    <string name="shortcut_default_message">Tên và hình ảnh đặt ở đây sẽ bị xóa. Lối tắt sẽ dùng lại tên của ứng dụng và chủ đề biểu tượng của trình khởi chạy.</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (نوار)</string>
     <string name="bar_date_formats">قالب‌های نمایش</string>
     <string name="bar_date_hint">برای تغییر ترتیب، دستگیره‌ها را بکشید. حداقل یک مورد باید انتخاب‌شده بماند.</string>
+    <string name="shortcut_default">پیش‌فرض</string>
+    <string name="shortcut_default_message">نام و تصویری که اینجا تنظیم شده حذف می‌شود. میان‌بر دوباره از نام خود برنامه و طرح زمینه نمادهای لانچر استفاده می‌کند.</string>
 </resources>

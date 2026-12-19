@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s（バー）</string>
     <string name="bar_date_formats">表示形式</string>
     <string name="bar_date_hint">ハンドルをドラッグして順序を変更できます。少なくとも 1 項目は選択したままにしてください。</string>
+    <string name="shortcut_default">デフォルト</string>
+    <string name="shortcut_default_message">ここで設定した名前と画像は削除されます。ショートカットはアプリ本来の名前とランチャーのアイコンテーマに戻ります。</string>
 </resources>

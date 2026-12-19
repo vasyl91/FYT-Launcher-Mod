@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s (바)</string>
     <string name="bar_date_formats">표시 형식</string>
     <string name="bar_date_hint">핸들을 드래그하여 순서를 변경하세요. 항목을 하나 이상 선택한 상태로 두세요.</string>
+    <string name="shortcut_default">기본값</string>
+    <string name="shortcut_default_message">여기에서 설정한 이름과 그림이 삭제됩니다. 바로가기는 다시 앱의 원래 이름과 런처의 아이콘 테마를 사용합니다.</string>
 </resources>

@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Ibha)</string>
     <string name="bar_date_formats">Amafomethi okubonisa</string>
     <string name="bar_date_hint">Hudula izibambo ukuze ushintshe ukuhleleka. Shiya okungenani into eyodwa ikhethiwe.</string>
+    <string name="shortcut_default">Okuzenzakalelayo</string>
+    <string name="shortcut_default_message">Igama nesithombe esisethwe lapha kuzosuswa. Isinqamuleli sizophinde sisebenzise igama lohlelo lokusebenza kanye netimu yezithonjana zesiqalisi.</string>
 </resources>

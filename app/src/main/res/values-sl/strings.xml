@@ -733,4 +733,6 @@
     <string name="bar_date_title">%1$s (Vrstica)</string>
     <string name="bar_date_formats">Oblike prikaza</string>
     <string name="bar_date_hint">Povlecite ročice, da spremenite vrstni red. Izbran naj ostane vsaj en element.</string>
+    <string name="shortcut_default">Privzeto</string>
+    <string name="shortcut_default_message">Ime in slika, nastavljena tukaj, bosta odstranjena. Bližnjica bo znova uporabljala ime aplikacije in temo ikon zaganjalnika.</string>
 </resources>

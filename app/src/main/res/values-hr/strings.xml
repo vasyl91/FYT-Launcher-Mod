@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Traka)</string>
     <string name="bar_date_formats">Formati prikaza</string>
     <string name="bar_date_hint">Povucite ručice za promjenu redoslijeda. Ostavite odabranu barem jednu stavku.</string>
+    <string name="shortcut_default">Zadano</string>
+    <string name="shortcut_default_message">Naziv i slika postavljeni ovdje bit će uklonjeni. Prečac će ponovno koristiti naziv aplikacije i temu ikona pokretača.</string>
 </resources>

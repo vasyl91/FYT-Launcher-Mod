@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (ზოლი)</string>
     <string name="bar_date_formats">ჩვენების ფორმატები</string>
     <string name="bar_date_hint">რიგის შესაცვლელად გადაათრიეთ სახელურები. დატოვეთ არჩეული მინიმუმ ერთი ელემენტი.</string>
+    <string name="shortcut_default">ნაგულისხმევი</string>
+    <string name="shortcut_default_message">აქ დაყენებული სახელი და სურათი წაიშლება. მალსახმობი კვლავ გამოიყენებს აპის სახელს და გამშვების ხატულების თემას.</string>
 </resources>

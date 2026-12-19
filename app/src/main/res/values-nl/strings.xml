@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Balk)</string>
     <string name="bar_date_formats">Weergave-indelingen</string>
     <string name="bar_date_hint">Sleep de grepen om de volgorde te wijzigen. Laat minstens één item geselecteerd.</string>
+    <string name="shortcut_default">Standaard</string>
+    <string name="shortcut_default_message">De naam en afbeelding die hier zijn ingesteld, worden verwijderd. De snelkoppeling gebruikt weer de naam van de app en het pictogramthema van de launcher.</string>
 </resources>

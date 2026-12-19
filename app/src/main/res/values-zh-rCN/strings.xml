@@ -727,4 +727,6 @@
     <string name="bar_date_title">%1$s（栏）</string>
     <string name="bar_date_formats">显示格式</string>
     <string name="bar_date_hint">拖动手柄可调整顺序。请至少保留一个选中项。</string>
+    <string name="shortcut_default">默认</string>
+    <string name="shortcut_default_message">此处设置的名称和图片将被移除。快捷方式将重新使用应用自己的名称和启动器的图标主题。</string>
 </resources>

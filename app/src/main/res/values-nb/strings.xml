@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Linje)</string>
     <string name="bar_date_formats">Visningsformater</string>
     <string name="bar_date_hint">Dra i håndtakene for å endre rekkefølgen. La minst ett element være valgt.</string>
+    <string name="shortcut_default">Standard</string>
+    <string name="shortcut_default_message">Navnet og bildet som er valgt her, fjernes. Snarveien bruker igjen appens eget navn og ikontemaet til starteren.</string>
 </resources>

@@ -731,4 +731,6 @@
     <string name="bar_date_title">%1$s (Barra)</string>
     <string name="bar_date_formats">Formatos de exibição</string>
     <string name="bar_date_hint">Arraste as alças para mudar a ordem. Deixe pelo menos um item selecionado.</string>
+    <string name="shortcut_default">Padrão</string>
+    <string name="shortcut_default_message">O nome e a imagem definidos aqui serão removidos. O atalho voltará a usar o nome do app e o tema de ícones do launcher.</string>
 </resources>

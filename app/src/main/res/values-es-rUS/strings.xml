@@ -175,4 +175,6 @@
     <string name="status_bar_standard">Estándar</string>
     <string name="drawer_folder_tab">Pestaña: %1$s</string>
     <string name="music_widget_summary">Diseño, gestos, tamaño del texto, YouTube, Spotify y otros reproductores</string>
+    <string name="shortcut_default">Predeterminado</string>
+    <string name="shortcut_default_message">Se quitarán el nombre y la imagen definidos aquí. El acceso directo volverá a usar el nombre de la app y el tema de iconos del launcher.</string>
 </resources>

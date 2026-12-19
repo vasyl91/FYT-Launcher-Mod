@@ -733,4 +733,6 @@
     <string name="bar_date_title">%1$s (Панэль)</string>
     <string name="bar_date_formats">Фарматы адлюстравання</string>
     <string name="bar_date_hint">Перацягвайце маркеры, каб змяніць парадак. Пакіньце выбраным хаця б адзін элемент.</string>
+    <string name="shortcut_default">Па змаўчанні</string>
+    <string name="shortcut_default_message">Назва і малюнак, зададзеныя тут, будуць выдалены. Ярлык зноў будзе выкарыстоўваць назву праграмы і тэму значкоў лаўнчара.</string>
 </resources>

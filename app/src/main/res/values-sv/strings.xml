@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Fält)</string>
     <string name="bar_date_formats">Visningsformat</string>
     <string name="bar_date_hint">Dra i handtagen för att ändra ordningen. Låt minst ett objekt vara markerat.</string>
+    <string name="shortcut_default">Standard</string>
+    <string name="shortcut_default_message">Namnet och bilden som valts här tas bort. Genvägen använder åter appens eget namn och startprogrammets ikontema.</string>
 </resources>

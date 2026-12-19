@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Done" of "Edit shortcut" (ShortcutEditor): a button at the end of the dialog, filled with the accent in code
-     (ThemeAccent), as the buttons of the settings' dialogs stand at their end. -->
+<!-- The buttons at the end of "Edit shortcut" (ShortcutEditor), as the buttons of the settings' dialogs stand at their
+     end: "Default" at the start, away from "Done" (the owner, 2026-12-19), and "Done" at the end, filled with the
+     accent in code (ThemeAccent). "Default" is text only, in the accent, so the two are not mistaken for each other. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -8,6 +9,21 @@
     android:paddingEnd="16dp"
     android:paddingTop="8dp"
     android:paddingBottom="16dp">
+
+    <Button
+        android:id="@+id/shortcut_default"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:minWidth="64dp"
+        android:minHeight="40dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:stateListAnimator="@null"
+        android:text="@string/shortcut_default"
+        android:textAllCaps="false"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/shortcut_done"

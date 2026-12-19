@@ -733,4 +733,6 @@
     <string name="bar_date_title">%1$s (Juosta)</string>
     <string name="bar_date_formats">Rodymo formatai</string>
     <string name="bar_date_hint">Vilkite rankenėles, kad pakeistumėte tvarką. Palikite pasirinktą bent vieną elementą.</string>
+    <string name="shortcut_default">Numatytoji</string>
+    <string name="shortcut_default_message">Čia nustatytas pavadinimas ir paveikslėlis bus pašalinti. Nuoroda vėl naudos programos pavadinimą ir paleidiklio piktogramų temą.</string>
 </resources>

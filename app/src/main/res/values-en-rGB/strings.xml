@@ -147,4 +147,6 @@
     <string name="status_bar_standard">Standard</string>
     <string name="drawer_folder_tab">Tab: %1$s</string>
     <string name="music_widget_summary">Layout, gestures, text fitting, YouTube, Spotify and other players</string>
+    <string name="shortcut_default">Default</string>
+    <string name="shortcut_default_message">The name and picture set here will be removed. The shortcut will use the app\'s own name and the launcher\'s icon theme again.</string>
 </resources>

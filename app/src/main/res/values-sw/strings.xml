@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Upau)</string>
     <string name="bar_date_formats">Miundo ya kuonyesha</string>
     <string name="bar_date_hint">Buruta vipini ili kubadilisha mpangilio. Acha angalau kipengee kimoja kikiwa kimechaguliwa.</string>
+    <string name="shortcut_default">Chaguomsingi</string>
+    <string name="shortcut_default_message">Jina na picha zilizowekwa hapa zitaondolewa. Njia ya mkato itatumia tena jina la programu na mandhari ya aikoni ya kizindua.</string>
 </resources>

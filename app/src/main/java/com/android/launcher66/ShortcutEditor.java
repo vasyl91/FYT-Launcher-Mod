@@ -21,7 +21,13 @@ import java.util.concurrent.*;
 import org.xmlpull.v1.XmlPullParser;
 
 /**
- * An edit session belongs to one workspace item, or to one app of the drawer. Only Done publishes its revision.
+ * An edit session belongs to one workspace item, or to one app of the drawer. Only Done publishes its revision, and
+ * "Default" once the user has confirmed it.
+ *
+ * <p>"Default" (the owner, 2026-12-19: at the bottom-left, not next to Done) takes back what was saved here: after a
+ * dialog that says what it does, the item's name and picture keys and the file of its picture are removed, its views
+ * show the app's own name and the launcher's icon theme again, and the editor closes. It leaves no key behind, so the
+ * item is as if it had never been edited; with nothing saved the button is off.
  *
  * <p>A shortcut's style is stored under its id ({@code shortcut_style_<id>_}); an app of the drawer has no id, so its
  * style is stored under its component ({@code drawer_style_<package>/<class>_}, the owner, 2026-12-14: "Edit
@@ -48,8 +54,11 @@ public final class ShortcutEditor extends AppCompatActivity {
     private ComponentName component;
     private Uri pendingImport;
     static void removeStyle(Context c,long id) {
+        removeStyle(c,key(id));
+    }
+    /** Removes the saved name and picture under {@code prefix}, and the picture's file (on {@link #io}). */
+    private static void removeStyle(Context c,String prefix) {
         SharedPreferences p=HomePrefs.of(c);
-        String prefix=key(id);
         String old=p.getString(prefix+"mode","");
         p.edit().remove(prefix+"label").remove(prefix+"mode").apply();
         if (old.startsWith("icon-")) { images.remove(old);deleteLater(c,old); }
@@ -284,7 +293,35 @@ public final class ShortcutEditor extends AppCompatActivity {
         else ShortcutRestyle.apply(Launcher.getLauncher(),getIntent().getLongExtra("id",-1));
         finish();
     }
-    @Override protected void onDestroy(){if(isFinishing()) discardDraft();super.onDestroy();}
+    /** Whether this item has a name or a picture saved here, which "Default" would take back. */
+    boolean hasSavedStyle() {
+        SharedPreferences p=HomePrefs.of(getApplicationContext());
+        return p.contains(item+"label")||p.contains(item+"mode");
+    }
+    private androidx.appcompat.app.AlertDialog defaultDialog;
+    /** "Default": first a dialog that says what it does; nothing changes until the user confirms. */
+    void confirmDefault() {
+        if(!hasSavedStyle()||(defaultDialog!=null&&defaultDialog.isShowing())) return;
+        defaultDialog=SettingsDialogs.builder(this)
+                .setTitle(R.string.shortcut_default)
+                .setMessage(R.string.shortcut_default_message)
+                .setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(R.string.bar_order_reset_confirm,(dialog,which)->resetToDefault())
+                .show();
+    }
+    /** Takes back the saved name and picture (preferences with apply(), the file on {@link #io}), shows it, closes. */
+    private void resetToDefault() {
+        discardDraft();
+        removeStyle(getApplicationContext(),item);
+        if(getIntent().getBooleanExtra("app",false)) ShortcutRestyle.applyToDrawer(Launcher.getLauncher(),component);
+        else ShortcutRestyle.apply(Launcher.getLauncher(),getIntent().getLongExtra("id",-1));
+        finish();
+    }
+    @Override protected void onDestroy(){
+        if(defaultDialog!=null&&defaultDialog.isShowing()) defaultDialog.dismiss();
+        if(isFinishing()) discardDraft();
+        super.onDestroy();
+    }
 
     @Override public boolean onSupportNavigateUp(){getOnBackPressedDispatcher().onBackPressed();return true;}
     @Override protected void onActivityResult(int request,int result,Intent data) {
@@ -607,7 +644,10 @@ public final class ShortcutEditor extends AppCompatActivity {
             }
             if (entries.isEmpty()) row(R.string.empty_icon_list,()->{}).setSelectable(false);
         }
-        /** "Done" as a button at the end, filled with the accent of "Set global theme color" when it is bound. */
+        /**
+         * "Done" as a button at the end, filled with the accent of "Set global theme color" when it is bound, and
+         * "Default" at the start in the accent's colour, on only while something is saved here.
+         */
         private Preference doneButton() {
             Preference done=new Preference(host) {
                 @Override public void onBindViewHolder(PreferenceViewHolder holder) {
@@ -620,6 +660,12 @@ public final class ShortcutEditor extends AppCompatActivity {
                     fill.setColor(accent);
                     ((TextView) button).setTextColor(ThemeAccent.onColor(accent));
                     button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),fill,null));
+                    TextView reset=(TextView)holder.findViewById(R.id.shortcut_default);
+                    boolean saved=host.hasSavedStyle();
+                    reset.setTextColor(accent);
+                    reset.setEnabled(saved);
+                    reset.setAlpha(saved?1f:0.38f);
+                    reset.setOnClickListener(v->host.confirmDefault());
                 }
             };
             done.setLayoutResource(R.layout.shortcut_done_button);done.setSelectable(false);

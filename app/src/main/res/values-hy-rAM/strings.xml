@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Վահանակ)</string>
     <string name="bar_date_formats">Ցուցադրման ձևաչափեր</string>
     <string name="bar_date_hint">Քաշեք բռնակները՝ հերթականությունը փոխելու համար։ Առնվազն մեկ տարր պետք է ընտրված մնա։</string>
+    <string name="shortcut_default">Կանխադրված</string>
+    <string name="shortcut_default_message">Այստեղ սահմանված անունը և պատկերը կհեռացվեն։ Դյուրանցումը կրկին կօգտագործի հավելվածի անունը և գործարկիչի պատկերակների թեման։</string>
 </resources>

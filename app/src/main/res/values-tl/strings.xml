@@ -729,4 +729,6 @@
     <string name="bar_date_title">%1$s (Bar)</string>
     <string name="bar_date_formats">Mga format ng pagpapakita</string>
     <string name="bar_date_hint">I-drag ang mga hawakan para baguhin ang pagkakasunod-sunod. Mag-iwan ng kahit isang napiling item.</string>
+    <string name="shortcut_default">Default</string>
+    <string name="shortcut_default_message">Aalisin ang pangalan at larawang itinakda rito. Gagamitin muli ng shortcut ang pangalan ng app at ang tema ng icon ng launcher.</string>
 </resources>
