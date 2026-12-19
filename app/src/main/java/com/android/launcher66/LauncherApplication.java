@@ -148,7 +148,9 @@ public class LauncherApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "onCreate()");
+        // The build in every log, also where the capture's header is cut (BuildIdentity).
+        Log.i(TAG, "onCreate(): build " + BuildConfig.VERSION_NAME + ", commit " + BuildConfig.GIT_COMMIT
+                + ", " + BuildConfig.FLAVOR + " " + BuildConfig.BUILD_TYPE);
         // First, so that a crash anywhere below is written to Launcher66_Logs too.
         CrashLogger.install(this);
         if (!isWallpaperPickerProcess() && DirectBootPlan.atStart(isUserUnlocked(this)) == DirectBootPlan.Start.WALLPAPER_ONLY) {

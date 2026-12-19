@@ -552,6 +552,7 @@ public final class LogcatWorker {
             writeLine(streamHeader(myPid, STREAM_BUFFER, timeoutSeconds, mode, trigger));
             writeLine("===== device=" + Build.MANUFACTURER + " " + Build.MODEL
                     + ", android=" + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") =====");
+            writeLine(buildLine(ctx));
             fileWriter.flush();
 
             // Whether this capture may reach back to the boot is decided by when it started, not
@@ -2072,6 +2073,28 @@ public final class LogcatWorker {
     private static boolean lineHasPid(String threadtimeLine, int pid) {
         if (threadtimeLine == null) return false;
         return threadtimeLine.contains(" " + pid + " ") || threadtimeLine.contains(" " + pid + "  ");
+    }
+
+    /**
+     * Which build writes this log (BuildIdentity). Reads the package's install details, a binder
+     * call: runLogging() runs on the worker's thread, never on the main one.
+     */
+    private static String buildLine(Context ctx) {
+        long installed = 0;
+        String apk = null;
+        try {
+            android.content.pm.PackageInfo info =
+                    ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            installed = info.lastUpdateTime;
+            apk = info.applicationInfo != null ? info.applicationInfo.sourceDir : null;
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not read the package's install details", t);
+        }
+        return BuildIdentity.line(com.android.launcher66.BuildConfig.VERSION_NAME,
+                com.android.launcher66.BuildConfig.GIT_COMMIT,
+                com.android.launcher66.BuildConfig.FLAVOR,
+                com.android.launcher66.BuildConfig.BUILD_TYPE,
+                installed, apk, Locale.getDefault());
     }
 
     private void writeLine(String s) throws Exception {

@@ -154,7 +154,8 @@ public final class CrashLogger implements Thread.UncaughtExceptionHandler {
     private static void writeHeader(Context context, PrintWriter out, boolean crash) {
         out.println("===== device=" + Build.MANUFACTURER + " " + Build.MODEL
                 + ", android=" + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") =====");
-        out.println("===== app=" + versionName(context) + " (" + versionCode(context) + "), flavor=" + BuildConfig.FLAVOR
+        out.println("===== app=" + versionName(context) + " (" + versionCode(context) + "), commit="
+                + BuildConfig.GIT_COMMIT + ", flavor=" + BuildConfig.FLAVOR
                 + ", platform=" + platform() + ", system=" + system() + " =====");
         out.println("===== uptime=" + uptime() + " ms"
                 + (crash ? ", crashes in the last " + (CrashLoopPolicy.WINDOW_MS / 1000) + " s: "

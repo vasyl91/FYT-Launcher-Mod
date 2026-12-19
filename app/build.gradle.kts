@@ -31,6 +31,17 @@ android {
         versionCode = appVersionName.split(".").map(String::toInt)
             .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
 
+        // The commit the build was made from, in the header of every log (BuildIdentity): three
+        // logs of 2026-12-19 came from an older install than the one believed to be in place.
+        // "unknown" without git (a source archive) or outside a repository.
+        val gitCommit = runCatching {
+            providers.exec {
+                commandLine("git", "rev-parse", "--short=8", "HEAD")
+                isIgnoreExitValue = true
+            }.standardOutput.asText.get().trim()
+        }.getOrDefault("").ifEmpty { "unknown" }
+        buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables {
