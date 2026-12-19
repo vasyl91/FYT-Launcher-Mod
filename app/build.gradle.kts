@@ -107,7 +107,12 @@ android {
         debug {
             isCrunchPngs = false
             enableUnitTestCoverage = true
-            enableAndroidTestCoverage = true
+            // Off: it puts JaCoCo's probes into every class of the debug APK, the libraries' too
+            // (JacocoTransform), and the A55's restart log of 2026-12-19 17:23 caught the main
+            // thread in $jacocoInit in two of its three stalls of 1.5 s (androidx, ConstraintLayout,
+            // DataPack). The project has no instrumented tests (no src/androidTest), so it measured
+            // nothing. The unit tests' coverage is not in the APK and stays.
+            enableAndroidTestCoverage = false
             buildConfigField("boolean", "IS_DEBUG_FEATURES_ENABLED", "true")
             manifestPlaceholders["launcherDirectBoot"] = "true"
         }
