@@ -402,6 +402,12 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             if (mWindowManager == null || mWidth <= 0 || mHeight <= 0) {
                 return false;
             }
+            if (!BarWindows.parentReady(mActivity)) {
+                // The launcher's window is not there yet (its onStart and onResume come before it): adding a sub-window
+                // fails with every type, six binder calls each time on the start's main thread (the A55, 2026-12-19
+                // 21:20). The next showing of the bar adds it, as after a failure.
+                return false;
+            }
             mParams = new WindowManager.LayoutParams(mWidth, mHeight,
                     WindowLayers.type(WindowLayers.Window.STATUS_BAR_SURFACE),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
