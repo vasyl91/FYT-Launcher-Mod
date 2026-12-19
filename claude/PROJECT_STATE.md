@@ -1,5 +1,26 @@
 # Project state
 
+**2026-12-19, late night · D-166 to D-169 on testBranch (`fccd6fea` … `b992c911`)** follow the owner's A55 logs of
+21:18 and 21:20 (reboots, "auto-hide" of the status bar off and on) and 21:24 (the drawer's swipe), all from CI's build of
+`9d99aeec`.
+
+- **Confirmed by the owner:** the item menu and the widget's frame (D-163). The build line in every log's header stays
+  for good (D-166); a build from Android Studio names its commit too, where Gradle finds `git`.
+- **The black flash after the SIM's PIN (KI-81, D-169):** the wallpaper-only home drew and handed off, then ended with
+  `finish()`, and the system took its window away at once, 1.5-1.8 s before the next home's first frame. Now, when the
+  user's home is this launcher, it starts the next home in its place, and the system keeps it until the new one draws.
+- **An open folder is the frame (D-168, the owner):** on the home screen and in the drawer, with or without an item
+  menu: a single tap beside it closes it and does nothing else; swipes and a long press go on at once; with a menu, a
+  tap inside the folder closes only the menu. The 300 ms guard after a folder's touch is gone.
+- **The status bar (KI-82, D-167, the owner):** its colour and its icons' tint come once, when the home is bound (at
+  the latest 15 s); the fill is raised over a new window make before break, so the drawer's swipe no longer leaves it
+  out for 80 ms; the hidden bar's surface waits for the launcher's window.
+- **The start (KI-79):** the workspace 5.7 / 4.4 s (`info` 4.0 / 2.8 s), the app list 3.7 s. Not changed in this
+  round. **StrictMode:** only reports "via Binder call" from system_server (KI-31).
+
+Not tried on a device (KI-80 to KI-82). The local suite at `b992c911`: 2572 of 2573 tests passed; the one left
+was KI-76's `SettingsStatusBarViewTest`, which passed alone (10 of 10). The standard flavor compiled in release.
+
 **2026-12-19, night · D-163 to D-165 on testBranch (`72093718` … `9d99aeec`)** follow the owner's A55 reboot logs of
 17:23 and 19:37 and the owner's requests of the evening.
 

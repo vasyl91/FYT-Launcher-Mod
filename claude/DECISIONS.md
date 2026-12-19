@@ -2621,7 +2621,7 @@ not on the phone yet. Since `2c4363dc` every log's header names the build's comm
 
 ### D-163 A single tap beside the item menu or a widget's frame only closes them; gestures and a long press go on
 
-**2026-12-19 · testBranch · `72093718` · Owner · ACTIVE (amends D-156 and D-160)**
+**2026-12-19 · testBranch · `72093718` · Owner · ACTIVE (amends D-156 and D-160; its folder rule amended by D-168)**
 
 The owner, on the 17:23 build: a tap inside the frame put it away, though only the item menu should close and the
 frame stay; with the menu open, a long press on the widget should close the menu and pick the widget up. And for both
@@ -2644,7 +2644,7 @@ Device verification: [P] (KI-80).
 
 ### D-164 The wallpaper-only home waits for the lock screen's end, at most 30 s
 
-**2026-12-19 · testBranch · `be906ad8` · Assistant · UNDER_REVIEW (amends D-162)**
+**2026-12-19 · testBranch · `be906ad8` · Assistant · UNDER_REVIEW (amends D-162; its end amended by D-169)**
 
 The 17:23 and 19:37 logs [V]: the lock screen left 7.6 s and 7.1 s after the unlock (5 s at 01:59). D-162's limit for a
 window not shown, 10 s, was too close to that.
@@ -2668,3 +2668,94 @@ caught the main thread in `$jacocoInit` in two of its three stalls of 1.5 s. The
 measured nothing. Decided: off; the unit tests' coverage stays (it is not in the APK). The debug build is the one the
 owner tests, so its start was slower than a release build's for no gain. To measure an instrumented test's coverage
 again, turn it on for that run only.
+
+## Added on 2026-12-19, late night (the A55's reboot logs of 21:18 and 21:20 and the drawer log of 21:24)
+
+The three logs came from CI's build of `9d99aeec` (their headers name it: D-166). The owner: the black screen still
+flashed after the SIM card's PIN and OK; with "auto-hide" off the status bar changed its colour several times while the
+launcher loaded, and it flickered when the drawer was swiped up or down; the frame and the menu (D-163) work.
+
+### D-166 Every log's header names the build, its commit and its install, for good
+
+**2026-12-19 · testBranch · `2c4363dc` · Owner · ACTIVE**
+
+The owner: the line `===== app=1.2.1, commit=9d99aeec, standardDebug, installed 2026-12-19 21:12:56 in … =====` stays
+for good; it is very useful for the diagnosis. Decided: `LogcatWorker.buildLine` and `BuildIdentity` stay, and every
+log the launcher saves starts with that line. A build from Android Studio names its commit as well:
+`BuildConfig.GIT_COMMIT` comes from `git rev-parse --short=8 HEAD`, run by Gradle (`app/build.gradle.kts`). Where the
+project is not a git clone or Gradle finds no `git`, the line says `commit=unknown`. Changes not yet committed are not
+marked.
+
+### D-167 The status bar's colours come once, when the home is stable
+
+**2026-12-19 · testBranch · `b992c911` · Owner · ACTIVE (amends D-148 and D-149)**
+
+The owner: with "auto-hide" off the bar changed its colour several times while the launcher loaded; the colour of the
+bar and of its text and icons should come only when the main parts of the launcher have loaded and the screen is
+stable, with auto-hide on and off. And the bar flickered when the drawer came or went with a swipe.
+
+The 21:18 and 21:24 logs [V]: each new window of the bars or the drawer above the launcher (`addAbovePanes`) made
+`StatusBarStyle.raiseAbove` remove the fill's window and add it again; the 21:24 log has 80 ms between the removal and
+the new window's first frame, the flicker. The colour changed with each step of the load (the wallpaper's colour, the
+pages' bind, the bars' windows), and each was sampled anew.
+
+Decided (`StatusBarStyle`, `SystemBars`, `Launcher`):
+
+- The launcher holds the style from its window's start (`SystemBars.holdStyleUntilStable`): the window keeps the
+  theme's status bar, with no fill and no tint of the icons.
+- It releases it on the first frame after the first bind (`finishBindingItems`) or 15 s after the start at the latest
+  (`STATUS_BAR_HOLD_MAX_MS`). The log reads `Status bar: its colours come now (<why>)`.
+- At the release a sampled colour is measured first, at most 400 ms (`RELEASE_MEASURE_MAX_MS`), and the window's
+  colour, the fill and the tint come in one go.
+- After that the colours follow the screen as D-149 says.
+- The fill is raised over a new window "make before break": a new strip in the same colour is added above it, and the
+  old one goes after the new one's first frame (at most 250 ms, `RAISED_OLD_STRIP_MAX_MS`).
+- The settings' windows never hold the style.
+- The windows of the hidden bar's surface (`StatusBarSurfaceWindows`) wait for the launcher's window
+  (`BarWindows.parentReady`, `293c29b1`): at 21:20 twelve of them failed to be added before it was there.
+
+Device verification: [P] (KI-82).
+
+### D-168 An open folder is the frame of a touch beside it
+
+**2026-12-19 · testBranch · `9ea626ae` · Owner · ACTIVE (amends D-163)**
+
+The owner: the frame and the menu are fixed; do the same with an open folder, and with an open folder and a menu from
+an icon or the three dots: the folder is now the frame. Both kinds of folder: on the home screen and in the drawer.
+
+Decided (`DragLayer.folderTouchDown`; its Javadoc and `OutsideTap`'s hold the rule):
+
+- A touch inside the open folder goes to it.
+- A touch beside it closes the folder, and the menu too, if one was open. The same touch goes on to the home screen or
+  the drawer at once: a swipe moves the pages or brings the drawer, a long press works. Only the up of a single tap
+  reaches them as a cancel, so a single tap opens nothing.
+- With a menu open, a tap inside the folder closes only the menu. A long press on the menu's icon closes the menu and
+  picks the icon up (`DragLayer.touchClosedMenuOf` in `Folder.onLongClick` and `DrawerFolder`).
+- While the folder's name is being edited, a touch beside the text only ends the editing.
+- The whole touch that closed the menu no longer keeps the folder (D-163's folder rule).
+- The folder's window (`FolderOverlayWindow`) gives every touch to the launcher's `DragLayer`.
+- The 300 ms guard after such a touch (`ItemMenu.justClosedFromFolderByTouch`) is gone.
+
+Device verification: [P] (KI-80).
+
+### D-169 The next home replaces the wallpaper-only one, without a gap
+
+**2026-12-19 · testBranch · `fccd6fea` · Assistant · UNDER_REVIEW (amends D-150 and D-164)**
+
+The 21:18 log [V]: the wallpaper-only home handed off "(shown and drawn)" at 11.448 and ended with `finish()`. The
+system closed its window at once, but the next home's first frame came only at 13.259. That home's start took 1.1 s:
+`onCreate` 651 ms and a stall of 1131 ms adding its window. For 1.8 s no window showed the wallpaper: the black flash
+after the PIN. 21:20 was the same, 1.5 s.
+
+Decided (`DirectBootPlan.replaceInPlace`, `Launcher.replaceWithNextHome`):
+
+- When the window is shown and the home the user chose (HOME, `MATCH_DEFAULT_ONLY`) is this launcher, the wallpaper-only
+  home does not end itself. It starts the next home in a new task (`NEW_TASK | CLEAR_TASK`) with no animation. The
+  system keeps the old window until the new home has drawn its first frame, and then ends it.
+- If that start comes back to the old home itself (`onNewIntent`), the old home ends.
+- If no home of this launcher has come 5 s later (`REPLACE_MAX_WAIT_MS`), the old home ends as before.
+- With another home chosen by the user, or a window not shown, the old `finish()` stays. The launcher starts no other
+  app's home (D-28, D-29).
+- Nothing changes before the unlock.
+
+Device verification: [P] (KI-81).

@@ -248,7 +248,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
   (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). An open folder is also drawn in
   an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
-  with the permission to draw over other apps), which hands its touches to the `DragLayer`; `L/FolderOverlayState`
+  with the permission to draw over other apps), which hands every touch to the `DragLayer`. Since 2026-12-19, late
+  night (D-168), an open folder on the home screen or in the drawer (`DrawerFolder`) is the frame of a touch:
+  `DragLayer.folderTouchDown` (`FolderDown`) lets one inside it be, ends the name's editing for one beside the text,
+  and closes the folder for one beside it, which `L/OutsideTap` then treats as a touch beside a frame; `L/FolderOverlayState`
   (plain Java, round 36) decides when it is added and removed, and a hide still waiting when the launcher stops removes
   it then. Since round 37 a successful start of an app while a folder is open (`Launcher.startActivity`) takes the
   overlay off the screen at once (`FolderOverlayState.yieldToApp`): it hung over the app's opening until the launcher's
@@ -286,7 +289,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `Launcher.touchDownOutsideHome`). Since 2026-12-19, evening, `L/OutsideTap` (plain Java) decides the rest for the
   menu and for a resize frame put away: a single tap reaches the views as a cancel, a swipe, a second finger or a long
   press goes on as it is; a long press on the item whose menu the touch closed picks it up
-  (`DragLayer.touchClosedMenuOf`, `Launcher.onLongClick`). In an open folder the whole touch only closes the menu. A bar's app menu (`ItemMenu.showForBar`) takes the actions of "Popup menu"
+  (`DragLayer.touchClosedMenuOf`, `Launcher.onLongClick`, `Folder.onLongClick`, `DrawerFolder`). An open folder is
+  the frame (D-168): a tap inside it closes only the menu, one beside it closes the folder and the menu. A bar's app menu (`ItemMenu.showForBar`) takes the actions of "Popup menu"
   checked under "Home" (`ItemMenuRows.takesPopupActions`, `PopupAction`), by package (`PopupOperations.perform`),
   with "Choose app" after "Remove from bar" and no "Edit shortcut". `Launcher.closeItemMenu`
   runs on Back, pause, stop, Home, a page move, the overview, a folder, the drawer, a new binding and a new size.
@@ -334,7 +338,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   plain Java: the first of each package and of each name).
 - **System bars (2026-12-14, D-140):** `L/SystemBars` applies "System bars" to the launcher's window
   (`Launcher.applySystemBarSettings` at the start and when the settings are left, `attach` in `setupViews`,
-  `onWindowFocusChanged`); `L/SystemBarRules` (plain Java) has the rules. A hidden status bar: from Android 11 the
+  `onWindowFocusChanged`); `L/SystemBarRules` (plain Java) has the rules. Since 2026-12-19, late night (D-167),
+  `L/StatusBarStyle` holds the status bar's colour, its fill and its icons' tint while the home loads
+  (`SystemBars.holdStyleUntilStable` in `Launcher.systemBars`): `Launcher.releaseStatusBarStyle` releases it on the
+  first frame after the first bind (`finishBindingItems`), or `STATUS_BAR_HOLD_MAX_MS` (15 s) after the start; a
+  sampled colour is measured first (`RELEASE_MEASURE_MAX_MS`), then everything comes at once. The fill's window is
+  raised over a new window above the panes (`raiseAbove`) make before break: a new strip of the same colour is added,
+  and the old one goes after the new one's first frame (`RAISED_OLD_STRIP_MAX_MS`). A hidden status bar: from Android 11 the
   window's insets controller with transient bars, up to Android 10 `SYSTEM_UI_FLAG_FULLSCREEN` on the root view, hidden
   again 3 s after a swipe showed it; no FLAG_FULLSCREEN. `DragLayer.setStatusBarHidden` makes `fitSystemWindows` keep no
   room at the top, and the default cutout mode becomes SHORT_EDGES. A transparent bar loses the theme's translucent flag
@@ -362,7 +372,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   0 then (`watchedSurfaceBottom`). Without the monitor the home screen lays small windows over the parts of the PiP
   panes within the surface (2026-12-15: the panes are windows above the launcher's, so a swipe over one never reached
   it): `L/StatusBarSurfaceWindows` (the `StatusBarPeek.SurfaceWindows` it is given; `SystemBarRules.surfaceWindowsBottom`
-  says when), one strip per pane part (`L/SurfaceStrips`, pure, from `WindowHost.paneRects`), in the top layer
+  says when), one strip per pane part (`L/SurfaceStrips`, pure, from `WindowHost.paneRects`; added only once the
+  launcher's window is there, `BarWindows.parentReady`), in the top layer
   (`WindowLayers` `STATUS_BAR_SURFACE`), only while the bar is shown; each strip asks the same `TopEdgeSwipe` and hands
   every other event on at once, live, to the window under the finger (`L/TouchHandOn`, shared with the edge handle;
   `Workspace.findHandOnTarget`), which gets a cancel when a swipe fires. `Workspace.updateEdgeHandle` asks
@@ -395,7 +406,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   ends at the unlock once it has drawn again (`DirectBootPlan.handOffNow`). Since 2026-12-19 no deadline ends it while
   the lock screen still hides it; shown, it waits at most 1.5 s for its frame. Not shown, it waits for the lock
   screen's end (`ACTION_USER_PRESENT`) and then 3 s more for the window (the user unlocked into another app), at most
-  30 s after the unlock (the A55's lock screen stayed 7.6 s). The start is completed after it: by the next home's
+  30 s after the unlock (the A55's lock screen stayed 7.6 s). Since 2026-12-19, late night (D-169), a shown
+  wallpaper-only home whose user chose this launcher as the home does not `finish()` at the hand-off:
+  `Launcher.replaceWithNextHome` starts the next home in a cleared task with no animation
+  (`DirectBootPlan.replaceInPlace`), so the system keeps its window until the new one has drawn; it ends itself if
+  that start comes to it (`onNewIntent`) or after `REPLACE_MAX_WAIT_MS` (5 s) with no new home. The start is completed after it: by the next home's
   `onCreate`, by the wallpaper-only home's `onDestroy` once it has handed off, or by the application 31.5 s after the
   unlock when neither comes (`LockedHandOffTest`). So the home never ends with StrictMode on. The providers whose install reads nothing are
   direct boot aware with the launcher (`ShizukuProvider`, androidx's and Ackpine's `FileProvider`, in debug
