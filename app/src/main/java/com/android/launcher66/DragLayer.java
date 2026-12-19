@@ -79,6 +79,13 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
     private boolean mFingerDown;
     private float mFingerDownX;
     private float mFingerDownY;
+    /**
+     * A touch whose finger down closed the item menu or put a resize frame away: a single tap of it does nothing else,
+     * anything else goes on (OutsideTap). Made at the first touch, for the touch slop of the window's context.
+     */
+    private OutsideTap mOutsideTap;
+    /** The item whose menu the finger that is down closed: a long press on it picks it up (Launcher.onLongClick). */
+    private View mMenuClosedOf;
 
     /**
      * Used to create a new DragLayer from XML.
@@ -179,14 +186,30 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return false;
     }
 
+    private OutsideTap outsideTap() {
+        if (mOutsideTap == null) {
+            mOutsideTap = new OutsideTap(ViewConfiguration.get(getContext()).getScaledTouchSlop(),
+                    ViewConfiguration.getLongPressTimeout());
+        }
+        return mOutsideTap;
+    }
+
     private boolean handleTouchDown(MotionEvent ev, boolean intercept) {
         Rect hitRect = new Rect();
         int x = (int) ev.getX();
         int y = (int) ev.getY();
 
-        // Round 35: a touch outside the item menu closes it and does nothing else; only a widget's resize handle,
-        // shown with the menu, still starts a resize
-        boolean menuClosed = intercept && mLauncher.closeItemMenuForTouch(ev.getDownTime());
+        // A finger down outside the item menu closes it, and one beside the resize frames puts them away. A single tap
+        // of it does nothing else; a gesture or a long press goes on at once (OutsideTap, the owner, 2026-12-19). A
+        // widget's resize handle, shown with the menu, starts a resize as before.
+        View menuItem = null;
+        boolean menuClosed = false;
+        if (intercept) {
+            outsideTap().reset();
+            mMenuClosedOf = null;
+            menuItem = mLauncher.itemMenuItemForTouch(ev.getDownTime());
+            menuClosed = mLauncher.closeItemMenuForTouch(ev.getDownTime());
+        }
 
         boolean onFrame = false;
         for (AppWidgetResizeFrame child: mResizeFrames) {
@@ -208,13 +231,19 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
                 }
             }
         }
+        boolean frameGone = false;
         if (intercept && !onFrame) {
-            // A finger down beside every frame puts them away; the touch goes on as if none had been there
-            // (ResizeFrameTouch), unless it closed the menu
-            clearResizeFrames("a touch beside it");
+            // A finger down beside every frame puts them away (ResizeFrameTouch); one inside keeps them, and closes
+            // only the menu
+            frameGone = clearResizeFrames("a touch beside it");
         }
-        if (menuClosed) {
+        if (menuClosed && (drawerFolder != null || mLauncher.getWorkspace().getOpenFolder() != null)) {
+            // In an open folder the touch that closes an icon's menu does nothing else: the folder stays
             return true;
+        }
+        if (intercept) {
+            mMenuClosedOf = menuClosed ? menuItem : null;
+            outsideTap().down(menuClosed || frameGone, ev.getRawX(), ev.getRawY(), ev.getDownTime());
         }
 
         if (intercept && drawerFolder != null && drawerFolder.outside(x, y)) return true;
@@ -243,12 +272,33 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         int action = ev.getActionMasked();
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             mFingerDown = false;
+            mMenuClosedOf = null;
             if (mTouchCompleteListener != null) {
                 mTouchCompleteListener.onTouchComplete();
                 mTouchCompleteListener = null;
             }
         }
+        if (action != MotionEvent.ACTION_DOWN && mOutsideTap != null && mOutsideTap.endsTap(action,
+                ev.getPointerCount(), ev.getRawX(), ev.getRawY(), ev.getEventTime())) {
+            // A single tap that closed the item menu or put a frame away does nothing else: no icon opens, no widget
+            // is clicked (OutsideTap)
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            try {
+                return super.dispatchTouchEvent(cancel);
+            } finally {
+                cancel.recycle();
+            }
+        }
         return super.dispatchTouchEvent(ev);
+    }
+
+    /**
+     * Whether the finger that is down closed this item's menu: its long press then picks the item up instead of opening
+     * the menu again (the owner, 2026-12-19).
+     */
+    boolean touchClosedMenuOf(View item) {
+        return item != null && mFingerDown && item == mMenuClosedOf;
     }
 
     @Override
@@ -622,14 +672,15 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
 
     /**
      * Puts the frames away (their sizes committed) and logs why; one that is being resized by its handle stays until
-     * its finger is lifted.
+     * its finger is lifted. True when a frame went.
      */
-    void clearResizeFrames(String why) {
+    boolean clearResizeFrames(String why) {
         if (mResizeFrames.isEmpty() || isWidgetBeingResized()) {
-            return;
+            return false;
         }
         Log.i(TAG, "A widget's resize frame goes: " + why);
         clearAllResizeFrames();
+        return true;
     }
 
     /** Whether a point on the screen lies in a resize frame's area (ResizeFrameTouch). */

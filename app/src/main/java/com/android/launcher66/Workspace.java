@@ -5404,6 +5404,12 @@ public class Workspace extends SmoothPagedView
             // Below START_DAMPING_TOUCH_SLOP_ANGLE, we don't do anything special
             super.determineScrollingStart(ev);
         }
+        if (mTouchState == TOUCH_STATE_SCROLLING) {
+            // A swipe that began inside a widget's resize frame moves the pages away from under the frame; one that
+            // began beside it put the frame away at its finger down (ResizeFrameTouch)
+            DragLayer frames = mLauncher != null ? mLauncher.getDragLayer() : null;
+            if (frames != null) frames.clearResizeFrames("the pages move");
+        }
     }
 
     /**

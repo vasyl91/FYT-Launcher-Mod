@@ -228,9 +228,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (the file `widget_frames`); since round 29 ("Freeform widgets") `L/FreePlace` (plain Java) puts a dropped widget
   at the pixels it was let go, or at the nearest place over free cells, and `L/ResizeGeometry` (plain Java) keeps the
   resize frame round the widget (`L/ResizeFrameTouch`, plain Java, 2026-12-19: a finger down inside the frame keeps
-  it, one outside it puts it away and goes on, in `DragLayer.handleTouchDown` and the bars' windows through
-  `Launcher.touchDownOutsideHome`; a bar's window hands a finger down inside a frame to the launcher's window,
-  `L/HomeWindowHandOn`; the frame also goes when an item is picked up, `Workspace.onDragStart`); with "Allow widgets
+  it, one outside it puts it away, in `DragLayer.handleTouchDown` and the bars' windows through
+  `Launcher.touchDownOutsideHome`, and a single tap of it does nothing else, `L/OutsideTap`; a bar's window hands a
+  finger down inside a frame to the launcher's window, `L/HomeWindowHandOn`; the frame also goes when an item is picked
+  up, `Workspace.onDragStart`, and when a gesture from inside it moves the pages, `Workspace.determineScrollingStart`,
+  or brings the drawer, `Launcher.clearWidgetFramesForDrawer`); with "Allow widgets
   to overlap" a widget is placed by pixels too, nothing is pushed
   while it is dragged, and `L/PipEdge` (plain Java) moves one let go over a PiP edge to edge with it;
   `CellLayout.isPixelPlaced()` and `ShortcutAndWidgetContainer` lay out by pixels the
@@ -277,10 +279,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   a drop in place); a cancel closes it. The second `performLongClick` of `CheckLongPressHelper` is ignored
   (`menuDragArmedFor`). The menu is a non-focusable `Dialog` window of the activity (above the bars' sub-windows) that
   takes no touch while the finger that opened it is down; a touch outside it comes as `ACTION_OUTSIDE`, and
-  `DragLayer.handleTouchDown` eats the same touch (`Launcher.closeItemMenuForTouch(downTime)`). The bars' own windows
-  (`L/BarSwipeFrame`, `VerticalBarWindow.CornerPassLayout`, the edge handle's `StripView`) eat it as well through
-  `Launcher.touchDownOutsideHome` and `L/OutsideTouchSwallow` (plain Java: the finger down decides, the gesture follows
-  it to its up or cancel; 2026-12-19). A bar's app menu (`ItemMenu.showForBar`) takes the actions of "Popup menu"
+  `DragLayer.handleTouchDown` closes the menu for the same touch (`Launcher.closeItemMenuForTouch(downTime)`), as the
+  bars' own windows do (`L/BarSwipeFrame`, `VerticalBarWindow.CornerPassLayout`, the edge handle's `StripView`, through
+  `Launcher.touchDownOutsideHome`). Since 2026-12-19, evening, `L/OutsideTap` (plain Java) decides the rest for the
+  menu and for a resize frame put away: a single tap reaches the views as a cancel, a swipe, a second finger or a long
+  press goes on as it is; a long press on the item whose menu the touch closed picks it up
+  (`DragLayer.touchClosedMenuOf`, `Launcher.onLongClick`). In an open folder the whole touch only closes the menu. A bar's app menu (`ItemMenu.showForBar`) takes the actions of "Popup menu"
   checked under "Home" (`ItemMenuRows.takesPopupActions`, `PopupAction`), by package (`PopupOperations.perform`),
   with "Choose app" after "Remove from bar" and no "Edit shortcut". `Launcher.closeItemMenu`
   runs on Back, pause, stop, Home, a page move, the overview, a folder, the drawer, a new binding and a new size.

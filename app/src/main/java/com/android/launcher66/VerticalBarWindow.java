@@ -329,7 +329,8 @@ final class VerticalBarWindow {
      */
     private final class CornerPassLayout extends LinearLayout {
         private boolean passing;
-        private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
+        /** A single tap that closes the item menu or a resize frame does nothing else on the bar (OutsideTap). */
+        private final OutsideTap menuTouch;
         private final Workspace workspace = launcher.getWorkspace();
         private final HomeGestures home = new HomeGestures(workspace, this);
         private final BarSwipeDispatcher paging = new BarSwipeDispatcher(new BarSwipeDispatcher.Host() {
@@ -348,10 +349,28 @@ final class VerticalBarWindow {
             super(context);
             topEdge = new TopEdgeSwipe(android.view.ViewConfiguration.get(context).getScaledTouchSlop(),
                     android.view.ViewConfiguration.getLongPressTimeout());
+            menuTouch = new OutsideTap(android.view.ViewConfiguration.get(context).getScaledTouchSlop(),
+                    android.view.ViewConfiguration.getLongPressTimeout());
         }
 
         @Override
         public boolean dispatchTouchEvent(MotionEvent event) {
+            if (event.getActionMasked() != MotionEvent.ACTION_DOWN && !passing && menuTouch.endsTap(
+                    event.getActionMasked(), event.getPointerCount(), event.getRawX(), event.getRawY(),
+                    event.getEventTime())) {
+                // A single tap that closed the item menu or a frame does nothing else: the bar's views get a cancel
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                try {
+                    return handle(cancel);
+                } finally {
+                    cancel.recycle();
+                }
+            }
+            return handle(event);
+        }
+
+        private boolean handle(MotionEvent event) {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
                 // The free corner, and a widget's resize frame under the bar (ResizeFrameTouch), are the launcher's
@@ -359,14 +378,11 @@ final class VerticalBarWindow {
                         : event.getY() >= getHeight() - cornerInset))
                         || Launcher.isOnWidgetFrameNow(event.getRawX(), event.getRawY());
             }
-            // A touch that closes the item menu does nothing else on the bar (OutsideTouchSwallow); one handed on to
-            // the launcher's window is the DragLayer's, which closes the menu itself
-            final float rawX = event.getRawX();
-            final float rawY = event.getRawY();
-            if (!passing && menuTouch.swallows(action == MotionEvent.ACTION_DOWN,
-                    action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL, event.getDownTime(),
-                    downTime -> launcher.touchDownOutsideHome(downTime, rawX, rawY))) {
-                return true;
+            // A finger down closes the item menu, and a frame beside it; a single tap of it does nothing else on the bar
+            // (OutsideTap). One handed on to the launcher's window is the DragLayer's, which closes the menu itself
+            if (!passing && action == MotionEvent.ACTION_DOWN) {
+                menuTouch.down(launcher.touchDownOutsideHome(event.getDownTime(), event.getRawX(), event.getRawY()),
+                        event.getRawX(), event.getRawY(), event.getDownTime());
             }
             if (!passing) {
                 // The launcher's window watches the touches handed on to it itself

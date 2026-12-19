@@ -425,8 +425,8 @@ final class HorizontalBarEdgeHandle {
         /** The gesture handed on to what is under the finger, once it is known not to be the handle's. */
         private final TouchHandOn handOn = new TouchHandOn(TAG, "Edge handle");
         private final Runnable timeout = this::onTimeout;
-        /** A touch that closes the item menu does nothing else: the bar does not open (the owner, 2026-12-19). */
-        private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
+        /** A single tap that closes the item menu or a resize frame does nothing else: the bar does not open (OutsideTap). */
+        private final OutsideTap menuTouch;
 
         StripView(Context context, Runnable onTrigger, TouchHandOn.Finder finder, Runnable onPassEnded) {
             super(context);
@@ -435,6 +435,8 @@ final class HorizontalBarEdgeHandle {
             this.onPassEnded = onPassEnded;
             this.gesture = new HorizontalBarEdgeGesture(
                     ViewConfiguration.get(context).getScaledTouchSlop(), ViewConfiguration.getTapTimeout());
+            this.menuTouch = new OutsideTap(ViewConfiguration.get(context).getScaledTouchSlop(),
+                    ViewConfiguration.getLongPressTimeout());
             paint.setStyle(Paint.Style.FILL);
         }
 
@@ -528,17 +530,20 @@ final class HorizontalBarEdgeHandle {
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             int masked = event.getActionMasked();
-            final float rawX = event.getRawX();
-            final float rawY = event.getRawY();
-            if (menuTouch.swallows(masked == MotionEvent.ACTION_DOWN,
-                    masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL, event.getDownTime(),
-                    downTime -> Launcher.touchDownOutsideHomeNow(downTime, rawX, rawY))) {
-                // The touch closed the item menu and does nothing else: the bar does not open (OutsideTouchSwallow)
-                if (masked == MotionEvent.ACTION_DOWN) {
-                    removeCallbacks(timeout);
-                    endGesture();
+            if (masked == MotionEvent.ACTION_DOWN) {
+                // Closes the item menu, and a frame beside the finger; a single tap of it does nothing else (OutsideTap)
+                menuTouch.down(Launcher.touchDownOutsideHomeNow(event.getDownTime(), event.getRawX(), event.getRawY()),
+                        event.getRawX(), event.getRawY(), event.getDownTime());
+            } else if (menuTouch.endsTap(masked, event.getPointerCount(), event.getRawX(), event.getRawY(),
+                    event.getEventTime())) {
+                // The bar does not open, and nothing under the margin is tapped: the gesture ends as a cancel
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                try {
+                    return onTouchEvent(cancel);
+                } finally {
+                    cancel.recycle();
                 }
-                return true;
             }
             switch (masked) {
                 case MotionEvent.ACTION_DOWN: {

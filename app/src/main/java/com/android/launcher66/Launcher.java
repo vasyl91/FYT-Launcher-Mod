@@ -8131,6 +8131,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return true;
         }
         boolean allowLongPress = isHotseatLayout(v) || mWorkspace.allowLongPress();
+        if (itemUnderLongClick != null && mDragLayer.touchClosedMenuOf(itemUnderLongClick)) {
+            // The owner, 2026-12-19: a long press on the item whose menu this touch closed picks it up at once, as a
+            // long press did before the menu (its frame goes with the pick-up)
+            if (allowLongPress && !mDragController.isDragging() && !(itemUnderLongClick instanceof Folder)) {
+                mWorkspace.startDrag(longClickCellInfo);
+                hideHotseat(true, true);
+            }
+            return true;
+        }
         if (allowLongPress && !mDragController.isDragging()) {
             if (itemUnderLongClick == null) {
                 // User long pressed on empty space
@@ -8334,7 +8343,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     boolean beginAllAppsDrag(float rawY, long time) {
+        clearWidgetFramesForDrawer();
         return drawerDrag().begin(false, rawY, time, drawerTravel());
+    }
+
+    /**
+     * The app drawer comes over the home screen: a widget's resize frame would stay over it. A gesture that began beside
+     * the frame put it away at its finger down; this is for one that began inside it (ResizeFrameTouch).
+     */
+    private void clearWidgetFramesForDrawer() {
+        DragLayer frames = mDragLayer;
+        if (frames != null) {
+            frames.clearResizeFrames("the app drawer opens");
+        }
     }
 
     boolean beginAllAppsCloseDrag(float rawY, long time) {
@@ -8349,6 +8370,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     void openAllAppsBySwipe() {
+        clearWidgetFramesForDrawer();
         drawerDrag().animate(false);
     }
 
@@ -8678,17 +8700,22 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return closes;
     }
 
+    /** The view whose item menu the touch that went down at this time closes or closed; null for none. */
+    View itemMenuItemForTouch(long downTime) {
+        return mItemMenu != null ? mItemMenu.anchorForTouch(downTime) : null;
+    }
+
     /**
      * A finger went down on a window the DragLayer does not see: a bar's own window or the edge handle. Closes the item
-     * menu; true when the touch closed it, here or as a touch outside the menu's window, and then the window does
-     * nothing with the whole gesture (OutsideTouchSwallow), as the home screen does (the owner, 2026-12-19). A widget's
-     * resize frame goes when the finger is outside its area, and the touch goes on (ResizeFrameTouch).
+     * menu, and puts a widget's resize frame away when the finger is outside its area (ResizeFrameTouch). True when it
+     * closed either (the menu here or as a touch outside the menu's window): a single tap of that touch then does
+     * nothing else on the window, anything else goes on (OutsideTap, the owner, 2026-12-19).
      */
     boolean touchDownOutsideHome(long downTime, float rawX, float rawY) {
         boolean closed = closeItemMenuForTouch(downTime);
         DragLayer dragLayer = mDragLayer;
         if (dragLayer != null && dragLayer.hasResizeFrames() && !dragLayer.isOnResizeFrame(rawX, rawY)) {
-            dragLayer.clearResizeFrames("a touch on a bar");
+            closed |= dragLayer.clearResizeFrames("a touch on a bar");
         }
         return closed;
     }
@@ -9318,6 +9345,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     void showAllApps(boolean animated, AppsCustomizePagedView.ContentType contentType, boolean resetPageToZero) {
         endStatusPeek("apps or widgets");
         closeItemMenu();
+        clearWidgetFramesForDrawer();
         if (contentType == AppsCustomizePagedView.ContentType.Widgets) {
             startWidgetSort("widget picker opened");
         }

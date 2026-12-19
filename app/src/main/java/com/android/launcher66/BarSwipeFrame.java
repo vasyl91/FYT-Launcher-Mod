@@ -33,8 +33,8 @@ final class BarSwipeFrame extends FrameLayout {
     private final BarSwipeDispatcher paging;
     /** A swipe down from the top edge that brings the hidden status bar is no tap on the bar (TopEdgeSwipe). */
     private final TopEdgeSwipe topEdge;
-    /** A touch that closes the item menu does nothing else on the bar (the owner, 2026-12-19). */
-    private final OutsideTouchSwallow menuTouch = new OutsideTouchSwallow();
+    /** A single tap that closes the item menu or a resize frame does nothing else on the bar (OutsideTap). */
+    private final OutsideTap menuTouch;
     /** The gesture went down in a widget's resize frame under this window: it is the launcher's (ResizeFrameTouch). */
     private boolean handingOn;
     private boolean touching;
@@ -46,10 +46,27 @@ final class BarSwipeFrame extends FrameLayout {
         this.paging = new BarSwipeDispatcher(host, super::dispatchTouchEvent);
         this.topEdge = new TopEdgeSwipe(ViewConfiguration.get(getContext()).getScaledTouchSlop(),
                 ViewConfiguration.getLongPressTimeout());
+        this.menuTouch = new OutsideTap(ViewConfiguration.get(getContext()).getScaledTouchSlop(),
+                ViewConfiguration.getLongPressTimeout());
     }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() != MotionEvent.ACTION_DOWN && !handingOn && menuTouch.endsTap(ev.getActionMasked(),
+                ev.getPointerCount(), ev.getRawX(), ev.getRawY(), ev.getEventTime())) {
+            // A single tap that closed the item menu or a frame does nothing else: the bar's views get a cancel
+            final MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            try {
+                return handle(cancel);
+            } finally {
+                cancel.recycle();
+            }
+        }
+        return handle(ev);
+    }
+
+    private boolean handle(MotionEvent ev) {
         final int action = ev.getActionMasked();
         if (ev.getAction() == MotionEvent.ACTION_OUTSIDE) {
             // A touch on the launcher: it hides the bar (setupOverlayView()), the pages are not ours.
@@ -75,16 +92,10 @@ final class BarSwipeFrame extends FrameLayout {
             }
             return true;
         }
-        final float rawX = ev.getRawX();
-        final float rawY = ev.getRawY();
-        if (menuTouch.swallows(down, end, ev.getDownTime(),
-                downTime -> Launcher.touchDownOutsideHomeNow(downTime, rawX, rawY))) {
-            // The touch closed the item menu and does nothing else: no tap on the bar's icon, no swipe of the pages
-            if (end) {
-                touching = false;
-                host.onTouchEnded();
-            }
-            return true;
+        if (down) {
+            // Closes the item menu, and a frame beside the finger; a single tap of it does nothing else (OutsideTap)
+            menuTouch.down(Launcher.touchDownOutsideHomeNow(ev.getDownTime(), ev.getRawX(), ev.getRawY()),
+                    ev.getRawX(), ev.getRawY(), ev.getDownTime());
         }
         final TopEdgeSwipe.Verdict edge = topEdge.onTouch(action, ev.getRawX(), ev.getRawY(), ev.getEventTime(),
                 down ? Launcher.topEdgeSwipeZoneNow() : 0, down ? Launcher.topSurfaceBottomNow() : 0);

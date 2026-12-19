@@ -48,8 +48,10 @@ import java.util.List;
  *       it, a cancel closes it ({@link MenuDragGate}, in {@link DragLayer}). The menu and a drag are never both
  *       there.</li>
  *   <li>The menu takes no touch while the finger of its long press is still down.</li>
- *   <li>A touch outside the menu closes it and does nothing else, on the home screen ({@link #closedByTouch}) and on
- *       the bars' own windows ({@link OutsideTouchSwallow}, the owner, 2026-12-19). Back closes it. So do leaving the home screen, the drawer, the overview, a folder, a page
+ *   <li>A finger down outside the menu closes it, on the home screen ({@link #closedByTouch}) and on the bars' own
+ *       windows. A single tap of it does nothing else; a swipe, a second finger or a long press goes on at once, and a
+ *       long press on the item whose menu it closed picks the item up ({@link OutsideTap}, the owner, 2026-12-19).
+ *       Inside an open folder the whole touch only closes the menu, so that the folder stays. Back closes it. So do leaving the home screen, the drawer, the overview, a folder, a page
  *       moving, a new size of the screen and a new loading of the items.</li>
  *   <li>An action closes the menu, then acts.</li>
  *   <li>The app's notifications ({@link ItemMenuRows#showsNotifications}) follow the badges' model while the menu is
@@ -110,6 +112,8 @@ final class ItemMenu {
     private int mTargetX;
     private int mTargetY;
     private long mOutsideDownTime = Long.MIN_VALUE;
+    /** The view whose menu the touch outside at mOutsideDownTime closed. */
+    private View mOutsideAnchor;
     /** When a touch outside closed a menu of an icon of a folder (uptime), see {@link #justClosedFromFolderByTouch}. */
     private long mOutsideFromFolderAt;   // 0: never
     private static final long FOLDER_KEEP_AFTER_OUTSIDE_MS = 300;
@@ -724,6 +728,7 @@ final class ItemMenu {
 
     private void onOutsideTouch(MotionEvent event) {
         mOutsideDownTime = event.getDownTime();
+        mOutsideAnchor = mAnchor;
         if (mFromFolder) {
             mOutsideFromFolderAt = android.os.SystemClock.uptimeMillis();
         }
@@ -736,6 +741,17 @@ final class ItemMenu {
      */
     boolean closedByTouch(long downTime) {
         return downTime == mOutsideDownTime;
+    }
+
+    /**
+     * The view whose menu the touch that went down at this time closes or closed: the menu's while it is shown, the one
+     * a touch outside closed otherwise; null for none. A long press of that touch on it picks it up.
+     */
+    View anchorForTouch(long downTime) {
+        if (mDialog != null) {
+            return mAnchor;
+        }
+        return closedByTouch(downTime) ? mOutsideAnchor : null;
     }
 
     void close() {

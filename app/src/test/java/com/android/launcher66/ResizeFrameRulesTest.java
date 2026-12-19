@@ -47,25 +47,30 @@ class ResizeFrameRulesTest {
     }
 
     @Test
-    void theDrawerAPageMoveAndAPauseLeaveTheFrame() throws IOException {
+    void theDrawerAndASwipeOfThePagesTakeTheFrameAPauseLeavesIt() throws IOException {
+        // A gesture that began inside the frame: the frame would stay behind, over nothing
         String launcher = source("Launcher.java");
         for (String declaration : new String[] {
                 "void showAllApps(boolean animated, AppsCustomizePagedView.ContentType contentType,",
                 "boolean beginAllAppsDrag(float rawY, long time)",
-                "void openAllAppsBySwipe()",
-                "protected void onPause()"}) {
-            assertFalse(body(launcher, declaration).contains("ResizeFrames("), declaration);
+                "void openAllAppsBySwipe()"}) {
+            assertTrue(body(launcher, declaration).contains("clearWidgetFramesForDrawer()"), declaration);
         }
-        assertFalse(body(source("Workspace.java"), "protected void onPageBeginMoving()").contains("ResizeFrames("));
+        assertFalse(body(launcher, "protected void onPause()").contains("ResizeFrames("));
+        String workspace = source("Workspace.java");
+        assertTrue(body(workspace, "protected void determineScrollingStart(MotionEvent ev)")
+                .contains("clearResizeFrames(\"the pages move\")"));
+        // A page that snaps by itself (leaving the overview brings a frame) leaves it
+        assertFalse(body(workspace, "protected void onPageBeginMoving()").contains("ResizeFrames("));
     }
 
     @Test
     void aBarPutsTheFrameAwayOnlyBesideIt() throws IOException {
         String bar = body(source("Launcher.java"), "boolean touchDownOutsideHome(long downTime, float rawX, float rawY)");
         assertTrue(bar.contains("!dragLayer.isOnResizeFrame(rawX, rawY)"), bar);
-        assertTrue(body(source("BarSwipeFrame.java"), "public boolean dispatchTouchEvent(MotionEvent ev)")
+        assertTrue(body(source("BarSwipeFrame.java"), "private boolean handle(MotionEvent ev)")
                 .contains("HomeWindowHandOn.dispatch(this, ev)"));
-        assertTrue(body(source("VerticalBarWindow.java"), "public boolean dispatchTouchEvent(MotionEvent event)")
+        assertTrue(body(source("VerticalBarWindow.java"), "private boolean handle(MotionEvent event)")
                 .contains("Launcher.isOnWidgetFrameNow("));
     }
 
@@ -79,8 +84,25 @@ class ResizeFrameRulesTest {
 
     @Test
     void aFrameThatIsBeingResizedStays() throws IOException {
-        String clear = body(source("DragLayer.java"), "void clearResizeFrames(String why)");
+        String clear = body(source("DragLayer.java"), "boolean clearResizeFrames(String why)");
         assertTrue(clear.contains("isWidgetBeingResized()"), clear);
         assertTrue(clear.contains("clearAllResizeFrames()"), clear);
+    }
+
+    @Test
+    void aTapBesideTheMenuOrTheFrameOnlyClosesThemAndTheRestGoesOn() throws IOException {
+        // The owner, 2026-12-19, evening: a single tap only closes; a swipe or a long press goes on (OutsideTap)
+        String dragLayer = source("DragLayer.java");
+        String down = body(dragLayer, "private boolean handleTouchDown(MotionEvent ev, boolean intercept)");
+        assertTrue(down.contains("outsideTap().down(menuClosed || frameGone"), down);
+        // The finger down that closed the menu is no longer taken from the views, but in an open folder
+        assertTrue(down.contains("if (menuClosed && (drawerFolder != null"), down);
+        assertTrue(body(dragLayer, "public boolean dispatchTouchEvent(MotionEvent ev)").contains(".endsTap("));
+        for (String bar : new String[] {"BarSwipeFrame.java", "VerticalBarWindow.java", "HorizontalBarEdgeHandle.java"}) {
+            assertTrue(source(bar).contains("menuTouch.endsTap("), bar);
+        }
+        // A long press on the item whose menu the touch closed picks it up
+        assertTrue(body(source("Launcher.java"), "public boolean onLongClick(View v)")
+                .contains("mDragLayer.touchClosedMenuOf(itemUnderLongClick)"));
     }
 }
