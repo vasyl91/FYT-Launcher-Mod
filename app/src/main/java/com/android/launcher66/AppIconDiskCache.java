@@ -91,6 +91,8 @@ final class AppIconDiskCache {
     /** Taken on first use: getFilesDir() checks the directory on disk each time. */
     private File mFile;
     private final Map<String, Entry> mEntries = new HashMap<>();
+    /** Why entries missed and were written, for the app list's log line (guarded by this cache's lock). */
+    private final IconCacheNotes mNotes = new IconCacheNotes();
     private final ScheduledExecutorService mSaver = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "IconDiskCacheSave");
         t.setDaemon(true);
@@ -131,13 +133,18 @@ final class AppIconDiskCache {
     }
 
     synchronized Bitmap getIcon(ComponentName cn, ApplicationInfo ai) {
-        Entry e = validEntry(cn, ai);
-        if (e == null || mIconWidth <= 0 || e.iconWidth != mIconWidth || e.iconHeight != mIconHeight) {
+        Entry e = validEntry(cn, ai, true);
+        if (e == null) {
+            return null;
+        }
+        if (mIconWidth <= 0 || e.iconWidth != mIconWidth || e.iconHeight != mIconHeight) {
+            if (mIconWidth > 0) mNotes.note(IconCacheNotes.Reason.OTHER_SIZE, cn.flattenToShortString());
             return null;
         }
         if (e.icon == null && e.png != null) {
             Bitmap decoded = BitmapFactory.decodeByteArray(e.png, 0, e.png.length);
             if (decoded == null || decoded.getWidth() != e.iconWidth || decoded.getHeight() != e.iconHeight) {
+                mNotes.note(IconCacheNotes.Reason.UNREADABLE, cn.flattenToShortString());
                 return null;
             }
             decoded.setDensity(e.iconDensity);
@@ -175,8 +182,10 @@ final class AppIconDiskCache {
         if (title != null && !title.equals(e.title)) {
             e.title = title;
             changed = true;
+            mNotes.note(IconCacheNotes.Reason.NEW_TITLE, cn.flattenToShortString());
         }
         if (icon != null && icon != e.icon) {
+            mNotes.note(IconCacheNotes.Reason.NEW_ICON, cn.flattenToShortString());
             e.icon = icon;
             e.png = null; // re-encoded on the next save
             e.iconWidth = icon.getWidth();
@@ -187,6 +196,7 @@ final class AppIconDiskCache {
         if (icon != null && e.legacy != legacy) {
             e.legacy = legacy;
             changed = true;
+            mNotes.note(IconCacheNotes.Reason.NEW_LEGACY, cn.flattenToShortString());
         }
         if (changed) {
             markDirty();
@@ -198,7 +208,13 @@ final class AppIconDiskCache {
         if (e != null && e.firstInstallTime != firstInstallTime) {
             e.firstInstallTime = firstInstallTime;
             markDirty();
+            mNotes.note(IconCacheNotes.Reason.NEW_INSTALL_TIME, cn.flattenToShortString());
         }
+    }
+
+    /** Why the cache missed and why it was written since the last call (IconCacheNotes); empty for nothing. */
+    synchronized String takeNotes() {
+        return mNotes.takeReport();
     }
 
     /** The size IconCache renders icons at; icons of another size are misses from now on. */
@@ -248,16 +264,26 @@ final class AppIconDiskCache {
     // =========================================================================================
 
     private Entry validEntry(ComponentName cn, ApplicationInfo ai) {
+        return validEntry(cn, ai, false);
+    }
+
+    /** The entry if it is for this install of the app; a miss is noted when {@code note} (IconCacheNotes). */
+    private Entry validEntry(ComponentName cn, ApplicationInfo ai, boolean note) {
         ensureLoadedLocked();
         if (cn == null) {
             return null;
         }
         Entry e = mEntries.get(cn.flattenToString());
         if (e == null) {
+            if (note) mNotes.note(IconCacheNotes.Reason.NO_ENTRY, cn.flattenToShortString());
             return null;
         }
         String stamp = apkStamp(ai);
-        return stamp != null && stamp.equals(e.apkStamp) ? e : null;
+        if (stamp != null && stamp.equals(e.apkStamp)) {
+            return e;
+        }
+        if (note && stamp != null) mNotes.note(IconCacheNotes.Reason.OTHER_INSTALL, cn.flattenToShortString());
+        return null;
     }
 
     /** The entry to write into: a stale one (other APK) starts over. Null if uncacheable. */

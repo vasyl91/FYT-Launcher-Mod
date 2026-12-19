@@ -340,6 +340,11 @@ public class IconCache {
         this.mDiskCache.retainOnly(components);
     }
 
+    /** Why the disk cache missed and was written since the last call, for the log; empty for nothing. */
+    public String takeDiskCacheNotes() {
+        return mDiskCache.takeNotes();
+    }
+
     public HashMap<ComponentName, Bitmap> getAllIcons() {
         HashMap<ComponentName, Bitmap> set;
         synchronized (this.mCache) {

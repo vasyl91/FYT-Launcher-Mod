@@ -168,7 +168,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     `S/RectOverlap`).
   - `S/PipEdgeTrim` and `S/StatsBarFit` handle the bars.
   - `L/CustomLayoutDb` and `S/WorkspaceOccupancy` know which grid cells hold icons and widgets.
-- **Startup:** `L/StartupSteps`, `L/WorkspaceScreensPreload`, and `L/ColdStart` (the about 10 s boot stall,
+- **Startup:** `L/StartupSteps` (since 2026-12-19 a step `hidden` from the first layout to the first real draw, the
+  time the system does not show the window yet), `L/LoadTimes` (plain Java: the loader's steps and per-row sums on the
+  "workspace loaded" and "app list loaded" lines, in every build), `L/IconCacheNotes` (plain Java: why
+  `AppIconDiskCache` missed or was written, logged after the app list), `L/WorkspaceScreensPreload`, and
+  `L/ColdStart` (the about 10 s boot stall,
   the launcher kept in front, the "Start on boot" apps; `ColdStart.startForWake` starts the "Start on wake" apps,
   see section 11). The screens' ids are read off the main thread at the start
   and kept in memory for every Workspace of the process, a launcher created again too; a write of their table

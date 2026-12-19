@@ -82,6 +82,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import androidx.core.view.OneShotPreDrawListener;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -2078,6 +2079,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         };
         OneShotPreDrawListener.add(decor, () -> {
             steps.mark("untilDraw");
+            // A window the system does not show yet (the keyguard going away after the PIN) is laid out but not drawn:
+            // the time from here to its first real draw is "hidden", so that "draw" is the drawing alone. On the A55
+            // "draw 2205" was such a wait (2026-12-19). StartupSteps reports it only when it is 20 ms or more.
+            final ViewTreeObserver.OnDrawListener[] firstDraw = new ViewTreeObserver.OnDrawListener[1];
+            firstDraw[0] = () -> {
+                ViewTreeObserver.OnDrawListener self = firstDraw[0];
+                if (self == null) {
+                    return;
+                }
+                firstDraw[0] = null;
+                steps.mark("hidden");
+                // Not from inside onDraw(): the observer refuses it there
+                decor.post(() -> decor.getViewTreeObserver().removeOnDrawListener(self));
+            };
+            decor.getViewTreeObserver().addOnDrawListener(firstDraw[0]);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 decor.getViewTreeObserver().registerFrameCommitCallback(report);
             } else {

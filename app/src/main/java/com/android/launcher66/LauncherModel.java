@@ -1544,6 +1544,10 @@ public class LauncherModel extends BroadcastReceiver {
         private boolean mStopped;
         private boolean mLoadAndBindStepFinished;
         private final int mId = ++sLoadIdSeq;
+        /** The steps of this load's workspace, for its "workspace loaded" line (LoadTimes). */
+        private LoadTimes mWorkspaceTimes;
+        /** How long this load waited for the main thread to settle before the app list, ms; -1 before. */
+        private long mIdleWaitMs = -1L;
         private final String mStartReason;
         private long mStartedMs;
         private volatile long mBindStartedMs;
@@ -1595,8 +1599,10 @@ public class LauncherModel extends BroadcastReceiver {
                     widgets = sBgAppWidgets.size();
                     items = sBgWorkspaceItems.size();
                 }
+                LoadTimes steps = mWorkspaceTimes;
                 Log.i(TAG, "Loader " + mId + " workspace loaded: " + items + " items, " + widgets
-                        + " widgets in " + (SystemClock.uptimeMillis() - loadStart) + " ms");
+                        + " widgets in " + (SystemClock.uptimeMillis() - loadStart) + " ms"
+                        + (steps != null ? " (" + steps.summary() + ")" : ""));
             }
 
             // Bind the workspace
@@ -1722,7 +1728,9 @@ public class LauncherModel extends BroadcastReceiver {
                         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
                     }
                 }
+                final long idleWaitStart = SystemClock.uptimeMillis();
                 waitForIdle();
+                mIdleWaitMs = SystemClock.uptimeMillis() - idleWaitStart;
 
                 // Back to DEFAULT before step 2.
                 //
@@ -2131,6 +2139,9 @@ public class LauncherModel extends BroadcastReceiver {
         /** Returns whether this is an upgradge path */
         private boolean loadWorkspace() {
             final long t = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
+            // Where the time goes, in every build: the A55 took up to 7 s here after an unlock (LoadTimes)
+            final LoadTimes times = new LoadTimes(SystemClock::uptimeMillis);
+            mWorkspaceTimes = times;
 
             final Context context = mContext;
             final ContentResolver contentResolver = context.getContentResolver();
@@ -2146,10 +2157,12 @@ public class LauncherModel extends BroadcastReceiver {
 
             // Make sure the default workspace is loaded, if needed
             LauncherAppState.getLauncherProvider().loadDefaultFavoritesIfNecessary(0);
+            times.mark("defaults");
 
             // The grid of each page for this load, and the items arranged for it if it has changed
             final SharedPreferences gridPrefs = HomePrefs.of(context);
             IconThemes.preload(context, IconTarget.HOME);
+            times.mark("themes");
             final boolean landscape = WorkspaceGrids.landscape(LauncherApplication.sApp);
             mGrids = WorkspaceGrids.signature(gridPrefs, landscape);
             try {
@@ -2157,10 +2170,12 @@ public class LauncherModel extends BroadcastReceiver {
             } catch (RuntimeException e) {
                 Log.w(TAG, "The items could not be arranged for the grid " + mGrids, e);
             }
+            times.mark("arrange");
 
             // The pictures of the shortcuts edited in ShortcutEditor are read here, on the loader's thread, so that
             // binding those shortcuts on the main thread finds them in memory and reads no file (StrictMode)
             ShortcutEditor.preload(context);
+            times.mark("pictures");
 
             // Check if we need to do any upgrade-path logic
             boolean loadedOldDb = LauncherAppState.getLauncherProvider().justLoadedOldDb();
@@ -2175,6 +2190,7 @@ public class LauncherModel extends BroadcastReceiver {
                 final Uri contentUri = LauncherSettings.Favorites.CONTENT_URI;
                 if (DEBUG_LOADERS) Log.d(TAG, "loading model from " + contentUri);
                 final Cursor c = contentResolver.query(contentUri, null, null, null, null);
+                times.mark("query");
 
                 // +1 for the hotseat (it can be larger than the workspace)
                 // Load workspace in reverse order to ensure that latest items are loaded first (and
@@ -2254,9 +2270,11 @@ public class LauncherModel extends BroadcastReceiver {
                                 try {
                                     intent = Intent.parseUri(trimmedIntent, 0);
                                     ComponentName cn = intent.getComponent();
+                                    final long verdictStart = times.now();
                                     ItemValidity.Result validity = cn == null ? null : componentVerdict(manager, cn,
                                             itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION,
                                             launchActivity);
+                                    times.add("verdict", verdictStart);
                                     if (validity != null && validity.verdict == ItemValidity.Verdict.MEND) {
                                         // The app renamed its first activity: the icon starts the current one
                                         intent.setComponent(launchActivity[0]);
@@ -2288,6 +2306,7 @@ public class LauncherModel extends BroadcastReceiver {
                                     continue;
                                 }
 
+                                final long infoStart = times.now();
                                 if (itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION) {
                                     info = getShortcutInfo(manager, intent, context, c, iconIndex,
                                             titleIndex, mLabelCache);
@@ -2308,6 +2327,7 @@ public class LauncherModel extends BroadcastReceiver {
                                             Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                                     }
                                 }
+                                times.add("info", infoStart);
 
                                 if (info != null) {
                                     info.id = id;
@@ -2405,8 +2425,10 @@ public class LauncherModel extends BroadcastReceiver {
 
                                 id = c.getLong(idIndex);
 
+                                final long widgetStart = times.now();
                                 final AppWidgetProviderInfo provider =
                                         widgets.getAppWidgetInfo(appWidgetId);
+                                times.add("widgets", widgetStart);
 
                                 if (!isSafeMode && (provider == null || provider.provider == null ||
                                         provider.provider.getPackageName() == null)) {
@@ -2478,6 +2500,7 @@ public class LauncherModel extends BroadcastReceiver {
                         c.close();
                     }
                 }
+                times.mark("rows");
 
                 // Break early if we've stopped loading
                 if (mStopped) {
@@ -2582,6 +2605,7 @@ public class LauncherModel extends BroadcastReceiver {
                 publishScreenSnapshotLocked();
                 Log.i(TAG, "Screen plan (load): " + plan.describe());
                 unsetWorkspaceLoadingProtect();
+                times.mark("screens");
 
                 if (DEBUG_LOADERS) {
                     Log.d(TAG, "loaded workspace in " + (SystemClock.uptimeMillis()-t) + "ms");
@@ -3006,6 +3030,12 @@ public class LauncherModel extends BroadcastReceiver {
 
         private void loadAllApps() {
             final long loadTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
+            // Where the time goes, in every build: the A55's app list came 14 s after an unlock (LoadTimes)
+            final long listStart = SystemClock.uptimeMillis();
+            final LoadTimes times = new LoadTimes(SystemClock::uptimeMillis);
+            if (mIdleWaitMs >= 0L) {
+                times.put("idleWait", mIdleWaitMs);
+            }
 
             final Callbacks oldCallbacks = mCallbacks.get();
             if (oldCallbacks == null) {
@@ -3015,6 +3045,7 @@ public class LauncherModel extends BroadcastReceiver {
             }
 
             IconThemes.preload(mContext, IconTarget.DRAWER);
+            times.mark("themes");
             final PackageManager packageManager = mContext.getPackageManager();
             final Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -3026,6 +3057,7 @@ public class LauncherModel extends BroadcastReceiver {
             // Query for the set of apps
             final long qiaTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
             List<ResolveInfo> apps = packageManager.queryIntentActivities(mainIntent, 0);
+            times.mark("query");
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "queryIntentActivities took "
                         + (SystemClock.uptimeMillis()-qiaTime) + "ms");
@@ -3038,11 +3070,13 @@ public class LauncherModel extends BroadcastReceiver {
             // Titles still valid on disk go straight into the label cache, so the sort (and
             // IconCache after it) only open the APKs of new or updated apps.
             mIconCache.prefillLabels(apps, mLabelCache);
+            times.mark("labels");
 
             // Sort the applications by name
             final long sortTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
             Collections.sort(apps,
                     new LauncherModel.ShortcutNameComparator(packageManager, mLabelCache));
+            times.mark("sort");
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "sort took "
                         + (SystemClock.uptimeMillis()-sortTime) + "ms");
@@ -3057,6 +3091,14 @@ public class LauncherModel extends BroadcastReceiver {
             }
             // Apps that are gone leave the disk cache as well.
             mIconCache.retainDiskEntries(apps);
+            times.mark("icons");
+            Log.i(TAG, "Loader " + mId + " app list loaded: " + apps.size() + " apps in "
+                    + (SystemClock.uptimeMillis() - listStart) + " ms (" + times.summary() + ")");
+            // Why icons were rendered and saved again (AppIconDiskCache): about 20 after every A55 start
+            String cacheNotes = mIconCache.takeDiskCacheNotes();
+            if (!cacheNotes.isEmpty()) {
+                Log.i(TAG, "Loader " + mId + " icon disk cache since the last list: " + cacheNotes);
+            }
 
             // Huh? Shouldn't this be inside the Runnable below?
             final ArrayList<AppInfo> added = mBgAllAppsList.added;
