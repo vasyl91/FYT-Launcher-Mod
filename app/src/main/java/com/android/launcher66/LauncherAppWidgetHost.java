@@ -17,6 +17,8 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
     private OnWidgetClickListener listener;
     /** The widgets the launcher shows (ShownWidgetIds): the system's own list names only those the host owns. */
     private final ShownWidgetIds mShownIds = new ShownWidgetIds();
+    /** One widget list at a time waits to be made after the system's providers changed (onProvidersChanged). */
+    private final OnePending mProvidersPending = new OnePending();
 
     public LauncherAppWidgetHost(Context context, Launcher launcher, int hostId) {
         super(context, hostId);
@@ -78,12 +80,29 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
         return mShownIds.toArray();
     }
 
+    /**
+     * The system's widgets changed (an app came, went or became available): the widget picker gets the new list.
+     * The list is made on the loader's thread, as PackageUpdatedTask makes it, and handed to the main one: made here,
+     * on the main thread, it waited 2.4 s for system_server in getInstalledProviders() during the A55's restart
+     * (2026-12-19 19:37). At a boot the message comes again and again; one list waiting covers them all (OnePending).
+     */
     @Override
     protected void onProvidersChanged() {
         super.onProvidersChanged();
-        // Once we get the message that widget packages are updated, we need to rebind items
-        // in AppsCustomize accordingly.
-        mLauncher.bindPackagesUpdated(LauncherModel.getSortedWidgetsAndShortcuts(mContext));
+        if (mLauncher == null || !mProvidersPending.request()) {
+            return;
+        }
+        final Launcher launcher = mLauncher;
+        final Context context = mContext;
+        LauncherModel.runOnWorkerThread(() -> {
+            mProvidersPending.starting();
+            final java.util.ArrayList<Object> sorted = LauncherModel.getSortedWidgetsAndShortcuts(context);
+            launcher.runOnUiThread(() -> {
+                if (!launcher.isDestroyed()) {
+                    launcher.bindPackagesUpdated(sorted);
+                }
+            });
+        });
     }
 
     public interface OnWidgetClickListener {
