@@ -83,11 +83,13 @@ public final class ShortcutEditor extends AppCompatActivity {
         Drawable result=null;
         boolean legacy=true;
         if ("original".equals(mode)) {
+            chosen(c, IconTarget.DRAWER, "the drawer's " + info.componentName.flattenToShortString(), mode);
             if (IconThemes.missing(fallback)) return IconThemes.forView(c, info.componentName, fallback, IconTarget.DRAWER, true);
             result = fallback;
             legacy = IconThemes.cachedLegacy(info.componentName);
         }
         else if (mode.startsWith("icon-")) {
+            chosen(c, IconTarget.DRAWER, "the drawer's " + info.componentName.flattenToShortString(), mode);
             return savedIcon(c, mode, info.componentName, fallback, IconTarget.DRAWER);
         }
         if(result==null) return IconThemes.forView(c,info.componentName,fallback,IconTarget.DRAWER);
@@ -109,11 +111,27 @@ public final class ShortcutEditor extends AppCompatActivity {
     static Drawable drawable(Context c,ShortcutInfo info,Drawable fallback) {
         String mode=HomePrefs.of(c).getString(key(info.id)+"mode","");
         ComponentName component=info.intent==null?null:info.intent.getComponent();
+        String item = "home item " + info.id + (component == null ? "" : " (" + component.flattenToShortString() + ")");
         if ("original".equals(mode) && component != null) {
+            chosen(c, IconTarget.HOME, item, mode);
             return IconThemes.forView(c, component, fallback, IconTarget.HOME, true);
         }
-        if (mode.startsWith("icon-")) return savedIcon(c, mode, component, fallback, IconTarget.HOME);
+        if (mode.startsWith("icon-")) {
+            chosen(c, IconTarget.HOME, item, mode);
+            return savedIcon(c, mode, component, fallback, IconTarget.HOME);
+        }
+        if (component == null) {
+            // Only what kind of item it is: the intent's data can be private
+            IconThemes.missForItem(c, IconTarget.HOME, item, IconPackMisses.Reason.NO_COMPONENT, info.intent == null
+                    ? "no intent" : "action " + info.intent.getAction() + ", package " + info.intent.getPackage());
+        }
         return IconThemes.forView(c, component, fallback, IconTarget.HOME);
+    }
+
+    /** Logs once that the user chose this item's picture, so no pack picture is shown (IconPackMisses). */
+    private static void chosen(Context c, IconTarget target, String item, String mode) {
+        IconThemes.missForItem(c, target, item, IconPackMisses.Reason.CHOSEN_BY_USER,
+                "original".equals(mode) ? "the original icon" : "a picture of the user's own");
     }
 
     private static Drawable savedIcon(Context c, String name, ComponentName component, Drawable fallback,

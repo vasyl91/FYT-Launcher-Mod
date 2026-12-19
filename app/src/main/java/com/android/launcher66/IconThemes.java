@@ -69,13 +69,28 @@ public final class IconThemes {
         }
 
         Replacement loadIcon(Context app, PictureKey key, IconTarget target) {
+            // Whether the answer comes from the launcher's saved index of the pack, not from its appfilter now
+            boolean saved = disk != null && disk.get(key.component.flattenToString()) != null;
             Mapping mapping = find(key.pack, key.component);
-            if (mapping.name() == null) return Replacement.NONE;
+            if (mapping.name() == null) {
+                miss(key.pack, key.component, IconPackMisses.Reason.NOT_IN_FILTER,
+                        saved ? "by the launcher's saved index of the pack" : null);
+                return Replacement.NONE;
+            }
             Resources selected = resources(app, key);
             IconVariant variant = mapping.clock() == null ? key.variant : IconVariant.STANDARD;
             int id = variant.drawable(selected, key.pack, mapping.name());
-            if (id == 0) return Replacement.NONE;
-            Drawable icon = clock(selected.getDrawable(id, null), mapping.clock());
+            if (id == 0) {
+                miss(key.pack, key.component, IconPackMisses.Reason.NO_DRAWABLE, mapping.name());
+                return Replacement.NONE;
+            }
+            Drawable icon;
+            try {
+                icon = clock(selected.getDrawable(id, null), mapping.clock());
+            } catch (RuntimeException e) {
+                miss(key.pack, key.component, IconPackMisses.Reason.FAILED, "\"" + mapping.name() + "\": " + e);
+                throw e;
+            }
             Replacement live = switch (key.variant) {
                 case CUSTOM -> new Replacement(new IconColors(key.ink, key.paper).apply(icon));
                 case MATERIAL -> themedPackIcon(app, icon);
@@ -473,13 +488,39 @@ public final class IconThemes {
         } else if (!key.pack.isEmpty() && component != null) try {
             Replacement packIcon = pack(c, key.pack).loadIcon(c, key, target);
             if (packIcon.icon != null) return packIcon;
-        } catch(Exception ignored) { /* A missing mapping or removed package uses the app icon. */ }
+        } catch (Exception e) {
+            // A removed package or a picture that cannot be read uses the app icon; the log says which (once)
+            miss(key.pack, component, IconPackMisses.Reason.FAILED, e.toString());
+        }
         if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {
             Drawable own = appIcon(c, component, key.absent);
             Drawable mono = monochrome(c, own);
             return new Replacement(mono == null && key.absent ? own : mono);
         }
         return key.absent ? new Replacement(appIcon(c, component, true)) : Replacement.NONE;
+    }
+
+    private static final IconPackMisses misses = new IconPackMisses();
+
+    /** Logs once per pack and activity why the pack gives no picture (IconPackMisses). Any thread; never throws. */
+    private static void miss(String pack, ComponentName component, IconPackMisses.Reason reason, String detail) {
+        String what = component == null ? "an item without an activity" : component.flattenToShortString();
+        if (misses.first(pack, what)) {
+            android.util.Log.i("Icons", IconPackMisses.message(pack, what, reason, detail));
+        }
+    }
+
+    /**
+     * Logs once per pack and item why an item of the home screen or the drawer gets no pack picture although a pack is
+     * chosen: it opens no activity, or the user chose its picture (IconPackMisses). Any thread; only reads
+     * preferences, which are in memory.
+     */
+    static void missForItem(Context c, IconTarget target, String what, IconPackMisses.Reason reason, String detail) {
+        String pack = target.pack(HomePrefs.of(c.getApplicationContext()));
+        if (pack.isEmpty() || MarshmallowIcons.PACK.equals(pack)) return;
+        if (misses.first(pack, what)) {
+            android.util.Log.i("Icons", IconPackMisses.message(pack, what, reason, detail));
+        }
     }
 
     static boolean missing(Drawable source) {

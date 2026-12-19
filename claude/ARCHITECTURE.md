@@ -582,7 +582,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`WidgetStyler.isLookSetting`, `Workspace.applyBarBackgrounds`).
 - **Home icons and Drawer icons** use separate `L/IconTarget` keys. Each reads the old shared values until the
   user makes a choice. `L/IconThemes.forView` loads external pictures off the UI thread. `L/IconCatalogue` reads
-  appfilter, grayscale_icon_map and greyscale_icon_map from XML resources, raw resources or assets. The two switches in Home icons
+  appfilter, grayscale_icon_map and greyscale_icon_map from XML resources, raw resources or assets. When a pack is
+  chosen and an app still shows its own picture, `L/IconPackMisses` (pure, tested; 2026-12-19) writes one `Icons` line
+  per pack and app or item saying why: not in the appfilter (or the saved index says so), a drawable the pack lacks,
+  a picture that failed to load, an item without an activity, or a picture chosen in Edit shortcut. The two switches in Home icons
   let `com/android/recycler/BarIconImage.bind` apply the home theme and shape independently to each bar.
   `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**

@@ -297,6 +297,49 @@ public class IconThemesTest {
         assertTrue(shown.sameAs(drawIcon(IconThemes.forView(c, app, null, IconTarget.HOME))));
     }
 
+    /** The A55, 2026-12-19: Camera and Google Drive kept their own icons under Arcticons, and the log said nothing. */
+    @Test @Config(shadows = TestPack.class)
+    public void aPackThatGivesNoIconSaysWhyOncePerApp() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        String pack = "misses.pack";
+        installPack(c, pack, () -> {
+            throw new Resources.NotFoundException("a picture the launcher cannot read");
+        });
+        HomePrefs p = HomePrefs.of(c);
+        // The stock layout uses no pack
+        p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
+        IconTarget.HOME.select(p, pack, false);
+        org.robolectric.shadows.ShadowLog.clear();
+        Drawable own = Utilities.createIconDrawable(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888));
+
+        // A pack is read on a worker, as the icon loader does
+        java.util.List<Drawable> shown = new java.util.ArrayList<>();
+        Thread worker = new Thread(() -> {
+            for (int bind = 0; bind < 2; bind++) {
+                shown.add(IconThemes.resolve(c, new ComponentName("unmapped.app", "Main"), own, IconTarget.HOME));
+                IconThemes.resolve(c, new ComponentName("calendar.app", "calendar.app.Main"), own, IconTarget.HOME);
+                shown.add(IconThemes.resolve(c, new ComponentName("example.app", "example.app.Main"), own,
+                        IconTarget.HOME));
+            }
+        });
+        worker.start();
+        worker.join();
+        for (Drawable each : shown) {
+            org.junit.Assert.assertSame("the app's own icon", own, each);
+        }
+
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (org.robolectric.shadows.ShadowLog.LogItem item : org.robolectric.shadows.ShadowLog.getLogsForTag("Icons")) {
+            lines.add(item.msg);
+        }
+        assertEquals(String.join("\n", lines), 3, lines.size());
+        assertTrue(lines.get(0), lines.get(0).startsWith("pack misses.pack gives no icon for unmapped.app/Main:"
+                + " its appfilter does not name it"));
+        assertTrue(lines.get(1), lines.get(1).contains("calendar.app/.Main: its appfilter names the drawable \"date_"));
+        assertTrue(lines.get(2), lines.get(2).contains("example.app/.Main: reading or styling its picture failed:"
+                + " \"mm_settings\": android.content.res.Resources$NotFoundException"));
+    }
+
     @Test @Config(shadows = TestPack.class)
     public void downloadedPackReplacesOnlyTheMappedDrawerIconAndKeepsItsSize() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
