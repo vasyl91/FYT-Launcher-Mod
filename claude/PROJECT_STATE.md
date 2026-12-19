@@ -1,5 +1,26 @@
 # Project state
 
+**2026-12-19, later · D-155 to D-159 on testBranch (`7609ab98` … `b049b2c4`)** follow the owner's A55 reboot log of
+01:59, from CI's build of `34e6d661`, and the owner's requests of the same day.
+
+- **The widgets (KI-75): work,** the owner confirmed, so D-154 is verified and KI-75 is closed. The boot refresh asked 5
+  of 5; the apps sent their content 10.5-11 s after the bind, all at 02:00:12 (their own start).
+- **The icons (KI-77): the owner's choice.** Camera and Drive had "Original app icon" saved in Edit shortcut; KI-77 is
+  closed. "Default" (bottom-left in Edit shortcut) takes such a choice back after a dialog (D-155).
+- **Three faults fixed:** the bars' menus take the home's "Popup menu" actions and a touch outside them only closes them
+  (D-156); a folder's "Edit" leaves its settings the only ones that can be changed, under a scrim, with no scrolling
+  (D-157); a widget's resize frame goes with the drawer, a page move, a bar's touch and a pause (D-158).
+- **The start (D-159, the owner: measure first):**
+  - The Shizuku VD host connected 10-18 s after its bind in all seven A55 logs, and the PiP panes wait for it. It is now
+    bound without the debugger's options; the log says how long it takes (KI-78).
+  - The loader took up to 7.2 s for the workspace and about 14 s for the app list after the unlock. Its steps, the app
+    list's steps and the icon cache's misses are now logged in every build (KI-79).
+  - A cut full log ends with the launcher's own lines.
+- **StrictMode:** the one framework report again (KI-31), none from the launcher's code.
+
+Not tried on a device (KI-78 to KI-80). The local suite passed whole at `b049b2c4` (2521 tests), and the standard
+flavor compiled in debug and release.
+
 **2026-12-19 · D-154 and the icon pack's log on testBranch (`4889d09c`, `34e6d661`)** follow the owner's A55 reboot
 logs of 01:12 and 01:14, from CI's build of `dd44374e`.
 

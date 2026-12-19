@@ -2464,3 +2464,88 @@ Decided:
   the A55: the list of host 1090 was empty.
 
 Device verification: [P] (KI-75).
+
+## Added on 2026-12-19, later (the A55's reboot log of 01:59: the icons, the bars' menus, a folder's Edit, the frame)
+
+### D-155 "Default" in Edit shortcut takes back what was saved there
+
+**2026-12-19 · testBranch · `7609ab98`**
+
+The owner, after the A55's log of 01:59: Camera and Google Drive show their own icons under Arcticons because the
+owner chose "Original app icon" for them in Edit shortcut (KI-77, closed). There was no way back short of choosing
+again.
+
+Decided (the owner's words: a button "Default" at the bottom-left, not next to "Done"; it removes the saved changes,
+refreshes the icon on the screen and closes the editor, after a dialog that confirms the action and says what it does):
+
+- "Default" stands at the start of the editor's last row, a text button in the accent; "Done" stays at the end.
+- It is on only while the item has a name or a picture saved (`<prefix>label`, `<prefix>mode`).
+- Confirmed, it removes both keys with `apply()`, deletes the saved picture's file on the editor's I/O thread, shows the
+  change on that item's views only (`ShortcutRestyle`) and closes. Cancel changes nothing. The same for a home shortcut
+  and a drawer app.
+
+Device verification: [P] (KI-80).
+
+### D-156 The bars' item menus take the home's actions, and a touch outside them only closes them
+
+**2026-12-19 · testBranch · `0be578d5`**
+
+The owner: the actions checked under "Popup menu" > "Actions" > "Home" must also be in the menus opened from the
+horizontal and the vertical bar; a tap outside such a menu must only close it, as on the home screen and in the drawer.
+
+Decided:
+
+- "Popup menu" has two lists: the drawer's for the drawer's menu, the home's for every other app's menu, the bars'
+  included (`ItemMenuRows.takesPopupActions`). A bar's app goes by its package; it has no "Edit shortcut".
+- A touch that closes the item menu does nothing else on the bars' own windows (the horizontal bar, the vertical bar,
+  the edge handle), from its finger down to its up (`OutsideTouchSwallow`).
+
+Device verification: [P] (KI-80).
+
+### D-157 A folder's "Edit" opens the folder's settings alone
+
+**2026-12-19 · testBranch · `e8b26320`**
+
+The owner: "Edit" in the three-dots menu of a home-screen folder must leave the folder's settings as the only ones that
+can be changed: a dark overlay that takes no touch over the rest, and no scrolling.
+
+Decided: the rows from "Choose background for folders" to "Follow home screen grid inside folders" are centred and pulse as before; a scrim of about
+60 % black covers the rest of the list, which takes no touch, key focus or accessibility; the list does not scroll.
+After a turn of the screen the mode holds, without the pulse. Back and the toolbar close the settings as before. The
+second screen opened from the first is unchanged (`FolderSettingsFocus`).
+
+Device verification: [P] (KI-80).
+
+### D-158 A widget's resize frame goes with any action outside it
+
+**2026-12-19 · testBranch · `e61fa0af`**
+
+The owner: the frame stays when the app drawer opens (by its button or a gesture) and when the pages are swiped; any
+action outside it must hide it.
+
+Decided: `Launcher.clearWidgetFrames` puts the frame away (the widget's size committed) when the drawer opens by its
+button, follows the finger or opens by a swipe, when a page moves, at every touch on a bar's window and when the
+launcher is paused, besides the touches on the launcher's window and the item menu's actions as before. A frame that is
+being dragged by its handle stays until the finger is lifted.
+
+Device verification: [P] (KI-80).
+
+### D-159 The launcher's start: measured first, made faster after
+
+**2026-12-19 · testBranch · `549cfa5c`, `a7871ba1`, `b049b2c4`**
+
+The owner asked what could make the launcher's start faster, the PiPs' start too, and chose to measure first
+("Najpierw pomiar").
+
+Decided:
+
+- The Shizuku VD host is bound with `debuggable(false)` in every build (debug builds used `BuildConfig.DEBUG`); the log
+  says how long it took to connect. [A] that the debugger's options made its process slow (KI-78).
+- The loader's steps, the app list's steps and why the icons' disk cache missed or was written are logged in every
+  build (`LoadTimes`, `IconCacheNotes`); the first frame's line has a step `hidden` (KI-79).
+- A capture whose full part is cut on time ends with the launcher's own lines to its end (`OwnLogTail`), so the PiP
+  panes' start after the host's arrival can be seen.
+- What to make faster follows from the next log. Proposed, not decided: one query of the apps per load instead of
+  several binder calls per item, the icons not rendered again, the home bound from the saved items first.
+
+Device verification: [P] (KI-78, KI-79).
