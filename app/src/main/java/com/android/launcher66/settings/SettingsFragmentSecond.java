@@ -366,9 +366,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             recyclerView = findRecyclerView(view);
             PreferenceScaleHelper.applySystemBarInsets(recyclerView);
         }
-        if (savedInstanceState == null && fromHomeFolder()) {
+        if (fromHomeFolder()) {
+            // The folder's settings alone, also after a turn of the screen; they pulse at the first opening only
             folderFocus = new FolderSettingsFocus(getListView());
-            folderFocus.show();
+            folderFocus.show(savedInstanceState == null);
         }
     }
 
@@ -413,6 +414,13 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     @Override
     protected RecyclerView.Adapter onCreateAdapter(@NonNull androidx.preference.PreferenceScreen preferenceScreen) {
         return new DimmingPreferenceAdapter(preferenceScreen);
+    }
+
+    /** Opened from a folder's "Edit": a list that stops scrolling once the folder's rows are centred. */
+    @NonNull
+    @Override
+    public RecyclerView.LayoutManager onCreateLayoutManager() {
+        return fromHomeFolder() ? new FolderSettingsFocus.Layout(requireContext()) : super.onCreateLayoutManager();
     }
 
     @Override
