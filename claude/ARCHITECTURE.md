@@ -319,9 +319,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the edited item: `L/ShortcutRestyle.apply` / `applyToDrawer` find its views (pages, folders; the drawer's pages),
   build the picture off the main thread and set it with `BubbleTextView.applyShortcutStyle` /
   `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
-  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap; for an icon that
-  `IconThemes.forView` resolves on its worker, made there before the main thread draws it, `IconStyle.prepare`,
-  2026-12-19) by the rules of
+  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap; for a bitmap picture
+  that `IconThemes.forView` resolves on its worker, made there before the main thread draws it, `IconStyle.prepare`,
+  2026-12-19; a pack's vector is shaped at the size the view draws it) by the rules of
   `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
   free-standing logo sits at 70 % of its side on a shape in a colour that matches it, `IconShapeFit.matching`: a pale
   tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"

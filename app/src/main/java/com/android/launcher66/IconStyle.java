@@ -147,16 +147,16 @@ public final class IconStyle {
     }
 
     /**
-     * Makes now, on the calling thread, what the first draw of {@code d} at {@code bounds} would make: the picture in
-     * its shape, kept by reshape() for each picture or by the pack's frame. The main thread then only draws it.
-     * Made there, at the first draw of every shaped icon of a start, the fit (IconShapeFit.of) was in most of the
-     * main thread's stalls of 1.5 to 2.4 s in the A55's restart logs of 2026-12-19. For a drawable that is not shown
-     * yet, off the main thread. A picture that is not a bitmap is drawn here only when it is this drawable's own
-     * ({@code pictureIsOwn}: a copy made for it); one shared with a view is only read. Anything but a shaped icon,
-     * and a live clock, is left as it is.
+     * Makes now, on the calling thread, the picture in its shape that the first draw of {@code d} would make, so the
+     * main thread then only draws it. Made there, at the first draw of every shaped icon of a start, the fit
+     * (IconShapeFit.of) was in most of the main thread's stalls of 1.5 to 2.4 s in the A55's restart logs of
+     * 2026-12-19. Only for a picture that is a bitmap: its shape does not depend on the size it is drawn at, and the
+     * bitmap is only read (reshape() keeps the result for it). A picture that is drawn into a bitmap at the size shown
+     * (a pack's vector) is left to the draw: only the view knows that size, and a pack's frame keeps the result by
+     * it. Anything but a shaped icon, and a live clock, is left as it is. Any thread.
      */
-    static void prepare(Drawable d, Rect bounds, boolean pictureIsOwn) {
-        if (d instanceof Shaped) ((Shaped) d).prepare(bounds, pictureIsOwn);
+    static void prepare(Drawable d) {
+        if (d instanceof Shaped) ((Shaped) d).prepare();
     }
 
     /** Whether reshape() keeps a result for this picture in this shape (for a test). */
@@ -231,16 +231,14 @@ public final class IconStyle {
         }
 
         /** See {@link IconStyle#prepare}. */
-        void prepare(Rect b, boolean pictureIsOwn) {
+        void prepare() {
             Drawable d = getDrawable();
-            if (live || d == null || d instanceof ColorDrawable || b == null || b.isEmpty()) return;
-            // A picture shared with what is on the screen is only read, never drawn into a bitmap here
-            if (!pictureIsOwn && !isBitmapPicture(d)) return;
-            shapedPicture(d, b);
-        }
-
-        private static boolean isBitmapPicture(Drawable d) {
-            return d instanceof FastBitmapDrawable || d instanceof BitmapDrawable && d.getColorFilter() == null;
+            if (live) return;
+            // The same picture draw() takes for these (picture()): the bitmap itself, whatever the size drawn
+            Bitmap bitmap = d instanceof FastBitmapDrawable ? ((FastBitmapDrawable) d).getBitmap()
+                    : d instanceof BitmapDrawable && d.getColorFilter() == null ? ((BitmapDrawable) d).getBitmap()
+                    : null;
+            if (bitmap != null) reshape(bitmap, shape);
         }
 
         private static int size(Rect b) {

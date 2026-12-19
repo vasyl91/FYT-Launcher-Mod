@@ -61,33 +61,27 @@ public class IconStylePrepareTest {
         Bitmap bitmap = picture();
         Drawable shaped = IconStyle.mask(new BitmapDrawable(RuntimeEnvironment.getApplication().getResources(), bitmap),
                 "Round");
-        Rect bounds = new Rect(0, 0, 48, 48);
-        shaped.setBounds(bounds);
         assertFalse(IconStyle.reshaped(bitmap, "Round"));
 
-        IconStyle.prepare(shaped, bounds, false);
+        IconStyle.prepare(shaped);
         assertTrue("ready for the first draw", IconStyle.reshaped(bitmap, "Round"));
         Bitmap ready = IconStyle.reshape(bitmap, "Round");
-        // The draw takes what is ready
-        shaped.draw(new Canvas(Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)));
+        // The draw takes what is ready, at whatever size it is drawn
+        shaped.setBounds(new Rect(0, 0, 96, 96));
+        shaped.draw(new Canvas(Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)));
         assertSame(ready, IconStyle.reshape(bitmap, "Round"));
     }
 
     @Test
-    public void aPictureSharedWithTheScreenIsNeverDrawnOffTheMainThread() {
+    public void aPictureDrawnAtTheSizeShownIsLeftToTheDraw() {
+        // A pack's vector: only the view knows the size it is drawn at, and it may be shared with the screen
         Counting picture = new Counting();
         Drawable shaped = IconStyle.mask(picture, "Squircle");
-        Rect bounds = new Rect(0, 0, 48, 48);
-        shaped.setBounds(bounds);
-
-        IconStyle.prepare(shaped, bounds, false);
-        assertEquals("only read, not drawn", 0, picture.draws);
-
-        // Its own copy, made for this icon: drawn once into the picture the shape is cut from
-        IconStyle.prepare(shaped, bounds, true);
-        assertEquals(1, picture.draws);
+        IconStyle.prepare(shaped);
+        assertEquals("not drawn ahead", 0, picture.draws);
+        shaped.setBounds(new Rect(0, 0, 48, 48));
         shaped.draw(new Canvas(Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)));
-        assertEquals("the draw uses the picture made before", 1, picture.draws);
+        assertEquals(1, picture.draws);
     }
 
     @Test
@@ -95,8 +89,8 @@ public class IconStylePrepareTest {
         Counting picture = new Counting();
         Drawable same = IconStyle.mask(picture, "Default");
         assertSame(picture, same);
-        IconStyle.prepare(same, new Rect(0, 0, 48, 48), true);
-        IconStyle.prepare(null, new Rect(0, 0, 48, 48), true);
+        IconStyle.prepare(same);
+        IconStyle.prepare(null);
         assertEquals(0, picture.draws);
     }
 }
