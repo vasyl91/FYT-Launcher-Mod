@@ -176,7 +176,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `AppIconDiskCache` missed or was written, logged after the app list), `L/WorkspaceScreensPreload`, and
   `L/ColdStart` (the about 10 s boot stall,
   the launcher kept in front, the "Start on boot" apps; `ColdStart.startForWake` starts the "Start on wake" apps,
-  see section 11). The screens' ids are read off the main thread at the start
+  see section 11). Since 2026-12-20 the model posts the `first_use` preference read to the loader thread.
+  `L/FirstUse` gives each activity a nonblocking check for the initial grace period. A configuration change
+  consumes the period for later activities in the same process, even if the worker has yet to reply.
+  The screens' ids are read off the main thread at the start
   and kept in memory for every Workspace of the process, a launcher created again too; a write of their table
   (always through `L/LauncherProvider`) drops them and has them read again (`L/ScreenIdsMemory`, pure, tested).
   `L/StartupWatch` (2026-12-18) watches the main thread from `LauncherApplication.attachBaseContext()`, before the
@@ -248,7 +251,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
   (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). An open folder is also drawn in
   an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
-  with the permission to draw over other apps), which hands every touch to the `DragLayer`. Since 2026-12-19, late
+  with the permission to draw over other apps). Since 2026-12-20 (D-171) the mirror uses the same
+  `HomeGestures` observer as the workspace. With a home folder open, the `DragLayer` handles DOWN before
+  the observer decides whether to allow vertical swipes. The non-focusable three-dot popup (`FolderFooter`)
+  uses the mirror as its parent when present. Both kinds of folder match ACTION_OUTSIDE and DOWN by
+  down time so a single tap only dismisses the menu or the menu and folder. Since 2026-12-19, late
   night (D-168), an open folder on the home screen or in the drawer (`DrawerFolder`) is the frame of a touch:
   `DragLayer.folderTouchDown` (`FolderDown`) lets one inside it be, ends the name's editing for one beside the text,
   and closes the folder for one beside it, which `L/OutsideTap` then treats as a touch beside a frame; `L/FolderOverlayState`
@@ -344,7 +351,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   first frame after the first bind (`finishBindingItems`), or `STATUS_BAR_HOLD_MAX_MS` (15 s) after the start; a
   sampled colour is measured first (`RELEASE_MEASURE_MAX_MS`), then everything comes at once. The fill's window is
   raised over a new window above the panes (`raiseAbove`) make before break: a new strip of the same colour is added,
-  and the old one goes after the new one's first frame (`RAISED_OLD_STRIP_MAX_MS`). A hidden status bar: from Android 11 the
+  and the old one goes after the new one's first frame (`RAISED_OLD_STRIP_MAX_MS`). One exception since
+  2026-12-20 (D-172) is a fixed theme fill. `DrawerOverlay` leaves it attached and clips its shade,
+  wallpaper and sheet below `StatusBarStyle.fixedFillHeight` from the first frame.
+  A hidden status bar: from Android 11 the
   window's insets controller with transient bars, up to Android 10 `SYSTEM_UI_FLAG_FULLSCREEN` on the root view, hidden
   again 3 s after a swipe showed it; no FLAG_FULLSCREEN. `DragLayer.setStatusBarHidden` makes `fitSystemWindows` keep no
   room at the top, and the default cutout mode becomes SHORT_EDGES. A transparent bar loses the theme's translucent flag
@@ -403,8 +413,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
   (`StorageAtClassLoadTest`, `LockedStartViewTest`). The package receiver no longer builds the launcher's state.
   Since 2026-12-18 the wallpaper-only home (`L/LockedHomeView`, which knows whether its window is shown and has drawn)
-  ends at the unlock once it has drawn again (`DirectBootPlan.handOffNow`). Since 2026-12-19 no deadline ends it while
-  the lock screen still hides it; shown, it waits at most 1.5 s for its frame. Not shown, it waits for the lock
+  waits up to 1.5 s for a frame after becoming visible. Since 2026-12-20 (D-170) a drawn window also
+  waits for two clear keyguard checks at least 100 ms apart in the same visible window, up to 3 s
+  from showing it (`DirectBootPlan.LockScreen`, `Launcher.checkHandOff`). A hidden window waits for the lock
   screen's end (`ACTION_USER_PRESENT`) and then 3 s more for the window (the user unlocked into another app), at most
   30 s after the unlock (the A55's lock screen stayed 7.6 s). Since 2026-12-19, late night (D-169), a shown
   wallpaper-only home whose user chose this launcher as the home does not `finish()` at the hand-off:

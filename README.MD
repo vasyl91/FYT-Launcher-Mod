@@ -284,8 +284,13 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **A widget's resize frame** stays while you touch inside it, so you can still drag or resize the widget. A tap outside it only hides the frame; a swipe or a long press outside it hides the frame and works as usual (the pages move, the app drawer opens). A swipe that starts inside the frame and moves the pages or opens the drawer also hides it, and so does picking up an item.
 - **The menu and the frame together** (after a long press on a widget): a tap inside the frame closes only the menu, a long press on the widget closes the menu and picks the widget up, and a tap beside both closes both and opens nothing. On the home screen, in the drawer and on both bars, only a single tap beside a menu does nothing else.
 - **An open folder** (on the home screen or in the app drawer) works like the frame: a touch inside it stays in the folder; a tap beside it closes the folder and opens nothing; a swipe or a long press beside it closes the folder and works as usual (the pages move, the app drawer opens or closes). With an icon's menu or the three dots' menu open, a tap inside the folder closes only the menu, a long press on the icon closes the menu and picks the icon up, and a tap beside both closes both. While you edit the folder's name, a tap beside the text only ends the editing.
-- **The status bar's colour** and the colour of its text and icons come once, when the home screen has loaded (at the latest after 15 s), with **Show notification bar** on and off; until then the bar keeps the system's look. It no longer blinks when the app drawer is swiped up or down.
-- **After the SIM card's PIN** the screen no longer goes black: the wallpaper stays until the home screen is drawn.
+- **The status bar's colour** and the colour of its text and icons come once, when the home screen has loaded (at the latest after 15 s), with **Show notification bar** on and off; until then the bar keeps the system's look.
+
+**2026-12-20**
+
+- **After the SIM PIN** the debug launcher keeps the wallpaper visible while Android finishes dismissing the lock screen. This addresses a black flash seen on a Galaxy A55.
+- **Swiping beside a home folder** closes it and uses the same gesture to open the app drawer or show the status bar or notifications, according to your settings. With the three-dot menu open on the home screen or in the drawer, tap inside the folder to dismiss just the menu or beside both to close both. Back closes the menu first.
+- **With an always visible status bar** and a theme background, the drawer slides below the bar. Its colour still waits for the home screen to finish loading.
 
 ---
 

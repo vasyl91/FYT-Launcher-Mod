@@ -1,5 +1,30 @@
 # Project state
 
+**2026-12-20 · D-170 to D-172 on testBranch** follow the A55 reboots at 01:41, 01:45 and 01:46,
+all from `b992c911` (`standardDebug`, CI run 712).
+
+- **After the SIM PIN** the owner saw a black flash on the first and third starts. Android reset the
+  lock screen while dismissing it in all three. The debug wallpaper home now checks for an unlocked,
+  drawn window twice at least 100 ms apart (`3199f2e`, D-170, KI-81).
+- **Startup** took 12.95–13.51 s from process creation to the first home frame, including time locked.
+  The workspace took 2.86–5.35 s and the app list took 3.01–3.84 s after its idle wait. The Shizuku
+  host connected in 1.93–4.05 s. See KI-78 and KI-79 for the three runs and a later frame stall.
+- **StrictMode** caught two local preference reads at 01:46:37.263. The model now reads `first_use`
+  on its worker (`a5f9aeaf7`). The other reports came over Binder (KI-31).
+- **Folders** now let the same vertical swipe beside a home folder reach the drawer or status bar,
+  including over PiP. The three-dot popup passes outside touches through in both folders
+  (`d60457be3`, `ecefb7e71`, D-171, KI-80).
+- **Status bar** colours were stable at startup. The owner wants to keep the release after widget binding.
+  To address flicker when closing the drawer with auto-hide off, the mirror leaves the fixed theme
+  fill visible from its first frame (`7d5aa3100`, D-172, KI-82).
+
+All 2588 local tests passed with no skips. Both standard variants compiled without assembling an APK.
+`833c9189f` fixes the widget worker source check on Windows checkouts with CRLF.
+[CI run 713](https://github.com/vasyl91/FYT-Launcher-Mod/actions/runs/50569400414) builds this batch.
+
+Device checks remain open for the new code. Check the first home frame after the SIM PIN, swipes and
+taps with both folder menus, and the status bar during a slow drawer close and a reversal.
+
 **2026-12-19, late night · D-166 to D-169 on testBranch (`fccd6fea` … `b992c911`)** follow the owner's A55 logs of
 21:18 and 21:20 (reboots, "auto-hide" of the status bar off and on) and 21:24 (the drawer's swipe), all from CI's build of
 `9d99aeec`.

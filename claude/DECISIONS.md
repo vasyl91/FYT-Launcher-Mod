@@ -2759,3 +2759,33 @@ Decided (`DirectBootPlan.replaceInPlace`, `Launcher.replaceWithNextHome`):
 - Nothing changes before the unlock.
 
 Device verification: [P] (KI-81).
+
+### D-170 Wait for the SIM lock screen to finish leaving
+
+**2026-12-20 · testBranch · `70da900b7`, `3199f2e` · Assistant · UNDER_REVIEW (amends D-169)**
+
+The A55 hid the tasks again while dismissing the SIM lock screen (KI-81). After the first wallpaper
+frame, check `KeyguardManager.isKeyguardLocked()` every 100 ms. Confirm a clear result at least
+100 ms later in the same visible window. Extra frames and broadcasts cannot shorten the interval.
+A hidden window or a return of the lock screen restarts confirmation. The drawn window waits at most
+3 s from being shown. Keep the existing frame, hidden-window and overall deadlines and home selection.
+Direct boot remains debug-only.
+
+### D-171 Vertical swipes and the three-dot menu in an open folder
+
+**2026-12-20 · testBranch · `d60457be3`, `ecefb7e71` · Owner · ACTIVE (clarifies D-168)**
+
+A swipe up beside a home folder opens the drawer. A swipe down follows the bar and notification
+settings. This includes the folder mirror above PiP. A touch inside the folder or one that only ends
+name editing stays with it. Both folders' three-dot menus use D-168's tap rule. Back closes the menu
+first. See KI-80 for device checks.
+
+### D-172 Keep a fixed status bar clear of the sliding drawer
+
+**2026-12-20 · testBranch · `7d5aa3100` · Assistant · UNDER_REVIEW (amends D-167)**
+
+The owner chose to retain D-167's colour release after widget binding, including the 15 s backstop.
+The first page can be ready earlier, but a second colour change as widgets arrive is undesirable.
+For an always visible theme fill, keep the same strip attached and clip the drawer mirror below it
+from the first frame, even when the drawer starts fully open. Auto-hide keeps its normal raise.
+A transparent or system background needs no clipping. Device verification is pending (KI-82).
