@@ -76,6 +76,7 @@ final class DrawerFolder {
     void dismiss() {
         if (layer.drawerFolder != this) return;
         layer.drawerFolder = null;
+        folder.closeAppsMenu(-1);
         layer.disarmMenuDrag();
         folder.removeCallbacks(autoScroll);
         if (folder.isEditingName()) folder.dismissEditingName();

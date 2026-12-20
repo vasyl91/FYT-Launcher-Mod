@@ -711,6 +711,46 @@ public class DrawerFoldersViewTest {
         }
     }
 
+    @Test public void moreInTheDrawerLetsOnlyAnOutsideTapCloseBoth() {
+        Launcher launcher = Robolectric.buildActivity(Launcher.class).get();
+        LauncherAppState.setApplicationContext(launcher);
+        LauncherAppState.getInstance().initDynamicGrid(launcher, 800, 480, 800, 480, 800, 480);
+        DrawerFolders folders = new DrawerFolders();
+        folders.add().packages.add("p.Alpha");
+        List<AppInfo> installed = AllAppsList.snapshot();
+        installed.get(0).iconBitmap = android.graphics.Bitmap.createBitmap(48, 48, android.graphics.Bitmap.Config.ARGB_8888);
+        DrawerFolderItem item = (DrawerFolderItem) DrawerFolderItem.merge(
+                Collections.emptyList(), installed, tabs, folders, DrawerTabs.MAIN).get(0);
+        Folder folder = showDrawerFolder(launcher, item);
+        DragLayer layer = launcher.mDragLayer;
+        View under = new View(launcher);
+        layer.addView(under, 0);
+        under.layout(0, 0, 800, 480);
+        List<Integer> events = new ArrayList<>();
+        View.OnTouchListener record = (v, e) -> { events.add(e.getActionMasked()); return true; };
+        under.setOnTouchListener(record);
+        View icon = folder.getItemAt(0);
+        icon.setOnTouchListener(record);
+        android.graphics.Rect at = new android.graphics.Rect();
+        layer.getDescendantRectRelativeToSelf(icon, at);
+        for (boolean inside : new boolean[]{true, false}) {
+            events.clear();
+            folder.findViewById(R.id.folder_more).performClick();
+            PopupWindow popup = ReflectionHelpers.getField(folder, "mAppsMenu");
+            assertTrue(popup.isShowing());
+            assertFalse(popup.isFocusable());
+            for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+                MotionEvent ev = MotionEvent.obtain(100, 100 + action * 50, action,
+                        inside ? at.centerX() : 780, inside ? at.centerY() : 300, 0);
+                layer.dispatchTouchEvent(ev);
+                ev.recycle();
+            }
+            assertFalse(popup.isShowing());
+            assertEquals(inside, layer.drawerFolder != null);
+            assertEquals(Arrays.asList(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), events);
+        }
+    }
+
     @Test public void drawerFolderCommitsRenameAndOpensItsPickerFromMore() {
         Launcher launcher = Robolectric.buildActivity(Launcher.class).get();
         LauncherAppState.setApplicationContext(launcher);

@@ -194,6 +194,14 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
         return mOutsideTap;
     }
 
+    /** Both the home folder and the drawer folder are direct children, even while mirrored over PiP. */
+    boolean closeFolderMenu(long downTime) {
+        for (int i = getChildCount() - 1; i >= 0; i--) {
+            if (getChildAt(i) instanceof Folder folder && folder.closeAppsMenu(downTime)) return true;
+        }
+        return false;
+    }
+
     private boolean handleTouchDown(MotionEvent ev, boolean intercept) {
         Rect hitRect = new Rect();
         int x = (int) ev.getX();
@@ -209,6 +217,7 @@ public class DragLayer extends FrameLayout implements ViewGroup.OnHierarchyChang
             mMenuClosedOf = null;
             menuItem = mLauncher.itemMenuItemForTouch(ev.getDownTime());
             menuClosed = mLauncher.closeItemMenuForTouch(ev.getDownTime());
+            menuClosed |= closeFolderMenu(ev.getDownTime());
         }
 
         boolean onFrame = false;

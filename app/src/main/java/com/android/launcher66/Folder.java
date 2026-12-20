@@ -119,6 +119,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     FolderEditText mFolderName;
     private View mFooter;
     private android.widget.PopupWindow mAppsMenu;
+    private long mAppsMenuOutsideDown = -1;
     private float mFolderIconPivotX;
     private float mFolderIconPivotY;
 
@@ -558,6 +559,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     private void showAppsMenu() {
+        closeAppsMenu(-1);
         if (mIsEditingName) dismissEditingName();
         if (mDrawerFolder != null) {
             mDrawerFolder.commitName();
@@ -581,7 +583,26 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             mLauncher.closeFolder(this);
             mLauncher.startActivity(SettingsFragmentSecond.homeFolderIntent(mLauncher));
         });
-        yieldOverlayTo(mAppsMenu::isShowing);
+    }
+
+    View appsMenuParent(View anchor) {
+        return mOverlayWindow == null ? anchor : mOverlayWindow.menuParent(anchor);
+    }
+
+    void onAppsMenuOutside(android.widget.PopupWindow popup, long downTime) {
+        if (popup != mAppsMenu) return;
+        mAppsMenuOutsideDown = downTime;
+        popup.dismiss();
+    }
+
+    /** Back or pause passes -1. A touch may have already closed this popup through ACTION_OUTSIDE. */
+    boolean closeAppsMenu(long downTime) {
+        if (mAppsMenu == null) return false;
+        boolean closed = mAppsMenu.isShowing() || (downTime >= 0 && downTime == mAppsMenuOutsideDown);
+        mAppsMenu.dismiss();
+        mAppsMenu = null;
+        mAppsMenuOutsideDown = -1;
+        return closed;
     }
 
     private static String appPackage(ShortcutInfo item) {
@@ -1023,6 +1044,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     public void animateClosed() {
+        closeAppsMenu(-1);
         if (!(getParent() instanceof DragLayer)) return;
         if (mIsEditingName) {
             // The keyboard of the name goes with the folder, whoever closes it (an icon being dragged out of it, say)
@@ -1620,10 +1642,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     private void hideOverlay() {
         mKeyboardHandler.removeCallbacks(mOverlayYield);
         mYieldTo = null;
-        if (mAppsMenu != null) {
-            mAppsMenu.dismiss();
-            mAppsMenu = null;
-        }
+        closeAppsMenu(-1);
         if (mOverlayWindow != null) {
             mOverlayWindow.hide();
         }

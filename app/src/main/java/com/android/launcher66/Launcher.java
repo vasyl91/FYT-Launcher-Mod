@@ -2676,6 +2676,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             @Override
             public void handleOnBackPressed() {
                 Log.d(TAG, "onBackPressed----->");
+                if (mDragLayer != null && mDragLayer.closeFolderMenu(-1)) return;
                 // Round 35: the item menu lies over everything, so Back closes it first
                 if (isItemMenuShowing()) {
                     closeItemMenu();
@@ -3608,6 +3609,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         closeItemMenu();
+        if (mDragLayer != null) mDragLayer.closeFolderMenu(-1);
         if (mAppsCustomizeContent != null) mAppsCustomizeContent.dismissDrawerFolder();
         AppListDialogFragment.dismissListDialog(getSupportFragmentManager());
         AppListStatsDialogFragment.dismissListDialog(getSupportFragmentManager());

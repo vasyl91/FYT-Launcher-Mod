@@ -130,6 +130,11 @@ final class FolderOverlayWindow {
         return attach();
     }
 
+    /** The popup can be a child of the mirror while the folder itself stays in the activity. */
+    View menuParent(View fallback) {
+        return mMirror != null && mMirror.isAttachedToWindow() ? mMirror : fallback;
+    }
+
     boolean isShowing() {
         return mMirror != null;
     }

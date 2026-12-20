@@ -3,6 +3,7 @@ package com.android.launcher66;
 import android.content.Context;
 import android.graphics.Point;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.FrameLayout;
@@ -21,7 +22,11 @@ import android.widget.ImageButton;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Name and menu share the contrast of the part of the background behind the footer. */
+/**
+ * Name and menu share the contrast of the part of the background behind the footer.
+ * The menu leaves outside touches with the folder window. The DragLayer decides which taps
+ * only dismiss it, whether the popup or the folder sees the touch first.
+ */
 final class FolderFooter {
     private FolderFooter() {}
 
@@ -137,14 +142,28 @@ final class FolderFooter {
         popup.setContentView(root);
         popup.setWidth(width);
         popup.setHeight(body + arrow);
-        popup.setFocusable(true);
+        // A non-focusable popup passes the original DOWN through, including on Android 8 and 9.
+        // Back is handled by the launcher. Android may send ACTION_OUTSIDE before the layer sees DOWN.
+        popup.setFocusable(false);
         popup.setOutsideTouchable(true);
+        Folder folder = Folder.containing(anchor);
+        if (folder != null) {
+            popup.setTouchInterceptor((view, event) -> {
+                if (event.getActionMasked() != MotionEvent.ACTION_OUTSIDE) return false;
+                folder.onAppsMenuOutside(popup, event.getDownTime());
+                return true;
+            });
+        }
         popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         // showAtLocation uses window coordinates, while the visible display frame is in screen coordinates.
         int top = Math.max(safe.top, tip - body - arrow);
+        // Keep the mirror up so it can still receive the gesture over a pane. Attach the popup
+        // to that window when present, converting both positions relative to the same parent.
+        View parent = folder == null ? anchor : folder.appsMenuParent(anchor);
+        parent.getLocationOnScreen(at);
         int x = at[0], y = at[1];
-        anchor.getLocationInWindow(at);
-        popup.showAtLocation(anchor, Gravity.TOP | Gravity.LEFT, left - x + at[0], top - y + at[1]);
+        parent.getLocationInWindow(at);
+        popup.showAtLocation(parent, Gravity.TOP | Gravity.LEFT, left - x + at[0], top - y + at[1]);
         return popup;
     }
 }

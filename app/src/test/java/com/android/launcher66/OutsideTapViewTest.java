@@ -13,6 +13,7 @@ import static org.junit.Assert.assertTrue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.widget.PopupWindow;
 
 import com.android.launcher66.settings.Keys;
 
@@ -305,6 +306,55 @@ public class OutsideTapViewTest {
         assertFalse(folder.isEditingName());
         assertNotNull(folder.getParent());
         assertEquals(0, home.drawerStarts);
+    }
+
+    private PopupWindow more(Folder folder) {
+        folder.findViewById(R.id.folder_more).performClick();
+        PopupWindow popup = ReflectionHelpers.getField(folder, "mAppsMenu");
+        assertTrue(popup.isShowing());
+        assertFalse(popup.isFocusable());
+        assertTrue(popup.isOutsideTouchable());
+        return popup;
+    }
+
+    @Test
+    public void theMorePopupCanHearTheOutsideTouchBeforeTheFolder() {
+        Folder folder = openFolder();
+        List<Integer> inside = new ArrayList<>();
+        folder.setOnTouchListener((v, event) -> { inside.add(event.getActionMasked()); return true; });
+        PopupWindow popup = more(folder);
+        send(popup.getContentView().getRootView(), MotionEvent.ACTION_OUTSIDE, 0, 0, 0);
+        assertFalse(popup.isShowing());
+        send(layer, ACTION_DOWN, 0, 400, 400);
+        send(layer, ACTION_UP, 80, 400, 400);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), inside);
+        assertNotNull(folder.getParent());
+        popup = more(folder);
+        send(layer, ACTION_DOWN, 0, 400, 1000);
+        send(layer, ACTION_UP, 80, 400, 1000);
+        assertFalse(popup.isShowing());
+        assertNull(folder.getParent());
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), seen);
+    }
+
+    @Test
+    public void moreLeavesBackAndVerticalSwipesWithHome() {
+        Folder folder = openFolder();
+        PopupWindow popup = more(folder);
+        assertTrue(layer.closeFolderMenu(-1));
+        assertFalse(popup.isShowing());
+        assertNotNull(folder.getParent());
+        popup = more(folder);
+        swipe(homeWindow(), 1000, 700);
+        assertFalse(popup.isShowing());
+        assertNull(folder.getParent());
+        assertEquals(1, home.drawerStarts);
+        folder = openFolder();
+        popup = more(folder);
+        swipe(homeWindow(), 700, 1000);
+        assertFalse(popup.isShowing());
+        assertNull(folder.getParent());
+        assertEquals(1, home.barStarts);
     }
 
     @Test
