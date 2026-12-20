@@ -24,8 +24,26 @@ public class TestLauncherApplication extends LauncherApplication {
         super.onCreate();
     }
 
+    private Thread workspaceReader;
+
+    @Override
+    Thread startWorkspacePreload() {
+        return workspaceReader = super.startWorkspacePreload();
+    }
+
     @Override
     public void onTerminate() {
+        // A short test can finish before the reader has even registered its provider.
+        // Wait only in the test process and before looking up the helper to close.
+        if (workspaceReader != null) {
+            try {
+                workspaceReader.join(10_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(e);
+            }
+            if (workspaceReader.isAlive()) throw new AssertionError("StartupScreens still running");
+        }
         // Android keeps the provider for the lifetime of the process. Close its database
         // before Robolectric discards it and a finalizer reports a leak in another test.
         WeakReference<LauncherProvider> reference =

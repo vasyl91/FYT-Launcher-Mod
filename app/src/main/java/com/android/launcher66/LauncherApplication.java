@@ -553,18 +553,23 @@ public class LauncherApplication extends Application {
         }, "ClassWarmUp").start();
     }
 
-    /** Prepare the bars, workspace database, preferences and folders off the UI thread. */
-    private void warmUpOffMainThread() {
-        BarRows.preload(BarCapacity.LEFT_MEMORY);
-        // Its own thread: the main thread needs the screens about a second from now, when
-        // Workspace is inflated. Opens the workspace's database (LauncherProvider) on the way.
-        new Thread(() -> {
+    /** Start reading the screen ids before Workspace inflation opens the provider on the UI thread. */
+    Thread startWorkspacePreload() {
+        Thread reader = new Thread(() -> {
             try {
                 WorkspaceScreensPreload.preload(this);
             } catch (Throwable t) {
                 Log.w(TAG, "start-up screens read: " + t);
             }
-        }, "StartupScreens").start();
+        }, "StartupScreens");
+        reader.start();
+        return reader;
+    }
+
+    /** Prepare the bars, workspace database, preferences and folders off the UI thread. */
+    private void warmUpOffMainThread() {
+        BarRows.preload(BarCapacity.LEFT_MEMORY);
+        startWorkspacePreload();
         warmStartupClasses();
         new Thread(() -> {
             try {

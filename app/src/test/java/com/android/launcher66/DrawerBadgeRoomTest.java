@@ -32,6 +32,18 @@ public class DrawerBadgeRoomTest {
     }
 
     private void checkDrawer(int width, int height, int icon, int rows) {
+        // PagedViewIcon measures against the process-wide profile size. Other tests
+        // may have initialized a smaller device profile in the same sandbox.
+        int previous = Utilities.sIconTextureWidth;
+        try {
+            Utilities.sIconTextureWidth = icon;
+            checkBadgeSpacing(width, height, icon, rows);
+        } finally {
+            Utilities.sIconTextureWidth = previous;
+        }
+    }
+
+    private void checkBadgeSpacing(int width, int height, int icon, int rows) {
         Context context = RuntimeEnvironment.getApplication();
         float density = context.getResources().getDisplayMetrics().density;
         DrawerTopGeometry top = DrawerTopGeometry.of(width, height, density);
@@ -55,6 +67,7 @@ public class DrawerBadgeRoomTest {
             view.measure(column, View.MeasureSpec.makeMeasureSpec(stride, View.MeasureSpec.EXACTLY));
             view.layout(0, 0, view.getMeasuredWidth(), stride);
 
+            assertEquals(icon, picture.getBounds().height());
             BadgeDrawable badge = new BadgeDrawable(context);
             badge.setBounds(0, view.getPaddingTop(), icon, view.getPaddingTop() + icon);
             badge.set(100, new BadgeStyle(true, position, BadgeGeometry.MAX_PERCENT, 50, 0, true,

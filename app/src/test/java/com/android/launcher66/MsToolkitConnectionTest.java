@@ -135,6 +135,7 @@ public class MsToolkitConnectionTest {
         } finally {
             tools.unBind();
             thread.quit();
+            ReflectionHelpers.setStaticField(CarStates.class, "mCar", null);
         }
     }
 
