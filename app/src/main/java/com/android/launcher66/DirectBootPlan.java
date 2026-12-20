@@ -24,7 +24,8 @@ package com.android.launcher66;
  *       as before. No home of this launcher made {@link #REPLACE_MAX_WAIT_MS} after the request, or the request come
  *       to the wallpaper-only home itself: it ends then, as before.</li>
  *   <li><b>The wallpaper-only home hands off first, the start is completed after it.</b> It ends once its window is
- *       shown again (the lock screen hid it) and has drawn a frame ({@link #handOffNow}): ended before it drew, no
+ *       shown again (the lock screen hid it), has drawn a frame and the lock screen has gone for good (the next
+ *       rule; {@link #handOffNow}): ended before it drew, no
  *       window showed the wallpaper until the next home's first frame, a black second on the A55 (2026-12-18).
  *       <b>No deadline ends it while its window is not shown</b>: the lock screen leaves when the system is done with
  *       it, not when the launcher expects it. A 1.5 s deadline after the unlock ended the home 4 ms after the system
@@ -41,6 +42,17 @@ package com.android.launcher66;
  *       read files inside system_server for it, and StrictMode reported seven of those reads to the main thread
  *       (the A55, 2026-12-18; KNOWN_ISSUES KI-31). Without a wallpaper-only home the unlock completes the start at
  *       once, as before ({@link #completeAtUnlockBroadcast}).</li>
+ *   <li><b>Shown and drawn, it hands off only once the lock screen has gone</b> ({@link LockScreen}): the system
+ *       shows the window while the lock screen leaves, and the lock screen can come back before it has gone. After
+ *       the SIM card's PIN, Samsung's lock screen went away, came back for 0.2 to 0.3 s when the card reported it was
+ *       ready, and then went for good (the A55, 2026-12-20 01:46 and 01:41: 0.1 s and 0.9 s after it had started to
+ *       go). Its return paused every activity and hid the screen's tasks until the top activity drew again; when the
+ *       hand-off had made the next home the top one, the screen was black for 1.2 to 1.5 s until that home drew. The
+ *       wallpaper-only home, still the top one, draws again at once. So it waits while the system says the lock screen
+ *       is there (KeyguardManager.isKeyguardLocked(), checked every {@link #LOCK_SCREEN_CHECK_MS}), and once it is
+ *       seen gone, it checks once more after what the system has already sent the window (a hide comes before it): the
+ *       window shown, drawn and the lock screen gone at both checks, it hands off. A lock screen that stays
+ *       {@link #HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS} after the window was shown never holds it up.</li>
  *   <li>On a unit whose user is unlocked from the start (the FYT units are not encrypted) the path is the
  *       old one, step for step.</li>
  *   <li><b>No class reads storage when it loads</b> (no static field or static block opens a preference file, a
@@ -139,21 +151,58 @@ final class DirectBootPlan {
     static final long NOT_PRESENT = -1L;
 
     /**
-     * Whether the wallpaper-only home ends now, after the unlock: its window is shown and has drawn since, or it is
-     * shown and has waited {@link #HAND_OFF_MAX_WAIT_MS} for a frame (a window that does not draw never holds it up),
-     * or its window is not shown {@link #HAND_OFF_PRESENT_NOT_SHOWN_MS} after the lock screen has gone, or
+     * The lock screen, as the wallpaper-only home's last checks saw it while its window was shown and had drawn.
+     * {@link #GONE} needs two checks in a row: the second one runs after what the system had sent the window before the
+     * first one, so a window that the lock screen's return hid is not taken for shown.
+     */
+    enum LockScreen {
+        /** The system says the lock screen is there, or the window was not shown and drawn at the check. */
+        THERE,
+        /** Seen gone at this check, not at the one before. */
+        GONE_JUST_NOW,
+        /** Seen gone at this check and at the one before. */
+        GONE
+    }
+
+    /** How often the wallpaper-only home, shown and drawn, asks whether the lock screen has gone. */
+    static final long LOCK_SCREEN_CHECK_MS = 100L;
+
+    /**
+     * How long the wallpaper-only home, shown and drawn, waits for the lock screen to go, counted from when its window
+     * was shown. The lock screen went for good 0.4 s and 1.1 s after it had started to go on the A55 (2026-12-20 01:46
+     * and 01:41, both with its return after the SIM card's PIN).
+     */
+    static final long HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS = 3_000L;
+
+    /** The lock screen as two checks in a row saw it: gone at this one ({@code goneNow}) and at the one before. */
+    static LockScreen lockScreen(boolean goneNow, boolean goneAtTheCheckBefore) {
+        return !goneNow ? LockScreen.THERE : goneAtTheCheckBefore ? LockScreen.GONE : LockScreen.GONE_JUST_NOW;
+    }
+
+    /**
+     * Whether the wallpaper-only home ends now, after the unlock: its window is shown, has drawn since, and the lock
+     * screen has gone ({@link LockScreen#GONE}); or it is shown and drawn and has waited
+     * {@link #HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS} for the lock screen to go; or it is shown and has waited
+     * {@link #HAND_OFF_MAX_WAIT_MS} for a frame (a window that does not draw never holds it up); or its window is not
+     * shown {@link #HAND_OFF_PRESENT_NOT_SHOWN_MS} after the system said the user is present; or
      * {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock. A window that is not shown yet is waited for: it is
      * under the lock screen, and that leaves on its own time.
      *
+     * @param lockScreen the lock screen as the checks saw it; {@link LockScreen#THERE} when the window is not shown
+     *     and drawn
      * @param sinceUnlockMs how long ago the unlock was seen
      * @param sinceShownMs how long the window has been shown after the unlock (from the unlock when it was shown
      *     already); ignored when it is not shown
      * @param sincePresentMs how long ago the system said the user is present (from the unlock when it said so
      *     before), or {@link #NOT_PRESENT}
      */
-    static boolean handOffNow(boolean shown, boolean drawnSinceShown, long sinceUnlockMs, long sinceShownMs,
-                              long sincePresentMs) {
-        if (shown && (drawnSinceShown || sinceShownMs >= HAND_OFF_MAX_WAIT_MS)) {
+    static boolean handOffNow(boolean shown, boolean drawnSinceShown, LockScreen lockScreen, long sinceUnlockMs,
+                              long sinceShownMs, long sincePresentMs) {
+        if (shown && drawnSinceShown
+                && (lockScreen == LockScreen.GONE || sinceShownMs >= HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS)) {
+            return true;
+        }
+        if (shown && !drawnSinceShown && sinceShownMs >= HAND_OFF_MAX_WAIT_MS) {
             return true;
         }
         if (!shown && sincePresentMs >= HAND_OFF_PRESENT_NOT_SHOWN_MS) {
@@ -163,12 +212,20 @@ final class DirectBootPlan {
     }
 
     /**
-     * How long from now until the wait's next deadline ({@link #handOffNow}), never less than 0: the frame's when the
-     * window is shown, the lock screen's end's when it is not and the user is present, and the safety limit.
+     * How long from now until the wait's next check ({@link #handOffNow}), never less than 0: at once after a check
+     * that saw the lock screen gone for the first time (posted, so after what is already queued); the next look at the
+     * lock screen, or its limit, when the window is shown and drawn; the frame's limit when it is shown and has not
+     * drawn; the lock screen's end's when it is not shown and the user is present; and the safety limit.
      */
-    static long nextDeadlineInMs(boolean shown, long sinceUnlockMs, long sinceShownMs, long sincePresentMs) {
+    static long nextDeadlineInMs(boolean shown, boolean drawnSinceShown, LockScreen lockScreen, long sinceUnlockMs,
+                                 long sinceShownMs, long sincePresentMs) {
         long left = HAND_OFF_NOT_SHOWN_MAX_WAIT_MS - sinceUnlockMs;
-        if (shown) {
+        if (shown && drawnSinceShown) {
+            if (lockScreen == LockScreen.GONE_JUST_NOW) {
+                return 0L;
+            }
+            left = Math.min(left, Math.min(LOCK_SCREEN_CHECK_MS, HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS - sinceShownMs));
+        } else if (shown) {
             left = Math.min(left, HAND_OFF_MAX_WAIT_MS - sinceShownMs);
         } else if (sincePresentMs != NOT_PRESENT) {
             left = Math.min(left, HAND_OFF_PRESENT_NOT_SHOWN_MS - sincePresentMs);

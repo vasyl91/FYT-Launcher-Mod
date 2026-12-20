@@ -12,6 +12,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
+import android.app.KeyguardManager;
 import android.app.SearchManager;
 import android.app.Service;
 import android.app.WallpaperManager;
@@ -1796,6 +1797,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** When the system said the user is present (the lock screen has gone), 0 before; and its receiver. */
     private long mPresentSeenAt;
     private BroadcastReceiver mPresentReceiver;
+    /**
+     * Whether the hand-off's last check saw the lock screen gone while the window was shown and drawn
+     * (DirectBootPlan.LockScreen), and whether it has said once that it waits for the lock screen.
+     */
+    private boolean mLockScreenGoneAtLastCheck;
+    private boolean mLockScreenWaitLogged;
     /** The next home was asked to replace this wallpaper-only one (DirectBootPlan.replaceInPlace), and its time limit. */
     private boolean mReplaceAsked;
     private Runnable mReplaceBackstop;
@@ -1803,8 +1810,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /**
      * The start of an activity whose user has not unlocked the device: no storage of the app can be read, so no
      * preferences, no database and no service. An empty window with the theme's wallpaper (LockedHomeView). At the
-     * unlock it ends once its window is shown and has drawn (startHandOff), and the next home completes the start:
-     * it never ends with StrictMode on (DirectBootPlan).
+     * unlock it ends once its window is shown, has drawn and the lock screen has gone (startHandOff), and the next
+     * home completes the start: it never ends with StrictMode on (DirectBootPlan).
      */
     private void onCreateLocked() {
         mLockedBoot = true;
@@ -1866,8 +1873,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
-     * The unlock: this wallpaper-only home ends once its window is shown and has drawn. A window that is not shown yet
-     * is waited for (the lock screen leaves on its own time), and the deadlines are DirectBootPlan's. Posted, so that
+     * The unlock: this wallpaper-only home ends once its window is shown, has drawn and the lock screen has gone for
+     * good (it came back once after the SIM card's PIN on the A55). A window that is not shown yet is waited for (the
+     * lock screen leaves on its own time), and the deadlines are DirectBootPlan's. Posted, so that
      * what came with the unlock (the window shown again) runs first. Any failure ends it at once, as before.
      */
     private void startHandOff() {
@@ -1897,20 +1905,47 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             long sinceShown = shown ? now - Math.max(view.shownAt(), mUnlockSeenAt) : 0L;
             long sincePresent = mPresentSeenAt == 0L ? DirectBootPlan.NOT_PRESENT
                     : now - Math.max(mPresentSeenAt, mUnlockSeenAt);
-            if (DirectBootPlan.handOffNow(shown, drawn, sinceUnlock, sinceShown, sincePresent)) {
-                handOff(shown && drawn ? "shown and drawn" : shown ? "shown, not drawn"
+            // Asked only while the wallpaper is on the screen: the lock screen can come back before it has gone
+            // (after the SIM card's PIN on the A55), and the hand-off waits for its end (DirectBootPlan.LockScreen)
+            boolean goneNow = shown && drawn && lockScreenGone();
+            DirectBootPlan.LockScreen lockScreen = DirectBootPlan.lockScreen(goneNow, mLockScreenGoneAtLastCheck);
+            mLockScreenGoneAtLastCheck = goneNow;
+            if (shown && drawn && !goneNow && !mLockScreenWaitLogged) {
+                mLockScreenWaitLogged = true;
+                Log.i("Launcher", "Launcher: the wallpaper-only home has drawn; it waits for the lock screen to go");
+            }
+            if (DirectBootPlan.handOffNow(shown, drawn, lockScreen, sinceUnlock, sinceShown, sincePresent)) {
+                handOff(shown && drawn ? (lockScreen == DirectBootPlan.LockScreen.GONE
+                                ? "shown and drawn, the lock screen gone"
+                                : "shown and drawn, the lock screen still there " + sinceShown + " ms after")
+                        : shown ? "shown, not drawn"
                         : mPresentSeenAt != 0L ? "never shown, the lock screen has gone"
                         : "never shown, the lock screen stayed");
             } else {
                 // Again when the window is shown or draws (the view's listener), when the lock screen goes, and at
                 // the next deadline
                 mLockedHandler.removeCallbacks(mHandOffCheck);
-                mLockedHandler.postDelayed(mHandOffCheck,
-                        DirectBootPlan.nextDeadlineInMs(shown, sinceUnlock, sinceShown, sincePresent));
+                mLockedHandler.postDelayed(mHandOffCheck, DirectBootPlan.nextDeadlineInMs(shown, drawn, lockScreen,
+                        sinceUnlock, sinceShown, sincePresent));
             }
         } catch (Throwable e) {
             Log.w("Launcher", "Launcher: the wallpaper-only home's hand-off failed, it ends now", e);
             handOff("failed");
+        }
+    }
+
+    /**
+     * Whether the system says the lock screen has gone (KeyguardManager.isKeyguardLocked() is false; it stays true
+     * while the lock screen leaves, until it has gone for good). A binder call to the window manager, before the full
+     * start turns StrictMode on. Gone when it cannot be asked: the hand-off then waits for the frame only, as before.
+     */
+    private boolean lockScreenGone() {
+        try {
+            KeyguardManager keyguard = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            return keyguard == null || !keyguard.isKeyguardLocked();
+        } catch (RuntimeException e) {
+            Log.w("Launcher", "Launcher: the lock screen's state could not be read; the hand-off does not wait for it", e);
+            return true;
         }
     }
 

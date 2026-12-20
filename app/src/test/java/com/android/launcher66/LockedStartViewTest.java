@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -26,6 +27,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The Launcher activity made before the user's first unlock (DirectBootPlan) reads no storage: not in its field
@@ -47,6 +49,13 @@ public class LockedStartViewTest {
     public void unlock() {
         LockedTestApplication.sLocked = false;
         shadowOf(users()).setUserUnlocked(true);
+        lockScreen(false);
+    }
+
+    /** The lock screen there or gone, as KeyguardManager.isKeyguardLocked() reports it. */
+    private static void lockScreen(boolean there) {
+        shadowOf((KeyguardManager) RuntimeEnvironment.getApplication().getSystemService(Context.KEYGUARD_SERVICE))
+                .setKeyguardLocked(there);
     }
 
     /** The home intent this home asked for in its place (DirectBootPlan.replaceInPlace), null when none. */
@@ -130,8 +139,11 @@ public class LockedStartViewTest {
 
         // Its frame: the wallpaper is on the screen, and stays there until the next home draws. The home the user
         // chose is this launcher: the next one is asked for in its place, and the system ends this one once the new
-        // one has drawn (the A55, 2026-12-19: ended at once, the screen was black for 1.5 s)
+        // one has drawn (the A55, 2026-12-19: ended at once, the screen was black for 1.5 s). The lock screen has gone:
+        // seen once at the frame, and once more at the check posted after it
         view.onFrameCommitted(view.shownGeneration());
+        assertFalse("the lock screen is checked once more first", handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idle();
         Intent next = replacement(controller);
         assertNotNull("the next home replaces it at its first frame", next);
         assertEquals(RuntimeEnvironment.getApplication().getPackageName(), next.getPackage());
@@ -154,6 +166,7 @@ public class LockedStartViewTest {
         unlockNow();
         LockedHomeViewTest.setAppVisible(view, true);
         view.onFrameCommitted(view.shownGeneration());
+        shadowOf(Looper.getMainLooper()).idle();
         assertNotNull(replacement(controller));
         assertFalse(controller.get().isFinishing());
         return controller;
@@ -197,6 +210,7 @@ public class LockedStartViewTest {
             unlockNow();
             LockedHomeViewTest.setAppVisible(view, true);
             view.onFrameCommitted(view.shownGeneration());
+            shadowOf(Looper.getMainLooper()).idle();
             assertTrue("it ends as before", controller.get().isFinishing());
             assertNull("and starts no home itself", replacement(controller));
         } finally {
@@ -239,6 +253,7 @@ public class LockedStartViewTest {
         LockedHomeViewTest.setAppVisible(view, true);
         assertFalse("shown, not drawn yet", handedOff(controller));
         view.onFrameCommitted(view.shownGeneration());
+        shadowOf(Looper.getMainLooper()).idle();
         assertTrue("hands off at its first frame after the lock screen left", handedOff(controller));
         controller.pause().stop().destroy();
     }
@@ -275,6 +290,73 @@ public class LockedStartViewTest {
         assertFalse("waits for a frame", handedOff(controller));
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
         assertTrue("a window that does not draw never holds it up", handedOff(controller));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aLockScreenThatComesBackAfterTheSimPinIsWaitedOutBeforeTheHandOff() {
+        // The A55, 2026-12-20 01:41 and 01:46: after the SIM card's PIN the lock screen started to go, the window was
+        // shown and drew, the lock screen came back for 0.2 to 0.3 s and then went for good. Handed off at the first
+        // frame, the next home was the top activity during the return, and the screen was black until it drew
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        LockedHomeView view = hiddenByTheLockScreen(controller);
+        unlockNow();
+        lockScreen(true);
+        LockedHomeViewTest.setAppVisible(view, true);
+        view.onFrameCommitted(view.shownGeneration());
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse("shown and drawn, but the lock screen is still leaving", handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS * 3));
+        assertFalse("it waits while the lock screen is there", handedOff(controller));
+
+        // The lock screen comes back: the window is hidden; then it goes for good and the window is shown again
+        LockedHomeViewTest.setAppVisible(view, false);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+        assertFalse("hidden: it waits", handedOff(controller));
+        lockScreen(false);
+        LockedHomeViewTest.setAppVisible(view, true);
+        assertFalse("shown again, not drawn yet", handedOff(controller));
+        view.onFrameCommitted(view.shownGeneration());
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull("drawn, and the lock screen gone at two checks: the next home replaces it",
+                replacement(controller));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aWindowHiddenBeforeTheLockScreenIsSeenGoneTwiceIsNotHandedOff() {
+        // The lock screen's end is seen at one check while the window's hide, sent before it, still waits in the
+        // queue: the check posted after it sees the window hidden
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        LockedHomeView view = hiddenByTheLockScreen(controller);
+        unlockNow();
+        LockedHomeViewTest.setAppVisible(view, true);
+        // The lock screen's return hides the window: that hide is in the queue when the frame's check runs
+        Object root = ReflectionHelpers.callInstanceMethod(view, "getViewRootImpl");
+        ReflectionHelpers.callInstanceMethod(root, "dispatchAppVisibility",
+                ReflectionHelpers.ClassParameter.from(boolean.class, false));
+        view.onFrameCommitted(view.shownGeneration());
+        assertFalse("seen gone once", handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+        assertFalse("the window was hidden at the second check", view.isWindowShown());
+        assertFalse("hidden at the second check: it waits for the window", handedOff(controller));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void aLockScreenThatStaysDoesNotHoldADrawnWindowPastItsLimit() {
+        ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
+        LockedHomeView view = hiddenByTheLockScreen(controller);
+        unlockNow();
+        lockScreen(true);
+        LockedHomeViewTest.setAppVisible(view, true);
+        view.onFrameCommitted(view.shownGeneration());
+        // setAppVisible lets 100 ms pass after the window is shown
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
+                DirectBootPlan.HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS - 300));
+        assertFalse(handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+        assertTrue("the lock screen's limit ends the wait", handedOff(controller));
         controller.pause().stop().destroy();
     }
 }
