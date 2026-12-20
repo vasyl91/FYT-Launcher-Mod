@@ -52,7 +52,8 @@ public class DrawerGridLayoutTest {
                 .putInt(Keys.ALL_APPS_GRID_LONG, longCells).putInt(Keys.ALL_APPS_GRID_SHORT, shortCells)
                 .putString(Keys.ALL_APPS_TEXT_SIZE, "50").apply();
         DrawerTabs tabs = new DrawerTabs();
-        tabs.add("Tools", true);
+        int tools = tabs.add("Tools", true);
+        tabs.setPackages(tools, Collections.singletonList("test.app1"));
         DrawerTabsStore.save(prefs, tabs);
         Launcher.app_icon_size = Math.round(Math.max(width, height) * 0.066f);
         Launcher.workspaceTopPadding = 24;
@@ -114,8 +115,29 @@ public class DrawerGridLayoutTest {
         int unused = bounds(host, page).bottom - bounds(host, lastIcon).bottom;
         assertTrue("only the pixel rounding remainder below the last cell", unused >= 0 && unused < page.getCountY());
         int mainPages = (apps.size() + capacity - 1) / capacity;
-        // The second tab has one empty page.
+        // Move both ways across the boundary with an icon on each side.
         assertEquals(mainPages + 1, pager.getPageCount());
+        int from = mainPages - 1;
+        pager.setCurrentPage(from);
+        pager.loadAssociatedPages(from);
+        layout(host, width, height);
+        int start = pager.getScrollForPage(from);
+        int distance = pager.getScrollForPage(mainPages) - start;
+        assertTrue(distance > 0);
+        for (int percent : new int[]{10, 50, 90, 50, 10}) {
+            int scroll = start + distance * percent / 100;
+            pager.scrollTo(scroll, 0);
+            pager.screenScrolled(scroll + pager.getViewportWidth() / 2);
+            for (int i = from; i <= mainPages; i++) {
+                AppsCustomizeCellLayout gridPage = (AppsCustomizeCellLayout) pager.getPageAt(i);
+                assertTrue(gridPage.getShortcutsAndWidgets().getChildCount() > 0);
+                assertEquals(View.VISIBLE, gridPage.getVisibility());
+                assertEquals(1f, gridPage.getAlpha(), 0f);
+                assertEquals(1f, gridPage.getScaleX(), 0f);
+                assertEquals(0f, gridPage.getTranslationX(), 0f);
+            }
+        }
+        pager.setCurrentPage(0);
 
         DrawerFolders folders = new DrawerFolders();
         folders.order = DrawerFolders.Order.FIRST;

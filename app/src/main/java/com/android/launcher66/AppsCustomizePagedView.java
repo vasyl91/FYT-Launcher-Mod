@@ -2744,6 +2744,20 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             if (v != null) {
                 float scrollProgress = getScrollProgress(screenCenter, v, i);
 
+                // Between tabs the two grids slide side by side, just as in the
+                // vertical drawer. Keep the card effect within a single tab.
+                int adjacent = i + ((scrollProgress > 0) != isRtl ? 1 : -1);
+                if (mTabPages != null && Math.abs(scrollProgress) < 1f
+                        && mTabPages.tabOf(i) != mTabPages.tabOf(adjacent)) {
+                    v.setTranslationX(0f);
+                    v.setRotationY(0f);
+                    v.setScaleX(1f);
+                    v.setScaleY(1f);
+                    v.setAlpha(1f);
+                    v.setVisibility(VISIBLE);
+                    continue;
+                }
+
                 float interpolatedProgress;
                 float translationX;
                 float maxScrollProgress = Math.max(0, scrollProgress);

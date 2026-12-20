@@ -476,6 +476,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `ScrollerSize.BAND`, free on both sides, so the names stay clear of the handle; a row is never lower than an icon with
   its name and the drawer's gap, `L/DrawerRows`, so where "Rows" leaves less the list scrolls further); the pager is the
   horizontal choice.
+  A completed tab swipe keeps the incoming grid, its bound icons and its snapshot of the
+  apps, folder members and icon settings. Only the active grid drives the letter scroller.
+  Cancelling keeps the original grid and its scroll position. A new gesture finishes any
+  pending tab change before hit testing. In horizontal mode the two pages slide at full
+  opacity across a tab boundary. Pages within one tab retain the card animation.
   An icon of the list is dragged through `AppsCustomizePagedView.beginVerticalDrag` (round 29, `L/VerticalDrag`),
   not through the pager's long-press checks.
   The grid is `L/AppsGrid` (plain Java) through `DeviceProfile.updateAllAppsGrid` and the keys `all_apps_grid_*`.

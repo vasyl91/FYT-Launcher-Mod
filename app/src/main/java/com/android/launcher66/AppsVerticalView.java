@@ -49,13 +49,11 @@ public final class AppsVerticalView extends FrameLayout {
         void bind(View icon, AppInfo info, Host host);
     }
 
-    private final RecyclerView mList;
     private final LetterScroller mScroller;
-    private final GridLayoutManager mManager;
-    private final List<AppInfo> mApps = new ArrayList<>();
-    private final Adapter mAdapter = new Adapter(mApps);
-    private RecyclerView mNeighbour;
+    private Grid mList;
+    private Grid mNeighbour;
     private int mNeighbourDirection;
+    private int mSettlingDirection;
     private final List<String> mTitles = new ArrayList<>();
     private Host mHost;
     private IconBinder mBinder = new PagerIcons();
@@ -79,26 +77,42 @@ public final class AppsVerticalView extends FrameLayout {
         super(context, attrs);
         setClipChildren(false);
         mRowGap = AppSearchBar.topGeometry(context).gap();
-        mList = new RecyclerView(context);
-        mManager = new GridLayoutManager(context, mColumns);
-        mList.setLayoutManager(mManager);
-        mList.setAdapter(mAdapter);
-        mList.setClipToPadding(false);
-        mList.setOverScrollMode(OVER_SCROLL_NEVER);
-        mList.setHasFixedSize(true);
-        mList.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                followList();
-            }
-        });
-        // A change of the list's size or of its rows may make it scroll, or no longer
-        mList.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> followList());
+        mList = new Grid(null);
         addView(mList, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         mScroller = new LetterScroller(context);
         mScroller.setListener(this::scrollToFraction);
         addView(mScroller, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.END));
         setContentPadding(0, 0, 0, 0);
+    }
+
+    /** Both grids can become the active list. Only the active one drives the letter scroller. */
+    private final class Grid extends RecyclerView {
+        final GridLayoutManager manager = new GridLayoutManager(getContext(), mColumns);
+        final List<AppInfo> apps = new ArrayList<>();
+        final GridAdapter icons = new GridAdapter(apps);
+        List<Object> shown;
+
+        Grid(List<AppInfo> initial) {
+            super(AppsVerticalView.this.getContext());
+            if (initial != null) {
+                apps.addAll(initial);
+                shown = signature(apps);
+            }
+            setLayoutManager(manager);
+            setItemAnimator(null);
+            setAdapter(icons);
+            setClipToPadding(false);
+            setOverScrollMode(OVER_SCROLL_NEVER);
+            setHasFixedSize(true);
+            addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override public void onScrolled(@NonNull RecyclerView view, int dx, int dy) {
+                    if (view == mList) followList();
+                }
+            });
+            addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (v == mList) followList();
+            });
+        }
     }
 
     void setHost(Host host) {
@@ -228,6 +242,8 @@ public final class AppsVerticalView extends FrameLayout {
      */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        // Finish an interrupted transition before hit testing or checking the scroll position.
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && mNeighbour != null) finishSlide();
         if (mDismiss == null) {
             return super.dispatchTouchEvent(ev);
         }
@@ -301,10 +317,6 @@ public final class AppsVerticalView extends FrameLayout {
         }
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (mNeighbour != null) {
-                    resetSlide();
-                    mTabSwipe.onSwipeCancel();
-                }
                 mDownX = ev.getX();
                 mDownY = ev.getY();
                 mDownTime = ev.getEventTime();
@@ -342,7 +354,11 @@ public final class AppsVerticalView extends FrameLayout {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         if (!mSwiping) {
-            return super.onTouchEvent(ev);
+            if (mTabSwipe == null || mSwipeBlocked) return super.onTouchEvent(ev);
+            // A second gesture can start before the new grid has had its first layout.
+            // If no child took DOWN, we receive the rest directly, without interception.
+            if (ev.getActionMasked() != MotionEvent.ACTION_DOWN) onInterceptTouchEvent(ev);
+            return true;
         }
         track(ev);
         float dx = ev.getX() - mDownX;
@@ -376,14 +392,11 @@ public final class AppsVerticalView extends FrameLayout {
             mNeighbour = null;
             mNeighbourDirection = direction;
             if (direction != 0) {
-                mNeighbour = new RecyclerView(getContext());
+                mNeighbour = new Grid(mTabSwipe.appsForSwipe(direction));
                 mNeighbour.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 mNeighbour.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-                mNeighbour.setLayoutManager(new GridLayoutManager(getContext(), mColumns));
-                mNeighbour.setClipToPadding(false);
                 mNeighbour.setPadding(mList.getPaddingLeft(), mList.getPaddingTop(),
                         mList.getPaddingRight(), mList.getPaddingBottom());
-                mNeighbour.setAdapter(new Adapter(mTabSwipe.appsForSwipe(direction)));
                 addView(mNeighbour, 1, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
             }
         }
@@ -393,7 +406,34 @@ public final class AppsVerticalView extends FrameLayout {
         mTabSwipe.onSwipeProgress(offset / width);
     }
 
+    private void finishSlide() {
+        int direction = mSettlingDirection;
+        if (direction == 0 || direction != mNeighbourDirection || !mTabSwipe.hasTab(direction)) {
+            resetSlide();
+            if (direction != 0) mTabSwipe.onSwipeCancel();
+            return;
+        }
+
+        // Keep the grid already on screen. The pager calls setApps again on commit,
+        // so retain its bind-time signature to detect changes made during the swipe.
+        Grid old = mList;
+        mSettlingDirection = 0;
+        mList = mNeighbour;
+        mNeighbour = null;
+        mNeighbourDirection = 0;
+        old.animate().cancel();
+        mList.animate().cancel();
+        mList.setTranslationX(0f);
+        mList.setImportantForAccessibility(old.getImportantForAccessibility());
+        mList.setDescendantFocusability(old.getDescendantFocusability());
+        removeView(old);
+        updateTitles();
+        followList();
+        mTabSwipe.onSwipeCommit(direction);
+    }
+
     private void resetSlide() {
+        mSettlingDirection = 0;
         mList.animate().cancel();
         mList.setTranslationX(0f);
         if (mNeighbour != null) {
@@ -420,22 +460,27 @@ public final class AppsVerticalView extends FrameLayout {
         boolean commit = direction != 0 && mTabSwipe.hasTab(direction);
         if (commit && direction != mNeighbourDirection) slide(-direction * Math.abs(dx));
         if (!commit) mTabSwipe.onSwipeCancel();
-        Runnable finish = () -> {
-            resetSlide();
-            if (commit && mTabSwipe.hasTab(direction)) mTabSwipe.onSwipeCommit(direction);
-        };
+        mSettlingDirection = commit ? direction : 0;
         if (isAttachedToWindow() && mNeighbour != null) {
             float target = commit ? -direction * width : 0f;
             mNeighbour.animate().translationX(target + mNeighbourDirection * width).setDuration(140).start();
-            mList.animate().translationX(target).setDuration(140).withEndAction(finish).start();
+            Grid incoming = mNeighbour;
+            mList.animate().translationX(target).setDuration(140).withEndAction(() -> {
+                if (incoming == mNeighbour) finishSlide();
+            }).start();
         } else {
-            finish.run();
+            finishSlide();
         }
+    }
+
+    private void refreshGrids() {
+        mList.icons.notifyDataSetChanged();
+        if (mNeighbour != null) mNeighbour.icons.notifyDataSetChanged();
     }
 
     void setBinder(IconBinder binder) {
         mBinder = binder;
-        mAdapter.notifyDataSetChanged();
+        refreshGrids();
     }
 
     /** The columns and the rows in view ("App drawer: Columns" and "Rows"). */
@@ -446,8 +491,9 @@ public final class AppsVerticalView extends FrameLayout {
             mColumns = c;
             mRows = r;
             mContentHeight = 0;
-            mManager.setSpanCount(c);
-            mAdapter.notifyDataSetChanged();
+            mList.manager.setSpanCount(c);
+            if (mNeighbour != null) mNeighbour.manager.setSpanCount(c);
+            refreshGrids();
         }
     }
 
@@ -475,6 +521,9 @@ public final class AppsVerticalView extends FrameLayout {
         int x = GridMargins.pixels(width - 2 * baseSide, prefs.getInt("drawer_margin_x", 0));
         int y = GridMargins.pixels(height - baseTop - baseBottom, prefs.getInt("drawer_margin_y", 0));
         mList.setPadding(baseSide + x, baseTop + y, baseSide + x, baseBottom + y);
+        if (mNeighbour != null) {
+            mNeighbour.setPadding(baseSide + x, baseTop + y, baseSide + x, baseBottom + y);
+        }
     }
 
     void setLabelLayout(float textSizeSp, DrawerBadgeRoom room) {
@@ -483,7 +532,7 @@ public final class AppsVerticalView extends FrameLayout {
             mLabelGap = room.labelGap;
             mRowGap = room.rowGap;
             mContentHeight = 0;
-            mAdapter.notifyDataSetChanged();
+            refreshGrids();
         }
     }
 
@@ -492,23 +541,30 @@ public final class AppsVerticalView extends FrameLayout {
         int room = MeasureSpec.getSize(heightSpec) - mList.getPaddingTop() - mList.getPaddingBottom();
         if (room != mRoomHeight) {
             mRoomHeight = room;
-            mAdapter.notifyDataSetChanged();
+            refreshGrids();
         }
         super.onMeasure(widthSpec, heightSpec);
     }
 
-    /** The apps of the drawer, sorted as the pager keeps them; the letters of the scroller follow. */
     /**
      * What the list shows (SameItems): each app's info, icon and title, then the names' colour. Opening the drawer gave
      * the list its apps again each time, which built the alphabet and bound every icon in view again while the drawer
      * was to slide in (the owner on the A55, 2026-12-02: the drawer opens slowly); the same apps are not built again.
      */
-    private List<Object> mShown = new ArrayList<>();
-
-    void setApps(List<AppInfo> apps) {
-        List<Object> shown = new ArrayList<>(apps.size() * 3 + 1);
+    private List<Object> signature(List<AppInfo> apps) {
+        List<Object> shown = new ArrayList<>(apps.size() * 3 + 5);
         for (AppInfo info : apps) {
-            shown.add(info);
+            // Filtering builds a new wrapper for the same folder on each pass.
+            if (info instanceof DrawerFolderItem folder) {
+                shown.add(folder.folder);
+                shown.add(folder.members.size());
+                for (AppInfo member : folder.members) {
+                    shown.add(member);
+                    shown.add(member.iconBitmap);
+                }
+            } else {
+                shown.add(info);
+            }
             shown.add(info.iconBitmap);
             shown.add(info.title == null ? "" : info.title.toString());
         }
@@ -519,24 +575,30 @@ public final class AppsVerticalView extends FrameLayout {
         shown.add(prefs.getString(com.android.launcher66.settings.Keys.ALL_APPS_TEXT_SIZE, "18"));
         shown.add(prefs.getInt("drawer_icon_scale", 100));
         shown.add(prefs.getInt("drawer_margin_x", 0));
-        if (SameItems.of(mShown, shown)) {
-            return;
-        }
-        mShown = shown;
-        mApps.clear();
+        return shown;
+    }
+
+    void setApps(List<AppInfo> apps) {
+        List<Object> shown = signature(apps);
+        if (SameItems.of(mList.shown, shown)) return;
+        mList.shown = shown;
+        mList.apps.clear();
+        mList.apps.addAll(apps);
+        updateTitles();
+        mContentHeight = 0;
+        mList.icons.notifyDataSetChanged();
+    }
+
+    private void updateTitles() {
         mTitles.clear();
-        for (AppInfo info : apps) {
-            mApps.add(info);
+        for (AppInfo info : mList.apps) {
             mTitles.add(info.title == null ? "" : info.title.toString());
         }
         mScroller.setAlphabet(LetterIndex.alphabet(mTitles));
-        // Measured again on the next icon bound (a text size or colour changed with the settings)
-        mContentHeight = 0;
-        mAdapter.notifyDataSetChanged();
     }
 
     int itemCount() {
-        return mApps.size();
+        return mList.apps.size();
     }
 
     int columns() {
@@ -557,13 +619,13 @@ public final class AppsVerticalView extends FrameLayout {
     private void followList() {
         int range = mList.computeVerticalScrollRange();
         int extent = mList.computeVerticalScrollExtent();
-        boolean scrolls = ScrollFraction.scrolls(range, extent) && !mApps.isEmpty();
+        boolean scrolls = ScrollFraction.scrolls(range, extent) && !mList.apps.isEmpty();
         int visibility = scrolls ? VISIBLE : GONE;
         if (mScroller.getVisibility() != visibility && !mScroller.isTouching()) {
             mScroller.setVisibility(visibility);
         }
         mScroller.setFraction(ScrollFraction.of(mList.computeVerticalScrollOffset(), range, extent));
-        int first = mManager.findFirstVisibleItemPosition();
+        int first = mList.manager.findFirstVisibleItemPosition();
         if (first >= 0) {
             mScroller.setBubbleLetter(LetterIndex.letterAt(mTitles, first));
         }
@@ -584,13 +646,13 @@ public final class AppsVerticalView extends FrameLayout {
     void scrollToLetter(String letter) {
         int position = LetterIndex.positionOf(mTitles, letter);
         if (position >= 0) {
-            mManager.scrollToPositionWithOffset(position, 0);
+            mList.manager.scrollToPositionWithOffset(position, 0);
         }
     }
 
     /** The first position of the list that shows (a test asks). */
     int firstVisible() {
-        return mManager.findFirstVisibleItemPosition();
+        return mList.manager.findFirstVisibleItemPosition();
     }
 
     RecyclerView list() {
@@ -634,10 +696,10 @@ public final class AppsVerticalView extends FrameLayout {
         }
     }
 
-    private final class Adapter extends RecyclerView.Adapter<Holder> {
+    private final class GridAdapter extends RecyclerView.Adapter<Holder> {
         private final List<AppInfo> items;
 
-        Adapter(List<AppInfo> items) {
+        GridAdapter(List<AppInfo> items) {
             this.items = items;
         }
 

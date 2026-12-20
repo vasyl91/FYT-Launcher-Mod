@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -37,6 +38,8 @@ public class AppsVerticalSwipeTest {
         final List<Float> progress = new ArrayList<>();
         final List<Integer> commits = new ArrayList<>();
         int cancels;
+        int binds;
+        AppInfo preview;
 
         @Override
         public boolean canSwipe() {
@@ -52,6 +55,7 @@ public class AppsVerticalSwipeTest {
         public List<AppInfo> appsForSwipe(int direction) {
             AppInfo app = new AppInfo();
             app.title = direction == 1 ? "Next" : "Previous";
+            preview = app;
             return java.util.Collections.singletonList(app);
         }
 
@@ -82,6 +86,7 @@ public class AppsVerticalSwipeTest {
 
             @Override
             public void bind(View icon, AppInfo info, AppsVerticalView.Host host) {
+                swipe.binds++;
                 ((TextView) icon).setText(info.title);
             }
         });
@@ -94,10 +99,14 @@ public class AppsVerticalSwipeTest {
         view.setGrid(4, 7);
         view.setApps(apps);
         view.setTabSwipe(swipe);
+        layout(view);
+        return view;
+    }
+
+    private static void layout(AppsVerticalView view) {
         view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
         view.layout(0, 0, 1000, 1400);
-        return view;
     }
 
     /** A drag from (x0, y0) to (x1, y1) in 200 ms, in steps, and the finger lifted. */
@@ -114,6 +123,84 @@ public class AppsVerticalSwipeTest {
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + millis, MotionEvent.ACTION_UP, x1, y1, 0));
     }
 
+    private static ViewGroup preview(AppsVerticalView view) {
+        long down = SystemClock.uptimeMillis();
+        view.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 800, 700, 0));
+        view.dispatchTouchEvent(MotionEvent.obtain(down, down + 150, MotionEvent.ACTION_MOVE, 200, 700, 0));
+        layout(view);
+        return (ViewGroup) view.getChildAt(1);
+    }
+
+    @Test
+    public void commitKeepsTheVisibleGridAndIconsThroughThePagersRefresh() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        int accessibility = view.list().getImportantForAccessibility();
+        int focus = view.list().getDescendantFocusability();
+        ViewGroup incoming = preview(view);
+        TextView icon = (TextView) incoming.getChildAt(0);
+        assertEquals("Next", icon.getText());
+        int binds = swipe.binds;
+        view.finishSwipe(-600, 0);
+        view.setApps(java.util.Collections.singletonList(swipe.preview));
+        view.scrollToTop();
+        layout(view);
+        assertSame(incoming, view.list());
+        assertSame(icon, view.list().getChildAt(0));
+        assertEquals(binds, swipe.binds);
+        assertEquals(accessibility, incoming.getImportantForAccessibility());
+        assertEquals(focus, incoming.getDescendantFocusability());
+        assertEquals(View.GONE, view.scroller().getVisibility());
+    }
+
+    @Test
+    public void refilteringAFolderKeepsItsIconsUntilAMemberChanges() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        DrawerFolders folders = new DrawerFolders();
+        folders.add().packages.add("test.one");
+        DrawerTabs tabs = new DrawerTabs();
+        AppInfo member = new AppInfo();
+        member.title = "One";
+        member.intent = new android.content.Intent().setPackage("test.one");
+        List<AppInfo> apps = java.util.Collections.singletonList(member);
+        view.setApps(DrawerFolderItem.merge(apps, apps, tabs, folders, DrawerTabs.MAIN));
+        layout(view);
+        int binds = swipe.binds;
+        view.setApps(DrawerFolderItem.merge(apps, apps, tabs, folders, DrawerTabs.MAIN));
+        layout(view);
+        assertEquals(binds, swipe.binds);
+        member.iconBitmap = android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888);
+        view.setApps(DrawerFolderItem.merge(apps, apps, tabs, folders, DrawerTabs.MAIN));
+        layout(view);
+        assertTrue(swipe.binds > binds);
+    }
+
+    @Test
+    public void aLabelChangedDuringTheSwipeIsStillRebound() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        preview(view);
+        swipe.preview.title = "Renamed";
+        view.finishSwipe(-600, 0);
+        view.setApps(java.util.Collections.singletonList(swipe.preview));
+        layout(view);
+        assertEquals("Renamed", ((TextView) view.list().getChildAt(0)).getText());
+    }
+
+    @Test
+    public void aTabRemovedBeforeLiftKeepsTheOriginalIcons() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        View icon = view.list().getChildAt(0);
+        preview(view);
+        swipe.next = false;
+        view.finishSwipe(-600, 0);
+        assertSame(icon, view.list().getChildAt(0));
+        assertTrue(swipe.commits.isEmpty());
+        assertEquals(2, view.getChildCount());
+    }
+
     @Test
     public void neighbourIsVisibleBeforeLiftAndChangesWhenReversing() {
         Swipe swipe = new Swipe();
@@ -123,9 +210,7 @@ public class AppsVerticalSwipeTest {
         for (int direction : new int[]{1, -1}) {
             view.dispatchTouchEvent(MotionEvent.obtain(start, start + (direction == 1 ? 50 : 100),
                     MotionEvent.ACTION_MOVE, 500 - direction * 200, 700, 0));
-            view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY));
-            view.layout(0, 0, 1000, 1400);
+            layout(view);
             ViewGroup neighbour = (ViewGroup) view.getChildAt(1);
             assertEquals(direction * 800f, neighbour.getTranslationX(), 0f);
             assertEquals(direction == 1 ? "Next" : "Previous", ((TextView) neighbour.getChildAt(0)).getText());
@@ -137,7 +222,31 @@ public class AppsVerticalSwipeTest {
     }
 
     @Test
-    public void attachedGridsSettleTogetherAndThePreviewIsReleased() {
+    public void attachedGridsSettleTogetherAndTheOldGridIsReleased() {
+        Swipe swipe = new Swipe();
+        AppsVerticalView view = view(swipe);
+        org.robolectric.android.controller.ActivityController<android.app.Activity> controller =
+                org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup();
+        try {
+            controller.get().setContentView(view);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            int w = view.getWidth();
+            View old = view.list();
+            drag(view, .8f * w, 80, .2f * w, 80, 450);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(350));
+            assertEquals(1, swipe.commits.size());
+            assertTrue(old.getParent() == null);
+            assertEquals(1, view.itemCount());
+            assertEquals(2, view.getChildCount());
+            assertEquals(0f, view.getChildAt(0).getTranslationX(), 0f);
+        } finally {
+            controller.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void aSecondGestureDoesNotRollBackACommittedSwipe() {
         Swipe swipe = new Swipe();
         AppsVerticalView view = view(swipe);
         org.robolectric.android.controller.ActivityController<android.app.Activity> controller =
@@ -147,11 +256,12 @@ public class AppsVerticalSwipeTest {
             org.robolectric.shadows.ShadowLooper.idleMainLooper();
             int w = view.getWidth();
             drag(view, .8f * w, 80, .2f * w, 80, 450);
+            drag(view, .2f * w, 80, .8f * w, 80, 450);
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
                     .idleFor(java.time.Duration.ofMillis(350));
-            assertEquals(1, swipe.commits.size());
+            assertEquals(java.util.Arrays.asList(1, -1), swipe.commits);
             assertEquals(2, view.getChildCount());
-            assertEquals(0f, view.getChildAt(0).getTranslationX(), 0f);
+            assertEquals("Previous", ((TextView) view.list().getChildAt(0)).getText());
         } finally {
             controller.pause().stop().destroy();
         }

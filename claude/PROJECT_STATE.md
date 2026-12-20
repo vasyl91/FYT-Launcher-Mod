@@ -1,5 +1,11 @@
 # Project state
 
+**2026-12-20 · App drawer.** Vertical tab swipes now keep the preview grid and
+its icons when the gesture ends. The horizontal pager keeps both sides of a tab boundary
+opaque during the swipe. Check rapid reversals, tabs with folders and scrolling after
+a swipe on hardware. The test application waits for the workspace reader to finish
+before looking up and closing the provider at teardown.
+
 **2026-12-20 · A55 at 15:40.** Data loading fell from 2326 to 1637 ms and the drawer icon
 pass from 3123 to 1046 ms. From wallpaper handoff the start page was bound at 3.20 s,
 the full home at 5.28 s and the app list at 5.87 s. Binding itself took 392 ms longer
