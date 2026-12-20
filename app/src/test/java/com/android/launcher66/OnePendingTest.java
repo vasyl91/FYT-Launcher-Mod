@@ -13,25 +13,45 @@ import org.junit.jupiter.api.Test;
 class OnePendingTest {
 
     @Test
-    void requestsWhileARunWaitsAreCoveredByIt() {
+    void startupCoversThePackageAndProviderBurstUntilTheTimerOrPickerStartsIt() {
         OnePending pending = new OnePending();
-        assertTrue(pending.request(), "the first request queues a run");
-        assertFalse(pending.request(), "the run waiting reads the newest state");
-        assertFalse(pending.request());
+        for (int i = 0; i < 17; i++) assertFalse(pending.request());
+        assertTrue(pending.start());
+        assertFalse(pending.start(), "an early picker and its timer share a query");
+        assertFalse(pending.finish(true));
+        assertFalse(pending.start(), "the backstop does not repeat a completed query");
+        assertTrue(pending.request(), "the next change schedules a refresh");
+        assertFalse(pending.request(), "the timer already covers this change");
+        assertTrue(pending.start());
     }
 
     @Test
     void aRequestAfterTheRunHasStartedGetsARunOfItsOwn() {
         OnePending pending = new OnePending();
-        assertTrue(pending.request());
-        pending.starting();
-        assertTrue(pending.request(), "a change during the run is not missed");
+        assertFalse(pending.request(), "the initial timer is already waiting");
+        assertTrue(pending.start());
         assertFalse(pending.request());
+        assertFalse(pending.request());
+        assertFalse(pending.start(), "no concurrent sorts");
+        assertTrue(pending.finish(true), "one follow-up is needed");
+        assertFalse(pending.request());
+        assertTrue(pending.start());
+        assertFalse(pending.finish(true));
+    }
+
+    @Test
+    void anUnavailableWidgetServiceCanBeRetriedWithoutAnAutomaticLoop() {
+        OnePending pending = new OnePending();
+        assertTrue(pending.start());
+        assertFalse(pending.finish(false));
+        assertTrue(pending.start(), "the picker can retry");
+        assertFalse(pending.finish(true));
+        assertFalse(pending.start());
     }
 
     /**
      * The A55's restart log of 2026-12-19 19:37: the main thread waited 2.4 s in getInstalledProviders(), called from
-     * onProvidersChanged(). The list is made on the loader's thread, as PackageUpdatedTask makes it.
+     * onProvidersChanged(). All three triggers now share the picker's background query.
      */
     @Test
     void theWidgetListAfterAProvidersChangeIsNotMadeOnTheMainThread() throws Exception {
@@ -43,10 +63,16 @@ class OnePendingTest {
         int end = source.indexOf("\n    }\n", start);
         assertTrue(end > start, "Could not locate the end of onProvidersChanged()");
         String body = source.substring(start, end);
-        int worker = body.indexOf("LauncherModel.runOnWorkerThread(");
-        int sort = body.indexOf("getSortedWidgetsAndShortcuts(");
-        assertTrue(worker >= 0 && sort > worker, body);
-        assertTrue(body.contains("mProvidersPending.request()"), body);
-        assertTrue(body.contains("mProvidersPending.starting()"), body);
+        assertTrue(body.contains("mLauncher.onWidgetListChanged()"), body);
+        assertFalse(body.contains("getSortedWidgetsAndShortcuts("), body);
+        String model = Files.readString(file.resolveSibling("LauncherModel.java"));
+        assertTrue(model.contains("callbacks.onWidgetListChanged()"));
+        assertFalse(model.contains("getSortedWidgetsAndShortcuts(context)"));
+        String launcher = Files.readString(file.resolveSibling("Launcher.java"));
+        int worker = launcher.indexOf("Thread widgetSort = new Thread(");
+        int sort = launcher.indexOf("LauncherModel.getSortedWidgetsAndShortcuts(");
+        assertTrue(worker >= 0 && sort > worker && sort < launcher.indexOf("widgetSort.start()", worker));
+        assertTrue(launcher.contains("mWidgetList.request()"));
+        assertTrue(launcher.contains("mWidgetList.start()"));
     }
 }

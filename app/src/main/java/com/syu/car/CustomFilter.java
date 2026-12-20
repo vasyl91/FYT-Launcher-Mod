@@ -95,13 +95,14 @@ public class CustomFilter extends AppFilter implements Callback.OnRefreshLisente
 
     @Override
     public void register() {
+        CarStates mStates = CarStates.getCar(LauncherApplication.sApp);
+        if (mStates == null) return;
         if (this.workLooper == null) {
             HandlerThread work = new HandlerThread("app_visibility_handler");
             work.start();
             this.workLooper = work.getLooper();
         }
         this.mHandler = new Handler(this.workLooper);
-        CarStates mStates = CarStates.getCar(LauncherApplication.sApp);
         mStates.getTools().addRefreshLisenter(0, this, 39);
     }
 
@@ -112,7 +113,7 @@ public class CustomFilter extends AppFilter implements Callback.OnRefreshLisente
             this.mHandler = null;
         }
         CarStates mStates = CarStates.getCar(LauncherApplication.sApp);
-        mStates.getTools().removeRefreshLisenter(0, this);
+        if (mStates != null) mStates.getTools().removeRefreshLisenter(0, this);
     }
 
     public void setCallback(RefreshCallback mCallback) {

@@ -29,6 +29,8 @@ import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A touch beside the item menu or a resize frame, on the home screen's DragLayer and on a bar's window: a single tap only
@@ -299,13 +301,28 @@ public class OutsideTapViewTest {
     }
 
     @Test
-    public void endingNameEditingDoesNotStartASwipe() {
+    public void endingNameEditingDoesNotStartASwipe() throws Exception {
         Folder folder = openFolder();
         ReflectionHelpers.setField(folder, "mIsEditingName", true);
-        swipe(homeWindow(), 1000, 700);
-        assertFalse(folder.isEditingName());
-        assertNotNull(folder.getParent());
-        assertEquals(0, home.drawerStarts);
+        try {
+            swipe(homeWindow(), 1000, 700);
+            assertFalse(folder.isEditingName());
+            assertNotNull(folder.getParent());
+            assertEquals(0, home.drawerStarts);
+        } finally {
+            // Ending the edit queues a real provider write. Close its database behind that write
+            // before Robolectric discards the provider and StrictMode reports it in a later test.
+            FutureTask<Void> close = new FutureTask<>(() -> {
+                LauncherProvider provider = LauncherAppState.getLauncherProvider();
+                if (provider != null) {
+                    android.database.sqlite.SQLiteOpenHelper db = ReflectionHelpers.getField(provider, "mOpenHelper");
+                    db.close();
+                }
+                return null;
+            });
+            LauncherModel.runOnWorkerThread(close);
+            close.get(10, TimeUnit.SECONDS);
+        }
     }
 
     private PopupWindow more(Folder folder) {

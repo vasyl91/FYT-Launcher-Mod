@@ -122,6 +122,27 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - `L/WorkspaceLoadWatch` is the watchdog: a load that stops binding is started again, and a skipped
     reload is kept (rule R1, 2026-11-08).
   - Every load is numbered and logged (`Loader <id> started (<reason>)`).
+  - `L/WorkspacePackages` keeps package metadata and launcher activities for one workspace read.
+    Validation and icon loading share those answers. The disk cache also reuses the install metadata
+    when the package and APK path match. A new app list checks the install stamps afresh.
+    On non-FYT launches the workspace first indexes the launcher activities together. A helper
+    checks packages from the end of the first SQLite window while the loader reads from the
+    beginning. It gets copies of application intent strings from up to 64 rows, runs only for
+    four or more such entries and stops at the end of that load. Missing activities and failed
+    lookups stay on the normal validation path. For 100 or more drawer activities the worker
+    requests install metadata together. During non-FYT startup the worker can query this during
+    the first page's frame wait when the workspace index also has at least 100 activities.
+    A package change during the wait invalidates the snapshot. The drawer still queries launcher
+    activities after waiting. Only matching packages and APK paths supply stamps and fill
+    missing first install times, including for aliases.
+  - During startup the model maps the chosen page to its screen id, including the user page (-302).
+    Clearing the old pages, applying the screen plan and building the containers share one main-loop
+    turn. The model then binds the chosen page and hotseat first and supplies the folder registry.
+    `L/DeferredHandler` gives the UI a frame before the other pages' contents, with a 250 ms
+    fallback if no frame arrives. The early package query (`packagesAhead`) counts as app list work
+    and uses the existing 2500 ms deadline. `startFrameWait` records only the remaining wait.
+    The final workspace callback still follows all widgets, ahead of the app list callback.
+    Other loads wait for idle for up to 2500 ms.
 - **Pages:** `L/WorkspaceScreenPlan` (plain Java) decides which pages exist and where each custom element
   lives.
   - Page 1 is the *user page*, with the bars. It is not in the screens table.
@@ -249,7 +270,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   that follows the in-layer `DragView`; since round 32 only one of them draws at a time (`L/DragImages`: the in-layer
   view draws nothing once the overlay is placed, and draws the drop's animation). `Folder` has its own
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
-  (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). An open folder is also drawn in
+  (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). A closed home folder
+  supplies its preview icons at bind time. It keeps correct database positions and waits until opening
+  to measure and centre the panel in the drag layer. An open folder is also drawn in
   an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
   with the permission to draw over other apps). Since 2026-12-20 (D-171) the mirror uses the same
   `HomeGestures` observer as the workspace. With a home folder open, the `DragLayer` handles DOWN before
@@ -330,9 +353,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the edited item: `L/ShortcutRestyle.apply` / `applyToDrawer` find its views (pages, folders; the drawer's pages),
   build the picture off the main thread and set it with `BubbleTextView.applyShortcutStyle` /
   `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
-  a ticking clock clipped, every other picture is reshaped (`IconStyle.reshape`, cached per bitmap; for a bitmap picture
-  that `IconThemes.forView` resolves on its worker, made there before the main thread draws it, `IconStyle.prepare`,
-  2026-12-19; a pack's vector is shaped at the size the view draws it) by the rules of
+  a ticking clock clipped. `IconStyle.prepare` shapes bitmap icons on the icon worker when available.
+  On a cache miss, hardware-accelerated views (including the bars) send the bitmap to that worker and
+  redraw when the result is ready. The UI rasterizes vectors at the actual view size. One-shot bitmap
+  snapshots still render synchronously. `IconStyle.reshape` caches results per bitmap and uses the rules of
   `L/IconShapeFit` (plain Java: a filled picture takes the shape's box with its rim colours carried outward, a
   free-standing logo sits at 70 % of its side on a shape in a colour that matches it, `IconShapeFit.matching`: a pale
   tint of its main hue, a dark one for a light logo; never enlarged past 125 %). "Reshape legacy icons"
@@ -412,6 +436,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   version hung the A55 at boot) the launcher shows the wallpaper before the first unlock (`DirectBootPlan`,
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
   (`StorageAtClassLoadTest`, `LockedStartViewTest`). The package receiver no longer builds the launcher's state.
+  At `ACTION_USER_UNLOCKED`, `LauncherApplication` asks Android to load startup preferences,
+  including the boot state. `ClassWarmUp` prepares ConstraintLayout, the loader looper and
+  AppWidgetManager off the main thread. A successful kernel boot id read on this worker is valid
+  for the process lifetime. The activity still controls when widget listening starts.
+  While a wallpaper-only home waits, the icon cache's worker also preloads PNGs up to the smaller
+  of 32 MiB and one eighth of the heap limit. It can continue through the drawer package queries
+  and title sort until the icon loop begins. Every lookup still checks the install and icon size.
+  `IconCacheNotes` totals the count and decode time of on-demand PNGs between app list reports.
+  Reading preference values and starting the services still wait for the full start.
   Since 2026-12-18 the wallpaper-only home (`L/LockedHomeView`, which knows whether its window is shown and has drawn)
   waits up to 1.5 s for a frame after becoming visible. Since 2026-12-20 (D-170) a drawn window also
   waits for two clear keyguard checks at least 100 ms apart in the same visible window, up to 3 s
@@ -434,6 +467,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - `L/AppsCustomizePagedView` still holds the apps (`mAllApps` sorted, `mApps` what shows of them) and now also the
   widgets' pages. `applyFilter()` narrows `mAllApps` first by the tab (`DrawerTabs.appsOf`) and then by the search field
   (`L/AppSearch`, `L/AppSearchBar`); every change of the list goes through it.
+  The pager can show apps before the widget picker has loaded. A later widget result updates the
+  picker page count and leaves the current app pages in place.
 - **Vertical by default:** `L/AppsVerticalView` (a `RecyclerView` in a `FrameLayout`, with the swipe that changes the
   tab) and `L/LetterScroller` (the handle and the bubble, `L/LetterIndex`; since round 29 the handle is the list's
   fraction of its way, `L/ScrollFraction`, and the scroller is hidden when the list does not scroll; since round 30 its dp
@@ -561,6 +596,11 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   user may choose how many icons it shows (1 .. what `BarCapacity` gives it room for, per bar and orientation; nothing chosen = as
   many as fit; a number above a newly smaller room is lowered and stored lowered). The settings work the room
   out live (`S/BarIconLimits`, `BarCapacity.leftCapacityFor`); the launcher counts with the room it measures.
+  `L/BarIconBatch` collects requests for missing app icons across both bars while a single worker
+  loads them. Package changes requeue in-flight requests. The main thread publishes the results
+  together and refreshes only the requesting bars.
+  On non-FYT devices the bars also prepare the drawer and add buttons off the UI thread.
+  The worker tries the drawer's validated disk icon before opening another app's resources.
 - **Bar on every page:**
   - "Display horizontal bar" (round 29, `display_horizontal_bar`, a creator setting): off, `HorizontalBarPlacement`
     gives no bar and no reserved cell on any page, `Workspace.createUserPage` takes the layout without the widget bar
@@ -621,6 +661,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     overview, a drag of any kind, an open folder, the list of apps of a bar; 2026-11-19 also at full size) every
     page after the first draws a recording of the bars' windows in their strips (`Canvas.drawPicture`, no bitmap on
     Android 9+). `L/BarSwipeFrame` feeds a swipe on a bar's window to the pages and logs when they take it.
+    A bottom navigation inset changes the window height and padding. The child keeps its final
+    height even during the first pass. `L/BarWeatherLayout` uses the XML percentages to measure
+    the weather rows directly in a fixed box and falls back to ConstraintLayout otherwise.
   - `L/PageBox` and `L/TopBarFrame` keep the windows on the page's box, below the status bar and the
     cut-out. The box is taken from a page **at rest** (`PageBox.pageRestLeft`), never from the pager's own
     edge: the pager is measured much wider than the screen and centred, so its left edge is thousands of
@@ -728,9 +771,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   class before the application set the FYT value), 1090 in the start before the first unlock (D-154, KI-75).
   `LauncherAppWidgetHost` keeps the ids of the widgets it shows (`L/ShownWidgetIds`), its own list beside the
   system's (`getAppWidgetIds()`, which names only the widgets the host owns).
-  When the system says the widgets changed (`onProvidersChanged`), the picker's list is made on the loader's thread
-  (`LauncherModel.runOnWorkerThread`), one waiting list covering the messages that come meanwhile (`L/OnePending`,
-  plain Java; on the main thread it waited 2.4 s for system_server at the A55's restart, 2026-12-19).
+  Package changes and `onProvidersChanged` share the picker's background query on `LauncherWidgetSort`.
+  The first query covers changes during boot. Opening the picker or asking about an app's widgets
+  can start it ahead of the timer. `L/OnePending` runs on the main thread and groups later changes
+  over 500 ms. A change during a query schedules one more pass. This only affects the picker.
+  At a fresh start the host first listens after the first draw, at the first widget bind or after
+  the one-second fallback, whichever comes first. Restored activities listen immediately.
   The host listens again (`LauncherAppWidgetHost.listenAgain()`, which counts and logs the updates the system had
   kept back: the system stops sending updates to a host after one it could not deliver) at every return to the home
   screen (`Launcher.onStart`, D-153) and after a boot (`L/WidgetBootRefresh`, pure, tested; 2026-12-18), 20 s after
@@ -744,7 +790,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 
 ## 8. Media widgets
 
-- **Views:** `L/LauncherMusicWidget`, `L/LauncherRadioWidget`. Sizing and text: `L/MusicWidgetPlan`,
+- **Views:** `L/LauncherMusicWidget`, `L/LauncherRadioWidget`. Both music bar layouts centre the
+  four square buttons in clickable `FrameLayout` cells. Sizing and text: `L/MusicWidgetPlan`,
   `L/MusicWidgetSizer`, `L/MusicWidgetText`, `L/RadioWidgetPlan`, `L/RadioWidgetSizer` (since round 32 the bar's
   cover at the screen's left edge has the gap behind it in front of it too, `Plan.coverLeftPx`, the sizer finding the
   edge on the screen). Look:
@@ -799,6 +846,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **FYT IPC:** `com/syu/ipc` and `com/syu/module` (decompiled) connect to `com.syu.ms` over binder: modules,
   `DATA[]` codes, callbacks. The per-car callbacks are in `com/syu/module/canbus` (729 files), including the
   7870's own path (`com/syu/module/canbus/HandlerCanbus7870`).
+  `DeviceIdentity.isFyt()` gates both paths to `com.syu.ms`, including on debug builds. An
+  unknown FYT chipset qualifies. Having a package of the same name on a phone does not.
+  `MsToolkitConnection` binds the service and dispatches to the CAN, main, sound and CAN update
+  observers on its main handler. It also reconnects after service loss. `CarStates.getCar`
+  returns null off FYT and otherwise owns the separate `RemoteTools` worker and module listeners.
+  The statistics view is independent of the CAN subscriptions. On phones the fuel model
+  already requests no GPS updates (`LocationNeed`).
 - **Service:** `S/CanbusService`, a started (sticky) service; it does not call `startForeground`.
   - It reads the fuel, range, speed and RPM codes and draws the stats window over the home screen and
     chosen apps.
@@ -880,8 +934,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   comes back to the front after the last one: the launcher (home on wake, or home in front before the sleep), the
   app from before the sleep, or nothing when the user did something or none of the started apps is in front. The
   same dialog edits both lists (its argument names the list); the Unisoc power sync releases the apps of both.
-- At sleep the launcher comes to the top 300 ms after ACC off, so that `com.syu.ms` finds the launcher on top
+- On FYT the launcher comes to the top 300 ms after ACC off, so that `com.syu.ms` finds the launcher on top
   when it notes its "top app" at MCU off (D-28).
+  The checks for an app restored by the MCU at boot or wake run only on FYT. Other devices
+  continue to use Android display and sleep signals and the launcher's own last app setting.
 - `L/LauncherWake` and `L/UnisocPowerWhitelist` are the other pieces. `L/SysCalls` keeps calls into
   `system_server` off the main thread, because this ROM stalls them for seconds at boot.
 - `com/syu/car/CarStates` holds what `com.syu.ms` reports (ACC, MCU, the sound channel, the navigation
@@ -910,8 +966,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **Debug only:** `L/MediaDebugDump.kt`, `L/MemoryTracker`/`L/MemoryDumpActivity`, LeakCanary. Since round 32
   `LeakCanaryInit` also marks the framework's `AccessibilityService$IAccessibilityServiceClientWrapper` references
   (`mContext`, `mCallback`) as not the app's, as it did for the notification listener's wrapper. Since 2026-12-18
-  LeakCanary installs itself from the full start, later (`L/LeakCanaryPlan`, pure, tested: 3 s, 20 s after a boot),
-  not from its own provider, which Android installed on the main thread after the first unlock (KI-74, D-152); its
+  LeakCanary installs itself 3 s after a normal full start. At boot it waits 30 s, then for an idle
+  main queue or 5 s more (`L/LeakCanaryPlan`, KI-79). Its old provider ran on the main thread
+  after the first unlock (KI-74, D-152). Its
   "Leaks" shortcut is off, and its file provider is `LeakCanaryDumpFileProvider`, androidx's, which reads its paths
   only when a heap dump is shared.
 
@@ -920,6 +977,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **Settings:** `S/SettingsActivity` with `S/SettingsFragmentFirst` and `S/SettingsFragmentSecond` (2.1k and
   2.6k lines), the preferences in `res/xml/`, and many `S/Custom*Preference` classes. `S/Keys` holds the
   preference keys; their stored values are kept across renames (`DECISIONS.md` D-09).
+  - `S/HomeSettingsSnapshot` compares the preferences after the main screen first resumes with
+    those on Home or Back. An unchanged visit, log capture and automatic sun data leave the bar
+    windows in place. Edits, explicit layout flags, safe mode, direct editors and restored activities
+    keep the pending update. A previous pending update survives an unchanged visit.
   - The second screen (reachable while the user layout is on) starts with "Home screen layout": the rows
     and columns sliders (`S/GridSeekBarPreference`), the start page and the two icon text sizes
     (`S/IconTextSizeRows`).

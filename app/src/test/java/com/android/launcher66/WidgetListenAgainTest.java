@@ -19,6 +19,24 @@ public class WidgetListenAgainTest {
     private static final int HOST_ID = 1024;
 
     @Test
+    public void firstBindAndFirstFrameShareOneListenButAnExplicitRefreshStillRuns() {
+        int[] calls = {0};
+        LauncherAppWidgetHost host = new LauncherAppWidgetHost(RuntimeEnvironment.getApplication(), null, HOST_ID) {
+            @Override
+            public void startListening() {
+                calls[0]++;
+                super.startListening();
+            }
+        };
+        host.startListeningIfNeeded();
+        host.startListeningIfNeeded();
+        assertEquals(1, calls[0]);
+        host.listenAgain();
+        host.startListeningIfNeeded();
+        assertEquals(2, calls[0]);
+    }
+
+    @Test
     public void listeningAgainCountsTheContentsTheSystemHadKeptBack() {
         LauncherAppWidgetHost host = new LauncherAppWidgetHost(RuntimeEnvironment.getApplication(), null, HOST_ID) {
             @Override

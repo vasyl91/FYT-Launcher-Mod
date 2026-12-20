@@ -18,6 +18,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.widget.ImageView;
 import androidx.preference.PreferenceManager;
+import com.android.launcher66.IconStyle;
 import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconThemesTest;
 import com.android.launcher66.IconVariant;
@@ -184,19 +185,30 @@ public class BarIconShapeTest {
         assertNull(BarIconImage.shapeOf(p, null, "com.example", "com.example.Main"));
     }
 
-    @Test public void aShapedIconIsANewPictureOfTheSameSizeAndKeptForTheNextBind() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aShapedIconIsANewPictureOfTheSameSizeAndKeptForTheNextBind() {
         Bitmap icon = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
         ImageView view = new ImageView(RuntimeEnvironment.getApplication());
 
         BarIconImage.show(view, icon, null);
         assertSame(icon, ((BitmapDrawable) view.getDrawable()).getBitmap());
 
-        BarIconImage.show(view, icon, "Round");
-        Bitmap shaped = ((BitmapDrawable) view.getDrawable()).getBitmap();
-        assertNotSame(icon, shaped);
-        assertEquals(48, shaped.getWidth());
-        BarIconImage.show(view, icon, "Round");
-        assertSame(shaped, ((BitmapDrawable) view.getDrawable()).getBitmap());
+        icon.eraseColor(Color.BLUE);
+        view.layout(0, 0, 48, 48);
+        Bitmap first = null;
+        for (int bind = 0; bind < 2; bind++) {
+            BarIconImage.show(view, icon, "Round");
+            Bitmap drawn = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+            view.draw(new android.graphics.Canvas(drawn));
+            Bitmap shaped = IconStyle.reshape(icon, "Round");
+            assertNotSame(icon, shaped);
+            assertEquals(48, shaped.getWidth());
+            assertTrue(drawn.sameAs(shaped));
+            assertEquals(Color.BLUE, drawn.getPixel(24, 24));
+            assertEquals(Color.TRANSPARENT, drawn.getPixel(0, 0));
+            if (first == null) first = shaped;
+            else assertSame(first, shaped);
+        }
 
         BarIconImage.show(view, null, "Round");
         assertNull(view.getDrawable());

@@ -1499,6 +1499,9 @@ public final class CanbusLibrary {
      * {@link #NONE} if nothing.
      */
     public static Future<String> sendForCar(Context context, int carId) {
+        if (!com.android.launcher66.DeviceIdentity.isFyt()) {
+            return java.util.concurrent.CompletableFuture.completedFuture(NONE);
+        }
         final Context app = context.getApplicationContext();
         return EXECUTOR.submit(() -> {
             try {

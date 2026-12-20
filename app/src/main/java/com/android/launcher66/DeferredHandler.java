@@ -5,6 +5,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.os.MessageQueue;
 import android.util.Pair;
+import android.view.Choreographer;
 
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -14,6 +15,31 @@ public class DeferredHandler {
     private LinkedList<Pair<Runnable, Integer>> mQueue = new LinkedList<>();
     private MessageQueue mMessageQueue = Looper.myQueue();
     private Impl mHandler = new Impl(this, null);
+    private Runnable mFramePending;
+
+    /**
+     * Called on the main thread between the visible page and the remaining pages. Keep the queue
+     * in order, including the final bind and idle notification. A normal handler message posted
+     * from the frame callback runs after traversal. A sleeping display must not hold up a load.
+     */
+    void yieldToFrame() {
+        synchronized (mQueue) {
+            if (mFramePending != null) return;
+            Runnable resume = new Runnable() {
+                @Override public void run() {
+                    synchronized (mQueue) {
+                        if (mFramePending != this) return;
+                        mFramePending = null;
+                        mHandler.removeCallbacks(this);
+                        scheduleNextLocked();
+                    }
+                }
+            };
+            mFramePending = resume;
+            Choreographer.getInstance().postFrameCallback(time -> resume.run());
+            mHandler.postDelayed(resume, 250);
+        }
+    }
 
     private class Impl extends Handler implements MessageQueue.IdleHandler {
         private Impl() {
@@ -33,7 +59,7 @@ public class DeferredHandler {
             // queues dozens of these back to back.
             Runnable r;
             synchronized (DeferredHandler.this.mQueue) {
-                if (DeferredHandler.this.mQueue.size() == 0) {
+                if (mFramePending != null || DeferredHandler.this.mQueue.size() == 0) {
                     return;
                 }
                 Pair<Runnable, Integer> p = (Pair) DeferredHandler.this.mQueue.removeFirst();
@@ -134,7 +160,7 @@ public class DeferredHandler {
     }
 
     void scheduleNextLocked() {
-        if (this.mQueue.size() > 0) {
+        if (mFramePending == null && !this.mQueue.isEmpty()) {
             Pair<Runnable, Integer> p = this.mQueue.getFirst();
             Runnable peek = (Runnable) p.first;
             if (peek instanceof IdleRunnable) {

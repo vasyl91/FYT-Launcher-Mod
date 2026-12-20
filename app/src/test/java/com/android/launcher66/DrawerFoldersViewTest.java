@@ -786,7 +786,7 @@ public class DrawerFoldersViewTest {
 
     @org.robolectric.annotation.Implements(value = LauncherModel.class, isInAndroidSdk = false)
     public static class Database {
-        static int inserts, deletes;
+        static int inserts, deletes, moves;
 
         @org.robolectric.annotation.Implementation
         protected static void addItemToDatabase(android.content.Context context, ItemInfo item, long container,
@@ -804,7 +804,9 @@ public class DrawerFoldersViewTest {
 
         @org.robolectric.annotation.Implementation
         protected static void moveItemInDatabase(android.content.Context context, ItemInfo item, long container,
-                                                long screen, int x, int y) {}
+                                                long screen, int x, int y) {
+            moves++;
+        }
     }
 
     public static class HomeFolderLauncher extends Launcher {
@@ -825,6 +827,44 @@ public class DrawerFoldersViewTest {
         folder.setFolderIcon(new FolderIcon(launcher));
         folder.setDragController(controller);
         return folder;
+    }
+
+    @Test @Config(shadows = {Database.class, LauncherStrictMode.Screens.class})
+    public void closedHomeFolderSuppliesItsPreviewWithoutMeasuringOrRewritingCorrectPositions() {
+        Launcher launcher = Robolectric.buildActivity(HomeFolderLauncher.class).get();
+        Folder folder = createHomeFolder(launcher);
+        Utilities.setIconSize(40);
+        FolderInfo info = new FolderInfo();
+        info.id = 42;
+        info.title = "Work";
+        for (int i = 1; i >= 0; i--) {
+            AppInfo app = AllAppsList.data.get(i);
+            app.iconBitmap = android.graphics.Bitmap.createBitmap(48, 48, android.graphics.Bitmap.Config.ARGB_8888);
+            ShortcutInfo item = app.makeShortcut();
+            item.id = i + 1;
+            item.container = info.id;
+            item.screenId = 0;
+            item.cellX = i;
+            item.cellY = 0;
+            info.contents.add(item);
+        }
+        Database.moves = 0;
+        folder.bind(info);
+        assertEquals(0, Database.moves);
+        assertEquals(0, folder.getMeasuredWidth());
+        assertTrue(((DragLayer.LayoutParams) folder.getLayoutParams()).customPosition);
+        assertEquals(2, folder.getItemsInReadingOrder().size());
+        TextView first = (TextView) folder.getItemsInReadingOrder().get(0);
+        assertEquals(1, ((ShortcutInfo) first.getTag()).id);
+        assertNotNull(first.getCompoundDrawables()[1]);
+        layoutHomeFolder(folder);
+        assertTrue(folder.getMeasuredWidth() > 0);
+
+        Folder another = createHomeFolder(launcher);
+        info.contents.get(1).cellX = 4;
+        another.bind(info);
+        assertEquals(1, info.contents.get(1).cellX);
+        assertTrue(Database.moves > 0);
     }
 
     @Test @Config(shadows = {Database.class, LauncherStrictMode.Screens.class})

@@ -1,6 +1,9 @@
 package com.android.launcher66;
 
 import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.MessageQueue;
 import android.os.StrictMode;
 import android.util.Log;
 
@@ -43,6 +46,32 @@ final class LeakCanaryInit {
      * {@link LeakCanaryPlan} says. LeakCanary's own provider no longer does it (debug {@code res/values/bools.xml}).
      */
     static void init(Application app) {
+        if (!LauncherApplication.startedAtBoot()) {
+            install(app);
+            return;
+        }
+        // AppWatcher requires the main thread. Let any pending widget updates and input run
+        // first, but still start watching on a home that never goes idle.
+        Handler main = new Handler(Looper.getMainLooper());
+        MessageQueue queue = Looper.myQueue();
+        class WhenIdle implements MessageQueue.IdleHandler, Runnable {
+            @Override public boolean queueIdle() {
+                main.removeCallbacks(this);
+                install(app);
+                return false;
+            }
+
+            @Override public void run() {
+                queue.removeIdleHandler(this);
+                install(app);
+            }
+        }
+        WhenIdle pending = new WhenIdle();
+        queue.addIdleHandler(pending);
+        main.postDelayed(pending, 5_000L);
+    }
+
+    private static void install(Application app) {
         if (sDone) {
             return;
         }

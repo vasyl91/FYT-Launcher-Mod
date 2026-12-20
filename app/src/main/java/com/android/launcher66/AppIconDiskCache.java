@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
@@ -101,6 +102,7 @@ final class AppIconDiskCache {
     });
 
     private boolean mLoaded;
+    private volatile boolean mDrawerIconsStarted;
     /** clear() came before the file was read: what it holds is dropped once it is read. */
     private boolean mDropOnLoad;
     private boolean mDirty;
@@ -123,6 +125,57 @@ final class AppIconDiskCache {
             mFile = new File(mContext.getFilesDir(), FILE_NAME);
         }
         return mFile;
+    }
+
+    /**
+     * The wallpaper-only home can still be visible for several seconds after unlock. Use the
+     * cache's worker to read and decode the previous list then. Nothing is returned to a caller
+     * until getIcon checks the current install and grid size as usual.
+     */
+    void preloadAfterUnlock() {
+        mSaver.execute(() -> {
+            long start = System.nanoTime();
+            try {
+                long budget = Math.min(32L << 20, Runtime.getRuntime().maxMemory() / 8);
+                int count = warmIcons(budget);
+                Log.d(TAG, "Preloaded " + count + " icons after unlock in "
+                        + (System.nanoTime() - start) / 1_000_000L + " ms");
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not preload icons, loading on demand", e);
+            }
+        });
+    }
+
+    int warmIcons(long budget) {
+        List<Entry> entries;
+        synchronized (this) {
+            if (mDrawerIconsStarted) return 0;
+            ensureLoadedLocked();
+            entries = new ArrayList<>(mEntries.values());
+        }
+        int count = 0;
+        for (Entry e : entries) {
+            byte[] png;
+            synchronized (this) {
+                if (mDrawerIconsStarted) break;
+                png = e.png;
+                if (png == null || e.icon != null || e.iconWidth <= 0 || e.iconHeight <= 0
+                        || e.iconWidth > budget / 4 / e.iconHeight) continue;
+                if (mIconWidth > 0 && (e.iconWidth != mIconWidth || e.iconHeight != mIconHeight)) continue;
+            }
+            // The workspace can start at any point. Never hold its cache lock while decoding.
+            Bitmap decoded = BitmapFactory.decodeByteArray(png, 0, png.length);
+            if (decoded == null) continue;
+            synchronized (this) {
+                if (e.png != png || e.icon != null || decoded.getWidth() != e.iconWidth
+                        || decoded.getHeight() != e.iconHeight) continue;
+                decoded.setDensity(e.iconDensity);
+                e.icon = decoded;
+                budget -= decoded.getAllocationByteCount();
+                count++;
+            }
+        }
+        return count;
     }
 
     // =========================================================================================
@@ -149,7 +202,9 @@ final class AppIconDiskCache {
             return null;
         }
         if (e.icon == null && e.png != null) {
+            long start = System.nanoTime();
             Bitmap decoded = BitmapFactory.decodeByteArray(e.png, 0, e.png.length);
+            mNotes.onDemandDecode(System.nanoTime() - start);
             if (decoded == null || decoded.getWidth() != e.iconWidth || decoded.getHeight() != e.iconHeight) {
                 mNotes.note(IconCacheNotes.Reason.UNREADABLE, cn.flattenToShortString());
                 return null;
@@ -334,17 +389,19 @@ final class AppIconDiskCache {
             return fileStamp(ai);
         }
         String known = mForeignStamps.get(ai.packageName);
-        if (known != null) {
-            return known.isEmpty() ? null : known;
-        }
+        if (known != null && known.isEmpty()) return null;
+        // The bar worker may already see a replacement while the drawer still holds the old path.
+        if (known != null && known.endsWith(":" + ai.sourceDir)) return known;
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return null;
         }
         String stamp = "";
         try {
             PackageInfo pi = mContext.getPackageManager().getPackageInfo(ai.packageName, 0);
-            long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
-            stamp = pi.lastUpdateTime + ":" + code + ":" + ai.sourceDir;
+            if (pi.applicationInfo != null && !ai.sourceDir.equals(pi.applicationInfo.sourceDir)) {
+                return null;
+            }
+            stamp = installStamp(ai, pi);
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             Log.w(TAG, "no package info for " + ai.packageName + ": " + e);
         }
@@ -352,9 +409,66 @@ final class AppIconDiskCache {
         return stamp.isEmpty() ? null : stamp;
     }
 
+    /** Returns true for a matching external install. The launcher itself keeps its file stamp. */
+    boolean noteInstall(ApplicationInfo ai, PackageInfo pi) {
+        if (ai == null || ai.packageName == null || !ai.packageName.equals(pi.packageName)
+                || ai.packageName.equals(mContext.getPackageName()) || ai.sourceDir == null
+                || pi.applicationInfo == null || !ai.sourceDir.equals(pi.applicationInfo.sourceDir)) return false;
+        mForeignStamps.put(ai.packageName, installStamp(ai, pi));
+        return true;
+    }
+
+    private static String installStamp(ApplicationInfo ai, PackageInfo pi) {
+        long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        return pi.lastUpdateTime + ":" + code + ":" + ai.sourceDir;
+    }
+
     /** Starts a load of the app list: what the package manager said before may be out of date. */
     void beginLoad() {
         mForeignStamps.clear();
+    }
+
+    /** The worker can keep decoding through the package queries and label sort, up to the icon loop. */
+    void stopPreloadingIcons() {
+        mDrawerIconsStarted = true;
+    }
+
+    /**
+     * The drawer needs a fresh install stamp for nearly every title. One PackageManager query
+     * replaces a binder round trip per package on a large list. Keep only matching launcher
+     * packages. Missing or changed paths still take the individual lookup in apkStamp().
+     */
+    static Map<String, PackageInfo> readInstalls(PackageManager manager) {
+        Map<String, PackageInfo> installed = new HashMap<>();
+        try {
+            for (PackageInfo pi : manager.getInstalledPackages(0)) {
+                if (pi != null) installed.put(pi.packageName, pi);
+            }
+        } catch (RuntimeException e) {
+            installed.clear();
+            Log.w(TAG, "Cannot read install stamps together, checking packages individually", e);
+        }
+        return installed;
+    }
+
+    /** Apply only after a fresh launcher query. New packages and replacement paths miss as usual. */
+    void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed) {
+        try {
+            for (ResolveInfo app : apps) {
+                if (app == null || app.activityInfo == null) continue;
+                ApplicationInfo ai = app.activityInfo.applicationInfo;
+                PackageInfo pi = ai == null ? null : installed.get(ai.packageName);
+                if (pi == null || !noteInstall(ai, pi)) continue;
+                // AppInfo would ask again for every missing time, including each launcher alias.
+                if (app.activityInfo.name == null || !ai.packageName.equals(app.activityInfo.packageName)) continue;
+                ComponentName cn = new ComponentName(ai.packageName, app.activityInfo.name);
+                if (getFirstInstallTime(cn, ai) < 0 && pi.firstInstallTime >= 0) {
+                    putFirstInstallTime(cn, ai, pi.firstInstallTime);
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Cannot apply install stamps, checking packages individually", e);
+        }
     }
 
     /** Size and modification time of the APK: both change with every update or reinstall. */

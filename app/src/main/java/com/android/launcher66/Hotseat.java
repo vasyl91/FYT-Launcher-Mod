@@ -305,6 +305,6 @@ public class Hotseat extends FrameLayout {
             }
         }
 
-        CarStates.getCar(this.mLauncher).mTools.sendInt(0, 24, 0);
+        CarStates.sendInt(this.mLauncher, 0, 24, 0);
     }
 }

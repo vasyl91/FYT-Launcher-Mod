@@ -1,6 +1,7 @@
 package com.android.launcher66;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.SharedPreferences;
@@ -82,7 +83,6 @@ public class DrawerGridLayoutTest {
         }
         pager.setApps(apps);
         pager.syncTabs();
-        pager.onPackagesUpdated(new ArrayList<>(Collections.singletonList(new ResolveInfo())));
         layout(host, width, height);
         AppsVerticalView vertical = host.findViewById(R.id.apps_vertical);
         int columns = grid.allAppsNumCols;
@@ -92,7 +92,15 @@ public class DrawerGridLayoutTest {
         prefs.edit().putString(Keys.ALL_APPS_SCROLL, "horizontal").apply();
         pager.setContentType(AppsCustomizePagedView.ContentType.Applications);
         layout(host, width, height);
+        assertTrue("the app grid must not wait for the widget picker", pager.isDataReady());
         AppsCustomizeCellLayout page = (AppsCustomizeCellLayout) pager.getPageAt(0);
+        ResolveInfo shortcut = new ResolveInfo();
+        shortcut.activityInfo = new android.content.pm.ActivityInfo();
+        shortcut.activityInfo.packageName = "test.widget";
+        pager.onPackagesUpdated(new ArrayList<>(Collections.singletonList(shortcut)));
+        layout(host, width, height);
+        assertSame("a late widget list must keep the app pages", page, pager.getPageAt(0));
+        assertEquals(Boolean.TRUE, pager.offersWidgets("test.widget"));
         View icon = page.getShortcutsAndWidgets().getChildAt(0);
         assertEquals(first.top, bounds(host, icon).top);
         assertEquals(0, icon.getPaddingTop());

@@ -242,7 +242,6 @@ public final class LogcatWorker {
     private final AtomicBoolean finished = new AtomicBoolean(true);
 
     private HandlerThread thread;
-    private Handler handler;
     private SharedPreferences prefs;
 
     private volatile boolean running;
@@ -409,10 +408,14 @@ public final class LogcatWorker {
             running = true;
             finished.set(false);
 
-            thread = new HandlerThread("LogcatWorker");
+            // The caller can be the launcher's main thread during cold boot. Let the worker
+            // enqueue its own capture once Android has prepared its looper.
+            thread = new HandlerThread("LogcatWorker") {
+                @Override protected void onLooperPrepared() {
+                    new Handler(Looper.myLooper()).post(() -> runLogging(ctx, requestedTrigger));
+                }
+            };
             thread.start();
-            handler = new Handler(thread.getLooper());
-            handler.post(() -> runLogging(ctx, requestedTrigger));
             watchMainThread();
         }
 
@@ -1979,7 +1982,6 @@ public final class LogcatWorker {
         synchronized (lock) {
             HandlerThread t = thread;
             thread = null;
-            handler = null;
             if (t != null) {
                 try { t.quitSafely(); } catch (Throwable ignored) {}
             }

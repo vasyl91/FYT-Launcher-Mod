@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
@@ -153,20 +154,13 @@ final class LauncherAppBars {
 
     long mLastPostResumeAppDataRefreshMs = 0L;
 
-    /**
-     * Icons the bars loaded from the PackageManager. Written by the worker that loads them and
-     * read on the main thread, hence concurrent. Never holds null.
-     */
-    final Map<String, Bitmap> mAppIconBitmapCache = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** Keys (appIconCacheKey) the vertical bar could not resolve at all; those rows are dropped. */
-    final java.util.Set<String> mUnresolvableIcons = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    /** Main thread only: icons waiting for the next worker pass, key -> {package, class, "strict"|"plain"}. */
-    final java.util.LinkedHashMap<String, String[]> mPendingFallbackIcons = new java.util.LinkedHashMap<>();
-
-    /** Main thread only: a flushFallbackIcons() is already posted, so one pass collects the whole batch. */
-    boolean mFallbackIconFlushPosted = false;
+    /** Publish the whole batch on the main thread. A missing icon is never a cached "+" on the left. */
+    final Map<BarIconBatch.Icon, Bitmap> mAppIconBitmapCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<BarIconBatch.Icon> mUnresolvableIcons = new java.util.HashSet<>();
+    private final BarIconBatch mFallbackIcons = new BarIconBatch();
+    private IconCache mDrawerIcons;
+    private volatile Bitmap mAppsButton;
+    private volatile Bitmap mAddButton;
 
     /** Main thread only: the last rebuild of that bar used an icon that is not the launcher's. */
     boolean mBottomUsedFallbackIcon = false;
@@ -213,7 +207,8 @@ final class LauncherAppBars {
         Log.d(Launcher.TAG, "Vertical bar capacity " + mLeftCapacity + " -> " + capacity);
         mLeftCapacity = capacity;
         mLastLeftAppListSourceSignature = Long.MIN_VALUE;
-        if (AllAppsList.data == null || AllAppsList.data.isEmpty()) {
+        if (mVerticalAppListAdapter == null || mVerticalAppListAdapter.getItemCount() == 0
+                || AllAppsList.data == null || AllAppsList.data.isEmpty()) {
             return; // the first real build is still to come and will use the new capacity
         }
         refreshVerticalBar(null);
@@ -716,13 +711,14 @@ final class LauncherAppBars {
             }
         }
 
+        Launcher.EvenVerticalLayoutManager layout;
         if (mLeftRecyclerView.getLayoutManager() instanceof Launcher.EvenVerticalLayoutManager) {
-            Launcher.EvenVerticalLayoutManager existing =
-                    (Launcher.EvenVerticalLayoutManager) mLeftRecyclerView.getLayoutManager();
-            existing.setCapacityListener(this::onLeftCapacityChanged);
-            existing.setMaxItems(leftCapacity());
+            layout = (Launcher.EvenVerticalLayoutManager) mLeftRecyclerView.getLayoutManager();
+            layout.setCapacityListener(this::onLeftCapacityChanged);
+            layout.setMaxItems(leftCapacity());
         } else {
-            mLeftRecyclerView.setLayoutManager(newLeftLayoutManager());
+            layout = newLeftLayoutManager();
+            mLeftRecyclerView.setLayoutManager(layout);
         }
 
         if (mLeftRecyclerView.getAdapter() != mVerticalAppListAdapter) {
@@ -734,7 +730,9 @@ final class LauncherAppBars {
 
         installLeftRecyclerDecorations(mLeftRecyclerView);
 
-        // Initialize left app data
+        // The stored room can reflect a different navigation inset. Use the actual size
+        // before selecting icons, with the usual post-layout check for later changes.
+        if (!mApplyingBarSnapshot) layout.checkBeforeFirstList();
         initializeLeftAppData();
 
         mLeftRecyclerView.requestLayout();
@@ -920,13 +918,13 @@ final class LauncherAppBars {
                 // dropped (and the remaining icons re-flow) instead of showing the "add app" icon.
                 // The main thread only reads the cache: a missing icon is queued for a worker, and the
                 // bar is rebuilt once it is loaded. Until then the row has an empty icon.
-                String iconKey = appIconCacheKey(multiple.packageName, multiple.className);
+                BarIconBatch.Icon iconKey = new BarIconBatch.Icon(multiple.packageName, multiple.className);
                 if (mUnresolvableIcons.contains(iconKey)) {
                     continue;
                 }
                 Bitmap icon = mAppIconBitmapCache.get(iconKey);
                 if (icon == null) {
-                    queueFallbackIcon(multiple.packageName, multiple.className, true);
+                    queueFallbackIcon(iconKey, true);
                 }
                 AppListBean ab = new AppListBean(
                     multiple.name,
@@ -976,8 +974,15 @@ final class LauncherAppBars {
      * initAppData() builds the real bars as before and they replace the snapshot (same icons,
      * unless an app changed meanwhile).
      */
-    void prefetchBarSnapshots() {
+    void prefetchBarSnapshots(IconCache icons) {
         if (!LauncherApplication.isFytDevice()) {
+            mDrawerIcons = icons;
+            // Both are nodpi resources. The first draw of the bottom bar used to decode them
+            // while the main thread was binding the workspace.
+            mLauncher.bg.execute(() -> {
+                mAppsButton = BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.ic_apps);
+                mAddButton = BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.icon_add);
+            });
             return; // other devices build the bars at once (forceInitializeWithDefaults())
         }
         final Context appContext = mLauncher.getApplicationContext();
@@ -1385,7 +1390,7 @@ final class LauncherAppBars {
             String beanName;
             Bitmap beanIcon;
             if (FytPackage.AppAction.equals(row.packageName)) {
-                beanIcon = BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.ic_apps);
+                beanIcon = barButton(mAppsButton, R.drawable.ic_apps);
                 beanName = Utils.getNameToStr("car_app");
 
             } else if (FytPackage.AddAction.equals(row.packageName)
@@ -1393,7 +1398,7 @@ final class LauncherAppBars {
                 // empty slot, or a slot whose package is gone -> "+" placeholder,
                 // but keep the stored package/class so the regression guard below
                 // still counts it the same way the old code did.
-                beanIcon = BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.icon_add);
+                beanIcon = barButton(mAddButton, R.drawable.icon_add);
                 beanName = row.name;
 
             } else {
@@ -1406,10 +1411,10 @@ final class LauncherAppBars {
                     // load straight from PackageManager so the icon does not disappear.
                     // The main thread only reads the cache; a missing icon is loaded by a worker and the
                     // bar is rebuilt afterwards (null shows an empty icon meanwhile).
-                    String iconKey = appIconCacheKey(row.packageName, row.className);
+                    BarIconBatch.Icon iconKey = new BarIconBatch.Icon(row.packageName, row.className);
                     beanIcon = mAppIconBitmapCache.get(iconKey);
-                    if (beanIcon == null) {
-                        queueFallbackIcon(row.packageName, row.className, false);
+                    if (beanIcon == null && !mUnresolvableIcons.contains(iconKey)) {
+                        queueFallbackIcon(iconKey, false);
                     }
                     beanName = row.name;
                     if (snapshot != null) {
@@ -1836,11 +1841,11 @@ final class LauncherAppBars {
                 );
             } else {
                 // Cache read only; see initializeLeftAppData().
-                String iconKey = appIconCacheKey(row.packageName, row.className);
+                BarIconBatch.Icon iconKey = new BarIconBatch.Icon(row.packageName, row.className);
                 if (!mUnresolvableIcons.contains(iconKey)) {
                     Bitmap icon = mAppIconBitmapCache.get(iconKey);
                     if (icon == null) {
-                        queueFallbackIcon(row.packageName, row.className, true);
+                        queueFallbackIcon(iconKey, true);
                     }
                     beanName = row.name != null ? row.name : "";
                     beanIcon = icon;
@@ -1957,7 +1962,7 @@ final class LauncherAppBars {
             }
 
             if (addIcon == null) {
-                addIcon = BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.icon_add);
+                addIcon = barButton(mAddButton, R.drawable.icon_add);
             }
 
             AppListBean placeholder = new AppListBean("", addIcon, FytPackage.AddAction, "");
@@ -2214,69 +2219,29 @@ final class LauncherAppBars {
         return isPackageInHorizontalBar(pkgs);
     }
 
-    @WorkerThread
-    Bitmap loadAppIconFromPackageManager(String packageName, String className) {
-        String cacheKey = appIconCacheKey(packageName, className);
-        Bitmap cached = mAppIconBitmapCache.get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
-        try {
-            PackageManager pm = mLauncher.getPackageManager();
-            ComponentName component = new ComponentName(packageName, className);
-            Drawable drawable = pm.getActivityIcon(component);
-            Bitmap bitmap;
-            if (drawable instanceof BitmapDrawable) {
-                bitmap = ((BitmapDrawable) drawable).getBitmap();
-            } else {
-                int width = Math.max(1, drawable.getIntrinsicWidth());
-                int height = Math.max(1, drawable.getIntrinsicHeight());
-                bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(bitmap);
-                drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-                drawable.draw(canvas);
-            }
-            if (bitmap != null) {
-                mAppIconBitmapCache.put(cacheKey, bitmap);
-            }
-            return bitmap;
-        } catch (Exception e) {
-            Log.e(Launcher.TAG, "Error loading icon for " + packageName + ": " + e.getMessage());
-            return BitmapFactory.decodeResource(mLauncher.getResources(), R.drawable.icon_add);
-        }
+    private Bitmap barButton(Bitmap prepared, int resource) {
+        return prepared != null && !prepared.isRecycled() ? prepared
+                : BitmapFactory.decodeResource(mLauncher.getResources(), resource);
     }
 
-    /**
-     * Strict icon loader used ONLY by the vertical bar. Returns null when the package/component can
-     * no longer be resolved (e.g. it has just been uninstalled) instead of falling back to the
-     * "add app" placeholder icon that the horizontal bar legitimately uses. "Strict" is unrelated to
-     * StrictMode. Worker thread only: getActivityIcon creates a class loader and the package's
-     * Resources, which took seconds on the main thread right after a boot.
-     */
+    /** A renamed activity can still use the package's launch icon. Missing rows are handled
+     * by each bar separately. Loading another package's resources stays on the worker. */
     @WorkerThread
-    Bitmap loadVerticalBarIconStrict(String packageName, String className) {
-        if (TextUtils.isEmpty(packageName)) {
-            return null;
-        }
+    private Bitmap loadBarIcon(String packageName, String className) {
+        if (TextUtils.isEmpty(packageName)) return null;
         PackageManager pm = mLauncher.getPackageManager();
-        try {
-            pm.getApplicationInfo(packageName, 0);
-        } catch (Exception e) {
-            // Package gone -> caller must drop this row completely.
-            return null;
-        }
-
-        String cacheKey = appIconCacheKey(packageName, className);
-        Bitmap cached = mAppIconBitmapCache.get(cacheKey);
-        if (cached != null && !cached.isRecycled()) {
-            return cached;
-        }
-
         Drawable drawable = null;
         try {
             if (!TextUtils.isEmpty(className)) {
-                drawable = pm.getActivityIcon(new ComponentName(packageName, className));
+                ComponentName component = new ComponentName(packageName, className);
+                if (mDrawerIcons != null) {
+                    ActivityInfo activity = pm.getActivityInfo(component, 0);
+                    Bitmap cached = mDrawerIcons.cachedBarIcon(component, activity);
+                    if (cached != null) return cached;
+                    drawable = activity.loadIcon(pm);
+                } else {
+                    drawable = pm.getActivityIcon(component);
+                }
             }
         } catch (Exception e) {
             drawable = null;
@@ -2293,7 +2258,7 @@ final class LauncherAppBars {
             }
         }
         if (drawable == null) {
-            Log.w(Launcher.TAG, "loadVerticalBarIconStrict: no icon for " + packageName + "/" + className);
+            Log.w(Launcher.TAG, "loadBarIcon: no icon for " + packageName + "/" + className);
             return null;
         }
 
@@ -2308,19 +2273,13 @@ final class LauncherAppBars {
             drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
             drawable.draw(canvas);
         }
-        if (bitmap != null) {
-            mAppIconBitmapCache.put(cacheKey, bitmap);
-        }
         return bitmap;
-    }
-
-    String appIconCacheKey(String packageName, String className) {
-        return String.valueOf(packageName) + "/" + String.valueOf(className);
     }
 
     void clearAppIconBitmapCache() {
         mAppIconBitmapCache.clear();
         mUnresolvableIcons.clear();
+        mFallbackIcons.invalidate();
     }
 
     /** True when a bar was built with icons loaded from the PackageManager instead of the app list. */
@@ -2328,69 +2287,70 @@ final class LauncherAppBars {
         return mBottomUsedFallbackIcon || mLeftUsedFallbackIcon;
     }
 
-    /**
-     * Main thread. Asks for an icon the app list does not have. The flush is posted so that one
-     * worker pass and one rebuild serve the whole batch of icons a bar needs.
-     */
-    void queueFallbackIcon(String packageName, String className, boolean strict) {
-        String key = appIconCacheKey(packageName, className);
-        if (mPendingFallbackIcons.containsKey(key)) {
-            return;
-        }
-        mPendingFallbackIcons.put(key, new String[]{packageName, className, strict ? "strict" : "plain"});
-        if (!mFallbackIconFlushPosted) {
-            mFallbackIconFlushPosted = true;
-            mLauncher.mHandler.post(this::flushFallbackIcons);
+    private void queueFallbackIcon(BarIconBatch.Icon icon, boolean vertical) {
+        if (mFallbackIcons.request(icon, vertical)) {
+            mLauncher.mHandler.post(() -> flushFallbackIcons(new HashMap<>()));
         }
     }
 
-    private void flushFallbackIcons() {
-        mFallbackIconFlushPosted = false;
-        if (mPendingFallbackIcons.isEmpty()) {
-            return;
-        }
-        final List<String[]> batch = new ArrayList<>(mPendingFallbackIcons.values());
-        mPendingFallbackIcons.clear();
-        Log.d(Launcher.TAG, "Bar icons queued for loading off the main thread: " + batch.size());
+    private void flushFallbackIcons(Map<BarIconBatch.Icon, Bitmap> loaded) {
+        if (mLauncher.isDestroyed() || mLauncher.isFinishing()) return;
         mLauncher.bg.execute(() -> {
-          try {
-            long start = SystemClock.uptimeMillis();
-            int missing = 0;
-            for (String[] item : batch) {
-                String key = appIconCacheKey(item[0], item[1]);
-                if ("strict".equals(item[2])) {
-                    Bitmap icon = loadVerticalBarIconStrict(item[0], item[1]);
-                    if (icon == null) {
-                        mUnresolvableIcons.add(key);
-                        missing++;
+            try {
+                long start = SystemClock.uptimeMillis();
+                BarIconBatch.Icon icon;
+                while ((icon = mFallbackIcons.next()) != null) {
+                    Bitmap bitmap = null;
+                    try {
+                        bitmap = loadBarIcon(icon.packageName(), icon.className());
+                    } catch (RuntimeException e) {
+                        Log.w(Launcher.TAG, "Cannot load bar icon for " + icon.packageName(), e);
                     }
-                } else {
-                    Bitmap icon = loadAppIconFromPackageManager(item[0], item[1]);
-                    if (icon != null) {
-                        // A failed load returns the "+" placeholder without caching it. Cache it
-                        // here so the rebuild below does not queue the same icon again.
-                        mAppIconBitmapCache.putIfAbsent(key, icon);
-                    }
+                    loaded.put(icon, bitmap);
                 }
+                // Only the bottom bar uses the placeholder. The left bar checks the missing
+                // set before consulting the bitmap cache and drops those rows instead.
+                Bitmap addIcon = loaded.containsValue(null)
+                        ? barButton(mAddButton, R.drawable.icon_add) : null;
+                int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false));
+                List<AppMultiple> data = ensureBottomRows(BarRows.bottom(), capacity);
+                List<LeftAppMultiple> left = BarRows.left(BarCapacity.LEFT_MEMORY);
+                long elapsed = SystemClock.uptimeMillis() - start;
+                mLauncher.runOnUiThread(() -> {
+                    if (mLauncher.isDestroyed() || mLauncher.isFinishing()) return;
+                    BarIconBatch.Refresh refresh = mFallbackIcons.finish();
+                    if (refresh == null) {
+                        // More requests while reading the rows or waiting for the UI. Keep the
+                        // results, and update the adapters only once all icons are ready.
+                        flushFallbackIcons(loaded);
+                        return;
+                    }
+                    int missing = 0;
+                    for (Map.Entry<BarIconBatch.Icon, Bitmap> entry : loaded.entrySet()) {
+                        if (entry.getValue() == null) {
+                            mUnresolvableIcons.add(entry.getKey());
+                            if (addIcon != null) mAppIconBitmapCache.put(entry.getKey(), addIcon);
+                            missing++;
+                        } else {
+                            mAppIconBitmapCache.put(entry.getKey(), entry.getValue());
+                        }
+                    }
+                    Log.d(Launcher.TAG, "Bar icons ready together: " + loaded.size()
+                            + " (" + missing + " not found), last worker pass " + elapsed + " ms");
+                    // Rows themselves have not changed. Only invalidate the bars that asked.
+                    if (refresh.bottom()) {
+                        mLastAppListSourceSignature = Long.MIN_VALUE;
+                        refreshCycle(data);
+                    }
+                    if (refresh.left()) {
+                        mLastLeftAppListSourceSignature = Long.MIN_VALUE;
+                        refreshVerticalBar(left);
+                    }
+                });
+            } catch (RuntimeException e) {
+                Log.w(Launcher.TAG, "Loading the bar rows failed", e);
+                mLauncher.runOnUiThread(mFallbackIcons::reset);
             }
-            Log.d(Launcher.TAG, "Bar icons loaded off the main thread: " + batch.size()
-                    + " (" + missing + " not found) in " + (SystemClock.uptimeMillis() - start) + " ms");
-            int capacity = bottomCapacity(mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false));
-            List<AppMultiple> data = ensureBottomRows(BarRows.bottom(), capacity);
-            List<LeftAppMultiple> left = BarRows.left(BarCapacity.LEFT_MEMORY);
-            mLauncher.runOnUiThread(() -> {
-                if (mLauncher.isDestroyed() || mLauncher.isFinishing()) {
-                    return;
-                }
-                // The rows did not change, so the signature check would skip the rebuild.
-                mLastAppListSourceSignature = Long.MIN_VALUE;
-                mLastLeftAppListSourceSignature = Long.MIN_VALUE;
-                refreshCycle(data);
-                refreshVerticalBar(left);
-            });
-          } catch (Throwable t) {
-            Log.w(Launcher.TAG, "Loading the bar icons failed", t);
-          }
         });
     }
 }

@@ -171,7 +171,9 @@ public class FytPackage {
      */
     public static String resolveNavigationPackage(Context context) {
         if (LauncherApplication.isFytDevice()) {
-            String systemPackage = CarStates.getCar(context).getmNaviPkg();
+            CarStates car = CarStates.getCar(context);
+            if (car == null) return "";
+            String systemPackage = car.getmNaviPkg();
             return isPackageInstalled(context, systemPackage) ? systemPackage : "";
         }
         long now = SystemClock.uptimeMillis();

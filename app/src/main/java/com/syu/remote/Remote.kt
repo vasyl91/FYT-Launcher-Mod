@@ -49,11 +49,12 @@ class Remote private constructor(
     companion object {
         private val mTools = HashMap<String, Remote>()
         
-        fun getAutoTools(mContext: Context): Remote {
+        fun getAutoTools(mContext: Context): Remote? {
             return getAutoTools(mContext, "com.syu.ms.toolkit", "com.syu.ms")
         }
 
-        fun getAutoTools(mContext: Context, action: String, pkgName: String): Remote {
+        fun getAutoTools(mContext: Context, action: String, pkgName: String): Remote? {
+            if (!RemoteTools.supportsService(pkgName)) return null
             val key = "$pkgName#$action"
             return mTools.getOrPut(key) { Remote(mContext, action, pkgName) }
         }

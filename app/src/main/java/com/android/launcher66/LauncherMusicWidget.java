@@ -171,13 +171,13 @@ final class LauncherMusicWidget {
 
     ConstraintLayout favoriteLayout;
 
-    ConstraintLayout prevLayoutTwo ;
+    View prevLayoutTwo;
 
-    ConstraintLayout playPauseLayoutTwo;
+    View playPauseLayoutTwo;
 
-    ConstraintLayout nextLayoutTwo;
+    View nextLayoutTwo;
 
-    ConstraintLayout favoriteLayoutTwo;
+    View favoriteLayoutTwo;
 
     String lastpath = null;
 

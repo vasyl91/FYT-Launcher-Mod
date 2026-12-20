@@ -65,7 +65,6 @@ import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
 import android.widget.AbsoluteLayout;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -2014,8 +2013,7 @@ public class Workspace extends SmoothPagedView
             }
 
             // At the top the bar sits below the status bar (the inset listener moves the window)
-            boolean barAtTop = CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false);
-            if (barAtTop) {
+            if (topBar) {
                 // From the top of the box the pages fill, and as wide as it: not under the status bar
                 // and not in the cut-out at the side (TopBarFrame)
                 Rect box = barBoxOnScreen();
@@ -2050,8 +2048,7 @@ public class Workspace extends SmoothPagedView
             }
             applyBarConstraints(barContent, false);
             final BarSwipeFrame barFrame = new BarSwipeFrame(this, mBarSwipeHost);
-            barFrame.addView(barContent, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            barFrame.setBarContent(barContent, horizontalBarHeight, topBar);
             overlayHorizontalBar = barFrame;
             barFrame.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View v) {}
@@ -2064,30 +2061,6 @@ public class Workspace extends SmoothPagedView
                         }
                     });
                 }
-            });
-
-            final boolean barOnTop = CreatorPrefs.of(mPrefs).getBoolean(Keys.HORIZONTAL_BAR_TOP, false);
-            overlayHorizontalBar.setOnApplyWindowInsetsListener((v, insets) -> {
-                if (barOnTop) {
-                    // Below the status bar: the window starts at the top of the box (TopBarFrame), nothing to extend
-                    return insets.consumeSystemWindowInsets();
-                }
-                int bottomInset = insets.getSystemWindowInsetBottom();
-
-                // Extend the bar into the nav bar area
-                ViewGroup.LayoutParams lp = v.getLayoutParams();
-                lp.height = horizontalBarHeight + bottomInset;
-                v.setLayoutParams(lp);
-
-                // Optional: push content up so buttons stay visible
-                v.setPadding(
-                        v.getPaddingLeft(),
-                        v.getPaddingTop(),
-                        v.getPaddingRight(),
-                        bottomInset
-                );
-
-                return insets.consumeSystemWindowInsets();
             });
 
             ImageView overlayAllApps = overlayHorizontalBar.findViewById(R.id.rl_allapps);

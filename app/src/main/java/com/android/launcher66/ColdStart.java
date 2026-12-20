@@ -110,7 +110,7 @@ public final class ColdStart {
                 Log.i(TAG, "Cold boot, LAUNCHER_HOME_COLD_START off: the last app, if any, is opened again");
                 coldStart.scheduleLastAppRestore(settings);
             }
-            coldStart.watchForRestoreAfterBoot(launcherHome);
+            if (LauncherApplication.isFytDevice()) coldStart.watchForRestoreAfterBoot(launcherHome);
             coldStart.scheduleBootAutostart(launcherHome);
         }
         return coldStart;
@@ -135,7 +135,7 @@ public final class ColdStart {
     private static final long COLD_BOOT_MAX_UPTIME_MS = 3 * 60 * 1000L;
     /** A random id the kernel creates at every boot; sleep and wake keep it. */
     private static final String BOOT_ID_PATH = "/proc/sys/kernel/random/boot_id";
-    private static final String BOOT_STATE_PREFS = "launcher_boot_state";
+    static final String BOOT_STATE_PREFS = "launcher_boot_state";
     private static final String KEY_LAST_BOOT_ID = "last_boot_id";
 
     /**
@@ -189,11 +189,18 @@ public final class ColdStart {
         return true;
     }
 
-    /** The kernel's id of the running boot; null if it cannot be read. Also used by WakeSignals. */
+    // A process cannot cross a reboot. Only cache a successful read, so a failed warm-up
+    // never prevents cold boot detection or WakeSignals from retrying.
+    private static volatile String sKernelBootId;
+
     public static String readKernelBootId() {
+        String known = sKernelBootId;
+        if (known != null) return known;
         try (BufferedReader reader = new BufferedReader(new FileReader(BOOT_ID_PATH))) {
             String id = reader.readLine();
-            return (id == null || id.trim().isEmpty()) ? null : id.trim();
+            if (id == null || id.trim().isEmpty()) return null;
+            sKernelBootId = id.trim();
+            return sKernelBootId;
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Cannot read " + BOOT_ID_PATH + ": " + e);
             return null;

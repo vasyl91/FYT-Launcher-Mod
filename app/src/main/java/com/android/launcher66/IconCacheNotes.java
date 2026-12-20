@@ -47,6 +47,14 @@ final class IconCacheNotes {
     static final int NAMED = 5;
 
     private final Map<Reason, Set<String>> apps = new EnumMap<>(Reason.class);
+    private int decodes;
+    private long decodeNanos;
+
+    /** Time callers spent decoding a PNG themselves, excluding the unlock worker. */
+    void onDemandDecode(long nanos) {
+        decodes++;
+        decodeNanos += nanos;
+    }
 
     void note(Reason reason, String app) {
         apps.computeIfAbsent(reason, r -> new LinkedHashSet<>()).add(app);
@@ -77,6 +85,13 @@ final class IconCacheNotes {
             text.append(')');
         }
         apps.clear();
+        if (decodes > 0) {
+            if (text.length() > 0) text.append(", ");
+            text.append("on-demand PNGs ").append(decodes)
+                    .append(" in ").append(decodeNanos / 1_000_000L).append(" ms");
+            decodes = 0;
+            decodeNanos = 0;
+        }
         return text.toString();
     }
 }

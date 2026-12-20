@@ -26,6 +26,15 @@ class IconCacheNotesTest {
     }
 
     @Test
+    void onDemandDecodesAreSummedBeforeRoundingAndResetForTheNextList() {
+        IconCacheNotes notes = new IconCacheNotes();
+        notes.onDemandDecode(600_000L);
+        notes.onDemandDecode(800_000L);
+        assertEquals("on-demand PNGs 2 in 1 ms", notes.takeReport());
+        assertEquals("", notes.takeReport());
+    }
+
+    @Test
     void aReportStartsOver() {
         IconCacheNotes notes = new IconCacheNotes();
         notes.note(IconCacheNotes.Reason.OTHER_SIZE, "a");

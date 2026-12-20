@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.android.launcher66.settings.Keys;
 import com.google.android.flexbox.FlexboxLayout;
@@ -392,8 +391,8 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                 continue;
             }
             ViewGroup.LayoutParams lp = button.getLayoutParams();
-            if (lp instanceof ConstraintLayout.LayoutParams
-                    && (lp.width != side || lp.height != side)) {
+            // Both the home widget and the bar centre a square in the full clickable cell.
+            if (lp != null && (lp.width != side || lp.height != side)) {
                 lp.width = side;
                 lp.height = side;
                 button.setLayoutParams(lp);

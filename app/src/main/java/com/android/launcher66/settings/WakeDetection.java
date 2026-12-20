@@ -342,7 +342,7 @@ public final class WakeDetection implements WakeSignals.Listener {
                 final String before = appBeforeSleep;
                 postForGeneration(wakeGen, () -> ColdStart.bringBackLastApp(app, before, 0L), 0);
             }
-            watchForRestore(homeOnWake);
+            if (LauncherApplication.isFytDevice()) watchForRestore(homeOnWake);
         }
         // Everything delayed here belongs to this wake only; see postForGeneration().
         postForGeneration(wakeGen, this::dismissAppListDialog, 500);
@@ -435,7 +435,7 @@ public final class WakeDetection implements WakeSignals.Listener {
         // Now, before the panes go below: their tasks are what com.syu.ms may take for the top app.
         // Noted again when the MCU goes off, see onMcuOff().
         frontAtSleep = mainDisplayFront();
-        restoreCandidates = topAppsForRestore("at the sleep");
+        restoreCandidates = LauncherApplication.isFytDevice() ? topAppsForRestore("at the sleep") : null;
         // Noted by ForegroundAppTracker, which needs system privileges.
         appBeforeSleep = ForegroundAppTracker.isActive() ? ColdStart.lastApp(app) : null;
         sSleepElapsedMs = SystemClock.elapsedRealtime();
@@ -462,7 +462,7 @@ public final class WakeDetection implements WakeSignals.Listener {
             // rest of them only runs out after the next wake (see postForGeneration).
             postForGeneration(sleepGen, this::pressHomeButtonAfterSleep, SLEEP_HOME_EARLY_MS);
             postForGeneration(sleepGen, this::pressHomeButtonAfterSleep, SLEEP_HOME_MS);
-        } else if ("".equals(frontAtSleep)) {
+        } else if (LauncherApplication.isFytDevice() && "".equals(frontAtSleep)) {
             postForGeneration(sleepGen, this::keepHomeScreenTopAfterSleep, SLEEP_HOME_EARLY_MS);
         }
 
@@ -504,7 +504,7 @@ public final class WakeDetection implements WakeSignals.Listener {
      */
     @Override
     public void onMcuOff() {
-        if (!sAsleep) {
+        if (!sAsleep || !LauncherApplication.isFytDevice()) {
             return;
         }
         Set<String> candidates = topAppsForRestore("when the MCU went off");

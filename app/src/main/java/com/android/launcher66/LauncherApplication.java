@@ -4,6 +4,7 @@ import android.SystemProperties;
 import android.app.ActivityManager;
 import android.app.Application;
 import android.app.Service;
+import android.appwidget.AppWidgetManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -127,22 +128,27 @@ public class LauncherApplication extends Application {
         // context for the whole life of the process, and the bars' first read crashed it ("Application context
         // is null" in BarRows.left).
         LitePal.initialize(this);
-        // Starts reading the preference files used first: SharedPreferences loads a file on a
-        // thread of its own, so it reads while the content providers start. Otherwise onCreate()
-        // and the Launcher's first lines waited for the reads on the main thread (0.4 s at a boot).
-        // Not before the first unlock (direct boot): those files are credential encrypted and cannot be read yet
-        // (DirectBootPlan); the unlocked start reads them as it always did.
         if (!isWallpaperPickerProcess() && isUserUnlocked(base)) {
-            PreferenceManager.getDefaultSharedPreferences(this);
-            getSharedPreferences(Helpers.SUS_PREFS, MODE_PRIVATE);
-            // Read for every widget the workspace binds (setAppWidget()).
-            getSharedPreferences(WidgetFit.PREFS, MODE_PRIVATE);
-            // The cached favorite states: the first widget update reads them on the main thread,
-            // and an unread file there was a StrictMode disk read (19 ms) at every start.
-            getSharedPreferences(MediaFavoriteController.PREFS_NAME, MODE_PRIVATE);
-            // The skin's file: SkinManager.init() in initData() opens it on the main thread.
-            getSharedPreferences(com.fyt.skin.data.SkinPathDataSource.SKIN_SHARED, MODE_PRIVATE);
+            warmStartupPreferences();
         }
+    }
+
+    private boolean mPreferencesRequested;
+
+    /**
+     * Main thread, only after unlock. Android loads these files asynchronously. Request them
+     * while providers start or the wallpaper is still showing. Reading a value here would
+     * wait for the file, as DeviceIdentity did for 262 ms on a boot with a saved result.
+     */
+    private void warmStartupPreferences() {
+        if (mPreferencesRequested) return;
+        mPreferencesRequested = true;
+        PreferenceManager.getDefaultSharedPreferences(this);
+        getSharedPreferences(ColdStart.BOOT_STATE_PREFS, MODE_PRIVATE);
+        getSharedPreferences(Helpers.SUS_PREFS, MODE_PRIVATE);
+        getSharedPreferences(WidgetFit.PREFS, MODE_PRIVATE);
+        getSharedPreferences(MediaFavoriteController.PREFS_NAME, MODE_PRIVATE);
+        getSharedPreferences(com.fyt.skin.data.SkinPathDataSource.SKIN_SHARED, MODE_PRIVATE);
     }
 
     @Override
@@ -192,9 +198,14 @@ public class LauncherApplication extends Application {
             @Override
             public void onReceive(Context context, Intent intent) {
                 unregisterReceiver(this);
+                warmStartupPreferences();
                 if (DirectBootPlan.completeAtUnlockBroadcast(mWallpaperOnlyHomes > 0)) {
                     completeStartAfterUnlock(LauncherApplication.this);
                     return;
+                }
+                if (!mFullStartDone) {
+                    warmStartupClasses();
+                    AppIconDiskCache.get(LauncherApplication.this).preloadAfterUnlock();
                 }
                 // The wallpaper-only home ends first, before StrictMode is on; the next home's onCreate completes the
                 // start. Here only when none comes (another home is the user's): it does nothing when done already.
@@ -235,8 +246,9 @@ public class LauncherApplication extends Application {
             return;
         }
         Log.i(TAG, "LauncherApplication: unlocked, starting");
-        // The preferences are read from here on; the unlocked start begins with this
-        app.runFullStartAfterUnlock();
+        // The new home can reach here before our unlock receiver.
+        app.warmStartupPreferences();
+        app.runFullStart();
     }
 
     /**
@@ -264,15 +276,6 @@ public class LauncherApplication extends Application {
     private static LauncherApplication appOf(Context context) {
         return context.getApplicationContext() instanceof LauncherApplication
                 ? (LauncherApplication) context.getApplicationContext() : sApp;
-    }
-
-    private void runFullStartAfterUnlock() {
-        PreferenceManager.getDefaultSharedPreferences(this);
-        getSharedPreferences(Helpers.SUS_PREFS, MODE_PRIVATE);
-        getSharedPreferences(WidgetFit.PREFS, MODE_PRIVATE);
-        getSharedPreferences(MediaFavoriteController.PREFS_NAME, MODE_PRIVATE);
-        getSharedPreferences(com.fyt.skin.data.SkinPathDataSource.SKIN_SHARED, MODE_PRIVATE);
-        runFullStart();
     }
 
     /**
@@ -398,10 +401,12 @@ public class LauncherApplication extends Application {
         steps.mark("setupBase");
         initWindow();
         steps.mark("initWindow");
-        connectService();
-        steps.mark("connectService");
-        DataPack.init(this);
-        steps.mark("dataPack");
+        if (isFytDevice()) {
+            connectService();
+            steps.mark("connectService");
+            DataPack.init(this);
+            steps.mark("dataPack");
+        }
         // The 7870's player (com.syu.media) reports nothing to MusicService by itself: follow it
         // over its binder, on FYT units only. Binds on its own thread; where com.syu.media is
         // missing (7862, 8581: com.syu.music) the bind just fails.
@@ -514,6 +519,8 @@ public class LauncherApplication extends Application {
             shadow_Large_Radius = 4.0f;
             shadow_Small_Radius = 1.75f;
         }
+        // Only FYT firmware provides the AUX and front camera packages.
+        if (!isFytDevice()) return;
         // Package manager calls, so off the main thread: at a cold boot they can block it for
         // seconds during the boot-time stall (see ColdStart). Nothing waits for them.
         final int auxEnable = justfrontView.booleanValue() ? 0 : 1;
@@ -524,12 +531,29 @@ public class LauncherApplication extends Application {
         }, "AppEnable").start();
     }
 
-    /**
-     * What the launcher's first screen reads from disk, read first on threads of their own: the
-     * bars' rows (which also opens their database), the workspace's database, and the
-     * preference files and folders the main thread opens early. The main thread then finds
-     * them in memory (StrictMode caught each of them on it at a start).
-     */
+    private boolean mClassesRequested;
+
+    // Called on main once the user's storage is available. The wallpaper can still be up
+    // for several seconds. Start the loader looper and Android's shared widget thread then,
+    // without creating the model, starting a load or listening for widget updates.
+    private void warmStartupClasses() {
+        if (mClassesRequested) return;
+        mClassesRequested = true;
+        new Thread(() -> {
+            long start = SystemClock.uptimeMillis();
+            try {
+                Class.forName("androidx.constraintlayout.widget.ConstraintLayout", true, getClassLoader());
+                LauncherModel.getWorkerThread();
+                AppWidgetManager.getInstance(this);
+                ColdStart.readKernelBootId();
+                Log.d(TAG, "Class warm-up (layout, loader, widgets, boot id): " + (SystemClock.uptimeMillis() - start) + " ms");
+            } catch (ClassNotFoundException | RuntimeException e) {
+                Log.w(TAG, "Class warm-up failed: " + e);
+            }
+        }, "ClassWarmUp").start();
+    }
+
+    /** Prepare the bars, workspace database, preferences and folders off the UI thread. */
     private void warmUpOffMainThread() {
         BarRows.preload(BarCapacity.LEFT_MEMORY);
         // Its own thread: the main thread needs the screens about a second from now, when
@@ -541,18 +565,7 @@ public class LauncherApplication extends Application {
                 Log.w(TAG, "start-up screens read: " + t);
             }
         }, "StartupScreens").start();
-        // Its own thread so it does not delay StartupWarmUp. Without compiled code the first use of
-        // ConstraintLayout verified the class on the main thread for 1.1 s (reboot capture); done
-        // here first, the main thread finds it verified. With compiled code this costs almost nothing.
-        new Thread(() -> {
-            long start = SystemClock.uptimeMillis();
-            try {
-                Class.forName("androidx.constraintlayout.widget.ConstraintLayout", true, getClassLoader());
-                Log.d(TAG, "Class warm-up: " + (SystemClock.uptimeMillis() - start) + " ms");
-            } catch (Throwable t) {
-                Log.w(TAG, "Class warm-up failed: " + t);
-            }
-        }, "ClassWarmUp").start();
+        warmStartupClasses();
         new Thread(() -> {
             try {
                 getFilesDir();
@@ -591,7 +604,7 @@ public class LauncherApplication extends Application {
         SkinManager.init(this);
         CustomIcons.loadIcons(this, R.xml.custom_icons);
         W3Utils.initialize(this);
-        CarStates.getCar(this);
+        if (isFytDevice()) CarStates.getCar(this);
         this.apkPath = new File(getFilesDir(), APK_NAME).getAbsolutePath();
         // Copied once, 3 s after the start as before, but off the main thread: the file is large,
         // and at a cold boot this falls into the boot-time stall.

@@ -13,21 +13,29 @@ import android.content.Context;
 public class LauncherAppWidgetHost extends AppWidgetHost {
 
     private Launcher mLauncher;
-    private Context mContext;
     private OnWidgetClickListener listener;
+    private boolean mHasListened;
     /** The widgets the launcher shows (ShownWidgetIds): the system's own list names only those the host owns. */
     private final ShownWidgetIds mShownIds = new ShownWidgetIds();
-    /** One widget list at a time waits to be made after the system's providers changed (onProvidersChanged). */
-    private final OnePending mProvidersPending = new OnePending();
 
     public LauncherAppWidgetHost(Context context, Launcher launcher, int hostId) {
         super(context, hostId);
         mLauncher = launcher;
-        mContext = context;
     }
 
     public void setOnWidgetClickListener(OnWidgetClickListener listener) {
         this.listener = listener;
+    }
+
+    @Override
+    public void startListening() {
+        super.startListening();
+        mHasListened = true;
+    }
+
+    /** Main thread. The first widget, the first frame or a host reset can come first. */
+    void startListeningIfNeeded() {
+        if (!mHasListened) startListening();
     }
 
     /**
@@ -39,7 +47,7 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
      *       listens again. A widget then shows what its app drew before, "not signed in" after a restart, until
      *       the launcher starts again (the owner, 2026-12-18; KI-75).</li>
      *   <li>When: at every return to the home screen (Launcher.onStart(), but its first, which follows the
-     *       listening in onCreate()), as Launcher3 does, and once after a boot (WidgetBootRefresh).</li>
+     *       initial setup), as Launcher3 does, and once after a boot (WidgetBootRefresh).</li>
      *   <li>Cheap: one binder call; the system keeps the host's state in memory and returns only the updates this
      *       host has not been given. They are applied at once, on this thread, the main one, as every update is.</li>
      *   <li>Counted by the contents the launcher's widgets were given during the call
@@ -80,29 +88,11 @@ public class LauncherAppWidgetHost extends AppWidgetHost {
         return mShownIds.toArray();
     }
 
-    /**
-     * The system's widgets changed (an app came, went or became available): the widget picker gets the new list.
-     * The list is made on the loader's thread, as PackageUpdatedTask makes it, and handed to the main one: made here,
-     * on the main thread, it waited 2.4 s for system_server in getInstalledProviders() during the A55's restart
-     * (2026-12-19 19:37). At a boot the message comes again and again; one list waiting covers them all (OnePending).
-     */
+    /** Provider and package notifications share the picker's pending background query. */
     @Override
     protected void onProvidersChanged() {
         super.onProvidersChanged();
-        if (mLauncher == null || !mProvidersPending.request()) {
-            return;
-        }
-        final Launcher launcher = mLauncher;
-        final Context context = mContext;
-        LauncherModel.runOnWorkerThread(() -> {
-            mProvidersPending.starting();
-            final java.util.ArrayList<Object> sorted = LauncherModel.getSortedWidgetsAndShortcuts(context);
-            launcher.runOnUiThread(() -> {
-                if (!launcher.isDestroyed()) {
-                    launcher.bindPackagesUpdated(sorted);
-                }
-            });
-        });
+        if (mLauncher != null) mLauncher.onWidgetListChanged();
     }
 
     public interface OnWidgetClickListener {

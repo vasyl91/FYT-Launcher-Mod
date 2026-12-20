@@ -188,7 +188,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     /** What was typed in the search field; empty shows every app. */
     private String mQuery = "";
     private ArrayList<Object> mWidgets;
-    /** The pages were built from a list of widgets once: only then can a same list be skipped, see onPackagesUpdated(). */
+    /** The picker received its first result, even if there were no matching widgets. */
     private boolean mWidgetsListed;
 
     // Caching
@@ -358,9 +358,13 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         mSaveInstanceStateItemIndex = index;
     }
 
-    private void updatePageCounts() {
+    private void updateWidgetPageCount() {
         mNumWidgetPages = (int) Math.ceil(mWidgets.size() /
                 (float) (mWidgetCountX * mWidgetCountY));
+    }
+
+    private void updatePageCounts() {
+        updateWidgetPageCount();
         if (mTabLists != null) {
             // Every tab's pages one after another (TabPages): a swipe to the next tab is a page's scroll
             int[] counts = new int[mTabLists.size()];
@@ -489,7 +493,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             mDrawerPagesDirty = false;
         }
         if (!isDataReady()) {
-            if ((DISABLE_ALL_APPS || !mApps.isEmpty()) && !mWidgets.isEmpty()) {
+            // The picker is queried later. The horizontal drawer can already show its apps.
+            if (apps ? !mApps.isEmpty() : !mWidgets.isEmpty()) {
                 setDataIsReady();
                 setMeasuredDimension(width, height);
                 onDataReady(width, height);
@@ -574,7 +579,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         mWidgets.clear();
         mWidgets.addAll(next);
         mWidgetsListed = true;
-        updatePageCountsAndInvalidateData();
+        if (mContentType == ContentType.Widgets) {
+            updatePageCountsAndInvalidateData();
+        } else {
+            // setContentType builds the picker from this list. Keep the current app pages.
+            updateWidgetPageCount();
+        }
     }
 
     /**
@@ -2910,8 +2920,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
      */
     private void invalidateOnDataChange() {
         if (!isDataReady()) {
-            // The next layout pass will trigger data-ready if both widgets and apps are set, so
-            // request a layout to trigger the page data when ready.
+            // The next measure checks the data for the current content type.
             requestLayout();
         } else {
             cancelAllTasks();

@@ -89,7 +89,7 @@
         app:layout_constraintLeft_toRightOf="@id/rl_music_two" />
 
     <!-- Horizontal Bar Weather -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.android.launcher66.BarWeatherLayout
         android:id="@+id/bar_widget_weather"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -166,5 +166,5 @@
             app:layout_constraintLeft_toRightOf="@id/weather_city1"
             app:layout_constraintRight_toRightOf="parent" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.android.launcher66.BarWeatherLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

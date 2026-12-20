@@ -13,6 +13,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.widget.ImageView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -82,6 +83,43 @@ public class IconStylePrepareTest {
         shaped.setBounds(new Rect(0, 0, 48, 48));
         shaped.draw(new Canvas(Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)));
         assertEquals(1, picture.draws);
+    }
+
+    @Test
+    public void aViewDoesNotFitPixelsOnTheMainThreadEvenOnACacheMiss() throws Exception {
+        Bitmap bitmap = picture();
+        ImageView view = new ImageView(RuntimeEnvironment.getApplication());
+        Drawable shaped = IconStyle.mask(new BitmapDrawable(view.getResources(), bitmap), "Round");
+        view.setImageDrawable(shaped);
+        shaped.setBounds(0, 0, 48, 48);
+        Bitmap drawn = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+        Canvas screen = new Canvas(drawn) {
+            @Override public boolean isHardwareAccelerated() { return true; }
+        };
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        ShortcutEditor.later(() -> {
+            try {
+                release.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        try {
+            shaped.draw(screen);
+            shaped.draw(screen);
+            assertFalse(IconStyle.reshaped(bitmap, "Round"));
+            assertEquals(Color.TRANSPARENT, drawn.getPixel(24, 24));
+        } finally {
+            release.countDown();
+        }
+        IconThemesTest.drainIconLoader();
+        assertTrue(IconStyle.reshaped(bitmap, "Round"));
+        // A different target can use the same picture with another shape before the next frame.
+        IconStyle.reshape(bitmap, "Square");
+        shaped.draw(screen);
+        assertEquals(Color.rgb(200, 40, 40), drawn.getPixel(24, 24));
+        assertEquals(Color.TRANSPARENT, drawn.getPixel(0, 0));
+        assertTrue(IconStyle.reshaped(bitmap, "Square"));
     }
 
     @Test

@@ -103,9 +103,12 @@ public final class StockSources {
         if (sStarted || !LauncherApplication.isFytDevice()) {
             return;
         }
+        Context app = context.getApplicationContext();
+        CarStates car = CarStates.getCar(app);
+        if (car == null) return;
         sStarted = true;
-        sApp = context.getApplicationContext();
-        sTools = CarStates.getCar(sApp).getTools();
+        sApp = app;
+        sTools = car.getTools();
         sArbiter = new StockKindArbiter(false, CarStates.mAppID);
         sShown = sArbiter.shown();
         sRadio = new StockRadioSource(sApp);

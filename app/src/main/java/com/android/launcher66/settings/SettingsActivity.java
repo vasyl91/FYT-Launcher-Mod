@@ -37,6 +37,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.PendingUpdateStore;
 import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 import com.android.launcher66.ScreenScale;
@@ -54,6 +55,8 @@ public class SettingsActivity extends AppCompatActivity {
     // Settings main activity 
     private static WeakReference<SettingsActivity> mSettingsActivity;
     private SharedPreferences sharedPrefs;
+    private boolean captureHomeSettings;
+    private HomeSettingsSnapshot homeSettings;
     private static final String TAG = "SettingsActivity";
     static final String DATE_WIDGET = "com.android.launcher66.DATE_WIDGET";
 
@@ -361,6 +364,7 @@ public class SettingsActivity extends AppCompatActivity {
                 first = SettingsFragmentSecond.forHomeFolder();
             } else {
                 first = new SettingsFragmentFirst();
+                captureHomeSettings = true;
             }
             getSupportFragmentManager()
                 .beginTransaction()
@@ -674,6 +678,28 @@ public class SettingsActivity extends AppCompatActivity {
         }
     };
 
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        // Take this once, after the preferences have installed their defaults. Returning from a
+        // dialog or from Android settings must not erase a change made earlier in this visit.
+        if (captureHomeSettings) {
+            captureHomeSettings = false;
+            homeSettings = new HomeSettingsSnapshot(sharedPrefs.getAll());
+        }
+    }
+
+    /** A restored activity or a direct editor has no reliable snapshot of the original home. */
+    boolean needsHomeUpdate() {
+        if (homeSettings == null || CrashLoopGuard.isSafeMode()
+                || !(getSupportFragmentManager().findFragmentById(android.R.id.content)
+                        instanceof SettingsFragmentFirst)
+                || helpers.hasLayoutTypeChanged() || helpers.hasBarSettingsChanged()
+                || helpers.hasCorrectionChanged() || helpers.hasUserOpenedCreator()
+                || helpers.isBackFromCreator() || homeSettings.changed(sharedPrefs.getAll())) return true;
+        Log.d(TAG, "Home settings unchanged, keeping the pages and bar windows");
+        return false;
+    }
+
     /** With an invalid widget draft the launcher refresh belongs to the confirmed exit. */
     void prepareHomeExit() {
         // Left for the home screen: the next opening starts from the top (SettingsScrollMemory)
@@ -682,22 +708,18 @@ public class SettingsActivity extends AppCompatActivity {
         AppListPipDialogFragment.dismissListDialog(getSupportFragmentManager());
         stopWatch();
         Log.i("Home Receiver", "home clicked");
-        helpers.setBackFromCreator(false);
         boolean initLayout = sharedPrefs.getBoolean(Keys.USER_INIT_LAYOUT, false);
         boolean userLayoutBool = sharedPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (initLayout != userLayoutBool) {
             helpers.setLayoutTypeChanged(true);
         }
-        helpers.checkAndResetIfOverlappingOnScreen(-1);
+        boolean refresh = needsHomeUpdate();
+        helpers.setBackFromCreator(false);
+        if (refresh) helpers.checkAndResetIfOverlappingOnScreen(-1);
         new VersionChecker().cancelDownload();
         // Brightness: SettingsFragmentFirst.onStop() applies it, after a home press too.
 
-        long updateOnce = SystemClock.uptimeMillis();
-        Log.d(TAG, "Saving pending updateOnce=" + updateOnce);
-        getSharedPreferences("LauncherPrefs", Context.MODE_PRIVATE)
-            .edit()
-            .putLong(Keys.UPDATE_USER_PAGE, updateOnce)
-            .apply();
+        if (refresh) PendingUpdateStore.saveIfGreater(this, SystemClock.uptimeMillis());
     }
 
     private void getSunriseAndSunsetTimes() {

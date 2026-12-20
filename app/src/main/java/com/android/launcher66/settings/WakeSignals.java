@@ -406,11 +406,11 @@ final class WakeSignals {
 
     /**
      * ACC and the black screen, plus the codes that are only logged (see CarStates.MAIN_LOOK_CODE).
-     * Registered on every device: without com.syu.ms (a phone) nothing is ever reported. The
-     * isFytDevice() check this used to have missed FYT units whose build does not say FYT.
+     * On other devices the display and sleep signals work independently of the MCU.
      */
     private void setupCarListener() {
         CarStates car = CarStates.getCar(app);
+        if (car == null) return;
         // Already connected: CarStates has the states, and the next report is a change.
         boolean connected = car.mTools.connected();
         accState = connected ? CarStates.mAccState : -1;

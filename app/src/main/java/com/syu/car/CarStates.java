@@ -2,6 +2,7 @@ package com.syu.car;
 
 import android.content.Context;
 
+import com.android.launcher66.DeviceIdentity;
 import com.android.launcher66.settings.HeadlightNightMode;
 import com.fyt.car.StockSources;
 import com.syu.ipc.data.FinalCanbus;
@@ -44,11 +45,20 @@ public class CarStates {
     List<String> mHideApps = new ArrayList<>();
     List<String> mShowApps = new ArrayList<>();
 
+    /** Only FYT firmware provides the MCU. A phone must never start the toolkit worker. */
+    @androidx.annotation.Nullable
     public static CarStates getCar(Context context) {
+        if (!DeviceIdentity.isFyt()) return null;
         if (mCar == null) {
             mCar = new CarStates(context);
         }
         return mCar;
+    }
+
+    /** Shared by legacy buttons and the navigation fallback, also present on phones. */
+    public static void sendInt(Context context, int module, int code, int value) {
+        CarStates car = getCar(context);
+        if (car != null) car.mTools.sendInt(module, code, value);
     }
 
     private CarStates(Context context) {

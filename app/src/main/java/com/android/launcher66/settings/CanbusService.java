@@ -261,10 +261,11 @@ public class CanbusService extends Service implements PropertyChangeListener {
         userStats = prefs.getBoolean(Keys.USER_STATS, false);
         helpers = new Helpers();
         if (LauncherApplication.isFytDevice()) {
+            statsCallback = new StatsCallback(this);
             autoCheck = new CanbusAutoCheck(getApplicationContext(), uiHandler);
             autoCheck.setPhaseListener(() -> updateLocationNeed("the code check's phase"));
+            CanbusLibrary.preload(getApplicationContext());
         }
-        CanbusLibrary.preload(getApplicationContext());
         accessibilityManager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         registerAccessibilityEventListener();
         // Before the GPS is asked for: with a barometer the estimate takes its altitude from it (LocationNeed)
@@ -352,7 +353,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
         }
         removeNotify();
         // The remote process keeps the stub for a while: it must not keep this service.
-        statsCallback.detach();
+        if (statsCallback != null) statsCallback.detach();
         removeView();
         StatsOverlayAlpha.onWindowHiddenNow(this);
         Intent broadcastIntent = new Intent(this, ServiceRestarter.class);
@@ -473,7 +474,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
      * callback of the car (Callback_XXXX) registered. DataCanbus.DATA and NOTIFY_EVENTS only know the
      * codes that callback registered, and for a car the launcher has no callback for, only code 0.
      */
-    private final StatsCallback statsCallback = new StatsCallback(this);
+    private StatsCallback statsCallback;
 
     /**
      * The binder stub com.syu.ms holds. The remote process keeps a proxy to it (a JNI global
@@ -1383,12 +1384,14 @@ public class CanbusService extends Service implements PropertyChangeListener {
     }
 
     public void addNotify() {
+        if (statsCallback == null) return;
         // The codes may differ from those of the last start
         unregisterStatsCodes();
         DataCanbus.NOTIFY_EVENTS[1000].addNotify(this.mNotifyCar, 1);
     }
 
     public void removeNotify() {
+        if (statsCallback == null) return;
         DataCanbus.NOTIFY_EVENTS[1000].removeNotify(this.mNotifyCar);
         unregisterStatsCodes();
     }
@@ -1604,7 +1607,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
     }
 
     private void reselectCodes() {
-        if (prefs == null || sInstance != this) {
+        if (statsCallback == null || prefs == null || sInstance != this) {
             return;
         }
         readSavedCodes();
@@ -1778,6 +1781,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
      * Any thread.
      */
     public static void resendRequestAfterWake() {
+        if (!LauncherApplication.isFytDevice()) return;
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             CanbusService service = sInstance;
             if (service == null) {
@@ -2169,6 +2173,9 @@ public class CanbusService extends Service implements PropertyChangeListener {
     private LocationNeed.Inputs locationInputs() {
         LocationNeed.Inputs in = new LocationNeed.Inputs();
         in.canbusUnit = LauncherApplication.isFytDevice();
+        // LocationNeed always returns NONE without a CAN bus. In particular a service restart
+        // on a phone need not query the permission service again on the UI thread.
+        if (!in.canbusUnit) return in;
         in.permission = hasLocationPermission();
         in.fuelModel = fuelModel != null;
         int scale = speedScale != null ? speedScale.scale() : 0;

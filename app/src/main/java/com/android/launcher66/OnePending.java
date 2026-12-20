@@ -1,26 +1,33 @@
 package com.android.launcher66;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 /**
- * At most one run of a task waits in a queue: a request while one waits is covered by it, because that run reads the
- * state when it starts, not when it was asked for. A request after the run has started gets a run of its own, so the
- * last change is never missed. Any thread.
- *
- * <p>For the widget list after the system's "providers changed": at a boot it comes again and again while apps
- * become available, and each list costs seconds on a busy phone (LauncherAppWidgetHost.onProvidersChanged).
+ * One widget picker query at a time, owned by the activity on the main thread. The first
+ * query is already scheduled at startup. A change during a query needs one more pass.
  */
 final class OnePending {
+    private boolean waiting = true;
+    private boolean running;
+    private boolean retry;
 
-    private final AtomicBoolean mQueued = new AtomicBoolean();
-
-    /** True when the caller is to queue a run; false when one is waiting already and covers this request. */
+    /** True if a new timer is needed. A running query schedules its own follow-up. */
     boolean request() {
-        return mQueued.compareAndSet(false, true);
+        if (waiting) return false;
+        waiting = true;
+        return !running;
     }
 
-    /** The queued run starts: what changes from now on needs a run of its own. First thing in the run. */
-    void starting() {
-        mQueued.set(false);
+    /** A user opening the picker can take the pending query ahead of its timer. */
+    boolean start() {
+        if (running || (!waiting && !retry)) return false;
+        running = true;
+        waiting = false;
+        return true;
+    }
+
+    /** Retry a failure on demand. Only a change during the query warrants another timer. */
+    boolean finish(boolean success) {
+        running = false;
+        retry = !success;
+        return waiting;
     }
 }

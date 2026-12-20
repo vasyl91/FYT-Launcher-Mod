@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.PackageInfo;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -166,7 +167,7 @@ public class IconCache {
         synchronized (this.mCache) {
             CacheEntry entry = cacheLocked(application.componentName, info, labelCache);
             application.title = entry.title;
-            application.iconBitmap = setIcon(application.getPackageName(), entry, info);
+            application.iconBitmap = renderIcon(entry.icon, info.activityInfo);
         }
     }
 
@@ -198,7 +199,7 @@ public class IconCache {
                 bitmap = this.mDefaultIcon;
             } else {
                 CacheEntry entry = cacheLocked(component, resolveInfo, null);
-                bitmap = setIcon(component.getPackageName(), entry, resolveInfo);
+                bitmap = renderIcon(entry.icon, resolveInfo.activityInfo);
             }
         }
         return bitmap;
@@ -209,13 +210,21 @@ public class IconCache {
     }
 
     public Bitmap getIcon(ComponentName component, ResolveInfo resolveInfo, HashMap<Object, CharSequence> labelCache) {
+        return getIcon(component, resolveInfo, labelCache, null);
+    }
+
+    Bitmap getIcon(ComponentName component, ResolveInfo resolveInfo, HashMap<Object, CharSequence> labelCache,
+                   PackageInfo installed) {
         Bitmap bitmap;
         synchronized (this.mCache) {
             if (resolveInfo == null || component == null) {
                 bitmap = null;
             } else {
+                if (installed != null && resolveInfo.activityInfo != null && !mCache.containsKey(component)) {
+                    mDiskCache.noteInstall(resolveInfo.activityInfo.applicationInfo, installed);
+                }
                 CacheEntry entry = cacheLocked(component, resolveInfo, labelCache);
-                bitmap = setIcon(component.getPackageName(), entry, resolveInfo);
+                bitmap = renderIcon(entry.icon, resolveInfo.activityInfo);
             }
         }
         return bitmap;
@@ -225,10 +234,17 @@ public class IconCache {
         return this.mDefaultIcon == icon;
     }
 
-    private Bitmap setIcon(String packageName, CacheEntry entry, ResolveInfo info) {
+    /** Bar worker only. A hit avoids opening the other app's resources before the drawer is bound. */
+    Bitmap cachedBarIcon(ComponentName component, ActivityInfo activity) {
+        Bitmap icon = mDiskCache.getIcon(component, activity.applicationInfo);
+        return icon == null ? null : renderIcon(icon, activity);
+    }
+
+    private Bitmap renderIcon(Bitmap icon, ActivityInfo activity) {
         SkinUtils.getResources();
-        int resid = CustomIcons.getIcon(info.activityInfo);
-       return resid != 0 ? Utilities.createIconBitmap_enlarge(SkinUtils.getDrawable(resid)) : Utilities.createIconBitmap_minify(new BitmapDrawable(this.mContext.getResources(), entry.icon));
+        int resid = CustomIcons.getIcon(activity);
+        return resid != 0 ? Utilities.createIconBitmap_enlarge(SkinUtils.getDrawable(resid))
+                : Utilities.createIconBitmap_minify(new BitmapDrawable(mContext.getResources(), icon));
     }
 
     private CacheEntry cacheLocked(ComponentName componentName, ResolveInfo info, HashMap<Object, CharSequence> labelCache) {
@@ -324,6 +340,14 @@ public class IconCache {
     /** A load of the app list starts: the disk cache asks the package manager afresh. */
     public void beginLoad() {
         this.mDiskCache.beginLoad();
+    }
+
+    void stopPreloadingIcons() {
+        mDiskCache.stopPreloadingIcons();
+    }
+
+    void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed) {
+        mDiskCache.primeInstallStamps(apps, installed);
     }
 
     /** Forgets disk entries of activities that are no longer in the app list. */

@@ -3,6 +3,7 @@ package com.android.launcher66.settings;
 import android.location.Location;
 import android.util.SparseArray;
 
+import com.android.launcher66.DeviceIdentity;
 import com.syu.ipc.IModuleCallback;
 import com.syu.module.canbus.DataCanbus;
 
@@ -124,6 +125,7 @@ final class CanbusRecorder {
 
     /** Registers for the codes, one by one; a binder call each. Background thread. */
     void registerCodes() {
+        if (!DeviceIdentity.isFyt()) return;
         for (int code = 0; code < CODES && !discarded; code++) {
             if (!skipCodes.contains(code)) {
                 DataCanbus.PROXY.register(callback, code, 1);
@@ -133,6 +135,7 @@ final class CanbusRecorder {
 
     /** Unregisters from all the codes in batches, a pause between them. Background thread. */
     void unregisterCodesInBatches() {
+        if (!DeviceIdentity.isFyt()) return;
         for (int start = 0; start < CODES; start += BATCH_SIZE) {
             for (int code = start; code < Math.min(start + BATCH_SIZE, CODES); code++) {
                 DataCanbus.PROXY.unregister(callback, code);

@@ -1,7 +1,7 @@
 # Known issues
 
-As of 2026-12-20 (`testBranch`, `7d5aa3100`). The A55 logs at 01:41, 01:45 and 01:46 are from
-`b992c911`. See KI-31 and KI-78 through KI-82 for the measurements, fixes and outstanding device checks.
+As of 2026-12-20, the latest A55 reboot log is from 15:40 (installed at 15:37).
+See KI-79 for the comparison with 14:54 and PROJECT_STATE.md for the pending FYT device check.
 
 Previously, 2026-12-19, late night (`testBranch` after `b992c911`: the owner's A55 logs of 21:18, 21:20 and 21:24; the frame and the menu work (D-163); the next home replaces the wallpaper-only one once drawn, D-169, KI-81; an open folder is the frame, D-168, KI-80; the status bar's colours once the home is stable and no gap at a raise, D-167, KI-82; not tried on a device). Before it, 2026-12-19, evening (`testBranch` after `7f4c2ebf`: the owner's A55 reboot log of 15:53; the bars' menus, a folder's Edit and "Default" work; the resize frame goes only for a touch outside it, D-160 replaces D-158; the SIM's network no longer empties the icon cache, D-161, KI-79; the black screen came back for 2.5 s and the wallpaper-only home now waits for the lock screen to leave, D-162, KI-81; not tried on a device). Before it, the same day, later (`testBranch` after `b049b2c4`: the owner's A55 reboot log of 01:59; the widgets work, so KI-75 is closed; Camera's and Drive's icons were the owner's choice in Edit shortcut, so KI-77 is closed, and "Default" takes such a choice back, D-155; the bars' menus, a folder's Edit and the resize frame, D-156 to D-158, KI-80; the start measured, D-159, KI-78 and KI-79; not tried on a device). Before it, the same day (`testBranch` after `34e6d661`: the owner's A55 reboot logs of 01:12 and 01:14; the black screen is gone, so KI-74 is closed; the widget host's id the same in every start, D-154, not tried on a device, KI-75; a pack that gives no icon says why, KI-77). Before it, 2026-12-18, late (`testBranch` after `dd44374e`: the owner's A55 log of 23:38; LeakCanary's install off the unlock's main thread and the lazy providers made before the unlock, D-152; the widget host listening again at every return to the home screen, D-153; not tried on a device, KI-74 and KI-75). Before it, the same day (`testBranch` after `92b7abe2`: the A55's reboot log; the start watched from the process start, the wallpaper-only home handing off once drawn and before StrictMode, the widgets refreshed after a boot; not tried on a device, KI-74 and KI-75). Before it, 2026-12-15, late night (`testBranch` after `119853e`: the owner's A55 test of `7a5215f`; the drawer over the home screen and the PiP panes in an overlay window, both going only at its end; the lift's rules; no crash when the system shows the bar during a drag; the bar's state logged after a return; not tried on a device, KI-73). Before it, the same night (`testBranch` after `7a5215f`: the surface under the shown bar over the PiP panes, the bar hidden at once on the return, the status bar and the app drawer under the finger; not tried on a device, KI-72). Before it, the same evening (`testBranch` after `3233066`: the user's time held by the shown bar, no swipe strip over the top of the page, the home screen's horizontal bar counted on the creator's box, the item menu's text on a 2000x1200 screen, the double tap to wake log; not tried on a device, KI-71). Before it, the same day, later (`testBranch` after `6a8d335`: the bar a swipe from the top brings taken as the window's own at once, so that the surface under it works; not tried on a device, KI-71). Before it, the same day (`testBranch` after `82dbc99`: the owner's A55 test of KI-71 and its two fixes, the settings and the screen creator with no room for a hidden bar's camera cutout, the pages that follow the action bar, the surface under the bar from the bar's real height; not tried on a device, KI-71). Before it, 2026-12-14, late night (`testBranch` after `7bc4305`: a hidden status bar's second swipe down, its time, the surface under it and the settings without it, "System bars" in two categories, the layout pages' greyed rows, "Lock screen" chosen without a jump; not tried on a device, KI-71). Before it (`testBranch` after `6dd6598`: the item menu's text on FYT units, "Allow screen lock" and "Double tap to wake"; not tried on a device, KI-70). Before it (`testBranch` after `c58f592`: on FYT units the new screens of the settings, the shortcut editor and the item menu at the unit's own density; not tried on a device, KI-70). Before it, the same night (`testBranch` after the owner's last requests of the day, `02383fa` … `951817b`, CI run 688; none of it was tried on a device, KI-70). Before it, the same evening (`testBranch` after the owner's further requests of the same day, `d3f1304` … `071ae68`, CI run 687; none of it was tried on a device, KI-70). Before it, the same day, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
@@ -67,7 +67,7 @@ file and named in the round's report.
 | KI-78 | The Shizuku VD host connects 10-18 s after its bind on the A55, and the PiP panes wait for it; bound without the debugger's options since `549cfa5c` (D-159), 10.8 s at 15:53, 1.9–4.1 s on 2026-12-20 | problem | watching (the cause is [A]) | the owner's next reboot log: `Shizuku VD host connected N ms after the bind` |
 | KI-79 | The loader after an unlock on the A55: the workspace 2.5-7.2 s, the app list 14-18 s; at 15:53 the SIM's network emptied the icon cache (fixed, D-161) | problem | open (measured since `a7871ba1`, D-159) | the owner's next reboot log: `Since the last start: …`, `workspace loaded … (…)`, `app list loaded …`, `icon disk cache …` |
 | KI-80 | The owner's requests of 2026-12-19: "Default" in Edit shortcut, the home's actions and the outside touch in the bars' menus, a folder's settings alone (confirmed at 15:53); the frame and the menu (D-163, confirmed at 21:18); an open folder as the frame (D-168) | unverified | watching (the folders) | the owner's retest of vertical swipes and the three-dot menu (D-171) |
-| KI-81 | A black flash after the SIM PIN in two of three boots with D-169 | problem | D-170 awaiting device test | Look for `shown and drawn, the lock screen gone` and check for a visible flash |
+| KI-81 | A black flash after the SIM PIN in two of three boots with D-169 | fixed | D-170 confirmed at 03:26 | Watch for a recurrence |
 | KI-82 | Stable startup colours with D-167, flicker when closing the drawer with auto-hide off | problem | D-172 awaiting device test | Repeat the close with a fixed theme fill, then with auto-hide |
 
 ## Problems
@@ -994,6 +994,202 @@ and 21:20. The first page preceded colour release by 4496, 2982 and 4296 ms. The
 release after binding (D-172). At 01:46:53.803 Choreographer reported 380 skipped frames after the
 startup watch had ended. The trace does not identify a cause for that later stall.
 
+**2026-12-20 at 03:26 [V]** A55, `7704410e`, before the local optimizations. The first home frame
+followed the wallpaper handoff by 851 ms. The workspace took 4212 ms (verdict 1483, info 2292,
+query 18). Binding took 4247 ms. The first page was laid out 4547 ms after the first frame and
+the status bar colours were released at +8146 ms. The UI was busy for 2160 ms during binding.
+Samples included folder inflation, bar layout and `IconShapeFit.backdrop`. The app list took
+3348 ms after a 3007 ms idle wait. The Shizuku binder arrived at +16.04 s and its host at +21.70 s.
+
+**03:58 [V]** The header still names the 03:22:09 installation, with no new start-screen marker.
+From process start to first home frame was 12651 ms, including the lock screen. From the first frame
+to page layout was 4491 ms, to the end of binding 8613 ms and to the app list 9422 ms. Workspace
+loading took 4555 ms (verdict 1448, info 2958, query 7). Binding took 4373 ms, the app list 2165 ms
+after a 3007 ms idle wait. The cut capture cannot time all the PiP and widget frames.
+
+Android Studio built `standardDebug` at 03:55. Its local APK contains `WorkspacePackages` and the
+start-screen log message. The IDE used `overlayinstall` at 03:56. Both reboot logs report the same
+base install and commit. Neither field identifies local edits applied through an overlay. For
+reboot comparisons enable **Always install with package manager** in the app run configuration.
+
+A log after a full install can compare these stages and the new `start screen … bound in` line. That line
+marks the visible page's binding callbacks before the other pages. It does not time the arrival
+of content from widget providers or the PiP host.
+
+**Changes in the 05:03 install.** The app requests the startup preferences at
+unlock. The 262 ms device step included a saved result. The host now defers its first listen and
+the first-frame log separates `variables` from `widgetHost`. Compare `startFrameWait` against the
+old `idleWait` on a multi-page start, and `Bar icons ready together` against the previous three
+batches of 3, 9 and 3. Check both bars after an app update and widgets after returning home.
+
+**2026-12-20, A55 [V].** The 05:08 process log and the 05:10 full log show different boots of
+the same `standardDebug` install. Both contain the new frame, widget and icon markers. The
+03:58 base APK carried the same commit id. Timings in milliseconds, using each event once.
+
+| Stage | 03:58 | 05:08 | 05:10 |
+|---|---:|---:|---:|
+| Process start to first home frame (includes lock screen) | 12651 | 12743 | 13707 |
+| Wallpaper handoff to first home frame | 1296 | 1503 | 1203 |
+| Workspace data load | 4555 | 2558 | 2583 |
+| First home frame to first page layout | 4491 | 2884 | 2768 |
+| First home frame to start page bound | unavailable | 3665 | 3491 |
+| First home frame to end of workspace binding | 8613 | 7111 | 6749 |
+| Wallpaper handoff to end of workspace binding | 9909 | 8614 | 7952 |
+| App list wait (idle / start frame) | 3007 | 1807 | 1444 |
+| App list labels / icons | 470 / 1584 | 2762 / 5115 | 1815 / 4482 |
+| First home frame to app list loaded | 9422 | 12258 | 10278 |
+
+The start page was -302. The remaining pages still took time. The 05:08 and 05:10 binds lasted
+4822 and 4523 ms in total. Status bar colours were released after binding. The deferred widget
+listen took 1 ms in both logs. Eleven bar icons took 3656 and 2052 ms. Only three drawer activities
+showed changed install stamps in each log. The 05:08 main-thread samples include the CAN service's
+location permission check and pane creation. The 05:10 samples include the bottom bar's app button
+and view measurement. A sample does not time the individual method.
+
+At 05:10:53 the debug install of LeakCanary was waiting for a handler thread while the widget
+refresh was due. The install took 3006 ms and the UI missed 360 frames. At 05:08 it took 56 ms.
+This was after the app list. No stack establishes the cause of the 227 frames missed at 05:11:12.
+
+**2026-12-20, A55 at 13:03.** All three logs report standard debug at `7704410e`. The 12:56 install
+has the new preload and package timing markers. Each run loaded 22 workspace items and five widgets.
+Times in ms. The handoff starts when the wallpaper-only activity yields to the real home after the
+lock screen clears. A page being bound says nothing about when each remote widget sends its content.
+
+| Stage | 05:08 | 05:10 | 13:03 |
+|---|---:|---:|---:|
+| Process start to first home frame (includes lock screen) | 12743 | 13707 | 13582 |
+| Handoff to first home frame | 1503 | 1203 | 1186 |
+| Workspace data load | 2558 | 2583 | 1444 |
+| First home frame to first page layout | 2884 | 2768 | 1808 |
+| First home frame to start page bound | 3665 | 3491 | 1963 |
+| Workspace bind duration, all pages | 4822 | 4523 | 5059 |
+| First home frame to end of workspace binding | 7111 | 6749 | 6212 |
+| Handoff to end of workspace binding | 8614 | 7952 | 7398 |
+| App list wait for start frame | 1807 | 1444 | 1913 |
+| App list work | 8129 | 6499 | 1749 |
+| First home frame to app list loaded on worker | 12258 | 10278 | 4890 |
+| First home frame to bindAllApplications on main | 12260 | 10297 | 6458 |
+| Last worker pass for 11 bar icons | 3656 | 2052 | 71 |
+
+Preloading 195 icons took 6682 ms and finished 837 ms before the first home frame. The workspace
+launcher query and verdict took 72 and 421 ms. The drawer's package and label steps took 954 and
+49 ms, icons 580 ms. Background work overlaps binding. LeakCanary installed in 569 ms, 29767 ms
+after the first frame. The first page finished binding earlier, but the full bind took longer.
+
+Main-thread samples include waiting for the unused connection thread and solving constraints during
+measurement. They do not measure those methods in isolation. The first picker update ran during
+binding. The same 177 widgets and shortcuts were reported another 17 times after binding.
+
+**2026-12-20, A55 at 13:52.** The owner reports a visibly quicker start. Both standard debug
+installations logged 22 items and five widgets. The first frame came sooner after the handoff,
+but the full bind took 539 ms longer. Times in ms, using the same clock for each comparison.
+
+| Stage | 13:03 | 13:52 |
+|---|---:|---:|
+| Process start to first home frame (includes lock screen) | 13582 | 14039 |
+| Wallpaper handoff to first home frame | 1186 | 1107 |
+| Workspace data load | 1444 | 1518 |
+| Handoff to first page layout | 2994 | 3296 |
+| Handoff to start page bound callback | 3149 | 4903 |
+| Bind duration up to that callback | 811 | 2388 |
+| Bind duration after that callback | 4249 | 3210 |
+| First bindItems to bind finished | 2775 | 2319 |
+| First bindAppWidget to bind finished | 986 | 486 |
+| Full workspace bind duration reported by the model | 5059 | 5598 |
+| Handoff to end of workspace binding | 7398 | 8113 |
+| App list wait for the first page frame | 1913 | 2501 |
+| App list work | 1749 | 1866 |
+| Handoff to bindAllApplications on main | 7644 | 8347 |
+
+The start page callback came before the persistent bar covered the inline one at 13:03 and
+after it at 13:52. This shifts work across the callback. These are elapsed intervals including
+other main thread work. The longest startup pause observed by StartupWatch fell from 1867 to
+1412 ms. Repeated identical picker updates fell from 17 to one. The new preload finished 1869 ms
+after the first frame (190 icons in 9491 ms), the old one 837 ms before it. The new run hit the
+2500 ms app list wait limit. Two restarts cannot establish a typical startup time.
+
+The gap between bind started and bindAddScreens grew from 9 to 429 ms. Two samples during
+the 1412 ms pause show nested constraint measurement and the bar's chain. Both runs sized
+the music tile at 219×102 then 219×158. A sample does not time the individual method.
+The first content from some remote widgets arrived much later than the host views.
+
+**2026-12-20, A55 at 14:54.** Both standard debug runs loaded 22 items and five widgets.
+The drawer had 195 activities at 13:52 and 194 at 14:54. Handoff is the log entry where
+the wallpaper-only home hands over to the full home. All times are milliseconds.
+
+| Stage | 13:52 | 14:54 |
+|---|---:|---:|
+| Process start to first home frame (includes lock screen) | 14039 | 13049 |
+| Handoff to first home frame | 1107 | 725 |
+| Workspace data load | 1518 | 2326 |
+| Of which, package validation | 368 | 938 |
+| Bind started to bindAddScreens | 429 | 9 |
+| Handoff to first page layout | 3296 | 3112 |
+| Bind duration up to start page bound callback | 2388 | 774 |
+| Handoff to start page bound callback | 4903 | 3684 |
+| First bindItems to bind finished | 2319 | 1534 |
+| Full workspace bind duration reported by the model | 5598 | 2591 |
+| Handoff to end of workspace binding | 8113 | 5501 |
+| App list wait for the first page frame | 2501 | 960 |
+| App list work | 1866 | 4088 |
+| Of which, icons | 461 | 3123 |
+| Handoff to bindAllApplications on main | 8347 | 8006 |
+
+Between handoff and the end of binding, the main thread logged eight Choreographer warnings
+totalling 509 skipped frames at 13:52 and three totalling 105 at 14:54. These are the logged
+bursts only. StartupWatch reported pauses of 1072 and 1412 ms in the older run and none in
+the newer one. The phone was classified as NOT_FYT, without a toolkit start in its log.
+
+Class warm-up took 28 ms before handoff. Clearing, planning and building the pages took
+1, 8 and 89 ms. The bar window covered the page's bar after 427 ms, down from 1387 ms.
+Each bar binds its own music views. The two size reports remain, 219x102 and 219x158.
+The status bar received its colours 5 ms after binding finished. The widget picker queried
+again much later on its own thread (26394 ms). That interval lies outside home startup.
+
+The unlock worker decoded 168 icons, down from 190. The icon step also renders and
+filters entries, so its duration alone cannot identify PNG decode time. The 14:54 run
+used the old stop point, before 965 ms of queries, labels and sorting. The app list ran
+alongside workspace binding. The elapsed gains in this pair need more reboots to confirm.
+
+**2026-12-20, A55 at 15:40.** The same standard debug build identity, 22 items, five
+widgets and 194 drawer activities. The newer installation logged the new package and PNG
+counters. Times in milliseconds, using the wallpaper handoff as above.
+
+| Stage | 14:54 | 15:40 |
+|---|---:|---:|
+| Handoff to first home frame | 725 | 764 |
+| Workspace data load | 2326 | 1637 |
+| Of which, package validation | 938 | 250 |
+| Of which, shortcut info | 595 | 528 |
+| Handoff to first page layout | 3112 | 2791 |
+| Handoff to start page bound callback | 3684 | 3202 |
+| Building screen containers | 89 | 238 |
+| First bindItems to bind finished | 1534 | 1636 |
+| First bindAppWidget to bind finished | 758 | 908 |
+| Sum of five widget bind calls | 312 | 239 |
+| Full workspace bind duration reported by the model | 2591 | 2983 |
+| Handoff to end of workspace binding | 5501 | 5282 |
+| Handoff to bar icons ready | 4733 | 5020 |
+| App list wait for the first page frame | 960 | 1072 |
+| App list package metadata | 646 | 1124 |
+| App list icon step | 3123 | 1046 |
+| Total app list work | 4088 | 2333 |
+| Handoff to bindAllApplications on main | 8006 | 5874 |
+
+The read-ahead worker supplied 25 packages. The unlock worker prepared 189 icons in
+8617 ms, up from 168 in 10991 ms. It finished before the drawer query began this time.
+Six on-demand PNGs took 142 ms across all cache callers. The older log lacks that counter.
+From handoff through workspace binding, Choreographer reported 5 bursts totalling 196
+skipped frames, up from 3 totalling 105. StartupWatch reported no pause over a second.
+The status bar received its colours after the full bind in both runs.
+
+**Next reboot.** Compare `packagesAhead` plus `packages` with the old package time.
+`startFrameWait` now counts only idle time left after the early query. Compare handoff to
+the first page, full bind and app list, checking for overlap at the expense of UI fluency.
+Check the first vertical bar count (previously 9 then 8), coldStart and capture startup.
+On FYT verify AUX and front camera settings, MCU, CAN, audio and wake after a reboot and
+a service restart.
+
 ### KI-80 The owner's requests of 2026-12-19 on a device
 
 The Robolectric tests cover these cases (`ShortcutEditorTest`, `ItemMenuRowsTest`,
@@ -1093,6 +1289,9 @@ respectively, subtracted here. The last clock adjustment at 01:46 preceded PIN d
 D-170 (`3199f2e`) confirms the lock screen is gone in the same visible, drawn window after 100 ms.
 A late hide or a return of the keyguard cancels confirmation. Look for `shown and drawn, the lock screen gone`
 or `lock screen wait limit` and check the visible result after the SIM PIN. Only debug uses direct boot.
+
+**03:26 [H/V]** The owner reports no black screen. The wallpaper handed off with
+`shown and drawn, the lock screen gone` at 03:26:20.710 and the next home drew at 03:26:21.561.
 
 ### KI-82 The status bar's colours while the launcher loads, and at the drawer's swipe
 

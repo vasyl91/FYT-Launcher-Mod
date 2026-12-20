@@ -30,6 +30,22 @@ public final class WorkspaceScreenPlan {
 
     private WorkspaceScreenPlan() { }
 
+    /** The user page precedes the database screens, whose ids can be sparse and out of order. */
+    static long screenAt(List<Long> order, int index) {
+        return index > 0 && index <= order.size() ? order.get(index - 1) : USER_PAGE_ID;
+    }
+
+    /** Use the same page as Workspace.createUserPage, including changes this load has yet to apply. */
+    static long startScreen(List<Long> order, String stored, List<PrefChange> changes) {
+        for (PrefChange change : changes) {
+            if (Keys.START_PAGE.equals(change.key) && StartPageRule.parse(stored) == change.from) {
+                stored = Integer.toString(change.to);
+                break;
+            }
+        }
+        return screenAt(order, StartPageRule.effective(stored, order.size() + 1) - 1);
+    }
+
     /** A page number kept in a preference that has to change from {@link #from} to {@link #to}. */
     public static final class PrefChange {
         public final String key;

@@ -77,7 +77,7 @@ public class PopWindowBright extends PopupWindow implements SeekBar.OnSeekBarCha
     @Override
     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
         this.mTextView.setText(new StringBuilder().append(progress).toString());
-        CarStates.getCar(this.mContext).getTools().sendInt(0, 10, progress);
+        CarStates.sendInt(this.mContext, 0, 10, progress);
     }
 
     @Override

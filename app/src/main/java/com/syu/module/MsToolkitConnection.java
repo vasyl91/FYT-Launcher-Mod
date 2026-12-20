@@ -5,11 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Handler;
-import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 
+import com.android.launcher66.DeviceIdentity;
 import com.syu.ipc.IRemoteToolkit;
 import com.syu.loopview.MessageHandler;
 import com.syu.remote.RemoteTools;
@@ -20,7 +20,6 @@ import java.util.Random;
 
 public class MsToolkitConnection implements ServiceConnection {
     private static final MsToolkitConnection INSTANCE = new MsToolkitConnection();
-    static Looper looper;
     private boolean mConnecting;
     private Context mContext;
     private IRemoteToolkit mRemoteToolkit;
@@ -49,12 +48,6 @@ public class MsToolkitConnection implements ServiceConnection {
         }
     };
 
-    static {
-        HandlerThread thread = new HandlerThread("ConnectionThread");
-        thread.start();
-        looper = thread.getLooper();
-    }
-
     public static MsToolkitConnection getInstance() {
         return INSTANCE;
     }
@@ -71,6 +64,7 @@ public class MsToolkitConnection implements ServiceConnection {
     }
 
     private synchronized void connect(Context context, long delayMillis) {
+        if (!DeviceIdentity.isFyt()) return;
         if (!this.mConnecting && this.mRemoteToolkit == null && context != null) {
             this.mContext = context.getApplicationContext();
             this.mConnecting = true;

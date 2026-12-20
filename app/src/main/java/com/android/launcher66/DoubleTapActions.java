@@ -112,8 +112,9 @@ public final class DoubleTapActions {
     }
 
     private static void screenOff(Launcher launcher) {
-        boolean mainModule = DataMain.PROXY.getRemoteModule() != null;
-        ScreenOffPlan.Route route = ScreenOffPlan.route(LauncherApplication.isFytDevice(), mainModule,
+        boolean fyt = LauncherApplication.isFytDevice();
+        boolean mainModule = fyt && DataMain.PROXY.getRemoteModule() != null;
+        ScreenOffPlan.Route route = ScreenOffPlan.route(fyt, mainModule,
                 Settings.canDrawOverlays(launcher));
         switch (route) {
             case SYSTEM_COMMAND:

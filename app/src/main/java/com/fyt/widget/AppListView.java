@@ -121,7 +121,7 @@ public class AppListView extends ListView {
             if (startResolvedNavigation()) {
                 return;
             }
-            CarStates.getCar(getContext()).mTools.sendInt(0, 24, 0);
+            CarStates.sendInt(getContext(), 0, 24, 0);
             return;
         }
         if (arg < String_ActionPack.length) {

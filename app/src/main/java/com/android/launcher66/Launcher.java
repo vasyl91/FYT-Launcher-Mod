@@ -543,8 +543,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     // Status bar swipe strip (StatusBarSwipeDetector): runs only while the launcher is resumed.
     // onResume() and onPause() both (re)schedule this one runnable, so the latest state wins.
     private static final long SWIPE_DETECTOR_SYNC_DELAY_MS = 500L;
-    /** Bumped by every widget list the loader delivers; see the widget sort in onCreate(). */
-    private int mWidgetsListGeneration = 0;
     private final Runnable mSyncStatusBarSwipeDetector = this::syncStatusBarSwipeDetector;
     private boolean mNightModeServiceStartPending = false;
     private boolean mCanbusServiceStartPending = false;
@@ -559,7 +557,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** The widget list is sorted at the latest this long after onCreate(). */
     private static final long WIDGET_SORT_BACKSTOP_MS = 30_000L;
 
-    private boolean mWidgetSortStarted = false;
+    private static final long WIDGET_CHANGE_BATCH_MS = 500L;
+    private final OnePending mWidgetList = new OnePending();
     private final Runnable mStartWidgetSortRunnable = () -> startWidgetSort("scheduled");
 
     /**
@@ -582,36 +581,47 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     };
 
     /**
-     * Sorts the widgets and shortcuts on a thread of its own, once per instance. Only the widget
-     * picker needs the list; when packages change, bindPackagesUpdated() delivers it anyway.
+     * Only the picker needs this list. Its first query covers package and provider changes during
+     * boot. Opening the picker or the item menu can start it ahead of the timer.
      * Started right at onCreate() it was costly: getInstalledProviders() unparcels hundreds of
      * providers under the global Parcel creator lock and the comparator creates every package's
      * Resources, and a MIN_PRIORITY thread holding that lock made main, RenderThread and the
      * loader wait (4x "Long monitor contention", up to 609 ms, in the first seconds of a boot).
-     * The result is dropped if the loader has delivered a newer list in the meantime
-     * (bindPackagesUpdated() bumps the generation).
+     * Later notifications share a short wait. OnePending keeps queries from overlapping.
      */
     private void startWidgetSort(String reason) {
-        if (mWidgetSortStarted || mAppsCustomizeContent == null) {
+        if (isDestroyed() || isFinishing() || mAppsCustomizeContent == null || !mWidgetList.start()) {
             return;
         }
-        mWidgetSortStarted = true;
         mHandler.removeCallbacks(mStartWidgetSortRunnable);
-        final int generation = mWidgetsListGeneration;
         Thread widgetSort = new Thread(() -> {
             long start = SystemClock.uptimeMillis();
-            final ArrayList<Object> sorted = LauncherModel.getSortedWidgetsAndShortcuts(Launcher.this);
-            Log.d(TAG, "Widget list sorted (" + reason + ") in " + (SystemClock.uptimeMillis() - start) + " ms");
-            runOnUiThread(() -> {
-                if (isDestroyed() || mAppsCustomizeContent == null
-                        || generation != mWidgetsListGeneration) {
-                    return;
-                }
-                mAppsCustomizeContent.onPackagesUpdated(sorted);
-            });
+            try {
+                ArrayList<Object> sorted = LauncherModel.getSortedWidgetsAndShortcuts(Launcher.this);
+                Log.d(TAG, "Widget list sorted (" + reason + ") in " + (SystemClock.uptimeMillis() - start) + " ms");
+                runOnUiThread(() -> finishWidgetSort(sorted));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not load the widget picker", e);
+                runOnUiThread(() -> finishWidgetSort(null));
+            }
         }, "LauncherWidgetSort");
         widgetSort.setPriority(Thread.MIN_PRIORITY);
         widgetSort.start();
+    }
+
+    @Override
+    public void onWidgetListChanged() {
+        if (!isDestroyed() && !isFinishing() && mWidgetList.request()) {
+            mHandler.postDelayed(mStartWidgetSortRunnable, WIDGET_CHANGE_BATCH_MS);
+        }
+    }
+
+    private void finishWidgetSort(ArrayList<Object> sorted) {
+        if (isDestroyed() || isFinishing()) return;
+        if (mWidgetList.finish(sorted != null)) {
+            mHandler.postDelayed(mStartWidgetSortRunnable, WIDGET_CHANGE_BATCH_MS);
+        }
+        if (sorted != null) bindPackagesUpdated(sorted);
     }
 
     static long bootStallDelayMs() {
@@ -2103,11 +2113,24 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         markStartup("locale");
 
         initVariable();
+        markStartup("variables");
 
         mAppWidgetManager = AppWidgetManager.getInstance(LauncherApplication.sApp);
         mAppWidgetHost = new LauncherAppWidgetHost(LauncherApplication.sApp, this, APPWIDGET_HOST_ID);
         mAppWidgetHost.setOnWidgetClickListener(this);
-        mAppWidgetHost.startListening();
+        if (mStartupSteps != null && savedInstanceState == null) {
+            // The first window has no widgets yet. Keep the synchronous call into the widget
+            // service off its draw path. An early bind can still start listening immediately.
+            runAfterFirstFrame(() -> {
+                if (isDestroyed() || isFinishing() || mAppWidgetHost == null) return;
+                long start = SystemClock.uptimeMillis();
+                mAppWidgetHost.startListeningIfNeeded();
+                Log.d(TAG, "Widget host ready after first draw or timeout in "
+                        + (SystemClock.uptimeMillis() - start) + " ms");
+            });
+        } else {
+            mAppWidgetHost.startListening();
+        }
         markStartup("widgetHost");
 
         registerContentObservers();
@@ -2233,7 +2256,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** Whether this process has scheduled the widgets' refresh after a boot (WidgetBootRefresh): once. */
     private static boolean sWidgetBootRefreshScheduled;
     private final Runnable mWidgetBootRefresh = this::refreshWidgetsAfterBoot;
-    /** Whether this activity has started before: its first start follows onCreate(), whose host listens already. */
+    /** The first start has its own initial listen. Later starts also collect any missed updates. */
     private boolean mStartedBefore;
     private final Runnable mWidgetsListenAgain = this::widgetsListenAgain;
 
@@ -2604,12 +2627,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         LauncherAppState app = LauncherAppState.getInstance();
         markStartup("appState");
 
-        ContentResolver resolver = getApplicationContext().getContentResolver();       
-        Config.PLATFORM_ID = ShareHandler.getInt(resolver, 10, 0);
-        Config.CUSTOMER_ID = ShareHandler.getInt(resolver, 9, 0);
-        Config.USER_UIID = ShareHandler.getInt(resolver, 11, 0);
-        Config.CHIP_UIID = ShareHandler.getInt(resolver, 13, 0);
-        markStartup("shareHandler");
+        if (LauncherApplication.isFytDevice()) {
+            ContentResolver resolver = getApplicationContext().getContentResolver();
+            Config.PLATFORM_ID = ShareHandler.getInt(resolver, 10, 0);
+            Config.CUSTOMER_ID = ShareHandler.getInt(resolver, 9, 0);
+            Config.USER_UIID = ShareHandler.getInt(resolver, 11, 0);
+            Config.CHIP_UIID = ShareHandler.getInt(resolver, 13, 0);
+            markStartup("shareHandler");
+        }
         
         // Determine the dynamic grid properties
         Point smallestSize = new Point();
@@ -2644,7 +2669,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         setupViews();
         markStartup("setupViews");
         grid.layout(this);
-        mAppBars.prefetchBarSnapshots();
+        mAppBars.prefetchBarSnapshots(mIconCache);
         markStartup("gridLayout");
 
         mStats = new Stats(this);
@@ -3239,10 +3264,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         registerNotifyRefreshers();
 
         // com.syu.ms (radio, MCU, Bluetooth): an FYT unit's only. Elsewhere tools stays null.
-        if (!LauncherApplication.isFytDevice()) {
-            return;
-        }
-        tools = CarStates.getCar(app).getTools();
+        CarStates car = CarStates.getCar(app);
+        if (car == null) return;
+        tools = car.getTools();
 
         if (!mRefreshersRegistered) {
             mRefreshersRegistered = true;
@@ -5812,9 +5836,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     private void switchSoundChannelThirdPlayer() {
-        int currentChanne = CarStates.getCar(getApplicationContext()).getTools().getInt(0, 0, 0, 0);
-        if (currentChanne != 10) {
-            CarStates.getCar(getApplicationContext()).getTools().sendInt(0, 0, 10);
+        CarStates car = CarStates.getCar(getApplicationContext());
+        if (car != null && car.getTools().getInt(0, 0, 0, 0) != 10) {
+            car.getTools().sendInt(0, 0, 10);
         }
     }
 
@@ -5922,18 +5946,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             video_playpause.setOnClickListener(v -> {
                 if (this.mVideoPlayState != null) {
                     if (this.mVideoPlayState.equals("true")) {
-                        CarStates.getCar(this.getApplicationContext()).mTools.sendInt(0, 20, 2);
+                        CarStates.sendInt(this.getApplicationContext(), 0, 20, 2);
                     } else {
-                        CarStates.getCar(this.getApplicationContext()).mTools.sendInt(0, 20, 1);
+                        CarStates.sendInt(this.getApplicationContext(), 0, 20, 1);
                     }
                 }
             });
         }
         if (video_prev != null) {
-            video_prev.setOnClickListener(v -> CarStates.getCar(this.getApplicationContext()).mTools.sendInt(0, 20, 10));
+            video_prev.setOnClickListener(v -> CarStates.sendInt(this.getApplicationContext(), 0, 20, 10));
         }
         if (video_next != null) {
-            video_next.setOnClickListener(v -> CarStates.getCar(this.getApplicationContext()).mTools.sendInt(0, 20, 11));
+            video_next.setOnClickListener(v -> CarStates.sendInt(this.getApplicationContext(), 0, 20, 11));
         }
     }
 
@@ -7594,11 +7618,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             }
             if (v == getCustomView(Config.LIGHT)) {
-                CarStates.getCar(getApplicationContext()).getTools().sendInt(0, 10, -3);
+                CarStates.sendInt(getApplicationContext(), 0, 10, -3);
                 return;
             }
             if (v == getCustomView(Config.CLOLSESCREEN) || v == getCustomView(Config.WS_CLOLSESCREEN)) {
-                CarStates.getCar(getApplicationContext()).getTools().sendInt(0, 18, 1);
+                CarStates.sendInt(getApplicationContext(), 0, 18, 1);
                 return;
             }
             if (v == getCustomView(Config.WIFI)) {
@@ -7606,12 +7630,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 return;
             }
             if (v == getCustomView(Config.SOUND) || v == getCustomView(Config.WS_SOUND)) {
-                CarStates.getCar(getApplicationContext()).getTools().sendInt(4, 0, -6);
+                CarStates.sendInt(getApplicationContext(), 4, 0, -6);
                 return;
             }
             if (v == getCustomView(Config.CLOLSESOUND) || v == getCustomView(Config.WS_CLOSESOUND)) {
-                CarStates.getCar(getApplicationContext()).getTools().sendInt(4, 0, -6);
-                CarStates.getCar(getApplicationContext()).getTools().sendInt(4, 0, -5);
+                CarStates.sendInt(getApplicationContext(), 4, 0, -6);
+                CarStates.sendInt(getApplicationContext(), 4, 0, -5);
                 return;
             }
             if (v == getCustomView(Config.EQ) || v == getCustomView(Config.WS_EQ)) {
@@ -7868,7 +7892,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
 
-        CarStates.getCar(getApplicationContext()).mTools.sendInt(0, 24, 0);
+        CarStates.sendInt(getApplicationContext(), 0, 24, 0);
     }
 
     /**
@@ -10108,9 +10132,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         };
         if (!waitUntilResume(r)) {
-            final AnimatorSet anim = LauncherAnimUtils.createAnimatorSet();
-            final Collection<Animator> bounceAnims = new ArrayList<>();
             boolean animateIcons = forceAnimateIcons && canRunNewAppsAnimation();
+            final Collection<Animator> bounceAnims = animateIcons ? new ArrayList<>() : Collections.emptyList();
             Workspace workspace = mWorkspace;
             long newShortcutsScreenId = -1;
             for (int i = start; i < end; i++) {
@@ -10175,6 +10198,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 }
             }
             if (animateIcons && newShortcutsScreenId > -1) {
+                final AnimatorSet anim = LauncherAnimUtils.createAnimatorSet();
                 long currentScreenId = mWorkspace.getScreenIdForPageIndex(mWorkspace.getNextPage());
                 final int newScreenIndex = mWorkspace.getPageIndexForScreenId(newShortcutsScreenId);
                 final Runnable startBounceAnimRunnable = new Runnable() { 
@@ -10354,7 +10378,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         final Workspace workspace = mWorkspace;
 
+        if (mAppWidgetHost == null || isDestroyed() || isFinishing()) return;
         final int appWidgetId = item.appWidgetId;
+        mAppWidgetHost.startListeningIfNeeded();
         final AppWidgetProviderInfo appWidgetInfo = mAppWidgetManager.getAppWidgetInfo(appWidgetId);
 
         if (appWidgetInfo == null) {
@@ -10670,9 +10696,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
-    @Override
-    public void bindPackagesUpdated(ArrayList<Object> widgetsAndShortcuts) {
-        mWidgetsListGeneration++;
+    private void bindPackagesUpdated(ArrayList<Object> widgetsAndShortcuts) {
         if (waitUntilResume(mBindPackagesUpdatedRunnable, true)) {
             mWidgetsAndShortcuts = widgetsAndShortcuts;
         } else if (!AppsCustomizePagedView.DISABLE_ALL_APPS && mAppsCustomizeContent != null) {
@@ -10933,6 +10957,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         public void setCapacityListener(CapacityListener listener) {
             mCapacityListener = listener;
+        }
+
+        /** The page can already have its final size before the first adapter is filled. */
+        void checkBeforeFirstList() {
+            if (!mFollowsCapacity || mHost == null || !mHost.isLaidOut() || mHost.isInLayout()
+                    || mHost.isComputingLayout() || getItemCount() != 0) return;
+            mHost.removeCallbacks(mCapacityCheck);
+            mCapacityCheck.run();
         }
 
         /**

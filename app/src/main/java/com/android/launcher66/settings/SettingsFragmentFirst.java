@@ -58,6 +58,7 @@ import com.android.launcher66.AccentPainter;
 import com.android.launcher66.ColdStart;
 import com.android.launcher66.DeviceIdentity;
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.PendingUpdateStore;
 import com.android.launcher66.R;
 import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.perf.BaselineProfileCompiler;
@@ -272,17 +273,16 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 if (initLayout != userLayoutBool) {
                     helpers.setLayoutTypeChanged(true);
                 }
-                if (restartLauncher()) {
+                boolean restart = restartLauncher();
+                if (restart) {
                     helpers.setBackFromCreator(false);
                 }
                 helpers.setFirstPreferenceWindow(true);
                 // The brightness is applied in onStop(), which runs for every way out of this screen.
-                long updateOnce = SystemClock.uptimeMillis();
-                Log.d(TAG, "Saving pending updateOnce=" + updateOnce);
-                mContext.getSharedPreferences("LauncherPrefs", Context.MODE_PRIVATE)
-                    .edit()
-                    .putLong(Keys.UPDATE_USER_PAGE, updateOnce)
-                    .apply();
+                if (restart || !(requireActivity() instanceof SettingsActivity settings)
+                        || settings.needsHomeUpdate()) {
+                    PendingUpdateStore.saveIfGreater(mContext, SystemClock.uptimeMillis());
+                }
                 requireActivity().finish();
             }
         };

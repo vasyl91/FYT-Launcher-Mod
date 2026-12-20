@@ -23,6 +23,27 @@ class WorkspaceScreenPlanTest {
 
     private static final long USER = WorkspaceScreenPlan.USER_PAGE_ID;
 
+    @Test
+    void bindingUsesTheUserPageOrTheActualDatabaseIdIncludingReorderedPages() {
+        List<Long> order = ids(8, 0, 5000000000L);
+        assertEquals(USER, WorkspaceScreenPlan.startScreen(order, "1", List.of()));
+        assertEquals(8, WorkspaceScreenPlan.startScreen(order, "2", List.of()));
+        assertEquals(0, WorkspaceScreenPlan.startScreen(order, "3", List.of()));
+        assertEquals(5000000000L, WorkspaceScreenPlan.startScreen(order, "4", List.of()));
+        assertEquals(USER, WorkspaceScreenPlan.startScreen(order, "5", List.of()));
+        assertEquals(USER, WorkspaceScreenPlan.startScreen(ids(), "broken", List.of()));
+        assertEquals(8, WorkspaceScreenPlan.screenAt(order, 1));
+    }
+
+    @Test
+    void theVisiblePageAccountsForThePreferenceChangePendingOnTheMainThread() {
+        List<WorkspaceScreenPlan.PrefChange> changes = List.of(
+                new WorkspaceScreenPlan.PrefChange(Keys.START_PAGE, 3, 2));
+        assertEquals(19, WorkspaceScreenPlan.startScreen(ids(19, 42), "3", changes));
+        // A later choice by the user wins, as in CustomElementPrefs.apply.
+        assertEquals(USER, WorkspaceScreenPlan.startScreen(ids(19, 42), "1", changes));
+    }
+
     private static List<Long> ids(long... values) {
         Long[] boxed = new Long[values.length];
         for (int i = 0; i < values.length; i++) {

@@ -3,6 +3,8 @@ package com.android.launcher66;
 import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.os.Handler;
+import android.os.Looper;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -96,10 +98,8 @@ public final class IconStyle {
      */
     public static Bitmap reshape(Bitmap source, String shape) {
         if (source == null || source.isRecycled() || shape == null || "Default".equals(shape)) return source;
-        synchronized (RESHAPED) {
-            Object[] done = RESHAPED.get(source);
-            if (done != null && shape.equals(done[0])) return (Bitmap) done[1];
-        }
+        Bitmap ready = cached(source, shape);
+        if (ready != null) return ready;
         Bitmap pixels = source;
         if (source.getConfig() == Bitmap.Config.HARDWARE) {
             // A hardware picture can be neither read nor drawn on a canvas in memory.
@@ -159,12 +159,16 @@ public final class IconStyle {
         if (d instanceof Shaped) ((Shaped) d).prepare();
     }
 
-    /** Whether reshape() keeps a result for this picture in this shape (for a test). */
-    static boolean reshaped(Bitmap source, String shape) {
+    private static Bitmap cached(Bitmap source, String shape) {
         synchronized (RESHAPED) {
             Object[] done = RESHAPED.get(source);
-            return done != null && shape.equals(done[0]);
+            return done != null && shape.equals(done[0]) ? (Bitmap) done[1] : null;
         }
+    }
+
+    /** Whether reshape() keeps a result for this picture in this shape (for a test). */
+    static boolean reshaped(Bitmap source, String shape) {
+        return cached(source, shape) != null;
     }
 
     /** True for a live clock of an icon pack, which must be drawn as it ticks, not once into a picture. */
@@ -181,6 +185,9 @@ public final class IconStyle {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Paint color = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Bitmap rendered;
+        private Bitmap pending;
+        private Bitmap preparedSource;
+        private Bitmap prepared;
         private int alpha = 255;
 
         Shaped(Drawable source, String shape, IconPackDiskCache.Frame frame, boolean live) {
@@ -213,21 +220,59 @@ public final class IconStyle {
                 else super.draw(canvas);
                 canvas.restoreToCount(save);
             } else {
-                Bitmap shaped = shapedPicture(d, b);
+                Bitmap shaped = shapedPicture(d, b, canvas);
                 if (shaped != null && !shaped.isRecycled()) canvas.drawBitmap(shaped, null, b, paint);
             }
         }
 
         /** The picture in the shape at these bounds: the pack's frame keeps it, or reshape() for each picture. */
-        private Bitmap shapedPicture(Drawable d, Rect b) {
+        private Bitmap shapedPicture(Drawable d, Rect b, Canvas canvas) {
             boolean cacheable = frame != null && alpha == 255 && paint.getColorFilter() == null
                     && !(d instanceof BitmapDrawable && d.getColorFilter() == null);
             Bitmap shaped = cacheable ? frame.get(shape, size(b)) : null;
+            if (shaped != null) return shaped;
+            Bitmap source = picture(d, b);
+            if (source == null || source.isRecycled()) return null;
+            shaped = source == preparedSource ? prepared : cached(source, shape);
             if (shaped == null) {
-                shaped = reshape(picture(d, b), shape);
-                if (cacheable && shaped != null) frame.remember(shape, shaped);
+                // A view can redraw when the fit is ready. A snapshot or a folder preview drawn
+                // into a bitmap has only this draw, so it must have the complete picture now.
+                if (canvas.isHardwareAccelerated() && Looper.myLooper() == Looper.getMainLooper()
+                        && hasViewCallback()) {
+                    fitLater(source);
+                    return null;
+                }
+                shaped = reshape(source, shape);
             }
+            if (cacheable && shaped != null) frame.remember(shape, shaped);
             return shaped;
+        }
+
+        private boolean hasViewCallback() {
+            Callback owner = getCallback();
+            while (owner instanceof Drawable wrapper) owner = wrapper.getCallback();
+            return owner instanceof android.view.View;
+        }
+
+        /**
+         * Only pixels cross to the worker. Bounds, colours and drawable callbacks belong to the UI.
+         * A resized vector may already have requested a different raster when this one is ready.
+         * Keep the result here too, as the same bitmap can have another shape in the drawer.
+         */
+        private void fitLater(Bitmap source) {
+            if (pending == source) return;
+            pending = source;
+            Handler main = new Handler(Looper.getMainLooper());
+            ShortcutEditor.later(() -> {
+                Bitmap result = reshape(source, shape);
+                main.post(() -> {
+                    if (pending != source) return;
+                    pending = null;
+                    preparedSource = source;
+                    prepared = result;
+                    invalidateSelf();
+                });
+            });
         }
 
         /** See {@link IconStyle#prepare}. */

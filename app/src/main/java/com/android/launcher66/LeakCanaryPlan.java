@@ -21,8 +21,9 @@ final class LeakCanaryPlan {
 
     /** After an ordinary start (an update, a crash, a stop by the system). */
     static final long AFTER_START_MS = 3_000L;
-    /** After the first start of a device restart. */
-    static final long AFTER_BOOT_MS = 20_000L;
+    /** Give the first frame and the widget refresh time to run. At the old 20 s delay the
+     * install held up that refresh on the A55 while it waited for a new handler thread. */
+    static final long AFTER_BOOT_MS = WidgetBootRefresh.DELAY_MS + 10_000L;
 
     private LeakCanaryPlan() {
     }

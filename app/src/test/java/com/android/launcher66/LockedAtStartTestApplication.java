@@ -3,6 +3,7 @@ package com.android.launcher66;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.UserManager;
 
 /**
@@ -13,8 +14,18 @@ import android.os.UserManager;
 public class LockedAtStartTestApplication extends TestLauncherApplication {
 
     @Override
-    public void onCreate() {
-        shadowOf((UserManager) getSystemService(Context.USER_SERVICE)).setUserUnlocked(false);
-        super.onCreate();
+    protected void attachBaseContext(Context base) {
+        shadowOf((UserManager) base.getSystemService(Context.USER_SERVICE)).setUserUnlocked(false);
+        super.attachBaseContext(base);
+    }
+
+    int widgetPreferencesRequested;
+    int bootPreferencesRequested;
+
+    @Override
+    public SharedPreferences getSharedPreferences(String name, int mode) {
+        if (WidgetFit.PREFS.equals(name)) widgetPreferencesRequested++;
+        if (ColdStart.BOOT_STATE_PREFS.equals(name)) bootPreferencesRequested++;
+        return super.getSharedPreferences(name, mode);
     }
 }

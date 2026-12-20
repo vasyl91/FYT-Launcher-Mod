@@ -1,5 +1,76 @@
 # Project state
 
+**2026-12-20 · A55 at 15:40.** Data loading fell from 2326 to 1637 ms and the drawer icon
+pass from 3123 to 1046 ms. From wallpaper handoff the start page was bound at 3.20 s,
+the full home at 5.28 s and the app list at 5.87 s. Binding itself took 392 ms longer
+and more frames were skipped. KI-79 has the comparison and measurement notes.
+
+Local changes after that run use the initial frame wait for the large non-FYT install
+query, read the boot id during warm-up, let the log worker prepare its own looper and
+skip FYT camera package changes on phones. A measured vertical bar can use the current
+capacity for its first list. A new reboot log and hardware verification are still pending.
+
+**2026-12-20 · A55 at 14:54.** From wallpaper handoff the first frame arrived at 0.73 s,
+the start page was bound at 3.68 s and all pages at 5.50 s. At 13:52 these took 1.11,
+4.90 and 8.11 s. Workspace binding fell from 5598 to 2591 ms. The workspace data load
+and the drawer icon pass both took longer. KI-79 records the individual measurements.
+
+Local changes after that run overlap install checks for the workspace on non-FYT starts,
+reuse the drawer package query for missing first install times and keep decoding cached
+icons in the background through the title sort. On-demand PNG decodes have their own
+count and timing. The effect on a device still needs a reboot log. The FYT service check
+on a head unit remains open.
+
+**2026-12-20 · A55 at 13:52.** The owner reports a visually quicker start. The model measured
+5598 ms for the full bind (5059 ms at 13:03). The interval from the first bindItems to the end
+fell to 2319 ms. Setup before it took longer. See KI-79 for the timings and the order of callbacks.
+
+The next local changes prepare boot preferences and the loader and widget threads after unlock,
+build screen containers in one main-loop turn, keep bar content at its final height through
+navigation inset changes and measure the weather tile directly when its size is known.
+The status bar still waits for the full bind. Shizuku is unchanged.
+
+Only devices classified as FYT use `com.syu.ms`, including `UNKNOWN_FYT`. The app keeps both
+toolkit clients and the hardware observers on these units. The phone path skips the MCU, hardware
+CAN subscriptions and the checks for apps restored by FYT firmware. Robolectric tests cover a
+phone with the same package installed, a simulated 7862 service disconnect and reconnect and car
+module startup on an unknown FYT chipset. Device timings and a real head unit check are pending.
+
+**2026-12-20 · A55 at 13:03.** The 12:56 installation confirms the new icon preload and package
+queries. From wallpaper handoff the start page finished binding in 3.15 s and all pages in 7.40 s.
+The app list reached the main thread at 7.64 s. See KI-79 for the comparison with 05:08 and 05:10.
+
+The next local changes combine picker queries, let the app grid appear before picker data arrives,
+defer closed folder measurements and skip saving unchanged folder positions. The music bar has
+simpler button containers. The FYT toolkit no longer starts an unused thread. These changes still
+need device timings. Shizuku and status bar colour timing are unchanged.
+
+**2026-12-20 · A55 at 05:08 and 05:10.** Both logs confirm the 05:03 installation and the new
+startup markers. From wallpaper handoff to the end of workspace binding took 8.61 and 7.95 s,
+down from 9.91 s at 03:58. The drawer finished later in both runs. See KI-79 for all timings.
+
+The working tree now prepares cached icons after unlock, groups package queries, reuses cached
+icons for the bars, and skips repeated CAN location checks on non-FYT devices. The debug leak
+watcher starts later at boot to leave time for the widget refresh. These changes still need
+device timings. Shizuku and the release of status bar colours after binding are unchanged.
+
+**2026-12-20 · A55 at 03:58 and 03:59.** Both logs still name the 03:22:09 installation of
+`7704410e`. See KI-79 for the comparison with 03:26. The new startup timings remain unverified.
+
+Twice after Home from the main settings screen, a full reload removed the horizontal bar window
+and added a replacement 363 and 342 ms later. The local change skips this request for unchanged
+visits, including log capture. On the device look for `Home settings unchanged, keeping the pages
+and bar windows` and check that actual edits still refresh the home.
+
+**2026-12-20 · A55 at 03:26, before the local startup changes.** The owner reports the black screen
+is gone and the other changes work. The log from `7704410e` shows 4212 ms to load the workspace and
+4247 ms to bind it. The first page was laid out 4547 ms after the first home frame (KI-79).
+
+The working tree reuses package lookups, prioritizes the selected start page and moves pending icon
+fits off the UI thread. Shizuku and the timing of the status bar colours stay unchanged. Device timings
+for these optimizations are still open. Compare `workspace loaded`, `start screen … bound in`,
+`bind finished` and the main-thread samples on the next reboot.
+
 **2026-12-20 · D-170 to D-172 on testBranch** follow the A55 reboots at 01:41, 01:45 and 01:46,
 all from `b992c911` (`standardDebug`, CI run 712).
 
@@ -22,8 +93,7 @@ All 2588 local tests passed with no skips. Both standard variants compiled witho
 `833c9189f` fixes the widget worker source check on Windows checkouts with CRLF.
 [CI run 713](https://github.com/vasyl91/FYT-Launcher-Mod/actions/runs/50569400414) builds this batch.
 
-Device checks remain open for the new code. Check the first home frame after the SIM PIN, swipes and
-taps with both folder menus, and the status bar during a slow drawer close and a reversal.
+The owner subsequently confirmed this batch at 03:26 (above).
 
 **2026-12-19, late night · D-166 to D-169 on testBranch (`fccd6fea` … `b992c911`)** follow the owner's A55 logs of
 21:18 and 21:20 (reboots, "auto-hide" of the status bar off and on) and 21:24 (the drawer's swipe), all from CI's build of

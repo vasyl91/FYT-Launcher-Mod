@@ -41,8 +41,11 @@ final class BarIconImage {
     static void show(ImageView view, Bitmap icon, String shape) {
         if (icon == null || icon.isRecycled()) {
             view.setImageDrawable(null);
+        } else if (shape == null) {
+            view.setImageBitmap(icon);
         } else {
-            view.setImageBitmap(shape == null ? icon : IconStyle.reshape(icon, shape));
+            // Use the same draw path as pack icons so a cold fit can run off the UI thread.
+            view.setImageDrawable(IconStyle.mask(new BitmapDrawable(view.getResources(), icon), shape));
         }
     }
 

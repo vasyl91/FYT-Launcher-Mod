@@ -45,6 +45,7 @@ public class CanbusClasses extends AsyncTask<Void, Void, Void> {
     }
     
     public void determineClassName() {
+        if (!LauncherApplication.isFytDevice()) return;
         int carId = DataCanbus.DATA[1000];
         if (hasNoScreenOfItsOwn(carId)) {
             // These cars have no screen of their own to name: the unit's settings are opened
@@ -60,6 +61,7 @@ public class CanbusClasses extends AsyncTask<Void, Void, Void> {
      * for the cars that have no screen of their own. Off the main thread.
      */
     static void refresh() {
+        if (!LauncherApplication.isFytDevice()) return;
         int carId = DataCanbus.DATA[1000];
         if (!hasNoScreenOfItsOwn(carId)) {
             new CanbusClasses().saveClassName(carId);

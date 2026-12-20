@@ -189,7 +189,9 @@ public final class DayNightBrightness {
 
     /** Runs on the main thread, like the command sent by PopWindowBright. */
     private static void sendToFyt(Context appContext, int level, int attempt) {
-        RemoteTools tools = CarStates.getCar(appContext).getTools();
+        CarStates car = CarStates.getCar(appContext);
+        if (car == null) return;
+        RemoteTools tools = car.getTools();
         boolean connected = tools != null && tools.connected();
         if (!connected && attempt < FYT_MAX_RETRIES) {
             MAIN_HANDLER.postDelayed(() -> sendToFyt(appContext, level, attempt + 1), FYT_RETRY_DELAY_MS);

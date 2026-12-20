@@ -823,7 +823,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         }
     }
 
-    private void placeInReadingOrder(ArrayList<ShortcutInfo> items) {
+    private boolean placeInReadingOrder(ArrayList<ShortcutInfo> items) {
         int maxX = 0;
         int count = items.size();
         for (int i = 0; i < count; i++) {
@@ -836,13 +836,16 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         GridComparator gridComparator = new GridComparator(maxX + 1);
         Collections.sort(items, gridComparator);
         final int countX = mContent.getCountX();
+        boolean changed = false;
         for (int i = 0; i < count; i++) {
             int x = i % countX;
             int y = i / countX;
             ShortcutInfo item = items.get(i);
+            changed |= item.cellX != x || item.cellY != y || item.container != mInfo.id || item.screenId != 0;
             item.cellX = x;
             item.cellY = y;
         }
+        return changed;
     }
 
     void bind(FolderInfo info) {
@@ -850,19 +853,21 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         ArrayList<ShortcutInfo> children = info.contents;
         ArrayList<ShortcutInfo> overflow = new ArrayList<ShortcutInfo>();
         setupContentForNumItems(children.size());
-        placeInReadingOrder(children);
+        boolean changed = placeInReadingOrder(children);
+        FolderItemLook look = itemLook();
         int count = 0;
         for (int i = 0; i < children.size(); i++) {
             ShortcutInfo child = (ShortcutInfo) children.get(i);
-            if (!createAndAddShortcut(child)) {
+            if (!createAndAddShortcut(child, look)) {
                 overflow.add(child);
             } else {
                 count++;
             }
         }
 
-        // We rearrange the items in case there are any empty gaps
-        setupContentForNumItems(count);
+        // Only the home grid needs the actual icons to decide whether to add another column.
+        // The independent grid is already packed unless an item failed to fit.
+        if (mFollowApplied || !overflow.isEmpty()) setupContentForNumItems(count);
 
         // If our folder has too many items we prune them from the list. This is an issue 
         // when upgrading from the old Folders implementation which could contain an unlimited
@@ -881,7 +886,8 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         } else {
             mFolderName.setText("");
         }
-        updateItemLocationsInDatabase();
+        // arrangeChildren already persists any later changes to the grid.
+        if (changed || !overflow.isEmpty()) updateItemLocationsInDatabase();
     }
 
     /**
@@ -1095,13 +1101,17 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     }
 
     protected boolean createAndAddShortcut(ShortcutInfo item) {
+        return createAndAddShortcut(item, itemLook());
+    }
+
+    private boolean createAndAddShortcut(ShortcutInfo item, FolderItemLook look) {
         final BubbleTextView textView =
             (BubbleTextView) mInflater.inflate(R.layout.application, this, false);
         // IconThemes loads a missing base or a downloaded pack off the UI thread.
         textView.bindHomeIcon(item, item.cachedIcon(), mFolderIcon);
         textView.setText(ShortcutEditor.label(getContext(), item));
         textView.setTag(item);
-        applyItemLook(textView, itemLook());
+        applyItemLook(textView, look);
 
         textView.setOnClickListener(this);
         textView.setOnLongClickListener(this);
@@ -1813,7 +1823,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             lp.customPosition = true;
             setLayoutParams(lp);
         }
-        centerAboutIcon();
+        // A closed folder only supplies preview drawables. animateExpansion measures and
+        // positions it once attached, when its icon and the workspace have real bounds.
+        if (getParent() instanceof DragLayer) centerAboutIcon();
     }
 
     /**

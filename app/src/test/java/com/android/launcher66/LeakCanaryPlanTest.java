@@ -16,6 +16,7 @@ class LeakCanaryPlanTest {
     void aDeviceRestartWaitsUntilSystemServerIsLessBusy() {
         assertEquals(LeakCanaryPlan.AFTER_BOOT_MS, LeakCanaryPlan.installDelayMs(true));
         assertTrue(LeakCanaryPlan.AFTER_BOOT_MS > LeakCanaryPlan.AFTER_START_MS);
+        assertTrue(LeakCanaryPlan.installDelayMs(true) > WidgetBootRefresh.DELAY_MS);
     }
 
     @Test

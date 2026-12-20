@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.util.Log;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 
@@ -48,6 +49,27 @@ final class BarSwipeFrame extends FrameLayout {
                 ViewConfiguration.getLongPressTimeout());
         this.menuTouch = new OutsideTap(ViewConfiguration.get(getContext()).getScaledTouchSlop(),
                 ViewConfiguration.getLongPressTimeout());
+    }
+
+    void setBarContent(View content, int height, boolean atTop) {
+        // Insets reach the window before the larger surface does. Keep the content at its
+        // final height through both passes so the music and weather rows only fit once.
+        addView(content, new LayoutParams(LayoutParams.MATCH_PARENT, height));
+        setOnApplyWindowInsetsListener((v, insets) -> {
+            if (!atTop) applyBottomInset(height, insets.getSystemWindowInsetBottom());
+            return insets.consumeSystemWindowInsets();
+        });
+    }
+
+    private void applyBottomInset(int height, int inset) {
+        android.view.ViewGroup.LayoutParams lp = getLayoutParams();
+        if (lp.height != height + inset) {
+            lp.height = height + inset;
+            setLayoutParams(lp);
+        }
+        if (getPaddingBottom() != inset) {
+            setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), inset);
+        }
     }
 
     @Override

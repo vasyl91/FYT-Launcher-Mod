@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -48,11 +49,16 @@ public class LockedHandOffTest {
         ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
         controller.create().start().resume();
         shadowOf(Looper.getMainLooper()).idle();
+        LockedAtStartTestApplication locked = (LockedAtStartTestApplication) app();
+        assertEquals("no widget preferences before unlock", 0, locked.widgetPreferencesRequested);
+        assertEquals("no boot state before unlock", 0, locked.bootPreferencesRequested);
 
         shadowOf(users()).setUserUnlocked(true);
         app().sendBroadcast(new Intent(Intent.ACTION_USER_UNLOCKED));
         shadowOf(Looper.getMainLooper()).idle();
         assertFalse("the unlock leaves the start to the home's hand-off", app().fullStartDone());
+        assertEquals("the reads start during the hand-off", 1, locked.widgetPreferencesRequested);
+        assertEquals("boot state requested while the wallpaper is up", 1, locked.bootPreferencesRequested);
 
         // Its window is never shown here (as when the user unlocks into another app): it ends at the long limit
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.HAND_OFF_NOT_SHOWN_MAX_WAIT_MS));

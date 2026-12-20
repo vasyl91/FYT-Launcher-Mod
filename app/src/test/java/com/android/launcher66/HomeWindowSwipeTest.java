@@ -204,6 +204,27 @@ public class HomeWindowSwipeTest {
         assertEquals(List.of(ACTION_DOWN, ACTION_MOVE, ACTION_UP), child);
     }
 
+    @Test public void barKeepsItsContentHeightWhileTheWindowGrowsForTheNavigationInset() {
+        for (boolean top : new boolean[]{false, true}) {
+            BarSwipeFrame frame = horizontalBar(new ArrayList<>());
+            frame.setLayoutParams(new FrameLayout.LayoutParams(1080, 158));
+            View content = new View(home);
+            frame.setBarContent(content, 158, top);
+            android.view.WindowInsets insets = new android.view.WindowInsets.Builder()
+                    .setSystemWindowInsets(android.graphics.Insets.of(0, 89, 0, 56)).build();
+            frame.dispatchApplyWindowInsets(insets);
+            layout(frame, 1080, 158);
+            assertEquals(158, content.getHeight());
+            assertEquals(top ? 158 : 214, frame.getLayoutParams().height);
+            layout(frame, 1080, frame.getLayoutParams().height);
+            assertEquals(0, content.getTop());
+            assertEquals(158, content.getBottom());
+            assertEquals(top ? 0 : 56, frame.getPaddingBottom());
+            frame.dispatchApplyWindowInsets(insets);
+            assertFalse("a repeated inset should not request another layout", frame.isLayoutRequested());
+        }
+    }
+
     private BarSwipeFrame horizontalBar(List<Integer> paging) {
         return new BarSwipeFrame(workspace, new BarSwipeFrame.Host() {
             @Override public boolean feed(MotionEvent e) {

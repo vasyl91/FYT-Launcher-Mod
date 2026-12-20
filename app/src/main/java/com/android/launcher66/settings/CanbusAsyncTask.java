@@ -10,6 +10,7 @@ import android.os.Looper;
 
 import com.android.async.AsyncTask;
 import com.android.launcher66.HomePrefs;
+import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
 import com.android.launcher66.ServiceIntentGate;
 import com.syu.canbus.FuncMain;
@@ -48,7 +49,7 @@ public class CanbusAsyncTask extends AsyncTask<Void, Void, Void> {
         boolean userStats = mPrefs.getBoolean(Keys.USER_STATS, false);
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout && userStats) {
-            if (DataCanbus.DATA[1000] == 76 || DataCanbus.DATA[1000] == 67) {
+            if (LauncherApplication.isFytDevice() && (DataCanbus.DATA[1000] == 76 || DataCanbus.DATA[1000] == 67)) {
                 if (DataCanbus.DATA[11] != 13 && DataCanbus.DATA[11] != 14 && FinalShare.CUSTOMER_ID != 31) {
                     FuncMain.tips(this.mContext.getString(R.string.vehicle_not_exist));
                     return;

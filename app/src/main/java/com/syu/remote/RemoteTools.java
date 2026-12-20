@@ -12,6 +12,7 @@ import android.os.RemoteException;
 import android.util.Log;
 import android.util.SparseArray;
 
+import com.android.launcher66.DeviceIdentity;
 import com.syu.ipc.IRemoteModule;
 import com.syu.ipc.IRemoteToolkit;
 
@@ -30,10 +31,17 @@ public class RemoteTools implements ServiceConnection {
     String pkgName;
     HandlerThread workThread;
 
+    // Both clients default to the MCU service. Keep explicit, unrelated packages independent.
+    static boolean supportsService(String pkgName) {
+        return (pkgName != null && !pkgName.isEmpty() && !"com.syu.ms".equals(pkgName))
+                || DeviceIdentity.isFyt();
+    }
+
     public RemoteTools(Context context, String action, String pkgName) {
         this.CONN_DELAY_TIME_MAX = 1500;
         this.CONN_DELAY_TIME_MIN = HttpURLConnection.HTTP_INTERNAL_ERROR;
         this.mModules = new SparseArray<>();
+        if (!supportsService(pkgName)) return;
         this.workThread = new HandlerThread("remote connection");
         this.autoConn = true;
         this.mContext = context.getApplicationContext();
@@ -48,6 +56,7 @@ public class RemoteTools implements ServiceConnection {
     }
 
     public void bind() {
+        if (mHandler == null) return;
         this.autoConn = true;
         if (this.action == null || this.action.isEmpty()) {
             this.action = "com.syu.ms.toolkit";
@@ -100,6 +109,7 @@ public class RemoteTools implements ServiceConnection {
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder service) {
+        if (mHandler == null) return;
         if (service != null) {
             this.mToolkit = IRemoteToolkit.Stub.asInterface(service);
             if (this.mToolkit != null && this.mModules.size() > 0) {
@@ -155,7 +165,7 @@ public class RemoteTools implements ServiceConnection {
     }
 
     public void notify(int module, final int... codes) {
-        if (codes != null) {
+        if (mHandler != null && codes != null) {
             final Registrar registrar = this.mModules.get(module);
             this.mHandler.post(new Runnable() { 
                 @Override

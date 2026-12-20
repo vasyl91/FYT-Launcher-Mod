@@ -24,7 +24,7 @@ public class CloseScreenBtn extends Button {
     public boolean onTouchEvent(MotionEvent arg0) {
         switch (arg0.getAction()) {
             case 0:
-                CarStates.getCar(getContext()).getTools().sendInt(0, 18, 2);
+                CarStates.sendInt(getContext(), 0, 18, 2);
                 break;
         }
         return super.onTouchEvent(arg0);
