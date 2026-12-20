@@ -105,6 +105,46 @@ public class DrawerOverlayTest {
         idle(0);
     }
 
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void closingTheDrawerLeavesTheFixedThemeStripInPlaceAndClearFromTheFirstFrame() {
+        Activity activity = (Activity) mDrawer.getContext();
+        StatusBarStyle style = new StatusBarStyle(activity.getWindow(), Color.WHITE);
+        DrawerOverlay overlay = new DrawerOverlay(activity);
+        try {
+            style.setWallpaperColor(Color.BLUE);
+            style.apply("theme", "dark");
+            style.progress(1f, 60, false);
+            idle(50);
+            View strip = style.fillForTest();
+            assertNotNull(strip);
+            assertEquals(60, StatusBarStyle.fixedFillHeight(activity.getWindowManager()));
+            assertTrue(overlay.show(mDrawer, canvas -> canvas.drawColor(Color.RED), null, () -> {}, () -> {}));
+            overlay.follow(0, 1, .5f);
+            idle(50);
+            assertTrue(strip == style.fillForTest());
+            View frame = overlay.rootForTest();
+            Bitmap image = Bitmap.createBitmap(frame.getWidth(), frame.getHeight(), Bitmap.Config.ARGB_8888);
+            for (float offset : new float[]{0f, 90f}) {
+                overlay.follow(offset, 1, .5f);
+                image.eraseColor(Color.TRANSPARENT);
+                frame.draw(new Canvas(image));
+                assertEquals(0, Color.alpha(image.getPixel(100, 59)));
+                assertTrue(Color.alpha(image.getPixel(100, 60)) > 0);
+            }
+            overlay.releaseNow();
+            assertTrue(strip == style.fillForTest());
+            assertTrue(strip.isAttachedToWindow());
+            style.progress(1f, 60, true);
+            assertEquals(0, StatusBarStyle.fixedFillHeight(activity.getWindowManager()));
+            style.progress(1f, 60, false);
+            style.apply("transparent", "dark");
+            assertEquals(0, StatusBarStyle.fixedFillHeight(activity.getWindowManager()));
+        } finally {
+            overlay.releaseNow();
+            style.release();
+        }
+    }
+
     @Test
     public void theOverlayLiesAboveThePanesAndTakesNoTouch() {
         show();

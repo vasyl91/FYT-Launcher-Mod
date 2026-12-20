@@ -445,6 +445,20 @@ public final class StatusBarStyle {
         return lp;
     }
 
+    /**
+     * The drawer mirror leaves this part of the screen clear, so a fixed, opaque theme strip can stay in its
+     * window even while the mirror is added above it. A moving or auto-hidden strip still needs to be raised.
+     */
+    static int fixedFillHeight(WindowManager manager) {
+        WeakReference<StatusBarStyle> reference = fills.get(manager);
+        StatusBarStyle style = reference == null ? null : reference.get();
+        if (style == null || !style.needsFill() || style.hiddenByUser || style.fraction != 1f
+                || style.fill == null || !style.fill.isAttachedToWindow() || style.fill.getTranslationY() != 0f) {
+            return 0;
+        }
+        return style.height;
+    }
+
     /** How long a strip that was raised over waits for its successor's first frame before it goes anyway. */
     static final long RAISED_OLD_STRIP_MAX_MS = 250;
     /** Strips a raise has replaced, kept until the new strip has drawn (raiseAbove). */

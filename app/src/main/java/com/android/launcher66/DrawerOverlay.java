@@ -20,7 +20,11 @@ import android.view.WindowManager;
 
 import java.util.function.Consumer;
 
-/** Draws the drawer above the pane windows. Only the original view receives input (D-147). */
+/**
+ * Draws the drawer above the pane windows. Only the original view receives input (D-147).
+ * With an always visible theme strip the mirror leaves its entire band clear, including the shade
+ * and wallpaper. A close starts with the drawer at the top, so even its first frame must respect the strip.
+ */
 final class DrawerOverlay {
     private static final String TAG = "DrawerOverlay";
     // On a cold layout the first frame alone took over 400 ms on the A55.
@@ -160,9 +164,17 @@ final class DrawerOverlay {
         params.windowAnimations = 0;
         params.setTitle(TAG);
         try {
-            BarWindows.addEveryPageBar(mWindowManager, mFrame, params, "Drawer overlay");
+            int fixed = StatusBarStyle.fixedFillHeight(mWindowManager);
+            if (fixed > 0) {
+                // Both windows are in the same layer. Replacing the strip would let the drawer's first
+                // frame cover the original while the replacement was still waiting for its own first frame.
+                BarWindows.addAbovePanes(mWindowManager, mFrame, params, "Drawer overlay");
+                ImeAnchor.raise(mWindowManager, mContext, params.token);
+            } else {
+                BarWindows.addEveryPageBar(mWindowManager, mFrame, params, "Drawer overlay");
+            }
             mAttached = true;
-            Log.d(TAG, "The overlay is added above the panes");
+            Log.d(TAG, "The overlay is added above the panes. Fixed status bar height is " + fixed + " px.");
         } catch (RuntimeException e) {
             Log.w(TAG, "The overlay could not be added: the drawer moves in its own window (" + e + ")");
         }
@@ -422,6 +434,19 @@ final class DrawerOverlay {
 
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             sheet.layout(0, 0, getWidth(), getHeight());
+        }
+
+        @Override public void draw(Canvas canvas) {
+            int fixed = StatusBarStyle.fixedFillHeight(mWindowManager);
+            if (fixed == 0) {
+                super.draw(canvas);
+                return;
+            }
+            int save = canvas.save();
+            getLocationOnScreen(origin);
+            canvas.clipRect(0, Math.max(0, fixed - origin[1]), getWidth(), getHeight());
+            super.draw(canvas);
+            canvas.restoreToCount(save);
         }
 
         @Override protected void onDraw(Canvas canvas) {
