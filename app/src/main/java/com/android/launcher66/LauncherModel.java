@@ -182,7 +182,7 @@ public class LauncherModel extends BroadcastReceiver {
     private Bitmap mDefaultIcon;
 
     protected int mPreviousConfigMcc;
-    boolean mFirstUse;
+    final FirstUse mFirstUse = new FirstUse();
 
     public interface Callbacks {
         public boolean setLoadOnResume();
@@ -219,12 +219,12 @@ public class LauncherModel extends BroadcastReceiver {
     }
 
     LauncherModel(LauncherAppState app, IconCache iconCache, AppFilter appFilter) {
-        mFirstUse = true;
         final Context context = app.getContext();
-
-        String spKey = LauncherAppState.getSharedPreferencesKey();
-        SharedPreferences sp = context.getSharedPreferences(spKey, 0);
-        mFirstUse = sp.getBoolean("first_use", true);
+        // The general warm-up can still be loading album art. Opening the file and waiting for its contents
+        // here triggered two main-thread StrictMode reports after the SIM unlock on the A55.
+        FirstUse firstUse = mFirstUse;
+        sWorker.post(() -> firstUse.loaded(context.getSharedPreferences(
+                LauncherAppState.getSharedPreferencesKey(), Context.MODE_PRIVATE).getBoolean("first_use", true)));
 
         mAppsCanBeOnRemoveableStorage = Environment.isExternalStorageRemovable();
         mApp = app;
@@ -1229,18 +1229,11 @@ public class LauncherModel extends BroadcastReceiver {
                    forceReload();
              }*/
 
-            int delay = mFirstUse ? 300000 : 0;
+            int delay = mFirstUse.onConfigurationChange() ? 300000 : 0;
             if (SystemClock.elapsedRealtime() > delay && mPreviousConfigMcc != currentConfig.mcc) {
                 Log.d(TAG, "Reload apps on config change. curr_mcc:" + currentConfig.mcc + " prevmcc:" + mPreviousConfigMcc);
                 forceReload("mcc changed");
             }
-            if (mFirstUse) {
-                String spKey = LauncherAppState.getSharedPreferencesKey();
-                SharedPreferences sp = LauncherApplication.sApp.getSharedPreferences(spKey, 0);
-                sp.edit().putBoolean("first_use", false);
-                mFirstUse = false;
-            }
-            
              // Update previousConfig
              mPreviousConfigMcc = currentConfig.mcc;
         } else if (SearchManager.INTENT_GLOBAL_SEARCH_ACTIVITY_CHANGED.equals(action) ||

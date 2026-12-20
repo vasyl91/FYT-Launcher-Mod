@@ -392,7 +392,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private Bundle mSavedInstanceState;
     private Bundle mSavedState;
     private SearchDropTargetBar mSearchDropTargetBar;
-    private SharedPreferences mSharedPrefs;
     private AnimatorSet mStateAnimation;
     private Stats mStats;
     private ImageView mTurnIconView;
@@ -2629,10 +2628,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 dm.widthPixels, dm.heightPixels);
         markStartup("grid");
 
-        // the LauncherApplication should call this, but in case of Instrumentation it might not be present yet
-        mSharedPrefs = getApplicationContext().getSharedPreferences(LauncherAppState.getSharedPreferencesKey(),
-                Context.MODE_PRIVATE);
-
         mModel = app.setLauncher(this);
         mIconCache = app.getIconCache();
         mIconCache.flushInvalidIcons(grid);
@@ -2640,7 +2635,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mInflater = getLayoutInflater();
 
         mViewModel = new ViewModelProvider(this).get(MainViewModel.class);
-        mViewModel.setFirstUse(mModel.mFirstUse);
+        mViewModel.setFirstUse(mModel.mFirstUse.forActivity());
         markStartup("model");
         
         setContentView(R.layout.launcher);
@@ -10788,10 +10783,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         } catch (Exception e) {
             return -1;
         }
-    }
-
-    protected SharedPreferences getSharedPrefs() {
-        return mSharedPrefs;
     }
 
     public void dumpState() {
