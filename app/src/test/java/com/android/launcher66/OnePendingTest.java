@@ -36,10 +36,12 @@ class OnePendingTest {
     @Test
     void theWidgetListAfterAProvidersChangeIsNotMadeOnTheMainThread() throws Exception {
         Path file = Paths.get("src/main/java/com/android/launcher66/LauncherAppWidgetHost.java");
-        String source = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        // The checkout uses CRLF on Windows and LF on CI.
+        String source = Files.readString(file, StandardCharsets.UTF_8).replace("\r\n", "\n");
         int start = source.indexOf("protected void onProvidersChanged()");
         assertTrue(start >= 0);
         int end = source.indexOf("\n    }\n", start);
+        assertTrue(end > start, "Could not locate the end of onProvidersChanged()");
         String body = source.substring(start, end);
         int worker = body.indexOf("LauncherModel.runOnWorkerThread(");
         int sort = body.indexOf("getSortedWidgetsAndShortcuts(");
