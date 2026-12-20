@@ -10,7 +10,7 @@ package com.android.launcher66;
  *   <li>It is long enough when it covers {@link #MIN_DISTANCE_SHARE} of the screen's shorter side, or fast enough
  *       when it goes at {@link #MIN_SPEED_DP_PER_S} dp a second: a short flick counts.</li>
  *   <li>Widgets and bars are valid starting points. PiP, editing, the music slider, the overview,
- *       the drawer, an open folder and a drag keep their own touches ({@link #mayStart}).</li>
+ *       the drawer, a folder still open after DOWN and a drag keep their own touches ({@link #mayStart}).</li>
  * </ul>
  * Pure Java, so that it has a test.
  */

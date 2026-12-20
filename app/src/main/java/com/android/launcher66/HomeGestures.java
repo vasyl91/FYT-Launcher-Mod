@@ -15,6 +15,9 @@ import android.view.ViewConfiguration;
  *
  * The home screen and both bars use the same screen coordinates. Only the workspace handles
  * empty-space double taps. A second touch during a drawer opening stays eligible through handoff.
+ * When a home folder is open the DragLayer handles DOWN first, including through the folder mirror.
+ * A swipe can start if that DOWN actually closed the folder and menu. Touches on the folder and
+ * touches that only ended name editing stay with the folder. Bar windows never close it.
  */
 final class HomeGestures {
     private static final String TAG = "HomeGestures";
@@ -90,6 +93,15 @@ final class HomeGestures {
     boolean dispatch(MotionEvent ev, Target target) {
         int action = ev.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            Launcher launcher = mWorkspace.homeLauncher();
+            if (mRoot == mWorkspace && launcher != null && launcher.getDragLayer() != null
+                    && mWorkspace.getOpenFolder() != null) {
+                // Use the result of DragLayer.folderTouchDown, including the folder's animated bounds.
+                cancel();
+                boolean handled = target.dispatch(ev);
+                down(ev);
+                return handled || mSwipe.armed();
+            }
             down(ev);
             return target.dispatch(ev) || mSwipe.armed();
         }

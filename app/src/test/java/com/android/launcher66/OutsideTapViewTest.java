@@ -14,6 +14,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import com.android.launcher66.settings.Keys;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -43,6 +45,15 @@ public class OutsideTapViewTest {
     public static class Home extends Launcher {
         boolean menuOpen;
         View menuItem;
+        int drawerStarts;
+        int barStarts;
+
+        @Override boolean isItemMenuShowing() { return menuOpen; }
+        @Override boolean beginAllAppsDrag(float y, long time) { drawerStarts++; return true; }
+        @Override void dragAllApps(int action, float y, long time) { }
+        @Override boolean statusBarHiddenBySetting() { return true; }
+        @Override boolean followStatusBarDown(float y, long time) { barStarts++; return true; }
+        @Override void followStatusBar(int action, float y, long time) { }
 
         @Override
         boolean closeItemMenuForTouch(long downTime) {
@@ -82,6 +93,9 @@ public class OutsideTapViewTest {
         home = Robolectric.buildActivity(Home.class).get();
         LauncherAppState.setApplicationContext(home);
         LauncherAppState.getInstance().initDynamicGrid(home, 800, 1200, 800, 1200, 800, 1200);
+        home.mPrefs = HomePrefs.of(home);
+        home.mPrefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.SWIPE_UP_APP_DRAWER, true)
+                .putBoolean(Keys.SWIPE_DOWN_NOTIFICATIONS, true).apply();
         DragController controller = new DragController(home);
         ReflectionHelpers.setField(home, "mDragController", controller);
         layer = home.mDragLayer = new DragLayer(home, null);
@@ -236,6 +250,61 @@ public class OutsideTapViewTest {
         folder.setScaleY(1);
         assertNotNull(home.mWorkspace.getOpenFolder());
         return folder;
+    }
+
+    private View homeWindow() {
+        View window = new View(home);
+        window.setOnTouchListener((v, event) ->
+                home.mWorkspace.homeGestures().dispatch(event, layer::dispatchTouchEvent));
+        return window;
+    }
+
+    private void swipe(View window, int from, int to) {
+        send(window, ACTION_DOWN, 0, 400, from);
+        send(window, ACTION_MOVE, 30, 400, (from + to) / 2f);
+        send(window, ACTION_UP, 80, 400, to);
+    }
+
+    @Test
+    public void swipingBesideTheFolderStartsTheDrawerOrTheBarOnTheSameTouch() {
+        for (boolean menu : new boolean[]{false, true}) {
+            Folder folder = openFolder();
+            home.menuOpen = menu;
+            swipe(homeWindow(), 1000, 700);
+            assertFalse(home.menuOpen);
+            assertNull(folder.getParent());
+            assertEquals(menu ? 2 : 1, home.drawerStarts);
+            folder = openFolder();
+            home.menuOpen = menu;
+            swipe(homeWindow(), 700, 1000);
+            assertNull(folder.getParent());
+            assertEquals(menu ? 2 : 1, home.barStarts);
+        }
+    }
+
+    @Test
+    public void theMirrorAlsoObservesTheWholeSwipeAndLeavesInsideTouchesAlone() {
+        Folder folder = openFolder();
+        View mirror = new FolderOverlayWindow.Mirror(home, layer, folder, new FolderOverlayWindow(home, folder));
+        home.menuOpen = true;
+        swipe(mirror, 400, 100);
+        assertFalse(home.menuOpen);
+        assertNotNull(folder.getParent());
+        assertEquals(0, home.drawerStarts);
+        swipe(mirror, 1000, 700);
+        assertNull(folder.getParent());
+        assertEquals(1, home.drawerStarts);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), seen);
+    }
+
+    @Test
+    public void endingNameEditingDoesNotStartASwipe() {
+        Folder folder = openFolder();
+        ReflectionHelpers.setField(folder, "mIsEditingName", true);
+        swipe(homeWindow(), 1000, 700);
+        assertFalse(folder.isEditingName());
+        assertNotNull(folder.getParent());
+        assertEquals(0, home.drawerStarts);
     }
 
     @Test

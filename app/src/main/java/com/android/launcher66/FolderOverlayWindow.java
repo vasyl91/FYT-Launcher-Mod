@@ -273,13 +273,16 @@ final class FolderOverlayWindow {
     }
 
     /** The view of the window: draws the folder and the dragged icon, gives the touches to the DragLayer. */
-    private static final class Mirror extends View {
+    static final class Mirror extends View {
         private final Launcher mLauncher;
         private final DragLayer mDragLayer;
         private final Folder mFolder;
         private final FolderOverlayWindow mOwner;
 
         @Override protected void onDetachedFromWindow() {
+            if (mGestureActive && mLauncher.getWorkspace() != null) {
+                mLauncher.getWorkspace().homeGestures().cancel();
+            }
             super.onDetachedFromWindow();
             if (mOwner.mMirror != this) return;
             mOwner.mMirror = null;
@@ -336,7 +339,9 @@ final class FolderOverlayWindow {
             // The window and the DragLayer have the same origin: the event is as the DragLayer would get it
             MotionEvent copy = MotionEvent.obtain(event);
             try {
-                mDragLayer.dispatchTouchEvent(copy);
+                // This window bypasses Launcher.dispatchTouchEvent. Observe the same sequence here
+                // so a swipe beside the folder reaches the drawer or status bar above PiP too.
+                mLauncher.getWorkspace().homeGestures().dispatch(copy, mDragLayer::dispatchTouchEvent);
             } finally {
                 copy.recycle();
             }
