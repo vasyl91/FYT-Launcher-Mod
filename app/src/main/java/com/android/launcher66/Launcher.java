@@ -1797,11 +1797,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     /** When the system said the user is present (the lock screen has gone), 0 before; and its receiver. */
     private long mPresentSeenAt;
     private BroadcastReceiver mPresentReceiver;
-    /**
-     * Whether the hand-off's last check saw the lock screen gone while the window was shown and drawn
-     * (DirectBootPlan.LockScreen), and whether it has said once that it waits for the lock screen.
-     */
-    private boolean mLockScreenGoneAtLastCheck;
+    private final DirectBootPlan.LockScreen mHandOffLockScreen = new DirectBootPlan.LockScreen();
     private boolean mLockScreenWaitLogged;
     /** The next home was asked to replace this wallpaper-only one (DirectBootPlan.replaceInPlace), and its time limit. */
     private boolean mReplaceAsked;
@@ -1908,16 +1904,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // Asked only while the wallpaper is on the screen: the lock screen can come back before it has gone
             // (after the SIM card's PIN on the A55), and the hand-off waits for its end (DirectBootPlan.LockScreen)
             boolean goneNow = shown && drawn && lockScreenGone();
-            DirectBootPlan.LockScreen lockScreen = DirectBootPlan.lockScreen(goneNow, mLockScreenGoneAtLastCheck);
-            mLockScreenGoneAtLastCheck = goneNow;
+            long goneForMs = mHandOffLockScreen.goneForMs(goneNow, shown ? view.shownGeneration() : 0, now);
             if (shown && drawn && !goneNow && !mLockScreenWaitLogged) {
                 mLockScreenWaitLogged = true;
                 Log.i("Launcher", "Launcher: the wallpaper-only home has drawn; it waits for the lock screen to go");
             }
-            if (DirectBootPlan.handOffNow(shown, drawn, lockScreen, sinceUnlock, sinceShown, sincePresent)) {
-                handOff(shown && drawn ? (lockScreen == DirectBootPlan.LockScreen.GONE
+            if (DirectBootPlan.handOffNow(shown, drawn, goneForMs, sinceUnlock, sinceShown, sincePresent)) {
+                handOff(shown && drawn ? (goneForMs >= DirectBootPlan.LOCK_SCREEN_CHECK_MS
                                 ? "shown and drawn, the lock screen gone"
-                                : "shown and drawn, the lock screen still there " + sinceShown + " ms after")
+                                : "shown and drawn, lock screen wait limit after " + sinceShown + " ms")
                         : shown ? "shown, not drawn"
                         : mPresentSeenAt != 0L ? "never shown, the lock screen has gone"
                         : "never shown, the lock screen stayed");
@@ -1925,7 +1920,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // Again when the window is shown or draws (the view's listener), when the lock screen goes, and at
                 // the next deadline
                 mLockedHandler.removeCallbacks(mHandOffCheck);
-                mLockedHandler.postDelayed(mHandOffCheck, DirectBootPlan.nextDeadlineInMs(shown, drawn, lockScreen,
+                mLockedHandler.postDelayed(mHandOffCheck, DirectBootPlan.nextDeadlineInMs(shown, drawn, goneForMs,
                         sinceUnlock, sinceShown, sincePresent));
             }
         } catch (Throwable e) {

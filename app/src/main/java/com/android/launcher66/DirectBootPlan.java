@@ -49,9 +49,9 @@ package com.android.launcher66;
  *       go). Its return paused every activity and hid the screen's tasks until the top activity drew again; when the
  *       hand-off had made the next home the top one, the screen was black for 1.2 to 1.5 s until that home drew. The
  *       wallpaper-only home, still the top one, draws again at once. So it waits while the system says the lock screen
- *       is there (KeyguardManager.isKeyguardLocked(), checked every {@link #LOCK_SCREEN_CHECK_MS}), and once it is
- *       seen gone, it checks once more after what the system has already sent the window (a hide comes before it): the
- *       window shown, drawn and the lock screen gone at both checks, it hands off. A lock screen that stays
+ *       is there (KeyguardManager.isKeyguardLocked(), checked every {@link #LOCK_SCREEN_CHECK_MS}), and confirms its absence
+ *       after one full interval in the same visible window. Extra frames and broadcasts cannot shorten the interval.
+ *       A lock screen that stays
  *       {@link #HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS} after the window was shown never holds it up.</li>
  *   <li>On a unit whose user is unlocked from the start (the FYT units are not encrypted) the path is the
  *       old one, step for step.</li>
@@ -150,18 +150,23 @@ final class DirectBootPlan {
     /** What {@link #handOffNow} is given for the user's presence before the system has said it. */
     static final long NOT_PRESENT = -1L;
 
-    /**
-     * The lock screen, as the wallpaper-only home's last checks saw it while its window was shown and had drawn.
-     * {@link #GONE} needs two checks in a row: the second one runs after what the system had sent the window before the
-     * first one, so a window that the lock screen's return hid is not taken for shown.
-     */
-    enum LockScreen {
-        /** The system says the lock screen is there, or the window was not shown and drawn at the check. */
-        THERE,
-        /** Seen gone at this check, not at the one before. */
-        GONE_JUST_NOW,
-        /** Seen gone at this check and at the one before. */
-        GONE
+    /** Tracks one uninterrupted period without the lock screen in the same visible window. */
+    static final class LockScreen {
+        static final long THERE = -1L;
+        private long goneAt = THERE;
+        private int generation;
+
+        long goneForMs(boolean gone, int shownGeneration, long now) {
+            if (!gone) {
+                goneAt = THERE;
+                return THERE;
+            }
+            if (goneAt == THERE || generation != shownGeneration) {
+                generation = shownGeneration;
+                goneAt = now;
+            }
+            return now - goneAt;
+        }
     }
 
     /** How often the wallpaper-only home, shown and drawn, asks whether the lock screen has gone. */
@@ -174,32 +179,26 @@ final class DirectBootPlan {
      */
     static final long HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS = 3_000L;
 
-    /** The lock screen as two checks in a row saw it: gone at this one ({@code goneNow}) and at the one before. */
-    static LockScreen lockScreen(boolean goneNow, boolean goneAtTheCheckBefore) {
-        return !goneNow ? LockScreen.THERE : goneAtTheCheckBefore ? LockScreen.GONE : LockScreen.GONE_JUST_NOW;
-    }
-
     /**
      * Whether the wallpaper-only home ends now, after the unlock: its window is shown, has drawn since, and the lock
-     * screen has gone ({@link LockScreen#GONE}); or it is shown and drawn and has waited
+     * screen has been gone for at least {@link #LOCK_SCREEN_CHECK_MS}; or it is shown and drawn and has waited
      * {@link #HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS} for the lock screen to go; or it is shown and has waited
      * {@link #HAND_OFF_MAX_WAIT_MS} for a frame (a window that does not draw never holds it up); or its window is not
      * shown {@link #HAND_OFF_PRESENT_NOT_SHOWN_MS} after the system said the user is present; or
      * {@link #HAND_OFF_NOT_SHOWN_MAX_WAIT_MS} after the unlock. A window that is not shown yet is waited for: it is
      * under the lock screen, and that leaves on its own time.
      *
-     * @param lockScreen the lock screen as the checks saw it; {@link LockScreen#THERE} when the window is not shown
-     *     and drawn
+     * @param goneForMs time since the first clear check, or {@link LockScreen#THERE} while locked, hidden or undrawn
      * @param sinceUnlockMs how long ago the unlock was seen
      * @param sinceShownMs how long the window has been shown after the unlock (from the unlock when it was shown
      *     already); ignored when it is not shown
      * @param sincePresentMs how long ago the system said the user is present (from the unlock when it said so
      *     before), or {@link #NOT_PRESENT}
      */
-    static boolean handOffNow(boolean shown, boolean drawnSinceShown, LockScreen lockScreen, long sinceUnlockMs,
+    static boolean handOffNow(boolean shown, boolean drawnSinceShown, long goneForMs, long sinceUnlockMs,
                               long sinceShownMs, long sincePresentMs) {
         if (shown && drawnSinceShown
-                && (lockScreen == LockScreen.GONE || sinceShownMs >= HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS)) {
+                && (goneForMs >= LOCK_SCREEN_CHECK_MS || sinceShownMs >= HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS)) {
             return true;
         }
         if (shown && !drawnSinceShown && sinceShownMs >= HAND_OFF_MAX_WAIT_MS) {
@@ -212,19 +211,14 @@ final class DirectBootPlan {
     }
 
     /**
-     * How long from now until the wait's next check ({@link #handOffNow}), never less than 0: at once after a check
-     * that saw the lock screen gone for the first time (posted, so after what is already queued); the next look at the
-     * lock screen, or its limit, when the window is shown and drawn; the frame's limit when it is shown and has not
-     * drawn; the lock screen's end's when it is not shown and the user is present; and the safety limit.
+     * Check again at the nearest deadline. A frame during confirmation only waits out the remaining interval.
      */
-    static long nextDeadlineInMs(boolean shown, boolean drawnSinceShown, LockScreen lockScreen, long sinceUnlockMs,
+    static long nextDeadlineInMs(boolean shown, boolean drawnSinceShown, long goneForMs, long sinceUnlockMs,
                                  long sinceShownMs, long sincePresentMs) {
         long left = HAND_OFF_NOT_SHOWN_MAX_WAIT_MS - sinceUnlockMs;
         if (shown && drawnSinceShown) {
-            if (lockScreen == LockScreen.GONE_JUST_NOW) {
-                return 0L;
-            }
-            left = Math.min(left, Math.min(LOCK_SCREEN_CHECK_MS, HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS - sinceShownMs));
+            long check = LOCK_SCREEN_CHECK_MS - Math.max(0L, goneForMs);
+            left = Math.min(left, Math.min(check, HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS - sinceShownMs));
         } else if (shown) {
             left = Math.min(left, HAND_OFF_MAX_WAIT_MS - sinceShownMs);
         } else if (sincePresentMs != NOT_PRESENT) {

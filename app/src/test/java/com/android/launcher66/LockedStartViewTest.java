@@ -119,7 +119,7 @@ public class LockedStartViewTest {
     }
 
     @Test
-    public void aShownWallpaperOnlyHomeEndsAtItsFirstFrameAfterTheUnlock() {
+    public void aShownWallpaperOnlyHomeWaitsForConfirmationAfterItsFirstFrame() {
         shadowOf(users()).setUserUnlocked(false);
         LockedTestApplication.sLocked = true;
         ActivityController<Launcher> controller = Robolectric.buildActivity(Launcher.class);
@@ -140,10 +140,12 @@ public class LockedStartViewTest {
         // Its frame: the wallpaper is on the screen, and stays there until the next home draws. The home the user
         // chose is this launcher: the next one is asked for in its place, and the system ends this one once the new
         // one has drawn (the A55, 2026-12-19: ended at once, the screen was black for 1.5 s). The lock screen has gone:
-        // seen once at the frame, and once more at the check posted after it
+        // even another frame before the window traversal cannot confirm the unlock early.
         view.onFrameCommitted(view.shownGeneration());
-        assertFalse("the lock screen is checked once more first", handedOff(controller));
-        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS - 1));
+        view.onFrameCommitted(view.shownGeneration());
+        assertFalse("a second frame cannot shorten the wait", handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1));
         Intent next = replacement(controller);
         assertNotNull("the next home replaces it at its first frame", next);
         assertEquals(RuntimeEnvironment.getApplication().getPackageName(), next.getPackage());
@@ -166,7 +168,7 @@ public class LockedStartViewTest {
         unlockNow();
         LockedHomeViewTest.setAppVisible(view, true);
         view.onFrameCommitted(view.shownGeneration());
-        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS));
         assertNotNull(replacement(controller));
         assertFalse(controller.get().isFinishing());
         return controller;
@@ -210,7 +212,7 @@ public class LockedStartViewTest {
             unlockNow();
             LockedHomeViewTest.setAppVisible(view, true);
             view.onFrameCommitted(view.shownGeneration());
-            shadowOf(Looper.getMainLooper()).idle();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS));
             assertTrue("it ends as before", controller.get().isFinishing());
             assertNull("and starts no home itself", replacement(controller));
         } finally {
@@ -253,8 +255,8 @@ public class LockedStartViewTest {
         LockedHomeViewTest.setAppVisible(view, true);
         assertFalse("shown, not drawn yet", handedOff(controller));
         view.onFrameCommitted(view.shownGeneration());
-        shadowOf(Looper.getMainLooper()).idle();
-        assertTrue("hands off at its first frame after the lock screen left", handedOff(controller));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS));
+        assertTrue("hands off after its frame and the unlock check", handedOff(controller));
         controller.pause().stop().destroy();
     }
 
@@ -317,7 +319,7 @@ public class LockedStartViewTest {
         LockedHomeViewTest.setAppVisible(view, true);
         assertFalse("shown again, not drawn yet", handedOff(controller));
         view.onFrameCommitted(view.shownGeneration());
-        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(DirectBootPlan.LOCK_SCREEN_CHECK_MS));
         assertNotNull("drawn, and the lock screen gone at two checks: the next home replaces it",
                 replacement(controller));
         controller.pause().stop().destroy();

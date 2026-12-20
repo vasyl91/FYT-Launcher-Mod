@@ -11,9 +11,9 @@ class DirectBootPlanTest {
     /** The system has not said yet that the user is present (the lock screen is up). */
     private static final long NOT_PRESENT = DirectBootPlan.NOT_PRESENT;
     /** The lock screen as the checks saw it (only asked while the window is shown and drawn). */
-    private static final DirectBootPlan.LockScreen THERE = DirectBootPlan.LockScreen.THERE;
-    private static final DirectBootPlan.LockScreen GONE_JUST_NOW = DirectBootPlan.LockScreen.GONE_JUST_NOW;
-    private static final DirectBootPlan.LockScreen GONE = DirectBootPlan.LockScreen.GONE;
+    private static final long THERE = DirectBootPlan.LockScreen.THERE;
+    private static final long GONE_JUST_NOW = 0;
+    private static final long GONE = DirectBootPlan.LOCK_SCREEN_CHECK_MS;
 
     @Test
     void anUnlockedUserGetsTheWholeStartAsAlways() {
@@ -138,20 +138,25 @@ class DirectBootPlanTest {
     }
 
     @Test
-    void theLockScreenIsGoneAfterTwoChecksInARow() {
-        assertEquals(THERE, DirectBootPlan.lockScreen(false, false));
-        assertEquals(THERE, DirectBootPlan.lockScreen(false, true));
-        assertEquals(GONE_JUST_NOW, DirectBootPlan.lockScreen(true, false));
-        assertEquals(GONE, DirectBootPlan.lockScreen(true, true));
+    void extraFramesDoNotConfirmTheUnlockAndAnotherWindowMustStartOver() {
+        DirectBootPlan.LockScreen screen = new DirectBootPlan.LockScreen();
+        assertEquals(THERE, screen.goneForMs(false, 1, 0));
+        assertEquals(0, screen.goneForMs(true, 1, 10));
+        assertEquals(20, screen.goneForMs(true, 1, 30));
+        assertEquals(0, screen.goneForMs(true, 3, 110));
+        assertEquals(THERE, screen.goneForMs(false, 3, 150));
+        assertEquals(0, screen.goneForMs(true, 3, 200));
+        assertEquals(GONE, screen.goneForMs(true, 3, 200 + GONE));
     }
 
     @Test
-    void aDrawnWindowChecksTheLockScreenOftenAndOnceMoreAtOnceWhenItHasGone() {
+    void aDrawnWindowWaitsForConfirmationWithoutExceedingEitherLimit() {
         long check = DirectBootPlan.LOCK_SCREEN_CHECK_MS;
         long max = DirectBootPlan.HAND_OFF_LOCK_SCREEN_MAX_WAIT_MS;
         assertEquals(check, DirectBootPlan.nextDeadlineInMs(true, true, THERE, 4_000, 100, NOT_PRESENT));
-        assertEquals(0, DirectBootPlan.nextDeadlineInMs(true, true, GONE_JUST_NOW, 4_000, 100, NOT_PRESENT),
-                "posted at once: it runs after what is already queued");
+        assertEquals(check, DirectBootPlan.nextDeadlineInMs(true, true, GONE_JUST_NOW, 4_000, 100, NOT_PRESENT));
+        assertEquals(1, DirectBootPlan.nextDeadlineInMs(true, true, check - 1, 4_000, 100, NOT_PRESENT));
+        assertFalse(DirectBootPlan.handOffNow(true, true, check - 1, 4_000, 100, NOT_PRESENT));
         // Close to the lock screen's limit: that one comes first
         assertEquals(30, DirectBootPlan.nextDeadlineInMs(true, true, THERE, 4_000, max - 30, NOT_PRESENT));
         // and the safety limit after the unlock before both
