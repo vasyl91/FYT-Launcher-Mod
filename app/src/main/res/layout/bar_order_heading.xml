@@ -4,17 +4,21 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/bar_order_title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/horizontal_bar_order"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:paddingHorizontal="@dimen/bar_order_inset"
-        android:paddingTop="16dp"
-        android:paddingBottom="8dp" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/bar_order_title"
+            style="@style/SettingsHeading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/horizontal_bar_order" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/bar_order_hint"

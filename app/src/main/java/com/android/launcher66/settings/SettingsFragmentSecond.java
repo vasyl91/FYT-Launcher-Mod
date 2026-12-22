@@ -322,7 +322,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
         imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        SettingsSystemBars.mainPage(this, R.string.launcher_creator);
+        rootView = SettingsSystemBars.mainPage(this, inflater, rootView, R.string.launcher_creator);
 
         return rootView;
     }

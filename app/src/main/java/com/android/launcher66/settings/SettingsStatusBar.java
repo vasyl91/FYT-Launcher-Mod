@@ -34,14 +34,13 @@ import com.android.launcher66.R;
  *       counts at once, while the page that made it is still open.</li>
  *   <li>The content keeps no room for a bar the user hides, nor for a camera cutout at the top then
  *       ({@link #withoutStatusBar}), as the home screen's page (SystemBarRules.layoutTop): on a FYT unit the window's
- *       content root does not pad its top by the bar's inset, and on a phone AppCompat's action bar goes to the top
+ *       content root does not pad its top by the bar's inset, and on a phone the page's title goes to the top
  *       of the screen. So the page does not move when the bar is shown for a while; the bar lies over its top. To be
  *       drawn under the cutout at all, the window is laid out into the short edges while the bar is hidden, as the
  *       home screen's (SystemBarRules.cutoutMode): with the default mode Android 9 to 14 keep a hidden bar's cutout
  *       free, and the window's top was a black band there.</li>
- *   <li>A phone's pages pad their top by {@link #statusBarRoom} and the action bar's height. That room is the top of
- *       the insets the content was given, the very number AppCompat's action bar keeps above itself
- *       ({@link #contentTop}), not the status_bar_height dimension: with a camera cutout the bar can be taller than
+ *   <li>A phone's pages pad their top by {@link #statusBarRoom}. That room is the top of the insets the content was
+ *       given ({@link #contentTop}), not the status_bar_height dimension: with a camera cutout the bar can be taller than
  *       that, and a page that stays open while the bar is hidden or shown again is padded again
  *       ({@link #setOnContentTopChanged}). Before the first insets the dimension stands in for it.</li>
  *   <li>A creator screen keeps no room at the top for a hidden bar or the cutout there either ({@link #creatorRoom}).</li>
@@ -200,8 +199,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     }
 
     /**
-     * The top of the insets given to the content, px: the room AppCompat's action bar keeps above itself, which reads
-     * the same number (ActionBarOverlayLayout.onApplyWindowInsets). With the bar shown it is the bar's, or a taller
+     * The top of the insets given to the content, px: the room a page keeps above its title. With the bar shown it is the bar's, or a taller
      * camera cutout's; with the bar hidden it is none.
      */
     @SuppressWarnings("deprecation")

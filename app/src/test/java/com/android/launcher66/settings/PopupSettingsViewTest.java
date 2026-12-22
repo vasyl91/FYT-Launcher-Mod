@@ -98,22 +98,41 @@ public class PopupSettingsViewTest {
         int[] titles = {R.string.system_bars_editor, R.string.screen_lock_method,
                 R.string.home_grid_title, R.string.drawer_grid_title, R.string.popup_editor,
                 R.string.drawer_icons, R.string.home_icons};
+        android.widget.TextView heading = null;
         for (int i = 0; i < pages.length; i++) {
             LayoutSettings.open(parent, pages[i]);
             idle();
             LayoutSettings page = (LayoutSettings) activity.getSupportFragmentManager()
                     .findFragmentById(android.R.id.content);
             LinearLayout screen = (LinearLayout) page.requireView();
-            android.widget.TextView heading = screen.findViewById(R.id.layout_settings_title);
-            assertSame(pages[i], heading, screen.getChildAt(0));
+            heading = screen.findViewById(R.id.layout_settings_title);
+            assertSame(pages[i], heading.getParent(), screen.getChildAt(0));
             assertEquals(pages[i], activity.getString(titles[i]), heading.getText().toString());
             assertEquals(pages[i], View.VISIBLE, heading.getVisibility());
-            assertEquals(0, activity.getActionBarHeight());
+            assertFalse(activity.getSupportActionBar().isShowing());
             activity.getSupportFragmentManager().popBackStackImmediate();
-            assertTrue(pages[i] + " should restore the main title", activity.getSupportActionBar().isShowing());
-            assertEquals(activity.statusBarRoom() + activity.getActionBarHeight(),
-                    parent.getListView().getPaddingTop());
+            assertMainTitle(parent, R.string.launcher_settings, heading);
         }
+        parent.findPreference(Keys.CREATOR_FIRST).performClick();
+        idle();
+        assertMainTitle((SettingsFragmentSecond) activity.getSupportFragmentManager()
+                .findFragmentById(android.R.id.content), R.string.launcher_creator, heading);
+    }
+
+    /** The two main lists have the very title the pages opened from them have: its size, its style and its place. */
+    private void assertMainTitle(androidx.preference.PreferenceFragmentCompat main, int title,
+                                 android.widget.TextView subpage) {
+        assertFalse(activity.getSupportActionBar().isShowing());
+        View screen = main.requireView();
+        android.widget.TextView heading = screen.findViewById(R.id.layout_settings_title);
+        assertEquals(activity.getString(title), heading.getText().toString());
+        assertEquals(activity.statusBarRoom(), screen.getPaddingTop());
+        assertEquals(0, main.getListView().getPaddingTop());
+        assertEquals(subpage.getTextSize(), heading.getTextSize(), 0);
+        assertEquals(subpage.getTypeface(), heading.getTypeface());
+        assertEquals(subpage.getPaddingTop(), heading.getPaddingTop());
+        assertEquals(subpage.getPaddingLeft(), heading.getPaddingLeft());
+        assertEquals(subpage.getCurrentTextColor(), heading.getCurrentTextColor());
     }
 
     private View bind(LayoutSettings page, Class<? extends Preference> type) {

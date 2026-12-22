@@ -1,37 +1,58 @@
 package com.android.launcher66.settings;
 
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.R;
 
-/** Subpages have their own heading. Only the two main lists use the activity's action bar. */
+/**
+ * The title bars of the settings and the room round them. Every screen has a title of its own in one style
+ * ({@code SettingsHeading}), the two main lists as well, so the titles are of one size and stand in one place; the activity's
+ * action bar is never shown.
+ */
 final class SettingsSystemBars {
 
     private SettingsSystemBars() {
     }
 
-    private static ActionBar actionBar(Fragment page) {
-        if (!(page.requireActivity() instanceof AppCompatActivity host)) return null;
+    private static void hideActionBar(Fragment page) {
+        if (!(page.requireActivity() instanceof AppCompatActivity host)) return;
         ActionBar bar = host.getSupportActionBar();
-        // Both lists need the final inset during layout, before any animation frame.
-        if (bar != null) bar.setShowHideAnimationEnabled(false);
-        return bar;
+        if (bar == null) return;
+        // The page needs its final room during layout, before any animation frame
+        bar.setShowHideAnimationEnabled(false);
+        bar.hide();
     }
 
-    static void mainPage(Fragment page, int title) {
-        ActionBar bar = actionBar(page);
-        if (bar == null) return;
-        bar.setTitle(title);
-        bar.show();
+    /** One of the two main lists under its title. The list keeps its own room for the navigation bar (PreferenceScaleHelper). */
+    static View mainPage(Fragment page, LayoutInflater inflater, View list, int title) {
+        hideActionBar(page);
+        LinearLayout screen = new LinearLayout(page.requireContext());
+        screen.setOrientation(LinearLayout.VERTICAL);
+        View heading = inflater.inflate(R.layout.settings_heading, screen, false);
+        ((TextView) heading.findViewById(R.id.layout_settings_title)).setText(title);
+        screen.addView(heading);
+        screen.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        if (!LauncherApplication.isFytDevice() && page.requireActivity() instanceof SettingsActivity activity) {
+            if (!SettingsActivity.isPortrait) {
+                heading.setPadding(0, 0, activity.getNavigationBarHeight(), 0);
+            }
+            screen.setPadding(0, activity.statusBarRoom(), 0, 0);
+            activity.followTopRoom(screen);
+        }
+        return screen;
     }
 
     static void subpage(Fragment page, View root) {
-        ActionBar bar = actionBar(page);
-        if (bar != null) bar.hide();
+        hideActionBar(page);
         if (LauncherApplication.isFytDevice() || !(page.requireActivity() instanceof SettingsActivity activity)) return;
         // No room for a status bar the user hides (SettingsStatusBar)
         int top = activity.statusBarRoom();

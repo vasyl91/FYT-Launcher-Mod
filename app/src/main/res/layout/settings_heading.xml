@@ -1,11 +1,16 @@
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/layout_settings_title"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The title bar of a screen of the settings: its title from the start -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:accessibilityHeading="true"
-    android:paddingHorizontal="@dimen/bar_order_inset"
-    android:paddingTop="16dp"
-    android:paddingBottom="8dp"
-    android:textColor="@color/white"
-    android:textSize="20sp"
-    android:textStyle="bold" />
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/layout_settings_title"
+        style="@style/SettingsHeading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:accessibilityHeading="true" />
+</LinearLayout>

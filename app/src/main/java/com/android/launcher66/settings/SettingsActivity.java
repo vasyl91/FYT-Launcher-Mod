@@ -18,7 +18,6 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -536,7 +535,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * The room the pages keep at the top for the status bar, px: what AppCompat's action bar keeps above itself, which
+     * The room the pages keep at the top for the status bar, px: the top of the insets their content was given, which
      * is none while the user hides the bar ("Show notification bar" off; SettingsStatusBar.statusBarRoom). For the
      * phones' pages, which pad themselves.
      */
@@ -546,8 +545,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * The views whose top is padded by {@link #statusBarRoom} and the action bar's height (PreferenceScaleHelper,
-     * SettingsSystemBars). Weak: a page's view goes with the page.
+     * The views whose top is padded by {@link #statusBarRoom} (SettingsSystemBars). Weak: a page's view goes with the page.
      */
     private final java.util.WeakHashMap<View, Boolean> mFollowedTops = new java.util.WeakHashMap<>();
 
@@ -561,7 +559,7 @@ public class SettingsActivity extends AppCompatActivity {
         if (mFollowedTops.isEmpty()) {
             return;
         }
-        int top = statusBarRoom() + getActionBarHeight();
+        int top = statusBarRoom();
         for (View view : new java.util.ArrayList<>(mFollowedTops.keySet())) {
             if (view != null && view.getPaddingTop() != top) {
                 view.setPadding(view.getPaddingLeft(), top, view.getPaddingRight(), view.getPaddingBottom());
@@ -619,19 +617,6 @@ public class SettingsActivity extends AppCompatActivity {
         }
         Log.i(TAG, "Navigation bar height: " + result);
         return result;
-    }
-
-    public int getActionBarHeight() {
-        androidx.appcompat.app.ActionBar bar = getSupportActionBar();
-        if (bar == null || !bar.isShowing()) return 0;
-        TypedValue tv = new TypedValue();
-        if (this.getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
-            int height = TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
-            Log.i(TAG, "ActionBar height: " + height);
-            return height;
-        }
-        Log.i(TAG, "ActionBar height: 0 (not found)");
-        return 0;
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")

@@ -199,7 +199,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
 
         imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
 
-        SettingsSystemBars.mainPage(this, R.string.launcher_settings);
+        rootView = SettingsSystemBars.mainPage(this, inflater, rootView, R.string.launcher_settings);
 
         if (loadingDialog != null && loadingDialog.isShowing()) {
             loadingDialog.dismiss();

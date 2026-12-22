@@ -40,8 +40,8 @@ import org.robolectric.util.ReflectionHelpers;
  * "Show notification bar" off counts in the settings too (the owner, 2026-12-14, D-144): the bar is hidden there, the
  * pages keep no room for it, a change in "System bars" counts at once, "Stock layout" shows it, and a swipe up under a
  * bar shown for a while hides it without a tap on the row under the finger. With a camera cutout at the top (the A55,
- * 2026-12-15) the action bar, the page under it and a creator screen keep no room for it either while the bar is hidden,
- * and an open page follows the room the action bar keeps.
+ * 2026-12-15) a page and a creator screen keep no room for it either while the bar is hidden, and an open page follows the
+ * room at the top of its window.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
@@ -200,7 +200,7 @@ public class SettingsStatusBarViewTest {
     @Test
     public void norForACameraCutoutAtTheTopWhileTheBarIsHidden() {
         WindowInsetsCompat shown = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(110, 100));
-        assertEquals("the bar's room, as the action bar keeps it", 110, SettingsStatusBar.contentTop(shown));
+        assertEquals("the bar's room", 110, SettingsStatusBar.contentTop(shown));
 
         WindowInsetsCompat given = WindowInsetsCompat.toWindowInsetsCompat(phoneInsets(0, 100));
         assertEquals("the cutout alone kept its room before", 100, SettingsStatusBar.contentTop(given));
@@ -239,30 +239,36 @@ public class SettingsStatusBarViewTest {
     }
 
     /**
-     * The page's list starts where the action bar ends, the bar shown or hidden, and an open page follows a change: it
-     * kept its old room before, and lay under the action bar once the bar was shown again (KI-71).
+     * The page starts under the status bar, or at the top of the screen while the user hides it, and an open page follows a
+     * change: it kept its old room before (KI-71). Its list starts where its title ends.
      */
     @Test
-    public void thePageStartsUnderTheActionBarAndFollowsTheBar() {
+    public void thePageStartsUnderTheStatusBarAndFollowsIt() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", true).apply();
         SettingsActivity activity = open();
-        View bar = activity.findViewById(androidx.appcompat.R.id.action_bar_container);
         layOut(activity, phoneInsets(110, 100));
-        RecyclerView list = list(activity.findViewById(android.R.id.content));
-        assertEquals("the bar's room and the action bar", 110 + activity.getActionBarHeight(), list.getPaddingTop());
-        assertEquals(bar.getBottom(), list.getPaddingTop());
+        assertPageStartsAt(activity, 110);
 
         prefs().edit().putBoolean("show_status_bar", false).apply();
         idle();
         layOut(activity, phoneInsets(0, 100));
-        assertEquals("the action bar at the top, the cutout over it", 0, bar.getTop() + bar.getPaddingTop());
-        assertEquals(activity.getActionBarHeight(), list.getPaddingTop());
-        assertEquals(bar.getBottom(), list.getPaddingTop());
+        assertPageStartsAt(activity, 0);
 
         prefs().edit().putBoolean("show_status_bar", true).apply();
         idle();
         layOut(activity, phoneInsets(110, 100));
-        assertEquals(bar.getBottom(), list.getPaddingTop());
+        assertPageStartsAt(activity, 110);
+    }
+
+    private static void assertPageStartsAt(SettingsActivity activity, int top) {
+        View heading = (View) activity.findViewById(com.android.launcher66.R.id.layout_settings_title).getParent();
+        RecyclerView list = list(activity.findViewById(android.R.id.content));
+        int[] at = new int[2];
+        heading.getLocationInWindow(at);
+        assertEquals(top, at[1]);
+        list.getLocationInWindow(at);
+        assertEquals(top + heading.getHeight(), at[1]);
+        assertEquals(0, list.getPaddingTop());
     }
 
     /**

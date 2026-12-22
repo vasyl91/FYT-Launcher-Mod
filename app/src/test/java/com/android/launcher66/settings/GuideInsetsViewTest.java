@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.graphics.Insets;
@@ -49,7 +50,7 @@ public class GuideInsetsViewTest {
         assertEquals(activity.getString(title), heading.getText());
         assertEquals(android.graphics.Color.WHITE, heading.getCurrentTextColor());
         assertTrue(heading.getTextSize() > 0);
-        assertEquals(0, activity.getActionBarHeight());
+        assertFalse(activity.getSupportActionBar().isShowing());
         assertEquals(STATUS_BAR, guide.requireView().getPaddingTop());
         controller.pause().stop().destroy();
     }

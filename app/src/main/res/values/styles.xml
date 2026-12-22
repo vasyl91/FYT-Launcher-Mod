@@ -172,6 +172,18 @@
         <item name="android:listPreferredItemPaddingLeft">0dp</item>
     </style>
 
+    <!-- The title of every screen of the settings, the two main lists as well (the owner, 2026-12-22: theirs was the action
+         bar's, smaller away from FYT units and not following "Settings text size"). -->
+    <style name="SettingsHeading">
+        <item name="android:paddingStart">@dimen/bar_order_inset</item>
+        <item name="android:paddingEnd">@dimen/bar_order_inset</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="SettingsTheme.ActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar.Bridge">
         <item name="android:textColorPrimary">@color/colorAccent</item>
         <item name="android:colorControlNormal">@color/colorAccent</item>

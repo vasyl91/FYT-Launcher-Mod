@@ -79,7 +79,7 @@ public class DrawerTabDialogTurnViewTest {
         DrawerTabsStore.save(prefs, model);
         ActivityController<SettingsActivity> controller = open(prefs);
         SettingsActivity activity = controller.get();
-        assertEquals(0, activity.getActionBarHeight());
+        org.junit.Assert.assertFalse(activity.getSupportActionBar().isShowing());
         View header = row(controller, 0);
         TextView category = header.findViewById(R.id.drawer_tabs_header_title);
         assertEquals(View.VISIBLE, category.getVisibility());
