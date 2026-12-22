@@ -917,6 +917,9 @@ In a cloud session (4 CPUs, 2 test forks) the full `testSystemDebugUnitTest` fai
 `ActivityController.setup()` [V: three runs, 2026-12-18]. The class alone and the whole `settings` package pass, and
 CI was green on the same commit. Why the default preference file is not loaded there is [U]. Again at `b992c911`
 (2026-12-19, late night): one test of the class in the full suite; the class alone passed.
+On 2026-12-22 again, with the same trace: one test at `4019495`, two at `4aeff93` (of 2765, no other failure); the
+class alone passed. The same day the suite was found at the limit of its memory (a fork ended at 501 of 512 MB), which
+showed as an `OutOfMemoryError` in whatever test of views came last; a fork has 1 GB since `4aeff93`.
 
 ### KI-78 The Shizuku VD host's start
 
