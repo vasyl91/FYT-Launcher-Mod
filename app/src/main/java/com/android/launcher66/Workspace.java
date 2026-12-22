@@ -3000,6 +3000,11 @@ public class Workspace extends SmoothPagedView
         updateEdgeHandle(visible ? "resume" : "pause", visible ? EDGE_HANDLE_FADE_MS : 0);
     }
 
+    /** Whether the launcher is in front, as {@link #setEdgeHandleHostVisible} was told last. */
+    boolean hostVisible() {
+        return mEdgeHandleHostVisible;
+    }
+
     /** Re-evaluates whether the edge handle belongs on screen, e.g. after a launcher state change. */
     public void updateEdgeHandle(String reason) {
         updateEdgeHandle(reason, EDGE_HANDLE_FADE_MS);

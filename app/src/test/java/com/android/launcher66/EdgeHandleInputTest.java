@@ -32,6 +32,15 @@ class EdgeHandleInputTest {
     }
 
     @Test
+    void theHiddenBarsEdgeWaitsForTheFirstTouchUnlessAPinnedPaneNeedsTheMonitor() {
+        assertFalse(EdgeHandleInput.hiddenBarMonitor(29, true, false, false), "the start stays as it is");
+        assertTrue(EdgeHandleInput.hiddenBarMonitor(29, true, false, true));
+        assertTrue(EdgeHandleInput.hiddenBarMonitor(29, true, true, false));
+        assertFalse(EdgeHandleInput.hiddenBarMonitor(29, false, true, true), "a normal app has no monitor");
+        assertFalse(EdgeHandleInput.hiddenBarMonitor(28, true, true, true));
+    }
+
+    @Test
     void theReasonsAreForTheLog() {
         assertEquals("Android 28 has no input monitor", EdgeHandleInput.reason(28, true, false));
         assertEquals("no system privileges", EdgeHandleInput.reason(29, false, false));

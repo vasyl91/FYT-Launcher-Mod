@@ -17,8 +17,18 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import com.android.launcher66.Launcher;
+import com.android.launcher66.StatusBarPageMonitor;
 import com.android.launcher66.Workspace;
 
+/**
+ * "Status bar swipe detection": swipes over the middle of the shown status bar move the home screen's pages. Only those
+ * swipes are taken; a tap, a long press and a swipe down belong to what lies there (the owner on the 7862, 2026-12-22).
+ *
+ * <p>Two ways, one at a time: an input monitor, which takes nothing but the swipes (StatusBarPageMonitor), and a window,
+ * which takes every touch. The monitor is used where one may run, once the user has touched the bound home
+ * ({@link #onHomeTouched}); until then, and on a device without monitors, it is the window: the launcher's start is not
+ * to change (claude/STARTUP_PROTECTION.md).
+ */
 public class StatusBarSwipeDetector extends Service {
 
     private static final String TAG = "StatusBarSwipeDetector";
@@ -47,7 +57,13 @@ public class StatusBarSwipeDetector extends Service {
     private Handler windowHandler;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private View overlayView;      // window thread only
+    private StatusBarPageMonitor monitor; // window thread only
     private boolean destroyed;     // main thread only
+
+    private static StatusBarSwipeDetector sRunning; // main thread only
+    private WindowManager.LayoutParams area; // the watched area; the display's coordinates
+    private boolean monitorAsked;  // main thread only
+    private boolean stripTouched;  // a finger is on the window; main thread only
 
     // State of the current gesture, from its ACTION_DOWN. Main thread only.
     private Workspace gestureWorkspace;       // the workspace this gesture pages, null if none
@@ -82,8 +98,45 @@ public class StatusBarSwipeDetector extends Service {
         params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; // Horizontally centered, vertically top-aligned
         params.y = statusBarHeight - params.height; // Positioned at the bottom of the status bar
 
+        area = params;
+        sRunning = this;
         windowHandler = windowHandler();
+        if (Launcher.homeTouched() && StatusBarPageMonitor.possible()) {
+            monitorAsked = true;
+            windowHandler.post(() -> {
+                if (!startMonitor()) addOverlay(params);
+            });
+            return;
+        }
         windowHandler.post(() -> addOverlay(params));
+    }
+
+    /** Main thread: the user has touched the bound home (Launcher.onHomeTouched). The window makes way for a monitor. */
+    public static void onHomeTouched() {
+        StatusBarSwipeDetector running = sRunning;
+        if (running != null && StatusBarPageMonitor.possible()) running.replaceWindow();
+    }
+
+    private void replaceWindow() {
+        // A swipe on the window ends there first: its end brings this back (onStripTouch)
+        if (destroyed || monitorAsked || stripTouched) return;
+        monitorAsked = true;
+        windowHandler.post(() -> {
+            if (!startMonitor()) return;
+            removeOverlay();
+            // A finger that came down in the meantime has lost its window: the pages settle
+            mainHandler.post(this::endGesture);
+        });
+    }
+
+    /** Window thread, as the start is a call into system_server. False without a monitor: the window stays or comes. */
+    private boolean startMonitor() {
+        int left = (getResources().getDisplayMetrics().widthPixels - area.width) / 2;
+        monitor = StatusBarPageMonitor.start(left, area.y, left + area.width, area.y + area.height, touchSlop,
+                this::onStripTouch);
+        Log.d(TAG, monitor != null ? "An input monitor watches the status bar for page swipes"
+                : "No input monitor: the window takes the touches of the status bar");
+        return monitor != null;
     }
 
     /** Main thread: the process's window thread, started the first time it is needed. */
@@ -104,7 +157,7 @@ public class StatusBarSwipeDetector extends Service {
             final MotionEvent copy = MotionEvent.obtain(event);
             mainHandler.post(() -> {
                 try {
-                    onStripTouch(copy);
+                    onWindowTouch(copy);
                 } finally {
                     copy.recycle();
                 }
@@ -116,6 +169,16 @@ public class StatusBarSwipeDetector extends Service {
             overlayView = view;
         } catch (RuntimeException e) {
             Log.w(TAG, "Cannot add the status bar swipe strip", e);
+        }
+    }
+
+    /** Main thread: a touch of the window. */
+    private void onWindowTouch(MotionEvent event) {
+        final int action = event.getActionMasked();
+        stripTouched = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
+        onStripTouch(event);
+        if (!stripTouched && Launcher.homeTouched() && StatusBarPageMonitor.possible()) {
+            replaceWindow();
         }
     }
 
@@ -190,6 +253,26 @@ public class StatusBarSwipeDetector extends Service {
     public void onDestroy() {
         super.onDestroy();
         destroyed = true;
+        if (sRunning == this) sRunning = null;
+        endGesture();
+        // The window belongs to its thread, so it is removed there -- after the add, which may still
+        // be waiting for system_server. The thread stays for the next start (see sWindowThread).
+        if (windowHandler != null) {
+            windowHandler.post(this::removeInput);
+        }
+    }
+
+    /** Window thread: whichever of the two there is. */
+    private void removeInput() {
+        if (monitor != null) {
+            monitor.dispose();
+            monitor = null;
+        }
+        removeOverlay();
+    }
+
+    /** Main thread. */
+    private void endGesture() {
         // Stopped in the middle of a swipe (the launcher lost the front): the window goes away
         // without an ACTION_UP, so let the pages settle instead of stopping between two of them.
         Workspace workspace = gestureWorkspace;
@@ -199,11 +282,6 @@ public class StatusBarSwipeDetector extends Service {
             MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, lastX, lastY, 0);
             workspace.handleExternalSwipe(cancel);
             cancel.recycle();
-        }
-        // The window belongs to its thread, so it is removed there -- after the add, which may still
-        // be waiting for system_server. The thread stays for the next start (see sWindowThread).
-        if (windowHandler != null) {
-            windowHandler.post(this::removeOverlay);
         }
     }
 

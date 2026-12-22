@@ -35,6 +35,21 @@ final class EdgeHandleInput {
         return sdk >= FIRST_SDK_WITH_MONITOR && systemPrivileges;
     }
 
+    /**
+     * Whether an input monitor owns the hidden status bar's edge instead of a window that takes the touches
+     * (StatusBarSurfaceWindows). A window has to hand a tap or a long press on by itself, which does not reach an app
+     * in a pane on Android 10 (the owner on the 7862, 2026-12-22: what lay under the hidden bar got no taps). With
+     * FYT's pinned PiP set the monitor is there from the start, as the window would need the focus. Otherwise it comes
+     * once the user has touched the launcher's bound home: the launcher's start stays as it is
+     * (claude/STARTUP_PROTECTION.md).
+     *
+     * @param pinnedPane a pane is set to FYT's pinned PiP
+     * @param touched    the user has touched this launcher's home (Launcher.onUserTouchEnded)
+     */
+    static boolean hiddenBarMonitor(int sdk, boolean systemPrivileges, boolean pinnedPane, boolean touched) {
+        return monitorPossible(sdk, systemPrivileges) && (pinnedPane || touched);
+    }
+
     /** The reason for the mode, for the log. */
     static String reason(int sdk, boolean systemPrivileges, boolean monitorStarted) {
         if (sdk < FIRST_SDK_WITH_MONITOR) {

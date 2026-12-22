@@ -188,6 +188,9 @@ public final class UserTouches {
                     if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP) {
                         note();
                     }
+                    if (action == MotionEvent.ACTION_UP) {
+                        com.android.launcher66.Launcher.onUserTouchEnded();
+                    }
                 }
             } finally {
                 // Always, or the dispatcher waits on this monitor.

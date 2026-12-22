@@ -386,6 +386,28 @@ public class SystemBarsTest {
         }
     }
 
+    @Test public void theFirstTouchKeepsTheEdgeWindowWhereNoMonitorCanRun() {
+        List<String> gestures = new ArrayList<>();
+        StatusBarSurfaceWindows strips = new StatusBarSurfaceWindows(mActivity,
+                (x, y) -> new TouchHandOn.Target(mRoot, "pane"), List::of,
+                (verdict, fired, action, y, t) -> gestures.add(fired + "/" + action), () -> null);
+        try {
+            strips.hiddenEdge(89, 157, "start");
+            shadowOf(Looper.getMainLooper()).idle();
+            View edge = windowNamed("StatusBarSurface");
+            strips.onHomeTouched();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertSame(edge, windowNamed("StatusBarSurface"));
+            assertFalse("no monitor: the home's own gestures stay as they are", strips.monitorOwns(10));
+            touch(edge, 0, 0, ACTION_DOWN, 20);
+            touch(edge, 0, 40, ACTION_MOVE, 120);
+            touch(edge, 0, 60, ACTION_UP, 130);
+            assertEquals(List.of("NONE/2", "NONE/1"), gestures);
+        } finally {
+            strips.release();
+        }
+    }
+
     @Test public void shortAndLongTouchesStayWithThePaneAcrossVisibilityChanges() {
         List<Integer> pane = new ArrayList<>();
         mRoot.setOnTouchListener((v, event) -> {

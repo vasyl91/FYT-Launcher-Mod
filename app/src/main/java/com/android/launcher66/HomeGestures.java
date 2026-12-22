@@ -63,7 +63,8 @@ final class HomeGestures {
         cancel();
         Launcher launcher = mWorkspace.homeLauncher();
         float x = ev.getRawX(), y = ev.getRawY();
-        if (launcher == null || busy(launcher) || y < launcher.statusBarSurfaceBottom()) return;
+        if (launcher == null || busy(launcher) || y < launcher.statusBarSurfaceBottom()
+                || launcher.hiddenEdgeMonitored(y)) return;
         mDownRawY = y;
         mDownTime = ev.getEventTime();
         if (launcher.canCatchOpeningDrawer()) {

@@ -2603,6 +2603,52 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return new FrameLayout(owner);
     }
 
+    /** The user has touched the screen since this activity's home was bound; see {@link #onUserTouchEnded}. */
+    private volatile boolean mHomeTouched;
+
+    /**
+     * A finger was lifted, anywhere on the screen (UserTouches' monitor, on its thread; system devices only). The first
+     * one after the home is bound turns the windows that take the touches of the status bar's place into input
+     * monitors, which leave taps and long presses to whatever lies there (the owner, 2026-12-22). They are not made
+     * earlier: the launcher's start is not to change (claude/STARTUP_PROTECTION.md). Until then a tap there may still
+     * be the window's.
+     */
+    public static void onUserTouchEnded() {
+        Launcher launcher = mLauncher;
+        if (homeBound() && !launcher.mHomeTouched) {
+            launcher.mHandler.post(launcher::onHomeTouched);
+        }
+    }
+
+    /** Whether there is a launcher whose home is bound. Any thread. */
+    static boolean homeBound() {
+        Launcher launcher = mLauncher;
+        return launcher != null && !launcher.mWorkspaceLoading;
+    }
+
+    private void onHomeTouched() {
+        if (mHomeTouched || mWorkspaceLoading || isDestroyed() || mSystemBars == null || mSystemBars.styleHeld()) return;
+        mHomeTouched = true;
+        if (mSurfaceWindows != null) mSurfaceWindows.onHomeTouched();
+        StatusBarSwipeDetector.onHomeTouched();
+    }
+
+    /** Whether the user has touched the bound home of the launcher there is now (StatusBarSwipeDetector). */
+    public static boolean homeTouched() {
+        Launcher launcher = mLauncher;
+        return launcher != null && launcher.mHomeTouched;
+    }
+
+    /** Whether nothing is in front of the launcher (StatusBarSurfaceWindows). */
+    boolean homeInFront() {
+        return mWorkspace != null && mWorkspace.hostVisible();
+    }
+
+    /** Whether a touch that goes down at {@code y} is watched by the hidden status bar's monitor (HomeGestures). */
+    boolean hiddenEdgeMonitored(float y) {
+        return mSurfaceWindows != null && mSurfaceWindows.monitorOwns(y);
+    }
+
     /** The panes may have moved or gone (the pages, the drawer, the overview): the surface's windows follow them. */
     void refreshStatusBarSurface(String why) {
         if (mSystemBars != null) {

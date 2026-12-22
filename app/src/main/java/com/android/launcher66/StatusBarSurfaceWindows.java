@@ -63,6 +63,8 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
     private final List<int[]> mLaid = new ArrayList<>();
     private boolean mAddFailedLogged;
     private boolean mHidden, mPassive, mMonitorFailed;
+    /** The user has touched the bound home: from now on a monitor owns the hidden edge, where one may run. */
+    private boolean mTouched;
     private int mBottom, mRevealZone;
     private int mGeneration;
     private EdgeStream mMonitorStream;
@@ -89,13 +91,29 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
         mOnEdgeDown = listener;
     }
 
+    /**
+     * The user has touched the bound home: the edge goes from a window that takes the touches to a monitor
+     * ({@link EdgeHandleInput#hiddenBarMonitor}). A gesture on the old window ends there first (EdgeHandlePass).
+     */
+    void onHomeTouched() {
+        if (mTouched) return;
+        mTouched = true;
+        if (mHidden) hiddenEdge(mBottom, mRevealZone, "first touch");
+    }
+
+    /** Whether the monitor decides about a touch that goes down at {@code y}: nothing else may take it as a swipe. */
+    boolean monitorOwns(float y) {
+        return mHidden && mPassive && y < mRevealZone;
+    }
+
     @Override
     public void hiddenEdge(int height, int revealZone, String why) {
         mRevealZone = height > 0 ? revealZone : 0;
-        boolean pinned = height > 0 && !mMonitorFailed
-                && EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges())
-                && PinnedPipFocus.pinnedPaneSet();
-        if (pinned) {
+        boolean possible = height > 0 && !mMonitorFailed
+                && EdgeHandleInput.monitorPossible(Build.VERSION.SDK_INT, LauncherApplication.hasSystemPrivileges());
+        boolean pinned = possible && PinnedPipFocus.pinnedPaneSet();
+        boolean monitored = EdgeHandleInput.hiddenBarMonitor(Build.VERSION.SDK_INT, possible, pinned, mTouched);
+        if (monitored) {
             if (mMonitor == null) {
                 mMonitorStream = new EdgeStream();
                 mMonitor = EdgeSwipeMonitor.start("launcher66-hidden-bar", mMonitorStream::monitor);
@@ -106,12 +124,14 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
                 // Capture UI eligibility on the main thread. The receiver never reads a View.
                 mMonitorStream.canPage = mPager.available() != null;
                 mMonitorStream.pageHeight = height;
-                mMonitorStream.height = revealZone;
+                // A window goes behind the next app by itself, a monitor does not: nothing is taken from an app or a
+                // dialog in front of the paused launcher. A pinned PiP pauses it while its home is still in use.
+                mMonitorStream.height = pinned || homeInFront() ? revealZone : 0;
             }
         } else {
             stopMonitor(false);
         }
-        boolean passive = mMonitor != null && pinned;
+        boolean passive = mMonitor != null && monitored;
         int w = width();
         if (mEdge != null && (height <= 0 || mEdge.mWidth != w || mEdge.mHeight != revealZone
                 || mPassive != passive)) {
@@ -145,6 +165,10 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
             }
         }
         lay(SurfaceStrips.over(panes, surfaceBottom), surfaceBottom, false, false, why);
+    }
+
+    private boolean homeInFront() {
+        return !(mActivity instanceof Launcher launcher) || launcher.homeInFront();
     }
 
     private void removeEdge() {
@@ -353,7 +377,8 @@ final class StatusBarSurfaceWindows implements StatusBarPeek.SurfaceWindows {
                     mOnGesture.onTopGesture(first ? TopEdgeSwipe.Verdict.CANCEL : TopEdgeSwipe.Verdict.SWALLOW,
                             TopEdgeSwipe.Action.NONE, action, y, time);
                 }
-                if (end && this == mMonitorStream && height == 0) stopMonitor(false);
+                // Not after a pause, which only stops the taking of new gestures (hiddenEdge).
+                if (end && this == mMonitorStream && height == 0 && !(mHidden && mPassive)) stopMonitor(false);
             };
             // Only the first move pilfers pointers (or sends CANCEL in the window).
             if (first) return deliver;
