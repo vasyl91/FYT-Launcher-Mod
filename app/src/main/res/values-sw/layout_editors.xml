@@ -26,6 +26,7 @@
     <string name="action_unavailable">Kitendo hiki hakipatikani kwenye kifaa hiki.</string>
     <string name="apk_saved">Faili za usakinishaji zimehifadhiwa.</string>
     <string name="apk_failed">Uhamishaji umeshindikana. Kagua kama kuna faili zisizokamilika katika eneo lengwa.</string>
+    <string name="popup_size">Ukubwa</string>
     <string name="popup_radius">Kipenyo nusu cha pembe</string>
     <string name="popup_radius_hint">Rekebisha kiwango cha mviringo wa pembe za menyu ibukizi (dp).</string>
     <string name="popup_home">Skrini ya mwanzo</string>

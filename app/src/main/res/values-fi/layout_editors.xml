@@ -26,6 +26,7 @@
     <string name="action_unavailable">Tämä toiminto ei ole käytettävissä tässä laitteessa.</string>
     <string name="apk_saved">Asennustiedostot tallennettu.</string>
     <string name="apk_failed">Vienti epäonnistui. Tarkista, onko kohteessa keskeneräisiä tiedostoja.</string>
+    <string name="popup_size">Koko</string>
     <string name="popup_radius">Kulman säde</string>
     <string name="popup_radius_hint">Aseta, kuinka pyöreiksi ponnahdusvalikon kulmat ovat (dp).</string>
     <string name="popup_home">Aloitusruutu</string>

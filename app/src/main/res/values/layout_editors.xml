@@ -25,6 +25,7 @@
     <string name="action_unavailable">This action is unavailable on this device.</string>
     <string name="apk_saved">Installation files saved.</string>
     <string name="apk_failed">Export failed. Check the destination for incomplete files.</string>
+    <string name="popup_size">Size</string>
     <string name="popup_radius">Corner radius</string>
     <string name="popup_radius_hint">Adjust how rounded the popup menu corners are (dp).</string>
     <string name="popup_home">Home</string>

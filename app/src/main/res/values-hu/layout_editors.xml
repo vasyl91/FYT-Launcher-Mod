@@ -26,6 +26,7 @@
     <string name="action_unavailable">Ez a művelet nem elérhető ezen az eszközön.</string>
     <string name="apk_saved">Telepítési fájlok mentve.</string>
     <string name="apk_failed">Az exportálás sikertelen. Ellenőrizze, hogy vannak-e hiányos fájlok a célmappában.</string>
+    <string name="popup_size">Méret</string>
     <string name="popup_radius">Saroksugár</string>
     <string name="popup_radius_hint">Állítsa be a felugró menü sarkainak lekerekítését (dp).</string>
     <string name="popup_home">Kezdőképernyő</string>

@@ -26,6 +26,7 @@
     <string name="action_unavailable">Ця дія недоступна на цьому пристрої.</string>
     <string name="apk_saved">Файли встановлення збережено.</string>
     <string name="apk_failed">Не вдалося експортувати файли. Перевірте, чи немає неповних файлів у папці призначення.</string>
+    <string name="popup_size">Розмір</string>
     <string name="popup_radius">Радіус кутів</string>
     <string name="popup_radius_hint">Налаштуйте заокруглення кутів спливного меню (dp).</string>
     <string name="popup_home">Головний екран</string>

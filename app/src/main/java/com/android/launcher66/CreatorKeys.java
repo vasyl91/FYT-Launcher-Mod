@@ -86,7 +86,7 @@ public final class CreatorKeys {
      * BadgeStyle.enabled() does.
      */
     static final Set<String> FIRST_SCREEN = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "popup_color", PopupAppearance.TEXT_COLOR, "popup_radius",
+            "popup_color", PopupAppearance.TEXT_COLOR, PopupMenuSize.KEY, "popup_radius",
             "popup_home_uninstall", "popup_home_store", "popup_home_close", "popup_home_relaunch", "popup_home_save",
             "popup_drawer_uninstall", "popup_drawer_store", "popup_drawer_close", "popup_drawer_relaunch",
             "popup_drawer_save"

@@ -26,6 +26,7 @@
     <string name="action_unavailable">ეს მოქმედება ამ მოწყობილობაზე მიუწვდომელია.</string>
     <string name="apk_saved">საინსტალაციო ფაილები შენახულია.</string>
     <string name="apk_failed">ექსპორტი ვერ მოხერხდა. შეამოწმეთ, ხომ არ არის დანიშნულების ადგილას არასრული ფაილები.</string>
+    <string name="popup_size">ზომა</string>
     <string name="popup_radius">კუთხეების რადიუსი</string>
     <string name="popup_radius_hint">დაარეგულირეთ ამომხტარი მენიუს კუთხეების მომრგვალება (dp).</string>
     <string name="popup_home">მთავარი ეკრანი</string>

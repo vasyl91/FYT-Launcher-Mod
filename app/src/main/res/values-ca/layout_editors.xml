@@ -26,6 +26,7 @@
     <string name="action_unavailable">Aquesta acció no està disponible en aquest dispositiu.</string>
     <string name="apk_saved">Arxius d\'instal·lació desats.</string>
     <string name="apk_failed">L’exportació ha fallat. Comprova si hi ha fitxers incomplets a la destinació.</string>
+    <string name="popup_size">Mida</string>
     <string name="popup_radius">Radi de les cantonades</string>
     <string name="popup_radius_hint">Ajusta l’arrodoniment de les cantonades del menú contextual (dp).</string>
     <string name="popup_home">Inici</string>

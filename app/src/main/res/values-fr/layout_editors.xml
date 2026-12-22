@@ -26,6 +26,7 @@
     <string name="action_unavailable">Cette action n\'est pas disponible sur cet appareil.</string>
     <string name="apk_saved">Fichiers d’installation enregistrés.</string>
     <string name="apk_failed">Échec de l’exportation. Vérifiez si des fichiers incomplets se trouvent à l’emplacement de destination.</string>
+    <string name="popup_size">Taille</string>
     <string name="popup_radius">Rayon des angles</string>
     <string name="popup_radius_hint">Ajuster la courbure des coins du menu contextuel (dp).</string>
     <string name="popup_home">Accueil</string>

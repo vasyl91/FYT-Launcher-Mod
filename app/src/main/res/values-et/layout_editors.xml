@@ -26,6 +26,7 @@
     <string name="action_unavailable">See toiming pole selles seadmes saadaval.</string>
     <string name="apk_saved">Paigaldusfailid on salvestatud.</string>
     <string name="apk_failed">Eksportimine nurjus. Kontrolli, kas sihtkohas on poolikuid faile.</string>
+    <string name="popup_size">Suurus</string>
     <string name="popup_radius">Nurga raadius</string>
     <string name="popup_radius_hint">Muuda hüpikmenüü nurkade ümarust (dp).</string>
     <string name="popup_home">Avakuva</string>

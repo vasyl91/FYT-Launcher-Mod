@@ -26,6 +26,7 @@
     <string name="action_unavailable">Bu cihazda bu işlem yapılamaz.</string>
     <string name="apk_saved">Kurulum dosyaları kaydedildi.</string>
     <string name="apk_failed">Dışa aktarma başarısız oldu. Hedef dizini tamamlanmamış dosyalar için kontrol edin.</string>
+    <string name="popup_size">Boyut</string>
     <string name="popup_radius">Köşe yarıçapı</string>
     <string name="popup_radius_hint">Açılır menü köşelerinin ne kadar yuvarlak olacağını ayarlayın (dp).</string>
     <string name="popup_home">Ana ekran</string>

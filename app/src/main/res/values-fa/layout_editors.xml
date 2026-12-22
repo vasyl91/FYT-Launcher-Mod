@@ -26,6 +26,7 @@
     <string name="action_unavailable">این عملیات در این دستگاه در دسترس نیست.</string>
     <string name="apk_saved">فایل‌های نصب ذخیره شدند.</string>
     <string name="apk_failed">برون‌بری ناموفق بود. مقصد را برای یافتن فایل‌های ناقص بررسی کنید.</string>
+    <string name="popup_size">اندازه</string>
     <string name="popup_radius">شعاع گوشه</string>
     <string name="popup_radius_hint">تنظیم میزان گرد بودن گوشه‌های منوی بازشو (dp)</string>
     <string name="popup_home">صفحه اصلی</string>

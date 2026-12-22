@@ -16,6 +16,7 @@ package com.android.launcher66;
  *   <li>The panel looks like the search field of the app drawer and of the widget list, with squarer corners: its corner
  *       radius, the arrow's length and the arrow's base are units of {@link DrawerTopGeometry} ({@link #RADIUS},
  *       {@link #ARROW_LENGTH}, {@link #ARROW_BASE}; the search field's ends are a radius of 24).</li>
+ *   <li>These are the menu's lengths at its standard size; the user's own size multiplies them ({@link PopupMenuSize}).</li>
  *   <li>The dialog is 90 % of the screen's width with 5 % on each side ({@link #DIALOG_MARGIN}), both kept in the safe
  *       area. Its top is the safe area's top (under the status bar) plus 5 % of the screen's shorter side
  *       ({@link #DIALOG_GAP}). Its height is its content's, at least half and at most 70 % of the safe area's height
@@ -47,10 +48,10 @@ final class ItemMenuSize {
     private ItemMenuSize() {
     }
 
-    /** The menu's width on a screen of this real size. */
-    static int menuWidth(int screenWidth, int screenHeight) {
+    /** The menu's width on a screen of this real size, at a size of {@code factor} ({@link PopupMenuSize#factor}). */
+    static int menuWidth(int screenWidth, int screenHeight, float factor) {
         boolean portrait = screenHeight >= screenWidth;
-        return Math.max(1, Math.round(screenWidth * (portrait ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH)));
+        return Math.max(1, Math.round(screenWidth * (portrait ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH) * factor));
     }
 
     /** The tallest the menu's body may be in a safe area of this height. */

@@ -26,6 +26,7 @@
     <string name="action_unavailable">이 기기에서 이 작업을 할 수 없습니다.</string>
     <string name="apk_saved">설치 파일이 저장되었습니다.</string>
     <string name="apk_failed">내보내기 실패했습니다. 대상에 불완전한 파일이 있는지 확인하세요.</string>
+    <string name="popup_size">크기</string>
     <string name="popup_radius">모서리 반지름</string>
     <string name="popup_radius_hint">팝업 메뉴 모서리의 둥근 정도를 조정합니다 (dp).</string>
     <string name="popup_home">홈</string>

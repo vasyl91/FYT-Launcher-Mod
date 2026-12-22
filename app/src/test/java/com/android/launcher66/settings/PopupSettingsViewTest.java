@@ -24,6 +24,7 @@ import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SeekBarPreference;
 import com.android.launcher66.PopupAction;
 import com.android.launcher66.PopupAppearance;
+import com.android.launcher66.PopupMenuSize;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 import com.android.launcher66.ThemeAccent;
@@ -555,6 +556,34 @@ public class PopupSettingsViewTest {
         }
     }
 
+    @Test public void theSizeSliderAboveTheRadiusChangesThePreviewAtOnce() {
+        LayoutSettings page = open("popup_editor");
+        PreferenceGroupAdapter rows = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        int radius = rows.getPreferenceAdapterPosition("popup_radius");
+        assertEquals(radius - 1, rows.getPreferenceAdapterPosition(PopupMenuSize.KEY));
+        PopupPreviewView preview = page.getListView().findViewById(R.id.popup_preview);
+        View row = bind(page, PopupSizePreference.class);
+        android.widget.SeekBar slider = row.findViewById(R.id.seekbar);
+        android.widget.TextView value = row.findViewById(R.id.seekbar_value);
+        assertEquals("100%", value.getText().toString());
+        assertEquals(activity.getString(R.string.popup_size), slider.getContentDescription());
+        int height = preview.getMeasuredHeight();
+        float width = 0f;
+        for (int percent : new int[]{70, 100, 150}) {
+            shadowOf(slider).getOnSeekBarChangeListener()
+                    .onProgressChanged(slider, PopupMenuSize.progress(percent), true);
+            idle();
+            assertEquals(percent, prefs.getInt(PopupMenuSize.KEY, -1));
+            assertEquals(percent + "%", value.getText().toString());
+            preview.measure(View.MeasureSpec.makeMeasureSpec(preview.getWidth(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            View menu = org.robolectric.util.ReflectionHelpers.getField(preview, "rows");
+            assertTrue(menu.getWidth() > width);
+            width = menu.getWidth();
+            assertEquals("the sliders stay where they are", height, preview.getMeasuredHeight());
+        }
+    }
+
     @Test public void headersStayOnOneLineAboveTheCentersOfBothChecks() {
         LayoutSettings page = open("popup_editor");
         androidx.preference.PreferenceScreen settings = page.getPreferenceScreen();
@@ -881,6 +910,7 @@ public class PopupSettingsViewTest {
     @Test public void theTwoCheckboxesAreIndependentAndOnlyConfirmationResetsTheMenu() {
         prefs.edit().putInt(ThemeAccent.KEY, 0xff912375)
                 .putInt("popup_radius", 29).putInt("popup_color", 0xffabcdef)
+                .putInt(PopupMenuSize.KEY, 130)
                 .putInt(PopupAppearance.TEXT_COLOR, 0xff121234)
                 .putBoolean("popup_home_save", true).apply();
         LayoutSettings page = open("popup_editor");
@@ -907,6 +937,7 @@ public class PopupSettingsViewTest {
         ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
         idle();
         assertEquals(29, prefs.getInt("popup_radius", -1));
+        assertEquals(130, prefs.getInt(PopupMenuSize.KEY, -1));
         assertTrue(prefs.getBoolean("popup_home_save", false));
         assertEquals(0xffabcdef, prefs.getInt("popup_color", 0));
 
@@ -920,6 +951,7 @@ public class PopupSettingsViewTest {
         assertFalse(prefs.contains("popup_color"));
         assertFalse(prefs.contains(PopupAppearance.TEXT_COLOR));
         assertFalse(prefs.contains("popup_radius"));
+        assertFalse(prefs.contains(PopupMenuSize.KEY));
         assertTrue(prefs.getBoolean(Keys.USER_LAYOUT, false));
         SeekBarPreference radius = page.findPreference("popup_radius");
         assertEquals(PopupAppearance.defaultRadiusDp(activity.getApplicationContext()), radius.getValue());

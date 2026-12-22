@@ -26,6 +26,7 @@
     <string name="action_unavailable">Questa azione non è disponibile su questo dispositivo.</string>
     <string name="apk_saved">File di installazione salvati.</string>
     <string name="apk_failed">Esportazione fallita. Controlla la destinazione per file incompleti.</string>
+    <string name="popup_size">Dimensione</string>
     <string name="popup_radius">Raggio degli angoli</string>
     <string name="popup_radius_hint">Regola quanto sono arrotondati gli angoli del menu a comparsa (dp).</string>
     <string name="popup_home">Home</string>

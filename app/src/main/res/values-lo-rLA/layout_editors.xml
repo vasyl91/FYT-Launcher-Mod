@@ -26,6 +26,7 @@
     <string name="action_unavailable">ບໍ່ສາມາດເຮັດລາຍການນີ້ໃນອຸປະກອນນີ້.</string>
     <string name="apk_saved">ບັນທຶກໄຟລ໌ຕິດຕັ້ງແລ້ວ.</string>
     <string name="apk_failed">ສົ່ງອອກບໍ່ສຳເລັດ. ກວດເບິ່ງໄຟລ໌ທີ່ບໍ່ສົມບູນຢູ່ປາຍທາງ.</string>
+    <string name="popup_size">ຂະໜາດ</string>
     <string name="popup_radius">ລັດສະໝີມຸມ</string>
     <string name="popup_radius_hint">ປັບຄວາມມົນຂອງມຸມເມນູປັອບອັບ (dp).</string>
     <string name="popup_home">ໜ້າຫຼັກ</string>

@@ -26,6 +26,7 @@
     <string name="action_unavailable">Deze actie is op dit apparaat niet beschikbaar.</string>
     <string name="apk_saved">Installatiebestanden opgeslagen.</string>
     <string name="apk_failed">Export mislukt. Controleer de bestemming op onvolledige bestanden.</string>
+    <string name="popup_size">Grootte</string>
     <string name="popup_radius">Hoekradius</string>
     <string name="popup_radius_hint">Stel de afronding van de hoeken van het pop-upmenu in (dp).</string>
     <string name="popup_home">Startscherm</string>

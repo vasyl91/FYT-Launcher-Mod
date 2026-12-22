@@ -26,6 +26,7 @@
     <string name="action_unavailable">Hành động này không khả dụng trên thiết bị này.</string>
     <string name="apk_saved">Đã lưu các tệp cài đặt.</string>
     <string name="apk_failed">Không thể xuất. Kiểm tra xem có tệp chưa hoàn chỉnh ở vị trí đích hay không.</string>
+    <string name="popup_size">Kích thước</string>
     <string name="popup_radius">Bán kính góc</string>
     <string name="popup_radius_hint">Điều chỉnh độ bo góc của menu bật lên (dp).</string>
     <string name="popup_home">Màn hình chính</string>

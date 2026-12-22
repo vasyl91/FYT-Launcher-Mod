@@ -9,10 +9,12 @@ class ItemMenuSizeTest {
 
     @Test
     void theMenuIsHalfTheWidthInPortraitAndAQuarterInLandscape() {
-        assertEquals(540, ItemMenuSize.menuWidth(1080, 2340));
-        assertEquals(585, ItemMenuSize.menuWidth(2340, 1080));
-        assertEquals(500, ItemMenuSize.menuWidth(2000, 1200));
-        assertEquals(500, ItemMenuSize.menuWidth(1000, 1000));
+        assertEquals(540, ItemMenuSize.menuWidth(1080, 2340, 1f));
+        assertEquals(585, ItemMenuSize.menuWidth(2340, 1080, 1f));
+        assertEquals(500, ItemMenuSize.menuWidth(2000, 1200, 1f));
+        assertEquals(500, ItemMenuSize.menuWidth(1000, 1000, 1f));
+        assertEquals(378, ItemMenuSize.menuWidth(1080, 2340, 0.7f));
+        assertEquals(878, ItemMenuSize.menuWidth(2340, 1080, 1.5f));
     }
 
     @Test

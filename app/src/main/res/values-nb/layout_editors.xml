@@ -26,6 +26,7 @@
     <string name="action_unavailable">Denne handlingen er ikke tilgjengelig på denne enheten.</string>
     <string name="apk_saved">Installasjonsfiler lagret.</string>
     <string name="apk_failed">Eksport mislyktes. Sjekk destinasjonen for ufullstendige filer.</string>
+    <string name="popup_size">Størrelse</string>
     <string name="popup_radius">Hjørneradius</string>
     <string name="popup_radius_hint">Juster hvor avrundede hjørnene i hurtigmenyen er (dp).</string>
     <string name="popup_home">Startskjerm</string>

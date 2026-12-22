@@ -26,6 +26,7 @@
     <string name="action_unavailable">មិនអាចធ្វើសកម្មភាពនេះលើឧបករណ៍នេះបានទេ។</string>
     <string name="apk_saved">បានរក្សាទុកឯកសារដំឡើង។</string>
     <string name="apk_failed">នាំចេញមិនបានសម្រេច។ ពិនិត្យរកឯកសារមិនពេញលេញនៅទីតាំងគោលដៅ។</string>
+    <string name="popup_size">ទំហំ</string>
     <string name="popup_radius">កាំជ្រុង</string>
     <string name="popup_radius_hint">កំណត់កម្រិតមូលនៃជ្រុងម៉ឺនុយលេចឡើង (dp)។</string>
     <string name="popup_home">អេក្រង់ដើម</string>

@@ -26,6 +26,7 @@
     <string name="action_unavailable">Aksi ini tidak tersedia pada perangkat ini.</string>
     <string name="apk_saved">File instalasi disimpan.</string>
     <string name="apk_failed">Ekspor gagal. Periksa tujuan untuk file yang tidak lengkap.</string>
+    <string name="popup_size">Ukuran</string>
     <string name="popup_radius">Jari-jari sudut</string>
     <string name="popup_radius_hint">Sesuaikan kebulatan sudut menu pop-up (dp).</string>
     <string name="popup_home">Layar utama</string>

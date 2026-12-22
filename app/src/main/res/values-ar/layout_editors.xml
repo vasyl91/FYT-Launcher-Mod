@@ -26,6 +26,7 @@
     <string name="action_unavailable">هذا الإجراء غير متاح على هذا الجهاز.</string>
     <string name="apk_saved">تم حفظ ملفات التثبيت.</string>
     <string name="apk_failed">تعذّر التصدير. تحقّق من وجود ملفات غير مكتملة في الوجهة.</string>
+    <string name="popup_size">الحجم</string>
     <string name="popup_radius">نصف قطر الزاوية</string>
     <string name="popup_radius_hint">اضبط استدارة زوايا القائمة المنبثقة (dp).</string>
     <string name="popup_home">الرئيسية</string>

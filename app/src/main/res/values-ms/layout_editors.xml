@@ -26,6 +26,7 @@
     <string name="action_unavailable">Tindakan ini tidak tersedia pada peranti ini.</string>
     <string name="apk_saved">Fail pemasangan disimpan.</string>
     <string name="apk_failed">Eksport gagal. Semak destinasi untuk fail yang tidak lengkap.</string>
+    <string name="popup_size">Saiz</string>
     <string name="popup_radius">Jari-jari sudut</string>
     <string name="popup_radius_hint">Laraskan kebulatan sudut menu timbul (dp).</string>
     <string name="popup_home">Skrin utama</string>

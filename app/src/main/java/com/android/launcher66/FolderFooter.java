@@ -99,8 +99,7 @@ final class FolderFooter {
         actions.add(ItemMenuRows.Action.SELECT_APPS);
         if (edit != null) actions.add(ItemMenuRows.Action.EDIT_FOLDER);
         PopupWindow popup = new PopupWindow(context);
-        float text = ItemMenuSize.textPx(ItemMenuContent.labelPx(context), ItemMenuSize.ACTION_TEXT,
-                ItemMenuContent.fontScale(context));
+        float text = ItemMenuContent.menuTextPx(context, ItemMenuSize.ACTION_TEXT);
         LinearLayout rows = ItemMenuContent.actions(context, actions, text, action -> {
             popup.dismiss();
             if (action == ItemMenuRows.Action.EDIT_FOLDER) edit.run();
@@ -110,14 +109,14 @@ final class FolderFooter {
         Point screen = LauncherApplication.getRealScreenSize();
         android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         int width = ItemMenuSize.menuWidth(screen.x > 0 ? screen.x : metrics.widthPixels,
-                screen.y > 0 ? screen.y : metrics.heightPixels);
+                screen.y > 0 ? screen.y : metrics.heightPixels, ItemMenuContent.menuFactor(context));
         Rect safe = new Rect();
         anchor.getWindowVisibleDisplayFrame(safe);
         if (safe.isEmpty()) safe.set(0, 0, metrics.widthPixels, metrics.heightPixels);
         width = Math.min(width, safe.width());
         int stroke = Math.max(1, ItemMenuContent.dp(context, 1));
-        int arrow = ItemMenuContent.dp(context, ItemMenuSize.ARROW_LENGTH);
-        int base = ItemMenuContent.dp(context, ItemMenuSize.ARROW_BASE);
+        int arrow = ItemMenuContent.menuDp(context, ItemMenuSize.ARROW_LENGTH);
+        int base = ItemMenuContent.menuDp(context, ItemMenuSize.ARROW_BASE);
         rows.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1, width - 2 * stroke), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.UNSPECIFIED);
         int[] at = new int[2];

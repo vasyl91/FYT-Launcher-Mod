@@ -26,6 +26,7 @@
     <string name="action_unavailable">Táto akcia nie je dostupná na tomto zariadení.</string>
     <string name="apk_saved">Inštalačné súbory boli uložené.</string>
     <string name="apk_failed">Export zlyhal. Skontrolujte, či v cieľovom umiestnení nie sú neúplné súbory.</string>
+    <string name="popup_size">Veľkosť</string>
     <string name="popup_radius">Polomer rohu</string>
     <string name="popup_radius_hint">Nastavte mieru zaoblenia rohov kontextovej ponuky (dp).</string>
     <string name="popup_home">Domovská obrazovka</string>

@@ -6,17 +6,25 @@ import android.graphics.Canvas;
 import android.graphics.Point;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import androidx.appcompat.widget.AppCompatImageView;
 import com.android.launcher66.PopupAppearance;
+import com.android.launcher66.PopupMenuSize;
 import com.android.launcher66.R;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Draw the real menu rows at one scale, including when a short landscape window limits the strip. */
+/**
+ * Draw the real menu rows at one scale, including when a short landscape window limits the strip. The height is the largest
+ * menu's ({@link PopupMenuSize}), so the sliders below stay under the finger while the menu grows and shrinks.
+ */
 public final class PopupPreviewView extends AppCompatImageView {
     private static final ExecutorService loader = Executors.newSingleThreadExecutor();
     private final Point screen;
     private View rows;
+    private int size = PopupMenuSize.DEFAULT;
+    /** The height kept for the largest menu, and the width and the rows it was worked out for. */
+    private int reserved, reservedWidth, reservedRows;
     private boolean loadingStarted;
 
     public PopupPreviewView(Context context, AttributeSet attrs) {
@@ -27,7 +35,9 @@ public final class PopupPreviewView extends AppCompatImageView {
     }
 
     void showMenu(boolean drawer) {
-        rows = PopupAppearance.preview(getContext().getApplicationContext(), drawer);
+        Context context = getContext().getApplicationContext();
+        rows = PopupAppearance.preview(context, drawer);
+        size = PopupAppearance.size(context);
         setContentDescription(getResources().getString(R.string.popup_preview_label,
                 getResources().getString(drawer ? R.string.popup_drawer : R.string.popup_home)));
         requestLayout();
@@ -43,6 +53,7 @@ public final class PopupPreviewView extends AppCompatImageView {
         super.onConfigurationChanged(config);
         Point actual = HomeWallpaperSource.screenSize(getContext());
         screen.set(actual.x,actual.y);
+        reservedWidth = 0;
         requestLayout();
     }
 
@@ -51,11 +62,18 @@ public final class PopupPreviewView extends AppCompatImageView {
         int gap = getResources().getDimensionPixelSize(R.dimen.popup_gap);
         int desired = 0;
         if (rows != null) {
-            int panelWidth = Math.max(1, PopupAppearance.previewWidth(screen.x, screen.y));
+            int panelWidth = Math.max(1, PopupAppearance.previewWidth(
+                    getContext().getApplicationContext(), screen.x, screen.y));
             rows.measure(MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             rows.layout(0, 0, panelWidth, rows.getMeasuredHeight());
-            desired = gap + Math.round(rows.getHeight() * sceneScale(width));
+            // Once for these rows: worked out again at every step, the rounding would shake the sliders by a pixel or two
+            if (reservedWidth != width || reservedRows != ((ViewGroup) rows).getChildCount()) {
+                reservedWidth = width;
+                reservedRows = ((ViewGroup) rows).getChildCount();
+                reserved = PopupMenuSize.previewHeight(sceneScale(width), rows.getHeight(), size);
+            }
+            desired = gap + reserved;
         }
         setMeasuredDimension(width, resolveSize(Math.min(desired, (int) (0.30f * screen.y)), heightSpec));
     }
@@ -81,9 +99,10 @@ public final class PopupPreviewView extends AppCompatImageView {
         super.onDraw(canvas);
         if (rows == null || rows.getHeight() == 0) return;
         int gap = getResources().getDimensionPixelSize(R.dimen.popup_gap);
-        float scale = Math.min(sceneScale(getWidth()), Math.max(1, getHeight() - gap) / (float) rows.getHeight());
+        float scale = PopupMenuSize.previewScale(sceneScale(getWidth()), rows.getHeight(), size, getHeight() - gap);
         int save = canvas.save();
-        canvas.translate((getWidth() - rows.getWidth() * scale) / 2f, getHeight() - rows.getHeight() * scale);
+        canvas.translate((getWidth() - rows.getWidth() * scale) / 2f,
+                Math.max(gap, getHeight() - rows.getHeight() * scale));
         canvas.scale(scale, scale);
         canvas.clipRect(0,0,rows.getWidth(),rows.getHeight());
         rows.draw(canvas);

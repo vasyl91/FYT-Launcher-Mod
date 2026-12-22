@@ -26,6 +26,7 @@
     <string name="action_unavailable">Diese Aktion ist auf diesem Gerät nicht verfügbar.</string>
     <string name="apk_saved">Installationsdateien gespeichert.</string>
     <string name="apk_failed">Export fehlgeschlagen. Prüfe, ob am Zielort unvollständige Dateien liegen.</string>
+    <string name="popup_size">Größe</string>
     <string name="popup_radius">Eckenradius</string>
     <string name="popup_radius_hint">Passe die Rundung der Ecken des Popup-Menüs an (dp).</string>
     <string name="popup_home">Startbildschirm</string>

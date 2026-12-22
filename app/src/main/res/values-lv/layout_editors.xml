@@ -26,6 +26,7 @@
     <string name="action_unavailable">Šī darbība nav pieejama šajā ierīcē.</string>
     <string name="apk_saved">Instalēšanas faili saglabāti.</string>
     <string name="apk_failed">Eksportēšana neizdevās. Pārbaudiet, vai galamērķī nav nepabeigtu failu.</string>
+    <string name="popup_size">Izmērs</string>
     <string name="popup_radius">Stūru rādiuss</string>
     <string name="popup_radius_hint">Pielāgojiet uznirstošās izvēlnes stūru noapaļojumu (dp).</string>
     <string name="popup_home">Sākuma ekrāns</string>

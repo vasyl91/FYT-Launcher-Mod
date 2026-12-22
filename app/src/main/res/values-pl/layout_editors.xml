@@ -25,6 +25,7 @@
     <string name="action_unavailable">Ta operacja jest niedostępna na tym urządzeniu.</string>
     <string name="apk_saved">Zapisano pliki instalacyjne.</string>
     <string name="apk_failed">Eksport nie powiódł się. Sprawdź, czy w miejscu zapisu pozostały niekompletne pliki.</string>
+    <string name="popup_size">Rozmiar</string>
     <string name="popup_radius">Promień narożników</string>
     <string name="popup_radius_hint">Ustaw zaokrąglenie narożników menu kontekstowego (w dp).</string>
     <string name="popup_home">Pulpit</string>

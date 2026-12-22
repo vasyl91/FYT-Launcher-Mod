@@ -26,6 +26,7 @@
     <string name="action_unavailable">Ova akcija nije dostupna na ovom uređaju.</string>
     <string name="apk_saved">Instalacijske datoteke su spremljene.</string>
     <string name="apk_failed">Izvoz nije uspio. Provjerite odredište za nepotpune datoteke.</string>
+    <string name="popup_size">Veličina</string>
     <string name="popup_radius">Polumjer kutova</string>
     <string name="popup_radius_hint">Prilagodi zaobljenost kutova skočnog izbornika (dp).</string>
     <string name="popup_home">Početni zaslon</string>

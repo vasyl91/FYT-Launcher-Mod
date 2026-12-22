@@ -26,6 +26,7 @@
     <string name="action_unavailable">Энэ үйлдлийг уг төхөөрөмж дээр хийх боломжгүй.</string>
     <string name="apk_saved">Суулгах файлуудыг хадгаллаа.</string>
     <string name="apk_failed">Экспорт амжилтгүй боллоо. Хадгалах байршилд дутуу файл байгаа эсэхийг шалгана уу.</string>
+    <string name="popup_size">Хэмжээ</string>
     <string name="popup_radius">Булангийн радиус</string>
     <string name="popup_radius_hint">Попап цэсний булангийн дугуйрлыг тохируулна уу (dp).</string>
     <string name="popup_home">Нүүр дэлгэц</string>

@@ -68,6 +68,32 @@ public class ItemMenuContentTest {
         assertEquals(Arrays.asList(ItemMenuRows.Action.APP_INFO, ItemMenuRows.Action.REMOVE), taps);
     }
 
+    /** The user's size takes the texts, the icons and the margins with it, and leaves the lines of one dp. */
+    @Test
+    public void theUsersSizeScalesTheRowsAndNotTheLines() {
+        Context context = RuntimeEnvironment.getApplication();
+        android.content.SharedPreferences prefs =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        prefs.edit().clear().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).commit();
+        List<ItemMenuRows.Action> actions = Arrays.asList(ItemMenuRows.Action.REMOVE, ItemMenuRows.Action.APP_INFO);
+        float standard = ItemMenuContent.menuTextPx(context, ItemMenuSize.ACTION_TEXT);
+        assertEquals(ItemMenuSize.textPx(ItemMenuContent.labelPx(context), ItemMenuSize.ACTION_TEXT,
+                ItemMenuContent.fontScale(context)), standard, 0.001f);
+        LinearLayout before = ItemMenuContent.actions(context, actions, standard, action -> { });
+        prefs.edit().putInt(PopupMenuSize.KEY, 150).commit();
+        float large = ItemMenuContent.menuTextPx(context, ItemMenuSize.ACTION_TEXT);
+        LinearLayout after = ItemMenuContent.actions(context, actions, large, action -> { });
+        assertEquals(standard * 1.5f, large, 0.01f);
+        ViewGroup small = (ViewGroup) before.getChildAt(0), big = (ViewGroup) after.getChildAt(0);
+        assertEquals(small.getPaddingLeft() * 1.5f, big.getPaddingLeft(), 1f);
+        assertEquals(small.getPaddingTop() * 1.5f, big.getPaddingTop(), 1f);
+        assertEquals(small.getChildAt(0).getLayoutParams().width * 1.5f,
+                big.getChildAt(0).getLayoutParams().width, 1f);
+        assertEquals(before.getChildAt(1).getLayoutParams().height, after.getChildAt(1).getLayoutParams().height);
+        assertEquals(ItemMenuContent.dp(context, 16f), small.getPaddingLeft());
+        prefs.edit().clear().commit();
+    }
+
     private static AppNotifications.Row note(String key, long time, String title, String text) {
         return new AppNotifications.Row(key, "p.mail", time, null, true,
                 new BadgeCounts.Entry("p.mail", 1, false, false, false, true),

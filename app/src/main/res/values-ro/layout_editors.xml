@@ -26,6 +26,7 @@
     <string name="action_unavailable">Această acțiune nu este disponibilă pe acest dispozitiv.</string>
     <string name="apk_saved">Fișierele de instalare au fost salvate.</string>
     <string name="apk_failed">Exportarea a eșuat. Verificați destinația pentru fișiere incomplete.</string>
+    <string name="popup_size">Dimensiune</string>
     <string name="popup_radius">Raza colțului</string>
     <string name="popup_radius_hint">Ajustează cât de rotunjite sunt colțurile meniului contextual (dp).</string>
     <string name="popup_home">Ecran de pornire</string>

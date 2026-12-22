@@ -26,6 +26,7 @@
     <string name="action_unavailable">Esta ação não está disponível neste dispositivo.</string>
     <string name="apk_saved">Arquivos de instalação salvos.</string>
     <string name="apk_failed">A exportação falhou. Confira se há arquivos incompletos no destino.</string>
+    <string name="popup_size">Tamanho</string>
     <string name="popup_radius">Raio de canto</string>
     <string name="popup_radius_hint">Ajuste o arredondamento dos cantos do menu contextual (dp).</string>
     <string name="popup_home">Tela inicial</string>

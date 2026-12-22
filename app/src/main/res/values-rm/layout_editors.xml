@@ -26,6 +26,7 @@
     <string name="action_unavailable">Questa acziun n’è betg disponibla sin quest apparat.</string>
     <string name="apk_saved">Las datotecas d’installaziun èn memorisadas.</string>
     <string name="apk_failed">L’exportaziun n’è betg reussida. Controllescha sche datotecas èn incumplettas en il lieu da destinaziun.</string>
+    <string name="popup_size">Grondezza</string>
     <string name="popup_radius">Radi dals chantuns</string>
     <string name="popup_radius_hint">Reglescha quant radunds ch’ils chantuns dal menu da context èn (dp).</string>
     <string name="popup_home">Pagina principala</string>

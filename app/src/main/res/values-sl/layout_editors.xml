@@ -26,6 +26,7 @@
     <string name="action_unavailable">To dejanje v tej napravi ni na voljo.</string>
     <string name="apk_saved">Namestitvene datoteke so shranjene.</string>
     <string name="apk_failed">Izvoz ni uspel. Na cilju preverite, ali so datoteke nepopolne.</string>
+    <string name="popup_size">Velikost</string>
     <string name="popup_radius">Polmer vogalov</string>
     <string name="popup_radius_hint">Prilagodite zaobljenost vogalov pojavnega menija (dp).</string>
     <string name="popup_home">Začetni zaslon</string>

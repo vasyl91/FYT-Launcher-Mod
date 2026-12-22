@@ -26,6 +26,7 @@
     <string name="action_unavailable">Αυτή η ενέργεια δεν είναι διαθέσιμη σε αυτή τη συσκευή.</string>
     <string name="apk_saved">Τα αρχεία εγκατάστασης αποθηκεύτηκαν.</string>
     <string name="apk_failed">Η εξαγωγή απέτυχε. Ελέγξτε αν υπάρχουν ημιτελή αρχεία στον προορισμό.</string>
+    <string name="popup_size">Μέγεθος</string>
     <string name="popup_radius">Ακτίνα γωνίας</string>
     <string name="popup_radius_hint">Ρυθμίστε πόσο στρογγυλεμένες είναι οι γωνίες του αναδυόμενου μενού (dp).</string>
     <string name="popup_home">Αρχική οθόνη</string>

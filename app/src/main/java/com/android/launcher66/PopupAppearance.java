@@ -52,8 +52,7 @@ public final class PopupAppearance {
     }
 
     public static View preview(Context context, boolean drawer) {
-        float size = ItemMenuSize.textPx(ItemMenuContent.labelPx(context), ItemMenuSize.ACTION_TEXT,
-                ItemMenuContent.fontScale(context));
+        float size = ItemMenuContent.menuTextPx(context, ItemMenuSize.ACTION_TEXT);
         List<ItemMenuRows.Action> actions = ItemMenuRows.actions(
                 drawer ? ItemMenuRows.Kind.ICON_DRAWER : ItemMenuRows.Kind.ICON,
                 "example.app", context.getPackageName(), drawer);
@@ -70,8 +69,13 @@ public final class PopupAppearance {
         return rows;
     }
 
-    public static int previewWidth(int width, int height) {
-        return ItemMenuSize.menuWidth(width, height);
+    public static int previewWidth(Context context, int width, int height) {
+        return ItemMenuSize.menuWidth(width, height, ItemMenuContent.menuFactor(context));
+    }
+
+    /** The size the menu has now, per cent ({@link PopupMenuSize}). */
+    public static int size(Context context) {
+        return PopupMenuSize.percent(HomePrefs.of(context).getInt(PopupMenuSize.KEY, PopupMenuSize.DEFAULT));
     }
 
     public static void updatePreviewRadius(View rows) {

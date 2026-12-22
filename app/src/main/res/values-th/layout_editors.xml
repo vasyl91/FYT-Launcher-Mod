@@ -26,6 +26,7 @@
     <string name="action_unavailable">ไม่สามารถดำเนินการนี้บนอุปกรณ์นี้ได้</string>
     <string name="apk_saved">ไฟล์การติดตั้งถูกบันทึกแล้ว</string>
     <string name="apk_failed">การส่งออกล้มเหลว ตรวจสอบไฟล์ที่ไม่สมบูรณ์ในเป้าหมาย</string>
+    <string name="popup_size">ขนาด</string>
     <string name="popup_radius">รัศมีมุม</string>
     <string name="popup_radius_hint">ปรับความโค้งมนของมุมเมนูป๊อปอัป (dp)</string>
     <string name="popup_home">หน้าแรก</string>

@@ -26,6 +26,7 @@
     <string name="action_unavailable">Това действие не е налично на това устройство.</string>
     <string name="apk_saved">Инсталационните файлове са запазени.</string>
     <string name="apk_failed">Експортирането не бе успешно. Проверете за непълни файлове в целевата папка.</string>
+    <string name="popup_size">Размер</string>
     <string name="popup_radius">Радиус на ъглите</string>
     <string name="popup_radius_hint">Настройте заоблянето на ъглите на изскачащото меню (dp).</string>
     <string name="popup_home">Начало</string>

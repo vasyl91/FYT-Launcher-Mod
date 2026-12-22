@@ -26,6 +26,7 @@
     <string name="action_unavailable">Այս գործողությունը հասանելի չէ այս սարքում։</string>
     <string name="apk_saved">Տեղադրման ֆայլերը պահպանվել են։</string>
     <string name="apk_failed">Չհաջողվեց արտահանել։ Ստուգեք, թե նպատակակետում թերի ֆայլեր կան արդյոք։</string>
+    <string name="popup_size">Չափ</string>
     <string name="popup_radius">Անկյունների շառավիղը</string>
     <string name="popup_radius_hint">Կարգավորեք բացվող ընտրացանկի անկյունների կլորությունը (dp)։</string>
     <string name="popup_home">Գլխավոր էկրան</string>

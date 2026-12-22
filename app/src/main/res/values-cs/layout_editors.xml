@@ -26,6 +26,7 @@
     <string name="action_unavailable">Tato akce není k dispozici na tomto zařízení.</string>
     <string name="apk_saved">Instalační soubory byly uloženy.</string>
     <string name="apk_failed">Export se nezdařil. V cílovém umístění zkontrolujte neúplné soubory.</string>
+    <string name="popup_size">Velikost</string>
     <string name="popup_radius">Poloměr rohů</string>
     <string name="popup_radius_hint">Nastavte zaoblení rohů místní nabídky (dp).</string>
     <string name="popup_home">Plocha</string>

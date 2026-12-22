@@ -26,6 +26,7 @@
     <string name="action_unavailable">ይህ እርምጃ በዚህ መሣሪያ ላይ አይገኝም።</string>
     <string name="apk_saved">የመጫኛ ፋይሎቹ ተቀምጠዋል።</string>
     <string name="apk_failed">ወደ ውጭ መላክ አልተሳካም። ያልተሟሉ ፋይሎች መኖራቸውን በመዳረሻው ያረጋግጡ።</string>
+    <string name="popup_size">መጠን</string>
     <string name="popup_radius">የማዕዘን ራዲየስ</string>
     <string name="popup_radius_hint">የብቅ-ባዩ ምናሌ ማዕዘኖች ምን ያህል እንደሚጠጋጉ ያስተካክሉ (dp)።</string>
     <string name="popup_home">መነሻ</string>

@@ -437,17 +437,17 @@ final class ItemMenu {
         int screenHeight = real.x > 0 && real.y > 0 ? real.y : dm.heightPixels;
         ItemMenuPlacement.Area safe = safeArea(screenWidth, screenHeight);
         int radius = radius(context);
-        int arrowLength = ItemMenuContent.dp(context, ItemMenuSize.ARROW_LENGTH);
-        int arrowBase = ItemMenuContent.dp(context, ItemMenuSize.ARROW_BASE);
+        int arrowLength = ItemMenuContent.menuDp(context, ItemMenuSize.ARROW_LENGTH);
+        int arrowBase = ItemMenuContent.menuDp(context, ItemMenuSize.ARROW_BASE);
         int stroke = stroke(context);
-        int width = Math.min(ItemMenuSize.menuWidth(screenWidth, screenHeight), safe.width());
+        int width = Math.min(ItemMenuSize.menuWidth(screenWidth, screenHeight, ItemMenuContent.menuFactor(context)),
+                safe.width());
 
-        float label = ItemMenuContent.labelPx(context);
-        float scale = ItemMenuContent.fontScale(context);
         List<ItemMenuRows.Action> actions = actionsFor();
         LinearLayout rows = ItemMenuContent.actions(context, actions,
-                ItemMenuSize.textPx(label, ItemMenuSize.ACTION_TEXT, scale), this::onAction);
-        mShownNotifications = addNotifications(rows, ItemMenuSize.textPx(label, ItemMenuSize.NOTIFICATION_TEXT, scale));
+                ItemMenuContent.menuTextPx(context, ItemMenuSize.ACTION_TEXT), this::onAction);
+        mShownNotifications = addNotifications(rows,
+                ItemMenuContent.menuTextPx(context, ItemMenuSize.NOTIFICATION_TEXT));
         PopupAppearance.applyContrast(rows);
         mScroll.removeAllViews();
         mScroll.addView(rows, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

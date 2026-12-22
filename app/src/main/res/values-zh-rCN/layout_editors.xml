@@ -26,6 +26,7 @@
     <string name="action_unavailable">本设备不支持此操作。</string>
     <string name="apk_saved">安装文件已保存。</string>
     <string name="apk_failed">导出失败。请检查目标位置是否存在不完整文件。</string>
+    <string name="popup_size">大小</string>
     <string name="popup_radius">圆角半径</string>
     <string name="popup_radius_hint">调整弹出菜单圆角程度（dp）</string>
     <string name="popup_home">主屏</string>

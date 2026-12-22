@@ -26,6 +26,7 @@
     <string name="action_unavailable">Den här åtgärden är inte tillgänglig på den här enheten.</string>
     <string name="apk_saved">Installationsfiler sparade.</string>
     <string name="apk_failed">Export misslyckades. Kontrollera destinationen för ofärdiga filer.</string>
+    <string name="popup_size">Storlek</string>
     <string name="popup_radius">Hörnradie</string>
     <string name="popup_radius_hint">Justera hur rundade popupmenyns hörn är (dp).</string>
     <string name="popup_home">Startskärm</string>

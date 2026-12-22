@@ -26,6 +26,7 @@
     <string name="action_unavailable">Ова акција није доступна на овом уређају.</string>
     <string name="apk_saved">Инсталационе датотеке су сачуване.</string>
     <string name="apk_failed">Извоз није успео. Проверите да ли на одредишту има непотпуних датотека.</string>
+    <string name="popup_size">Величина</string>
     <string name="popup_radius">Радијус углова</string>
     <string name="popup_radius_hint">Подесите заобљеност углова искачућег менија (dp).</string>
     <string name="popup_home">Почетни екран</string>

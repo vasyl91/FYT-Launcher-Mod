@@ -63,7 +63,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (p, key) -> {
         if (preview != null) preview.changed(key);
         if (popupSample != null && "popup_radius".equals(key)) popupSample.updateRadius();
-        if (popupSample != null && ("popup_color".equals(key) || PopupAppearance.TEXT_COLOR.equals(key))) popupSample.showMenu(previewDrawer);
+        if (popupSample != null && ("popup_color".equals(key) || PopupAppearance.TEXT_COLOR.equals(key)
+                || PopupMenuSize.KEY.equals(key))) popupSample.showMenu(previewDrawer);
         if ("screen_lock_method".equals(key) && "screen_lock_method".equals(page))
             refreshChecks(getPreferenceScreen());
         if (target != null && target.owns(key)) {
@@ -244,6 +245,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         sample.setLayoutResource(R.layout.popup_preview);
         sample.setSelectable(false);
         getPreferenceScreen().addPreference(sample);
+        getPreferenceScreen().addPreference(new PopupSizePreference(context, prefs));
         SeekBarPreference radius = new SeekBarPreference(context);
         radius.setKey("popup_radius");
         radius.setPersistent(false);
@@ -299,7 +301,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     private void resetPopup() {
-        SharedPreferences.Editor edit = prefs.edit().remove("popup_color").remove(PopupAppearance.TEXT_COLOR).remove("popup_radius");
+        SharedPreferences.Editor edit = prefs.edit().remove("popup_color").remove(PopupAppearance.TEXT_COLOR).remove("popup_radius")
+                .remove(PopupMenuSize.KEY);
         for (PopupAction action : PopupAction.values()) {
             edit.remove(action.key(false)).remove(action.key(true));
         }
@@ -309,6 +312,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         for (int i = 0; i < getPreferenceScreen().getPreferenceCount(); i++) {
             Preference row = getPreferenceScreen().getPreference(i);
             if (row instanceof PopupChoices) ((PopupChoices) row).refresh();
+            if (row instanceof PopupSizePreference) ((PopupSizePreference) row).refresh();
         }
         showPopupSurface(true);
     }

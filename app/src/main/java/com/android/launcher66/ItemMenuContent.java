@@ -41,6 +41,8 @@ import java.util.List;
  *   <li>The notifications' section starts with a line of 3 dp across the whole menu, then "Notifications: N" and the
  *       newest notifications, each its title in white and its text in {@code gray_medium} on one line, all at 115 % of
  *       the label times the font scale and parted like the actions. A tap on one opens all of them.</li>
+ *   <li>The user's size of the menu multiplies the texts, the icons and the margins ({@link PopupMenuSize}); the lines
+ *       of one dp stay.</li>
  * </ul>
  */
 final class ItemMenuContent {
@@ -106,6 +108,21 @@ final class ItemMenuContent {
         return Math.round(dp * ScreenScale.referenceDensity(context.getResources()));
     }
 
+    /** The user's size of the menu ({@link PopupMenuSize}). */
+    static float menuFactor(Context context) {
+        return PopupMenuSize.factor(PopupAppearance.size(context));
+    }
+
+    /** {@link #dp} at the user's size of the menu: for the menu's own lengths, not for the notifications' dialog. */
+    static int menuDp(Context context, float dp) {
+        return dp(context, dp * menuFactor(context));
+    }
+
+    /** The size of the menu's text of this share of the label, with the font scale and the user's size of the menu. */
+    static float menuTextPx(Context context, float share) {
+        return ItemMenuSize.textPx(labelPx(context), share, fontScale(context)) * menuFactor(context);
+    }
+
     /** The rows of the actions, parted by dividers, in a vertical layout. */
     static LinearLayout actions(Context context, List<ItemMenuRows.Action> actions, float textPx,
             Listener listener) {
@@ -131,10 +148,10 @@ final class ItemMenuContent {
             float textPx, CharSequence fallbackTitle, AppNames appNames, NotificationListener listener) {
         Context context = column.getContext();
         int divider = ContextCompat.getColor(context, R.color.settings_divider);
-        column.addView(divider(context, 1f, Math.max(1, dp(context, SECTION_DIVIDER_DP)), divider));
+        column.addView(divider(context, 1f, Math.max(1, menuDp(context, SECTION_DIVIDER_DP)), divider));
         TextView header = text(context, context.getString(R.string.item_menu_notifications, count), textPx,
                 Color.WHITE);
-        header.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
+        header.setPadding(menuDp(context, 16f), menuDp(context, 12f), menuDp(context, 16f), menuDp(context, 12f));
         header.setSingleLine(true);
         header.setTag(SECTION_HEADER);
         column.addView(header);
@@ -153,7 +170,7 @@ final class ItemMenuContent {
             AppNames appNames, View.OnClickListener click) {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
+        box.setPadding(menuDp(context, 16f), menuDp(context, 12f), menuDp(context, 16f), menuDp(context, 12f));
         box.setBackground(pressed());
         box.setClickable(true);
         box.setFocusable(false);
@@ -179,7 +196,7 @@ final class ItemMenuContent {
             bodyView.setSingleLine(true);
             bodyView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (title.length() > 0) {
-                bodyView.setPadding(0, dp(context, 4f), 0, 0);
+                bodyView.setPadding(0, menuDp(context, 4f), 0, 0);
             }
             box.addView(bodyView);
         }
@@ -255,7 +272,7 @@ final class ItemMenuContent {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f));
+        row.setPadding(menuDp(context, 16f), menuDp(context, 12f), menuDp(context, 16f), menuDp(context, 12f));
         row.setBackground(pressed());
         row.setClickable(true);
         row.setFocusable(false);
@@ -268,7 +285,7 @@ final class ItemMenuContent {
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int side = Math.round(textPx * ICON_SHARE);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(side, side);
-        iconParams.setMarginEnd(dp(context, 16f));
+        iconParams.setMarginEnd(menuDp(context, 16f));
         row.addView(image, iconParams);
 
         TextView label = text(context, context.getString(text), textPx, Color.WHITE);

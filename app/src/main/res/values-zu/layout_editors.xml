@@ -26,6 +26,7 @@
     <string name="action_unavailable">Lesi senzo asitholakali kule divayisi.</string>
     <string name="apk_saved">Amafayela okufaka alondoloziwe.</string>
     <string name="apk_failed">Ukuthekelisa kwehlulekile. Hlola ukuthi akhona yini amafayela angaphelele endaweni okuya kuyo.</string>
+    <string name="popup_size">Usayizi</string>
     <string name="popup_radius">Irediyasi yamakhona</string>
     <string name="popup_radius_hint">Lungisa ukuthi amakhona emenyu ezivelelayo ayindilinga kangakanani (dp).</string>
     <string name="popup_home">Ikhaya</string>

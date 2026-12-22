@@ -26,6 +26,7 @@
     <string name="action_unavailable">このデバイスではこの操作が利用できません。</string>
     <string name="apk_saved">インストールファイルが保存されました。</string>
     <string name="apk_failed">エクスポートできませんでした。保存先に不完全なファイルが残っていないか確認してください。</string>
+    <string name="popup_size">サイズ</string>
     <string name="popup_radius">コーナーの半径</string>
     <string name="popup_radius_hint">ポップアップメニューの角の丸み（dp）を調整します。</string>
     <string name="popup_home">ホーム</string>

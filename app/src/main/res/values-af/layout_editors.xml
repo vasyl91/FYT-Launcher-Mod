@@ -26,6 +26,7 @@
     <string name="action_unavailable">Hierdie handeling is nie op dié toestel beskikbaar nie.</string>
     <string name="apk_saved">Installasielêers is gestoor.</string>
     <string name="apk_failed">Uitvoer het misluk. Kyk of daar onvolledige lêers by die bestemming is.</string>
+    <string name="popup_size">Grootte</string>
     <string name="popup_radius">Hoekstraal</string>
     <string name="popup_radius_hint">Pas aan hoe rond die hoeke van die opspringkieslys is (dp).</string>
     <string name="popup_home">Tuis</string>

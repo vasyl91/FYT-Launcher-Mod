@@ -26,6 +26,7 @@
     <string name="action_unavailable">Hindi available ang aksyong ito sa device na ito.</string>
     <string name="apk_saved">Na-save na ang mga file sa pag-install.</string>
     <string name="apk_failed">Hindi nagtagumpay ang pag-export. Tingnan kung may hindi kumpletong file sa destinasyon.</string>
+    <string name="popup_size">Laki</string>
     <string name="popup_radius">Radius ng sulok</string>
     <string name="popup_radius_hint">Itakda kung gaano kabilog ang mga sulok ng pop-up menu (dp).</string>
     <string name="popup_home">Home</string>

@@ -26,6 +26,7 @@
     <string name="action_unavailable">Šis veiksmas šiame įrenginyje negalimas.</string>
     <string name="apk_saved">Įdiegimo failai išsaugoti.</string>
     <string name="apk_failed">Eksportuoti nepavyko. Patikrinkite, ar paskirties aplanke nėra neišsamių failų.</string>
+    <string name="popup_size">Dydis</string>
     <string name="popup_radius">Kampų spindulys</string>
     <string name="popup_radius_hint">Nustatykite iškylančiojo meniu kampų apvalumą (dp).</string>
     <string name="popup_home">Pagrindinis ekranas</string>

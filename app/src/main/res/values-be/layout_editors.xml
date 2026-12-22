@@ -26,6 +26,7 @@
     <string name="action_unavailable">Гэта дзеянне недаступнае на гэтай прыладзе.</string>
     <string name="apk_saved">Усталявальныя файлы захаваныя.</string>
     <string name="apk_failed">Не ўдалося экспартаваць файлы. Праверце, ці няма ў папцы прызначэння няпоўных файлаў.</string>
+    <string name="popup_size">Памер</string>
     <string name="popup_radius">Радыус закруглення кутоў</string>
     <string name="popup_radius_hint">Наладзьце закругленне кутоў усплывальнага меню (dp).</string>
     <string name="popup_home">Галоўны экран</string>
