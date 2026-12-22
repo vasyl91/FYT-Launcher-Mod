@@ -747,4 +747,5 @@
     <string name="update_notice_later">Myöhemmin</string>
     <string name="home_app_prompt">Ehdota oletuskäynnistyssovellukseksi</string>
     <string name="home_app_prompt_summary">Joka 10. kerta, kun avaat aloitusnäytön toisesta sovelluksesta, Android kysyy oletuskäynnistyssovellusta, kun jokin muu on asetettuna.</string>
+    <string name="settings_back">Takaisin</string>
 </resources>

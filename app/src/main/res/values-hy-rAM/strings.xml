@@ -747,4 +747,5 @@
     <string name="update_notice_later">Ավելի ուշ</string>
     <string name="home_app_prompt">Առաջարկել որպես կանխադրված գործարկիչ</string>
     <string name="home_app_prompt_summary">Ամեն 10-րդ անգամ, երբ այլ հավելվածից բացում եք հիմնական էկրանը, Android-ը հարցնում է կանխադրված գործարկիչի մասին, քանի դեռ սահմանված է մեկ ուրիշը։</string>
+    <string name="settings_back">Հետ</string>
 </resources>

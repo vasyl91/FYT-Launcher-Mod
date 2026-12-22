@@ -747,4 +747,5 @@
     <string name="update_notice_later">Дараа</string>
     <string name="home_app_prompt">Үндсэн лаунчераар санал болгох</string>
     <string name="home_app_prompt_summary">Та өөр аппаас нүүр дэлгэцийг 10 дахь удаа нээх бүрд, өөр лаунчер тохируулсан үед Android үндсэн лаунчерыг асууна.</string>
+    <string name="settings_back">Буцах</string>
 </resources>

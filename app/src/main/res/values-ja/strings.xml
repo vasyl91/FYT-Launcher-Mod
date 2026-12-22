@@ -745,4 +745,5 @@
     <string name="update_notice_later">後で</string>
     <string name="home_app_prompt">デフォルトのランチャーとして提案</string>
     <string name="home_app_prompt_summary">他のランチャーが設定されている間、別のアプリからホーム画面を10回開くごとに、Android がデフォルトのランチャーを確認します。</string>
+    <string name="settings_back">戻る</string>
 </resources>

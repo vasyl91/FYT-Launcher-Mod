@@ -747,4 +747,5 @@
     <string name="update_notice_later">მოგვიანებით</string>
     <string name="home_app_prompt">ნაგულისხმევ გამშვებად შეთავაზება</string>
     <string name="home_app_prompt_summary">მთავარი ეკრანის სხვა აპიდან ყოველ მე-10 გახსნაზე Android იკითხავს ნაგულისხმევ გამშვებს, სანამ სხვაა არჩეული.</string>
+    <string name="settings_back">უკან</string>
 </resources>

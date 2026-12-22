@@ -747,4 +747,5 @@
     <string name="update_notice_later">Més tard</string>
     <string name="home_app_prompt">Suggereix com a llançador predeterminat</string>
     <string name="home_app_prompt_summary">Cada 10a vegada que obres la pantalla d\'inici des d\'una altra aplicació, Android pregunta pel llançador predeterminat, mentre n\'hi hagi un altre de definit.</string>
+    <string name="settings_back">Enrere</string>
 </resources>

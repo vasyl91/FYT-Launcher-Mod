@@ -749,4 +749,5 @@
     <string name="update_notice_later">Mai târziu</string>
     <string name="home_app_prompt">Sugerează ca lansator prestabilit</string>
     <string name="home_app_prompt_summary">La fiecare a 10-a deschidere a ecranului de pornire din altă aplicație, Android întreabă de lansatorul prestabilit, cât timp este setat altul.</string>
+    <string name="settings_back">Înapoi</string>
 </resources>

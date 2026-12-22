@@ -747,4 +747,5 @@
     <string name="update_notice_later">Daha sonra</string>
     <string name="home_app_prompt">Varsayılan başlatıcı olarak öner</string>
     <string name="home_app_prompt_summary">Ana ekranı başka bir uygulamadan her 10. kez açtığınızda, başka bir başlatıcı ayarlı olduğu sürece Android varsayılan başlatıcıyı sorar.</string>
+    <string name="settings_back">Geri</string>
 </resources>

@@ -747,4 +747,5 @@
     <string name="update_notice_later">Később</string>
     <string name="home_app_prompt">Felajánlás alapértelmezett indítóként</string>
     <string name="home_app_prompt_summary">Minden 10. alkalommal, amikor másik alkalmazásból nyitja meg a kezdőképernyőt, az Android rákérdez az alapértelmezett indítóra, amíg más van beállítva.</string>
+    <string name="settings_back">Vissza</string>
 </resources>

@@ -751,4 +751,5 @@
     <string name="update_notice_later">Пізніше</string>
     <string name="home_app_prompt">Пропонувати як стандартний лаунчер</string>
     <string name="home_app_prompt_summary">Під час кожного 10-го відкриття головного екрана з іншої програми Android запитує про стандартний лаунчер, поки вибрано інший.</string>
+    <string name="settings_back">Назад</string>
 </resources>

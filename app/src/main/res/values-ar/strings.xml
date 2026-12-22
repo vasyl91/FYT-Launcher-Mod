@@ -755,4 +755,5 @@
     <string name="update_notice_later">لاحقًا</string>
     <string name="home_app_prompt">اقتراح كمشغّل افتراضي</string>
     <string name="home_app_prompt_summary">في كل عاشر مرة تفتح فيها الشاشة الرئيسية من تطبيق آخر، يسأل Android عن مشغّل التطبيقات الافتراضي ما دام هناك مشغّل آخر معيّن.</string>
+    <string name="settings_back">رجوع</string>
 </resources>

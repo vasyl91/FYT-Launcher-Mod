@@ -749,4 +749,5 @@
     <string name="update_notice_later">Vēlāk</string>
     <string name="home_app_prompt">Ieteikt kā noklusējuma palaidēju</string>
     <string name="home_app_prompt_summary">Katru 10. reizi, kad atverat sākuma ekrānu no citas lietotnes, Android jautā par noklusējuma palaidēju, kamēr ir iestatīts cits.</string>
+    <string name="settings_back">Atpakaļ</string>
 </resources>

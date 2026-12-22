@@ -572,7 +572,7 @@ public class SettingsActivity extends AppCompatActivity {
         return mStatusBar != null && mStatusBar.hidden();
     }
 
-    /** For the tests. */
+    /** For the pages' back buttons (SettingsSystemBars) and the tests. */
     SettingsStatusBar statusBar() {
         return mStatusBar;
     }

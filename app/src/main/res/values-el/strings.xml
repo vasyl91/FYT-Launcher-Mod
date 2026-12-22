@@ -747,4 +747,5 @@
     <string name="update_notice_later">Αργότερα</string>
     <string name="home_app_prompt">Πρόταση ως προεπιλεγμένης εφαρμογής εκκίνησης</string>
     <string name="home_app_prompt_summary">Κάθε 10η φορά που ανοίγετε την αρχική οθόνη από άλλη εφαρμογή, το Android ρωτά για την προεπιλεγμένη εφαρμογή εκκίνησης, όσο έχει οριστεί άλλη.</string>
+    <string name="settings_back">Πίσω</string>
 </resources>

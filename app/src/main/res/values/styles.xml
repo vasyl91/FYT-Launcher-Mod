@@ -184,6 +184,17 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- The back button at the end of a title bar: the vertical room is the title's, so it stands level with the text, and
+         the room at the sides takes its touches too -->
+    <style name="SettingsBack">
+        <item name="android:contentDescription">@string/settings_back</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">@dimen/bar_order_inset</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <style name="SettingsTheme.ActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar.Bridge">
         <item name="android:textColorPrimary">@color/colorAccent</item>
         <item name="android:colorControlNormal">@color/colorAccent</item>

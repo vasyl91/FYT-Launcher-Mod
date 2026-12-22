@@ -165,4 +165,5 @@
     <string name="update_notice_later">Later</string>
     <string name="home_app_prompt">Suggest as default launcher</string>
     <string name="home_app_prompt_summary">Every 10th time you open the home screen from another app, Android asks for the default launcher, as long as another one is set.</string>
+    <string name="settings_back">Back</string>
 </resources>

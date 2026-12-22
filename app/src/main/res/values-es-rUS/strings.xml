@@ -193,4 +193,5 @@
     <string name="update_notice_later">Más tarde</string>
     <string name="home_app_prompt">Sugerir como lanzador predeterminado</string>
     <string name="home_app_prompt_summary">Cada 10.ª vez que abres la pantalla de inicio desde otra aplicación, Android pregunta por el lanzador predeterminado, mientras haya otro definido.</string>
+    <string name="settings_back">Atrás</string>
 </resources>

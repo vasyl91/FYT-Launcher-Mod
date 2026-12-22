@@ -747,4 +747,5 @@
     <string name="update_notice_later">بعداً</string>
     <string name="home_app_prompt">پیشنهاد به‌عنوان لانچر پیش‌فرض</string>
     <string name="home_app_prompt_summary">هر ۱۰ بار که صفحهٔ اصلی را از برنامه‌ای دیگر باز می‌کنید، تا وقتی لانچر دیگری تنظیم شده باشد، Android دربارهٔ لانچر پیش‌فرض می‌پرسد.</string>
+    <string name="settings_back">برگشت</string>
 </resources>

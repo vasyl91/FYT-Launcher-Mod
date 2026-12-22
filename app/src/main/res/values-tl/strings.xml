@@ -747,4 +747,5 @@
     <string name="update_notice_later">Mamaya</string>
     <string name="home_app_prompt">Imungkahi bilang default na launcher</string>
     <string name="home_app_prompt_summary">Sa bawat ika-10 beses na bubuksan mo ang home screen mula sa ibang app, nagtatanong ang Android tungkol sa default na launcher hangga\'t iba ang nakatakda.</string>
+    <string name="settings_back">Bumalik</string>
 </resources>

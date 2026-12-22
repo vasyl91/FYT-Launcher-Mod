@@ -749,4 +749,5 @@
     <string name="update_notice_later">Касније</string>
     <string name="home_app_prompt">Предлажи као подразумевани лаунчер</string>
     <string name="home_app_prompt_summary">При сваком 10. отварању почетног екрана из друге апликације Android пита за подразумевани лаунчер, све док је подешен неки други.</string>
+    <string name="settings_back">Назад</string>
 </resources>

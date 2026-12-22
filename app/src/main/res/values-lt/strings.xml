@@ -751,4 +751,5 @@
     <string name="update_notice_later">Vėliau</string>
     <string name="home_app_prompt">Siūlyti kaip numatytąją leistuvę</string>
     <string name="home_app_prompt_summary">Kas 10-ą kartą atidarius pradžios ekraną iš kitos programos, „Android“ klausia numatytosios leistuvės, kol nustatyta kita.</string>
+    <string name="settings_back">Atgal</string>
 </resources>

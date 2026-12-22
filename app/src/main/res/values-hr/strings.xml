@@ -749,4 +749,5 @@
     <string name="update_notice_later">Kasnije</string>
     <string name="home_app_prompt">Predloži kao zadani pokretač</string>
     <string name="home_app_prompt_summary">Pri svakom 10. otvaranju početnog zaslona iz druge aplikacije Android pita za zadani pokretač, sve dok je postavljen neki drugi.</string>
+    <string name="settings_back">Natrag</string>
 </resources>

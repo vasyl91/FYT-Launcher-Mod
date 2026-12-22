@@ -747,4 +747,5 @@
     <string name="update_notice_later">Senere</string>
     <string name="home_app_prompt">Foreslå som standard startprogram</string>
     <string name="home_app_prompt_summary">Hver 10. gang du åpner startskjermen fra en annen app, spør Android om standard startprogram så lenge et annet er valgt.</string>
+    <string name="settings_back">Tilbake</string>
 </resources>

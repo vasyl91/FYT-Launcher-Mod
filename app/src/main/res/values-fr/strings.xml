@@ -749,4 +749,5 @@
     <string name="update_notice_later">Plus tard</string>
     <string name="home_app_prompt">Proposer comme lanceur par défaut</string>
     <string name="home_app_prompt_summary">Toutes les 10 ouvertures de l\'écran d\'accueil depuis une autre application, Android demande le lanceur par défaut, tant qu\'un autre est défini.</string>
+    <string name="settings_back">Retour</string>
 </resources>

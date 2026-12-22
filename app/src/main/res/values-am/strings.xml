@@ -747,4 +747,5 @@
     <string name="update_notice_later">በኋላ</string>
     <string name="home_app_prompt">እንደ ነባሪ ማስጀመሪያ ጠቁም</string>
     <string name="home_app_prompt_summary">የመነሻ ማያውን ከሌላ መተግበሪያ በየ10ኛው ጊዜ ሲከፍቱ፣ ሌላ ማስጀመሪያ እስከተቀናበረ ድረስ Android ስለ ነባሪው ማስጀመሪያ ይጠይቃል።</string>
+    <string name="settings_back">ተመለስ</string>
 </resources>

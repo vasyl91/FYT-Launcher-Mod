@@ -747,4 +747,5 @@
     <string name="update_notice_later">Kamuva</string>
     <string name="home_app_prompt">Phakamisa njengesiqalisi esizenzakalelayo</string>
     <string name="home_app_prompt_summary">Njalo ngesikhathi se-10 uvula isikrini sasekhaya usuka kolunye uhlelo lokusebenza, i-Android ibuza ngesiqalisi esizenzakalelayo, inqobo nje uma kusethwe esinye.</string>
+    <string name="settings_back">Emuva</string>
 </resources>

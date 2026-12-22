@@ -751,4 +751,5 @@
     <string name="update_notice_later">Пазней</string>
     <string name="home_app_prompt">Прапаноўваць як стандартны лаўнчар</string>
     <string name="home_app_prompt_summary">Пры кожным 10-м адкрыцці галоўнага экрана з іншай праграмы Android пытаецца пра стандартны лаўнчар, пакуль выбраны іншы.</string>
+    <string name="settings_back">Назад</string>
 </resources>

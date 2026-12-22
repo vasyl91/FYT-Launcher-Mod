@@ -747,4 +747,5 @@
     <string name="update_notice_later">По-късно</string>
     <string name="home_app_prompt">Предлагане като стандартен стартер</string>
     <string name="home_app_prompt_summary">При всяко 10-о отваряне на началния екран от друго приложение Android пита за стандартния стартер, докато е зададен друг.</string>
+    <string name="settings_back">Назад</string>
 </resources>

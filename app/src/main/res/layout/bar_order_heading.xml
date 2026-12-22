@@ -18,6 +18,12 @@
             android:layout_weight="1"
             android:accessibilityHeading="true"
             android:text="@string/horizontal_bar_order" />
+
+        <com.android.launcher66.settings.SettingsBackButton
+            android:id="@+id/settings_back"
+            style="@style/SettingsBack"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent" />
     </LinearLayout>
 
     <TextView

@@ -751,4 +751,5 @@
     <string name="update_notice_later">Později</string>
     <string name="home_app_prompt">Navrhovat jako výchozí spouštěč</string>
     <string name="home_app_prompt_summary">Při každém 10. otevření domovské obrazovky z jiné aplikace se Android zeptá na výchozí spouštěč, pokud je nastaven jiný.</string>
+    <string name="settings_back">Zpět</string>
 </resources>

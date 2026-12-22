@@ -745,4 +745,5 @@
     <string name="update_notice_later">Nanti</string>
     <string name="home_app_prompt">Sarankan sebagai peluncur default</string>
     <string name="home_app_prompt_summary">Setiap ke-10 kali Anda membuka layar utama dari aplikasi lain, Android menanyakan peluncur default selama peluncur lain yang ditetapkan.</string>
+    <string name="settings_back">Kembali</string>
 </resources>

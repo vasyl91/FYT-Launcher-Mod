@@ -749,4 +749,5 @@
     <string name="update_notice_later">Più tardi</string>
     <string name="home_app_prompt">Suggerisci come launcher predefinito</string>
     <string name="home_app_prompt_summary">Ogni 10 volte che apri la schermata Home da un\'altra app, Android chiede il launcher predefinito, finché ne è impostato un altro.</string>
+    <string name="settings_back">Indietro</string>
 </resources>

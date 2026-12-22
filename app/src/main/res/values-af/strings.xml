@@ -747,4 +747,5 @@
     <string name="update_notice_later">Later</string>
     <string name="home_app_prompt">Stel voor as verstek-launcher</string>
     <string name="home_app_prompt_summary">Elke 10de keer dat jy die tuisskerm vanuit \'n ander app oopmaak, vra Android na die verstek-launcher, solank \'n ander een gestel is.</string>
+    <string name="settings_back">Terug</string>
 </resources>

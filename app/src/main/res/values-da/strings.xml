@@ -747,4 +747,5 @@
     <string name="update_notice_later">Senere</string>
     <string name="home_app_prompt">Foreslå som standardlauncher</string>
     <string name="home_app_prompt_summary">Hver 10. gang du åbner startskærmen fra en anden app, spørger Android om standardlauncheren, så længe en anden er valgt.</string>
+    <string name="settings_back">Tilbage</string>
 </resources>

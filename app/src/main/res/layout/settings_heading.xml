@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The title bar of a screen of the settings: its title from the start -->
+<!-- The title bar of a screen of the settings: its title, and at the end the back button for a hidden status bar -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -13,4 +13,10 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:accessibilityHeading="true" />
+
+    <com.android.launcher66.settings.SettingsBackButton
+        android:id="@+id/settings_back"
+        style="@style/SettingsBack"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent" />
 </LinearLayout>

@@ -745,4 +745,5 @@
     <string name="update_notice_later">ពេលក្រោយ</string>
     <string name="home_app_prompt">ស្នើជា Launcher លំនាំដើម</string>
     <string name="home_app_prompt_summary">រាល់លើកទី 10 ដែលអ្នកបើកអេក្រង់ដើមពីកម្មវិធីផ្សេង Android សួរអំពី Launcher លំនាំដើម ដរាបណាមាន Launcher ផ្សេងត្រូវបានកំណត់។</string>
+    <string name="settings_back">ថយក្រោយ</string>
 </resources>

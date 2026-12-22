@@ -747,4 +747,5 @@
     <string name="update_notice_later">Später</string>
     <string name="home_app_prompt">Als Standard-Launcher vorschlagen</string>
     <string name="home_app_prompt_summary">Bei jedem 10. Öffnen des Startbildschirms aus einer anderen App fragt Android nach dem Standard-Launcher, solange ein anderer festgelegt ist.</string>
+    <string name="settings_back">Zurück</string>
 </resources>

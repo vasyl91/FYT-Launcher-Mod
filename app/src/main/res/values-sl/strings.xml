@@ -751,4 +751,5 @@
     <string name="update_notice_later">Pozneje</string>
     <string name="home_app_prompt">Predlagaj kot privzeti zaganjalnik</string>
     <string name="home_app_prompt_summary">Ob vsakem 10. odprtju začetnega zaslona iz druge aplikacije Android vpraša po privzetem zaganjalniku, dokler je nastavljen drug.</string>
+    <string name="settings_back">Nazaj</string>
 </resources>

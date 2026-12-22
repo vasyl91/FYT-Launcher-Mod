@@ -751,4 +751,5 @@
     <string name="update_notice_later">Później</string>
     <string name="home_app_prompt">Proponuj jako domyślny launcher</string>
     <string name="home_app_prompt_summary">Przy co 10. otwarciu ekranu głównego z innej aplikacji Android pyta o domyślny launcher, dopóki ustawiony jest inny.</string>
+    <string name="settings_back">Wstecz</string>
 </resources>

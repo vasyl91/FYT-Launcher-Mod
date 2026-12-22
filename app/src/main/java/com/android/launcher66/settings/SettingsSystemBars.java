@@ -32,6 +32,15 @@ final class SettingsSystemBars {
         bar.hide();
     }
 
+    /** The back button of the page's title bar, there while the status bar is hidden (SettingsBackButton). */
+    private static void bindBack(Fragment page, View root) {
+        SettingsBackButton back = root.findViewById(R.id.settings_back);
+        if (back == null || !(page.requireActivity() instanceof SettingsActivity activity)) return;
+        back.setOnClickListener(view -> SettingsBackButton.back(activity, view));
+        SettingsStatusBar bar = activity.statusBar();
+        if (bar != null) bar.follow(back);
+    }
+
     /** One of the two main lists under its title. The list keeps its own room for the navigation bar (PreferenceScaleHelper). */
     static View mainPage(Fragment page, LayoutInflater inflater, View list, int title) {
         hideActionBar(page);
@@ -39,6 +48,7 @@ final class SettingsSystemBars {
         screen.setOrientation(LinearLayout.VERTICAL);
         View heading = inflater.inflate(R.layout.settings_heading, screen, false);
         ((TextView) heading.findViewById(R.id.layout_settings_title)).setText(title);
+        bindBack(page, heading);
         screen.addView(heading);
         screen.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         if (!LauncherApplication.isFytDevice() && page.requireActivity() instanceof SettingsActivity activity) {
@@ -53,6 +63,7 @@ final class SettingsSystemBars {
 
     static void subpage(Fragment page, View root) {
         hideActionBar(page);
+        bindBack(page, root);
         if (LauncherApplication.isFytDevice() || !(page.requireActivity() instanceof SettingsActivity activity)) return;
         // No room for a status bar the user hides (SettingsStatusBar)
         int top = activity.statusBarRoom();

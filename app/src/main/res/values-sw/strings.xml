@@ -747,4 +747,5 @@
     <string name="update_notice_later">Baadaye</string>
     <string name="home_app_prompt">Pendekeza kama kizindua chaguo-msingi</string>
     <string name="home_app_prompt_summary">Kila mara ya 10 unapofungua skrini ya kwanza kutoka programu nyingine, Android huuliza kuhusu kizindua chaguo-msingi, mradi kingine kimewekwa.</string>
+    <string name="settings_back">Rudi nyuma</string>
 </resources>

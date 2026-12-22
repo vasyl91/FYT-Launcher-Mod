@@ -745,4 +745,5 @@
     <string name="update_notice_later">ພາຍຫຼັງ</string>
     <string name="home_app_prompt">ແນະນຳເປັນ Launcher ເລີ່ມຕົ້ນ</string>
     <string name="home_app_prompt_summary">ທຸກໆຄັ້ງທີ 10 ທີ່ທ່ານເປີດໜ້າຈໍຫຼັກຈາກແອັບອື່ນ, Android ຈະຖາມຫາ Launcher ເລີ່ມຕົ້ນ ຕາບໃດທີ່ຕັ້ງອັນອື່ນໄວ້.</string>
+    <string name="settings_back">ກັບຄືນ</string>
 </resources>

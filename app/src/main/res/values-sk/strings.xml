@@ -751,4 +751,5 @@
     <string name="update_notice_later">Neskôr</string>
     <string name="home_app_prompt">Navrhovať ako predvolený spúšťač</string>
     <string name="home_app_prompt_summary">Pri každom 10. otvorení domovskej obrazovky z inej aplikácie sa Android opýta na predvolený spúšťač, kým je nastavený iný.</string>
+    <string name="settings_back">Späť</string>
 </resources>

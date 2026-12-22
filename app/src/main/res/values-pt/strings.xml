@@ -749,4 +749,5 @@
     <string name="update_notice_later">Mais tarde</string>
     <string name="home_app_prompt">Sugerir como lançador predefinido</string>
     <string name="home_app_prompt_summary">A cada 10.ª vez que abre o ecrã inicial a partir de outra aplicação, o Android pergunta pelo lançador predefinido, enquanto estiver definido outro.</string>
+    <string name="settings_back">Voltar</string>
 </resources>

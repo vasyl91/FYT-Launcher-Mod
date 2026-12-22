@@ -168,4 +168,5 @@
     <string name="update_notice_later">Hiljem</string>
     <string name="home_app_prompt">Paku vaikekäivitiks</string>
     <string name="home_app_prompt_summary">Iga 10. korda, kui avate avakuva mõnest teisest rakendusest, küsib Android vaikekäivitit, kuni määratud on mõni muu.</string>
+    <string name="settings_back">Tagasi</string>
 </resources>

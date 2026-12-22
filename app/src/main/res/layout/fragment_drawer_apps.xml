@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Select apps" and "Hide apps" (DrawerAppsFragment): the title on the left, the menu button on the right, a list of
-     the apps below, each with a checkbox -->
+<!-- "Select apps" and "Hide apps" (DrawerAppsFragment): the title on the left, the menu button on the right and after it the
+     back button for a hidden status bar, a list of the apps below, each with a checkbox -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/drawer_apps_root"
     android:layout_width="match_parent"
@@ -36,6 +36,16 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/abc_action_menu_overflow_description"
             android:src="@drawable/ic_more_vert" />
+
+        <com.android.launcher66.settings.SettingsBackButton
+            android:id="@+id/settings_back"
+            style="@style/SettingsBack"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:paddingStart="8dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="0dp" />
     </LinearLayout>
 
     <View

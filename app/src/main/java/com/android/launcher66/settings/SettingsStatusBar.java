@@ -20,6 +20,11 @@ import com.android.launcher66.StatusBarStyle;
 import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 /**
  * The settings window's status bar as "System bars" asks, as on the home screen (the owner, 2026-12-14, D-144): with
  * "Show notification bar" off the bar is hidden here too, and the window's content takes the whole height, the screen
@@ -44,6 +49,7 @@ import com.android.launcher66.R;
  *       that, and a page that stays open while the bar is hidden or shown again is padded again
  *       ({@link #setOnContentTopChanged}). Before the first insets the dimension stands in for it.</li>
  *   <li>A creator screen keeps no room at the top for a hidden bar or the cutout there either ({@link #creatorRoom}).</li>
+ *   <li>While the bar is hidden, the title bars have a back button ({@link SettingsBackButton}).</li>
  *   <li>Hiding or showing the bar changes the room of the home screen's pages as a bar of the launcher does: the
  *       widgets and the PiP panes are fitted to it (the owner, 2026-12-22;
  *       {@link HorizontalBarDimensions#onStatusBarToggled}).</li>
@@ -73,6 +79,8 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     /** The top of the insets the content was last given, px ({@link #contentTop}); -1 before the first. */
     private int mContentTop = -1;
     private Runnable mOnContentTopChanged;
+    /** The back buttons of the open pages. Weak: a page's view goes with the page. */
+    private final Set<SettingsBackButton> mBackButtons = Collections.newSetFromMap(new WeakHashMap<>());
 
     SettingsStatusBar(@NonNull Window window, @NonNull SharedPreferences prefs) {
         mWindow = window;
@@ -81,6 +89,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         mStyle = new StatusBarStyle(window, window.getContext().getColor(R.color.dark_surface));
         navigation = new com.android.launcher66.NavigationBarStyle(window, false);
         mPeek.setStyle(mStyle);
+        mPeek.setListener(peeking -> updateBackButtons());
     }
 
     /** Hides the bar as the user wants and follows the user's changes; once the window has its views. */
@@ -110,6 +119,7 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         if (mContentRoot != null) ViewCompat.setOnApplyWindowInsetsListener(mContentRoot, null);
         mContentRoot = null;
         mOnContentTopChanged = null;
+        mBackButtons.clear();
         mStyle.release();
     }
 
@@ -149,6 +159,21 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
             ViewCompat.requestApplyInsets(mWindow.getDecorView());
         }
         mApplied = true;
+        updateBackButtons();
+    }
+
+    /** Shows the back button of a page's title bar while this bar is hidden, from now on (SettingsBackButton). */
+    void follow(SettingsBackButton button) {
+        mBackButtons.add(button);
+        button.show(mHidden, mPeek.peeking());
+    }
+
+    /** The bar was hidden or shown, for good or for a while, or the global colour changed. */
+    private void updateBackButtons() {
+        boolean peeking = mPeek.peeking();
+        for (SettingsBackButton button : new ArrayList<>(mBackButtons)) {
+            if (button != null) button.show(mHidden, peeking);
+        }
     }
 
     /** Whether the user hides the bar ("Show notification bar" off, not "Stock layout"). */
@@ -199,8 +224,8 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     }
 
     /**
-     * The top of the insets given to the content, px: the room a page keeps above its title. With the bar shown it is the bar's, or a taller
-     * camera cutout's; with the bar hidden it is none.
+     * The top of the insets given to the content, px: the room a page keeps above its title. With the bar shown it is
+     * the bar's, or a taller camera cutout's; with the bar hidden it is none.
      */
     @SuppressWarnings("deprecation")
     static int contentTop(WindowInsetsCompat insets) {

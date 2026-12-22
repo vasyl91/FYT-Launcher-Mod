@@ -745,4 +745,5 @@
     <string name="update_notice_later">Để sau</string>
     <string name="home_app_prompt">Đề xuất làm trình khởi chạy mặc định</string>
     <string name="home_app_prompt_summary">Cứ mỗi lần thứ 10 bạn mở màn hình chính từ ứng dụng khác, Android hỏi về trình khởi chạy mặc định, miễn là đang đặt một trình khác.</string>
+    <string name="settings_back">Quay lại</string>
 </resources>

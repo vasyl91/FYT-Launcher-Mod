@@ -745,4 +745,5 @@
     <string name="update_notice_later">Kemudian</string>
     <string name="home_app_prompt">Cadangkan sebagai pelancar lalai</string>
     <string name="home_app_prompt_summary">Setiap kali ke-10 anda membuka skrin utama daripada apl lain, Android bertanya tentang pelancar lalai selagi pelancar lain ditetapkan.</string>
+    <string name="settings_back">Kembali</string>
 </resources>
