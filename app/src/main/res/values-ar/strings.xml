@@ -747,4 +747,12 @@
     <string name="drawer_scrollbar_summary">الشريط ذو الأحرف عند حافة قائمة التطبيقات عند التمرير عموديًا</string>
     <string name="icon_place">موضع الأيقونة</string>
     <string name="icon_place_hint">انقر على سهم لتحريك الأيقونة داخل خليتها. يظهر التغيير عندما تكون الخلايا أكبر من الأيقونة، مثلًا مع عدد أقل من الصفوف والأعمدة.</string>
+    <string name="update_notice">تذكير بالتحديث</string>
+    <string name="update_notice_summary">في كل خامس مرة يتم فيها تشغيل الجهاز، تعرض الشاشة الرئيسية ما إذا كان هناك إصدار أحدث من مشغّل التطبيقات.</string>
+    <string name="update_notice_title">يتوفر تحديث لمشغّل التطبيقات</string>
+    <string name="update_notice_message">يمكن تثبيت الإصدار %1$s. لديك الإصدار %2$s.</string>
+    <string name="update_notice_off">إيقاف</string>
+    <string name="update_notice_later">لاحقًا</string>
+    <string name="home_app_prompt">اقتراح كمشغّل افتراضي</string>
+    <string name="home_app_prompt_summary">في كل عاشر مرة تفتح فيها الشاشة الرئيسية من تطبيق آخر، يسأل Android عن مشغّل التطبيقات الافتراضي ما دام هناك مشغّل آخر معيّن.</string>
 </resources>

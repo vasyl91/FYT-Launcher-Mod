@@ -737,4 +737,12 @@
     <string name="drawer_scrollbar_summary">縦にスクロールするアプリ一覧の端に表示される文字付きのバー</string>
     <string name="icon_place">アイコンの位置</string>
     <string name="icon_place_hint">矢印をタップすると、セル内でアイコンが移動します。行と列を減らすなどして、セルがアイコンより大きくなると変化が見えます。</string>
+    <string name="update_notice">アップデートのお知らせ</string>
+    <string name="update_notice_summary">端末の電源が入る5回ごとに、ランチャーの新しいバージョンがあるかどうかをホーム画面に表示します。</string>
+    <string name="update_notice_title">ランチャーのアップデートがあります</string>
+    <string name="update_notice_message">バージョン %1$s をインストールできます。現在のバージョンは %2$s です。</string>
+    <string name="update_notice_off">オフにする</string>
+    <string name="update_notice_later">後で</string>
+    <string name="home_app_prompt">デフォルトのランチャーとして提案</string>
+    <string name="home_app_prompt_summary">他のランチャーが設定されている間、別のアプリからホーム画面を10回開くごとに、Android がデフォルトのランチャーを確認します。</string>
 </resources>

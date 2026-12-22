@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Bjælken med bogstaver ved kanten af applisten, når den ruller lodret</string>
     <string name="icon_place">Ikonets placering</string>
     <string name="icon_place_hint">Tryk på en pil for at flytte ikonet i dets celle. Ændringen ses, når cellerne er større end ikonet, for eksempel med færre rækker og kolonner.</string>
+    <string name="update_notice">Påmindelse om opdatering</string>
+    <string name="update_notice_summary">Hver 5. gang enheden tændes, viser startskærmen, om der findes en nyere version af launcheren.</string>
+    <string name="update_notice_title">Opdatering til launcheren er klar</string>
+    <string name="update_notice_message">Version %1$s kan installeres. Du har version %2$s.</string>
+    <string name="update_notice_off">Slå fra</string>
+    <string name="update_notice_later">Senere</string>
+    <string name="home_app_prompt">Foreslå som standardlauncher</string>
+    <string name="home_app_prompt_summary">Hver 10. gang du åbner startskærmen fra en anden app, spørger Android om standardlauncheren, så længe en anden er valgt.</string>
 </resources>

@@ -22,6 +22,7 @@ import com.android.launcher66.HomeFrontGuard;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.ServiceIntentGate;
+import com.android.launcher66.StartNotices;
 import com.android.launcher66.perf.BaselineProfileCompiler;
 import com.android.recycler.AppListDialogFragment;
 import com.syu.util.HostAwait;
@@ -419,6 +420,8 @@ public final class WakeDetection implements WakeSignals.Listener {
                 }
             }, WIDGET_BAR_WAKE_SECOND_MS);
         }
+        // A process started during the sleep counts this wake itself once its start is over (StartNotices.start)
+        if (!WakeSignals.RESTART.equals(source)) StartNotices.onWake();
     }
 
     @Override

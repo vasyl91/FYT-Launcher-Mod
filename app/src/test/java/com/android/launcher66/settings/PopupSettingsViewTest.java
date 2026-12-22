@@ -4,6 +4,7 @@ import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.IconColors;
 import com.android.launcher66.IconLabels;
+import com.android.launcher66.IconPlace;
 import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconTextSize;
 import com.android.launcher66.IconVariant;
@@ -611,6 +612,27 @@ public class PopupSettingsViewTest {
         assertTrue(size.isEnabled() && color.isEnabled());
     }
 
+    @Test public void theIconPositionIsUnderTheTextRowsAndStoresOnlyAnArrow() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().remove(IconPlace.HOME).apply();
+        LayoutSettings page = open("home_icons");
+        Preference row = page.findPreference(IconPlace.HOME);
+        assertNotNull(row);
+        assertTrue(row.getOrder() > page.findPreference(IconLabels.HOME).getOrder());
+        View bound = bind(page, IconPlacePreference.class);
+        IconPlaceView view = bound.findViewById(R.id.icon_place);
+        assertEquals("as the icons stand without a choice", IconPlace.TOP, view.place());
+        assertFalse(prefs.contains(IconPlace.HOME));
+        view.moveBy(0, 1);
+        assertEquals(4, prefs.getInt(IconPlace.HOME, -1));
+        prefs.edit().remove(IconPlace.HOME).apply();
+    }
+    @Test public void theSuggestionOfTheDefaultLauncherIsUnderItsChoice() {
+        LayoutSettings page = open("launcher_management");
+        assertEquals("default_home_info", page.getPreferenceScreen().getPreference(0).getKey());
+        assertEquals(Keys.HOME_APP_PROMPT, page.getPreferenceScreen().getPreference(1).getKey());
+        assertTrue(((androidx.preference.SwitchPreferenceCompat) page.getPreferenceScreen().getPreference(1)).isChecked());
+    }
     @Test public void popupShowsSeparatorsImmediatelyAboveActionsAndBackgroundColor() {
         LayoutSettings page = open("popup_editor");
         PreferenceGroupAdapter rows = (PreferenceGroupAdapter) page.getListView().getAdapter();

@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Listen med bokstäver vid applistans kant när den rullas lodrätt</string>
     <string name="icon_place">Ikonens placering</string>
     <string name="icon_place_hint">Tryck på en pil för att flytta ikonen i dess cell. Ändringen syns när cellerna är större än ikonen, till exempel med färre rader och kolumner.</string>
+    <string name="update_notice">Uppdateringspåminnelse</string>
+    <string name="update_notice_summary">Var 5:e gång enheten slås på visar startskärmen om det finns en nyare version av startappen.</string>
+    <string name="update_notice_title">En uppdatering av startappen finns</string>
+    <string name="update_notice_message">Version %1$s kan installeras. Du har version %2$s.</string>
+    <string name="update_notice_off">Stäng av</string>
+    <string name="update_notice_later">Senare</string>
+    <string name="home_app_prompt">Föreslå som standardstartapp</string>
+    <string name="home_app_prompt_summary">Var 10:e gång du öppnar startskärmen från en annan app frågar Android efter standardstartappen, så länge en annan är inställd.</string>
 </resources>

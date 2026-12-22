@@ -527,7 +527,7 @@ public class VersionChecker {
     }
 
     /** Numeric comparison of dotted versions ("1.2.10" > "1.2.9"). Negative if a < b. */
-    private static int compareVersions(String a, String b) {
+    static int compareVersions(String a, String b) {
         String[] pa = a.split("\\.");
         String[] pb = b.split("\\.");
         int max = Math.max(pa.length, pb.length);

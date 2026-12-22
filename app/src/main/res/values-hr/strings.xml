@@ -741,4 +741,12 @@
     <string name="drawer_scrollbar_summary">Traka sa slovima uz rub popisa aplikacija pri okomitom pomicanju</string>
     <string name="icon_place">Položaj ikone</string>
     <string name="icon_place_hint">Dodirnite strelicu da biste pomaknuli ikonu unutar njezine ćelije. Promjena je vidljiva kada su ćelije veće od ikone, primjerice uz manje redaka i stupaca.</string>
+    <string name="update_notice">Podsjetnik na ažuriranje</string>
+    <string name="update_notice_summary">Pri svakom 5. uključivanju uređaja početni zaslon pokazuje je li dostupna novija verzija pokretača.</string>
+    <string name="update_notice_title">Dostupno je ažuriranje pokretača</string>
+    <string name="update_notice_message">Može se instalirati verzija %1$s. Imate verziju %2$s.</string>
+    <string name="update_notice_off">Isključi</string>
+    <string name="update_notice_later">Kasnije</string>
+    <string name="home_app_prompt">Predloži kao zadani pokretač</string>
+    <string name="home_app_prompt_summary">Pri svakom 10. otvaranju početnog zaslona iz druge aplikacije Android pita za zadani pokretač, sve dok je postavljen neki drugi.</string>
 </resources>

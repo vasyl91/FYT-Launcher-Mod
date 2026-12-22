@@ -737,4 +737,12 @@
     <string name="drawer_scrollbar_summary">Bilah dengan huruf di tepi daftar aplikasi saat digulir secara vertikal</string>
     <string name="icon_place">Posisi ikon</string>
     <string name="icon_place_hint">Ketuk panah untuk memindahkan ikon di dalam selnya. Perubahan terlihat jika sel lebih besar dari ikon, misalnya dengan lebih sedikit baris dan kolom.</string>
+    <string name="update_notice">Pengingat pembaruan</string>
+    <string name="update_notice_summary">Setiap ke-5 kali perangkat dinyalakan, layar utama menunjukkan apakah tersedia versi peluncur yang lebih baru.</string>
+    <string name="update_notice_title">Pembaruan peluncur tersedia</string>
+    <string name="update_notice_message">Versi %1$s dapat dipasang. Anda memiliki versi %2$s.</string>
+    <string name="update_notice_off">Matikan</string>
+    <string name="update_notice_later">Nanti</string>
+    <string name="home_app_prompt">Sarankan sebagai peluncur default</string>
+    <string name="home_app_prompt_summary">Setiap ke-10 kali Anda membuka layar utama dari aplikasi lain, Android menanyakan peluncur default selama peluncur lain yang ditetapkan.</string>
 </resources>

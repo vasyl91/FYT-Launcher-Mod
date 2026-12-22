@@ -131,6 +131,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
+                homePrompt();
                 action(R.string.restart_launcher_setting, this::confirmRestart);
                 break;
 
@@ -164,6 +165,11 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         iconScale = gridValue(key+"icon_scale", R.string.scale_icons, 70, 150, 100);
         preview.onLimit(iconScale::limit);
         separator();
+    }
+
+    /** "Suggest as default launcher": Android's question on the home screen while another launcher is the default (HomeAppPrompt). */
+    private void homePrompt() {
+        toggle(Keys.HOME_APP_PROMPT, R.string.home_app_prompt, true).setSummary(R.string.home_app_prompt_summary);
     }
 
     private void separator() {

@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">نوار حروف در لبهٔ فهرست برنامه‌ها هنگام پیمایش عمودی</string>
     <string name="icon_place">جایگاه نماد</string>
     <string name="icon_place_hint">برای جابه‌جایی نماد در خانهٔ خود روی یک پیکان بزنید. تغییر زمانی دیده می‌شود که خانه‌ها از نماد بزرگ‌تر باشند، مثلاً با ردیف‌ها و ستون‌های کمتر.</string>
+    <string name="update_notice">یادآوری به‌روزرسانی</string>
+    <string name="update_notice_summary">هر ۵ بار که دستگاه روشن می‌شود، صفحهٔ اصلی نشان می‌دهد آیا نسخهٔ جدیدتری از لانچر موجود است یا نه.</string>
+    <string name="update_notice_title">به‌روزرسانی لانچر موجود است</string>
+    <string name="update_notice_message">نسخهٔ %1$s را می‌توان نصب کرد. نسخهٔ شما %2$s است.</string>
+    <string name="update_notice_off">خاموش کردن</string>
+    <string name="update_notice_later">بعداً</string>
+    <string name="home_app_prompt">پیشنهاد به‌عنوان لانچر پیش‌فرض</string>
+    <string name="home_app_prompt_summary">هر ۱۰ بار که صفحهٔ اصلی را از برنامه‌ای دیگر باز می‌کنید، تا وقتی لانچر دیگری تنظیم شده باشد، Android دربارهٔ لانچر پیش‌فرض می‌پرسد.</string>
 </resources>

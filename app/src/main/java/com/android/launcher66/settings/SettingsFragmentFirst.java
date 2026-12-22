@@ -1237,20 +1237,11 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
     private void downloadAndInstall() {
         // Without leave to install unknown apps the download would end in a refused install:
         // the screen to give it first, then the update again.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && !LauncherApplication.hasSystemPrivileges()
-                && !requireContext().getPackageManager().canRequestPackageInstalls()) {
-            try {
-                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        android.net.Uri.parse("package:" + requireContext().getPackageName())));
-                Toast.makeText(LauncherApplication.sApp, R.string.update_allow_install, Toast.LENGTH_LONG).show();
-                return;
-            } catch (android.content.ActivityNotFoundException e) {
-                Log.w(TAG, "No screen to allow installing unknown apps, trying the update anyway", e);
-            }
+        if (UpdateNotice.openedInstallLeave(requireActivity())) {
+            return;
         }
-        if (DOWNLOAD.running()) {
-            // One download at a time; its dialog is on the screen already
+        if (DOWNLOAD.running() || UpdateNotice.updating()) {
+            // One download at a time; its dialog is on the screen already, or on the home screen
             return;
         }
         DOWNLOAD.start(versionChecker, latestAppVersion, this);

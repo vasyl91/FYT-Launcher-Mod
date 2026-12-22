@@ -741,4 +741,12 @@
     <string name="drawer_scrollbar_summary">Трака са словима уз ивицу листе апликација при вертикалном померању</string>
     <string name="icon_place">Положај иконе</string>
     <string name="icon_place_hint">Додирните стрелицу да бисте померили икону унутар њене ћелије. Промена се види када су ћелије веће од иконе, на пример са мање редова и колона.</string>
+    <string name="update_notice">Подсетник за ажурирање</string>
+    <string name="update_notice_summary">При сваком 5. укључивању уређаја почетни екран показује да ли постоји новија верзија лаунчера.</string>
+    <string name="update_notice_title">Доступно је ажурирање лаунчера</string>
+    <string name="update_notice_message">Може да се инсталира верзија %1$s. Имате верзију %2$s.</string>
+    <string name="update_notice_off">Искључи</string>
+    <string name="update_notice_later">Касније</string>
+    <string name="home_app_prompt">Предлажи као подразумевани лаунчер</string>
+    <string name="home_app_prompt_summary">При сваком 10. отварању почетног екрана из друге апликације Android пита за подразумевани лаунчер, све док је подешен неки други.</string>
 </resources>

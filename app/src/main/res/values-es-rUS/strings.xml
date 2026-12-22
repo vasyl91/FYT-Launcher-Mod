@@ -185,4 +185,12 @@
     <string name="drawer_scrollbar_summary">La barra con letras en el borde de la lista de aplicaciones cuando se desplaza en vertical</string>
     <string name="icon_place">Posición del icono</string>
     <string name="icon_place_hint">Toca una flecha para mover el icono dentro de su celda. El cambio se nota cuando las celdas son más grandes que el icono, por ejemplo con menos filas y columnas.</string>
+    <string name="update_notice">Recordatorio de actualización</string>
+    <string name="update_notice_summary">Cada 5.ª vez que se enciende el dispositivo, la pantalla de inicio muestra si hay una versión más nueva del lanzador.</string>
+    <string name="update_notice_title">Actualización del lanzador disponible</string>
+    <string name="update_notice_message">Se puede instalar la versión %1$s. Tienes la versión %2$s.</string>
+    <string name="update_notice_off">Desactivar</string>
+    <string name="update_notice_later">Más tarde</string>
+    <string name="home_app_prompt">Sugerir como lanzador predeterminado</string>
+    <string name="home_app_prompt_summary">Cada 10.ª vez que abres la pantalla de inicio desde otra aplicación, Android pregunta por el lanzador predeterminado, mientras haya otro definido.</string>
 </resources>

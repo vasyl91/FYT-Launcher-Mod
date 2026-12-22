@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Kirjainpalkki sovellusluettelon reunassa, kun luetteloa vieritetään pystysuunnassa</string>
     <string name="icon_place">Kuvakkeen sijainti</string>
     <string name="icon_place_hint">Siirrä kuvaketta solussaan napauttamalla nuolta. Muutos näkyy, kun solut ovat kuvaketta suurempia, esimerkiksi kun rivejä ja sarakkeita on vähemmän.</string>
+    <string name="update_notice">Päivitysmuistutus</string>
+    <string name="update_notice_summary">Joka 5. kerta, kun laite käynnistetään, aloitusnäyttö kertoo, onko käynnistyssovelluksesta uudempi versio.</string>
+    <string name="update_notice_title">Käynnistyssovelluksen päivitys saatavilla</string>
+    <string name="update_notice_message">Version %1$s voi asentaa. Sinulla on versio %2$s.</string>
+    <string name="update_notice_off">Poista käytöstä</string>
+    <string name="update_notice_later">Myöhemmin</string>
+    <string name="home_app_prompt">Ehdota oletuskäynnistyssovellukseksi</string>
+    <string name="home_app_prompt_summary">Joka 10. kerta, kun avaat aloitusnäytön toisesta sovelluksesta, Android kysyy oletuskäynnistyssovellusta, kun jokin muu on asetettuna.</string>
 </resources>

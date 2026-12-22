@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Upau wenye herufi kwenye ukingo wa orodha ya programu inaposogezwa wima</string>
     <string name="icon_place">Mahali pa aikoni</string>
     <string name="icon_place_hint">Gusa mshale ili usogeze aikoni ndani ya seli yake. Mabadiliko huonekana seli zikiwa kubwa kuliko aikoni, kwa mfano kukiwa na safu mlalo na safu wima chache.</string>
+    <string name="update_notice">Kikumbusho cha sasisho</string>
+    <string name="update_notice_summary">Kila mara ya 5 kifaa kinapowashwa, skrini ya kwanza huonyesha kama kuna toleo jipya zaidi la kizindua.</string>
+    <string name="update_notice_title">Sasisho la kizindua linapatikana</string>
+    <string name="update_notice_message">Toleo la %1$s linaweza kusakinishwa. Una toleo la %2$s.</string>
+    <string name="update_notice_off">Zima</string>
+    <string name="update_notice_later">Baadaye</string>
+    <string name="home_app_prompt">Pendekeza kama kizindua chaguo-msingi</string>
+    <string name="home_app_prompt_summary">Kila mara ya 10 unapofungua skrini ya kwanza kutoka programu nyingine, Android huuliza kuhusu kizindua chaguo-msingi, mradi kingine kimewekwa.</string>
 </resources>

@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Лентата с букви в края на списъка с приложения при вертикално превъртане</string>
     <string name="icon_place">Позиция на иконата</string>
     <string name="icon_place_hint">Докоснете стрелка, за да преместите иконата в клетката ѝ. Промяната се вижда, когато клетките са по-големи от иконата, например при по-малко редове и колони.</string>
+    <string name="update_notice">Напомняне за актуализация</string>
+    <string name="update_notice_summary">При всяко 5-о включване на устройството началният екран показва дали има по-нова версия на стартера.</string>
+    <string name="update_notice_title">Налична е актуализация на стартера</string>
+    <string name="update_notice_message">Може да се инсталира версия %1$s. Вие имате версия %2$s.</string>
+    <string name="update_notice_off">Изключване</string>
+    <string name="update_notice_later">По-късно</string>
+    <string name="home_app_prompt">Предлагане като стандартен стартер</string>
+    <string name="home_app_prompt_summary">При всяко 10-о отваряне на началния екран от друго приложение Android пита за стандартния стартер, докато е зададен друг.</string>
 </resources>

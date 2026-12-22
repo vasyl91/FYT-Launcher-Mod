@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Tähtedega riba rakenduste loendi servas, kui seda keritakse vertikaalselt</string>
     <string name="icon_place">Ikooni asukoht</string>
     <string name="icon_place_hint">Ikooni nihutamiseks oma lahtris puuduta noolt. Muudatus on näha, kui lahtrid on ikoonist suuremad, näiteks väiksema ridade ja veergude arvuga.</string>
+    <string name="update_notice">Värskenduse meeldetuletus</string>
+    <string name="update_notice_summary">Seadme igal 5. sisselülitamisel näitab avakuva, kas käivitist on saadaval uuem versioon.</string>
+    <string name="update_notice_title">Käiviti värskendus on saadaval</string>
+    <string name="update_notice_message">Installida saab versiooni %1$s. Teil on versioon %2$s.</string>
+    <string name="update_notice_off">Lülita välja</string>
+    <string name="update_notice_later">Hiljem</string>
+    <string name="home_app_prompt">Paku vaikekäivitiks</string>
+    <string name="home_app_prompt_summary">Iga 10. korda, kui avate avakuva mõnest teisest rakendusest, küsib Android vaikekäivitit, kuni määratud on mõni muu.</string>
 </resources>

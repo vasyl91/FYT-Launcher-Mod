@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">De balk met letters aan de rand van de app-lijst als die verticaal schuift</string>
     <string name="icon_place">Pictogrampositie</string>
     <string name="icon_place_hint">Tik op een pijl om het pictogram binnen zijn cel te verplaatsen. De wijziging is zichtbaar als de cellen groter zijn dan het pictogram, bijvoorbeeld met minder rijen en kolommen.</string>
+    <string name="update_notice">Updateherinnering</string>
+    <string name="update_notice_summary">Elke 5e keer dat het apparaat wordt ingeschakeld, toont het startscherm of er een nieuwere versie van de launcher is.</string>
+    <string name="update_notice_title">Launcher-update beschikbaar</string>
+    <string name="update_notice_message">Versie %1$s kan worden geïnstalleerd. Je hebt versie %2$s.</string>
+    <string name="update_notice_off">Uitzetten</string>
+    <string name="update_notice_later">Later</string>
+    <string name="home_app_prompt">Voorstellen als standaardlauncher</string>
+    <string name="home_app_prompt_summary">Elke 10e keer dat je het startscherm vanuit een andere app opent, vraagt Android naar de standaardlauncher, zolang er een andere is ingesteld.</string>
 </resources>

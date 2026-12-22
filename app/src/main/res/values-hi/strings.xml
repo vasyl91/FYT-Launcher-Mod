@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">वर्टिकल स्क्रॉल होने पर ऐप सूची के किनारे अक्षरों वाला बार</string>
     <string name="icon_place">आइकन की स्थिति</string>
     <string name="icon_place_hint">आइकन को उसके सेल में खिसकाने के लिए किसी तीर पर टैप करें। बदलाव तब दिखता है जब सेल आइकन से बड़े हों, जैसे कम पंक्तियों और कॉलम के साथ।</string>
+    <string name="update_notice">अपडेट की याद दिलाना</string>
+    <string name="update_notice_summary">डिवाइस के हर 5वीं बार चालू होने पर होम स्क्रीन दिखाती है कि लॉन्चर का नया वर्शन उपलब्ध है या नहीं।</string>
+    <string name="update_notice_title">लॉन्चर का अपडेट उपलब्ध है</string>
+    <string name="update_notice_message">वर्शन %1$s इंस्टॉल किया जा सकता है। आपके पास वर्शन %2$s है।</string>
+    <string name="update_notice_off">बंद करें</string>
+    <string name="update_notice_later">बाद में</string>
+    <string name="home_app_prompt">डिफ़ॉल्ट लॉन्चर के रूप में सुझाएँ</string>
+    <string name="home_app_prompt_summary">हर 10वीं बार जब आप किसी दूसरे ऐप्लिकेशन से होम स्क्रीन खोलते हैं, तो Android डिफ़ॉल्ट लॉन्चर के बारे में पूछता है, जब तक कोई दूसरा लॉन्चर सेट है।</string>
 </resources>

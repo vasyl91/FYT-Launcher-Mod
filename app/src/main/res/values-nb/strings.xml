@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Feltet med bokstaver ved kanten av applisten når den rulles loddrett</string>
     <string name="icon_place">Ikonets plassering</string>
     <string name="icon_place_hint">Trykk på en pil for å flytte ikonet i cellen. Endringen vises når cellene er større enn ikonet, for eksempel med færre rader og kolonner.</string>
+    <string name="update_notice">Påminnelse om oppdatering</string>
+    <string name="update_notice_summary">Hver 5. gang enheten slås på, viser startskjermen om det finnes en nyere versjon av startprogrammet.</string>
+    <string name="update_notice_title">Oppdatering til startprogrammet er tilgjengelig</string>
+    <string name="update_notice_message">Versjon %1$s kan installeres. Du har versjon %2$s.</string>
+    <string name="update_notice_off">Slå av</string>
+    <string name="update_notice_later">Senere</string>
+    <string name="home_app_prompt">Foreslå som standard startprogram</string>
+    <string name="home_app_prompt_summary">Hver 10. gang du åpner startskjermen fra en annen app, spør Android om standard startprogram så lenge et annet er valgt.</string>
 </resources>

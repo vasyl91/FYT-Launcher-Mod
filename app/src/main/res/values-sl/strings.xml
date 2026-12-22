@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Trak s črkami ob robu seznama aplikacij pri navpičnem drsenju</string>
     <string name="icon_place">Položaj ikone</string>
     <string name="icon_place_hint">Dotaknite se puščice, da premaknete ikono znotraj njene celice. Sprememba je vidna, ko so celice večje od ikone, na primer z manj vrsticami in stolpci.</string>
+    <string name="update_notice">Opomnik za posodobitev</string>
+    <string name="update_notice_summary">Ob vsakem 5. vklopu naprave začetni zaslon pokaže, ali je na voljo novejša različica zaganjalnika.</string>
+    <string name="update_notice_title">Na voljo je posodobitev zaganjalnika</string>
+    <string name="update_notice_message">Namestite lahko različico %1$s. Imate različico %2$s.</string>
+    <string name="update_notice_off">Izklopi</string>
+    <string name="update_notice_later">Pozneje</string>
+    <string name="home_app_prompt">Predlagaj kot privzeti zaganjalnik</string>
+    <string name="home_app_prompt_summary">Ob vsakem 10. odprtju začetnega zaslona iz druge aplikacije Android vpraša po privzetem zaganjalniku, dokler je nastavljen drug.</string>
 </resources>

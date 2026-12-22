@@ -741,4 +741,12 @@
     <string name="drawer_scrollbar_summary">Josla ar burtiem lietotņu saraksta malā, kad to ritina vertikāli</string>
     <string name="icon_place">Ikonas novietojums</string>
     <string name="icon_place_hint">Pieskarieties bultiņai, lai pārvietotu ikonu tās šūnā. Izmaiņas redzamas, ja šūnas ir lielākas par ikonu, piemēram, ja ir mazāk rindu un kolonnu.</string>
+    <string name="update_notice">Atgādinājums par atjauninājumu</string>
+    <string name="update_notice_summary">Katru 5. reizi, kad ierīce tiek ieslēgta, sākuma ekrāns parāda, vai ir pieejama jaunāka palaidēja versija.</string>
+    <string name="update_notice_title">Pieejams palaidēja atjauninājums</string>
+    <string name="update_notice_message">Var instalēt versiju %1$s. Jums ir versija %2$s.</string>
+    <string name="update_notice_off">Izslēgt</string>
+    <string name="update_notice_later">Vēlāk</string>
+    <string name="home_app_prompt">Ieteikt kā noklusējuma palaidēju</string>
+    <string name="home_app_prompt_summary">Katru 10. reizi, kad atverat sākuma ekrānu no citas lietotnes, Android jautā par noklusējuma palaidēju, kamēr ir iestatīts cits.</string>
 </resources>

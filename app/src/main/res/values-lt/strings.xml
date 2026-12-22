@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Juosta su raidėmis programų sąrašo krašte, kai jis slenkamas vertikaliai</string>
     <string name="icon_place">Piktogramos padėtis</string>
     <string name="icon_place_hint">Palieskite rodyklę, kad perkeltumėte piktogramą jos langelyje. Pakeitimas matomas, kai langeliai didesni už piktogramą, pavyzdžiui, kai eilučių ir stulpelių mažiau.</string>
+    <string name="update_notice">Priminimas apie naujinimą</string>
+    <string name="update_notice_summary">Kas 5-ą kartą įjungus įrenginį pradžios ekranas parodo, ar yra naujesnė leistuvės versija.</string>
+    <string name="update_notice_title">Yra leistuvės naujinimas</string>
+    <string name="update_notice_message">Galima įdiegti %1$s versiją. Jūs turite %2$s versiją.</string>
+    <string name="update_notice_off">Išjungti</string>
+    <string name="update_notice_later">Vėliau</string>
+    <string name="home_app_prompt">Siūlyti kaip numatytąją leistuvę</string>
+    <string name="home_app_prompt_summary">Kas 10-ą kartą atidarius pradžios ekraną iš kitos programos, „Android“ klausia numatytosios leistuvės, kol nustatyta kita.</string>
 </resources>

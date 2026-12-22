@@ -1192,5 +1192,7 @@ public class LauncherApplication extends Application {
         // After the stall of a boot (this runs after it): the bridge of fYT Rating is looked for
         // before the first resume of the launcher asks again
         FytRatingBridgeStarter.start(this, "process start");
+        // Follows the home screen from here on by itself: the start has no part in it
+        StartNotices.start(this, coldStart != null && coldStart.isColdBoot());
     }
 }

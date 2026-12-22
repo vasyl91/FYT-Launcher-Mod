@@ -4808,6 +4808,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             if (resultCode == RESULT_OK) mPendingFolderApps = data;
             return;
         }
+        if (requestCode == StartNotices.REQUEST_HOME) return;
         if (LauncherPermissionFlow.isPermissionFlowRequest(requestCode)) {
             // Only logged here: the next step starts from onPostResume(), once the launcher is
             // really back in front. These results used to fall through into the widget and

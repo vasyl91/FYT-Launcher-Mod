@@ -737,4 +737,12 @@
     <string name="drawer_scrollbar_summary">แถบตัวอักษรที่ขอบรายการแอปเมื่อเลื่อนในแนวตั้ง</string>
     <string name="icon_place">ตำแหน่งไอคอน</string>
     <string name="icon_place_hint">แตะลูกศรเพื่อย้ายไอคอนภายในช่องของไอคอน จะเห็นการเปลี่ยนแปลงเมื่อช่องใหญ่กว่าไอคอน เช่น เมื่อมีแถวและคอลัมน์น้อยลง</string>
+    <string name="update_notice">การเตือนอัปเดต</string>
+    <string name="update_notice_summary">ทุกครั้งที่ 5 ที่เปิดเครื่อง หน้าจอหลักจะแสดงว่ามีตัวเรียกใช้งานเวอร์ชันใหม่กว่าหรือไม่</string>
+    <string name="update_notice_title">มีอัปเดตตัวเรียกใช้งาน</string>
+    <string name="update_notice_message">ติดตั้งเวอร์ชัน %1$s ได้ คุณใช้เวอร์ชัน %2$s อยู่</string>
+    <string name="update_notice_off">ปิด</string>
+    <string name="update_notice_later">ภายหลัง</string>
+    <string name="home_app_prompt">แนะนำเป็นตัวเรียกใช้งานเริ่มต้น</string>
+    <string name="home_app_prompt_summary">ทุกครั้งที่ 10 ที่คุณเปิดหน้าจอหลักจากแอปอื่น Android จะถามถึงตัวเรียกใช้งานเริ่มต้น ตราบใดที่ตั้งค่าตัวอื่นไว้</string>
 </resources>

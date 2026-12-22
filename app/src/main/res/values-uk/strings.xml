@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Смуга з літерами біля краю списку програм під час вертикального прокручування</string>
     <string name="icon_place">Положення значка</string>
     <string name="icon_place_hint">Натисніть стрілку, щоб пересунути значок у межах його комірки. Зміну видно, коли комірки більші за значок, наприклад із меншою кількістю рядків і стовпців.</string>
+    <string name="update_notice">Нагадування про оновлення</string>
+    <string name="update_notice_summary">Під час кожного 5-го ввімкнення пристрою головний екран показує, чи є новіша версія лаунчера.</string>
+    <string name="update_notice_title">Доступне оновлення лаунчера</string>
+    <string name="update_notice_message">Можна встановити версію %1$s. У вас версія %2$s.</string>
+    <string name="update_notice_off">Вимкнути</string>
+    <string name="update_notice_later">Пізніше</string>
+    <string name="home_app_prompt">Пропонувати як стандартний лаунчер</string>
+    <string name="home_app_prompt_summary">Під час кожного 10-го відкриття головного екрана з іншої програми Android запитує про стандартний лаунчер, поки вибрано інший.</string>
 </resources>

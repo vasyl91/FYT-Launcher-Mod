@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Ang bar na may mga titik sa gilid ng listahan ng app kapag patayo ang pag-scroll</string>
     <string name="icon_place">Posisyon ng icon</string>
     <string name="icon_place_hint">Mag-tap ng arrow para ilipat ang icon sa loob ng cell nito. Makikita ang pagbabago kapag mas malaki ang mga cell kaysa sa icon, halimbawa kapag mas kaunti ang mga row at column.</string>
+    <string name="update_notice">Paalala sa update</string>
+    <string name="update_notice_summary">Sa bawat ika-5 beses na bubuksan ang device, ipinapakita ng home screen kung may mas bagong bersyon ng launcher.</string>
+    <string name="update_notice_title">May available na update ng launcher</string>
+    <string name="update_notice_message">Puwedeng i-install ang bersyon %1$s. Mayroon kang bersyon %2$s.</string>
+    <string name="update_notice_off">I-off</string>
+    <string name="update_notice_later">Mamaya</string>
+    <string name="home_app_prompt">Imungkahi bilang default na launcher</string>
+    <string name="home_app_prompt_summary">Sa bawat ika-10 beses na bubuksan mo ang home screen mula sa ibang app, nagtatanong ang Android tungkol sa default na launcher hangga\'t iba ang nakatakda.</string>
 </resources>

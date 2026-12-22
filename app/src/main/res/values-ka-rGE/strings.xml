@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">ასოებიანი ზოლი აპების სიის კიდეზე ვერტიკალური გადახვევისას</string>
     <string name="icon_place">ხატულის პოზიცია</string>
     <string name="icon_place_hint">შეეხეთ ისარს ხატულის უჯრაში გადასაადგილებლად. ცვლილება ჩანს, როცა უჯრები ხატულაზე დიდია, მაგალითად, ნაკლები მწკრივისა და სვეტის შემთხვევაში.</string>
+    <string name="update_notice">განახლების შეხსენება</string>
+    <string name="update_notice_summary">მოწყობილობის ყოველ მე-5 ჩართვაზე მთავარი ეკრანი აჩვენებს, არის თუ არა გამშვების უფრო ახალი ვერსია.</string>
+    <string name="update_notice_title">ხელმისაწვდომია გამშვების განახლება</string>
+    <string name="update_notice_message">შესაძლებელია %1$s ვერსიის დაყენება. თქვენ გაქვთ ვერსია %2$s.</string>
+    <string name="update_notice_off">გამორთვა</string>
+    <string name="update_notice_later">მოგვიანებით</string>
+    <string name="home_app_prompt">ნაგულისხმევ გამშვებად შეთავაზება</string>
+    <string name="home_app_prompt_summary">მთავარი ეკრანის სხვა აპიდან ყოველ მე-10 გახსნაზე Android იკითხავს ნაგულისხმევ გამშვებს, სანამ სხვაა არჩეული.</string>
 </resources>

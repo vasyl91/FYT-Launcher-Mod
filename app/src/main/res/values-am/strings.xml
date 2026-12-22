@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">የመተግበሪያ ዝርዝሩ በአቀባዊ ሲሸበለል በጠርዙ ላይ ያለው የፊደላት አሞሌ</string>
     <string name="icon_place">የአዶ ቦታ</string>
     <string name="icon_place_hint">አዶውን በሕዋሱ ውስጥ ለማንቀሳቀስ ቀስት ይንኩ። ለውጡ የሚታየው ሕዋሶቹ ከአዶው ሲበልጡ ነው፣ ለምሳሌ ረድፎችና ዓምዶች ሲያንሱ።</string>
+    <string name="update_notice">የዝማኔ ማስታወሻ</string>
+    <string name="update_notice_summary">መሣሪያው በየ5ኛው ጊዜ ሲበራ የመነሻ ማያው አዲስ የማስጀመሪያ ስሪት መኖሩን ያሳያል።</string>
+    <string name="update_notice_title">የማስጀመሪያ ዝማኔ አለ</string>
+    <string name="update_notice_message">ስሪት %1$s መጫን ይችላል። ያለዎት ስሪት %2$s ነው።</string>
+    <string name="update_notice_off">አጥፋ</string>
+    <string name="update_notice_later">በኋላ</string>
+    <string name="home_app_prompt">እንደ ነባሪ ማስጀመሪያ ጠቁም</string>
+    <string name="home_app_prompt_summary">የመነሻ ማያውን ከሌላ መተግበሪያ በየ10ኛው ጊዜ ሲከፍቱ፣ ሌላ ማስጀመሪያ እስከተቀናበረ ድረስ Android ስለ ነባሪው ማስጀመሪያ ይጠይቃል።</string>
 </resources>

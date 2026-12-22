@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">La barra amb lletres a la vora de la llista d\'aplicacions quan es desplaça verticalment</string>
     <string name="icon_place">Posició de la icona</string>
     <string name="icon_place_hint">Toca una fletxa per moure la icona dins de la cel·la. El canvi es veu quan les cel·les són més grans que la icona, per exemple amb menys files i columnes.</string>
+    <string name="update_notice">Recordatori d\'actualització</string>
+    <string name="update_notice_summary">Cada 5a vegada que s\'encén el dispositiu, la pantalla d\'inici mostra si hi ha una versió més nova del llançador.</string>
+    <string name="update_notice_title">Actualització del llançador disponible</string>
+    <string name="update_notice_message">Es pot instal·lar la versió %1$s. Tens la versió %2$s.</string>
+    <string name="update_notice_off">Desactiva</string>
+    <string name="update_notice_later">Més tard</string>
+    <string name="home_app_prompt">Suggereix com a llançador predeterminat</string>
+    <string name="home_app_prompt_summary">Cada 10a vegada que obres la pantalla d\'inici des d\'una altra aplicació, Android pregunta pel llançador predeterminat, mentre n\'hi hagi un altre de definit.</string>
 </resources>

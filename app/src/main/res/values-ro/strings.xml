@@ -741,4 +741,12 @@
     <string name="drawer_scrollbar_summary">Bara cu litere de la marginea listei de aplicații când se derulează vertical</string>
     <string name="icon_place">Poziția pictogramei</string>
     <string name="icon_place_hint">Atingeți o săgeată pentru a muta pictograma în celula ei. Modificarea se vede când celulele sunt mai mari decât pictograma, de exemplu cu mai puține rânduri și coloane.</string>
+    <string name="update_notice">Memento de actualizare</string>
+    <string name="update_notice_summary">La fiecare a 5-a pornire a dispozitivului, ecranul de pornire arată dacă există o versiune mai nouă a lansatorului.</string>
+    <string name="update_notice_title">Actualizare a lansatorului disponibilă</string>
+    <string name="update_notice_message">Se poate instala versiunea %1$s. Aveți versiunea %2$s.</string>
+    <string name="update_notice_off">Dezactivați</string>
+    <string name="update_notice_later">Mai târziu</string>
+    <string name="home_app_prompt">Sugerează ca lansator prestabilit</string>
+    <string name="home_app_prompt_summary">La fiecare a 10-a deschidere a ecranului de pornire din altă aplicație, Android întreabă de lansatorul prestabilit, cât timp este setat altul.</string>
 </resources>

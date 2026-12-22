@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Паласа з літарамі на краі спіса праграм пры вертыкальнай прагортцы</string>
     <string name="icon_place">Становішча значка</string>
     <string name="icon_place_hint">Націсніце стрэлку, каб перамясціць значок у межах ячэйкі. Змена бачная, калі ячэйкі большыя за значок, напрыклад пры меншай колькасці радкоў і слупкоў.</string>
+    <string name="update_notice">Напамін пра абнаўленне</string>
+    <string name="update_notice_summary">Пры кожным 5-м уключэнні прылады галоўны экран паказвае, ці ёсць навейшая версія лаўнчара.</string>
+    <string name="update_notice_title">Даступна абнаўленне лаўнчара</string>
+    <string name="update_notice_message">Можна ўсталяваць версію %1$s. У вас версія %2$s.</string>
+    <string name="update_notice_off">Адключыць</string>
+    <string name="update_notice_later">Пазней</string>
+    <string name="home_app_prompt">Прапаноўваць як стандартны лаўнчар</string>
+    <string name="home_app_prompt_summary">Пры кожным 10-м адкрыцці галоўнага экрана з іншай праграмы Android пытаецца пра стандартны лаўнчар, пакуль выбраны іншы.</string>
 </resources>

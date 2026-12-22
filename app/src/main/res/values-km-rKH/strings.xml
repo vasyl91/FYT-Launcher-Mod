@@ -737,4 +737,12 @@
     <string name="drawer_scrollbar_summary">របារមានអក្សរនៅគែមបញ្ជីកម្មវិធី ពេលរមូរបញ្ឈរ</string>
     <string name="icon_place">ទីតាំងរូបតំណាង</string>
     <string name="icon_place_hint">ប៉ះព្រួញ ដើម្បីរំកិលរូបតំណាងក្នុងក្រឡារបស់វា។ ការផ្លាស់ប្តូរមើលឃើញនៅពេលក្រឡាធំជាងរូបតំណាង ឧទាហរណ៍ពេលមានជួរដេក និងជួរឈរតិចជាង។</string>
+    <string name="update_notice">ការរំលឹកអំពីបច្ចុប្បន្នភាព</string>
+    <string name="update_notice_summary">រាល់លើកទី 5 ដែលឧបករណ៍ត្រូវបានបើក អេក្រង់ដើមបង្ហាញថាតើមានកំណែ Launcher ថ្មីជាងឬអត់។</string>
+    <string name="update_notice_title">មានបច្ចុប្បន្នភាព Launcher</string>
+    <string name="update_notice_message">អាចដំឡើងកំណែ %1$s បាន។ អ្នកមានកំណែ %2$s។</string>
+    <string name="update_notice_off">បិទ</string>
+    <string name="update_notice_later">ពេលក្រោយ</string>
+    <string name="home_app_prompt">ស្នើជា Launcher លំនាំដើម</string>
+    <string name="home_app_prompt_summary">រាល់លើកទី 10 ដែលអ្នកបើកអេក្រង់ដើមពីកម្មវិធីផ្សេង Android សួរអំពី Launcher លំនាំដើម ដរាបណាមាន Launcher ផ្សេងត្រូវបានកំណត់។</string>
 </resources>

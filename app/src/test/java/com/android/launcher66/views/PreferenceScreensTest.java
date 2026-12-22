@@ -45,6 +45,12 @@ public class PreferenceScreensTest {
     }
 
     @Test
+    public void theUpdateReminderIsTheLastRowOfTheVersion() {
+        PreferenceCategory version = inflate(R.xml.launcher_preferences).findPreference("app_version");
+        assertEquals("update_notice", version.getPreference(version.getPreferenceCount() - 1).getKey());
+    }
+
+    @Test
     public void theSecondScreenIsBuilt() {
         PreferenceScreen screen = inflate(R.xml.creator_preferences);
         assertNotNull(screen.findPreference("home_layout_category"));

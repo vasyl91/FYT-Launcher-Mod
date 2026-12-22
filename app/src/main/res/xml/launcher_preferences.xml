@@ -289,6 +289,12 @@
             android:key="shizuku_download"
             android:title="@string/shizuku_download_button"
             app:isPreferenceVisible="false" />
+
+        <SwitchPreferenceCompat
+            android:key="update_notice"
+            android:title="@string/update_notice"
+            android:summary="@string/update_notice_summary"
+            android:defaultValue="true" />
             
     </com.android.launcher66.settings.VersionPreferenceCategory>
 

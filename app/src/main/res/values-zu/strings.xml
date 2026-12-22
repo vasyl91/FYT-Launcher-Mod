@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Ibha enezinhlamvu onqenqemeni lohlu lwezinhlelo zokusebenza uma luskrolwa phezulu naphansi</string>
     <string name="icon_place">Indawo yesithonjana</string>
     <string name="icon_place_hint">Thepha umcibisholo ukuze uhambise isithonjana ngaphakathi kweseli yaso. Ushintsho lubonakala uma amaseli emakhulu kunesithonjana, isibonelo ngemigqa namakholomu ambalwa.</string>
+    <string name="update_notice">Isikhumbuzo sesibuyekezo</string>
+    <string name="update_notice_summary">Njalo ngesikhathi sesi-5 idivayisi ivulwa, isikrini sasekhaya sibonisa ukuthi ikhona yini inguqulo entsha yesiqalisi.</string>
+    <string name="update_notice_title">Isibuyekezo sesiqalisi siyatholakala</string>
+    <string name="update_notice_message">Inguqulo %1$s ingafakwa. Unenguqulo %2$s.</string>
+    <string name="update_notice_off">Vala</string>
+    <string name="update_notice_later">Kamuva</string>
+    <string name="home_app_prompt">Phakamisa njengesiqalisi esizenzakalelayo</string>
+    <string name="home_app_prompt_summary">Njalo ngesikhathi se-10 uvula isikrini sasekhaya usuka kolunye uhlelo lokusebenza, i-Android ibuza ngesiqalisi esizenzakalelayo, inqobo nje uma kusethwe esinye.</string>
 </resources>

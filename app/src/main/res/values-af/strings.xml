@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Die staaf met letters aan die rand van die programlys wanneer dit vertikaal rol</string>
     <string name="icon_place">Ikoonposisie</string>
     <string name="icon_place_hint">Tik op \'n pyl om die ikoon binne sy sel te skuif. Die verandering is sigbaar wanneer die selle groter as die ikoon is, byvoorbeeld met minder rye en kolomme.</string>
+    <string name="update_notice">Opdateringsherinnering</string>
+    <string name="update_notice_summary">Elke 5de keer dat die toestel aangeskakel word, wys die tuisskerm of \'n nuwer weergawe van die launcher beskikbaar is.</string>
+    <string name="update_notice_title">Launcheropdatering beskikbaar</string>
+    <string name="update_notice_message">Weergawe %1$s kan geïnstalleer word. Jy het weergawe %2$s.</string>
+    <string name="update_notice_off">Skakel af</string>
+    <string name="update_notice_later">Later</string>
+    <string name="home_app_prompt">Stel voor as verstek-launcher</string>
+    <string name="home_app_prompt_summary">Elke 10de keer dat jy die tuisskerm vanuit \'n ander app oopmaak, vra Android na die verstek-launcher, solank \'n ander een gestel is.</string>
 </resources>

@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">La trav cun bustabs a l\'ur da la glista d\'applicaziuns, cura ch\'ella vegn rullada verticalmain</string>
     <string name="icon_place">Posiziun da l\'icuna</string>
     <string name="icon_place_hint">Tutgai ina frizza per spustar l\'icuna en sia cella. La midada è visibla sche las cellas èn pli grondas che l\'icuna, per exempel cun damain lingias e colonnas.</string>
+    <string name="update_notice">Promemoria d\'actualisaziun</string>
+    <string name="update_notice_summary">Mintga 5avla giada che l\'apparat vegn envià mussa il visur da partenza sch\'i dat ina versiun pli nova dal launcher.</string>
+    <string name="update_notice_title">Actualisaziun dal launcher disponibla</string>
+    <string name="update_notice_message">La versiun %1$s po vegnir installada. Vus avais la versiun %2$s.</string>
+    <string name="update_notice_off">Deactivar</string>
+    <string name="update_notice_later">Pli tard</string>
+    <string name="home_app_prompt">Proponer sco launcher da standard</string>
+    <string name="home_app_prompt_summary">Mintga 10avla giada che Vus avris il visur da partenza ord in\'autra app dumonda Android tenor il launcher da standard, uschè ditg ch\'in auter è definì.</string>
 </resources>

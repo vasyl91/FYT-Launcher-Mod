@@ -737,4 +737,12 @@
     <string name="drawer_scrollbar_summary">ແຖບຕົວອັກສອນຢູ່ຂອບລາຍການແອັບເມື່ອເລື່ອນແນວຕັ້ງ</string>
     <string name="icon_place">ຕຳແໜ່ງໄອຄອນ</string>
     <string name="icon_place_hint">ແຕະລູກສອນເພື່ອຍ້າຍໄອຄອນພາຍໃນຫ້ອງຂອງມັນ. ການປ່ຽນແປງຈະເຫັນໄດ້ເມື່ອຫ້ອງໃຫຍ່ກວ່າໄອຄອນ ເຊັ່ນ ເມື່ອມີແຖວ ແລະ ຖັນໜ້ອຍລົງ.</string>
+    <string name="update_notice">ການເຕືອນອັບເດດ</string>
+    <string name="update_notice_summary">ທຸກໆຄັ້ງທີ 5 ທີ່ເປີດອຸປະກອນ, ໜ້າຈໍຫຼັກຈະສະແດງວ່າມີ Launcher ເວີຊັນໃໝ່ກວ່າຫຼືບໍ່.</string>
+    <string name="update_notice_title">ມີການອັບເດດ Launcher</string>
+    <string name="update_notice_message">ສາມາດຕິດຕັ້ງເວີຊັນ %1$s ໄດ້. ທ່ານມີເວີຊັນ %2$s.</string>
+    <string name="update_notice_off">ປິດ</string>
+    <string name="update_notice_later">ພາຍຫຼັງ</string>
+    <string name="home_app_prompt">ແນະນຳເປັນ Launcher ເລີ່ມຕົ້ນ</string>
+    <string name="home_app_prompt_summary">ທຸກໆຄັ້ງທີ 10 ທີ່ທ່ານເປີດໜ້າຈໍຫຼັກຈາກແອັບອື່ນ, Android ຈະຖາມຫາ Launcher ເລີ່ມຕົ້ນ ຕາບໃດທີ່ຕັ້ງອັນອື່ນໄວ້.</string>
 </resources>

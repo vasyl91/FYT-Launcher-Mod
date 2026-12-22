@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Pasek z literami przy krawędzi listy aplikacji przewijanej w pionie</string>
     <string name="icon_place">Położenie ikony</string>
     <string name="icon_place_hint">Dotknij strzałki, aby przesunąć ikonę w obrębie jej komórki. Zmianę widać, gdy komórki są większe od ikony, na przykład przy mniejszej liczbie rzędów i kolumn.</string>
+    <string name="update_notice">Przypomnienie o aktualizacji</string>
+    <string name="update_notice_summary">Przy co 5. włączeniu urządzenia ekran główny informuje, czy jest dostępna nowsza wersja launchera.</string>
+    <string name="update_notice_title">Dostępna aktualizacja launchera</string>
+    <string name="update_notice_message">Można zainstalować wersję %1$s. Masz wersję %2$s.</string>
+    <string name="update_notice_off">Wyłącz</string>
+    <string name="update_notice_later">Później</string>
+    <string name="home_app_prompt">Proponuj jako domyślny launcher</string>
+    <string name="home_app_prompt_summary">Przy co 10. otwarciu ekranu głównego z innej aplikacji Android pyta o domyślny launcher, dopóki ustawiony jest inny.</string>
 </resources>

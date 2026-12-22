@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Die Leiste mit Buchstaben am Rand der App-Liste beim vertikalen Scrollen</string>
     <string name="icon_place">Symbolposition</string>
     <string name="icon_place_hint">Tippe auf einen Pfeil, um das Symbol in seiner Zelle zu verschieben. Die Änderung ist sichtbar, wenn die Zellen größer als das Symbol sind, zum Beispiel bei weniger Zeilen und Spalten.</string>
+    <string name="update_notice">Update-Erinnerung</string>
+    <string name="update_notice_summary">Bei jedem 5. Einschalten des Geräts zeigt der Startbildschirm, ob eine neuere Version des Launchers verfügbar ist.</string>
+    <string name="update_notice_title">Launcher-Update verfügbar</string>
+    <string name="update_notice_message">Version %1$s kann installiert werden. Du hast Version %2$s.</string>
+    <string name="update_notice_off">Ausschalten</string>
+    <string name="update_notice_later">Später</string>
+    <string name="home_app_prompt">Als Standard-Launcher vorschlagen</string>
+    <string name="home_app_prompt_summary">Bei jedem 10. Öffnen des Startbildschirms aus einer anderen App fragt Android nach dem Standard-Launcher, solange ein anderer festgelegt ist.</string>
 </resources>

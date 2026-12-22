@@ -741,4 +741,12 @@
     <string name="drawer_scrollbar_summary">La barre avec les lettres au bord de la liste des applications en défilement vertical</string>
     <string name="icon_place">Position de l\'icône</string>
     <string name="icon_place_hint">Touchez une flèche pour déplacer l\'icône dans sa cellule. Le changement est visible quand les cellules sont plus grandes que l\'icône, par exemple avec moins de lignes et de colonnes.</string>
+    <string name="update_notice">Rappel de mise à jour</string>
+    <string name="update_notice_summary">Tous les 5 allumages de l\'appareil, l\'écran d\'accueil indique si une version plus récente du lanceur est disponible.</string>
+    <string name="update_notice_title">Mise à jour du lanceur disponible</string>
+    <string name="update_notice_message">La version %1$s peut être installée. Vous avez la version %2$s.</string>
+    <string name="update_notice_off">Désactiver</string>
+    <string name="update_notice_later">Plus tard</string>
+    <string name="home_app_prompt">Proposer comme lanceur par défaut</string>
+    <string name="home_app_prompt_summary">Toutes les 10 ouvertures de l\'écran d\'accueil depuis une autre application, Android demande le lanceur par défaut, tant qu\'un autre est défini.</string>
 </resources>

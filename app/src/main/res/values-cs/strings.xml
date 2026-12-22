@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Lišta s písmeny na okraji seznamu aplikací při svislém posouvání</string>
     <string name="icon_place">Poloha ikony</string>
     <string name="icon_place_hint">Klepnutím na šipku posunete ikonu v rámci její buňky. Změna je vidět, když jsou buňky větší než ikona, například při menším počtu řádků a sloupců.</string>
+    <string name="update_notice">Připomenutí aktualizace</string>
+    <string name="update_notice_summary">Při každém 5. zapnutí zařízení domovská obrazovka ukáže, zda je k dispozici novější verze spouštěče.</string>
+    <string name="update_notice_title">Je k dispozici aktualizace spouštěče</string>
+    <string name="update_notice_message">Lze nainstalovat verzi %1$s. Máte verzi %2$s.</string>
+    <string name="update_notice_off">Vypnout</string>
+    <string name="update_notice_later">Později</string>
+    <string name="home_app_prompt">Navrhovat jako výchozí spouštěč</string>
+    <string name="home_app_prompt_summary">Při každém 10. otevření domovské obrazovky z jiné aplikace se Android zeptá na výchozí spouštěč, pokud je nastaven jiný.</string>
 </resources>

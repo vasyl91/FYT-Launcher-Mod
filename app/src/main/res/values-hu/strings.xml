@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">A betűket mutató sáv az alkalmazáslista szélén függőleges görgetéskor</string>
     <string name="icon_place">Ikon helyzete</string>
     <string name="icon_place_hint">Koppintson egy nyílra az ikon cellán belüli mozgatásához. A változás akkor látszik, ha a cellák nagyobbak az ikonnál, például kevesebb sor és oszlop esetén.</string>
+    <string name="update_notice">Frissítési emlékeztető</string>
+    <string name="update_notice_summary">Az eszköz minden 5. bekapcsolásakor a kezdőképernyő jelzi, ha az indítónak van újabb verziója.</string>
+    <string name="update_notice_title">Elérhető az indító frissítése</string>
+    <string name="update_notice_message">Telepíthető a(z) %1$s verzió. Az Ön verziója: %2$s.</string>
+    <string name="update_notice_off">Kikapcsolás</string>
+    <string name="update_notice_later">Később</string>
+    <string name="home_app_prompt">Felajánlás alapértelmezett indítóként</string>
+    <string name="home_app_prompt_summary">Minden 10. alkalommal, amikor másik alkalmazásból nyitja meg a kezdőképernyőt, az Android rákérdez az alapértelmezett indítóra, amíg más van beállítva.</string>
 </resources>

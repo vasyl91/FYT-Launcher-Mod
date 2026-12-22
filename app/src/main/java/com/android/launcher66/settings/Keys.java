@@ -117,6 +117,10 @@ public final class Keys {
     public static final String DRAWER_HOME_RETURN = "drawer_home_return";
     /** "App drawer: Scroll bar": the letters at the edge of the vertical list (AppsVerticalView), on by default. */
     public static final String DRAWER_SCROLLBAR = "drawer_scrollbar";
+    /** "Update reminder" of the first settings screen, and "Turn off" in the notice itself (UpdateNotice). */
+    public static final String UPDATE_NOTICE = "update_notice";
+    /** "Suggest as default launcher" in "Launcher management" (HomeAppPrompt). */
+    public static final String HOME_APP_PROMPT = "home_app_prompt";
     /**
      * "Notification badges" (BadgeModel, BadgeStyle): the settings of the number of notifications on an icon. They are
      * the launcher's own, not the creator's (CreatorKeys has none of them): they work with the stock layout too.

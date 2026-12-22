@@ -743,4 +743,12 @@
     <string name="drawer_scrollbar_summary">Полоса с буквами у края списка приложений при вертикальной прокрутке</string>
     <string name="icon_place">Положение значка</string>
     <string name="icon_place_hint">Нажмите стрелку, чтобы сдвинуть значок в пределах его ячейки. Изменение видно, когда ячейки больше значка, например при меньшем числе строк и столбцов.</string>
+    <string name="update_notice">Напоминание об обновлении</string>
+    <string name="update_notice_summary">При каждом 5-м включении устройства главный экран показывает, есть ли более новая версия лаунчера.</string>
+    <string name="update_notice_title">Доступно обновление лаунчера</string>
+    <string name="update_notice_message">Можно установить версию %1$s. У вас версия %2$s.</string>
+    <string name="update_notice_off">Отключить</string>
+    <string name="update_notice_later">Позже</string>
+    <string name="home_app_prompt">Предлагать как лаунчер по умолчанию</string>
+    <string name="home_app_prompt_summary">При каждом 10-м открытии главного экрана из другого приложения Android спрашивает о лаунчере по умолчанию, пока выбран другой.</string>
 </resources>

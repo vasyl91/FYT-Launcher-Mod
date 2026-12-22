@@ -739,4 +739,12 @@
     <string name="drawer_scrollbar_summary">Uygulama listesi dikey kaydırılırken kenarında görünen harfli çubuk</string>
     <string name="icon_place">Simge konumu</string>
     <string name="icon_place_hint">Simgeyi hücresinin içinde taşımak için bir oka dokunun. Değişiklik, örneğin daha az satır ve sütunla, hücreler simgeden büyük olduğunda görünür.</string>
+    <string name="update_notice">Güncelleme hatırlatıcısı</string>
+    <string name="update_notice_summary">Cihaz her 5. kez açıldığında ana ekran, başlatıcının daha yeni bir sürümü olup olmadığını gösterir.</string>
+    <string name="update_notice_title">Başlatıcı güncellemesi var</string>
+    <string name="update_notice_message">%1$s sürümü yüklenebilir. Sizdeki sürüm: %2$s.</string>
+    <string name="update_notice_off">Kapat</string>
+    <string name="update_notice_later">Daha sonra</string>
+    <string name="home_app_prompt">Varsayılan başlatıcı olarak öner</string>
+    <string name="home_app_prompt_summary">Ana ekranı başka bir uygulamadan her 10. kez açtığınızda, başka bir başlatıcı ayarlı olduğu sürece Android varsayılan başlatıcıyı sorar.</string>
 </resources>
