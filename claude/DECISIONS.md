@@ -2921,4 +2921,4 @@ None of these has been tried on a device yet (KI-85).
 - **The start stays (D-173):** `StartNotices.start` is the last line of `LauncherApplication.runDeferredStartupWork`,
   which waits for the end of the start and of the boot's stall (45 s of uptime). So after a cold boot the reminder can
   come later than 15 s, never earlier. From there it follows the activities by itself.
-- **Where:** `StartNoticePlan`, `StartNotices`, `S/UpdateNotice`, `S/HomeAppPrompt`, `88e6edc`.
+- **Where:** `StartNoticePlan`, `StartNotices`, `S/UpdateNotice`, `S/HomeAppPrompt`, `88e6edc`, `ce1bc30`.
