@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Buyela esikrinini sangaphambili</string>
     <string name="drawer_home_return_on">Inkinobho yasekhaya ibuyela esikrinini okuvulwe kuso ifolda yezinhlelo zokusebenza</string>
     <string name="drawer_home_return_off">Inkinobho yasekhaya iya ekhasini lokuqala</string>
+    <string name="icon_label">Ilebula</string>
 </resources>

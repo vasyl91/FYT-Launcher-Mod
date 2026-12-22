@@ -738,4 +738,5 @@
     <string name="drawer_home_return">Vrnitev na prejšnji zaslon</string>
     <string name="drawer_home_return_on">Gumb za začetni zaslon se vrne na zaslon, s katerega je bil odprt predal z aplikacijami</string>
     <string name="drawer_home_return_off">Gumb za začetni zaslon odpre začetno stran</string>
+    <string name="icon_label">Oznaka</string>
 </resources>

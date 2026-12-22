@@ -736,4 +736,5 @@
     <string name="drawer_home_return">Atgriezties iepriekšējā ekrānā</string>
     <string name="drawer_home_return_on">Sākuma poga atgriežas ekrānā, no kura tika atvērta lietotņu atvilktne</string>
     <string name="drawer_home_return_off">Sākuma poga pāriet uz sākuma lapu</string>
+    <string name="icon_label">Nosaukums</string>
 </resources>

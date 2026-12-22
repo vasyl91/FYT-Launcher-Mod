@@ -734,4 +734,5 @@
     <string name="drawer_home_return">წინა ეკრანზე დაბრუნება</string>
     <string name="drawer_home_return_on">მთავარი ეკრანის ღილაკი აბრუნებს იმ ეკრანზე, საიდანაც აპების უჯრა გაიხსნა</string>
     <string name="drawer_home_return_off">მთავარი ეკრანის ღილაკი გადადის საწყის გვერდზე</string>
+    <string name="icon_label">წარწერა</string>
 </resources>

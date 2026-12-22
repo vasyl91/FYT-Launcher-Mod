@@ -738,4 +738,5 @@
     <string name="drawer_home_return">Powrót do poprzedniego ekranu</string>
     <string name="drawer_home_return_on">Przycisk Home wraca do ekranu, z którego otwarto szufladę aplikacji</string>
     <string name="drawer_home_return_off">Przycisk Home przechodzi do ekranu startowego</string>
+    <string name="icon_label">Podpis</string>
 </resources>

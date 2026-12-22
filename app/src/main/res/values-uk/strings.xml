@@ -738,4 +738,5 @@
     <string name="drawer_home_return">Повертатися на попередній екран</string>
     <string name="drawer_home_return_on">Кнопка «Додому» повертає на екран, з якого відкрито меню програм</string>
     <string name="drawer_home_return_off">Кнопка «Додому» переходить на початкову сторінку</string>
+    <string name="icon_label">Підпис</string>
 </resources>

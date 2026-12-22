@@ -117,7 +117,8 @@ public final class FolderContent extends CellLayout {
                 String label = text.getText().toString();
                 text.getPaint().getTextBounds(label, 0, label.length(), ink);
                 int descent = ink.isEmpty() ? text.getPaint().getFontMetricsInt().descent : ink.bottom;
-                int end = baseline >= 0 ? baseline + descent : text.getMeasuredHeight();
+                int end = IconLabels.hiddenOn(text) ? IconLabels.pictureBottom(text)
+                        : baseline >= 0 ? baseline + descent : text.getMeasuredHeight();
                 tallest = Math.max(tallest, end);
                 if (cell.cellY == getCountY() - 1) lastRow = Math.max(lastRow, end);
             }

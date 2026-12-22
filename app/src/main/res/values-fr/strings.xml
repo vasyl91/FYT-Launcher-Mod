@@ -736,4 +736,5 @@
     <string name="drawer_home_return">Revenir à l\'écran précédent</string>
     <string name="drawer_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel le tiroir d\'applications a été ouvert</string>
     <string name="drawer_home_return_off">Le bouton d\'accueil va à la page de démarrage</string>
+    <string name="icon_label">Libellé</string>
 </resources>

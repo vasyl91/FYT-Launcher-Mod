@@ -732,4 +732,5 @@
     <string name="drawer_home_return">이전 화면으로 돌아가기</string>
     <string name="drawer_home_return_on">홈 버튼을 누르면 앱 서랍을 연 화면으로 돌아갑니다</string>
     <string name="drawer_home_return_off">홈 버튼을 누르면 시작 페이지로 이동합니다</string>
+    <string name="icon_label">라벨</string>
 </resources>

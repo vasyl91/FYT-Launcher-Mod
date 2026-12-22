@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Bumalik sa nakaraang screen</string>
     <string name="drawer_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang drawer ng app</string>
     <string name="drawer_home_return_off">Pumupunta ang Home button sa panimulang page</string>
+    <string name="icon_label">Label</string>
 </resources>

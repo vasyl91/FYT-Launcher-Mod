@@ -420,16 +420,20 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         private record Size(int width, int height) {}
         private final android.content.res.Configuration config = new android.content.res.Configuration();
         private final android.util.SparseArray<Size> sizes = new android.util.SparseArray<>();
-        private int margin, padding, density;
+        private int margin, padding, density, label;
         private android.content.res.Resources.Theme theme;
 
         int[] measure(Folder folder, DeviceProfile grid, int iconSize) {
             android.content.res.Resources res = folder.getResources();
             int gap = (int) ((grid.folderIconSizePx - grid.iconSizePx) / 2f);
-            if (margin != grid.edgeMarginPx || padding != gap || theme != folder.getContext().getTheme()
+            SharedPreferences prefs = HomePrefs.of(folder.getContext());
+            // The home screen is built again after "Icon text size" or "Label", in the same activity
+            int text = IconLabels.shown(prefs, false) ? BubbleTextView.labelTextPx(prefs) : 0;
+            if (label != text || margin != grid.edgeMarginPx || padding != gap || theme != folder.getContext().getTheme()
                     || density != res.getDisplayMetrics().densityDpi || !config.equals(res.getConfiguration())) {
                 sizes.clear();
                 config.setTo(res.getConfiguration());
+                label = text;
                 margin = grid.edgeMarginPx;
                 density = res.getDisplayMetrics().densityDpi;
                 padding = gap;
@@ -461,7 +465,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         probe.setPadding(0, 0, 0, 0);
         probe.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
         int width = iconSize + grid.edgeMarginPx * 3;
-        int height = probe.getMeasuredHeight() + (int) (1.5f * grid.edgeMarginPx);
+        // Without its name an item ends under its picture (IconLabels); an empty line would keep the room of one
+        int item = probe.labelHidden() ? IconLabels.pictureBottom(probe) : probe.getMeasuredHeight();
+        int height = item + (int) (1.5f * grid.edgeMarginPx);
         return new int[] { width, height };
     }
 

@@ -746,4 +746,5 @@
     <string name="drawer_home_return">Return to the previous screen</string>
     <string name="drawer_home_return_on">The Home button goes back to the screen the app drawer was opened from</string>
     <string name="drawer_home_return_off">The Home button goes to the start page</string>
+    <string name="icon_label">Label</string>
 </resources>

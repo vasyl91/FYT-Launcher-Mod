@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Naase eelmisele ekraanile</string>
     <string name="drawer_home_return_on">Avakuvanupp naaseb ekraanile, kust rakenduste sahtel avati</string>
     <string name="drawer_home_return_off">Avakuvanupp läheb avalehele</string>
+    <string name="icon_label">Silt</string>
 </resources>

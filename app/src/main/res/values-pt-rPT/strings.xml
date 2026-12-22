@@ -278,4 +278,5 @@
     <string name="drawer_home_return">Voltar ao ecrã anterior</string>
     <string name="drawer_home_return_on">O botão Início volta ao ecrã a partir do qual a gaveta de aplicações foi aberta</string>
     <string name="drawer_home_return_off">O botão Início vai para a página inicial</string>
+    <string name="icon_label">Etiqueta</string>
 </resources>

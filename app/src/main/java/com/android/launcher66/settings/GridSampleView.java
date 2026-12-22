@@ -315,6 +315,7 @@ public final class GridSampleView extends View {
         if(i>=styled.size()) return;
         Drawable d=styled.get(i);
         d.setBounds(Math.round(x-size/2),Math.round(y-size/2),Math.round(x+size/2),Math.round(y+size/2));d.draw(c);
+        if (label <= 0) return;
         caption.setTextSize(label);
         caption.setColor(prefs.getInt(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR, Color.WHITE));
         String name = android.text.TextUtils.ellipsize(names.get(i), caption, slot, android.text.TextUtils.TruncateAt.END).toString();

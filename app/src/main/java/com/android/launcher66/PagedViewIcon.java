@@ -65,13 +65,12 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         // The name and picture saved in "Edit shortcut" for the drawer, else the app's own (with the icon theme)
         if (info instanceof DrawerFolderItem) {
             setCompoundDrawables(null, ((DrawerFolderItem) info).preview(getContext()), null, null);
-            setText(info.title);
+            setLabel(info.title);
             setContentDescription(getContext().getString(R.string.folder_name_format, info.title));
         } else {
             setCompoundDrawables(null, ShortcutEditor.drawable(getContext(), info, Utilities.createIconDrawable(mIcon)),
                     null, null);
-            setText(ShortcutEditor.label(getContext(), info));
-            setContentDescription(null);
+            setLabel(ShortcutEditor.label(getContext(), info));
         }
         setTag(info);
         // White, or the colour of "App drawer: Icon text color" (a creator setting: not with the stock layout)
@@ -84,7 +83,21 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         android.graphics.drawable.Drawable shown = getCompoundDrawables()[1];
         if (shown != null && !shown.getBounds().isEmpty()) picture.setBounds(shown.getBounds());
         setCompoundDrawables(null, picture, null, null);
-        setText(label);
+        setLabel(label);
+    }
+
+    /** "Label" of the drawer is off (IconLabels). */
+    private boolean mLabelHidden;
+
+    boolean labelHidden() {
+        return mLabelHidden;
+    }
+
+    /** The name under the icon; with "Label" off only a screen reader gets it. */
+    void setLabel(CharSequence label) {
+        mLabelHidden = !IconLabels.shown(HomePrefs.of(getContext()), true);
+        setText(mLabelHidden ? "" : label);
+        setContentDescription(mLabelHidden ? label : null);
     }
 
     @Override protected void onMeasure(int ws,int hs) {
@@ -98,7 +111,8 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             if (width > 0 && (mFolderStyle || nominal > 0)) {
                 // In an independent folder the row height follows the image and label, not vice versa.
                 int px = mFolderStyle ? width
-                        : GridMargins.iconSize(nominal,width,height,getLineHeight()+getCompoundDrawablePadding(),scale);
+                        : GridMargins.iconSize(nominal,width,height,
+                                mLabelHidden ? 0 : getLineHeight()+getCompoundDrawablePadding(),scale);
                 if (icon.getBounds().width() != px) {
                     icon.setBounds(0,0,px,px);
                     setCompoundDrawables(null,icon,null,null);
@@ -106,6 +120,10 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             }
         }
         super.onMeasure(ws,hs);
+        if (mLabelHidden && MeasureSpec.getMode(hs) != MeasureSpec.EXACTLY) {
+            // An empty line of text is as high as a full one: the icon ends under its picture instead
+            setMeasuredDimension(getMeasuredWidth(), IconLabels.pictureBottom(this) + getPaddingBottom());
+        }
     }
 
     public void lockDrawableState() {

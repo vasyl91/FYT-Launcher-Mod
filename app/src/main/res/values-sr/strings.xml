@@ -736,4 +736,5 @@
     <string name="drawer_home_return">Повратак на претходни екран</string>
     <string name="drawer_home_return_on">Дугме за почетак враћа на екран са којег је отворена фиока апликација</string>
     <string name="drawer_home_return_off">Дугме за почетак води на почетну страницу</string>
+    <string name="icon_label">Натпис</string>
 </resources>

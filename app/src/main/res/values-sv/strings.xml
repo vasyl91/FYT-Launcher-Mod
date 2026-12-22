@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Gå tillbaka till föregående skärm</string>
     <string name="drawer_home_return_on">Hemknappen går tillbaka till skärmen som applådan öppnades från</string>
     <string name="drawer_home_return_off">Hemknappen går till startsidan</string>
+    <string name="icon_label">Etikett</string>
 </resources>

@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Visszatérés az előző képernyőre</string>
     <string name="drawer_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről az alkalmazásfiók megnyílt</string>
     <string name="drawer_home_return_off">A Kezdőképernyő gomb a kezdőoldalra lép</string>
+    <string name="icon_label">Felirat</string>
 </resources>

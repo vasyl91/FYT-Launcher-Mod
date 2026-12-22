@@ -574,6 +574,7 @@ public final class AppsVerticalView extends FrameLayout {
         shown.add(IconTarget.DRAWER.signature(prefs));
         shown.add(prefs.getString(com.android.launcher66.settings.Keys.ALL_APPS_TEXT_SIZE, "18"));
         shown.add(prefs.getInt("drawer_icon_scale", 100));
+        shown.add(IconLabels.shown(prefs, true));
         shown.add(prefs.getInt("drawer_margin_x", 0));
         return shown;
     }

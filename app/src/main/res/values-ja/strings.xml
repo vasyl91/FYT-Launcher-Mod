@@ -732,4 +732,5 @@
     <string name="drawer_home_return">前の画面に戻る</string>
     <string name="drawer_home_return_on">ホームボタンで、アプリドロワーを開いた画面に戻ります</string>
     <string name="drawer_home_return_off">ホームボタンで開始ページに移動します</string>
+    <string name="icon_label">ラベル</string>
 </resources>

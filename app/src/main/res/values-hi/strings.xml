@@ -734,4 +734,5 @@
     <string name="drawer_home_return">पिछली स्क्रीन पर लौटें</string>
     <string name="drawer_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से ऐप ड्रॉअर खोला गया था</string>
     <string name="drawer_home_return_off">होम बटन प्रारंभ पृष्ठ पर जाता है</string>
+    <string name="icon_label">लेबल</string>
 </resources>

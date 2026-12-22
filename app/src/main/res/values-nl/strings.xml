@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Terug naar het vorige scherm</string>
     <string name="drawer_home_return_on">De startknop gaat terug naar het scherm waarvandaan de app-lade is geopend</string>
     <string name="drawer_home_return_off">De startknop gaat naar de startpagina</string>
+    <string name="icon_label">Label</string>
 </resources>

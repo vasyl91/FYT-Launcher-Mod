@@ -3,6 +3,7 @@ package com.android.launcher66.settings;
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.IconColors;
+import com.android.launcher66.IconLabels;
 import com.android.launcher66.IconTarget;
 import com.android.launcher66.IconTextSize;
 import com.android.launcher66.IconVariant;
@@ -578,6 +579,36 @@ public class PopupSettingsViewTest {
             assertEquals("the standard follows the screen again", percent != 100,
                     drawer ? helpers.allAppsTextSizeBoolean() : helpers.workspaceTextSizeBoolean());
         }
+    }
+
+    @Test public void withoutLabelsOnHomeTheirSizeAndColourAreLocked() {
+        checkLabelSwitch(false);
+    }
+
+    @Test public void withoutLabelsInTheDrawerTheirSizeAndColourAreLocked() {
+        checkLabelSwitch(true);
+    }
+
+    private void checkLabelSwitch(boolean drawer) {
+        LayoutSettings page = open(drawer ? "drawer_icons" : "home_icons");
+        androidx.preference.SwitchPreferenceCompat label = page.findPreference(
+                drawer ? IconLabels.DRAWER : IconLabels.HOME);
+        Preference size = page.findPreference(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
+        Preference color = page.findPreference(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR);
+        assertTrue(label.isChecked());
+        assertEquals(label.getOrder() + 1, size.getOrder());
+        assertEquals(label.getOrder() + 2, color.getOrder());
+        assertTrue(size.isEnabled() && color.isEnabled());
+        label.performClick();
+        idle();
+        assertFalse(prefs.getBoolean(label.getKey(), true));
+        assertFalse(size.isEnabled() || color.isEnabled());
+        View row = bind(page, IconTextSizePreference.class);
+        assertFalse(row.findViewById(R.id.seekbar).isEnabled());
+        assertFalse("the other place keeps its names", prefs.contains(drawer ? IconLabels.HOME : IconLabels.DRAWER));
+        label.performClick();
+        idle();
+        assertTrue(size.isEnabled() && color.isEnabled());
     }
 
     @Test public void popupShowsSeparatorsImmediatelyAboveActionsAndBackgroundColor() {

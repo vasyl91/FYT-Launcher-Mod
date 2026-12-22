@@ -742,4 +742,5 @@
     <string name="drawer_home_return">الرجوع إلى الشاشة السابقة</string>
     <string name="drawer_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها قائمة التطبيقات</string>
     <string name="drawer_home_return_off">ينتقل زر الشاشة الرئيسية إلى صفحة البداية</string>
+    <string name="icon_label">التسمية</string>
 </resources>

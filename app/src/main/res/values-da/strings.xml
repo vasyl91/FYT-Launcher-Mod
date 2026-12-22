@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Gå tilbage til forrige skærm</string>
     <string name="drawer_home_return_on">Startknappen går tilbage til den skærm, som appskuffen blev åbnet fra</string>
     <string name="drawer_home_return_off">Startknappen går til startsiden</string>
+    <string name="icon_label">Etiket</string>
 </resources>

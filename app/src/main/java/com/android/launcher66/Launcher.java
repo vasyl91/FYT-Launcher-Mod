@@ -1455,7 +1455,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 if (mAppsCustomizeContent != null && (Keys.ALL_APPS_GRID_LONG.equals(key)
                         || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.ALL_APPS_TEXT_SIZE.equals(key)
                         || "drawer_margin_x".equals(key) || "drawer_margin_y".equals(key)
-                        || "drawer_icon_scale".equals(key)
+                        || "drawer_icon_scale".equals(key) || IconLabels.DRAWER.equals(key)
                         || IconTarget.DRAWER.owns(key) || Keys.ALL_APPS_TEXT_COLOR.equals(key)
                         || Keys.BADGES_ENABLED.equals(key) || Keys.BADGES_POSITION.equals(key)
                         || Keys.USER_LAYOUT.equals(key))) {

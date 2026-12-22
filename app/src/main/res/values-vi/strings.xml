@@ -732,4 +732,5 @@
     <string name="drawer_home_return">Quay lại màn hình trước</string>
     <string name="drawer_home_return_on">Nút Màn hình chính quay lại màn hình đã mở ngăn kéo ứng dụng</string>
     <string name="drawer_home_return_off">Nút Màn hình chính chuyển đến trang bắt đầu</string>
+    <string name="icon_label">Nhãn</string>
 </resources>

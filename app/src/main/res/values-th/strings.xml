@@ -732,4 +732,5 @@
     <string name="drawer_home_return">กลับไปหน้าจอก่อนหน้า</string>
     <string name="drawer_home_return_on">ปุ่มโฮมจะกลับไปยังหน้าจอที่เปิดลิ้นชักแอป</string>
     <string name="drawer_home_return_off">ปุ่มโฮมจะไปยังหน้าเริ่มต้น</string>
+    <string name="icon_label">ป้ายชื่อ</string>
 </resources>

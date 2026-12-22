@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Torna a la pantalla anterior</string>
     <string name="drawer_home_return_on">El botó d\'inici torna a la pantalla des d\'on s\'ha obert el calaix d\'aplicacions</string>
     <string name="drawer_home_return_off">El botó d\'inici va a la pàgina d\'inici</string>
+    <string name="icon_label">Etiqueta</string>
 </resources>

@@ -738,4 +738,5 @@
     <string name="drawer_home_return">Grįžti į ankstesnį ekraną</string>
     <string name="drawer_home_return_on">Pradžios mygtukas grąžina į ekraną, iš kurio atidarytas programų stalčius</string>
     <string name="drawer_home_return_off">Pradžios mygtukas atveria pradžios puslapį</string>
+    <string name="icon_label">Etiketė</string>
 </resources>

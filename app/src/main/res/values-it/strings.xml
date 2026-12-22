@@ -736,4 +736,5 @@
     <string name="drawer_home_return">Torna alla schermata precedente</string>
     <string name="drawer_home_return_on">Il pulsante Home torna alla schermata da cui è stato aperto il cassetto delle app</string>
     <string name="drawer_home_return_off">Il pulsante Home va alla pagina iniziale</string>
+    <string name="icon_label">Etichetta</string>
 </resources>

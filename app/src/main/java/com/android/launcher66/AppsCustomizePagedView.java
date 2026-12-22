@@ -426,7 +426,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         Drawable picture = new android.graphics.drawable.ColorDrawable();
         picture.setBounds(0, 0, icon, icon);
         sample.setCompoundDrawables(null, picture, null, null);
-        sample.setText("Ag");
+        sample.setLabel("Ag");
         sample.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
         mDrawerContentHeight = sample.getMeasuredHeight();
     }

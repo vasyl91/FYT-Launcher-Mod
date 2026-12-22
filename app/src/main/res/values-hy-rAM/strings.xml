@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Վերադառնալ նախորդ էկրան</string>
     <string name="drawer_home_return_on">Հիմնական էկրանի կոճակը վերադառնում է այն էկրանը, որտեղից բացվել է հավելվածների դարակը</string>
     <string name="drawer_home_return_off">Հիմնական էկրանի կոճակը անցնում է մեկնարկային էջ</string>
+    <string name="icon_label">Մակագրություն</string>
 </resources>

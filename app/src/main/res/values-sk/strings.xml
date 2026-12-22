@@ -738,4 +738,5 @@
     <string name="drawer_home_return">Vrátiť sa na predchádzajúcu obrazovku</string>
     <string name="drawer_home_return_on">Tlačidlo Domov sa vráti na obrazovku, z ktorej bola otvorená zásuvka aplikácií</string>
     <string name="drawer_home_return_off">Tlačidlo Domov prejde na úvodnú stránku</string>
+    <string name="icon_label">Popis</string>
 </resources>

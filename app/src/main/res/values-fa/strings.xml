@@ -734,4 +734,5 @@
     <string name="drawer_home_return">بازگشت به صفحهٔ قبلی</string>
     <string name="drawer_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که کشوی برنامه‌ها از آن باز شده است</string>
     <string name="drawer_home_return_off">دکمهٔ خانه به صفحهٔ شروع می‌رود</string>
+    <string name="icon_label">برچسب</string>
 </resources>

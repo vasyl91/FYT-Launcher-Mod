@@ -736,4 +736,5 @@
     <string name="drawer_home_return">Volver a la pantalla anterior</string>
     <string name="drawer_home_return_on">El botón de inicio vuelve a la pantalla desde la que se abrió el cajón de aplicaciones</string>
     <string name="drawer_home_return_off">El botón de inicio va a la página de inicio</string>
+    <string name="icon_label">Etiqueta</string>
 </resources>

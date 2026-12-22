@@ -732,4 +732,5 @@
     <string name="drawer_home_return">Kembali ke layar sebelumnya</string>
     <string name="drawer_home_return_on">Tombol layar utama kembali ke layar tempat laci aplikasi dibuka</string>
     <string name="drawer_home_return_off">Tombol layar utama menuju halaman awal</string>
+    <string name="icon_label">Label</string>
 </resources>

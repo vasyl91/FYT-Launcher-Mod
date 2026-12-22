@@ -19,7 +19,9 @@ final class GridPreviewGeometry {
     final DrawerTabs tabs;
     final boolean search, tabsAbove;
 
+    /** The size of the names' text, 0 while they are hidden (IconLabels). */
     static float labelSize(Resources res, SharedPreferences prefs, boolean drawer) {
+        if (!IconLabels.shown(prefs, drawer)) return 0;
         int size = drawer ? 18 : 28;
         try {
             String key = drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE;
@@ -61,7 +63,7 @@ final class GridPreviewGeometry {
             TextPaint paint = new TextPaint();
             paint.setTextSize(label);
             android.graphics.Paint.FontMetricsInt metrics = paint.getFontMetricsInt();
-            labelRoom = metrics.bottom - metrics.top + header.labelGap() + header.gap();
+            labelRoom = label > 0 ? metrics.bottom - metrics.top + header.labelGap() + header.gap() : header.gap();
             int room = Math.max(1, height - top - bottom - edges[1] - edges[3]);
             int scaled = Math.round(nominal * requested / 100f);
             if ("horizontal".equals(prefs.getString(Keys.ALL_APPS_SCROLL, "vertical"))) {

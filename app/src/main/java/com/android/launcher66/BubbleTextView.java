@@ -70,6 +70,23 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         setTextSize(0, labelTextPx(prefs));
         // White, or the colour chosen in "Icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.workspace(prefs, getContext()));
+        mLabelHidden = !IconLabels.shown(prefs, false);
+    }
+
+    /** "Label" is off (IconLabels). No initial value here: TextView's constructor calls setText() before it would be set. */
+    private boolean mLabelHidden;
+
+    boolean labelHidden() {
+        return mLabelHidden;
+    }
+
+    @Override
+    public void setText(CharSequence text, BufferType type) {
+        if (mLabelHidden) {
+            setContentDescription(text);
+            text = "";
+        }
+        super.setText(text, type);
     }
 
     /**

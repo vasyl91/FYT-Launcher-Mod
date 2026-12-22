@@ -217,9 +217,20 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 .setSummary(R.string.icon_reshape_legacy_summary);
 
         separator();
-        getPreferenceScreen().addPreference(new IconTextSizePreference(requireContext(), prefs, helpers, drawer));
+        SwitchPreferenceCompat label = toggle(drawer ? IconLabels.DRAWER : IconLabels.HOME, R.string.icon_label, true);
+        Preference size = new IconTextSizePreference(requireContext(), prefs, helpers, drawer);
+        getPreferenceScreen().addPreference(size);
         String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
-        action(R.string.icon_text_color, () -> pickColor(key, Color.WHITE)).setKey(key);
+        Preference color = action(R.string.icon_text_color, () -> pickColor(key, Color.WHITE));
+        color.setKey(key);
+        // Without names their size and colour have nothing to act on
+        size.setEnabled(label.isChecked());
+        color.setEnabled(label.isChecked());
+        label.setOnPreferenceChangeListener((p, value) -> {
+            size.setEnabled(Boolean.TRUE.equals(value));
+            color.setEnabled(Boolean.TRUE.equals(value));
+            return true;
+        });
     }
 
     private void showPopupSurface(boolean drawer) {

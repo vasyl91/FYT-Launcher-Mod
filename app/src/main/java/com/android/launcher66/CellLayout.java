@@ -469,8 +469,14 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     private boolean mDefaultGrid = true;
     private int mIconLabelPx;
 
-    /** The height the label below an icon takes: one line of the text size the user set for the home screen. */
+    /**
+     * The height the label below an icon takes: one line of the text size the user set for the home screen, nothing
+     * with "Label" off (IconLabels).
+     */
     public static int iconLabelHeight(SharedPreferences p) {
+        if (!IconLabels.shown(p, false)) {
+            return 0;
+        }
         float textPx;
         try {
             textPx = Integer.parseInt(CreatorPrefs.of(p).getString(Keys.WORKSPACE_TEXT_SIZE, String.valueOf(Launcher.textSizeWorkspace)));

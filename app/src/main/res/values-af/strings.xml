@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Keer terug na die vorige skerm</string>
     <string name="drawer_home_return_on">Die tuisknoppie gaan terug na die skerm waarvandaan die programlaai oopgemaak is</string>
     <string name="drawer_home_return_off">Die tuisknoppie gaan na die beginbladsy</string>
+    <string name="icon_label">Byskrif</string>
 </resources>

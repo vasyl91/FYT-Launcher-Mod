@@ -734,4 +734,5 @@
     <string name="drawer_home_return">Gå tilbake til forrige skjerm</string>
     <string name="drawer_home_return_on">Hjem-knappen går tilbake til skjermen appskuffen ble åpnet fra</string>
     <string name="drawer_home_return_off">Hjem-knappen går til startsiden</string>
+    <string name="icon_label">Etikett</string>
 </resources>
