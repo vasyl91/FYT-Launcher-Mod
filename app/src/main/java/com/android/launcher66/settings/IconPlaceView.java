@@ -24,17 +24,22 @@ import java.util.function.IntConsumer;
 
 /**
  * The control "Icon position": the launcher's icon with arrows in the accent colour ("Set global theme color") towards the
- * places it can be moved to ({@link IconPlaceArrows} has the rules). A tap on an arrow moves the icon one place that way.
+ * places it can be moved to ({@link IconPlaceArrows} has the rules). A tap on an arrow, or on the field beside it, moves the
+ * icon one place that way.
  */
 public final class IconPlaceView extends View {
 
     private static final long MOVE_MS = 220;
     /**
-     * In dp: the line, the two sides of a head, the space between the icon and an arrow, how far a touch reaches, and the
-     * empty room round the square. A finger aims at a head on the edge of the square and lands beside it as often as on
-     * it, so the view takes touches there too; its row (icon_place.xml) has that much less space round it.
+     * In dp of the settings, which size their texts too: the settings' own density away from FYT units, where a dp is the
+     * same share of every screen, and the unit's density on them (ScreenScale). The line, the two sides of a head, the space
+     * between the icon and an arrow (the line's round end reaches half of its width into it), and the empty room round the
+     * square, in which half of a head's line lies. The room takes touches as well: a finger aims at a head on the edge of the
+     * square and lands beside it as often as on it.
      */
-    private static final float LINE = 5f, HEAD = 11f, GAP = 7f, REACH = 20f, ROOM = 12f;
+    private static final float LINE = 10f, HEAD = 21f, GAP = 10f, ROOM = 12f;
+    /** The line is never wider than this share of the square's side: a small control keeps arrows that look like arrows. */
+    private static final float WIDEST = 0.05f;
     /** The angle between the line and each side of the head. */
     private static final double HEAD_ANGLE = Math.toRadians(40);
 
@@ -53,7 +58,6 @@ public final class IconPlaceView extends View {
         density = getResources().getDisplayMetrics().density;
         icon = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_home);
         line.setStyle(Paint.Style.STROKE);
-        line.setStrokeWidth(LINE * density);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
     }
@@ -81,6 +85,15 @@ public final class IconPlaceView extends View {
         return getWidth() - 2 * margin();
     }
 
+    /** Pixels for a dp of an arrow: the settings' own, or less in a square too small for the line ({@link #WIDEST}). */
+    private float arrowDp(float side) {
+        return Math.min(density, WIDEST * side / LINE);
+    }
+
+    private float gap(float side) {
+        return GAP * arrowDp(side) / side;
+    }
+
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int wanted = Math.round(BadgePreview.iconSizePx(getContext()) / IconPlaceArrows.ICON + 2 * margin());
@@ -96,10 +109,10 @@ public final class IconPlaceView extends View {
         canvas.save();
         canvas.translate(margin(), margin());
         line.setColor(ThemeAccent.color(getContext()));
+        line.setStrokeWidth(LINE * arrowDp(side));
         int opaque = line.getAlpha();
         for (int[] direction : IconPlaceArrows.DIRECTIONS) {
-            IconPlaceArrows.Arrow arrow = IconPlaceArrows.arrow(column, row, direction[0], direction[1],
-                    GAP * density / side);
+            IconPlaceArrows.Arrow arrow = IconPlaceArrows.arrow(column, row, direction[0], direction[1], gap(side));
             if (arrow.strength() <= 0) continue;
             line.setAlpha(Math.round(opaque * arrow.strength()));
             drawArrow(canvas, arrow, side);
@@ -116,7 +129,7 @@ public final class IconPlaceView extends View {
     private void drawArrow(Canvas canvas, IconPlaceArrows.Arrow arrow, float side) {
         float toX = arrow.toX() * side, toY = arrow.toY() * side;
         double angle = Math.atan2(toY - arrow.fromY() * side, toX - arrow.fromX() * side);
-        float head = HEAD * density;
+        float head = HEAD * arrowDp(side);
         path.reset();
         path.moveTo(arrow.fromX() * side, arrow.fromY() * side);
         path.lineTo(toX, toY);
@@ -126,10 +139,11 @@ public final class IconPlaceView extends View {
         canvas.drawPath(path, line);
     }
 
-    private int[] arrowAt(float x, float y) {
+    /** The way a touch at this point of the view moves the icon, null for none. */
+    private int[] directionAt(float x, float y) {
         float side = side();
         return side <= 0 ? null : IconPlaceArrows.touched(IconPlace.column(place), IconPlace.row(place),
-                (x - margin()) / side, (y - margin()) / side, GAP * density / side, REACH * density / side);
+                (x - margin()) / side, (y - margin()) / side, gap(side));
     }
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -139,11 +153,11 @@ public final class IconPlaceView extends View {
             case MotionEvent.ACTION_DOWN:
                 downX = event.getX();
                 downY = event.getY();
-                // A touch beside the arrows stays the list's
-                return isEnabled() && arrowAt(downX, downY) != null;
+                // A touch on the icon's own field stays the list's
+                return isEnabled() && directionAt(downX, downY) != null;
             case MotionEvent.ACTION_UP:
                 int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-                int[] direction = arrowAt(downX, downY);
+                int[] direction = directionAt(downX, downY);
                 if (direction != null && Math.hypot(event.getX() - downX, event.getY() - downY) <= 2 * slop) {
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                     moveBy(direction[0], direction[1]);

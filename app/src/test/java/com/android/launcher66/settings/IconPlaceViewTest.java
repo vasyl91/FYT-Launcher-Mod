@@ -70,13 +70,35 @@ public class IconPlaceViewTest {
         assertEquals(2, view.place());
     }
 
-    @Test public void aTouchBesideTheArrowsIsTheLists() {
+    @Test public void aTouchBesideTheArrowsCountsByItsFieldAndOneOnTheIconIsTheLists() {
         IconPlaceView view = view(0);
-        assertFalse("the icon", tap(view, 0.25f, 0.25f));
-        assertFalse("a corner without an arrow", tap(view, 0.99f, 0.01f));
+        assertFalse("the icon", tap(view, 0.2f, 0.2f));
         view.setEnabled(false);
         assertFalse(tap(view, 0.84f, 0.84f));
         assertEquals(0, view.place());
         assertTrue(moves.isEmpty());
+        view.setEnabled(true);
+        assertTrue("a corner without an arrow", tap(view, 0.99f, 0.01f));
+        assertEquals(1, view.place());
+    }
+
+    @Test public void theLineIsTenDpOfTheSettingsAndKeepsItsRoom() {
+        IconPlaceView view = view(4);
+        float dp = view.getResources().getDisplayMetrics().density;
+        android.graphics.Bitmap drawn = android.graphics.Bitmap.createBitmap(view.getWidth(), view.getHeight(),
+                android.graphics.Bitmap.Config.ARGB_8888);
+        view.draw(new android.graphics.Canvas(drawn));
+        // Across the arrow to the left, between the icon and the head
+        int side = Math.round(view.getWidth() - 24 * dp);
+        int x = Math.round(12 * dp + side * 0.25f - 12 * dp), wide = 0;
+        for (int y = view.getHeight() / 2 - Math.round(12 * dp); y <= view.getHeight() / 2 + 12 * dp; y++) {
+            if (android.graphics.Color.alpha(drawn.getPixel(x, y)) > 127) wide++;
+        }
+        float line = Math.min(10 * dp, 0.05f * side);
+        assertEquals(line, wide, 1.5f);
+        for (int i = 0; i < view.getWidth(); i++) {
+            assertEquals("nothing is cut off at the edge", 0, drawn.getPixel(i, 0));
+            assertEquals(0, drawn.getPixel(0, i));
+        }
     }
 }

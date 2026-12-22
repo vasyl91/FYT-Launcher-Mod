@@ -115,17 +115,67 @@ class IconPlaceArrowsTest {
     }
 
     @Test
-    void aTouchMeansTheNearestArrowAndNoneOnTheIcon() {
-        for (int[] d : IconPlaceArrows.DIRECTIONS) {
-            IconPlaceArrows.Arrow a = arrow(1, 1, d[0], d[1]);
-            assertArrayEquals(d, IconPlaceArrows.touched(1, 1, a.toX(), a.toY(), GAP, 0.12f));
+    void aTouchOnAnArrowOrInItsMarginMeansTheArrow() {
+        for (int place = 0; place < 9; place++) {
+            int column = place % 3, row = place / 3;
+            for (int[] d : IconPlaceArrows.DIRECTIONS) {
+                IconPlaceArrows.Arrow a = arrow(column, row, d[0], d[1]);
+                if (a.strength() == 0) continue;
+                float margin = IconPlaceArrows.margin(column, row, d, GAP);
+                assertTrue(margin > 0.09f, "nearly a tenth of the square on each side of the line: " + margin);
+                float length = length(a);
+                float acrossX = -(a.toY() - a.fromY()) / length, acrossY = (a.toX() - a.fromX()) / length;
+                for (float along = 0; along <= 1; along += 0.1f) {
+                    float x = a.fromX() + along * (a.toX() - a.fromX()), y = a.fromY() + along * (a.toY() - a.fromY());
+                    for (float beside : new float[]{0, 0.98f * margin, -0.98f * margin}) {
+                        assertArrayEquals(d, IconPlaceArrows.touched(column, row, x + beside * acrossX,
+                                y + beside * acrossY, GAP), "place " + place);
+                    }
+                }
+            }
         }
-        assertNull(IconPlaceArrows.touched(1, 1, 0.5f, 0.5f, GAP, 0.12f));
-        for (int[] d : IconPlaceArrows.DIRECTIONS) {
-            IconPlaceArrows.Arrow a = arrow(1, 1, d[0], d[1]);
-            assertArrayEquals(d, IconPlaceArrows.touched(1, 1, a.fromX(), a.fromY(), GAP, 0.12f), "its start beside the icon");
+    }
+
+    @Test
+    void theMarginsOfTwoArrowsNeverLieOverEachOther() {
+        for (int place = 0; place < 9; place++) {
+            int column = place % 3, row = place / 3;
+            for (int ix = -5; ix <= 105; ix++) {
+                for (int iy = -5; iy <= 105; iy++) {
+                    int taken = 0;
+                    for (int[] d : IconPlaceArrows.DIRECTIONS) {
+                        IconPlaceArrows.Arrow a = arrow(column, row, d[0], d[1]);
+                        if (a.strength() > 0 && a.distance(ix / 100f, iy / 100f)
+                                < IconPlaceArrows.margin(column, row, d, GAP) - E) taken++;
+                    }
+                    assertTrue(taken <= 1, "place " + place + " at " + ix + ", " + iy);
+                }
+            }
         }
-        assertNull(IconPlaceArrows.touched(0, 0, 1f, 0f, GAP, 0.12f), "a corner far from every arrow");
-        assertArrayEquals(new int[]{1, 1}, IconPlaceArrows.touched(0, 0, 0.7f, 0.7f, GAP, 0.12f));
+    }
+
+    @Test
+    void aTouchBesideEveryMarginCountsByItsField() {
+        // From the middle each field is its own way; past an edge of the square the field at that edge counts
+        assertArrayEquals(new int[]{-1, -1}, IconPlaceArrows.touched(1, 1, 0.01f, 0.01f, GAP));
+        assertArrayEquals(new int[]{1, -1}, IconPlaceArrows.touched(1, 1, 1.05f, -0.05f, GAP));
+        // From the corner the field to the right of the next one is still the way to the right, the others slant or go down
+        assertArrayEquals(new int[]{1, 0}, IconPlaceArrows.touched(0, 0, 1f, 0f, GAP));
+        assertArrayEquals(new int[]{0, 1}, IconPlaceArrows.touched(0, 0, 0f, 1f, GAP));
+        assertArrayEquals(new int[]{1, 1}, IconPlaceArrows.touched(0, 0, 1f, 1f, GAP));
+        assertArrayEquals(new int[]{-1, 1}, IconPlaceArrows.touched(2, 1, 0f, 1f, GAP));
+    }
+
+    @Test
+    void onlyTheIconsOwnFieldMeansNothing() {
+        for (int place = 0; place < 9; place++) {
+            int column = place % 3, row = place / 3;
+            assertNull(IconPlaceArrows.touched(column, row, (column + 0.5f) / 3, (row + 0.5f) / 3, GAP));
+            for (int field = 0; field < 9; field++) {
+                if (field == place) continue;
+                int[] d = IconPlaceArrows.touched(column, row, (field % 3 + 0.5f) / 3, (field / 3 + 0.5f) / 3, GAP);
+                assertTrue(arrow(column, row, d[0], d[1]).strength() == 1, "a way there is: " + place + " to " + field);
+            }
+        }
     }
 }
