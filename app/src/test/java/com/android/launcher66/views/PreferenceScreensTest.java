@@ -55,9 +55,12 @@ public class PreferenceScreensTest {
     }
 
     @Test
-    public void theOwnWeatherKeyIsTheLastRowOfTheBars() {
+    public void theOwnWeatherKeyIsUnderLargeTextWithTheRowsOfTheHorizontalBar() {
         PreferenceCategory bars = inflate(R.xml.creator_preferences).findPreference("bars_category");
-        assertEquals("openweather_api_key", bars.getPreference(bars.getPreferenceCount() - 1).getKey());
+        int largeText = bars.findPreference("widget_bar_large_text").getOrder();
+        assertEquals("openweather_api_key", bars.getPreference(largeText + 1).getKey());
+        // Next comes the line above the vertical bar's rows, which has no key
+        assertNull(bars.getPreference(largeText + 2).getKey());
     }
 
     @Test

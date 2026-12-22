@@ -207,7 +207,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE,
             Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE, Keys.OPENWEATHER_API_KEY
     };
-    /** The row for an OpenWeather key of the user's own, the last of "Bars" (WeatherKeyRow). */
+    /** The row for an OpenWeather key of the user's own, the last of the horizontal bar's in "Bars" (WeatherKeyRow). */
     private WeatherKeyRow weatherKeyRow;
     private EditText skipCodesEditText;
     private AlertDialog alertPipDialog;
@@ -1680,7 +1680,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
             "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER, Keys.BAR_DATE_WIDGET,
             Keys.WIDGET_BAR_NO_COVER, "widget_bar_fit_apps", Keys.WIDGET_BAR_BUTTONS_BESIDE,
-            "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text"};
+            "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text", Keys.OPENWEATHER_API_KEY};
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();

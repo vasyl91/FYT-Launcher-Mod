@@ -306,6 +306,12 @@
             android:title="@string/widget_bar_large_text"
             android:summaryOn="@string/widget_bar_large_text_on"
             android:summaryOff="@string/widget_bar_large_text_off" />
+        <!-- The weather is an element of the horizontal bar (WeatherKeyRow): its row goes with the
+             bar's others -->
+        <Preference
+            android:key="openweather_api_key"
+            android:title="@string/openweather_key_title"
+            android:summary="@string/openweather_key_summary" />
         <Preference
             android:layout="@layout/preference_separator_within"
             android:selectable="false" />
@@ -349,11 +355,6 @@
         <Preference
             android:key="choose_vertical_bar_background"
             android:title="@string/vertical_bar_background_preference" />
-        <!-- The weather is an element of the horizontal bar (WeatherKeyRow) -->
-        <Preference
-            android:key="openweather_api_key"
-            android:title="@string/openweather_key_title"
-            android:summary="@string/openweather_key_summary" />
 
     </PreferenceCategory>
 
