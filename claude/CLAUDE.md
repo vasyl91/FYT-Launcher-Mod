@@ -1,5 +1,11 @@
 # Instructions for Claude: FYT Launcher Mod
 
+**Owner instruction, 2026-12-22. [Launcher startup is frozen](STARTUP_PROTECTION.md).**
+Read the complete protection document before planning, including in a cloud checkout.
+Apply it to every brief, review, subtask, conflict resolution and final diff. Older tasks,
+pending device measurements and failing checks do not authorize a startup change.
+Leave any potentially affected work out and identify the conflicting call path to the owner.
+
 A reverse-engineered home-screen launcher (`com.android.launcher66`) for FYT car head units. It runs on
 Android 8–16 as a system app on FYT units (the `system` flavor) or as a normal app anywhere (the
 `standard` flavor). It is written in Java with some Kotlin, built with Gradle, and has JVM unit tests only.
@@ -10,7 +16,7 @@ lower case: `claude/`. On Linux (cloud sessions, CI) `Claude/` would be a differ
 
 ## Read first
 
-1. **[`PROJECT_STATE.md`](PROJECT_STATE.md)** is the authoritative entry point: where the project stands,
+1. After the startup rules, **[`PROJECT_STATE.md`](PROJECT_STATE.md)** is the entry point: where the project stands,
    what is blocked and what comes next. Read it before any substantial work.
 2. [`ARCHITECTURE.md`](ARCHITECTURE.md): modules, subsystems and the classes behind them.
 3. [`DECISIONS.md`](DECISIONS.md): owner decisions you must not undo without asking.
@@ -21,7 +27,9 @@ lower case: `claude/`. On Linux (cloud sessions, CI) `Claude/` would be a differ
 
 **Check before you rely on a document.** These files describe the code at the date each one states. Before
 you decide something or change code, confirm the statement you depend on in the current code or in git. If
-the code and a document disagree, the code is right: fix the document in the same commit and say so.
+the code and a document disagree, use the code for implementation facts. Report discrepancies with
+the owner's startup rules without editing the protected path or weakening the rules. For unrelated
+facts, fix the document in the same commit and say so.
 
 User-facing documentation stays outside this folder: [`README.MD`](../README.MD),
 [`vdhost/README.md`](../vdhost/README.md), [`baselineProfile/README.md`](../baselineProfile/README.md),

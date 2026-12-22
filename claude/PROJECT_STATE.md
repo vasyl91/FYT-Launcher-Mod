@@ -1,5 +1,113 @@
 # Project state
 
+**2026-12-22 · Owner restriction in force.** [Launcher startup is frozen](STARTUP_PROTECTION.md).
+Read the protection rules before planning any task. Earlier proposals and pending measurements
+are historical context. Leave startup, its indirect dependencies and Shizuku untouched.
+
+The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
+and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
+
+| Milestone or interval | 08:13 | 08:15 |
+|---|---:|---:|
+| First Home frame from wallpaper handoff | 486 | 787 |
+| Start page frame wait ended from handoff | 1955 | 3181 |
+| Full workspace bind finished from handoff | 4096 | 4713 |
+| Workspace data load | 1233 | 1955 |
+| Time inside item callbacks | 332 | 179 |
+| Gaps between item batches | 335 | 547 |
+| App list activity query | 577 | 57 |
+| Ready drawer list waiting for its callback | 130 | 45 |
+
+Use uptime for the first three rows. The remaining rows are individual durations that can
+overlap. The app lists had 194 and 195 entries. These are comparison runs, not pass thresholds.
+New hidden-page measurement reuse, validated launcher query reuse, shaped bitmap persistence,
+debug CPU counters and cold pane buffer checks still await the owner's device measurements.
+Do not infer their effect from these earlier captures or from green JVM tests.
+
+**2026-12-21 · A55 at 20:19 and 20:24.** The 02:37 standard debug install reached
+the full workspace in 3774 and 6675 ms from handoff. Drawer waits were 2 and
+843 ms. Both runs reused 37 shortcuts. At 20:24 the list was available 109 ms
+before the second batch, and the startup watch sampled folder inflation.
+
+Local changes check for drawer delivery before a batch as well as after it.
+Closed folder previews defer panel creation until opening or editing. A long
+press in either drawer can copy a folder to Home. Debug timing includes
+`Home.folderPreview`, `Home.folderContent`, `Home.persistentBar`, batch durations,
+cell measure/layout trace sections and a first icon draw after opening.
+Baseline Profile comparisons remain for a non-debuggable build. Device timings
+and gesture checks for these changes are pending.
+
+**2026-12-21 · A55 at 00:16 and 00:18.** The first frame took 827 and
+812 ms on uptime. Full home took 5794 and 7113 ms. The drawer list waited
+1453 and 610 ms for delivery. See KI-79 for the measurements.
+
+Local non-FYT cold starts check for a completed drawer list between shortcut
+batches. Stats startup and panes awaiting their host can yield to shortcuts.
+The loader logs shortcut costs and reuses eligible rendered icons for the
+drawer. Timings for these changes still need a device run.
+
+**2026-12-20 · A55 at 22:22 and 22:24.** Full home reached 7700 and 4034 ms
+from handoff on uptime. Drawer delivery waited 16 and 119 ms, but preparing
+icons took 1639 and 1568 ms even with 195 PNGs decoded before home. Grid setup
+alone took 1638 ms at 22:22. See KI-79 for the comparison and next checks.
+
+Local changes simplify the grid, queue model registrations before loading, and
+register the capture clock on its worker. Large non-FYT cold loads can reuse
+sort keys prepared before home and read icon offsets once. Bar updates can
+yield to shortcut batches for up to 250 ms. Hosted panes apply pending size
+requests when their display appears. Device measurements are pending.
+
+**2026-12-20 · A55 at 20:51 and 20:53.** The drawer list reached the
+activity 1071 and 672 ms before the full home. Shortcut gaps varied between
+496 and 1133 ms. See KI-79 for the workspace contention and the later PiP
+start at 20:51. Local changes move receiver registration off main, avoid
+repeat bar setup, separate package locks, reuse verified screen order and
+allow one earlier pane request during VD service startup. Device timings
+for these changes are pending.
+
+**2026-12-20 · A55 at 20:22.** A second boot of the same installation reached
+first frame in 495 ms and full home in 4180 ms on uptime. Gaps between shortcut
+batches fell from 647 to 57 ms. Drawer delivery still waited 1080 ms, including
+585 ms after workspace binding. See KI-79 for both clocks and the 15:40 reference.
+
+Local changes allow early drawer data delivery after the shortcuts. A hidden
+grid waits until opened or its normal queue entry. The bars ignore partial
+app counts during non-FYT startup and avoid repeating layouts. Clock registration
+waits for the first frame on a fresh non-FYT launch. The next device traces
+should check the new timings and early drawer opening.
+
+**2026-12-20 · A55 at 20:09.** Full home and drawer delivery both reached
+5205 ms from the logcat handoff, ahead of 5282 and 5874 ms at 15:40. Keep the
+current code and the 15:40 reference. The icon pass took 545 ms. The interval
+from shortcuts to the first widget still exceeded 15:40 by 446 ms. KI-79
+separates the 526 ms in callbacks from 647 ms between batches and records the
+difference between logcat and uptime. No further startup changes in this round.
+
+**2026-12-20 · A55 at 19:33.** The first home frame arrived 185 ms earlier and
+the drawer icon pass took 551 ms less than at 17:25. The full home took 1807 ms
+longer from handoff. The list reached the activity 860 ms later. KI-79 includes
+all 13 logs and distinguishes logcat milestones from model durations.
+
+The workspace helper now starts the large non-FYT install query after reading the
+shortcuts. The loader checks for package changes after a fresh drawer query.
+The sort reuses collation keys. Disk icon hits supply metadata in one lookup and
+the renderer skips the bundled transparent plate. Shortcut views initialize and
+set their labels once. Binding no longer captures a diagnostic stack per icon.
+An empty music notification before either button is bound skips a session query
+on non-FYT devices. The next device run should compare the new item callback,
+gap and package timings in KI-79.
+
+**2026-12-20 · A55 at 17:25.** The model measured 2416 ms for binding, down
+from 2983 ms. A later model start and slower data loading used up the gain. Only
+35 icons had been preloaded at the drawer loop. KI-79 records the timing difference
+between logcat and uptime and the two reboot traces.
+
+Local changes defer the temporary workspace pages on fresh non-FYT user layouts,
+warm the wallpaper service and prioritize workspace icons before processing the
+drawer from both ends. The vertical bar can measure its capacity without waiting
+for the preferences file. New uptime markers allow comparisons across wall clock
+changes. The 19:33 run confirmed the deferred screen path and the uptime markers.
+
 **2026-12-20 · App drawer.** Vertical tab swipes now keep the preview grid and
 its icons when the gesture ends. The horizontal pager keeps both sides of a tab boundary
 opaque during the swipe. Check rapid reversals, tabs with folders and scrolling after

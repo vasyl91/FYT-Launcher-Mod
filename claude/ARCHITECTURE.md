@@ -1,5 +1,8 @@
 # Architecture
 
+**Owner restriction, 2026-12-22.** [Protect launcher startup](STARTUP_PROTECTION.md) before
+working on any feature. The paths below include shared code and deferred work.
+
 State of `a654c0d60` (2026-11-16, after round 16), with what rounds 17 to 29 added (up to `77f440135`, 2026-11-27)
 written in by each round where it changed something. Everything here was checked in the code [V] unless it is
 tagged otherwise.
@@ -129,25 +132,106 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     checks packages from the end of the first SQLite window while the loader reads from the
     beginning. It gets copies of application intent strings from up to 64 rows, runs only for
     four or more such entries and stops at the end of that load. Missing activities and failed
-    lookups stay on the normal validation path. For 100 or more drawer activities the worker
-    requests install metadata together. During non-FYT startup the worker can query this during
-    the first page's frame wait when the workspace index also has at least 100 activities.
-    A package change during the wait invalidates the snapshot. The drawer still queries launcher
-    activities after waiting. Only matching packages and APK paths supply stamps and fill
-    missing first install times, including for aliases.
-  - During startup the model maps the chosen page to its screen id, including the user page (-302).
+    lookups stay on the normal validation path. Each package has its own lock so a
+    PackageManager call never holds a shared hash bucket. For a cold non-FYT list of at least 100
+    activities the same helper reads bulk install metadata after checking the shortcuts.
+    The loader joins it only after the start page wait and drawer activity validation.
+    On a known non-FYT unlock the warm-up worker can record the package change sequence.
+    For a complete list of at least 100 activities the loader can reuse the workspace query
+    in its original order once, with matching configuration, system change sequence and
+    local generation. A missing or invalid snapshot falls back to a fresh activity query.
+    Without a helper the loader can still use the frame wait for the bulk query.
+    A package broadcast invalidates the snapshot, including replacements at the same path.
+    Only matching packages and APK paths supply stamps and fill missing first install times,
+    including for aliases. Collation keys live for one sort.
+  - On a fresh non-FYT start with a user layout and no saved activity state, Workspace
+    leaves the initial pages to bindScreens. This avoids inflating empty pages just to discard
+    them in startBinding. A restored or warm activity still builds its initial screen hierarchy.
+    The model maps the chosen page to its screen id, including the user page (-302).
+    The cold non-FYT loader reuses the preloaded screen order only with unique nonnegative ids
+    and contiguous ranks. A write invalidates the snapshot. A miss or invalid table keeps
+    the database query and repair path without waiting for the preloader.
     Clearing the old pages, applying the screen plan and building the containers share one main-loop
     turn. The model then binds the chosen page and hotseat first and supplies the folder registry.
+    On a non-FYT cold start with items on other pages but no shortcuts or widgets on the
+    selected page or hotseat, the registry and frame request share the setup turn. The
+    "start screen bound" marker is a data milestone. Use "start page frame wait ended"
+    for the resumption after traversal or timeout.
     `L/DeferredHandler` gives the UI a frame before the other pages' contents, with a 250 ms
-    fallback if no frame arrives. The early package query (`packagesAhead`) counts as app list work
-    and uses the existing 2500 ms deadline. `startFrameWait` records only the remaining wait.
-    The final workspace callback still follows all widgets, ahead of the app list callback.
-    Other loads wait for idle for up to 2500 ms.
+    fallback if no frame arrives. `packagesAhead` counts work done on the loader before the
+    remaining `startFrameWait` (2500 ms deadline). `packagesQuery` measures the full bulk query,
+    which can overlap workspace loading. Only its remaining `packagesWait` is charged at the
+    join. The bind summary separates time inside item callbacks from gaps between batches.
+    On large non-FYT cold loads with a start page frame, the worker finishes the drawer
+    order with the same component tie-break used by later inserts. Each load owns its
+    `DrawerDelivery`. The main thread checks for a finished list around off-screen batches,
+    before an off-screen widget and at the final callback without waiting for the worker.
+    A hidden drawer can wait until just after the last of multiple shortcut batches.
+    A visible or opening drawer retains the earlier check. Each custom page also checks for
+    a late list before placing its elements. The regular queue entry still handles any
+    remaining list. All paths check the activity and loader identity. The list is delivered once. A hidden drawer delays
+    updating the grid until its regular queue entry or an earlier open. Widget sorting
+    and the final bar refresh still follow the workspace. Other loads wait for idle for
+    up to 2500 ms.
+  - A large cold non-FYT drawer load uses a component set for the duration of
+    the full rebuild and one set of drawing offsets. The unlock worker can
+    prepare collation keys after at least 100 PNGs on a known non-FYT device.
+    It yields to full startup. The loader takes any completed map once if the
+    locale still matches. Every key is selected by the actual label and new
+    labels use the same collator. After collation, the worker can draw square
+    base icons into the remaining PNG memory budget on a private canvas.
+    Home and the drawer take them once, only for the same install, source
+    bitmap and generation, densities, offsets and unscaled square destination
+    on the default skin. The drawer releases unused pictures at the end of its pass.
+  - On non-FYT cold loads, `WorkspaceIcons` measures shortcut work and holds
+    rendered base icons for one load. The drawer checks the component, install,
+    package generation, skin, source and output bitmaps, dimensions, density and
+    offsets before using a picture once. Custom resources keep their own path.
+  - During non-FYT cold off-screen shortcut binding, `StartupShortcuts` delays
+    a due stats start and only defers building panes while their host is missing.
+    An intermediate shortcut batch on hidden pages can share a workspace
+    layout with the next batch. A visible item, the hotseat, a page move, the
+    final batch or another layout request keeps normal layout. A 64 ms fallback
+    covers a cancelled or slow bind. After a batch taking less than 3 ms, `DeferredHandler`
+    can take one adjacent batch of plain desktop shortcuts from the same load if no frame
+    is pending. Batch size stays six. During binding a stationary, attached workspace can
+    skip measuring an unchanged hidden grid with matching exact specs and dimensions when
+    neither it nor its container requested layout. Debug `Home.measure` reports `reusedPages`.
+    Host attachment releases panes immediately. The last batch releases both,
+    with a 2500 ms fallback from the first blocked request. Activity teardown
+    cancels pending work. PiP intent lookup stays early. Splash artwork can wait for
+    shortcut completion or host availability with a separate 4000 ms fallback.
+    The phone stats receiver registers on the home worker.
+  - During non-FYT workspace loading the bars ignore partial app counts in their
+    signatures. An unchanged, measured bar with no pending updates skips redundant
+    layout requests. Clock registration on a fresh non-FYT cold start shares the
+    first-frame callback and timeout. Shortcut glow canvases and long-press helpers
+    are allocated on first use. A successful bar setup cancels the 500 ms fallback
+    for a missing layout so it cannot repeat both adapters during shortcut binding.
+    Bar icon decoding continues between shortcut batches. Publishing the result
+    can wait until the last batch or a 250 ms timeout.
+  - `L/LauncherAppState` queues the favorites observer and two model filters on
+    the loader before the first load. Only the package filter has a data scheme.
+    `S/LogcatWorker` owns its clock receiver for the duration of a capture.
+    These registrations keep callback delivery on main.
+  - `L/HomeReceivers` registers and releases the two started-activity receivers on
+    a serial worker using the application context. Android delivers on main. Each
+    start has its own receiver pair and stopping silences it immediately.
+  - On non-FYT a successful Shizuku service request gives `L/LauncherPipStarter`
+    another chance when a previous pane start came too early. It waits for the
+    workspace, rechecks the activity and drawer after the usual delay, and uses
+    the existing unforced start. Host attachment keeps its normal recovery path.
+    A hosted view keeps the latest pane geometry request until display readiness.
+    It then checks the current pane and size outside the surface callback.
+    Framework ActivityView keeps the timed retries.
 - **Pages:** `L/WorkspaceScreenPlan` (plain Java) decides which pages exist and where each custom element
   lives.
   - Page 1 is the *user page*, with the bars. It is not in the screens table.
   - Empty pages that nothing asks for are removed, and the page numbers saved in the preferences follow.
 - **Grid** (2026-11-13, `DECISIONS.md` D-52):
+  - `L/DynamicGrid` passes the six common profile values directly to
+    `L/DeviceProfile`. Its constructor applies the first configuration once.
+    Later configurations still update the dimensions and drawer counts.
   - `L/WorkspaceGrid` (plain Java) is the grid of a page: the rows and columns the user chose, stored as
     cells along the long and the short edge of the screen (default 10 × 6, each from two below to four
     above), one column fewer on a page with the vertical bar and one row fewer on a page with a horizontal
@@ -271,8 +355,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   view draws nothing once the overlay is placed, and draws the drop's animation). `Folder` has its own
   background (`BarBackground.folders()`) and may follow the home screen's grid (`L/FolderGrid`), its icons then drawn as there
   (`L/FolderItemLook`, round 29: the page's icon size, the icon text colour and shadow). A closed home folder
-  supplies its preview icons at bind time. It keeps correct database positions and waits until opening
-  to measure and centre the panel in the drag layer. An open folder is also drawn in
+  creates at most three Home preview drawables in reading order. Opening or editing the contents
+  binds the full panel once. New empty folders still bind immediately for their creation animation.
+  `Folder.CellMeasurements` shares cell measurements in one activity by configuration, theme,
+  density, grid margins, padding and icon size. An open folder is also drawn in
   an overlay window over every other window, the panes' included (`L/FolderOverlayWindow`, the owner's `863c616`,
   with the permission to draw over other apps). Since 2026-12-20 (D-171) the mirror uses the same
   `HomeGestures` observer as the workspace. With a home folder open, the `DragLayer` handles DOWN before
@@ -306,6 +392,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows. The
   shortcut editor's names and pictures are held there too (`CreatorKeys.ITEM_STYLE_PREFIXES`), and `L/ItemMenu` offers
   no "Edit shortcut" with the stock layout.
+- **Copying a drawer folder to Home.** A long press in the pager or vertical list starts
+  a drag. A successful drop creates an independent `FolderInfo` with fresh shortcut ids
+  for the visible installed members. `DrawerFolderCopy` queues a single transactional
+  bulk insert on the model worker. The new folder follows the Home grid. Each child
+  snapshots the drawer label and picture overrides under its own id. Immutable pictures
+  are shared until edited. The last reference releases the PNG. The original drawer
+  entry and its membership stay in place.
 - **The item menu (round 35, D-128 … D-130):** a long press on an icon, a shortcut, a widget or a folder of a page
   (not in the overview, not in an open folder) no longer starts a drag. `Launcher.onLongClick` calls `openItemMenu`, which
   shows `L/ItemMenu` and arms `L/MenuDragGate` (plain Java) in `DragLayer` (`armMenuDrag`). The gate takes the rest of
@@ -350,10 +443,15 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the Done button `shortcut_done_button.xml` is drawn in `ThemeAccent.color`). Its files and pictures are read and
   written on `ShortcutEditor.later()` (the io executor). A home shortcut's style is stored under its item id, a drawer
   app's under `drawer_style_<component>_` (`ShortcutEditor.key(ComponentName)`): the two are apart. Save changes only
-  the edited item: `L/ShortcutRestyle.apply` / `applyToDrawer` find its views (pages, folders; the drawer's pages),
-  build the picture off the main thread and set it with `BubbleTextView.applyShortcutStyle` /
-  `PagedViewIcon.applyAppStyle`; nothing is reloaded or rebuilt. `L/IconStyle` gives an icon its shape: `mask()` keeps
+  the edited item. `L/ShortcutRestyle.apply` and `applyToDrawer` find its views, build the picture off
+  the main thread and set it with `BubbleTextView.applyShortcutStyle` or `PagedViewIcon.applyAppStyle`.
+  Drawer edits also cover an open folder in the drag layer, the first four available pictures
+  in each affected preview and detached rows in either vertical grid. An asynchronous result
+  is ignored if the view was rebound or the preview members changed. `L/IconStyle` gives an icon its shape: `mask()` keeps
   a ticking clock clipped. `IconStyle.prepare` shapes bitmap icons on the icon worker when available.
+  `L/IconPackDiskCache` also stores eligible square sRGB ARGB_8888 results up to 512 px,
+  keyed by source pixels, size, density and shape. This includes fallback art when a pack
+  has no matching entry. Shapes share the existing disk and memory budgets.
   On a cache miss, hardware-accelerated views (including the bars) send the bitmap to that worker and
   redraw when the result is ready. The UI rasterizes vectors at the actual view size. One-shot bitmap
   snapshots still render synchronously. `IconStyle.reshape` caches results per bitmap and uses the rules of
@@ -437,12 +535,17 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `DirectBootState`). Nothing may read storage when a class loads or in the Launcher's field initializers
   (`StorageAtClassLoadTest`, `LockedStartViewTest`). The package receiver no longer builds the launcher's state.
   At `ACTION_USER_UNLOCKED`, `LauncherApplication` asks Android to load startup preferences,
-  including the boot state. `ClassWarmUp` prepares ConstraintLayout, the loader looper and
-  AppWidgetManager off the main thread. A successful kernel boot id read on this worker is valid
+  including the boot state. `ClassWarmUp` prepares ConstraintLayout, the loader looper,
+  AppWidgetManager and the wallpaper service off the main thread. A successful kernel boot id read on this worker is valid
   for the process lifetime. The activity still controls when widget listening starts.
   While a wallpaper-only home waits, the icon cache's worker also preloads PNGs up to the smaller
-  of 32 MiB and one eighth of the heap limit. It can continue through the drawer package queries
-  and title sort until the icon loop begins. Every lookup still checks the install and icon size.
+  of 32 MiB and one eighth of the heap limit. The workspace helper moves its known
+  shortcuts to the front of the queue. For large non-FYT launches the same worker can then
+  decode from the end of the sorted app list while the loader processes the front. It keeps
+  one memory budget across both stages and returns to save priority afterwards. Other loads
+  stop preloading at the icon loop. A cache hit supplies the bitmap, legacy flag and title
+  together after checking the install and icon size. The default transparent icon plate is
+  skipped. External skins keep their own plate.
   `IconCacheNotes` totals the count and decode time of on-demand PNGs between app list reports.
   Reading preference values and starting the services still wait for the full start.
   Since 2026-12-18 the wallpaper-only home (`L/LockedHomeView`, which knows whether its window is shown and has drawn)
@@ -601,6 +704,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   user may choose how many icons it shows (1 .. what `BarCapacity` gives it room for, per bar and orientation; nothing chosen = as
   many as fit; a number above a newly smaller room is lowered and stored lowered). The settings work the room
   out live (`S/BarIconLimits`, `BarCapacity.leftCapacityFor`); the launcher counts with the room it measures.
+  `L/BarLayoutPrefs` publishes LauncherPrefs after the startup worker completes its first
+  read. The vertical bar uses in-memory measurements until then. A measurement or reset
+  made before the file was ready takes precedence over its saved value.
   `L/BarIconBatch` collects requests for missing app icons across both bars while a single worker
   loads them. Package changes requeue in-flight requests. The main thread publishes the results
   together and refreshes only the requesting bars.
@@ -728,6 +834,12 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - `S/RectangleTouchHelper` and `S/GridGeometry` handle touch and the grid.
 
 ## 7. PiP panes
+
+On cold non-FYT hosted starts, `U/WindowHostSplash.dismissColdWhenReady` and `U/ColdPaneCover`
+wait for launch, task readiness and a readable surface buffer where supported. The existing
+worker submits a one-pixel status probe. Display, surface and cover changes invalidate stale
+results. A protected surface can use the task fallback. The host, launch, frame and overall
+timeouts bound the wait. FYT, swaps and divider drags retain their existing handling.
 
 - **Owner:** `U/WindowHost` belongs to one `Launcher` instance and is never static. `U/WindowHostSinglePane`
   and `U/WindowHostDualPane` (`U/DualSplitBounds`) build on it, `U/WindowUtil` moves and removes panes, and

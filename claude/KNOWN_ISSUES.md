@@ -1,7 +1,7 @@
 # Known issues
 
-As of 2026-12-20, the latest A55 reboot log is from 15:40 (installed at 15:37).
-See KI-79 for the comparison with 14:54 and PROJECT_STATE.md for the pending FYT device check.
+As of 2026-12-20, the latest A55 reboot log is from 20:22 (installed at 20:08).
+See KI-79 for the comparison with 20:09 and 15:40 and PROJECT_STATE.md for the pending FYT device check.
 
 Previously, 2026-12-19, late night (`testBranch` after `b992c911`: the owner's A55 logs of 21:18, 21:20 and 21:24; the frame and the menu work (D-163); the next home replaces the wallpaper-only one once drawn, D-169, KI-81; an open folder is the frame, D-168, KI-80; the status bar's colours once the home is stable and no gap at a raise, D-167, KI-82; not tried on a device). Before it, 2026-12-19, evening (`testBranch` after `7f4c2ebf`: the owner's A55 reboot log of 15:53; the bars' menus, a folder's Edit and "Default" work; the resize frame goes only for a touch outside it, D-160 replaces D-158; the SIM's network no longer empties the icon cache, D-161, KI-79; the black screen came back for 2.5 s and the wallpaper-only home now waits for the lock screen to leave, D-162, KI-81; not tried on a device). Before it, the same day, later (`testBranch` after `b049b2c4`: the owner's A55 reboot log of 01:59; the widgets work, so KI-75 is closed; Camera's and Drive's icons were the owner's choice in Edit shortcut, so KI-77 is closed, and "Default" takes such a choice back, D-155; the bars' menus, a folder's Edit and the resize frame, D-156 to D-158, KI-80; the start measured, D-159, KI-78 and KI-79; not tried on a device). Before it, the same day (`testBranch` after `34e6d661`: the owner's A55 reboot logs of 01:12 and 01:14; the black screen is gone, so KI-74 is closed; the widget host's id the same in every start, D-154, not tried on a device, KI-75; a pack that gives no icon says why, KI-77). Before it, 2026-12-18, late (`testBranch` after `dd44374e`: the owner's A55 log of 23:38; LeakCanary's install off the unlock's main thread and the lazy providers made before the unlock, D-152; the widget host listening again at every return to the home screen, D-153; not tried on a device, KI-74 and KI-75). Before it, the same day (`testBranch` after `92b7abe2`: the A55's reboot log; the start watched from the process start, the wallpaper-only home handing off once drawn and before StrictMode, the widgets refreshed after a boot; not tried on a device, KI-74 and KI-75). Before it, 2026-12-15, late night (`testBranch` after `119853e`: the owner's A55 test of `7a5215f`; the drawer over the home screen and the PiP panes in an overlay window, both going only at its end; the lift's rules; no crash when the system shows the bar during a drag; the bar's state logged after a return; not tried on a device, KI-73). Before it, the same night (`testBranch` after `7a5215f`: the surface under the shown bar over the PiP panes, the bar hidden at once on the return, the status bar and the app drawer under the finger; not tried on a device, KI-72). Before it, the same evening (`testBranch` after `3233066`: the user's time held by the shown bar, no swipe strip over the top of the page, the home screen's horizontal bar counted on the creator's box, the item menu's text on a 2000x1200 screen, the double tap to wake log; not tried on a device, KI-71). Before it, the same day, later (`testBranch` after `6a8d335`: the bar a swipe from the top brings taken as the window's own at once, so that the surface under it works; not tried on a device, KI-71). Before it, the same day (`testBranch` after `82dbc99`: the owner's A55 test of KI-71 and its two fixes, the settings and the screen creator with no room for a hidden bar's camera cutout, the pages that follow the action bar, the surface under the bar from the bar's real height; not tried on a device, KI-71). Before it, 2026-12-14, late night (`testBranch` after `7bc4305`: a hidden status bar's second swipe down, its time, the surface under it and the settings without it, "System bars" in two categories, the layout pages' greyed rows, "Lock screen" chosen without a jump; not tried on a device, KI-71). Before it (`testBranch` after `6dd6598`: the item menu's text on FYT units, "Allow screen lock" and "Double tap to wake"; not tried on a device, KI-70). Before it (`testBranch` after `c58f592`: on FYT units the new screens of the settings, the shortcut editor and the item menu at the unit's own density; not tried on a device, KI-70). Before it, the same night (`testBranch` after the owner's last requests of the day, `02383fa` … `951817b`, CI run 688; none of it was tried on a device, KI-70). Before it, the same evening (`testBranch` after the owner's further requests of the same day, `d3f1304` … `071ae68`, CI run 687; none of it was tried on a device, KI-70). Before it, the same day, later (`testBranch` after the owner's requests of the same day, `c8ec0bf` … `c351c6f`, CI run 686; none of it was tried on a device, KI-69). Before it, the same day (`testBranch` after the owner's commit `dad0684` and four fixes; what they ask of the devices, and what the review of `dad0684` left, is in KI-68. Before it, 2026-12-10: `testBranch` after round 37 and its folder fix; the owner confirmed round 37 the same day, KI-66 closed; the folder fix waits, KI-67. Before it, after round 37: the panes after a quick open and close of the drawer, the drawer's badges above everything in it and the horizontal pages moving only sideways, none of which was tried on a device; what it asks of the devices is in KI-66. Before it, the same day: after round 36; what it asks of the devices is in KI-65, and the owner's A55 log of round 36 is in KI-66. Before it, 2026-12-03: after round 35, the item menu and the app's notifications, none of which was tried on a device; what it asks of the devices is in KI-64. Before it, the same day: after round 34; what it asks of the devices is in KI-63. The owner confirmed round 33 on the A55 and the 7862 the same day, so KI-62 is closed (the round 34 report). Before it, 2026-12-03: after round 33; the owner's A55 result for round 32 is in KI-61. Before that, 2026-12-02: after round 32; the owner's A55 result for round 31 is in KI-60. Before that, 2026-11-27, evening: after round 30; the owner's results for round 29 are in KI-55, for rounds 27 and 28 in KI-51; the 7870 tester's results are awaited, see `checks/7870.md`). KI-46 closed 2026-11-25 by the 7862's log; KI-22, KI-28, KI-37, KI-50 and KI-52 closed 2026-11-27 (the round 29 report); KI-54 and KI-56 closed the same evening by the owner's test (the round 30 report). One list of what is open today,
 rewritten on 2026-11-18 at the owner's request. What was fixed or closed has been taken out; it stays in git
@@ -69,6 +69,7 @@ file and named in the round's report.
 | KI-80 | The owner's requests of 2026-12-19: "Default" in Edit shortcut, the home's actions and the outside touch in the bars' menus, a folder's settings alone (confirmed at 15:53); the frame and the menu (D-163, confirmed at 21:18); an open folder as the frame (D-168) | unverified | watching (the folders) | the owner's retest of vertical swipes and the three-dot menu (D-171) |
 | KI-81 | A black flash after the SIM PIN in two of three boots with D-169 | fixed | D-170 confirmed at 03:26 | Watch for a recurrence |
 | KI-82 | Stable startup colours with D-167, flicker when closing the drawer with auto-hide off | problem | D-172 awaiting device test | Repeat the close with a fixed theme fill, then with auto-hide |
+| KI-83 | Editing a drawer app icon leaves its folder preview stale | problem | fixed locally, awaiting device check | Save and reset in both drawer layouts |
 
 ## Problems
 
@@ -937,6 +938,10 @@ host, and the `-b all` part was 44-52 s behind and cut, so the panes' start was 
 
 ### KI-79 The loader after an unlock
 
+**2026-12-22.** [Startup is protected](STARTUP_PROTECTION.md). Earlier ideas below are
+historical. The latest comparison and outstanding device checks are in
+[PROJECT_STATE.md](PROJECT_STATE.md). Leave this path untouched during other work.
+
 The A55's logs of December 2026 [V]: the workspace loaded 22 items in 7154 ms at 01:59 on 2026-12-19 (2.5-7.2 s over
 seven logs), so the icons and the bars came 5-7 s after the home was shown; `bindAllApplications` came at 02:00:15.6,
 about 14 s after the PIN. About 20 entries of the icons' disk cache were saved again at every start, and nothing said
@@ -1190,6 +1195,260 @@ Check the first vertical bar count (previously 9 then 8), coldStart and capture 
 On FYT verify AUX and front camera settings, MCU, CAN, audio and wake after a reboot and
 a service restart.
 
+**2026-12-20, A55 at 17:25.** The new standard debug installation reported commit
+`87c35ad7`. Both runs have 22 workspace items, five widgets and four stored screens.
+The app count rose from 194 to 195. Durations are in ms. Handoff rows use logcat time.
+
+| Stage | 15:40 | 17:25 |
+|---|---:|---:|
+| Unlock to wallpaper handoff (launcher timer) | 6107 | 1616 |
+| First home frame from process start | 13021 | 9799 |
+| Handoff to first home frame | 764 | 1292 |
+| Layout inflation | 267 | 507 |
+| Handoff to model start | 660 | 1032 |
+| Workspace data load | 1637 | 1836 |
+| Package validation / shortcut info | 250 / 528 | 85 / 799 |
+| Building screen containers | 238 | 91 |
+| Handoff to first page layout | 2791 | 3015 |
+| Start page bind duration | 903 | 662 |
+| Handoff to start page bound callback | 3202 | 3530 |
+| First bindItems to bind finished | 1636 | 1456 |
+| Sum of five widget bind calls | 239 | 439 |
+| Full bind duration (model uptime) | 2983 | 2416 |
+| Handoff to bind finished | 5282 | 5496 |
+| Handoff to bar icons ready | 5020 | 4114 |
+| App list package metadata including early work | 1124 | 492 + 91 |
+| Remaining wait for start page frame | 1072 | 402 |
+| App list icon step | 1046 | 2718 |
+| Handoff to bindAllApplications | 5874 | 7048 |
+
+The 17:25 interval from workspace loaded to bind finished spans 2628 ms on logcat
+and 2416 ms on the model clock. Using the model start, data load and bind durations
+gives about 5.28 s from handoff in both runs. Avoid attributing the 212 ms difference
+to layout work. Future logs include uptime at handoff, first frame, page bind, full
+bind and app list delivery. The status bar still receives its colours after binding.
+
+StartupWatch sampled Workspace construction at WallpaperManager, layout inflation
+and the window manager during a 1157 ms busy period. Choreographer reported 148
+skipped frames through binding (196 previously). The vertical bar still logged a
+capacity change from 9 to 8. The cache loaded 195 entries in 226 ms, but its worker
+decoded 35 icons by the start of the icon loop, down from 189. On-demand PNGs across
+all callers rose from 6 in 142 ms to 160 in 2532 ms. The time available before
+handoff was much shorter.
+
+**2026-12-20, A55 at 19:33.** Both recent installations report `87c35ad7`.
+The deferred screen, wallpaper warm-up and uptime markers confirm the new code ran.
+Both loaded 22 items, five widgets and 195 drawer activities. All values below are ms.
+Frame, page, home and drawer columns start at the wallpaper handoff on logcat. Data,
+bind and icons are durations measured by the loader. Drawer is the delivery of the
+list to the activity. The log does not time the last themed picture reaching the display.
+
+| Reboot | Frame | Data | Page bound | Bind | Home | Icons | Drawer |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 01:41 | 2432 | 5354 | - | 4942 | 12381 | 2409 | 13602 |
+| 01:45 | 2246 | 3961 | - | 3621 | 9131 | 1881 | 11618 |
+| 01:46 | 1502 | 2863 | - | 4513 | 7905 | 3173 | 10487 |
+| 03:26 | 851 | 4212 | - | 4247 | 8996 | 3008 | 11118 |
+| 03:58 | 1296 | 4555 | - | 4373 | 9909 | 1584 | 10722 |
+| 05:08 (PID) | 1503 | 2558 | 5168 | 4822 | 8614 | 5115 | 13763 |
+| 05:10 | 1203 | 2583 | 4694 | 4523 | 7952 | 4482 | 11500 |
+| 13:03 | 1186 | 1444 | 3149 | 5059 | 7398 | 580 | 7644 |
+| 13:52 | 1107 | 1518 | 4903 | 5598 | 8113 | 461 | 8347 |
+| 14:54 | 725 | 2326 | 3684 | 2591 | 5501 | 3123 | 8006 |
+| 15:40 | 764 | 1637 | 3202 | 2983 | 5282 | 1046 | 5874 |
+| 17:25 | 1292 | 1836 | 3530 | 2416 | 5496 | 2718 | 7048 |
+| 19:33 | 1107 | 2117 | 3744 | 4304 | 7303 | 2167 | 7908 |
+| 20:09 | 1245 | 1330 | 2817 | 2800 | 5205 | 545 | 5205 |
+| 20:22 | 467 | 2037 | 3694 | 1774 | 5022 | 473 | 5607 |
+| 20:51 | 652 | 1091 | 2013 | 3308 | 4852 | 776 | 3781 |
+| 20:53 | 972 | 2310 | 3857 | 3183 | 6248 | 330 | 5576 |
+| 22:22 | 3256 | 1530 | 4900 | 3144 | 7679 | 1639 | 7686 |
+| 22:24 | 892 | 1182 | 2278 | 2394 | 3993 | 1568 | 4996 |
+| 00:16 (Dec 21) | 793 | 1254 | 2603 | 3887 | 5759 | 497 | 5118 |
+| 00:18 (Dec 21) | 777 | 2782 | 4081 | 3720 | 7078 | 560 | 6212 |
+| 20:19 (Dec 21) | 1261 | 757 | 2170 | 2137 | 3997 | 509 | 2937 |
+| 20:24 (Dec 21) | 757 | 1854 | 2914 | 4144 | 6618 | 307 | 5342 |
+
+At 19:33 the handoff uptime marker precedes its log line by about 30 ms. Uptime
+deltas were 1138 to first frame, 3774 to start page, 7333 to full home and 7938 to
+the drawer. The unlock-to-handoff timer rose from 1616 to 8222. This gave the cache
+more time to work. All 195 icons were decoded in 2941 ms before handoff, up from
+35 at 17:25. The drawer no longer reported on-demand PNG decoding. Inflation fell
+from 507 to 304 ms. The workspace launcher activity query rose from 142 to 664 ms.
+
+The interval between first bindItems and first bindAppWidget grew from 578 to 2369 ms.
+It includes other work between the four callbacks. Skipped frames through binding
+rose from 148 to 389. The five widget calls together took 413 ms, down from 439.
+The bar icons arrived at 5885 ms, up from 4114. Status colours followed binding.
+For the drawer, packagesAhead rose from 492 to 1722, the activity query from 57 to
+401 and sorting from 119 to 410. Total list work rose from 3501 to 4827 ms despite
+the shorter icon pass. One reboot cannot isolate the effect of competing boot work.
+
+**2026-12-20, A55 at 20:09.** The 20:08:14 standard debug installation reports
+`87c35ad7`. The item and package timings confirm that it includes local changes.
+All three runs had 22 items and five widgets. App counts were 194, 195 and 195.
+
+| Stage (ms) | 15:40 | 19:33 | 20:09 |
+|---|---:|---:|---:|
+| First frame to full home | 4518 | 6196 | 3960 |
+| First bindItems to first bindAppWidget | 728 | 2369 | 1174 |
+| Inside the four bindItems callbacks | - | - | 526 |
+| Gaps between callbacks | - | - | 647 |
+| Five widget callbacks combined | 239 | 413 | 314 |
+| Icon step | 1046 | 2167 | 545 |
+| Handoff to app list loaded on worker | 5779 | 7832 | 4121 |
+| Worker completion to bindAllApplications | 95 | 76 | 1084 |
+| Handoff to last startup HomeCheck including bars | 6413 | 8292 | 5714 |
+
+The latest uptime markers give 889 ms to the first frame, 2461 to the start page,
+and 4849 to both full home and app list delivery. The 356 ms difference from logcat
+is already present at the first frame. The 15:40 log has no handoff uptime marker.
+Use the same logcat events for the three-way comparison. The first frame to full
+home interval also confirms the improvement independently of the handoff offset.
+
+The shortcut interval improved by 1195 ms over 19:33 but took 446 ms longer than
+at 15:40. Earlier traces lack separate callback and gap counters, so the change
+in callback cost alone is unknown. Two skipped-frame reports and a bar refresh
+occurred in this interval. All 195 icons were preloaded. The 835 ms bulk package
+query overlapped other work and left 0 ms to wait. The list was ready 1084 ms
+before the UI received it behind finishBindingItems in the main queue.
+
+Keep 15:40 as a comparison point. Both home and drawer delivery beat it, so the
+20:09 code stays in place. The 77 ms difference in full home time alone is small
+for one boot. Compare callback and gap timings again before changing scheduling.
+
+**2026-12-20, A55 at 20:22.** Both runs used the installation from 20:08:14
+with 22 items, five widgets and 195 apps. Use uptime for the two recent boots.
+The logcat delta minus the uptime delta at 20:22 changed from -28 ms at first
+frame to +841 ms at the start page. The 15:40 trace lacks uptime markers.
+The table above retains raw logcat milestones for continuity.
+
+| Stage (ms) | 20:09 | 20:22 |
+|---|---:|---:|
+| Handoff to first frame, uptime | 889 | 495 |
+| Handoff to start page bound, uptime | 2461 | 2853 |
+| Handoff to full workspace, uptime | 4849 | 4180 |
+| Handoff to app list callback, uptime | 4849 | 4766 |
+| First bindItems to first bindAppWidget | 1174 | 431 |
+| In item callbacks | 526 | 362 |
+| Between item callbacks | 647 | 57 |
+| Drawer icon pass | 545 | 473 |
+| App list ready to workspace finished | 1084 | 495 |
+| Workspace finished to bindAllApplications | 0 | 585 |
+| App list ready to bindAllApplications | 1084 | 1080 |
+
+The 15:40 shortcut interval was 728 ms. The two newer starts straddle it.
+At 20:09 both bars rebuilt between shortcut batches. At 20:22 page-specific
+custom elements were placed between workspace completion and drawer delivery.
+These overlaps do not establish the cost of each operation. The 20:22 workspace
+data load took 707 ms longer, mainly in shortcut info (318 to 1278 ms), while
+widget data took 5 ms after 367 ms. Seven on-demand PNGs cost 17 ms. The bulk
+install query overlapped other work with no remaining wait in either run.
+
+**2026-12-20, A55 at 20:51 and 20:53.** Both runs used the 20:50:03
+standard debug installation, 22 items, five widgets and 194 drawer apps.
+The history table uses logcat. The milestones here use uptime from handoff.
+
+| Stage (ms) | 20:51 | 20:53 |
+|---|---:|---:|
+| First home frame | 693 | 1008 |
+| Start page bound | 2054 | 3893 |
+| Package validation | 265 | 923 |
+| Screen planning including database work | 47 | 519 |
+| Inside shortcut callbacks | 922 | 382 |
+| Between shortcut callbacks | 496 | 1133 |
+| App list ready to delivery | 364 | 1129 |
+| Delivery cost | 45 | 3 |
+| App list delivered | 3823 | 5612 |
+| Full home bound | 4894 | 6284 |
+| Drawer views updated | 4898 | 6641 |
+
+The main thread logged the start of receiver registration, then skipped
+124 and 125 frames respectively. The gaps to these reports were 1031 ms
+after binding and 812 ms between batches two and three. The traces have
+no end marker for registration. At 20:53 Android also reported 165 ms of
+contention in ConcurrentHashMap.computeIfAbsent on the loader, with the
+workspace package helper holding the lock.
+
+At 20:51 both pane requests preceded the Shizuku binder (9862 ms from
+handoff on logcat). The service request followed at 10811 ms. Capture
+switched to the VD host after 20 s of capture time. The app stream ends
+before the first pane and the subsequent system dump ends before launcher
+startup. At 20:53 the binder arrived at 5986 ms, the second pane request at
+7287 ms and the service request at 7463 ms. The host attached at 14579 ms.
+The four SurfaceViews received first buffers at 17862 to 17887 ms.
+
+**Next device check.** Compare first frame, page, home and drawer uptime
+over several boots. Check the two `Dynamic receivers on worker` times,
+`verdict`, `screenMemory` or `screenQuery`, the longest gap and its batch,
+and the drawer wait. Verify one bar setup when already laid out, normal
+clock and wallpaper updates, and opening the drawer during loading. For
+late Shizuku check `VD host starting`, host attachment, the first pane
+buffers, and absence of duplicate launches after attachment.
+
+**2026-12-20, A55 at 22:22 and 22:24.** Both runs used the 22:19
+installation. Uptime milestones below start at wallpaper handoff. The
+history table above uses logcat for milestones.
+
+| Stage (ms) | 22:22 | 22:24 |
+|---|---:|---:|
+| First home frame | 3278 | 932 |
+| Start page bound | 4921 | 2318 |
+| Inside shortcut callbacks | 964 | 442 |
+| Between shortcut callbacks | 539 | 450 |
+| Longest gap, after batch one | 386 | 195 |
+| Sort | 421 | 341 |
+| Icons | 1639 | 1568 |
+| Ready list waiting for delivery | 16 | 119 |
+| List delivered | 7707 | 5036 |
+| Full home bound | 7700 | 4034 |
+
+The first run spent 1638 ms in grid setup. Both runs decoded 195 icons
+before handoff, leaving 2.5 and 2.8 seconds to handoff. The VD host attached
+17692 and 8684 ms after handoff on logcat. At 22:22 the geometry retries
+expired before the host was ready. The fourth pane requested its app at
+18861 and 9825 ms. App requests do not measure the first visible frame.
+
+**Next device check.** Compare several boots with the same workspace and
+app count. Check the first frame, registration times on the loader, workspace
+data and full bind, shortcut gaps and bar visibility. Look for preloaded
+sort keys. The new appMetadata, iconLookup, iconRender, iconInsert and
+iconRetain counters are parts of icons. Check the sort, complete list and
+delivery together. Verify all pane sizes and first buffers with a late host,
+and use the host attachment time to separate service delay from layout work.
+
+At 00:16 and 00:18 on Dec 21, the same A55 install reached the first page
+at 2638 and 4116 ms on uptime. Shortcut info took 237 and 1284 ms. Gaps
+totalled 700 and 799 ms. The longest gap after the third batch (495 and
+549 ms) overlapped pane and stats startup. The logs do not establish how
+much time each used. The drawer list took 615 and 784 ms to prepare, then
+waited 1453 and 610 ms. The views updated at 6074 and 7118 ms.
+
+For the next pair, compare the shortcut counters within info, reused icon
+count, drawer delivery and actual view updates. Check shortcut gaps against
+the startup windows log, full home, host attachment and first pane buffers.
+
+On Dec 21 at 20:19 and 20:24, uptime from handoff to first frame was
+1038 and 814 ms, to first page 1947 and 2972 ms, to full home 3774 and
+6675 ms, and to drawer delivery 2714 and 5400 ms. Shortcut gaps totalled
+259 and 697 ms. The two main PiP buffers first arrived at 6380/6387 and
+26570/27873 ms on logcat. The VD host attached at 5435 and 19611 ms.
+The next run should check first folder opening, edited icons after another
+restart, the first visible drawer icon and the whole workspace together.
+
+**2026-12-21, A55 at 21:39 and 21:42.** With 23 items, five widgets and
+194 apps, the six folder previews took 4 and 7 ms without binding contents.
+Compared with 20:19 and 20:24, mean time inside shortcut batches fell from
+870 to 220 ms. Gaps fell from 478 to 340 ms. Drawer wait fell from 423
+to 288 ms while icon rendering rose from 210 to 716 ms. At 21:39 the
+list was ready 65 ms after workspace binding, during custom placement.
+
+**Next device check.** Compare first frame, page frame wait, complete home,
+gaps, widget costs, PiP and actual drawer delivery across several restarts.
+Check pre-rendered hits on Home and in the drawer alongside icon lookup and
+render time. For a late list check for delivery between custom pages.
+The earlier empty-page binding marker alone cannot establish a faster draw.
+
 ### KI-80 The owner's requests of 2026-12-19 on a device
 
 The Robolectric tests cover these cases (`ShortcutEditorTest`, `ItemMenuRowsTest`,
@@ -1322,3 +1581,17 @@ None records the closing swipe. The mirror could cover the old fill before its s
 D-172 (`7d5aa3100`) keeps the fixed theme strip and clips the whole mirror below it. `DrawerOverlayTest`
 checks both sides of the boundary. On device, look for `Fixed status bar height is N px` with a
 positive value for a fixed theme strip and zero with auto-hide. Check slow, fast and reversed swipes.
+
+### KI-83 A drawer folder still shows the old icon after editing a member
+
+**2026-12-21, A55 [H].** The owner confirmed that dragging a folder from the drawer to
+Home creates the expected independent copy. In the drawer, edit the icon of an app
+visible in a folder preview, save and close the folder. The preview keeps the old
+picture. A Home folder updates correctly. The first affected build is unknown.
+
+**Local fix [A].** `ShortcutRestyle` now matches the visible members of a
+`DrawerFolderItem` even when the app has no separate icon on that tab.
+It also updates the open grid in the drag layer. The vertical adapter
+invalidates affected cached rows. `DrawerFolderCopyTest` checks save and
+reset in both layouts, skipped members, recycled views and the independent
+Home copy. Retest on the A55 with an exclusive folder and after a tab swipe.

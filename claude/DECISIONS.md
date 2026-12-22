@@ -2789,3 +2789,14 @@ The first page can be ready earlier, but a second colour change as widgets arriv
 For an always visible theme fill, keep the same strip attached and clip the drawer mirror below it
 from the first frame, even when the drawer starts fully open. Auto-hide keeps its normal raise.
 A transparent or system background needs no clipping. Device verification is pending (KI-82).
+
+### D-173 Preserve launcher startup throughout unrelated work
+
+**2026-12-22 · testBranch · Owner · ACTIVE**
+
+The owner requires independent tasks, including cloud sessions, to leave launcher startup
+untouched. This covers indirect work through shared resources and callbacks from process
+creation to stable Home, drawer and PiP. Preserve the FYT paths and leave Shizuku alone.
+If an effect is uncertain, omit that part of the task and report the dependency. Pending
+device tests, older briefs and maintenance requests do not lift this restriction.
+The root instructions import [the startup rules](STARTUP_PROTECTION.md) for every session.
