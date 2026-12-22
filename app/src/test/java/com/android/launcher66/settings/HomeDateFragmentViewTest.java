@@ -122,36 +122,56 @@ public class HomeDateFragmentViewTest {
             assertEquals(2.5f * preview.getHeight(), preview.getWidth(), 2);
             assertEquals(preview.getHeight() + 2 * gap, wall.getHeight(), 1);
             assertEquals(scroll.getWidth() - 2 * gap, wall.getWidth());
-            assertEquals(scroll.getHeight() * .75f, preview.getHeight(), 1);
+            // The preferred three quarters of the height, or less where the widget would not be whole.
+            int widest = scroll.getWidth() - 4 * gap;
+            float highest = scroll.getHeight() - 2 * (gap + 12 * root.getResources().getDisplayMetrics().density);
+            assertEquals(Math.min(scroll.getHeight() * .75f, Math.min(widest / 2.5f, highest)), preview.getHeight(), 2);
+            assertTrue(preview.getWidth() <= widest);
+            assertWhole(scroll);
             scroll.scrollTo(0, 0);
             int[] before = new int[2], after = new int[2];
             preview.getLocationInWindow(before);
             scroll.scrollTo(0, 9999);
             preview.getLocationInWindow(after);
-            assertTrue(scroll.getScrollY() > 0);
+            assertEquals(scroll.getChildAt(0).getHeight() > scroll.getHeight(), scroll.getScrollY() > 0);
             assertEquals(before[1] - scroll.getScrollY(), after[1]);
         }
     }
 
-    @Test public void aNewCreatorRectangleTakesPrecedenceAndTallLandscapeUsesHalfTheWidth() {
+    @Test public void aNewCreatorRectangleTakesPrecedenceAndATallLandscapeWidgetIsWhole() {
         prefs.edit().putInt("dateTopRightX", 110).putInt("dateBottomLeftY", 230).apply();
         HomeDateScroll scroll = page.requireView().findViewById(R.id.home_date_scroll);
         scroll.requestLayout();
         idle();
-        assertEquals(scroll.getWidth() * .5f, preview.getWidth(), 1);
-        assertEquals(preview.getWidth() * 2, preview.getHeight(), 1);
+        assertTrue(preview.getWidth() <= scroll.getWidth() * .5f + 1);
+        assertEquals(preview.getWidth() * 2, preview.getHeight(), 2);
+        assertWhole(scroll);
+    }
+
+    /** Every edge of the widget is on the wallpaper, and the wallpaper fits the viewport. */
+    private void assertWhole(View scroll) {
+        View wall = page.requireView().findViewById(R.id.home_date_wallpaper);
+        int[] outer = new int[2], inner = new int[2];
+        wall.getLocationInWindow(outer);
+        preview.getLocationInWindow(inner);
+        assertTrue(inner[0] >= outer[0] && inner[1] >= outer[1]);
+        assertTrue(inner[0] + preview.getWidth() <= outer[0] + wall.getWidth());
+        assertTrue(inner[1] + preview.getHeight() <= outer[1] + wall.getHeight());
+        assertTrue(wall.getHeight() <= scroll.getHeight());
     }
 
     @Test @Config(qualifiers = "en-w480dp-h840dp-port-mdpi")
-    public void portraitUsesEqualSideGapsForWideWidgetsAndThreeQuartersForTallOnes() {
+    public void portraitUsesEqualSideGapsForWideWidgetsAndShowsTallOnesWhole() {
         HomeDateScroll scroll = page.requireView().findViewById(R.id.home_date_scroll);
         int gap = page.getResources().getDimensionPixelSize(R.dimen.popup_gap);
         assertEquals(scroll.getWidth() - 4 * gap, preview.getWidth());
         prefs.edit().putInt("dateTopRightX", 110).apply();
         scroll.requestLayout();
         idle();
-        assertEquals(scroll.getWidth() * .75f, preview.getWidth(), 1);
-        assertEquals(preview.getWidth() * 2, preview.getHeight(), 1);
+        float highest = scroll.getHeight() - 2 * (gap + 12 * page.getResources().getDisplayMetrics().density);
+        assertEquals(Math.min(scroll.getWidth() * .75f, highest / 2), preview.getWidth(), 1);
+        assertEquals(preview.getWidth() * 2, preview.getHeight(), 2);
+        assertWhole(scroll);
     }
 
     @Test public void fixedChecksControlLiveWidgetAndOnlyOneLocksTheInnerSlider() {

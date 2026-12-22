@@ -8,7 +8,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 
 import androidx.core.widget.NestedScrollView;
@@ -16,13 +15,15 @@ import androidx.core.widget.NestedScrollView;
 import com.android.launcher66.HomePrefs;
 import com.android.launcher66.R;
 
-/** Size the scrollable wallpaper strip from the latest creator rectangle and the inset viewport. */
+/**
+ * Size the scrollable wallpaper strip from the latest creator rectangle and the inset viewport. The widget on it is
+ * always whole ({@link HomePreviewFit}): nothing of it lies outside the strip's width or needs a scroll of its own.
+ */
 public final class HomeDateScroll extends NestedScrollView {
     private View strip;
     private View preview;
     private String prefix;
     private int refWidth, refHeight;
-    private boolean center;
     private boolean loading;
 
     public HomeDateScroll(Context context, AttributeSet attrs) {
@@ -78,20 +79,16 @@ public final class HomeDateScroll extends NestedScrollView {
         int pad = Math.round(12 * getResources().getDisplayMetrics().density);
         float ratio = aspect();
         boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-        float w = portrait ? (ratio > 1f ? width - 4f * gap : width * .75f)
-                : (ratio < 1f ? width * .5f : height * .75f * ratio);
         ViewGroup.LayoutParams lp = preview.getLayoutParams();
-        int previewWidth = Math.max(1, Math.round(w));
-        int previewHeight = Math.max(1, Math.round(w / ratio));
+        int previewWidth = HomePreviewFit.width(width, height, ratio, portrait, gap, pad);
+        int previewHeight = HomePreviewFit.height(previewWidth, ratio);
         if (lp.width != previewWidth || lp.height != previewHeight) {
             lp.width = previewWidth;
             lp.height = previewHeight;
             strip.getLayoutParams().height = lp.height + 2 * (gap + pad);
             // NestedScrollView measures its content with an unspecified height. A shorter window
             // can otherwise reuse the previous measurement all the way down to the strip.
-            center = true;
             ((View) preview.getParent()).forceLayout();
-            strip.findViewById(R.id.home_date_pan).forceLayout();
             strip.forceLayout();
             getChildAt(0).forceLayout();
         }
@@ -100,11 +97,6 @@ public final class HomeDateScroll extends NestedScrollView {
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
-        if (center) {
-            HorizontalScrollView pan = strip.findViewById(R.id.home_date_pan);
-            pan.scrollTo(Math.max(0, (preview.getWidth() - pan.getWidth()) / 2), 0);
-            center = false;
-        }
         if (loading || strip.getWidth() == 0) return;
         loading = true;
         ImageView wall = findViewById(R.id.home_date_wallpaper);

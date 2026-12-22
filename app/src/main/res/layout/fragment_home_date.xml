@@ -40,22 +40,13 @@
                     android:scaleType="centerCrop"
                     android:importantForAccessibility="no" />
 
-                <!-- Wide landscape widgets can extend past the wallpaper. Pan from the padding
-                     to reach either edge without taking drags away from the rectangle editor. -->
-                <HorizontalScrollView
-                    android:id="@+id/home_date_pan"
+                <!-- HomePreviewFit keeps the widget inside the wallpaper, whole at any shape. -->
+                <FrameLayout
+                    android:id="@+id/home_preview_slot"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="@dimen/popup_gap"
-                    android:layout_marginVertical="12dp"
-                    android:scrollbars="none"
-                    android:fillViewport="true">
-
-                    <FrameLayout
-                        android:id="@+id/home_preview_slot"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent" />
-                </HorizontalScrollView>
+                    android:layout_marginVertical="12dp" />
             </FrameLayout>
 
             <Space
