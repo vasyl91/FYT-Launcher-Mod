@@ -737,4 +737,6 @@
     <string name="icon_label">Etikett</string>
     <string name="drawer_scrollbar">Rullefelt</string>
     <string name="drawer_scrollbar_summary">Feltet med bokstaver ved kanten av applisten når den rulles loddrett</string>
+    <string name="icon_place">Ikonets plassering</string>
+    <string name="icon_place_hint">Trykk på en pil for å flytte ikonet i cellen. Endringen vises når cellene er større enn ikonet, for eksempel med færre rader og kolonner.</string>
 </resources>

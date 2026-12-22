@@ -737,4 +737,6 @@
     <string name="icon_label">Nimi</string>
     <string name="drawer_scrollbar">Vierityspalkki</string>
     <string name="drawer_scrollbar_summary">Kirjainpalkki sovellusluettelon reunassa, kun luetteloa vieritetään pystysuunnassa</string>
+    <string name="icon_place">Kuvakkeen sijainti</string>
+    <string name="icon_place_hint">Siirrä kuvaketta solussaan napauttamalla nuolta. Muutos näkyy, kun solut ovat kuvaketta suurempia, esimerkiksi kun rivejä ja sarakkeita on vähemmän.</string>
 </resources>

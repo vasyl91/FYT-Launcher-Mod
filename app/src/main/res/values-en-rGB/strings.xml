@@ -155,4 +155,6 @@
     <string name="icon_label">Label</string>
     <string name="drawer_scrollbar">Scroll bar</string>
     <string name="drawer_scrollbar_summary">The bar with letters at the edge of the app list when it scrolls vertically</string>
+    <string name="icon_place">Icon position</string>
+    <string name="icon_place_hint">Tap an arrow to move the icon within its cell. The change shows when the cells are larger than the icon, for example with fewer rows and columns.</string>
 </resources>

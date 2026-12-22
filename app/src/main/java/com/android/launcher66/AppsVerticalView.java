@@ -588,6 +588,7 @@ public final class AppsVerticalView extends FrameLayout {
         shown.add(prefs.getString(com.android.launcher66.settings.Keys.ALL_APPS_TEXT_SIZE, "18"));
         shown.add(prefs.getInt("drawer_icon_scale", 100));
         shown.add(IconLabels.shown(prefs, true));
+        shown.add(IconPlace.chosen(prefs, true));
         shown.add(prefs.getInt("drawer_margin_x", 0));
         return shown;
     }
@@ -712,9 +713,13 @@ public final class AppsVerticalView extends FrameLayout {
         return height;
     }
 
+    private int columnWidth() {
+        return (mList.getWidth() - mList.getPaddingLeft() - mList.getPaddingRight()) / Math.max(1, mColumns);
+    }
+
     /** The height of a bound icon with its name, as it is drawn in a column of the list. */
     private int contentHeight(View icon) {
-        int width = (mList.getWidth() - mList.getPaddingLeft() - mList.getPaddingRight()) / Math.max(1, mColumns);
+        int width = columnWidth();
         int widthSpec = width > 0 ? MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
                 : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
         icon.measure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
@@ -751,10 +756,20 @@ public final class AppsVerticalView extends FrameLayout {
             }
             ViewGroup.LayoutParams lp = holder.itemView.getLayoutParams();
             int height = itemHeight();
-            if (lp != null && lp.height != height) {
+            IconPlace.Box box = holder.itemView instanceof PagedViewIcon
+                    ? ((PagedViewIcon) holder.itemView).placeIn(columnWidth(), height) : null;
+            if (box != null) height = place((ViewGroup.MarginLayoutParams) lp, box, height);
+            else if (lp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) lp).setMargins(0, 0, 0, 0);
+            if (lp != null && (lp.height != height || box != null)) {
                 lp.height = height;
                 holder.itemView.setLayoutParams(lp);
             }
+        }
+
+        /** "Icon position": the rest of the cell goes into the margins, so that the rows and the columns stay as they are. */
+        private int place(ViewGroup.MarginLayoutParams lp, IconPlace.Box box, int rowHeight) {
+            lp.setMargins(box.x(), box.y(), columnWidth() - box.x() - box.width(), rowHeight - box.y() - box.height());
+            return box.height();
         }
 
         @Override

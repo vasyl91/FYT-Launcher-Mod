@@ -741,4 +741,6 @@
     <string name="icon_label">Підпис</string>
     <string name="drawer_scrollbar">Смуга прокручування</string>
     <string name="drawer_scrollbar_summary">Смуга з літерами біля краю списку програм під час вертикального прокручування</string>
+    <string name="icon_place">Положення значка</string>
+    <string name="icon_place_hint">Натисніть стрілку, щоб пересунути значок у межах його комірки. Зміну видно, коли комірки більші за значок, наприклад із меншою кількістю рядків і стовпців.</string>
 </resources>

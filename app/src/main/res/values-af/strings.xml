@@ -737,4 +737,6 @@
     <string name="icon_label">Byskrif</string>
     <string name="drawer_scrollbar">Rolstaaf</string>
     <string name="drawer_scrollbar_summary">Die staaf met letters aan die rand van die programlys wanneer dit vertikaal rol</string>
+    <string name="icon_place">Ikoonposisie</string>
+    <string name="icon_place_hint">Tik op \'n pyl om die ikoon binne sy sel te skuif. Die verandering is sigbaar wanneer die selle groter as die ikoon is, byvoorbeeld met minder rye en kolomme.</string>
 </resources>

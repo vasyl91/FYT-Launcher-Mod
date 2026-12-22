@@ -739,4 +739,6 @@
     <string name="icon_label">Oznaka</string>
     <string name="drawer_scrollbar">Klizač</string>
     <string name="drawer_scrollbar_summary">Traka sa slovima uz rub popisa aplikacija pri okomitom pomicanju</string>
+    <string name="icon_place">Položaj ikone</string>
+    <string name="icon_place_hint">Dodirnite strelicu da biste pomaknuli ikonu unutar njezine ćelije. Promjena je vidljiva kada su ćelije veće od ikone, primjerice uz manje redaka i stupaca.</string>
 </resources>

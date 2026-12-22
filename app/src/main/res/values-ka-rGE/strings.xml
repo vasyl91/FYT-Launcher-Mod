@@ -737,4 +737,6 @@
     <string name="icon_label">წარწერა</string>
     <string name="drawer_scrollbar">გადახვევის ზოლი</string>
     <string name="drawer_scrollbar_summary">ასოებიანი ზოლი აპების სიის კიდეზე ვერტიკალური გადახვევისას</string>
+    <string name="icon_place">ხატულის პოზიცია</string>
+    <string name="icon_place_hint">შეეხეთ ისარს ხატულის უჯრაში გადასაადგილებლად. ცვლილება ჩანს, როცა უჯრები ხატულაზე დიდია, მაგალითად, ნაკლები მწკრივისა და სვეტის შემთხვევაში.</string>
 </resources>

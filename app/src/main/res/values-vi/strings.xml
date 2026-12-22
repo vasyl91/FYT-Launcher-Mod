@@ -735,4 +735,6 @@
     <string name="icon_label">Nhãn</string>
     <string name="drawer_scrollbar">Thanh cuộn</string>
     <string name="drawer_scrollbar_summary">Thanh có chữ cái ở mép danh sách ứng dụng khi cuộn dọc</string>
+    <string name="icon_place">Vị trí biểu tượng</string>
+    <string name="icon_place_hint">Nhấn vào mũi tên để di chuyển biểu tượng trong ô của nó. Thay đổi hiển thị khi các ô lớn hơn biểu tượng, ví dụ khi có ít hàng và cột hơn.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The preview of the notification badge (BadgePreviewPreference): the launcher's icon, centred, in the size of the icons of
+<!-- The preview of the notification badge (BadgePreviewPreference): the launcher's icon, centred, a fifth smaller than the icons of
      the home screen, without a name; the badge is put over it in code (BadgePreview) -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"

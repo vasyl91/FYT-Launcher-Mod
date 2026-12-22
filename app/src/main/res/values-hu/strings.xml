@@ -737,4 +737,6 @@
     <string name="icon_label">Felirat</string>
     <string name="drawer_scrollbar">Görgetősáv</string>
     <string name="drawer_scrollbar_summary">A betűket mutató sáv az alkalmazáslista szélén függőleges görgetéskor</string>
+    <string name="icon_place">Ikon helyzete</string>
+    <string name="icon_place_hint">Koppintson egy nyílra az ikon cellán belüli mozgatásához. A változás akkor látszik, ha a cellák nagyobbak az ikonnál, például kevesebb sor és oszlop esetén.</string>
 </resources>

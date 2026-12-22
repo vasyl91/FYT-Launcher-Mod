@@ -735,4 +735,6 @@
     <string name="icon_label">ປ້າຍຊື່</string>
     <string name="drawer_scrollbar">ແຖບເລື່ອນ</string>
     <string name="drawer_scrollbar_summary">ແຖບຕົວອັກສອນຢູ່ຂອບລາຍການແອັບເມື່ອເລື່ອນແນວຕັ້ງ</string>
+    <string name="icon_place">ຕຳແໜ່ງໄອຄອນ</string>
+    <string name="icon_place_hint">ແຕະລູກສອນເພື່ອຍ້າຍໄອຄອນພາຍໃນຫ້ອງຂອງມັນ. ການປ່ຽນແປງຈະເຫັນໄດ້ເມື່ອຫ້ອງໃຫຍ່ກວ່າໄອຄອນ ເຊັ່ນ ເມື່ອມີແຖວ ແລະ ຖັນໜ້ອຍລົງ.</string>
 </resources>

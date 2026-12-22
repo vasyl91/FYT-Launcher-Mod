@@ -737,4 +737,6 @@
     <string name="icon_label">Lebo</string>
     <string name="drawer_scrollbar">Upau wa kusogeza</string>
     <string name="drawer_scrollbar_summary">Upau wenye herufi kwenye ukingo wa orodha ya programu inaposogezwa wima</string>
+    <string name="icon_place">Mahali pa aikoni</string>
+    <string name="icon_place_hint">Gusa mshale ili usogeze aikoni ndani ya seli yake. Mabadiliko huonekana seli zikiwa kubwa kuliko aikoni, kwa mfano kukiwa na safu mlalo na safu wima chache.</string>
 </resources>

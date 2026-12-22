@@ -739,4 +739,6 @@
     <string name="icon_label">Etiqueta</string>
     <string name="drawer_scrollbar">Barra de desplazamiento</string>
     <string name="drawer_scrollbar_summary">La barra con letras en el borde de la lista de aplicaciones cuando se desplaza en vertical</string>
+    <string name="icon_place">Posición del icono</string>
+    <string name="icon_place_hint">Toca una flecha para mover el icono dentro de su celda. El cambio se nota cuando las celdas son más grandes que el icono, por ejemplo con menos filas y columnas.</string>
 </resources>

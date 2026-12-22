@@ -745,4 +745,6 @@
     <string name="icon_label">التسمية</string>
     <string name="drawer_scrollbar">شريط التمرير</string>
     <string name="drawer_scrollbar_summary">الشريط ذو الأحرف عند حافة قائمة التطبيقات عند التمرير عموديًا</string>
+    <string name="icon_place">موضع الأيقونة</string>
+    <string name="icon_place_hint">انقر على سهم لتحريك الأيقونة داخل خليتها. يظهر التغيير عندما تكون الخلايا أكبر من الأيقونة، مثلًا مع عدد أقل من الصفوف والأعمدة.</string>
 </resources>

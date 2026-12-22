@@ -741,4 +741,6 @@
     <string name="icon_label">Popis</string>
     <string name="drawer_scrollbar">Posúvač</string>
     <string name="drawer_scrollbar_summary">Lišta s písmenami na okraji zoznamu aplikácií pri zvislom posúvaní</string>
+    <string name="icon_place">Poloha ikony</string>
+    <string name="icon_place_hint">Ťuknutím na šípku posuniete ikonu v rámci jej bunky. Zmena je viditeľná, keď sú bunky väčšie ako ikona, napríklad pri menšom počte riadkov a stĺpcov.</string>
 </resources>

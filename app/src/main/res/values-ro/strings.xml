@@ -739,4 +739,6 @@
     <string name="icon_label">Etichetă</string>
     <string name="drawer_scrollbar">Bară de derulare</string>
     <string name="drawer_scrollbar_summary">Bara cu litere de la marginea listei de aplicații când se derulează vertical</string>
+    <string name="icon_place">Poziția pictogramei</string>
+    <string name="icon_place_hint">Atingeți o săgeată pentru a muta pictograma în celula ei. Modificarea se vede când celulele sunt mai mari decât pictograma, de exemplu cu mai puține rânduri și coloane.</string>
 </resources>

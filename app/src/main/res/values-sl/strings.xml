@@ -741,4 +741,6 @@
     <string name="icon_label">Oznaka</string>
     <string name="drawer_scrollbar">Drsni trak</string>
     <string name="drawer_scrollbar_summary">Trak s črkami ob robu seznama aplikacij pri navpičnem drsenju</string>
+    <string name="icon_place">Položaj ikone</string>
+    <string name="icon_place_hint">Dotaknite se puščice, da premaknete ikono znotraj njene celice. Sprememba je vidna, ko so celice večje od ikone, na primer z manj vrsticami in stolpci.</string>
 </resources>

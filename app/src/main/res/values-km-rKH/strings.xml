@@ -735,4 +735,6 @@
     <string name="icon_label">ស្លាក</string>
     <string name="drawer_scrollbar">របាររមូរ</string>
     <string name="drawer_scrollbar_summary">របារមានអក្សរនៅគែមបញ្ជីកម្មវិធី ពេលរមូរបញ្ឈរ</string>
+    <string name="icon_place">ទីតាំងរូបតំណាង</string>
+    <string name="icon_place_hint">ប៉ះព្រួញ ដើម្បីរំកិលរូបតំណាងក្នុងក្រឡារបស់វា។ ការផ្លាស់ប្តូរមើលឃើញនៅពេលក្រឡាធំជាងរូបតំណាង ឧទាហរណ៍ពេលមានជួរដេក និងជួរឈរតិចជាង។</string>
 </resources>

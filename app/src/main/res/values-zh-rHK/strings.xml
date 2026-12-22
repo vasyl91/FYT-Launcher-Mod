@@ -169,4 +169,6 @@
     <string name="icon_label">標籤</string>
     <string name="drawer_scrollbar">捲軸</string>
     <string name="drawer_scrollbar_summary">應用程式清單垂直捲動時邊緣顯示的字母列</string>
+    <string name="icon_place">圖示位置</string>
+    <string name="icon_place_hint">輕觸箭頭即可在儲存格內移動圖示。當儲存格大於圖示時（例如減少列數和欄數後）就能看到變化。</string>
 </resources>

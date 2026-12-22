@@ -737,4 +737,6 @@
     <string name="icon_label">Etiket</string>
     <string name="drawer_scrollbar">Rullepanel</string>
     <string name="drawer_scrollbar_summary">Bjælken med bogstaver ved kanten af applisten, når den ruller lodret</string>
+    <string name="icon_place">Ikonets placering</string>
+    <string name="icon_place_hint">Tryk på en pil for at flytte ikonet i dets celle. Ændringen ses, når cellerne er større end ikonet, for eksempel med færre rækker og kolonner.</string>
 </resources>

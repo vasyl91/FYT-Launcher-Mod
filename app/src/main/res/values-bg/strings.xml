@@ -737,4 +737,6 @@
     <string name="icon_label">Надпис</string>
     <string name="drawer_scrollbar">Лента за превъртане</string>
     <string name="drawer_scrollbar_summary">Лентата с букви в края на списъка с приложения при вертикално превъртане</string>
+    <string name="icon_place">Позиция на иконата</string>
+    <string name="icon_place_hint">Докоснете стрелка, за да преместите иконата в клетката ѝ. Промяната се вижда, когато клетките са по-големи от иконата, например при по-малко редове и колони.</string>
 </resources>

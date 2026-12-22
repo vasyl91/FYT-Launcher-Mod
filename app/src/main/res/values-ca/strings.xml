@@ -737,4 +737,6 @@
     <string name="icon_label">Etiqueta</string>
     <string name="drawer_scrollbar">Barra de desplaçament</string>
     <string name="drawer_scrollbar_summary">La barra amb lletres a la vora de la llista d\'aplicacions quan es desplaça verticalment</string>
+    <string name="icon_place">Posició de la icona</string>
+    <string name="icon_place_hint">Toca una fletxa per moure la icona dins de la cel·la. El canvi es veu quan les cel·les són més grans que la icona, per exemple amb menys files i columnes.</string>
 </resources>

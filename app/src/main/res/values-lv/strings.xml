@@ -739,4 +739,6 @@
     <string name="icon_label">Nosaukums</string>
     <string name="drawer_scrollbar">Ritjosla</string>
     <string name="drawer_scrollbar_summary">Josla ar burtiem lietotņu saraksta malā, kad to ritina vertikāli</string>
+    <string name="icon_place">Ikonas novietojums</string>
+    <string name="icon_place_hint">Pieskarieties bultiņai, lai pārvietotu ikonu tās šūnā. Izmaiņas redzamas, ja šūnas ir lielākas par ikonu, piemēram, ja ir mazāk rindu un kolonnu.</string>
 </resources>

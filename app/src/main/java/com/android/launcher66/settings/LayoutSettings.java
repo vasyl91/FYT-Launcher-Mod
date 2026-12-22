@@ -231,6 +231,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             color.setEnabled(Boolean.TRUE.equals(value));
             return true;
         });
+
+        separator();
+        getPreferenceScreen().addPreference(new IconPlacePreference(requireContext(), prefs, drawer));
     }
 
     private void showPopupSurface(boolean drawer) {

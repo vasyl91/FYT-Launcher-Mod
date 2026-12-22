@@ -213,6 +213,8 @@ public final class GridSampleView extends View {
         c.drawRect(right, top, end, bottom, paint);
         c.clipRect(left, top, right, bottom);
         float w = grid.cellWidth, h = grid.cellHeight;
+        float[] middle = IconPlace.preview(prefs, drawer, w, h, grid.iconSize,
+                drawer ? grid.header.labelGap() : 0, grid.label);
         for (int row = 0; row < grid.rows; row++) {
             for (int col = 0; col < grid.columns; col++) {
                 float x = left + col * w, y = top + row * h;
@@ -222,8 +224,8 @@ public final class GridSampleView extends View {
                         text(c, "10:24", x + w, y + h * .68f, Math.min(h * .48f, w * .65f), Color.WHITE);
                     }
                 } else {
-                    icon(c, styled.isEmpty() ? 0 : (row * grid.columns + col) % styled.size(), x + w * .5f, y + (h - grid.label) * .5f,
-                            grid.iconSize, grid.label, w);
+                    icon(c, styled.isEmpty() ? 0 : (row * grid.columns + col) % styled.size(), x + middle[0], y + middle[1],
+                            grid.iconSize, grid.label, middle[2]);
                 }
             }
         }

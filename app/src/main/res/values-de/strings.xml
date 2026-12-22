@@ -737,4 +737,6 @@
     <string name="icon_label">Beschriftung</string>
     <string name="drawer_scrollbar">Bildlaufleiste</string>
     <string name="drawer_scrollbar_summary">Die Leiste mit Buchstaben am Rand der App-Liste beim vertikalen Scrollen</string>
+    <string name="icon_place">Symbolposition</string>
+    <string name="icon_place_hint">Tippe auf einen Pfeil, um das Symbol in seiner Zelle zu verschieben. Die Änderung ist sichtbar, wenn die Zellen größer als das Symbol sind, zum Beispiel bei weniger Zeilen und Spalten.</string>
 </resources>

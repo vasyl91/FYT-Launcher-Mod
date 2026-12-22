@@ -741,4 +741,6 @@
     <string name="icon_label">Etiketė</string>
     <string name="drawer_scrollbar">Slinkties juosta</string>
     <string name="drawer_scrollbar_summary">Juosta su raidėmis programų sąrašo krašte, kai jis slenkamas vertikaliai</string>
+    <string name="icon_place">Piktogramos padėtis</string>
+    <string name="icon_place_hint">Palieskite rodyklę, kad perkeltumėte piktogramą jos langelyje. Pakeitimas matomas, kai langeliai didesni už piktogramą, pavyzdžiui, kai eilučių ir stulpelių mažiau.</string>
 </resources>

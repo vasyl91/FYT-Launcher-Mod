@@ -735,4 +735,6 @@
     <string name="icon_label">Label</string>
     <string name="drawer_scrollbar">Bilah gulir</string>
     <string name="drawer_scrollbar_summary">Bilah dengan huruf di tepi daftar aplikasi saat digulir secara vertikal</string>
+    <string name="icon_place">Posisi ikon</string>
+    <string name="icon_place_hint">Ketuk panah untuk memindahkan ikon di dalam selnya. Perubahan terlihat jika sel lebih besar dari ikon, misalnya dengan lebih sedikit baris dan kolom.</string>
 </resources>

@@ -737,4 +737,6 @@
     <string name="icon_label">Ετικέτα</string>
     <string name="drawer_scrollbar">Γραμμή κύλισης</string>
     <string name="drawer_scrollbar_summary">Η γραμμή με τα γράμματα στην άκρη της λίστας εφαρμογών κατά την κατακόρυφη κύλιση</string>
+    <string name="icon_place">Θέση εικονιδίου</string>
+    <string name="icon_place_hint">Πατήστε ένα βέλος για να μετακινήσετε το εικονίδιο μέσα στο κελί του. Η αλλαγή φαίνεται όταν τα κελιά είναι μεγαλύτερα από το εικονίδιο, για παράδειγμα με λιγότερες γραμμές και στήλες.</string>
 </resources>

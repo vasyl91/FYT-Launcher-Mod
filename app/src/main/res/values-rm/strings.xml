@@ -737,4 +737,6 @@
     <string name="icon_label">Inscripziun</string>
     <string name="drawer_scrollbar">Trav da rullar</string>
     <string name="drawer_scrollbar_summary">La trav cun bustabs a l\'ur da la glista d\'applicaziuns, cura ch\'ella vegn rullada verticalmain</string>
+    <string name="icon_place">Posiziun da l\'icuna</string>
+    <string name="icon_place_hint">Tutgai ina frizza per spustar l\'icuna en sia cella. La midada è visibla sche las cellas èn pli grondas che l\'icuna, per exempel cun damain lingias e colonnas.</string>
 </resources>

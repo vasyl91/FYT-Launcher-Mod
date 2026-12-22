@@ -970,7 +970,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         int cols = Math.max(1, follow ? profile.allAppsNumCols : (int) profile.numColumns);
         int rows = Math.max(1, follow ? profile.allAppsNumRows : (int) profile.numRows);
         int count = Math.max(1, item.members.size());
-        int cellWidth = source.getWidth() > 0 ? source.getWidth() : mOwnCell[0];
+        int cellWidth = source.cellWidth() > 0 ? source.cellWidth() : mOwnCell[0];
         int maxRows = Math.max(rows, (count + cols - 1) / cols);
         if (!follow) {
             int[] grid = FolderGrid.own(count, 0, 0, cols, maxRows);
@@ -1004,7 +1004,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             icons.add(icon);
         }
         if (follow) {
-            int cellHeight = source.getHeight() > 0 ? source.getHeight() : mOwnCell[1];
+            int cellHeight = source.cellHeight() > 0 ? source.cellHeight() : mOwnCell[1];
             mContent.setCellDimensions(cellWidth, cellHeight);
             int[] grid = followedGrid(icons, count, cols, maxRows);
             mContent.setGridSize(grid[0], grid[1]);

@@ -451,6 +451,11 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         mMarginX = p.getInt("home_margin_x", 0);
         mMarginY = p.getInt("home_margin_y", 0);
         mIconScale = p.getInt("home_icon_scale", 100);
+        int place = IconPlace.chosen(p, false);
+        if (place != IconPlace.NONE) {
+            mShortcutsAndWidgets.setIconPlace(place,
+                    IconLabels.shown(p, false) ? BubbleTextView.labelTextPx(p) : 0);
+        }
         mGridInsetLeft = insets[0];
         mGridInsetTop = insets[1];
         mGridInsetRight = insets[2];
@@ -703,6 +708,12 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 int centerX = mTempLocation[0] + mCellWidth / 2 + HalfGrid.offset(HalfGrid.x(half), mCellWidth + mWidthGap);
                 int centerY = mTempLocation[1] + HalfGrid.offset(HalfGrid.y(half), mCellHeight + mHeightGap) + previewOffset / 2 +
                         child.getPaddingTop() + grid.folderBackgroundOffset;
+                float[] placed = placedIconCentre(((LayoutParams) child.getLayoutParams()).cellX,
+                        ((LayoutParams) child.getLayoutParams()).cellY, half);
+                if (placed != null) {
+                    centerX = Math.round(placed[0]);
+                    centerY = Math.round(placed[1]);
+                }
 
                 // Draw outer ring, if it exists
                 if (FolderIcon.HAS_OUTER_RING) {
@@ -740,6 +751,12 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 int centerX = mTempLocation[0] + mCellWidth / 2 + HalfGrid.offset(HalfGrid.x(half), mCellWidth + mWidthGap);
                 int centerY = mTempLocation[1] + HalfGrid.offset(HalfGrid.y(half), mCellHeight + mHeightGap) + previewOffset / 2 +
                         child.getPaddingTop() + grid.folderBackgroundOffset;
+                float[] placed = placedIconCentre(((LayoutParams) child.getLayoutParams()).cellX,
+                        ((LayoutParams) child.getLayoutParams()).cellY, half);
+                if (placed != null) {
+                    centerX = Math.round(placed[0]);
+                    centerY = Math.round(placed[1]);
+                }
 
                 canvas.save();
                 canvas.translate(centerX - width / 2, centerY - width / 2);
@@ -1134,6 +1151,8 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
             if (area.contains((int) x, (int) y)) {
                 cell[0] = lp.cellX;
                 cell[1] = lp.cellY;
+                float[] icon = placedIconCentre(lp.cellX, lp.cellY, lp.halfCell);
+                if (icon != null) return (float) Math.hypot(x - icon[0], y - icon[1]);
                 return (float) Math.hypot(x - area.exactCenterX(), y - area.exactCenterY());
             }
         }
@@ -1144,7 +1163,18 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         return getDistanceFromCell(x, y, cell);
     }
 
+    /** The middle of the picture of an icon in this cell with "Icon position" chosen (IconPlace), null without. */
+    private float[] placedIconCentre(int cellX, int cellY, int halfCell) {
+        IconPlace.Box box = mShortcutsAndWidgets.iconBox(cellX, cellY, halfCell);
+        return box == null ? null : new float[] {getPaddingLeft() + box.x() + box.width() / 2f,
+                getPaddingTop() + box.y() + mShortcutsAndWidgets.iconPx() / 2f};
+    }
+
     public float getDistanceFromCell(float x, float y, int[] cell) {
+        float[] icon = placedIconCentre(cell[0], cell[1], 0);
+        if (icon != null) {
+            return (float) Math.hypot(x - icon[0], y - icon[1]);
+        }
         cellToCenterPoint(cell[0], cell[1], mTmpPoint);
         float distance = (float) Math.sqrt( Math.pow(x - mTmpPoint[0], 2) +
                 Math.pow(y - mTmpPoint[1], 2));
@@ -1801,6 +1831,14 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                     int cHeight = getShortcutsAndWidgets().getCellContentHeight();
                     int cellPaddingY = (int) Math.max(0, ((mCellHeight - cHeight) / 2f));
                     top += dragOffset.y + cellPaddingY;
+                    // With "Icon position" chosen the outline shows where the icon will stand (IconPlace); the half
+                    // cell is added below
+                    IconPlace.Box box = spanX == 1 && spanY == 1 && !resize && !(v instanceof LauncherAppWidgetHostView)
+                            ? mShortcutsAndWidgets.iconBox(cellX, cellY, 0) : null;
+                    if (box != null) {
+                        left = getPaddingLeft() + box.x() + dragOffset.x + (box.width() - dragRegion.width()) / 2;
+                        top = getPaddingTop() + box.y() + dragOffset.y;
+                    }
                 } else {
                     // Center the drag outline in the cell
                     left += ((mCellWidth * spanX) + ((spanX - 1) * mWidthGap)

@@ -737,4 +737,6 @@
     <string name="icon_label">Ilebula</string>
     <string name="drawer_scrollbar">Ibha yokuskrola</string>
     <string name="drawer_scrollbar_summary">Ibha enezinhlamvu onqenqemeni lohlu lwezinhlelo zokusebenza uma luskrolwa phezulu naphansi</string>
+    <string name="icon_place">Indawo yesithonjana</string>
+    <string name="icon_place_hint">Thepha umcibisholo ukuze uhambise isithonjana ngaphakathi kweseli yaso. Ushintsho lubonakala uma amaseli emakhulu kunesithonjana, isibonelo ngemigqa namakholomu ambalwa.</string>
 </resources>

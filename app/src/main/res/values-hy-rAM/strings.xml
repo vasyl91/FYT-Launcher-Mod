@@ -737,4 +737,6 @@
     <string name="icon_label">Մակագրություն</string>
     <string name="drawer_scrollbar">Ոլորման գոտի</string>
     <string name="drawer_scrollbar_summary">Տառերով գոտին հավելվածների ցանկի եզրին՝ ուղղահայաց ոլորելիս</string>
+    <string name="icon_place">Պատկերակի դիրքը</string>
+    <string name="icon_place_hint">Հպեք սլաքին՝ պատկերակը իր վանդակում տեղափոխելու համար։ Փոփոխությունը երևում է, երբ վանդակները պատկերակից մեծ են, օրինակ՝ ավելի քիչ տողերի և սյունակների դեպքում։</string>
 </resources>

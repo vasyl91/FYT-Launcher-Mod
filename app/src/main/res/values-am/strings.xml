@@ -737,4 +737,6 @@
     <string name="icon_label">መለያ ጽሑፍ</string>
     <string name="drawer_scrollbar">የማሸብለያ አሞሌ</string>
     <string name="drawer_scrollbar_summary">የመተግበሪያ ዝርዝሩ በአቀባዊ ሲሸበለል በጠርዙ ላይ ያለው የፊደላት አሞሌ</string>
+    <string name="icon_place">የአዶ ቦታ</string>
+    <string name="icon_place_hint">አዶውን በሕዋሱ ውስጥ ለማንቀሳቀስ ቀስት ይንኩ። ለውጡ የሚታየው ሕዋሶቹ ከአዶው ሲበልጡ ነው፣ ለምሳሌ ረድፎችና ዓምዶች ሲያንሱ።</string>
 </resources>

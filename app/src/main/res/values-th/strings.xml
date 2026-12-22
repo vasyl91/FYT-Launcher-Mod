@@ -735,4 +735,6 @@
     <string name="icon_label">ป้ายชื่อ</string>
     <string name="drawer_scrollbar">แถบเลื่อน</string>
     <string name="drawer_scrollbar_summary">แถบตัวอักษรที่ขอบรายการแอปเมื่อเลื่อนในแนวตั้ง</string>
+    <string name="icon_place">ตำแหน่งไอคอน</string>
+    <string name="icon_place_hint">แตะลูกศรเพื่อย้ายไอคอนภายในช่องของไอคอน จะเห็นการเปลี่ยนแปลงเมื่อช่องใหญ่กว่าไอคอน เช่น เมื่อมีแถวและคอลัมน์น้อยลง</string>
 </resources>

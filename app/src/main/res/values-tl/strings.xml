@@ -737,4 +737,6 @@
     <string name="icon_label">Label</string>
     <string name="drawer_scrollbar">Scroll bar</string>
     <string name="drawer_scrollbar_summary">Ang bar na may mga titik sa gilid ng listahan ng app kapag patayo ang pag-scroll</string>
+    <string name="icon_place">Posisyon ng icon</string>
+    <string name="icon_place_hint">Mag-tap ng arrow para ilipat ang icon sa loob ng cell nito. Makikita ang pagbabago kapag mas malaki ang mga cell kaysa sa icon, halimbawa kapag mas kaunti ang mga row at column.</string>
 </resources>

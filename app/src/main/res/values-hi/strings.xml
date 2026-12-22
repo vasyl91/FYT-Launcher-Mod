@@ -737,4 +737,6 @@
     <string name="icon_label">लेबल</string>
     <string name="drawer_scrollbar">स्क्रॉल बार</string>
     <string name="drawer_scrollbar_summary">वर्टिकल स्क्रॉल होने पर ऐप सूची के किनारे अक्षरों वाला बार</string>
+    <string name="icon_place">आइकन की स्थिति</string>
+    <string name="icon_place_hint">आइकन को उसके सेल में खिसकाने के लिए किसी तीर पर टैप करें। बदलाव तब दिखता है जब सेल आइकन से बड़े हों, जैसे कम पंक्तियों और कॉलम के साथ।</string>
 </resources>

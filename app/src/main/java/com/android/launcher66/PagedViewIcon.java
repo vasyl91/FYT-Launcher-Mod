@@ -100,19 +100,51 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         setContentDescription(mLabelHidden ? label : null);
     }
 
+    /** The side of the picture in a view of this size inside its paddings. */
+    private int iconPx(int width, int height) {
+        return GridMargins.iconSize(Utilities.sIconTextureWidth, width, height,
+                mLabelHidden ? 0 : getLineHeight() + getCompoundDrawablePadding(),
+                HomePrefs.of(getContext()).getInt("drawer_icon_scale", 100));
+    }
+
+    /** The cell this view stands in while it is smaller than that ("Icon position"), 0 while it fills it. */
+    private int mCellWidth, mCellHeight;
+
+    /** The size of the cell in the drawer, whatever part of it this view takes. */
+    int cellWidth() {
+        return mCellWidth > 0 ? mCellWidth : getWidth();
+    }
+
+    int cellHeight() {
+        return mCellHeight > 0 ? mCellHeight : getHeight();
+    }
+
+    /**
+     * Where this view stands in a cell of the drawer of this size, with "Icon position" of the drawer chosen (IconPlace);
+     * null without: it fills the cell then. The name and the picture are set before.
+     */
+    IconPlace.Box placeIn(int width, int height) {
+        int place = IconPlace.chosen(HomePrefs.of(getContext()), true);
+        if (place == IconPlace.NONE || width <= 0 || height <= 0 || Utilities.sIconTextureWidth <= 0) {
+            mCellWidth = mCellHeight = 0;
+            return null;
+        }
+        mCellWidth = width;
+        mCellHeight = height;
+        return IconPlace.box(new IconPlace.Box(0, 0, width, height), iconPx(width, height),
+                getCompoundDrawablePadding(), mLabelHidden ? 0f : getTextSize(), place);
+    }
+
     @Override protected void onMeasure(int ws,int hs) {
         android.graphics.drawable.Drawable icon = getCompoundDrawables()[1];
         if (icon != null) {
-            int scale = mFolderStyle ? 100 : HomePrefs.of(getContext()).getInt("drawer_icon_scale",100);
             int nominal = Utilities.sIconTextureWidth;
             int width = MeasureSpec.getSize(ws) - getPaddingLeft() - getPaddingRight();
             int height = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? Integer.MAX_VALUE
                     : MeasureSpec.getSize(hs) - getPaddingTop() - getPaddingBottom();
             if (width > 0 && (mFolderStyle || nominal > 0)) {
                 // In an independent folder the row height follows the image and label, not vice versa.
-                int px = mFolderStyle ? width
-                        : GridMargins.iconSize(nominal,width,height,
-                                mLabelHidden ? 0 : getLineHeight()+getCompoundDrawablePadding(),scale);
+                int px = mFolderStyle ? width : iconPx(width, height);
                 if (icon.getBounds().width() != px) {
                     icon.setBounds(0,0,px,px);
                     setCompoundDrawables(null,icon,null,null);
@@ -238,8 +270,12 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         // the parent cuts off what is drawn past this view: the badge stays inside it (BadgeGeometry.within)
         BadgeStyle style = model.style(getContext());
         int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(icon.getBounds().height(), style.outsideShare));
-        mBadge.setRoom(getScrollX(), getScrollY() - overhang,
-                getScrollX() + getWidth(), getScrollY() + getHeight());
+        // A view that is only as wide as its icon (IconPlace) leaves the badge the room beside it, up to the list's edge
+        boolean placed = mCellWidth > 0 && getParent() instanceof ViewGroup;
+        int before = placed ? Math.max(0, Math.min(overhang, getLeft())) : 0;
+        int after = placed ? Math.max(0, Math.min(overhang, ((ViewGroup) getParent()).getWidth() - getRight())) : 0;
+        mBadge.setRoom(getScrollX() - before, getScrollY() - overhang,
+                getScrollX() + getWidth() + after, getScrollY() + getHeight());
         // the colour of the number is the drawer's own text colour
         mBadge.set(count, model.style(getContext()), getCurrentTextColor());
         mBadge.draw(canvas);

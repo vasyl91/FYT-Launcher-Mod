@@ -737,4 +737,6 @@
     <string name="icon_label">Etikett</string>
     <string name="drawer_scrollbar">Rullningslist</string>
     <string name="drawer_scrollbar_summary">Listen med bokstäver vid applistans kant när den rullas lodrätt</string>
+    <string name="icon_place">Ikonens placering</string>
+    <string name="icon_place_hint">Tryck på en pil för att flytta ikonen i dess cell. Ändringen syns när cellerna är större än ikonen, till exempel med färre rader och kolumner.</string>
 </resources>

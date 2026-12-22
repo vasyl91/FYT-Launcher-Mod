@@ -741,4 +741,6 @@
     <string name="icon_label">Подпись</string>
     <string name="drawer_scrollbar">Полоса прокрутки</string>
     <string name="drawer_scrollbar_summary">Полоса с буквами у края списка приложений при вертикальной прокрутке</string>
+    <string name="icon_place">Положение значка</string>
+    <string name="icon_place_hint">Нажмите стрелку, чтобы сдвинуть значок в пределах его ячейки. Изменение видно, когда ячейки больше значка, например при меньшем числе строк и столбцов.</string>
 </resources>

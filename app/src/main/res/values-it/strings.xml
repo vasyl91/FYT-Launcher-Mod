@@ -739,4 +739,6 @@
     <string name="icon_label">Etichetta</string>
     <string name="drawer_scrollbar">Barra di scorrimento</string>
     <string name="drawer_scrollbar_summary">La barra con le lettere sul bordo dell\'elenco delle app quando scorre in verticale</string>
+    <string name="icon_place">Posizione dell\'icona</string>
+    <string name="icon_place_hint">Tocca una freccia per spostare l\'icona nella sua cella. La modifica si vede quando le celle sono più grandi dell\'icona, per esempio con meno righe e colonne.</string>
 </resources>

@@ -737,4 +737,6 @@
     <string name="icon_label">Silt</string>
     <string name="drawer_scrollbar">Kerimisriba</string>
     <string name="drawer_scrollbar_summary">Tähtedega riba rakenduste loendi servas, kui seda keritakse vertikaalselt</string>
+    <string name="icon_place">Ikooni asukoht</string>
+    <string name="icon_place_hint">Ikooni nihutamiseks oma lahtris puuduta noolt. Muudatus on näha, kui lahtrid on ikoonist suuremad, näiteks väiksema ridade ja veergude arvuga.</string>
 </resources>

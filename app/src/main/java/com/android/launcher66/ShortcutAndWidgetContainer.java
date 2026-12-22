@@ -47,6 +47,57 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
         }
     }
 
+    /** "Icon position" of the home screen (IconPlace), NONE for icons that fill their cells as they always did. */
+    private int mIconPlace = IconPlace.NONE;
+    /** The text size of the names under the icons, 0 without names; read only with a place chosen. */
+    private int mNamePx;
+
+    /** For a page of the home screen, before anything is put on it. Folders and the bars keep their cells. */
+    void setIconPlace(int place, int namePx) {
+        mIconPlace = place;
+        mNamePx = namePx;
+    }
+
+    boolean placesIcons() {
+        return mIconPlace != IconPlace.NONE;
+    }
+
+    /** The side of an icon on this page. */
+    int iconPx() {
+        return mFitIconPx > 0 ? mFitIconPx : Utilities.sIconTextureWidth;
+    }
+
+    /**
+     * After every setup() from cells: the view of an icon or of a folder takes its place in the cell. While it is
+     * animated to another cell it is not locked to the grid, and keeps the size and the place it was given.
+     */
+    private void placeIcon(CellLayout.LayoutParams lp, View child) {
+        if (mIconPlace == IconPlace.NONE || !lp.isLockedToGrid
+                || !(child instanceof BubbleTextView || child instanceof FolderIcon)) {
+            return;
+        }
+        IconPlace.Box box = IconPlace.box(new IconPlace.Box(lp.x, lp.y, lp.width, lp.height), iconPx(), 0,
+                mNamePx, mIconPlace);
+        lp.x = box.x();
+        lp.y = box.y();
+        lp.width = box.width();
+        lp.height = box.height();
+    }
+
+    /** Where the view of an icon in this cell lies in this container with a place chosen, null without one. */
+    IconPlace.Box iconBox(int cellX, int cellY, int halfCell) {
+        if (mIconPlace == IconPlace.NONE) {
+            return null;
+        }
+        CellLayout.LayoutParams lp = new CellLayout.LayoutParams(cellX, cellY, 1, 1);
+        lp.halfCell = halfCell;
+        lp.rowPadding = mRowPadding;
+        lp.setup(mCellWidth, mCellHeight, mWidthGap, mHeightGap, invertLayoutHorizontally(), mCountX);
+        keepInGrid(lp);
+        offsetToGrid(lp);
+        return IconPlace.box(new IconPlace.Box(lp.x, lp.y, lp.width, lp.height), iconPx(), 0, mNamePx, mIconPlace);
+    }
+
     /** Where the first cell lies in this container: beside a bar at the left, below one at the top (WorkspaceGrid). */
     private int mGridOffsetX;
     private int mGridOffsetY;
@@ -253,6 +304,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
             keepInGrid(lp);
         }
         offsetToGrid(lp);
+        placeIcon(lp, child);
     }
 
     /**
@@ -333,6 +385,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
                 lp.setup(mCellWidth, mCellHeight, this.mWidthGap, this.mHeightGap, invertLayoutHorizontally(), this.mCountX);
                 keepInGrid(lp);
                 offsetToGrid(lp);
+                placeIcon(lp, child);
                 // The icon in the size its page has for it, before the child is measured (IconFit)
                 if (!mIsHotseatLayout) {
                     if (child instanceof BubbleTextView) {
@@ -346,7 +399,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
                     child.setPadding(gap / 2, 0, gap - gap / 2, 0);
                 } else if (!(child instanceof PagedViewIcon) || ((PagedViewIcon) child).usesFolderStyle()) {
                     int cHeight = getCellContentHeight();
-                    int cellPaddingY = (int) Math.max(0.0f, (lp.height - cHeight) / 2.0f);
+                    int cellPaddingY = placesIcons() ? 0 : (int) Math.max(0.0f, (lp.height - cHeight) / 2.0f);
                     int cellPaddingX = (int) (grid.edgeMarginPx / 2.0f);
                     child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);
                 }

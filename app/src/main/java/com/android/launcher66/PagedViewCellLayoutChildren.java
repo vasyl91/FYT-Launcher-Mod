@@ -63,6 +63,14 @@ public class PagedViewCellLayoutChildren extends ViewGroup {
             View child = getChildAt(i);
             PagedViewCellLayout.LayoutParams lp = (PagedViewCellLayout.LayoutParams) child.getLayoutParams();
             lp.setup(getContext(), this.mCellWidth, this.mCellHeight, this.mWidthGap, this.mHeightGap, getPaddingLeft(), getPaddingTop());
+            IconPlace.Box box = child instanceof PagedViewIcon ? ((PagedViewIcon) child).placeIn(lp.width, lp.height) : null;
+            if (box != null) {
+                // setup() gives the whole cell again at every measure
+                lp.x += box.x();
+                lp.y += box.y();
+                lp.width = box.width();
+                lp.height = box.height();
+            }
             int childWidthMeasureSpec = View.MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY);
             int childheightMeasureSpec = View.MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY);
             child.measure(childWidthMeasureSpec, childheightMeasureSpec);

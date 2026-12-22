@@ -739,4 +739,6 @@
     <string name="icon_label">Натпис</string>
     <string name="drawer_scrollbar">Трака за померање</string>
     <string name="drawer_scrollbar_summary">Трака са словима уз ивицу листе апликација при вертикалном померању</string>
+    <string name="icon_place">Положај иконе</string>
+    <string name="icon_place_hint">Додирните стрелицу да бисте померили икону унутар њене ћелије. Промена се види када су ћелије веће од иконе, на пример са мање редова и колона.</string>
 </resources>

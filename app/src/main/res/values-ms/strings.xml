@@ -735,4 +735,6 @@
     <string name="icon_label">Label</string>
     <string name="drawer_scrollbar">Bar tatal</string>
     <string name="drawer_scrollbar_summary">Bar dengan huruf di tepi senarai aplikasi apabila ditatal secara menegak</string>
+    <string name="icon_place">Kedudukan ikon</string>
+    <string name="icon_place_hint">Ketik anak panah untuk menggerakkan ikon dalam selnya. Perubahan kelihatan apabila sel lebih besar daripada ikon, contohnya dengan baris dan lajur yang lebih sedikit.</string>
 </resources>

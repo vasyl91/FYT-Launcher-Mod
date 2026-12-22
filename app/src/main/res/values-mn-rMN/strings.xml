@@ -737,4 +737,6 @@
     <string name="icon_label">Нэр</string>
     <string name="drawer_scrollbar">Гүйлгэх зурвас</string>
     <string name="drawer_scrollbar_summary">Аппын жагсаалтыг босоогоор гүйлгэх үед захад нь харагдах үсэгтэй зурвас</string>
+    <string name="icon_place">Дүрсний байрлал</string>
+    <string name="icon_place_hint">Дүрсийг нүдэн дотор нь зөөхийн тулд сум дээр товшино уу. Мөр, баганын тоо цөөн үед гэх мэт нүд нь дүрснээс том байхад өөрчлөлт харагдана.</string>
 </resources>

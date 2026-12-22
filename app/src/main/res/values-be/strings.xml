@@ -741,4 +741,6 @@
     <string name="icon_label">Подпіс</string>
     <string name="drawer_scrollbar">Паласа прагорткі</string>
     <string name="drawer_scrollbar_summary">Паласа з літарамі на краі спіса праграм пры вертыкальнай прагортцы</string>
+    <string name="icon_place">Становішча значка</string>
+    <string name="icon_place_hint">Націсніце стрэлку, каб перамясціць значок у межах ячэйкі. Змена бачная, калі ячэйкі большыя за значок, напрыклад пры меншай колькасці радкоў і слупкоў.</string>
 </resources>

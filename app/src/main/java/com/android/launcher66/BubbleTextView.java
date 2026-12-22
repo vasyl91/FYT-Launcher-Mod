@@ -404,8 +404,13 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         // room above for the offset chosen now
         BadgeStyle style = model.style(getContext());
         int overhang = (int) Math.ceil(BadgeGeometry.maxOutside(icon.getBounds().height(), style.outsideShare));
-        mBadge.setRoom(getScrollX(), getScrollY() - overhang,
-                getScrollX() + getWidth(), getScrollY() + getHeight());
+        // A view that is only as wide as its icon (IconPlace) leaves the badge the room beside it, up to the page's edge
+        boolean placed = getParent() instanceof ShortcutAndWidgetContainer
+                && ((ShortcutAndWidgetContainer) getParent()).placesIcons();
+        int before = placed ? Math.max(0, Math.min(overhang, getLeft())) : 0;
+        int after = placed ? Math.max(0, Math.min(overhang, ((ViewGroup) getParent()).getWidth() - getRight())) : 0;
+        mBadge.setRoom(getScrollX() - before, getScrollY() - overhang,
+                getScrollX() + getWidth() + after, getScrollY() + getHeight());
         mBadge.set(count, style, BadgeModel.iconTextColor(getContext()));
         mBadge.draw(canvas);
     }

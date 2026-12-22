@@ -735,4 +735,6 @@
     <string name="icon_label">ラベル</string>
     <string name="drawer_scrollbar">スクロールバー</string>
     <string name="drawer_scrollbar_summary">縦にスクロールするアプリ一覧の端に表示される文字付きのバー</string>
+    <string name="icon_place">アイコンの位置</string>
+    <string name="icon_place_hint">矢印をタップすると、セル内でアイコンが移動します。行と列を減らすなどして、セルがアイコンより大きくなると変化が見えます。</string>
 </resources>

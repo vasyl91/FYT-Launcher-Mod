@@ -741,4 +741,6 @@
     <string name="icon_label">Podpis</string>
     <string name="drawer_scrollbar">Pasek przewijania</string>
     <string name="drawer_scrollbar_summary">Pasek z literami przy krawędzi listy aplikacji przewijanej w pionie</string>
+    <string name="icon_place">Położenie ikony</string>
+    <string name="icon_place_hint">Dotknij strzałki, aby przesunąć ikonę w obrębie jej komórki. Zmianę widać, gdy komórki są większe od ikony, na przykład przy mniejszej liczbie rzędów i kolumn.</string>
 </resources>

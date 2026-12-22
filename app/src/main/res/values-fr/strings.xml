@@ -739,4 +739,6 @@
     <string name="icon_label">Libellé</string>
     <string name="drawer_scrollbar">Barre de défilement</string>
     <string name="drawer_scrollbar_summary">La barre avec les lettres au bord de la liste des applications en défilement vertical</string>
+    <string name="icon_place">Position de l\'icône</string>
+    <string name="icon_place_hint">Touchez une flèche pour déplacer l\'icône dans sa cellule. Le changement est visible quand les cellules sont plus grandes que l\'icône, par exemple avec moins de lignes et de colonnes.</string>
 </resources>

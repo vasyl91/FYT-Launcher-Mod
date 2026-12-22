@@ -737,4 +737,6 @@
     <string name="icon_label">برچسب</string>
     <string name="drawer_scrollbar">نوار پیمایش</string>
     <string name="drawer_scrollbar_summary">نوار حروف در لبهٔ فهرست برنامه‌ها هنگام پیمایش عمودی</string>
+    <string name="icon_place">جایگاه نماد</string>
+    <string name="icon_place_hint">برای جابه‌جایی نماد در خانهٔ خود روی یک پیکان بزنید. تغییر زمانی دیده می‌شود که خانه‌ها از نماد بزرگ‌تر باشند، مثلاً با ردیف‌ها و ستون‌های کمتر.</string>
 </resources>

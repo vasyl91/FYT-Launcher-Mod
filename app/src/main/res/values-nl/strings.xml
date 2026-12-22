@@ -737,4 +737,6 @@
     <string name="icon_label">Label</string>
     <string name="drawer_scrollbar">Schuifbalk</string>
     <string name="drawer_scrollbar_summary">De balk met letters aan de rand van de app-lijst als die verticaal schuift</string>
+    <string name="icon_place">Pictogrampositie</string>
+    <string name="icon_place_hint">Tik op een pijl om het pictogram binnen zijn cel te verplaatsen. De wijziging is zichtbaar als de cellen groter zijn dan het pictogram, bijvoorbeeld met minder rijen en kolommen.</string>
 </resources>

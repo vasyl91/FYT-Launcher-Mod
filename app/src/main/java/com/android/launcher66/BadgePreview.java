@@ -4,8 +4,8 @@ import android.content.Context;
 import android.widget.ImageView;
 
 /**
- * What the badge settings' preview needs of the launcher: the size of the icons of the home screen (the grid's icon size
- * in pixels, a plain size where the launcher has not made its grid yet), the margin round it, and the badge over the
+ * What the badge settings' preview needs of the launcher: its icon's size, from that of the icons of the home screen (the
+ * grid's icon size in pixels, a plain size where the launcher has not made its grid yet), the margin round it, and the badge over the
  * preview icon, made with {@link BadgeStyle} like the real ones. Public, as the settings are another package.
  */
 public final class BadgePreview {
@@ -16,8 +16,16 @@ public final class BadgePreview {
     private BadgePreview() {
     }
 
-    /** The size of an icon of the home screen, in pixels. */
+    /** The previews of "Notification badges" and "Icon position" are a fifth smaller than the icons (the owner, 2026-12-22). */
+    private static final float SHARE = 0.8f;
+
+    /** The size of the launcher's icon in the previews of the settings, in pixels. */
     public static int iconSizePx(Context context) {
+        return Math.round(gridIconPx(context) * SHARE);
+    }
+
+    /** The size of an icon of the home screen, in pixels. */
+    private static int gridIconPx(Context context) {
         LauncherAppState state = LauncherAppState.getInstanceNoCreate();
         try {
             if (state != null && state.getDynamicGrid() != null) {

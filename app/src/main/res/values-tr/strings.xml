@@ -737,4 +737,6 @@
     <string name="icon_label">Etiket</string>
     <string name="drawer_scrollbar">Kaydırma çubuğu</string>
     <string name="drawer_scrollbar_summary">Uygulama listesi dikey kaydırılırken kenarında görünen harfli çubuk</string>
+    <string name="icon_place">Simge konumu</string>
+    <string name="icon_place_hint">Simgeyi hücresinin içinde taşımak için bir oka dokunun. Değişiklik, örneğin daha az satır ve sütunla, hücreler simgeden büyük olduğunda görünür.</string>
 </resources>
