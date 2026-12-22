@@ -30,6 +30,9 @@ import java.util.List;
  *   <li>only an element that cannot fit even then is <b>reset</b> - the caller puts it into free
  *       space.</li>
  * </ol>
+ * A status bar shown again takes its room from the page as a bar does. Where no bar is at the bottom, the page's own
+ * edge is then the limit of step 2 ({@link #pushedOffThePage}).
+ *
  * The result is always computed from the user rectangles, never from an earlier result, so it
  * goes back to them when the bar shrinks or the vertical bar disappears, and the same input always
  * gives the same output. The statistics window is no part of it: it lies above everything and only the bars move it
@@ -135,6 +138,23 @@ public final class CustomLayoutResolver {
             this.moved = moved;
             this.conflictWith = conflictWith;
         }
+    }
+
+    /**
+     * Whether a status bar shown again explains why an element ends below the page: at least one does, and none by
+     * more than {@code room}. A page of the other orientation is another matter, its rectangles stay as they are.
+     *
+     * @param pageHeight the height of the page with the status bar shown, px
+     * @param room       the most the status bar can have taken from it, px
+     */
+    static boolean pushedOffThePage(List<Element> elements, int pageHeight, int room) {
+        boolean pushed = false;
+        for (Element e : elements) {
+            if (e.empty || e.bottom <= pageHeight) continue;
+            if (e.bottom > pageHeight + room) return false;
+            pushed = true;
+        }
+        return pushed;
     }
 
     /**
@@ -471,7 +491,9 @@ public final class CustomLayoutResolver {
                 min[e] = s[e][lo];
                 continue;
             }
-            int floor = Math.min(env.margin, s[e][lo]);
+            // A bar at the top is the page's edge there: an element pushed up from the bottom stops below it
+            int edge = vertical && env.minTop != Integer.MIN_VALUE ? env.minTop : env.margin;
+            int floor = Math.min(edge, s[e][lo]);
             int base = Math.max(floor, ceilingFromGrid(s[e], env, vertical));
             int k = base;
             int m = base;

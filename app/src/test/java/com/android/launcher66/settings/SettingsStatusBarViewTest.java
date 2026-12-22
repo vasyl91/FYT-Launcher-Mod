@@ -149,6 +149,32 @@ public class SettingsStatusBarViewTest {
         assertEquals("the room the bar takes in the window", 110, activity.statusBarRoom());
     }
 
+    /** The widgets and the panes are fitted to this box when the settings are left (Helpers), before it is measured again. */
+    @Test
+    public void theRoomOfThePagesFollowsTheSwitchAtOnceAndOnlyTheSwitch() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean("show_status_bar", false).apply();
+        int width = ReflectionHelpers.getStaticField(HorizontalBarDimensions.class, "sBarRootWidth");
+        int height = ReflectionHelpers.getStaticField(HorizontalBarDimensions.class, "sBarRootHeight");
+        HorizontalBarDimensions.publishBarRootSize(2000, 1200);
+        try {
+            SettingsActivity activity = open();
+            assertEquals("opening the settings is no change", 1200, HorizontalBarDimensions.getBarRootHeight(1200, 0));
+            SettingsStatusBar bars = ReflectionHelpers.getField(activity, "mStatusBar");
+            int room = bars.peek().barHeight();
+            assertTrue(room > 0);
+            prefs().edit().putBoolean("show_status_bar", true).apply();
+            idle();
+            assertEquals(1200 - room, HorizontalBarDimensions.getBarRootHeight(1200, 0));
+            assertEquals("2000x" + (1200 - room), prefs().getString(Keys.BAR_ROOT_BOX_LANDSCAPE, null));
+            prefs().edit().putBoolean("show_status_bar", false).apply();
+            idle();
+            assertEquals(1200, HorizontalBarDimensions.getBarRootHeight(1200, 0));
+        } finally {
+            ReflectionHelpers.setStaticField(HorizontalBarDimensions.class, "sBarRootWidth", width);
+            ReflectionHelpers.setStaticField(HorizontalBarDimensions.class, "sBarRootHeight", height);
+        }
+    }
+
     @Test
     public void theStockLayoutShowsTheBar() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, false).putBoolean("show_status_bar", false).apply();

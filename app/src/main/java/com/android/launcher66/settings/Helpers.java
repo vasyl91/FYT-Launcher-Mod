@@ -608,6 +608,9 @@ public class Helpers {
         // Geometry of the bar and the box it lives in; the vertical bar width follows from it.
         BarGeometry bar = getBarGeometry(mPrefs, orientation);
         boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT;
+        // The most a shown status bar can have taken from the page; a camera cutout makes it taller than its dimension
+        final int statusBarRoom = 2 * HorizontalBarDimensions.pageStatusBarHeight(mPrefs,
+                LauncherApplication.sApp.getResources());
 
         // Auto-hide reserves nothing. With the vertical bar it never did; without it there is no
         // collapsed button any more - the bar is revealed through the thin edge handle, which
@@ -703,6 +706,13 @@ public class Helpers {
             boolean barsHere = env.maxBottom != CustomLayoutResolver.NO_LIMIT
                     || env.maxRight != CustomLayoutResolver.NO_LIMIT
                     || env.minTop != Integer.MIN_VALUE;
+            // Without a bar at the bottom the page's own edge is the limit for what a status bar shown again pushes
+            // over it: fitted as at a bar, and back as drawn once the status bar is hidden
+            if (env.maxBottom == CustomLayoutResolver.NO_LIMIT && statusBarRoom > 0
+                    && CustomLayoutResolver.pushedOffThePage(elements, bar.rootHeight, statusBarRoom)) {
+                env.bottomTrigger = bar.rootHeight;
+                env.maxBottom = bar.rootHeight - margin;
+            }
             if (!barsHere && !LauncherModel.getScreenSnapshot().isReady()) {
                 grid = null;
             }

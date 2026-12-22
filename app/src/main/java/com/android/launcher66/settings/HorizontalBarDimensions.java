@@ -284,6 +284,44 @@ public final class HorizontalBarDimensions {
                 .putString(key, width + "x" + height).apply();
     }
 
+    /**
+     * The user hid or showed the status bar in the settings ("Show notification bar", SettingsStatusBar): the page's
+     * box is taller or shorter by the bar's room from now on. The launcher measures it only when it is on the screen
+     * again, but the widgets and the panes are fitted to the box when the settings are left, before that
+     * (Helpers.checkAndResetIfOverlappingOnScreen), and the creator and the previews ask for it while they are open. So
+     * the known sizes follow the switch at once, and the next measured one replaces them.
+     *
+     * @param room the bar's room at the top of the page in this orientation, px
+     */
+    static void onStatusBarToggled(@NonNull Context context, boolean hidden, int room) {
+        boolean landscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        Point screen = resolveScreenSize(context);
+        int longer = Math.max(screen.x, screen.y);
+        int shorter = Math.min(screen.x, screen.y);
+        if (sBarRootHeight > 0) {
+            sBarRootHeight = heightAfterToggle(sBarRootHeight, room, hidden, landscape ? shorter : longer);
+        }
+        HomePrefs prefs = HomePrefs.of(context.getApplicationContext());
+        int otherRoom = getStatusBarHeight(context.getResources());
+        for (String key : new String[]{Keys.BAR_ROOT_BOX_LANDSCAPE, Keys.BAR_ROOT_BOX_PORTRAIT}) {
+            boolean wide = Keys.BAR_ROOT_BOX_LANDSCAPE.equals(key);
+            int[] box = parseBox(prefs.getString(key, null));
+            if (box == null) {
+                continue;
+            }
+            int height = heightAfterToggle(box[1], wide == landscape ? room : otherRoom, hidden, wide ? shorter : longer);
+            prefs.edit().putString(key, box[0] + "x" + height).apply();
+        }
+    }
+
+    /** The box's height once a status bar of {@code room} px is hidden or shown; never taller than the screen. */
+    static int heightAfterToggle(int height, int room, boolean hidden, int screenHeight) {
+        if (!hidden) {
+            return Math.max(1, height - room);
+        }
+        return screenHeight > 0 ? Math.max(height, Math.min(height + room, screenHeight)) : height + room;
+    }
+
     /** {width, height} measured last in the current orientation, or null (see rememberBox()). */
     @Nullable
     private static int[] rememberedBox() {
@@ -292,8 +330,13 @@ public final class HorizontalBarDimensions {
             return null;
         }
         boolean landscape = app.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        String value = HomePrefs.of(app)
-                .getString(landscape ? Keys.BAR_ROOT_BOX_LANDSCAPE : Keys.BAR_ROOT_BOX_PORTRAIT, null);
+        return parseBox(HomePrefs.of(app)
+                .getString(landscape ? Keys.BAR_ROOT_BOX_LANDSCAPE : Keys.BAR_ROOT_BOX_PORTRAIT, null));
+    }
+
+    /** The {width, height} rememberBox() stored, or null. */
+    @Nullable
+    static int[] parseBox(@Nullable String value) {
         if (value == null) {
             return null;
         }

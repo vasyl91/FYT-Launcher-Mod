@@ -36,6 +36,15 @@ class PageStatusBarHeightTest {
     }
 
     @Test
+    void theKnownBoxFollowsTheSwitchAndIsNeverTallerThanTheScreen() {
+        assertEquals(1160, HorizontalBarDimensions.heightAfterToggle(1200, 40, false, 1200));
+        assertEquals(1200, HorizontalBarDimensions.heightAfterToggle(1160, 40, true, 1200));
+        assertEquals(2226, HorizontalBarDimensions.heightAfterToggle(2116, 110, true, 2340), "a navigation bar below");
+        assertEquals(1200, HorizontalBarDimensions.heightAfterToggle(1190, 40, true, 1200));
+        assertEquals(1240, HorizontalBarDimensions.heightAfterToggle(1200, 40, true, 0), "the screen is not known");
+    }
+
+    @Test
     void inPortraitTheStatusBarTakesNothingEitherWay() {
         assertEquals(HorizontalBarDimensions.computeBarHeight(null, true, 1080, 2340, 0),
                 HorizontalBarDimensions.computeBarHeight(null, true, 1080, 2340,

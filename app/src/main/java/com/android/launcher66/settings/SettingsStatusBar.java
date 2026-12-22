@@ -45,6 +45,9 @@ import com.android.launcher66.R;
  *       that, and a page that stays open while the bar is hidden or shown again is padded again
  *       ({@link #setOnContentTopChanged}). Before the first insets the dimension stands in for it.</li>
  *   <li>A creator screen keeps no room at the top for a hidden bar or the cutout there either ({@link #creatorRoom}).</li>
+ *   <li>Hiding or showing the bar changes the room of the home screen's pages as a bar of the launcher does: the
+ *       widgets and the PiP panes are fitted to it (the owner, 2026-12-22;
+ *       {@link HorizontalBarDimensions#onStatusBarToggled}).</li>
  * </ul>
  * Main thread only. The preferences are in memory: reading them does no I/O.
  */
@@ -64,6 +67,8 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
     /** The view whose top inset is the bar's room: the direct child of the window's decor that holds the content. */
     private View mContentRoot;
     private boolean mHidden;
+    /** The bar has been applied once: from now on a change is the user's (HorizontalBarDimensions.onStatusBarToggled). */
+    private boolean mApplied;
     /** The window's own cutout mode, from before the hidden bar changed it; -1 while it has not. */
     private int mOriginalCutoutMode = -1;
     /** The top of the insets the content was last given, px ({@link #contentTop}); -1 before the first. */
@@ -138,8 +143,13 @@ final class SettingsStatusBar implements SharedPreferences.OnSharedPreferenceCha
         if (changed) {
             Log.i(TAG, hidden ? "The status bar is hidden here too: the settings take the whole height"
                     : "The status bar is shown");
+            if (mApplied) {
+                // The widgets and the panes are fitted to the new room when the settings are left, as for the bars
+                HorizontalBarDimensions.onStatusBarToggled(mWindow.getContext(), hidden, mPeek.barHeight());
+            }
             ViewCompat.requestApplyInsets(mWindow.getDecorView());
         }
+        mApplied = true;
     }
 
     /** Whether the user hides the bar ("Show notification bar" off, not "Stock layout"). */

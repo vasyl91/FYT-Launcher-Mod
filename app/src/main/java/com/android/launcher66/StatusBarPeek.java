@@ -415,7 +415,7 @@ public final class StatusBarPeek {
      * up to Android 10. With a camera cutout at the top the bar is made taller to clear it, and the dimension alone
      * left the surface under it short of two bars (the A55, 2026-12-15: a swipe up under the bar did nothing).
      */
-    int barHeight() {
+    public int barHeight() {
         int shownTop = 0;
         if (mView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowInsets insets = mView.getRootWindowInsets();

@@ -396,6 +396,49 @@ class CustomLayoutResolverTest {
         assertTrue(reset.reset[0]);
     }
 
+    // ------------------------------------------------------------ the status bar shown again (2026-12-22)
+
+    /** A page of 960 px without a bar at the bottom, 1000 px before the status bar took 40 of them. */
+    private static Env shorterPage(boolean topBar) {
+        Env env = topBar ? topBar() : new Env();
+        env.margin = 5;
+        env.bottomTrigger = 960;
+        env.maxBottom = 955;
+        env.grid = new GridGeometry(0, 0, 100, 100, 20, 10);
+        env.occupied = new boolean[20][10];
+        return env;
+    }
+
+    @Test
+    void whatTheStatusBarPushesOffThePageIsMovedOrCutAndComesBackWithTheRoom() {
+        Element low = pip("pipFirst", 100, 600, 400, 995, 200, 200);
+        assertArrayEquals(new int[] {100, 560, 400, 955}, resolve(shorterPage(false), low).rects[0]);
+        Element tall = pip("pipFirst", 100, 5, 400, 995, 200, 200);
+        assertArrayEquals(new int[] {100, 5, 400, 955}, resolve(shorterPage(false), tall).rects[0]);
+        assertArrayEquals(new int[] {100, 5, 400, 995}, resolve(new Env(), tall).rects[0], "the bar hidden again");
+        Element onThePage = widget("date", 500, 700, 800, 960, 200, 100);
+        assertArrayEquals(new int[] {500, 700, 800, 960}, resolve(shorterPage(false), onThePage).rects[0]);
+    }
+
+    @Test
+    void underABarAtTheTopItIsCutAndNeverPushedIntoThatBar() {
+        Element tall = widget("music", 100, 105, 400, 995, 200, 200);
+        assertArrayEquals(new int[] {100, 105, 400, 955}, resolve(shorterPage(true), tall).rects[0]);
+        Element low = widget("music", 100, 300, 400, 995, 200, 200);
+        assertArrayEquals(new int[] {100, 260, 400, 955}, resolve(shorterPage(true), low).rects[0]);
+    }
+
+    @Test
+    void onlyTheRoomOfAStatusBarCountsAsPushedOffThePage() {
+        Element fits = widget("date", 100, 700, 400, 960, 100, 100);
+        Element pushed = widget("music", 500, 700, 800, 995, 100, 100);
+        Element otherOrientation = widget("radio", 100, 1200, 400, 1500, 100, 100);
+        assertFalse(CustomLayoutResolver.pushedOffThePage(List.of(fits), 960, 80));
+        assertTrue(CustomLayoutResolver.pushedOffThePage(List.of(fits, pushed), 960, 80));
+        assertFalse(CustomLayoutResolver.pushedOffThePage(List.of(pushed, otherOrientation), 960, 80));
+        assertFalse(CustomLayoutResolver.pushedOffThePage(List.of(empty("date")), 960, 80));
+    }
+
     // ------------------------------------------------------------ step 1: overlapping user rectangles (R3)
 
     private static Env room(int margin, int left, int top, int right, int bottom) {
