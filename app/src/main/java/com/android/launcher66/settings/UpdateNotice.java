@@ -32,9 +32,10 @@ import com.android.launcher66.R;
  *   <li>A dialog of the usual size. A touch beside it and Back do nothing; only its three buttons close it: "Turn off" in
  *       the lower left corner, the same switch as in the settings' section of the version ({@link Keys#UPDATE_NOTICE});
  *       "Later" in the middle; "Update" in the lower right corner, which does what the button in the settings does.</li>
- *   <li>It lies over everything of the launcher: as a dialog it is above the launcher's window with the drawer and above
- *       the windows of the panes and bars. Only the pinned PiP of FYT, a task of its own, would cover it; where one is
- *       set, the dialog is a window over all apps, and goes while the launcher is not in front.</li>
+ *   <li>It lies over everything of the launcher. A dialog of the activity is above the launcher's window with the drawer
+ *       and above the windows of the panes and bars, but not above an open folder (FolderOverlayWindow) or the pinned PiP
+ *       of FYT, a task of its own. So with the permission to draw over other apps it is a window over all apps, as
+ *       those are, and goes while the launcher is not in front: no other app is ever covered.</li>
  *   <li>The download and the installation show in the same dialog, with "Cancel" until the installation begins.</li>
  *   <li>A new activity of the launcher (a turn of the screen) shows the dialog again as it was.</li>
  *   <li>Without leave to install apps Android's screen for it opens first; the notice stays for another tap.</li>
@@ -134,7 +135,7 @@ public final class UpdateNotice {
         dialog = builder.setTitle(R.string.update_notice_title).setMessage(" ").setView(content).create();
         dialog.setCancelable(false);
         dialog.setCanceledOnTouchOutside(false);
-        overAllApps = pinnedPipSet(activity) && Settings.canDrawOverlays(activity);
+        overAllApps = Settings.canDrawOverlays(activity);
         if (overAllApps && dialog.getWindow() != null) {
             dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
         }
@@ -153,15 +154,6 @@ public final class UpdateNotice {
             return;
         }
         fill();
-    }
-
-    private static boolean pinnedPipSet(Context context) {
-        if (!LauncherApplication.supportsPinnedPip()) return false;
-        HomePrefs prefs = HomePrefs.of(context);
-        return LauncherApplication.isPinnedMode(prefs, Keys.PIP_FIRST_MODE)
-                || LauncherApplication.isPinnedMode(prefs, Keys.PIP_SECOND_MODE)
-                || LauncherApplication.isPinnedMode(prefs, Keys.PIP_THIRD_MODE)
-                || LauncherApplication.isPinnedMode(prefs, Keys.PIP_FOURTH_MODE);
     }
 
     /** What the dialog says in this phase. */

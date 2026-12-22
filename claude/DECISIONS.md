@@ -2915,8 +2915,9 @@ None of these has been tried on a device yet (KI-85).
   the system's own dialog for the role of the home app from Android 10, before that, or without that role, the system's
   screen; the launcher changes nothing itself (D-29). A return from the launcher's own settings, a stop shorter than a
   second and the first 5 s after a wake are no openings.
-- **Over the pinned PiP:** a task of its own on FYT units, it would cover a dialog of the launcher. With one set the
-  reminder is an overlay window, which goes while the launcher is not in front (as in D-44).
+- **Over everything:** the pinned PiP of FYT units is a task of its own and an open folder an overlay window; both would
+  cover a dialog of the launcher. So with the permission to draw over other apps the reminder is an overlay window too,
+  which goes while the launcher is not in front. Without the permission it is a dialog, over the panes and the drawer.
 - **The start stays (D-173):** `StartNotices.start` is the last line of `LauncherApplication.runDeferredStartupWork`,
   which waits for the end of the start and of the boot's stall (45 s of uptime). So after a cold boot the reminder can
   come later than 15 s, never earlier. From there it follows the activities by itself.

@@ -1627,8 +1627,9 @@ D-181 to D-185 are covered by JVM and Robolectric tests [V]. No device has run t
 
 - **The reminder of an update.** It needs a release newer than the installed version; a debug build is not reminded of the
   release of its own version. The log says "StartNotices: An update is looked for in ... ms (wake)" at the 5th cycle, then
-  "UpdateNotice: Version ... can be installed". Over the panes, over the open drawer, and on the 7862 over the pinned
-  PiP; with that one the dialog goes when another app is opened and is back a second after the return. After a cold
+  "UpdateNotice: Version ... can be installed". Over the panes, the open drawer, an open folder, and on the 7862 the
+  pinned PiP; with the permission to draw over other apps it goes when another app is opened and is back a second after
+  the return. After a cold
   boot it comes when 45 s of uptime are over, if that is later than 15 s after the start.
 - **"Update" in the reminder**: the progress, "Cancel", the installation; on the standard version also without leave to
   install apps.

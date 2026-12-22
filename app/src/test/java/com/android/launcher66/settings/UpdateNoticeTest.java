@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -29,6 +30,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowSettings;
 
 /** The notice about an update over the home screen: only its buttons close it. */
 @RunWith(RobolectricTestRunner.class)
@@ -42,6 +44,7 @@ public class UpdateNoticeTest {
     private int answers;
 
     @Before public void ask() {
+        ShadowSettings.setCanDrawOverlays(false);
         home = activity();
         HomePrefs.of(home).edit().remove(Keys.UPDATE_NOTICE).apply();
         notice = new UpdateNotice(RuntimeEnvironment.getApplication(), () -> answers++);
@@ -104,6 +107,20 @@ public class UpdateNoticeTest {
         notice.attach(activity());
         assertNotSame(first, notice.dialog());
         assertTrue(notice.dialog().isShowing());
+    }
+
+    @Test public void aWindowOverAllAppsGoesWithTheLauncherAndComesBack() {
+        notice.detach(home);
+        ShadowSettings.setCanDrawOverlays(true);
+        notice.attach(home);
+        AlertDialog over = notice.dialog();
+        assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, over.getWindow().getAttributes().type);
+        notice.paused(home);
+        assertFalse("another app is in front", over.isShowing());
+        assertTrue(notice.busy());
+        notice.attach(home);
+        assertTrue(notice.dialog().isShowing());
+        assertEquals(0, answers);
     }
 
     @Test public void theButtonsStandInTheCornersAndBetweenThem() {
