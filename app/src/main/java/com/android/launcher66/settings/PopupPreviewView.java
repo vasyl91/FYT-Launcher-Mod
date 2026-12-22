@@ -101,6 +101,8 @@ public final class PopupPreviewView extends AppCompatImageView {
         int gap = getResources().getDimensionPixelSize(R.dimen.popup_gap);
         float scale = PopupMenuSize.previewScale(sceneScale(getWidth()), rows.getHeight(), size, getHeight() - gap);
         int save = canvas.save();
+        // A menu taller than the room on a low screen goes on below the edge
+        canvas.clipRect(0, 0, getWidth(), getHeight());
         canvas.translate((getWidth() - rows.getWidth() * scale) / 2f,
                 Math.max(gap, getHeight() - rows.getHeight() * scale));
         canvas.scale(scale, scale);
