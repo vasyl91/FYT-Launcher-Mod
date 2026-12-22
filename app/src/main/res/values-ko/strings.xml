@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">홈 버튼을 누르면 앱 서랍을 연 화면으로 돌아갑니다</string>
     <string name="drawer_home_return_off">홈 버튼을 누르면 시작 페이지로 이동합니다</string>
     <string name="icon_label">라벨</string>
+    <string name="drawer_scrollbar">스크롤 막대</string>
+    <string name="drawer_scrollbar_summary">세로로 스크롤할 때 앱 목록 가장자리에 표시되는 글자 막대</string>
 </resources>

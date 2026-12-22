@@ -507,7 +507,20 @@ public final class AppsVerticalView extends FrameLayout {
         baseTop = top;
         baseBottom = bottom;
         applyContentPadding(getWidth(), getHeight());
+        // The pager comes here after every change of the drawer's settings
+        boolean wanted = HomePrefs.of(getContext()).getBoolean(
+                com.android.launcher66.settings.Keys.DRAWER_SCROLLBAR, true);
+        if (wanted != mScrollerWanted) {
+            mScrollerWanted = wanted;
+            followList();
+        }
     }
+
+    /**
+     * "App drawer: Scroll bar" (the owner, 2026-12-22): off, the letters are never shown and take no touch. The list keeps
+     * its sides, which the drawer's pages have as well, so the icons stay where they are.
+     */
+    private boolean mScrollerWanted = true;
 
     private int baseSide, baseTop, baseBottom;
 
@@ -630,13 +643,14 @@ public final class AppsVerticalView extends FrameLayout {
     }
 
     /**
-     * The scroller follows the list (ScrollFraction): shown only while the list can scroll, the handle at the list's place,
+     * The scroller follows the list (ScrollFraction): shown only while the list can scroll and "Scroll bar" is on,
+     * the handle at the list's place,
      * the bubble with the letter of the first app in view.
      */
     private void followList() {
         int range = mList.computeVerticalScrollRange();
         int extent = mList.computeVerticalScrollExtent();
-        boolean scrolls = ScrollFraction.scrolls(range, extent) && !mList.apps.isEmpty();
+        boolean scrolls = mScrollerWanted && ScrollFraction.scrolls(range, extent) && !mList.apps.isEmpty();
         int visibility = scrolls ? VISIBLE : GONE;
         if (mScroller.getVisibility() != visibility && !mScroller.isTouching()) {
             mScroller.setVisibility(visibility);

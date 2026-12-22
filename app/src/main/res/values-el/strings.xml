@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξε το συρτάρι εφαρμογών</string>
     <string name="drawer_home_return_off">Το κουμπί αρχικής οθόνης μεταβαίνει στην αρχική σελίδα</string>
     <string name="icon_label">Ετικέτα</string>
+    <string name="drawer_scrollbar">Γραμμή κύλισης</string>
+    <string name="drawer_scrollbar_summary">Η γραμμή με τα γράμματα στην άκρη της λίστας εφαρμογών κατά την κατακόρυφη κύλιση</string>
 </resources>

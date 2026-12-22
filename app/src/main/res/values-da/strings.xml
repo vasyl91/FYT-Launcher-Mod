@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Startknappen går tilbage til den skærm, som appskuffen blev åbnet fra</string>
     <string name="drawer_home_return_off">Startknappen går til startsiden</string>
     <string name="icon_label">Etiket</string>
+    <string name="drawer_scrollbar">Rullepanel</string>
+    <string name="drawer_scrollbar_summary">Bjælken med bogstaver ved kanten af applisten, når den ruller lodret</string>
 </resources>

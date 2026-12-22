@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">ホームボタンで、アプリドロワーを開いた画面に戻ります</string>
     <string name="drawer_home_return_off">ホームボタンで開始ページに移動します</string>
     <string name="icon_label">ラベル</string>
+    <string name="drawer_scrollbar">スクロールバー</string>
+    <string name="drawer_scrollbar_summary">縦にスクロールするアプリ一覧の端に表示される文字付きのバー</string>
 </resources>

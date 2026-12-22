@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">ប៊ូតុងដើមត្រឡប់ទៅអេក្រង់ដែលបានបើកថតកម្មវិធី</string>
     <string name="drawer_home_return_off">ប៊ូតុងដើមទៅកាន់ទំព័រចាប់ផ្តើម</string>
     <string name="icon_label">ស្លាក</string>
+    <string name="drawer_scrollbar">របាររមូរ</string>
+    <string name="drawer_scrollbar_summary">របារមានអក្សរនៅគែមបញ្ជីកម្មវិធី ពេលរមូរបញ្ឈរ</string>
 </resources>

@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Aloituspainike palaa näyttöön, josta sovellusvalikko avattiin</string>
     <string name="drawer_home_return_off">Aloituspainike siirtyy aloitussivulle</string>
     <string name="icon_label">Nimi</string>
+    <string name="drawer_scrollbar">Vierityspalkki</string>
+    <string name="drawer_scrollbar_summary">Kirjainpalkki sovellusluettelon reunassa, kun luetteloa vieritetään pystysuunnassa</string>
 </resources>

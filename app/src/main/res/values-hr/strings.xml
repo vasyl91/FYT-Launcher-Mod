@@ -737,4 +737,6 @@
     <string name="drawer_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg je otvorena ladica aplikacija</string>
     <string name="drawer_home_return_off">Gumb početnog zaslona vodi na početnu stranicu</string>
     <string name="icon_label">Oznaka</string>
+    <string name="drawer_scrollbar">Klizač</string>
+    <string name="drawer_scrollbar_summary">Traka sa slovima uz rub popisa aplikacija pri okomitom pomicanju</string>
 </resources>

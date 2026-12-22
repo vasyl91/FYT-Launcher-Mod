@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Die tuisknoppie gaan terug na die skerm waarvandaan die programlaai oopgemaak is</string>
     <string name="drawer_home_return_off">Die tuisknoppie gaan na die beginbladsy</string>
     <string name="icon_label">Byskrif</string>
+    <string name="drawer_scrollbar">Rolstaaf</string>
+    <string name="drawer_scrollbar_summary">Die staaf met letters aan die rand van die programlys wanneer dit vertikaal rol</string>
 </resources>

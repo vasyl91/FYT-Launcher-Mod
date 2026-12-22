@@ -739,4 +739,6 @@
     <string name="drawer_home_return_on">Кнопка «Дадому» вяртае на экран, з якога адкрыта меню праграм</string>
     <string name="drawer_home_return_off">Кнопка «Дадому» пераходзіць на пачатковую старонку</string>
     <string name="icon_label">Подпіс</string>
+    <string name="drawer_scrollbar">Паласа прагорткі</string>
+    <string name="drawer_scrollbar_summary">Паласа з літарамі на краі спіса праграм пры вертыкальнай прагортцы</string>
 </resources>

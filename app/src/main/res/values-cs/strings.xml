@@ -739,4 +739,6 @@
     <string name="drawer_home_return_on">Tlačítko Domů se vrátí na obrazovku, ze které byla otevřena nabídka aplikací</string>
     <string name="drawer_home_return_off">Tlačítko Domů přejde na úvodní stránku</string>
     <string name="icon_label">Popisek</string>
+    <string name="drawer_scrollbar">Posuvník</string>
+    <string name="drawer_scrollbar_summary">Lišta s písmeny na okraji seznamu aplikací při svislém posouvání</string>
 </resources>

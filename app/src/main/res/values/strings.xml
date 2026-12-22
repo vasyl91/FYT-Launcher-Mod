@@ -747,4 +747,6 @@
     <string name="drawer_home_return_on">The Home button goes back to the screen the app drawer was opened from</string>
     <string name="drawer_home_return_off">The Home button goes to the start page</string>
     <string name="icon_label">Label</string>
+    <string name="drawer_scrollbar">Scroll bar</string>
+    <string name="drawer_scrollbar_summary">The bar with letters at the edge of the app list when it scrolls vertically</string>
 </resources>

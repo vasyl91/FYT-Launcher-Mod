@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Ana ekran düğmesi, uygulama çekmecesinin açıldığı ekrana döner</string>
     <string name="drawer_home_return_off">Ana ekran düğmesi başlangıç sayfasına gider</string>
     <string name="icon_label">Etiket</string>
+    <string name="drawer_scrollbar">Kaydırma çubuğu</string>
+    <string name="drawer_scrollbar_summary">Uygulama listesi dikey kaydırılırken kenarında görünen harfli çubuk</string>
 </resources>

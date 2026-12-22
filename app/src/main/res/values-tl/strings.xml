@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang drawer ng app</string>
     <string name="drawer_home_return_off">Pumupunta ang Home button sa panimulang page</string>
     <string name="icon_label">Label</string>
+    <string name="drawer_scrollbar">Scroll bar</string>
+    <string name="drawer_scrollbar_summary">Ang bar na may mga titik sa gilid ng listahan ng app kapag patayo ang pag-scroll</string>
 </resources>

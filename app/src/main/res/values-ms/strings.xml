@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">Butang utama kembali ke skrin tempat laci aplikasi dibuka</string>
     <string name="drawer_home_return_off">Butang utama pergi ke halaman permulaan</string>
     <string name="icon_label">Label</string>
+    <string name="drawer_scrollbar">Bar tatal</string>
+    <string name="drawer_scrollbar_summary">Bar dengan huruf di tepi senarai aplikasi apabila ditatal secara menegak</string>
 </resources>

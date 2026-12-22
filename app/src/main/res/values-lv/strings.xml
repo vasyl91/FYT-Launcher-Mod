@@ -737,4 +737,6 @@
     <string name="drawer_home_return_on">Sākuma poga atgriežas ekrānā, no kura tika atvērta lietotņu atvilktne</string>
     <string name="drawer_home_return_off">Sākuma poga pāriet uz sākuma lapu</string>
     <string name="icon_label">Nosaukums</string>
+    <string name="drawer_scrollbar">Ritjosla</string>
+    <string name="drawer_scrollbar_summary">Josla ar burtiem lietotņu saraksta malā, kad to ritina vertikāli</string>
 </resources>

@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Hjem-knappen går tilbake til skjermen appskuffen ble åpnet fra</string>
     <string name="drawer_home_return_off">Hjem-knappen går til startsiden</string>
     <string name="icon_label">Etikett</string>
+    <string name="drawer_scrollbar">Rullefelt</string>
+    <string name="drawer_scrollbar_summary">Feltet med bokstaver ved kanten av applisten når den rulles loddrett</string>
 </resources>

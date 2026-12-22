@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">ປຸ່ມໜ້າຫຼັກກັບໄປໜ້າຈໍທີ່ເປີດລິ້ນຊັກແອັບ</string>
     <string name="drawer_home_return_off">ປຸ່ມໜ້າຫຼັກໄປທີ່ໜ້າເລີ່ມຕົ້ນ</string>
     <string name="icon_label">ປ້າຍຊື່</string>
+    <string name="drawer_scrollbar">ແຖບເລື່ອນ</string>
+    <string name="drawer_scrollbar_summary">ແຖບຕົວອັກສອນຢູ່ຂອບລາຍການແອັບເມື່ອເລື່ອນແນວຕັ້ງ</string>
 </resources>

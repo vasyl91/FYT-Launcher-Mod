@@ -111,6 +111,32 @@ public class AppsVerticalViewTest {
         view.layout(0, 0, 800, 1400);
     }
 
+    /** "Scroll bar" off: no letters over a list that scrolls, and the list keeps its place; on again at once. */
+    @Test
+    public void theLettersAreGoneWhileTheScrollBarIsOff() {
+        android.content.SharedPreferences prefs = HomePrefs.of(RuntimeEnvironment.getApplication());
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putBoolean(com.android.launcher66.settings.Keys.DRAWER_SCROLLBAR, false).apply();
+        AppsVerticalView view = view(3, 2);
+        int side = view.list().getPaddingRight();
+        assertTrue(view.list().canScrollVertically(1));
+        assertEquals(View.GONE, view.scroller().getVisibility());
+        view.scrollToLetter("M");
+        layOut(view);
+        assertEquals(View.GONE, view.scroller().getVisibility());
+
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.DRAWER_SCROLLBAR, true).apply();
+        view.setContentPadding(0, 0, 0, 0);
+        layOut(view);
+        assertEquals(View.VISIBLE, view.scroller().getVisibility());
+        assertEquals(side, view.list().getPaddingRight());
+        // With the stock layout the switch does not apply
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.DRAWER_SCROLLBAR, false)
+                .putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, false).apply();
+        view.setContentPadding(0, 0, 0, 0);
+        assertEquals(View.VISIBLE, view.scroller().getVisibility());
+    }
+
     @Test
     public void everyAppIsInTheListInTheColumnsOfTheSetting() {
         AppsVerticalView view = view(4, 7);

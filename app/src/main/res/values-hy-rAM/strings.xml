@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Հիմնական էկրանի կոճակը վերադառնում է այն էկրանը, որտեղից բացվել է հավելվածների դարակը</string>
     <string name="drawer_home_return_off">Հիմնական էկրանի կոճակը անցնում է մեկնարկային էջ</string>
     <string name="icon_label">Մակագրություն</string>
+    <string name="drawer_scrollbar">Ոլորման գոտի</string>
+    <string name="drawer_scrollbar_summary">Տառերով գոտին հավելվածների ցանկի եզրին՝ ուղղահայաց ոլորելիս</string>
 </resources>

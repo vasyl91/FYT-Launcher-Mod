@@ -80,7 +80,7 @@ class CreatorScreenOrderTest {
                     rows.add(keyOf(row));
                 }
                 assertEquals(Arrays.asList("drawer_grid", "all_apps_search",
-                        "all_apps_scroll", "drawer_tabs", "drawer_folders", "drawer_icons", "drawer_home_return"), rows);
+                        "all_apps_scroll", "drawer_scrollbar", "drawer_tabs", "drawer_folders", "drawer_icons", "drawer_home_return"), rows);
                 return;
             }
         }

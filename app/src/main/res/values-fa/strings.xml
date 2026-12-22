@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که کشوی برنامه‌ها از آن باز شده است</string>
     <string name="drawer_home_return_off">دکمهٔ خانه به صفحهٔ شروع می‌رود</string>
     <string name="icon_label">برچسب</string>
+    <string name="drawer_scrollbar">نوار پیمایش</string>
+    <string name="drawer_scrollbar_summary">نوار حروف در لبهٔ فهرست برنامه‌ها هنگام پیمایش عمودی</string>
 </resources>

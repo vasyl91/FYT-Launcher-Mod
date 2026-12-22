@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">主屏幕按钮返回打开应用抽屉时所在的屏幕</string>
     <string name="drawer_home_return_off">主屏幕按钮转到起始页</string>
     <string name="icon_label">标签</string>
+    <string name="drawer_scrollbar">滚动条</string>
+    <string name="drawer_scrollbar_summary">应用列表垂直滚动时边缘显示的字母条</string>
 </resources>

@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Inkinobho yasekhaya ibuyela esikrinini okuvulwe kuso ifolda yezinhlelo zokusebenza</string>
     <string name="drawer_home_return_off">Inkinobho yasekhaya iya ekhasini lokuqala</string>
     <string name="icon_label">Ilebula</string>
+    <string name="drawer_scrollbar">Ibha yokuskrola</string>
+    <string name="drawer_scrollbar_summary">Ibha enezinhlamvu onqenqemeni lohlu lwezinhlelo zokusebenza uma luskrolwa phezulu naphansi</string>
 </resources>

@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से ऐप ड्रॉअर खोला गया था</string>
     <string name="drawer_home_return_off">होम बटन प्रारंभ पृष्ठ पर जाता है</string>
     <string name="icon_label">लेबल</string>
+    <string name="drawer_scrollbar">स्क्रॉल बार</string>
+    <string name="drawer_scrollbar_summary">वर्टिकल स्क्रॉल होने पर ऐप सूची के किनारे अक्षरों वाला बार</string>
 </resources>

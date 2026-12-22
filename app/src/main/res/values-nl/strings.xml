@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">De startknop gaat terug naar het scherm waarvandaan de app-lade is geopend</string>
     <string name="drawer_home_return_off">De startknop gaat naar de startpagina</string>
     <string name="icon_label">Label</string>
+    <string name="drawer_scrollbar">Schuifbalk</string>
+    <string name="drawer_scrollbar_summary">De balk met letters aan de rand van de app-lijst als die verticaal schuift</string>
 </resources>

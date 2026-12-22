@@ -739,4 +739,6 @@
     <string name="drawer_home_return_on">Pradžios mygtukas grąžina į ekraną, iš kurio atidarytas programų stalčius</string>
     <string name="drawer_home_return_off">Pradžios mygtukas atveria pradžios puslapį</string>
     <string name="icon_label">Etiketė</string>
+    <string name="drawer_scrollbar">Slinkties juosta</string>
+    <string name="drawer_scrollbar_summary">Juosta su raidėmis programų sąrašo krašte, kai jis slenkamas vertikaliai</string>
 </resources>

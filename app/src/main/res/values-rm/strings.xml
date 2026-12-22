@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Il buttun da partenza turna al visur, davent dal qual il chaschun d\'applicaziuns è vegnì avert</string>
     <string name="drawer_home_return_off">Il buttun da partenza va a la pagina da partenza</string>
     <string name="icon_label">Inscripziun</string>
+    <string name="drawer_scrollbar">Trav da rullar</string>
+    <string name="drawer_scrollbar_summary">La trav cun bustabs a l\'ur da la glista d\'applicaziuns, cura ch\'ella vegn rullada verticalmain</string>
 </resources>

@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Бутонът „Начало“ връща към екрана, от който е отворено менюто с приложения</string>
     <string name="drawer_home_return_off">Бутонът „Начало“ отива на началната страница</string>
     <string name="icon_label">Надпис</string>
+    <string name="drawer_scrollbar">Лента за превъртане</string>
+    <string name="drawer_scrollbar_summary">Лентата с букви в края на списъка с приложения при вертикално превъртане</string>
 </resources>

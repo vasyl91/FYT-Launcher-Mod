@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">የመነሻ አዝራሩ የመተግበሪያ መሳቢያው ወደተከፈተበት ማያ ገጽ ይመለሳል</string>
     <string name="drawer_home_return_off">የመነሻ አዝራሩ ወደ መነሻ ገጹ ይሄዳል</string>
     <string name="icon_label">መለያ ጽሑፍ</string>
+    <string name="drawer_scrollbar">የማሸብለያ አሞሌ</string>
+    <string name="drawer_scrollbar_summary">የመተግበሪያ ዝርዝሩ በአቀባዊ ሲሸበለል በጠርዙ ላይ ያለው የፊደላት አሞሌ</string>
 </resources>

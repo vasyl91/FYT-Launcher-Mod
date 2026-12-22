@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Hemknappen går tillbaka till skärmen som applådan öppnades från</string>
     <string name="drawer_home_return_off">Hemknappen går till startsidan</string>
     <string name="icon_label">Etikett</string>
+    <string name="drawer_scrollbar">Rullningslist</string>
+    <string name="drawer_scrollbar_summary">Listen med bokstäver vid applistans kant när den rullas lodrätt</string>
 </resources>

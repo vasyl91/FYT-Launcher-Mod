@@ -737,4 +737,6 @@
     <string name="drawer_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel le tiroir d\'applications a été ouvert</string>
     <string name="drawer_home_return_off">Le bouton d\'accueil va à la page de démarrage</string>
     <string name="icon_label">Libellé</string>
+    <string name="drawer_scrollbar">Barre de défilement</string>
+    <string name="drawer_scrollbar_summary">La barre avec les lettres au bord de la liste des applications en défilement vertical</string>
 </resources>

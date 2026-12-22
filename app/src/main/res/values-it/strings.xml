@@ -737,4 +737,6 @@
     <string name="drawer_home_return_on">Il pulsante Home torna alla schermata da cui è stato aperto il cassetto delle app</string>
     <string name="drawer_home_return_off">Il pulsante Home va alla pagina iniziale</string>
     <string name="icon_label">Etichetta</string>
+    <string name="drawer_scrollbar">Barra di scorrimento</string>
+    <string name="drawer_scrollbar_summary">La barra con le lettere sul bordo dell\'elenco delle app quando scorre in verticale</string>
 </resources>

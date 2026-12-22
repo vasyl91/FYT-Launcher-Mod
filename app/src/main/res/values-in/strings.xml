@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">Tombol layar utama kembali ke layar tempat laci aplikasi dibuka</string>
     <string name="drawer_home_return_off">Tombol layar utama menuju halaman awal</string>
     <string name="icon_label">Label</string>
+    <string name="drawer_scrollbar">Bilah gulir</string>
+    <string name="drawer_scrollbar_summary">Bilah dengan huruf di tepi daftar aplikasi saat digulir secara vertikal</string>
 </resources>

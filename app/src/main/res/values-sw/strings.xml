@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Kitufe cha mwanzo hurudi kwenye skrini ambako droo la programu lilifunguliwa</string>
     <string name="drawer_home_return_off">Kitufe cha mwanzo huenda kwenye ukurasa wa kuanzia</string>
     <string name="icon_label">Lebo</string>
+    <string name="drawer_scrollbar">Upau wa kusogeza</string>
+    <string name="drawer_scrollbar_summary">Upau wenye herufi kwenye ukingo wa orodha ya programu inaposogezwa wima</string>
 </resources>

@@ -733,4 +733,6 @@
     <string name="drawer_home_return_on">主畫面按鈕會返回開啟應用程式抽屜時所在的畫面</string>
     <string name="drawer_home_return_off">主畫面按鈕會前往起始頁</string>
     <string name="icon_label">標籤</string>
+    <string name="drawer_scrollbar">捲軸</string>
+    <string name="drawer_scrollbar_summary">應用程式清單垂直捲動時邊緣顯示的字母列</string>
 </resources>

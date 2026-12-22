@@ -735,4 +735,6 @@
     <string name="drawer_home_return_on">Нүүр товч аппын шургуулгыг нээсэн дэлгэц рүү буцна</string>
     <string name="drawer_home_return_off">Нүүр товч эхлэх хуудас руу очно</string>
     <string name="icon_label">Нэр</string>
+    <string name="drawer_scrollbar">Гүйлгэх зурвас</string>
+    <string name="drawer_scrollbar_summary">Аппын жагсаалтыг босоогоор гүйлгэх үед захад нь харагдах үсэгтэй зурвас</string>
 </resources>
