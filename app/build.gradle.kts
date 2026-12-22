@@ -234,6 +234,9 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.dependency.dir", depsDir)
     // Two or more forks where the machine has the cores (a CI runner has four): the tests of views take most of the time
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+    // The tests of views keep what they loaded until their fork ends. With Gradle's 512 MB a fork ended at 501 MB, and the
+    // next few tests ran out of memory (2026-12-22)
+    maxHeapSize = "1g"
 }
 
 configurations.configureEach {
