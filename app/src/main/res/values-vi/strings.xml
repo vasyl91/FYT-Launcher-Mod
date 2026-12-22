@@ -729,4 +729,7 @@
     <string name="bar_date_hint">Kéo tay cầm để thay đổi thứ tự. Giữ lại ít nhất một mục được chọn.</string>
     <string name="shortcut_default">Mặc định</string>
     <string name="shortcut_default_message">Tên và hình ảnh đặt ở đây sẽ bị xóa. Lối tắt sẽ dùng lại tên của ứng dụng và chủ đề biểu tượng của trình khởi chạy.</string>
+    <string name="drawer_home_return">Quay lại màn hình trước</string>
+    <string name="drawer_home_return_on">Nút Màn hình chính quay lại màn hình đã mở ngăn kéo ứng dụng</string>
+    <string name="drawer_home_return_off">Nút Màn hình chính chuyển đến trang bắt đầu</string>
 </resources>

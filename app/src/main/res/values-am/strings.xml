@@ -731,4 +731,7 @@
     <string name="bar_date_hint">ቅደም ተከተሉን ለመቀየር መያዣዎቹን ይጎትቱ። ቢያንስ አንድ ንጥል ተመርጦ ይቆይ።</string>
     <string name="shortcut_default">ነባሪ</string>
     <string name="shortcut_default_message">እዚህ የተቀመጡት ስም እና ምስል ይወገዳሉ። አቋራጩ እንደገና የመተግበሪያውን ስም እና የአስጀማሪውን የአዶ ገጽታ ይጠቀማል።</string>
+    <string name="drawer_home_return">ወደ ቀዳሚው ማያ ገጽ ተመለስ</string>
+    <string name="drawer_home_return_on">የመነሻ አዝራሩ የመተግበሪያ መሳቢያው ወደተከፈተበት ማያ ገጽ ይመለሳል</string>
+    <string name="drawer_home_return_off">የመነሻ አዝራሩ ወደ መነሻ ገጹ ይሄዳል</string>
 </resources>

@@ -739,4 +739,7 @@
     <string name="bar_date_hint">اسحب المقابض لتغيير الترتيب. أبقِ عنصرًا واحدًا على الأقل محددًا.</string>
     <string name="shortcut_default">الافتراضي</string>
     <string name="shortcut_default_message">ستتم إزالة الاسم والصورة المحددين هنا. سيستخدم الاختصار مجددًا اسم التطبيق وسمة أيقونات المشغّل.</string>
+    <string name="drawer_home_return">الرجوع إلى الشاشة السابقة</string>
+    <string name="drawer_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها قائمة التطبيقات</string>
+    <string name="drawer_home_return_off">ينتقل زر الشاشة الرئيسية إلى صفحة البداية</string>
 </resources>

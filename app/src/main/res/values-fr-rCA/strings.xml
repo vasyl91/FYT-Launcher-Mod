@@ -156,4 +156,7 @@
     <string name="music_widget_summary">Disposition, gestes, taille du texte, YouTube, Spotify et autres lecteurs</string>
     <string name="shortcut_default">Par défaut</string>
     <string name="shortcut_default_message">Le nom et l\'image définis ici seront supprimés. Le raccourci utilisera de nouveau le nom de l\'application et le thème d\'icônes du lanceur.</string>
+    <string name="drawer_home_return">Revenir à l\'écran précédent</string>
+    <string name="drawer_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel le tiroir d\'applications a été ouvert</string>
+    <string name="drawer_home_return_off">Le bouton d\'accueil va à la page de démarrage</string>
 </resources>

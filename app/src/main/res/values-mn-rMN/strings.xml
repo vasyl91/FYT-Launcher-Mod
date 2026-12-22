@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Дарааллыг өөрчлөхийн тулд бариулыг чирнэ үү. Дор хаяж нэг зүйл сонгосон хэвээр байх ёстой.</string>
     <string name="shortcut_default">Өгөгдмөл</string>
     <string name="shortcut_default_message">Энд тохируулсан нэр болон зураг устгагдана. Товчлол дахин аппын нэр болон лаунчерын дүрсний загварыг ашиглана.</string>
+    <string name="drawer_home_return">Өмнөх дэлгэц рүү буцах</string>
+    <string name="drawer_home_return_on">Нүүр товч аппын шургуулгыг нээсэн дэлгэц рүү буцна</string>
+    <string name="drawer_home_return_off">Нүүр товч эхлэх хуудас руу очно</string>
 </resources>

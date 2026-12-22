@@ -735,4 +735,7 @@
     <string name="bar_date_hint">Перетягуйте елементи за ручки, щоб змінити порядок. Залиште вибраним принаймні один елемент.</string>
     <string name="shortcut_default">Типово</string>
     <string name="shortcut_default_message">Назву й зображення, задані тут, буде видалено. Ярлик знову використовуватиме назву застосунку й тему значків лаунчера.</string>
+    <string name="drawer_home_return">Повертатися на попередній екран</string>
+    <string name="drawer_home_return_on">Кнопка «Додому» повертає на екран, з якого відкрито меню програм</string>
+    <string name="drawer_home_return_off">Кнопка «Додому» переходить на початкову сторінку</string>
 </resources>

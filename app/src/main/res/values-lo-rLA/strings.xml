@@ -729,4 +729,7 @@
     <string name="bar_date_hint">ລາກຕົວຈັບເພື່ອປ່ຽນລຳດັບ. ຕ້ອງເລືອກໄວ້ຢ່າງໜ້ອຍໜຶ່ງລາຍການ.</string>
     <string name="shortcut_default">ຄ່າເລີ່ມຕົ້ນ</string>
     <string name="shortcut_default_message">ຊື່ ແລະ ຮູບທີ່ຕັ້ງໄວ້ບ່ອນນີ້ຈະຖືກລຶບອອກ. ທາງລັດຈະກັບໄປໃຊ້ຊື່ຂອງແອັບ ແລະ ຮູບແບບໄອຄອນຂອງ launcher.</string>
+    <string name="drawer_home_return">ກັບໄປໜ້າຈໍກ່ອນໜ້າ</string>
+    <string name="drawer_home_return_on">ປຸ່ມໜ້າຫຼັກກັບໄປໜ້າຈໍທີ່ເປີດລິ້ນຊັກແອັບ</string>
+    <string name="drawer_home_return_off">ປຸ່ມໜ້າຫຼັກໄປທີ່ໜ້າເລີ່ມຕົ້ນ</string>
 </resources>

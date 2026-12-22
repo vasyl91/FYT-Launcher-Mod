@@ -149,4 +149,7 @@
     <string name="music_widget_summary">Reka letak, gerak isyarat, saiz teks, YouTube, Spotify dan pemain lain</string>
     <string name="shortcut_default">Lalai</string>
     <string name="shortcut_default_message">Nama dan gambar yang ditetapkan di sini akan dialih keluar. Pintasan akan menggunakan semula nama apl dan tema ikon pelancar.</string>
+    <string name="drawer_home_return">Kembali ke skrin sebelumnya</string>
+    <string name="drawer_home_return_on">Butang utama kembali ke skrin tempat laci aplikasi dibuka</string>
+    <string name="drawer_home_return_off">Butang utama pergi ke halaman permulaan</string>
 </resources>

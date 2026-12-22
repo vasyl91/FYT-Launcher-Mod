@@ -735,4 +735,7 @@
     <string name="bar_date_hint">Перетаскивайте элементы за ручки, чтобы изменить порядок. Оставьте выбранным хотя бы один элемент.</string>
     <string name="shortcut_default">По умолчанию</string>
     <string name="shortcut_default_message">Название и картинка, заданные здесь, будут удалены. Ярлык снова будет использовать название приложения и тему значков лаунчера.</string>
+    <string name="drawer_home_return">Возвращаться на предыдущий экран</string>
+    <string name="drawer_home_return_on">Кнопка «Домой» возвращает на экран, с которого открыто меню приложений</string>
+    <string name="drawer_home_return_off">Кнопка «Домой» переходит на стартовую страницу</string>
 </resources>

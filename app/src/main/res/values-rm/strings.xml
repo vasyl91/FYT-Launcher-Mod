@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Tira las manetschas per midar la successiun. Lascha tschernì almain in element.</string>
     <string name="shortcut_default">Standard</string>
     <string name="shortcut_default_message">Il num e il maletg definids qua vegnan allontanads. La scursanida dovra puspè il num da l\'app ed il tema d\'icons dal launcher.</string>
+    <string name="drawer_home_return">Turnar al visur precedent</string>
+    <string name="drawer_home_return_on">Il buttun da partenza turna al visur, davent dal qual il chaschun d\'applicaziuns è vegnì avert</string>
+    <string name="drawer_home_return_off">Il buttun da partenza va a la pagina da partenza</string>
 </resources>

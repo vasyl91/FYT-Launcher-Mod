@@ -729,4 +729,7 @@
     <string name="bar_date_hint">អូសចំណុចទាញដើម្បីប្តូរលំដាប់។ ទុកធាតុយ៉ាងតិចមួយឱ្យនៅតែបានជ្រើសរើស។</string>
     <string name="shortcut_default">លំនាំដើម</string>
     <string name="shortcut_default_message">ឈ្មោះ និងរូបភាពដែលបានកំណត់នៅទីនេះនឹងត្រូវលុប។ ផ្លូវកាត់នឹងប្រើឈ្មោះកម្មវិធី និងរចនាប័ទ្មរូបតំណាងរបស់ launcher វិញ។</string>
+    <string name="drawer_home_return">ត្រឡប់ទៅអេក្រង់មុន</string>
+    <string name="drawer_home_return_on">ប៊ូតុងដើមត្រឡប់ទៅអេក្រង់ដែលបានបើកថតកម្មវិធី</string>
+    <string name="drawer_home_return_off">ប៊ូតុងដើមទៅកាន់ទំព័រចាប់ផ្តើម</string>
 </resources>

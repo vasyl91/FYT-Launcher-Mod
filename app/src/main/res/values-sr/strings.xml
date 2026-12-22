@@ -733,4 +733,7 @@
     <string name="bar_date_hint">Превуците ручице да бисте променили редослед. Оставите изабрану бар једну ставку.</string>
     <string name="shortcut_default">Подразумевано</string>
     <string name="shortcut_default_message">Назив и слика подешени овде биће уклоњени. Пречица ће поново користити назив апликације и тему икона покретача.</string>
+    <string name="drawer_home_return">Повратак на претходни екран</string>
+    <string name="drawer_home_return_on">Дугме за почетак враћа на екран са којег је отворена фиока апликација</string>
+    <string name="drawer_home_return_off">Дугме за почетак води на почетну страницу</string>
 </resources>

@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Քաշեք բռնակները՝ հերթականությունը փոխելու համար։ Առնվազն մեկ տարր պետք է ընտրված մնա։</string>
     <string name="shortcut_default">Կանխադրված</string>
     <string name="shortcut_default_message">Այստեղ սահմանված անունը և պատկերը կհեռացվեն։ Դյուրանցումը կրկին կօգտագործի հավելվածի անունը և գործարկիչի պատկերակների թեման։</string>
+    <string name="drawer_home_return">Վերադառնալ նախորդ էկրան</string>
+    <string name="drawer_home_return_on">Հիմնական էկրանի կոճակը վերադառնում է այն էկրանը, որտեղից բացվել է հավելվածների դարակը</string>
+    <string name="drawer_home_return_off">Հիմնական էկրանի կոճակը անցնում է մեկնարկային էջ</string>
 </resources>

@@ -731,4 +731,7 @@
     <string name="bar_date_hint">რიგის შესაცვლელად გადაათრიეთ სახელურები. დატოვეთ არჩეული მინიმუმ ერთი ელემენტი.</string>
     <string name="shortcut_default">ნაგულისხმევი</string>
     <string name="shortcut_default_message">აქ დაყენებული სახელი და სურათი წაიშლება. მალსახმობი კვლავ გამოიყენებს აპის სახელს და გამშვების ხატულების თემას.</string>
+    <string name="drawer_home_return">წინა ეკრანზე დაბრუნება</string>
+    <string name="drawer_home_return_on">მთავარი ეკრანის ღილაკი აბრუნებს იმ ეკრანზე, საიდანაც აპების უჯრა გაიხსნა</string>
+    <string name="drawer_home_return_off">მთავარი ეკრანის ღილაკი გადადის საწყის გვერდზე</string>
 </resources>

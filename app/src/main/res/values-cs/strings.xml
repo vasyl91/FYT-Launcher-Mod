@@ -735,4 +735,7 @@
     <string name="bar_date_hint">Přetažením úchytů změníte pořadí. Ponechte vybranou alespoň jednu položku.</string>
     <string name="shortcut_default">Výchozí</string>
     <string name="shortcut_default_message">Název a obrázek nastavené zde budou odstraněny. Zástupce opět použije název aplikace a motiv ikon launcheru.</string>
+    <string name="drawer_home_return">Vrátit se na předchozí obrazovku</string>
+    <string name="drawer_home_return_on">Tlačítko Domů se vrátí na obrazovku, ze které byla otevřena nabídka aplikací</string>
+    <string name="drawer_home_return_off">Tlačítko Domů přejde na úvodní stránku</string>
 </resources>

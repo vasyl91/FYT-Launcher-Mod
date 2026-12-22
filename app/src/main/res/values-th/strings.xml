@@ -729,4 +729,7 @@
     <string name="bar_date_hint">ลากที่จับเพื่อเปลี่ยนลำดับ ต้องเลือกไว้อย่างน้อยหนึ่งรายการ</string>
     <string name="shortcut_default">ค่าเริ่มต้น</string>
     <string name="shortcut_default_message">ชื่อและรูปภาพที่ตั้งไว้ที่นี่จะถูกลบ ทางลัดจะกลับไปใช้ชื่อของแอปและธีมไอคอนของลอนเชอร์</string>
+    <string name="drawer_home_return">กลับไปหน้าจอก่อนหน้า</string>
+    <string name="drawer_home_return_on">ปุ่มโฮมจะกลับไปยังหน้าจอที่เปิดลิ้นชักแอป</string>
+    <string name="drawer_home_return_off">ปุ่มโฮมจะไปยังหน้าเริ่มต้น</string>
 </resources>

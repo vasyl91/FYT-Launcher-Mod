@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Dra i håndtakene for å endre rekkefølgen. La minst ett element være valgt.</string>
     <string name="shortcut_default">Standard</string>
     <string name="shortcut_default_message">Navnet og bildet som er valgt her, fjernes. Snarveien bruker igjen appens eget navn og ikontemaet til starteren.</string>
+    <string name="drawer_home_return">Gå tilbake til forrige skjerm</string>
+    <string name="drawer_home_return_on">Hjem-knappen går tilbake til skjermen appskuffen ble åpnet fra</string>
+    <string name="drawer_home_return_off">Hjem-knappen går til startsiden</string>
 </resources>

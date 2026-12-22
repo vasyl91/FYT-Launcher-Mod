@@ -731,4 +731,7 @@
     <string name="bar_date_hint">I-drag ang mga hawakan para baguhin ang pagkakasunod-sunod. Mag-iwan ng kahit isang napiling item.</string>
     <string name="shortcut_default">Default</string>
     <string name="shortcut_default_message">Aalisin ang pangalan at larawang itinakda rito. Gagamitin muli ng shortcut ang pangalan ng app at ang tema ng icon ng launcher.</string>
+    <string name="drawer_home_return">Bumalik sa nakaraang screen</string>
+    <string name="drawer_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang drawer ng app</string>
+    <string name="drawer_home_return_off">Pumupunta ang Home button sa panimulang page</string>
 </resources>

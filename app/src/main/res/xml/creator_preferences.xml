@@ -390,6 +390,14 @@
             android:summary="@string/drawer_tabs_summary" />
         <Preference android:key="drawer_folders" android:title="@string/drawer_folders" />
         <Preference android:key="drawer_icons" android:title="@string/drawer_icons" />
+        <!-- Home from the drawer: the page it was opened from, or the start page (DrawerHomeRule) -->
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="drawer_home_return"
+            android:defaultValue="true"
+            android:title="@string/drawer_home_return"
+            android:summaryOn="@string/drawer_home_return_on"
+            android:summaryOff="@string/drawer_home_return_off" />
 
     </PreferenceCategory>
 

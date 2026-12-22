@@ -733,4 +733,7 @@
     <string name="bar_date_hint">Trascina le maniglie per cambiare l’ordine. Lascia selezionato almeno un elemento.</string>
     <string name="shortcut_default">Predefinito</string>
     <string name="shortcut_default_message">Il nome e l\'immagine impostati qui verranno rimossi. La scorciatoia userà di nuovo il nome dell\'app e il tema delle icone del launcher.</string>
+    <string name="drawer_home_return">Torna alla schermata precedente</string>
+    <string name="drawer_home_return_on">Il pulsante Home torna alla schermata da cui è stato aperto il cassetto delle app</string>
+    <string name="drawer_home_return_off">Il pulsante Home va alla pagina iniziale</string>
 </resources>

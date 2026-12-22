@@ -177,4 +177,7 @@
     <string name="music_widget_summary">Diseño, gestos, tamaño del texto, YouTube, Spotify y otros reproductores</string>
     <string name="shortcut_default">Predeterminado</string>
     <string name="shortcut_default_message">Se quitarán el nombre y la imagen definidos aquí. El acceso directo volverá a usar el nombre de la app y el tema de iconos del launcher.</string>
+    <string name="drawer_home_return">Volver a la pantalla anterior</string>
+    <string name="drawer_home_return_on">El botón de inicio vuelve a la pantalla desde la que se abrió el cajón de aplicaciones</string>
+    <string name="drawer_home_return_off">El botón de inicio va a la página de inicio</string>
 </resources>

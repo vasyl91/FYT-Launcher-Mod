@@ -735,4 +735,7 @@
     <string name="bar_date_hint">Перацягвайце маркеры, каб змяніць парадак. Пакіньце выбраным хаця б адзін элемент.</string>
     <string name="shortcut_default">Па змаўчанні</string>
     <string name="shortcut_default_message">Назва і малюнак, зададзеныя тут, будуць выдалены. Ярлык зноў будзе выкарыстоўваць назву праграмы і тэму значкоў лаўнчара.</string>
+    <string name="drawer_home_return">Вяртацца на папярэдні экран</string>
+    <string name="drawer_home_return_on">Кнопка «Дадому» вяртае на экран, з якога адкрыта меню праграм</string>
+    <string name="drawer_home_return_off">Кнопка «Дадому» пераходзіць на пачатковую старонку</string>
 </resources>

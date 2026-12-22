@@ -163,4 +163,7 @@
     <string name="weather_not_available">暫無資料</string>
     <string name="shortcut_default">預設</string>
     <string name="shortcut_default_message">在此設定的名稱和圖片將被移除。捷徑會再次使用應用程式本身的名稱和啟動器的圖示主題。</string>
+    <string name="drawer_home_return">返回上一個畫面</string>
+    <string name="drawer_home_return_on">主畫面按鈕會返回開啟應用程式抽屜時所在的畫面</string>
+    <string name="drawer_home_return_off">主畫面按鈕會前往起始頁</string>
 </resources>

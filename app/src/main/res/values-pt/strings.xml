@@ -733,4 +733,7 @@
     <string name="bar_date_hint">Arraste as alças para mudar a ordem. Deixe pelo menos um item selecionado.</string>
     <string name="shortcut_default">Padrão</string>
     <string name="shortcut_default_message">O nome e a imagem definidos aqui serão removidos. O atalho voltará a usar o nome do app e o tema de ícones do launcher.</string>
+    <string name="drawer_home_return">Voltar ao ecrã anterior</string>
+    <string name="drawer_home_return_on">O botão Início volta ao ecrã a partir do qual a gaveta de aplicações foi aberta</string>
+    <string name="drawer_home_return_off">O botão Início vai para a página inicial</string>
 </resources>

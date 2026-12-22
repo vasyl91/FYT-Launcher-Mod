@@ -729,4 +729,7 @@
     <string name="bar_date_hint">拖动手柄可调整顺序。请至少保留一个选中项。</string>
     <string name="shortcut_default">默认</string>
     <string name="shortcut_default_message">此处设置的名称和图片将被移除。快捷方式将重新使用应用自己的名称和启动器的图标主题。</string>
+    <string name="drawer_home_return">返回上一个屏幕</string>
+    <string name="drawer_home_return_on">主屏幕按钮返回打开应用抽屉时所在的屏幕</string>
+    <string name="drawer_home_return_off">主屏幕按钮转到起始页</string>
 </resources>

@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Ziehe an den Griffen, um die Reihenfolge zu ändern. Mindestens ein Element muss ausgewählt bleiben.</string>
     <string name="shortcut_default">Standard</string>
     <string name="shortcut_default_message">Der hier festgelegte Name und das Bild werden entfernt. Die Verknüpfung verwendet wieder den Namen der App und das Symboldesign des Launchers.</string>
+    <string name="drawer_home_return">Zum vorherigen Bildschirm zurückkehren</string>
+    <string name="drawer_home_return_on">Die Home-Taste führt zu dem Bildschirm zurück, von dem aus die App-Übersicht geöffnet wurde</string>
+    <string name="drawer_home_return_off">Die Home-Taste führt zur Startseite</string>
 </resources>

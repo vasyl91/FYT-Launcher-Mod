@@ -733,4 +733,7 @@
     <string name="bar_date_hint">Povucite ručice za promjenu redoslijeda. Ostavite odabranu barem jednu stavku.</string>
     <string name="shortcut_default">Zadano</string>
     <string name="shortcut_default_message">Naziv i slika postavljeni ovdje bit će uklonjeni. Prečac će ponovno koristiti naziv aplikacije i temu ikona pokretača.</string>
+    <string name="drawer_home_return">Povratak na prethodni zaslon</string>
+    <string name="drawer_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg je otvorena ladica aplikacija</string>
+    <string name="drawer_home_return_off">Gumb početnog zaslona vodi na početnu stranicu</string>
 </resources>

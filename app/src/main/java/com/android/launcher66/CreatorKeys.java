@@ -104,7 +104,7 @@ public final class CreatorKeys {
             "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "screen_lock_method",
             "start_page", "theme_accent_color",
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap",
-            "all_apps_search", "all_apps_scroll", "drawer_tabs", "drawer_folders",
+            "all_apps_search", "all_apps_scroll", "drawer_tabs", "drawer_folders", "drawer_home_return",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",
             "extended_divider", "cover_splash_mode", "swipe_detector", "user_date", "user_music", "user_radio",

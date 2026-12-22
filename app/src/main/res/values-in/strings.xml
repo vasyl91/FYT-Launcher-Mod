@@ -729,4 +729,7 @@
     <string name="bar_date_hint">Tarik tuas untuk mengubah urutan. Biarkan setidaknya satu item dipilih.</string>
     <string name="shortcut_default">Default</string>
     <string name="shortcut_default_message">Nama dan gambar yang ditetapkan di sini akan dihapus. Pintasan kembali memakai nama aplikasi dan tema ikon launcher.</string>
+    <string name="drawer_home_return">Kembali ke layar sebelumnya</string>
+    <string name="drawer_home_return_on">Tombol layar utama kembali ke layar tempat laci aplikasi dibuka</string>
+    <string name="drawer_home_return_off">Tombol layar utama menuju halaman awal</string>
 </resources>

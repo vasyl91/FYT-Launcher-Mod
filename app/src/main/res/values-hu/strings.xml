@@ -731,4 +731,7 @@
     <string name="bar_date_hint">A sorrend a fogantyúk húzásával módosítható. Legalább egy elem maradjon kijelölve.</string>
     <string name="shortcut_default">Alapértelmezett</string>
     <string name="shortcut_default_message">Az itt beállított név és kép törlődik. A parancsikon ismét az alkalmazás saját nevét és az indító ikontémáját használja.</string>
+    <string name="drawer_home_return">Visszatérés az előző képernyőre</string>
+    <string name="drawer_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről az alkalmazásfiók megnyílt</string>
+    <string name="drawer_home_return_off">A Kezdőképernyő gomb a kezdőoldalra lép</string>
 </resources>

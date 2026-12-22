@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Dra i handtagen för att ändra ordningen. Låt minst ett objekt vara markerat.</string>
     <string name="shortcut_default">Standard</string>
     <string name="shortcut_default_message">Namnet och bilden som valts här tas bort. Genvägen använder åter appens eget namn och startprogrammets ikontema.</string>
+    <string name="drawer_home_return">Gå tillbaka till föregående skärm</string>
+    <string name="drawer_home_return_on">Hemknappen går tillbaka till skärmen som applådan öppnades från</string>
+    <string name="drawer_home_return_off">Hemknappen går till startsidan</string>
 </resources>

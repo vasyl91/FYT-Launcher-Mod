@@ -733,4 +733,7 @@
     <string name="bar_date_hint">Trage de mânere pentru a schimba ordinea. Lasă selectat cel puțin un element.</string>
     <string name="shortcut_default">Implicit</string>
     <string name="shortcut_default_message">Numele și imaginea setate aici vor fi eliminate. Comanda rapidă va folosi din nou numele aplicației și tema de pictograme a lansatorului.</string>
+    <string name="drawer_home_return">Revenire la ecranul anterior</string>
+    <string name="drawer_home_return_on">Butonul ecran de pornire revine la ecranul din care a fost deschis sertarul de aplicații</string>
+    <string name="drawer_home_return_off">Butonul ecran de pornire merge la pagina de start</string>
 </resources>

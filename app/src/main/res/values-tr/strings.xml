@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Sırayı değiştirmek için tutamaçları sürükleyin. En az bir öğe seçili kalmalıdır.</string>
     <string name="shortcut_default">Varsayılan</string>
     <string name="shortcut_default_message">Burada ayarlanan ad ve resim kaldırılacak. Kısayol yeniden uygulamanın kendi adını ve başlatıcının simge temasını kullanacak.</string>
+    <string name="drawer_home_return">Önceki ekrana dön</string>
+    <string name="drawer_home_return_on">Ana ekran düğmesi, uygulama çekmecesinin açıldığı ekrana döner</string>
+    <string name="drawer_home_return_off">Ana ekran düğmesi başlangıç sayfasına gider</string>
 </resources>

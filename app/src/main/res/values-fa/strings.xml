@@ -731,4 +731,7 @@
     <string name="bar_date_hint">برای تغییر ترتیب، دستگیره‌ها را بکشید. حداقل یک مورد باید انتخاب‌شده بماند.</string>
     <string name="shortcut_default">پیش‌فرض</string>
     <string name="shortcut_default_message">نام و تصویری که اینجا تنظیم شده حذف می‌شود. میان‌بر دوباره از نام خود برنامه و طرح زمینه نمادهای لانچر استفاده می‌کند.</string>
+    <string name="drawer_home_return">بازگشت به صفحهٔ قبلی</string>
+    <string name="drawer_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که کشوی برنامه‌ها از آن باز شده است</string>
+    <string name="drawer_home_return_off">دکمهٔ خانه به صفحهٔ شروع می‌رود</string>
 </resources>

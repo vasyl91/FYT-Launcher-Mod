@@ -735,4 +735,7 @@
     <string name="bar_date_hint">Przeciągnij uchwyt, aby zmienić kolejność. Zostaw zaznaczony co najmniej jeden element.</string>
     <string name="shortcut_default">Domyślne</string>
     <string name="shortcut_default_message">Nazwa i obrazek ustawione tutaj zostaną usunięte. Skrót znów użyje nazwy aplikacji i motywu ikon launchera.</string>
+    <string name="drawer_home_return">Powrót do poprzedniego ekranu</string>
+    <string name="drawer_home_return_on">Przycisk Home wraca do ekranu, z którego otwarto szufladę aplikacji</string>
+    <string name="drawer_home_return_off">Przycisk Home przechodzi do ekranu startowego</string>
 </resources>

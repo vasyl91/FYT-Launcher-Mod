@@ -731,4 +731,7 @@
     <string name="bar_date_hint">Σύρετε τις λαβές για να αλλάξετε τη σειρά. Αφήστε επιλεγμένο τουλάχιστον ένα στοιχείο.</string>
     <string name="shortcut_default">Προεπιλογή</string>
     <string name="shortcut_default_message">Το όνομα και η εικόνα που ορίστηκαν εδώ θα αφαιρεθούν. Η συντόμευση θα χρησιμοποιεί ξανά το όνομα της εφαρμογής και το θέμα εικονιδίων του launcher.</string>
+    <string name="drawer_home_return">Επιστροφή στην προηγούμενη οθόνη</string>
+    <string name="drawer_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξε το συρτάρι εφαρμογών</string>
+    <string name="drawer_home_return_off">Το κουμπί αρχικής οθόνης μεταβαίνει στην αρχική σελίδα</string>
 </resources>

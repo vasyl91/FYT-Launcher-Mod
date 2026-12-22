@@ -1323,6 +1323,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         if (reason != null) {
                             if (reason.equals(Keys.SYSTEM_DIALOG_REASON_HOME_KEY)) {
                                 mHomeButtonPressed = true;
+                                // Before the drawer is closed below
+                                homeKeepsPage(DrawerHomeRule.Signal.HOME_KEY);
                                 mHomeWorkspaceRefreshHandled = false;
                                 mHomeFromAllAppsPending = isAllAppsVisible()
                                         || (mAppsCustomizeTabHost != null
@@ -3655,7 +3657,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // In all these cases, only animate if we're already on home
         mWorkspace.exitWidgetResizeMode();
         if (alreadyOnHome && mState == State.WORKSPACE && !mWorkspace.isTouchActive() &&
-                openFolder == null) {
+                openFolder == null && !homeKeepsPage(DrawerHomeRule.Signal.RESUME)) {
             mWorkspace.moveToDefaultScreen(true);
         }
 
@@ -6933,6 +6935,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             // also will cancel mWaitingForResult.
             closeSystemDialogs();
+            final boolean keepPage = homeKeepsPage(DrawerHomeRule.Signal.INTENT);
 
             if (mHomeFromAllAppsPending
                     && (mHomeWorkspaceRefreshHandled || mState == State.WORKSPACE)) {
@@ -6960,7 +6963,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // In all these cases, only animate if we're already on home
             mWorkspace.exitWidgetResizeMode();
             if (alreadyOnHome && mState == State.WORKSPACE && !mWorkspace.isTouchActive() &&
-                    openFolder == null) {
+                    openFolder == null && !keepPage) {
                 mWorkspace.moveToDefaultScreen(true);
             }
 
@@ -6995,6 +6998,29 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (DEBUG_RESUME_TIME) {
             Log.d(TAG, "Time spent in onNewIntent: " + (System.currentTimeMillis() - startTime));
         }
+    }
+
+    /** Home from the app drawer; null until the first Home with the drawer open. */
+    private DrawerHomeRule mDrawerHome;
+
+    /**
+     * Whether this signal of a Home press leaves the pages where they are: on the page the app drawer was opened from
+     * ({@link DrawerHomeRule}). To be asked before the drawer is closed.
+     */
+    private boolean homeKeepsPage(DrawerHomeRule.Signal signal) {
+        boolean drawer = isAllAppsVisible() && mAppsCustomizeContent != null
+                && mAppsCustomizeContent.getContentType() == AppsCustomizePagedView.ContentType.Applications;
+        if (mDrawerHome == null) {
+            if (!drawer) return false;
+            mDrawerHome = new DrawerHomeRule();
+        }
+        boolean keeps = mDrawerHome.keepsPage(signal, drawer,
+                HomePrefs.of(this).getBoolean(Keys.DRAWER_HOME_RETURN, true), SystemClock.uptimeMillis());
+        if (keeps) {
+            Log.i(TAG, "Home from the app drawer (" + signal + "): staying on page "
+                    + (mWorkspace == null ? -1 : mWorkspace.getCurrentPage()));
+        }
+        return keeps;
     }
 
     @Override
@@ -10010,7 +10036,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // The recents open from the page they were pressed on (SystemDialogs)
                 Log.i(TAG, "System dialogs closed for " + reason + ": staying on page "
                         + (mWorkspace == null ? -1 : mWorkspace.getCurrentPage()));
-            } else if (mWorkspace != null) {
+            } else if (mWorkspace != null && !homeKeepsPage(DrawerHomeRule.Signal.DIALOGS)) {
                 mWorkspace.moveToDefaultScreen(true);
             }
             // On Samsung, resolving HOME reads enterprise policy storage via Binder.

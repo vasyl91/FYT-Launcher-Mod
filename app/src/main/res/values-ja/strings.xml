@@ -729,4 +729,7 @@
     <string name="bar_date_hint">ハンドルをドラッグして順序を変更できます。少なくとも 1 項目は選択したままにしてください。</string>
     <string name="shortcut_default">デフォルト</string>
     <string name="shortcut_default_message">ここで設定した名前と画像は削除されます。ショートカットはアプリ本来の名前とランチャーのアイコンテーマに戻ります。</string>
+    <string name="drawer_home_return">前の画面に戻る</string>
+    <string name="drawer_home_return_on">ホームボタンで、アプリドロワーを開いた画面に戻ります</string>
+    <string name="drawer_home_return_off">ホームボタンで開始ページに移動します</string>
 </resources>
