@@ -11,8 +11,9 @@ package com.android.launcher66.settings;
  *   <li>An arrow points in each of the eight directions in which there is a place. A tap moves the icon one place that way;
  *       the arrows of the side it reached disappear and those of the opposite side grow.</li>
  *   <li>The heads of the horizontal and vertical arrows lie on the edges of the square, at the height or the width of the
- *       icon's middle, and move along the edges with it. The heads of the slanting ones lie on the circle inscribed in the
- *       square, always at its slanting points; with the icon in the middle all eight lie on the circle.</li>
+ *       icon's middle, and move along the edges with it. The slanting ones leave the icon's middle at 45 degrees
+ *       to both axes wherever the icon is, and their heads lie where they meet the circle inscribed in the square; with the
+ *       icon in the middle all eight lie on the circle.</li>
  *   <li>The launcher's icon is round: an arrow starts at its edge, so with the icon in the middle all eight are as long.</li>
  *   <li>While the icon moves, its column and row are fractions, and an arrow fades with the way that is left.</li>
  * </ul>
@@ -25,7 +26,8 @@ final class IconPlaceArrows {
     private static final float LAST = 2f;
     /** An arrow shorter than this fades. */
     private static final float SHORT = 0.04f;
-    private static final float DIAGONAL = (float) (0.5 * Math.sqrt(0.5));
+    /** The radius of the circle inscribed in the square. */
+    private static final double CIRCLE = 0.5;
 
     /** The directions as {dx, dy}. */
     static final int[][] DIRECTIONS = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
@@ -59,8 +61,9 @@ final class IconPlaceArrows {
         float strength = Math.min(1, Math.min(left(column, dx), left(row, dy)));
         if (strength <= 0) return new Arrow(x, y, x, y, 0);
         boolean slanting = dx != 0 && dy != 0;
-        float toX = slanting ? 0.5f + dx * DIAGONAL : dx == 0 ? x : dx < 0 ? 0 : 1;
-        float toY = slanting ? 0.5f + dy * DIAGONAL : dy == 0 ? y : dy < 0 ? 0 : 1;
+        float along = slanting ? toCircle(x, y, dx, dy) : 0;
+        float toX = slanting ? x + dx * along : dx == 0 ? x : dx < 0 ? 0 : 1;
+        float toY = slanting ? y + dy * along : dy == 0 ? y : dy < 0 ? 0 : 1;
         float wayX = toX - x, wayY = toY - y;
         float length = (float) Math.hypot(wayX, wayY);
         // From the edge of the round icon and the gap; never past the head
@@ -68,6 +71,18 @@ final class IconPlaceArrows {
         // A moving icon can reach a slanting head before its place: the arrow is gone when it does
         strength = Math.min(strength, (1 - start) * length / SHORT);
         return new Arrow(x + wayX * start, y + wayY * start, toX, toY, strength);
+    }
+
+    /**
+     * How far along each axis the way at 45 degrees from a point meets the inscribed circle. The icon's middle is always
+     * inside of it (at most 0.36 from the middle of the square), so there is one such place ahead.
+     */
+    private static float toCircle(float x, float y, int dx, int dy) {
+        double fromX = x - 0.5, fromY = y - 0.5;
+        // |from + t * (dx, dy)| = CIRCLE, with dx and dy 1 or -1: 2 t^2 + 2 b t + c = 0
+        double b = fromX * dx + fromY * dy;
+        double c = fromX * fromX + fromY * fromY - CIRCLE * CIRCLE;
+        return (float) ((-b + Math.sqrt(b * b - 2 * c)) / 2);
     }
 
     private static float left(float step, int direction) {

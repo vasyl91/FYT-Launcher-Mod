@@ -67,6 +67,36 @@ class IconPlaceArrowsTest {
     }
 
     @Test
+    void aSlantingArrowIsAlwaysAt45DegreesWithItsHeadOnTheCircle() {
+        int seen = 0;
+        for (float column = 0; column <= 2; column += 0.25f) {
+            for (float row = 0; row <= 2; row += 0.25f) {
+                for (int[] d : IconPlaceArrows.DIRECTIONS) {
+                    IconPlaceArrows.Arrow a = arrow(column, row, d[0], d[1]);
+                    if (d[0] == 0 || d[1] == 0 || a.strength() == 0) continue;
+                    seen++;
+                    float wayX = a.toX() - IconPlaceArrows.centre(column), wayY = a.toY() - IconPlaceArrows.centre(row);
+                    assertEquals(Math.abs(wayX), Math.abs(wayY), E, "45 degrees to both axes");
+                    assertTrue(wayX * d[0] > 0 && wayY * d[1] > 0);
+                    assertEquals(0.5f, Math.hypot(a.toX() - 0.5, a.toY() - 0.5), E, "on the inscribed circle");
+                }
+            }
+        }
+        assertTrue(seen > 100);
+        // At the middle of the upper edge the two that are left are longer than from the middle, and mirror each other
+        IconPlaceArrows.Arrow left = arrow(1, 0, -1, 1), right = arrow(1, 0, 1, 1);
+        assertEquals(1f, left.toX() + right.toX(), E);
+        assertEquals(left.toY(), right.toY(), E);
+        assertTrue(length(left) > length(arrow(1, 1, -1, 1)) + 0.1f);
+        for (int place = 0; place < 9; place++) {
+            for (int[] d : IconPlaceArrows.DIRECTIONS) {
+                float strength = arrow(place % 3, place / 3, d[0], d[1]).strength();
+                assertTrue(strength == 0 || strength == 1, "at rest an arrow is there or not");
+            }
+        }
+    }
+
+    @Test
     void anArrowStartsOutsideTheIconAndFadesOnTheWay() {
         for (float column = 0; column <= 2; column += 0.25f) {
             for (float row = 0; row <= 2; row += 0.25f) {

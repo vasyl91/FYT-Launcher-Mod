@@ -2897,7 +2897,8 @@ None of these has been tried on a device yet (KI-85).
 - **Status:** ACTIVE. **By:** the owner, 2026-12-22 (the control with the launcher's icon and arrows, its geometry, the
   note under it, the icon a fifth smaller here and in "Notification badges"); the rest by the assistant.
 - **Decision:** until an arrow is tapped nothing is stored and an icon is measured as before, in the middle of the top edge;
-  the control shows that place. With a place chosen the icon's view is as small as the icon with a name of about a
+  the control shows that place. A slanting arrow leaves the icon at 45 degrees wherever the icon is, and its head is
+  where it meets the circle inscribed in the square (the owner, 2026-12-22, after the first version). With a place chosen the icon's view is as small as the icon with a name of about a
   dozen letters and is moved in its cell; without names it is the icon alone and reaches the corner. Folders on the
   home screen follow; the items in an open folder and the icons on the bars do not. The drawer's rows and columns stay.
 - **The owner's example** says that after the upper left arrow the "lower left" one both disappears and grows. The one that is
