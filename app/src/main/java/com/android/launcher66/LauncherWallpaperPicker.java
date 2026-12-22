@@ -69,6 +69,7 @@ final class LauncherWallpaperPicker {
         final Intent pickWallpaper = new Intent(Intent.ACTION_SET_WALLPAPER);
         pickWallpaper.setComponent(getWallpaperPickerComponent());
         mLauncher.startActivity(pickWallpaper);
+        StartNotices.ownPickerOpened();
         showWallpaperPickerIndicator();
     }
 

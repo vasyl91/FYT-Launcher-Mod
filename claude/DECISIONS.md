@@ -2913,8 +2913,9 @@ None of these has been tried on a device yet (KI-85).
 - **Decision:** the reminder comes only when there is a newer version. Without a network it is tried again six times, 10 s
   apart, then in the next cycle. Over another app nothing is shown: it waits for the home screen (D-28). The question is
   the system's own dialog for the role of the home app from Android 10, before that, or without that role, the system's
-  screen; the launcher changes nothing itself (D-29). A return from the launcher's own settings, a stop shorter than a
-  second and the first 5 s after a wake are no openings.
+  screen; the launcher changes nothing itself (D-29). A return from the launcher's own screens (the settings, the
+  shortcut editor, the launcher's wallpaper picker; the owner's rule), a stop shorter than a second and the first 5 s
+  after a wake are no openings. The system's wallpaper picker is another app.
 - **Over everything:** the pinned PiP of FYT units is a task of its own and an open folder an overlay window; both would
   cover a dialog of the launcher. So with the permission to draw over other apps the reminder is an overlay window too,
   which goes while the launcher is not in front. Without the permission it is a dialog, over the panes and the drawer.

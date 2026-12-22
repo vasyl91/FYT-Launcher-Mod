@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.StartNotices;
 import com.android.launcher66.R;
 import com.android.launcher66.WallpaperPickerActivity;
 
@@ -78,6 +79,7 @@ final class WallpaperPickerLauncher {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             LauncherApplication.sApp.startActivity(intent);
+            StartNotices.ownPickerOpened();
             return true;
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "The launcher's wallpaper picker could not be started: " + e.getMessage());

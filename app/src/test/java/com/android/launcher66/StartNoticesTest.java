@@ -109,6 +109,27 @@ public class StartNoticesTest {
         assertEquals("by the settings to another app, and home", 1, openings());
     }
 
+    @Test public void theWallpaperPickerInItsOwnProcessIsNoOtherApp() {
+        StartNotices.ownPickerOpened();
+        leave(10_000);
+        back();
+        assertEquals("back from the picker", 0, openings());
+
+        notices.onActivityPaused(launcher);
+        notices.onActivityStarted(settings);
+        notices.onActivityResumed(settings);
+        notices.onActivityStopped(launcher);
+        StartNotices.ownPickerOpened();
+        notices.onActivityStopped(settings);
+        idle(10_000);
+        back();
+        assertEquals("by the settings to the picker, and home", 0, openings());
+
+        leave(10_000);
+        back();
+        assertEquals("the next app counts again", 1, openings());
+    }
+
     @Test public void aNewActivityOfTheLauncherIsNoOpening() {
         leave(3_000);
         notices.onActivityCreated(launcher, null);

@@ -29,9 +29,10 @@ import com.android.launcher66.settings.WakeDetection;
  * then, and its notice comes no earlier than that. Nothing is shown before the home is bound, during a drag, or over
  * another app: a notice that is due waits until the home screen is in front again.
  *
- * <p>An opening from another app is a return of the launcher after it was stopped for {@link #AWAY_MS} at least, while no
- * other screen of the launcher (its settings) was there, and not right after a wake: the system stops and starts the
- * launcher then by itself. Main thread only.
+ * <p>An opening from another app is a return of the launcher after it was stopped for {@link #AWAY_MS} at least, and not
+ * right after a wake: the system stops and starts the launcher then by itself. A return from a screen of the launcher's
+ * own is none: not from its settings and the other activities of this process, which are seen here, and not from its
+ * wallpaper picker, which has a process of its own and is announced ({@link #ownPickerOpened}). Main thread only.
  */
 public final class StartNotices implements Application.ActivityLifecycleCallbacks {
 
@@ -64,6 +65,8 @@ public final class StartNotices implements Application.ActivityLifecycleCallback
     private Launcher mFront;
     /** The other screens of the launcher that are started: its settings, the pickers. */
     private int mOthers;
+    /** The launcher's own wallpaper picker was opened and no screen of this process has come to the front since. */
+    private boolean mOwnPicker;
     private long mStoppedAt;
     private boolean mReturned;
     private long mNotBefore;
@@ -96,6 +99,11 @@ public final class StartNotices implements Application.ActivityLifecycleCallback
     /** From WakeDetection, at every wake. A wake before start() is seen there. */
     public static void onWake() {
         if (sInstance != null) sInstance.cycle("wake", AFTER_WAKE_MS);
+    }
+
+    /** The launcher's own wallpaper picker was started: Home from there is no opening from another app. */
+    public static void ownPickerOpened() {
+        if (sInstance != null) sInstance.mOwnPicker = true;
     }
 
     private void cycle(String why, long delayMs) {
@@ -180,11 +188,12 @@ public final class StartNotices implements Application.ActivityLifecycleCallback
             mOthers++;
             return;
         }
-        mReturned = mStoppedAt > 0L && mOthers == 0 && SystemClock.elapsedRealtime() - mStoppedAt >= AWAY_MS;
+        mReturned = mStoppedAt > 0L && mOthers == 0 && !mOwnPicker && SystemClock.elapsedRealtime() - mStoppedAt >= AWAY_MS;
     }
 
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
+        mOwnPicker = false;
         if (!(activity instanceof Launcher)) return;
         mFront = (Launcher) activity;
         mHandler.removeCallbacks(mSettled);
