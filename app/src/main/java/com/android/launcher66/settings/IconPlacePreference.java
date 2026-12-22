@@ -11,9 +11,9 @@ import com.android.launcher66.IconPlace;
 import com.android.launcher66.R;
 
 /**
- * "Icon position" of the home screen or of the drawer ({@link IconPlace}): the title, the control ({@link IconPlaceView})
- * and below it the note that a cell needs room to spare for the place to be seen. Nothing is stored until an arrow is
- * tapped, so the icons of a user who only looks at the page stand as they did.
+ * The row of the category "Icon position", of the home screen or of the drawer ({@link IconPlace}): the control
+ * ({@link IconPlaceView}) and below it the note that a cell needs room to spare for the place to be seen. The category has
+ * the title. Nothing is stored until an arrow is tapped, so the icons of a user who only looks at the page stand as they did.
  */
 final class IconPlacePreference extends Preference {
 
@@ -27,7 +27,6 @@ final class IconPlacePreference extends Preference {
         setKey(drawer ? IconPlace.DRAWER : IconPlace.HOME);
         setPersistent(false);
         setSelectable(false);
-        setTitle(R.string.icon_place);
         setSummary(R.string.icon_place_hint);
         setLayoutResource(R.layout.icon_place);
     }

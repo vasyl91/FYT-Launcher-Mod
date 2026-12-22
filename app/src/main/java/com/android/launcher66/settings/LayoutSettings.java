@@ -238,8 +238,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             return true;
         });
 
-        separator();
-        getPreferenceScreen().addPreference(new IconPlacePreference(requireContext(), prefs, drawer));
+        category(R.string.icon_place).addPreference(new IconPlacePreference(requireContext(), prefs, drawer));
     }
 
     private void showPopupSurface(boolean drawer) {

@@ -132,6 +132,7 @@ public class PopupSettingsViewTest {
         prefs.edit().putInt(ThemeAccent.KEY, 0xff912375).apply();
         LayoutSettings page = open("home_icons");
         PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        int[] titles = {R.string.theme_editor, R.string.shape_editor, R.string.icon_place};
         int headings = 0;
         for (int i = 0; i < adapter.getItemCount(); i++) {
             if (!(adapter.getItem(i) instanceof androidx.preference.PreferenceCategory)) continue;
@@ -139,11 +140,10 @@ public class PopupSettingsViewTest {
             adapter.onBindViewHolder(holder, i);
             adapter.onBindViewHolder(holder, i);
             android.widget.TextView title = holder.itemView.findViewById(android.R.id.title);
-            assertEquals(activity.getString(headings++ == 0 ? R.string.theme_editor : R.string.shape_editor),
-                    title.getText().toString());
+            assertEquals(activity.getString(titles[headings++]), title.getText().toString());
             assertEquals(0xff912375, title.getCurrentTextColor());
         }
-        assertEquals(2, headings);
+        assertEquals(titles.length, headings);
     }
 
     @Test public void androidXChoiceDialogsUseTheSameAccentAsTheSettings() {
@@ -618,7 +618,8 @@ public class PopupSettingsViewTest {
         LayoutSettings page = open("home_icons");
         Preference row = page.findPreference(IconPlace.HOME);
         assertNotNull(row);
-        assertTrue(row.getOrder() > page.findPreference(IconLabels.HOME).getOrder());
+        assertEquals(activity.getString(R.string.icon_place), row.getParent().getTitle());
+        assertTrue(row.getParent().getOrder() > page.findPreference(IconLabels.HOME).getOrder());
         View bound = bind(page, IconPlacePreference.class);
         IconPlaceView view = bound.findViewById(R.id.icon_place);
         assertEquals("as the icons stand without a choice", IconPlace.TOP, view.place());

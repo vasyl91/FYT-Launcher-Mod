@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Icon position" (IconPlacePreference): the title as in the rows with sliders (popup_radius_slider), the launcher's icon with
-     its arrows in the middle, the note under it -->
+<!-- The row of the category "Icon position" (IconPlacePreference): the launcher's icon with its arrows in the middle, the note
+     under it. The category above it has the title. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -18,16 +18,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:paddingTop="16dp"
+        android:paddingTop="4dp"
         android:paddingBottom="16dp"
         android:orientation="vertical" >
-
-        <TextView
-            android:id="@android:id/title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceListItem"
-            android:textColor="?android:attr/textColorPrimary" />
 
         <com.android.launcher66.settings.IconPlaceView
             android:id="@+id/icon_place"
