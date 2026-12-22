@@ -12,8 +12,10 @@ import java.util.Set;
  * <p>The rules (the owner's, 2026-11-25): an app's number is the sum of its notifications' own numbers
  * ({@code Notification.number} above 0), a notification with none counting as one. Left out: the summary of a
  * group of notifications (its members are counted), the ones that cannot be swiped away (ongoing, a foreground
- * service's) and those of a channel that shows no badge. A number above 99 reads "99+". Pure Java, so that it has a
- * test; NotificationListener makes {@link Entry} of each notification.
+ * service's) and those of a channel that shows no badge. A transfer in progress, a download above all, is such a
+ * notification and counts as one all the same, for the app that asked for it: the item menu shows it, and the badge has
+ * the menu's number (the owner, 2026-12-22). A number above 99 reads "99+". Pure Java, so that it has a test;
+ * BadgeModel makes {@link Entry} of each notification.
  */
 final class BadgeCounts {
 
@@ -25,15 +27,28 @@ final class BadgeCounts {
         final boolean ongoing;
         final boolean foregroundService;
         final boolean canShowBadge;
+        /** A transfer in progress (NotificationExtras.progress). */
+        final boolean progress;
 
         Entry(String packageName, int number, boolean groupSummary, boolean ongoing, boolean foregroundService,
               boolean canShowBadge) {
+            this(packageName, number, groupSummary, ongoing, foregroundService, canShowBadge, false);
+        }
+
+        private Entry(String packageName, int number, boolean groupSummary, boolean ongoing, boolean foregroundService,
+              boolean canShowBadge, boolean progress) {
             this.packageName = packageName;
             this.number = number;
             this.groupSummary = groupSummary;
             this.ongoing = ongoing;
             this.foregroundService = foregroundService;
             this.canShowBadge = canShowBadge;
+            this.progress = progress;
+        }
+
+        /** The same notification as a transfer in progress of {@code owner}. */
+        Entry inProgress(String owner) {
+            return new Entry(owner, number, groupSummary, ongoing, foregroundService, canShowBadge, true);
         }
     }
 
@@ -42,9 +57,11 @@ final class BadgeCounts {
 
     /** What one notification adds to its app's badge. */
     static int countOf(Entry entry) {
-        if (entry.packageName == null || entry.groupSummary || entry.ongoing || entry.foregroundService
-                || !entry.canShowBadge) {
+        if (entry.packageName == null || entry.groupSummary) {
             return 0;
+        }
+        if (entry.ongoing || entry.foregroundService || !entry.canShowBadge) {
+            return entry.progress ? 1 : 0;
         }
         return entry.number > 0 ? entry.number : 1;
     }

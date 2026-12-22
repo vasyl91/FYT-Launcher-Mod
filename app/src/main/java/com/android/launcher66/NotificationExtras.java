@@ -22,6 +22,15 @@ final class NotificationExtras {
     private NotificationExtras() {
     }
 
+    /** What the badge counts of a notification: a transfer in progress counts for the app that asked for it. */
+    static BadgeCounts.Entry counted(StatusBarNotification sbn, BadgeCounts.Entry entry) {
+        String requester = downloadRequester(sbn.getPackageName(), sbn.getTag());
+        if (requester != null) {
+            return entry.inProgress(requester);
+        }
+        return progress(sbn.getNotification()) == null ? entry : entry.inProgress(sbn.getPackageName());
+    }
+
     /** The row of one notification, with the entry its badge counts. */
     static AppNotifications.Row row(StatusBarNotification sbn, BadgeCounts.Entry entry) {
         Notification n = sbn.getNotification();
@@ -41,7 +50,7 @@ final class NotificationExtras {
             }
         }
         return new AppNotifications.Row(sbn.getKey(), owner, sbn.getPostTime(), group,
-                sbn.isClearable(), entry, text(n), progress);
+                sbn.isClearable(), progress == null ? entry : entry.inProgress(owner), text(n), progress);
     }
 
     /** AOSP DownloadProvider tags active and queued transfers with the requesting package. */

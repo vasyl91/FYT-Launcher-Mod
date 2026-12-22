@@ -181,6 +181,10 @@ final class BadgeModel {
             next = Collections.emptyMap();
         } else {
             boolean keepNotifications = prefs.getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, true);
+            // Without the menu's notifications nothing has read the extras so far, and the start is to stay as it is
+            // (claude/STARTUP_PROTECTION.md): the transfers are looked for once the home is bound. One that is running
+            // posts its progress again and is counted then.
+            boolean readTransfers = keepNotifications || Launcher.homeBound();
             StatusBarNotification[] active;
             NotificationListenerService.RankingMap ranking;
             try {
@@ -203,9 +207,12 @@ final class BadgeModel {
                             (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0,
                             (n.flags & Notification.FLAG_ONGOING_EVENT) != 0,
                             (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, canShowBadge);
-                    entries.add(entry);
                     if (keepNotifications) {
-                        rows.add(NotificationExtras.row(sbn, entry));
+                        AppNotifications.Row row = NotificationExtras.row(sbn, entry);
+                        rows.add(row);
+                        entries.add(row.entry);
+                    } else {
+                        entries.add(readTransfers ? NotificationExtras.counted(sbn, entry) : entry);
                     }
                 }
             }

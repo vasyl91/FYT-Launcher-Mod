@@ -49,7 +49,7 @@ public class NotificationProgressTest {
         Notification.Builder builder = transfer();
         AppNotifications.Row waiting = row("maps", null, builder.setProgress(0, 0, true));
         AppNotifications snapshot = AppNotifications.of(Collections.singletonList(waiting));
-        assertEquals(0, BadgeCounts.countOf(waiting.entry));
+        assertEquals("the badge's number is the menu's", 1, BadgeCounts.countOf(waiting.entry));
         assertEquals(1, snapshot.count("maps"));
         assertTrue(menuBar(snapshot.previews("maps", 2).get(0)).isIndeterminate());
         assertTrue(snapshot.keysToCancel("maps", Collections.singleton(waiting.key)).isEmpty());
@@ -87,6 +87,7 @@ public class NotificationProgressTest {
             AppNotifications snapshot = AppNotifications.of(Collections.singletonList(download));
             assertTrue(snapshot.hasShown("com.example.maps", download.key));
             assertFalse(snapshot.hasShown(provider, download.key));
+            assertEquals(1, (int) BadgeCounts.count(Collections.singletonList(download.entry)).get("com.example.maps"));
         }
         assertEquals(provider, row(provider, "3:27", builder).packageName);
         assertEquals("mail", row("mail", "1:com.example.maps", builder).packageName);

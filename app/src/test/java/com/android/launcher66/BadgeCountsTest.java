@@ -33,6 +33,18 @@ class BadgeCountsTest {
     }
 
     @Test
+    void aTransferInProgressCountsAsOneForTheAppThatAskedForIt() {
+        BadgeCounts.Entry download = new BadgeCounts.Entry("downloads", 0, false, true, false, false);
+        assertEquals(0, BadgeCounts.countOf(download));
+        assertEquals(1, (int) BadgeCounts.count(Arrays.asList(download.inProgress("browser"))).get("browser"));
+        assertEquals(1, BadgeCounts.countOf(
+                new BadgeCounts.Entry("a", 5, false, false, true, true).inProgress("a")), "no number of its own");
+        assertEquals(3, BadgeCounts.countOf(n("a", 3).inProgress("a")), "one that counts anyway");
+        assertEquals(0, BadgeCounts.countOf(
+                new BadgeCounts.Entry("a", 5, true, true, false, true).inProgress("a")), "the summary of a group");
+    }
+
+    @Test
     void theNumberOfAnAppIsTheSumOfItsNotifications() {
         Map<String, Integer> counts = BadgeCounts.count(Arrays.asList(
                 n("mail", 3), n("mail", 0), n("chat", 1),

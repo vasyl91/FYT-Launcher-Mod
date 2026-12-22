@@ -15,8 +15,8 @@ import java.util.Set;
  *
  * <p>The rules:
  * <ul>
- *   <li>The menu shows notifications counted by the badge and active progress notifications. Each progress notification
- *   omitted by the badge adds one to the menu count. Group summaries are excluded.</li>
+ *   <li>The menu shows the notifications the badge counts, transfers in progress among them, and has its number
+ *   ({@link BadgeCounts}). Group summaries are excluded.</li>
  *   <li>The newest first, by the time each was posted; two of the same time by their keys, so the order holds.</li>
  *   <li>What is cancelled with some notifications ({@link #keysToCancel}): those of them that can be swiped away, and the
  *   summary of a group none of whose other members stays, as the system's panel clears a group with its last member.</li>
@@ -69,7 +69,7 @@ final class AppNotifications {
 
         /** Whether the menu and the dialog show it. */
         boolean shown() {
-            return key != null && !entry.groupSummary && (progress != null || BadgeCounts.countOf(entry) > 0);
+            return key != null && BadgeCounts.countOf(entry) > 0;
         }
     }
 
@@ -133,7 +133,7 @@ final class AppNotifications {
     int count(String packageName) {
         int sum = 0;
         for (Row row : shown(packageName)) {
-            sum += Math.max(1, BadgeCounts.countOf(row.entry));
+            sum += BadgeCounts.countOf(row.entry);
         }
         return sum;
     }
