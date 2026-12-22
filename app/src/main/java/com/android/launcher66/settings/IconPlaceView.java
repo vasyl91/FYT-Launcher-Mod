@@ -29,8 +29,12 @@ import java.util.function.IntConsumer;
 public final class IconPlaceView extends View {
 
     private static final long MOVE_MS = 220;
-    /** In dp: the line, the two sides of a head, the space between the icon and an arrow, and how far a touch reaches. */
-    private static final float LINE = 3f, HEAD = 9f, GAP = 6f, REACH = 20f;
+    /**
+     * In dp: the line, the two sides of a head, the space between the icon and an arrow, how far a touch reaches, and the
+     * empty room round the square. A finger aims at a head on the edge of the square and lands beside it as often as on
+     * it, so the view takes touches there too; its row (icon_place.xml) has that much less space round it.
+     */
+    private static final float LINE = 5f, HEAD = 11f, GAP = 7f, REACH = 20f, ROOM = 12f;
     /** The angle between the line and each side of the head. */
     private static final double HEAD_ANGLE = Math.toRadians(40);
 
@@ -68,9 +72,9 @@ public final class IconPlaceView extends View {
         return place;
     }
 
-    /** The icon is half as wide as the square; the heads need room for half a line round it. */
+    /** The room round the square, in which the heads have half of their line too. */
     private float margin() {
-        return LINE * density;
+        return ROOM * density;
     }
 
     private float side() {

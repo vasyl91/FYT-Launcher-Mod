@@ -121,6 +121,10 @@ class IconPlaceArrowsTest {
             assertArrayEquals(d, IconPlaceArrows.touched(1, 1, a.toX(), a.toY(), GAP, 0.12f));
         }
         assertNull(IconPlaceArrows.touched(1, 1, 0.5f, 0.5f, GAP, 0.12f));
+        for (int[] d : IconPlaceArrows.DIRECTIONS) {
+            IconPlaceArrows.Arrow a = arrow(1, 1, d[0], d[1]);
+            assertArrayEquals(d, IconPlaceArrows.touched(1, 1, a.fromX(), a.fromY(), GAP, 0.12f), "its start beside the icon");
+        }
         assertNull(IconPlaceArrows.touched(0, 0, 1f, 0f, GAP, 0.12f), "a corner far from every arrow");
         assertArrayEquals(new int[]{1, 1}, IconPlaceArrows.touched(0, 0, 0.7f, 0.7f, GAP, 0.12f));
     }

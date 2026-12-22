@@ -59,6 +59,17 @@ public class IconPlaceViewTest {
         assertEquals(List.of(0, 4, 1), moves);
     }
 
+    @Test public void aFingerJustPastAHeadStillMeansTheArrow() {
+        // The square of the control is the view without its room; a head lies on the edge of the square
+        IconPlaceView view = view(4);
+        float room = (view.getWidth() - 2f * com.android.launcher66.BadgePreview.iconSizePx(view.getContext())) / 2;
+        assertTrue(room >= 11f * view.getResources().getDisplayMetrics().density);
+        assertTrue("above the upper head", tap(view, 0.5f, 0.2f * room / view.getHeight()));
+        assertEquals(IconPlace.TOP, view.place());
+        assertTrue("beside the right head", tap(view, 1 - 0.2f * room / view.getWidth(), 0.3f));
+        assertEquals(2, view.place());
+    }
+
     @Test public void aTouchBesideTheArrowsIsTheLists() {
         IconPlaceView view = view(0);
         assertFalse("the icon", tap(view, 0.25f, 0.25f));

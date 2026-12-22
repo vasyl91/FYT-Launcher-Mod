@@ -2898,13 +2898,15 @@ None of these has been tried on a device yet (KI-85).
   note under it, the icon a fifth smaller here and in "Notification badges"); the rest by the assistant.
 - **Decision:** until an arrow is tapped nothing is stored and an icon is measured as before, in the middle of the top edge;
   the control shows that place. A slanting arrow leaves the icon at 45 degrees wherever the icon is, and its head is
-  where it meets the circle inscribed in the square (the owner, 2026-12-22, after the first version). With a place chosen the icon's view is as small as the icon with a name of about a
+  where it meets the circle inscribed in the square (the owner, 2026-12-22, after the first version). The arrows are 5 dp
+  thick and easy to hit (the owner, the same day): only the round icon takes no touch, and one up to 12 dp past the
+  square still means the nearest arrow. With a place chosen the icon's view is as small as the icon with a name of about a
   dozen letters and is moved in its cell; without names it is the icon alone and reaches the corner. Folders on the
   home screen follow; the items in an open folder and the icons on the bars do not. The drawer's rows and columns stay.
 - **The owner's example** says that after the upper left arrow the "lower left" one both disappears and grows. The one that is
   left on that diagonal is the lower right; it grows, and a tap on it brings the icon back to the middle.
 - **Where:** `IconPlace`, `ShortcutAndWidgetContainer.placeIcon`, `PagedViewIcon.placeIn`, `S/IconPlaceArrows`,
-  `S/IconPlaceView`, `47ad561`.
+  `S/IconPlaceView`, `47ad561`, `363ecd7`.
 
 ### D-185 The home screen reminds of an update and lets Android ask for the default launcher
 - **Status:** ACTIVE. **By:** the owner, 2026-12-22: every 5th cycle the reminder, 5 s after a wake or 15 s after a cold

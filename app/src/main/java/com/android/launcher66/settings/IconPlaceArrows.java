@@ -91,11 +91,10 @@ final class IconPlaceArrows {
 
     /**
      * The direction a touch at this point means: the nearest arrow no farther than {@code reach}, null for none. A touch
-     * in the square of the icon means none.
+     * on the round icon means none; the corners of its square belong to the arrows, as the slanting ones start in them.
      */
     static int[] touched(int column, int row, float x, float y, float gap, float reach) {
-        float inside = ICON / 2;
-        if (Math.abs(x - centre(column)) < inside && Math.abs(y - centre(row)) < inside) return null;
+        if (Math.hypot(x - centre(column), y - centre(row)) < ICON / 2) return null;
         int[] nearest = null;
         float least = reach;
         for (int[] direction : DIRECTIONS) {
