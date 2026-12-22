@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">ባዶ፦ አብሮ የተሰራው ቁልፍ ጥቅም ላይ ይውላል። ከ openweathermap.org በነጻ ባገኙት የራስዎ ቁልፍ የአየር ሁኔታው በተጋራው ቁልፍ ላይ አይመረኮዝም።</string>
     <string name="openweather_key_invalid">ይህ የ OpenWeather ቁልፍ አይደለም (32 ፊደላትና አሃዞች)።</string>
     <string name="theme_accent_color">አጠቃላይ የገጽታ ቀለም አዘጋጅ</string>
-    <string name="icon_text_color">የአዶ ጽሑፍ ቀለም አዘጋጅ</string>
+    <string name="icon_text_color">የአዶ ጽሑፍ ቀለም</string>
     <string name="swipe_up_app_drawer">የመተግበሪያ መሳቢያውን ለመክፈት ወደ ላይ ያንሸራትቱ</string>
     <string name="swipe_up_app_drawer_on">በመነሻ ማያ ገጽ ላይ ወደ ላይ ማንሸራተት የመተግበሪያ መሳቢያውን ይከፍታል</string>
     <string name="swipe_up_app_drawer_off">ወደ ላይ ማንሸራተት ምንም አያደርግም</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">አግድም</string>
     <string name="drawer_tabs">ትሮች</string>
     <string name="drawer_tabs_summary">የመተግበሪያ መሳቢያውን ትሮች ያክሉ፣ ስም ይቀይሩ እና ያደራጁ</string>
-    <string name="icon_text_size">የአዶ ጽሑፍ መጠን አዘጋጅ</string>
+    <string name="icon_text_size">የአዶ ጽሑፍ መጠን</string>
     <string name="search_apps_hint">መተግበሪያዎችን ይፈልጉ</string>
     <string name="search_widgets_hint">ምግብሮችን ፈልግ</string>
     <plurals name="widget_count">

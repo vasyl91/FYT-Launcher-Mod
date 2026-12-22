@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tupu: ufunguo uliojengewa ndani hutumika. Kwa ufunguo wako wa bure kutoka openweathermap.org, hali ya hewa haitegemei ule unaoshirikiwa.</string>
     <string name="openweather_key_invalid">Huo si ufunguo wa OpenWeather (herufi na tarakimu 32).</string>
     <string name="theme_accent_color">Weka rangi ya jumla ya mandhari</string>
-    <string name="icon_text_color">Weka rangi ya maandishi ya aikoni</string>
+    <string name="icon_text_color">Rangi ya maandishi ya aikoni</string>
     <string name="swipe_up_app_drawer">Telezesha juu ili kufungua droo ya programu</string>
     <string name="swipe_up_app_drawer_on">Kutelezesha juu kwenye skrini ya kwanza kunafungua droo ya programu</string>
     <string name="swipe_up_app_drawer_off">Kutelezesha juu hakufanyi chochote</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Mlalo</string>
     <string name="drawer_tabs">Vichupo</string>
     <string name="drawer_tabs_summary">Ongeza, badilisha jina na panga vichupo vya droo ya programu</string>
-    <string name="icon_text_size">Weka ukubwa wa maandishi ya aikoni</string>
+    <string name="icon_text_size">Ukubwa wa maandishi ya aikoni</string>
     <string name="search_apps_hint">Tafuta programu</string>
     <string name="search_widgets_hint">Tafuta wijeti</string>
     <plurals name="widget_count">

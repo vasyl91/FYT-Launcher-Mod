@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">खाली: बिल्ट-इन कुंजी इस्तेमाल होती है। openweathermap.org की अपनी मुफ़्त कुंजी से मौसम साझा कुंजी पर निर्भर नहीं रहता।</string>
     <string name="openweather_key_invalid">यह OpenWeather कुंजी नहीं है (32 अक्षर और अंक)।</string>
     <string name="theme_accent_color">वैश्विक थीम रंग सेट करें</string>
-    <string name="icon_text_color">आइकन टेक्स्ट का रंग सेट करें</string>
+    <string name="icon_text_color">आइकन टेक्स्ट का रंग</string>
     <string name="swipe_up_app_drawer">ऐप ड्रॉअर खोलने के लिए ऊपर स्वाइप करें</string>
     <string name="swipe_up_app_drawer_on">होम स्क्रीन पर ऊपर स्वाइप करने से ऐप ड्रॉअर खुलता है</string>
     <string name="swipe_up_app_drawer_off">ऊपर स्वाइप करने से कुछ नहीं होता</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">क्षैतिज</string>
     <string name="drawer_tabs">टैब</string>
     <string name="drawer_tabs_summary">ऐप ड्रॉअर के टैब जोड़ें, उनके नाम बदलें और उन्हें व्यवस्थित करें</string>
-    <string name="icon_text_size">आइकन के टेक्स्ट का आकार सेट करें</string>
+    <string name="icon_text_size">आइकन टेक्स्ट का आकार</string>
     <string name="search_apps_hint">ऐप खोजें</string>
     <string name="search_widgets_hint">विजेट खोजें</string>
     <plurals name="widget_count">

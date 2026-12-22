@@ -16,7 +16,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * "Set icon text color": the names under the icons are white until a colour is chosen, and white again with the
+ * "Icon text color": the names under the icons are white until a colour is chosen, and white again with the
  * stock layout, whatever is stored.
  */
 @RunWith(RobolectricTestRunner.class)

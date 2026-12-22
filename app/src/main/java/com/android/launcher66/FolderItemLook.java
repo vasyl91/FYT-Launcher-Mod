@@ -8,7 +8,7 @@ package com.android.launcher66;
  * <ul>
  *   <li>With "Follow home screen grid inside folders" (D-92) an icon in the folder looks as on the home screen: the
  *       picture in the size the current page gives its icons ({@code IconFit}, smaller than the standard one on a
- *       dense grid), the label in the colour of "Set icon text color" and with the page's shadow. The label's text
+ *       dense grid), the label in the colour of "Icon text color" and with the page's shadow. The label's text
  *       size is the home screen's either way ({@code BubbleTextView} takes it when it is made).</li>
  *   <li>Without it, as it always was: the standard picture, no shadow, and the dark grey made for the folder's light
  *       picture; a folder background chosen by the user gives the labels the icon text colour (it would not be read

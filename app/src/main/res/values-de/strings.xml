@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Leer: Der eingebaute Schlüssel wird verwendet. Mit einem eigenen kostenlosen Schlüssel von openweathermap.org hängt das Wetter nicht vom gemeinsamen ab.</string>
     <string name="openweather_key_invalid">Das ist kein OpenWeather-Schlüssel (32 Buchstaben und Ziffern).</string>
     <string name="theme_accent_color">Globale Designfarbe festlegen</string>
-    <string name="icon_text_color">Textfarbe der Symbole festlegen</string>
+    <string name="icon_text_color">Textfarbe der Symbole</string>
     <string name="swipe_up_app_drawer">Nach oben wischen, um die App-Übersicht zu öffnen</string>
     <string name="swipe_up_app_drawer_on">Wischen nach oben auf dem Startbildschirm öffnet die App-Übersicht</string>
     <string name="swipe_up_app_drawer_off">Wischen nach oben bewirkt nichts</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horizontal</string>
     <string name="drawer_tabs">Tabs</string>
     <string name="drawer_tabs_summary">Tabs der App-Übersicht hinzufügen, umbenennen und anordnen</string>
-    <string name="icon_text_size">Symboltextgröße festlegen</string>
+    <string name="icon_text_size">Textgröße der Symbole</string>
     <string name="search_apps_hint">Apps durchsuchen</string>
     <string name="search_widgets_hint">Widgets suchen</string>
     <plurals name="widget_count">

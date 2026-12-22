@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">留空：使用內建金鑰。使用您在 openweathermap.org 免費申請的金鑰後，天氣不再依賴共用金鑰。</string>
     <string name="openweather_key_invalid">這不是 OpenWeather 金鑰（32 個字母和數字）。</string>
     <string name="theme_accent_color">設定全域主題顏色</string>
-    <string name="icon_text_color">設定圖示文字顏色</string>
+    <string name="icon_text_color">圖示文字顏色</string>
     <string name="swipe_up_app_drawer">向上滑動以開啟應用程式抽屜</string>
     <string name="swipe_up_app_drawer_on">在主畫面向上滑動會開啟應用程式抽屜</string>
     <string name="swipe_up_app_drawer_off">向上滑動不執行任何動作</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">水平</string>
     <string name="drawer_tabs">分頁</string>
     <string name="drawer_tabs_summary">新增、重新命名及排列應用程式抽屜的分頁</string>
-    <string name="icon_text_size">設定圖示文字大小</string>
+    <string name="icon_text_size">圖示文字大小</string>
     <string name="search_apps_hint">搜尋應用程式</string>
     <string name="search_widgets_hint">搜尋小工具</string>
     <plurals name="widget_count">

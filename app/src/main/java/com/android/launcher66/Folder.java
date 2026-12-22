@@ -264,7 +264,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     /**
      * The folder's background: the picture of the layout, or the one chosen in "Choose background for folders"
      * (BarBackground.folders; a creator setting, so the stock layout has the picture). With a background of its own
-     * the labels take the colour of "Set icon text color". The name and menu use the background contrast.
+     * the labels take the colour of "Icon text color". The name and menu use the background contrast.
      * Refresh on every open to pick up changes in Settings.
      */
     private void applyOwnBackground() {

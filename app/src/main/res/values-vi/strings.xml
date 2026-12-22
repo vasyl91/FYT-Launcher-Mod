@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Để trống: dùng khóa có sẵn. Với khóa miễn phí của riêng bạn từ openweathermap.org, thời tiết không phụ thuộc vào khóa dùng chung.</string>
     <string name="openweather_key_invalid">Đó không phải là khóa OpenWeather (32 chữ cái và chữ số).</string>
     <string name="theme_accent_color">Đặt màu chủ đề chung</string>
-    <string name="icon_text_color">Đặt màu văn bản của biểu tượng</string>
+    <string name="icon_text_color">Màu chữ của biểu tượng</string>
     <string name="swipe_up_app_drawer">Vuốt lên để mở ngăn kéo ứng dụng</string>
     <string name="swipe_up_app_drawer_on">Vuốt lên trên màn hình chính sẽ mở ngăn kéo ứng dụng</string>
     <string name="swipe_up_app_drawer_off">Vuốt lên không làm gì cả</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Ngang</string>
     <string name="drawer_tabs">Thẻ</string>
     <string name="drawer_tabs_summary">Thêm, đổi tên và sắp xếp các thẻ của ngăn kéo ứng dụng</string>
-    <string name="icon_text_size">Đặt cỡ chữ của biểu tượng</string>
+    <string name="icon_text_size">Cỡ chữ của biểu tượng</string>
     <string name="search_apps_hint">Tìm ứng dụng</string>
     <string name="search_widgets_hint">Tìm tiện ích</string>
     <plurals name="widget_count">

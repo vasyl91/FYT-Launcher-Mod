@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">فارغ: يُستخدم المفتاح المدمج. بمفتاحك المجاني من openweathermap.org لا يعتمد الطقس على المفتاح المشترك.</string>
     <string name="openweather_key_invalid">هذا ليس مفتاح OpenWeather (32 حرفًا ورقمًا).</string>
     <string name="theme_accent_color">تعيين لون السمة العام</string>
-    <string name="icon_text_color">تعيين لون نص الأيقونات</string>
+    <string name="icon_text_color">لون نص الأيقونات</string>
     <string name="swipe_up_app_drawer">التمرير لأعلى لفتح درج التطبيقات</string>
     <string name="swipe_up_app_drawer_on">يؤدي التمرير لأعلى على الشاشة الرئيسية إلى فتح درج التطبيقات</string>
     <string name="swipe_up_app_drawer_off">التمرير لأعلى لا يفعل شيئًا</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">أفقي</string>
     <string name="drawer_tabs">علامات التبويب</string>
     <string name="drawer_tabs_summary">أضف علامات تبويب قائمة التطبيقات وأعد تسميتها ورتّبها</string>
-    <string name="icon_text_size">تعيين حجم نص الأيقونات</string>
+    <string name="icon_text_size">حجم نص الأيقونات</string>
     <string name="search_apps_hint">البحث في التطبيقات</string>
     <string name="search_widgets_hint">البحث في الأدوات</string>
     <plurals name="widget_count">

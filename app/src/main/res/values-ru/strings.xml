@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Пусто: используется встроенный ключ. Со своим бесплатным ключом с openweathermap.org погода не зависит от общего.</string>
     <string name="openweather_key_invalid">Это не ключ OpenWeather (32 буквы и цифры).</string>
     <string name="theme_accent_color">Задать общий цвет темы</string>
-    <string name="icon_text_color">Задать цвет текста значков</string>
+    <string name="icon_text_color">Цвет текста значков</string>
     <string name="swipe_up_app_drawer">Провести вверх, чтобы открыть список приложений</string>
     <string name="swipe_up_app_drawer_on">Проведение вверх на главном экране открывает список приложений</string>
     <string name="swipe_up_app_drawer_off">Проведение вверх ничего не делает</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Горизонтально</string>
     <string name="drawer_tabs">Вкладки</string>
     <string name="drawer_tabs_summary">Добавляйте, переименовывайте и упорядочивайте вкладки меню приложений</string>
-    <string name="icon_text_size">Задать размер текста значков</string>
+    <string name="icon_text_size">Размер текста значков</string>
     <string name="search_apps_hint">Поиск приложений</string>
     <string name="search_widgets_hint">Поиск виджетов</string>
     <plurals name="widget_count">

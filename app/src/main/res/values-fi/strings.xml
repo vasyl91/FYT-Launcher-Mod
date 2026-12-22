@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tyhjä: käytetään sisäänrakennettua avainta. Omalla ilmaisella avaimella osoitteesta openweathermap.org sää ei riipu jaetusta avaimesta.</string>
     <string name="openweather_key_invalid">Tämä ei ole OpenWeather-avain (32 kirjainta ja numeroa).</string>
     <string name="theme_accent_color">Aseta yleinen teemaväri</string>
-    <string name="icon_text_color">Aseta kuvakkeiden tekstin väri</string>
+    <string name="icon_text_color">Kuvakkeiden tekstin väri</string>
     <string name="swipe_up_app_drawer">Avaa sovellusvalikko pyyhkäisemällä ylös</string>
     <string name="swipe_up_app_drawer_on">Ylöspäin pyyhkäisy aloitusnäytöllä avaa sovellusvalikon</string>
     <string name="swipe_up_app_drawer_off">Ylöspäin pyyhkäisy ei tee mitään</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Vaakasuunta</string>
     <string name="drawer_tabs">Välilehdet</string>
     <string name="drawer_tabs_summary">Lisää, nimeä uudelleen ja järjestä sovellusvalikon välilehtiä</string>
-    <string name="icon_text_size">Aseta kuvakkeiden tekstin koko</string>
+    <string name="icon_text_size">Kuvakkeiden tekstin koko</string>
     <string name="search_apps_hint">Hae sovelluksia</string>
     <string name="search_widgets_hint">Hae widgetejä</string>
     <plurals name="widget_count">

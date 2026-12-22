@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Vide : la clé intégrée est utilisée. Avec votre propre clé gratuite d\'openweathermap.org, la météo ne dépend pas de la clé partagée.</string>
     <string name="openweather_key_invalid">Ce n\'est pas une clé OpenWeather (32 lettres et chiffres).</string>
     <string name="theme_accent_color">Définir la couleur globale du thème</string>
-    <string name="icon_text_color">Définir la couleur du texte des icônes</string>
+    <string name="icon_text_color">Couleur du texte des icônes</string>
     <string name="swipe_up_app_drawer">Balayer vers le haut pour ouvrir le tiroir d\'applications</string>
     <string name="swipe_up_app_drawer_on">Balayer vers le haut sur l\'écran d\'accueil ouvre le tiroir d\'applications</string>
     <string name="swipe_up_app_drawer_off">Balayer vers le haut ne fait rien</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horizontal</string>
     <string name="drawer_tabs">Onglets</string>
     <string name="drawer_tabs_summary">Ajoutez, renommez et organisez les onglets du tiroir d\'applications</string>
-    <string name="icon_text_size">Définir la taille du texte des icônes</string>
+    <string name="icon_text_size">Taille du texte des icônes</string>
     <string name="search_apps_hint">Rechercher des applications</string>
     <string name="search_widgets_hint">Rechercher des widgets</string>
     <plurals name="widget_count">

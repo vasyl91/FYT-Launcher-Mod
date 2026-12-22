@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Празно: използва се вграденият ключ. Със собствен безплатен ключ от openweathermap.org времето не зависи от споделения.</string>
     <string name="openweather_key_invalid">Това не е ключ за OpenWeather (32 букви и цифри).</string>
     <string name="theme_accent_color">Задаване на общ цвят на темата</string>
-    <string name="icon_text_color">Задаване на цвят на текста на иконите</string>
+    <string name="icon_text_color">Цвят на текста на иконите</string>
     <string name="swipe_up_app_drawer">Плъзнете нагоре, за да отворите списъка с приложения</string>
     <string name="swipe_up_app_drawer_on">Плъзгането нагоре на началния екран отваря списъка с приложения</string>
     <string name="swipe_up_app_drawer_off">Плъзгането нагоре не прави нищо</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Хоризонтално</string>
     <string name="drawer_tabs">Раздели</string>
     <string name="drawer_tabs_summary">Добавяйте, преименувайте и подреждайте разделите на менюто с приложения</string>
-    <string name="icon_text_size">Задаване на размера на текста на иконите</string>
+    <string name="icon_text_size">Размер на текста на иконите</string>
     <string name="search_apps_hint">Търсене на приложения</string>
     <string name="search_widgets_hint">Търсене на джаджи</string>
     <plurals name="widget_count">

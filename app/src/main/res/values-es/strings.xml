@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Vacío: se usa la clave integrada. Con tu propia clave gratuita de openweathermap.org, el tiempo no depende de la compartida.</string>
     <string name="openweather_key_invalid">Eso no es una clave de OpenWeather (32 letras y cifras).</string>
     <string name="theme_accent_color">Establecer el color global del tema</string>
-    <string name="icon_text_color">Establecer el color del texto de los iconos</string>
+    <string name="icon_text_color">Color del texto de los iconos</string>
     <string name="swipe_up_app_drawer">Deslizar hacia arriba para abrir el cajón de aplicaciones</string>
     <string name="swipe_up_app_drawer_on">Deslizar hacia arriba en la pantalla de inicio abre el cajón de aplicaciones</string>
     <string name="swipe_up_app_drawer_off">Deslizar hacia arriba no hace nada</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horizontal</string>
     <string name="drawer_tabs">Pestañas</string>
     <string name="drawer_tabs_summary">Añade, renombra y ordena las pestañas del cajón de aplicaciones</string>
-    <string name="icon_text_size">Establecer el tamaño del texto de los iconos</string>
+    <string name="icon_text_size">Tamaño del texto de los iconos</string>
     <string name="search_apps_hint">Buscar aplicaciones</string>
     <string name="search_widgets_hint">Buscar widgets</string>
     <plurals name="widget_count">

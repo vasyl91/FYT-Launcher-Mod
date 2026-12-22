@@ -99,7 +99,7 @@ public final class BarBackground {
 
     /**
      * Whether the folders have a background of their own (not the picture the layout gives): their text then follows
-     * "Set icon text color" and not the dark grey made for the light default.
+     * "Icon text color" and not the dark grey made for the light default.
      */
     public static boolean foldersOwn(SharedPreferences prefs) {
         BackgroundChoice choice = choice(prefs, Keys.FOLDERS_SELECTED_BACKGROUND, FOLDERS_DEFAULT);

@@ -1,8 +1,10 @@
 package com.android.launcher66.settings;
 
+import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.IconColors;
 import com.android.launcher66.IconTarget;
+import com.android.launcher66.IconTextSize;
 import com.android.launcher66.IconVariant;
 
 import static org.junit.Assert.*;
@@ -12,6 +14,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Point;
 import android.os.Looper;
 import android.view.View;
 import android.widget.CheckBox;
@@ -540,6 +543,41 @@ public class PopupSettingsViewTest {
         assertNotNull(page.findPreference(Keys.ICON_SHAPE_HORIZONTAL_BAR));
         assertNotNull(page.findPreference(Keys.ICON_SHAPE_VERTICAL_BAR));
         assertSame(page.getPreferenceScreen(), page.findPreference(Keys.WORKSPACE_TEXT_SIZE).getParent());
+    }
+
+    @Test public void theTextSizeOfTheHomeScreenIsASliderFromItsStandard() {
+        checkTextSizeSlider(false);
+    }
+
+    @Test public void theTextSizeOfTheDrawerIsASliderFromItsOwnStandard() {
+        checkTextSizeSlider(true);
+    }
+
+    private void checkTextSizeSlider(boolean drawer) {
+        String key = drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE;
+        String percentKey = drawer ? IconTextSize.DRAWER_PERCENT : IconTextSize.HOME_PERCENT;
+        Point screen = HomeWallpaperSource.screenSize(activity);
+        int side = Launcher.orientationDimension > 0 ? Launcher.orientationDimension : Math.max(screen.x, screen.y);
+        int standard = IconTextSize.standardPx(drawer, side);
+        prefs.edit().putString(key, Integer.toString(standard)).apply();
+        LayoutSettings page = open(drawer ? "drawer_icons" : "home_icons");
+        assertEquals(activity.getString(R.string.icon_text_size), page.findPreference(key).getTitle().toString());
+        View row = bind(page, IconTextSizePreference.class);
+        android.widget.SeekBar slider = row.findViewById(R.id.seekbar);
+        android.widget.TextView value = row.findViewById(R.id.seekbar_value);
+        assertEquals("100%", value.getText().toString());
+        Helpers helpers = new Helpers();
+        for (int percent : new int[]{70, 150, 100}) {
+            shadowOf(slider).getOnSeekBarChangeListener()
+                    .onProgressChanged(slider, PopupMenuSize.progress(percent), true);
+            idle();
+            assertEquals(percent + "%", value.getText().toString());
+            assertEquals(percent, prefs.getInt(percentKey, 0));
+            // What the launcher reads stays a whole number of pixels as text
+            assertEquals(Integer.toString(IconTextSize.px(standard, percent)), prefs.getString(key, ""));
+            assertEquals("the standard follows the screen again", percent != 100,
+                    drawer ? helpers.allAppsTextSizeBoolean() : helpers.workspaceTextSizeBoolean());
+        }
     }
 
     @Test public void popupShowsSeparatorsImmediatelyAboveActionsAndBackgroundColor() {

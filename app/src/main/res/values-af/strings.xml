@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Leeg: die ingeboude sleutel word gebruik. Met jou eie gratis sleutel van openweathermap.org hang die weer nie van die gedeelde een af nie.</string>
     <string name="openweather_key_invalid">Dit is nie ’n OpenWeather-sleutel nie (32 letters en syfers).</string>
     <string name="theme_accent_color">Stel globale temakleur</string>
-    <string name="icon_text_color">Stel ikoonteksskleur</string>
+    <string name="icon_text_color">Ikoontekskleur</string>
     <string name="swipe_up_app_drawer">Swiep op om die toepassingslade oop te maak</string>
     <string name="swipe_up_app_drawer_on">Opswiep op die tuisskerm maak die toepassingslade oop</string>
     <string name="swipe_up_app_drawer_off">Opswiep doen niks nie</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horisontaal</string>
     <string name="drawer_tabs">Oortjies</string>
     <string name="drawer_tabs_summary">Voeg by, hernoem en rangskik die programlys se oortjies</string>
-    <string name="icon_text_size">Stel ikoonteksgrootte</string>
+    <string name="icon_text_size">Ikoonteksgrootte</string>
     <string name="search_apps_hint">Soek programme</string>
     <string name="search_widgets_hint">Soek legstukke</string>
     <plurals name="widget_count">

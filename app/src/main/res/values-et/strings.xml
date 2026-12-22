@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tühi: kasutatakse sisseehitatud võtit. Oma tasuta võtmega saidilt openweathermap.org ei sõltu ilm jagatud võtmest.</string>
     <string name="openweather_key_invalid">See ei ole OpenWeatheri võti (32 tähte ja numbrit).</string>
     <string name="theme_accent_color">Määra globaalne teema värv</string>
-    <string name="icon_text_color">Määra ikoonide teksti värv</string>
+    <string name="icon_text_color">Ikoonide teksti värv</string>
     <string name="swipe_up_app_drawer">Pühkige üles rakenduste sahtli avamiseks</string>
     <string name="swipe_up_app_drawer_on">Avakuval üles pühkimine avab rakenduste sahtli</string>
     <string name="swipe_up_app_drawer_off">Üles pühkimine ei tee midagi</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horisontaalne</string>
     <string name="drawer_tabs">Vahekaardid</string>
     <string name="drawer_tabs_summary">Lisa, nimeta ümber ja järjesta rakenduste sahtli vahekaarte</string>
-    <string name="icon_text_size">Määra ikoonide teksti suurus</string>
+    <string name="icon_text_size">Ikoonide teksti suurus</string>
     <string name="search_apps_hint">Otsi rakendusi</string>
     <string name="search_widgets_hint">Otsi vidinaid</string>
     <plurals name="widget_count">

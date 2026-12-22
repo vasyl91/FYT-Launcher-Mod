@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tuščia: naudojamas integruotas raktas. Su savo nemokamu raktu iš openweathermap.org orai nepriklauso nuo bendro rakto.</string>
     <string name="openweather_key_invalid">Tai ne OpenWeather raktas (32 raidės ir skaitmenys).</string>
     <string name="theme_accent_color">Nustatyti bendrą temos spalvą</string>
-    <string name="icon_text_color">Nustatyti piktogramų teksto spalvą</string>
+    <string name="icon_text_color">Piktogramų teksto spalva</string>
     <string name="swipe_up_app_drawer">Perbraukite aukštyn, kad atidarytumėte programų stalčių</string>
     <string name="swipe_up_app_drawer_on">Perbraukimas aukštyn pagrindiniame ekrane atidaro programų stalčių</string>
     <string name="swipe_up_app_drawer_off">Perbraukimas aukštyn nieko nedaro</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horizontaliai</string>
     <string name="drawer_tabs">Skirtukai</string>
     <string name="drawer_tabs_summary">Pridėkite, pervadinkite ir išdėstykite programų stalčiaus skirtukus</string>
-    <string name="icon_text_size">Nustatyti piktogramų teksto dydį</string>
+    <string name="icon_text_size">Piktogramų teksto dydis</string>
     <string name="search_apps_hint">Ieškoti programų</string>
     <string name="search_widgets_hint">Ieškoti valdiklių</string>
     <plurals name="widget_count">

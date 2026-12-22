@@ -60,7 +60,7 @@ public final class Keys {
     public static final String ALL_APPS_TEXT_SIZE = "all_apps_textSize"; 
     public static final String WORKSPACE_TEXT_SIZE = "workspace_textSize";
     /**
-     * "Set icon text color": the colour (an opaque int) of the names under the icons of the home screen, the folders
+     * "Icon text color": the colour (an opaque int) of the names under the icons of the home screen, the folders
      * and the bars; absent = white, what the layouts give (IconTextColor). The row itself keeps nothing else.
      */
     public static final String WORKSPACE_TEXT_COLOR = "workspace_text_color";

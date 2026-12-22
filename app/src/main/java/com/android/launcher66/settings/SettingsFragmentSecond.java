@@ -122,8 +122,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private boolean tickRunnableBool = false;
     private boolean countDownTimerBool = false;
     private Preference startPage;
-    /** The sizes of the icon labels, which came here from the first screen with their keys (IconTextSizeRows). */
-    private IconTextSizeRows iconTextSizeRows;
     /** The row "Order of the bar's elements": opens BarOrderFragment. */
     private Preference barOrderRow;
     private Preference barDateRow;
@@ -205,7 +203,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private static final String[] TURN_DIALOGS = {
             Keys.START_PAGE, Keys.LAYOUT_MARGIN, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
             Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE,
-            Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE, Keys.OPENWEATHER_API_KEY
+            Keys.OPENWEATHER_API_KEY
     };
     /** The row for an OpenWeather key of the user's own, the last of the horizontal bar's in "Bars" (WeatherKeyRow). */
     private WeatherKeyRow weatherKeyRow;
@@ -1313,7 +1311,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     /**
-     * "Set icon text color": the colour picker in its text mode, as for the tints ("Select" stores the opaque colour,
+     * "Icon text color": the colour picker in its text mode, as for the tints ("Select" stores the opaque colour,
      * "Default" forgets it and the names are white again). The home screen follows at once (WidgetStyler.isLookSetting).
      */
     private void showIconTextPicker() {
@@ -1327,7 +1325,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     /**
-     * "App drawer": "Set icon text color": the colour picker in its text mode ("Select" stores the opaque colour, "Default"
+     * "App drawer": "Icon text color": the colour picker in its text mode ("Select" stores the opaque colour, "Default"
      * forgets it and the names are white again). The drawer takes it when its icons are made, at each opening.
      */
     private void showDrawerTextPicker() {
@@ -1842,9 +1840,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 return libraryResetDialog;
             case TURN_LIBRARY_IMPORT_DONE:
                 return libraryImportDoneDialog;
-            case Keys.ALL_APPS_TEXT_SIZE:
-            case Keys.WORKSPACE_TEXT_SIZE:
-                return iconTextSizeRows != null ? iconTextSizeRows.openDialog(key) : null;
             case Keys.OPENWEATHER_API_KEY:
                 return weatherKeyRow != null ? weatherKeyRow.openDialog() : null;
             default:
@@ -1896,9 +1891,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         // executePendingTransactions(): called while the FragmentManager replaces this screen, that threw
         // "FragmentManager is already executing transactions"; the removal runs right after.
         boolean turning = getActivity() != null && getActivity().isChangingConfigurations();
-        if (iconTextSizeRows != null) {
-            iconTextSizeRows.dismiss();
-        }
         if (weatherKeyRow != null) {
             weatherKeyRow.dismiss();
         }

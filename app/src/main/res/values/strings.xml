@@ -586,7 +586,7 @@
     <!-- The tag of a view that AccentPainter colours with the accent whatever its colour is now -->
     <string name="tag_accent" translatable="false">accent</string>
     <string name="theme_accent_color">Set global theme color</string>
-    <string name="icon_text_color">Set icon text color</string>
+    <string name="icon_text_color">Icon text color</string>
     <string name="swipe_up_app_drawer">Swipe up to open the app drawer</string>
     <string name="swipe_up_app_drawer_on">Swiping up on the home screen opens the app drawer</string>
     <string name="swipe_up_app_drawer_off">Swiping up does nothing</string>
@@ -639,7 +639,7 @@
     <string name="all_apps_scroll_horizontal">Horizontal</string>
     <string name="drawer_tabs">Tabs</string>
     <string name="drawer_tabs_summary">Add, rename and arrange the app drawer\'s tabs</string>
-    <string name="icon_text_size">Set icon text size</string>
+    <string name="icon_text_size">Icon text size</string>
     <string name="search_apps_hint">Search applications</string>
     <string name="search_widgets_hint">Search widgets</string>
     <plurals name="widget_count">

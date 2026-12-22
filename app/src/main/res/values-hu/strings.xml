@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Üres: a beépített kulcs használatos. Saját ingyenes kulccsal az openweathermap.org oldalról az időjárás nem függ a közös kulcstól.</string>
     <string name="openweather_key_invalid">Ez nem OpenWeather-kulcs (32 betű és számjegy).</string>
     <string name="theme_accent_color">Globális témaszín beállítása</string>
-    <string name="icon_text_color">Az ikonok szövegszínének beállítása</string>
+    <string name="icon_text_color">Ikonok szövegszíne</string>
     <string name="swipe_up_app_drawer">Felfelé húzás az alkalmazásfiók megnyitásához</string>
     <string name="swipe_up_app_drawer_on">A kezdőképernyőn felfelé húzás megnyitja az alkalmazásfiókot</string>
     <string name="swipe_up_app_drawer_off">A felfelé húzás nem csinál semmit</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Vízszintes</string>
     <string name="drawer_tabs">Lapok</string>
     <string name="drawer_tabs_summary">Az alkalmazásfiók lapjainak hozzáadása, átnevezése és rendezése</string>
-    <string name="icon_text_size">Ikonszöveg méretének beállítása</string>
+    <string name="icon_text_size">Ikonok szövegmérete</string>
     <string name="search_apps_hint">Alkalmazások keresése</string>
     <string name="search_widgets_hint">Widgetek keresése</string>
     <plurals name="widget_count">

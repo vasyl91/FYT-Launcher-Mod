@@ -11,7 +11,7 @@ import com.android.launcher66.settings.Keys;
  * The colour of the names under the icons of the home screen, of the folders' icons and of the bars' icons that are
  * {@code BubbleTextView}s.
  *
- * <p>The rule (the owner, 2026-11-25): "Set icon text color" is a creator setting. With the creator on and a colour
+ * <p>The rule (the owner, 2026-11-25): "Icon text color" is a creator setting. With the creator on and a colour
  * chosen the names have it; without one, or with "Stock layout", they are white, as the layouts and
  * {@code R.color.workspace_icon_text_color} give them ({@link CreatorPrefs}). The colour is opaque. The names of the
  * apps in an open folder keep their own colour unless the folders have a background of their own (D4).
@@ -32,7 +32,7 @@ final class IconTextColor {
         return resolve(prefs, Keys.WORKSPACE_TEXT_COLOR, white);
     }
 
-    /** The colour of the names under the app drawer's icons ("App drawer": "Set icon text color"), white without one. */
+    /** The colour of the names under the app drawer's icons ("App drawer": "Icon text color"), white without one. */
     static int drawer(SharedPreferences prefs, int white) {
         return resolve(CreatorPrefs.of(prefs), Keys.ALL_APPS_TEXT_COLOR, white);
     }

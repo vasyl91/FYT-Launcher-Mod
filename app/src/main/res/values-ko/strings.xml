@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">비워 두면 내장 키를 사용합니다. openweathermap.org에서 받은 내 무료 키를 쓰면 날씨가 공유 키에 좌우되지 않습니다.</string>
     <string name="openweather_key_invalid">OpenWeather 키가 아닙니다(영문자와 숫자 32자).</string>
     <string name="theme_accent_color">전체 테마 색상 설정</string>
-    <string name="icon_text_color">아이콘 텍스트 색상 설정</string>
+    <string name="icon_text_color">아이콘 텍스트 색상</string>
     <string name="swipe_up_app_drawer">위로 스와이프하여 앱 서랍 열기</string>
     <string name="swipe_up_app_drawer_on">홈 화면에서 위로 스와이프하면 앱 서랍이 열립니다</string>
     <string name="swipe_up_app_drawer_off">위로 스와이프해도 아무 일도 일어나지 않습니다</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">가로</string>
     <string name="drawer_tabs">탭</string>
     <string name="drawer_tabs_summary">앱 서랍의 탭을 추가하고 이름을 바꾸고 정렬합니다</string>
-    <string name="icon_text_size">아이콘 글자 크기 설정</string>
+    <string name="icon_text_size">아이콘 텍스트 크기</string>
     <string name="search_apps_hint">앱 검색</string>
     <string name="search_widgets_hint">위젯 검색</string>
     <plurals name="widget_count">

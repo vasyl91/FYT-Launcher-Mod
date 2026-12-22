@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tomt: den inbyggda nyckeln används. Med din egen gratisnyckel från openweathermap.org är vädret inte beroende av den delade.</string>
     <string name="openweather_key_invalid">Det där är ingen OpenWeather-nyckel (32 bokstäver och siffror).</string>
     <string name="theme_accent_color">Ange global temafärg</string>
-    <string name="icon_text_color">Ange textfärg för ikoner</string>
+    <string name="icon_text_color">Textfärg för ikoner</string>
     <string name="swipe_up_app_drawer">Svep uppåt för att öppna applådan</string>
     <string name="swipe_up_app_drawer_on">Att svepa uppåt på startskärmen öppnar applådan</string>
     <string name="swipe_up_app_drawer_off">Att svepa uppåt gör ingenting</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horisontellt</string>
     <string name="drawer_tabs">Flikar</string>
     <string name="drawer_tabs_summary">Lägg till, byt namn på och ordna appladans flikar</string>
-    <string name="icon_text_size">Ange storlek på ikontext</string>
+    <string name="icon_text_size">Textstorlek för ikoner</string>
     <string name="search_apps_hint">Sök appar</string>
     <string name="search_widgets_hint">Sök widgetar</string>
     <plurals name="widget_count">

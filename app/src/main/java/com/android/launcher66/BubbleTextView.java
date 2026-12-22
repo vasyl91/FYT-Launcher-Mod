@@ -68,7 +68,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         super.onFinishInflate();
         SharedPreferences prefs = HomePrefs.of(getContext());
         setTextSize(0, labelTextPx(prefs));
-        // White, or the colour chosen in "Set icon text color" (a creator setting: not with the stock layout)
+        // White, or the colour chosen in "Icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.workspace(prefs, getContext()));
     }
 

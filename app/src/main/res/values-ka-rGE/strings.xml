@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">ცარიელი: გამოიყენება ჩაშენებული გასაღები. openweathermap.org-ის საკუთარი უფასო გასაღებით ამინდი საერთო გასაღებზე არ არის დამოკიდებული.</string>
     <string name="openweather_key_invalid">ეს არ არის OpenWeather-ის გასაღები (32 ასო და ციფრი).</string>
     <string name="theme_accent_color">თემის საერთო ფერის დაყენება</string>
-    <string name="icon_text_color">ხატულების ტექსტის ფერის დაყენება</string>
+    <string name="icon_text_color">ხატულების ტექსტის ფერი</string>
     <string name="swipe_up_app_drawer">გადაუსვით ზემოთ აპლიკაციების უჯრის გასახსნელად</string>
     <string name="swipe_up_app_drawer_on">მთავარ ეკრანზე ზემოთ გადაწევა ხსნის აპლიკაციების უჯრას</string>
     <string name="swipe_up_app_drawer_off">ზემოთ გადაწევა არაფერს აკეთებს</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">ჰორიზონტალური</string>
     <string name="drawer_tabs">ჩანართები</string>
     <string name="drawer_tabs_summary">დაამატეთ, გადაარქვით სახელი და დაალაგეთ აპების უჯრის ჩანართები</string>
-    <string name="icon_text_size">ხატულების ტექსტის ზომის დაყენება</string>
+    <string name="icon_text_size">ხატულების ტექსტის ზომა</string>
     <string name="search_apps_hint">აპების ძიება</string>
     <string name="search_widgets_hint">ვიჯეტების ძიება</string>
     <plurals name="widget_count">

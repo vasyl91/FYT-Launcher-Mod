@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Prazno: uporabi se vgrajeni ključ. Z lastnim brezplačnim ključem z openweathermap.org vreme ni odvisno od skupnega.</string>
     <string name="openweather_key_invalid">To ni ključ OpenWeather (32 črk in števk).</string>
     <string name="theme_accent_color">Nastavi globalno barvo teme</string>
-    <string name="icon_text_color">Nastavi barvo besedila ikon</string>
+    <string name="icon_text_color">Barva besedila ikon</string>
     <string name="swipe_up_app_drawer">Povlecite navzgor za odprtje predala z aplikacijami</string>
     <string name="swipe_up_app_drawer_on">Vlečenje navzgor na začetnem zaslonu odpre predal z aplikacijami</string>
     <string name="swipe_up_app_drawer_off">Vlečenje navzgor ne naredi ničesar</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Vodoravno</string>
     <string name="drawer_tabs">Zavihki</string>
     <string name="drawer_tabs_summary">Dodajte, preimenujte in razporedite zavihke predala z aplikacijami</string>
-    <string name="icon_text_size">Nastavi velikost besedila ikon</string>
+    <string name="icon_text_size">Velikost besedila ikon</string>
     <string name="search_apps_hint">Išči aplikacije</string>
     <string name="search_widgets_hint">Iskanje pripomočkov</string>
     <plurals name="widget_count">

@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Vid: la clav integrada vegn duvrada. Cun in\'atgna clav gratuita dad openweathermap.org na dependa l\'aura betg da la clav cuminaivla.</string>
     <string name="openweather_key_invalid">Quai n\'è betg ina clav dad OpenWeather (32 bustabs e cifras).</string>
     <string name="theme_accent_color">Definir la colur globala dal tema</string>
-    <string name="icon_text_color">Definir la colur dal text da las icunas</string>
+    <string name="icon_text_color">Colur dal text da las icunas</string>
     <string name="swipe_up_app_drawer">Scuar si per avrir la tschaina d\'apps</string>
     <string name="swipe_up_app_drawer_on">Scuar si sin la pagina iniziala avra la tschaina d\'apps</string>
     <string name="swipe_up_app_drawer_off">Scuar si na fa nagut</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Orizontal</string>
     <string name="drawer_tabs">Tabs</string>
     <string name="drawer_tabs_summary">Agiuntar, rebattegiar ed urdinar las file dal chaschun d\'applicaziuns</string>
-    <string name="icon_text_size">Fixar la grondezza dal text dals simbols</string>
+    <string name="icon_text_size">Grondezza dal text da las icunas</string>
     <string name="search_apps_hint">Tschertgar applicaziuns</string>
     <string name="search_widgets_hint">Tschertgar widgets</string>
     <plurals name="widget_count">

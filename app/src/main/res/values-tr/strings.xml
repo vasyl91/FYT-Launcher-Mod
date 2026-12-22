@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Boş: yerleşik anahtar kullanılır. openweathermap.org\'dan alacağınız kendi ücretsiz anahtarınızla hava durumu ortak anahtara bağlı kalmaz.</string>
     <string name="openweather_key_invalid">Bu bir OpenWeather anahtarı değil (32 harf ve rakam).</string>
     <string name="theme_accent_color">Genel tema rengini ayarla</string>
-    <string name="icon_text_color">Simge metni rengini ayarla</string>
+    <string name="icon_text_color">Simge metni rengi</string>
     <string name="swipe_up_app_drawer">Uygulama çekmecesini açmak için yukarı kaydırın</string>
     <string name="swipe_up_app_drawer_on">Ana ekranda yukarı kaydırmak uygulama çekmecesini açar</string>
     <string name="swipe_up_app_drawer_off">Yukarı kaydırmak hiçbir şey yapmaz</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Yatay</string>
     <string name="drawer_tabs">Sekmeler</string>
     <string name="drawer_tabs_summary">Uygulama çekmecesinin sekmelerini ekleyin, yeniden adlandırın ve düzenleyin</string>
-    <string name="icon_text_size">Simge metni boyutunu ayarla</string>
+    <string name="icon_text_size">Simge metni boyutu</string>
     <string name="search_apps_hint">Uygulama ara</string>
     <string name="search_widgets_hint">Widget ara</string>
     <plurals name="widget_count">

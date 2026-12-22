@@ -74,7 +74,7 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             setContentDescription(null);
         }
         setTag(info);
-        // White, or the colour of "App drawer: Set icon text color" (a creator setting: not with the stock layout)
+        // White, or the colour of "App drawer: Icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.drawer(HomePrefs.of(getContext()),
                 0xffffffff));
     }

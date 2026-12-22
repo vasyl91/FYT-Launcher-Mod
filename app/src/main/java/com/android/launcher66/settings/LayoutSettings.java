@@ -39,7 +39,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private int homeGeneration;
     private String page;
     private SharedPreferences prefs;
-    private IconTextSizeRows sizeRows;
     private PreferenceCategory themes;
     private InlineChoice systemChoice, marshmallowChoice, materialChoice;
     private final Map<String, CharSequence> installedPacks = new LinkedHashMap<>();
@@ -218,14 +217,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 .setSummary(R.string.icon_reshape_legacy_summary);
 
         separator();
-        Preference size = new Preference(requireContext());
-        size.setTitle(R.string.icon_text_size);
-        size.setKey(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
-        getPreferenceScreen().addPreference(size);
+        getPreferenceScreen().addPreference(new IconTextSizePreference(requireContext(), prefs, helpers, drawer));
         String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
         action(R.string.icon_text_color, () -> pickColor(key, Color.WHITE)).setKey(key);
-        sizeRows = new IconTextSizeRows(this,prefs,helpers);
-        sizeRows.bind();
     }
 
     private void showPopupSurface(boolean drawer) {
@@ -852,7 +846,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         restartDialog = null;
         if (lockDialog != null) lockDialog.dismiss();
         lockDialog = null;
-        if (sizeRows != null) sizeRows.dismiss();
         super.onDestroyView();
     }
 }

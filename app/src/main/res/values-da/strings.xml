@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Tom: den indbyggede nøgle bruges. Med din egen gratis nøgle fra openweathermap.org afhænger vejret ikke af den delte.</string>
     <string name="openweather_key_invalid">Det er ikke en OpenWeather-nøgle (32 bogstaver og cifre).</string>
     <string name="theme_accent_color">Angiv global temafarve</string>
-    <string name="icon_text_color">Angiv farve på ikontekst</string>
+    <string name="icon_text_color">Farve på ikontekst</string>
     <string name="swipe_up_app_drawer">Stryg op for at åbne appskuffen</string>
     <string name="swipe_up_app_drawer_on">Stryg op på startskærmen åbner appskuffen</string>
     <string name="swipe_up_app_drawer_off">Stryg op gør ingenting</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Vandret</string>
     <string name="drawer_tabs">Faner</string>
     <string name="drawer_tabs_summary">Tilføj, omdøb og arranger app-skuffens faner</string>
-    <string name="icon_text_size">Indstil ikontekstens størrelse</string>
+    <string name="icon_text_size">Størrelse på ikontekst</string>
     <string name="search_apps_hint">Søg i apps</string>
     <string name="search_widgets_hint">Søg efter widgets</string>
     <plurals name="widget_count">

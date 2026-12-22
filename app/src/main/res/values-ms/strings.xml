@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Kosong: kunci terbina dalam digunakan. Dengan kunci percuma anda sendiri daripada openweathermap.org, cuaca tidak bergantung pada kunci kongsi.</string>
     <string name="openweather_key_invalid">Itu bukan kunci OpenWeather (32 huruf dan digit).</string>
     <string name="theme_accent_color">Tetapkan warna tema global</string>
-    <string name="icon_text_color">Tetapkan warna teks ikon</string>
+    <string name="icon_text_color">Warna teks ikon</string>
     <string name="swipe_up_app_drawer">Leret ke atas untuk membuka laci aplikasi</string>
     <string name="swipe_up_app_drawer_on">Meleret ke atas pada skrin utama membuka laci aplikasi</string>
     <string name="swipe_up_app_drawer_off">Meleret ke atas tidak melakukan apa-apa</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Mengufuk</string>
     <string name="drawer_tabs">Tab</string>
     <string name="drawer_tabs_summary">Tambah, namakan semula dan susun tab laci aplikasi</string>
-    <string name="icon_text_size">Tetapkan saiz teks ikon</string>
+    <string name="icon_text_size">Saiz teks ikon</string>
     <string name="search_apps_hint">Cari aplikasi</string>
     <string name="search_widgets_hint">Cari widget</string>
     <plurals name="widget_count">

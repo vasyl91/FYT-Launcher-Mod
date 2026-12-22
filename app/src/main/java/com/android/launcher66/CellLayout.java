@@ -5031,7 +5031,7 @@ out:            for (int i = x; i < x + spanX - 1 && x < xCount; i++) {
     }
 
     /**
-     * The names under the icons of this page, those of the folders' icons too, in the colour of "Set icon text color"
+     * The names under the icons of this page, those of the folders' icons too, in the colour of "Icon text color"
      * (IconTextColor): what a change of the setting does at once, as the icons are made only when the page is bound.
      */
     void applyIconTextColor(int color, int[] count) {

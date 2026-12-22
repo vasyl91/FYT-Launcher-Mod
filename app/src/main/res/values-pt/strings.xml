@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Vazio: a chave integrada é usada. Com sua própria chave gratuita do openweathermap.org, o clima não depende da chave compartilhada.</string>
     <string name="openweather_key_invalid">Isso não é uma chave do OpenWeather (32 letras e dígitos).</string>
     <string name="theme_accent_color">Definir a cor global do tema</string>
-    <string name="icon_text_color">Definir a cor do texto dos ícones</string>
+    <string name="icon_text_color">Cor do texto dos ícones</string>
     <string name="swipe_up_app_drawer">Deslizar para cima para abrir a gaveta de apps</string>
     <string name="swipe_up_app_drawer_on">Deslizar para cima na tela inicial abre a gaveta de apps</string>
     <string name="swipe_up_app_drawer_off">Deslizar para cima não faz nada</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Horizontal</string>
     <string name="drawer_tabs">Separadores</string>
     <string name="drawer_tabs_summary">Adicione, mude o nome e organize os separadores da gaveta de aplicações</string>
-    <string name="icon_text_size">Definir o tamanho do texto dos ícones</string>
+    <string name="icon_text_size">Tamanho do texto dos ícones</string>
     <string name="search_apps_hint">Pesquisar aplicações</string>
     <string name="search_widgets_hint">Pesquisar widgets</string>
     <plurals name="widget_count">

@@ -30,11 +30,11 @@ final class ColorPickerTargets {
     static final String TAG_STATS = "ColorPicker";
     /** "Widget text and button color" / "Horizontal bar text and button color". */
     static final String TAG_TINT = "TintPicker";
-    /** "Set icon text color": the names under the icons (IconTextColor). */
+    /** "Icon text color": the names under the icons (IconTextColor). */
     static final String TAG_ICON_TEXT = "IconTextPicker";
     /** "Set global theme color": the accent of the settings (ThemeAccent). */
     static final String TAG_ACCENT = "AccentPicker";
-    /** "App drawer: Set icon text color": the names under the drawer's icons (IconTextColor.drawer). */
+    /** "App drawer: Icon text color": the names under the drawer's icons (IconTextColor.drawer). */
     static final String TAG_DRAWER_TEXT = "DrawerTextPicker";
     /** "Badge color": the notification badges (BadgeStyle). */
     static final String TAG_BADGE = "BadgePicker";

@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">空欄の場合は内蔵キーを使います。openweathermap.org で取得した自分の無料キーを使えば、天気は共有キーに左右されません。</string>
     <string name="openweather_key_invalid">OpenWeather のキーではありません（英数字32文字）。</string>
     <string name="theme_accent_color">テーマ全体の色を設定</string>
-    <string name="icon_text_color">アイコンの文字色を設定</string>
+    <string name="icon_text_color">アイコンの文字色</string>
     <string name="swipe_up_app_drawer">上にスワイプしてアプリドロワーを開く</string>
     <string name="swipe_up_app_drawer_on">ホーム画面で上にスワイプするとアプリドロワーが開きます</string>
     <string name="swipe_up_app_drawer_off">上にスワイプしても何も起こりません</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">横</string>
     <string name="drawer_tabs">タブ</string>
     <string name="drawer_tabs_summary">アプリドロワーのタブを追加・名前変更・並べ替えします</string>
-    <string name="icon_text_size">アイコンの文字サイズを設定</string>
+    <string name="icon_text_size">アイコンの文字サイズ</string>
     <string name="search_apps_hint">アプリを検索</string>
     <string name="search_widgets_hint">ウィジェットを検索</string>
     <plurals name="widget_count">

@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">เว้นว่าง: ใช้คีย์ที่มีมาในตัว หากใช้คีย์ฟรีของคุณเองจาก openweathermap.org สภาพอากาศจะไม่ขึ้นกับคีย์ที่ใช้ร่วมกัน</string>
     <string name="openweather_key_invalid">นี่ไม่ใช่คีย์ OpenWeather (ตัวอักษรและตัวเลข 32 ตัว)</string>
     <string name="theme_accent_color">ตั้งค่าสีธีมส่วนกลาง</string>
-    <string name="icon_text_color">ตั้งค่าสีข้อความของไอคอน</string>
+    <string name="icon_text_color">สีข้อความของไอคอน</string>
     <string name="swipe_up_app_drawer">ปัดขึ้นเพื่อเปิดลิ้นชักแอป</string>
     <string name="swipe_up_app_drawer_on">การปัดขึ้นบนหน้าจอหลักจะเปิดลิ้นชักแอป</string>
     <string name="swipe_up_app_drawer_off">การปัดขึ้นไม่ทำอะไร</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">แนวนอน</string>
     <string name="drawer_tabs">แท็บ</string>
     <string name="drawer_tabs_summary">เพิ่ม เปลี่ยนชื่อ และจัดเรียงแท็บของลิ้นชักแอป</string>
-    <string name="icon_text_size">ตั้งขนาดข้อความไอคอน</string>
+    <string name="icon_text_size">ขนาดข้อความของไอคอน</string>
     <string name="search_apps_hint">ค้นหาแอป</string>
     <string name="search_widgets_hint">ค้นหาวิดเจ็ต</string>
     <plurals name="widget_count">

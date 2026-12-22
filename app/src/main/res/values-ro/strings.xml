@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Gol: se folosește cheia încorporată. Cu propria cheie gratuită de la openweathermap.org, vremea nu depinde de cea partajată.</string>
     <string name="openweather_key_invalid">Aceasta nu este o cheie OpenWeather (32 de litere și cifre).</string>
     <string name="theme_accent_color">Setează culoarea globală a temei</string>
-    <string name="icon_text_color">Setează culoarea textului pictogramelor</string>
+    <string name="icon_text_color">Culoarea textului pictogramelor</string>
     <string name="swipe_up_app_drawer">Glisați în sus pentru a deschide sertarul de aplicații</string>
     <string name="swipe_up_app_drawer_on">Glisarea în sus pe ecranul principal deschide sertarul de aplicații</string>
     <string name="swipe_up_app_drawer_off">Glisarea în sus nu face nimic</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Orizontal</string>
     <string name="drawer_tabs">File</string>
     <string name="drawer_tabs_summary">Adăugați, redenumiți și aranjați filele sertarului de aplicații</string>
-    <string name="icon_text_size">Setați dimensiunea textului pictogramelor</string>
+    <string name="icon_text_size">Dimensiunea textului pictogramelor</string>
     <string name="search_apps_hint">Căutați aplicații</string>
     <string name="search_widgets_hint">Caută widgeturi</string>
     <plurals name="widget_count">

@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Puste: używany jest klucz wbudowany. Z własnym darmowym kluczem z openweathermap.org pogoda nie zależy od klucza wspólnego.</string>
     <string name="openweather_key_invalid">To nie jest klucz OpenWeather (32 litery i cyfry).</string>
     <string name="theme_accent_color">Ustaw globalny kolor motywu</string>
-    <string name="icon_text_color">Ustaw kolor tekstu ikon</string>
+    <string name="icon_text_color">Kolor tekstu ikon</string>
     <string name="swipe_up_app_drawer">Przesuń w górę, aby otworzyć szufladę aplikacji</string>
     <string name="swipe_up_app_drawer_on">Przesunięcie w górę na ekranie głównym otwiera szufladę aplikacji</string>
     <string name="swipe_up_app_drawer_off">Przesunięcie w górę nic nie robi</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Poziomo</string>
     <string name="drawer_tabs">Karty</string>
     <string name="drawer_tabs_summary">Dodawaj, zmieniaj nazwy i porządkuj karty szuflady aplikacji</string>
-    <string name="icon_text_size">Ustaw rozmiar tekstu ikon</string>
+    <string name="icon_text_size">Rozmiar tekstu ikon</string>
     <string name="search_apps_hint">Szukaj aplikacji</string>
     <string name="search_widgets_hint">Szukaj widżetów</string>
     <plurals name="widget_count">

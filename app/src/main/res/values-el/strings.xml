@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Κενό: χρησιμοποιείται το ενσωματωμένο κλειδί. Με δικό σας δωρεάν κλειδί από το openweathermap.org ο καιρός δεν εξαρτάται από το κοινόχρηστο.</string>
     <string name="openweather_key_invalid">Αυτό δεν είναι κλειδί OpenWeather (32 γράμματα και ψηφία).</string>
     <string name="theme_accent_color">Ορισμός καθολικού χρώματος θέματος</string>
-    <string name="icon_text_color">Ορισμός χρώματος κειμένου εικονιδίων</string>
+    <string name="icon_text_color">Χρώμα κειμένου εικονιδίων</string>
     <string name="swipe_up_app_drawer">Σύρετε προς τα πάνω για άνοιγμα του συρταριού εφαρμογών</string>
     <string name="swipe_up_app_drawer_on">Η ολίσθηση προς τα πάνω στην αρχική οθόνη ανοίγει το συρτάρι εφαρμογών</string>
     <string name="swipe_up_app_drawer_off">Η ολίσθηση προς τα πάνω δεν κάνει τίποτα</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Οριζόντια</string>
     <string name="drawer_tabs">Καρτέλες</string>
     <string name="drawer_tabs_summary">Προσθέστε, μετονομάστε και τακτοποιήστε τις καρτέλες του συρταριού εφαρμογών</string>
-    <string name="icon_text_size">Ορισμός μεγέθους κειμένου εικονιδίων</string>
+    <string name="icon_text_size">Μέγεθος κειμένου εικονιδίων</string>
     <string name="search_apps_hint">Αναζήτηση εφαρμογών</string>
     <string name="search_widgets_hint">Αναζήτηση widget</string>
     <plurals name="widget_count">

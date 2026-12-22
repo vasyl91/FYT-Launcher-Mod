@@ -35,6 +35,7 @@ public final class CreatorKeys {
             "home_icon_pack", "home_themed_icons", "home_icon_variant", "home_icon_shape", "home_icon_reshape_legacy",
             "drawer_icon_pack", "drawer_themed_icons", "drawer_icon_variant", "drawer_icon_shape", "drawer_icon_reshape_legacy",
             "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
+            IconTextSize.HOME_PERCENT, IconTextSize.DRAWER_PERCENT,
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer
             // always opens on the main tab; the tabs themselves are the key of the row that opens it, drawer_tabs

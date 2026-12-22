@@ -811,7 +811,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         va.start();
     }
 
-    /** The colour of the name under the folder's icon ("Set icon text color"). */
+    /** The colour of the name under the folder's icon ("Icon text color"). */
     void setNameColor(int color) {
         mFolderName.setTextColor(color);
     }

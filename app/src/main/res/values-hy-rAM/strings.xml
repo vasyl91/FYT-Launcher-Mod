@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Դատարկ՝ օգտագործվում է ներկառուցված բանալին։ openweathermap.org-ի ձեր անվճար բանալիով եղանակը կախված չէ ընդհանուր բանալուց։</string>
     <string name="openweather_key_invalid">Սա OpenWeather բանալի չէ (32 տառ և թվանշան)։</string>
     <string name="theme_accent_color">Սահմանել թեմայի ընդհանուր գույնը</string>
-    <string name="icon_text_color">Սահմանել պատկերակների տեքստի գույնը</string>
+    <string name="icon_text_color">Պատկերակների տեքստի գույնը</string>
     <string name="swipe_up_app_drawer">Սահեցրեք վերև՝ հավելվածների ցանկը բացելու համար</string>
     <string name="swipe_up_app_drawer_on">Գլխավոր էկրանին վերև սահեցնելը բացում է հավելվածների ցանկը</string>
     <string name="swipe_up_app_drawer_off">Վերև սահեցնելը ոչինչ չի անում</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Հորիզոնական</string>
     <string name="drawer_tabs">Ներդիրներ</string>
     <string name="drawer_tabs_summary">Ավելացրեք, վերանվանեք և դասավորեք հավելվածների դարակի ներդիրները</string>
-    <string name="icon_text_size">Սահմանել պատկերակների տեքստի չափը</string>
+    <string name="icon_text_size">Պատկերակների տեքստի չափը</string>
     <string name="search_apps_hint">Որոնել հավելվածներ</string>
     <string name="search_widgets_hint">Որոնել վիջեթներ</string>
     <plurals name="widget_count">

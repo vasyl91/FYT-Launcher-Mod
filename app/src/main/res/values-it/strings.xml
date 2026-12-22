@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Vuoto: viene usata la chiave integrata. Con una chiave gratuita personale di openweathermap.org il meteo non dipende da quella condivisa.</string>
     <string name="openweather_key_invalid">Non è una chiave OpenWeather (32 lettere e cifre).</string>
     <string name="theme_accent_color">Imposta il colore globale del tema</string>
-    <string name="icon_text_color">Imposta il colore del testo delle icone</string>
+    <string name="icon_text_color">Colore del testo delle icone</string>
     <string name="swipe_up_app_drawer">Scorri verso l\'alto per aprire il drawer delle app</string>
     <string name="swipe_up_app_drawer_on">Scorrere verso l\'alto nella schermata Home apre il drawer delle app</string>
     <string name="swipe_up_app_drawer_off">Scorrere verso l\'alto non fa nulla</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Orizzontale</string>
     <string name="drawer_tabs">Schede</string>
     <string name="drawer_tabs_summary">Aggiungi, rinomina e riordina le schede del cassetto delle app</string>
-    <string name="icon_text_size">Imposta la dimensione del testo delle icone</string>
+    <string name="icon_text_size">Dimensione del testo delle icone</string>
     <string name="search_apps_hint">Cerca applicazioni</string>
     <string name="search_widgets_hint">Cerca widget</string>
     <plurals name="widget_count">

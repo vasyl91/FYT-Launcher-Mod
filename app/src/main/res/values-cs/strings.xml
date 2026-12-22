@@ -574,7 +574,7 @@
     <string name="openweather_key_summary">Prázdné: použije se vestavěný klíč. S vlastním bezplatným klíčem z openweathermap.org počasí nezávisí na sdíleném.</string>
     <string name="openweather_key_invalid">To není klíč OpenWeather (32 písmen a číslic).</string>
     <string name="theme_accent_color">Nastavit globální barvu motivu</string>
-    <string name="icon_text_color">Nastavit barvu textu ikon</string>
+    <string name="icon_text_color">Barva textu ikon</string>
     <string name="swipe_up_app_drawer">Přejetím nahoru otevřít nabídku aplikací</string>
     <string name="swipe_up_app_drawer_on">Přejetí nahoru na domovské obrazovce otevře nabídku aplikací</string>
     <string name="swipe_up_app_drawer_off">Přejetí nahoru nic nedělá</string>
@@ -624,7 +624,7 @@
     <string name="all_apps_scroll_horizontal">Vodorovně</string>
     <string name="drawer_tabs">Karty</string>
     <string name="drawer_tabs_summary">Přidávejte, přejmenovávejte a řaďte karty nabídky aplikací</string>
-    <string name="icon_text_size">Nastavit velikost textu ikon</string>
+    <string name="icon_text_size">Velikost textu ikon</string>
     <string name="search_apps_hint">Hledat aplikace</string>
     <string name="search_widgets_hint">Hledat widgety</string>
     <plurals name="widget_count">
