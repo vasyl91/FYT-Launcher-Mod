@@ -77,9 +77,9 @@ public final class AccentPainter {
                     && (solid.getColor() >>> 24) == 0;
         }
         if (filled && root instanceof TextView text) {
-            text.setTextColor(ThemeAccent.onColor(accent));
+            text.setTextColor(ThemeAccent.onButton(accent));
         } else if (filled && root instanceof android.widget.ImageView image) {
-            image.setImageTintList(ColorStateList.valueOf(ThemeAccent.onColor(accent)));
+            image.setImageTintList(ColorStateList.valueOf(ThemeAccent.onButton(accent)));
         }
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;

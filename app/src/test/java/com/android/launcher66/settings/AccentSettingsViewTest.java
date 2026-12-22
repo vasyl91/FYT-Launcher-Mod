@@ -117,6 +117,19 @@ public class AccentSettingsViewTest {
     }
 
     @Test
+    public void aButtonHasBlackTextOnlyOnAReallyLightColour() {
+        int white = 0xffffffff, black = 0xff000000;
+        assertEquals("ADJUST and PAGE on the default blue", white, ThemeAccent.onButton(ThemeAccent.DEFAULT));
+        assertEquals("the badge and the letter bubble keep their rule", black, ThemeAccent.onColor(ThemeAccent.DEFAULT));
+        for (int dark : new int[]{black, 0xffff0000, 0xff0000ff, 0xff2e7d32, 0xff777777, 0xff4caf50, 0xff03a9f4}) {
+            assertEquals(Integer.toHexString(dark), white, ThemeAccent.onButton(dark));
+        }
+        for (int light : new int[]{white, 0xffffff00, 0xffffc107, 0xff00ff00, 0xffcce0ff}) {
+            assertEquals(Integer.toHexString(light), black, ThemeAccent.onButton(light));
+        }
+    }
+
+    @Test
     public void versionDetailsMatchTheHeadingOnEveryBind() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putInt(ThemeAccent.KEY, RED).apply();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
@@ -218,7 +231,7 @@ public class AccentSettingsViewTest {
                     .getBackgroundTintList().getDefaultColor());
             for (int id : new int[]{R.id.defaultColorButton, R.id.okColorButton}) {
                 TextView button = picker.requireView().findViewById(id);
-                assertEquals(ThemeAccent.onColor(ThemeAccent.color(controller.get())), button.getCurrentTextColor());
+                assertEquals(ThemeAccent.onButton(ThemeAccent.color(controller.get())), button.getCurrentTextColor());
             }
             picker.setColor(color);
             picker.requireView().findViewById(color == ThemeAccent.DEFAULT
@@ -271,7 +284,7 @@ public class AccentSettingsViewTest {
         for (int accent : new int[]{0xffffffff, 0xff000000, 0xff00ff00, 0xff0000ff}) {
             com.android.launcher66.AccentPainter.paint(chooser, accent);
             for (int id : new int[]{R.id.bar_background_dialog_title, R.id.bar_background_cancel_button}) {
-                assertEquals(ThemeAccent.onColor(accent), ((TextView) chooser.findViewById(id)).getCurrentTextColor());
+                assertEquals(ThemeAccent.onButton(accent), ((TextView) chooser.findViewById(id)).getCurrentTextColor());
             }
         }
         controller.pause().stop().destroy();
@@ -289,7 +302,7 @@ public class AccentSettingsViewTest {
         for (int color : new int[]{android.graphics.Color.WHITE, 0xff2e7d32}) {
             prefs().edit().putInt(ThemeAccent.KEY, color).apply();
             assertEquals(color, fill(restart, R.id.btnRestartFirst));
-            assertEquals(ThemeAccent.onColor(color), first.getCurrentTextColor());
+            assertEquals(ThemeAccent.onButton(color), first.getCurrentTextColor());
             assertEquals(android.graphics.Color.GRAY, fill(restart, R.id.btnRestartSecond));
         }
         controller.pause().stop().destroy();
@@ -307,8 +320,8 @@ public class AccentSettingsViewTest {
             prefs().edit().putInt(ThemeAccent.KEY, background).apply();
             for (int id : new int[]{R.id.tvScreenLabel, R.id.etScreenNumber, R.id.btnPositionPip}) {
                 int ink = ((TextView) music.findViewById(id)).getCurrentTextColor();
-                assertEquals(ThemeAccent.onColor(background), ink);
-                assertTrue(androidx.core.graphics.ColorUtils.calculateContrast(ink, background) >= 4.5);
+                assertEquals(ThemeAccent.onButton(background), ink);
+                assertTrue(androidx.core.graphics.ColorUtils.calculateContrast(ink, background) >= 2.3);
             }
         }
 

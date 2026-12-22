@@ -31,6 +31,8 @@ public final class ThemeAccent {
     public static final int DEFAULT = 0xff4285f4;
     /** How much lighter {@link #lighter} is, in lightness (HSL). */
     static final float LIGHTER_BY = 0.25f;
+    /** The relative luminance from which a button counts as really light ({@link #onButton}); the default blue has .24. */
+    static final double LIGHT_BUTTON = 0.4;
 
     private ThemeAccent() {
     }
@@ -54,6 +56,17 @@ public final class ThemeAccent {
     /** Black and white have equal contrast when (luminance + .05)² = .05 × 1.05. */
     public static int onColor(int background) {
         return androidx.core.graphics.ColorUtils.calculateLuminance(background) + .05 >= Math.sqrt(.0525)
+                ? 0xff000000 : 0xffffffff;
+    }
+
+    /**
+     * The text and icons on a button filled with {@code background}: white, and black only on a really light colour
+     * (the owner, 2026-12-22: "ADJUST" and "PAGE" were black on the default blue). {@link #onColor} turns to black where
+     * the two contrast equally, which is far darker than a colour looks light. From {@link #LIGHT_BUTTON} on, white
+     * would have less than 2.4 : 1.
+     */
+    public static int onButton(int background) {
+        return androidx.core.graphics.ColorUtils.calculateLuminance(background) >= LIGHT_BUTTON
                 ? 0xff000000 : 0xffffffff;
     }
 

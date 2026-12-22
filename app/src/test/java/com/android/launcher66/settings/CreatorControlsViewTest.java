@@ -177,7 +177,7 @@ public class CreatorControlsViewTest {
         checkBar(home, 1280, 720, 118);
         assertEquals(View.GONE, home.findViewById(R.id.stats_arrows).getVisibility());
         for (View root : new View[]{stats, home}) {
-            assertEquals(ThemeAccent.onColor(accent),
+            assertEquals(ThemeAccent.onButton(accent),
                     ((TextView) root.findViewById(R.id.confirm_layout)).getCurrentTextColor());
             assertEquals(accent, ((android.graphics.drawable.ColorDrawable)
                     root.findViewById(R.id.confirm_layout).getBackground()).getColor());

@@ -262,7 +262,7 @@ public class CustomPipRestartPreference extends Preference {
         button.setFocusable(available);
         GradientDrawable fill = available ? new AccentFill(accent) : new GradientDrawable();
         if (!available) fill.setColor(Color.GRAY);
-        button.setTextColor(ThemeAccent.onColor(available ? accent : Color.GRAY));
+        button.setTextColor(ThemeAccent.onButton(available ? accent : Color.GRAY));
         fill.setCornerRadius(dp(12));
         GradientDrawable mask = new GradientDrawable();
         mask.setColor(Color.WHITE);

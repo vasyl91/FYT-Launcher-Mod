@@ -159,7 +159,7 @@ public class CustomWidgetPreference extends Preference {
         }
 
         if (mPositionButton != null) {
-            mPositionButton.setTextColor(ThemeAccent.onColor(ThemeAccent.color(getContext())));
+            mPositionButton.setTextColor(ThemeAccent.onButton(ThemeAccent.color(getContext())));
             mPositionButton.setAllCaps(false);
             if (mPendingPositionBtnTextColor != Color.TRANSPARENT) {
                 mPositionButton.setTextColor(mPendingPositionBtnTextColor);
@@ -268,12 +268,12 @@ public class CustomWidgetPreference extends Preference {
             mScreenButtonContainer.setOnClickListener(v -> focusScreenInputAndShowIme());
         }
         if (mScreenLabel != null) {
-            mScreenLabel.setTextColor(ThemeAccent.onColor(accent));
+            mScreenLabel.setTextColor(ThemeAccent.onButton(accent));
             mScreenLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, txtPx);
             mScreenLabel.setIncludeFontPadding(false);
         }
         if (mScreenInput != null) {
-            mScreenInput.setTextColor(ThemeAccent.onColor(accent));
+            mScreenInput.setTextColor(ThemeAccent.onButton(accent));
             mScreenInput.setTextSize(TypedValue.COMPLEX_UNIT_PX, txtPx);
             mScreenInput.setIncludeFontPadding(false);
             mScreenInput.setGravity(Gravity.CENTER);

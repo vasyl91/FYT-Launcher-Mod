@@ -246,7 +246,7 @@ public class SettingsActivity extends AppCompatActivity {
                 root.findViewById(R.id.stats_left), root.findViewById(R.id.stats_up),
                 root.findViewById(R.id.stats_down), root.findViewById(R.id.stats_right)}, tint, listener);
         TextView confirm = root.findViewById(R.id.confirm_layout);
-        confirm.setTextColor(ThemeAccent.onColor(accent));
+        confirm.setTextColor(ThemeAccent.onButton(accent));
         confirm.setBackgroundColor(accent);
         confirm.setOnClickListener(listener);
         if (!LauncherApplication.isFytDevice()) {

@@ -672,7 +672,7 @@ public final class ShortcutEditor extends AppCompatActivity {
                     fill.setCornerRadius(20*getResources().getDisplayMetrics().density);
                     int accent = ThemeAccent.color(host);
                     fill.setColor(accent);
-                    ((TextView) button).setTextColor(ThemeAccent.onColor(accent));
+                    ((TextView) button).setTextColor(ThemeAccent.onButton(accent));
                     button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),fill,null));
                     TextView reset=(TextView)holder.findViewById(R.id.shortcut_default);
                     boolean saved=host.hasSavedStyle();
