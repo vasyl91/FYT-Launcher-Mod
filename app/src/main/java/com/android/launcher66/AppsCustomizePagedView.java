@@ -254,6 +254,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     WidgetPreviewLoader mWidgetPreviewLoader;
 
+    private boolean mDrawerLayoutPending;
     private boolean mInBulkBind;
     private boolean mNeedToUpdatePageCountsAndInvalidateData;
    
@@ -494,7 +495,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
         if (!isDataReady()) {
             // The picker is queried later. The horizontal drawer can already show its apps.
-            if (apps ? !mApps.isEmpty() : !mWidgets.isEmpty()) {
+            if (apps ? !mDrawerLayoutPending && !mApps.isEmpty() : !mWidgets.isEmpty()) {
                 setDataIsReady();
                 setMeasuredDimension(width, height);
                 onDataReady(width, height);
@@ -659,6 +660,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     public void updatePageCountsAndInvalidateData() {
+        mDrawerLayoutPending = false;
         if (mInBulkBind) {
             mNeedToUpdatePageCountsAndInvalidateData = true;
         } else {
@@ -700,7 +702,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
                     @Override
                     public boolean onIconLongClick(View icon) {
-                        if (icon.getTag() instanceof DrawerFolderItem) return true;
+                        if (icon.getTag() instanceof DrawerFolderItem folder) {
+                            return !folder.canCopy() || beginVerticalDrag(icon);
+                        }
                         // The item menu first; the drag starts when the finger moves on (dragFromItemMenu)
                         mMenuFromVertical = true;
                         if (mLauncher.openDrawerItemMenu(icon)) {
@@ -2092,8 +2096,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     @Override
     protected boolean beginDragging(final View v) {
-        if (v.getTag() instanceof DrawerFolderItem) return false;
-        if (v instanceof PagedViewIcon && !mBeginningFromMenu) {
+        boolean folder = v.getTag() instanceof DrawerFolderItem;
+        if (folder && !((DrawerFolderItem) v.getTag()).canCopy()) return false;
+        if (v instanceof PagedViewIcon && !folder && !mBeginningFromMenu) {
             // A long press of a page's icon opens the item menu; no drag yet
             mMenuFromVertical = false;
             if (mLauncher.openDrawerItemMenu(v)) {
@@ -2139,6 +2144,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     @Override
     public void onLauncherTransitionPrepare(Launcher l, boolean animated, boolean toWorkspace) {
+        if (BuildConfig.DEBUG && l != null) l.noteDrawerTransition(toWorkspace);
+        if (!toWorkspace) finishDrawerLayout();
         mInTransition = true;
         mClearSearchWhenGone = false;
         if (l != null && l.drawerKeepsItsPlace()) {
@@ -2943,13 +2950,34 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     public void setApps(ArrayList<AppInfo> list) {
-        if (!DISABLE_ALL_APPS) {
-            mAllApps = list;
-            Collections.sort(mAllApps, LauncherModel.getAppNameComparator());
-            loadTabs();
-            applyFilter();
-            updatePageCountsAndInvalidateData();
-        }
+        if (DISABLE_ALL_APPS) return;
+        list.sort(LauncherModel.getAppNameComparator());
+        setOrderedApps(list, false);
+    }
+
+    // Only the first, hidden drawer can wait. Its app data, tabs and search are usable
+    // immediately. Opening it before the last widget must also populate the views.
+    void setOrderedApps(ArrayList<AppInfo> list, boolean delayViews) {
+        if (DISABLE_ALL_APPS) return;
+        mAllApps = list;
+        loadTabs();
+        applyFilter();
+        mDrawerLayoutPending = delayViews && !isDataReady() && mContentType == ContentType.Applications;
+        if (!mDrawerLayoutPending) updatePageCountsAndInvalidateData();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (mDrawerLayoutPending && visibility == VISIBLE && isShown()) finishDrawerLayout();
+    }
+
+    void finishDrawerLayout() {
+        if (!mDrawerLayoutPending) return;
+        long start = android.os.SystemClock.uptimeMillis();
+        updatePageCountsAndInvalidateData();
+        long end = android.os.SystemClock.uptimeMillis();
+        Log.d(TAG, "Drawer views updated in " + (end - start) + " ms (uptime " + end + ")");
     }
 
     /** What shows of the apps: all of them, or those whose name matches the search field ({@link AppSearch}). */

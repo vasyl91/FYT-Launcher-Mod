@@ -10,8 +10,6 @@ import android.graphics.Bitmap;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.syu.util.CustomIcons;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -46,6 +44,11 @@ public class AppInfo extends ItemInfo {
     }
 
     public AppInfo(PackageManager pm, ResolveInfo info, IconCache iconCache, HashMap<Object, CharSequence> labelCache) {
+        this(pm, info, iconCache, labelCache, null);
+    }
+
+    AppInfo(PackageManager pm, ResolveInfo info, IconCache iconCache,
+            HashMap<Object, CharSequence> labelCache, IconCache.DrawerPass pass) {
         this.flags = 0;
         String packageName = info.activityInfo.applicationInfo.packageName;
         this.componentName = new ComponentName(packageName, info.activityInfo.name);
@@ -69,8 +72,8 @@ public class AppInfo extends ItemInfo {
                 Log.d(TAG, "PackageManager.getApplicationInfo failed for " + packageName);
             }
         }
-        this.iconResid = CustomIcons.getIcon(info.activityInfo);
-        iconCache.getTitleAndIcon(this, info, labelCache);
+        if (pass != null) pass.metadata += pass.elapsed();
+        iconCache.getTitleAndIcon(this, info, labelCache, pass);
     }
 
     public static int initFlags(PackageInfo pi) {

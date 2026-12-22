@@ -8,6 +8,13 @@ class FolderInfo extends ItemInfo {
     ArrayList<ShortcutInfo> contents = new ArrayList<>();
     ArrayList<FolderListener> listeners = new ArrayList<>();
     boolean opened;
+    // A closed icon may only have its preview. Materialize before editing so
+    // the existing listener sees the original grid, including a removed child.
+    Runnable prepareForEdit;
+
+    private void beforeEdit() {
+        if (prepareForEdit != null) prepareForEdit.run();
+    }
 
     interface FolderListener {
         void onAdd(ShortcutInfo shortcutInfo);
@@ -24,6 +31,7 @@ class FolderInfo extends ItemInfo {
     }
 
     public void add(ShortcutInfo item) {
+        beforeEdit();
         this.contents.add(item);
         for (int i = 0; i < this.listeners.size(); i++) {
             this.listeners.get(i).onAdd(item);
@@ -32,6 +40,7 @@ class FolderInfo extends ItemInfo {
     }
 
     public void remove(ShortcutInfo item) {
+        beforeEdit();
         this.contents.remove(item);
         for (int i = 0; i < this.listeners.size(); i++) {
             this.listeners.get(i).onRemove(item);
@@ -71,6 +80,7 @@ class FolderInfo extends ItemInfo {
     @Override
     void unbind() {
         super.unbind();
+        prepareForEdit = null;
         this.listeners.clear();
     }
 

@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
 
@@ -22,8 +23,9 @@ import org.robolectric.annotation.Config;
  * shadows. Before round 36 {@code draw} called {@code super.draw} before {@code drawContent}, one pass more.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class IconDrawPassesTest {
+    @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     /** Counts how often the view draws its icon. */
     private static final class CountingDrawable extends ColorDrawable {
@@ -36,6 +38,38 @@ public class IconDrawPassesTest {
         @Override
         public void draw(Canvas canvas) {
             draws++;
+        }
+    }
+
+    @Test
+    public void drawerPassPreservesIconBoundsAndRestoresTheDrawable() {
+        int oldSize = org.robolectric.util.ReflectionHelpers.getStaticField(Utilities.class, "sIconSize");
+        int oldWidth = org.robolectric.util.ReflectionHelpers.getStaticField(Utilities.class, "sIconWidth");
+        int oldHeight = org.robolectric.util.ReflectionHelpers.getStaticField(Utilities.class, "sIconHeight");
+        int textureWidth = Utilities.sIconTextureWidth, textureHeight = Utilities.sIconTextureHeight;
+        try {
+            Utilities.setIconSize(80);
+            org.robolectric.util.ReflectionHelpers.setStaticField(Utilities.class, "sIconSize", 40);
+            var drawn = new java.util.ArrayList<android.graphics.Rect>();
+            ColorDrawable icon = new ColorDrawable(Color.RED) {
+                @Override public void draw(Canvas canvas) {
+                    drawn.add(new android.graphics.Rect(getBounds()));
+                    super.draw(canvas);
+                }
+            };
+            icon.setBounds(5, 6, 9, 10);
+            Utilities.createIconBitmap_minify(icon);
+            Utilities.createIconBitmap_minify(icon, new IconCache.DrawerPass().offsets);
+            Utilities.createIconBitmap_minify(icon, new Utilities.IconOffsets(1, 2, 3));
+            assertEquals(drawn.get(0), drawn.get(1));
+            assertEquals(new android.graphics.Rect(18, 17, 56, 55), drawn.get(2));
+            assertEquals(new android.graphics.Rect(5, 6, 9, 10), icon.getBounds());
+        } finally {
+            org.robolectric.util.ReflectionHelpers.setStaticField(Utilities.class, "sIconSize", oldSize);
+            org.robolectric.util.ReflectionHelpers.setStaticField(Utilities.class, "sIconWidth", oldWidth);
+            org.robolectric.util.ReflectionHelpers.setStaticField(Utilities.class, "sIconHeight", oldHeight);
+            Utilities.sIconTextureWidth = textureWidth;
+            Utilities.sIconTextureHeight = textureHeight;
         }
     }
 
@@ -55,6 +89,30 @@ public class IconDrawPassesTest {
         icon.draws = 0;
         view.draw(new Canvas(Bitmap.createBitmap(120, 160, Bitmap.Config.ARGB_8888)));
         return icon.draws;
+    }
+
+    @Test
+    public void outlineAndLongPressWorkOnFirstTouchAndAfterCancellation() {
+        LauncherAppState.setApplicationContext(context());
+        BubbleTextView view = new BubbleTextView(context());
+        view.setClickable(true);
+        view.cancelLongPress();
+        passes(view, Color.WHITE);
+        org.junit.Assert.assertNull(org.robolectric.util.ReflectionHelpers.getField(view, "mTempCanvas"));
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL,
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            MotionEvent event = MotionEvent.obtain(10, 10, action, 30f, 35f, 0);
+            try {
+                view.onTouchEvent(event);
+                if (action == MotionEvent.ACTION_DOWN) {
+                    org.junit.Assert.assertNotNull(org.robolectric.util.ReflectionHelpers.getField(view, "mTempCanvas"));
+                    org.junit.Assert.assertNotNull(org.robolectric.util.ReflectionHelpers.getField(view, "mLongPressHelper"));
+                }
+            } finally {
+                event.recycle();
+            }
+        }
+        view.cancelLongPress();
     }
 
     @Test

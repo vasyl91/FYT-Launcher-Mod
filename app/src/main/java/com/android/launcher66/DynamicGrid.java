@@ -7,16 +7,8 @@ import android.content.res.Resources;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 
-
-import java.util.ArrayList;
-
 public class DynamicGrid {
-    private static final String TAG = "DynamicGrid";
-    private float mMinHeight;
-    private float mMinWidth;
-    private DeviceProfile mProfile;
-    private int numRows;
-    private int numCols;
+    private final DeviceProfile mProfile;
 
     public static float dpiFromPx(int size, DisplayMetrics metrics) {
         float densityRatio = metrics.densityDpi / 160.0f;
@@ -33,27 +25,20 @@ public class DynamicGrid {
 
     public DynamicGrid(Context context, Resources resources, int minWidthPx, int minHeightPx, int widthPx, int heightPx, int awPx, int ahPx) {
         DisplayMetrics dm = resources.getDisplayMetrics();
-        ArrayList<DeviceProfile> deviceProfiles = new ArrayList<>();
-        int iconSize = Launcher.workspaceIconAndFolderSize;
-        int orientation = LauncherApplication.sApp.getResources().getConfiguration().orientation;
-        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            numRows = 10;
-            numCols = 6;
-        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            numRows = 6;
-            numCols = 10;
-        }
-        LauncherApplication.sApp.getResources().getInteger(R.integer.hoteseat3G_icon_size);
-        int hotseatIcon_wifi = LauncherApplication.sApp.getResources().getInteger(R.integer.hoteseatwifi_icon_size);
-        int iHotseatCount = LauncherApplication.sApp.getResources().getInteger(R.integer.nhotseat_count);
+        int orientation = resources.getConfiguration().orientation;
+        boolean portrait = orientation == Configuration.ORIENTATION_PORTRAIT;
+        boolean landscape = orientation == Configuration.ORIENTATION_LANDSCAPE;
         SharedPreferences prefs = HomePrefs.of(context);
-        int iAllAppsTextSize = Integer.parseInt(CreatorPrefs.of(prefs).getString("all_apps_textSize", String.valueOf(Launcher.textSizeBasic)));
-        deviceProfiles.add(new DeviceProfile("fyt 10", 1024.0f, 600.0f, numRows, numCols, iconSize, iAllAppsTextSize, iHotseatCount, hotseatIcon_wifi));
-        deviceProfiles.add(new DeviceProfile("fyt 12", 800.0f, 480.0f, numRows, numCols, iconSize, iAllAppsTextSize, iHotseatCount, hotseatIcon_wifi));
-        deviceProfiles.add(new DeviceProfile("fyt 12", 980.0f, 420.0f, numRows, numCols, iconSize, iAllAppsTextSize, iHotseatCount, hotseatIcon_wifi));
-        this.mMinWidth = dpiFromPx(minWidthPx, dm);
-        this.mMinHeight = dpiFromPx(minHeightPx, dm);
-        this.mProfile = new DeviceProfile(context, deviceProfiles, this.mMinWidth, this.mMinHeight, widthPx, heightPx, awPx, ahPx, resources);
+        int textSize = Integer.parseInt(CreatorPrefs.of(prefs).getString(
+                "all_apps_textSize", String.valueOf(Launcher.textSizeBasic)));
+        // All three reference screens used exactly these same six values. Only
+        // the display dimensions vary, so there is no interpolation to do.
+        DeviceProfileQuery sizes = new DeviceProfileQuery(portrait ? 10 : landscape ? 6 : 0,
+                portrait ? 6 : landscape ? 10 : 0, Launcher.workspaceIconAndFolderSize, textSize,
+                resources.getInteger(R.integer.nhotseat_count),
+                resources.getInteger(R.integer.hoteseatwifi_icon_size));
+        mProfile = new DeviceProfile(sizes, dpiFromPx(minWidthPx, dm), dpiFromPx(minHeightPx, dm),
+                widthPx, heightPx, awPx, ahPx, resources);
     }
 
     public DeviceProfile getDeviceProfile() {

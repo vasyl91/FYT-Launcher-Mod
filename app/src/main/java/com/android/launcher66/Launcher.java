@@ -168,6 +168,7 @@ import com.syu.util.WeatherUtils;
 import com.syu.util.WindowHost;
 import com.syu.util.WindowHostActivityView;
 import com.syu.util.WindowHostAvReaper;
+import com.syu.util.WindowHostVdClient;
 import com.syu.util.WindowUtil;
 import com.syu.utils.W3Utils;
 import com.syu.weather.WeatherDescription;
@@ -317,6 +318,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private LauncherAppWidgetHost mAppWidgetHost;
     private AppWidgetManager mAppWidgetManager;
     private AppsCustomizePagedView mAppsCustomizeContent;
+    private long mDrawerOpeningAt = -1;
+
+    void noteDrawerTransition(boolean toWorkspace) {
+        if (BuildConfig.DEBUG) mDrawerOpeningAt = toWorkspace ? -1 : SystemClock.uptimeMillis();
+    }
+
+    void drawerIconDrawn(View icon) {
+        if (mDrawerOpeningAt < 0 || !icon.isShown() || !isAppsCustomizeVisibleOrOpening()) return;
+        long now = SystemClock.uptimeMillis();
+        Log.d(TAG, "Drawer first icon drawn " + (now - mDrawerOpeningAt) + " ms after opening (uptime " + now + ")");
+        mDrawerOpeningAt = -1;
+    }
     public AppsCustomizeTabHost mAppsCustomizeTabHost;
     private long mAutoAdvanceSentTime;
     private MyAutoMapReceiver mAutoMap;
@@ -351,6 +364,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     private Canvas mFolderIconCanvas;
     private ImageView mFolderIconImageView;
     private FolderInfo mFolderInfo;
+    final Folder.CellMeasurements folderCells = new Folder.CellMeasurements();
     private View.OnTouchListener mHapticFeedbackTouchListener;
     public Hotseat mHotseat;
     private TextView mHotseatApps;
@@ -472,8 +486,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     public int phoneState = 0;
     boolean isfirstlayout = false;
     public State mState = State.WORKSPACE;
-    private final String colsePipAction = "com.lsec.tyz.action.voice.launcher";
-    private final String camera360Action = "FOURCAMERA2_BROADCAST_SEND";
     private BroadcastReceiver mCloseSystemDialogsReceiver = new CloseSystemDialogsIntentReceiver(this, null);
     private final ContentObserver mWidgetObserver = new AppWidgetResetObserver();
     public Handler handler = new Handler(Looper.getMainLooper());
@@ -490,6 +502,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      */
     private final SpannableStringBuilder mDefaultKeySsb = new SpannableStringBuilder();
     boolean mWorkspaceLoading = true;
+    private int mWidgetProviderHits, mWidgetProviderReads;
     private ArrayList<Runnable> mBindOnResumeCallbacks = new ArrayList<>();
     private ArrayList<Runnable> mOnResumeCallbacks = new ArrayList<>();
     private boolean mUserPresent = true;
@@ -611,6 +624,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override
     public void onWidgetListChanged() {
+        if (mModel != null) mModel.widgetProvidersChanged();
         if (!isDestroyed() && !isFinishing() && mWidgetList.request()) {
             mHandler.postDelayed(mStartWidgetSortRunnable, WIDGET_CHANGE_BATCH_MS);
         }
@@ -1384,7 +1398,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 CreatorPrefs.of(mPrefs).getString(Keys.START_PAGE, "1"), pages) - 1;
     }
 
-    boolean isAppsCustomizeVisibleOrOpening() {
+    @Override public boolean isAppsCustomizeVisibleOrOpening() {
         return mState == State.APPS_CUSTOMIZE
                 || mState == State.APPS_CUSTOMIZE_SPRING_LOADED
                 || isAllAppsVisible()
@@ -1508,6 +1522,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.d(TAG, "Workspace loading ends (" + reason + ")");
         }
         mWorkspaceLoading = false;
+        mAppBars.startupPackages = null;
+        mStartupShortcuts.pending(false);
+        mStartupShortcuts.releaseSplash();
+        mAppBars.shortcutsPending(false);
         mHandler.removeCallbacks(mWorkspaceLoadingWatchdog);
     }
 
@@ -1707,6 +1725,36 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
     };
+    private final StartupShortcuts mStartupShortcuts = new StartupShortcuts(mHandler, () -> {
+        if (isDestroyed() || isFinishing() || getLauncher() != this) return false;
+        return CanbusService.isRunning() || CanbusAsyncTask.startPhoneStats(getApplicationContext());
+    });
+
+    void startWorkspaceStats() {
+        if (LauncherApplication.isFytDevice()) {
+            new CanbusAsyncTask(LauncherApplication.sApp).execute();
+        } else {
+            mStartupShortcuts.scheduleStats(false);
+        }
+    }
+
+    @Override public void startupBarPackages(WorkspacePackages.Enabled packages) {
+        mAppBars.startupPackages = packages;
+    }
+
+    @Override public void startupShortcuts(boolean pending) {
+        if (!pending && mPaused && waitUntilResume(() -> startupShortcuts(false))) return;
+        mStartupShortcuts.pending(pending);
+    }
+
+    public boolean deferStartupPanes(Runnable start) {
+        return mStartupShortcuts.deferPanes(start);
+    }
+
+    boolean bindingStartupShortcuts() {
+        return mStartupShortcuts != null && mStartupShortcuts.binding();
+    }
+
     boolean success = false;
     private Runnable mBindPackagesUpdatedRunnable = new Runnable() { 
         @Override
@@ -1965,14 +2013,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mLockedHomeView.setOnFrameShown(null);
         }
         unregisterPresentReceiver();
-        long sinceUnlock = SystemClock.uptimeMillis() - mUnlockSeenAt;
+        long handOffAt = SystemClock.uptimeMillis();
+        long sinceUnlock = handOffAt - mUnlockSeenAt;
         if (replaceWithNextHome(mLockedHomeView != null && mLockedHomeView.isWindowShown())) {
             Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off " + sinceUnlock
-                    + " ms after the unlock (" + why + "); the next home replaces it once it has drawn");
+                    + " ms after the unlock (" + why + "); the next home replaces it once it has drawn"
+                    + " (uptime " + handOffAt + ")");
             return;
         }
         Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off " + sinceUnlock
-                + " ms after the unlock (" + why + "); the system starts the chosen home");
+                + " ms after the unlock (" + why + "); the system starts the chosen home (uptime " + handOffAt + ")");
         finish();
     }
 
@@ -2085,14 +2135,19 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mPrefs.registerOnSharedPreferenceChangeListener(mWidgetStyleListener);
         markStartup("prefs");
 
-        // Resolves the PiP packages' icons and launch intents on a worker thread, so the first
-        // pane rebuild does not block the main thread on PackageManager.
-        WindowUtil.prewarmConfiguredPipPackages(this);
+        // Keep launch intents early. Only defer icon reads while a phone is waiting for its host.
+        if (mStartupSteps != null && savedInstanceState == null && !LauncherApplication.isFytDevice()
+                && WindowHostVdClient.panesAwaitHost()) {
+            mStartupShortcuts.scheduleSplash(WindowUtil.prewarmConfiguredPipPackages(this, true));
+        } else {
+            WindowUtil.prewarmConfiguredPipPackages(this);
+        }
 
         calculateLayoutDimensions();       
         markStartup("dimensions");
 
         applySystemBarSettings();
+        markStartup("systemBars");
 
         fytData = mPrefs.getBoolean("fyt_data", true);   
         userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
@@ -2112,7 +2167,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         checkForLocaleChange();
         markStartup("locale");
 
-        initVariable();
+        mSavedState = savedInstanceState;
+        long startedAt = StartupTiming.begin("Home.initVariable");
+        try {
+            initVariable();
+        } finally {
+            StartupTiming.end("Home.initVariable", startedAt);
+        }
         markStartup("variables");
 
         mAppWidgetManager = AppWidgetManager.getInstance(LauncherApplication.sApp);
@@ -2135,7 +2196,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         registerContentObservers();
 
-        mSavedState = savedInstanceState;
         restoreState(mSavedState);
         markStartup("restore");
 
@@ -2160,9 +2220,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // For handling default keys (the builder is a field, see mDefaultKeySsb)
         Selection.setSelection(mDefaultKeySsb, 0);
         
-        mHandler.post(this.runnable_register);
+        // The first window has no clocks yet. Avoid two calls into system_server
+        // before its traversal. Reuse the existing first-frame callback and timeout.
+        boolean deferClock = mStartupSteps != null && savedInstanceState == null
+                && !LauncherApplication.isFytDevice();
+        if (!deferClock) mHandler.post(runnable_register);
         
-        updateGlobalIcons();
+        // The first onResume hides the search controls before drawing. Avoid
+        // walking the freshly inflated hierarchy twice on a cold custom Home.
+        if (!deferClock || !userLayout) updateGlobalIcons();
         markStartup("globalIcons");
         
         // On large interfaces, we want the screen to auto-rotate based on the current orientation
@@ -2170,7 +2236,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         
         // Three binder calls into system_server, which is busy right after a boot (up to 0.1 s
         // there): none of these receivers is needed to show the home screen.
-        runAfterFirstFrame(this::initRegisterReceiver);
+        runAfterFirstFrame(() -> {
+            if (deferClock && mLauncher == this && !isDestroyed() && !isFinishing()) {
+                runnable_register.run();
+            }
+            initRegisterReceiver();
+        });
         
         markStartup("widgetUpdate");
 		
@@ -2226,7 +2297,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             Log.d(TAG, "first frame: " + (SystemClock.elapsedRealtime()
                     - android.os.Process.getStartElapsedRealtime())
-                    + "ms after the process start" + steps);
+                    + "ms after the process start" + steps + " (uptime " + SystemClock.uptimeMillis() + ")");
         };
         OneShotPreDrawListener.add(decor, () -> {
             steps.mark("untilDraw");
@@ -2616,6 +2687,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mLauncher = this;
     }
 
+    /** A fresh home has no view state to restore before the model supplies its screens. */
+    boolean deferWorkspaceScreens() {
+        return mStartupSteps != null && mSavedState == null && userLayout && !LauncherApplication.isFytDevice();
+    }
+
     private void initVariable() {
         mLastConfiguration = new Configuration(getResources().getConfiguration());
         claimLauncher();
@@ -2768,10 +2844,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** Whether the dynamic receivers should be registered right now (set by onStart/onStop). */
     private boolean mReceiversWanted = false;
-    /** Whether they actually are registered, so unregisterReceiver() is never a guess. */
-    private boolean mReceiversRegistered = false;
+    private HomeReceivers mHomeReceivers;
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void stopHomeReceivers() {
+        mReceiversWanted = false;
+        if (mHomeReceivers != null) {
+            mHomeReceivers.stop();
+            mHomeReceivers = null;
+        }
+    }
+
     @Override
     protected void onStart() {
         if (mLockedBoot) {
@@ -2796,42 +2878,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.i(TAG, "onStart: brief stop, keeping the PiP panes");
         }
         mReceiversWanted = true;
-        bg.execute(() -> {
-            runOnUiThread(() -> {
-                // Registration is posted, so onStop() can land before it runs. Without this check
-                // a fast onStart/onStop pair -- which the ROM produces four times in under a second
-                // around ACC off -- registered the receivers after onStop had already unregistered
-                // them, leaving them live with no matching unregister.
-                if (!mReceiversWanted) {
-                    Log.d("Launcher", "onStart: registration superseded by onStop, skipping");
-                    return;
-                }
-                if (mReceiversRegistered) {
-                    return;
-                }
-                Log.d("Launcher", "onStart: registering dynamic receiver");
-                IntentFilter filter = new IntentFilter();
-                filter.addAction("android.intent.action.SCREEN_OFF");
-                filter.addAction(Intent.ACTION_USER_PRESENT);
-                filter.addAction(WakeDetection.ACTION_WAKE_REFRESH);
-                filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-                filter.addAction(Keys.UPDATE_USER_PAGE);
-                filter.addAction(Intent.ACTION_WALLPAPER_CHANGED);
-                filter.addAction("pause.button");
-                IntentFilter filterCloseSystemDialogs = new IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS");
-                filterCloseSystemDialogs.addAction("com.lsec.pipdie");
-                filterCloseSystemDialogs.addAction(colsePipAction);
-                filterCloseSystemDialogs.addAction(camera360Action);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    registerReceiver(mReceiver, filter, Context.RECEIVER_EXPORTED);
-                    registerReceiver(mCloseSystemDialogsReceiver, filterCloseSystemDialogs, Context.RECEIVER_EXPORTED);
-                } else {
-                    registerReceiver(mReceiver, filter);
-                    registerReceiver(mCloseSystemDialogsReceiver, filterCloseSystemDialogs);
-                }
-                mReceiversRegistered = true;
-            });
-        });
+        if (mHomeReceivers == null) {
+            mHomeReceivers = new HomeReceivers(this, mReceiver, mCloseSystemDialogsReceiver);
+        }
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {
             WindowUtil.initDefaultApp();
@@ -3537,7 +3586,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }, Math.max(7000L, bootStallDelayMs())); // 7 s after a boot resume lands in the stall
         }
 
-        if (!mCanbusServiceStartPending && !isServiceRunning(CanbusService.class)) {
+        if (!LauncherApplication.isFytDevice()) {
+            if (!CanbusService.isRunning()) mStartupShortcuts.scheduleStats(true);
+        } else if (!mCanbusServiceStartPending && !isServiceRunning(CanbusService.class)) {
             mCanbusServiceStartPending = true;
             mHandler.postDelayed(() -> {
                 new CanbusAsyncTask(LauncherApplication.sApp).execute();
@@ -3653,6 +3704,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     + (front != null ? front : "unknown"));
         }
         allowPip = false;
+        mPipStarter.cancelHostPreparation();
         // The bar on every page keeps its window and its views through a pause (BarViews)
         cleanWidgetBar();
         if (mWorkspace != null) {
@@ -3747,24 +3799,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mPlayer.release();
             mPlayer = null;
         }
-        mReceiversWanted = false;
-        if (mReceiversRegistered) {
-            Log.d("Launcher", "onStop: unregistering dynamic receiver");
-            mReceiversRegistered = false;
-            // One at a time, so a failure on the first does not leave the second registered; and
-            // logged with the exception, since requireNonNull(e.getMessage()) threw for one without
-            // a message.
-            try {
-                unregisterReceiver(mReceiver);
-            } catch (Exception e) {
-                Log.e(TAG, "onStop: cannot unregister mReceiver", e);
-            }
-            try {
-                unregisterReceiver(mCloseSystemDialogsReceiver);
-            } catch (Exception e) {
-                Log.e(TAG, "onStop: cannot unregister mCloseSystemDialogsReceiver", e);
-            }
-        }
+        stopHomeReceivers();
         mHomeWeather.cancelWeatherCallbacks();
     }
 
@@ -3791,6 +3826,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             return;
         }
+        stopHomeReceivers();
+        mStartupShortcuts.stop();
+        mPipStarter.cancelHostPreparation();
         closeItemMenu();
         closeNotificationsDialog();
         if (mPrefs != null) {
@@ -4050,8 +4088,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         BroadcastReceiver[] receivers = {
             removeMusic,
             mAutoMap,
-            mReceiver,
-            mCloseSystemDialogsReceiver,
         };
         
         for (BroadcastReceiver receiver : receivers) {
@@ -5747,6 +5783,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onConfigurationChanged(newConfig);
             return;
         }
+        long started = StartupTiming.duringShortcuts(this);
         super.onConfigurationChanged(newConfig);
         // Declared in the manifest (uiMode): the 7870's ROM flips the night mode with the car's
         // lights, and the Activity was destroyed and rebuilt 72 ms after "Lights on" each time.
@@ -5768,6 +5805,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mAppBars.requestPostResumeAppDataRefresh();
         mAppBars.refreshRecyclerViewDecorations();
         mHomeRecovery.check("configuration", !isAllAppsVisible());
+        StartupTiming.reportDuringShortcuts("Home.configuration", started);
     }
 
 
@@ -7256,6 +7294,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         CellLayout parent = mWorkspace.getParentCellLayoutForView(newFolder);
         parent.getShortcutsAndWidgets().measureChild(newFolder);
         return newFolder;
+    }
+
+    void saveDrawerFolder(FolderInfo folder, long container, long screenId, int x, int y) {
+        sFolders.put(folder.id, folder);
+        DrawerFolderCopy.save(this, folder, container, screenId, x, y);
     }
 
     void removeFolder(FolderInfo folder) {
@@ -9089,6 +9132,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mLauncher;
     }
 
+    /** Main thread, after the VD service was requested on its worker. */
+    public void onVdHostStarting() {
+        mStartupShortcuts.releaseSplash();
+        if (!LauncherApplication.isFytDevice()) mPipStarter.onVdHostStarting();
+    }
+
     public WindowHost getWindowHost() {
         return mWindowHost;
     }
@@ -9922,17 +9971,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // Keep the immediate page change above and serialize the replies on bg.
             String action = intent.getAction();
             int generation = DrawerPipGate.generation();
+            HomeReceivers session = mHomeReceivers;
             bg.execute(() -> {
                 Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
                 android.content.pm.ResolveInfo info = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
                 boolean isHome = info != null && info.activityInfo != null
                         && getPackageName().equals(info.activityInfo.packageName);
                 runOnUiThread(() -> {
-                    if (mLauncher != Launcher.this || !mReceiversWanted
+                    if (mLauncher != Launcher.this || !mReceiversWanted || session != mHomeReceivers
                             || generation != DrawerPipGate.generation()) return;
                     if (!isHome || helpers.settingsOpenedBoolean()) {
                         closeSystemDialogs();
-                    } else if (colsePipAction.equals(action)) {
+                    } else if (HomeReceivers.CLOSE_PIP.equals(action)) {
                         WindowUtil.removePip();
                     } else if ("com.lsec.pipdie".equals(action) && CarStates.mAccState == 1) {
                         mPipStarter.initPip("CloseSystemDialogs", null, false);
@@ -9997,6 +10047,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override
     public void startBinding() {
+        mAppBars.startupPackages = null;
+        mWidgetProviderHits = mWidgetProviderReads = 0;
         // Round 35: the items are bound anew, the long-pressed one with them
         closeItemMenu();
         // The screens are torn down here and rebuilt piece by piece until finishBindingItems(),
@@ -10006,6 +10058,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // mWorkspaceLoading false, i.e. with isWorkspaceLocked() false and every guard that
         // relies on it open, while pages with not yet bound icons looked empty. Upstream Launcher3
         // does the same here (setWorkspaceLoading(true)). finishBindingItems() clears it.
+        mAppBars.shortcutsPending(false);
         beginWorkspaceLoading("startBinding");
         mBindOnResumeCallbacks.clear();
         mWorkspace.clearDropTargets();
@@ -10131,10 +10184,14 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 Launcher.this.bindItems(shortcuts, start, end, forceAnimateIcons);
             }
         };
-        if (!waitUntilResume(r)) {
+        if (waitUntilResume(r)) return;
+        Workspace workspace = mWorkspace;
+        boolean groupLayout = !forceAnimateIcons && mWorkspaceLoading && mStartupShortcuts.binding()
+                && workspace.canGroupShortcuts(shortcuts, start, end);
+        if (groupLayout) workspace.beginHiddenBatch();
+        try {
             boolean animateIcons = forceAnimateIcons && canRunNewAppsAnimation();
             final Collection<Animator> bounceAnims = animateIcons ? new ArrayList<>() : Collections.emptyList();
-            Workspace workspace = mWorkspace;
             long newShortcutsScreenId = -1;
             for (int i = start; i < end; i++) {
                 ItemInfo item = shortcuts.get(i);
@@ -10223,7 +10280,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     mWorkspace.postDelayed(startBounceAnimRunnable, NEW_APPS_ANIMATION_DELAY);
                 }
             }
-            workspace.requestLayout();
+            if (!groupLayout) workspace.requestLayout();
+        } finally {
+            if (groupLayout) workspace.endHiddenBatch();
+        }
+        if (mWorkspaceLoading && !LauncherApplication.isFytDevice()) {
+            mAppBars.shortcutsPending(end < shortcuts.size());
         }
     }
 
@@ -10362,6 +10424,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     public void bindAppWidget(final LauncherAppWidgetInfo item) {
+        bindAppWidget(item, null);
+    }
+
+    @Override
+    public void bindAppWidget(final LauncherAppWidgetInfo item, LauncherModel.InitialProvider initial) {
         noteWorkspaceBindProgress();
         Runnable r = new Runnable() {
             public void run() {
@@ -10381,7 +10448,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mAppWidgetHost == null || isDestroyed() || isFinishing()) return;
         final int appWidgetId = item.appWidgetId;
         mAppWidgetHost.startListeningIfNeeded();
-        final AppWidgetProviderInfo appWidgetInfo = mAppWidgetManager.getAppWidgetInfo(appWidgetId);
+        // A paused bind and every retry use the single-argument method and query the system again.
+        AppWidgetProviderInfo checked = mModel == null ? null : mModel.initialProvider(initial, item, this);
+        final AppWidgetProviderInfo appWidgetInfo = checked != null ? checked
+                : mAppWidgetManager.getAppWidgetInfo(appWidgetId);
+        if (BuildConfig.DEBUG && mWorkspaceLoading) {
+            if (initial == null) Log.d(TAG, "Widget provider refresh " + appWidgetId + ": no initial binding");
+            mWidgetProviderReads++;
+            if (checked != null) mWidgetProviderHits++;
+        }
 
         if (appWidgetInfo == null) {
             Log.d(TAG, "bindAppWidget, can not get appWidgetInfo from widget id: " + appWidgetId + ", retrying...");
@@ -10494,7 +10569,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override
     public void finishBindingItems(final boolean upgradePath) {
-        Log.d(TAG, "finishBindingItems");
+        Log.d(TAG, "finishBindingItems" + (BuildConfig.DEBUG && mWidgetProviderReads != 0
+                ? ", widget providers reused " + mWidgetProviderHits + "/" + mWidgetProviderReads : ""));
         Runnable r = new Runnable() { 
             @Override
             public void run() {
@@ -10542,6 +10618,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             // And a strip of empty screens that was held back during the bind.
             mWorkspace.onWorkspaceLoadFinished();
             mHomeRecovery.check("finishBindingItems", !isAllAppsVisible());
+            mPipStarter.onWorkspaceBound();
         }
     }
 
@@ -10601,27 +10678,36 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     @Override
-    public void bindAllApplications(ArrayList<AppInfo> apps) {
-        Log.d(TAG, "bindAllApplications");
+    public void bindAllApplications(ArrayList<AppInfo> apps, boolean ordered) {
+        Log.d(TAG, "bindAllApplications (uptime " + SystemClock.uptimeMillis() + ")");
+        if (AppsCustomizePagedView.DISABLE_ALL_APPS) {
+            mIntentsOnWorkspaceFromUpgradePath = null;
+        } else if (mAppsCustomizeContent != null) {
+            if (ordered) {
+                // The data can arrive between custom pages just after the workspace
+                // finishes. Keep hidden view inflation at finishBindingApplications.
+                mAppsCustomizeContent.setOrderedApps(apps, !isAppsCustomizeVisibleOrOpening());
+            } else {
+                mAppsCustomizeContent.setApps(apps);
+            }
+        }
+    }
+
+    @Override
+    public void finishBindingApplications() {
+        // A hidden drawer keeps its normal place in the queue for view inflation.
+        // An earlier open has already populated the views.
+        if (mAppsCustomizeContent != null) mAppsCustomizeContent.finishDrawerLayout();
         mHandler.postDelayed(mStartWidgetSortRunnable, Math.max(WIDGET_SORT_DELAY_MS, bootStallDelayMs()));
         if (mAppBars.mAwaitingAllAppsBind) {
             mAppBars.mAwaitingAllAppsBind = false;
             mAppBars.mAllAppsBackstopChecks = 0;
             mHandler.removeCallbacks(mAppBars.mAllAppsBindBackstop);
-            mAppBars.triggerAppData();
         } else if (mAppBars.barsUseFallbackIcons()) {
-            // Off the FYT head unit the bars are built before the model has loaded the app list, so
-            // they carry icons loaded from the PackageManager. Rebuild them once with the launcher's.
             Log.d(TAG, "Bars were built before the app list, rebuilding them with the launcher's icons");
-            mAppBars.triggerAppData();
         }
-        if (AppsCustomizePagedView.DISABLE_ALL_APPS) {
-            if (mIntentsOnWorkspaceFromUpgradePath != null) {
-                mIntentsOnWorkspaceFromUpgradePath = null;
-            }
-        } else if (mAppsCustomizeContent != null) {
-            mAppsCustomizeContent.setApps(apps);
-        }
+        // Exactly one refresh after the complete list, including bars built with fallback icons.
+        mAppBars.triggerAppData();
     }
 
     @Override
@@ -10878,13 +10964,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         private static final String KEY_ITEM_HEIGHT_LAND = "left_bar_item_height_land";
         // The capacity last worked out, per orientation: where the bar starts from before it is measured.
         // _v2: the old values were worked out from the item box and are not read any more.
-        private static final String KEY_CAPACITY_PORT = "left_bar_capacity_port_v2";
+        static final String KEY_CAPACITY_PORT = "left_bar_capacity_port_v2";
         private static final String KEY_CAPACITY_LAND = "left_bar_capacity_land_v2";
         private static final String KEY_CAPACITY_PORT_OLD = "left_bar_capacity_port";
         private static final String KEY_CAPACITY_LAND_OLD = "left_bar_capacity_land";
 
-        private static int sCachedNaturalItemHeightPort = -1;
-        private static int sCachedNaturalItemHeightLand = -1;
+        private final BarLayoutPrefs mMeasurements;
 
         /** Told, on the main thread and never from inside a layout pass, that the capacity changed. */
         public interface CapacityListener {
@@ -10923,11 +11008,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 setMaxItems(shown);
                 if (capacity != mMeasuredCapacity) {
                     mMeasuredCapacity = capacity;
-                    // The room, not the number shown: that is what the next start begins with
                     storeCapacity(capacity);
-                    if (mCapacityListener != null) {
-                        mCapacityListener.onLeftCapacityChanged(capacity);
-                    }
+                }
+                // The list may still use the fallback if the stored size arrived between
+                // its creation and ours. The owner ignores a capacity it already uses.
+                if (mCapacityListener != null) {
+                    mCapacityListener.onLeftCapacityChanged(capacity);
                 }
             }
         };
@@ -10936,6 +11022,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super(context, RecyclerView.VERTICAL, false);
             mMaxItems = Math.max(1, maxItems);
             mAppContext = context.getApplicationContext();
+            mMeasurements = BarLayoutPrefs.of(mAppContext);
             mNaturalItemHeight = loadNaturalItemHeight();
             mMeasuredCapacity = loadCapacity(mAppContext, isPortrait(context));
         }
@@ -10967,6 +11054,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             mCapacityCheck.run();
         }
 
+        // The first list already requests layout. Set the known padding now
+        // instead of changing it while RecyclerView is measuring that list.
+        void prepareFirstSpacing() {
+            if (mFollowsCapacity && mHost != null && mHost.isLaidOut() && !mHost.isInLayout()
+                    && !mHost.isComputingLayout() && mHost.getWidth() > 0 && mHost.getHeight() > 0
+                    && getItemCount() > 0) {
+                applySpacing(mHost.getHeight());
+            }
+        }
+
         /**
          * The bar in the window of the other pages shows the list of the first page's bar: its height may be
          * another one, and it must neither work out nor store a capacity of its own.
@@ -10982,23 +11079,13 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         /** The capacity stored for the orientation; BarCapacity.MIN_LEFT_SLOTS before the first measure. */
         static int loadCapacity(Context context, boolean portrait) {
-            try {
-                int stored = context.getApplicationContext()
-                        .getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE)
-                        .getInt(portrait ? KEY_CAPACITY_PORT : KEY_CAPACITY_LAND, BarCapacity.MIN_LEFT_SLOTS);
-                return Math.max(BarCapacity.MIN_LEFT_SLOTS, Math.min(BarCapacity.LEFT_MEMORY, stored));
-            } catch (Exception e) {
-                return BarCapacity.MIN_LEFT_SLOTS;
-            }
+            int stored = BarLayoutPrefs.of(context).get(portrait ? KEY_CAPACITY_PORT : KEY_CAPACITY_LAND,
+                    BarCapacity.MIN_LEFT_SLOTS);
+            return Math.max(BarCapacity.MIN_LEFT_SLOTS, Math.min(BarCapacity.LEFT_MEMORY, stored));
         }
 
         private void storeCapacity(int capacity) {
-            try {
-                mAppContext.getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE)
-                        .edit().putInt(isPortrait(hostContext()) ? KEY_CAPACITY_PORT : KEY_CAPACITY_LAND,
-                                capacity).apply();
-            } catch (Exception ignored) {
-            }
+            mMeasurements.put(isPortrait(hostContext()) ? KEY_CAPACITY_PORT : KEY_CAPACITY_LAND, capacity);
         }
 
         /** The context whose configuration says which way the screen is turned now. */
@@ -11031,57 +11118,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         + ", measuring again");
                 mNaturalItemHeight = -1;
                 mSlotHeight = -1;
-                if (portrait) {
-                    sCachedNaturalItemHeightPort = -1;
-                } else {
-                    sCachedNaturalItemHeightLand = -1;
-                }
-                // The stored value too: only the copies in memory were forgotten, so the next start of
-                // the process loaded the wrong height once more before it was measured again
-                try {
-                    mAppContext.getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE).edit()
-                            .remove(portrait ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND).apply();
-                } catch (RuntimeException e) {
-                    Log.w(LM_TAG, "the stored item height could not be removed: " + e);
-                }
+                mMeasurements.remove(portrait ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND);
             }
         }
 
         private int loadNaturalItemHeight() {
-            boolean portrait = isPortrait(hostContext());
-            int cached = portrait ? sCachedNaturalItemHeightPort : sCachedNaturalItemHeightLand;
-            if (cached > 0) {
-                return cached;
-            }
-            try {
-                int stored = mAppContext
-                        .getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE)
-                        .getInt(portrait ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND, -1);
-                if (stored > 0) {
-                    if (portrait) {
-                        sCachedNaturalItemHeightPort = stored;
-                    } else {
-                        sCachedNaturalItemHeightLand = stored;
-                    }
-                }
-                return stored;
-            } catch (Exception e) {
-                return -1;
-            }
+            return mMeasurements.get(isPortrait(hostContext()) ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND, -1);
         }
 
         private void storeNaturalItemHeight(int height) {
-            boolean portrait = isPortrait(hostContext());
-            if (portrait) {
-                sCachedNaturalItemHeightPort = height;
-            } else {
-                sCachedNaturalItemHeightLand = height;
-            }
-            try {
-                mAppContext.getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE)
-                        .edit().putInt(portrait ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND, height).apply();
-            } catch (Exception ignored) {
-            }
+            mMeasurements.put(isPortrait(hostContext()) ? KEY_ITEM_HEIGHT_PORT : KEY_ITEM_HEIGHT_LAND, height);
         }
 
         @Override
@@ -11195,15 +11241,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         public void invalidateItemMetrics() {
             mNaturalItemHeight = -1;
             mSlotHeight = -1;
-            sCachedNaturalItemHeightPort = -1;
-            sCachedNaturalItemHeightLand = -1;
-            try {
-                mAppContext.getSharedPreferences(LM_PREFS, Context.MODE_PRIVATE)
-                        .edit().remove(KEY_ITEM_HEIGHT_LEGACY).remove(KEY_ITEM_HEIGHT_PORT)
-                        .remove(KEY_ITEM_HEIGHT_LAND).remove(KEY_CAPACITY_PORT_OLD)
-                        .remove(KEY_CAPACITY_LAND_OLD).apply();
-            } catch (Exception ignored) {
-            }
+            mMeasurements.remove(KEY_ITEM_HEIGHT_LEGACY, KEY_ITEM_HEIGHT_PORT, KEY_ITEM_HEIGHT_LAND,
+                    KEY_CAPACITY_PORT_OLD, KEY_CAPACITY_LAND_OLD);
             requestLayout();
         }
 

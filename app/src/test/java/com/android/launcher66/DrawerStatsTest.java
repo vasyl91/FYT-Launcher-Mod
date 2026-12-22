@@ -37,6 +37,28 @@ public class DrawerStatsTest {
         }
     }
 
+    @Test public void phoneServiceHasStatsWithoutCarSensorsAndReleasesItsReceiver() {
+        var chipset = DeviceIdentity.chipset();
+        setStaticField(DeviceIdentity.class, "sChipset", FytPlatform.Chipset.NOT_FYT);
+        var controller = Robolectric.buildService(CanbusService.class);
+        CanbusService service = controller.get();
+        try {
+            controller.create();
+            assertTrue(CanbusService.isRunning());
+            assertNotNull(getField(service, "stopStatsReceiver"));
+            assertNull(getField(service, "sensorManager"));
+            assertNull(getField(service, "locationUpdates"));
+            assertNull(getField(service, "statsCallback"));
+            android.os.Handler handler = getField(service, "uiHandler");
+            assertFalse(handler.hasCallbacks(getField(service, "fuelTick")));
+        } finally {
+            controller.destroy();
+            setStaticField(DeviceIdentity.class, "sChipset", chipset);
+        }
+        assertFalse(CanbusService.isRunning());
+        assertNull(getField(service, "stopStatsReceiver"));
+    }
+
     @Test public void oldLauncherCannotRemoveNewStatsAndFallbackReleasesOriginalObserver() {
         Home first = Robolectric.buildActivity(Home.class).get();
         Home next = Robolectric.buildActivity(Home.class).get();

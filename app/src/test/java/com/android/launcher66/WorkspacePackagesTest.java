@@ -12,9 +12,13 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.database.CursorWindow;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.FutureTask;
 
 import org.junit.Rule;
@@ -40,6 +44,125 @@ public class WorkspacePackagesTest {
         IntentFilter filter = new IntentFilter(Intent.ACTION_MAIN);
         filter.addCategory(Intent.CATEGORY_LAUNCHER);
         shadowOf(manager).addIntentFilterForActivity(name, filter);
+    }
+
+    private static WorkspaceScreensPreload.Screens screenRows(Long... pairs) {
+        try (android.database.MatrixCursor c = new android.database.MatrixCursor(new String[]{"_id", "screenRank"})) {
+            for (int i = 0; i < pairs.length; i += 2) c.addRow(new Object[]{pairs[i], pairs[i + 1]});
+            return WorkspaceScreensPreload.readRows(c);
+        }
+    }
+
+    @Test public void onlyCompleteScreenOrdersCanSkipTheRepairQuery() {
+        WorkspaceScreensPreload.Screens valid = screenRows(6L, 0L, 1L, 1L, 8L, 2L);
+        org.junit.Assert.assertTrue(valid.canonical());
+        org.junit.Assert.assertArrayEquals(new long[] {6, 1, 8}, valid.ids());
+        org.junit.Assert.assertFalse(screenRows(1L, 0L, 1L, 1L).canonical());
+        org.junit.Assert.assertFalse(screenRows(1L, 0L, 2L, 0L).canonical());
+        org.junit.Assert.assertFalse(screenRows(1L, 0L, 2L, 2L).canonical());
+        org.junit.Assert.assertFalse(screenRows(-1L, 0L).canonical());
+        org.junit.Assert.assertFalse(screenRows(null, 0L).canonical());
+        org.junit.Assert.assertFalse(screenRows(1L, null).canonical());
+    }
+
+    @Test public void drawerDiscardsAnEarlyAnswerAfterAPackageBroadcast() throws Exception {
+        install(MAIN);
+        FutureTask<WorkspacePackages.DrawerInstalls> query =
+                new FutureTask<>(() -> WorkspacePackages.DrawerInstalls.read(manager, 7));
+        new Thread(query).start();
+        WorkspacePackages.DrawerInstalls snapshot = query.get();
+        assertNotNull(snapshot.current(7).get(PKG));
+        // Even a replacement with an unchanged path needs another query.
+        assertNull(snapshot.current(8));
+    }
+
+    @Test public void drawerCanUseTheOrderedHomeQueryOnlyWithUnchangedPackagesAndConfiguration() {
+        WorkspacePackages load = new WorkspacePackages(manager);
+        install(MAIN);
+        load.preloadLaunchers();
+        var config = new android.content.res.Configuration();
+        assertNull(load.drawerActivities(7, 0, config));
+        for (int i = 0; i < LauncherModel.BULK_INSTALL_MIN_ACTIVITIES; i++) {
+            install(new ComponentName(PKG, PKG + ".Entry" + i));
+        }
+        load = new WorkspacePackages(manager);
+        int count = load.preloadLaunchers();
+        int sequence = WorkspacePackages.changeSequence(manager);
+        assertNull(load.drawerActivities(7, -1, config));
+        var snapshot = load.drawerActivities(7, sequence, config);
+        assertNotNull(snapshot);
+        List<ResolveInfo> list = snapshot.current(manager, 7, config);
+        assertEquals(count, list.size());
+        var intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> expected = manager.queryIntentActivities(intent, 0);
+        for (int i = 0; i < count; i++) assertEquals(expected.get(i).activityInfo.name, list.get(i).activityInfo.name);
+        assertNull(snapshot.current(manager, 8, config));
+        var changed = new android.content.res.Configuration(config);
+        changed.mcc = 260;
+        assertNull(snapshot.current(manager, 7, changed));
+        shadowOf(manager).addChangedPackage(sequence, PKG);
+        assertNull(snapshot.current(manager, 7, config));
+    }
+
+    @Test public void cachedCollationKeepsTheLocaleOrderAndStableTiesForOneSort() {
+        HashMap<Object, CharSequence> labels = new HashMap<>();
+        ArrayList<ResolveInfo> apps = new ArrayList<>();
+        for (String title : List.of("Zebra", "a", "App", "App", "\u017baba", "A", "\u00c4", "A\u0308")) {
+            ResolveInfo info = new ResolveInfo();
+            info.activityInfo = new android.content.pm.ActivityInfo();
+            info.activityInfo.packageName = PKG;
+            info.activityInfo.name = "Activity" + apps.size();
+            labels.put(LauncherModel.getComponentNameFromResolveInfo(info), title);
+            apps.add(info);
+        }
+        Collator collator = Collator.getInstance();
+        ArrayList<ResolveInfo> expected = new ArrayList<>(apps);
+        expected.sort((a, b) -> collator.compare(labels.get(LauncherModel.getComponentNameFromResolveInfo(a)),
+                labels.get(LauncherModel.getComponentNameFromResolveInfo(b))));
+        apps.sort(new LauncherModel.ShortcutNameComparator(manager, labels));
+        assertEquals(expected, apps);
+
+        ResolveInfo changed = apps.get(apps.size() - 1);
+        labels.put(LauncherModel.getComponentNameFromResolveInfo(changed), "");
+        apps.sort(new LauncherModel.ShortcutNameComparator(manager, labels));
+        assertSame(changed, apps.get(0));
+    }
+
+    @Test public void finalDrawerOrderReusesOnlyMatchingTitlesAndBreaksTiesByComponent() {
+        DrawerLabelKeys keys = new DrawerLabelKeys();
+        keys.key("Earlier title");
+        List<AppInfo> apps = new ArrayList<>();
+        for (String title : List.of("Zulu", " App ", "App", "Alfa", "Zebra")) {
+            AppInfo app = new AppInfo();
+            app.title = title;
+            app.componentName = new ComponentName(PKG, "Activity" + (8 - apps.size()));
+            apps.add(app);
+        }
+        ArrayList<AppInfo> expected = new ArrayList<>(apps);
+        expected.sort(LauncherModel.getAppNameComparator());
+        apps.sort(keys::compareApps);
+        assertEquals(expected, apps);
+        assertEquals(5, keys.size());
+    }
+
+    @Test public void barUsesOnlyCurrentPositivePackageAnswers() {
+        install(MAIN);
+        WorkspacePackages load = new WorkspacePackages(manager);
+        load.preloadLaunchers();
+        WorkspacePackages.Enabled startup = load.enabledPackages(3);
+        org.junit.Assert.assertTrue(startup.contains(PKG, 3));
+        org.junit.Assert.assertFalse(startup.contains(PKG, 4));
+        org.junit.Assert.assertFalse(startup.contains("no.launcher", 3));
+    }
+
+    @Test public void widgetMetadataUsesTheManagerConfigurationAcrossWindowOverrides() {
+        var app = RuntimeEnvironment.getApplication();
+        var override = new android.content.res.Configuration();
+        override.screenWidthDp = 501;
+        override.screenHeightDp = 320;
+        android.content.Context window = app.createConfigurationContext(override);
+        org.junit.Assert.assertNotEquals(app.getResources().getConfiguration(), window.getResources().getConfiguration());
+        assertEquals(LauncherModel.widgetConfiguration(app), LauncherModel.widgetConfiguration(window));
     }
 
     @Test public void metadataAndTheLauncherQueryAreSharedOnlyWithinOneLoad() {
@@ -74,6 +197,8 @@ public class WorkspacePackagesTest {
         assertNotNull(new WorkspacePackages(manager).lookup(OTHER).launcher);
     }
 
+    private final ArrayList<ComponentName> preferred = new ArrayList<>();
+
     private Runnable prepareReadAhead(WorkspacePackages load) {
         ArrayList<Runnable> jobs = new ArrayList<>();
         try (CursorWindow window = new CursorWindow("favorites")) {
@@ -86,10 +211,69 @@ public class WorkspacePackagesTest {
                 window.putLong(LauncherSettings.Favorites.ITEM_TYPE_APPLICATION, row, 0);
                 window.putString(value, row, 1);
             }
-            load.preloadInstalls(window, 0, 1, jobs::add);
+            load.preloadInstalls(window, 0, 1, jobs::add, preferred::addAll);
         }
         assertEquals(1, jobs.size());
         return jobs.get(0);
+    }
+
+    @Test public void evenTheFirstRowIsPrioritizedBeforePackageReadAhead() {
+        install(MAIN);
+        install(OTHER);
+        WorkspacePackages load = new WorkspacePackages(manager);
+        load.preloadLaunchers();
+        try (CursorWindow window = new CursorWindow("favorites")) {
+            window.setNumColumns(2);
+            for (ComponentName target : new ComponentName[]{OTHER, MAIN, MAIN, MAIN}) {
+                window.allocRow();
+                int row = window.getNumRows() - 1;
+                window.putLong(LauncherSettings.Favorites.ITEM_TYPE_APPLICATION, row, 0);
+                window.putString(Intent.makeMainActivity(target).toUri(0), row, 1);
+            }
+            load.preloadInstalls(window, 0, 1, Runnable::run, names -> {
+                preferred.addAll(names);
+                load.finishReadAhead();
+            });
+        }
+        assertEquals(OTHER, preferred.get(preferred.size() - 1));
+        shadowOf(manager).removePackage(PKG);
+        assertNull(load.lookup(MAIN).info);
+    }
+
+    @Test public void widgetMetadataIgnoresOnlyTheNetworkCodesWithTheSameAssetsAndMetrics() {
+        var resources = RuntimeEnvironment.getApplication().getResources();
+        var config = new android.content.res.Configuration(resources.getConfiguration());
+        var initial = new LauncherModel.WidgetConfig(config, resources.getAssets(), 420, 2.625f, 2.625f);
+        config.mcc = 260;
+        config.mnc = 6;
+        assertEquals(initial, new LauncherModel.WidgetConfig(config, resources.getAssets(), 420, 2.625f, 2.625f));
+        assertEquals(260, config.mcc);
+        assertEquals(6, config.mnc);
+        org.junit.Assert.assertNotEquals(initial, new LauncherModel.WidgetConfig(config, null, 420, 2.625f, 2.625f));
+        org.junit.Assert.assertNotEquals(initial,
+                new LauncherModel.WidgetConfig(config, resources.getAssets(), 480, 3f, 3f));
+        config.uiMode ^= android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        org.junit.Assert.assertNotEquals(initial,
+                new LauncherModel.WidgetConfig(config, resources.getAssets(), 420, 2.625f, 2.625f));
+    }
+
+    @Test public void widgetInfoIsOnlyForItsValidatedBindingAndEnvironment() {
+        var provider = new android.appwidget.AppWidgetProviderInfo();
+        provider.provider = MAIN;
+        var config = LauncherModel.widgetConfiguration(RuntimeEnvironment.getApplication());
+        var initial = new LauncherModel.InitialProvider(12, provider, 3, 4, config);
+        var item = new LauncherAppWidgetInfo(12, MAIN);
+        assertSame(provider, initial.current(item, 3, 4, config));
+        assertNull(initial.current(new LauncherAppWidgetInfo(11, MAIN), 3, 4, config));
+        assertNull(initial.current(new LauncherAppWidgetInfo(12, OTHER), 3, 4, config));
+        assertNull(initial.current(item, 4, 4, config));
+        assertNull(initial.current(item, 3, 5, config));
+        var changed = new android.content.res.Configuration(config.qualifiers());
+        changed.screenWidthDp++;
+        assertNull(initial.current(item, 3, 4, new LauncherModel.WidgetConfig(changed, config.assets(),
+                config.densityDpi(), config.density(), config.scaledDensity())));
+        provider.provider = null;
+        assertNull(initial.current(item, 3, 4, config));
     }
 
     @Test public void readAheadUsesOnlyCopiedRowsAndDoesNotOutliveTheLoad() throws Exception {
@@ -99,6 +283,7 @@ public class WorkspacePackagesTest {
         FutureTask<Void> job = new FutureTask<>(prepareReadAhead(load), null);
         new Thread(job).start();
         job.get();
+        assertEquals(java.util.List.of(MAIN, MAIN), preferred);
         // The helper finished after the cursor closed, before the loader asked for the first icon.
         shadowOf(manager).removePackage(PKG);
         assertNotNull(load.lookup(MAIN).info);
@@ -118,6 +303,7 @@ public class WorkspacePackagesTest {
         Runnable task = prepareReadAhead(load);
         load.finishReadAhead();
         task.run();
+        assertEquals(0, preferred.size());
         shadowOf(manager).removePackage(PKG);
         assertNull(load.lookup(MAIN).info);
     }

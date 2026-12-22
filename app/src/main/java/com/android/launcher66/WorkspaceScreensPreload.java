@@ -30,6 +30,8 @@ final class WorkspaceScreensPreload {
     private static final Object LOCK = new Object();
     /** Guarded by LOCK. */
     private static final ScreenIdsMemory MEMORY = new ScreenIdsMemory();
+    // Only the loader needs to know whether the table requires repair.
+    private static boolean canonical;
     /**
      * The reads after a write: off the main thread, and off the writer's thread (the model's worker), which
      * goes on with its own work meanwhile.
@@ -67,6 +69,8 @@ final class WorkspaceScreensPreload {
         final Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         final int ticket;
         synchronized (LOCK) {
+            // A read started between changed() and commit may have seen the previous table.
+            MEMORY.writing();
             ticket = MEMORY.readStarts();
         }
         try {
@@ -78,7 +82,7 @@ final class WorkspaceScreensPreload {
     }
 
     private static void read(Context context, int ticket) {
-        long[] ids = null;
+        Screens ids = null;
         try {
             ids = query(context.getContentResolver());
         } catch (RuntimeException e) {
@@ -88,9 +92,11 @@ final class WorkspaceScreensPreload {
         }
     }
 
-    private static void ended(int ticket, long[] ids) {
+    private static void ended(int ticket, Screens screens) {
         synchronized (LOCK) {
-            MEMORY.readEnds(ticket, ids);
+            if (MEMORY.readEnds(ticket, screens == null ? null : screens.ids())) {
+                canonical = screens.canonical();
+            }
             LOCK.notifyAll();
         }
     }
@@ -119,21 +125,39 @@ final class WorkspaceScreensPreload {
         }
     }
 
-    /** The persisted screens' ids in rank order; null if the query failed. */
-    static long[] query(ContentResolver resolver) {
+    /** The loader never waits for the preloader. Any uncertain order goes through the repair path. */
+    static long[] canonicalIds() {
+        synchronized (LOCK) {
+            return canonical && !MEMORY.reading() ? MEMORY.take() : null;
+        }
+    }
+
+    record Screens(long[] ids, boolean canonical) {}
+
+    static Screens query(ContentResolver resolver) {
         try (Cursor c = resolver.query(
                 LauncherSettings.WorkspaceScreens.CONTENT_URI,
-                new String[] { "_id" },
+                new String[] { "_id", LauncherSettings.WorkspaceScreens.SCREEN_RANK },
                 null, null,
                 LauncherSettings.WorkspaceScreens.SCREEN_RANK + " ASC")) {
             if (c == null) {
                 return null;
             }
-            long[] ids = new long[c.getCount()];
-            for (int i = 0; i < ids.length && c.moveToNext(); i++) {
-                ids[i] = c.getLong(0);
-            }
-            return ids;
+            return readRows(c);
         }
+    }
+
+    static Screens readRows(Cursor c) {
+        long[] ids = new long[c.getCount()];
+        java.util.HashSet<Long> seen = new java.util.HashSet<>();
+        boolean valid = true;
+        for (int i = 0; i < ids.length; i++) {
+            if (!c.moveToNext()) return null;
+            ids[i] = c.getLong(0);
+            if (c.isNull(0) || c.isNull(1) || c.getLong(1) != i || ids[i] < 0 || !seen.add(ids[i])) {
+                valid = false;
+            }
+        }
+        return new Screens(ids, valid);
     }
 }

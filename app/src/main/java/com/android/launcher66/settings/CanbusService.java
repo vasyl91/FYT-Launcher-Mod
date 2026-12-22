@@ -50,6 +50,7 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 
 import com.android.launcher66.Folder;
+import com.android.launcher66.HomeReceivers;
 import com.android.launcher66.BackgroundChoice;
 import com.android.launcher66.BarBackground;
 import com.android.launcher66.BarWindows;
@@ -94,6 +95,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
      * ever remove, and the system would keep the service with them.
      */
     private boolean destroyed;
+    private Runnable stopStatsReceiver;
     private AccessibilityManager.AccessibilityStateChangeListener accessibilityListener;
     private SharedPreferences prefs;
     /** The window's class of the last such broadcast, when the accessibility service sent it (for the log only). */
@@ -266,15 +268,33 @@ public class CanbusService extends Service implements PropertyChangeListener {
             autoCheck.setPhaseListener(() -> updateLocationNeed("the code check's phase"));
             CanbusLibrary.preload(getApplicationContext());
         }
+        // The application owns the asynchronous registration. The service can
+        // disappear while the call is in progress. Keep FYT registration synchronous.
+        if (statsCallback == null) {
+            stopStatsReceiver = HomeReceivers.registerStats(getApplicationContext(), pipReceiver, statsFilter());
+        }
         accessibilityManager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         registerAccessibilityEventListener();
-        // Before the GPS is asked for: with a barometer the estimate takes its altitude from it (LocationNeed)
-        registerBarometer();
-        requestLocationUpdates();
-        uiHandler.postDelayed(fuelTick, FUEL_TICK_MS);
+        // Only a car callback can create a fuel model. LocationNeed always gives
+        // NONE on phones, where this service only needs the statistics windows.
+        if (statsCallback != null) {
+            registerBarometer();
+            requestLocationUpdates();
+            uiHandler.postDelayed(fuelTick, FUEL_TICK_MS);
+        }
 
         mPropertyChangeClass.addObserver(Keys.ALLAPPS, this);
         mPropertyChangeClass.addObserver(Keys.FUELSTATS, this);
+        if (statsCallback != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(pipReceiver, statsFilter(), Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(pipReceiver, statsFilter());
+            }
+        }
+    }
+
+    private static IntentFilter statsFilter() {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Keys.PIP_STARTED);
         filter.addAction(Keys.PIP_REMOVED);
@@ -289,11 +309,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
         filter.addAction(Keys.RECYCLER_APP);
         filter.addAction(Keys.RECYCLER_APP_MAP);
         filter.addAction(Keys.ACCESIBILITY_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(pipReceiver, filter, Context.RECEIVER_EXPORTED);
-        } else {
-            registerReceiver(pipReceiver, filter);
-        }
+        return filter;
     }
 
     @Override
@@ -346,10 +362,15 @@ public class CanbusService extends Service implements PropertyChangeListener {
         ForegroundAppTracker.stop();
         mPropertyChangeClass.deleteObserver(Keys.ALLAPPS, this);
         mPropertyChangeClass.deleteObserver(Keys.FUELSTATS, this);
-        try {
-            unregisterReceiver(pipReceiver);
-        } catch (IllegalArgumentException e) {
-            Log.w(TAG, "pipReceiver was not registered", e);
+        if (stopStatsReceiver != null) {
+            stopStatsReceiver.run();
+            stopStatsReceiver = null;
+        } else {
+            try {
+                unregisterReceiver(pipReceiver);
+            } catch (IllegalArgumentException e) {
+                Log.w(TAG, "pipReceiver was not registered", e);
+            }
         }
         removeNotify();
         // The remote process keeps the stub for a while: it must not keep this service.

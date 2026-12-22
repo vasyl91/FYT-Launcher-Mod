@@ -97,9 +97,18 @@ public class LauncherProvider extends ContentProvider {
         SqlArguments args = new SqlArguments(uri, selection, selectionArgs);
         SQLiteQueryBuilder qb = new SQLiteQueryBuilder();
         qb.setTables(args.table);
+        boolean trace = BuildConfig.DEBUG && TABLE_FAVORITES.equals(args.table) && selection == null;
+        long start = trace ? SystemClock.uptimeMillis() : 0;
         SQLiteDatabase db = this.mOpenHelper.getWritableDatabase();
+        long opened = trace ? SystemClock.uptimeMillis() : 0;
         Cursor result = qb.query(db, projection, args.where, args.args, null, null, sortOrder);
+        long queried = trace ? SystemClock.uptimeMillis() : 0;
         result.setNotificationUri(getContext().getContentResolver(), uri);
+        if (trace) {
+            long end = SystemClock.uptimeMillis();
+            Log.d(TAG, "Workspace provider " + (end - start) + " ms (open " + (opened - start)
+                    + ", query " + (queried - opened) + ", register " + (end - queried) + ")");
+        }
         return result;
     }
 

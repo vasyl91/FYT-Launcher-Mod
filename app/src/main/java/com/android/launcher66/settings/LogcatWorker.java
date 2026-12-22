@@ -295,7 +295,6 @@ public final class LogcatWorker {
             new java.util.concurrent.ConcurrentLinkedQueue<>();
     /** The clock as the log lines show it, minus uptime (see clockDisplayOffsetMs()), when last looked at. */
     private volatile long clockDisplayOffsetMs;
-    private BroadcastReceiver captureClockReceiver; // main thread only
 
     /** A finished capture whose file name may still show a wrong clock; see fixNameForClock(). */
     private static final class NameCheck {
@@ -424,7 +423,6 @@ public final class LogcatWorker {
         helpers.setLogcatRunBoolean(true);
 
         mainHandler.post(this::startCountdown);
-        mainHandler.post(this::registerCaptureClockReceiver);
         // Hard stop: unblocks reader.readLine() when the log is quiet.
         mainHandler.postDelayed(deadlineRunnable, timeoutSeconds * 1000L);
     }
@@ -502,8 +500,9 @@ public final class LogcatWorker {
         // The wall clock of the start, for a late full dump and the switch to the host: they go
         // back to it.
         final long captureBeganWallMs = System.currentTimeMillis();
-
+        BroadcastReceiver captureClock = null;
         try {
+            captureClock = registerCaptureClockReceiver(ctx);
             File dir = usablePublicDir(ctx);
             if (dir == null) {
                 waitingForPublic = mayUsePublicStorage(ctx);
@@ -785,6 +784,13 @@ public final class LogcatWorker {
             } catch (Throwable ignored) {}
         } finally {
             running = false;
+            if (captureClock != null) {
+                try {
+                    ctx.unregisterReceiver(captureClock);
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "Cannot release the capture clock receiver", e);
+                }
+            }
 
             closeQuietly(reader);
             if (proc != null) destroyAndWait(proc);
@@ -857,7 +863,6 @@ public final class LogcatWorker {
                     : "Logcat: " + (error != null ? error : "no log file was created");
 
             Log.i(TAG, "runLogging finished success=" + success + " lines=" + linesWritten);
-            mainHandler.post(this::unregisterCaptureClockReceiver);
             finishOnce(success, message);
 
             // After the toast: bring over what earlier captures had to leave in the app's own
@@ -1743,38 +1748,38 @@ public final class LogcatWorker {
      * readers of the log had to guess where the times change. The receiver of a finished capture
      * (see ensureClockReceiver()) renames the file and stays as it is.
      */
-    private void registerCaptureClockReceiver() {   // main thread
-        Context ctx = appContext;
-        if (captureClockReceiver != null || ctx == null || !running) return;
-        captureClockReceiver = new BroadcastReceiver() {
+    private BroadcastReceiver registerCaptureClockReceiver(Context ctx) {
+        if (!running) return null;
+        // The worker owns registration and cleanup. onReceive and the initial
+        // comparison stay on main, even while the worker is blocked in readLine().
+        BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                long offset = clockDisplayOffsetMs();
-                long shift = offset - clockDisplayOffsetMs;
-                clockDisplayOffsetMs = offset;
-                if (Math.abs(shift) >= CLOCK_NOTE_MIN_SHIFT_MS) {
-                    pendingNotes.add(clockChangedLine(shift, SystemClock.elapsedRealtime() / 1000L));
-                }
+                if (!running) return;
+                noteCaptureClock();
             }
         };
         IntentFilter filter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         try {
-            ctx.registerReceiver(captureClockReceiver, filter);
-        } catch (Throwable t) {
-            Log.w(TAG, "Cannot listen for clock changes during the capture: " + t);
-            captureClockReceiver = null;
+            ctx.registerReceiver(receiver, filter);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Cannot listen for clock changes during the capture: " + e);
+            return null;
         }
+        // Also detect a correction that happened while registerReceiver was waiting.
+        mainHandler.post(this::noteCaptureClock);
+        return receiver;
     }
 
-    private void unregisterCaptureClockReceiver() {   // main thread
-        Context ctx = appContext;
-        if (captureClockReceiver != null && ctx != null) {
-            try {
-                ctx.unregisterReceiver(captureClockReceiver);
-            } catch (IllegalArgumentException ignored) {}
+    private void noteCaptureClock() {
+        if (!running) return;
+        long offset = clockDisplayOffsetMs();
+        long shift = offset - clockDisplayOffsetMs;
+        clockDisplayOffsetMs = offset;
+        if (Math.abs(shift) >= CLOCK_NOTE_MIN_SHIFT_MS) {
+            pendingNotes.add(clockChangedLine(shift, SystemClock.elapsedRealtime() / 1000L));
         }
-        captureClockReceiver = null;
     }
 
     // ---------------------------------------------------------------- main thread stalls

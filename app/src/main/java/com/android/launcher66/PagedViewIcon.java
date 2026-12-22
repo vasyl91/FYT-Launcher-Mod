@@ -147,6 +147,7 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
     @Override
     public void draw(Canvas canvas) {
         drawContent(canvas);
+        if (BuildConfig.DEBUG && getContext() instanceof Launcher home) home.drawerIconDrawn(this);
         if (mBadgeLayer == null) {
             drawBadge(canvas);
         }

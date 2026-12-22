@@ -76,14 +76,19 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
             return null;
         }
         Object old = root.getTag(R.id.music_buttons);
-        if (old instanceof MusicWidgetSizer) {
-            root.removeOnLayoutChangeListener((MusicWidgetSizer) old);
-        }
+        if (old instanceof MusicWidgetSizer previous) previous.detach();
         MusicWidgetSizer sizer = new MusicWidgetSizer(root, bar, cb);
         root.setTag(R.id.music_buttons, sizer);
         root.addOnLayoutChangeListener(sizer);
-        root.post(sizer.mApply);
+        sizer.schedule();
         return sizer;
+    }
+
+    void detach() {
+        mRoot.removeOnLayoutChangeListener(this);
+        mRoot.removeCallbacks(mApply);
+        mScheduled = false;
+        if (mRoot.getTag(R.id.music_buttons) == this) mRoot.setTag(R.id.music_buttons, null);
     }
 
     @Override
@@ -114,7 +119,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     }
 
     private void apply(boolean force) {
-        if (!mRoot.isAttachedToWindow() || !mRoot.isLaidOut()) {
+        if (mRoot.getTag(R.id.music_buttons) != this || !mRoot.isAttachedToWindow() || !mRoot.isLaidOut()) {
             return;
         }
         int w = mRoot.getWidth() - mRoot.getPaddingLeft() - mRoot.getPaddingRight();

@@ -21,11 +21,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /**
  * Titles, launcher-rendered icons and install times of launcher activities, kept on disk between
@@ -62,6 +67,8 @@ final class AppIconDiskCache {
     /** 3 since 2026-12-14: each icon says whether the app's own icon was a legacy (not adaptive) one. */
     private static final int FORMAT = 3;
     private static final long SAVE_DELAY_MS = 3000L;
+    // Let a slow collation library yield to the PNG queue after one short slice.
+    private static final long EARLY_KEYS_MS = 16;
 
     private static AppIconDiskCache sInstance;
 
@@ -74,6 +81,8 @@ final class AppIconDiskCache {
     }
 
     private static final class Entry {
+        final String key;
+        Entry(String key) { this.key = key; }
         String apkStamp;
         String title;
         long firstInstallTime = -1L;
@@ -89,9 +98,14 @@ final class AppIconDiskCache {
     }
 
     private final Context mContext;
+    private final Function<byte[], Bitmap> mDecoder;
     /** Taken on first use: getFilesDir() checks the directory on disk each time. */
     private File mFile;
-    private final Map<String, Entry> mEntries = new HashMap<>();
+    // A normal save puts the last workspace first. Preserve that order on the
+    // next unlock without another database read, file or cache format change.
+    private final Map<String, Entry> mEntries = new LinkedHashMap<>();
+    private final Set<String> mHomeKeys = new LinkedHashSet<>();
+    private Set<String> mDrawerOrder = Collections.emptySet();
     /** Why entries missed and were written, for the app list's log line (guarded by this cache's lock). */
     private final IconCacheNotes mNotes = new IconCacheNotes();
     private final ScheduledExecutorService mSaver = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -102,7 +116,20 @@ final class AppIconDiskCache {
     });
 
     private boolean mLoaded;
-    private volatile boolean mDrawerIconsStarted;
+    private volatile boolean mPreloadStopped;
+    private DrawerLabelKeys mLabelKeys;
+    private record Prepared(Bitmap output, int generation, int density, int targetDensity,
+                            Utilities.IconOffsets offsets) {}
+    private final Map<Bitmap, Prepared> mPrepared = new java.util.IdentityHashMap<>();
+    /** The two preload readers share one queue and reserve bytes before leaving the lock. */
+    static final int ASSIST_MIN_PNGS = 32;
+    private ArrayDeque<Entry> mWarmQueue;
+    private long mWarmRemaining;
+    private boolean mPreparingGroup;
+    private boolean mAssistStarted;
+    private int mWarmReaders;
+    private volatile boolean mWarmingDrawer;
+    private volatile boolean mReadingWorkspace;
     /** clear() came before the file was read: what it holds is dropped once it is read. */
     private boolean mDropOnLoad;
     private boolean mDirty;
@@ -117,7 +144,12 @@ final class AppIconDiskCache {
     private final ConcurrentHashMap<String, String> mForeignStamps = new ConcurrentHashMap<>();
 
     AppIconDiskCache(Context context) {
+        this(context, png -> BitmapFactory.decodeByteArray(png, 0, png.length));
+    }
+
+    AppIconDiskCache(Context context, Function<byte[], Bitmap> decoder) {
         mContext = context;
+        mDecoder = decoder;
     }
 
     private synchronized File file() {
@@ -132,50 +164,362 @@ final class AppIconDiskCache {
      * cache's worker to read and decode the previous list then. Nothing is returned to a caller
      * until getIcon checks the current install and grid size as usual.
      */
-    void preloadAfterUnlock() {
+    void preloadAfterUnlock(BooleanSupplier beforeHome) {
         mSaver.execute(() -> {
             long start = System.nanoTime();
+            Thread worker = Thread.currentThread();
+            int savePriority = worker.getPriority();
             try {
+                // MIN_PRIORITY is for saving. During a short unlock it left most of the
+                // PNGs for the loader. Still give the UI priority over this worker.
+                worker.setPriority(Thread.NORM_PRIORITY - 1);
                 long budget = Math.min(32L << 20, Runtime.getRuntime().maxMemory() / 8);
-                int count = warmIcons(budget);
+                boolean prepare = beforeHome.getAsBoolean()
+                        && DeviceIdentity.savedChipset(HomePrefs.of(mContext)) == FytPlatform.Chipset.NOT_FYT;
+                int count = warmIcons(budget, mDecoder, prepare ? beforeHome : () -> false);
                 Log.d(TAG, "Preloaded " + count + " icons after unlock in "
                         + (System.nanoTime() - start) / 1_000_000L + " ms");
+                if (prepare && count >= LauncherModel.BULK_INSTALL_MIN_ACTIVITIES && beforeHome.getAsBoolean()) {
+                    worker.setPriority(savePriority);
+                    int prepared = prepareIcons(budget, beforeHome);
+                    if (prepared > 0) Log.d(TAG, "Pre-rendered " + prepared + " base icons before Home");
+                }
             } catch (RuntimeException e) {
-                Log.w(TAG, "Could not preload icons, loading on demand", e);
+                Log.w(TAG, "Could not finish drawer preload, loading on demand", e);
+            } finally {
+                worker.setPriority(savePriority);
             }
         });
     }
 
-    int warmIcons(long budget) {
-        List<Entry> entries;
+    // Spend only the unused part of the PNG budget on the worker. Never
+    // hold the cache lock while drawing or make startup wait for this pass.
+    int prepareIcons(long budget, BooleanSupplier beforeHome) {
+        return prepareIcons(budget, beforeHome, false, Integer.MAX_VALUE);
+    }
+
+    private int prepareIcons(long budget, BooleanSupplier beforeHome, boolean reserveRemaining, int limit) {
+        ArrayList<Bitmap> sources = new ArrayList<>();
         synchronized (this) {
-            if (mDrawerIconsStarted) return 0;
-            ensureLoadedLocked();
-            entries = new ArrayList<>(mEntries.values());
+            if (mPreloadStopped || !beforeHome.getAsBoolean()) return 0;
+            for (Prepared ready : mPrepared.values()) budget -= ready.output.getAllocationByteCount();
+            for (Entry entry : mEntries.values()) {
+                Bitmap source = entry.icon;
+                if (source == null) {
+                    if (reserveRemaining && entry.png != null && entry.iconWidth > 0 && entry.iconHeight > 0) {
+                        if (entry.iconWidth > budget / 4 / entry.iconHeight) return 0;
+                        budget -= 4L * entry.iconWidth * entry.iconHeight;
+                    }
+                    continue;
+                }
+                if (source.isRecycled()) continue;
+                budget -= source.getAllocationByteCount();
+                if (budget <= 0) return 0;
+                if (sources.size() < limit && source.getWidth() == source.getHeight()
+                        && !mPrepared.containsKey(source)) sources.add(source);
+            }
         }
+        if (sources.isEmpty()) return 0;
+        var resources = mContext.getResources();
+        Utilities.IconOffsets offsets = Utilities.IconOffsets.read(resources);
+        int targetDensity = resources.getDisplayMetrics().densityDpi;
+        var canvas = Utilities.iconCanvas();
         int count = 0;
-        for (Entry e : entries) {
-            byte[] png;
+        for (Bitmap source : sources) {
+            if (mPreloadStopped || !beforeHome.getAsBoolean()) break;
+            if (source.isRecycled() || source.getWidth() > budget / 4 / source.getHeight()) continue;
+            int generation = source.getGenerationId();
+            int density = source.getDensity();
+            Bitmap output = Utilities.prepareSquareIcon(canvas, resources, source, offsets);
+            budget -= output.getAllocationByteCount();
             synchronized (this) {
-                if (mDrawerIconsStarted) break;
-                png = e.png;
-                if (png == null || e.icon != null || e.iconWidth <= 0 || e.iconHeight <= 0
-                        || e.iconWidth > budget / 4 / e.iconHeight) continue;
-                if (mIconWidth > 0 && (e.iconWidth != mIconWidth || e.iconHeight != mIconHeight)) continue;
+                if (mPreloadStopped || budget < 0) break;
+                mPrepared.put(source, new Prepared(output, generation, density, targetDensity, offsets));
             }
-            // The workspace can start at any point. Never hold its cache lock while decoding.
-            Bitmap decoded = BitmapFactory.decodeByteArray(png, 0, png.length);
-            if (decoded == null) continue;
-            synchronized (this) {
-                if (e.png != png || e.icon != null || decoded.getWidth() != e.iconWidth
-                        || decoded.getHeight() != e.iconHeight) continue;
-                decoded.setDensity(e.iconDensity);
-                e.icon = decoded;
-                budget -= decoded.getAllocationByteCount();
-                count++;
-            }
+            count++;
         }
         return count;
+    }
+
+    synchronized Bitmap takePrepared(ComponentName name, ApplicationInfo app, Bitmap source,
+                                     Utilities.IconOffsets offsets) {
+        Prepared prepared = mPrepared.remove(source);
+        if (prepared == null || source.isRecycled() || source.getGenerationId() != prepared.generation
+                || source.getDensity() != prepared.density || !prepared.offsets.equals(offsets)
+                || prepared.targetDensity != mContext.getResources().getDisplayMetrics().densityDpi
+                || !Utilities.usesFullSquare(source.getWidth()) || !isCurrentIcon(name, app, source)) return null;
+        return prepared.output;
+    }
+
+    // The title index is available before the PNGs. Give Home its first icons
+    // before doing any collation. Only the worker touches these keys until publication.
+    boolean warmLabelKeys(BooleanSupplier beforeHome) {
+        return warmLabelKeys(beforeHome, null);
+    }
+
+    // Returns true only if the early slice ended with titles left to process.
+    private boolean warmLabelKeys(BooleanSupplier beforeHome, DrawerLabelKeys previous) {
+        ArrayList<String> labels;
+        synchronized (this) {
+            if (mPreloadStopped || (previous == null && !beforeHome.getAsBoolean())) return false;
+            labels = new ArrayList<>(mEntries.size());
+            for (Entry entry : mEntries.values()) {
+                if (entry.title != null) labels.add(entry.title);
+            }
+        }
+        if (labels.isEmpty() || (previous == null && !beforeHome.getAsBoolean())) return false;
+        long start = android.os.SystemClock.uptimeMillis();
+        DrawerLabelKeys keys = previous == null ? new DrawerLabelKeys() : previous;
+        int processed = 0;
+        for (String label : labels) {
+            if (mPreloadStopped || !beforeHome.getAsBoolean()) break;
+            keys.key(label.trim());
+            processed++;
+            if (previous == null && android.os.SystemClock.uptimeMillis() - start >= EARLY_KEYS_MS) break;
+        }
+        int count = keys.size();
+        synchronized (this) {
+            if (mPreloadStopped || count == 0) return false;
+            mLabelKeys = keys;
+        }
+        if (BuildConfig.DEBUG) Log.d(TAG, "Prepared " + count + " drawer sort keys in "
+                + (android.os.SystemClock.uptimeMillis() - start) + " ms");
+        return processed < labels.size();
+    }
+
+    synchronized DrawerLabelKeys takeLabelKeys() {
+        DrawerLabelKeys keys = mLabelKeys;
+        mLabelKeys = null;
+        return keys != null && keys.current() ? keys : null;
+    }
+
+    int warmIcons(long budget) {
+        return warmIcons(budget, mDecoder);
+    }
+
+    int warmIcons(long budget, Function<byte[], Bitmap> decoder) {
+        return warmIcons(budget, decoder, () -> false);
+    }
+
+    void readingWorkspace(boolean reading) {
+        mReadingWorkspace = reading;
+    }
+
+    int warmIcons(long budget, Function<byte[], Bitmap> decoder, BooleanSupplier canPrepare) {
+        long initialBudget = budget;
+        int firstGroup;
+        synchronized (this) {
+            if (mPreloadStopped || mWarmQueue != null) return 0;
+            ensureLoadedLocked();
+            mWarmQueue = new ArrayDeque<>(mEntries.values());
+            mWarmRemaining = budget;
+            mWarmReaders = 1;
+            mPreparingGroup = mAssistStarted = false;
+            // The A55 has about 40 distinct Home icons. Limit speculative work to
+            // the first quarter of a large list and keep room for every other PNG.
+            firstGroup = mWarmQueue.size() >= LauncherModel.BULK_INSTALL_MIN_ACTIVITIES
+                    ? Math.min(48, mWarmQueue.size() / 4) : -1;
+        }
+        int count = 0;
+        int drawer = 0;
+        int nextRender = firstGroup;
+        int extra = 0;
+        Thread worker = Thread.currentThread();
+        int priority = worker.getPriority();
+        boolean lowered = false;
+        boolean partialLabels = false;
+        int background = 0;
+        try {
+            while (true) {
+                Entry e;
+                byte[] png;
+                boolean drawerOnly;
+                synchronized (this) {
+                    if (mPreloadStopped || mWarmRemaining <= 0 || mWarmQueue.isEmpty()) break;
+                    e = mWarmQueue.removeFirst();
+                    png = e.png;
+                    if (png == null || e.icon != null || e.iconWidth <= 0 || e.iconHeight <= 0
+                            || e.iconWidth > mWarmRemaining / 4 / e.iconHeight) continue;
+                    if (mIconWidth > 0 && (e.iconWidth != mIconWidth || e.iconHeight != mIconHeight)) continue;
+                    drawerOnly = mReadingWorkspace && !mWarmingDrawer && firstGroup > 0
+                            && count >= firstGroup && !mHomeKeys.isEmpty() && !mHomeKeys.contains(e.key);
+                }
+                // Once the live shortcut list is known, let the workspace reader
+                // outrank speculative drawer PNGs. Never sleep or pause the decoder.
+                if (drawerOnly != lowered) {
+                    worker.setPriority(drawerOnly ? Math.max(Thread.MIN_PRIORITY, priority - 1) : priority);
+                    lowered = drawerOnly;
+                }
+                if (!warmEntry(e, png, decoder, mWarmQueue)) continue;
+                count++;
+                if (mWarmingDrawer) drawer++;
+                if (drawerOnly) background++;
+                if (count == nextRender && canPrepare.getAsBoolean()) {
+                    synchronized (this) {
+                        if (mWarmingDrawer) continue;
+                        mPreparingGroup = true;
+                    }
+                    // Keep the first group for Home. Give decoding at least 32
+                    // more turns before each optional group of up to 8 images.
+                    // A costly group or the handover to Home ends this work.
+                    boolean first = count == firstGroup;
+                    int limit = first ? firstGroup : 8;
+                    long start = android.os.SystemClock.uptimeMillis();
+                    try {
+                        int prepared = prepareIcons(initialBudget, canPrepare, true, limit);
+                        if (first && prepared > 0) Log.d(TAG, "Pre-rendered early group: " + prepared);
+                        if (!first) extra += prepared;
+                        if (prepared == limit && android.os.SystemClock.uptimeMillis() - start <= limit * 2L) {
+                            nextRender = count + 32;
+                        }
+                    } catch (RuntimeException failure) {
+                        Log.w(TAG, "Skipping early rendering, continuing PNG preload", failure);
+                    }
+                    if (first && canPrepare.getAsBoolean()) {
+                        try {
+                            partialLabels = warmLabelKeys(canPrepare);
+                        } catch (RuntimeException failure) {
+                            Log.w(TAG, "Sorting on the loader, continuing PNG preload", failure);
+                        }
+                    }
+                    synchronized (this) {
+                        // This pass already accounted for previous groups. Recompute
+                        // the remaining bytes once, including all retained outputs.
+                        budget = initialBudget;
+                        for (Entry entry : mEntries.values()) {
+                            if (entry.icon != null && !entry.icon.isRecycled()) {
+                                budget -= entry.icon.getAllocationByteCount();
+                            }
+                        }
+                        for (Prepared ready : mPrepared.values()) budget -= ready.output.getAllocationByteCount();
+                        mWarmRemaining = budget;
+                        mPreparingGroup = false;
+                    }
+                }
+            }
+        } finally {
+            finishWarmReader();
+            if (lowered) worker.setPriority(priority);
+        }
+        // On a long unlock we still have the original spare time after all PNGs.
+        // Reclaim exclusive ownership only if the loader has not taken the keys.
+        if (partialLabels && canPrepare.getAsBoolean()) {
+            DrawerLabelKeys keys = takeLabelKeys();
+            if (keys != null) warmLabelKeys(canPrepare, keys);
+        }
+        if (BuildConfig.DEBUG && background > 0) {
+            Log.d(TAG, "Drawer PNGs at lower priority during workspace read: " + background);
+        }
+        if (extra > 0) Log.d(TAG, "Pre-rendered additional drawer icons: " + extra);
+        if (drawer > 0) Log.d(TAG, "Preloaded during drawer icon pass: " + drawer);
+        return count;
+    }
+
+    // Demand reads use the same per-entry lock. Never hold the cache while waiting
+    // for an entry or decoding its bytes. An edit or replacement can win at any time.
+    private boolean warmEntry(Entry e, byte[] png, Function<byte[], Bitmap> decoder,
+                              ArrayDeque<Entry> run) {
+        synchronized (e) {
+            long reserved;
+            synchronized (this) {
+                if (mWarmQueue != run || mPreloadStopped || mEntries.get(e.key) != e || e.icon != null
+                        || png == null || e.png != png || e.iconWidth <= 0 || e.iconHeight <= 0
+                        || e.iconWidth > mWarmRemaining / 4 / e.iconHeight
+                        || (mIconWidth > 0 && !matchesSize(e))) return false;
+                reserved = 4L * e.iconWidth * e.iconHeight;
+                mWarmRemaining -= reserved;
+            }
+            Bitmap decoded;
+            try {
+                decoded = decoder.apply(png);
+            } catch (RuntimeException | Error failure) {
+                synchronized (this) {
+                    if (mWarmQueue == run) mWarmRemaining += reserved;
+                }
+                throw failure;
+            }
+            synchronized (this) {
+                if (mWarmQueue != run) return false;
+                mWarmRemaining += reserved;
+                if (mEntries.get(e.key) != e || e.png != png || e.icon != null || decoded == null
+                        || (mIconWidth > 0 && !matchesSize(e)) || decoded.getAllocationByteCount() > mWarmRemaining
+                        || !publish(e, decoded)) return false;
+                mWarmRemaining -= decoded.getAllocationByteCount();
+                return true;
+            }
+        }
+    }
+
+    // Let an already reserved decode finish if the other reader just emptied the queue.
+    private synchronized void finishWarmReader() {
+        if (--mWarmReaders == 0) {
+            mWarmQueue = null;
+            mWarmingDrawer = false;
+        }
+    }
+
+    private void assistDrawer(ArrayDeque<Entry> run) {
+        synchronized (this) {
+            if (mPreloadStopped || mWarmQueue != run) return;
+            mWarmReaders++;
+        }
+        int decoded = 0;
+        try {
+            while (true) {
+                Entry entry;
+                byte[] png;
+                synchronized (this) {
+                    // Leave the short tail to the original decoder and the forward loader.
+                    if (mPreloadStopped || mWarmQueue != run || run.size() <= 8 || mWarmRemaining <= 0) break;
+                    entry = run.removeFirst();
+                    png = entry.png;
+                }
+                if (warmEntry(entry, png, mDecoder, run)) decoded++;
+            }
+        } catch (RuntimeException failure) {
+            Log.w(TAG, "Remaining drawer PNGs will be read on demand", failure);
+        } finally {
+            finishWarmReader();
+            if (BuildConfig.DEBUG) Log.d(TAG, "Additional drawer decoder preloaded " + decoded + " PNGs");
+        }
+    }
+
+    /** The workspace helper reads from the last row back, so the first rows go to the front. */
+    synchronized void preferWorkspaceIcons(List<ComponentName> reversed) {
+        mHomeKeys.clear();
+        for (int i = reversed.size() - 1; i >= 0; i--) mHomeKeys.add(reversed.get(i).flattenToString());
+        if (mWarmQueue == null || mPreloadStopped || mWarmingDrawer) return;
+        for (ComponentName name : reversed) {
+            Entry e = mEntries.get(name.flattenToString());
+            // The original queue slot is cheap to skip after this icon is decoded.
+            if (e != null && e.icon == null && e.png != null) mWarmQueue.addFirst(e);
+        }
+    }
+
+    /** The loader walks the sorted list forwards. Use the existing decoder from the other end. */
+    void warmDrawerFromEnd(List<ResolveInfo> sorted) {
+        warmDrawerFromEnd(sorted, false, 1);
+    }
+
+    synchronized Runnable warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen, int processors) {
+        if (mWarmQueue == null || mPreloadStopped) return null;
+        mWarmingDrawer = true;
+        mWarmQueue.clear();
+        for (ResolveInfo app : sorted) {
+            if (app == null || app.activityInfo == null || app.activityInfo.name == null
+                    || app.activityInfo.packageName == null) continue;
+            ComponentName name = new ComponentName(app.activityInfo.packageName, app.activityInfo.name);
+            Entry e = mEntries.get(name.flattenToString());
+            if (e != null && e.icon == null && e.png != null && (mIconWidth <= 0 || matchesSize(e))) {
+                mWarmQueue.addFirst(e);
+            }
+        }
+        if (!frameSeen || processors < 4 || mReadingWorkspace || mPreparingGroup || mAssistStarted
+                || mWarmQueue.size() < ASSIST_MIN_PNGS || mIconWidth <= 0 || mIconHeight <= 0
+                || mIconWidth > mWarmRemaining / 4 / mIconHeight / ASSIST_MIN_PNGS) return null;
+        mAssistStarted = true;
+        ArrayDeque<Entry> run = mWarmQueue;
+        return () -> assistDrawer(run);
     }
 
     // =========================================================================================
@@ -187,41 +531,93 @@ final class AppIconDiskCache {
         return e != null ? e.title : null;
     }
 
-    synchronized Bitmap getIcon(ComponentName cn, ApplicationInfo ai) {
-        Entry e = validEntry(cn, ai, true);
-        if (e == null) {
-            return null;
-        }
-        if (e.icon == null && e.png == null) {
-            // An entry made for its install time or its name only (putFirstInstallTime): it never had an icon
-            mNotes.note(IconCacheNotes.Reason.NO_ICON, cn.flattenToShortString());
-            return null;
-        }
-        if (mIconWidth <= 0 || e.iconWidth != mIconWidth || e.iconHeight != mIconHeight) {
-            if (mIconWidth > 0) mNotes.note(IconCacheNotes.Reason.OTHER_SIZE, cn.flattenToShortString());
-            return null;
-        }
-        if (e.icon == null && e.png != null) {
-            long start = System.nanoTime();
-            Bitmap decoded = BitmapFactory.decodeByteArray(e.png, 0, e.png.length);
-            mNotes.onDemandDecode(System.nanoTime() - start);
-            if (decoded == null || decoded.getWidth() != e.iconWidth || decoded.getHeight() != e.iconHeight) {
-                mNotes.note(IconCacheNotes.Reason.UNREADABLE, cn.flattenToShortString());
-                return null;
-            }
-            decoded.setDensity(e.iconDensity);
-            e.icon = decoded;
-        }
-        return e.icon;
+    Bitmap getIcon(ComponentName cn, ApplicationInfo ai) {
+        CachedIcon cached = getCachedIcon(cn, ai);
+        return cached == null ? null : cached.bitmap();
     }
 
-    /**
-     * Whether the icon {@link #getIcon} gives was drawn from a legacy picture; {@code unknown} when there is no such
-     * icon. A rendered icon no longer shows it: an adaptive one is drawn in the system's outline.
-     */
-    synchronized boolean isLegacy(ComponentName cn, ApplicationInfo ai, boolean unknown) {
-        Entry e = validEntry(cn, ai);
-        return e == null || (e.icon == null && e.png == null) ? unknown : e.legacy;
+    /** Revalidate a rendered shortcut against the drawer's fresh install stamps without decoding. */
+    synchronized boolean isCurrentIcon(ComponentName name, ApplicationInfo app, Bitmap source) {
+        Entry e = validEntry(name, app);
+        return e != null && e.icon == source && mIconWidth > 0
+                && e.iconWidth == mIconWidth && e.iconHeight == mIconHeight;
+    }
+
+    record CachedIcon(Bitmap bitmap, boolean legacy, String title) {}
+
+    /** Decoding serializes only readers of the same PNG. Writes can replace it at any time. */
+    CachedIcon getCachedIcon(ComponentName cn, ApplicationInfo ai) {
+        return getCachedIcon(cn, ai, null);
+    }
+
+    CachedIcon getCachedIcon(ComponentName cn, ApplicationInfo ai, IconLookupTimes trace) {
+        Entry e;
+        byte[] png;
+        long waiting = trace == null ? 0 : System.nanoTime();
+        synchronized (this) {
+            if (trace != null) trace.diskLock += System.nanoTime() - waiting;
+            e = validEntry(cn, ai, true);
+            if (e == null) return null;
+            if (e.icon == null && e.png == null) {
+                mNotes.note(IconCacheNotes.Reason.NO_ICON, cn.flattenToShortString());
+                return null;
+            }
+            if (!matchesSize(e)) {
+                if (mIconWidth > 0) mNotes.note(IconCacheNotes.Reason.OTHER_SIZE, cn.flattenToShortString());
+                return null;
+            }
+            if (e.icon != null) return picture(e);
+            png = e.png;
+        }
+        if (trace != null) waiting = System.nanoTime();
+        synchronized (e) {
+            if (trace != null) {
+                long now = System.nanoTime();
+                trace.entryWait += now - waiting;
+                waiting = now;
+            }
+            synchronized (this) {
+                if (trace != null) trace.diskLock += System.nanoTime() - waiting;
+                if (mEntries.get(e.key) != e || !matchesSize(e)) return null;
+                if (e.icon != null) return validEntry(cn, ai) == e ? picture(e) : null;
+                if (e.png != png) return null;
+            }
+            long start = System.nanoTime();
+            Bitmap decoded = mDecoder.apply(png);
+            long elapsed = System.nanoTime() - start;
+            if (trace != null) {
+                trace.decode += elapsed;
+                trace.decoded++;
+                waiting = System.nanoTime();
+            }
+            synchronized (this) {
+                if (trace != null) trace.diskLock += System.nanoTime() - waiting;
+                mNotes.onDemandDecode(elapsed);
+                if (!matchesSize(e) || validEntry(cn, ai) != e) return null;
+                if (e.icon != null) return picture(e);
+                if (e.png != png) return null;
+                if (!publish(e, decoded)) {
+                    mNotes.note(IconCacheNotes.Reason.UNREADABLE, cn.flattenToShortString());
+                    return null;
+                }
+                return picture(e);
+            }
+        }
+    }
+
+    private boolean matchesSize(Entry e) {
+        return mIconWidth > 0 && mIconWidth == e.iconWidth && mIconHeight == e.iconHeight;
+    }
+
+    private static CachedIcon picture(Entry e) {
+        return new CachedIcon(e.icon, e.legacy, e.title);
+    }
+
+    private static boolean publish(Entry e, Bitmap decoded) {
+        if (decoded == null || decoded.getWidth() != e.iconWidth || decoded.getHeight() != e.iconHeight) return false;
+        decoded.setDensity(e.iconDensity);
+        e.icon = decoded;
+        return true;
     }
 
     /** -1 when unknown. */
@@ -297,6 +693,10 @@ final class AppIconDiskCache {
      * forbids it): the entries are dropped once the file is read.
      */
     synchronized void clear() {
+        mHomeKeys.clear();
+        mDrawerOrder = Collections.emptySet();
+        mLabelKeys = null;
+        mPrepared.clear();
         if (!mLoaded) {
             mDropOnLoad = true;
             return;
@@ -310,12 +710,16 @@ final class AppIconDiskCache {
     /** Drops entries of activities that are no longer in the launcher's app list. */
     synchronized void retainOnly(Collection<ComponentName> components) {
         ensureLoadedLocked();
-        Set<String> keep = new HashSet<>();
+        Set<String> keep = new LinkedHashSet<>();
         for (ComponentName cn : components) {
             if (cn != null) {
                 keep.add(cn.flattenToString());
             }
         }
+        // This is the already sorted list. On the next normal save put drawer icons
+        // in loader order after Home. No extra sort, file write or package query.
+        mDrawerOrder = !mHomeKeys.isEmpty() && keep.size() >= LauncherModel.BULK_INSTALL_MIN_ACTIVITIES
+                ? keep : Collections.emptySet();
         boolean removed = false;
         for (Iterator<String> it = mEntries.keySet().iterator(); it.hasNext(); ) {
             if (!keep.contains(it.next())) {
@@ -365,7 +769,7 @@ final class AppIconDiskCache {
         String key = cn.flattenToString();
         Entry e = mEntries.get(key);
         if (e == null || !stamp.equals(e.apkStamp)) {
-            e = new Entry();
+            e = new Entry(key);
             e.apkStamp = stamp;
             mEntries.put(key, e);
         }
@@ -428,9 +832,10 @@ final class AppIconDiskCache {
         mForeignStamps.clear();
     }
 
-    /** The worker can keep decoding through the package queries and label sort, up to the icon loop. */
-    void stopPreloadingIcons() {
-        mDrawerIconsStarted = true;
+    synchronized void stopPreloadingIcons() {
+        mPreloadStopped = true;
+        mLabelKeys = null;
+        mPrepared.clear();
     }
 
     /**
@@ -519,7 +924,7 @@ final class AppIconDiskCache {
             count = in.readInt();
             for (int i = 0; i < count; i++) {
                 String key = in.readUTF();
-                Entry e = new Entry();
+                Entry e = new Entry(key);
                 e.apkStamp = in.readUTF();
                 String title = in.readBoolean() ? in.readUTF() : null;
                 e.title = keepTitles ? title : null;
@@ -567,7 +972,7 @@ final class AppIconDiskCache {
 
     /** Writes the cache now, on the calling thread; normally runs on the saver thread. */
     void saveNow() {
-        List<Map.Entry<String, Entry>> snapshot;
+        List<Entry> snapshot;
         String launcherStamp;
         String locale;
         synchronized (this) {
@@ -576,7 +981,19 @@ final class AppIconDiskCache {
                 return;
             }
             mDirty = false;
-            snapshot = new ArrayList<>(mEntries.entrySet());
+            snapshot = new ArrayList<>(mEntries.size());
+            for (String key : mHomeKeys) {
+                Entry entry = mEntries.get(key);
+                if (entry != null) snapshot.add(entry);
+            }
+            for (String key : mDrawerOrder) {
+                if (mHomeKeys.contains(key)) continue;
+                Entry entry = mEntries.get(key);
+                if (entry != null) snapshot.add(entry);
+            }
+            for (Entry entry : mEntries.values()) {
+                if (!mHomeKeys.contains(entry.key) && !mDrawerOrder.contains(entry.key)) snapshot.add(entry);
+            }
             launcherStamp = mLauncherStamp;
             locale = mLocale;
         }
@@ -584,8 +1001,7 @@ final class AppIconDiskCache {
         // Encoding happens outside the lock; an entry changed meanwhile marks the cache dirty
         // again, and the next save picks that up.
         List<Object[]> rows = new ArrayList<>(snapshot.size());
-        for (Map.Entry<String, Entry> me : snapshot) {
-            Entry e = me.getValue();
+        for (Entry e : snapshot) {
             byte[] png;
             String title;
             long installTime;
@@ -616,7 +1032,7 @@ final class AppIconDiskCache {
                     }
                 }
             }
-            rows.add(new Object[] {me.getKey(), apkStamp, title, installTime, w, h, density, legacy, png});
+            rows.add(new Object[] {e.key, apkStamp, title, installTime, w, h, density, legacy, png});
         }
         File tmp = new File(file().getPath() + ".tmp");
         try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp)))) {

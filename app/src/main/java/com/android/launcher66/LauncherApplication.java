@@ -179,7 +179,7 @@ public class LauncherApplication extends Application {
     /** The start did not begin with the full steps: the user was locked (see DirectBootPlan). Main thread. */
     private boolean mStartedLocked;
     /** The full steps have been run (at the start, or at the unlock). Main thread. */
-    private boolean mFullStartDone;
+    private volatile boolean mFullStartDone;
     /** The wallpaper-only homes made and not destroyed (onWallpaperOnlyHome); main thread. */
     private int mWallpaperOnlyHomes;
 
@@ -205,7 +205,7 @@ public class LauncherApplication extends Application {
                 }
                 if (!mFullStartDone) {
                     warmStartupClasses();
-                    AppIconDiskCache.get(LauncherApplication.this).preloadAfterUnlock();
+                    AppIconDiskCache.get(LauncherApplication.this).preloadAfterUnlock(() -> !mFullStartDone);
                 }
                 // The wallpaper-only home ends first, before StrictMode is on; the next home's onCreate completes the
                 // start. Here only when none comes (another home is the user's): it does nothing when done already.
@@ -531,7 +531,15 @@ public class LauncherApplication extends Application {
         }, "AppEnable").start();
     }
 
+    final BarLayoutPrefs barLayoutPrefs = new BarLayoutPrefs();
     private boolean mClassesRequested;
+
+    // Sampled on the unlock worker only. A slow package manager never holds up Home.
+    private volatile int unlockPackageSequence = -1;
+
+    int unlockPackageSequence() {
+        return unlockPackageSequence;
+    }
 
     // Called on main once the user's storage is available. The wallpaper can still be up
     // for several seconds. Start the loader looper and Android's shared widget thread then,
@@ -546,7 +554,18 @@ public class LauncherApplication extends Application {
                 LauncherModel.getWorkerThread();
                 AppWidgetManager.getInstance(this);
                 ColdStart.readKernelBootId();
-                Log.d(TAG, "Class warm-up (layout, loader, widgets, boot id): " + (SystemClock.uptimeMillis() - start) + " ms");
+                // Workspace asks for the wallpaper service while inflating the first window.
+                android.app.WallpaperManager.getInstance(this);
+                // Link the views used by launcher.xml on the existing unlock
+                // worker. Constructors and static initializers stay on the UI.
+                if (!mFullStartDone && DeviceIdentity.savedChipset(HomePrefs.of(this))
+                        == FytPlatform.Chipset.NOT_FYT) {
+                    Class.forName("com.android.launcher66.DragLayer", false, getClassLoader());
+                    if (!mFullStartDone) Class.forName("com.android.launcher66.Workspace", false, getClassLoader());
+                    if (!mFullStartDone) unlockPackageSequence =
+                            WorkspacePackages.changeSequence(getPackageManager());
+                }
+                Log.d(TAG, "Class warm-up (layout, loader, widgets, boot id, wallpaper): " + (SystemClock.uptimeMillis() - start) + " ms");
             } catch (ClassNotFoundException | RuntimeException e) {
                 Log.w(TAG, "Class warm-up failed: " + e);
             }
@@ -573,17 +592,18 @@ public class LauncherApplication extends Application {
         warmStartupClasses();
         new Thread(() -> {
             try {
+                // LauncherPrefs also holds pending updates. Publish it for the layout only after loading.
+                SharedPreferences metrics = getSharedPreferences(Launcher.EvenVerticalLayoutManager.LM_PREFS, MODE_PRIVATE);
                 getFilesDir();
                 getCacheDir();
+                barLayoutPrefs.preload(metrics);
                 LauncherMusicWidget.preloadAlbumArt(this);
                 getSharedPreferences(LauncherAppState.getSharedPreferencesKey(), MODE_PRIVATE);
-                getSharedPreferences(Launcher.EvenVerticalLayoutManager.LM_PREFS, MODE_PRIVATE);
                 getSharedPreferences(com.android.launcher66.settings.AppListCacheDialogFragment.PREFS_NAME,
                         MODE_PRIVATE);
                 getSharedPreferences(getPackageName(), MODE_PRIVATE);
                 getSharedPreferences(WallpaperCropActivity.getSharedPreferencesKey(),
                         MODE_MULTI_PROCESS);
-                getSharedPreferences(PendingUpdateStore.PREFS, MODE_PRIVATE);
                 getSharedPreferences(com.syu.util.WindowHostDualPane.PREFS, MODE_PRIVATE);
                 WidgetFrames.load(this);
                 getSharedPreferences(com.android.launcher66.settings.CanbusService.APP_STATS_PREFS,

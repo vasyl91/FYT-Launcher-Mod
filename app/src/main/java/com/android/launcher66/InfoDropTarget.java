@@ -63,7 +63,7 @@ public class InfoDropTarget extends ButtonDropTarget {
     @Override
     public void onDragStart(DragSource source, Object info, int dragAction) {
         boolean isVisible = true;
-        if (!isFromAllApps(source)) {
+        if (!isFromAllApps(source) || info instanceof DrawerFolderItem) {
             isVisible = false;
         }
         this.mActive = isVisible;

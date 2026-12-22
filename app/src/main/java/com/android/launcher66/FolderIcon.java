@@ -36,6 +36,7 @@ import java.util.ArrayList;
 public class FolderIcon extends LinearLayout implements FolderListener {
     private Launcher mLauncher;
     private Folder mFolder;
+    private Drawable[] mClosedPreview;
     private FolderInfo mInfo;
     private static boolean sStaticValuesDirty = true;
 
@@ -138,11 +139,14 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         icon.mLauncher = launcher;
         icon.setContentDescription(String.format(launcher.getString(R.string.folder_name_format),
                 folderInfo.title));
-        Folder folder = Folder.fromXml(launcher);
-        folder.setDragController(launcher.getDragController());
-        folder.setFolderIcon(icon);
-        folder.bind(folderInfo);
-        icon.mFolder = folder;
+        // Creation animations add the first two children to an empty folder.
+        // A populated, closed folder needs only its three preview pictures.
+        if (folderInfo.contents.isEmpty() || folderInfo.opened) {
+            icon.getFolder();
+        } else {
+            icon.buildClosedPreview();
+            folderInfo.prepareForEdit = icon::getFolder;
+        }
 
         icon.mFolderRingAnimator = new FolderRingAnimator(launcher, icon);
         folderInfo.addListener(icon);
@@ -295,7 +299,61 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         }
     }
 
+    private void buildClosedPreview() {
+        long startedAt = StartupTiming.begin("Home.folderPreview");
+        try {
+            ArrayList<ShortcutInfo> ordered = new ArrayList<>(mInfo.contents);
+            ordered.sort(java.util.Comparator.comparingInt((ShortcutInfo i) -> i.cellY)
+                    .thenComparingInt(i -> i.cellX));
+            mClosedPreview = new Drawable[Math.min(NUM_ITEMS_IN_PREVIEW, ordered.size())];
+            for (int i = 0; i < mClosedPreview.length; i++) {
+                ShortcutInfo item = ordered.get(i);
+                Drawable icon = ShortcutEditor.drawable(getContext(), item,
+                        Utilities.createIconDrawable(item.cachedIcon()));
+                mClosedPreview[i] = icon;
+                icon.setCallback(this);
+            }
+        } finally {
+            StartupTiming.end("Home.folderPreview", startedAt);
+        }
+    }
+
+    @Override public void invalidateDrawable(Drawable who) {
+        if (mClosedPreview != null) {
+            for (Drawable d : mClosedPreview) {
+                if (d == who) {
+                    invalidate();
+                    return;
+                }
+            }
+        }
+        super.invalidateDrawable(who);
+    }
+
+    boolean hasBoundContent() {
+        return mFolder != null;
+    }
+
     Folder getFolder() {
+        if (mFolder == null && mInfo != null) {
+            long startedAt = StartupTiming.begin("Home.folderContent");
+            try {
+                Folder folder = Folder.fromXml(mLauncher);
+                folder.setDragController(mLauncher.getDragController());
+                folder.setFolderIcon(this);
+                mInfo.prepareForEdit = null;
+                folder.bind(mInfo);
+                mFolder = folder;
+                if (mClosedPreview != null) {
+                    for (Drawable d : mClosedPreview) d.setCallback(null);
+                    mClosedPreview = null;
+                    mParams.drawable = null;
+                    invalidate();
+                }
+            } finally {
+                StartupTiming.end("Home.folderContent", startedAt);
+            }
+        }
         return mFolder;
     }
 
@@ -307,12 +365,12 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         final int itemType = item.itemType;
         return ((itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION ||
                 itemType == LauncherSettings.Favorites.ITEM_TYPE_SHORTCUT) &&
-                !mFolder.isFull() && item != mInfo && !mInfo.opened);
+                item != mInfo && !mInfo.opened && !getFolder().isFull());
     }
 
     public boolean acceptDrop(Object dragInfo) {
         final ItemInfo item = (ItemInfo) dragInfo;
-        return !mFolder.isDestroyed() && willAcceptItem(item);
+        return willAcceptItem(item) && !mFolder.isDestroyed();
     }
 
     public void addItem(ShortcutInfo item) {
@@ -320,7 +378,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     }
 
     public void onDragEnter(Object dragInfo) {
-        if (mFolder.isDestroyed() || !willAcceptItem((ItemInfo) dragInfo)) return;
+        if (!acceptDrop(dragInfo)) return;
         CellLayout.LayoutParams lp = (CellLayout.LayoutParams) getLayoutParams();
         CellLayout layout = (CellLayout) getParent().getParent();
         mFolderRingAnimator.setCell(lp.cellX, lp.cellY);
@@ -435,7 +493,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         } else {
             item = (ShortcutInfo) d.dragInfo;
         }
-        mFolder.notifyDrop();
+        getFolder().notifyDrop();
         onDrop(item, d.dragView, null, 1.0f, mInfo.contents.size(), d.postAnimationRunnable, d);
     }
 
@@ -671,6 +729,15 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
 
+        if (mClosedPreview != null) {
+            computePreviewDrawingParams(mClosedPreview[0], getMeasuredWidth());
+            for (int i = mClosedPreview.length - 1; i >= 0; i--) {
+                mParams = computePreviewItemDrawingParams(i, mParams);
+                mParams.drawable = mClosedPreview[i];
+                drawPreviewItem(canvas, mParams);
+            }
+            return;
+        }
         if (mFolder == null) return;
         if (mFolder.getItemCount() == 0 && !mAnimating) return;
 

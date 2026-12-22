@@ -12,6 +12,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.PixelCopy;
+import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -19,6 +21,7 @@ import android.widget.ImageView;
 
 
 import com.android.launcher66.HomePrefs;
+import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.settings.Helpers;
 import com.android.launcher66.settings.Keys;
 
@@ -32,6 +35,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 
 /**
  * Cosmetic launch cover for an embedded app.
@@ -41,7 +45,7 @@ public final class WindowHostSplash {
     private static final String TAG = "WindowHostSplash";
 
     /** How often the pane's display is polled for visible content. */
-    private static final long POLL_MS = 50L;
+    static final long POLL_MS = 50L;
     /**
      * ActivityTaskManager reports a stack VISIBLE as soon as the activity is resumed -- which is
      * still ~200 ms before its first frame is composited. Dismissing on the bare visible flag therefore
@@ -51,8 +55,8 @@ public final class WindowHostSplash {
      * With POLL_MS at 50 the two stable polls already cover 100 ms of that gap, so the settle only
      * has to cover the rest.
      */
-    private static final long SETTLE_MS = 280L;
-    private static final int  STABLE_POLLS = 2;
+    static final long SETTLE_MS = 280L;
+    static final int  STABLE_POLLS = 2;
     /** getAllStackInfos() is a binder round-trip; one snapshot serves every pane. */
     private static final long SNAPSHOT_TTL_MS = 50L;
     /**
@@ -376,6 +380,66 @@ public final class WindowHostSplash {
     public static void dismissWhenReady(ViewGroup paneHost, Object paneAV,
                                         long minMs, long maxMs, Runnable onDone) {
         dismissKeyed(paneHost, TAG_KEY, paneAV, minMs, maxMs, onDone, false);
+    }
+
+    // Only the launch cover of a phone's hosted display can outlive the
+    // ordinary 3.5 s cap. Swaps, divider drags and FYT use their original path.
+    static void dismissColdWhenReady(ViewGroup host, Object av, BooleanSupplier started,
+                                     long minMs, long maxMs, Runnable done) {
+        if (!(av instanceof WindowHostVdView pane) || LauncherApplication.isFytDevice()) {
+            dismissWhenReady(host, av, minMs, maxMs, done);
+            return;
+        }
+        View cover = host == null ? null : host.findViewWithTag(TAG_KEY);
+        if (cover == null) {
+            runQuietly(done);
+            return;
+        }
+        int generation = generationOf(cover);
+        long start = SystemClock.uptimeMillis();
+        ColdPaneCover state = new ColdPaneCover(start, minMs, maxMs);
+        MAIN.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (generationOf(cover) != generation || cover.getParent() != host) return;
+                int display = pane.getVirtualDisplayId();
+                int surface = pane.surfaceGeneration();
+                long now = SystemClock.uptimeMillis();
+                boolean launched = started.getAsBoolean();
+                Boolean visible = display >= 0 && launched && state.needsTaskCheck(display, surface)
+                        ? hasVisibleTask(display) : null;
+                switch (state.next(now, display, surface, launched, visible)) {
+                    case WAIT -> MAIN.postDelayed(this, state.pollDelay(now));
+                    case CHECK_BUFFER -> {
+                        checkBuffer(pane.launchSurface(), state);
+                        MAIN.postDelayed(this, POLL_MS);
+                    }
+                    case REVEAL, TIMEOUT -> {
+                        Log.d(TAG, "Cold cover " + state.reason() + " after " + (now - start)
+                                + " ms (uptime " + now + ")");
+                        fadeOut(host, cover, generation, done);
+                    }
+                }
+            }
+        }, POLL_MS);
+    }
+
+    // A SurfaceHolder callback only means a surface exists. Probe a single
+    // pixel off main and keep only the status. Black is a valid first frame.
+    private static void checkBuffer(Surface surface, ColdPaneCover state) {
+        int token = state.token();
+        if (surface == null || !surface.isValid()) {
+            state.result(token, PixelCopy.ERROR_SOURCE_NO_DATA);
+            return;
+        }
+        PREWARM_EXEC.execute(() -> {
+            try {
+                Bitmap sample = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                PixelCopy.request(surface, new android.graphics.Rect(0, 0, 1, 1), sample,
+                        status -> state.result(token, status), MAIN);
+            } catch (RuntimeException unavailable) {
+                MAIN.post(() -> state.result(token, PixelCopy.ERROR_SOURCE_INVALID));
+            }
+        });
     }
 
     private static void dismissKeyed(final ViewGroup paneHost, final String key,

@@ -1473,21 +1473,35 @@ public class WindowUtil {
         WindowHostActivityView.prewarmLaunchIntents(ctx, wanted);
     }
 
-    /** Prewarms straight from the saved PiP configuration; call this once from Launcher.onCreate. */
+    /** A real pane request always starts both workers immediately. */
     public static void prewarmConfiguredPipPackages(Context ctx) {
-        if (ctx == null) return;
+        prewarmConfiguredPipPackages(ctx, false);
+    }
+
+    /** At cold start the launcher may defer just the resource reads until shortcuts are bound. */
+    public static Runnable prewarmConfiguredPipPackages(Context ctx, boolean deferIcons) {
+        if (ctx == null) return null;
         try {
             if (prefs == null) {
                 prefs = HomePrefs.of(LauncherApplication.sApp);
             }
-            prewarmPipPackages(ctx,
-                    prefs.getString(Keys.PIP_FIRST_PACKAGE, ""),
-                    prefs.getString(Keys.PIP_SECOND_PACKAGE, ""),
-                    prefs.getString(Keys.PIP_THIRD_PACKAGE, ""),
-                    prefs.getString(Keys.PIP_FOURTH_PACKAGE, ""));
+            Set<String> wanted = new LinkedHashSet<>();
+            for (String key : new String[]{Keys.PIP_FIRST_PACKAGE, Keys.PIP_SECOND_PACKAGE,
+                    Keys.PIP_THIRD_PACKAGE, Keys.PIP_FOURTH_PACKAGE}) {
+                String pkg = prefs.getString(key, "");
+                if (pkg != null && !pkg.isEmpty()) wanted.add(pkg);
+            }
+            if (wanted.isEmpty()) return null;
+            if (!deferIcons) WindowHostSplash.prewarm(ctx, wanted);
+            WindowHostActivityView.prewarmLaunchIntents(ctx, wanted);
+            if (deferIcons) {
+                Context app = ctx.getApplicationContext();
+                return () -> WindowHostSplash.prewarm(app, wanted);
+            }
         } catch (Throwable t) {
             Log.w(TAG, "prewarmConfiguredPipPackages failed", t);
         }
+        return null;
     }
 
     public static void openMultiplePips() {
@@ -1540,6 +1554,25 @@ public class WindowUtil {
     }
 
     private static void openMultiplePipsNow() {
+        Launcher owner = Launcher.getLauncher();
+        if (owner != null && !LauncherApplication.isFytDevice()) {
+            int generation = paneLaunchGeneration;
+            int drawer = DrawerPipGate.generation();
+            if (owner.deferStartupPanes(() -> {
+                if (Launcher.getLauncher() != owner || generation != paneLaunchGeneration
+                        || !DrawerPipGate.stillWanted(drawer)) return;
+                if (owner.isDestroyed() || owner.isFinishing() || !owner.allowPip) {
+                    clearOpenPipInFlight();
+                    if (helpers != null) helpers.setPipsAdded(false);
+                    return;
+                }
+                buildPanes();
+            })) return;
+        }
+        buildPanes();
+    }
+
+    private static void buildPanes() {
         if (!LauncherApplication.canHostPips()) return;
 
         // Second line of defence. Even with the in-flight claim, two runnables could already be

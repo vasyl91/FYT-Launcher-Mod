@@ -82,6 +82,271 @@ public class HomeWindowSwipeTest {
         workspace = home.mWorkspace = new Workspace(home, null);
     }
 
+    @org.robolectric.annotation.Implements(value = LauncherAppBars.class, isInAndroidSdk = false)
+    public static class Bars {
+        int bottom, left;
+        @org.robolectric.annotation.Implementation protected void setupRecyclerView(
+                androidx.recyclerview.widget.RecyclerView view) { bottom++; }
+        @org.robolectric.annotation.Implementation protected void setupLeftRecyclerView() { left++; }
+    }
+
+    @Test public void initialGridTracksOrientationAndReusesTheConfiguredDrawerDimensions() {
+        for (boolean across : new boolean[]{true, false}) {
+            android.content.res.Configuration config =
+                    new android.content.res.Configuration(home.getResources().getConfiguration());
+            config.orientation = across ? android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                    : android.content.res.Configuration.ORIENTATION_PORTRAIT;
+            var res = home.createConfigurationContext(config).getResources();
+            int w = across ? 1280 : 720;
+            int h = across ? 720 : 1280;
+            DeviceProfile profile = new DynamicGrid(home, res, w, h, w, h, w, h).getDeviceProfile();
+            assertEquals(across ? 6 : 10, (int) profile.numRows);
+            assertEquals(across ? 10 : 6, (int) profile.numColumns);
+            assertEquals(Launcher.workspaceIconAndFolderSize, (int) profile.iconSize);
+            assertEquals(res.getInteger(R.integer.nhotseat_count) / 2, profile.hotseatAllAppsRank);
+            assertEquals(across, profile.isLandscape);
+            int rows = profile.allAppsNumRows, columns = profile.allAppsNumCols;
+            profile.updateFromConfiguration(res, w, h, w - 24, h - 48);
+            assertEquals(w - 24, profile.availableWidthPx);
+            assertEquals(h - 48, profile.availableHeightPx);
+            assertEquals(rows, profile.allAppsNumRows);
+            assertEquals(columns, profile.allAppsNumCols);
+        }
+    }
+
+    @Test public void modelListensBeforeNextLoaderJobAndUnregistersInQueueOrder() throws Exception {
+        // Robolectric clears the broadcast registry between tests but may keep
+        // the launcher singleton in the same sandbox. Exercise a fresh registration.
+        LauncherAppState state = org.robolectric.util.ReflectionHelpers.callConstructor(LauncherAppState.class);
+        var app = org.robolectric.Shadows.shadowOf(home.getApplication());
+        awaitModelQueue();
+        assertTrue("model registration did not finish", (boolean) getField(state, "receivingModelEvents"));
+        var registered = app.getRegisteredReceivers().stream()
+                .filter(row -> row.getBroadcastReceiver() == state.getModel())
+                .map(row -> row.getIntentFilter()).toList();
+        assertEquals(2, registered.size());
+        assertTrue(registered.stream().anyMatch(filter ->
+                filter.hasAction(android.content.Intent.ACTION_PACKAGE_ADDED) && filter.hasDataScheme("package")));
+        assertTrue(registered.stream().anyMatch(filter ->
+                filter.hasAction(android.content.Intent.ACTION_LOCALE_CHANGED) && filter.countDataSchemes() == 0));
+        state.onTerminate();
+        awaitModelQueue();
+        assertFalse(app.getRegisteredReceivers().stream()
+                .anyMatch(row -> row.getBroadcastReceiver() == state.getModel()));
+    }
+
+    private static void awaitModelQueue() throws InterruptedException {
+        var done = new java.util.concurrent.CountDownLatch(1);
+        LauncherModel.runOnWorkerThread(done::countDown);
+        assertTrue(done.await(5, java.util.concurrent.TimeUnit.SECONDS));
+    }
+
+    @Test public void barPublishRunsOnceAfterLastBatchOrAfterItsDeadline() {
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        home.mAppBars.shortcutsPending(true);
+        home.mAppBars.publishBarIcons(() -> home.moves.add("after"));
+        main.idleFor(java.time.Duration.ofMillis(120));
+        assertTrue(home.moves.isEmpty());
+        home.mAppBars.shortcutsPending(false);
+        assertTrue(home.moves.isEmpty());
+        main.idle();
+        assertEquals(List.of("after"), home.moves);
+        home.mAppBars.shortcutsPending(true);
+        home.mAppBars.publishBarIcons(() -> home.moves.add("timeout"));
+        main.idleFor(java.time.Duration.ofMillis(249));
+        assertEquals(List.of("after"), home.moves);
+        main.idleFor(java.time.Duration.ofMillis(1));
+        home.mAppBars.shortcutsPending(false);
+        home.mAppBars.publishBarIcons(() -> home.moves.add("immediate"));
+        main.idle();
+        assertEquals(List.of("after", "timeout", "immediate"), home.moves);
+    }
+
+    private void mountBar() {
+        androidx.recyclerview.widget.RecyclerView view = new androidx.recyclerview.widget.RecyclerView(home);
+        view.setId(R.id.recycler_view);
+        ((android.view.ViewGroup) workspace.getChildAt(0)).addView(view);
+    }
+
+    @Test @Config(shadows = Bars.class)
+    public void aRealBarSetupCancelsTheTimeoutBeforeItCanInterruptTheShortcuts() {
+        org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                FytPlatform.Chipset.NOT_FYT);
+        home.mAppBars.initAppData();
+        assertTrue(home.mAppBars.mAppDataPending);
+        mountBar();
+        home.mAppBars.initAppData();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(600));
+        Bars bars = org.robolectric.shadow.api.Shadow.extract(home.mAppBars);
+        assertEquals(1, bars.bottom);
+        assertEquals(1, bars.left);
+        assertFalse(home.mAppBars.mAppDataPending);
+        assertFalse(home.mAppBars.mIsInitializingAppData);
+    }
+
+    @Test @Config(shadows = Bars.class)
+    public void missingLayoutStillHasABarFallback() {
+        org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                FytPlatform.Chipset.NOT_FYT);
+        home.mAppBars.initAppData();
+        mountBar();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(600));
+        Bars bars = org.robolectric.shadow.api.Shadow.extract(home.mAppBars);
+        assertEquals(1, bars.bottom);
+        assertEquals(1, bars.left);
+        assertFalse(home.mAppBars.mAppDataPending);
+        assertFalse(home.mAppBars.mIsInitializingAppData);
+    }
+
+    private LauncherPipStarter waitingPanes() {
+        Launcher.mLauncher = home;
+        home.allowPip = true;
+        home.mAppsCustomizeTabHost = new AppsCustomizeTabHost(home, null);
+        home.mAppsCustomizeTabHost.setVisibility(View.GONE);
+        home.mPrefs.edit().putBoolean(Keys.DISPLAY_PIP, true).apply();
+        home.mWorkspaceLoading = true;
+        home.mPipStarter.mLastPipInitMs = 1L;
+        return home.mPipStarter;
+    }
+
+    @org.robolectric.annotation.Implements(value = com.syu.util.WindowUtil.class, isInAndroidSdk = false)
+    public static class Panes {
+        static int starts;
+        @org.robolectric.annotation.Implementation protected static void startMapPip(boolean force) {
+            assertFalse(force);
+            starts++;
+        }
+    }
+
+    @Test @Config(shadows = Panes.class)
+    public void aLateHostRequestCanPreparePanesBeforeTheConnectionCompletes() {
+        LauncherPipStarter starter = waitingPanes();
+        try {
+            home.mWorkspaceLoading = false;
+            home.helpers.setDisplayStateBoolean(true);
+            home.helpers.setFirstPreferenceWindow(false);
+            home.helpers.setWallpaperWindow(false);
+            int before = Panes.starts;
+            starter.onVdHostStarting();
+            starter.onVdHostStarting();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(260));
+            assertEquals(before + 1, Panes.starts);
+            assertFalse(starter.mPipInitPending);
+        } finally {
+            starter.cancelPendingInit();
+            Launcher.mLauncher = null;
+        }
+    }
+
+    @Test public void earlyHostSignalWaitsForHomeAndDoesNotDuplicatePendingWork() {
+        LauncherPipStarter starter = waitingPanes();
+        try {
+            starter.onVdHostStarting();
+            assertFalse(starter.mPipInitPending);
+            home.mWorkspaceLoading = false;
+            starter.onWorkspaceBound();
+            assertTrue(starter.mPipInitPending);
+            Runnable pending = getField(starter, "mPipInitRunnable");
+            starter.onVdHostStarting();
+            assertSame(pending, getField(starter, "mPipInitRunnable"));
+            starter.cancelHostPreparation();
+            assertFalse(starter.mPipInitPending);
+            starter.onWorkspaceBound();
+            assertFalse(starter.mPipInitPending);
+        } finally {
+            starter.cancelPendingInit();
+            Launcher.mLauncher = null;
+        }
+    }
+
+    @Test public void theDrawerPauseOrAnotherHomeCanSupersedePanePreparation() {
+        LauncherPipStarter starter = waitingPanes();
+        try {
+            starter.onVdHostStarting();
+            DrawerPipGate.opening();
+            DrawerPipGate.closedSince(DrawerPipGate.generation());
+            home.mWorkspaceLoading = false;
+            starter.onWorkspaceBound();
+            assertFalse(starter.mPipInitPending);
+            home.mPaused = true;
+            starter.onVdHostStarting();
+            assertFalse(starter.mPipInitPending);
+            home.mPaused = false;
+            starter.onVdHostStarting();
+            assertTrue(starter.mPipInitPending);
+            Launcher.mLauncher = null;
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(260));
+            assertEquals(1L, starter.mLastPipInitMs);
+            assertFalse(starter.mPipInitPending);
+        } finally {
+            starter.cancelPendingInit();
+            Launcher.mLauncher = null;
+        }
+    }
+
+    @Test public void aHostRequestDoesNotStartUnrequestedDisabledOrFytPanes() {
+        LauncherPipStarter starter = waitingPanes();
+        FytPlatform.Chipset previous = org.robolectric.util.ReflectionHelpers.getStaticField(
+                DeviceIdentity.class, "sChipset");
+        try {
+            home.mWorkspaceLoading = false;
+            starter.mLastPipInitMs = 0;
+            starter.onVdHostStarting();
+            assertFalse(starter.mPipInitPending);
+            starter.mLastPipInitMs = 1;
+            home.mPrefs.edit().putBoolean(Keys.DISPLAY_PIP, false).apply();
+            starter.onVdHostStarting();
+            assertFalse(starter.mPipInitPending);
+            home.mPrefs.edit().putBoolean(Keys.DISPLAY_PIP, true).apply();
+            org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                    FytPlatform.Chipset.FYT_7862);
+            home.onVdHostStarting();
+            assertFalse(starter.mPipInitPending);
+        } finally {
+            org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset", previous);
+            starter.cancelPendingInit();
+            Launcher.mLauncher = null;
+        }
+    }
+
+    @Test public void onlyFreshPhoneHomesWaitForTheModelToBuildTheirPages() {
+        FytPlatform.Chipset previous = org.robolectric.util.ReflectionHelpers.getStaticField(
+                DeviceIdentity.class, "sChipset");
+        try {
+            org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                    FytPlatform.Chipset.NOT_FYT);
+            home.userLayout = true;
+            setField(home, "mStartupSteps", new StartupSteps(android.os.SystemClock.elapsedRealtime()));
+            Workspace fresh = home.mWorkspace = new Workspace(home, null);
+            assertEquals(0, fresh.getChildCount());
+            layout(fresh, 800, 1200);
+            fresh.draw(new android.graphics.Canvas());
+            fresh.removeAllWorkspaceScreens();
+            ArrayList<Long> ids = new ArrayList<>(List.of(1L, 2L, 3L, 6L));
+            home.bindAddScreens(ids);
+            layout(fresh, 800, 1200);
+            assertEquals(ids, fresh.getScreenOrder());
+            assertEquals(4, fresh.getChildCount());
+            assertSame(fresh.getChildAt(3), fresh.getScreenWithId(6L));
+
+            setField(home, "mSavedState", new android.os.Bundle());
+            assertEquals(1, new Workspace(home, null).getChildCount());
+            setField(home, "mSavedState", null);
+            home.userLayout = false;
+            assertFalse(home.deferWorkspaceScreens());
+            home.userLayout = true;
+            org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                    FytPlatform.Chipset.FYT_7862);
+            assertFalse(home.deferWorkspaceScreens());
+        } finally {
+            org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset", previous);
+        }
+    }
+
     private View button() {
         View view = new View(home);
         view.setOnTouchListener((v, event) -> {

@@ -163,11 +163,84 @@ public class IconCache {
         }
     }
 
+    // Owned by one large cold load. Read offsets once for the pass and keep
+    // instrumentation out of the map and allocator while drawing each icon.
+    static final class DrawerPass {
+        final IconLookupTimes lookupTimes = BuildConfig.DEBUG ? new IconLookupTimes() : null;
+        private Canvas canvas;
+        final Utilities.IconOffsets offsets = Utilities.IconOffsets.read(LauncherApplication.sApp.getResources());
+        WorkspaceIcons shortcuts;
+        int reused;
+        int prepared;
+        long metadata, lookup, render, insert;
+        private long last = android.os.SystemClock.uptimeMillis();
+
+        long elapsed() {
+            long now = android.os.SystemClock.uptimeMillis();
+            long duration = now - last;
+            last = now;
+            return duration;
+        }
+
+        void report(LoadTimes times) {
+            times.put("appMetadata", metadata);
+            times.put("iconLookup", lookup);
+            times.put("iconRender", render);
+            times.put("iconInsert", insert);
+            if (lookupTimes != null) {
+                lookupTimes.report(times, "icon");
+                lookupTimes.reportRender(times);
+            }
+        }
+
+        Bitmap render(Resources resources, Bitmap source) {
+            // Same bounds, filter and offsets as the speculative worker. Check the
+            // current grid on every use. The per-load canvas never retains the output.
+            if (source.getWidth() == source.getHeight() && source.getDensity() != 0
+                    && Utilities.usesFullSquare(source.getWidth()) && SkinUtils.getSkinResources().isDefaultRes()) {
+                if (canvas == null) canvas = Utilities.iconCanvas();
+                return Utilities.prepareSquareIcon(canvas, resources, source, offsets, lookupTimes);
+            }
+            return Utilities.createIconBitmap_minify(new BitmapDrawable(resources, source), offsets, lookupTimes);
+        }
+    }
+
     public void getTitleAndIcon(AppInfo application, ResolveInfo info, HashMap<Object, CharSequence> labelCache) {
+        getTitleAndIcon(application, info, labelCache, null);
+    }
+
+    void getTitleAndIcon(AppInfo application, ResolveInfo info,
+                         HashMap<Object, CharSequence> labelCache, DrawerPass pass) {
+        IconLookupTimes trace = pass == null ? null : pass.lookupTimes;
+        long start = trace == null ? 0 : System.nanoTime();
         synchronized (this.mCache) {
-            CacheEntry entry = cacheLocked(application.componentName, info, labelCache);
+            if (trace != null) trace.memoryLock += System.nanoTime() - start;
+            CacheEntry entry = cacheLocked(application.componentName, info, labelCache, null, trace);
             application.title = entry.title;
-            application.iconBitmap = renderIcon(entry.icon, info.activityInfo);
+            int resource = CustomIcons.getIcon(info.activityInfo);
+            application.setIconResid(resource);
+            long reuseStart = trace == null ? 0 : System.nanoTime();
+            Bitmap reusable = pass == null || pass.shortcuts == null ? null
+                    : pass.shortcuts.take(application.componentName, info.activityInfo.applicationInfo,
+                            entry.icon, resource, mDiskCache);
+            if (reusable != null) {
+                pass.reused++;
+            } else if (pass != null) {
+                reusable = preparedIcon(application.componentName, info.activityInfo, entry.icon, resource, pass.offsets);
+                if (reusable != null) pass.prepared++;
+            }
+            if (trace != null) trace.reuse += System.nanoTime() - reuseStart;
+            if (pass != null) pass.lookup += pass.elapsed();
+            if (reusable != null) {
+                application.iconBitmap = reusable;
+            } else if (pass != null && resource == 0) {
+                application.iconBitmap = pass.render(mContext.getResources(), entry.icon);
+            } else {
+                long customStart = trace == null ? 0 : System.nanoTime();
+                application.iconBitmap = renderIcon(entry.icon, resource, null);
+                if (trace != null) trace.custom += System.nanoTime() - customStart;
+            }
+            if (pass != null) pass.render += pass.elapsed();
         }
     }
 
@@ -210,21 +283,40 @@ public class IconCache {
     }
 
     public Bitmap getIcon(ComponentName component, ResolveInfo resolveInfo, HashMap<Object, CharSequence> labelCache) {
-        return getIcon(component, resolveInfo, labelCache, null);
+        return getIcon(component, resolveInfo, labelCache, null, null);
     }
 
     Bitmap getIcon(ComponentName component, ResolveInfo resolveInfo, HashMap<Object, CharSequence> labelCache,
-                   PackageInfo installed) {
+                   PackageInfo installed, WorkspaceIcons pass) {
         Bitmap bitmap;
+        IconLookupTimes trace = pass == null ? null : pass.lookupTimes;
+        long start = trace == null ? 0 : System.nanoTime();
         synchronized (this.mCache) {
+            if (trace != null) trace.memoryLock += System.nanoTime() - start;
             if (resolveInfo == null || component == null) {
                 bitmap = null;
             } else {
                 if (installed != null && resolveInfo.activityInfo != null && !mCache.containsKey(component)) {
                     mDiskCache.noteInstall(resolveInfo.activityInfo.applicationInfo, installed);
                 }
-                CacheEntry entry = cacheLocked(component, resolveInfo, labelCache);
-                bitmap = renderIcon(entry.icon, resolveInfo.activityInfo);
+                if (pass != null) pass.mark("shortcutPackage");
+                CacheEntry entry = cacheLocked(component, resolveInfo, labelCache, pass, trace);
+                int resource = CustomIcons.getIcon(resolveInfo.activityInfo);
+                long reuseStart = trace == null ? 0 : System.nanoTime();
+                bitmap = pass == null ? null : preparedIcon(component, resolveInfo.activityInfo, entry.icon,
+                        resource, pass.offsets);
+                if (trace != null) trace.reuse += System.nanoTime() - reuseStart;
+                if (pass != null) {
+                    if (bitmap != null) pass.prepared++;
+                    pass.mark("shortcutLookup");
+                }
+                long cpu = trace == null ? -1 : StartupTiming.cpuMillis();
+                if (bitmap == null) bitmap = renderIcon(entry.icon, resource, pass == null ? null : pass.offsets);
+                if (pass != null) {
+                    pass.remember(component, entry.icon, bitmap, resource);
+                    if (trace != null) trace.shortcutRenderCpu += StartupTiming.cpuMillis() - cpu;
+                    pass.mark("shortcutRender");
+                }
             }
         }
         return bitmap;
@@ -240,14 +332,29 @@ public class IconCache {
         return icon == null ? null : renderIcon(icon, activity);
     }
 
+    private Bitmap preparedIcon(ComponentName name, ActivityInfo activity, Bitmap source, int resource,
+                                Utilities.IconOffsets offsets) {
+        if (resource != 0 || activity == null) return null;
+        Bitmap prepared = mDiskCache.takePrepared(name, activity.applicationInfo, source, offsets);
+        return prepared != null && SkinUtils.getSkinResources().isDefaultRes() ? prepared : null;
+    }
+
     private Bitmap renderIcon(Bitmap icon, ActivityInfo activity) {
-        SkinUtils.getResources();
-        int resid = CustomIcons.getIcon(activity);
+        return renderIcon(icon, CustomIcons.getIcon(activity), null);
+    }
+
+    private Bitmap renderIcon(Bitmap icon, int resid, Utilities.IconOffsets offsets) {
         return resid != 0 ? Utilities.createIconBitmap_enlarge(SkinUtils.getDrawable(resid))
-                : Utilities.createIconBitmap_minify(new BitmapDrawable(mContext.getResources(), icon));
+                : Utilities.createIconBitmap_minify(new BitmapDrawable(mContext.getResources(), icon), offsets);
     }
 
     private CacheEntry cacheLocked(ComponentName componentName, ResolveInfo info, HashMap<Object, CharSequence> labelCache) {
+        return cacheLocked(componentName, info, labelCache, null, null);
+    }
+
+    private CacheEntry cacheLocked(ComponentName componentName, ResolveInfo info,
+                                   HashMap<Object, CharSequence> labelCache, WorkspaceIcons pass,
+                                   IconLookupTimes trace) {
         CacheEntry entry = this.mCache.get(componentName);
         if (entry == null) {
             entry = new CacheEntry(null);
@@ -255,25 +362,30 @@ public class IconCache {
             // Title and icon come from the disk cache while the app's APK is unchanged; otherwise
             // (and the first time) they are read from the APK as before, and then remembered.
             ApplicationInfo appInfo = info.activityInfo != null ? info.activityInfo.applicationInfo : null;
-            ComponentName key = LauncherModel.getComponentNameFromResolveInfo(info);
-            if (labelCache != null && labelCache.containsKey(key)) {
-                entry.title = labelCache.get(key).toString();
-            } else {
-                String cachedTitle = this.mDiskCache.getTitle(componentName, appInfo);
-                entry.title = cachedTitle != null ? cachedTitle : info.loadLabel(this.mPackageManager).toString();
-                if (labelCache != null) {
-                    labelCache.put(key, entry.title);
-                }
-            }
-            if (entry.title == null) {
-                entry.title = info.activityInfo.name;
-            }
             ensureDiskIconSizeLocked();
-            Bitmap cachedIcon = this.mDiskCache.getIcon(componentName, appInfo);
+            long diskStart = trace == null ? 0 : System.nanoTime();
+            AppIconDiskCache.CachedIcon cached = mDiskCache.getCachedIcon(componentName, appInfo, trace);
+            if (trace != null) trace.disk += System.nanoTime() - diskStart;
+            if (pass != null) pass.mark("shortcutLookup");
+            ComponentName key = LauncherModel.getComponentNameFromResolveInfo(info);
+            CharSequence known = labelCache == null ? null : labelCache.get(key);
+            // The icon read already validated the install and locale. A title
+            // can still be valid on its own after the grid size changed.
+            String title = known != null ? known.toString()
+                    : cached != null ? cached.title() : mDiskCache.getTitle(componentName, appInfo);
+            if (pass != null) pass.mark("shortcutLabelCache");
+            if (title == null) {
+                CharSequence loaded = info.loadLabel(mPackageManager);
+                title = loaded == null ? info.activityInfo.name : loaded.toString();
+                if (pass != null) pass.mark("shortcutLabelPm");
+            }
+            entry.title = title;
+            if (labelCache != null && known == null) labelCache.put(key, entry.title);
+            if (pass != null) pass.mark("shortcutLabel");
             boolean legacy;
-            if (cachedIcon != null) {
-                entry.icon = cachedIcon;
-                legacy = this.mDiskCache.isLegacy(componentName, appInfo, true);
+            if (cached != null) {
+                entry.icon = cached.bitmap();
+                legacy = cached.legacy();
             } else {
                 Drawable full = getFullResIcon(info);
                 // Known only here: the rendered icon of an adaptive one is a picture in the system's outline
@@ -282,7 +394,13 @@ public class IconCache {
             }
             if (legacy) this.mAdaptive.remove(componentName);
             else this.mAdaptive.add(componentName);
-            this.mDiskCache.putTitleAndIcon(componentName, appInfo, entry.title, entry.icon, legacy);
+            if (cached == null || !entry.title.equals(cached.title())) {
+                mDiskCache.putTitleAndIcon(componentName, appInfo, entry.title, entry.icon, legacy);
+            }
+        } else if (pass != null && labelCache != null && entry.title != null) {
+            // A previous bind may already have populated memory. Keep the
+            // loader from reopening the APK for that same activity label.
+            labelCache.putIfAbsent(LauncherModel.getComponentNameFromResolveInfo(info), entry.title);
         }
         return entry;
     }
@@ -340,6 +458,31 @@ public class IconCache {
     /** A load of the app list starts: the disk cache asks the package manager afresh. */
     public void beginLoad() {
         this.mDiskCache.beginLoad();
+    }
+
+    void preferWorkspaceIcons(List<ComponentName> reversed) {
+        mDiskCache.preferWorkspaceIcons(reversed);
+    }
+
+    void readingWorkspace(boolean reading) {
+        mDiskCache.readingWorkspace(reading);
+    }
+
+    void warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen) {
+        Runnable assist = mDiskCache.warmDrawerFromEnd(sorted, frameSeen,
+                Runtime.getRuntime().availableProcessors());
+        if (assist == null) return;
+        try {
+            Thread worker = new Thread(assist, "DrawerPngDecode");
+            worker.setPriority(Thread.NORM_PRIORITY - 1);
+            worker.start();
+        } catch (RuntimeException unavailable) {
+            android.util.Log.w(TAG, "Continuing with the existing icon decoder", unavailable);
+        }
+    }
+
+    DrawerLabelKeys takeLabelKeys() {
+        return mDiskCache.takeLabelKeys();
     }
 
     void stopPreloadingIcons() {

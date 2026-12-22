@@ -45,6 +45,7 @@ import com.android.launcher66.settings.WorkspaceGrids;
 
 import java.lang.ref.WeakReference;
 import java.net.URISyntaxException;
+import java.text.CollationKey;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,13 +55,17 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Maintains in-memory state of the Launcher. It is expected that there should be only one
@@ -81,6 +86,9 @@ public class LauncherModel extends BroadcastReceiver {
     private final LauncherAppState mApp;
     private final Object mLock = new Object();
     private DeferredHandler mHandler = new DeferredHandler();
+    // Main thread only. A complete list may arrive while custom pages are being placed.
+    private DrawerDelivery mAfterHomeDrawer;
+
     private LoaderTask mLoaderTask;
     private boolean mIsLoaderTaskRunning;
     private volatile boolean mFlushingWorkerThread;
@@ -109,9 +117,58 @@ public class LauncherModel extends BroadcastReceiver {
     // our monitoring of the package manager provides all updates and we never
     // need to do a requery.  These are only ever touched from the loader thread.
     private boolean mWorkspaceLoaded;
-    private boolean mAllAppsLoaded;
+    private volatile boolean mAllAppsLoaded;
     // Package broadcasts arrive on main while the loader is waiting for the first page.
     private final AtomicInteger mPackageChanges = new AtomicInteger();
+    private final AtomicInteger mWidgetChanges = new AtomicInteger();
+
+    boolean knownBarPackage(WorkspacePackages.Enabled packages, String pkg) {
+        return packages != null && packages.contains(pkg, mPackageChanges.get());
+    }
+
+    void widgetProvidersChanged() {
+        mWidgetChanges.incrementAndGet();
+    }
+
+    /** The result of validating one widget, for its first bind in this load only. */
+    record InitialProvider(int id, AppWidgetProviderInfo info, int packages, int widgets, WidgetConfig config) {
+        AppWidgetProviderInfo current(LauncherAppWidgetInfo item, int packageVersion,
+                                      int widgetVersion, WidgetConfig configuration) {
+            String miss = null;
+            if (id <= 0 || id != item.appWidgetId) miss = "id";
+            else if (info == null || info.provider == null || !info.provider.equals(item.providerName)) miss = "provider";
+            else if (packages != packageVersion) miss = "package change";
+            else if (widgets != widgetVersion) miss = "widget change";
+            else if (config == null || !config.equals(configuration)) miss = "configuration";
+            if (miss == null) return info;
+            if (BuildConfig.DEBUG) Log.d(TAG, "Widget provider refresh " + id + ": " + miss);
+            return null;
+        }
+    }
+
+    // This cache holds system provider metadata for one bind, never inflated
+    // RemoteViews or resolved artwork. A SIM update alone does not change the
+    // provider's resource IDs. Keep all other qualifiers, assets and metrics.
+    record WidgetConfig(Configuration qualifiers, android.content.res.AssetManager assets,
+                        int densityDpi, float density, float scaledDensity) {
+        WidgetConfig {
+            qualifiers = new Configuration(qualifiers);
+            qualifiers.mcc = 0;
+            qualifiers.mnc = 0;
+        }
+    }
+
+    static WidgetConfig widgetConfiguration(Context context) {
+        Resources resources = context.getApplicationContext().getResources();
+        android.util.DisplayMetrics metrics = resources.getDisplayMetrics();
+        return new WidgetConfig(resources.getConfiguration(), resources.getAssets(),
+                metrics.densityDpi, metrics.density, metrics.scaledDensity);
+    }
+
+    AppWidgetProviderInfo initialProvider(InitialProvider initial, LauncherAppWidgetInfo item, Context context) {
+        if (initial == null) return null;
+        return initial.current(item, mPackageChanges.get(), mWidgetChanges.get(), widgetConfiguration(context));
+    }
 
     // When we are loading pages synchronously, we can't just post the binding of items on the side
     // pages as this delays the rotation process.  Instead, we wait for a callback from the first
@@ -129,7 +186,7 @@ public class LauncherModel extends BroadcastReceiver {
      * only bindAllApplications() touches the main thread, and that is a few milliseconds.
      */
     private static final long MAX_IDLE_WAIT_MS = 2500L;
-    private static final int BULK_INSTALL_MIN_ACTIVITIES = 100;
+    static final int BULK_INSTALL_MIN_ACTIVITIES = 100;
 
     static final ArrayList<Runnable> mDeferredBindRunnables = new ArrayList<Runnable>();
 
@@ -194,6 +251,9 @@ public class LauncherModel extends BroadcastReceiver {
         public boolean setLoadOnResume();
         public int getCurrentWorkspaceScreen();
         public void startBinding();
+        default void startupBarPackages(WorkspacePackages.Enabled packages) {}
+        default void startupShortcuts(boolean pending) {}
+        default boolean isAppsCustomizeVisibleOrOpening() { return true; }
         public void bindItems(ArrayList<ItemInfo> shortcuts, int start, int end,
                               boolean forceAnimateIcons);
         public void bindScreenPlan(WorkspaceScreenPlan.Result plan);
@@ -204,7 +264,11 @@ public class LauncherModel extends BroadcastReceiver {
         public void bindFolders(HashMap<Long,FolderInfo> folders);
         public void finishBindingItems(boolean upgradePath);
         public void bindAppWidget(LauncherAppWidgetInfo info);
-        public void bindAllApplications(ArrayList<AppInfo> apps);
+        default void bindAppWidget(LauncherAppWidgetInfo info, InitialProvider initial) {
+            bindAppWidget(info);
+        }
+        public void bindAllApplications(ArrayList<AppInfo> apps, boolean ordered);
+        public void finishBindingApplications();
         public void bindAppsAdded(ArrayList<Long> newScreens,
                                   ArrayList<ItemInfo> addNotAnimated,
                                   ArrayList<ItemInfo> addAnimated,
@@ -218,6 +282,42 @@ public class LauncherModel extends BroadcastReceiver {
         public boolean isAllAppsButtonRank(int rank);
         public void onPageBoundSynchronously(int page);
         public void dumpLogsToLocalData();
+    }
+
+    /**
+     * Per load. The worker publishes a complete list, never a partial one. The UI can take
+     * it before or after an off-screen batch or between widgets. The normal entry keeps
+     * bar refreshes and the widget picker behind the workspace in either case.
+     */
+    static final class DrawerDelivery {
+        private final AtomicReference<Runnable> ready = new AtomicReference<>();
+
+        void publish(DeferredHandler queue, Runnable bind, Runnable afterWorkspace) {
+            ready.set(bind);
+            queue.post(() -> {
+                deliverIfReady();
+                afterWorkspace.run();
+            });
+        }
+
+        boolean deliverIfReady() {
+            Runnable bind = ready.getAndSet(null);
+            if (bind == null) return false;
+            bind.run();
+            return true;
+        }
+
+        // A list published in the last gap can wait for one batch in this same
+        // callback. A visible or opening drawer always has priority.
+        boolean deliverBeforeBatch(boolean lastOffScreen, boolean drawerOpen) {
+            return (!lastOffScreen || drawerOpen) && deliverIfReady();
+        }
+    }
+
+    void deliverDrawerBetweenPages() {
+        if (mAfterHomeDrawer == null) return;
+        boolean delivered = mAfterHomeDrawer.deliverIfReady();
+        if (BuildConfig.DEBUG && delivered) Log.d(TAG, "Drawer delivered between custom pages");
     }
 
     public interface ItemInfoFilter {
@@ -559,19 +659,6 @@ public class LauncherModel extends BroadcastReceiver {
             // TODO: something breaks this in the upgrade path
             //throw e;
         }
-    }
-
-    static void checkItemInfo(final ItemInfo item) {
-        final StackTraceElement[] stackTrace = new Throwable().getStackTrace();
-        final long itemId = item.id;
-        Runnable r = new Runnable() {
-            public void run() {
-                synchronized (sBgLock) {
-                    checkItemInfoLocked(itemId, item, stackTrace);
-                }
-            }
-        };
-        runOnWorkerThread(r);
     }
 
     static void updateItemInDatabaseHelper(Context context, final ContentValues values,
@@ -979,6 +1066,7 @@ public class LauncherModel extends BroadcastReceiver {
             public void run() {
                 cr.delete(uriToDelete, null, null);
                 if (item instanceof ShortcutInfo) ShortcutEditor.removeStyle(context,item.id);
+                if (item instanceof FolderInfo) DrawerFolderCopy.forget(context, item.id);
 
                 // Lock on mBgLock *after* the db operation
                 synchronized (sBgLock) {
@@ -1151,6 +1239,7 @@ public class LauncherModel extends BroadcastReceiver {
                         sBgDbIconCache.remove(childInfo);
                     }
                 }
+                DrawerFolderCopy.forget(context, info.id);
                 for (ItemInfo child:info.contents) ShortcutEditor.removeStyle(context,child.id);
                 requestStripAfterDelete(info.container, "folder");
             }
@@ -1208,6 +1297,9 @@ public class LauncherModel extends BroadcastReceiver {
 
             if (op != PackageUpdatedTask.OP_NONE) {
                 enqueuePackageUpdated(new PackageUpdatedTask(op, new String[] { packageName }));
+            } else if (replacing) {
+                // Invalidate even between REMOVED and ADDED during replacement.
+                mPackageChanges.incrementAndGet();
             }
 
         } else if (Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE.equals(action)) {
@@ -1537,20 +1629,33 @@ public class LauncherModel extends BroadcastReceiver {
      *   - all apps icons
      */
     private class LoaderTask implements Runnable {
+        private final DrawerDelivery mDrawer = new DrawerDelivery();
         private Context mContext;
         private boolean mIsLaunching;
         private boolean mIsLoadingAndBindingWorkspace;
         private volatile boolean mStopped;
-        private boolean mLoadAndBindStepFinished;
+        private volatile boolean mLoadAndBindStepFinished;
         private boolean mWaitingForStartFrame;
+        private volatile boolean mStartFrameSeen;
         private final int mId = ++sLoadIdSeq;
         /** The steps of this load's workspace, for its "workspace loaded" line (LoadTimes). */
         private LoadTimes mWorkspaceTimes;
+        private WorkspaceIcons mWorkspaceIcons;
+        private final IdentityHashMap<LauncherAppWidgetInfo, InitialProvider> mInitialProviders =
+                new IdentityHashMap<>();
         /** How long this load waited for the main thread to settle before the app list, ms; -1 before. */
         private long mIdleWaitMs = -1L;
         private int mWorkspaceLauncherCount;
+        private WorkspacePackages.DrawerActivities mDrawerActivities;
+        private WorkspacePackages.Enabled mBarPackages;
         private long mInstallQueryMs;
-        private int mInstallQueryGeneration;
+        private FutureTask<WorkspacePackages.DrawerInstalls> mEarlyInstalls;
+        private long mItemBindMs;
+        private long mLastItemEnd;
+        private long mItemGapMs;
+        private long mLongestItemGapMs;
+        private int mBatchesBeforeLongestGap;
+        private int mItemBatches;
         private final String mStartReason;
         private long mStartedMs;
         private volatile long mBindStartedMs;
@@ -1588,7 +1693,13 @@ public class LauncherModel extends BroadcastReceiver {
             boolean isUpgradePath = false;
             if (!mWorkspaceLoaded) {
                 final long loadStart = SystemClock.uptimeMillis();
-                isUpgradePath = loadWorkspace();
+                boolean coldHome = mIsLaunching && !LauncherApplication.isFytDevice();
+                if (coldHome) mIconCache.readingWorkspace(true);
+                try {
+                    isUpgradePath = loadWorkspace();
+                } finally {
+                    if (coldHome) mIconCache.readingWorkspace(false);
+                }
                 synchronized (LoaderTask.this) {
                     if (mStopped) {
                         Log.i(TAG, "Loader " + mId + " was stopped while loading the workspace");
@@ -1718,11 +1829,11 @@ public class LauncherModel extends BroadcastReceiver {
                 // query without holding a lock that could delay the main thread. The activity
                 // list, cache updates and rendering still wait for the first page's frame.
                 final long frameWaitStart = SystemClock.uptimeMillis();
-                Map<String, PackageInfo> installs = null;
-                if (mWaitingForStartFrame && !mAllAppsLoaded
+                if (mEarlyInstalls == null && mWaitingForStartFrame && !mAllAppsLoaded
                         && mWorkspaceLauncherCount >= BULK_INSTALL_MIN_ACTIVITIES) {
-                    mInstallQueryGeneration = mPackageChanges.get();
-                    installs = AppIconDiskCache.readInstalls(mContext.getPackageManager());
+                    // No read-ahead worker for this cursor. Use the frame wait as before.
+                    mEarlyInstalls = installQuery(mContext.getPackageManager());
+                    mEarlyInstalls.run();
                     mInstallQueryMs = SystemClock.uptimeMillis() - frameWaitStart;
                 }
 
@@ -1756,7 +1867,7 @@ public class LauncherModel extends BroadcastReceiver {
                 if (mStopped) break keep_running;
                 // second step
                 if (DEBUG_LOADERS) Log.d(TAG, "step 2: loading all apps");
-                loadAndBindAllApps(installs);
+                loadAndBindAllApps();
 
                 // Restore the default thread priority after we are done loading items
                 synchronized (mLock) {
@@ -1784,6 +1895,9 @@ public class LauncherModel extends BroadcastReceiver {
             // Clear out this reference, otherwise we end up holding it until all of the
             // callback runnables are done.
             mContext = null;
+            mEarlyInstalls = null;
+            mDrawerActivities = null;
+            mWorkspaceIcons = null;
 
             synchronized (mLock) {
                 // If we are still the last one to be scheduled, remove ourselves.
@@ -2192,16 +2306,26 @@ public class LauncherModel extends BroadcastReceiver {
             final WorkspacePackages packages = new WorkspacePackages(manager);
             final boolean preloadPackages = mIsLaunching && !LauncherApplication.isFytDevice();
             if (preloadPackages) {
+                int generation = mPackageChanges.get();
+                int sequence = !mAllAppsLoaded && !AppsCustomizePagedView.DISABLE_ALL_APPS
+                        ? LauncherApplication.sApp.unlockPackageSequence() : -1;
+                Configuration config = sequence >= 0 ? new Configuration(context.getResources().getConfiguration()) : null;
                 mWorkspaceLauncherCount = packages.preloadLaunchers();
+                mDrawerActivities = packages.drawerActivities(generation, sequence, config);
+                mBarPackages = packages.enabledPackages(generation);
                 times.mark("launchers");
             }
+            long lockStart = times.now();
             synchronized (sBgLock) {
+                if (BuildConfig.DEBUG) times.add("queryLock", lockStart);
                 clearSBgDataStructures();
 
                 final ArrayList<Long> itemsToRemove = new ArrayList<Long>();
                 final Uri contentUri = LauncherSettings.Favorites.CONTENT_URI;
                 if (DEBUG_LOADERS) Log.d(TAG, "loading model from " + contentUri);
+                long resolverStart = times.now();
                 final Cursor c = contentResolver.query(contentUri, null, null, null, null);
+                if (BuildConfig.DEBUG) times.add("queryResolver", resolverStart);
                 times.mark("query");
 
                 // +1 for the hotseat (it can be larger than the workspace)
@@ -2252,14 +2376,17 @@ public class LauncherModel extends BroadcastReceiver {
                     long id;
                     Intent intent;
 
+                    long readAheadStart = times.now();
                     if (!mStopped && preloadPackages && c instanceof CrossProcessCursor) {
                         try {
                             packages.preloadInstalls(((CrossProcessCursor) c).getWindow(), itemTypeIndex,
-                                    intentIndex, task -> new Thread(task, "WorkspacePackages").start());
+                                    intentIndex, task -> startPackageReadAhead(task, manager),
+                                    mIconCache::preferWorkspaceIcons);
                         } catch (RuntimeException e) {
                             Log.w(TAG, "Reading workspace packages on the loader only", e);
                         }
                     }
+                    if (BuildConfig.DEBUG) times.add("rowReadAhead", readAheadStart);
                     while (!mStopped && c.moveToNext()) {
                         AtomicBoolean deleteOnItemOverlap = new AtomicBoolean(false);
                         try {
@@ -2325,14 +2452,18 @@ public class LauncherModel extends BroadcastReceiver {
                                     continue;
                                 }
 
+                                if (preloadPackages && mWorkspaceIcons == null) {
+                                    mWorkspaceIcons = new WorkspaceIcons(times, mPackageChanges.get());
+                                }
                                 final long infoStart = times.now();
+                                if (mWorkspaceIcons != null) mWorkspaceIcons.begin(infoStart);
                                 if (itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION) {
                                     info = getShortcutInfo(manager, intent, context, c, iconIndex,
-                                            titleIndex, mLabelCache, packages);
+                                            titleIndex, mLabelCache, packages, mWorkspaceIcons);
                                 } else {
                                     info = getShortcutInfo(c, context, iconTypeIndex,
                                             iconPackageIndex, iconResourceIndex, iconIndex,
-                                            titleIndex);
+                                            titleIndex, mWorkspaceIcons);
 
                                     // App shortcuts that used to be automatically added to Launcher
                                     // didn't always have the correct intent flags set, so do that
@@ -2445,6 +2576,9 @@ public class LauncherModel extends BroadcastReceiver {
                                 id = c.getLong(idIndex);
 
                                 final long widgetStart = times.now();
+                                final int packagesAtRead = mPackageChanges.get();
+                                final int widgetsAtRead = mWidgetChanges.get();
+                                final WidgetConfig configAtRead = preloadPackages ? widgetConfiguration(context) : null;
                                 final AppWidgetProviderInfo provider =
                                         widgets.getAppWidgetInfo(appWidgetId);
                                 times.add("widgets", widgetStart);
@@ -2507,6 +2641,10 @@ public class LauncherModel extends BroadcastReceiver {
                                     }
                                     sBgItemsIdMap.put(appWidgetInfo.id, appWidgetInfo);
                                     sBgAppWidgets.add(appWidgetInfo);
+                                    if (preloadPackages) {
+                                        mInitialProviders.put(appWidgetInfo, new InitialProvider(appWidgetId,
+                                                provider, packagesAtRead, widgetsAtRead, configAtRead));
+                                    }
                                 }
                                 break;
                             }
@@ -2521,6 +2659,9 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                 }
                 times.mark("rows");
+                if (mWorkspaceIcons != null && mWorkspaceIcons.lookupTimes != null) {
+                    mWorkspaceIcons.lookupTimes.report(times, "shortcut");
+                }
 
                 // Break early if we've stopped loading
                 if (mStopped) {
@@ -2587,7 +2728,16 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                     LauncherAppState.getLauncherProvider().updateMaxItemId(maxItemId);
                 } else {
-                    table = readWorkspaceScreens(mContext);
+                    long[] cached = preloadPackages ? WorkspaceScreensPreload.canonicalIds() : null;
+                    long readAt = times.now();
+                    if (cached == null) {
+                        table = readWorkspaceScreens(mContext);
+                        times.add("screenQuery", readAt);
+                    } else {
+                        table = new ScreenTable();
+                        for (long id : cached) table.order.add(id);
+                        times.add("screenMemory", readAt);
+                    }
                     sBgWorkspaceScreens.addAll(table.order);
                     restoreMissingScreens();
                 }
@@ -2738,8 +2888,32 @@ public class LauncherModel extends BroadcastReceiver {
             });
         }
 
+        private FutureTask<WorkspacePackages.DrawerInstalls> installQuery(PackageManager manager) {
+            return new FutureTask<>(() -> mStopped ? null
+                    : WorkspacePackages.DrawerInstalls.read(manager, mPackageChanges.get()));
+        }
+
+        // On a large cold load, reuse the workspace helper for the drawer once it has
+        // checked the shortcuts. Never publish package answers to the icon cache here.
+        private void startPackageReadAhead(Runnable shortcuts, PackageManager manager) {
+            if (mAllAppsLoaded || mWorkspaceLauncherCount < BULK_INSTALL_MIN_ACTIVITIES) {
+                new Thread(shortcuts, "WorkspacePackages").start();
+                return;
+            }
+            FutureTask<WorkspacePackages.DrawerInstalls> query = installQuery(manager);
+            new Thread(() -> {
+                try {
+                    shortcuts.run();
+                } finally {
+                    query.run();
+                }
+            }, "WorkspacePackages").start();
+            mEarlyInstalls = query;
+        }
+
         private void bindWorkspaceScreens(Callbacks oldCallbacks, WorkspaceScreenPlan.Result plan,
-                ArrayList<Long> orderedScreens) {
+                ArrayList<Long> orderedScreens, boolean pendingShortcuts,
+                HashMap<Long, FolderInfo> initialFolders, Runnable emptyPageReady) {
             // Removing the old pages requests layout. Rebuild the screen containers in the same
             // main-loop turn so Android cannot lay out an empty workspace between these steps.
             // Items and widgets keep their separate turns and the visible page still gets a frame.
@@ -2748,8 +2922,11 @@ public class LauncherModel extends BroadcastReceiver {
                 if (callbacks == null) return;
                 mBindStartedMs = SystemClock.uptimeMillis();
                 sLastBindStartedMs = mBindStartedMs;
+                mAfterHomeDrawer = null;
                 Log.i(TAG, "Loader " + mId + " bind started");
                 callbacks.startBinding();
+                if (mBarPackages != null) callbacks.startupBarPackages(mBarPackages);
+                callbacks.startupShortcuts(pendingShortcuts);
                 long cleared = SystemClock.uptimeMillis();
                 if (plan != null) {
                     if (tryGetCallbacks(oldCallbacks) == null) return;
@@ -2760,6 +2937,10 @@ public class LauncherModel extends BroadcastReceiver {
                 callbacks.bindScreens(orderedScreens);
                 Log.i(TAG, "Loader " + mId + " screen setup (ms): clear " + (cleared - mBindStartedMs)
                         + ", plan " + (planned - cleared) + ", build " + (SystemClock.uptimeMillis() - planned));
+                if (emptyPageReady != null && tryGetCallbacks(oldCallbacks) != null) {
+                    callbacks.bindFolders(initialFolders);
+                    emptyPageReady.run();
+                }
             }, MAIN_THREAD_BINDING_RUNNABLE);
         }
 
@@ -2771,23 +2952,77 @@ public class LauncherModel extends BroadcastReceiver {
 
             final boolean postOnMainThread = (deferredBindRunnables != null);
 
-            // Bind the workspace items
+            // Capture this before posting. The visible page must precede the drawer
+            // even if the worker has timed out by the time the UI takes this callback.
+            final boolean offScreen = mWaitingForStartFrame && !postOnMainThread;
+            final boolean shareTurn = offScreen && mIsLaunching && !LauncherApplication.isFytDevice();
             int N = workspaceItems.size();
             for (int i = 0; i < N; i += ITEMS_CHUNK) {
                 final int start = i;
                 final int chunkSize = (i+ITEMS_CHUNK <= N) ? ITEMS_CHUNK : (N-i);
+                final boolean lastOffScreen = shareTurn && start > 0 && start + chunkSize == N;
+                final DeferredHandler.BatchTiming timing = BuildConfig.DEBUG && shareTurn
+                        ? new DeferredHandler.BatchTiming() : null;
                 final Runnable r = new Runnable() {
                     @Override
                     public void run() {
                         Callbacks callbacks = tryGetCallbacks(oldCallbacks);
                         if (callbacks != null) {
-                            callbacks.bindItems(workspaceItems, start, start+chunkSize,
-                                    false);
+                            // The first page and FYT keep their normal order. A list
+                            // ready after the previous batch has already been delivered.
+                            if (offScreen) {
+                                mDrawer.deliverBeforeBatch(lastOffScreen,
+                                        lastOffScreen && callbacks.isAppsCustomizeVisibleOrOpening());
+                                if (tryGetCallbacks(oldCallbacks) == null) return;
+                            }
+                            long before = SystemClock.uptimeMillis();
+                            long previousEnd = mLastItemEnd;
+                            if (mLastItemEnd != 0L) {
+                                long gap = before - mLastItemEnd;
+                                mItemGapMs += gap;
+                                if (gap > mLongestItemGapMs) {
+                                    mLongestItemGapMs = gap;
+                                    mBatchesBeforeLongestGap = mItemBatches;
+                                }
+                            }
+                            mItemBatches++;
+                            if (BuildConfig.DEBUG) android.os.Trace.beginSection("Home.bindItems");
+                            try {
+                                callbacks.bindItems(workspaceItems, start, start + chunkSize, false);
+                            } finally {
+                                if (BuildConfig.DEBUG) android.os.Trace.endSection();
+                            }
+                            mLastItemEnd = SystemClock.uptimeMillis();
+                            if (BuildConfig.DEBUG) {
+                                Log.d(TAG, "Shortcut batch " + mItemBatches + " (" + chunkSize
+                                        + " items) " + (mLastItemEnd - before) + " ms (uptime " + mLastItemEnd + ")"
+                                        + (timing == null ? "" : timing.summary(previousEnd, before)));
+                            }
+                            mItemBindMs += mLastItemEnd - before;
+                            if (offScreen) {
+                                // Also take a hidden list deferred at the start of the final
+                                // batch. Do this before returning, ahead of any widget work.
+                                mDrawer.deliverIfReady();
+                                if (start + chunkSize == workspaceItems.size()) {
+                                    callbacks.startupShortcuts(false);
+                                }
+                            }
                         }
                     }
                 };
                 if (postOnMainThread) {
                     deferredBindRunnables.add(r);
+                } else if (shareTurn) {
+                    boolean plain = true;
+                    for (int j = start; j < start + chunkSize; j++) {
+                        ItemInfo item = workspaceItems.get(j);
+                        if (!(item instanceof ShortcutInfo) || item.screenId < 0
+                                || item.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+                            plain = false;
+                            break;
+                        }
+                    }
+                    runOnMainThread(new DeferredHandler.ShortcutBatch(this, plain, r, timing), MAIN_THREAD_BINDING_RUNNABLE);
                 } else {
                     runOnMainThread(r, MAIN_THREAD_BINDING_RUNNABLE);
                 }
@@ -2810,15 +3045,22 @@ public class LauncherModel extends BroadcastReceiver {
                 }
             }
 
-            // Bind the widgets, one at a time
             N = appWidgets.size();
             for (int i = 0; i < N; i++) {
                 final LauncherAppWidgetInfo widget = appWidgets.get(i);
+                final InitialProvider initial = mInitialProviders.remove(widget);
                 final Runnable r = new Runnable() {
                     public void run() {
                         Callbacks callbacks = tryGetCallbacks(oldCallbacks);
                         if (callbacks != null) {
-                            callbacks.bindAppWidget(widget);
+                            if (offScreen) mDrawer.deliverIfReady();
+                            long startedAt = StartupTiming.begin("Home.bindWidget");
+                            long cpu = StartupTiming.cpuMillis();
+                            try {
+                                callbacks.bindAppWidget(widget, initial);
+                            } finally {
+                                StartupTiming.end("Home.bindWidget", startedAt, cpu);
+                            }
                         }
                     }
                 };
@@ -2890,11 +3132,28 @@ public class LauncherModel extends BroadcastReceiver {
             sortWorkspaceItemsSpatially(currentWorkspaceItems);
             sortWorkspaceItemsSpatially(otherWorkspaceItems);
 
-            bindWorkspaceScreens(oldCallbacks, screenPlan, orderedScreenIds);
+            boolean pendingShortcuts = !isLoadingSynchronously && mIsLaunching
+                    && !otherWorkspaceItems.isEmpty() && !LauncherApplication.isFytDevice();
+            boolean yieldAfterPage = !isLoadingSynchronously && mIsLaunching
+                    && (!otherWorkspaceItems.isEmpty() || !otherAppWidgets.isEmpty());
+            Runnable pageReady = () -> {
+                if (tryGetCallbacks(oldCallbacks) == null) return;
+                long bound = SystemClock.uptimeMillis();
+                Log.i(TAG, "Loader " + mId + " start screen " + currentScreen + " bound in "
+                        + (bound - t) + " ms, drawing before the other pages (uptime " + bound + ")");
+                mHandler.yieldToFrame(() -> mStartFrameSeen = true);
+            };
+            // A page consisting solely of custom elements has no item callbacks. Arm its
+            // frame during screen setup instead of waiting two more turns after layout.
+            boolean emptyStart = yieldAfterPage && currentWorkspaceItems.isEmpty()
+                    && currentAppWidgets.isEmpty() && !LauncherApplication.isFytDevice();
+            bindWorkspaceScreens(oldCallbacks, screenPlan, orderedScreenIds, pendingShortcuts,
+                    folders, emptyStart ? pageReady : null);
 
-            // bindFolders replaces the registry. Send all metadata once, while the actual folder
-            // views follow their page through bindItems.
-            bindWorkspaceItems(oldCallbacks, currentWorkspaceItems, currentAppWidgets, folders, null);
+            // Register all folders exactly once. Their views still follow the owning page.
+            if (!emptyStart) {
+                bindWorkspaceItems(oldCallbacks, currentWorkspaceItems, currentAppWidgets, folders, null);
+            }
             if (isLoadingSynchronously) {
                 r = new Runnable() {
                     public void run() {
@@ -2911,17 +3170,15 @@ public class LauncherModel extends BroadcastReceiver {
             // frame in the same queue so the other pages cannot run ahead of the visible one.
             if (isLoadingSynchronously) {
                 mDeferredBindRunnables.clear();
-            } else if (mIsLaunching && (!otherWorkspaceItems.isEmpty() || !otherAppWidgets.isEmpty())) {
-                runOnMainThread(() -> {
-                    if (tryGetCallbacks(oldCallbacks) == null) return;
-                    Log.i(TAG, "Loader " + mId + " start screen " + currentScreen + " bound in "
-                            + (SystemClock.uptimeMillis() - t) + " ms, drawing before the other pages");
-                    mHandler.yieldToFrame();
-                }, MAIN_THREAD_BINDING_RUNNABLE);
-                // Wake the worker after traversal, before binding off-screen widgets. Its app
-                // list callback still goes behind finishBindingItems on this same FIFO.
+            } else if (yieldAfterPage) {
+                if (!emptyStart) runOnMainThread(pageReady, MAIN_THREAD_BINDING_RUNNABLE);
+                // Keep the worker behind traversal even for an empty start page.
                 mWaitingForStartFrame = true;
-                mHandler.post(this::allowAppListLoad, MAIN_THREAD_BINDING_RUNNABLE);
+                mHandler.post(() -> {
+                    allowAppListLoad();
+                    if (BuildConfig.DEBUG) Log.d(TAG, "Loader " + mId
+                            + " start page frame wait ended (uptime " + SystemClock.uptimeMillis() + ")");
+                }, MAIN_THREAD_BINDING_RUNNABLE);
             }
             bindWorkspaceItems(oldCallbacks, otherWorkspaceItems, otherAppWidgets, null,
                     isLoadingSynchronously ? mDeferredBindRunnables : null);
@@ -2931,8 +3188,17 @@ public class LauncherModel extends BroadcastReceiver {
                 public void run() {
                     Callbacks callbacks = tryGetCallbacks(oldCallbacks);
                     if (callbacks != null) {
+                        // Also covers a workspace without off-screen widgets.
+                        mDrawer.deliverIfReady();
+                        if (mWaitingForStartFrame && !LauncherApplication.isFytDevice()) mAfterHomeDrawer = mDrawer;
                         callbacks.finishBindingItems(isUpgradePath);
-                        Log.i(TAG, "Loader " + mId + " bind finished in " + (SystemClock.uptimeMillis() - t) + " ms");
+                        mDrawer.deliverIfReady();
+                        long finished = SystemClock.uptimeMillis();
+                        Log.i(TAG, "Loader " + mId + " bind finished in " + (finished - t)
+                                + " ms (uptime " + finished + "), items " + mItemBindMs
+                                + " ms, between item batches " + mItemGapMs + " ms"
+                                + (mLongestItemGapMs == 0 ? "" : ", longest " + mLongestItemGapMs
+                                        + " ms after batch " + mBatchesBeforeLongestGap));
                     } else {
                         logDropped();
                     }
@@ -2953,12 +3219,12 @@ public class LauncherModel extends BroadcastReceiver {
             }
         }
 
-        private void loadAndBindAllApps(Map<String, PackageInfo> installs) {
+        private void loadAndBindAllApps() {
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "loadAndBindAllApps mAllAppsLoaded=" + mAllAppsLoaded);
             }
             if (!mAllAppsLoaded) {
-                loadAllApps(installs);
+                loadAllApps();
                 synchronized (LoaderTask.this) {
                     if (mStopped) {
                         return;
@@ -2986,15 +3252,12 @@ public class LauncherModel extends BroadcastReceiver {
                 final long t = SystemClock.uptimeMillis();
                 final Callbacks callbacks = tryGetCallbacks(oldCallbacks);
                 if (callbacks != null) {
-                    callbacks.bindAllApplications(list);
+                    callbacks.bindAllApplications(list, false);
+                    callbacks.finishBindingApplications();
                 }
                 if (DEBUG_LOADERS) {
                     Log.d(TAG, "bound all " + list.size() + " apps from cache in "
                             + (SystemClock.uptimeMillis()-t) + "ms");
-                }
-                Launcher modelLauncher = Launcher.getLauncher();
-                if (modelLauncher != null) {
-                    modelLauncher.triggerAppData();
                 }
             };
             boolean isRunningOnMainThread = !(sWorkerThread.getThreadId() == Process.myTid());
@@ -3005,12 +3268,12 @@ public class LauncherModel extends BroadcastReceiver {
             }
         }
 
-        private void loadAllApps(Map<String, PackageInfo> installs) {
+        private void loadAllApps() {
             final long loadTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
             // Where the time goes, in every build: the A55's app list came 14 s after an unlock (LoadTimes)
             final long listStart = SystemClock.uptimeMillis();
             final LoadTimes times = new LoadTimes(SystemClock::uptimeMillis);
-            if (installs != null) times.put("packagesAhead", mInstallQueryMs);
+            if (mInstallQueryMs > 0) times.put("packagesAhead", mInstallQueryMs);
             if (mIdleWaitMs >= 0L) {
                 times.put(mWaitingForStartFrame ? "startFrameWait" : "idleWait", mIdleWaitMs);
             }
@@ -3034,7 +3297,16 @@ public class LauncherModel extends BroadcastReceiver {
 
             // Query for the set of apps
             final long qiaTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
-            List<ResolveInfo> apps = packageManager.queryIntentActivities(mainIntent, 0);
+            WorkspacePackages.DrawerActivities previous = mDrawerActivities;
+            mDrawerActivities = null;
+            List<ResolveInfo> apps = previous == null ? null : previous.current(packageManager,
+                    mPackageChanges.get(), mContext.getResources().getConfiguration());
+            if (previous == null || apps == null || mPackageChanges.get() != previous.generation()
+                    || !previous.config().equals(mContext.getResources().getConfiguration())) {
+                apps = packageManager.queryIntentActivities(mainIntent, 0);
+            } else if (BuildConfig.DEBUG) {
+                times.put("activitiesReused", apps.size());
+            }
             times.mark("query");
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "queryIntentActivities took "
@@ -3047,17 +3319,33 @@ public class LauncherModel extends BroadcastReceiver {
                 return;
             }
             // Avoid enumerating all installed packages on small head units and on later refreshes.
-            if (mIsLaunching && !LauncherApplication.isFytDevice()
-                    && apps.size() >= BULK_INSTALL_MIN_ACTIVITIES) {
-                // A replacement may reuse an APK path. Discard an early snapshot if a change
-                // arrived before the drawer query, even when the path still matches.
-                if (installs == null || mInstallQueryGeneration != mPackageChanges.get()) {
-                    installs = AppIconDiskCache.readInstalls(packageManager);
+            boolean largeColdList = mIsLaunching && !LauncherApplication.isFytDevice()
+                    && apps.size() >= BULK_INSTALL_MIN_ACTIVITIES;
+            if (largeColdList) {
+                Map<String, PackageInfo> installs = null;
+                if (mEarlyInstalls != null) {
+                    // Only the loader may wait, after the visible page and fresh activity query.
+                    // packagesQuery is the full duration, packagesWait only the unhidden tail.
+                    try {
+                        WorkspacePackages.DrawerInstalls snapshot = mEarlyInstalls.get();
+                        if (snapshot != null) {
+                            times.put("packagesQuery", snapshot.durationMs());
+                            installs = snapshot.current(mPackageChanges.get());
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    } catch (ExecutionException e) {
+                        Log.w(TAG, "Reading installs with the drawer instead", e);
+                    }
+                    mEarlyInstalls = null;
+                    times.mark("packagesWait");
                 }
+                if (mStopped) return;
+                if (installs == null) installs = AppIconDiskCache.readInstalls(packageManager);
                 mIconCache.primeInstallStamps(apps, installs);
+                installs.clear();
                 times.mark("packages");
             }
-            if (installs != null) installs.clear();
             // Titles still valid on disk go straight into the label cache, so the sort (and
             // IconCache after it) only open the APKs of new or updated apps.
             mIconCache.prefillLabels(apps, mLabelCache);
@@ -3065,25 +3353,63 @@ public class LauncherModel extends BroadcastReceiver {
 
             // Sort the applications by name
             final long sortTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
-            Collections.sort(apps,
-                    new LauncherModel.ShortcutNameComparator(packageManager, mLabelCache));
+            DrawerLabelKeys warmKeys = largeColdList ? mIconCache.takeLabelKeys() : null;
+            if (warmKeys != null) Log.d(TAG, "Preloaded drawer sort keys: " + warmKeys.size());
+            DrawerLabelKeys sortKeys = largeColdList && warmKeys == null ? new DrawerLabelKeys() : warmKeys;
+            Collections.sort(apps, new ShortcutNameComparator(packageManager, mLabelCache, sortKeys));
             times.mark("sort");
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "sort took "
                         + (SystemClock.uptimeMillis()-sortTime) + "ms");
             }
 
-            // Create the ApplicationInfos
-            mIconCache.stopPreloadingIcons();
-            for (int i = 0; i < apps.size(); i++) {
-                ResolveInfo app = apps.get(i);
-                // This builds the icon bitmaps.
-                mBgAllAppsList.add(new AppInfo(packageManager, app,
-                        mIconCache, mLabelCache));
+            // A short time between unlock and Home can leave most PNGs still compressed.
+            // Keep the existing worker on the tail while the loader binds the front.
+            // A frame callback precedes traversal. The following handler turn
+            // must also have run, even if the worker's own wait timed out.
+            if (largeColdList) mIconCache.warmDrawerFromEnd(apps,
+                    mLoadAndBindStepFinished && mStartFrameSeen && !mStopped);
+            else mIconCache.stopPreloadingIcons();
+            // The list was just cleared. Avoid scanning every preceding component
+            // for each insert. No index survives a reload or a package change.
+            Set<ComponentName> inserted = largeColdList ? new HashSet<>(apps.size() * 2) : null;
+            try {
+                IconCache.DrawerPass pass = largeColdList ? new IconCache.DrawerPass() : null;
+                if (pass != null && mWorkspaceIcons != null
+                        && mWorkspaceIcons.matches(mPackageChanges.get(), pass.offsets)) {
+                    pass.shortcuts = mWorkspaceIcons;
+                }
+                for (ResolveInfo app : apps) {
+                    AppInfo info = new AppInfo(packageManager, app, mIconCache, mLabelCache, pass);
+                    mBgAllAppsList.add(info, inserted);
+                    if (pass != null) pass.insert += pass.elapsed();
+                }
+                if (pass != null) {
+                    pass.report(times);
+                    Log.d(TAG, "Drawer reused " + pass.reused + " rendered shortcut icons, "
+                            + "pre-rendered hits on Home " + (mWorkspaceIcons == null ? 0 : mWorkspaceIcons.prepared)
+                            + ", in drawer " + pass.prepared);
+                }
+            } finally {
+                if (largeColdList) mIconCache.stopPreloadingIcons();
             }
             // Apps that are gone leave the disk cache as well.
+            long retainStart = times.now();
             mIconCache.retainDiskEntries(apps);
+            if (largeColdList) times.add("iconRetain", retainStart);
             times.mark("icons");
+            final ArrayList<AppInfo> added = mBgAllAppsList.added;
+            mBgAllAppsList.added = new ArrayList<>();
+            final boolean early = largeColdList && mWaitingForStartFrame
+                    && !AppsCustomizePagedView.DISABLE_ALL_APPS;
+            if (early) {
+                // AppInfo can have a different cached label from ResolveInfo, and equal
+                // labels need the component tie-break used by binarySearch on later adds.
+                if (sortKeys != null && sortKeys.current()) added.sort(sortKeys::compareApps);
+                else added.sort(getAppNameComparator());
+                times.mark("drawerOrder");
+            }
+            final long ready = SystemClock.uptimeMillis();
             Log.i(TAG, "Loader " + mId + " app list loaded: " + apps.size() + " apps in "
                     + (mInstallQueryMs + SystemClock.uptimeMillis() - listStart) + " ms (" + times.summary() + ")");
             // Why icons were rendered and saved again (AppIconDiskCache): about 20 after every A55 start
@@ -3092,30 +3418,27 @@ public class LauncherModel extends BroadcastReceiver {
                 Log.i(TAG, "Loader " + mId + " icon disk cache since the last list: " + cacheNotes);
             }
 
-            // Huh? Shouldn't this be inside the Runnable below?
-            final ArrayList<AppInfo> added = mBgAllAppsList.added;
-            mBgAllAppsList.added = new ArrayList<AppInfo>();
-
-            // Post callback on main thread
-            mHandler.post(new Runnable() {
-                public void run() {
-                    final long bindTime = SystemClock.uptimeMillis();
-                    final Callbacks callbacks = tryGetCallbacks(oldCallbacks);
-                    if (callbacks != null) {
-                        callbacks.bindAllApplications(added);
-                        if (DEBUG_LOADERS) {
-                            Log.d(TAG, "bound " + added.size() + " apps in "
-                                + (SystemClock.uptimeMillis() - bindTime) + "ms");
-                        }
-                    } else {
-                        Log.i(TAG, "not binding apps: no Launcher activity");
-                    }
-                    Launcher modelLauncher = Launcher.getLauncher();
-                    if (modelLauncher != null) {
-                        modelLauncher.triggerAppData();
-                    }
-                }
-            });
+            Runnable bind = () -> {
+                Callbacks callbacks = tryGetCallbacks(oldCallbacks);
+                if (callbacks == null) return;
+                long start = SystemClock.uptimeMillis();
+                callbacks.bindAllApplications(added, early);
+                Log.i(TAG, "Loader " + mId + " drawer wait " + (start - ready)
+                        + " ms, bind " + (SystemClock.uptimeMillis() - start) + " ms");
+            };
+            Runnable finish = () -> {
+                if (mAfterHomeDrawer == mDrawer) mAfterHomeDrawer = null;
+                Callbacks callbacks = tryGetCallbacks(oldCallbacks);
+                if (callbacks != null) callbacks.finishBindingApplications();
+            };
+            if (early) {
+                mDrawer.publish(mHandler, bind, finish);
+            } else {
+                mHandler.post(() -> {
+                    bind.run();
+                    finish.run();
+                });
+            }
 
             if (DEBUG_LOADERS) {
                 Log.d(TAG, "Icons processed in "
@@ -3418,16 +3741,17 @@ public class LauncherModel extends BroadcastReceiver {
     public ShortcutInfo getShortcutInfo(PackageManager manager, Intent intent, Context context,
             Cursor c, int iconIndex, int titleIndex, HashMap<Object, CharSequence> labelCache) {
         return getShortcutInfo(manager, intent, context, c, iconIndex, titleIndex, labelCache,
-                new WorkspacePackages(manager));
+                new WorkspacePackages(manager), null);
     }
 
     private ShortcutInfo getShortcutInfo(PackageManager manager, Intent intent, Context context,
             Cursor c, int iconIndex, int titleIndex, HashMap<Object, CharSequence> labelCache,
-            WorkspacePackages packages) {
+            WorkspacePackages packages, WorkspaceIcons pass) {
         ComponentName componentName = intent.getComponent();
         if (componentName == null) return null;
         // Look up the final component. A repaired shortcut points at a different activity now.
         WorkspacePackages.Activity activity = packages.lookup(componentName);
+        if (pass != null) pass.mark("shortcutPackage");
         if (!activity.startable) {
             Log.d(TAG, "Invalid package found in getShortcutInfo: " + componentName);
             return null;
@@ -3436,13 +3760,15 @@ public class LauncherModel extends BroadcastReceiver {
         if (activity.info != null) info.initFlagsAndFirstInstallTime(activity.info);
         Bitmap icon = null;
         ResolveInfo resolveInfo = packages.resolve(intent, activity);
+        if (pass != null) pass.mark("shortcutResolve");
         if (resolveInfo != null) {
-            icon = mIconCache.getIcon(componentName, resolveInfo, labelCache, activity.info);
+            icon = mIconCache.getIcon(componentName, resolveInfo, labelCache, activity.info, pass);
         }
         // the db
         if (icon == null) {
             if (c != null) {
                 icon = getIconFromCursor(c, iconIndex, context);
+                if (pass != null) pass.mark("shortcutDb");
             }
         }
         // the fallback icon
@@ -3474,6 +3800,7 @@ public class LauncherModel extends BroadcastReceiver {
         if (info.title == null) {
             info.title = componentName.getClassName();
         }
+        if (pass != null) pass.mark("shortcutLabel");
         info.itemType = LauncherSettings.Favorites.ITEM_TYPE_APPLICATION;
         return info;
     }
@@ -3579,7 +3906,7 @@ public class LauncherModel extends BroadcastReceiver {
      */
     private ShortcutInfo getShortcutInfo(Cursor c, Context context,
             int iconTypeIndex, int iconPackageIndex, int iconResourceIndex, int iconIndex,
-            int titleIndex) {
+            int titleIndex, WorkspaceIcons pass) {
 
         Bitmap icon = null;
         final ShortcutInfo info = new ShortcutInfo();
@@ -3588,6 +3915,7 @@ public class LauncherModel extends BroadcastReceiver {
         // TODO: If there's an explicit component and we can't install that, delete it.
 
         info.title = c.getString(titleIndex);
+        if (pass != null) pass.mark("shortcutLabel");
 
         int iconType = c.getInt(iconTypeIndex);
         switch (iconType) {
@@ -3607,9 +3935,11 @@ public class LauncherModel extends BroadcastReceiver {
             } catch (Exception e) {
                 // drop this.  we have other places to look for icons
             }
+            if (pass != null) pass.mark("shortcutResource");
             // the db
             if (icon == null) {
                 icon = getIconFromCursor(c, iconIndex, context);
+                if (pass != null) pass.mark("shortcutDb");
             }
             // the fallback icon
             if (icon == null) {
@@ -3619,6 +3949,7 @@ public class LauncherModel extends BroadcastReceiver {
             break;
         case LauncherSettings.Favorites.ICON_TYPE_BITMAP:
             icon = getIconFromCursor(c, iconIndex, context);
+            if (pass != null) pass.mark("shortcutDb");
             if (icon == null) {
                 icon = getFallbackIcon();
                 info.customIcon = false;
@@ -3863,38 +4194,48 @@ public class LauncherModel extends BroadcastReceiver {
         }
     }
     public static class ShortcutNameComparator implements Comparator<ResolveInfo> {
-        private Collator mCollator;
-        private PackageManager mPackageManager;
-        private HashMap<Object, CharSequence> mLabelCache;
+        private final Collator mCollator;
+        private final DrawerLabelKeys mWarmKeys;
+        private final PackageManager mPackageManager;
+        private final HashMap<Object, CharSequence> mLabelCache;
+        // The comparator lives for one sort. Compare with the same locale and strength,
+        // but only construct a component and collate each activity's label once.
+        private final IdentityHashMap<ResolveInfo, CollationKey> mKeys = new IdentityHashMap<>();
+
         ShortcutNameComparator(PackageManager pm) {
-            mPackageManager = pm;
-            mLabelCache = new HashMap<Object, CharSequence>();
-            mCollator = Collator.getInstance();
+            this(pm, new HashMap<>());
         }
+
         ShortcutNameComparator(PackageManager pm, HashMap<Object, CharSequence> labelCache) {
+            this(pm, labelCache, null);
+        }
+
+        ShortcutNameComparator(PackageManager pm, HashMap<Object, CharSequence> labelCache,
+                               DrawerLabelKeys warmKeys) {
+            mWarmKeys = warmKeys;
+            mCollator = warmKeys == null ? Collator.getInstance() : null;
             mPackageManager = pm;
             mLabelCache = labelCache;
-            mCollator = Collator.getInstance();
         }
-        public final int compare(ResolveInfo a, ResolveInfo b) {
-            CharSequence labelA, labelB;
-            ComponentName keyA = LauncherModel.getComponentNameFromResolveInfo(a);
-            ComponentName keyB = LauncherModel.getComponentNameFromResolveInfo(b);
-            if (mLabelCache.containsKey(keyA)) {
-                labelA = mLabelCache.get(keyA);
-            } else {
-                labelA = a.loadLabel(mPackageManager).toString().trim();
 
-                mLabelCache.put(keyA, labelA);
+        private CollationKey key(ResolveInfo info) {
+            CollationKey key = mKeys.get(info);
+            if (key == null) {
+                ComponentName component = getComponentNameFromResolveInfo(info);
+                CharSequence label = mLabelCache.get(component);
+                if (label == null) {
+                    label = info.loadLabel(mPackageManager).toString().trim();
+                    mLabelCache.put(component, label);
+                }
+                key = mWarmKeys == null ? mCollator.getCollationKey(label.toString())
+                        : mWarmKeys.key(label.toString());
+                mKeys.put(info, key);
             }
-            if (mLabelCache.containsKey(keyB)) {
-                labelB = mLabelCache.get(keyB);
-            } else {
-                labelB = b.loadLabel(mPackageManager).toString().trim();
+            return key;
+        }
 
-                mLabelCache.put(keyB, labelB);
-            }
-            return mCollator.compare(labelA, labelB);
+        @Override public final int compare(ResolveInfo a, ResolveInfo b) {
+            return key(a).compareTo(key(b));
         }
     };
     public static class WidgetAndShortcutNameComparator implements Comparator<Object> {

@@ -220,6 +220,9 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         @Override
         public void run() {
             mPlacementPosted = false;
+            // Each page gets its own main-loop turn. A radio or music view can be
+            // expensive, so let a finished drawer list through between these turns.
+            if (mLauncher != null && mLauncher.mModel != null) mLauncher.mModel.deliverDrawerBetweenPages();
             placeAssignedElements();
         }
     };
@@ -1185,8 +1188,31 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         mFixedHeight = height;
     }
 
+    private int measuredWidthSpec, measuredHeightSpec;
+
+    boolean canReuseGridMeasure(int width, int height) {
+        return isLaidOut() && !isLayoutRequested()
+                && width == measuredWidthSpec && height == measuredHeightSpec
+                && MeasureSpec.getMode(width) == MeasureSpec.EXACTLY
+                && MeasureSpec.getMode(height) == MeasureSpec.EXACTLY
+                && getWidth() == MeasureSpec.getSize(width) && getWidth() == getMeasuredWidth()
+                && getHeight() == MeasureSpec.getSize(height) && getHeight() == getMeasuredHeight()
+                && !mShortcutsAndWidgets.isLayoutRequested();
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (BuildConfig.DEBUG) android.os.Trace.beginSection("Home.cells.measure");
+        try {
+            measureCells(widthMeasureSpec, heightMeasureSpec);
+            measuredWidthSpec = widthMeasureSpec;
+            measuredHeightSpec = heightMeasureSpec;
+        } finally {
+            if (BuildConfig.DEBUG) android.os.Trace.endSection();
+        }
+    }
+
+    private void measureCells(int widthMeasureSpec, int heightMeasureSpec) {
         LauncherAppState app = LauncherAppState.getInstance();
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
 
@@ -1289,6 +1315,15 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        if (BuildConfig.DEBUG) android.os.Trace.beginSection("Home.cells.layout");
+        try {
+            layoutCells(changed, l, t, r, b);
+        } finally {
+            if (BuildConfig.DEBUG) android.os.Trace.endSection();
+        }
+    }
+
+    private void layoutCells(boolean changed, int l, int t, int r, int b) {
         // Every child has the whole page from its corner: the layout of the first page with its bars, and the
         // container of the cells, which begins and centres the cells itself (setGridOffset(), WorkspaceGrid)
         int left = getPaddingLeft();

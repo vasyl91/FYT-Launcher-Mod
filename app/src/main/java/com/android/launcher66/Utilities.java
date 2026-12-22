@@ -167,8 +167,93 @@ public final class Utilities {
         }
     }
 
+    static int minifyIconSize() {
+        return sIconSize;
+    }
+
+    record IconOffsets(int gap, int top, int left) {
+        static IconOffsets read(Resources res) {
+            return new IconOffsets(res.getInteger(R.integer.utility_minfiy_gap),
+                    res.getInteger(R.integer.utility_minfiy_top_offest),
+                    res.getInteger(R.integer.utility_minfiy_left_offest));
+        }
+    }
+
+    // The grid is not initialized at unlock. Only consume a speculative square
+    // when the real grid and minification produce exactly these destination bounds.
+    static boolean usesFullSquare(int edge) {
+        return sIconSize > 0 && sIconWidth == edge && sIconHeight == edge
+                && sIconTextureWidth == edge && sIconTextureHeight == edge
+                && minifiedEdge(edge, sIconSize) == edge;
+    }
+
+    private static int minifiedEdge(int dimension, int size) {
+        // Preserve the launcher's integer scale, including non-divisible sizes.
+        double scale = dimension / size;
+        return (int) (dimension / scale);
+    }
+
+    /** Decode worker only. No shared canvas, skin lookup or changes to grid statics. */
+    static Canvas iconCanvas() {
+        Canvas canvas = new Canvas();
+        canvas.setDrawFilter(new PaintFlagsDrawFilter(Paint.DITHER_FLAG, Paint.FILTER_BITMAP_FLAG));
+        return canvas;
+    }
+
+    static Bitmap prepareSquareIcon(Canvas canvas, Resources resources, Bitmap source, IconOffsets offsets) {
+        return prepareSquareIcon(canvas, resources, source, offsets, null);
+    }
+
+    static Bitmap prepareSquareIcon(Canvas canvas, Resources resources, Bitmap source, IconOffsets offsets,
+                                    IconLookupTimes trace) {
+        int edge = source.getWidth();
+        long start = trace == null ? 0 : System.nanoTime();
+        Bitmap output = Bitmap.createBitmap(edge, edge, Bitmap.Config.ARGB_8888);
+        if (trace != null) {
+            long now = System.nanoTime();
+            trace.allocate += now - start;
+            trace.localDraws++;
+            start = now;
+        }
+        canvas.setBitmap(output);
+        try {
+            drawMinified(canvas, new BitmapDrawable(resources, source), 0, -2, edge, edge, offsets);
+        } finally {
+            canvas.setBitmap(null);
+            if (trace != null) trace.scaleDraw += System.nanoTime() - start;
+        }
+        return output;
+    }
+
+    private static void drawMinified(Canvas canvas, Drawable icon, int left, int top,
+                                     int width, int height, IconOffsets offsets) {
+        int gap;
+        if (offsets != null) {
+            gap = offsets.gap();
+            left -= offsets.left();
+            top -= offsets.top();
+        } else {
+            Resources res = LauncherApplication.sApp.getResources();
+            gap = res.getInteger(R.integer.utility_minfiy_gap);
+            left -= res.getInteger(R.integer.utility_minfiy_left_offest);
+            top -= res.getInteger(R.integer.utility_minfiy_top_offest);
+        }
+        icon.setBounds(left + gap, top + gap, left + width - gap, top + height - gap);
+        icon.draw(canvas);
+    }
+
     public static Bitmap createIconBitmap_minify(Drawable icon) {
+        return createIconBitmap_minify(icon, null);
+    }
+
+    static Bitmap createIconBitmap_minify(Drawable icon, IconOffsets offsets) {
+        return createIconBitmap_minify(icon, offsets, null);
+    }
+
+    static Bitmap createIconBitmap_minify(Drawable icon, IconOffsets offsets, IconLookupTimes trace) {
+        long start = trace == null ? 0 : System.nanoTime();
         synchronized (sCanvas) {
+            if (trace != null) trace.canvasWait += System.nanoTime() - start;
             if (sIconWidth == -1) {
                 initStatics(Utils.getCtx());
             }
@@ -181,7 +266,10 @@ public final class Utilities {
             } else if (icon instanceof BitmapDrawable) {
                 BitmapDrawable bitmapDrawable = (BitmapDrawable) icon;
                 if (bitmapDrawable.getBitmap().getDensity() == 0) {
-                    bitmapDrawable.setTargetDensity(SkinUtils.getResources().getDisplayMetrics());
+                    // A decoded PNG can have no density before a skin supplies resources.
+                    // Keep the BitmapDrawable's context density in that case.
+                    Resources skin = SkinUtils.getResources();
+                    if (skin != null) bitmapDrawable.setTargetDensity(skin.getDisplayMetrics());
                 }
             }
             int sourceWidth = icon.getIntrinsicWidth();
@@ -196,34 +284,33 @@ public final class Utilities {
             }
             int textureWidth = sIconTextureWidth;
             int textureHeight = sIconTextureHeight;
+            if (trace != null) start = System.nanoTime();
             final Bitmap bitmap = Bitmap.createBitmap(textureWidth, textureHeight, Bitmap.Config.ARGB_8888);
+            if (trace != null) {
+                long now = System.nanoTime();
+                trace.allocate += now - start;
+                start = now;
+            }
             Canvas canvas = sCanvas;
             canvas.setBitmap(bitmap);
-            int i = (textureWidth - width) / 2;
-            int i2 = (textureHeight - height) / 2;
-            double scale_w = width / sIconSize;
-            double scale_h = height / sIconSize;
-            int width2 = (int) (width / scale_w);
-            int height2 = (int) (height / scale_h);
+            int width2 = minifiedEdge(width, sIconSize);
+            int height2 = minifiedEdge(height, sIconSize);
             int left = (textureWidth - width2) / 2;
             int top = ((textureHeight - height2) / 2) - 2;
-            // One plate for every icon. It used to alternate between icon_bg and the drawable
-            // after it (R.drawable.icon_bg + n): ids are sorted by name, so that was whatever
-            // came next alphabetically once icon_bg1 (the same picture) was gone. Never add to
-            // an R.* id.
-            Drawable micon = SkinUtils.getDrawable(R.drawable.icon_bg);
-            int mwidth = micon.getIntrinsicWidth();
-            int mheight = micon.getIntrinsicHeight();
-            micon.setBounds((textureWidth - mwidth) / 2, (textureHeight - mheight) / 2, ((textureWidth - mwidth) / 2) + mwidth, ((textureHeight - mheight) / 2) + mheight);
-            micon.draw(canvas);
-            micon.setBounds(sOldBounds);
-            int gap = LauncherApplication.sApp.getResources().getInteger(R.integer.utility_minfiy_gap);
-            int offest = LauncherApplication.sApp.getResources().getInteger(R.integer.utility_minfiy_top_offest);
-            int LeftOffest = LauncherApplication.sApp.getResources().getInteger(R.integer.utility_minfiy_left_offest);
+            // Every bundled icon_bg is fully transparent. Only a skin can supply a plate.
+            if (!SkinUtils.getSkinResources().isDefaultRes()) {
+                Drawable plate = SkinUtils.getDrawable(R.drawable.icon_bg);
+                int w = plate.getIntrinsicWidth();
+                int h = plate.getIntrinsicHeight();
+                int x = (textureWidth - w) / 2;
+                int y = (textureHeight - h) / 2;
+                plate.setBounds(x, y, x + w, y + h);
+                plate.draw(canvas);
+            }
             sOldBounds.set(icon.getBounds());
-            icon.setBounds((left + gap) - LeftOffest, (top + gap) - offest, ((left + width2) - gap) - LeftOffest, ((top + height2) - gap) - offest);
-            icon.draw(canvas);
+            drawMinified(canvas, icon, left, top, width2, height2, offsets);
             icon.setBounds(sOldBounds);
+            if (trace != null) trace.scaleDraw += System.nanoTime() - start;
 
             return bitmap;
         }

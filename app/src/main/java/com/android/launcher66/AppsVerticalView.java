@@ -578,6 +578,22 @@ public final class AppsVerticalView extends FrameLayout {
         return shown;
     }
 
+    // A detached RecyclerView holder may return without another bind. Attached
+    // icons are updated directly by ShortcutRestyle, keeping their position and size.
+    void invalidateCachedIcons(android.content.ComponentName app) {
+        invalidateCachedIcons(mList, app);
+        if (mNeighbour != null) invalidateCachedIcons(mNeighbour, app);
+    }
+
+    private void invalidateCachedIcons(Grid grid, android.content.ComponentName app) {
+        for (int i = 0; i < grid.apps.size(); i++) {
+            if (ShortcutRestyle.showsApp(grid.apps.get(i), app)
+                    && grid.findViewHolderForAdapterPosition(i) == null) {
+                grid.icons.notifyItemChanged(i);
+            }
+        }
+    }
+
     void setApps(List<AppInfo> apps) {
         List<Object> shown = signature(apps);
         if (SameItems.of(mList.shown, shown)) return;

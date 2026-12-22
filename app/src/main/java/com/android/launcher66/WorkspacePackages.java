@@ -5,15 +5,22 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.database.CursorWindow;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
 /**
  * Package answers for one pass over the workspace. Validation and the icon lookup share the same
@@ -23,8 +30,8 @@ import java.util.concurrent.Executor;
 final class WorkspacePackages {
     private final PackageManager manager;
     private final HashMap<String, List<ResolveInfo>> launchers = new HashMap<>();
-    private final ConcurrentHashMap<String, App> apps = new ConcurrentHashMap<>();
-    private final HashMap<ComponentName, Activity> activities = new HashMap<>();
+    private final ConcurrentHashMap<String, PackageSlot> apps = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ComponentName, Activity> activities = new ConcurrentHashMap<>();
     private volatile boolean finished;
     private int prefetched; // Written and logged only by the single read-ahead worker.
 
@@ -32,15 +39,90 @@ final class WorkspacePackages {
         this.manager = manager;
     }
 
-    /** One query for the whole workspace. The later drawer load still gets its own fresh list. */
+    /** A broadcast can invalidate a result even when a replacement keeps its APK path. */
+    record DrawerInstalls(int generation, Map<String, PackageInfo> packages, long durationMs) {
+        static DrawerInstalls read(PackageManager manager, int generation) {
+            long start = SystemClock.uptimeMillis();
+            Map<String, PackageInfo> packages = AppIconDiskCache.readInstalls(manager);
+            return new DrawerInstalls(generation, packages, SystemClock.uptimeMillis() - start);
+        }
+
+        Map<String, PackageInfo> current(int generation) {
+            return this.generation == generation ? packages : null;
+        }
+    }
+
+    // Only positive results from the fresh launcher query. The bars must still
+    // check disabled, missing and non-launcher packages with PackageManager.
+    record Enabled(int generation, Set<String> names) {
+        boolean contains(String pkg, int current) {
+            return generation == current && names.contains(pkg);
+        }
+    }
+
+    Enabled enabledPackages(int generation) {
+        Set<String> names = new HashSet<>();
+        for (List<ResolveInfo> group : launchers.values()) {
+            for (ResolveInfo resolved : group) {
+                var activity = resolved.activityInfo;
+                var app = activity.applicationInfo;
+                if (activity.enabled && app != null && app.enabled && app.packageName != null
+                        && app.packageName.equals(activity.packageName)) {
+                    names.add(app.packageName);
+                    break;
+                }
+            }
+        }
+        return new Enabled(generation, names);
+    }
+
+    // Keep the original query order. The per-package map loses the relative
+    // order of activities with equal labels, and is shared with read-ahead.
+    private List<ResolveInfo> ordered;
+
+    static int changeSequence(PackageManager manager) {
+        try {
+            var changes = manager.getChangedPackages(0);
+            return changes == null ? 0 : changes.getSequenceNumber();
+        } catch (RuntimeException unavailable) {
+            return -1;
+        }
+    }
+
+    record DrawerActivities(int generation, int sequence, Configuration config, List<ResolveInfo> apps) {
+        // Check the system sequence too. A package broadcast can still be queued
+        // on main while the loader is already asking for the drawer.
+        List<ResolveInfo> current(PackageManager manager, int version, Configuration now) {
+            if (version != generation || sequence < 0 || !config.equals(now)) return null;
+            try {
+                return manager.getChangedPackages(sequence) == null ? apps : null;
+            } catch (RuntimeException unavailable) {
+                return null;
+            }
+        }
+    }
+
+    DrawerActivities drawerActivities(int generation, int sequence, Configuration config) {
+        if (sequence < 0 || ordered == null) return null;
+        return new DrawerActivities(generation, sequence, config, new ArrayList<>(ordered));
+    }
+
     int preloadLaunchers() {
+        ordered = null;
         Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         try {
             List<ResolveInfo> results = manager.queryIntentActivities(intent, 0);
             if (results == null) return 0;
+            boolean complete = true;
             for (ResolveInfo result : results) {
-                if (result == null || result.activityInfo == null) continue;
+                if (result == null || result.activityInfo == null) {
+                    complete = false;
+                    continue;
+                }
                 launchers.computeIfAbsent(result.activityInfo.packageName, k -> new ArrayList<>()).add(result);
+            }
+            if (complete && results.size() >= LauncherModel.BULK_INSTALL_MIN_ACTIVITIES) {
+                ordered = results;
             }
             return results.size();
         } catch (RuntimeException e) {
@@ -53,9 +135,10 @@ final class WorkspacePackages {
     /**
      * Read ahead only in the first window SQLite already filled. Copy strings on the loader, so
      * the helper never touches the cursor or its blobs. It starts at the other end while the
-     * loader checks the first rows and draws their icons. Only the package answers are shared.
+     * loader checks the first rows and draws their icons. Only exact matches are shared with the loader.
      */
-    void preloadInstalls(CursorWindow window, int typeIndex, int intentIndex, Executor worker) {
+    void preloadInstalls(CursorWindow window, int typeIndex, int intentIndex, Executor worker,
+                         Consumer<List<ComponentName>> preferIcons) {
         if (window == null || launchers.isEmpty() || window.getStartPosition() != 0) return;
         ArrayList<String> intents = new ArrayList<>();
         int limit = Math.min(64, window.getNumRows());
@@ -66,8 +149,10 @@ final class WorkspacePackages {
         }
         if (intents.size() < 4) return;
         worker.execute(() -> {
-            // The first icon is already being checked on the loader.
-            for (int i = intents.size() - 1; i > 0 && !finished; i--) {
+            List<ComponentName> icons = new ArrayList<>();
+            LinkedHashSet<ComponentName> ahead = new LinkedHashSet<>();
+            // Tell the decoder about the whole page before any slow package queries.
+            for (int i = intents.size() - 1; i >= 0 && !finished; i--) {
                 try {
                     ComponentName name = Intent.parseUri(intents.get(i).trim(), 0).getComponent();
                     if (name == null) continue;
@@ -75,15 +160,24 @@ final class WorkspacePackages {
                     List<ResolveInfo> known = launchers.get(pkg);
                     // Leave missing and renamed activities to the normal validation and repair path.
                     if (known == null || find(known, name) == null) continue;
-                    apps.computeIfAbsent(pkg, key -> {
-                        if (finished) return null;
-                        App candidate = new App(manager, key, known);
-                        if (candidate.info == null) return null;
-                        prefetched++;
-                        return candidate;
-                    });
+                    icons.add(name);
+                    if (i > 0) ahead.add(name); // the loader already checks the first row
                 } catch (URISyntaxException | RuntimeException ignored) {
                     // The loader handles bad rows and retries unavailable packages as usual.
+                }
+            }
+            if (!finished && !icons.isEmpty()) preferIcons.accept(icons);
+            for (ComponentName name : ahead) {
+                if (finished) break;
+                if (activities.containsKey(name)) continue;
+                String pkg = name.getPackageName();
+                try {
+                    App app = slot(pkg).read(pkg, launchers.get(pkg), true);
+                    if (app != null && app.info != null && !finished) {
+                        activities.putIfAbsent(name, new Activity(manager, name, app));
+                    }
+                } catch (RuntimeException unavailable) {
+                    // Let the loader retry this package.
                 }
             }
             Log.d("Launcher.Model", "Workspace package read-ahead: " + prefetched + " packages");
@@ -92,6 +186,27 @@ final class WorkspacePackages {
 
     void finishReadAhead() {
         finished = true;
+    }
+
+    // Never call PackageManager from a ConcurrentHashMap mapping function. Its bin lock
+    // also covers unrelated packages, which stalled the loader behind read-ahead on the A55.
+    private PackageSlot slot(String pkg) {
+        return apps.computeIfAbsent(pkg, key -> new PackageSlot());
+    }
+
+    private final class PackageSlot {
+        private App value;
+
+        synchronized App read(String pkg, List<ResolveInfo> known, boolean ahead) {
+            if (value != null || (ahead && finished)) return value;
+            App candidate = new App(manager, pkg, known);
+            if (ahead) {
+                if (candidate.info == null || finished) return null;
+                prefetched++;
+            }
+            value = candidate;
+            return value;
+        }
     }
 
     private static final class App {
@@ -133,9 +248,13 @@ final class WorkspacePackages {
     }
 
     Activity lookup(ComponentName name) {
-        return activities.computeIfAbsent(name, component -> new Activity(manager, component,
-                apps.computeIfAbsent(component.getPackageName(),
-                        pkg -> new App(manager, pkg, launchers.get(pkg)))));
+        Activity ready = activities.get(name);
+        if (ready != null) return ready;
+        String pkg = name.getPackageName();
+        App app = slot(pkg).read(pkg, launchers.get(pkg), false);
+        Activity checked = new Activity(manager, name, app);
+        Activity concurrent = activities.putIfAbsent(name, checked);
+        return concurrent == null ? checked : concurrent;
     }
 
     /** Only MAIN uses the list queried for validation. A custom action can resolve differently. */

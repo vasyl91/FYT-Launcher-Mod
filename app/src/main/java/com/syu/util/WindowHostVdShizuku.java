@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import com.android.launcher66.BuildConfig;
+import com.android.launcher66.Launcher;
 import com.syu.vdhost.VdHostProtocol;
 
 import rikka.shizuku.Shizuku;
@@ -184,6 +185,13 @@ final class WindowHostVdShizuku {
             sBindAt = SystemClock.elapsedRealtime();
             Shizuku.bindUserService(args(), sConnection);
             Log.i(TAG, "binding the Shizuku VD host (Shizuku uid " + Shizuku.getUid() + ")");
+            // Permission and the service request succeeded. The home can now prepare its
+            // panes while the service starts. Attachment remains the fallback as before.
+            sMain.post(() -> {
+                if (!sBound || WindowHostVdClient.current() != null) return;
+                Launcher home = Launcher.getLauncher();
+                if (home != null) home.onVdHostStarting();
+            });
         } catch (Throwable t) {
             sBound = false;
             Log.w(TAG, "binding the Shizuku VD host failed", t);

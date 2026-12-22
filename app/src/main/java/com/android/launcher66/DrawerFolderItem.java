@@ -52,15 +52,35 @@ final class DrawerFolderItem extends AppInfo {
         return result;
     }
 
+    /** Copy exactly the installed, non-hidden members the user can see in the drawer. */
+    boolean canCopy() {
+        if (members.isEmpty()) return false;
+        for (AppInfo app : members) {
+            if (app.intent == null || app.componentName == null || app.title == null) return false;
+        }
+        return true;
+    }
+
+    /** Selection is shared by the initial bind and by edits, including skipped missing icons. */
+    List<AppInfo> previewMembers() {
+        List<AppInfo> shown = new ArrayList<>(4);
+        for (AppInfo app : members) {
+            if (app.iconBitmap != null && !app.iconBitmap.isRecycled()) shown.add(app);
+            if (shown.size() == 4) break;
+        }
+        return shown;
+    }
+
     /** Ring used on Home, with up to four live app icons. Scale with the bounds set by PagedViewIcon. */
     Drawable preview(Context context) {
+        return preview(context, previewMembers());
+    }
+
+    static Drawable preview(Context context, List<AppInfo> shown) {
         List<Drawable> layers = new ArrayList<>();
         layers.add(context.getDrawable(R.drawable.portal_ring_inner_holo));
-        for (AppInfo app : members) {
-            if (layers.size() == 5) break;
-            if (app.iconBitmap != null && !app.iconBitmap.isRecycled()) {
-                layers.add(ShortcutEditor.drawable(context, app, Utilities.createIconDrawable(app.iconBitmap)));
-            }
+        for (AppInfo app : shown) {
+            layers.add(ShortcutEditor.drawable(context, app, Utilities.createIconDrawable(app.iconBitmap)));
         }
         Drawable icon = new LayerDrawable(layers.toArray(new Drawable[0])) {
             @Override protected void onBoundsChange(Rect bounds) {

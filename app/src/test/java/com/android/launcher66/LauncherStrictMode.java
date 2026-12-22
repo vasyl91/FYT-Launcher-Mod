@@ -21,8 +21,8 @@ public final class LauncherStrictMode implements TestRule {
     @org.robolectric.annotation.Implements(value = WorkspaceScreensPreload.class, isInAndroidSdk = false)
     public static class Screens {
         @org.robolectric.annotation.Implementation
-        protected static long[] query(android.content.ContentResolver resolver) {
-            return new long[] {0L};
+        protected static WorkspaceScreensPreload.Screens query(android.content.ContentResolver resolver) {
+            return new WorkspaceScreensPreload.Screens(new long[] {0L}, true);
         }
     }
 

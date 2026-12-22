@@ -28,6 +28,33 @@ public class MusicBarButtonsTest {
         checkButtons(R.layout.music_bar_content_wide, 480);
     }
 
+    @Test public void replacedOrHiddenSizerCannotChangeTheActiveBar() {
+        var host = Robolectric.buildActivity(Activity.class).setup();
+        try {
+            LinearLayout root = new LinearLayout(host.get());
+            host.get().getLayoutInflater().inflate(R.layout.music_bar_content, root, true);
+            host.get().setContentView(root);
+            int[] updates = new int[2];
+            MusicWidgetSizer old = MusicWidgetSizer.attach(root, true, (bar, compact) -> updates[0]++);
+            root.measure(View.MeasureSpec.makeMeasureSpec(219, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(102, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, 219, 102);
+            MusicWidgetSizer current = MusicWidgetSizer.attach(root, true, (bar, compact) -> updates[1]++);
+            old.refresh();
+            current.refresh();
+            assertEquals(0, updates[0]);
+            assertEquals(1, updates[1]);
+            current.detach();
+            org.junit.Assert.assertNull(root.getTag(R.id.music_buttons));
+            var hidden = MusicWidgetSizer.attach(root, true, (bar, compact) -> updates[0]++);
+            hidden.detach();
+            hidden.refresh();
+            assertEquals(0, updates[0]);
+        } finally {
+            host.pause().stop().destroy();
+        }
+    }
+
     private void checkButtons(int layout, int width) {
         var host = Robolectric.buildActivity(Activity.class).setup();
         try {

@@ -281,6 +281,117 @@ public class IconThemesTest {
     }
 
     @Test @Config(shadows = TestPack.class)
+    public void missingPackEntryWithASolidOrEmptyMaskKeepsItsLogoAndTeardropOnCacheHits() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString(IconTarget.DRAWER.shapeKey, "Teardrop").apply();
+        installPack(c, "example.pack", () -> new ColorDrawable(Color.MAGENTA));
+        IconTarget.DRAWER.select(prefs, "example.pack", true);
+        for (int mask : new int[]{Color.BLUE, Color.TRANSPARENT}) {
+            ComponentName name = new ComponentName("unmapped.app", "unmapped.app.Main" + mask);
+            Drawable bad = new InsetDrawable(new ColorDrawable(mask), .12f);
+            bad.setBounds(2, 4, 17, 18);
+            AdaptiveIconDrawable own = new AdaptiveIconDrawable(new ColorDrawable(0xff001145),
+                    new InsetDrawable(new ColorDrawable(Color.WHITE), .30f), bad);
+            org.robolectric.Shadows.shadowOf(c.getPackageManager()).addActivityIcon(name, own);
+            Drawable fallback = new ColorDrawable(Color.RED);
+            Drawable first = IconThemes.forView(c, name, fallback, IconTarget.DRAWER);
+            drainIconLoader();
+            Bitmap shown = drawIcon(first);
+            assertEquals(0, Color.alpha(shown.getPixel(1, 1)));
+            assertEquals(255, Color.alpha(shown.getPixel(60, 60)));
+            assertEquals(IconThemes.tone(c, false), shown.getPixel(32, 32));
+            org.junit.Assert.assertNotEquals(shown.getPixel(5, 32), shown.getPixel(32, 32));
+            assertTrue(shown.sameAs(drawIcon(IconThemes.forView(c, name, fallback, IconTarget.DRAWER))));
+        }
+    }
+
+    private static Bitmap logo(int base, int mark, int accent) {
+        Bitmap image = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+        image.eraseColor(base);
+        Canvas canvas = new Canvas(image);
+        android.graphics.Paint paint = new android.graphics.Paint();
+        paint.setColor(mark);
+        canvas.drawRect(52, 80, 77, 112, paint);
+        canvas.drawRect(116, 80, 140, 112, paint);
+        paint.setColor(accent);
+        canvas.drawRect(88, 88, 104, 104, paint);
+        // A thin crossbar must remain distinct from the field after downscaling.
+        canvas.drawRect(80, 94, 112, 98, paint);
+        return image;
+    }
+
+    private static void verifyAccent(int base, int mark, int accent) throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        HomePrefs prefs = HomePrefs.of(c);
+        prefs.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true)
+                .putString(IconTarget.DRAWER.shapeKey, "Teardrop").apply();
+        IconTarget.DRAWER.select(prefs, "", true);
+        ComponentName name = new ComponentName("test.logo", "test.logo.Main" + accent);
+        Drawable art = new android.graphics.drawable.BitmapDrawable(c.getResources(), logo(base, mark, accent));
+        AdaptiveIconDrawable own = new AdaptiveIconDrawable(new ColorDrawable(base), art,
+                new ColorDrawable(Color.BLACK));
+        org.robolectric.Shadows.shadowOf(c.getPackageManager()).addActivityIcon(name, own);
+        Drawable first = IconThemes.forView(c, name, null, IconTarget.DRAWER);
+        drainIconLoader();
+        for (Drawable icon : new Drawable[]{first, IconThemes.forView(c, name, null, IconTarget.DRAWER)}) {
+            for (int size : new int[]{32, 64, 154}) {
+                Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                icon.setBounds(0, 0, size, size);
+                icon.draw(new Canvas(result));
+                int field = result.getPixel(size / 2, size / 5);
+                int small = result.getPixel(size / 2, size / 2);
+                int large = result.getPixel(size / 4, size / 2);
+                assertEquals(255, Color.alpha(field));
+                assertEquals(large, small);
+                assertTrue("accent contrast at " + size,
+                        androidx.core.graphics.ColorUtils.calculateContrast(small, field) >= 3);
+                assertEquals(0, Color.alpha(result.getPixel(0, 0)));
+                assertEquals(255, Color.alpha(result.getPixel(size - 2, size - 2)));
+            }
+        }
+    }
+
+    @Test public void aRedDetailOnNavySurvivesThemedDrawerAndFolderSizes() throws Exception {
+        verifyAccent(0xff132c63, Color.WHITE, 0xffc51010);
+    }
+
+    @Test @Config(qualifiers = "night")
+    public void aYellowDetailOnWhiteSurvivesNightColors() throws Exception {
+        verifyAccent(Color.WHITE, Color.BLACK, 0xffffff00);
+    }
+
+    @Test public void aBusyBorderKeepsItsTonalRenderingAndOriginalBounds() {
+        Context c = RuntimeEnvironment.getApplication();
+        Bitmap image = logo(Color.RED, Color.WHITE, Color.BLACK);
+        new Canvas(image).drawRect(0, 0, 96, 192, new android.graphics.Paint());
+        Drawable art = new android.graphics.drawable.BitmapDrawable(c.getResources(), image);
+        AdaptiveIconDrawable own = new AdaptiveIconDrawable(new ColorDrawable(Color.RED), art,
+                new ColorDrawable(Color.BLACK));
+        Rect before = new Rect(3, 5, 31, 32);
+        art.setBounds(before);
+        org.junit.Assert.assertNull(AdaptiveIconContrast.recover(c, own, Color.BLACK, Color.WHITE));
+        assertEquals(before, art.getBounds());
+        Bitmap drawn = drawIcon(IconStyle.mask(IconThemes.monochrome(c, own), "Teardrop"));
+        org.junit.Assert.assertNotEquals(drawn.getPixel(10, 32), drawn.getPixel(54, 32));
+    }
+
+    @Test
+    public void realAlphaDetailIsKeptAndProbingRestoresTheBounds() {
+        Context c = RuntimeEnvironment.getApplication();
+        Drawable mask = new InsetDrawable(new ColorDrawable(Color.BLACK), .28f);
+        AdaptiveIconDrawable own = new AdaptiveIconDrawable(new ColorDrawable(Color.RED),
+                new ColorDrawable(Color.YELLOW), mask);
+        mask.setBounds(1, 3, 10, 12);
+        Drawable result = IconThemes.monochrome(c, own);
+        assertEquals(new Rect(1, 3, 10, 12), mask.getBounds());
+        Bitmap shown = drawIcon(IconStyle.mask(result, "Teardrop"));
+        assertEquals(IconThemes.tone(c, true), shown.getPixel(32, 32));
+        assertEquals(IconThemes.tone(c, false), shown.getPixel(5, 32));
+    }
+
+    @Test @Config(shadows = TestPack.class)
     public void materialFilterOnAdaptiveLayersSurvivesCacheHits() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
         HomePrefs prefs = HomePrefs.of(c);

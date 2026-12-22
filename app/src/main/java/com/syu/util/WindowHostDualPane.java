@@ -1059,7 +1059,7 @@ public class WindowHostDualPane {
         final Object paneAV = avOf(side);
         if (paneHost == null || paneAV == null) return;
 
-        WindowHostSplash.dismissWhenReady(paneHost, paneAV,
+        WindowHostSplash.dismissColdWhenReady(paneHost, paneAV, appStartedOf(side)::get,
                 COLD_SPLASH_MIN_MS, COLD_SPLASH_MAX_MS, () -> {
             if (gen != expectedGen) return;
             if (hostOf(side) != paneHost || avOf(side) != paneAV) return;
@@ -1318,6 +1318,15 @@ public class WindowHostDualPane {
         if (view == null) return;
 
         if (WindowHostActivityView.getVirtualDisplay(paneAV) == null) {
+            if (paneAV instanceof WindowHostVdView hosted) {
+                hosted.whenDisplayReady(() -> {
+                    Side current = sideOf(paneAV);
+                    if (current == null || !attachedOf(current)) return;
+                    resetVdCache(paneAV);
+                    enforcePaneVirtualDisplay(paneAV, targetPaneWidth(current), targetPaneHeight(current));
+                });
+                return;
+            }
             final Side side = sideOf(paneAV);
             if (side == null || retriesLeft <= 0) {
                 Log.w(TAG, "virtual display never appeared, pane geometry not enforced");

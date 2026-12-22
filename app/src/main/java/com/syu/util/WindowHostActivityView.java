@@ -649,6 +649,7 @@ public class WindowHostActivityView {
 
     /** The ActivityView's VirtualDisplay, or null. */
     static Object getVirtualDisplay(Object av) {
+        if (av instanceof WindowHostVdView hosted) return hosted.virtualDisplay();
         try {
             View v = asView(av);
             if (v == null) return null;

@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
@@ -73,38 +74,67 @@ final class ShortcutRestyle {
     }
 
     /** The drawer's views of {@code app}, as {@link #apply} does for a shortcut. Main thread. */
-    static void applyToDrawer(Launcher launcher, android.content.ComponentName app) {
+    static void applyToDrawer(Launcher launcher, ComponentName app) {
         View drawer = launcher == null ? null : launcher.mAppsCustomizeTabHost;
         if (!(drawer instanceof ViewGroup) || app == null) return;
         List<PagedViewIcon> views = new ArrayList<>();
         findApp((ViewGroup) drawer, app, views);
+        DragLayer layer = launcher.getDragLayer();
+        if (layer != null && layer.drawerFolder != null) layer.drawerFolder.findApp(app, views);
         if (views.isEmpty()) return;
         Context context = launcher.getApplicationContext();
-        List<AppInfo> infos = new ArrayList<>();
-        for (PagedViewIcon view : views) infos.add((AppInfo) view.getTag());
+        List<DrawerTarget> targets = new ArrayList<>();
+        for (PagedViewIcon view : views) {
+            AppInfo info = (AppInfo) view.getTag();
+            targets.add(new DrawerTarget(view, info,
+                    info instanceof DrawerFolderItem folder ? folder.previewMembers() : null));
+        }
         ShortcutEditor.later(() -> {
             List<Drawable> pictures = new ArrayList<>();
-            for (AppInfo info : infos) {
-                pictures.add(ShortcutEditor.drawable(context, info, Utilities.createIconDrawable(info.iconBitmap)));
+            for (DrawerTarget target : targets) {
+                pictures.add(target.members != null ? DrawerFolderItem.preview(context, target.members)
+                        : ShortcutEditor.drawable(context, target.info,
+                                Utilities.createIconDrawable(target.info.iconBitmap)));
             }
             launcher.runOnUiThread(() -> {
                 if (launcher.isDestroyed()) return;
-                for (int i = 0; i < views.size(); i++) {
-                    PagedViewIcon view = views.get(i);
-                    if (view.getTag() != infos.get(i)) continue;
-                    view.applyAppStyle(pictures.get(i), ShortcutEditor.label(context, infos.get(i)));
+                for (int i = 0; i < targets.size(); i++) {
+                    targets.get(i).apply(context, pictures.get(i));
                 }
             });
         });
     }
 
-    /** The drawer's views of {@code app} under {@code group}, at any depth (pages, their grids, the search results). */
-    static void findApp(ViewGroup group, android.content.ComponentName app, List<PagedViewIcon> out) {
+    private record DrawerTarget(PagedViewIcon view, AppInfo info, List<AppInfo> members) {
+        void apply(Context context, Drawable picture) {
+            if (view.getTag() != info) return;
+            if (info instanceof DrawerFolderItem folder) {
+                // A drag may have reordered this same folder while the editor read the picture.
+                if (members.equals(folder.previewMembers())) view.applyAppStyle(picture, folder.title);
+            } else {
+                view.applyAppStyle(picture, ShortcutEditor.label(context, info));
+            }
+        }
+    }
+
+    static boolean showsApp(AppInfo info, ComponentName app) {
+        if (info instanceof DrawerFolderItem folder) {
+            for (AppInfo member : folder.previewMembers()) {
+                if (app.equals(member.componentName)) return true;
+            }
+            return false;
+        }
+        return app.equals(info.componentName);
+    }
+
+    /** Find direct icons and previews even when an exclusive folder hides the app on its tab. */
+    static void findApp(ViewGroup group, ComponentName app, List<PagedViewIcon> out) {
+        if (group instanceof AppsVerticalView vertical) vertical.invalidateCachedIcons(app);
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (child instanceof PagedViewIcon && child.getTag() instanceof AppInfo
-                    && app.equals(((AppInfo) child.getTag()).componentName)) {
-                out.add((PagedViewIcon) child);
+            if (child instanceof PagedViewIcon icon && child.getTag() instanceof AppInfo info
+                    && showsApp(info, app)) {
+                out.add(icon);
             } else if (child instanceof ViewGroup) {
                 findApp((ViewGroup) child, app, out);
             }
@@ -119,6 +149,8 @@ final class ShortcutRestyle {
                 out.add(new Target((BubbleTextView) child, (ShortcutInfo) child.getTag(), null));
             } else if (child instanceof FolderIcon) {
                 FolderIcon icon = (FolderIcon) child;
+                if (!icon.hasBoundContent() && icon.getFolderInfo() != null
+                        && icon.getFolderInfo().contents.stream().noneMatch(member -> member.id == id)) continue;
                 Folder folder = icon.getFolder();
                 if (folder == null) continue;
                 for (View item : folder.getItemsInReadingOrder()) {

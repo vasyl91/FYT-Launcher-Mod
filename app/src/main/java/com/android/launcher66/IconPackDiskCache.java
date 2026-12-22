@@ -15,9 +15,12 @@ import com.bumptech.glide.load.engine.cache.DiskLruCacheWrapper;
 import com.bumptech.glide.signature.ObjectKey;
 
 import java.io.*;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +37,11 @@ final class IconPackDiskCache {
     private static final int MAX_INDEX_BYTES = 1024 * 1024;
     private static final int MAX_PNG_BYTES = 1024 * 1024;
     private static final long IMAGE_BUDGET = 16L * 1024 * 1024;
-    private static DiskCache images;
+    private static volatile DiskCache images;
+
+    private static synchronized void openImages(File dir) {
+        if (images == null) images = DiskLruCacheWrapper.create(new File(dir, "pack-images"), IMAGE_BUDGET);
+    }
 
     record Mapping(String name, String clock) {}
 
@@ -58,9 +65,7 @@ final class IconPackDiskCache {
             File dir = app.getCacheDir();
             if (dir == null) return null;
             String file = "pack-" + UUID.nameUUIDFromBytes(pkg.getBytes(StandardCharsets.UTF_8));
-            synchronized (IconPackDiskCache.class) {
-                if (images == null) images = DiskLruCacheWrapper.create(new File(dir, "pack-images"), IMAGE_BUDGET);
-            }
+            openImages(dir);
             return new IconPackDiskCache(new File(dir, file), stamp);
         } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return null;
@@ -150,7 +155,7 @@ final class IconPackDiskCache {
         Bitmap get(String shape, int size) {
             if (!this.shape.equals(shape)) return null;
             Bitmap bitmap = ready.get(key);
-            return bitmap != null && bitmap.getWidth() == size ? bitmap : null;
+            return bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() == size ? bitmap : null;
         }
 
         synchronized void remember(String shape, Bitmap bitmap) {
@@ -171,9 +176,44 @@ final class IconPackDiskCache {
 
     Frame frame(int id, IconVariant variant, int ink, int paper, String shape) {
         ObjectKey key = new ObjectKey(stamp + ":" + id + ":" + variant + ":" + ink + ":" + paper + ":" + shape);
+        return restore(key, shape, 0, 0);
+    }
+
+    // Bitmap fallbacks (including icons absent from a pack) have no stable
+    // drawable ID. Use the actual pixels after any palette or user edits.
+    // Reuse the same bounded LRU and worker as pack vectors. Never touch files
+    // from a view draw. Bump the shape revision for changes to IconShapeFit.
+    static Frame bitmapFrame(Context app, int[] argb, int size, int density, String shape) {
+        if (app == null || Looper.myLooper() == Looper.getMainLooper()
+                || size <= 0 || size > IconStyle.MAX_RENDER_SIZE || argb.length != size * size) return null;
+        try {
+            if (images == null) {
+                File dir = app.getCacheDir();
+                if (dir == null) return null;
+                openImages(dir);
+            }
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            ByteBuffer block = ByteBuffer.allocate(Math.min(8192, argb.length * 4));
+            var ints = block.asIntBuffer();
+            for (int i = 0; i < argb.length; i += ints.capacity()) {
+                int count = Math.min(ints.capacity(), argb.length - i);
+                ints.clear();
+                ints.put(argb, i, count);
+                digest.update(block.array(), 0, count * 4);
+            }
+            String pixels = android.util.Base64.encodeToString(digest.digest(), android.util.Base64.NO_WRAP);
+            ObjectKey key = new ObjectKey("shape:1:" + size + ":" + density + ":" + shape + ":" + pixels);
+            return restore(key, shape, size, density);
+        } catch (RuntimeException | NoSuchAlgorithmException unavailable) {
+            return null;
+        }
+    }
+
+    private static Frame restore(ObjectKey key, String shape, int expectedSize, int density) {
         Frame frame = new Frame(key, shape);
         try {
-            if (Frame.ready.get(key) != null) {
+            Bitmap present = Frame.ready.get(key);
+            if (present != null && !present.isRecycled()) {
                 frame.saved = true;
                 return frame;
             }
@@ -186,9 +226,11 @@ final class IconPackDiskCache {
                 byte[] png = Files.readAllBytes(file.toPath());
                 BitmapFactory.decodeByteArray(png, 0, png.length, options);
                 if (options.outWidth > 0 && options.outWidth <= IconStyle.MAX_RENDER_SIZE
+                        && (expectedSize == 0 || options.outWidth == expectedSize)
                         && options.outHeight == options.outWidth) {
                     Bitmap bitmap = BitmapFactory.decodeByteArray(png, 0, png.length);
                     if (bitmap != null) {
+                        if (expectedSize > 0) bitmap.setDensity(density);
                         Frame.ready.put(key, bitmap);
                         frame.saved = true;
                         return frame;

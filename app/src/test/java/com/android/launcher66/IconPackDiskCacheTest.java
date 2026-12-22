@@ -90,6 +90,43 @@ public class IconPackDiskCacheTest {
         });
     }
 
+    @Test public void fallbackBitmapSurvivesColdBindAndTracksActualPixelsShapeAndDensity() throws Exception {
+        Bitmap source = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        source.setDensity(420);
+        source.eraseColor(Color.rgb(45, 70, 135));
+        new Canvas(source).drawRect(34, 30, 66, 68, whitePaint());
+        int[] pixels = new int[96 * 96];
+        source.getPixels(pixels, 0, 96, 0, 0, 96, 96);
+        assertNull(IconPackDiskCache.bitmapFrame(context, pixels, 96, 420, "Teardrop"));
+        worker(() -> {
+            Drawable icon = IconStyle.mask(new android.graphics.drawable.BitmapDrawable(
+                    context.getResources(), source), "Teardrop");
+            IconStyle.prepare(icon, context);
+        });
+        Bitmap first = IconStyle.reshape(source, "Teardrop");
+        dropRam();
+        worker(() -> {
+            Bitmap disk = IconPackDiskCache.bitmapFrame(context, pixels, 96, 420, "Teardrop").get("Teardrop", 96);
+            assertNotNull(disk);
+            assertTrue(first.sameAs(disk));
+            assertEquals(420, disk.getDensity());
+            Bitmap copy = source.copy(Bitmap.Config.ARGB_8888, true);
+            assertSame(disk, IconStyle.reshape(copy, "Teardrop", context));
+            assertNull(IconPackDiskCache.bitmapFrame(context, pixels, 96, 420, "Round").get("Round", 96));
+            assertNull(IconPackDiskCache.bitmapFrame(context, pixels, 96, 320, "Teardrop").get("Teardrop", 96));
+            copy.setPixel(48, 48, Color.RED);
+            assertFalse(IconStyle.reshaped(copy, "Teardrop"));
+            Bitmap changed = IconStyle.reshape(copy, "Teardrop", context);
+            assertFalse(first.sameAs(changed));
+        });
+    }
+
+    private static android.graphics.Paint whitePaint() {
+        var paint = new android.graphics.Paint();
+        paint.setColor(Color.WHITE);
+        return paint;
+    }
+
     private Drawable bind() throws Exception {
         IconThemes.preload(context, IconTarget.HOME);
         Drawable picture = IconThemes.forView(context, APP, null, IconTarget.HOME);

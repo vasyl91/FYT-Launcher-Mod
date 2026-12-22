@@ -51,6 +51,68 @@ public class DrawerSurfaceTest {
         }
     }
 
+    @Test public void coldCoverWaitsPastOldDeadlineAndCannotRemoveItsReplacement() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        var host = new android.widget.FrameLayout(activity);
+        var pane = new WindowHostVdView(activity);
+        var cover = new android.view.View(activity);
+        cover.setTag("WindowHostSplash#cover");
+        host.addView(cover);
+        var main = shadowOf(Looper.getMainLooper());
+        var done = new AtomicBoolean();
+        try {
+            WindowHostSplash.dismissColdWhenReady(host, pane, () -> false, 250, 3500, () -> done.set(true));
+            main.idleFor(5, TimeUnit.SECONDS);
+            assertSame(host, cover.getParent());
+            assertFalse(done.get());
+            assertSame(cover, WindowHostSplash.attach(host, "WindowHostSplash#cover", "other", null, true));
+            main.idleFor(20, TimeUnit.SECONDS);
+            assertSame(host, cover.getParent());
+            assertFalse(done.get());
+        } finally {
+            WindowHostSplash.removeImmediately(host);
+            pane.release();
+        }
+    }
+
+    @Test public void delayedHostAppliesOnlyLatestGeometryAfterReadyAndSkipsReleasedPane() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        var main = shadowOf(Looper.getMainLooper());
+        for (boolean close : new boolean[]{false, true}) {
+            WindowHostVdView pane = new WindowHostVdView(activity);
+            var events = new java.util.ArrayList<String>();
+            pane.whenDisplayReady(() -> events.add("stale"));
+            pane.whenDisplayReady(() -> events.add("geometry"));
+            main.idleFor(4, TimeUnit.SECONDS);
+            assertTrue(events.isEmpty());
+            var display = new Host().display(12);
+            setField(pane, "mVirtualDisplay", display);
+            assertSame(display, WindowHostActivityView.getVirtualDisplay(pane));
+            pane.setListener(new WindowHostActivityView.Callback() {
+                @Override public void onReady() {
+                    events.add("ready");
+                    if (close) pane.release();
+                }
+            });
+            var buffer = new android.graphics.SurfaceTexture(0);
+            var surface = new android.view.Surface(buffer);
+            // Robolectric's default SurfaceHolder always returns null.
+            var holder = new org.robolectric.shadows.ShadowSurfaceView.FakeSurfaceHolder() {
+                @Override public android.view.Surface getSurface() { return surface; }
+            };
+            setField(shadowOf((SurfaceView) pane.getChildAt(0)), "fakeSurfaceHolder", holder);
+            try {
+                activity.setContentView(pane);
+                main.idle();
+                assertEquals(close ? List.of("ready") : List.of("ready", "geometry"), events);
+            } finally {
+                pane.release();
+                surface.release();
+                buffer.release();
+            }
+        }
+    }
+
     @Test public void surfaceDestructionReusesOnlyASuccessfulDrainOfTheSameSurface() {
         Host host = new Host();
         WindowHostVdDisplay display = host.display(10);

@@ -103,8 +103,6 @@ public class ItemInfo {
         screenId = info.screenId;
         itemType = info.itemType;
         container = info.container;
-        // tempdebug:
-        LauncherModel.checkItemInfo(this);
     }
 
     protected Intent getIntent() {

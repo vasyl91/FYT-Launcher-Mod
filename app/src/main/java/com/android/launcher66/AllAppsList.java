@@ -14,6 +14,7 @@ import com.syu.util.FytPackage;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import share.Config;
 
@@ -54,7 +55,15 @@ public class AllAppsList {
     }
 
     public void add(AppInfo info) {
-        if ((this.mAppFilter == null || this.mAppFilter.shouldShowApp(info.componentName)) && !findActivity(data, info.componentName) && allowSettings(info)) {
+        add(info, null);
+    }
+
+    /** Only a full reload from clear() can use an index local to that pass. */
+    void add(AppInfo info, Set<ComponentName> inserted) {
+        if ((mAppFilter == null || mAppFilter.shouldShowApp(info.componentName))
+                && !(inserted == null ? findActivity(data, info.componentName)
+                                      : inserted.contains(info.componentName))
+                && allowSettings(info)) {
             if (Config.CHIP_UIID != 5 || !info.componentName.getPackageName().equals(FytPackage.sysSetAction)) {
                 if (Config.CUSTOMER_ID != 8 || (!info.componentName.getPackageName().equals(FytPackage.ludashiACTION) && !info.componentName.getPackageName().equals(FytPackage.abenchACTION))) {
                     switch (Config.CHIP_UIID) {
@@ -68,6 +77,7 @@ public class AllAppsList {
                         Config.EXISTAMPAUTO = true;
                     }
                     data.add(info);
+                    if (inserted != null) inserted.add(info.componentName);
                     this.added.add(info);
                 }
             }

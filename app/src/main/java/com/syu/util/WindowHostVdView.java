@@ -58,6 +58,7 @@ public class WindowHostVdView extends ViewGroup {
     private WindowHostActivityView.Callback mListener;
     private boolean mOpened = true;
     private boolean mReadyReported;
+    private Runnable mPendingGeometry;
     /**
      * Set when the pane that owned this view took it off screen without releasing it (WindowHost
      * replaced by a rebuild): its display, and the app on it, may then be handed to the new pane
@@ -109,10 +110,19 @@ public class WindowHostVdView extends ViewGroup {
         post(this::reportReadyIfPossible);
     }
 
+    WindowHostVdDisplay virtualDisplay() {
+        return mVirtualDisplay;
+    }
+
     public int getVirtualDisplayId() {
         WindowHostVdDisplay vd = mVirtualDisplay;
         return vd != null ? vd.getDisplayId() : -1;
     }
+
+    // Sampled on main by the cold launch cover. A new surface invalidates
+    // a pending frame check even if the display was kept through a swap.
+    int surfaceGeneration() { return mAttachGen; }
+    Surface launchSurface() { return mSurfaceView.getHolder().getSurface(); }
 
     public void release() {
         performRelease();
@@ -121,6 +131,7 @@ public class WindowHostVdView extends ViewGroup {
     private void performRelease() {
         if (!mOpened) return;
         mOpened = false;
+        mPendingGeometry = null;
         sOpenViews.remove(this);
         mSurfaceView.getHolder().removeCallback(mSurfaceCallback);
         WindowHostVdClient.removeListener(mHostListener);
@@ -519,12 +530,27 @@ public class WindowHostVdView extends ViewGroup {
         reportDestroyed();
     }
 
+    // A hosted display can arrive long after the framework ActivityView retry deadline.
+    // Keep only the latest request for this view. The pane reads its current dimensions.
+    void whenDisplayReady(Runnable geometry) {
+        if (mOpened) mPendingGeometry = geometry;
+    }
+
     private void reportReadyIfPossible() {
         if (mReadyReported || mListener == null || mVirtualDisplay == null) return;
         Surface surface = mSurfaceView.getHolder().getSurface();
         if (surface == null || !surface.isValid()) return;
         mReadyReported = true;
         try { mListener.onReady(); } catch (Throwable t) { Log.w(TAG, "onReady failed", t); }
+        if (mPendingGeometry != null) {
+            Runnable geometry = mPendingGeometry;
+            WindowHostVdDisplay readyDisplay = mVirtualDisplay;
+            mPendingGeometry = null;
+            // Do not resize a SurfaceView inside its surfaceCreated callback.
+            post(() -> {
+                if (mOpened && mVirtualDisplay == readyDisplay) geometry.run();
+            });
+        }
     }
 
     private void reportDestroyed() {

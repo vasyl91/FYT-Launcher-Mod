@@ -216,7 +216,12 @@ final class LauncherMusicWidget {
                 mLauncher.state = null;
                 restoreLastTrack();
                 showPosition(0, 0, false);
-                setPlayPauseIcon(false);
+                // The initial empty notification can precede both sets of controls.
+                // preSetMusicWidgets reads the live sessions when the views are bound.
+                if (mPlayPauseButton != null || mPlayPauseButtonTwo != null
+                        || LauncherApplication.isFytDevice()) {
+                    setPlayPauseIcon(false);
+                }
                 return;
             }
             musictitle = strs[0];
@@ -1117,14 +1122,18 @@ final class LauncherMusicWidget {
 
     private void onCompactChanged(boolean bar, boolean compact) {
         if (bar) {
+            // initMusicBarView already rendered the current state on this root.
+            if (mBarCompact == compact) return;
             mBarCompact = compact;
-        } else {
-            mHomeCompact = compact;
+            renderPair(tvMusicNameTwo, tvAritstTwo, compact, barTitleFirst());
+            return;
         }
+        mHomeCompact = compact;
         render();
     }
 
     void releaseBarSizer() {
+        if (mBarSizer != null) mBarSizer.detach();
         mBarSizer = null;
     }
 
@@ -1444,6 +1453,9 @@ final class LauncherMusicWidget {
             if (musicWidget != null) {
                 musicWidget.setOnClickListener(this::openActiveMusicPlayer);
             }
+            // The page and the overlay have different roots. Only the active
+            // bar may change the shared compact mode after a handover.
+            releaseBarSizer();
             mBarSizer = MusicWidgetSizer.attach(musicWidget, true, this::onCompactChanged);
             render();
             // The texts scroll in the bar that is bound, from the start, and in no other (MarqueeRestart)

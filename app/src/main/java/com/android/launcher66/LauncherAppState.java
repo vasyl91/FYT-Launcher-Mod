@@ -2,7 +2,6 @@ package com.android.launcher66;
 
 import android.annotation.SuppressLint;
 import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -21,6 +20,7 @@ public class LauncherAppState {
     private static final String TAG = "LauncherAppState";
     static boolean appsWidgetsDetach = true;
     private static Context sContext;
+    private final Context mApplication;
     private static WeakReference<LauncherProvider> sLauncherProvider;
     private AppFilter mAppFilter;
     private DynamicGrid mDynamicGrid;
@@ -62,11 +62,11 @@ public class LauncherAppState {
         sContext = app;
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private LauncherAppState() {
         if (sContext == null) {
             throw new IllegalStateException("LauncherAppState inited before app context set");
         }
+        mApplication = sContext;
         Log.v("Launcher", "LauncherAppState inited");
         if (sContext.getResources().getBoolean(R.bool.debug_memory_enabled)) {
             MemoryTracker.startTrackingMe(sContext, "L");
@@ -78,38 +78,51 @@ public class LauncherAppState {
         appsWidgetsDetach = sContext.getResources().getBoolean(R.bool.apps_widgets_detach);
         this.mAppFilter = AppFilter.loadByName(sContext.getString(R.string.app_filter_class));
         this.mModel = new LauncherModel(this, this.mIconCache, this.mAppFilter);
-        IntentFilter filter = new IntentFilter("android.intent.action.PACKAGE_ADDED");
-        filter.addAction("android.intent.action.PACKAGE_REMOVED");
-        filter.addAction("android.intent.action.PACKAGE_CHANGED");
-        filter.addDataScheme("package");
-        IntentFilter filter2 = new IntentFilter();
-        filter2.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE);
-        filter2.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
-        filter2.addAction("android.intent.action.LOCALE_CHANGED");
-        filter2.addAction("android.intent.action.CONFIGURATION_CHANGED");
-        IntentFilter filter3 = new IntentFilter();
-        filter3.addAction("android.search.action.GLOBAL_SEARCH_ACTIVITY_CHANGED");
-        IntentFilter filter4 = new IntentFilter();
-        filter4.addAction("android.search.action.SEARCHABLES_CHANGED");
-        ContentResolver resolver = sContext.getContentResolver();
-        resolver.registerContentObserver(LauncherSettings.Favorites.CONTENT_URI, true, this.mFavoritesObserver);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            sContext.registerReceiver(this.mModel, filter, Context.RECEIVER_EXPORTED);
-            sContext.registerReceiver(this.mModel, filter2, Context.RECEIVER_EXPORTED);
-            sContext.registerReceiver(this.mModel, filter3, Context.RECEIVER_EXPORTED);
-            sContext.registerReceiver(this.mModel, filter4, Context.RECEIVER_EXPORTED);
-        } else {
-            sContext.registerReceiver(this.mModel, filter);
-            sContext.registerReceiver(this.mModel, filter2);
-            sContext.registerReceiver(this.mModel, filter3);
-            sContext.registerReceiver(this.mModel, filter4);
+        // Post before the first loader task. The screen can draw while system_server
+        // registers us, and both the initial database and package reads follow registration.
+        LauncherModel.runOnWorkerThread(() -> registerModel(mApplication));
+    }
+
+    private boolean observingFavorites;
+    private boolean receivingModelEvents;
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerModel(Context app) {
+        long start = android.os.SystemClock.uptimeMillis();
+        app.getContentResolver().registerContentObserver(
+                LauncherSettings.Favorites.CONTENT_URI, true, mFavoritesObserver);
+        observingFavorites = true;
+        long observed = android.os.SystemClock.uptimeMillis();
+        // Only package broadcasts have a data scheme. Search and configuration
+        // changes can share a filter. Android still dispatches both on main.
+        IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        packages.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        packages.addDataScheme("package");
+        IntentFilter changes = new IntentFilter(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE);
+        changes.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
+        changes.addAction(Intent.ACTION_LOCALE_CHANGED);
+        changes.addAction(Intent.ACTION_CONFIGURATION_CHANGED);
+        changes.addAction(android.app.SearchManager.INTENT_GLOBAL_SEARCH_ACTIVITY_CHANGED);
+        changes.addAction(android.app.SearchManager.INTENT_ACTION_SEARCHABLES_CHANGED);
+        for (IntentFilter filter : new IntentFilter[]{packages, changes}) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                app.registerReceiver(mModel, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                app.registerReceiver(mModel, filter);
+            }
+            receivingModelEvents = true;
         }
+        Log.d(TAG, "Model registration on loader (ms): observer " + (observed - start)
+                + ", receivers " + (android.os.SystemClock.uptimeMillis() - observed));
     }
 
     public void onTerminate() {
-        sContext.unregisterReceiver(this.mModel);
-        ContentResolver resolver = sContext.getContentResolver();
-        resolver.unregisterContentObserver(this.mFavoritesObserver);
+        LauncherModel.runOnWorkerThread(() -> {
+            if (receivingModelEvents) mApplication.unregisterReceiver(mModel);
+            if (observingFavorites) mApplication.getContentResolver().unregisterContentObserver(mFavoritesObserver);
+            receivingModelEvents = observingFavorites = false;
+        });
     }
 
     LauncherModel setLauncher(Launcher launcher) {
@@ -151,11 +164,13 @@ public class LauncherAppState {
     DeviceProfile initDynamicGrid(Context context, int minWidth, int minHeight, int width, int height, int availableWidth, int availableHeight) {
         if (this.mDynamicGrid == null) {
             this.mDynamicGrid = new DynamicGrid(context, context.getResources(), minWidth, minHeight, width, height, availableWidth, availableHeight);
+        } else {
+            // The constructor already applied this configuration on the first load.
+            mDynamicGrid.getDeviceProfile().updateFromConfiguration(context.getResources(),
+                    width, height, availableWidth, availableHeight);
         }
-        DeviceProfile grid = this.mDynamicGrid.getDeviceProfile();
         Utilities.setIconSize(Launcher.app_icon_size);
-        grid.updateFromConfiguration(context.getResources(), width, height, availableWidth, availableHeight);
-        return grid;
+        return mDynamicGrid.getDeviceProfile();
     }
 
     public DynamicGrid getDynamicGrid() {

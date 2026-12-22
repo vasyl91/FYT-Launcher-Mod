@@ -3,7 +3,10 @@ package com.android.launcher66;
 import android.content.*;
 import android.content.pm.*;
 import android.content.res.*;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.Rect;
 import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.Build;
@@ -250,9 +253,56 @@ public final class IconThemes {
     }
 
     static Drawable monochrome(Context c, Drawable source) {
-        if (Build.VERSION.SDK_INT < 33 || !(source instanceof AdaptiveIconDrawable)) return null;
-        Drawable mono = ((AdaptiveIconDrawable)source).getMonochrome();
-        if (mono == null) return null;
+        return applicationMonochrome(c, source, null).icon;
+    }
+
+    private static Replacement applicationMonochrome(Context c, Drawable source, ComponentName component) {
+        if (Build.VERSION.SDK_INT < 33 || !(source instanceof AdaptiveIconDrawable adaptive)) {
+            return Replacement.NONE;
+        }
+        Drawable mono = adaptive.getMonochrome();
+        if (mono == null) return Replacement.NONE;
+        // Some apps put a full-colour, opaque image (or an empty layer) in
+        // monochrome. Tinting it as a mask would erase the whole logo.
+        if (hasMaskDetail(mono)) return new Replacement(tintMask(c, mono));
+        Drawable recovered = AdaptiveIconContrast.recover(c, adaptive, tone(c, true), tone(c, false));
+        if (BuildConfig.DEBUG && component != null) {
+            android.util.Log.d("Icons", "Flat monochrome mask, using "
+                    + (recovered != null ? "logo contrast" : "artwork luminance")
+                    + " for " + component.flattenToShortString());
+        }
+        return recovered != null ? new Replacement(recovered) : mapLuminance(c, adaptive);
+    }
+
+    private static boolean hasMaskDetail(Drawable mask) {
+        // Sample the visible centre at the same 1.5x scale as an adaptive icon.
+        // Transparent padding outside the crop is not part of the logo.
+        Rect old = mask.copyBounds();
+        Bitmap probe = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
+        try {
+            mask.setBounds(-8, -8, 40, 40);
+            mask.draw(new Canvas(probe));
+            int[] pixels = new int[32 * 32];
+            probe.getPixels(pixels, 0, 32, 0, 0, 32, 32);
+            int min = 255, max = 0;
+            for (int i = 0; i < pixels.length; i++) {
+                int x = (i % 32) * 2 - 31, y = (i / 32) * 2 - 31;
+                if (x * x + y * y > 31 * 31) continue;
+                int alpha = pixels[i] >>> 24;
+                min = Math.min(min, alpha);
+                max = Math.max(max, alpha);
+                if (max - min >= 32) return true;
+            }
+            return false;
+        } catch (RuntimeException invalidLayer) {
+            return false;
+        } finally {
+            mask.setBounds(old);
+            probe.recycle();
+        }
+    }
+
+    private static Drawable tintMask(Context c, Drawable mono) {
         mono = mono.mutate();
         mono.setTint(tone(c, true));
         return new AdaptiveIconDrawable(new ColorDrawable(tone(c, false)), mono);
@@ -263,8 +313,12 @@ public final class IconThemes {
     }
 
     private static Replacement themedPackIcon(Context c, Drawable picture) {
-        Drawable mono = monochrome(c, picture);
-        if (mono != null) return new Replacement(mono);
+        // A selected pack supplies its own masks. No application-icon probe
+        // is needed for each entry of the pack during startup.
+        if (Build.VERSION.SDK_INT >= 33 && picture instanceof AdaptiveIconDrawable adaptive
+                && adaptive.getMonochrome() != null) {
+            return new Replacement(tintMask(c, adaptive.getMonochrome()));
+        }
         // Packs such as Arcticons Material You supply their own day/night foreground and
         // background. A second luminance mapping can even invert their dark palette.
         if (picture instanceof AdaptiveIconDrawable adaptive && adaptive.getBackground() != null
@@ -272,6 +326,10 @@ public final class IconThemes {
                 && (picture.getChangingConfigurations() & ActivityInfo.CONFIG_UI_MODE) != 0) {
             return new Replacement(picture.mutate());
         }
+        return mapLuminance(c, picture);
+    }
+
+    private static Replacement mapLuminance(Context c, Drawable picture) {
         // Keep the detail of a complete PNG/vector instead of tinting it as a mask.
         int ink = tone(c, true), paper = tone(c, false);
         float[] matrix = new float[20];
@@ -450,7 +508,7 @@ public final class IconThemes {
             }
             // Shaped here, on the worker: the main thread only draws the picture in its shape (IconStyle.prepare)
             Drawable styled = styleReplacement(app, resolved, source, component, target);
-            IconStyle.prepare(styled);
+            IconStyle.prepare(styled, app);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> pending.setDrawable(styled));
         });
         return pending;
@@ -496,8 +554,8 @@ public final class IconThemes {
         }
         if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {
             Drawable own = appIcon(c, component, key.absent);
-            Drawable mono = monochrome(c, own);
-            return new Replacement(mono == null && key.absent ? own : mono);
+            Replacement themed = applicationMonochrome(c, own, component);
+            return themed.icon == null && key.absent ? new Replacement(own) : themed;
         }
         return key.absent ? new Replacement(appIcon(c, component, true)) : Replacement.NONE;
     }

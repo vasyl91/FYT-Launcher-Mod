@@ -41,6 +41,12 @@ class ShortcutInfo extends ItemInfo {
     }
 
     public ShortcutInfo(Context context, ShortcutInfo info) {
+        this(info);
+        initFlagsAndFirstInstallTime(getPackageInfo(context, this.intent.getComponent().getPackageName()));
+    }
+
+    /** Snapshot for queued persistence without asking the package manager on the UI thread. */
+    ShortcutInfo(ShortcutInfo info) {
         super(info);
         this.flags = info.flags;
         this.title = info.title.toString();
@@ -52,7 +58,9 @@ class ShortcutInfo extends ItemInfo {
         }
         this.mIcon = info.mIcon;
         this.customIcon = info.customIcon;
-        initFlagsAndFirstInstallTime(getPackageInfo(context, this.intent.getComponent().getPackageName()));
+        this.firstInstallTime = info.firstInstallTime;
+        this.usingFallbackIcon = info.usingFallbackIcon;
+        this.iconResid = info.iconResid;
     }
 
     public ShortcutInfo(AppInfo info) {

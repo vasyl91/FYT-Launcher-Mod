@@ -905,6 +905,10 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
         return mNormalChildHeight;
     }
 
+    protected void measurePage(View page, int widthSpec, int heightSpec) {
+        page.measure(widthSpec, heightSpec);
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (!mIsDataReady || getChildCount() == 0) {
@@ -1008,7 +1012,7 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                         MeasureSpec.makeMeasureSpec(childWidth, childWidthMode);
                     final int childHeightMeasureSpec =
                         MeasureSpec.makeMeasureSpec(childHeight, childHeightMode);
-                child.measure(childWidthMeasureSpec, childHeightMeasureSpec);
+                measurePage(child, childWidthMeasureSpec, childHeightMeasureSpec);
             }
         }
         setMeasuredDimension(scaledWidthSize, scaledHeightSize);

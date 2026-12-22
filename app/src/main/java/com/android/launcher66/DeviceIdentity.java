@@ -27,11 +27,17 @@ public final class DeviceIdentity {
     private static volatile Chipset sChipset;
     private static boolean sLoggedEarlyRead;
 
+    /** The unlock worker can skip optional work without triggering early device detection. */
+    static Chipset savedChipset(SharedPreferences prefs) {
+        return prefs.getInt(Keys.DEVICE_CHIPSET_RULES, 0) == FytPlatform.RULES_VERSION
+                ? FytPlatform.fromSaved(prefs.getString(Keys.DEVICE_CHIPSET, null)) : null;
+    }
+
     /** Main thread, once per launcher process: takes the saved result or finds it out and saves it. */
     static void init(SharedPreferences prefs) {
         Chipset early = sChipset;
-        Chipset saved = FytPlatform.fromSaved(prefs.getString(Keys.DEVICE_CHIPSET, null));
-        if (prefs.getInt(Keys.DEVICE_CHIPSET_RULES, 0) == FytPlatform.RULES_VERSION && saved != null) {
+        Chipset saved = savedChipset(prefs);
+        if (saved != null) {
             sChipset = saved;
             Log.i(TAG, "FYT platform: " + saved + " (saved)");
             if (early != null && early != saved) {

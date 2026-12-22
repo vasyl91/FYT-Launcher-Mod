@@ -9,6 +9,33 @@ class LoadTimesTest {
     private long now = 1000L;
 
     @Test
+    void cpuTimeIsReportedSeparatelyFromElapsedTime() {
+        LoadTimes times = new LoadTimes(() -> now);
+        IconLookupTimes lookup = new IconLookupTimes();
+        lookup.shortcutRenderCpu = 12;
+        lookup.report(times, "shortcut");
+        now += 45;
+        times.mark("rows");
+        org.junit.jupiter.api.Assertions.assertTrue(times.summary().contains("shortcutRenderCpu 12,"));
+        org.junit.jupiter.api.Assertions.assertTrue(times.summary().endsWith("rows 45"));
+    }
+
+    @Test
+    void lookupDetailsKeepTheTotalStepIntactAndRoundOnlyAfterSumming() {
+        LoadTimes times = new LoadTimes(() -> now);
+        IconLookupTimes trace = new IconLookupTimes();
+        trace.disk = 3_900_000;
+        trace.entryWait = 1_100_000;
+        trace.decode = 750_000 + 900_000;
+        trace.decoded = 2;
+        trace.report(times, "icon");
+        now += 10;
+        times.mark("icons");
+        assertEquals("iconMemoryLock 0, iconDisk 3, iconDiskLock 0, iconPngWait 1, "
+                + "iconPngDecode 1, iconPngCount 2, iconReuse 0, icons 10", times.summary());
+    }
+
+    @Test
     void aStepTakesTheTimeSinceTheStepBefore() {
         LoadTimes times = new LoadTimes(() -> now);
         now += 120;

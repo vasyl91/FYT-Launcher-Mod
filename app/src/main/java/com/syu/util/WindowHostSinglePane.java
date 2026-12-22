@@ -267,7 +267,7 @@ public class WindowHostSinglePane {
             // really on screen. Removing the splash un-obscures the ActivityView, so the
             // tap-exclude region has to be recomputed afterwards.
             WindowHostSplash.attach(host, pkg);
-            WindowHostSplash.dismissWhenReady(host, av,
+            WindowHostSplash.dismissColdWhenReady(host, av, appStarted::get,
                     COLD_SPLASH_MIN_MS, COLD_SPLASH_MAX_MS, () -> {
                 if (gen != myGen) return;
                 refreshTapRegionSafely(av, TAP_REGION_RETRIES);
@@ -1015,6 +1015,14 @@ public class WindowHostSinglePane {
         if (view == null) return;
 
         if (WindowHostActivityView.getVirtualDisplay(paneAV) == null) {
+            if (paneAV instanceof WindowHostVdView hosted) {
+                hosted.whenDisplayReady(() -> {
+                    if (av != paneAV || !childAttached) return;
+                    resetVdCache(paneAV);
+                    enforcePaneVirtualDisplay(paneAV, targetPaneWidth(), targetPaneHeight());
+                });
+                return;
+            }
             if (retriesLeft <= 0) {
                 Log.w(TAG, name + ": virtual display never appeared, pane geometry not enforced");
                 return;

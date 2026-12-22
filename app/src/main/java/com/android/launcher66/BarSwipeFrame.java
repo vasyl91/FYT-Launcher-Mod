@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -39,6 +40,30 @@ final class BarSwipeFrame extends FrameLayout {
     /** The gesture went down in a widget's resize frame under this window: it is the launcher's (ResizeFrameTouch). */
     private boolean handingOn;
     private boolean touching;
+    private boolean receivedInsets;
+    private int firstMeasures;
+    private long firstMeasureMs;
+
+    @Override protected void onMeasure(int width, int height) {
+        boolean first = BuildConfig.DEBUG && firstMeasures >= 0;
+        long start = first ? SystemClock.uptimeMillis() : 0;
+        super.onMeasure(width, height);
+        if (first) {
+            firstMeasureMs += SystemClock.uptimeMillis() - start;
+            firstMeasures++;
+        }
+    }
+
+    @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        boolean first = BuildConfig.DEBUG && firstMeasures >= 0;
+        long start = first ? SystemClock.uptimeMillis() : 0;
+        super.onLayout(changed, left, top, right, bottom);
+        if (first) {
+            Log.d(TAG, "First horizontal bar layout (measure " + firstMeasureMs + " ms in "
+                    + firstMeasures + " passes, layout " + (SystemClock.uptimeMillis() - start) + " ms)");
+            firstMeasures = -1;
+        }
+    }
 
     BarSwipeFrame(Workspace workspace, Host host) {
         super(workspace.getContext());
@@ -56,9 +81,16 @@ final class BarSwipeFrame extends FrameLayout {
         // final height through both passes so the music and weather rows only fit once.
         addView(content, new LayoutParams(LayoutParams.MATCH_PARENT, height));
         setOnApplyWindowInsetsListener((v, insets) -> {
+            receivedInsets = true;
             if (!atTop) applyBottomInset(height, insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
+    }
+
+    // Most windows already received insets during the first traversal. Keep the
+    // fallback for hosts which did not dispatch them when attaching the panel.
+    void requestMissingInsets() {
+        if (!receivedInsets && isAttachedToWindow()) requestApplyInsets();
     }
 
     private void applyBottomInset(int height, int inset) {

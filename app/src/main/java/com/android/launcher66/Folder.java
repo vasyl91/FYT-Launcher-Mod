@@ -415,9 +415,41 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         return itemCellSize(grid, Utilities.sIconTextureWidth);
     }
 
+    /** Activity scoped. Never retain the probe, its parent or a themed Context. */
+    static final class CellMeasurements {
+        private record Size(int width, int height) {}
+        private final android.content.res.Configuration config = new android.content.res.Configuration();
+        private final android.util.SparseArray<Size> sizes = new android.util.SparseArray<>();
+        private int margin, padding, density;
+        private android.content.res.Resources.Theme theme;
+
+        int[] measure(Folder folder, DeviceProfile grid, int iconSize) {
+            android.content.res.Resources res = folder.getResources();
+            int gap = (int) ((grid.folderIconSizePx - grid.iconSizePx) / 2f);
+            if (margin != grid.edgeMarginPx || padding != gap || theme != folder.getContext().getTheme()
+                    || density != res.getDisplayMetrics().densityDpi || !config.equals(res.getConfiguration())) {
+                sizes.clear();
+                config.setTo(res.getConfiguration());
+                margin = grid.edgeMarginPx;
+                density = res.getDisplayMetrics().densityDpi;
+                padding = gap;
+                theme = folder.getContext().getTheme();
+            }
+            Size cached = sizes.get(iconSize);
+            if (cached != null) return new int[] {cached.width, cached.height};
+            int[] cell = folder.measureItemCell(grid, iconSize);
+            sizes.put(iconSize, new Size(cell[0], cell[1]));
+            return cell;
+        }
+    }
+
     /** The cell of an item whose picture is {@code iconSize} pixels (the home screen's size with "Follow ..."). */
     private int[] itemCellSize(DeviceProfile grid, int iconSize) {
         if (iconSize <= 0) return new int[] { grid.folderCellWidthPx, grid.folderCellHeightPx };
+        return mLauncher.folderCells.measure(this, grid, iconSize);
+    }
+
+    private int[] measureItemCell(DeviceProfile grid, int iconSize) {
         BubbleTextView probe = (BubbleTextView) mInflater.inflate(R.layout.application, this, false);
         Drawable icon = new android.graphics.drawable.ColorDrawable();
         icon.setBounds(0, 0, iconSize, iconSize);
@@ -1433,7 +1465,8 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     /** Use the current page's cells and icon style inside the folder. */
     private boolean followsHomeGrid() {
         SharedPreferences prefs = HomePrefs.of(getContext());
-        return CreatorPrefs.of(prefs).getBoolean(Keys.FOLDER_FOLLOW_GRID, false);
+        return (mInfo != null && DrawerFolderCopy.followsHome(prefs, mInfo.id))
+                || CreatorPrefs.of(prefs).getBoolean(Keys.FOLDER_FOLLOW_GRID, false);
     }
 
     /** The largest grid the folder may have in the way it is arranged now. */
@@ -1985,6 +2018,12 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         if (mRearrangeOnClose) {
             setupContentForNumItems(getItemCount());
             mRearrangeOnClose = false;
+        }
+        if (getItemCount() == 1 && !mDragInProgress && mInfo != null
+                && DrawerFolderCopy.followsHome(HomePrefs.of(getContext()), mInfo.id)) {
+            // Merely opening a one-app drawer copy must not replace the named folder.
+            mSuppressFolderDeletion = false;
+            return;
         }
         if (getItemCount() <= 1) {
             if (!mDragInProgress && !mSuppressFolderDeletion) {

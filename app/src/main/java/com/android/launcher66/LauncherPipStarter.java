@@ -113,11 +113,52 @@ final class LauncherPipStarter {
         mLauncher.mHandler.postDelayed(mPipWatchdogRunnable, PIP_WATCHDOG_DELAY_MS);
     }
 
+    private static final String HOST_START = "VD host starting";
+    private boolean prepareAfterBind;
+    private int prepareGeneration;
+
+    // Earlier starts may all have run before Shizuku was usable. Give that home one
+    // unforced retry. The ordinary attach callback still covers every skipped case.
+    void onVdHostStarting() {
+        if (mLastPipInitMs == 0 || mPipInitPending || !canPreparePanes()) return;
+        prepareGeneration = DrawerPipGate.generation();
+        prepareAfterBind = true;
+        if (!mLauncher.mWorkspaceLoading) onWorkspaceBound();
+    }
+
+    void onWorkspaceBound() {
+        if (!prepareAfterBind) return;
+        prepareAfterBind = false;
+        if (prepareGeneration != DrawerPipGate.generation() || !canPreparePanes()) return;
+        initPip(HOST_START, null, false);
+    }
+
+    private boolean canPreparePanes() {
+        return Launcher.getLauncher() == mLauncher && !mLauncher.mPaused && mLauncher.allowPip
+                && !mLauncher.isFinishing() && !mLauncher.isDestroyed()
+                && mLauncher.mState == Launcher.State.WORKSPACE && mLauncher.mWorkspace != null
+                && mLauncher.mDragController != null && mLauncher.mAppsCustomizeTabHost != null
+                && !DrawerPipGate.blocks() && !mLauncher.isAppsCustomizeVisibleOrOpening()
+                && mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false)
+                && mLauncher.mPrefs.getBoolean(Keys.DISPLAY_PIP, true)
+                && !WindowHostVdClient.isPrivilegedHostAttached()
+                && WindowUtil.getActiveWindowHost() == null && !WindowUtil.isPipRebuildInProgress();
+    }
+
+    void cancelHostPreparation() {
+        prepareAfterBind = false;
+        if (hostInitPending) cancelPendingInit();
+    }
+
+    private boolean hostInitPending;
+
     /** The check of initPip() waiting for its delay, so that the drawer's opening can take it back. */
     private Runnable mPipInitRunnable;
 
     /** Takes back a start that waits for its delay (the drawer opens, or its close starts the panes itself). */
     void cancelPendingInit() {
+        prepareAfterBind = false;
+        hostInitPending = false;
         if (mPipInitRunnable != null) {
             mLauncher.mHandler.removeCallbacks(mPipInitRunnable);
             mPipInitRunnable = null;
@@ -135,11 +176,13 @@ final class LauncherPipStarter {
         }
 
         long now = SystemClock.uptimeMillis();
-        if (!forceOpen && (mPipInitPending || now - mLastPipInitMs < PIP_INIT_THROTTLE_MS)) {
+        boolean hostStart = HOST_START.equals(whereInitiated);
+        if (!forceOpen && (mPipInitPending || (!hostStart && now - mLastPipInitMs < PIP_INIT_THROTTLE_MS))) {
             Log.d(whereInitiated, "startMapPip coalesced");
             return false;
         }
         mPipInitPending = true;
+        hostInitPending = hostStart;
 
         // The page is stationary while the drawer moves. Do not spend the entire slide waiting for it.
         final boolean underDrawer = forceOpen && PipStartRule.START_AFTER_DRAWER.equals(whereInitiated);
@@ -147,6 +190,9 @@ final class LauncherPipStarter {
         mPipInitRunnable = ()-> {
             mPipInitRunnable = null;
             mPipInitPending = false;
+            hostInitPending = false;
+            if (hostStart && (drawerGeneration != DrawerPipGate.generation()
+                    || mLauncher.mWorkspaceLoading || !canPreparePanes())) return;
             if (underDrawer && (mLauncher.mPaused || !DrawerPipGate.stillWanted(drawerGeneration))) return;
             boolean homeReady = mLauncher.helpers.displayStateBoolean()
                     && !mLauncher.helpers.isFirstPreferenceWindow()

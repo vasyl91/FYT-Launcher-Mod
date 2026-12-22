@@ -61,7 +61,7 @@ public final class ShortcutEditor extends AppCompatActivity {
         SharedPreferences p=HomePrefs.of(c);
         String old=p.getString(prefix+"mode","");
         p.edit().remove(prefix+"label").remove(prefix+"mode").apply();
-        if (old.startsWith("icon-")) { images.remove(old);deleteLater(c,old); }
+        if (old.startsWith("icon-")) deleteLater(c, old);
     }
     static void open(Launcher c,ShortcutInfo info) {
         ComponentName target=info.intent==null?null:info.intent.getComponent();
@@ -75,6 +75,13 @@ public final class ShortcutEditor extends AppCompatActivity {
         c.startActivity(new Intent(c,ShortcutEditor.class).putExtra("app",true)
                 .putExtra("component",info.componentName).putExtra("title",info.title));
     }
+    /** Snapshot only explicit overrides. A normal app gets the current Home style. */
+    static void copyToHome(SharedPreferences prefs, SharedPreferences.Editor edit, ComponentName app, long id) {
+        String from = key(app), to = key(id);
+        if (prefs.contains(from + "label")) edit.putString(to + "label", prefs.getString(from + "label", ""));
+        if (prefs.contains(from + "mode")) edit.putString(to + "mode", prefs.getString(from + "mode", ""));
+    }
+
     private static String key(long id){return "shortcut_style_"+id+"_";}
     static String key(ComponentName app){return "drawer_style_"+app.flattenToShortString()+"_";}
     /** The drawer's name of the app: the one saved in "Edit shortcut", else its own. */
@@ -238,7 +245,14 @@ public final class ShortcutEditor extends AppCompatActivity {
     /** Deletes a picture's file on {@link #io}: getFilesDir() alone checks the disk. */
     private static void deleteLater(Context c,String name){
         Context app=c.getApplicationContext();
-        io.execute(()->new File(app.getFilesDir(),name).delete());
+        // Saved PNGs are immutable, with a new UUID on every edit. A copied
+        // shortcut owns its own settings and may still reference the old file.
+        io.execute(() -> {
+            if (!HomePrefs.of(app).getAll().containsValue(name)) {
+                images.remove(name);
+                new File(app.getFilesDir(), name).delete();
+            }
+        });
     }
     private void discardDraft(){
         if(draftPath!=null){images.remove(draftPath);deleteLater(this,draftPath);draftPath=null;}
@@ -285,7 +299,7 @@ public final class ShortcutEditor extends AppCompatActivity {
         SharedPreferences p=HomePrefs.of(getApplicationContext());String old=p.getString(item+"mode","");
         p.edit().putString(item+"mode",mode).putString(item+"label",draftLabel).apply();
         draftPath=null;
-        if(old.startsWith("icon-")&&!old.equals(mode)){images.remove(old);deleteLater(this,old);}
+        if(old.startsWith("icon-")&&!old.equals(mode)) deleteLater(this,old);
         // Only this shortcut's views show the new name and picture (ShortcutRestyle). Reloading the model made every
         // icon of the home screen again, and the owner saw them all blink (2026-12-14); recreate() before it made a
         // whole new activity, which on the A55 went through a kept window and crashed.

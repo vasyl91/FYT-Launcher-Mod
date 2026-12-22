@@ -88,7 +88,12 @@ public final class IconStyle {
     }
 
     /** The newest reshaped picture of each source picture; the sources are the icon cache's, so they are weak. */
-    private static final Map<Bitmap, Object[]> RESHAPED = new WeakHashMap<>();
+    private record Result(String shape, int generation, int density, Bitmap bitmap) {}
+    private static final Map<Bitmap, Result> RESHAPED = new WeakHashMap<>();
+    // View and pack work can run long after the base drawer bitmaps are ready.
+    // Aggregate actual misses under the existing cache lock, separately from iconRender.
+    private static long fitNs, lookupNs, allocationNs, maskNs, shapeCpuMs;
+    private static int shapedCount, restoredCount;
 
     /**
      * The picture in the shape, the same size as the picture: the shape takes the picture's outline and is filled
@@ -97,9 +102,17 @@ public final class IconStyle {
      * memory.
      */
     public static Bitmap reshape(Bitmap source, String shape) {
+        return reshape(source, shape, null);
+    }
+
+    static Bitmap reshape(Bitmap source, String shape, Context workerContext) {
         if (source == null || source.isRecycled() || shape == null || "Default".equals(shape)) return source;
         Bitmap ready = cached(source, shape);
         if (ready != null) return ready;
+        long start = BuildConfig.DEBUG ? System.nanoTime() : 0;
+        long cpu = StartupTiming.cpuMillis();
+        int generation = source.getGenerationId();
+        int density = source.getDensity();
         Bitmap pixels = source;
         if (source.getConfig() == Bitmap.Config.HARDWARE) {
             // A hardware picture can be neither read nor drawn on a canvas in memory.
@@ -110,9 +123,31 @@ public final class IconStyle {
         if (w <= 0 || h <= 0) return source;
         int[] argb = new int[w * h];
         pixels.getPixels(argb, 0, w, 0, 0, w, h);
+        IconPackDiskCache.Frame frame = null;
+        long lookup = 0;
+        if (workerContext != null && w == h && pixels.getConfig() == Bitmap.Config.ARGB_8888
+                && pixels.getColorSpace() != null && pixels.getColorSpace().isSrgb()) {
+            long lookupStart = BuildConfig.DEBUG ? System.nanoTime() : 0;
+            frame = IconPackDiskCache.bitmapFrame(workerContext, argb, w, density, shape);
+            Bitmap restored = frame == null ? null : frame.get(shape, w);
+            if (BuildConfig.DEBUG) lookup = System.nanoTime() - lookupStart;
+            if (restored != null) {
+                int hits;
+                synchronized (RESHAPED) {
+                    RESHAPED.put(source, new Result(shape, generation, density, restored));
+                    hits = BuildConfig.DEBUG ? ++restoredCount : 0;
+                }
+                if (BuildConfig.DEBUG && (hits == 1 || hits % 16 == 0)) android.util.Log.d(
+                        "Launcher.Startup", "Reused shaped bitmap " + hits + " (last lookup "
+                                + lookup / 1_000_000L + " ms)");
+                return restored;
+            }
+        }
         IconShapeFit fit = IconShapeFit.of(argb, w, h);
+        long fitted = BuildConfig.DEBUG ? System.nanoTime() : 0;
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setDensity(source.getDensity());
+        long allocated = BuildConfig.DEBUG ? System.nanoTime() : 0;
+        out.setDensity(density);
         Canvas canvas = new Canvas(out);
         Path path = new Path();
         float radius = fit.side / 2f;
@@ -140,9 +175,29 @@ public final class IconStyle {
         } else {
             canvas.drawPath(path, picture);
         }
+        long drawn = BuildConfig.DEBUG ? System.nanoTime() : 0;
+        long usedCpu = StartupTiming.cpuMillis() - cpu;
+        if (frame != null && generation == source.getGenerationId()) frame.remember(shape, out);
+        String report = null;
         synchronized (RESHAPED) {
-            RESHAPED.put(source, new Object[]{shape, out});
+            RESHAPED.put(source, new Result(shape, generation, density, out));
+            if (BuildConfig.DEBUG) {
+                shapeCpuMs += usedCpu;
+                fitNs += fitted - start - lookup;
+                lookupNs += lookup;
+                allocationNs += allocated - fitted;
+                maskNs += drawn - allocated;
+                if (++shapedCount == 32 || drawn - start >= 32_000_000L) {
+                    report = "Icon shapes (all views) " + shapedCount + " misses (readFit "
+                            + fitNs / 1_000_000L + ", allocate " + allocationNs / 1_000_000L
+                            + ", maskDraw " + maskNs / 1_000_000L + " ms) lookupMs="
+                            + lookupNs / 1_000_000L + " cpuMs=" + shapeCpuMs;
+                    shapedCount = 0;
+                    fitNs = lookupNs = allocationNs = maskNs = shapeCpuMs = 0;
+                }
+            }
         }
+        if (report != null) android.util.Log.d("Launcher.Startup", report);
         return out;
     }
 
@@ -156,13 +211,18 @@ public final class IconStyle {
      * it. Anything but a shaped icon, and a live clock, is left as it is. Any thread.
      */
     static void prepare(Drawable d) {
-        if (d instanceof Shaped) ((Shaped) d).prepare();
+        prepare(d, null);
+    }
+
+    static void prepare(Drawable d, Context workerContext) {
+        if (d instanceof Shaped shaped) shaped.prepare(workerContext);
     }
 
     private static Bitmap cached(Bitmap source, String shape) {
         synchronized (RESHAPED) {
-            Object[] done = RESHAPED.get(source);
-            return done != null && shape.equals(done[0]) ? (Bitmap) done[1] : null;
+            Result done = RESHAPED.get(source);
+            return done != null && shape.equals(done.shape) && done.generation == source.getGenerationId()
+                    && done.density == source.getDensity() && !done.bitmap.isRecycled() ? done.bitmap : null;
         }
     }
 
@@ -264,7 +324,7 @@ public final class IconStyle {
             pending = source;
             Handler main = new Handler(Looper.getMainLooper());
             ShortcutEditor.later(() -> {
-                Bitmap result = reshape(source, shape);
+                Bitmap result = reshape(source, shape, frame == null ? LauncherApplication.sApp : null);
                 main.post(() -> {
                     if (pending != source) return;
                     pending = null;
@@ -276,14 +336,14 @@ public final class IconStyle {
         }
 
         /** See {@link IconStyle#prepare}. */
-        void prepare() {
+        void prepare(Context workerContext) {
             Drawable d = getDrawable();
             if (live) return;
             // The same picture draw() takes for these (picture()): the bitmap itself, whatever the size drawn
             Bitmap bitmap = d instanceof FastBitmapDrawable ? ((FastBitmapDrawable) d).getBitmap()
                     : d instanceof BitmapDrawable && d.getColorFilter() == null ? ((BitmapDrawable) d).getBitmap()
                     : null;
-            if (bitmap != null) reshape(bitmap, shape);
+            if (bitmap != null) reshape(bitmap, shape, workerContext);
         }
 
         private static int size(Rect b) {

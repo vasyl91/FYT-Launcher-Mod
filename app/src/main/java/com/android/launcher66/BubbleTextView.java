@@ -1,24 +1,17 @@
 package com.android.launcher66;
 
-import android.SystemProperties;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
-import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
 import androidx.core.content.ContextCompat;
-
-import com.syu.log.LogPreview;
-import com.syu.util.FytPackage;
-
-import share.ResValue;
 
 /**
  * TextView that draws a bubble behind the text. We cannot use a LineBackgroundSpan
@@ -37,8 +30,9 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     private int mPrevAlpha = -1;
 
     private HolographicOutlineHelper mOutlineHelper;
-    private final Canvas mTempCanvas = new Canvas();
-    private final Rect mTempRect = new Rect();
+    // Only focused or pressed shortcuts need a native canvas for their glow.
+    private Canvas mTempCanvas;
+    private Rect mTempRect;
     private boolean mDidInvalidateForPressedState;
     private Bitmap mPressedOrFocusedBackground;
     private int mFocusedOutlineColor;
@@ -58,12 +52,10 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
 
     public BubbleTextView(Context context) {
         this(context, null);
-        init();
     }
 
     public BubbleTextView(Context context, AttributeSet attrs) {
         this(context, attrs, 0);
-        init();
     }
 
     public BubbleTextView(Context context, AttributeSet attrs, int defStyle) {
@@ -90,7 +82,6 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     }
 
     private void init() {
-        mLongPressHelper = new CheckLongPressHelper(this);
         mBackground = getBackground();
 
         mOutlineHelper = HolographicOutlineHelper.obtain(getContext());
@@ -148,32 +139,9 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         setCompoundDrawablePadding((int) ((grid.folderIconSizePx - grid.iconSizePx) / 2f));
 
-        if ("com.syu.voice.VoiceLaunch".equals(info.intent.getComponent().getClassName()) || "com.syu.voice.Launch".equals(info.intent.getComponent().getClassName())) {
-            String voicename = SystemProperties.get("syu.voicename");
-            String voicenewname = SystemProperties.get("persist.syu.voice.newname");
-            LogPreview.show("voicename:" + voicename);
-            LogPreview.show("voicenewname:" + voicenewname);
-            if (!TextUtils.isEmpty(voicenewname)) {
-                setText("车助理·" + voicenewname);
-            } else if (!TextUtils.isEmpty(voicename)) {
-                setText("车助理·" + voicename);
-            } else {
-                setText(info.title);
-            }
-        } else if ("com.syu.music".equals(info.intent.getComponent().getPackageName())) {
-            setText(getResources().getString(R.string.car_music));
-        } else if ("com.syu.video.main.VideoListActivity".equals(info.intent.getComponent().getClassName())) {
-            setText(getResources().getString(R.string.car_video));
-        } else if (FytPackage.eqACTION.equals(info.intent.getComponent().getPackageName())) {
-            String eqName = getStr(ResValue.getInstance().app_eq_name, info.title.toString());
-            setText(eqName);
-        } else {
-            setText(info.title);
-        }
-        if (LauncherApplication.sApp.getResources().getBoolean(R.bool.apps_shortname) && getText().length() > 6) {
-            setText(String.valueOf(getText().toString().substring(0, 3)) + "...");
-        }
-        setText(ShortcutEditor.label(getContext(),info));
+        // The editor always supplies the final label, including the original title
+        // when there is no override. Setting a temporary title would lay it out twice.
+        setText(ShortcutEditor.label(getContext(), info));
         setTag(info);
     }
 
@@ -192,19 +160,6 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         setText(label);
     }
 
-    private String getStr(int resid, String title) {
-        String appName = "";
-        try {
-            appName = getResources().getString(resid);
-        } catch (Exception e) {
-        }
-        if (TextUtils.isEmpty(appName)) {
-            return title;
-        }
-        String title2 = appName;
-        return title2;
-    }
-
     @Override
     protected boolean setFrame(int left, int top, int right, int bottom) {
         if (getLeft() != left || getRight() != right || getTop() != top || getBottom() != bottom) {
@@ -216,14 +171,6 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     @Override
     protected boolean verifyDrawable(Drawable who) {
         return who == mBackground || super.verifyDrawable(who);
-    }
-
-    @Override
-    public void setTag(Object tag) {
-        if (tag != null) {
-            LauncherModel.checkItemInfo((ItemInfo) tag);
-        }
-        super.setTag(tag);
     }
 
     @Override
@@ -248,7 +195,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
                     mPressedOrFocusedBackground = null;
                 } else {
                     mPressedOrFocusedBackground = createGlowingOutline(
-                            mTempCanvas, mFocusedGlowColor, mFocusedOutlineColor);
+                            mFocusedGlowColor, mFocusedOutlineColor);
                 }
                 mStayPressed = false;
                 setCellLayoutPressedOrFocusedIcon();
@@ -273,6 +220,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
      * @param padding the horizontal and vertical padding to use when drawing
      */
     private void drawWithPadding(Canvas destCanvas, int padding) {
+        if (mTempRect == null) mTempRect = new Rect();
         final Rect clipRect = mTempRect;
         getDrawingRect(clipRect);
 
@@ -296,7 +244,9 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
      * Returns a new bitmap to be used as the object outline, e.g. to visualize the drop location.
      * Responsibility for the bitmap is transferred to the caller.
      */
-    private Bitmap createGlowingOutline(Canvas canvas, int outlineColor, int glowColor) {
+    private Bitmap createGlowingOutline(int outlineColor, int glowColor) {
+        if (mTempCanvas == null) mTempCanvas = new Canvas();
+        Canvas canvas = mTempCanvas;
         final int padding = mOutlineHelper.mMaxOuterBlurRadius;
         final Bitmap b = Bitmap.createBitmap(
                 getWidth() + padding, getHeight() + padding, Bitmap.Config.ARGB_8888);
@@ -322,7 +272,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
                 // to create it)
                 if (mPressedOrFocusedBackground == null) {
                     mPressedOrFocusedBackground = createGlowingOutline(
-                            mTempCanvas, mPressedGlowColor, mPressedOutlineColor);
+                            mPressedGlowColor, mPressedOutlineColor);
                 }
                 // Invalidate so the pressed state is visible, or set a flag so we know that we
                 // have to call invalidate as soon as the state is "pressed"
@@ -333,6 +283,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
                     mDidInvalidateForPressedState = false;
                 }
 
+                if (mLongPressHelper == null) mLongPressHelper = new CheckLongPressHelper(this);
                 mLongPressHelper.postCheckForLongPress();
                 break;
             case MotionEvent.ACTION_CANCEL:
@@ -343,7 +294,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
                     mPressedOrFocusedBackground = null;
                 }
 
-                mLongPressHelper.cancelLongPress();
+                if (mLongPressHelper != null) mLongPressHelper.cancelLongPress();
                 break;
         }
         return result;
@@ -547,7 +498,6 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     @Override
     public void cancelLongPress() {
         super.cancelLongPress();
-
-        mLongPressHelper.cancelLongPress();
+        if (mLongPressHelper != null) mLongPressHelper.cancelLongPress();
     }
 }

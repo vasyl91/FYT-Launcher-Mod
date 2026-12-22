@@ -44,6 +44,66 @@ public class DrawerGridLayoutTest {
         checkGrid(2000, 1200, 7, 8);
     }
 
+    private AppsCustomizeTabHost drawer(Launcher launcher) {
+        DragController drag = new DragController(launcher);
+        ReflectionHelpers.setField(launcher, "mDragController", drag);
+        // Robolectric's legacy TabHost looks up the TabWidget on the activity during inflation.
+        TabWidget legacyTabs = new TabWidget(launcher);
+        legacyTabs.setId(android.R.id.tabs);
+        legacyTabs.addView(new View(launcher));
+        launcher.setContentView(legacyTabs);
+        AppsCustomizeTabHost host = (AppsCustomizeTabHost) LayoutInflater.from(launcher)
+                .inflate(R.layout.apps_customize_pane, null);
+        host.setId(R.id.apps_customize_pane);
+        launcher.setContentView(host);
+        AppsCustomizePagedView pager = host.findViewById(R.id.apps_customize_pane_content);
+        pager.setup(launcher, drag);
+
+        return host;
+    }
+
+    @Test public void theHiddenListCanOpenBeforeTheWorkspaceFinishes() {
+        checkEarlyList(true);
+    }
+
+    @Test public void theHiddenListCanWaitUntilAfterTheLastWidget() {
+        checkEarlyList(false);
+    }
+
+    private void checkEarlyList(boolean openEarly) {
+        Launcher launcher = Robolectric.buildActivity(Launcher.class).get();
+        LauncherAppState.setApplicationContext(launcher);
+        Launcher.app_icon_size = 100;
+        LauncherAppState.getInstance().initDynamicGrid(launcher, 1080, 2340, 1080, 2340, 1080, 2340);
+        HomePrefs.of(launcher).edit().putBoolean(Keys.USER_LAYOUT, true)
+                .putString(Keys.ALL_APPS_SCROLL, "vertical").apply();
+        AppsCustomizeTabHost host = drawer(launcher);
+        AppsCustomizePagedView pager = host.findViewById(R.id.apps_customize_pane_content);
+        AppsVerticalView vertical = host.findViewById(R.id.apps_vertical);
+        host.setVisibility(View.INVISIBLE);
+        AppInfo app = new AppInfo();
+        app.title = "Maps";
+        app.intent = new Intent().setPackage("test.maps");
+        app.iconBitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
+        pager.setOrderedApps(new ArrayList<>(Collections.singletonList(app)), true);
+        layout(host, 1080, 2340);
+        assertEquals("Maps", pager.appTitle("test.maps"));
+        assertEquals(0, vertical.itemCount());
+        if (openEarly) {
+            pager.onLauncherTransitionPrepare(launcher, false, false);
+        } else {
+            pager.finishDrawerLayout();
+        }
+        assertEquals(1, vertical.itemCount());
+        host.setVisibility(View.VISIBLE);
+        layout(host, 1080, 2340);
+        View icon = vertical.list().getChildAt(0);
+        assertSame(app, icon.getTag());
+        pager.finishDrawerLayout();
+        layout(host, 1080, 2340);
+        assertSame(icon, vertical.list().getChildAt(0));
+    }
+
     private void checkGrid(int width, int height, int longCells, int shortCells) {
         Launcher launcher = Robolectric.buildActivity(Launcher.class).get();
         LauncherAppState.setApplicationContext(launcher);
@@ -59,19 +119,8 @@ public class DrawerGridLayoutTest {
         Launcher.workspaceTopPadding = 24;
         DeviceProfile grid = LauncherAppState.getInstance().initDynamicGrid(launcher, width, height,
                 width, height, width, height);
-        DragController drag = new DragController(launcher);
-        ReflectionHelpers.setField(launcher, "mDragController", drag);
-        // Robolectric's legacy TabHost looks up the TabWidget on the activity during inflation.
-        TabWidget legacyTabs = new TabWidget(launcher);
-        legacyTabs.setId(android.R.id.tabs);
-        legacyTabs.addView(new View(launcher));
-        launcher.setContentView(legacyTabs);
-        AppsCustomizeTabHost host = (AppsCustomizeTabHost) LayoutInflater.from(launcher)
-                .inflate(R.layout.apps_customize_pane, null);
-        host.setId(R.id.apps_customize_pane);
-        launcher.setContentView(host);
+        AppsCustomizeTabHost host = drawer(launcher);
         AppsCustomizePagedView pager = host.findViewById(R.id.apps_customize_pane_content);
-        pager.setup(launcher, drag);
 
         ArrayList<AppInfo> apps = new ArrayList<>();
         Bitmap bitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);

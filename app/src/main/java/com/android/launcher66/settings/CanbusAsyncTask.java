@@ -64,15 +64,24 @@ public class CanbusAsyncTask extends AsyncTask<Void, Void, Void> {
     }
 
     public void startCanbusService() {
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-	        Intent intent = new Intent(this.mContext, CanbusService.class);
-	        Bundle extras = new Bundle();
-	        extras.putInt("fuel", Integer.parseInt(mPrefs.getString("fuel_code_int", "0")));
-	        extras.putInt("range", Integer.parseInt(mPrefs.getString("range_code_int", "0")));
-	        extras.putInt("rpm", Integer.parseInt(mPrefs.getString("rpm_code_int", "0")));
-	        extras.putInt("speed", Integer.parseInt(mPrefs.getString(Keys.SPEED_CODE, "0")));
-	        intent.putExtras(extras);
-	        ServiceIntentGate.startIfAvailable(this.mContext, intent, "async canbus");
-        }, 1000);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> start(mContext, mPrefs), 1000);
+    }
+
+    /** The phone's page and fallback have already observed the delay. Recheck the settings. */
+    public static boolean startPhoneStats(Context context) {
+        SharedPreferences prefs = HomePrefs.of(context);
+        return prefs.getBoolean(Keys.USER_LAYOUT, false) && prefs.getBoolean(Keys.USER_STATS, false)
+                && start(context, prefs);
+    }
+
+    private static boolean start(Context context, SharedPreferences prefs) {
+        Intent intent = new Intent(context, CanbusService.class);
+        Bundle extras = new Bundle();
+        extras.putInt("fuel", Integer.parseInt(prefs.getString("fuel_code_int", "0")));
+        extras.putInt("range", Integer.parseInt(prefs.getString("range_code_int", "0")));
+        extras.putInt("rpm", Integer.parseInt(prefs.getString("rpm_code_int", "0")));
+        extras.putInt("speed", Integer.parseInt(prefs.getString(Keys.SPEED_CODE, "0")));
+        intent.putExtras(extras);
+        return ServiceIntentGate.startIfAvailable(context, intent, "async canbus");
     }
 }

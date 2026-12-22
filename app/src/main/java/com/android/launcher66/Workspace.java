@@ -80,7 +80,6 @@ import com.android.launcher66.Launcher.CustomContentCallbacks;
 import com.android.launcher66.LauncherSettings.Favorites;
 import com.android.launcher66.settings.BarLayouts;
 import com.android.launcher66.settings.HorizontalBarDimensions;
-import com.android.launcher66.settings.CanbusAsyncTask;
 import com.android.launcher66.settings.CanbusService;
 import com.android.launcher66.settings.Helpers;
 import com.android.launcher66.settings.Keys;
@@ -568,7 +567,13 @@ public class Workspace extends SmoothPagedView
         setOnHierarchyChangeListener(this);
         setHapticFeedbackEnabled(false);
 
-        loadWorkspaceScreensFromProvider();
+        // startBinding removes every page. On a fresh home let bindScreens create
+        // them once, in the final order, without waiting for a provider read here.
+        if (mLauncher.deferWorkspaceScreens()) {
+            Log.d(TAG, "Deferring initial workspace screens until bindScreens");
+        } else {
+            loadWorkspaceScreensFromProvider();
+        }
 
         initWorkspace();
         
@@ -703,7 +708,8 @@ public class Workspace extends SmoothPagedView
     private void loadWorkspaceScreensFromProvider() {
         long[] ids = WorkspaceScreensPreload.take();
         if (ids == null) {
-            ids = WorkspaceScreensPreload.query(mLauncher.getContentResolver());
+            WorkspaceScreensPreload.Screens screens = WorkspaceScreensPreload.query(mLauncher.getContentResolver());
+            if (screens != null) ids = screens.ids();
         }
         if (ids == null) {
             Log.w(TAG, "loadWorkspaceScreensFromProvider: query returned null");
@@ -1056,7 +1062,7 @@ public class Workspace extends SmoothPagedView
             mainHandler.post(() -> mLauncher.updateWeather());
         }
 
-        new CanbusAsyncTask(LauncherApplication.sApp).execute();
+        mLauncher.startWorkspaceStats();
 
         // The bars on every page are their windows on this page too (PersistentBarWindow): the page's own bars of
         // that kind are hidden from its first frame, and the windows are built as it is drawn the first time,
@@ -2081,7 +2087,7 @@ public class Workspace extends SmoothPagedView
                 }
                 isOverlayShowing = true;
                 final View addedBar = overlayHorizontalBar;
-                addedBar.post(addedBar::requestApplyInsets);
+                barFrame.post(barFrame::requestMissingInsets);
                 logTopBarRects(addedBar);
                 if (mOverlayPersistent && mBuildStandby) {
                     // Built and laid out in advance, invisible: showing it is a change of alpha
@@ -2525,56 +2531,9 @@ public class Workspace extends SmoothPagedView
     }
 
     private void setupRecyclerView(RecyclerView mBottomRecycler, RecyclerView mOverlayRecycler) {
-        LinearLayoutManager layoutManager = new LinearLayoutManager(LauncherApplication.sApp);
-        layoutManager.setOrientation(RecyclerView.HORIZONTAL);
-        mOverlayRecycler.setLayoutManager(layoutManager);
-
-        // Same algorithm as Launcher.installBottomRecyclerDecorations(): measure the real
-        // parent width, clamp the spacing at zero and never latch the result.
-        //
-        // The previous version hard-coded availableWidth to screenWidth * 0.4395f and let
-        // the spacing go NEGATIVE when the items did not fit (which, with the widget bar
-        // taking half the screen, was nearly always). Negative outRect values make
-        // RecyclerView overlap its children, which is what pulled an extra tile into view
-        // and scrambled the icons.
+        // setupOverlayView already installed the horizontal layout manager.
         if (mOverlayRecycler.getTag() == null) {
-            mOverlayRecycler.addItemDecoration(new RecyclerView.ItemDecoration() {
-                @Override
-                public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
-                                           @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                    super.getItemOffsets(outRect, view, parent, state);
-                    outRect.set(0, 0, 0, 0);
-
-                    int itemCount = parent.getAdapter() != null ? parent.getAdapter().getItemCount() : 0;
-                    if (itemCount == 0) {
-                        return;
-                    }
-
-                    int itemWidth = view.getWidth();
-                    if (itemWidth <= 0) {
-                        // Not measured yet - stay at zero and recompute once laid out,
-                        // instead of caching a value derived from a zero-width child.
-                        parent.post(parent::invalidateItemDecorations);
-                        return;
-                    }
-
-                    int availableWidth = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-                    if (availableWidth <= 0) {
-                        availableWidth = parent.getMeasuredWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-                    }
-                    if (availableWidth <= 0) {
-                        availableWidth = (int) (Launcher.screenWidth * (widgetBar ? 0.4395f : 0.8795f));
-                    }
-
-                    int totalItemsWidth = itemWidth * itemCount;
-                    int totalSpacing = Math.max(0, availableWidth - totalItemsWidth);
-                    int spacingPerGap = totalSpacing / (itemCount + 1);
-                    int adjustedSpacing = Math.max(0, spacingPerGap / 2);
-
-                    outRect.left = adjustedSpacing;
-                    outRect.right = adjustedSpacing;
-                }
-            });
+            mOverlayRecycler.addItemDecoration(new LauncherAppBars.OverlaySpacing());
             mOverlayRecycler.addItemDecoration(new SimpleDividerDecoration());
             mOverlayRecycler.setTag(1);
         }
@@ -2586,7 +2545,6 @@ public class Workspace extends SmoothPagedView
         }
 
         mOverlayRecycler.setAdapter(mBottomRecycler.getAdapter());
-        mOverlayRecycler.post(mOverlayRecycler::invalidateItemDecorations);
     }
 
     /** Initial state of a freshly built overlay: invisible, all-apps button in place of show_bar. */
@@ -3982,9 +3940,11 @@ public class Workspace extends SmoothPagedView
             mBuildStandby = standby;
             mPersistentGen++;
             // The inline bar stays as it is: hidden under the window, or the bar while it is in standby.
+            long startedAt = StartupTiming.begin("Home.persistentBar");
             try {
                 showOverlayHorizontalBar();
             } finally {
+                StartupTiming.end("Home.persistentBar", startedAt);
                 mBuildStandby = false;
             }
             if (!isOverlayShowing) {
@@ -4815,7 +4775,51 @@ public class Workspace extends SmoothPagedView
         }, 250);
     }
 
-    // See implementation for parameter definition.
+    // Only the synchronous insertion of a partial, off-screen shortcut batch
+    // can defer a workspace traversal. Other layout requests always go through.
+    private boolean mInHiddenBatch;
+    private boolean mShortcutLayoutPending;
+    private final Runnable mShortcutLayout = this::requestLayout;
+
+    boolean canGroupShortcuts(ArrayList<ItemInfo> items, int start, int end) {
+        if (end >= items.size() || !isAttachedToWindow() || !isLaidOut()
+                || isPageMoving() || isSmall() || mIsSwitchingState || getCurrentPage() != getNextPage()) {
+            return false;
+        }
+        View visible = getChildAt(getCurrentPage());
+        if (visible == null) return false;
+        for (int i = start; i < end; i++) {
+            ItemInfo item = items.get(i);
+            if (item.container != LauncherSettings.Favorites.CONTAINER_DESKTOP || item.screenId < 0) return false;
+            CellLayout page = getScreenWithId(item.screenId);
+            if (page == null || page == visible) return false;
+        }
+        return true;
+    }
+
+    void beginHiddenBatch() {
+        mInHiddenBatch = true;
+    }
+
+    void endHiddenBatch() {
+        mInHiddenBatch = false;
+        // The last batch requests layout normally. A slow or cancelled load
+        // must still lay out inserted children. Never extend an existing timer.
+        if (!mShortcutLayoutPending) {
+            mShortcutLayoutPending = true;
+            postDelayed(mShortcutLayout, 64);
+        }
+    }
+
+    @Override public void requestLayout() {
+        if (mInHiddenBatch) return;
+        if (mShortcutLayoutPending) {
+            mShortcutLayoutPending = false;
+            removeCallbacks(mShortcutLayout);
+        }
+        super.requestLayout();
+    }
+
     void addInScreen(View child, long container, long screenId, int x, int y, int spanX, int spanY) {
         addInScreen(child, container, screenId, x, y, spanX, spanY, false, false);
     }
@@ -5440,6 +5444,7 @@ public class Workspace extends SmoothPagedView
     }
 
     protected void onPageBeginMoving() {
+        if (mShortcutLayoutPending) requestLayout();
         super.onPageBeginMoving();
         Log.i(TAG, "onPageBeginMoving()");
         // Round 35: the item menu points at an item of the page that moves away
@@ -6078,6 +6083,7 @@ public class Workspace extends SmoothPagedView
     }
 
     protected void onDetachedFromWindow() {
+        if (mShortcutLayoutPending) requestLayout();
         mHomeGestures.cancel();
         if (mPaneFramePosted) {
             Choreographer.getInstance().removeFrameCallback(mPaneFrame);
@@ -6103,13 +6109,46 @@ public class Workspace extends SmoothPagedView
         setEdgeHandleHostVisible(true);
     }
 
+    private boolean reuseHiddenMeasures;
+    private int reusedMeasures;
+
+    // A bar can request a new workspace pass halfway through a cold bind. Always
+    // lay out the pages in order, even when a hidden grid kept its measurements.
+    @Override
+    protected void measurePage(View page, int widthSpec, int heightSpec) {
+        if (reuseHiddenMeasures && page != getChildAt(mCurrentPage)
+                && page instanceof CellLayout grid && grid.canReuseGridMeasure(widthSpec, heightSpec)) {
+            if (BuildConfig.DEBUG) reusedMeasures++;
+            return;
+        }
+        super.measurePage(page, widthSpec, heightSpec);
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        long started = StartupTiming.duringShortcuts(mLauncher);
+        reuseHiddenMeasures = mLauncher != null && mLauncher.bindingStartupShortcuts()
+                && !mFirstLayout && isAttachedToWindow() && isLaidOut()
+                && mTouchState == TOUCH_STATE_REST && !isPageMoving() && !isSmall()
+                && !mIsSwitchingState && getCurrentPage() == getNextPage();
+        if (BuildConfig.DEBUG) reusedMeasures = 0;
+        try {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        } finally {
+            reuseHiddenMeasures = false;
+        }
+        if (started >= 0) StartupTiming.reportDuringShortcuts("Home.measure", started, reusedMeasures);
+    }
+
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        long started = StartupTiming.duringShortcuts(mLauncher);
         if (mFirstLayout && mCurrentPage >= 0 && mCurrentPage < getChildCount()) {
             mWallpaperOffset.syncWithScroll();
             mWallpaperOffset.jumpToFinal();
         }
         super.onLayout(changed, left, top, right, bottom);
+        StartupTiming.reportDuringShortcuts("Home.layout", started);
     }
 
     @Override
@@ -7254,6 +7293,7 @@ public class Workspace extends SmoothPagedView
     }
 
     public boolean acceptDrop(DragObject d) {
+        if (d.dragInfo instanceof DrawerFolderItem folder && !folder.canCopy()) return false;
         boolean userLayout = mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         if (userLayout) {
             // If it's an external drop (e.g. from All Apps), check if it should be accepted
@@ -8408,6 +8448,7 @@ public class Workspace extends SmoothPagedView
      * @return true if successful
      */
     public boolean addExternalItemToScreen(ItemInfo dragInfo, CellLayout layout) {
+        if (dragInfo instanceof DrawerFolderItem folder && !folder.canCopy()) return false;
         if (layout.findCellForSpan(mTempEstimate, dragInfo.spanX, dragInfo.spanY)) {
             onDropExternal(dragInfo.dropPos, (ItemInfo) dragInfo, (CellLayout) layout, false);
             return true;
@@ -8583,7 +8624,8 @@ public class Workspace extends SmoothPagedView
             animateWidgetDrop(info, cellLayout, d.dragView, onAnimationCompleteRunnable,
                     animationStyle, finalView, true);
         } else {
-            // This is for other drag/drop cases, like dragging from All Apps
+            // Do not allocate ids, copy preferences or create views for a cancelled drag.
+            DrawerFolderItem sourceFolder = info instanceof DrawerFolderItem source ? source : null;
             View view = null;
 
             switch (info.itemType) {
@@ -8598,8 +8640,10 @@ public class Workspace extends SmoothPagedView
                 view.setTag(info); // Explicitly set the correct tag
                 break;
             case LauncherSettings.Favorites.ITEM_TYPE_FOLDER:
-                view = FolderIcon.fromXml(R.layout.folder_icon, mLauncher, cellLayout,
-                        (FolderInfo) info, mIconCache);
+                if (sourceFolder == null) {
+                    view = FolderIcon.fromXml(R.layout.folder_icon, mLauncher, cellLayout,
+                            (FolderInfo) info, mIconCache);
+                }
                 break;
             default:
                 throw new IllegalStateException("Unknown item type: " + info.itemType);
@@ -8607,7 +8651,7 @@ public class Workspace extends SmoothPagedView
 
             // First we find the cell nearest to point at which the item is
             // dropped, without any consideration to whether there is an item there.
-            if (slot == null && touchXY != null) {
+            if (sourceFolder == null && slot == null && touchXY != null) {
                 mTargetCell = findNearestArea((int) touchXY[0], (int) touchXY[1], spanX, spanY,
                         cellLayout, mTargetCell);
                 float distance = cellLayout.folderTargetDistance(mDragViewVisualCenter[0],
@@ -8634,24 +8678,36 @@ public class Workspace extends SmoothPagedView
                         (int) mDragViewVisualCenter[1], 1, 1, 1, 1,
                         null, mTargetCell, null, CellLayout.MODE_ON_DROP_EXTERNAL);
             } else {
-                cellLayout.findCellForSpan(mTargetCell, 1, 1);
+                if (!cellLayout.findCellForSpan(mTargetCell, 1, 1)) return;
             }
             if (mTargetCell[0] < 0 || mTargetCell[1] < 0) return;
+            if (sourceFolder != null) {
+                if (!sourceFolder.canCopy()) return;
+                FolderInfo copy = DrawerFolderCopy.create(mLauncher, sourceFolder,
+                        LauncherAppState.getLauncherProvider()::generateNewItemId);
+                info = copy;
+                view = FolderIcon.fromXml(R.layout.folder_icon, mLauncher, cellLayout, copy, mIconCache);
+            }
             info.halfCell = halfCell;
             addInScreen(view, container, screenId, mTargetCell[0], mTargetCell[1], info.spanX,
                     info.spanY, insertAtFirst);
+            if (sourceFolder != null && view.getParent() == null) {
+                DrawerFolderCopy.discard(mLauncher, (FolderInfo) info);
+                mLauncher.showOutOfSpaceMessage(mLauncher.isHotseatLayout(cellLayout));
+                return;
+            }
             cellLayout.onDropChild(view);
             CellLayout.LayoutParams lp = (CellLayout.LayoutParams) view.getLayoutParams();
             cellLayout.getShortcutsAndWidgets().measureChild(view);
 
-            if (info instanceof ItemInfo) {
+            if (sourceFolder != null) {
+                mLauncher.saveDrawerFolder((FolderInfo) info, container, screenId, lp.cellX, lp.cellY);
+            } else {
                 LauncherModel.addOrMoveItemInDatabase(mLauncher, info, container, screenId,
                         lp.cellX, lp.cellY);
-            } else {
-                Log.e(TAG, "Attempted to save invalid item to database: " + info.getClass());
             }
 
-            if (d.dragView != null) {
+            if (d != null && d.dragView != null) {
                 // We wrap the animation call in the temporary set and reset of the current
                 // cellLayout to its final transform -- this means we animate the drag view to
                 // the correct final location.
@@ -9050,31 +9106,21 @@ public class Workspace extends SmoothPagedView
                 }
                 if (v instanceof FolderIcon) {
                     FolderIcon fi = (FolderIcon) v;
-                    ArrayList<View> items = fi.getFolder().getItemsInReadingOrder();
-                    for (int j = 0; j < items.size(); j++) {
-                        if (items.get(j).getTag() instanceof ShortcutInfo) {
-                            ShortcutInfo si = (ShortcutInfo) items.get(j).getTag();
-                            ComponentName cn = si.intent.getComponent();
-
-                            Uri dataUri = si.intent.getData();
-                            // If dataUri is not null / empty or if this component isn't one that would
-                            // have previously showed up in the AllApps list, then this is a widget-type
-                            // shortcut, so ignore it.
-                            if (dataUri != null && !dataUri.equals(Uri.EMPTY)) {
-                                continue;
+                    // Reading the model should not inflate every unopened folder on upgrade.
+                    FolderInfo folder = fi.getFolderInfo();
+                    for (ShortcutInfo si : new ArrayList<>(folder.contents)) {
+                        if (si.intent == null) continue;
+                        ComponentName cn = si.intent.getComponent();
+                        Uri dataUri = si.intent.getData();
+                        if (dataUri != null && !dataUri.equals(Uri.EMPTY)) continue;
+                        if (!uniqueIntents.contains(cn)) {
+                            uniqueIntents.add(cn);
+                        } else {
+                            if (stripDuplicates) {
+                                folder.remove(si);
+                                LauncherModel.deleteItemFromDatabase(mLauncher, si);
                             }
-
-                            if (!uniqueIntents.contains(cn)) {
-                                uniqueIntents.add(cn);
-                            } else {
-                                if (stripDuplicates) {
-                                    fi.getFolderInfo().remove(si);
-                                    LauncherModel.deleteItemFromDatabase(mLauncher, si);
-                                }
-                                if (duplicates != null) {
-                                    duplicates.add(cn);
-                                }
-                            }
+                            if (duplicates != null) duplicates.add(cn);
                         }
                     }
                 }

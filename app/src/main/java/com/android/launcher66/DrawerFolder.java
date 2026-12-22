@@ -41,6 +41,11 @@ final class DrawerFolder {
         folder.bindDrawer(this, item, source);
     }
 
+    // The open grid lives in the drag layer, outside the drawer's tab host.
+    void findApp(android.content.ComponentName app, List<PagedViewIcon> out) {
+        ShortcutRestyle.findApp(folder, app, out);
+    }
+
     void show() {
         layer.getDescendantRectRelativeToSelf(source, anchor);
         DragLayer.LayoutParams params = new DragLayer.LayoutParams(0, 0);
