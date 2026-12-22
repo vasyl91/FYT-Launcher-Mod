@@ -292,6 +292,17 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **Swiping beside a home folder** closes it and uses the same gesture to open the app drawer or show the status bar or notifications, according to your settings. With the three-dot menu open on the home screen or in the drawer, tap inside the folder to dismiss just the menu or beside both to close both. Back closes the menu first.
 - **With an always visible status bar** and a theme background, the drawer slides below the bar. Its colour still waits for the home screen to finish loading.
 
+**2026-12-22**
+
+- **Popup menu, "Size"** (above "Corner radius"): the menu of a long press from 70 to 150 % in steps of 5; 100 % is the size it had. The preview changes as you move the slider. It applies on the home screen, in the app drawer, on the bars and in a folder's own menu.
+- **App drawer, "Return to the previous screen"** (the last row, on by default): Home closes the drawer and stays on the screen you opened it from, also after an app you started from the drawer. Press Home again for the start page. Off, Home always goes to the start page.
+- **The status bar's place** (system version, Android 10 and later): a tap or a long press there reaches the icon, widget or PiP app that lies under it. Only the swipes that change the screens, and those that show a hidden bar, are taken. The first tap after the launcher starts may still be missed.
+- **"Show notification bar"** on or off fits your widgets and PiPs to the room, as turning the bars on or off does. What you drew comes back when the room does.
+- **Notification badges** count a download in progress, as the popup menu does.
+- **"Own OpenWeather API key (optional)"** is now the last row of **Bars** in the layout creator.
+- **The editors of the Music, Radio and Date and time widgets** show the whole widget on every screen.
+- **Buttons** such as "ADJUST" and "PAGE" have white text; black text is only for a really light accent color.
+
 ---
 
 **Night mode:**

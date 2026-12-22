@@ -70,6 +70,7 @@ file and named in the round's report.
 | KI-81 | A black flash after the SIM PIN in two of three boots with D-169 | fixed | D-170 confirmed at 03:26 | Watch for a recurrence |
 | KI-82 | Stable startup colours with D-167, flicker when closing the drawer with auto-hide off | problem | D-172 awaiting device test | Repeat the close with a fixed theme fill, then with auto-hide |
 | KI-83 | Editing a drawer app icon leaves its folder preview stale | problem | fixed locally, awaiting device check | Save and reset in both drawer layouts |
+| KI-84 | The owner's eight requests of 2026-12-22 on a device (D-174 to D-180); a first tap after a start can still be the old window's | unverified | watching | the owner's test, above all on the 7862 (Android 10): taps in the status bar's place |
 
 ## Problems
 
@@ -1595,3 +1596,23 @@ It also updates the open grid in the drag layer. The vertical adapter
 invalidates affected cached rows. `DrawerFolderCopyTest` checks save and
 reset in both layouts, skipped members, recycled views and the independent
 Home copy. Retest on the A55 with an exclusive folder and after a tab swipe.
+
+### KI-84 The owner's requests of 2026-12-22 on a device
+
+D-174 to D-180 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+
+- **The status bar's place on the 7862.** After the first touch of the home screen the log says "An input monitor watches
+  the status bar for page swipes" (swipe detection on); with the bar hidden it says
+  "Hidden edge 1x ... monitor=true ... (first touch)". A tap and a long press there
+  reach a widget, an icon and the app in a pane; a sideways swipe still moves the pages; with the bar hidden a swipe
+  down still brings it. Another app in front gets every touch.
+- **Known limits, kept for D-173:** a tap in that place can still be the old window's when it is the very first touch
+  after a start, or while the bar's style is held (until the widgets are bound, at most 15 s). Android 8 and 9 system
+  devices keep the windows. With the monitor a swipe down in the middle of a shown bar also reaches the system's shade.
+- **The status bar on and off** with a widget and a pane drawn down to the lower edge, without a horizontal bar and with
+  one at the top and at the bottom: they are fitted to the room and come back as drawn.
+- **Home from the drawer** by the key, by the gesture and on the FYT unit's own button, from a page that is not the start
+  page, also after an app started from the drawer. The log line is "Home from the app drawer (...): staying on page N".
+- **A download** in Chrome and one of the system's download manager: the badge appears, has the menu's number and goes at
+  the end.
+- **The popup menu** at 70 and 150 % beside the screen's edges, in both orientations, and a folder's menu.

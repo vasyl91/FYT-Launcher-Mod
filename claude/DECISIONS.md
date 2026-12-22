@@ -1238,7 +1238,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   texts are D-104's since round 30.
 
 ### D-90 Notification badges
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-25 (point 15).
+- **Status:** ACTIVE (not tried on a device; transfers in progress: D-179). **By:** the owner, 2026-11-25 (point 15).
 - **Decision:** an app's number is the sum of its notifications' numbers (one for a notification with none), without the
   summary of a group, ongoing and foreground-service notifications and those of a channel that shows no badge; it reads
   "99+" above 99. It is drawn in a corner of the icon on the home screen, in folders (the sum of the folder's apps), on
@@ -1719,7 +1719,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `7429d937d`.
 
 ### D-129 The app's notifications in the item menu and in a dialog, only with the badges
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-12-03 (points 3 to 6; asked in the session: with the
+- **Status:** ACTIVE (not tried on a device; transfers in progress: D-179). **By:** the owner, 2026-12-03 (points 3 to 6; asked in the session: with the
   badges off the menu shows no notifications, and the new switch is dimmed with the other badge rows); the cancel of a
   group's emptied summary, the dim of 0.6 and the snapshot in the badges' model by the assistant, in the plan the owner
   approved.
@@ -1865,7 +1865,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
 ## Added on 2026-12-14 (the owner's requests after `dad0684`)
 
 ### D-137 "Stock layout" gets the basic look only
-- **Status:** ACTIVE (not tried on a device, KI-69). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu,
+- **Status:** ACTIVE (not tried on a device, KI-69; the OpenWeather key's row is in the creator's "Bars" since D-177). **By:** the owner, 2026-12-14 ("Icon appearance, popup menu,
   Notification badges, Own OpenWeather API key should be invisible and their function unavailable for "Stock layout",
   so that "Stock layout" gets only the basic look").
 - **Decision:** with "Stock layout" the first settings screen hides those four rows, and the launcher applies none of
@@ -2800,3 +2800,69 @@ creation to stable Home, drawer and PiP. Preserve the FYT paths and leave Shizuk
 If an effect is uncertain, omit that part of the task and report the dependency. Pending
 device tests, older briefs and maintenance requests do not lift this restriction.
 The root instructions import [the startup rules](STARTUP_PROTECTION.md) for every session.
+
+## Added on 2026-12-22 (the owner's eight requests, with the startup frozen)
+
+None of these has been tried on a device yet (KI-84). D-173 held throughout: what could have changed the start was
+left as it was, as each entry says.
+
+### D-174 Black text only on a really light button
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 ("ADJUST" and "PAGE" were black on the default accent and are to be
+  white; dark text is for a really light button); the limit by the assistant.
+- **Decision:** `ThemeAccent.onButton` is black from a relative luminance of 0.4 on, white below it. White has at least
+  2.3 : 1 there, less than the 4.5 : 1 of the old rule. The default #4285F4 has 0.24.
+- **Not changed:** the notification badge and the drawer's letter bubble (`onColor`): badges are drawn during the start.
+- **Where:** `962a464`.
+
+### D-175 The status bar's place takes only swipes on system devices
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (the area may take only the swipes between the screens and, with the
+  bar hidden, those that show it; taps and long presses go to what lies there); the way by the assistant.
+- **Decision:** with system privileges on Android 10+ an input monitor replaces the two windows there: the hidden bar's
+  strip (`StatusBarSurfaceWindows`) and the one of "Status bar swipe detection" (`StatusBarSwipeDetector`). It takes the
+  pointers only once a touch is such a swipe. Handing a tap on, as a window must, did not reach a pane on the 7862.
+- **The start stays:** the windows are made as before and give way at the first finger lifted after the home is bound. So
+  the very first tap after a start can still be the window's.
+- **Elsewhere:** Android 8 and 9 have no such monitor and keep the windows; the standard version is unchanged.
+- **Where:** `EdgeHandleInput.hiddenBarMonitor`, `StatusBarPageGate`, `StatusBarPageMonitor`, `Launcher.onUserTouchEnded`,
+  `17e1ca2`.
+
+### D-176 The status bar takes and gives room as the bars do
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22.
+- **Decision:** turning "Show notification bar" on or off changes the known height of the pages at once, so the widgets
+  and the PiP panes are fitted to it when the settings are left. Without a bar at the bottom the page's own edge is the
+  limit for what the status bar pushed over it, by at most twice its height; beyond that the rectangle belongs to
+  another screen shape and stays. The rectangles the user drew are kept and come back with the room.
+- **Where:** `HorizontalBarDimensions.onStatusBarToggled`, `CustomLayoutResolver.pushedOffThePage`, `SettingsStatusBar`,
+  `d4f11a8`.
+
+### D-177 The own OpenWeather key is the last row of "Bars", and the widget editors show the whole widget
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22.
+- **Decision:** the key's row moves from the first settings screen to the end of "Bars" in the creator; the stored value
+  and the rule for "Stock layout" (D-137) stay. The previews of "Music", "Radio" and "Date and time" are scaled down
+  until the widget and its margins fit the screen both ways; there is no sideways pan any more.
+- **Where:** `creator_preferences.xml`, `CreatorKeys.XML_KEYS`, `HomePreviewFit`, `5205178`, `03c205a`.
+
+### D-178 Home from the app drawer returns to the screen it was opened from
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (a switch, the last row of "App drawer", on by default).
+- **Decision:** with "Return to the previous screen" on, Home with the drawer open closes it and stays on the page
+  below. An app started from the drawer leaves the drawer open, so Home from that app comes back to the same page. The
+  next Home press goes to the start page. Off, or with the widget list open, Home goes to the start page as before.
+- **Where:** `DrawerHomeRule`, `Launcher.homeKeepsPage`, `Keys.DRAWER_HOME_RETURN`, `ff40a25`.
+
+### D-179 A download in progress counts in the badge
+- **Status:** ACTIVE (amends D-90 and D-129). **By:** the owner, 2026-12-22 (the menu showed the download, the badge did
+  not count it).
+- **Decision:** a transfer in progress counts as one for the app that asked for it, although it is ongoing or of a
+  channel without badges, and the menu's header and the badge have the same number. Summaries still count nothing.
+- **The start stays:** with "Notifications in popup menu" off nothing read the notifications' extras, so then a transfer
+  is counted only from the first reading after the home is bound.
+- **Where:** `BadgeCounts`, `NotificationExtras.counted`, `BadgeModel.compute`, `03fd72e`.
+
+### D-180 The size of the popup menu
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (a slider above "Corner radius", 100 % being the size until now, 70 to
+  150 % in steps of 5, shown on the preview as it moves); what it covers by the assistant.
+- **Decision:** `popup_menu_size` multiplies the menu's width, texts, icons, margins and arrow, on the home screen, in
+  the drawer, on the bars and in a folder's own menu. The corner radius, the hairlines and the dialog with the
+  notifications stay, and so do the limits: the safe area's width and half its height, then the menu scrolls. The
+  preview keeps the height of the largest menu.
+- **Where:** `PopupMenuSize`, `ItemMenuContent.menuFactor`, `PopupSizePreference`, `PopupPreviewView`, `a872ebf`.

@@ -263,6 +263,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   - `L/CellChildId` gives the views of a page ids outside the resource id range.
 - **Start page:** `S/StartPageRule` (plain Java) accepts only a page that exists; the screen plan resets a
   stored number that names none.
+- **Home from the app drawer (D-178):** `L/DrawerHomeRule` (plain Java) says whether a Home press stays on the page the
+  drawer lies over (`drawer_home_return`, on by default). `Launcher.homeKeepsPage` asks it wherever a Home press can
+  move the pages: the Home key's broadcast, the closing of the system dialogs, the HOME intent and the resume after it.
+  Nothing is noted when the drawer opens, as the pages do not move under it.
 - **Taps on the widgets:** `L/WidgetLaunchRule` decides what a tap on the radio (and the other stock
   shortcuts) can start; the panes and the music are touched only when something starts.
 - **Custom elements:** `L/CustomElement` lists the nine elements: the date, music and radio widgets, five
@@ -375,6 +379,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`L/DragKeyboard`, plain Java, round 36).
 - **Badges:** `NotificationListener` tells `L/BadgeModel`, which counts on a thread of its own (`L/BadgeCounts`, plain
   Java) and tells the views registered in `L/BadgeViews`; `L/BadgeDrawable` draws a badge in an icon's rectangle.
+  A transfer in progress counts as one for the app that asked for it, as in the item menu (D-179,
+  `NotificationExtras.counted`); with the menu's notifications off it is looked for only once the home is bound.
   Since round 29 its size is a slider of 15–35 % (`badges_size_percent`, `S/BadgeSizeSeekBarPreference`) of the icon
   as it is seen: `L/VisibleBounds` (plain Java) finds the opaque part of the picture, `L/IconBounds` keeps it per
   bitmap; `L/BadgeGeometry` has the rules (the number at 85 %, a wider badge grows towards the icon's middle; since
@@ -387,7 +393,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off. Since round
   36 the home screen takes its preferences only from `L/HomePrefs` (a `SharedPreferences` that puts every read through
   `CreatorPrefs`, its listeners too; D-131); `HomePrefsSitesTest` lists the settings screens that may read the stored
-  values. The gate covers the first screen's popup menu and OpenWeather key (`CreatorKeys.FIRST_SCREEN`).
+  values. The gate covers the first screen's popup menu (`CreatorKeys.FIRST_SCREEN`); the OpenWeather key is a key of the
+  creator's XML since 2026-12-22.
   The keys in `CreatorKeys.STORED_ELSEWHERE` include both icon editors and their old shared defaults.
   `BadgeStyle.enabled` turns the badges off with the stock layout, and `S/StockLayoutRows` hides those rows. The
   shortcut editor's names and pictures are held there too (`CreatorKeys.ITEM_STYLE_PREFIXES`), and `L/ItemMenu` offers
@@ -420,7 +427,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/ItemMenuPlacement` (plain Java) puts it above, below, right or left of the item on the grid's lines
   (`CellLayout.cellToRect`) inside the safe area (system bars and cutout); `L/ItemMenuSize` (plain Java) has the sizes
   (half or a quarter of the screen's width, at most half the safe height, text at 130 % and 115 % of
-  `BubbleTextView.labelTextPx` times the font scale, the dialog's box); `L/ItemMenuRows` (plain Java) the rows;
+  `BubbleTextView.labelTextPx` times the font scale, the dialog's box), which the user's size multiplies
+  (`L/PopupMenuSize`, plain Java, 70 to 150 %, D-180: `ItemMenuContent.menuFactor`, `menuDp` and `menuTextPx`; also a
+  folder's menu in `L/FolderFooter`, not the dialog); `L/ItemMenuRows` (plain Java) the rows;
   `L/ItemMenuContent` builds them, `L/ItemMenuPanelDrawable` draws the panel with its arrow and `L/MenuScrollbar` the
   scroll bar in `ScrollerSize` units. Remove is `Launcher.removeHomeItem` (also `DeleteDropTarget.completeDrop`'s) and
   `Workspace.removeHomeItemView` (also `onDropCompleted`'s); Widgets is `Launcher.showWidgetsFor` →
@@ -509,7 +518,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   (`WindowLayers` `STATUS_BAR_SURFACE`), only while the bar is shown; each strip asks the same `TopEdgeSwipe` and hands
   every other event on at once, live, to the window under the finger (`L/TouchHandOn`, shared with the edge handle;
   `Workspace.findHandOnTarget`), which gets a cancel when a swipe fires. `Workspace.updateEdgeHandle` asks
-  `Launcher.refreshStatusBarSurface` when the panes change. Back on the screen from another app (`setOnScreen`, from
+  `Launcher.refreshStatusBarSurface` when the panes change. The hidden bar's own strip at the top edge is a window that
+  takes the touches and hands taps on; where an input monitor may run (`EdgeHandleInput.hiddenBarMonitor`) a monitor
+  replaces it at the first finger lifted after the home is bound (`Launcher.onUserTouchEnded`, D-175), and from the start
+  only with a pinned PiP set. The monitor watches only while the launcher is in front. Back on the screen from another app (`setOnScreen`, from
   `Launcher.onStart`/`onStop`; `SystemBarRules.hideOnReturn`: not after a stop under `BRIEF_STOP_MS`, a FYT unit's own
   at a wake) the home screen's bar goes at once: a peek ends, and from Android 11 the window asks for the hidden bar
   again (`show` and `hide` in one frame) at its first focus or control of the bar (2026-12-15). From Android 11 the
@@ -525,7 +537,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   asks once more on the next frame when the system is busy with the bar (the crash of a swipe from the top edge on the
   A55, 2026-12-15). The settings: `S/SettingsStatusBar` (read
   through `CreatorPrefs`, follows its keys) strips the status bar's inset and a camera cutout's top from the window's
-  content root while the user hides it, and lays the window out into the short edges then;
+  content root while the user hides it, and lays the window out into the short edges then; when the user hides or shows
+  the bar there, `HorizontalBarDimensions.onStatusBarToggled` changes the known size of the pages at once, so the widgets
+  and the panes are fitted to it as the settings are left (D-176);
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
   `SettingsActivity.statusBarRoom()`, the top of the content's insets that AppCompat's action bar keeps above itself
   (`SettingsStatusBar.contentTop`), and pad again when it changes (`SettingsActivity.followTopRoom`); a creator screen
@@ -877,7 +891,8 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
 - **Extras:** floating app-switch buttons in `S/FabOverlayService` (since round 34 they lie in `S/FabBounds`: the real
   screen below the status bar, less the navigation bar where it is visible; the log line "Floating buttons' area: …");
   the status-bar swipe area in `S/StatusBarSwipeDetector` (system only; its window lies on one thread of its own for the
-  whole process).
+  whole process). From the first finger lifted after the home is bound an input monitor takes its place on Android 10+
+  (`L/StatusBarPageMonitor`, the rules in `L/StatusBarPageGate`, plain Java): only a sideways swipe is taken (D-175).
 
 - **App widgets:** `L/LauncherAppWidgetHostView` applies the content off the main thread; a widget whose
   content fails shows its preview and opens its app on a tap, and `L/WidgetRecovery` says how its app is asked
@@ -1104,7 +1119,8 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - Since round 28: one accent colour for the settings (`L/ThemeAccent`, `L/AccentPainter`: every row as it is
     attached, every switch, the dialogs; the colour is the user's only with the creator on), and the screens that are
     not preference lists (`S/DrawerTabsFragment`, `S/DrawerAppsFragment`, `S/NotificationBadgesFragment`'s rows) use
-    `AccentPainter.attach` too; `S/SettingsSystemBars` gives a screen of that kind the room of the system bars.
+    `AccentPainter.attach` too; the text of a filled button is `ThemeAccent.onButton`, black only on a really light
+    colour (D-174), the badge and the letter bubble keep `onColor`; `S/SettingsSystemBars` gives a screen of that kind the room of the system bars.
   - Since round 29: a row that is off is drawn at 38 % (`S/SettingsRowDim`), applied on every bind by
     `S/DimmingPreferenceAdapter`, the adapter of the three preference screens (`S/CustomPreferenceColorAdapter` of
     the first screen extends it). The theme's text colours have no disabled state, so nothing else dims a row.
@@ -1134,8 +1150,9 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
     summary, so a divider below never sits under its title; "Bars" has three sections with a divider between.
   - The first screen (2026-12-14): `S/LayoutSettings` builds "Layout"; above it `S/NotDefaultBanner` shows a red
     framed row while another app is the home app (checked at every `onResume`, `resolveActivity` of the HOME intent)
-    and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Popup menu",
-    "Notification badges" and "Own OpenWeather API key" with the stock layout (D-137). "Restart launcher" asks in a
+    and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Popup menu" and
+    "Notification badges" with the stock layout (D-137; "Own OpenWeather API key" is the last row of the creator's
+    "Bars" since 2026-12-22, which the stock layout does not show either). "Restart launcher" asks in a
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
     `S/GridSampleView` (the grid preview) takes the drawer's apps (`AllAppsList.snapshot()`, by name, at most 64) and
