@@ -7,9 +7,14 @@ are historical context. Leave startup, its indirect dependencies and Shizuku unt
 **2026-12-22 · The owner's eight requests are in the code (D-174 to D-180), not yet on a device.** White text on the
 buttons unless their colour is really light; the widget editors show the whole widget; taps in the status bar's place
 reach what lies there on system devices with Android 10+; the status bar on and off fits the widgets and the panes as
-the bars do; the own OpenWeather key at the end of "Bars"; downloads in progress in the badge; Home from the app drawer
+the bars do; the own OpenWeather key in "Bars"; downloads in progress in the badge; Home from the app drawer
 returns to the page it was opened from; a size slider for the popup menu. The start was left as it was (D-173); what
 that costs and what to test is in KI-84.
+
+**2026-12-22 · The owner's second list is in the code too (D-177 as amended, D-181 to D-185), not yet on a device.** The
+OpenWeather key under "Large text"; sliders for the text size of the icons; "Label", "Icon position" and an optional scroll
+bar in the drawer; a reminder of an update every 5th time the device is switched on, and Android's question for the
+default launcher every 10th opening from another app. The start was left as it was. What to test is in KI-85.
 
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.

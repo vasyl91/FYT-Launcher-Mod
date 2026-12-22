@@ -71,6 +71,7 @@ file and named in the round's report.
 | KI-82 | Stable startup colours with D-167, flicker when closing the drawer with auto-hide off | problem | D-172 awaiting device test | Repeat the close with a fixed theme fill, then with auto-hide |
 | KI-83 | Editing a drawer app icon leaves its folder preview stale | problem | fixed locally, awaiting device check | Save and reset in both drawer layouts |
 | KI-84 | The owner's eight requests of 2026-12-22 on a device (D-174 to D-180); a first tap after a start can still be the old window's | unverified | watching | the owner's test, above all on the 7862 (Android 10): taps in the status bar's place |
+| KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
 
 ## Problems
 
@@ -557,9 +558,9 @@ Left [V: the code], not fixed:
   theming into `IconCache` and the loader's thread: the owner's call.
 - The 83 new strings of `dad0684` (`layout_editors.xml`, `installing_launcher_update`) are only in `values/` and
   `values-pl/`; the other 57 locales show English (the rule: all 59).
-- Before the user sets the icons' text size, `ItemMenuContent.labelPx` (new in `dad0684`) takes "34", the home
-  screen `Launcher.textSizeWorkspace` (from the screen, `CellLayout`) and the settings' row "28"
-  (`IconTextSizeRows`): the menu's text can differ from the icons' names until then.
+- Before the user sets the icons' text size, `ItemMenuContent.labelPx` (new in `dad0684`) takes "34" and the home
+  screen `Launcher.textSizeWorkspace` (from the screen, `CellLayout`): the menu's text can differ from the icons'
+  names until then. (The settings' row, which showed "28", is a slider in per cent since D-181.)
 
 ### KI-69 The owner's requests of 2026-12-14, on a device
 Built in one session, 11 code commits `c8ec0bf` … `c351c6f` (CI run 686) [V: the code, the unit tests, renders under
@@ -1619,3 +1620,22 @@ D-174 to D-180 are covered by JVM and Robolectric tests [V]. No device has run t
 - **A download** in Chrome and one of the system's download manager: the badge appears, has the menu's number and goes at
   the end.
 - **The popup menu** at 70 and 150 % beside the screen's edges, in both orientations, and a folder's menu.
+
+### KI-85 The owner's second list of 2026-12-22 on a device
+
+D-181 to D-185 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+
+- **The reminder of an update.** It needs a release newer than the installed version; a debug build is not reminded of the
+  release of its own version. The log says "StartNotices: An update is looked for in ... ms (wake)" at the 5th cycle, then
+  "UpdateNotice: Version ... can be installed". Over the panes, over the open drawer, and on the 7862 over the pinned
+  PiP; with that one the dialog goes when another app is opened and is back a second after the return. After a cold
+  boot it comes when 45 s of uptime are over, if that is later than 15 s after the start.
+- **"Update" in the reminder**: the progress, "Cancel", the installation; on the standard version also without leave to
+  install apps.
+- **Android's question** at the 10th opening from another app while another launcher is the default. Android itself may
+  stop showing it after the user refused it more than once. Whether the FYT units' systems have the dialog is not
+  known [U]; without it the system's screen "Default home app" opens.
+- **"Icon position"** with few rows and columns, on the home screen and in both layouts of the drawer: badges, folders and
+  their ring while an icon is held over them, the outline of a drop, the item menu, half cells, a turn of the screen.
+  A chosen place gives a name about a dozen letters of room; a longer one is cut or runs.
+- **"Label" off** on a grid with many rows, in a folder, and with "Follow home screen grid inside folders".

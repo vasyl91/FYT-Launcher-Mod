@@ -818,7 +818,7 @@ The round had no brief: the owner's request and the audit written for it are in
   update; with nothing stored that is no background (`StatsBackgroundMigration`). `5deeff937`.
 
 ### D-56 Where the grid's settings and the icon text sizes are
-- **Status:** ACTIVE. **By:** owner (task 17D of the request).
+- **Status:** ACTIVE (the text sizes are on "Home icons" and "Drawer icons" now, as sliders: D-181). **By:** owner (task 17D of the request).
 - **Decision:** a category above "Widgets" on the second settings screen holds the rows and columns, "Set
   the start page" (from "Bars") and the two icon text sizes (from "Miscellaneous" on the first screen).
 - **Consequence [V]:** the second screen opens only while the user layout is on, so the text sizes and the
@@ -2835,9 +2835,10 @@ left as it was, as each entry says.
 - **Where:** `HorizontalBarDimensions.onStatusBarToggled`, `CustomLayoutResolver.pushedOffThePage`, `SettingsStatusBar`,
   `d4f11a8`.
 
-### D-177 The own OpenWeather key is the last row of "Bars", and the widget editors show the whole widget
-- **Status:** ACTIVE. **By:** the owner, 2026-12-22.
-- **Decision:** the key's row moves from the first settings screen to the end of "Bars" in the creator; the stored value
+### D-177 The own OpenWeather key is under "Large text" in "Bars", and the widget editors show the whole widget
+- **Status:** ACTIVE (amended the same day: the row was first the last one of "Bars"). **By:** the owner, 2026-12-22.
+- **Decision:** the key's row moves from the first settings screen to "Bars" in the creator, under "Large text", and is
+  hidden with the other rows of the horizontal bar while that bar is off (`a865ec1`); the stored value
   and the rule for "Stock layout" (D-137) stay. The previews of "Music", "Radio" and "Date and time" are scaled down
   until the widget and its margins fit the screen both ways; there is no sideways pan any more.
 - **Where:** `creator_preferences.xml`, `CreatorKeys.XML_KEYS`, `HomePreviewFit`, `5205178`, `03c205a`.
@@ -2866,3 +2867,57 @@ left as it was, as each entry says.
   notifications stay, and so do the limits: the safe area's width and half its height, then the menu scrolls. The
   preview keeps the height of the largest menu.
 - **Where:** `PopupMenuSize`, `ItemMenuContent.menuFactor`, `PopupSizePreference`, `PopupPreviewView`, `a872ebf`.
+
+## Added on 2026-12-22, the owner's second list (the startup still frozen)
+
+None of these has been tried on a device yet (KI-85).
+
+### D-181 "Icon text size" is a slider in per cent of the standard
+- **Status:** ACTIVE (replaces the typed size). **By:** the owner, 2026-12-22 (70 to 150 % in steps of 5; 100 % is the
+  standard of each place, which differ; the new names "Icon text size" and "Icon text color").
+- **Decision:** the slider writes the size in pixels under the old keys and the per cent beside it, so nothing that reads
+  the size changed. At 100 % the size follows the screen again. A size typed before stays as it is until the slider is
+  moved; the slider shows the nearest step for it.
+- **Where:** `IconTextSize`, `S/IconTextSizePreference`, `6b92694`.
+
+### D-182 "Label" hides the names under the icons, with their room
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (a switch for each place, on by default; off, "Icon text size" and
+  "Icon text color" are dimmed); the folders by the assistant.
+- **Decision:** without names the room under the picture goes too: a grid's row can be lower, and the drawer's rows are.
+  The folders of a place follow it. A screen reader still gets the name.
+- **Where:** `IconLabels`, `BubbleTextView.setText`, `PagedViewIcon.setLabel`, `CellLayout.iconLabelHeight`, `3fdeb1f`.
+
+### D-183 The drawer's scroll bar is optional
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (a switch in "App drawer", on by default).
+- **Decision:** off, the bar with the letters is never shown and takes no touch. The list keeps its sides, which the
+  drawer's pages have too, so the icons stay where they are.
+- **Where:** `AppsVerticalView.setContentPadding`, `Keys.DRAWER_SCROLLBAR`, `df23c2a`.
+
+### D-184 "Icon position": one of nine places in the cell
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (the control with the launcher's icon and arrows, its geometry, the
+  note under it, the icon a fifth smaller here and in "Notification badges"); the rest by the assistant.
+- **Decision:** until an arrow is tapped nothing is stored and an icon is measured as before, in the middle of the top edge;
+  the control shows that place. With a place chosen the icon's view is as small as the icon with a name of about a
+  dozen letters and is moved in its cell; without names it is the icon alone and reaches the corner. Folders on the
+  home screen follow; the items in an open folder and the icons on the bars do not. The drawer's rows and columns stay.
+- **The owner's example** says that after the upper left arrow the "lower left" one both disappears and grows. The one that is
+  left on that diagonal is the lower right; it grows, and a tap on it brings the icon back to the middle.
+- **Where:** `IconPlace`, `ShortcutAndWidgetContainer.placeIcon`, `PagedViewIcon.placeIn`, `S/IconPlaceArrows`,
+  `S/IconPlaceView`, `47ad561`.
+
+### D-185 The home screen reminds of an update and lets Android ask for the default launcher
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22: every 5th cycle the reminder, 5 s after a wake or 15 s after a cold
+  boot, over everything of the launcher, closed only by its three buttons; every 10th opening Android's question,
+  never together with the reminder; a switch for each. A cycle is the device switched on, by either way; an opening is
+  the home screen opened from another app (the owner's definitions). The rest by the assistant.
+- **Decision:** the reminder comes only when there is a newer version. Without a network it is tried again six times, 10 s
+  apart, then in the next cycle. Over another app nothing is shown: it waits for the home screen (D-28). The question is
+  the system's own dialog for the role of the home app from Android 10, before that, or without that role, the system's
+  screen; the launcher changes nothing itself (D-29). A return from the launcher's own settings, a stop shorter than a
+  second and the first 5 s after a wake are no openings.
+- **Over the pinned PiP:** a task of its own on FYT units, it would cover a dialog of the launcher. With one set the
+  reminder is an overlay window, which goes while the launcher is not in front (as in D-44).
+- **The start stays (D-173):** `StartNotices.start` is the last line of `LauncherApplication.runDeferredStartupWork`,
+  which waits for the end of the start and of the boot's stall (45 s of uptime). So after a cold boot the reminder can
+  come later than 15 s, never earlier. From there it follows the activities by itself.
+- **Where:** `StartNoticePlan`, `StartNotices`, `S/UpdateNotice`, `S/HomeAppPrompt`, `88e6edc`.

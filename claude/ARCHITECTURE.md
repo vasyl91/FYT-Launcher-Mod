@@ -1114,8 +1114,10 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
     windows in place. Edits, explicit layout flags, safe mode, direct editors and restored activities
     keep the pending update. A previous pending update survives an unchanged visit.
   - The second screen (reachable while the user layout is on) starts with "Home screen layout": the rows
-    and columns sliders (`S/GridSeekBarPreference`), the start page and the two icon text sizes
-    (`S/IconTextSizeRows`).
+    and columns sliders (`S/GridSeekBarPreference`) and the start page. "Home icons" and "Drawer icons"
+    (`S/LayoutSettings.appearance`) end with "Label" (`L/IconLabels`), "Icon text size" (`S/IconTextSizePreference`, a
+    slider in per cent of `L/IconTextSize.standardPx`), "Icon text color" and "Icon position" (`S/IconPlacePreference`;
+    the control is `S/IconPlaceView`, its geometry the pure `S/IconPlaceArrows`).
   - Since round 28: one accent colour for the settings (`L/ThemeAccent`, `L/AccentPainter`: every row as it is
     attached, every switch, the dialogs; the colour is the user's only with the creator on), and the screens that are
     not preference lists (`S/DrawerTabsFragment`, `S/DrawerAppsFragment`, `S/NotificationBadgesFragment`'s rows) use
@@ -1151,7 +1153,7 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - The first screen (2026-12-14): `S/LayoutSettings` builds "Layout"; above it `S/NotDefaultBanner` shows a red
     framed row while another app is the home app (checked at every `onResume`, `resolveActivity` of the HOME intent)
     and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Popup menu" and
-    "Notification badges" with the stock layout (D-137; "Own OpenWeather API key" is the last row of the creator's
+    "Notification badges" with the stock layout (D-137; "Own OpenWeather API key" is under "Large text" in the creator's
     "Bars" since 2026-12-22, which the stock layout does not show either). "Restart launcher" asks in a
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
@@ -1159,6 +1161,14 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
     themes their icons on its loader thread. `S/LayoutSettings` draws in the settings' own context, so its pages are
     the size of the other screens: the scaled density away from FYT units, the unit's own on them (D-141; until
     `c58f592` it had a context at the reference phone's proportions on FYT units).
+- **Icon position (D-184):** `L/IconPlace` (pure) gives the area of an icon's view in its cell for one of nine places. On
+  the home screen `ShortcutAndWidgetContainer.placeIcon` applies it after every `LayoutParams.setup()`, and
+  `iconBox()` gives `CellLayout` the same area for a folder's ring, the outline of a drop and the target of a new folder;
+  in the drawer `PagedViewIcon.placeIn` does, for the pages (`PagedViewCellLayoutChildren`) and the list
+  (`AppsVerticalView`, the rest of the cell as margins). Without a choice none of it runs.
+- **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),
+  `L/StartNotices` (made in `LauncherApplication.runDeferredStartupWork`, follows the activities' callbacks; the wakes come
+  from `S/WakeDetection.onWake`), `S/UpdateNotice` (the dialog with the update), `S/HomeAppPrompt` (Android's question).
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads
   `system_release_<v>.apk` or `standard_release_<v>.apk`, and installs it with Ackpine. `S/ReleasesPage`
   copies the link when there is no browser. The download's thread also checks the file (`S/UpdateApkCheck`: not
