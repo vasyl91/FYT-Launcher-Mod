@@ -72,6 +72,7 @@ file and named in the round's report.
 | KI-83 | Editing a drawer app icon leaves its folder preview stale | problem | fixed locally, awaiting device check | Save and reset in both drawer layouts |
 | KI-84 | The owner's eight requests of 2026-12-22 on a device (D-174 to D-180); a first tap after a start can still be the old window's | unverified | watching | the owner's test, above all on the 7862 (Android 10): taps in the status bar's place |
 | KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
+| KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
 
 ## Problems
 
@@ -1640,3 +1641,21 @@ D-181 to D-185 are covered by JVM and Robolectric tests [V]. No device has run t
   their ring while an icon is held over them, the outline of a drop, the item menu, half cells, a turn of the screen.
   A chosen place gives a name about a dozen letters of room; a longer one is cut or runs.
 - **"Label" off** on a grid with many rows, in a folder, and with "Follow home screen grid inside folders".
+
+### KI-86 The owner's third list of 2026-12-22 on a device
+
+D-184 as amended, D-186 and D-187 are covered by JVM and Robolectric tests [V], with pictures drawn at the A55's and the
+7862's sizes (240 dpi is assumed for the 7862 [A]). The back button's tests also passed once on Robolectric's Android 10,
+which the build does not carry. No device has run any of it. To check:
+
+- **The badges of the vertical bar** in both orientations, with few and with many icons, and those of the horizontal bar,
+  which must look as before.
+- **"Icon position"**: the arrows on the 7862 and the A55, a touch beside an arrow and one in an empty field.
+- **The names under the icon shapes** and "Get more icon packs" on the 7862: they were black because the system is in day
+  mode there. The heads "Home" and "Drawer" in the popup menu's actions had the same cause.
+- **The back button** with "Show notification bar" off: on the first list (it closes the settings), on a page, in the lists of
+  apps beside the menu button, with the keyboard open, on a page that asks before it closes. It goes when a swipe
+  brings the status bar and is back when the bar leaves. On Android 10 whether the keyboard is open is read from the
+  window's insets; if they do not tell, the button goes back at once.
+- **The titles** of the two main lists with "Settings text size" at 70 and 150 %, and the room above them with the status bar
+  shown, on the phone also after a turn of the screen.

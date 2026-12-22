@@ -541,7 +541,7 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the bar there, `HorizontalBarDimensions.onStatusBarToggled` changes the known size of the pages at once, so the widgets
   and the panes are fitted to it as the settings are left (D-176);
   `SettingsActivity.dispatchTouchEvent` asks `StatusBarPeek.filterTouch`; the phones' pages pad by
-  `SettingsActivity.statusBarRoom()`, the top of the content's insets that AppCompat's action bar keeps above itself
+  `SettingsActivity.statusBarRoom()`, the top of the content's insets
   (`SettingsStatusBar.contentTop`), and pad again when it changes (`SettingsActivity.followTopRoom`); a creator screen
   pads by `SettingsStatusBar.creatorRoom`. "System bars" in two categories (`LayoutSettings.systemBars`).
 - **Direct boot:** in debug builds only (`launcherDirectBoot` in `app/build.gradle.kts`, since 2026-11-26: the first
@@ -1117,12 +1117,17 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
     and columns sliders (`S/GridSeekBarPreference`) and the start page. "Home icons" and "Drawer icons"
     (`S/LayoutSettings.appearance`) end with "Label" (`L/IconLabels`), "Icon text size" (`S/IconTextSizePreference`, a
     slider in per cent of `L/IconTextSize.standardPx`), "Icon text color" and "Icon position" (`S/IconPlacePreference`;
-    the control is `S/IconPlaceView`, its geometry the pure `S/IconPlaceArrows`).
+    the control is `S/IconPlaceView`, its geometry the pure `S/IconPlaceArrows`, which also decides what a touch means: an arrow's margin, else a field of the 3x3).
   - Since round 28: one accent colour for the settings (`L/ThemeAccent`, `L/AccentPainter`: every row as it is
     attached, every switch, the dialogs; the colour is the user's only with the creator on), and the screens that are
     not preference lists (`S/DrawerTabsFragment`, `S/DrawerAppsFragment`, `S/NotificationBadgesFragment`'s rows) use
     `AccentPainter.attach` too; the text of a filled button is `ThemeAccent.onButton`, black only on a really light
-    colour (D-174), the badge and the letter bubble keep `onColor`; `S/SettingsSystemBars` gives a screen of that kind the room of the system bars.
+    colour (D-174), the badge and the letter bubble keep `onColor`; `S/SettingsSystemBars` gives a screen of
+    that kind the room of the system bars.
+  - Every screen has its own title bar in the style `SettingsHeading` (`settings_heading.xml`, `bar_order_heading.xml`, the
+    two of the drawer); `SettingsSystemBars.mainPage` puts it over the two main lists, and the action bar is never
+    shown (D-186). At its end is `S/SettingsBackButton`, bound by `SettingsSystemBars` and shown or hidden by
+    `SettingsStatusBar.follow` while the user hides the status bar.
   - Since round 29: a row that is off is drawn at 38 % (`S/SettingsRowDim`), applied on every bind by
     `S/DimmingPreferenceAdapter`, the adapter of the three preference screens (`S/CustomPreferenceColorAdapter` of
     the first screen extends it). The theme's text colours have no disabled state, so nothing else dims a row.

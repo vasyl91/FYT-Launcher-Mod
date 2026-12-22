@@ -2898,15 +2898,17 @@ None of these has been tried on a device yet (KI-85).
   note under it, the icon a fifth smaller here and in "Notification badges"); the rest by the assistant.
 - **Decision:** until an arrow is tapped nothing is stored and an icon is measured as before, in the middle of the top edge;
   the control shows that place. A slanting arrow leaves the icon at 45 degrees wherever the icon is, and its head is
-  where it meets the circle inscribed in the square (the owner, 2026-12-22, after the first version). The arrows are 5 dp
-  thick and easy to hit (the owner, the same day): only the round icon takes no touch, and one up to 12 dp past the
-  square still means the nearest arrow. With a place chosen the icon's view is as small as the icon with a name of about a
+  where it meets the circle inscribed in the square (the owner, 2026-12-22, after the first version). The arrows are 10 dp
+  thick in the settings' own density, so they keep their proportion to the text on every screen (the owner, the same day;
+  5 dp before). A touch beside an arrow counts for it up to half of the way to the next one, so two margins never overlap;
+  any other touch counts by the field of the 3x3 it lies in, as the direction from the icon's place, and the icon's own
+  field does nothing. The title is a category like "Icon shape". With a place chosen the icon's view is as small as the icon with a name of about a
   dozen letters and is moved in its cell; without names it is the icon alone and reaches the corner. Folders on the
   home screen follow; the items in an open folder and the icons on the bars do not. The drawer's rows and columns stay.
 - **The owner's example** says that after the upper left arrow the "lower left" one both disappears and grows. The one that is
   left on that diagonal is the lower right; it grows, and a tap on it brings the icon back to the middle.
 - **Where:** `IconPlace`, `ShortcutAndWidgetContainer.placeIcon`, `PagedViewIcon.placeIn`, `S/IconPlaceArrows`,
-  `S/IconPlaceView`, `47ad561`, `363ecd7`.
+  `S/IconPlaceView`, `47ad561`, `363ecd7`, `e570d1d`, `caa0369`.
 
 ### D-185 The home screen reminds of an update and lets Android ask for the default launcher
 - **Status:** ACTIVE. **By:** the owner, 2026-12-22: every 5th cycle the reminder, 5 s after a wake or 15 s after a cold
@@ -2926,3 +2928,21 @@ None of these has been tried on a device yet (KI-85).
   which waits for the end of the start and of the boot's stall (45 s of uptime). So after a cold boot the reminder can
   come later than 15 s, never earlier. From there it follows the activities by itself.
 - **Where:** `StartNoticePlan`, `StartNotices`, `S/UpdateNotice`, `S/HomeAppPrompt`, `88e6edc`, `ce1bc30`.
+
+### D-186 A title bar of its own on every screen of the settings, with a back button for a hidden status bar
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (titles of one size; the button at the right end, its colours, that it
+  acts as the system's back and goes while the status bar is on the screen); the rest by the assistant.
+- **Decision:** "Launcher settings" and "Layout creator" have the heading of the pages under them (the style
+  `SettingsHeading`), and the action bar is never shown. With "Show notification bar" off every title bar has a back
+  button: the global colour with a white arrow, black on a really light colour (D-174). It closes the keyboard first, then
+  asks the activity's back dispatcher, so a page's own steps back and questions count. It goes while the hidden bar is shown
+  for a while. It never makes the title bar higher, and the whole height of the bar takes its touches.
+- **Not included:** the lists of apps ("Start on boot" and the like), which close with a tap beside them, and the screen
+  creators, which have no title.
+- **Where:** `S/SettingsBackButton`, `S/SettingsSystemBars`, `S/SettingsStatusBar.follow`, `eab5e31`, `169eee7`.
+
+### D-187 A bar's badge is sized by the icon as it is drawn
+- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (too large in the vertical bar).
+- **Decision:** a picture that fills its cell and fits the icon into it (`BarIconImage`) counts with the icon's own square
+  and its seen part, not with the cell. An icon without notifications is bound exactly as before (D-173).
+- **Where:** `BadgeViews`, `6bff2a0`.

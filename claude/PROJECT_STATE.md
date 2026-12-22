@@ -16,6 +16,11 @@ OpenWeather key under "Large text"; sliders for the text size of the icons; "Lab
 bar in the drawer; a reminder of an update every 5th time the device is switched on, and Android's question for the
 default launcher every 10th opening from another app. The start was left as it was. What to test is in KI-85.
 
+**2026-12-22 · The owner's third list is in the code (D-184 as amended, D-186, D-187), not yet on a device.** The badges of
+the vertical bar sized by the icon; arrows of 10 dp in "Icon position" with margins and touch zones; readable names under
+the icon shapes by day; one title size in the settings; a back button there while the status bar is hidden. On the
+start's path only a bar icon that already has a notification is bound differently. What to test is in KI-86.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

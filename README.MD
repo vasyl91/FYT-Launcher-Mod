@@ -302,11 +302,12 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **"Own OpenWeather API key (optional)"** is now in **Bars** in the layout creator, under "Large text", and is hidden while the horizontal bar is off.
 - **Icon text size** (creator: "Home icons" and "Drawer icons") is a slider from 70 to 150 % in steps of 5; 100 % is the standard size of that place. A size you typed before stays until you move the slider.
 - **"Label"** (above it, one for each place) hides the names under the icons together with their room; the text size and color are dimmed then.
-- **"Icon position"** (the same screens): tap an arrow beside the launcher's icon to move the icons to one of nine places in their cells. You see it when the cells are larger than the icons, for example with fewer rows and columns. Until you tap an arrow the icons stay where they were.
+- **"Icon position"** (the same screens): tap an arrow beside the launcher's icon, or the empty place you want the icon to go towards, to move the icons to one of nine places in their cells. You see it when the cells are larger than the icons, for example with fewer rows and columns. Until you tap an arrow the icons stay where they were.
 - **App drawer, "Scroll bar"**: the bar with the letters beside the vertical list can be turned off.
 - **Update reminder**: every 5th time the device is switched on (a restart or a wake), the home screen tells you if there is a newer version of the launcher, with buttons to turn the reminder off, to be reminded later (another 5 times) or to update. The switch is also at the bottom of the first settings screen.
 - **"Suggest as default launcher"** ("Launcher management"): while another launcher is the default, Android asks which one to use every 10th time you open the home screen from another app. Turn it off there if you do not want it.
 - **The editors of the Music, Radio and Date and time widgets** show the whole widget on every screen.
+- **Settings without the status bar**: while "Show notification bar" is off, every title bar in the settings has a back button on the right. It does what the system's back does and disappears while the status bar is on the screen.
 - **Buttons** such as "ADJUST" and "PAGE" have white text; black text is only for a really light accent color.
 
 ---
