@@ -740,6 +740,69 @@ public class PopupSettingsViewTest {
         dialog.dismiss();
     }
 
+    @Test public void aShapesNameHasTheColourOfTheShapeAboveIt() {
+        int accent = 0xff912375, grey = activity.getColor(R.color.gray_medium);
+        prefs.edit().putInt(ThemeAccent.KEY, accent).putString(IconTarget.HOME.shapeKey, "Round").apply();
+        LinearLayout grid = (LinearLayout) bind(open("home_icons"), ShapeChoices.class);
+        assertNamesColoured(grid, accent, grey, 1);
+        ((LinearLayout) grid.getChildAt(1)).getChildAt(2).performClick();
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        java.util.ArrayList<View> names = new java.util.ArrayList<>();
+        dialog.getWindow().getDecorView().findViewsWithText(names, activity.getString(R.string.shape_octagon),
+                View.FIND_VIEWS_WITH_TEXT);
+        assertNamesColoured((LinearLayout) names.get(0).getParent().getParent().getParent(), accent, grey, 0);
+        dialog.dismiss();
+    }
+
+    /** By day the theme's own text colours are for a light page; the settings are always dark. */
+    @Test @Config(qualifiers = "w400dp-h800dp-port-notnight-mdpi")
+    public void noTextOfTheEditorsIsBlackByDay() {
+        for (String key : new String[]{"home_icons", "popup_editor"}) {
+            LayoutSettings.open(parent, key);
+            idle();
+            LayoutSettings page = (LayoutSettings) activity.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+            int texts = 0;
+            for (int i = 0; i < adapter.getItemCount(); i++) {
+                if (adapter.getItem(i) instanceof LayoutPreview
+                        || adapter.getItem(i).getLayoutResource() == R.layout.popup_preview) continue;
+                PreferenceViewHolder holder = adapter.onCreateViewHolder(page.getListView(), adapter.getItemViewType(i));
+                adapter.onBindViewHolder(holder, i);
+                java.util.ArrayDeque<View> views = new java.util.ArrayDeque<>(java.util.List.of(holder.itemView));
+                while (!views.isEmpty()) {
+                    View view = views.pop();
+                    if (view instanceof android.view.ViewGroup group) {
+                        for (int c = 0; c < group.getChildCount(); c++) views.push(group.getChildAt(c));
+                    } else if (view instanceof android.widget.TextView text && text.getText().length() > 0) {
+                        texts++;
+                        int color = text.getCurrentTextColor();
+                        assertTrue(key + ": " + text.getText() + " " + Integer.toHexString(color),
+                                androidx.core.graphics.ColorUtils.calculateLuminance(color | 0xff000000) > 0.15);
+                    }
+                }
+            }
+            assertTrue(key, texts > 8);
+            activity.getSupportFragmentManager().popBackStackImmediate();
+        }
+    }
+
+    private static void assertNamesColoured(LinearLayout grid, int accent, int grey, int chosen) {
+        int selected = 0, all = 0;
+        for (int r = 0; r < grid.getChildCount(); r++) {
+            LinearLayout row = (LinearLayout) grid.getChildAt(r);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (!(row.getChildAt(i) instanceof LinearLayout tile)) continue;
+                all++;
+                if (tile.isSelected()) selected++;
+                assertEquals(tile.isSelected() ? accent : grey,
+                        ((android.widget.TextView) tile.getChildAt(1)).getCurrentTextColor());
+            }
+        }
+        assertTrue(all >= 6);
+        assertEquals(chosen, selected);
+    }
+
     @Test @Config(qualifiers = "w800dp-h400dp-land-mdpi")
     public void landscapeShowsAllBasicShapesInOneRow() {
         LinearLayout grid = (LinearLayout) bind(open("home_icons"), ShapeChoices.class);

@@ -8,8 +8,10 @@
         android:textAppearance="?android:attr/textAppearanceListItem" android:text="@string/menu_actions" />
     <TextView android:layout_width="@dimen/settings_row_check_area" android:layout_height="wrap_content"
         android:maxLines="1" android:scrollHorizontally="false"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:gravity="center" android:text="@string/popup_home" />
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:gravity="center" android:text="@string/popup_home"
+        android:textColor="?android:attr/textColorSecondary" />
     <TextView android:layout_width="@dimen/settings_row_check_area" android:layout_height="wrap_content"
         android:maxLines="1" android:scrollHorizontally="false"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:gravity="center" android:text="@string/popup_drawer" />
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:gravity="center" android:text="@string/popup_drawer"
+        android:textColor="?android:attr/textColorSecondary" />
 </com.android.launcher66.settings.PopupColumns>

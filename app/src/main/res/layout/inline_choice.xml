@@ -11,7 +11,8 @@
         android:paddingVertical="6dp" android:orientation="vertical">
         <TextView android:id="@android:id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceListItem" />
-        <TextView android:id="@android:id/summary" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@android:id/summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorSecondary" />
     </LinearLayout>
     <include layout="@layout/icon_pack_samples" />
     <CheckBox android:id="@+id/choice_check" android:layout_width="@dimen/settings_row_check"

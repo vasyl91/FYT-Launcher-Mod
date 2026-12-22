@@ -77,10 +77,9 @@ final class ShapeChoices extends Preference {
                 label.setPadding(0,pad,0,0);
                 label.setMaxLines(2);
                 label.setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-                if (selected) {
-                    label.setTextColor(ink);
-                    label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
-                }
+                // In the shape's own colour. Without one the text has the DayNight theme's, black by day on the dark page
+                label.setTextColor(ink);
+                if (selected) label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
                 tile.addView(label,-1,-2);
                 tile.setSelected(selected);
                 tile.setFocusable(true);
