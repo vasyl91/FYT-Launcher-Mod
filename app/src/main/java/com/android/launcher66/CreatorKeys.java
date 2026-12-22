@@ -81,7 +81,7 @@ public final class CreatorKeys {
     /**
      * Keys of the first screen that "Stock layout" turns off as well, with their rows hidden there (the owner,
      * 2026-12-14): "Popup menu" (its colour, corner radius
-     * and actions) and "Own OpenWeather API key" (without it the built-in key is used). "Notification badges" is off
+     * and actions). "Notification badges" is off
      * with the stock layout as well, but its switch is on by default, so the default cannot turn it off:
      * BadgeStyle.enabled() does.
      */
@@ -89,8 +89,7 @@ public final class CreatorKeys {
             "popup_color", PopupAppearance.TEXT_COLOR, "popup_radius",
             "popup_home_uninstall", "popup_home_store", "popup_home_close", "popup_home_relaunch", "popup_home_save",
             "popup_drawer_uninstall", "popup_drawer_store", "popup_drawer_close", "popup_drawer_relaunch",
-            "popup_drawer_save",
-            "openweather_api_key"
+            "popup_drawer_save"
     )));
 
     /**
@@ -117,7 +116,8 @@ public final class CreatorKeys {
             "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
             "widget_bar_large_text", "left_bar", "vertical_bar_right", "vertical_bar_every_page",
             "resizable_vertical_bar", "vertical_bar_width", "vertical_bar_icons_title", "vertical_bar_icons",
-            "choose_vertical_bar_background", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
+            // Without the own OpenWeather key ("Stock layout" too) the built-in one is used
+            "choose_vertical_bar_background", "openweather_api_key", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
             "main_screen_stats", "choose_stats_background", "color_picker", "app_list", "app_stats_coordinates",
             "display_canbus_reader", "codes_guide", "skip_codes", "canbus_library_import", "canbus_library_export",
             "canbus_library_reset", "code_inspector", "code_inspector_data", "skip_zero_codes",

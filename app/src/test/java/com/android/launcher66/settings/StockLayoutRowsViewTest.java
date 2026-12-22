@@ -30,29 +30,31 @@ public class StockLayoutRowsViewTest {
         if (controller != null) controller.pause().stop().destroy();
     }
 
-    private SettingsFragmentFirst open(boolean userLayout) {
+    private SettingsFragmentSecond open(boolean userLayout) {
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
                 .putBoolean(Keys.USER_LAYOUT, userLayout).apply();
         controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsFragmentSecond screen = new SettingsFragmentSecond();
+        controller.get().getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, screen).commitNow();
         shadowOf(Looper.getMainLooper()).idle();
-        return (SettingsFragmentFirst) controller.get().getSupportFragmentManager()
-                .findFragmentById(android.R.id.content);
+        return screen;
     }
 
-    private static void assertRows(SettingsFragmentFirst first, boolean visible) {
-        Preference row = first.findPreference(Keys.OPENWEATHER_API_KEY);
+    private static void assertRows(SettingsFragmentSecond creator, boolean visible) {
+        Preference row = creator.findPreference(Keys.OPENWEATHER_API_KEY);
         assertNotNull(row);
         if (visible) assertTrue(row.isVisible());
         else assertFalse(row.isVisible());
     }
 
     @Test public void hiddenWithTheStockLayoutAndBackWithTheUsers() {
-        SettingsFragmentFirst first = open(false);
-        assertRows(first, false);
+        SettingsFragmentSecond creator = open(false);
+        assertRows(creator, false);
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
                 .putBoolean(Keys.USER_LAYOUT, true).apply();
         shadowOf(Looper.getMainLooper()).idle();
-        assertRows(first, true);
+        assertRows(creator, true);
     }
 
     @Test public void shownWithTheUsersLayout() {

@@ -349,6 +349,11 @@
         <Preference
             android:key="choose_vertical_bar_background"
             android:title="@string/vertical_bar_background_preference" />
+        <!-- The weather is an element of the horizontal bar (WeatherKeyRow) -->
+        <Preference
+            android:key="openweather_api_key"
+            android:title="@string/openweather_key_title"
+            android:summary="@string/openweather_key_summary" />
 
     </PreferenceCategory>
 

@@ -205,8 +205,10 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private static final String[] TURN_DIALOGS = {
             Keys.START_PAGE, Keys.LAYOUT_MARGIN, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
             Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE,
-            Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE
+            Keys.ALL_APPS_TEXT_SIZE, Keys.WORKSPACE_TEXT_SIZE, Keys.OPENWEATHER_API_KEY
     };
+    /** The row for an OpenWeather key of the user's own, the last of "Bars" (WeatherKeyRow). */
+    private WeatherKeyRow weatherKeyRow;
     private EditText skipCodesEditText;
     private AlertDialog alertPipDialog;
     private AlertDialog alertMarginsDialog;
@@ -438,6 +440,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             return true;
         });
         LayoutSettings.bind(this);
+        weatherKeyRow = new WeatherKeyRow(this, sharedPrefs);
+        weatherKeyRow.bind();
         padding = SettingsActivity.dialogPadding;
         if (!LauncherApplication.showsFytOptions()) {
             for (String key : new String[]{ Keys.USER_RADIO, "stats_category", "canbus_reader" }) {
@@ -1841,6 +1845,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             case Keys.ALL_APPS_TEXT_SIZE:
             case Keys.WORKSPACE_TEXT_SIZE:
                 return iconTextSizeRows != null ? iconTextSizeRows.openDialog(key) : null;
+            case Keys.OPENWEATHER_API_KEY:
+                return weatherKeyRow != null ? weatherKeyRow.openDialog() : null;
             default:
                 return null;
         }
@@ -1892,6 +1898,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         boolean turning = getActivity() != null && getActivity().isChangingConfigurations();
         if (iconTextSizeRows != null) {
             iconTextSizeRows.dismiss();
+        }
+        if (weatherKeyRow != null) {
+            weatherKeyRow.dismiss();
         }
         if (libraryImportDialog != null && libraryImportDialog.isShowing()) {
             // The work goes on without this screen (IMPORT, onDestroyView)

@@ -102,11 +102,18 @@ public class SettingsDialogTurnViewTest {
         controller.pause().stop().destroy();
     }
 
-    @Test
-    public void theWeatherKeyDialogOfTheFirstScreenComesBackWithWhatWasTyped() {
-        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+    private static SettingsFragmentSecond openCreator(ActivityController<SettingsActivity> controller) {
+        SettingsFragmentSecond screen = new SettingsFragmentSecond();
+        controller.get().getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, screen).commitNow();
         shadowOf(Looper.getMainLooper()).idle();
-        SettingsFragmentFirst screen = (SettingsFragmentFirst) shown(controller);
+        return screen;
+    }
+
+    @Test
+    public void theWeatherKeyDialogComesBackWithWhatWasTyped() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsFragmentSecond screen = openCreator(controller);
 
         Preference row = screen.findPreference(Keys.OPENWEATHER_API_KEY);
         assertNotNull(row);
@@ -129,8 +136,7 @@ public class SettingsDialogTurnViewTest {
     @Test
     public void aDialogClosedBeforeTheTurnStaysClosed() {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
-        shadowOf(Looper.getMainLooper()).idle();
-        SettingsFragmentFirst screen = (SettingsFragmentFirst) shown(controller);
+        SettingsFragmentSecond screen = openCreator(controller);
         screen.findPreference(Keys.OPENWEATHER_API_KEY).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         Dialog before = ShadowDialog.getLatestDialog();

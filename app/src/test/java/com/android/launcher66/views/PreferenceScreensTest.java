@@ -41,7 +41,7 @@ public class PreferenceScreensTest {
     public void theFirstScreenIsBuilt() {
         PreferenceScreen screen = inflate(R.xml.launcher_preferences);
         assertNotNull(screen.findPreference("wallpaper_picker"));
-        assertNotNull(screen.findPreference("openweather_api_key"));
+        assertNull(screen.findPreference("openweather_api_key"));
     }
 
     @Test
@@ -52,6 +52,12 @@ public class PreferenceScreensTest {
         assertNotNull(inflate(R.xml.home_grid).findPreference("workspace_grid_rows"));
         assertNotNull(inflate(R.xml.drawer_grid).findPreference("all_apps_grid_rows"));
         assertNotNull(screen.findPreference("start_page"));
+    }
+
+    @Test
+    public void theOwnWeatherKeyIsTheLastRowOfTheBars() {
+        PreferenceCategory bars = inflate(R.xml.creator_preferences).findPreference("bars_category");
+        assertEquals("openweather_api_key", bars.getPreference(bars.getPreferenceCount() - 1).getKey());
     }
 
     @Test
