@@ -403,6 +403,7 @@ public class Workspace extends SmoothPagedView
             synchronized (overlayLock) {
                 mOverlayTouchHeld = true;
             }
+            mLauncher.mMusicWidget.onBarTouchDown();
         }
 
         @Override

@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Κουμπιά σε μία σειρά</string>
     <string name="widget_bar_buttons_one_line_on">Μία σειρά τεσσάρων κουμπιών δίπλα στον τίτλο και τον καλλιτέχνη</string>
     <string name="widget_bar_buttons_one_line_off">Δύο σειρές των δύο κουμπιών</string>
-    <string name="widget_bar_no_cover">Απόκρυψη εξωφύλλου άλμπουμ</string>
-    <string name="widget_bar_no_cover_on">Ο τίτλος, ο καλλιτέχνης και τα κουμπιά παίρνουν τη θέση του</string>
     <string name="spotify_state_signing_in">Σύνδεση…</string>
     <string name="fyt_rating_state_checking">Έλεγχος σύνδεσης με το fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">Το fYT Rating δεν απαντά – ανοίξτε το μία φορά</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Οι γραμμές αντικαθιστούν τα περιθώρια</string>
     <string name="grid_margin_bars_off">Το περιθώριο του πλέγματος διατηρείται και δίπλα σε μια σταθερή γραμμή</string>
     <string name="drawer_infinite_scroll_hint">Σύρετε μετά την τελευταία σελίδα ή καρτέλα για να φτάσετε στην πρώτη ή πίσω από την πρώτη στην τελευταία.</string>
+    <string name="bar_music_hint">Επιλέξτε τι δείχνει το widget μουσικής στη γραμμή. Ο τίτλος, ο καλλιτέχνης και τα χειριστήρια αναπαραγωγής μένουν πάντα.</string>
 </resources>

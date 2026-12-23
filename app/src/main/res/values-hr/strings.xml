@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Gumbi u jednom redu</string>
     <string name="widget_bar_buttons_one_line_on">Jedan red od četiri gumba pokraj naslova i izvođača</string>
     <string name="widget_bar_buttons_one_line_off">Dva reda po dva gumba</string>
-    <string name="widget_bar_no_cover">Sakrij omot albuma</string>
-    <string name="widget_bar_no_cover_on">Njegovo mjesto zauzimaju naslov, izvođač i gumbi</string>
     <string name="spotify_state_signing_in">Prijava u tijeku…</string>
     <string name="fyt_rating_state_checking">Provjera veze s fYT Ratingom…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating ne odgovara – otvorite ga jednom</string>
@@ -768,4 +766,5 @@
     <string name="grid_margin_bars">Trake zamjenjuju margine</string>
     <string name="grid_margin_bars_off">Margina rešetke ostaje i uz fiksnu traku</string>
     <string name="drawer_infinite_scroll_hint">Prijeđite prstom iza zadnje stranice ili kartice za prvu ili natrag s prve na zadnju.</string>
+    <string name="bar_music_hint">Odaberite što prikazuje glazbeni widget na traci. Naslov, izvođač i kontrole reprodukcije uvijek ostaju.</string>
 </resources>

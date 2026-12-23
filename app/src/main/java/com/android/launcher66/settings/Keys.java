@@ -436,6 +436,11 @@ public final class Keys {
     /** The row that opens the dialog of the horizontal bar's order; nothing is stored under it (BarOrderDialog). */
     public static final String HORIZONTAL_BAR_ORDER = "horizontal_bar_order";
     public static final String BAR_DATE_WIDGET = "bar_date_widget";
+    /** The row that opens the page of the bar's music widget (BarMusicFragment); nothing is stored under it. */
+    public static final String BAR_MUSIC_WIDGET = "bar_music_widget";
+    /** The gestures of the bar's music widget (BarMusicActions). */
+    public static final String BAR_MUSIC_CLICK = "bar_music_click";
+    public static final String BAR_MUSIC_LONG_CLICK = "bar_music_long_click";
     public static final String BAR_DATE_LINES = "bar_date_lines";
     public static final String BAR_DATE_FORMAT = "bar_date_format";
     public static final String BAR_WEEKDAY_FORMAT = "bar_weekday_format";

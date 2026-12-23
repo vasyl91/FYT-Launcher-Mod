@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">ღილაკები ერთ რიგში</string>
     <string name="widget_bar_buttons_one_line_on">ოთხი ღილაკის ერთი რიგი სათაურისა და შემსრულებლის გვერდით</string>
     <string name="widget_bar_buttons_one_line_off">ორი რიგი, თითოეულში ორი ღილაკი</string>
-    <string name="widget_bar_no_cover">ალბომის ყდის დამალვა</string>
-    <string name="widget_bar_no_cover_on">მის ადგილს იკავებს სათაური, შემსრულებელი და ღილაკები</string>
     <string name="spotify_state_signing_in">შესვლა…</string>
     <string name="fyt_rating_state_checking">მოწმდება კავშირი fYT Rating-თან…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating არ პასუხობს – გახსენით ერთხელ</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">ზოლები ცვლის მინდვრებს</string>
     <string name="grid_margin_bars_off">ბადის მინდორი ფიქსირებული ზოლის გვერდითაც რჩება</string>
     <string name="drawer_infinite_scroll_hint">გადაფურცლეთ ბოლო გვერდის ან ჩანართის შემდეგ პირველზე გადასასვლელად, ან პირველიდან უკან ბოლოზე.</string>
+    <string name="bar_music_hint">აირჩიეთ, რას აჩვენებს მუსიკის ვიჯეტი ზოლზე. სათაური, შემსრულებელი და დაკვრის ღილაკები ყოველთვის რჩება.</string>
 </resources>

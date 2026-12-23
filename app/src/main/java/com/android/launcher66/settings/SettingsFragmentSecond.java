@@ -127,18 +127,15 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     /** The row "Order of the bar's elements": opens BarOrderFragment. */
     private Preference barOrderRow;
     private Preference barDateRow;
+    private Preference barMusicRow;
     private EditText startPageEditText;
     private AlertDialog alertStartPageDialog;
     private SwitchPreferenceCompat autoHidePreference;
     private AutoHideSeekBarPreference autoHideSeekBar;
     private Preference everyPagePreference;
     private Preference verticalEveryPagePreference;
-    private Preference widgetBarNoCoverPreference;
     private Preference widgetBarFitAppsPreference;
     private Preference widgetBarLargeTextPreference;
-    private Preference widgetBarLineModePreference;
-    private Preference widgetBarButtonsOneLinePreference;
-    private Preference widgetBarButtonsBesidePreference;
     private SwitchPreferenceCompat resizableBarPreference;
     private HorizontalBarHeightSeekBarPreference barHeightSeekBar;
     private SwitchPreferenceCompat resizableVerticalBarPreference;
@@ -557,12 +554,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         verticalIconsTitle = findPreference(Keys.VERTICAL_BAR_ICONS + "_title");
 
         Preference verticalBar = findPreference(Keys.VERTICAL_BAR);
-        widgetBarNoCoverPreference = findPreference(Keys.WIDGET_BAR_NO_COVER);
         widgetBarFitAppsPreference = findPreference(Keys.WIDGET_BAR_FIT_APPS);
         widgetBarLargeTextPreference = findPreference(Keys.WIDGET_BAR_LARGE_TEXT);
-        widgetBarLineModePreference = findPreference(Keys.WIDGET_BAR_LINE_MODE);
-        widgetBarButtonsOneLinePreference = findPreference(Keys.WIDGET_BAR_BUTTONS_ONE_LINE);
-        widgetBarButtonsBesidePreference = findPreference(Keys.WIDGET_BAR_BUTTONS_BESIDE);
 
         margin = findPreference(Keys.LAYOUT_MARGIN);
         String marginStr = sharedPrefs.getString(Keys.LAYOUT_MARGIN, "5");
@@ -840,23 +833,11 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (verticalBar != null) {
             verticalBar.setOnPreferenceClickListener(this);
         }
-        if (widgetBarNoCoverPreference != null) {
-            widgetBarNoCoverPreference.setOnPreferenceClickListener(this);
-        }
         if (widgetBarFitAppsPreference != null) {
             widgetBarFitAppsPreference.setOnPreferenceClickListener(this);
         }
         if (widgetBarLargeTextPreference != null) {
             widgetBarLargeTextPreference.setOnPreferenceClickListener(this);
-        }
-        if (widgetBarLineModePreference != null) {
-            widgetBarLineModePreference.setOnPreferenceClickListener(this);
-        }
-        if (widgetBarButtonsOneLinePreference != null) {
-            widgetBarButtonsOneLinePreference.setOnPreferenceClickListener(this);
-        }
-        if (widgetBarButtonsBesidePreference != null) {
-            widgetBarButtonsBesidePreference.setOnPreferenceClickListener(this);
         }
         updateWidgetBarRows();
         for (String key : new String[] {Keys.DISPLAY_HORIZONTAL_BAR}) {
@@ -1072,7 +1053,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             case Keys.ALL_APPS_SCROLL:
                 showDrawerInfiniteScroll();
                 break;
-            case Keys.WIDGET_BAR_NO_COVER:
             case Keys.WIDGET_BAR_FIT_APPS:
                 updateWidgetBarRows();
                 // After the widget bar's rows: a bar that was just turned off hides them all
@@ -1081,14 +1061,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 updateBarOrderSummary();
                 helpers.setBarSettingsChanged(true);
                 break;
-            case Keys.WIDGET_BAR_BUTTONS_BESIDE:
-                // The two rows below belong to that layout and appear and go with it
-                updateWidgetBarRows();
-                helpers.setBarSettingsChanged(true);
-                break;
             case Keys.WIDGET_BAR_LARGE_TEXT:
-            case Keys.WIDGET_BAR_LINE_MODE:
-            case Keys.WIDGET_BAR_BUTTONS_ONE_LINE:
                 helpers.setBarSettingsChanged(true);
                 break;
             case Keys.LAYOUT_MARGIN:
@@ -1261,6 +1234,14 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             barDateRow.setOnPreferenceClickListener(preference -> {
                 requireActivity().getSupportFragmentManager().beginTransaction()
                         .replace(android.R.id.content, new BarDateFragment()).commit();
+                return true;
+            });
+        }
+        barMusicRow = findPreference(Keys.BAR_MUSIC_WIDGET);
+        if (barMusicRow != null) {
+            barMusicRow.setOnPreferenceClickListener(preference -> {
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new BarMusicFragment()).commit();
                 return true;
             });
         }
@@ -1651,12 +1632,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         autoHideSeekBar = null;
         everyPagePreference = null;
         verticalEveryPagePreference = null;
-        widgetBarNoCoverPreference = null;
         widgetBarFitAppsPreference = null;
         widgetBarLargeTextPreference = null;
-        widgetBarLineModePreference = null;
-        widgetBarButtonsOneLinePreference = null;
-        widgetBarButtonsBesidePreference = null;
         resizableBarPreference = null;
         barHeightSeekBar = null;
         resizableVerticalBarPreference = null;
@@ -1689,19 +1666,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 : R.string.horizontal_bar_every_page_on));
     }
 
-    /**
-     * The rows under "Widget horizontal bar" are shown only while it is on. "Buttons beside the title" is shown only
-     * while something (the cover, the date or the weather) is hidden (that is when the music widget has room to put them there), and
-     * "Buttons in one line" only while the buttons are beside. "Title and artist arrangement"
-     * and "Large text" are always shown. Their order is the order in creator_preferences.xml.
-     */
     /** The rows of the horizontal bar and of the widget bar: hidden while "Display horizontal bar" is off. */
     private static final String[] HORIZONTAL_BAR_ROWS = {
             Keys.HORIZONTAL_BAR_TOP, Keys.HORIZONTAL_BAR_EVERY_PAGE, Keys.AUTO_HIDE_HORIZONTAL_BAR, "auto_hide_timeout",
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
             "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER, Keys.BAR_DATE_WIDGET,
-            Keys.WIDGET_BAR_NO_COVER, "widget_bar_fit_apps", Keys.WIDGET_BAR_BUTTONS_BESIDE,
-            "widget_bar_buttons_one_line", "widget_bar_line_mode", "widget_bar_large_text", Keys.OPENWEATHER_API_KEY};
+            Keys.BAR_MUSIC_WIDGET, "widget_bar_fit_apps", "widget_bar_large_text", Keys.OPENWEATHER_API_KEY};
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();
@@ -1750,10 +1720,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     }
 
     /**
-     * The widget bar's rows for what the bar shows (WidgetBarRows): the music widget's options only with the music
-     * widget, "Buttons in one line" with the buttons beside the title too, "Fit the apps to their icons" only with the
-     * apps list. Without the bar nothing is done here: updateHorizontalBarRows hides them all, keeps what they were, and
-     * calls this again when the bar comes back. The order screen, where the music and the apps are turned off, is left
+     * The widget bar's rows for what the bar shows (WidgetBarRows): "Music widget" only with the music widget, "Fit the
+     * apps to their icons" only with the apps list. Without the bar nothing is done here: updateHorizontalBarRows hides
+     * them all, keeps what they were, and calls this again when the bar comes back. The order screen, where the music and the apps are turned off, is left
      * through a new copy of this screen, which asks again.
      */
     private void updateWidgetBarRows() {
@@ -1764,15 +1733,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         boolean music = !sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
         boolean apps = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
                 sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
-        boolean beside = sharedPrefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, false);
-        for (Preference row : new Preference[] {widgetBarNoCoverPreference, widgetBarButtonsBesidePreference,
-                widgetBarLineModePreference}) {
-            if (row != null) {
-                row.setVisible(WidgetBarRows.musicRow(music));
-            }
-        }
-        if (widgetBarButtonsOneLinePreference != null) {
-            widgetBarButtonsOneLinePreference.setVisible(WidgetBarRows.oneLineRow(music, beside));
+        if (barMusicRow != null && isAdded()) {
+            barMusicRow.setVisible(WidgetBarRows.musicRow(music));
+            barMusicRow.setSummary(BarMusicFragment.summary(requireContext(), sharedPrefs));
         }
         if (widgetBarFitAppsPreference != null) {
             widgetBarFitAppsPreference.setVisible(WidgetBarRows.fitRow(apps));

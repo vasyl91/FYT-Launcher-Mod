@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -22,9 +21,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.PreferenceViewHolder;
 
-import com.android.launcher66.AccentPainter;
 import com.android.launcher66.HomePrefs;
 import com.android.launcher66.HomeMusicLayout;
 import com.android.launcher66.HomeMusicLayout.Part;
@@ -94,20 +91,7 @@ public class MusicWidgetFragment extends HomeWidgetFragment<Part> {
     }
 
     @Override void addFooter(PreferenceScreen screen) {
-        separator(screen, R.layout.preference_separator_within);
-        Preference restore = new Preference(screen.getContext()) {
-            @Override public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
-                super.onBindViewHolder(holder);
-                TextView button = (TextView) holder.findViewById(R.id.bar_order_default);
-                button.setText(getString(R.string.bar_restore_default).toUpperCase(
-                        getResources().getConfiguration().getLocales().get(0)));
-                AccentPainter.paintText(button);
-                button.setOnClickListener(v -> confirmDefaults());
-            }
-        };
-        restore.setLayoutResource(R.layout.bar_order_footer);
-        restore.setSelectable(false);
-        screen.addPreference(restore);
+        addRestoreRow(screen);
         separator(screen, R.layout.preference_separator);
         addPreferencesFromResource(R.xml.music_widget_preferences);
         if (!LauncherApplication.showsFytOptions()) {

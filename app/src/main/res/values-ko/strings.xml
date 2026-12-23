@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">버튼을 한 줄로 배치</string>
     <string name="widget_bar_buttons_one_line_on">제목과 아티스트 옆에 버튼 4개를 한 줄로 표시</string>
     <string name="widget_bar_buttons_one_line_off">두 개씩 두 줄로 표시</string>
-    <string name="widget_bar_no_cover">앨범 커버 숨기기</string>
-    <string name="widget_bar_no_cover_on">제목, 아티스트, 버튼이 그 자리를 차지합니다</string>
     <string name="spotify_state_signing_in">로그인하는 중…</string>
     <string name="fyt_rating_state_checking">fYT Rating 연결을 확인하는 중…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating이 응답하지 않습니다 – 한 번 열어 주세요</string>
@@ -764,4 +762,5 @@
     <string name="grid_margin_bars">바가 여백을 대신함</string>
     <string name="grid_margin_bars_off">고정된 바 옆에도 그리드 여백을 유지합니다</string>
     <string name="drawer_infinite_scroll_hint">마지막 페이지나 탭을 지나 스와이프하면 처음으로, 처음에서 뒤로 스와이프하면 마지막으로 이동합니다.</string>
+    <string name="bar_music_hint">막대의 음악 위젯에 표시할 항목을 선택하세요. 제목, 아티스트, 재생 버튼은 항상 표시됩니다.</string>
 </resources>

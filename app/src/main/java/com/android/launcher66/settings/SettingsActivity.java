@@ -72,6 +72,12 @@ public class SettingsActivity extends AppCompatActivity {
         return new Intent(context, SettingsActivity.class).putExtra(MUSIC_WIDGET, true);
     }
 
+    static final String BAR_MUSIC_WIDGET = "com.android.launcher66.BAR_MUSIC_WIDGET";
+
+    public static Intent barMusicWidgetIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(BAR_MUSIC_WIDGET, true);
+    }
+
     public static Intent dateWidgetIntent(Context context, DateWidgetOptions options) {
         return new Intent(context, SettingsActivity.class).putExtra(DATE_WIDGET, options.name());
     }
@@ -350,6 +356,8 @@ public class SettingsActivity extends AppCompatActivity {
             String widget = opened == null ? null : opened.getStringExtra(DATE_WIDGET);
             if (opened != null && opened.getBooleanExtra(MUSIC_WIDGET, false)) {
                 first = new MusicWidgetFragment();
+            } else if (opened != null && opened.getBooleanExtra(BAR_MUSIC_WIDGET, false)) {
+                first = new BarMusicFragment();
             } else if (opened != null && opened.getBooleanExtra(RADIO_WIDGET, false)) {
                 first = new RadioWidgetFragment();
             } else if (DateWidgetOptions.HOME.name().equals(widget)) {

@@ -20,7 +20,7 @@ public record WidgetGestures(String click, String longClick, String... choices) 
     public String defaultAction(String key) {
         if (longClick.equals(key)) return EDIT;
         if (this == RADIO) return OPEN_RADIO;
-        return this == MUSIC ? LAST : NONE;
+        return java.util.Arrays.asList(choices).contains(LAST) ? LAST : NONE;
     }
 
     public int selected(String value) {

@@ -277,35 +277,16 @@
             android:persistent="false"
             app:singleLineTitle="false"
             android:title="@string/date_widget" />
-        <SwitchPreferenceCompat
-            android:key="widget_bar_no_cover"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_no_cover"
-            android:summaryOn="@string/widget_bar_no_cover_on" />
+        <Preference
+            android:key="bar_music_widget"
+            android:persistent="false"
+            app:singleLineTitle="false"
+            android:title="@string/music_widget" />
         <SwitchPreferenceCompat
             android:key="widget_bar_fit_apps"
             android:defaultValue="false"
             android:title="@string/widget_bar_fit_apps"
             android:summary="@string/widget_bar_fit_apps_summary" />
-        <SwitchPreferenceCompat
-            android:key="widget_bar_buttons_beside"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_buttons_beside"
-            android:summaryOn="@string/widget_bar_buttons_beside_on"
-            android:summaryOff="@string/widget_bar_buttons_beside_off" />
-        <SwitchPreferenceCompat
-            android:key="widget_bar_buttons_one_line"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_buttons_one_line"
-            android:summaryOn="@string/widget_bar_buttons_one_line_on"
-            android:summaryOff="@string/widget_bar_buttons_one_line_off" />
-        <com.android.launcher66.settings.CustomThreePreference
-            android:key="widget_bar_line_mode"
-            android:defaultValue="two"
-            android:title="@string/widget_bar_line_mode"
-            android:entries="@array/widget_bar_line_mode_entries"
-            android:entryValues="@array/widget_bar_line_mode_values"
-            app:layout="@layout/preference_no_switch" />
         <SwitchPreferenceCompat
             android:key="widget_bar_large_text"
             android:defaultValue="false"

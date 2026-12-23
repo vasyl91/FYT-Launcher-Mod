@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Товчнууд нэг мөрөнд</string>
     <string name="widget_bar_buttons_one_line_on">Гарчиг, уран бүтээлчийн хажууд дөрвөн товчтой нэг мөр</string>
     <string name="widget_bar_buttons_one_line_off">Хоёр товчтой хоёр мөр</string>
-    <string name="widget_bar_no_cover">Цомгийн хавтсыг нуух</string>
-    <string name="widget_bar_no_cover_on">Түүний оронд гарчиг, уран бүтээлч, товчнууд орно</string>
     <string name="spotify_state_signing_in">Нэвтэрч байна…</string>
     <string name="fyt_rating_state_checking">fYT Rating-тэй холболтыг шалгаж байна…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating хариу өгөхгүй байна – нэг удаа нээнэ үү</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Самбар захын зайг орлоно</string>
     <string name="grid_margin_bars_off">Торны захын зай тогтмол самбарын хажууд ч хэвээр үлдэнэ</string>
     <string name="drawer_infinite_scroll_hint">Сүүлийн хуудас эсвэл табаас цааш шударч эхнийх рүү, эсвэл эхнийхээс буцааж сүүлийнх рүү очно.</string>
+    <string name="bar_music_hint">Самбар дээрх хөгжмийн виджет юу харуулахыг сонгоно уу. Нэр, уран бүтээлч, тоглуулах товчлуурууд үргэлж үлдэнэ.</string>
 </resources>

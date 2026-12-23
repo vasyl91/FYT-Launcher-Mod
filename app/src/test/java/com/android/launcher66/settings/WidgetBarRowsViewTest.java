@@ -21,16 +21,13 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 /**
- * The widget bar's rows in "Bars" for what the bar shows (WidgetBarRows, the owner, 2026-12-03): the music widget's four
- * options only with the music widget, "Fit the apps to their icons" only with the apps list; without the bar all of
+ * The widget bar's rows in "Bars" for what the bar shows (WidgetBarRows, the owner, 2026-12-03): the way to the music
+ * widget's options only with the music widget, "Fit the apps to their icons" only with the apps list; without the bar all of
  * them are hidden, and they come back for what the bar shows.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w2000dp-h1200dp-land-mdpi")
 public class WidgetBarRowsViewTest {
-
-    private static final String[] MUSIC_ROWS = {Keys.WIDGET_BAR_NO_COVER, Keys.WIDGET_BAR_BUTTONS_BESIDE,
-            Keys.WIDGET_BAR_BUTTONS_ONE_LINE, Keys.WIDGET_BAR_LINE_MODE};
 
     private static SharedPreferences prefs() {
         return PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
@@ -51,27 +48,23 @@ public class WidgetBarRowsViewTest {
     }
 
     @Test
-    public void withTheMusicShownItsOptionsAreThere() {
+    public void withTheMusicShownItsPageIsThere() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_MUSIC, false)
                 .putBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
-        for (String key : MUSIC_ROWS) {
-            assertTrue(key, visible(screen, key));
-        }
+        assertTrue(visible(screen, Keys.BAR_MUSIC_WIDGET));
         assertTrue(visible(screen, Keys.WIDGET_BAR_FIT_APPS));
         controller.pause().stop().destroy();
     }
 
     @Test
-    public void withTheMusicHiddenItsFourOptionsAreGone() {
+    public void withTheMusicHiddenItsPageIsGone() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_MUSIC, true)
                 .putBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
-        for (String key : MUSIC_ROWS) {
-            assertFalse(key, visible(screen, key));
-        }
+        assertFalse(visible(screen, Keys.BAR_MUSIC_WIDGET));
         assertTrue("the apps list is still there", visible(screen, Keys.WIDGET_BAR_FIT_APPS));
         controller.pause().stop().destroy();
     }
@@ -82,7 +75,7 @@ public class WidgetBarRowsViewTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
         assertFalse(visible(screen, Keys.WIDGET_BAR_FIT_APPS));
-        assertTrue("the music is still there", visible(screen, Keys.WIDGET_BAR_NO_COVER));
+        assertTrue("the music is still there", visible(screen, Keys.BAR_MUSIC_WIDGET));
         controller.pause().stop().destroy();
     }
 
@@ -92,17 +85,13 @@ public class WidgetBarRowsViewTest {
                 .putBoolean(Keys.WIDGET_BAR_NO_MUSIC, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
-        for (String key : MUSIC_ROWS) {
-            assertFalse(key, visible(screen, key));
-        }
+        assertFalse(visible(screen, Keys.BAR_MUSIC_WIDGET));
         assertFalse("no bar", visible(screen, Keys.WIDGET_BAR_FIT_APPS));
 
         screen.findPreference(Keys.DISPLAY_HORIZONTAL_BAR).performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(prefs().getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, false));
-        for (String key : MUSIC_ROWS) {
-            assertFalse("the music still hidden: " + key, visible(screen, key));
-        }
+        assertFalse("the music still hidden", visible(screen, Keys.BAR_MUSIC_WIDGET));
         assertTrue(visible(screen, Keys.WIDGET_BAR_FIT_APPS));
         controller.pause().stop().destroy();
     }

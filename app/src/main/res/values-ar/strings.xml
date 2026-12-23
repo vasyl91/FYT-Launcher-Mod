@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">الأزرار في سطر واحد</string>
     <string name="widget_bar_buttons_one_line_on">صف واحد من أربعة أزرار بجانب العنوان والفنان</string>
     <string name="widget_bar_buttons_one_line_off">صفّان من زرّين</string>
-    <string name="widget_bar_no_cover">إخفاء غلاف الألبوم</string>
-    <string name="widget_bar_no_cover_on">يشغل العنوان والفنان والأزرار مكانه</string>
     <string name="spotify_state_signing_in">جارٍ تسجيل الدخول…</string>
     <string name="fyt_rating_state_checking">جارٍ التحقق من الاتصال بـ fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating لا يستجيب – افتحه مرة واحدة</string>
@@ -774,4 +772,5 @@
     <string name="grid_margin_bars">الأشرطة تحل محل الهوامش</string>
     <string name="grid_margin_bars_off">يبقى هامش الشبكة بجانب الشريط الثابت أيضًا</string>
     <string name="drawer_infinite_scroll_hint">مرّر بعد آخر صفحة أو علامة تبويب للوصول إلى الأولى، أو ارجع من الأولى إلى الأخيرة.</string>
+    <string name="bar_music_hint">اختر ما تعرضه أداة الموسيقى على الشريط. يبقى العنوان والفنان وعناصر التحكم في التشغيل دائمًا.</string>
 </resources>

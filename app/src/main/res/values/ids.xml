@@ -166,5 +166,6 @@
     <item type="id" name="home" />
     <item type="id" name="home_date_preview" />
     <item type="id" name="home_music_preview" />
+    <item type="id" name="bar_music_preview" />
     <item type="id" name="home_radio_preview" />
 </resources>

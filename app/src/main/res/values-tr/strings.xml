@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Düğmeler tek sırada</string>
     <string name="widget_bar_buttons_one_line_on">Başlığın ve sanatçının yanında dört düğmeli tek sıra</string>
     <string name="widget_bar_buttons_one_line_off">İkişer düğmeli iki sıra</string>
-    <string name="widget_bar_no_cover">Albüm kapağını gizle</string>
-    <string name="widget_bar_no_cover_on">Yerini başlık, sanatçı ve düğmeler alır</string>
     <string name="spotify_state_signing_in">Oturum açılıyor…</string>
     <string name="fyt_rating_state_checking">fYT Rating bağlantısı denetleniyor…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating yanıt vermiyor – bir kez açın</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Çubuklar kenar boşluklarının yerini alır</string>
     <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
     <string name="drawer_infinite_scroll_hint">İlk sayfaya veya sekmeye ulaşmak için sonuncunun ötesine, sonuncuya ulaşmak için ilkinden geriye kaydırın.</string>
+    <string name="bar_music_hint">Çubuktaki müzik widget\'ının ne göstereceğini seçin. Başlık, sanatçı ve oynatma düğmeleri her zaman kalır.</string>
 </resources>

@@ -5030,6 +5030,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         if (action == MotionEvent.ACTION_DOWN) {
             com.syu.util.WindowHostVdView.noteLauncherInteraction();
+            mMusicWidget.onBarTouchDown();
             // FYT's pinned PiP keeps the focus from this window: the keyboard and the keys follow
             // the touch through PinnedPipFocus's window instead.
             PinnedPipFocus.onLauncherTouchDown(this);

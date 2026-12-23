@@ -26,6 +26,7 @@ import com.android.launcher66.AccentPainter;
 import com.android.launcher66.AllAppsList;
 import com.android.launcher66.AppInfo;
 import com.android.launcher66.BarDate.Part;
+import com.android.launcher66.BarMusicActions;
 import com.android.launcher66.DateWidgetOptions;
 import com.android.launcher66.HomeDateLayout;
 import com.android.launcher66.R;
@@ -50,6 +51,8 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
     abstract int widgetName();
     abstract void addDisplayPreferences(PreferenceScreen screen);
     abstract void addFitPreferences(PreferenceCategory sizes);
+    /** Whether the page has "Fit text". */
+    boolean hasFitPreferences() { return true; }
     void addFooter(PreferenceScreen screen) {
         separator(screen, R.layout.preference_separator);
     }
@@ -65,7 +68,8 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
 
     void back() {
         android.content.Intent opened = requireActivity().getIntent();
-        if (opened != null && opened.hasExtra(SettingsActivity.DATE_WIDGET)) {
+        if (opened != null && (opened.hasExtra(SettingsActivity.DATE_WIDGET)
+                || opened.hasExtra(SettingsActivity.BAR_MUSIC_WIDGET))) {
             requireActivity().finish();
             return;
         }
@@ -114,6 +118,24 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
         screen.addPreference(separator);
     }
 
+    /** "Restore default" as the last row of the options, where the page goes on below it or has no corner of its own. */
+    void addRestoreRow(PreferenceScreen screen) {
+        separator(screen, R.layout.preference_separator_within);
+        Preference restore = new Preference(screen.getContext()) {
+            @Override public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                TextView button = (TextView) holder.findViewById(R.id.bar_order_default);
+                button.setText(getString(R.string.bar_restore_default).toUpperCase(
+                        getResources().getConfiguration().getLocales().get(0)));
+                AccentPainter.paintText(button);
+                button.setOnClickListener(v -> confirmDefaults());
+            }
+        };
+        restore.setLayoutResource(R.layout.bar_order_footer);
+        restore.setSelectable(false);
+        screen.addPreference(restore);
+    }
+
     private void addActions(PreferenceScreen screen) {
         Context context = screen.getContext();
         PreferenceCategory actions = new PreferenceCategory(context);
@@ -123,6 +145,7 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
         action(actions, gestures().click(), R.string.date_click);
         action(actions, gestures().longClick(), R.string.date_long_click);
 
+        if (!hasFitPreferences()) return;
         PreferenceCategory sizes = new PreferenceCategory(context);
         sizes.setTitle(R.string.date_fit_text);
         sizes.setIconSpaceReserved(false);
@@ -166,7 +189,8 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
 
     private String appLabel(String action) {
         if (!action.startsWith(DateWidgetOptions.APP)) {
-            boolean player = gestures() == WidgetGestures.MUSIC || gestures() == WidgetGestures.RADIO;
+            boolean player = gestures() == WidgetGestures.MUSIC || gestures() == WidgetGestures.RADIO
+                    || gestures() == BarMusicActions.GESTURES;
             return getString(player ? R.string.home_music_choose : R.string.title_select_application);
         }
         String pkg = action.substring(DateWidgetOptions.APP.length());

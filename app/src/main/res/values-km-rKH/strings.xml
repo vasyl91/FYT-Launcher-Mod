@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">ប៊ូតុងក្នុងជួរតែមួយ</string>
     <string name="widget_bar_buttons_one_line_on">ប៊ូតុងបួនក្នុងមួយជួរនៅក្បែរចំណងជើង និងសិល្បករ</string>
     <string name="widget_bar_buttons_one_line_off">ពីរជួរ ជួរនីមួយៗមានប៊ូតុងពីរ</string>
-    <string name="widget_bar_no_cover">លាក់គម្របអាល់ប៊ុម</string>
-    <string name="widget_bar_no_cover_on">ចំណងជើង សិល្បករ និងប៊ូតុងយកកន្លែងរបស់វា</string>
     <string name="spotify_state_signing_in">កំពុងចូល…</string>
     <string name="fyt_rating_state_checking">កំពុងពិនិត្យការតភ្ជាប់ទៅ fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating មិនឆ្លើយតប – សូមបើកវាម្តង</string>
@@ -764,4 +762,5 @@
     <string name="grid_margin_bars">របារជំនួសរឹម</string>
     <string name="grid_margin_bars_off">រឹមក្រឡាក៏នៅដដែលនៅជាប់របារថេរ</string>
     <string name="drawer_infinite_scroll_hint">អូសហួសទំព័រ ឬផ្ទាំងចុងក្រោយដើម្បីទៅទំព័រដំបូង ឬថយពីដំបូងទៅចុងក្រោយ។</string>
+    <string name="bar_music_hint">ជ្រើសរើសអ្វីដែលធាតុក្រាហ្វិកតន្ត្រីនៅលើរបារបង្ហាញ។ ចំណងជើង សិល្បករ និងប៊ូតុងចាក់នៅជានិច្ច។</string>
 </resources>

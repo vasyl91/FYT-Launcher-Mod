@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Vitufe katika safu moja</string>
     <string name="widget_bar_buttons_one_line_on">Safu moja ya vitufe vinne kando ya kichwa na msanii</string>
     <string name="widget_bar_buttons_one_line_off">Safu mbili za vitufe viwili viwili</string>
-    <string name="widget_bar_no_cover">Ficha jalada la albamu</string>
-    <string name="widget_bar_no_cover_on">Kichwa, msanii na vitufe huchukua nafasi yake</string>
     <string name="spotify_state_signing_in">Inaingia…</string>
     <string name="fyt_rating_state_checking">Inakagua muunganisho na fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating haijibu – ifungue mara moja</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Pau huchukua nafasi ya pambizo</string>
     <string name="grid_margin_bars_off">Pambizo ya gridi hubaki pia kando ya upau usiobadilika</string>
     <string name="drawer_infinite_scroll_hint">Telezesha kidole kupita ukurasa au kichupo cha mwisho ili ufike cha kwanza, au urudi kutoka cha kwanza hadi cha mwisho.</string>
+    <string name="bar_music_hint">Chagua kile ambacho wijeti ya muziki kwenye upau inaonyesha. Jina, msanii na vidhibiti vya kucheza hubaki kila wakati.</string>
 </resources>

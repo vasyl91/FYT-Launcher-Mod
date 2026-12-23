@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Izinkinobho emgqeni owodwa</string>
     <string name="widget_bar_buttons_one_line_on">Umugqa owodwa wezinkinobho ezine eceleni kwesihloko nomculi</string>
     <string name="widget_bar_buttons_one_line_off">Imigqa emibili yezinkinobho ezimbili</string>
-    <string name="widget_bar_no_cover">Fihla isembozo se-albhamu</string>
-    <string name="widget_bar_no_cover_on">Isihloko, umculi nezinkinobho kuthatha indawo yaso</string>
     <string name="spotify_state_signing_in">Iyangena…</string>
     <string name="fyt_rating_state_checking">Iyahlola ukuxhumeka ku-fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">I-fYT Rating ayiphenduli – yivule kanye</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Amabha athatha indawo yamamajini</string>
     <string name="grid_margin_bars_off">Imajini yegridi iyagcinwa naseceleni kwebha engashintshi</string>
     <string name="drawer_infinite_scroll_hint">Swayipha udlule ikhasi noma ithebhu yokugcina ukuze ufike kweyokuqala, noma ubuyele emuva kusuka kweyokuqala uye kweyokugcina.</string>
+    <string name="bar_music_hint">Khetha ukuthi iwijethi yomculo ebhani ibonisani. Isihloko, umculi nezilawuli zokudlala zihlala zikhona njalo.</string>
 </resources>

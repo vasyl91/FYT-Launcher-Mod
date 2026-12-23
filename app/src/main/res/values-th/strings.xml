@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">ปุ่มในแถวเดียว</string>
     <string name="widget_bar_buttons_one_line_on">ปุ่มสี่ปุ่มในแถวเดียวข้างชื่อเพลงและศิลปิน</string>
     <string name="widget_bar_buttons_one_line_off">สองแถว แถวละสองปุ่ม</string>
-    <string name="widget_bar_no_cover">ซ่อนปกอัลบั้ม</string>
-    <string name="widget_bar_no_cover_on">ชื่อเพลง ศิลปิน และปุ่มจะใช้พื้นที่แทน</string>
     <string name="spotify_state_signing_in">กำลังลงชื่อเข้าใช้…</string>
     <string name="fyt_rating_state_checking">กำลังตรวจสอบการเชื่อมต่อกับ fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating ไม่ตอบสนอง – เปิดแอปนี้หนึ่งครั้ง</string>
@@ -764,4 +762,5 @@
     <string name="grid_margin_bars">แถบแทนที่ระยะขอบ</string>
     <string name="grid_margin_bars_off">ระยะขอบของตารางยังคงอยู่ข้างแถบที่ตรึงไว้ด้วย</string>
     <string name="drawer_infinite_scroll_hint">ปัดเลยหน้าหรือแท็บสุดท้ายเพื่อไปยังหน้าแรก หรือปัดกลับจากหน้าแรกไปยังหน้าสุดท้าย</string>
+    <string name="bar_music_hint">เลือกสิ่งที่วิดเจ็ตเพลงบนแถบแสดง ชื่อเพลง ศิลปิน และปุ่มควบคุมการเล่นจะอยู่เสมอ</string>
 </resources>

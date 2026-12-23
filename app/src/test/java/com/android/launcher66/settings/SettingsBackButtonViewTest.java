@@ -120,7 +120,7 @@ public class SettingsBackButtonViewTest {
     @Test
     public void everyTitleBarHasIt() {
         Fragment[] pages = {new BarOrderFragment(), new DrawerTabsFragment(), new DrawerFoldersFragment(),
-                new HomeDateFragment(), new BarDateFragment(), new MusicWidgetFragment(), new RadioWidgetFragment(),
+                new HomeDateFragment(), new BarDateFragment(), new BarMusicFragment(), new MusicWidgetFragment(), new RadioWidgetFragment(),
                 new NotificationBadgesFragment(), new CanbusGuide(), new SpotifyGuide(), new SettingsFragmentSecond()};
         int[] titles = {R.id.layout_settings_title, R.id.bar_order_title, R.id.drawer_settings_title};
         checkPlace("the first list", page().requireView().findViewById(R.id.layout_settings_title));

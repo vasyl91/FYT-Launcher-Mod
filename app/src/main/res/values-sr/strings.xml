@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Дугмад у једном реду</string>
     <string name="widget_bar_buttons_one_line_on">Један ред од четири дугмета поред наслова и извођача</string>
     <string name="widget_bar_buttons_one_line_off">Два реда по два дугмета</string>
-    <string name="widget_bar_no_cover">Сакриј омот албума</string>
-    <string name="widget_bar_no_cover_on">Његово место заузимају наслов, извођач и дугмад</string>
     <string name="spotify_state_signing_in">Пријављивање…</string>
     <string name="fyt_rating_state_checking">Провера везе са fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating не одговара – отворите га једном</string>
@@ -768,4 +766,5 @@
     <string name="grid_margin_bars">Траке замењују маргине</string>
     <string name="grid_margin_bars_off">Маргина мреже остаје и поред фиксне траке</string>
     <string name="drawer_infinite_scroll_hint">Превуците преко последње странице или картице да бисте дошли до прве, или назад са прве на последњу.</string>
+    <string name="bar_music_hint">Изаберите шта музички виџет на траци приказује. Наслов, извођач и дугмад за репродукцију увек остају.</string>
 </resources>

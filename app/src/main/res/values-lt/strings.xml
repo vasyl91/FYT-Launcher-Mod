@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Mygtukai vienoje eilutėje</string>
     <string name="widget_bar_buttons_one_line_on">Viena keturių mygtukų eilė šalia pavadinimo ir atlikėjo</string>
     <string name="widget_bar_buttons_one_line_off">Dvi eilės po du mygtukus</string>
-    <string name="widget_bar_no_cover">Slėpti albumo viršelį</string>
-    <string name="widget_bar_no_cover_on">Jo vietą užima pavadinimas, atlikėjas ir mygtukai</string>
     <string name="spotify_state_signing_in">Prisijungiama…</string>
     <string name="fyt_rating_state_checking">Tikrinamas ryšys su fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating neatsako – atidarykite ją vieną kartą</string>
@@ -770,4 +768,5 @@
     <string name="grid_margin_bars">Juostos pakeičia paraštes</string>
     <string name="grid_margin_bars_off">Tinklelio paraštė lieka ir šalia fiksuotos juostos</string>
     <string name="drawer_infinite_scroll_hint">Braukite už paskutinio puslapio ar skirtuko, kad pasiektumėte pirmą, arba atgal nuo pirmo iki paskutinio.</string>
+    <string name="bar_music_hint">Pasirinkite, ką rodo muzikos valdiklis juostoje. Pavadinimas, atlikėjas ir atkūrimo mygtukai lieka visada.</string>
 </resources>

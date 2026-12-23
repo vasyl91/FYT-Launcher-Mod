@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Կոճակները մեկ շարքով</string>
     <string name="widget_bar_buttons_one_line_on">Չորս կոճակի մեկ շարք վերնագրի և կատարողի կողքին</string>
     <string name="widget_bar_buttons_one_line_off">Երկու շարք՝ երկուական կոճակով</string>
-    <string name="widget_bar_no_cover">Թաքցնել ալբոմի շապիկը</string>
-    <string name="widget_bar_no_cover_on">Նրա տեղը զբաղեցնում են վերնագիրը, կատարողը և կոճակները</string>
     <string name="spotify_state_signing_in">Մուտք…</string>
     <string name="fyt_rating_state_checking">fYT Rating-ի հետ կապը ստուգվում է…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating-ը չի պատասխանում – բացեք այն մեկ անգամ</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Վահանակները փոխարինում են լուսանցքներին</string>
     <string name="grid_margin_bars_off">Ցանցի լուսանցքը պահպանվում է նաև ամրացված վահանակի կողքին</string>
     <string name="drawer_infinite_scroll_hint">Սահեցրեք վերջին էջից կամ ներդիրից այն կողմ՝ առաջինին անցնելու համար, կամ առաջինից հետ՝ վերջինին։</string>
+    <string name="bar_music_hint">Ընտրեք, թե ինչ է ցույց տալիս գոտու երաժշտության վիջեթը։ Վերնագիրը, կատարողը և նվագարկման կոճակները միշտ մնում են։</string>
 </resources>

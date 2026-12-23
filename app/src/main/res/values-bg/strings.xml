@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Бутони на един ред</string>
     <string name="widget_bar_buttons_one_line_on">Един ред от четири бутона до заглавието и изпълнителя</string>
     <string name="widget_bar_buttons_one_line_off">Два реда по два бутона</string>
-    <string name="widget_bar_no_cover">Скриване на обложката на албума</string>
-    <string name="widget_bar_no_cover_on">Мястото ѝ се заема от заглавието, изпълнителя и бутоните</string>
     <string name="spotify_state_signing_in">Влизане…</string>
     <string name="fyt_rating_state_checking">Проверка на връзката с fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating не отговаря – отворете го веднъж</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Лентите заменят полетата</string>
     <string name="grid_margin_bars_off">Полето на мрежата се запазва и до фиксирана лента</string>
     <string name="drawer_infinite_scroll_hint">Плъзнете след последната страница или раздел, за да стигнете до първия, или назад от първия до последния.</string>
+    <string name="bar_music_hint">Изберете какво да показва музикалната приставка на лентата. Заглавието, изпълнителят и бутоните за възпроизвеждане остават винаги.</string>
 </resources>

@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">دکمه‌ها در یک ردیف</string>
     <string name="widget_bar_buttons_one_line_on">یک ردیف چهار دکمه‌ای کنار عنوان و خواننده</string>
     <string name="widget_bar_buttons_one_line_off">دو ردیف دو دکمه‌ای</string>
-    <string name="widget_bar_no_cover">پنهان کردن جلد آلبوم</string>
-    <string name="widget_bar_no_cover_on">عنوان، خواننده و دکمه‌ها جای آن را می‌گیرند</string>
     <string name="spotify_state_signing_in">در حال ورود…</string>
     <string name="fyt_rating_state_checking">در حال بررسی اتصال به fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating پاسخ نمی‌دهد – یک بار آن را باز کنید</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">نوارها جای حاشیه‌ها را می‌گیرند</string>
     <string name="grid_margin_bars_off">حاشیهٔ شبکه در کنار نوار ثابت هم حفظ می‌شود</string>
     <string name="drawer_infinite_scroll_hint">برای رسیدن به اولین صفحه یا برگه، از آخرین مورد رد شوید یا از اولین به آخرین برگردید.</string>
+    <string name="bar_music_hint">انتخاب کنید ابزارک موسیقی روی نوار چه چیزی را نشان دهد. عنوان، هنرمند و دکمه‌های پخش همیشه می‌مانند.</string>
 </resources>

@@ -53,7 +53,7 @@ public final class DateWidgetActions {
         });
     }
 
-    private static void playerAction(View view, HomePrefs prefs, View.OnClickListener player,
+    static void playerAction(View view, HomePrefs prefs, View.OnClickListener player,
                                      WidgetGestures gestures, String key) {
         String action = prefs.getString(key, gestures.defaultAction(key));
         String openPlayer = gestures == WidgetGestures.RADIO ? WidgetGestures.OPEN_RADIO : WidgetGestures.LAST;
@@ -61,7 +61,8 @@ public final class DateWidgetActions {
         else if (DateWidgetOptions.EDIT.equals(action)) {
             Context context = view.getContext();
             launch(view, gestures == WidgetGestures.RADIO ? SettingsActivity.radioWidgetIntent(context)
-                    : SettingsActivity.musicWidgetIntent(context), R.string.activity_not_found);
+                    : gestures == WidgetGestures.MUSIC ? SettingsActivity.musicWidgetIntent(context)
+                    : SettingsActivity.barMusicWidgetIntent(context), R.string.activity_not_found);
         } else openApp(view, action);
     }
 

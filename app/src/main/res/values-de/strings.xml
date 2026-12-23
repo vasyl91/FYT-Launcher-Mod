@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Tasten in einer Reihe</string>
     <string name="widget_bar_buttons_one_line_on">Eine Reihe mit vier Tasten neben Titel und Interpret</string>
     <string name="widget_bar_buttons_one_line_off">Zwei Reihen mit je zwei Tasten</string>
-    <string name="widget_bar_no_cover">Albumcover ausblenden</string>
-    <string name="widget_bar_no_cover_on">Titel, Interpret und Tasten nehmen seinen Platz ein</string>
     <string name="spotify_state_signing_in">Anmeldung läuft…</string>
     <string name="fyt_rating_state_checking">Verbindung zu fYT Rating wird geprüft…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating antwortet nicht – einmal öffnen</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Leisten ersetzen Ränder</string>
     <string name="grid_margin_bars_off">Der Rasterrand bleibt auch neben einer festen Leiste erhalten</string>
     <string name="drawer_infinite_scroll_hint">Wische über die letzte Seite oder den letzten Tab hinaus, um zur ersten Seite zu gelangen, oder von der ersten zurück zur letzten.</string>
+    <string name="bar_music_hint">Wähle, was das Musik-Widget auf der Leiste zeigt. Titel, Interpret und Wiedergabesteuerung bleiben immer.</string>
 </resources>

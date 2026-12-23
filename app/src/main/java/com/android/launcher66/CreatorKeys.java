@@ -57,6 +57,9 @@ public final class CreatorKeys {
             "vertical_bar_width_port", "vertical_bar_width_land",
             "horizontal_bar_icons_port", "horizontal_bar_icons_land",
             "vertical_bar_icons_port", "vertical_bar_icons_land",
+            // the bar's "Music widget" (BarMusicFragment)
+            "widget_bar_no_cover", "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
+            "bar_music_click", "bar_music_long_click",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
             // "Page indicator": what its dialog and the screen of its place store (Keys.PAGE_INDICATOR)
             "home_page_indicator_style", "home_page_indicator_size", "home_page_indicator_place",
@@ -119,9 +122,8 @@ public final class CreatorKeys {
             "choose_widgets_background", "choose_widgets_tint", "layout_margin", "horizontal_bar_top",
             "bottom_bar_every_page", "auto_hide_bottom_bar", "auto_hide_timeout", "edge_handle_right",
             "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title", "horizontal_bar_icons",
-            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "bar_date_widget", "widget_bar_no_cover",
+            "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "bar_date_widget", "bar_music_widget",
             "widget_bar_fit_apps",
-            "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
             "widget_bar_large_text", "left_bar", "vertical_bar_right", "vertical_bar_every_page",
             "resizable_vertical_bar", "vertical_bar_width", "vertical_bar_icons_title", "vertical_bar_icons",
             // Without the own OpenWeather key ("Stock layout" too) the built-in one is used

@@ -543,8 +543,6 @@
     <string name="widget_bar_buttons_one_line">Buttons in one line</string>
     <string name="widget_bar_buttons_one_line_on">One row of four buttons beside the title and artist</string>
     <string name="widget_bar_buttons_one_line_off">Two rows of two buttons</string>
-    <string name="widget_bar_no_cover">Hide the album cover</string>
-    <string name="widget_bar_no_cover_on">The title, artist and buttons take its place</string>
     <string name="spotify_state_signing_in">Signing in…</string>
     <string name="fyt_rating_state_checking">Checking the connection to fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating does not answer – open it once</string>
@@ -778,4 +776,5 @@
     <string name="grid_margin_bars">Bars replace margins</string>
     <string name="grid_margin_bars_off">The grid margin is kept beside a fixed bar too</string>
     <string name="drawer_infinite_scroll_hint">Swipe past the last page or tab to reach the first, or back from the first to the last.</string>
+    <string name="bar_music_hint">Choose what the music widget on the bar shows. The title, artist and playback controls always stay.</string>
 </resources>

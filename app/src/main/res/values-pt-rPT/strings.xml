@@ -172,8 +172,6 @@
     <string name="widget_bar_buttons_one_line">Botões numa só fila</string>
     <string name="widget_bar_buttons_one_line_on">Uma fila de quatro botões ao lado do título e do artista</string>
     <string name="widget_bar_buttons_one_line_off">Duas filas de dois botões</string>
-    <string name="widget_bar_no_cover">Ocultar a capa do álbum</string>
-    <string name="widget_bar_no_cover_on">O título, o artista e os botões ocupam o seu lugar</string>
     <string name="spotify_state_signing_in">A iniciar sessão…</string>
     <string name="fyt_rating_state_checking">A verificar a ligação ao fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">O fYT Rating não responde – abra-o uma vez</string>
@@ -310,4 +308,5 @@
     <string name="grid_margin_bars">As barras substituem as margens</string>
     <string name="grid_margin_bars_off">A margem da grelha mantém-se também ao lado de uma barra fixa</string>
     <string name="drawer_infinite_scroll_hint">Deslize para além da última página ou separador para chegar ao primeiro, ou volte do primeiro para o último.</string>
+    <string name="bar_music_hint">Escolhe o que o widget de música da barra mostra. O título, o artista e os controlos de reprodução ficam sempre.</string>
 </resources>

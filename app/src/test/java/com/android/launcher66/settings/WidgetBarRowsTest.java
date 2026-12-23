@@ -15,10 +15,8 @@ class WidgetBarRowsTest {
 
     @Test
     void buttonsInOneLineOnlyWithTheMusicAndItsButtonsBesideTheTitle() {
-        assertTrue(WidgetBarRows.oneLineRow(true, true));
-        assertFalse(WidgetBarRows.oneLineRow(true, false));
-        assertFalse(WidgetBarRows.oneLineRow(false, true), "the music hidden");
-        assertFalse(WidgetBarRows.oneLineRow(false, false));
+        assertTrue(WidgetBarRows.oneLineRow(true));
+        assertFalse(WidgetBarRows.oneLineRow(false));
     }
 
     @Test

@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Pogas vienā rindā</string>
     <string name="widget_bar_buttons_one_line_on">Viena četru pogu rinda blakus nosaukumam un izpildītājam</string>
     <string name="widget_bar_buttons_one_line_off">Divas rindas ar divām pogām</string>
-    <string name="widget_bar_no_cover">Paslēpt albuma vāku</string>
-    <string name="widget_bar_no_cover_on">Tā vietu ieņem nosaukums, izpildītājs un pogas</string>
     <string name="spotify_state_signing_in">Notiek pieteikšanās…</string>
     <string name="fyt_rating_state_checking">Tiek pārbaudīts savienojums ar fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating neatbild – atveriet to vienu reizi</string>
@@ -768,4 +766,5 @@
     <string name="grid_margin_bars">Joslas aizstāj piemales</string>
     <string name="grid_margin_bars_off">Režģa piemale paliek arī blakus fiksētai joslai</string>
     <string name="drawer_infinite_scroll_hint">Velciet tālāk par pēdējo lapu vai cilni, lai nokļūtu pirmajā, vai atpakaļ no pirmās uz pēdējo.</string>
+    <string name="bar_music_hint">Izvēlieties, ko rāda mūzikas logrīks joslā. Nosaukums, izpildītājs un atskaņošanas pogas paliek vienmēr.</string>
 </resources>

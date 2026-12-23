@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Knapper på én rad</string>
     <string name="widget_bar_buttons_one_line_on">Én rad med fire knapper ved siden av tittel og artist</string>
     <string name="widget_bar_buttons_one_line_off">To rader med to knapper</string>
-    <string name="widget_bar_no_cover">Skjul albumcoveret</string>
-    <string name="widget_bar_no_cover_on">Tittel, artist og knapper tar plassen</string>
     <string name="spotify_state_signing_in">Logger inn…</string>
     <string name="fyt_rating_state_checking">Sjekker forbindelsen til fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating svarer ikke – åpne den én gang</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Linjer erstatter marger</string>
     <string name="grid_margin_bars_off">Rutenettets marg beholdes også ved siden av en fast linje</string>
     <string name="drawer_infinite_scroll_hint">Sveip forbi den siste siden eller fanen for å komme til den første, eller tilbake fra den første til den siste.</string>
+    <string name="bar_music_hint">Velg hva musikkmodulen på linjen viser. Tittelen, artisten og avspillingsknappene er alltid der.</string>
 </resources>

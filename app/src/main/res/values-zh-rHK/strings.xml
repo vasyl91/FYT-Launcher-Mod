@@ -61,8 +61,6 @@
     <string name="widget_bar_buttons_one_line">按鈕排成一行</string>
     <string name="widget_bar_buttons_one_line_on">四個按鈕排成一行，位於標題和歌手旁邊</string>
     <string name="widget_bar_buttons_one_line_off">兩排，每排兩個按鈕</string>
-    <string name="widget_bar_no_cover">隱藏專輯封面</string>
-    <string name="widget_bar_no_cover_on">標題、歌手和按鈕將佔用其位置</string>
     <string name="spotify_state_signing_in">正在登入…</string>
     <string name="fyt_rating_state_checking">正在檢查與 fYT Rating 的連線…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating 沒有回應 – 請開啟一次</string>
@@ -198,4 +196,5 @@
     <string name="grid_margin_bars">列取代邊界</string>
     <string name="grid_margin_bars_off">固定列旁邊也保留格線邊界</string>
     <string name="drawer_infinite_scroll_hint">滑過最後一頁或最後一個分頁即可回到第一個，從第一個往回滑則到最後一個。</string>
+    <string name="bar_music_hint">選擇列上的音樂小工具顯示哪些內容。標題、藝人和播放控制項一律保留。</string>
 </resources>

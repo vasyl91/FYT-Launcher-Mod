@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Buttuns en ina retscha</string>
     <string name="widget_bar_buttons_one_line_on">Ina retscha da quatter buttuns ordaifer il titel e l\'artist</string>
     <string name="widget_bar_buttons_one_line_off">Duas retschas cun duos buttuns</string>
-    <string name="widget_bar_no_cover">Zuppentar la cuverta da l\'album</string>
-    <string name="widget_bar_no_cover_on">Il titel, l\'artist ed ils buttuns pigliano ses lieu</string>
     <string name="spotify_state_signing_in">Annunzia…</string>
     <string name="fyt_rating_state_checking">Controllar la colliaziun cun fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating na respunda betg – avra l\'ina giada</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">Las travas remplazzan ils urs</string>
     <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
     <string name="drawer_infinite_scroll_hint">Stritgai sur l\'ultima pagina u l\'ultim tab ora per cuntanscher l\'emprim, u enavos da l\'emprim a l\'ultim.</string>
+    <string name="bar_music_hint">Tscherna tge ch\'il widget da musica sin la trav mussa. Il titel, l\'artist ed ils buttuns da reproducziun restan adina.</string>
 </resources>

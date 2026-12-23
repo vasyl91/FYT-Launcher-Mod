@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Butoane pe un singur rând</string>
     <string name="widget_bar_buttons_one_line_on">Un rând de patru butoane lângă titlu și artist</string>
     <string name="widget_bar_buttons_one_line_off">Două rânduri a câte două butoane</string>
-    <string name="widget_bar_no_cover">Ascunde coperta albumului</string>
-    <string name="widget_bar_no_cover_on">Locul ei este luat de titlu, artist și butoane</string>
     <string name="spotify_state_signing_in">Se conectează…</string>
     <string name="fyt_rating_state_checking">Se verifică conexiunea cu fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating nu răspunde – deschide-l o dată</string>
@@ -768,4 +766,5 @@
     <string name="grid_margin_bars">Barele înlocuiesc marginile</string>
     <string name="grid_margin_bars_off">Marginea grilei se păstrează și lângă o bară fixă</string>
     <string name="drawer_infinite_scroll_hint">Glisează dincolo de ultima pagină sau filă pentru a ajunge la prima ori înapoi de la prima la ultima.</string>
+    <string name="bar_music_hint">Alegeți ce arată widgetul de muzică de pe bară. Titlul, artistul și butoanele de redare rămân mereu.</string>
 </resources>

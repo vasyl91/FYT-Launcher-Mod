@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Gombok egy sorban</string>
     <string name="widget_bar_buttons_one_line_on">Egy sor négy gomb a cím és az előadó mellett</string>
     <string name="widget_bar_buttons_one_line_off">Két sor, soronként két gomb</string>
-    <string name="widget_bar_no_cover">Albumborító elrejtése</string>
-    <string name="widget_bar_no_cover_on">A helyét a cím, az előadó és a gombok veszik át</string>
     <string name="spotify_state_signing_in">Bejelentkezés…</string>
     <string name="fyt_rating_state_checking">Kapcsolat ellenőrzése az fYT Rating alkalmazással…</string>
     <string name="fyt_rating_state_no_answer">Az fYT Rating nem válaszol – nyissa meg egyszer</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">A sávok helyettesítik a margókat</string>
     <string name="grid_margin_bars_off">A rács margója a rögzített sáv mellett is megmarad</string>
     <string name="drawer_infinite_scroll_hint">Az utolsó oldalon vagy lapon túl húzva az elsőre jut, az elsőről visszafelé pedig az utolsóra.</string>
+    <string name="bar_music_hint">Válassza ki, mit mutat a sáv zenei modulja. A cím, az előadó és a lejátszásvezérlők mindig megmaradnak.</string>
 </resources>

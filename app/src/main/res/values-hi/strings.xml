@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">बटन एक पंक्ति में</string>
     <string name="widget_bar_buttons_one_line_on">शीर्षक और कलाकार के बगल में चार बटनों की एक पंक्ति</string>
     <string name="widget_bar_buttons_one_line_off">दो-दो बटनों की दो पंक्तियाँ</string>
-    <string name="widget_bar_no_cover">एल्बम कवर छिपाएँ</string>
-    <string name="widget_bar_no_cover_on">इसकी जगह शीर्षक, कलाकार और बटन ले लेते हैं</string>
     <string name="spotify_state_signing_in">साइन इन हो रहा है…</string>
     <string name="fyt_rating_state_checking">fYT Rating से कनेक्शन जाँचा जा रहा है…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating जवाब नहीं दे रहा – इसे एक बार खोलें</string>
@@ -766,4 +764,5 @@
     <string name="grid_margin_bars">बार मार्जिन की जगह लेते हैं</string>
     <string name="grid_margin_bars_off">स्थिर बार के बगल में भी ग्रिड का मार्जिन बना रहता है</string>
     <string name="drawer_infinite_scroll_hint">पहले पेज या टैब पर जाने के लिए आखिरी से आगे स्वाइप करें, या पहले से वापस आखिरी पर जाएं।</string>
+    <string name="bar_music_hint">चुनें कि बार पर संगीत विजेट क्या दिखाए। शीर्षक, कलाकार और प्लेबैक नियंत्रण हमेशा रहते हैं।</string>
 </resources>

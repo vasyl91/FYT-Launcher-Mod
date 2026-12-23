@@ -533,8 +533,6 @@
     <string name="widget_bar_buttons_one_line">Pulsanti su una sola riga</string>
     <string name="widget_bar_buttons_one_line_on">Una riga di quattro pulsanti accanto a titolo e artista</string>
     <string name="widget_bar_buttons_one_line_off">Due file di due pulsanti</string>
-    <string name="widget_bar_no_cover">Nascondi la copertina dell\'album</string>
-    <string name="widget_bar_no_cover_on">Titolo, artista e pulsanti prendono il suo posto</string>
     <string name="spotify_state_signing_in">Accesso in corso…</string>
     <string name="fyt_rating_state_checking">Controllo della connessione a fYT Rating…</string>
     <string name="fyt_rating_state_no_answer">fYT Rating non risponde – aprila una volta</string>
@@ -768,4 +766,5 @@
     <string name="grid_margin_bars">Le barre sostituiscono i margini</string>
     <string name="grid_margin_bars_off">Il margine della griglia resta anche accanto a una barra fissa</string>
     <string name="drawer_infinite_scroll_hint">Scorri oltre l\'ultima pagina o scheda per tornare alla prima, o indietro dalla prima all\'ultima.</string>
+    <string name="bar_music_hint">Scegli cosa mostra il widget musicale sulla barra. Il titolo, l\'artista e i controlli di riproduzione restano sempre.</string>
 </resources>

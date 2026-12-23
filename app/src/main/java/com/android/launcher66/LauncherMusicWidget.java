@@ -1754,6 +1754,16 @@ final class LauncherMusicWidget {
     }
 
     void openActiveMusicPlayer(View v) {
+        if (v != null && v.getId() == R.id.rl_music_two) BarMusicActions.tap(v, this::openPlayer);
+        else openPlayer(v);
+    }
+
+    /** The bar's music widget, before a touch that came down reaches it (BarMusicActions). */
+    void onBarTouchDown() {
+        BarMusicActions.armLongPress(tvMusicNameTwo, this::openPlayer);
+    }
+
+    private void openPlayer(View v) {
         if (openLastPlayerIfNoSession()) {
             return;
         }
