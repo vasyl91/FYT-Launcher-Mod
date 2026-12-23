@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Snelkoppelingen</string>
     <string name="search_shortcuts_hint">Apps en snelkoppelingen zoeken</string>
     <string name="gesture_shortcuts_default_only">Eigen snelkoppelingen van apps zijn alleen beschikbaar zolang dit de standaardlauncher is</string>
+    <string name="gesture_double_tap_swipe_up">Dubbeltikken + omhoog vegen</string>
+    <string name="gesture_double_tap_swipe_down">Dubbeltikken + omlaag vegen</string>
+    <string name="gesture_two_finger_swipe_up">Met twee vingers omhoog vegen</string>
+    <string name="gesture_two_finger_swipe_down">Met twee vingers omlaag vegen</string>
+    <string name="gesture_pinch_in">Vingers samenknijpen</string>
+    <string name="gesture_pinch_out">Vingers spreiden</string>
+    <string name="gesture_rotate_counterclockwise">Met twee vingers draaien (tegen de klok in)</string>
+    <string name="gesture_rotate_clockwise">Met twee vingers draaien (met de klok mee)</string>
 </resources>

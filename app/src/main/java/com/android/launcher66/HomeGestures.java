@@ -17,12 +17,18 @@ import android.view.ViewConfiguration;
  * What a gesture does is its choice on the page "Gestures and input" (GestureSettings), read at DOWN. A swipe up that
  * opens the drawer and a swipe down that opens the notifications move them with the finger, every other action comes
  * once, when the swipe is long enough (GestureActions).
+ * A swipe right after a tap on empty space has a choice of its own; without one it is a plain swipe.
+ * Two fingers make a gesture on the pages only ({@link TwoFingerGesture}), not on a bar or a pane, and only while one of
+ * their gestures has an action. They never land at the same moment: a swipe of the first one waits for the second then
+ * ({@link #SECOND_FINGER_MS}). Later, up to the long press, the second one counts while the first one rests.
  * When a home folder is open the DragLayer handles DOWN first, including through the folder mirror.
  * A swipe can start if that DOWN actually closed the folder and menu. Touches on the folder and
  * touches that only ended name editing stay with the folder. Bar windows never close it.
  */
 final class HomeGestures {
     private static final String TAG = "HomeGestures";
+    /** How long after the first finger the second one of a quick gesture lands. */
+    private static final long SECOND_FINGER_MS = 80L;
 
     interface Target {
         boolean dispatch(MotionEvent event);
@@ -31,16 +37,24 @@ final class HomeGestures {
     private final Workspace mWorkspace;
     private final View mRoot;
     private final float mDensity;
+    private final int mSlop;
     private final DoubleTap mDoubleTap = new DoubleTap();
     private long mLastTapEvent = -1L;
     private final HomeSwipe mSwipe;
     private final HomeSwipeTarget mTarget = new HomeSwipeTarget();
+    /** Made with the first touch that needs it: this object comes with the pages, at the launcher's start. */
+    private TwoFingerGesture mFingers;
     private VelocityTracker mVelocity;
     private enum Moves { NOTHING, BAR, DRAWER }
     private Moves mMoves = Moves.NOTHING;
     private DrawerSwipeDismiss mOpenFallback;
+    private float mDownRawX;
     private float mDownRawY;
     private long mDownTime;
+    /** Whether a second finger can make this touch a gesture of two. */
+    private boolean mSecondFinger;
+    /** The touch went down right after a tap on empty space. */
+    private boolean mAfterTap;
     /** What the swipes of this touch do; null until the first touch that may be one. */
     private GestureChoice mUp;
     private GestureChoice mDown;
@@ -52,8 +66,23 @@ final class HomeGestures {
         mWorkspace = workspace;
         mRoot = root;
         mDensity = root.getResources().getDisplayMetrics().density;
-        mSwipe = new HomeSwipe(ViewConfiguration.get(root.getContext()).getScaledTouchSlop(),
-                ViewConfiguration.getLongPressTimeout());
+        mSlop = ViewConfiguration.get(root.getContext()).getScaledTouchSlop();
+        mSwipe = new HomeSwipe(mSlop, ViewConfiguration.getLongPressTimeout());
+    }
+
+    private GestureChoice choice(GestureInput input) {
+        return TouchSettings.gesture(mRoot.getContext(), input);
+    }
+
+    /** What a swipe of one finger does. */
+    private GestureChoice swipe(GestureInput plain, GestureInput afterTap) {
+        GestureChoice own = mAfterTap ? choice(afterTap) : GestureChoice.NONE;
+        return own.none() ? choice(plain) : own;
+    }
+
+    private boolean twoFingersHaveAnAction() {
+        for (GestureInput input : TwoFingerGesture.RESULTS) if (!choice(input).none()) return true;
+        return false;
     }
 
     private boolean busy(Launcher launcher) {
@@ -63,12 +92,35 @@ final class HomeGestures {
                 || (drag != null && drag.isDragging());
     }
 
+    /** Whether something else has the touch by now, or the home screen is not there any more. */
+    private boolean lost(Launcher launcher) {
+        return busy(launcher) || TouchOwner.claimed() || launcher.mState != Launcher.State.WORKSPACE || mWorkspace.isSmall();
+    }
+
+    /** Where a gesture may start, for each finger of it. */
+    private boolean mayStart(Launcher launcher, float x, float y) {
+        // Only the activity can hit a placeholder. A bar above a pane has its own touch target.
+        boolean pip = mRoot == mWorkspace && mWorkspace.onPip(x, y);
+        return HomeGesture.mayStart(pip, mWorkspace.isSwitchingState(), TouchOwner.wants(x, y),
+                mWorkspace.isSmall(), launcher.isAllAppsVisible(), mWorkspace.getOpenFolder() != null,
+                mWorkspace.mIsDragOccuring);
+    }
+
+    private int shortSide() {
+        return Math.min(mWorkspace.getWidth(), mWorkspace.getHeight());
+    }
+
+    private float doubleTapSlop() {
+        return ViewConfiguration.get(mRoot.getContext()).getScaledDoubleTapSlop();
+    }
+
     private void down(MotionEvent ev) {
         cancel();
         Launcher launcher = mWorkspace.homeLauncher();
         float x = ev.getRawX(), y = ev.getRawY();
         if (launcher == null || busy(launcher) || y < launcher.statusBarSurfaceBottom()
                 || launcher.hiddenEdgeMonitored(y)) return;
+        mDownRawX = x;
         mDownRawY = y;
         mDownTime = ev.getEventTime();
         if (launcher.canCatchOpeningDrawer()) {
@@ -76,19 +128,18 @@ final class HomeGestures {
             return;
         }
         if (launcher.mState != Launcher.State.WORKSPACE || mWorkspace.homePrefs() == null) return;
-        mUp = TouchSettings.gesture(mRoot.getContext(), GestureInput.SWIPE_UP);
-        mDown = TouchSettings.gesture(mRoot.getContext(), GestureInput.SWIPE_DOWN);
-        if (mUp.none() && mDown.none()) return;
+        mAfterTap = mDoubleTap.follows(mDownTime, x, y, ViewConfiguration.getDoubleTapTimeout(), doubleTapSlop());
+        mUp = swipe(GestureInput.SWIPE_UP, GestureInput.DOUBLE_TAP_SWIPE_UP);
+        mDown = swipe(GestureInput.SWIPE_DOWN, GestureInput.DOUBLE_TAP_SWIPE_DOWN);
+        boolean one = !mUp.none() || !mDown.none();
+        boolean two = mRoot == mWorkspace && twoFingersHaveAnAction();
+        if (!one && !two || !mayStart(launcher, x, y)) return;
+        mSecondFinger = two;
+        if (!one) return;
 
-        // Only the activity can hit a placeholder. A bar above a pane has its own touch target.
-        boolean pip = mRoot == mWorkspace && mWorkspace.onPip(x, y);
-        if (!HomeGesture.mayStart(pip, mWorkspace.isSwitchingState(), TouchOwner.wants(x, y),
-                mWorkspace.isSmall(), launcher.isAllAppsVisible(), mWorkspace.getOpenFolder() != null,
-                mWorkspace.mIsDragOccuring)) return;
         int scroll = mTarget.scrollDirections(mRoot, x, y);
         mSwipe.down(mDownTime, x, y, true, !mUp.none() && (scroll & HomeSwipeTarget.UP) == 0,
-                !mDown.none() && (scroll & HomeSwipeTarget.DOWN) == 0,
-                Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
+                !mDown.none() && (scroll & HomeSwipeTarget.DOWN) == 0, shortSide());
         if (mSwipe.armed()) {
             mVelocity = VelocityTracker.obtain();
             mVelocity.addMovement(ev);
@@ -113,7 +164,13 @@ final class HomeGestures {
             down(ev);
             return target.dispatch(ev) || mSwipe.armed();
         }
+        if (mFingers != null && mFingers.active()) return fingers(ev, target);
+        if (action == MotionEvent.ACTION_POINTER_DOWN && secondFinger(ev)) return target.dispatch(ev);
         if (!mSwipe.armed()) return target.dispatch(ev);
+        if (action == MotionEvent.ACTION_MOVE && mSecondFinger && ev.getEventTime() - mDownTime < SECOND_FINGER_MS) {
+            if (mVelocity != null) mVelocity.addMovement(ev);
+            return target.dispatch(ev);
+        }
         if (mSwipe.taking()) {
             follow(ev);
             return true;
@@ -124,8 +181,7 @@ final class HomeGestures {
         }
 
         Launcher launcher = mWorkspace.homeLauncher();
-        if (launcher == null || busy(launcher) || (!mSwipe.onDrawer() && (TouchOwner.claimed()
-                || launcher.mState != Launcher.State.WORKSPACE || mWorkspace.isSmall()))) {
+        if (launcher == null || (mSwipe.onDrawer() ? busy(launcher) : lost(launcher))) {
             cancel();
             return target.dispatch(ev);
         }
@@ -142,13 +198,7 @@ final class HomeGestures {
             }
             mMoves = Moves.DRAWER;
         }
-        MotionEvent stop = MotionEvent.obtainNoHistory(ev);
-        stop.setAction(MotionEvent.ACTION_CANCEL);
-        try {
-            target.dispatch(stop);
-        } finally {
-            stop.recycle();
-        }
+        stop(ev, target);
 
         if (mSwipe.onDrawer()) {
             if (action == MotionEvent.ACTION_MOVE) launcher.dragAllApps(ev);
@@ -159,6 +209,65 @@ final class HomeGestures {
         // A batched flick can first cross the slop on the terminal sample.
         if (action == MotionEvent.ACTION_UP) follow(ev);
         return true;
+    }
+
+    /** The views under the finger lose the touch, and it is no tap any more. */
+    private void stop(MotionEvent ev, Target target) {
+        mDoubleTap.reset();
+        MotionEvent stop = MotionEvent.obtainNoHistory(ev);
+        stop.setAction(MotionEvent.ACTION_CANCEL);
+        try {
+            target.dispatch(stop);
+        } finally {
+            stop.recycle();
+        }
+    }
+
+    /** A second finger came down: whether the touch may be a gesture of two from now on. */
+    private boolean secondFinger(MotionEvent ev) {
+        boolean may = mSecondFinger && !mSwipe.taking() && ev.getPointerCount() == 2;
+        mSecondFinger = false;
+        Launcher launcher = mWorkspace.homeLauncher();
+        if (!may || launcher == null || lost(launcher)) return false;
+        int second = ev.getActionIndex(), first = 1 - second;
+        long time = ev.getEventTime() - mDownTime;
+        boolean rests = Math.hypot(rawX(ev, first) - mDownRawX, rawY(ev, first) - mDownRawY) <= mSlop;
+        if (time >= (rests ? ViewConfiguration.getLongPressTimeout() : SECOND_FINGER_MS)
+                || !mayStart(launcher, rawX(ev, second), rawY(ev, second))) return false;
+        cancel();
+        if (mFingers == null) mFingers = new TwoFingerGesture(mSlop);
+        mFingers.down(rawX(ev, 0), rawY(ev, 0), rawX(ev, 1), rawY(ev, 1), shortSide());
+        return true;
+    }
+
+    /** The rest of a touch of two fingers. */
+    private boolean fingers(MotionEvent ev, Target target) {
+        Launcher launcher = mWorkspace.homeLauncher();
+        boolean taking = mFingers.taking();
+        GestureInput gesture = null;
+        if (ev.getActionMasked() == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 2 && launcher != null
+                && (taking || !lost(launcher))) {
+            gesture = mFingers.move(rawX(ev, 0), rawY(ev, 0), rawX(ev, 1), rawY(ev, 1));
+        } else {
+            mFingers.end();
+        }
+        if (!mFingers.taking()) return target.dispatch(ev);
+        if (!taking) stop(ev, target);
+        if (gesture != null) {
+            GestureChoice choice = choice(gesture);
+            Log.i(TAG, "Home gesture of two fingers, " + gesture + ": " + choice);
+            if (!choice.none()) GestureActions.perform(launcher, choice, mDownTime);
+        }
+        return true;
+    }
+
+    /** {@code getRawX(int)} came with Android 10. All fingers of an event are as far from the screen's corner. */
+    private static float rawX(MotionEvent ev, int finger) {
+        return ev.getX(finger) + ev.getRawX() - ev.getX();
+    }
+
+    private static float rawY(MotionEvent ev, int finger) {
+        return ev.getY(finger) + ev.getRawY() - ev.getY();
     }
 
     /** The drawer or the hidden status bar follows the finger; false for an action that comes at once. */
@@ -194,6 +303,8 @@ final class HomeGestures {
         if (mMoves != Moves.NOTHING) move(MotionEvent.ACTION_CANCEL, mDownRawY, SystemClock.uptimeMillis());
         mOpenFallback = null;
         mMoves = Moves.NOTHING;
+        mSecondFinger = false;
+        if (mFingers != null) mFingers.reset();
         mSwipe.cancel();
         recycleVelocity();
     }
@@ -257,7 +368,7 @@ final class HomeGestures {
             GestureActions.haptic(launcher, choice);
             launcher.peekStatusBar("home swipe down");
         } else {
-            GestureActions.perform(launcher, choice, mDownTime);
+            GestureActions.perform(launcher, choice, mAfterTap ? mTouchTimeBefore : mDownTime);
         }
     }
 
@@ -272,8 +383,9 @@ final class HomeGestures {
                 || mWorkspace.isInOverviewMode() || mWorkspace.isSmall()) {
             return;
         }
-        GestureChoice choice = TouchSettings.gesture(mWorkspace.getContext(), GestureInput.DOUBLE_TAP);
-        if (choice.none()) {
+        GestureChoice choice = choice(GestureInput.DOUBLE_TAP);
+        if (choice.none() && choice(GestureInput.DOUBLE_TAP_SWIPE_UP).none()
+                && choice(GestureInput.DOUBLE_TAP_SWIPE_DOWN).none()) {
             mDoubleTap.reset();
             return;
         }
@@ -281,9 +393,8 @@ final class HomeGestures {
             return;
         }
         mLastTapEvent = up.getEventTime();
-        ViewConfiguration configuration = ViewConfiguration.get(mWorkspace.getContext());
-        if (mDoubleTap.onTap(up.getEventTime(), up.getX(), up.getY(), ViewConfiguration.getDoubleTapTimeout(),
-                configuration.getScaledDoubleTapSlop())) {
+        if (mDoubleTap.onTap(up.getEventTime(), up.getRawX(), up.getRawY(), ViewConfiguration.getDoubleTapTimeout(),
+                doubleTapSlop()) && !choice.none()) {
             Log.i(TAG, "Home double tap: " + choice);
             long since = mTouchTimeBefore;
             // The workspace is told of this up before the pages let go of the touch, and the overview refuses until then

@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Dreceres</string>
     <string name="search_shortcuts_hint">Cerca aplicacions i dreceres</string>
     <string name="gesture_shortcuts_default_only">Les dreceres pròpies de les aplicacions només estan disponibles mentre aquest és el llançador predeterminat</string>
+    <string name="gesture_double_tap_swipe_up">Doble toc + lliscament cap amunt</string>
+    <string name="gesture_double_tap_swipe_down">Doble toc + lliscament cap avall</string>
+    <string name="gesture_two_finger_swipe_up">Lliscament cap amunt amb dos dits</string>
+    <string name="gesture_two_finger_swipe_down">Lliscament cap avall amb dos dits</string>
+    <string name="gesture_pinch_in">Ajuntar els dits</string>
+    <string name="gesture_pinch_out">Separar els dits</string>
+    <string name="gesture_rotate_counterclockwise">Gir amb dos dits (en sentit antihorari)</string>
+    <string name="gesture_rotate_clockwise">Gir amb dos dits (en sentit horari)</string>
 </resources>

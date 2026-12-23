@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Товчлолууд</string>
     <string name="search_shortcuts_hint">Апп болон товчлол хайх</string>
     <string name="gesture_shortcuts_default_only">Аппын өөрийн товчлолууд зөвхөн энэ нь өгөгдмөл лаунчер байх үед боломжтой</string>
+    <string name="gesture_double_tap_swipe_up">Хоёр товших + дээш шудрах</string>
+    <string name="gesture_double_tap_swipe_down">Хоёр товших + доош шудрах</string>
+    <string name="gesture_two_finger_swipe_up">Хоёр хуруугаар дээш шудрах</string>
+    <string name="gesture_two_finger_swipe_down">Хоёр хуруугаар доош шудрах</string>
+    <string name="gesture_pinch_in">Хуруугаа ойртуулах</string>
+    <string name="gesture_pinch_out">Хуруугаа холдуулах</string>
+    <string name="gesture_rotate_counterclockwise">Хоёр хуруугаар эргүүлэх (цагийн зүүний эсрэг)</string>
+    <string name="gesture_rotate_clockwise">Хоёр хуруугаар эргүүлэх (цагийн зүүний дагуу)</string>
 </resources>

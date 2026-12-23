@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Ярлыкі</string>
     <string name="search_shortcuts_hint">Пошук праграм і ярлыкоў</string>
     <string name="gesture_shortcuts_default_only">Уласныя ярлыкі праграм даступныя, толькі калі гэта лаўнчар па змаўчанні</string>
+    <string name="gesture_double_tap_swipe_up">Падвойны дотык + правядзенне ўверх</string>
+    <string name="gesture_double_tap_swipe_down">Падвойны дотык + правядзенне ўніз</string>
+    <string name="gesture_two_finger_swipe_up">Правядзенне двума пальцамі ўверх</string>
+    <string name="gesture_two_finger_swipe_down">Правядзенне двума пальцамі ўніз</string>
+    <string name="gesture_pinch_in">Звядзенне пальцаў</string>
+    <string name="gesture_pinch_out">Развядзенне пальцаў</string>
+    <string name="gesture_rotate_counterclockwise">Паварот двума пальцамі (супраць гадзіннікавай стрэлкі)</string>
+    <string name="gesture_rotate_clockwise">Паварот двума пальцамі (па гадзіннікавай стрэлцы)</string>
 </resources>

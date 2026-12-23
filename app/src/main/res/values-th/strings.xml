@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">ทางลัด</string>
     <string name="search_shortcuts_hint">ค้นหาแอปและทางลัด</string>
     <string name="gesture_shortcuts_default_only">ทางลัดของแอปเองใช้ได้เฉพาะเมื่อนี่เป็นตัวเรียกใช้งานเริ่มต้น</string>
+    <string name="gesture_double_tap_swipe_up">แตะสองครั้ง + ปัดขึ้น</string>
+    <string name="gesture_double_tap_swipe_down">แตะสองครั้ง + ปัดลง</string>
+    <string name="gesture_two_finger_swipe_up">ใช้สองนิ้วปัดขึ้น</string>
+    <string name="gesture_two_finger_swipe_down">ใช้สองนิ้วปัดลง</string>
+    <string name="gesture_pinch_in">บีบนิ้วเข้าหากัน</string>
+    <string name="gesture_pinch_out">กางนิ้วออก</string>
+    <string name="gesture_rotate_counterclockwise">ใช้สองนิ้วหมุน (ทวนเข็มนาฬิกา)</string>
+    <string name="gesture_rotate_clockwise">ใช้สองนิ้วหมุน (ตามเข็มนาฬิกา)</string>
 </resources>

@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Scursanidas</string>
     <string name="search_shortcuts_hint">Tschertgar applicaziuns e scursanidas</string>
     <string name="gesture_shortcuts_default_only">Las scursanidas da las apps stattan a disposiziun mo sche quai è il launcher da standard</string>
+    <string name="gesture_double_tap_swipe_up">Tutgar dubel + stritgar ensi</string>
+    <string name="gesture_double_tap_swipe_down">Tutgar dubel + stritgar engiu</string>
+    <string name="gesture_two_finger_swipe_up">Stritgar ensi cun dus dets</string>
+    <string name="gesture_two_finger_swipe_down">Stritgar engiu cun dus dets</string>
+    <string name="gesture_pinch_in">Tirar ensemen ils dets</string>
+    <string name="gesture_pinch_out">Slargiar ils dets</string>
+    <string name="gesture_rotate_counterclockwise">Rotaziun cun dus dets (cunter l\'ura)</string>
+    <string name="gesture_rotate_clockwise">Rotaziun cun dus dets (en direcziun da l\'ura)</string>
 </resources>

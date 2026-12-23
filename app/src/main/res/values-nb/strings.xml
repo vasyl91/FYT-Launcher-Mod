@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Snarveier</string>
     <string name="search_shortcuts_hint">Søk i apper og snarveier</string>
     <string name="gesture_shortcuts_default_only">Appenes egne snarveier er bare tilgjengelige mens dette er standard startprogram</string>
+    <string name="gesture_double_tap_swipe_up">Dobbelttrykk + sveip opp</string>
+    <string name="gesture_double_tap_swipe_down">Dobbelttrykk + sveip ned</string>
+    <string name="gesture_two_finger_swipe_up">Sveip opp med to fingre</string>
+    <string name="gesture_two_finger_swipe_down">Sveip ned med to fingre</string>
+    <string name="gesture_pinch_in">Klyp sammen</string>
+    <string name="gesture_pinch_out">Spre fingrene</string>
+    <string name="gesture_rotate_counterclockwise">Roter med to fingre (mot klokken)</string>
+    <string name="gesture_rotate_clockwise">Roter med to fingre (med klokken)</string>
 </resources>

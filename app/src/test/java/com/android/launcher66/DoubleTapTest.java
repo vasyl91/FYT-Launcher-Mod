@@ -52,6 +52,18 @@ class DoubleTapTest {
     }
 
     @Test
+    void aTouchThatFollowsATapIsKnownAtItsStart() {
+        DoubleTap tap = new DoubleTap();
+        assertFalse(tap.follows(1000L, 500f, 500f, TIMEOUT, SLOP));
+        tap.onTap(1000L, 500f, 500f, TIMEOUT, SLOP);
+        assertTrue(tap.follows(1200L, 520f, 500f, TIMEOUT, SLOP));
+        assertFalse(tap.follows(1200L, 700f, 500f, TIMEOUT, SLOP));
+        assertFalse(tap.follows(1301L, 500f, 500f, TIMEOUT, SLOP));
+        assertTrue(tap.onTap(1250L, 520f, 500f, TIMEOUT, SLOP), "asking changes nothing");
+        assertFalse(tap.follows(1300L, 520f, 500f, TIMEOUT, SLOP), "a third touch");
+    }
+
+    @Test
     void aClockThatWentBackIsNotADoubleTap() {
         DoubleTap tap = new DoubleTap();
         tap.onTap(1000L, 500f, 500f, TIMEOUT, SLOP);

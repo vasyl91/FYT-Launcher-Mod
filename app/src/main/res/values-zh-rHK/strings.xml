@@ -237,4 +237,12 @@
     <string name="gesture_tab_shortcuts">捷徑</string>
     <string name="search_shortcuts_hint">搜尋應用程式和捷徑</string>
     <string name="gesture_shortcuts_default_only">只有當這是預設啟動器時，才能使用應用程式自己的捷徑</string>
+    <string name="gesture_double_tap_swipe_up">輕觸兩下 + 向上滑動</string>
+    <string name="gesture_double_tap_swipe_down">輕觸兩下 + 向下滑動</string>
+    <string name="gesture_two_finger_swipe_up">雙指向上滑動</string>
+    <string name="gesture_two_finger_swipe_down">雙指向下滑動</string>
+    <string name="gesture_pinch_in">雙指捏合</string>
+    <string name="gesture_pinch_out">雙指張開</string>
+    <string name="gesture_rotate_counterclockwise">雙指旋轉（逆時針）</string>
+    <string name="gesture_rotate_clockwise">雙指旋轉（順時針）</string>
 </resources>

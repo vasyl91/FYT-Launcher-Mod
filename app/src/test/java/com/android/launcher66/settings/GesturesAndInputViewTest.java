@@ -22,6 +22,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
@@ -161,11 +162,18 @@ public class GesturesAndInputViewTest {
 
     @Test public void aRowSaysWhatItsGestureDoesAndOpensTheListOfTheActions() {
         assertEquals("Gestures and input", title());
-        for (GestureInput input : new GestureInput[] {GestureInput.SWIPE_UP, GestureInput.SWIPE_DOWN, GestureInput.DOUBLE_TAP}) {
-            assertEquals("None", row(input).getSummary().toString());
-            assertNotNull(row(input).getIcon());
-            assertEquals(View.GONE, gear(drawn(input)).getVisibility());
+        List<String> gestures = new ArrayList<>();
+        PreferenceGroup category = row(GestureInput.SWIPE_UP).getParent();
+        for (int i = 0; i < category.getPreferenceCount(); i++) {
+            Preference row = category.getPreference(i);
+            gestures.add(row.getTitle().toString());
+            assertEquals("None", row.getSummary().toString());
+            assertNotNull(row.getIcon());
+            assertEquals(View.GONE, gear(drawn(GestureInput.of(row.getKey()))).getVisibility());
         }
+        assertEquals(List.of("Swipe up", "Swipe down", "Double tap", "Double tap + swipe up", "Double tap + swipe down",
+                "Two finger swipe up", "Two finger swipe down", "Pinch in", "Pinch out",
+                "Two finger rotation (counterclockwise)", "Two finger rotation (clockwise)"), gestures);
         open(GestureInput.DOUBLE_TAP);
         assertEquals("Double tap", title());
         RecyclerView list = shown().requireView().findViewById(R.id.gesture_actions);

@@ -794,4 +794,12 @@
     <string name="gesture_tab_shortcuts">Scorciatoie</string>
     <string name="search_shortcuts_hint">Cerca applicazioni e scorciatoie</string>
     <string name="gesture_shortcuts_default_only">Le scorciatoie proprie delle app sono disponibili solo se questo è il launcher predefinito</string>
+    <string name="gesture_double_tap_swipe_up">Doppio tocco + scorrimento verso l\'alto</string>
+    <string name="gesture_double_tap_swipe_down">Doppio tocco + scorrimento verso il basso</string>
+    <string name="gesture_two_finger_swipe_up">Scorrimento verso l\'alto con due dita</string>
+    <string name="gesture_two_finger_swipe_down">Scorrimento verso il basso con due dita</string>
+    <string name="gesture_pinch_in">Avvicinare le dita</string>
+    <string name="gesture_pinch_out">Allontanare le dita</string>
+    <string name="gesture_rotate_counterclockwise">Rotazione con due dita (in senso antiorario)</string>
+    <string name="gesture_rotate_clockwise">Rotazione con due dita (in senso orario)</string>
 </resources>

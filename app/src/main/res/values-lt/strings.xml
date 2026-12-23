@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Nuorodos</string>
     <string name="search_shortcuts_hint">Ieškoti programų ir nuorodų</string>
     <string name="gesture_shortcuts_default_only">Pačių programų nuorodos pasiekiamos tik tada, kai tai yra numatytoji paleidimo priemonė</string>
+    <string name="gesture_double_tap_swipe_up">Dvigubas palietimas + perbraukimas aukštyn</string>
+    <string name="gesture_double_tap_swipe_down">Dvigubas palietimas + perbraukimas žemyn</string>
+    <string name="gesture_two_finger_swipe_up">Perbraukimas dviem pirštais aukštyn</string>
+    <string name="gesture_two_finger_swipe_down">Perbraukimas dviem pirštais žemyn</string>
+    <string name="gesture_pinch_in">Pirštų suglaudimas</string>
+    <string name="gesture_pinch_out">Pirštų išskėtimas</string>
+    <string name="gesture_rotate_counterclockwise">Sukimas dviem pirštais (prieš laikrodžio rodyklę)</string>
+    <string name="gesture_rotate_clockwise">Sukimas dviem pirštais (pagal laikrodžio rodyklę)</string>
 </resources>

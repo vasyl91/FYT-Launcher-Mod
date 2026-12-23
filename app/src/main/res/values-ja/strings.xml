@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">ショートカット</string>
     <string name="search_shortcuts_hint">アプリとショートカットを検索</string>
     <string name="gesture_shortcuts_default_only">アプリ独自のショートカットは、これがデフォルトのランチャーのときだけ利用できます</string>
+    <string name="gesture_double_tap_swipe_up">ダブルタップ＋上にスワイプ</string>
+    <string name="gesture_double_tap_swipe_down">ダブルタップ＋下にスワイプ</string>
+    <string name="gesture_two_finger_swipe_up">2 本の指で上にスワイプ</string>
+    <string name="gesture_two_finger_swipe_down">2 本の指で下にスワイプ</string>
+    <string name="gesture_pinch_in">ピンチイン</string>
+    <string name="gesture_pinch_out">ピンチアウト</string>
+    <string name="gesture_rotate_counterclockwise">2 本の指で回転（反時計回り）</string>
+    <string name="gesture_rotate_clockwise">2 本の指で回転（時計回り）</string>
 </resources>

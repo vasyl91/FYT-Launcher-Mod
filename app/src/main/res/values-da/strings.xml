@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Genveje</string>
     <string name="search_shortcuts_hint">Søg i apps og genveje</string>
     <string name="gesture_shortcuts_default_only">Appenes egne genveje er kun tilgængelige, mens dette er standardlauncheren</string>
+    <string name="gesture_double_tap_swipe_up">Dobbelttryk + stryg op</string>
+    <string name="gesture_double_tap_swipe_down">Dobbelttryk + stryg ned</string>
+    <string name="gesture_two_finger_swipe_up">Stryg op med to fingre</string>
+    <string name="gesture_two_finger_swipe_down">Stryg ned med to fingre</string>
+    <string name="gesture_pinch_in">Saml fingrene</string>
+    <string name="gesture_pinch_out">Spred fingrene</string>
+    <string name="gesture_rotate_counterclockwise">Drej med to fingre (mod uret)</string>
+    <string name="gesture_rotate_clockwise">Drej med to fingre (med uret)</string>
 </resources>

@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Преки пътища</string>
     <string name="search_shortcuts_hint">Търсене на приложения и преки пътища</string>
     <string name="gesture_shortcuts_default_only">Собствените преки пътища на приложенията са достъпни само когато това е лаунчерът по подразбиране</string>
+    <string name="gesture_double_tap_swipe_up">Двойно докосване + плъзгане нагоре</string>
+    <string name="gesture_double_tap_swipe_down">Двойно докосване + плъзгане надолу</string>
+    <string name="gesture_two_finger_swipe_up">Плъзгане нагоре с два пръста</string>
+    <string name="gesture_two_finger_swipe_down">Плъзгане надолу с два пръста</string>
+    <string name="gesture_pinch_in">Събиране на пръстите</string>
+    <string name="gesture_pinch_out">Раздалечаване на пръстите</string>
+    <string name="gesture_rotate_counterclockwise">Завъртане с два пръста (обратно на часовниковата стрелка)</string>
+    <string name="gesture_rotate_clockwise">Завъртане с два пръста (по часовниковата стрелка)</string>
 </resources>

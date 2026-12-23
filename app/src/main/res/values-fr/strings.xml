@@ -794,4 +794,12 @@
     <string name="gesture_tab_shortcuts">Raccourcis</string>
     <string name="search_shortcuts_hint">Rechercher des applications et des raccourcis</string>
     <string name="gesture_shortcuts_default_only">Les raccourcis propres aux applications ne sont disponibles que si ce lanceur est celui par défaut</string>
+    <string name="gesture_double_tap_swipe_up">Double appui + balayage vers le haut</string>
+    <string name="gesture_double_tap_swipe_down">Double appui + balayage vers le bas</string>
+    <string name="gesture_two_finger_swipe_up">Balayage à deux doigts vers le haut</string>
+    <string name="gesture_two_finger_swipe_down">Balayage à deux doigts vers le bas</string>
+    <string name="gesture_pinch_in">Pincement des doigts</string>
+    <string name="gesture_pinch_out">Écartement des doigts</string>
+    <string name="gesture_rotate_counterclockwise">Rotation à deux doigts (sens antihoraire)</string>
+    <string name="gesture_rotate_clockwise">Rotation à deux doigts (sens horaire)</string>
 </resources>

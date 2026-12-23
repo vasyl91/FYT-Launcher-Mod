@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Skratky</string>
     <string name="search_shortcuts_hint">Hľadať aplikácie a skratky</string>
     <string name="gesture_shortcuts_default_only">Vlastné skratky aplikácií sú dostupné, len kým je toto predvolený spúšťač</string>
+    <string name="gesture_double_tap_swipe_up">Dvojité klepnutie + potiahnutie nahor</string>
+    <string name="gesture_double_tap_swipe_down">Dvojité klepnutie + potiahnutie nadol</string>
+    <string name="gesture_two_finger_swipe_up">Potiahnutie dvoma prstami nahor</string>
+    <string name="gesture_two_finger_swipe_down">Potiahnutie dvoma prstami nadol</string>
+    <string name="gesture_pinch_in">Stiahnutie prstov k sebe</string>
+    <string name="gesture_pinch_out">Roztiahnutie prstov</string>
+    <string name="gesture_rotate_counterclockwise">Otočenie dvoma prstami (proti smeru hodinových ručičiek)</string>
+    <string name="gesture_rotate_clockwise">Otočenie dvoma prstami (v smere hodinových ručičiek)</string>
 </resources>

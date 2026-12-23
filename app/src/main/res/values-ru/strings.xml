@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Ярлыки</string>
     <string name="search_shortcuts_hint">Поиск приложений и ярлыков</string>
     <string name="gesture_shortcuts_default_only">Собственные ярлыки приложений доступны, только пока это лаунчер по умолчанию</string>
+    <string name="gesture_double_tap_swipe_up">Двойное касание + проведение вверх</string>
+    <string name="gesture_double_tap_swipe_down">Двойное касание + проведение вниз</string>
+    <string name="gesture_two_finger_swipe_up">Проведение двумя пальцами вверх</string>
+    <string name="gesture_two_finger_swipe_down">Проведение двумя пальцами вниз</string>
+    <string name="gesture_pinch_in">Сведение пальцев</string>
+    <string name="gesture_pinch_out">Разведение пальцев</string>
+    <string name="gesture_rotate_counterclockwise">Поворот двумя пальцами (против часовой стрелки)</string>
+    <string name="gesture_rotate_clockwise">Поворот двумя пальцами (по часовой стрелке)</string>
 </resources>

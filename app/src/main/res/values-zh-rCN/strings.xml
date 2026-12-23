@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">快捷方式</string>
     <string name="search_shortcuts_hint">搜索应用和快捷方式</string>
     <string name="gesture_shortcuts_default_only">只有当这是默认启动器时，才能使用应用自带的快捷方式</string>
+    <string name="gesture_double_tap_swipe_up">双击 + 上滑</string>
+    <string name="gesture_double_tap_swipe_down">双击 + 下滑</string>
+    <string name="gesture_two_finger_swipe_up">双指上滑</string>
+    <string name="gesture_two_finger_swipe_down">双指下滑</string>
+    <string name="gesture_pinch_in">双指捏合</string>
+    <string name="gesture_pinch_out">双指张开</string>
+    <string name="gesture_rotate_counterclockwise">双指旋转（逆时针）</string>
+    <string name="gesture_rotate_clockwise">双指旋转（顺时针）</string>
 </resources>

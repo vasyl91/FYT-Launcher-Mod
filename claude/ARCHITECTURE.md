@@ -332,6 +332,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   touches, `L/GestureActions` does the actions. A swipe up that opens the drawer and a swipe down that opens the
   notifications move them with the finger; every other action comes once, when the swipe is long enough.
   `L/StatusBarPanel` opens the shade and the quick settings.
+  `L/TwoFingerGesture` (plain Java) tells a swipe, a pinch and a turn of two fingers apart, on the pages only. While one of
+  them has an action, a swipe of the first finger waits up to 80 ms for the second one. A swipe right after a tap on empty
+  space (`L/DoubleTap.follows`) has a choice of its own, without one it is a plain swipe.
   **Its page "Gestures and input"** is a page of `S/LayoutSettings`: `S/GestureRows` keeps the rows (`GesturePreference`,
   layout `gesture_row`), a row opens `S/GestureChoiceFragment` with its pages side by side under `GestureTabs`: the
   actions (`GestureActionList`), the apps (`GestureAppList`, in the order of `DrawerAppsFragment.sortedApps`) and the

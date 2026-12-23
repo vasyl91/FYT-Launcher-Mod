@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Kısayollar</string>
     <string name="search_shortcuts_hint">Uygulama ve kısayol ara</string>
     <string name="gesture_shortcuts_default_only">Uygulamaların kendi kısayolları yalnızca bu varsayılan başlatıcıyken kullanılabilir</string>
+    <string name="gesture_double_tap_swipe_up">Çift dokunma + yukarı kaydırma</string>
+    <string name="gesture_double_tap_swipe_down">Çift dokunma + aşağı kaydırma</string>
+    <string name="gesture_two_finger_swipe_up">İki parmakla yukarı kaydırma</string>
+    <string name="gesture_two_finger_swipe_down">İki parmakla aşağı kaydırma</string>
+    <string name="gesture_pinch_in">Parmakları yaklaştırma</string>
+    <string name="gesture_pinch_out">Parmakları uzaklaştırma</string>
+    <string name="gesture_rotate_counterclockwise">İki parmakla döndürme (saat yönünün tersine)</string>
+    <string name="gesture_rotate_clockwise">İki parmakla döndürme (saat yönünde)</string>
 </resources>

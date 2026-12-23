@@ -800,4 +800,12 @@
     <string name="gesture_tab_shortcuts">الاختصارات</string>
     <string name="search_shortcuts_hint">البحث في التطبيقات والاختصارات</string>
     <string name="gesture_shortcuts_default_only">لا تتوفر اختصارات التطبيقات الخاصة إلا عندما يكون هذا هو المشغّل الافتراضي</string>
+    <string name="gesture_double_tap_swipe_up">النقر المزدوج + التمرير لأعلى</string>
+    <string name="gesture_double_tap_swipe_down">النقر المزدوج + التمرير لأسفل</string>
+    <string name="gesture_two_finger_swipe_up">التمرير لأعلى بإصبعين</string>
+    <string name="gesture_two_finger_swipe_down">التمرير لأسفل بإصبعين</string>
+    <string name="gesture_pinch_in">تقريب الإصبعين</string>
+    <string name="gesture_pinch_out">إبعاد الإصبعين</string>
+    <string name="gesture_rotate_counterclockwise">التدوير بإصبعين (عكس اتجاه عقارب الساعة)</string>
+    <string name="gesture_rotate_clockwise">التدوير بإصبعين (في اتجاه عقارب الساعة)</string>
 </resources>

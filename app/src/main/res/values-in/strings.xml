@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">Pintasan</string>
     <string name="search_shortcuts_hint">Cari aplikasi dan pintasan</string>
     <string name="gesture_shortcuts_default_only">Pintasan milik aplikasi hanya tersedia selama ini adalah peluncur default</string>
+    <string name="gesture_double_tap_swipe_up">Ketuk dua kali + geser ke atas</string>
+    <string name="gesture_double_tap_swipe_down">Ketuk dua kali + geser ke bawah</string>
+    <string name="gesture_two_finger_swipe_up">Geser ke atas dengan dua jari</string>
+    <string name="gesture_two_finger_swipe_down">Geser ke bawah dengan dua jari</string>
+    <string name="gesture_pinch_in">Rapatkan jari</string>
+    <string name="gesture_pinch_out">Renggangkan jari</string>
+    <string name="gesture_rotate_counterclockwise">Putar dengan dua jari (berlawanan arah jarum jam)</string>
+    <string name="gesture_rotate_clockwise">Putar dengan dua jari (searah jarum jam)</string>
 </resources>

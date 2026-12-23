@@ -794,4 +794,12 @@
     <string name="gesture_tab_shortcuts">Saīsnes</string>
     <string name="search_shortcuts_hint">Meklēt lietotnes un saīsnes</string>
     <string name="gesture_shortcuts_default_only">Lietotņu pašu saīsnes ir pieejamas tikai tad, kad šis ir noklusējuma palaidējs</string>
+    <string name="gesture_double_tap_swipe_up">Dubultskāriens + vilkšana uz augšu</string>
+    <string name="gesture_double_tap_swipe_down">Dubultskāriens + vilkšana uz leju</string>
+    <string name="gesture_two_finger_swipe_up">Vilkšana uz augšu ar diviem pirkstiem</string>
+    <string name="gesture_two_finger_swipe_down">Vilkšana uz leju ar diviem pirkstiem</string>
+    <string name="gesture_pinch_in">Pirkstu savilkšana</string>
+    <string name="gesture_pinch_out">Pirkstu izplešana</string>
+    <string name="gesture_rotate_counterclockwise">Pagriešana ar diviem pirkstiem (pretēji pulksteņrādītāja virzienam)</string>
+    <string name="gesture_rotate_clockwise">Pagriešana ar diviem pirkstiem (pulksteņrādītāja virzienā)</string>
 </resources>

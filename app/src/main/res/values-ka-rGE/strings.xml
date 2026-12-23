@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">მალსახმობები</string>
     <string name="search_shortcuts_hint">აპებისა და მალსახმობების ძიება</string>
     <string name="gesture_shortcuts_default_only">აპების საკუთარი მალსახმობები ხელმისაწვდომია მხოლოდ მაშინ, როცა ეს ნაგულისხმევი გამშვებია</string>
+    <string name="gesture_double_tap_swipe_up">ორმაგი შეხება + ზემოთ გადაწევა</string>
+    <string name="gesture_double_tap_swipe_down">ორმაგი შეხება + ქვემოთ გადაწევა</string>
+    <string name="gesture_two_finger_swipe_up">ორი თითით ზემოთ გადაწევა</string>
+    <string name="gesture_two_finger_swipe_down">ორი თითით ქვემოთ გადაწევა</string>
+    <string name="gesture_pinch_in">თითების მიახლოება</string>
+    <string name="gesture_pinch_out">თითების დაშორება</string>
+    <string name="gesture_rotate_counterclockwise">ორი თითით შემობრუნება (საათის ისრის საწინააღმდეგოდ)</string>
+    <string name="gesture_rotate_clockwise">ორი თითით შემობრუნება (საათის ისრის მიმართულებით)</string>
 </resources>

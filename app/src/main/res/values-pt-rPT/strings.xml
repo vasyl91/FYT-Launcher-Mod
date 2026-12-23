@@ -349,4 +349,12 @@
     <string name="gesture_tab_shortcuts">Atalhos</string>
     <string name="search_shortcuts_hint">Pesquisar aplicações e atalhos</string>
     <string name="gesture_shortcuts_default_only">Os atalhos próprios das aplicações só estão disponíveis enquanto este for o launcher predefinido</string>
+    <string name="gesture_double_tap_swipe_up">Toque duplo + deslizar para cima</string>
+    <string name="gesture_double_tap_swipe_down">Toque duplo + deslizar para baixo</string>
+    <string name="gesture_two_finger_swipe_up">Deslizar dois dedos para cima</string>
+    <string name="gesture_two_finger_swipe_down">Deslizar dois dedos para baixo</string>
+    <string name="gesture_pinch_in">Juntar os dedos</string>
+    <string name="gesture_pinch_out">Afastar os dedos</string>
+    <string name="gesture_rotate_counterclockwise">Rodar com dois dedos (sentido anti-horário)</string>
+    <string name="gesture_rotate_clockwise">Rodar com dois dedos (sentido horário)</string>
 </resources>

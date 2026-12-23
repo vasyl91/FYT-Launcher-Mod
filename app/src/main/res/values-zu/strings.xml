@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Izinqamuleli</string>
     <string name="search_shortcuts_hint">Sesha izinhlelo zokusebenza nezinqamuleli</string>
     <string name="gesture_shortcuts_default_only">Izinqamuleli zezinhlelo zokusebenza uqobo zitholakala kuphela uma lesi kuyisiqalisi esizenzakalelayo</string>
+    <string name="gesture_double_tap_swipe_up">Thepha kabili + swayiphela phezulu</string>
+    <string name="gesture_double_tap_swipe_down">Thepha kabili + swayiphela phansi</string>
+    <string name="gesture_two_finger_swipe_up">Swayiphela phezulu ngeminwe emibili</string>
+    <string name="gesture_two_finger_swipe_down">Swayiphela phansi ngeminwe emibili</string>
+    <string name="gesture_pinch_in">Sondeza iminwe</string>
+    <string name="gesture_pinch_out">Qhelisa iminwe</string>
+    <string name="gesture_rotate_counterclockwise">Zungezisa ngeminwe emibili (ngokuphambene newashi)</string>
+    <string name="gesture_rotate_clockwise">Zungezisa ngeminwe emibili (ngokuya kwewashi)</string>
 </resources>

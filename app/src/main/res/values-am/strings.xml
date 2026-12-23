@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">አቋራጮች</string>
     <string name="search_shortcuts_hint">መተግበሪያዎችን እና አቋራጮችን ይፈልጉ</string>
     <string name="gesture_shortcuts_default_only">የመተግበሪያዎች የራሳቸው አቋራጮች የሚገኙት ይህ ነባሪ አስጀማሪ ሲሆን ብቻ ነው</string>
+    <string name="gesture_double_tap_swipe_up">ሁለቴ መታ + ወደ ላይ ማንሸራተት</string>
+    <string name="gesture_double_tap_swipe_down">ሁለቴ መታ + ወደ ታች ማንሸራተት</string>
+    <string name="gesture_two_finger_swipe_up">በሁለት ጣቶች ወደ ላይ ማንሸራተት</string>
+    <string name="gesture_two_finger_swipe_down">በሁለት ጣቶች ወደ ታች ማንሸራተት</string>
+    <string name="gesture_pinch_in">ጣቶችን ማቀራረብ</string>
+    <string name="gesture_pinch_out">ጣቶችን ማራራቅ</string>
+    <string name="gesture_rotate_counterclockwise">በሁለት ጣቶች ማሽከርከር (በተቃራኒ ሰዓት አቅጣጫ)</string>
+    <string name="gesture_rotate_clockwise">በሁለት ጣቶች ማሽከርከር (በሰዓት አቅጣጫ)</string>
 </resources>

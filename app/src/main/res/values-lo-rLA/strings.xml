@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">ທາງລັດ</string>
     <string name="search_shortcuts_hint">ຄົ້ນຫາແອັບ ແລະ ທາງລັດ</string>
     <string name="gesture_shortcuts_default_only">ທາງລັດຂອງແອັບເອງໃຊ້ໄດ້ສະເພາະເມື່ອນີ້ເປັນລອນເຊີເລີ່ມຕົ້ນ</string>
+    <string name="gesture_double_tap_swipe_up">ແຕະສອງເທື່ອ + ປັດຂຶ້ນ</string>
+    <string name="gesture_double_tap_swipe_down">ແຕະສອງເທື່ອ + ປັດລົງ</string>
+    <string name="gesture_two_finger_swipe_up">ປັດຂຶ້ນດ້ວຍສອງນິ້ວ</string>
+    <string name="gesture_two_finger_swipe_down">ປັດລົງດ້ວຍສອງນິ້ວ</string>
+    <string name="gesture_pinch_in">ຫຍິບນິ້ວເຂົ້າ</string>
+    <string name="gesture_pinch_out">ຖ່າງນິ້ວອອກ</string>
+    <string name="gesture_rotate_counterclockwise">ໝຸນດ້ວຍສອງນິ້ວ (ທວນເຂັມໂມງ)</string>
+    <string name="gesture_rotate_clockwise">ໝຸນດ້ວຍສອງນິ້ວ (ຕາມເຂັມໂມງ)</string>
 </resources>

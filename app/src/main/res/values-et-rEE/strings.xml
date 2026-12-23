@@ -226,4 +226,12 @@
     <string name="gesture_tab_shortcuts">Otseteed</string>
     <string name="search_shortcuts_hint">Otsi rakendusi ja otseteid</string>
     <string name="gesture_shortcuts_default_only">Rakenduste enda otseteed on saadaval ainult siis, kui see on vaikekäivitaja</string>
+    <string name="gesture_double_tap_swipe_up">Topeltpuudutus + üles pühkimine</string>
+    <string name="gesture_double_tap_swipe_down">Topeltpuudutus + alla pühkimine</string>
+    <string name="gesture_two_finger_swipe_up">Kahe sõrmega üles pühkimine</string>
+    <string name="gesture_two_finger_swipe_down">Kahe sõrmega alla pühkimine</string>
+    <string name="gesture_pinch_in">Sõrmede kokkuviimine</string>
+    <string name="gesture_pinch_out">Sõrmede lahkuviimine</string>
+    <string name="gesture_rotate_counterclockwise">Kahe sõrmega pööramine (vastupäeva)</string>
+    <string name="gesture_rotate_clockwise">Kahe sõrmega pööramine (päripäeva)</string>
 </resources>

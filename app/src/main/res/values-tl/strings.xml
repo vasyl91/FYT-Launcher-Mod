@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Mga shortcut</string>
     <string name="search_shortcuts_hint">Maghanap ng mga app at shortcut</string>
     <string name="gesture_shortcuts_default_only">Available lang ang sariling mga shortcut ng mga app habang ito ang default na launcher</string>
+    <string name="gesture_double_tap_swipe_up">Double tap + mag-swipe pataas</string>
+    <string name="gesture_double_tap_swipe_down">Double tap + mag-swipe pababa</string>
+    <string name="gesture_two_finger_swipe_up">Mag-swipe pataas gamit ang dalawang daliri</string>
+    <string name="gesture_two_finger_swipe_down">Mag-swipe pababa gamit ang dalawang daliri</string>
+    <string name="gesture_pinch_in">Paglapitin ang mga daliri</string>
+    <string name="gesture_pinch_out">Paghiwalayin ang mga daliri</string>
+    <string name="gesture_rotate_counterclockwise">I-rotate gamit ang dalawang daliri (pakaliwa)</string>
+    <string name="gesture_rotate_clockwise">I-rotate gamit ang dalawang daliri (pakanan)</string>
 </resources>

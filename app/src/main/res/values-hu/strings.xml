@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Parancsikonok</string>
     <string name="search_shortcuts_hint">Alkalmazások és parancsikonok keresése</string>
     <string name="gesture_shortcuts_default_only">Az alkalmazások saját parancsikonjai csak akkor érhetők el, ha ez az alapértelmezett indító</string>
+    <string name="gesture_double_tap_swipe_up">Dupla koppintás + felfelé húzás</string>
+    <string name="gesture_double_tap_swipe_down">Dupla koppintás + lefelé húzás</string>
+    <string name="gesture_two_finger_swipe_up">Felfelé húzás két ujjal</string>
+    <string name="gesture_two_finger_swipe_down">Lefelé húzás két ujjal</string>
+    <string name="gesture_pinch_in">Ujjak összehúzása</string>
+    <string name="gesture_pinch_out">Ujjak széthúzása</string>
+    <string name="gesture_rotate_counterclockwise">Forgatás két ujjal (az óramutató járásával ellentétesen)</string>
+    <string name="gesture_rotate_clockwise">Forgatás két ujjal (az óramutató járásával megegyezően)</string>
 </resources>

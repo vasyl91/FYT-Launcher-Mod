@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">ផ្លូវកាត់</string>
     <string name="search_shortcuts_hint">ស្វែងរកកម្មវិធី និងផ្លូវកាត់</string>
     <string name="gesture_shortcuts_default_only">ផ្លូវកាត់ផ្ទាល់របស់កម្មវិធីអាចប្រើបានតែពេលដែលនេះជាកម្មវិធីចាប់ផ្ដើមលំនាំដើម</string>
+    <string name="gesture_double_tap_swipe_up">ចុចពីរដង + អូសឡើងលើ</string>
+    <string name="gesture_double_tap_swipe_down">ចុចពីរដង + អូសចុះក្រោម</string>
+    <string name="gesture_two_finger_swipe_up">អូសឡើងលើដោយម្រាមដៃពីរ</string>
+    <string name="gesture_two_finger_swipe_down">អូសចុះក្រោមដោយម្រាមដៃពីរ</string>
+    <string name="gesture_pinch_in">បង្រួមម្រាមដៃ</string>
+    <string name="gesture_pinch_out">ពង្រីកម្រាមដៃ</string>
+    <string name="gesture_rotate_counterclockwise">បង្វិលដោយម្រាមដៃពីរ (ច្រាសទ្រនិចនាឡិកា)</string>
+    <string name="gesture_rotate_clockwise">បង្វិលដោយម្រាមដៃពីរ (ស្របទ្រនិចនាឡិកា)</string>
 </resources>

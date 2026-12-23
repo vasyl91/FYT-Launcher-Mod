@@ -251,4 +251,12 @@
     <string name="gesture_tab_shortcuts">Accesos directos</string>
     <string name="search_shortcuts_hint">Buscar aplicaciones y accesos directos</string>
     <string name="gesture_shortcuts_default_only">Los accesos directos propios de las aplicaciones solo están disponibles mientras este sea el launcher predeterminado</string>
+    <string name="gesture_double_tap_swipe_up">Doble toque + deslizar hacia arriba</string>
+    <string name="gesture_double_tap_swipe_down">Doble toque + deslizar hacia abajo</string>
+    <string name="gesture_two_finger_swipe_up">Deslizar dos dedos hacia arriba</string>
+    <string name="gesture_two_finger_swipe_down">Deslizar dos dedos hacia abajo</string>
+    <string name="gesture_pinch_in">Juntar los dedos</string>
+    <string name="gesture_pinch_out">Separar los dedos</string>
+    <string name="gesture_rotate_counterclockwise">Girar con dos dedos (en sentido antihorario)</string>
+    <string name="gesture_rotate_clockwise">Girar con dos dedos (en sentido horario)</string>
 </resources>

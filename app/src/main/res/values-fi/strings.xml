@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Pikakuvakkeet</string>
     <string name="search_shortcuts_hint">Hae sovelluksia ja pikakuvakkeita</string>
     <string name="gesture_shortcuts_default_only">Sovellusten omat pikakuvakkeet ovat käytettävissä vain, kun tämä on oletuskäynnistysohjelma</string>
+    <string name="gesture_double_tap_swipe_up">Kaksoisnapautus + pyyhkäisy ylös</string>
+    <string name="gesture_double_tap_swipe_down">Kaksoisnapautus + pyyhkäisy alas</string>
+    <string name="gesture_two_finger_swipe_up">Pyyhkäisy ylös kahdella sormella</string>
+    <string name="gesture_two_finger_swipe_down">Pyyhkäisy alas kahdella sormella</string>
+    <string name="gesture_pinch_in">Sormien nipistys</string>
+    <string name="gesture_pinch_out">Sormien levitys</string>
+    <string name="gesture_rotate_counterclockwise">Kierto kahdella sormella (vastapäivään)</string>
+    <string name="gesture_rotate_clockwise">Kierto kahdella sormella (myötäpäivään)</string>
 </resources>

@@ -794,4 +794,12 @@
     <string name="gesture_tab_shortcuts">Prečaci</string>
     <string name="search_shortcuts_hint">Pretraži aplikacije i prečace</string>
     <string name="gesture_shortcuts_default_only">Vlastiti prečaci aplikacija dostupni su samo dok je ovo zadani pokretač</string>
+    <string name="gesture_double_tap_swipe_up">Dvostruki dodir + povlačenje prema gore</string>
+    <string name="gesture_double_tap_swipe_down">Dvostruki dodir + povlačenje prema dolje</string>
+    <string name="gesture_two_finger_swipe_up">Povlačenje dvama prstima prema gore</string>
+    <string name="gesture_two_finger_swipe_down">Povlačenje dvama prstima prema dolje</string>
+    <string name="gesture_pinch_in">Skupljanje prstiju</string>
+    <string name="gesture_pinch_out">Širenje prstiju</string>
+    <string name="gesture_rotate_counterclockwise">Okretanje dvama prstima (suprotno od kazaljke na satu)</string>
+    <string name="gesture_rotate_clockwise">Okretanje dvama prstima (u smjeru kazaljke na satu)</string>
 </resources>

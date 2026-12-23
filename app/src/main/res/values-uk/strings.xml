@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Ярлики</string>
     <string name="search_shortcuts_hint">Пошук програм і ярликів</string>
     <string name="gesture_shortcuts_default_only">Власні ярлики програм доступні, лише доки це лаунчер за замовчуванням</string>
+    <string name="gesture_double_tap_swipe_up">Подвійний дотик + проведення вгору</string>
+    <string name="gesture_double_tap_swipe_down">Подвійний дотик + проведення вниз</string>
+    <string name="gesture_two_finger_swipe_up">Проведення двома пальцями вгору</string>
+    <string name="gesture_two_finger_swipe_down">Проведення двома пальцями вниз</string>
+    <string name="gesture_pinch_in">Зведення пальців</string>
+    <string name="gesture_pinch_out">Розведення пальців</string>
+    <string name="gesture_rotate_counterclockwise">Поворот двома пальцями (проти годинникової стрілки)</string>
+    <string name="gesture_rotate_clockwise">Поворот двома пальцями (за годинниковою стрілкою)</string>
 </resources>

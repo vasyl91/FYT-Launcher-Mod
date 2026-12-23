@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">Lối tắt</string>
     <string name="search_shortcuts_hint">Tìm ứng dụng và lối tắt</string>
     <string name="gesture_shortcuts_default_only">Lối tắt của chính các ứng dụng chỉ dùng được khi đây là trình khởi chạy mặc định</string>
+    <string name="gesture_double_tap_swipe_up">Nhấn đúp + vuốt lên</string>
+    <string name="gesture_double_tap_swipe_down">Nhấn đúp + vuốt xuống</string>
+    <string name="gesture_two_finger_swipe_up">Vuốt lên bằng hai ngón tay</string>
+    <string name="gesture_two_finger_swipe_down">Vuốt xuống bằng hai ngón tay</string>
+    <string name="gesture_pinch_in">Chụm ngón tay</string>
+    <string name="gesture_pinch_out">Mở rộng ngón tay</string>
+    <string name="gesture_rotate_counterclockwise">Xoay bằng hai ngón tay (ngược chiều kim đồng hồ)</string>
+    <string name="gesture_rotate_clockwise">Xoay bằng hai ngón tay (theo chiều kim đồng hồ)</string>
 </resources>

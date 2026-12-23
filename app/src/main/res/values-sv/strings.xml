@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Genvägar</string>
     <string name="search_shortcuts_hint">Sök appar och genvägar</string>
     <string name="gesture_shortcuts_default_only">Apparnas egna genvägar är bara tillgängliga när detta är standardstartprogrammet</string>
+    <string name="gesture_double_tap_swipe_up">Dubbeltryck + svep uppåt</string>
+    <string name="gesture_double_tap_swipe_down">Dubbeltryck + svep nedåt</string>
+    <string name="gesture_two_finger_swipe_up">Svep uppåt med två fingrar</string>
+    <string name="gesture_two_finger_swipe_down">Svep nedåt med två fingrar</string>
+    <string name="gesture_pinch_in">Nyp ihop fingrarna</string>
+    <string name="gesture_pinch_out">Dra isär fingrarna</string>
+    <string name="gesture_rotate_counterclockwise">Rotera med två fingrar (moturs)</string>
+    <string name="gesture_rotate_clockwise">Rotera med två fingrar (medurs)</string>
 </resources>

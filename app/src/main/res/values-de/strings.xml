@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Verknüpfungen</string>
     <string name="search_shortcuts_hint">Apps und Verknüpfungen durchsuchen</string>
     <string name="gesture_shortcuts_default_only">Eigene Verknüpfungen der Apps sind nur verfügbar, solange dies der Standard-Launcher ist</string>
+    <string name="gesture_double_tap_swipe_up">Doppeltippen + nach oben wischen</string>
+    <string name="gesture_double_tap_swipe_down">Doppeltippen + nach unten wischen</string>
+    <string name="gesture_two_finger_swipe_up">Mit zwei Fingern nach oben wischen</string>
+    <string name="gesture_two_finger_swipe_down">Mit zwei Fingern nach unten wischen</string>
+    <string name="gesture_pinch_in">Finger zusammenziehen</string>
+    <string name="gesture_pinch_out">Finger auseinanderziehen</string>
+    <string name="gesture_rotate_counterclockwise">Drehen mit zwei Fingern (gegen den Uhrzeigersinn)</string>
+    <string name="gesture_rotate_clockwise">Drehen mit zwei Fingern (im Uhrzeigersinn)</string>
 </resources>

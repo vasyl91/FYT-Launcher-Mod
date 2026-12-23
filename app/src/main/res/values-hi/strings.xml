@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">शॉर्टकट</string>
     <string name="search_shortcuts_hint">ऐप और शॉर्टकट खोजें</string>
     <string name="gesture_shortcuts_default_only">ऐप्लिकेशन के अपने शॉर्टकट तभी उपलब्ध होते हैं जब यह डिफ़ॉल्ट लॉन्चर हो</string>
+    <string name="gesture_double_tap_swipe_up">डबल टैप + ऊपर स्वाइप</string>
+    <string name="gesture_double_tap_swipe_down">डबल टैप + नीचे स्वाइप</string>
+    <string name="gesture_two_finger_swipe_up">दो उंगलियों से ऊपर स्वाइप</string>
+    <string name="gesture_two_finger_swipe_down">दो उंगलियों से नीचे स्वाइप</string>
+    <string name="gesture_pinch_in">उंगलियां पास लाना</string>
+    <string name="gesture_pinch_out">उंगलियां दूर ले जाना</string>
+    <string name="gesture_rotate_counterclockwise">दो उंगलियों से घुमाना (घड़ी की उलटी दिशा में)</string>
+    <string name="gesture_rotate_clockwise">दो उंगलियों से घुमाना (घड़ी की दिशा में)</string>
 </resources>

@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Bližnjice</string>
     <string name="search_shortcuts_hint">Išči aplikacije in bližnjice</string>
     <string name="gesture_shortcuts_default_only">Lastne bližnjice aplikacij so na voljo le, dokler je to privzeti zaganjalnik</string>
+    <string name="gesture_double_tap_swipe_up">Dvojni dotik + vlečenje navzgor</string>
+    <string name="gesture_double_tap_swipe_down">Dvojni dotik + vlečenje navzdol</string>
+    <string name="gesture_two_finger_swipe_up">Vlečenje z dvema prstoma navzgor</string>
+    <string name="gesture_two_finger_swipe_down">Vlečenje z dvema prstoma navzdol</string>
+    <string name="gesture_pinch_in">Približevanje prstov</string>
+    <string name="gesture_pinch_out">Razmikanje prstov</string>
+    <string name="gesture_rotate_counterclockwise">Vrtenje z dvema prstoma (v nasprotni smeri urnega kazalca)</string>
+    <string name="gesture_rotate_clockwise">Vrtenje z dvema prstoma (v smeri urnega kazalca)</string>
 </resources>

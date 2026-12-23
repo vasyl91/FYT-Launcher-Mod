@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Դյուրանցումներ</string>
     <string name="search_shortcuts_hint">Որոնել հավելվածներ և դյուրանցումներ</string>
     <string name="gesture_shortcuts_default_only">Հավելվածների սեփական դյուրանցումները հասանելի են միայն, երբ սա կանխադրված գործարկիչն է</string>
+    <string name="gesture_double_tap_swipe_up">Կրկնակի հպում + սահեցնել վերև</string>
+    <string name="gesture_double_tap_swipe_down">Կրկնակի հպում + սահեցնել ներքև</string>
+    <string name="gesture_two_finger_swipe_up">Երկու մատով սահեցնել վերև</string>
+    <string name="gesture_two_finger_swipe_down">Երկու մատով սահեցնել ներքև</string>
+    <string name="gesture_pinch_in">Մոտեցնել մատները</string>
+    <string name="gesture_pinch_out">Հեռացնել մատները</string>
+    <string name="gesture_rotate_counterclockwise">Պտտել երկու մատով (ժամսլաքին հակառակ)</string>
+    <string name="gesture_rotate_clockwise">Պտտել երկու մատով (ժամսլաքի ուղղությամբ)</string>
 </resources>

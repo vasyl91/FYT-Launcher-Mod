@@ -794,4 +794,12 @@
     <string name="gesture_tab_shortcuts">Comenzi rapide</string>
     <string name="search_shortcuts_hint">Căutați aplicații și comenzi rapide</string>
     <string name="gesture_shortcuts_default_only">Comenzile rapide proprii ale aplicațiilor sunt disponibile doar cât timp acesta este lansatorul implicit</string>
+    <string name="gesture_double_tap_swipe_up">Atingere dublă + glisare în sus</string>
+    <string name="gesture_double_tap_swipe_down">Atingere dublă + glisare în jos</string>
+    <string name="gesture_two_finger_swipe_up">Glisare în sus cu două degete</string>
+    <string name="gesture_two_finger_swipe_down">Glisare în jos cu două degete</string>
+    <string name="gesture_pinch_in">Apropierea degetelor</string>
+    <string name="gesture_pinch_out">Depărtarea degetelor</string>
+    <string name="gesture_rotate_counterclockwise">Rotire cu două degete (în sens antiorar)</string>
+    <string name="gesture_rotate_clockwise">Rotire cu două degete (în sens orar)</string>
 </resources>

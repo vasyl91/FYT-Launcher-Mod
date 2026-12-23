@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Njia za mkato</string>
     <string name="search_shortcuts_hint">Tafuta programu na njia za mkato</string>
     <string name="gesture_shortcuts_default_only">Njia za mkato za programu zenyewe zinapatikana tu wakati hiki ndicho kizindua chaguomsingi</string>
+    <string name="gesture_double_tap_swipe_up">Gusa mara mbili + telezesha juu</string>
+    <string name="gesture_double_tap_swipe_down">Gusa mara mbili + telezesha chini</string>
+    <string name="gesture_two_finger_swipe_up">Telezesha juu kwa vidole viwili</string>
+    <string name="gesture_two_finger_swipe_down">Telezesha chini kwa vidole viwili</string>
+    <string name="gesture_pinch_in">Bana vidole</string>
+    <string name="gesture_pinch_out">Tanua vidole</string>
+    <string name="gesture_rotate_counterclockwise">Zungusha kwa vidole viwili (kinyume na saa)</string>
+    <string name="gesture_rotate_clockwise">Zungusha kwa vidole viwili (kwa mwelekeo wa saa)</string>
 </resources>

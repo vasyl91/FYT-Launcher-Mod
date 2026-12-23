@@ -796,4 +796,12 @@
     <string name="gesture_tab_shortcuts">Skróty</string>
     <string name="search_shortcuts_hint">Szukaj aplikacji i skrótów</string>
     <string name="gesture_shortcuts_default_only">Własne skróty aplikacji są dostępne tylko wtedy, gdy to jest domyślny launcher</string>
+    <string name="gesture_double_tap_swipe_up">Podwójne dotknięcie + przesunięcie w górę</string>
+    <string name="gesture_double_tap_swipe_down">Podwójne dotknięcie + przesunięcie w dół</string>
+    <string name="gesture_two_finger_swipe_up">Przesunięcie dwoma palcami w górę</string>
+    <string name="gesture_two_finger_swipe_down">Przesunięcie dwoma palcami w dół</string>
+    <string name="gesture_pinch_in">Zsunięcie palców</string>
+    <string name="gesture_pinch_out">Rozsunięcie palców</string>
+    <string name="gesture_rotate_counterclockwise">Obrót dwoma palcami (w lewo)</string>
+    <string name="gesture_rotate_clockwise">Obrót dwoma palcami (w prawo)</string>
 </resources>

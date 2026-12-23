@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two fingers that turn: "Two finger rotation (counterclockwise)" (GestureLooks) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M11.11,8.89A3.7,3.7 0,1 1,16.09 3.91L19.67,10.85A1.2,1.2 0,0 1,18.05 12.47Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.45,5.6a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12.89,15.11A3.7,3.7 0,1 1,7.91 20.09L4.33,13.15A1.2,1.2 0,0 1,5.95 11.53Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.85,18.4a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+</vector>

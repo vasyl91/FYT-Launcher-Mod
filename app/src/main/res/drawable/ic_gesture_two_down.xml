@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two fingers that move down: "Two finger swipe down" (GestureLooks) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.77,15.04A3.7,3.7 0,1 1,2.63 15.04L5.04,6.09A1.2,1.2 0,0 1,7.36 6.09Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.85,16a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M21.37,15.04A3.7,3.7 0,1 1,14.23 15.04L16.64,6.09A1.2,1.2 0,0 1,18.96 6.09Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.45,16a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+</vector>

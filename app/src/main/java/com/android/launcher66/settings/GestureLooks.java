@@ -29,6 +29,14 @@ final class GestureLooks {
             case SWIPE_UP -> R.string.gesture_swipe_up;
             case SWIPE_DOWN -> R.string.gesture_swipe_down;
             case DOUBLE_TAP -> R.string.gesture_double_tap;
+            case DOUBLE_TAP_SWIPE_UP -> R.string.gesture_double_tap_swipe_up;
+            case DOUBLE_TAP_SWIPE_DOWN -> R.string.gesture_double_tap_swipe_down;
+            case TWO_FINGER_SWIPE_UP -> R.string.gesture_two_finger_swipe_up;
+            case TWO_FINGER_SWIPE_DOWN -> R.string.gesture_two_finger_swipe_down;
+            case PINCH_IN -> R.string.gesture_pinch_in;
+            case PINCH_OUT -> R.string.gesture_pinch_out;
+            case ROTATE_COUNTERCLOCKWISE -> R.string.gesture_rotate_counterclockwise;
+            case ROTATE_CLOCKWISE -> R.string.gesture_rotate_clockwise;
             default -> throw new IllegalArgumentException("No row for " + input);
         };
     }
@@ -38,6 +46,14 @@ final class GestureLooks {
             case SWIPE_UP -> R.drawable.ic_gesture_swipe_up;
             case SWIPE_DOWN -> R.drawable.ic_gesture_swipe_down;
             case DOUBLE_TAP -> R.drawable.ic_gesture_double_tap;
+            case DOUBLE_TAP_SWIPE_UP -> R.drawable.ic_gesture_double_tap_up;
+            case DOUBLE_TAP_SWIPE_DOWN -> R.drawable.ic_gesture_double_tap_down;
+            case TWO_FINGER_SWIPE_UP -> R.drawable.ic_gesture_two_up;
+            case TWO_FINGER_SWIPE_DOWN -> R.drawable.ic_gesture_two_down;
+            case PINCH_IN -> R.drawable.ic_gesture_pinch_in;
+            case PINCH_OUT -> R.drawable.ic_gesture_pinch_out;
+            case ROTATE_COUNTERCLOCKWISE -> R.drawable.ic_gesture_rotate_left;
+            case ROTATE_CLOCKWISE -> R.drawable.ic_gesture_rotate_right;
             default -> throw new IllegalArgumentException("No row for " + input);
         };
     }

@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Συντομεύσεις</string>
     <string name="search_shortcuts_hint">Αναζήτηση εφαρμογών και συντομεύσεων</string>
     <string name="gesture_shortcuts_default_only">Οι συντομεύσεις των ίδιων των εφαρμογών είναι διαθέσιμες μόνο όταν αυτή είναι η προεπιλεγμένη εφαρμογή εκκίνησης</string>
+    <string name="gesture_double_tap_swipe_up">Διπλό πάτημα + ολίσθηση προς τα πάνω</string>
+    <string name="gesture_double_tap_swipe_down">Διπλό πάτημα + ολίσθηση προς τα κάτω</string>
+    <string name="gesture_two_finger_swipe_up">Ολίσθηση με δύο δάχτυλα προς τα πάνω</string>
+    <string name="gesture_two_finger_swipe_down">Ολίσθηση με δύο δάχτυλα προς τα κάτω</string>
+    <string name="gesture_pinch_in">Πλησίασμα των δαχτύλων</string>
+    <string name="gesture_pinch_out">Απομάκρυνση των δαχτύλων</string>
+    <string name="gesture_rotate_counterclockwise">Περιστροφή με δύο δάχτυλα (αριστερόστροφα)</string>
+    <string name="gesture_rotate_clockwise">Περιστροφή με δύο δάχτυλα (δεξιόστροφα)</string>
 </resources>

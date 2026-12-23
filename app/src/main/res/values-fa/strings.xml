@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">میان‌برها</string>
     <string name="search_shortcuts_hint">جستجوی برنامه‌ها و میان‌برها</string>
     <string name="gesture_shortcuts_default_only">میان‌برهای خود برنامه‌ها فقط زمانی در دسترس هستند که این لانچر پیش‌فرض باشد</string>
+    <string name="gesture_double_tap_swipe_up">دو ضربه + کشیدن به بالا</string>
+    <string name="gesture_double_tap_swipe_down">دو ضربه + کشیدن به پایین</string>
+    <string name="gesture_two_finger_swipe_up">کشیدن دو انگشت به بالا</string>
+    <string name="gesture_two_finger_swipe_down">کشیدن دو انگشت به پایین</string>
+    <string name="gesture_pinch_in">نزدیک کردن انگشتان</string>
+    <string name="gesture_pinch_out">دور کردن انگشتان</string>
+    <string name="gesture_rotate_counterclockwise">چرخاندن با دو انگشت (پادساعت‌گرد)</string>
+    <string name="gesture_rotate_clockwise">چرخاندن با دو انگشت (ساعت‌گرد)</string>
 </resources>

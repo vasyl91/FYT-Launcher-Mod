@@ -223,4 +223,12 @@
     <string name="gesture_tab_shortcuts">Shortcuts</string>
     <string name="search_shortcuts_hint">Search apps and shortcuts</string>
     <string name="gesture_shortcuts_default_only">Apps\' own shortcuts are available only while this is the default launcher</string>
+    <string name="gesture_double_tap_swipe_up">Double tap + swipe up</string>
+    <string name="gesture_double_tap_swipe_down">Double tap + swipe down</string>
+    <string name="gesture_two_finger_swipe_up">Two finger swipe up</string>
+    <string name="gesture_two_finger_swipe_down">Two finger swipe down</string>
+    <string name="gesture_pinch_in">Pinch in</string>
+    <string name="gesture_pinch_out">Pinch out</string>
+    <string name="gesture_rotate_counterclockwise">Two finger rotation (counterclockwise)</string>
+    <string name="gesture_rotate_clockwise">Two finger rotation (clockwise)</string>
 </resources>

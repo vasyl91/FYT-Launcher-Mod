@@ -792,4 +792,12 @@
     <string name="gesture_tab_shortcuts">Kortpaaie</string>
     <string name="search_shortcuts_hint">Soek programme en kortpaaie</string>
     <string name="gesture_shortcuts_default_only">Programme se eie kortpaaie is net beskikbaar terwyl dit die verstek-lanseerder is</string>
+    <string name="gesture_double_tap_swipe_up">Dubbeltik + swiep op</string>
+    <string name="gesture_double_tap_swipe_down">Dubbeltik + swiep af</string>
+    <string name="gesture_two_finger_swipe_up">Swiep op met twee vingers</string>
+    <string name="gesture_two_finger_swipe_down">Swiep af met twee vingers</string>
+    <string name="gesture_pinch_in">Knyp saam</string>
+    <string name="gesture_pinch_out">Knyp oop</string>
+    <string name="gesture_rotate_counterclockwise">Draai met twee vingers (antikloksgewys)</string>
+    <string name="gesture_rotate_clockwise">Draai met twee vingers (kloksgewys)</string>
 </resources>

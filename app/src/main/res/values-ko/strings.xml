@@ -790,4 +790,12 @@
     <string name="gesture_tab_shortcuts">바로가기</string>
     <string name="search_shortcuts_hint">앱 및 바로가기 검색</string>
     <string name="gesture_shortcuts_default_only">앱 자체 바로가기는 이 런처가 기본 런처일 때만 사용할 수 있습니다</string>
+    <string name="gesture_double_tap_swipe_up">두 번 탭 + 위로 스와이프</string>
+    <string name="gesture_double_tap_swipe_down">두 번 탭 + 아래로 스와이프</string>
+    <string name="gesture_two_finger_swipe_up">두 손가락으로 위로 스와이프</string>
+    <string name="gesture_two_finger_swipe_down">두 손가락으로 아래로 스와이프</string>
+    <string name="gesture_pinch_in">손가락 모으기</string>
+    <string name="gesture_pinch_out">손가락 벌리기</string>
+    <string name="gesture_rotate_counterclockwise">두 손가락 회전(시계 반대 방향)</string>
+    <string name="gesture_rotate_clockwise">두 손가락 회전(시계 방향)</string>
 </resources>

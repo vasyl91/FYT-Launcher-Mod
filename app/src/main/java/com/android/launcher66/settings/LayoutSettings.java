@@ -371,7 +371,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private void gestures() {
         gestures = new GestureRows(this, prefs);
         gestures.add(category(R.string.gestures_category), GestureInput.SWIPE_UP, GestureInput.SWIPE_DOWN,
-                GestureInput.DOUBLE_TAP);
+                GestureInput.DOUBLE_TAP, GestureInput.DOUBLE_TAP_SWIPE_UP, GestureInput.DOUBLE_TAP_SWIPE_DOWN,
+                GestureInput.TWO_FINGER_SWIPE_UP, GestureInput.TWO_FINGER_SWIPE_DOWN, GestureInput.PINCH_IN,
+                GestureInput.PINCH_OUT, GestureInput.ROTATE_COUNTERCLOCKWISE, GestureInput.ROTATE_CLOCKWISE);
     }
 
     private void folderLabelShown(boolean shown) {
