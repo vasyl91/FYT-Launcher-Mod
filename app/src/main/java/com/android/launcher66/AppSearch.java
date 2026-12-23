@@ -7,13 +7,13 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /**
- * The filter of the search field of the app drawer and of the widget list.
+ * The filter of the search field of the app drawer, of the widget list and of the lists of apps in the settings.
  *
  * <p>The rule: a name matches when it contains what was typed, ignoring capitals and accents ("zolc" finds
  * "Żółć", "MAPS" finds "Google Maps"), as it is typed, with every change of the text. An empty text or one of
  * blanks shows everything. The order of the list is kept. Pure Java, so that it has a test.
  */
-final class AppSearch {
+public final class AppSearch {
 
     private AppSearch() {
     }
@@ -51,13 +51,13 @@ final class AppSearch {
     }
 
     /** Whether a name matches what was typed. */
-    static boolean matches(String name, String query) {
+    public static boolean matches(String name, String query) {
         String wanted = normalize(query);
         return wanted.isEmpty() || normalize(name).contains(wanted);
     }
 
     /** The items whose name matches, in their order. The same list when nothing is typed. */
-    static <T> List<T> filter(List<T> items, Function<T, String> name, String query) {
+    public static <T> List<T> filter(List<T> items, Function<T, String> name, String query) {
         if (normalize(query).isEmpty()) {
             return items;
         }

@@ -184,6 +184,16 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- The name of a page of the choice screen (GestureTabs) -->
+    <style name="GestureTab">
+        <item name="android:textSize">16sp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">16dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+
     <!-- The back button at the end of a title bar: the vertical room is the title's, so it stands level with the text, and
          the room at the sides takes its touches too -->
     <style name="SettingsBack">

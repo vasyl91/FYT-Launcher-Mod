@@ -3,12 +3,16 @@ package com.android.launcher66.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.android.launcher66.AllAppsList;
+import com.android.launcher66.AppInfo;
 import com.android.launcher66.DoubleTapActions;
 import com.android.launcher66.GestureAction;
 import com.android.launcher66.GestureChoice;
 import com.android.launcher66.GestureInput;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.R;
+
+import java.util.List;
 
 /**
  * The names and the icons of the gestures and of the actions, and what the settings say about a choice. The icons are the
@@ -82,10 +86,20 @@ final class GestureLooks {
 
     /** What a row says under its name: the choice, and why it cannot work now. */
     static String summary(Context context, SharedPreferences prefs, GestureChoice choice) {
+        if (choice.kind == GestureChoice.Kind.APP) return appName(context, choice);
         String text = context.getString(name(choice.action));
         if (choice.is(GestureAction.JUMP_TO_PAGE)) return text + ": " + choice.page;
         String reason = unavailable(context, prefs, choice.action);
         return reason == null ? text : text + "\n" + reason;
+    }
+
+    /** The name of the app of a choice; one that went away says so. Its package while the launcher has no list of apps. */
+    private static String appName(Context context, GestureChoice choice) {
+        List<AppInfo> apps = AllAppsList.snapshot();
+        for (AppInfo app : apps) {
+            if (app.title != null && choice.equals(GestureAppList.choice(app))) return app.title.toString();
+        }
+        return apps.isEmpty() ? choice.packageName() : context.getString(R.string.activity_not_found);
     }
 
     /** Why an action cannot work on this device with its settings now; null when it can. */

@@ -266,19 +266,23 @@ public class DrawerAppsFragment extends Fragment {
         super.onDestroyView();
     }
 
-    /** The apps installed in the drawer's order, one per package: the model keeps its apps by their packages. */
-    private static List<DrawerAppList.App> installedApps() {
-        ArrayList<AppInfo> source = AllAppsList.snapshot();
+    /** The apps installed in the drawer's order: one entry per icon, so a package can have several. */
+    static List<AppInfo> sortedApps() {
         List<AppInfo> sorted = new ArrayList<>();
-        for (AppInfo info : source) {
+        for (AppInfo info : AllAppsList.snapshot()) {
             if (info != null && info.title != null && info.getPackageName() != null && !info.getPackageName().isEmpty()) {
                 sorted.add(info);
             }
         }
         Collections.sort(sorted, LauncherModel.getAppNameComparator());
+        return sorted;
+    }
+
+    /** {@link #sortedApps}, one per package: the model keeps its apps by their packages. */
+    private static List<DrawerAppList.App> installedApps() {
         List<DrawerAppList.App> apps = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (AppInfo info : sorted) {
+        for (AppInfo info : sortedApps()) {
             if (seen.add(info.getPackageName())) {
                 apps.add(new DrawerAppList.App(info.getPackageName(), info.title.toString()));
             }

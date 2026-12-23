@@ -8,6 +8,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -25,7 +26,11 @@ import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager.widget.ViewPager;
 
+import com.android.launcher66.AllAppsList;
+import com.android.launcher66.AppInfo;
+import com.android.launcher66.AppSearchBar;
 import com.android.launcher66.GestureAction;
 import com.android.launcher66.GestureChoice;
 import com.android.launcher66.GestureInput;
@@ -44,6 +49,10 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** "Gestures and input": the rows, the list of the actions, what an action asks for first, and the gears. */
 @RunWith(RobolectricTestRunner.class)
@@ -66,6 +75,7 @@ public class GesturesAndInputViewTest {
     }
 
     @After public void closeSettings() {
+        AllAppsList.data = new ArrayList<>();
         controller.pause().stop().destroy();
     }
 
@@ -327,5 +337,80 @@ public class GesturesAndInputViewTest {
         choose(GestureInput.DOUBLE_TAP, GestureAction.APP_DRAWER);
         assertTrue(row(GestureInput.SWIPE_UP).isEnabled());
         assertEquals("Assistant", row(GestureInput.SWIPE_UP).getSummary().toString());
+    }
+
+    private static AppInfo app(String title, String component) {
+        AppInfo app = ReflectionHelpers.callConstructor(AppInfo.class);
+        app.title = title;
+        app.intent = new Intent().setComponent(ComponentName.unflattenFromString(component));
+        return app;
+    }
+
+    private ViewPager pages() {
+        return shown().requireView().findViewById(R.id.gesture_pages);
+    }
+
+    private RecyclerView apps() {
+        return shown().requireView().findViewById(R.id.gesture_apps);
+    }
+
+    /** The row of the list of apps as it draws it. */
+    private View app(int position) {
+        @SuppressWarnings("unchecked")
+        RecyclerView.Adapter<RecyclerView.ViewHolder> adapter = (RecyclerView.Adapter<RecyclerView.ViewHolder>) apps().getAdapter();
+        RecyclerView.ViewHolder holder = adapter.createViewHolder(apps(), 0);
+        adapter.bindViewHolder(holder, position);
+        return holder.itemView;
+    }
+
+    private static String name(View row) {
+        return text(row, android.R.id.title).getText().toString();
+    }
+
+    @Test public void anAppIsFoundOnItsOwnPageAndTheScreenOpensThereAgain() {
+        AllAppsList.data = new ArrayList<>(List.of(app("Maps", "p.maps/p.maps.Main"), app("Camera", "p.camera/p.camera.Main"),
+                app("Maps to go", "p.maps/p.maps.Go")));
+        open(GestureInput.DOUBLE_TAP);
+        assertEquals("nothing is chosen: the actions", 0, pages().getCurrentItem());
+        ViewGroup tabs = shown().requireView().findViewById(R.id.gesture_tabs);
+        assertEquals("Apps", ((TextView) tabs.getChildAt(1)).getText().toString());
+        tabs.getChildAt(1).performClick();
+        idle();
+        assertEquals(1, pages().getCurrentItem());
+        assertTrue(tabs.getChildAt(1).isSelected());
+        assertFalse(tabs.getChildAt(0).isSelected());
+
+        assertEquals("a row for every icon", 3, apps().getAdapter().getItemCount());
+        assertEquals("Camera", name(app(0)));
+        assertEquals("C", text(app(0), R.id.drawer_app_letter).getText().toString());
+        assertEquals(View.VISIBLE, app(1).findViewById(R.id.drawer_app_letter).getVisibility());
+        assertEquals("only over the first of a letter", View.GONE, app(2).findViewById(R.id.drawer_app_letter).getVisibility());
+
+        AppSearchBar search = shown().requireView().findViewById(R.id.gesture_apps_search);
+        search.type("to GO");
+        assertEquals(1, apps().getAdapter().getItemCount());
+        app(0).findViewById(R.id.gesture_app).performClick();
+        idle();
+        assertEquals("Gestures and input", title());
+        assertEquals("app:p.maps/p.maps.Go", prefs.getString(Keys.GESTURE_DOUBLE_TAP, null));
+        assertEquals("Maps to go", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+        assertEquals(View.GONE, gear(drawn(GestureInput.DOUBLE_TAP)).getVisibility());
+
+        open(GestureInput.DOUBLE_TAP);
+        assertEquals(1, pages().getCurrentItem());
+        assertTrue(app(2).findViewById(R.id.gesture_app).isSelected());
+        assertFalse("the other icon of the same app", app(1).findViewById(R.id.gesture_app).isSelected());
+        assertFalse(action(GestureAction.NONE).isSelected());
+    }
+
+    @Test public void anAppThatWentAwaySaysSoAndStaysChosen() {
+        AllAppsList.data = new ArrayList<>(List.of(app("Maps", "p.maps/p.maps.Main")));
+        prefs.edit().putString(Keys.GESTURE_DOUBLE_TAP, "app:p.gone/p.gone.Main").commit();
+        controller.pause().resume();
+        assertEquals(activity.getString(R.string.activity_not_found), row(GestureInput.DOUBLE_TAP).getSummary().toString());
+        AllAppsList.data = new ArrayList<>();
+        controller.pause().resume();
+        assertEquals("no list of apps to look in", "p.gone", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+        assertEquals("app:p.gone/p.gone.Main", stored(GestureInput.DOUBLE_TAP).store());
     }
 }

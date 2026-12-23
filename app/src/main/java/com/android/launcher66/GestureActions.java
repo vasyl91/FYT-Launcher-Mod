@@ -2,6 +2,7 @@ package com.android.launcher66;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Process;
 import android.util.Log;
@@ -9,6 +10,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import com.android.launcher66.settings.SettingsActivity;
 import com.android.launcher66.settings.StateAccessibilityService;
 import com.syu.util.FytPackage;
 
@@ -34,6 +36,10 @@ public final class GestureActions {
     /** @param since when the gesture began, {@code SystemClock.uptimeMillis()} (Workspace.toggleAutoHideBar) */
     static void perform(Launcher launcher, GestureChoice choice, long since) {
         haptic(launcher, choice);
+        if (choice.kind == GestureChoice.Kind.APP) {
+            openApp(launcher, ComponentName.unflattenFromString(choice.target));
+            return;
+        }
         switch (choice.action) {
             case APP_DRAWER -> launcher.onClickAllAppsButton();
             case DEFAULT_PAGE -> launcher.getWorkspace().moveToDefaultScreen(true);
@@ -54,6 +60,20 @@ public final class GestureActions {
             case LAUNCHER_SETTINGS -> launcher.onClickSettingsButton(null);
             case NONE -> { }
         }
+    }
+
+    /** An app as its icon opens it (AppInfo): it goes to the front of the vertical bar's list, the radio stops the music. */
+    private static void openApp(Launcher launcher, ComponentName app) {
+        if (app == null) return;
+        if (app.equals(new ComponentName(launcher, SettingsActivity.class))) {
+            launcher.onClickSettingsButton(null);
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        if (!launcher.startActivitySafely(null, intent, "a gesture")) return;
+        if (app.getClassName().contains("com.syu.radio")) launcher.stopMusic();
+        launcher.mMusicWidget.refreshLeftCycleForIntent(intent);
     }
 
     /** "Haptic feedback" of the choice, when the gesture is recognized. */

@@ -157,7 +157,7 @@ public final class AppSearchBar extends FrameLayout {
         mField.setText(text);
     }
 
-    private void hideKeyboard() {
+    public void hideKeyboard() {
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(mField.getWindowToken(), 0);

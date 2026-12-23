@@ -15,7 +15,7 @@ import java.util.Locale;
  * A position of the list has a letter, a letter has the first position that carries it, and a place along
  * the scroller (0 at its top, 1 at its bottom) has a letter. Pure Java, so that it has a test.
  */
-final class LetterIndex {
+public final class LetterIndex {
 
     /** The letter of titles that start with no letter. */
     static final String OTHER = "#";
@@ -24,7 +24,7 @@ final class LetterIndex {
     }
 
     /** The capital letter a title is filed under, without its accent; {@link #OTHER} for a digit, a symbol or none. */
-    static String letterOf(String title) {
+    public static String letterOf(String title) {
         if (title == null) {
             return OTHER;
         }

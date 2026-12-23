@@ -6,15 +6,19 @@ import static android.view.MotionEvent.ACTION_MOVE;
 import static android.view.MotionEvent.ACTION_UP;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.setField;
 
+import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
 import com.android.launcher66.settings.Keys;
+import com.android.launcher66.settings.SettingsActivity;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -43,8 +47,10 @@ public class HomeGestureActionsViewTest {
     public static class Home extends Launcher {
         List<String> done;
         boolean barHidden;
+        Intent started;
         @Override public void onClickAllAppsButton() { done.add("drawer"); }
         @Override public void onClickSettingsButton(View v) { done.add("settings"); }
+        @Override public boolean startActivitySafely(View v, Intent intent, Object tag) { started = intent; return false; }
         @Override boolean beginAllAppsDrag(float y, long time) { done.add("drawer follows"); return true; }
         @Override void dragAllApps(int action, float y, long time) { }
         @Override boolean statusBarHiddenBySetting() { return barHidden; }
@@ -171,6 +177,22 @@ public class HomeGestureActionsViewTest {
         swipe(2000, -1);
         assertEquals("a page that is not there says so", home.getString(R.string.start_page_missing, 9, pages.getChildCount()),
                 ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test public void anAppStartsLikeItsIconAndTheLaunchersOwnSettingsHaveTheirWay() {
+        choose(GestureInput.SWIPE_UP, GestureChoice.app("p.maps/p.maps.Main"));
+        swipe(1000, -1);
+        assertEquals(new ComponentName("p.maps", "p.maps.Main"), home.started.getComponent());
+        assertEquals(Intent.ACTION_MAIN, home.started.getAction());
+        assertTrue(home.started.hasCategory(Intent.CATEGORY_LAUNCHER));
+        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED, home.started.getFlags());
+        assertTrue(done.isEmpty());
+
+        home.started = null;
+        choose(GestureInput.SWIPE_UP, GestureChoice.app(new ComponentName(home, SettingsActivity.class).flattenToString()));
+        swipe(2000, -1);
+        assertEquals(List.of("settings"), done);
+        assertNull(home.started);
     }
 
     private void tap(long down) {

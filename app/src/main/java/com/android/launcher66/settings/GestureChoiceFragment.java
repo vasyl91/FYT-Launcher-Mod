@@ -14,22 +14,29 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 
+import com.android.launcher66.AppSearchBar;
+import com.android.launcher66.GestureChoice;
 import com.android.launcher66.GestureInput;
 import com.android.launcher66.GestureSettings;
 import com.android.launcher66.R;
 
 /**
  * What one gesture or the Home button does: the screen a row of "Gestures and input" opens, under the name of the gesture.
+ * Its pages are "Actions" and "Apps", with their names above them ({@link GestureTabs}).
  *
- * <p>The rule: a tap on an entry stores it and goes back to the page, after what the entry asks for first
- * ({@link GestureSetup}). Back leaves the choice as it is.
+ * <p>The rules: the screen opens on the page of the current choice, scrolled to it. A tap on an entry stores it and goes
+ * back, after what the entry asks for first ({@link GestureSetup}). Back leaves the choice as it is.
  */
 public final class GestureChoiceFragment extends Fragment {
 
     private static final String INPUT = "input";
+    private static final String APPS_QUERY = "apps_query";
 
     private GestureSetup setup;
+    private AppSearchBar appSearch;
 
     static void open(FragmentManager manager, GestureInput input) {
         GestureChoiceFragment screen = new GestureChoiceFragment();
@@ -54,16 +61,50 @@ public final class GestureChoiceFragment extends Fragment {
         super.onViewCreated(view, state);
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
         GestureInput input = input();
+        GestureChoice current = GestureSettings.chosen(prefs, input);
         setup = new GestureSetup(this, prefs);
         ((TextView) view.findViewById(R.id.layout_settings_title)).setText(GestureLooks.name(input));
 
-        RecyclerView actions = view.findViewById(R.id.gesture_actions);
-        GestureActionList list = new GestureActionList(prefs, GestureSettings.chosen(prefs, input),
+        GestureActionList actions = new GestureActionList(prefs, current,
                 action -> setup.choose(input, action, this::done), setup::openLockMethod);
-        actions.setLayoutManager(new LinearLayoutManager(requireContext()));
-        actions.setAdapter(list);
-        if (state == null && list.position() >= 0) actions.scrollToPosition(list.position());
+        show(view.findViewById(R.id.gesture_actions), actions, state == null ? actions.position() : -1);
+
+        GestureAppList apps = new GestureAppList(current, choice -> setup.store(input, choice, this::done));
+        appSearch = search(view.findViewById(R.id.gesture_apps_search), state, APPS_QUERY);
+        apps.search(appSearch.query());
+        RecyclerView appRows = view.findViewById(R.id.gesture_apps);
+        appSearch.setListener(query -> {
+            apps.search(query);
+            appRows.scrollToPosition(0);
+        });
+        show(appRows, apps, state == null ? apps.position() : -1);
+
+        ViewPager pages = view.findViewById(R.id.gesture_pages);
+        pages.setOffscreenPageLimit(pages.getChildCount());
+        pages.setAdapter(new Pages(pages));
+        if (state == null) pages.setCurrentItem(current.kind == GestureChoice.Kind.APP ? 1 : 0, false);
+        pages.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
+            @Override
+            public void onPageSelected(int position) {
+                appSearch.hideKeyboard();
+            }
+        });
+        ((GestureTabs) view.findViewById(R.id.gesture_tabs))
+                .attach(pages, R.string.gesture_tab_actions, R.string.all_apps_button_label);
         SettingsSystemBars.subpage(this, view);
+    }
+
+    private static AppSearchBar search(AppSearchBar bar, Bundle state, String key) {
+        bar.applySettingsTheme();
+        if (state != null) bar.type(state.getString(key, ""));
+        return bar;
+    }
+
+    /** {@code chosen}: the row to open on, -1 for the place the list has. */
+    private void show(RecyclerView list, RecyclerView.Adapter<?> rows, int chosen) {
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.setAdapter(rows);
+        if (chosen >= 0) list.scrollToPosition(chosen);
     }
 
     private void done() {
@@ -71,8 +112,46 @@ public final class GestureChoiceFragment extends Fragment {
     }
 
     @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        if (appSearch != null) state.putString(APPS_QUERY, appSearch.query());
+    }
+
+    @Override
     public void onDestroyView() {
+        appSearch.hideKeyboard();
+        appSearch = null;
         setup.dismiss();
         super.onDestroyView();
+    }
+
+    /** The pages are the pager's children in the layout, all of them kept. */
+    private static final class Pages extends PagerAdapter {
+        private final View[] pages;
+
+        Pages(ViewPager pager) {
+            pages = new View[pager.getChildCount()];
+            for (int i = 0; i < pages.length; i++) pages[i] = pager.getChildAt(i);
+        }
+
+        @Override
+        public int getCount() {
+            return pages.length;
+        }
+
+        @NonNull
+        @Override
+        public Object instantiateItem(@NonNull ViewGroup pager, int position) {
+            return pages[position];
+        }
+
+        @Override
+        public void destroyItem(@NonNull ViewGroup pager, int position, @NonNull Object page) {
+        }
+
+        @Override
+        public boolean isViewFromObject(@NonNull View view, @NonNull Object page) {
+            return view == page;
+        }
     }
 }

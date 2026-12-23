@@ -333,7 +333,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   notifications move them with the finger; every other action comes once, when the swipe is long enough.
   `L/StatusBarPanel` opens the shade and the quick settings.
   **Its page "Gestures and input"** is a page of `S/LayoutSettings`: `S/GestureRows` keeps the rows (`GesturePreference`,
-  layout `gesture_row`), a row opens `S/GestureChoiceFragment` with the list of the actions (`GestureActionList`).
+  layout `gesture_row`), a row opens `S/GestureChoiceFragment` with its pages side by side under `GestureTabs`: the
+  actions (`GestureActionList`) and the apps (`GestureAppList`, in the order of `DrawerAppsFragment.sortedApps`).
   `S/GestureSetup` asks what an action needs first (the warning of "Screen lock", the page of "Jump to page", the
   accessibility service), stores the choice and opens the settings behind a gear; `S/GestureLooks` has the names, the
   icons (`ic_gesture_*`, `ic_action_*`) and why an action cannot work now.

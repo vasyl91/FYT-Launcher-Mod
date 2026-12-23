@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What a gesture or the Home button does (GestureChoiceFragment) -->
+<!-- What a gesture or the Home button does (GestureChoiceFragment): the names of the pages, and the pages side by side -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,10 +7,39 @@
 
     <include layout="@layout/settings_heading" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/gesture_actions"
+    <com.android.launcher66.settings.GestureTabs
+        android:id="@+id/gesture_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" />
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/gesture_pages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/gesture_actions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/gesture_apps_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.android.launcher66.AppSearchBar
+                android:id="@+id/gesture_apps_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/gesture_apps"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </androidx.viewpager.widget.ViewPager>
 </LinearLayout>
