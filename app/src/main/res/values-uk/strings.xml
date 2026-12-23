@@ -767,4 +767,6 @@
     <string name="creator_hidden_bar_hint">Щоб витягти прямокутник з-під прихованого рядка стану, натисніть і утримуйте його, а потім перетягніть</string>
     <string name="icon_label_display">Показувати підпис</string>
     <string name="settings_home_return_on">Кнопка «Додому» повертає на екран, з якого відкрито налаштування</string>
+    <string name="grid_margin_bars">Панелі замінюють поля</string>
+    <string name="grid_margin_bars_off">Поле сітки зберігається і поруч із закріпленою панеллю</string>
 </resources>

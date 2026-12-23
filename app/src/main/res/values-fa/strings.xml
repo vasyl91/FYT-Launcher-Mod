@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">برای بیرون آوردن مستطیل از زیر نوار وضعیت پنهان، آن را لمس کنید و نگه دارید، سپس بکشید</string>
     <string name="icon_label_display">نمایش برچسب</string>
     <string name="settings_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که تنظیمات از آن باز شده است</string>
+    <string name="grid_margin_bars">نوارها جای حاشیه‌ها را می‌گیرند</string>
+    <string name="grid_margin_bars_off">حاشیهٔ شبکه در کنار نوار ثابت هم حفظ می‌شود</string>
 </resources>

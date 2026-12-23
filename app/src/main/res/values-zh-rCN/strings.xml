@@ -761,4 +761,6 @@
     <string name="creator_hidden_bar_hint">要将矩形从隐藏的状态栏下方移出，请轻触并按住它，然后拖动</string>
     <string name="icon_label_display">显示标签</string>
     <string name="settings_home_return_on">主屏幕按钮返回打开设置时所在的屏幕</string>
+    <string name="grid_margin_bars">栏取代边距</string>
+    <string name="grid_margin_bars_off">固定栏旁边也保留网格边距</string>
 </resources>

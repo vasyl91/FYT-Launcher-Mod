@@ -2,6 +2,7 @@ package com.android.launcher66.settings;
 
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.GridMargins;
 import com.android.launcher66.IconColors;
 import com.android.launcher66.IconLabels;
 import com.android.launcher66.IconPlace;
@@ -67,8 +68,19 @@ public class PopupSettingsViewTest {
         controller.pause().stop().destroy();
     }
 
+    private void back() {
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+    }
+
     private static void idle() {
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private LayoutSettings grid(String key) {
+        LayoutSettings.open(parent, key);
+        idle();
+        return (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
     }
 
     private LayoutSettings open(String key) {
@@ -230,7 +242,7 @@ public class PopupSettingsViewTest {
         preview.layout(0, 0, w, h);
         for (String position : new String[]{"top", "bottom"}) {
             prefs.edit().putString(Keys.DRAWER_TAB_BAR_POSITION, position).apply();
-            GridPreviewGeometry grid = new GridPreviewGeometry(activity, prefs, screen, true, 0, 0, 100);
+            GridPreviewGeometry grid = new GridPreviewGeometry(activity, prefs, screen, true, GridMargins.Sides.NONE, 100);
             preview.setGeometry(grid);
             com.android.launcher66.AppSearchBar search =
                     org.robolectric.util.ReflectionHelpers.getField(preview, "searchBar");
@@ -851,16 +863,56 @@ public class PopupSettingsViewTest {
                 .putBoolean(Keys.HORIZONTAL_BAR_EVERY_PAGE, false)
                 .putBoolean(Keys.VERTICAL_BAR_EVERY_PAGE, false).apply();
         android.graphics.Point screen = new android.graphics.Point(1080, 2340);
-        GridPreviewGeometry regular = new GridPreviewGeometry(activity, prefs, screen, false, 0, 0, 100);
+        GridPreviewGeometry regular = new GridPreviewGeometry(activity, prefs, screen, false, GridMargins.Sides.NONE, 100);
         assertArrayEquals(new int[4], regular.edges);
         prefs.edit().putBoolean(Keys.HORIZONTAL_BAR_EVERY_PAGE, true).putBoolean(Keys.VERTICAL_BAR_EVERY_PAGE, true)
                 .putBoolean(Keys.HORIZONTAL_BAR_TOP, true).putBoolean(Keys.VERTICAL_BAR_RIGHT, true)
                 .putBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false).apply();
-        GridPreviewGeometry fixed = new GridPreviewGeometry(activity, prefs, screen, false, 5, 5, 100);
+        GridPreviewGeometry fixed = new GridPreviewGeometry(activity, prefs, screen, false,
+                new GridMargins.Sides(5, 5, 5, 5, false), 100);
         assertTrue(fixed.bars[1] > 0 && fixed.bars[2] > 0);
         assertEquals(fixed.bars[1], fixed.edges[1]);
         assertEquals(fixed.bars[2], fixed.edges[2]);
         assertTrue(fixed.edges[0] > 0 && fixed.edges[3] > 0);
+    }
+
+    @Test public void splitMarginsBeginWithTheAxesAndBothSetsAreKept() {
+        for (GridMargins.Keys keys : new GridMargins.Keys[]{GridMargins.HOME, GridMargins.DRAWER}) {
+            boolean home = keys == GridMargins.HOME;
+            prefs.edit().putInt(keys.x(), 4).putInt(keys.y(), 2).apply();
+            LayoutSettings page = grid(home ? "home_grid" : "drawer_grid");
+            String[] axes = {keys.x(), keys.y()};
+            String[] edges = {keys.left(), keys.right(), keys.top(), keys.bottom()};
+            for (String key : axes) assertTrue(page.findPreference(key).isVisible());
+            for (String key : edges) assertFalse(page.findPreference(key).isVisible());
+            page.findPreference(keys.split()).performClick();
+            for (String key : axes) assertFalse(page.findPreference(key).isVisible());
+            for (String key : edges) assertTrue(page.findPreference(key).isVisible());
+            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            prefs.edit().putInt(keys.left(), 7).apply();
+            page.findPreference(keys.split()).performClick();
+            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            page.findPreference(keys.split()).performClick();
+            assertEquals("not seeded again", new GridMargins.Sides(7, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            prefs.edit().remove(keys.split()).apply();
+            back();
+        }
+    }
+
+    @Test public void theBarsReplaceTheMarginsOfHomeUntilSwitchedOff() {
+        LayoutSettings page = grid("home_grid");
+        androidx.preference.SwitchPreferenceCompat bars = page.findPreference("home_margin_bars");
+        assertTrue(bars.isChecked());
+        assertEquals(activity.getString(R.string.grid_margin_hint), bars.getSummaryOn());
+        assertEquals(activity.getString(R.string.grid_margin_bars_off), bars.getSummaryOff());
+        assertTrue("under the sliders of the margins, above the size of the icons",
+                bars.getOrder() > page.findPreference("home_margin_bottom").getOrder()
+                        && bars.getOrder() < page.findPreference("home_icon_scale").getOrder());
+        prefs.edit().putInt("home_margin_x", 3).apply();
+        bars.performClick();
+        assertTrue(GridMargins.sides(prefs, GridMargins.HOME).besideBars());
+        back();
+        assertNull("no bar lies beside the drawer's grid", grid("drawer_grid").findPreference("drawer_margin_bars"));
     }
 
     @Test public void sizeHintTracksTheLimitWithoutNeedingThePreviewOnScreen() {

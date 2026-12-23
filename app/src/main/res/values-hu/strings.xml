@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Ha ki szeretne húzni egy téglalapot a rejtett állapotsor alól, tartsa lenyomva, majd húzza</string>
     <string name="icon_label_display">Felirat megjelenítése</string>
     <string name="settings_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről a beállítások megnyíltak</string>
+    <string name="grid_margin_bars">A sávok helyettesítik a margókat</string>
+    <string name="grid_margin_bars_off">A rács margója a rögzített sáv mellett is megmarad</string>
 </resources>

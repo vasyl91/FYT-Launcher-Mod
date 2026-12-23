@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Per trair or in rectangul dad sut la trav da status zuppada, tutgar e tegnair el, alura il trair</string>
     <string name="icon_label_display">Mussar l\'inscripziun</string>
     <string name="settings_home_return_on">Il buttun da partenza turna al visur, davent dal qual ils parameters èn vegnids averts</string>
+    <string name="grid_margin_bars">Las travas remplazzan ils urs</string>
+    <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
 </resources>

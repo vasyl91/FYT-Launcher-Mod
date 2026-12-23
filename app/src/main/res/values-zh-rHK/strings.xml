@@ -195,4 +195,6 @@
     <string name="creator_hidden_bar_hint">如要將矩形從隱藏的狀態列下方移出，請按住它，然後拖曳</string>
     <string name="icon_label_display">顯示標籤</string>
     <string name="settings_home_return_on">主畫面按鈕會返回開啟設定時所在的畫面</string>
+    <string name="grid_margin_bars">列取代邊界</string>
+    <string name="grid_margin_bars_off">固定列旁邊也保留格線邊界</string>
 </resources>

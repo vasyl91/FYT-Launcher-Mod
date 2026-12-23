@@ -761,4 +761,6 @@
     <string name="creator_hidden_bar_hint">ເພື່ອຍ້າຍສີ່ຫຼ່ຽມອອກຈາກກ້ອງແຖບສະຖານະທີ່ເຊື່ອງໄວ້, ໃຫ້ແຕະຄ້າງໄວ້ ແລ້ວລາກ</string>
     <string name="icon_label_display">ສະແດງປ້າຍຊື່</string>
     <string name="settings_home_return_on">ປຸ່ມໜ້າຫຼັກກັບໄປໜ້າຈໍທີ່ເປີດການຕັ້ງຄ່າ</string>
+    <string name="grid_margin_bars">ແຖບແທນທີ່ຂອບ</string>
+    <string name="grid_margin_bars_off">ຂອບຕາຂ່າຍຍັງຄົງຢູ່ຂ້າງແຖບຄົງທີ່ນຳ</string>
 </resources>

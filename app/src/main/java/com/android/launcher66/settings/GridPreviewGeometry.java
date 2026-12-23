@@ -32,7 +32,7 @@ final class GridPreviewGeometry {
     }
 
     GridPreviewGeometry(Context context, SharedPreferences prefs, Point screen, boolean drawer,
-                        int marginX, int marginY, int requested) {
+                        GridMargins.Sides margins, int requested) {
         Resources res = context.getApplicationContext().getResources();
         int width = screen.x;
         int height = screen.y;
@@ -53,7 +53,7 @@ final class GridPreviewGeometry {
         int fitWidth, fitHeight, labelRoom;
         if (drawer) {
             bars = new int[4];
-            edges = GridMargins.edges(width - 2 * side, height - top - bottom, bars, marginX, marginY);
+            edges = GridMargins.edges(width - 2 * side, height - top - bottom, bars, margins);
             edges[0] += side;
             edges[2] += side;
             int[] counts = LayoutSettings.counts(context, true);
@@ -87,7 +87,7 @@ final class GridPreviewGeometry {
                     prefs.getBoolean(Keys.RESIZABLE_VERTICAL_BAR, false), share);
             // Show a regular page. Only the common icon size depends on the first page too.
             bars = WorkspaceGrids.insets(prefs, !portrait, false, barHeight, barWidth);
-            edges = GridMargins.edges(width, height, bars, marginX, marginY);
+            edges = GridMargins.edges(width, height, bars, margins);
             WorkspaceGrid.Cells cells = WorkspaceGrids.cells(prefs, !portrait, false);
             columns = cells.countX;
             rows = cells.countY;
@@ -95,14 +95,14 @@ final class GridPreviewGeometry {
             cellHeight = (height - edges[1] - edges[3]) / (float) rows;
             WorkspaceGrid.Cells first = WorkspaceGrids.cells(prefs, !portrait, true);
             int[] firstBars = WorkspaceGrids.insets(prefs, !portrait, true, barHeight, barWidth);
-            int[] firstEdges = GridMargins.edges(width, height, firstBars, marginX, marginY);
+            int[] firstEdges = GridMargins.edges(width, height, firstBars, margins);
             fitWidth = Math.min((int) cellWidth, WorkspaceGrid.cellSize(width, firstEdges[0], firstEdges[2], first.countX));
             fitHeight = Math.min((int) cellHeight, WorkspaceGrid.cellSize(height, firstEdges[1], firstEdges[3], first.countY));
             labelRoom = CellLayout.iconLabelHeight(prefs);
             boolean defaultGrid = WorkspaceGrids.longCells(prefs) == WorkspaceGrid.DEFAULT_LONG
                     && WorkspaceGrids.shortCells(prefs) == WorkspaceGrid.DEFAULT_SHORT;
             iconSize = GridMargins.homeIconSize(nominal, fitWidth, fitHeight, labelRoom, requested,
-                    marginX == 0 && marginY == 0, defaultGrid);
+                    margins.none(), defaultGrid);
         }
         // Round to the same pixel as iconSize(): a request that fits exactly must not show a warning.
         int available = Math.max(0, Math.min(fitWidth, fitHeight - labelRoom));

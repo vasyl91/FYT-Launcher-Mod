@@ -162,12 +162,44 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         separator();
         addPreview(drawer,false);
         separator();
-        String key = drawer ? "drawer_" : "home_";
-        gridValue(key+"margin_x", R.string.home_margin_x, 0, 8, 0);
-        gridValue(key+"margin_y", R.string.home_margin_y, 0, 8, 0);
-        iconScale = gridValue(key+"icon_scale", R.string.scale_icons, 70, 150, 100);
+        margins(drawer ? GridMargins.DRAWER : GridMargins.HOME);
+        iconScale = gridValue(drawer ? "drawer_icon_scale" : "home_icon_scale", R.string.scale_icons, 70, 150, 100);
         preview.onLimit(iconScale::limit);
         separator();
+    }
+
+    /**
+     * The margins of a grid: one for each axis or, with "Split margins", one for each edge, as in the widgets' editors. The
+     * edges begin with the values of their axes the first time; both sets are kept.
+     */
+    private void margins(GridMargins.Keys keys) {
+        SwitchPreferenceCompat split = toggle(keys.split(), R.string.home_split_margins, false);
+        GridValueRow[] axes = {gridValue(keys.x(), R.string.home_margin_x, 0, GridMargins.MAX, 0),
+                gridValue(keys.y(), R.string.home_margin_y, 0, GridMargins.MAX, 0)};
+        GridValueRow[] edges = {gridValue(keys.left(), R.string.home_margin_left, 0, GridMargins.MAX, 0),
+                gridValue(keys.right(), R.string.home_margin_right, 0, GridMargins.MAX, 0),
+                gridValue(keys.top(), R.string.home_margin_top, 0, GridMargins.MAX, 0),
+                gridValue(keys.bottom(), R.string.home_margin_bottom, 0, GridMargins.MAX, 0)};
+        showMargins(axes, edges, split.isChecked());
+        split.setOnPreferenceChangeListener((row, value) -> {
+            boolean on = Boolean.TRUE.equals(value);
+            if (on && !prefs.contains(keys.left())) {
+                int x = prefs.getInt(keys.x(), 0), y = prefs.getInt(keys.y(), 0);
+                prefs.edit().putInt(keys.left(), x).putInt(keys.right(), x)
+                        .putInt(keys.top(), y).putInt(keys.bottom(), y).apply();
+            }
+            showMargins(axes, edges, on);
+            return true;
+        });
+        if (keys.bars() == null) return;
+        SwitchPreferenceCompat bars = toggle(keys.bars(), R.string.grid_margin_bars, true);
+        bars.setSummaryOn(R.string.grid_margin_hint);
+        bars.setSummaryOff(R.string.grid_margin_bars_off);
+    }
+
+    private static void showMargins(GridValueRow[] axes, GridValueRow[] edges, boolean split) {
+        for (GridValueRow row : axes) row.show(!split);
+        for (GridValueRow row : edges) row.show(split);
     }
 
     /** "Suggest as default launcher": Android's question on the home screen while another launcher is the default (HomeAppPrompt). */
@@ -188,12 +220,12 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         caption.setSelectable(false);
         getPreferenceScreen().addPreference(caption);
         boolean scale = key.endsWith("icon_scale");
-        Preference note = scale || key.startsWith("home_margin") ? new Preference(c) : null;
+        Preference note = scale ? new Preference(c) : null;
         GridValueRow row = new GridValueRow(c,key,title,min,max,initial,preview::show,caption,note);
         getPreferenceScreen().addPreference(row);
         if (note != null) {
             note.setSelectable(false);
-            note.setSummary(scale ? R.string.grid_limit_hint : R.string.grid_margin_hint);
+            note.setSummary(R.string.grid_limit_hint);
             getPreferenceScreen().addPreference(note);
         }
         row.initializeCaption();

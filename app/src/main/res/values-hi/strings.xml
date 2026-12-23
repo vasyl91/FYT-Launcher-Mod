@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">छिपे हुए स्टेटस बार के नीचे से आयत को बाहर लाने के लिए, उसे दबाकर रखें, फिर खींचें</string>
     <string name="icon_label_display">लेबल दिखाएं</string>
     <string name="settings_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से सेटिंग खोली गई थी</string>
+    <string name="grid_margin_bars">बार मार्जिन की जगह लेते हैं</string>
+    <string name="grid_margin_bars_off">स्थिर बार के बगल में भी ग्रिड का मार्जिन बना रहता है</string>
 </resources>

@@ -765,4 +765,6 @@
     <string name="creator_hidden_bar_hint">Pentru a scoate un dreptunghi de sub bara de stare ascunsă, atingeți-l lung, apoi trageți-l</string>
     <string name="icon_label_display">Afișează eticheta</string>
     <string name="settings_home_return_on">Butonul ecran de pornire revine la ecranul din care au fost deschise setările</string>
+    <string name="grid_margin_bars">Barele înlocuiesc marginile</string>
+    <string name="grid_margin_bars_off">Marginea grilei se păstrează și lângă o bară fixă</string>
 </resources>

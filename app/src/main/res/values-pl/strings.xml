@@ -767,4 +767,6 @@
     <string name="creator_hidden_bar_hint">Aby wysunąć prostokąt spod ukrytego paska stanu, naciśnij go i przytrzymaj, a potem przeciągnij</string>
     <string name="icon_label_display">Wyświetlaj podpis</string>
     <string name="settings_home_return_on">Przycisk Home wraca do ekranu, z którego otwarto ustawienia</string>
+    <string name="grid_margin_bars">Paski zastępują marginesy</string>
+    <string name="grid_margin_bars_off">Margines siatki zostaje także obok stałego paska</string>
 </resources>

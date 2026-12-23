@@ -765,4 +765,6 @@
     <string name="creator_hidden_bar_hint">Per spostare un rettangolo da sotto la barra di stato nascosta, toccalo e tienilo premuto, poi trascinalo</string>
     <string name="icon_label_display">Mostra l\'etichetta</string>
     <string name="settings_home_return_on">Il pulsante Home torna alla schermata da cui sono state aperte le impostazioni</string>
+    <string name="grid_margin_bars">Le barre sostituiscono i margini</string>
+    <string name="grid_margin_bars_off">Il margine della griglia resta anche accanto a una barra fissa</string>
 </resources>

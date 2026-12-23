@@ -765,4 +765,6 @@
     <string name="creator_hidden_bar_hint">Pour sortir un rectangle de sous la barre d\'état masquée, appuyez dessus de manière prolongée, puis faites-le glisser</string>
     <string name="icon_label_display">Afficher le libellé</string>
     <string name="settings_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel les paramètres ont été ouverts</string>
+    <string name="grid_margin_bars">Les barres remplacent les marges</string>
+    <string name="grid_margin_bars_off">La marge de la grille est conservée aussi à côté d\'une barre fixe</string>
 </resources>

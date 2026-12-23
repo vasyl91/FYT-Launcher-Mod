@@ -765,4 +765,6 @@
     <string name="creator_hidden_bar_hint">Para sacar un rectángulo de debajo de la barra de estado oculta, mantenlo pulsado y arrástralo</string>
     <string name="icon_label_display">Mostrar etiqueta</string>
     <string name="settings_home_return_on">El botón de inicio vuelve a la pantalla desde la que se abrieron los ajustes</string>
+    <string name="grid_margin_bars">Las barras sustituyen los márgenes</string>
+    <string name="grid_margin_bars_off">El margen de la cuadrícula se mantiene también junto a una barra fija</string>
 </resources>

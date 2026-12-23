@@ -765,4 +765,6 @@
     <string name="creator_hidden_bar_hint">Da biste izvukli pravokutnik ispod skrivene trake stanja, dodirnite ga i zadržite, a zatim povucite</string>
     <string name="icon_label_display">Prikaži oznaku</string>
     <string name="settings_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg su otvorene postavke</string>
+    <string name="grid_margin_bars">Trake zamjenjuju margine</string>
+    <string name="grid_margin_bars_off">Margina rešetke ostaje i uz fiksnu traku</string>
 </resources>

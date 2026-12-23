@@ -25,6 +25,14 @@ final class GridValueRow extends Preference {
     }
     void initializeCaption() { render(prefs.getInt(getKey(),initial)); }
 
+    /** The row with its caption: the margins of the axes and those of the edges take turns ("Split margins"). */
+    void show(boolean visible) {
+        caption.setVisible(visible);
+        setVisible(visible);
+        if (visible) initializeCaption();
+        else if (note != null) note.setVisible(false);
+    }
+
     void limit(int available) {
         limit=Math.max(0,Math.min(high,available));
         boolean bound = bar != null && bar.getTag() == this;
@@ -32,7 +40,7 @@ final class GridValueRow extends Preference {
     }
     private void render(int requested) {
         caption.setTitle(valueTitle(requested));
-        if (note != null) note.setVisible(getKey().startsWith("home_margin") || requested>limit);
+        if (note != null) note.setVisible(isVisible() && requested>limit);
         updateBar(requested);
     }
 

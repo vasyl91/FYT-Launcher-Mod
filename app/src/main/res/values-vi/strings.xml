@@ -761,4 +761,6 @@
     <string name="creator_hidden_bar_hint">Để kéo hình chữ nhật ra khỏi bên dưới thanh trạng thái đang ẩn, hãy chạm và giữ rồi kéo</string>
     <string name="icon_label_display">Hiện nhãn</string>
     <string name="settings_home_return_on">Nút Màn hình chính quay lại màn hình đã mở phần cài đặt</string>
+    <string name="grid_margin_bars">Thanh thay thế lề</string>
+    <string name="grid_margin_bars_off">Lề của lưới vẫn được giữ cả bên cạnh thanh cố định</string>
 </resources>

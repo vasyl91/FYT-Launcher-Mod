@@ -307,4 +307,6 @@
     <string name="creator_hidden_bar_hint">Para retirar um retângulo de baixo da barra de estado oculta, toque nele sem soltar e, em seguida, arraste-o</string>
     <string name="icon_label_display">Mostrar etiqueta</string>
     <string name="settings_home_return_on">O botão Início volta ao ecrã a partir do qual as definições foram abertas</string>
+    <string name="grid_margin_bars">As barras substituem as margens</string>
+    <string name="grid_margin_bars_off">A margem da grelha mantém-se também ao lado de uma barra fixa</string>
 </resources>

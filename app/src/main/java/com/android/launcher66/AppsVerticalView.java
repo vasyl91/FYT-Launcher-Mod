@@ -531,11 +531,14 @@ public final class AppsVerticalView extends FrameLayout {
 
     private void applyContentPadding(int width, int height) {
         android.content.SharedPreferences prefs = HomePrefs.of(getContext());
-        int x = GridMargins.pixels(width - 2 * baseSide, prefs.getInt("drawer_margin_x", 0));
-        int y = GridMargins.pixels(height - baseTop - baseBottom, prefs.getInt("drawer_margin_y", 0));
-        mList.setPadding(baseSide + x, baseTop + y, baseSide + x, baseBottom + y);
+        GridMargins.Sides margins = GridMargins.sides(prefs, GridMargins.DRAWER);
+        int left = baseSide + GridMargins.pixels(width - 2 * baseSide, margins.left());
+        int top = baseTop + GridMargins.pixels(height - baseTop - baseBottom, margins.top());
+        int right = baseSide + GridMargins.pixels(width - 2 * baseSide, margins.right());
+        int bottom = baseBottom + GridMargins.pixels(height - baseTop - baseBottom, margins.bottom());
+        mList.setPadding(left, top, right, bottom);
         if (mNeighbour != null) {
-            mNeighbour.setPadding(baseSide + x, baseTop + y, baseSide + x, baseBottom + y);
+            mNeighbour.setPadding(left, top, right, bottom);
         }
     }
 
@@ -589,7 +592,9 @@ public final class AppsVerticalView extends FrameLayout {
         shown.add(prefs.getInt("drawer_icon_scale", 100));
         shown.add(IconLabels.shown(prefs, true));
         shown.add(IconPlace.chosen(prefs, true));
-        shown.add(prefs.getInt("drawer_margin_x", 0));
+        GridMargins.Sides margins = GridMargins.sides(prefs, GridMargins.DRAWER);
+        shown.add(margins.left());
+        shown.add(margins.right());
         return shown;
     }
 

@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Om du vill flytta fram en rektangel under det dolda statusfältet trycker du länge på den och drar</string>
     <string name="icon_label_display">Visa etikett</string>
     <string name="settings_home_return_on">Hemknappen går tillbaka till skärmen som inställningarna öppnades från</string>
+    <string name="grid_margin_bars">Fälten ersätter marginalerna</string>
+    <string name="grid_margin_bars_off">Rutnätets marginal behålls även bredvid ett fast fält</string>
 </resources>

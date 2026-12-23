@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Bir dikdörtgeni gizli durum çubuğunun altından çıkarmak için dokunup basılı tutun, ardından sürükleyin</string>
     <string name="icon_label_display">Etiketi göster</string>
     <string name="settings_home_return_on">Ana ekran düğmesi, ayarların açıldığı ekrana döner</string>
+    <string name="grid_margin_bars">Çubuklar kenar boşluklarının yerini alır</string>
+    <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
 </resources>

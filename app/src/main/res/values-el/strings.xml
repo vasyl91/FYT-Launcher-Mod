@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Για να μετακινήσετε ένα ορθογώνιο κάτω από την κρυφή γραμμή κατάστασης, πατήστε το παρατεταμένα και μετά σύρετέ το</string>
     <string name="icon_label_display">Εμφάνιση ετικέτας</string>
     <string name="settings_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξαν οι ρυθμίσεις</string>
+    <string name="grid_margin_bars">Οι γραμμές αντικαθιστούν τα περιθώρια</string>
+    <string name="grid_margin_bars_off">Το περιθώριο του πλέγματος διατηρείται και δίπλα σε μια σταθερή γραμμή</string>
 </resources>

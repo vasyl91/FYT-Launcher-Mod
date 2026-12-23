@@ -767,4 +767,6 @@
     <string name="creator_hidden_bar_hint">Каб выцягнуць прамавугольнік з-пад схаванага радка стану, націсніце і ўтрымлівайце яго, а потым перацягніце</string>
     <string name="icon_label_display">Паказваць подпіс</string>
     <string name="settings_home_return_on">Кнопка «Дадому» вяртае на экран, з якога адкрыты налады</string>
+    <string name="grid_margin_bars">Панэлі замяняюць палі</string>
+    <string name="grid_margin_bars_off">Поле сеткі захоўваецца і побач з замацаванай панэллю</string>
 </resources>

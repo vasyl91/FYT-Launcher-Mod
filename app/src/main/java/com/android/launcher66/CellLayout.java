@@ -448,8 +448,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 && WorkspaceGrids.shortCells(p) == WorkspaceGrid.DEFAULT_SHORT;
         mIconLabelPx = iconLabelHeight(p);
         mBarInsets = insets;
-        mMarginX = p.getInt("home_margin_x", 0);
-        mMarginY = p.getInt("home_margin_y", 0);
+        mMargins = GridMargins.sides(p, GridMargins.HOME);
         mIconScale = p.getInt("home_icon_scale", 100);
         int place = IconPlace.chosen(p, false);
         if (place != IconPlace.NONE) {
@@ -470,7 +469,8 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     private WorkspaceGrid.Cells mOtherCells;
     private int[] mOtherInsets;
     private int[] mBarInsets;
-    private int mMarginX, mMarginY, mIconScale;
+    private GridMargins.Sides mMargins = GridMargins.Sides.NONE;
+    private int mIconScale;
     private boolean mDefaultGrid = true;
     private int mIconLabelPx;
 
@@ -507,13 +507,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         if (mFirstPage == null || mOtherCells == null || standard <= 0) {
             return 0;
         }
-        int[] other = GridMargins.edges(pageWidth, pageHeight, mOtherInsets, mMarginX, mMarginY);
+        int[] other = GridMargins.edges(pageWidth, pageHeight, mOtherInsets, mMargins);
         int width = Math.min(mCellWidth,
                 WorkspaceGrid.cellSize(pageWidth, other[0], other[2], mOtherCells.countX));
         int height = Math.min(mCellHeight,
                 WorkspaceGrid.cellSize(pageHeight, other[1], other[3], mOtherCells.countY));
         int px = GridMargins.homeIconSize(standard, width, height, mIconLabelPx, mIconScale,
-                mMarginX == 0 && mMarginY == 0, mDefaultGrid);
+                mMargins.none(), mDefaultGrid);
         return px == standard ? 0 : px;
     }
 
@@ -1259,7 +1259,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         int childWidthSize = widthSize - (getPaddingLeft() + getPaddingRight());
         int childHeightSize = heightSize - (getPaddingTop() + getPaddingBottom());
         if (mBarInsets != null) {
-            int[] edges = GridMargins.edges(childWidthSize, childHeightSize, mBarInsets, mMarginX, mMarginY);
+            int[] edges = GridMargins.edges(childWidthSize, childHeightSize, mBarInsets, mMargins);
             mGridInsetLeft = edges[0];
             mGridInsetTop = edges[1];
             mGridInsetRight = edges[2];

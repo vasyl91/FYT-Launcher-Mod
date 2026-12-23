@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Per treure un rectangle de sota la barra d\'estat amagada, mantén-lo premut i arrossega\'l</string>
     <string name="icon_label_display">Mostra l\'etiqueta</string>
     <string name="settings_home_return_on">El botó d\'inici torna a la pantalla des d\'on s\'ha obert la configuració</string>
+    <string name="grid_margin_bars">Les barres substitueixen els marges</string>
+    <string name="grid_margin_bars_off">El marge de la graella també es manté al costat d\'una barra fixa</string>
 </resources>

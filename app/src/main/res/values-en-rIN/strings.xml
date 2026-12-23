@@ -181,4 +181,6 @@
     <string name="creator_hidden_bar_hint">To move a rectangle out from under the hidden status bar, touch and hold it, then drag</string>
     <string name="icon_label_display">Display label</string>
     <string name="settings_home_return_on">The Home button goes back to the screen the settings were opened from</string>
+    <string name="grid_margin_bars">Bars replace margins</string>
+    <string name="grid_margin_bars_off">The grid margin is kept beside a fixed bar too</string>
 </resources>

@@ -181,4 +181,6 @@
     <string name="creator_hidden_bar_hint">Untuk mengeluarkan segi empat tepat dari bawah bar status yang tersembunyi, sentuh dan tahan, kemudian seret</string>
     <string name="icon_label_display">Paparkan label</string>
     <string name="settings_home_return_on">Butang utama kembali ke skrin tempat tetapan dibuka</string>
+    <string name="grid_margin_bars">Bar menggantikan jidar</string>
+    <string name="grid_margin_bars_off">Jidar grid dikekalkan juga di sebelah bar tetap</string>
 </resources>

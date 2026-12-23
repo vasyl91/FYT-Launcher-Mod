@@ -26,6 +26,9 @@ public final class CreatorKeys {
     static final Set<String> STORED_ELSEWHERE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             // "Rows" and "Columns": cells along the long and the short edge (GridSeekBarPreference)
             "home_margin_x", "home_margin_y", "drawer_margin_x", "drawer_margin_y", "home_icon_scale", "drawer_icon_scale",
+            "home_margin_split", "home_margin_left", "home_margin_top", "home_margin_right", "home_margin_bottom",
+            "home_margin_bars",
+            "drawer_margin_split", "drawer_margin_left", "drawer_margin_top", "drawer_margin_right", "drawer_margin_bottom",
             // "System bars" (LayoutSettings), the slider of the time a status bar a swipe showed stays included
             "show_status_bar", "transparent_navigation", "transparent_statusbar", "status_bar_hide_timeout",
             "status_bar_background", "status_bar_icons",

@@ -472,11 +472,14 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (apps) {
             ensureDrawerGeometry(grid);
             SharedPreferences prefs = HomePrefs.of(getContext());
-            int marginX = GridMargins.pixels(width - 2 * mDrawerSide, prefs.getInt("drawer_margin_x", 0));
-            int marginY = GridMargins.pixels(height - mPageLayoutPaddingTop - mBadgeRoom.firstRowTop
-                    - mPageLayoutPaddingBottom - mInsets.top - mInsets.bottom, prefs.getInt("drawer_margin_y", 0));
-            setPadding(mDrawerSide + marginX, mPageLayoutPaddingTop + mBadgeRoom.firstRowTop + marginY,
-                    mDrawerSide + marginX, mPageLayoutPaddingBottom + marginY);
+            GridMargins.Sides margins = GridMargins.sides(prefs, GridMargins.DRAWER);
+            int across = width - 2 * mDrawerSide;
+            int down = height - mPageLayoutPaddingTop - mBadgeRoom.firstRowTop
+                    - mPageLayoutPaddingBottom - mInsets.top - mInsets.bottom;
+            setPadding(mDrawerSide + GridMargins.pixels(across, margins.left()),
+                    mPageLayoutPaddingTop + mBadgeRoom.firstRowTop + GridMargins.pixels(down, margins.top()),
+                    mDrawerSide + GridMargins.pixels(across, margins.right()),
+                    mPageLayoutPaddingBottom + GridMargins.pixels(down, margins.bottom()));
         } else {
             setPadding(grid.edgeMarginPx, 2 * grid.edgeMarginPx, grid.edgeMarginPx, 2 * grid.edgeMarginPx);
         }
@@ -816,6 +819,21 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private boolean continuousTabs() {
         return mContentType == ContentType.Applications && !DISABLE_ALL_APPS && mStripShown && mTabs.count() >= 2
                 && (mQuery == null || mQuery.isEmpty()) && !verticalWanted();
+    }
+
+    /**
+     * PagedView centres its pages. With "Split margins" the sides can differ, and the pages go to their own side; the
+     * scroll of each page stays as it is.
+     */
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        int shift = (getPaddingLeft() - getPaddingRight()) / 2;
+        if (shift == 0 || !isDataReady()) return;
+        for (int i = 0; i < getChildCount(); i++) {
+            View page = getChildAt(i);
+            if (page.getVisibility() != GONE) page.offsetLeftAndRight(shift);
+        }
     }
 
     /** The place of the tab shown now in the strip. */

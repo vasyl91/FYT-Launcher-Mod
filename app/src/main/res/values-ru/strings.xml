@@ -767,4 +767,6 @@
     <string name="creator_hidden_bar_hint">Чтобы вытащить прямоугольник из-под скрытой строки состояния, нажмите на него и удерживайте, затем перетащите</string>
     <string name="icon_label_display">Показывать подпись</string>
     <string name="settings_home_return_on">Кнопка «Домой» возвращает на экран, с которого открыты настройки</string>
+    <string name="grid_margin_bars">Панели заменяют поля</string>
+    <string name="grid_margin_bars_off">Поле сетки сохраняется и рядом с закреплённой панелью</string>
 </resources>

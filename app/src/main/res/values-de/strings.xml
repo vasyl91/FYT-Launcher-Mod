@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Um ein Rechteck unter der ausgeblendeten Statusleiste hervorzuholen, halten Sie es gedrückt und ziehen Sie es dann</string>
     <string name="icon_label_display">Beschriftung anzeigen</string>
     <string name="settings_home_return_on">Die Home-Taste führt zu dem Bildschirm zurück, von dem aus die Einstellungen geöffnet wurden</string>
+    <string name="grid_margin_bars">Leisten ersetzen Ränder</string>
+    <string name="grid_margin_bars_off">Der Rasterrand bleibt auch neben einer festen Leiste erhalten</string>
 </resources>

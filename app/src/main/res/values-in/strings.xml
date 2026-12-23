@@ -761,4 +761,6 @@
     <string name="creator_hidden_bar_hint">Untuk mengeluarkan persegi panjang dari bawah status bar yang disembunyikan, sentuh lama, lalu tarik</string>
     <string name="icon_label_display">Tampilkan label</string>
     <string name="settings_home_return_on">Tombol layar utama kembali ke layar tempat setelan dibuka</string>
+    <string name="grid_margin_bars">Bilah menggantikan margin</string>
+    <string name="grid_margin_bars_off">Margin kisi tetap ada juga di samping bilah tetap</string>
 </resources>

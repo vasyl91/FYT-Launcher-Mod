@@ -767,4 +767,6 @@
     <string name="creator_hidden_bar_hint">Ak chcete vytiahnuť obdĺžnik spod skrytého stavového riadka, podržte ho a potom presuňte</string>
     <string name="icon_label_display">Zobraziť popis</string>
     <string name="settings_home_return_on">Tlačidlo Domov sa vráti na obrazovku, z ktorej boli otvorené nastavenia</string>
+    <string name="grid_margin_bars">Panely nahrádzajú okraje</string>
+    <string name="grid_margin_bars_off">Okraj mriežky zostáva aj vedľa pevného panela</string>
 </resources>

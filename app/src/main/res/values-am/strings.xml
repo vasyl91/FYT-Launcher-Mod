@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">አራት ማዕዘኑን ከተደበቀው የሁኔታ አሞሌ ስር ለማውጣት ነክተው ይያዙት፣ ከዚያ ይጎትቱት</string>
     <string name="icon_label_display">መለያ ጽሑፍን አሳይ</string>
     <string name="settings_home_return_on">የመነሻ አዝራሩ ቅንብሮቹ ወደተከፈቱበት ማያ ገጽ ይመለሳል</string>
+    <string name="grid_margin_bars">አሞሌዎች ህዳጎችን ይተካሉ</string>
+    <string name="grid_margin_bars_off">የፍርግርግ ህዳጉ ከቋሚ አሞሌ አጠገብም ይቆያል</string>
 </resources>

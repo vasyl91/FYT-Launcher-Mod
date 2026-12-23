@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Als je een rechthoek onder de verborgen statusbalk vandaan wilt halen, houd je deze ingedrukt en sleep je</string>
     <string name="icon_label_display">Label weergeven</string>
     <string name="settings_home_return_on">De startknop gaat terug naar het scherm waarvandaan de instellingen zijn geopend</string>
+    <string name="grid_margin_bars">Balken vervangen marges</string>
+    <string name="grid_margin_bars_off">De rastermarge blijft ook naast een vaste balk behouden</string>
 </resources>

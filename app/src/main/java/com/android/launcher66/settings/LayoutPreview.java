@@ -3,6 +3,7 @@ package com.android.launcher66.settings;
 import android.content.Context;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
+import com.android.launcher66.GridMargins;
 import com.android.launcher66.R;
 
 final class LayoutPreview extends Preference {
@@ -31,10 +32,9 @@ final class LayoutPreview extends Preference {
         if (screen == null) screen = HomeWallpaperSource.screenSize(getContext());
         String prefix = drawer ? "drawer_" : "home_";
         android.content.SharedPreferences prefs = getSharedPreferences();
-        int x = (prefix + "margin_x").equals(key) ? value : prefs.getInt(prefix + "margin_x", 0);
-        int y = (prefix + "margin_y").equals(key) ? value : prefs.getInt(prefix + "margin_y", 0);
+        GridMargins.Sides margins = GridMargins.sides(prefs, drawer ? GridMargins.DRAWER : GridMargins.HOME, key, value);
         int scale = (prefix + "icon_scale").equals(key) ? value : prefs.getInt(prefix + "icon_scale", 100);
-        geometry = new GridPreviewGeometry(getContext(), prefs, screen, drawer, x, y, scale);
+        geometry = new GridPreviewGeometry(getContext(), prefs, screen, drawer, margins, scale);
         if (limit != null) limit.accept(geometry.limit);
         if (view != null) view.setGeometry(geometry);
     }

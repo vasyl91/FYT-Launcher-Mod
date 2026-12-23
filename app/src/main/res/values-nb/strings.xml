@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">For å flytte et rektangel fram fra under den skjulte statuslinjen, trykk og hold på det og dra</string>
     <string name="icon_label_display">Vis etikett</string>
     <string name="settings_home_return_on">Hjem-knappen går tilbake til skjermen innstillingene ble åpnet fra</string>
+    <string name="grid_margin_bars">Linjer erstatter marger</string>
+    <string name="grid_margin_bars_off">Rutenettets marg beholdes også ved siden av en fast linje</string>
 </resources>

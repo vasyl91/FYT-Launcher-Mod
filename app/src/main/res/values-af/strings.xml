@@ -763,4 +763,6 @@
     <string name="creator_hidden_bar_hint">Om \'n reghoek onder die versteekte statusbalk uit te skuif, raak en hou dit en sleep dan</string>
     <string name="icon_label_display">Wys byskrif</string>
     <string name="settings_home_return_on">Die tuisknoppie gaan terug na die skerm waarvandaan die instellings oopgemaak is</string>
+    <string name="grid_margin_bars">Balke vervang kantlyne</string>
+    <string name="grid_margin_bars_off">Die roosterkantlyn bly ook langs \'n vaste balk</string>
 </resources>

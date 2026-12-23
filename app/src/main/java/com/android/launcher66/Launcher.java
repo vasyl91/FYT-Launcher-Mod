@@ -1454,7 +1454,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 // "App drawer: Rows / Columns" (F1): the pages are made again for the new grid
                 if (mAppsCustomizeContent != null && (Keys.ALL_APPS_GRID_LONG.equals(key)
                         || Keys.ALL_APPS_GRID_SHORT.equals(key) || Keys.ALL_APPS_TEXT_SIZE.equals(key)
-                        || "drawer_margin_x".equals(key) || "drawer_margin_y".equals(key)
+                        || GridMargins.DRAWER.owns(key)
                         || "drawer_icon_scale".equals(key) || IconLabels.DRAWER.equals(key)
                         || Keys.DRAWER_SCROLLBAR.equals(key) || IconPlace.DRAWER.equals(key)
                         || IconTarget.DRAWER.owns(key) || Keys.ALL_APPS_TEXT_COLOR.equals(key)
