@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से सेटिंग खोली गई थी</string>
     <string name="grid_margin_bars">बार मार्जिन की जगह लेते हैं</string>
     <string name="grid_margin_bars_off">स्थिर बार के बगल में भी ग्रिड का मार्जिन बना रहता है</string>
+    <string name="drawer_infinite_scroll_hint">पहले पेज या टैब पर जाने के लिए आखिरी से आगे स्वाइप करें, या पहले से वापस आखिरी पर जाएं।</string>
 </resources>

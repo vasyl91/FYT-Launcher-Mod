@@ -11,7 +11,7 @@ package com.android.launcher66;
  *   <li>A tab's apps start on a page of their own: the first app of a page is {@link #offsetOf} into its tab.</li>
  *   <li>The strip of tabs follows the scroll ({@link #stripPosition}): it moves from one tab to the next only while the
  *       pages move from the last page of a tab to the first of the next, and stands still while they move within a
- *       tab.</li>
+ *       tab. With "Infinite scroll" the pages go on from the last one to the first, and the strip with them.</li>
  * </ul>
  * Pure Java, so that it has a test.
  */
@@ -92,11 +92,16 @@ final class TabPages {
      * Where the strip of tabs stands while the pages move: the tab of the page, and between it and the next while the
      * pages move from its last page to the next tab's first.
      *
-     * @param pagePosition the page shown, with the fraction of the way to the next one
+     * @param pagePosition the page shown, with the fraction of the way to the next one; below the first page and past the
+     *                     last one only while the pages go round their ends
      */
-    float stripPosition(float pagePosition) {
+    float stripPosition(float pagePosition, boolean infinite) {
         if (tabs() == 0) {
             return 0f;
+        }
+        if (infinite && pagePosition < 0f) return DrawerTabGeometry.around(pagePosition, tabs());
+        if (infinite && pagePosition > mTotal - 1) {
+            return DrawerTabGeometry.around(tabs() - 1 + pagePosition - (mTotal - 1), tabs());
         }
         float p = Math.max(0f, Math.min(mTotal - 1, pagePosition));
         int page = (int) Math.floor(p);

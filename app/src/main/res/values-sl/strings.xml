@@ -769,4 +769,5 @@
     <string name="settings_home_return_on">Gumb za začetni zaslon se vrne na zaslon, s katerega so bile odprte nastavitve</string>
     <string name="grid_margin_bars">Vrstice nadomestijo robove</string>
     <string name="grid_margin_bars_off">Rob mreže ostane tudi ob pritrjeni vrstici</string>
+    <string name="drawer_infinite_scroll_hint">Povlecite mimo zadnje strani ali zavihka na prvega ali nazaj s prvega na zadnjega.</string>
 </resources>

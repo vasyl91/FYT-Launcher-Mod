@@ -80,11 +80,14 @@ class DrawerTabGeometryTest {
 
     @Test
     void nothingMovesPastTheFirstOrTheLastTab() {
-        assertEquals(2, DrawerTabGeometry.target(1, 1, 4));
-        assertEquals(0, DrawerTabGeometry.target(1, -1, 4));
-        assertEquals(3, DrawerTabGeometry.target(3, 1, 4));
-        assertEquals(0, DrawerTabGeometry.target(0, -1, 4));
-        assertEquals(1, DrawerTabGeometry.target(1, 0, 4));
+        assertEquals(2, DrawerTabGeometry.target(1, 1, 4, false));
+        assertEquals(0, DrawerTabGeometry.target(1, -1, 4, false));
+        assertEquals(3, DrawerTabGeometry.target(3, 1, 4, false));
+        assertEquals(0, DrawerTabGeometry.target(0, -1, 4, false));
+        assertEquals(1, DrawerTabGeometry.target(1, 0, 4, false));
+        assertEquals(0, DrawerTabGeometry.target(3, 1, 4, true), "infinite: the first after the last");
+        assertEquals(3, DrawerTabGeometry.target(0, -1, 4, true));
+        assertEquals(0, DrawerTabGeometry.target(0, 1, 1, true), "one tab has no other");
     }
 
     @Test

@@ -763,4 +763,5 @@
     <string name="settings_home_return_on">ปุ่มโฮมจะกลับไปยังหน้าจอที่เปิดการตั้งค่า</string>
     <string name="grid_margin_bars">แถบแทนที่ระยะขอบ</string>
     <string name="grid_margin_bars_off">ระยะขอบของตารางยังคงอยู่ข้างแถบที่ตรึงไว้ด้วย</string>
+    <string name="drawer_infinite_scroll_hint">ปัดเลยหน้าหรือแท็บสุดท้ายเพื่อไปยังหน้าแรก หรือปัดกลับจากหน้าแรกไปยังหน้าสุดท้าย</string>
 </resources>

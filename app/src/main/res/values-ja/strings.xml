@@ -763,4 +763,5 @@
     <string name="settings_home_return_on">ホームボタンで、設定を開いた画面に戻ります</string>
     <string name="grid_margin_bars">バーを余白の代わりにする</string>
     <string name="grid_margin_bars_off">固定バーの横でもグリッドの余白を残します</string>
+    <string name="drawer_infinite_scroll_hint">最後のページやタブの先へスワイプすると最初に、最初から戻る方向にスワイプすると最後に移動します。</string>
 </resources>

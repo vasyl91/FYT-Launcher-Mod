@@ -769,4 +769,5 @@
     <string name="settings_home_return_on">Кнопка «Дадому» вяртае на экран, з якога адкрыты налады</string>
     <string name="grid_margin_bars">Панэлі замяняюць палі</string>
     <string name="grid_margin_bars_off">Поле сеткі захоўваецца і побач з замацаванай панэллю</string>
+    <string name="drawer_infinite_scroll_hint">Правядзіце далей за апошнюю старонку або ўкладку, каб трапіць на першую, або назад з першай на апошнюю.</string>
 </resources>

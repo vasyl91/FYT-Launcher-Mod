@@ -13,7 +13,9 @@ package com.android.launcher66;
  *   <li>The underline of the selected tab is 80% of the tab, centred, and moves smoothly: it is drawn at a
  *       <i>position</i> that is the tab's index, and in between while a page is dragged.</li>
  *   <li>A swipe on the list changes the tab when it is longer than 25% of the width or a fling in the same direction. A
- *       finger that goes left shows the next tab. Nothing happens past the first or the last tab.</li>
+ *       finger that goes left shows the next tab. Nothing happens past the first or the last tab, unless "Infinite
+ *       scroll" is on (the owner, 2026-12-23): then the first tab comes after the last one, and the underline crosses the
+ *       whole strip with the finger ({@link #around}).</li>
  * </ul>
  */
 public final class DrawerTabGeometry {
@@ -100,9 +102,22 @@ public final class DrawerTabGeometry {
         return way < 0f ? 1 : -1;
     }
 
-    /** The tab a swipe leads to, or {@code current} when there is none that way. */
-    public static int target(int current, int direction, int count) {
+    /** The tab a swipe leads to, or {@code current} when there is none that way; {@code infinite}: round the ends. */
+    public static int target(int current, int direction, int count, boolean infinite) {
         int next = current + direction;
-        return next < 0 || next >= count ? current : next;
+        if (next >= 0 && next < count) return next;
+        return infinite && count > 1 ? Math.floorMod(next, count) : current;
+    }
+
+    /**
+     * Where the underline is at {@code position} on a strip that goes round its ends: from the last tab (count - 1) to
+     * the first one (count, which is 0 again) it crosses the strip, and the same from the first one (0) back to the last
+     * one (-1). Between the ends it is the position itself.
+     */
+    public static float around(float position, int count) {
+        int last = Math.max(0, count - 1);
+        if (position < 0f) return Math.min(1f, -position) * last;
+        if (position > last) return (1f - Math.min(1f, position - last)) * last;
+        return position;
     }
 }

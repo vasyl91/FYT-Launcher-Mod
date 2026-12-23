@@ -183,4 +183,5 @@
     <string name="settings_home_return_on">Butang utama kembali ke skrin tempat tetapan dibuka</string>
     <string name="grid_margin_bars">Bar menggantikan jidar</string>
     <string name="grid_margin_bars_off">Jidar grid dikekalkan juga di sebelah bar tetap</string>
+    <string name="drawer_infinite_scroll_hint">Leret melepasi halaman atau tab terakhir untuk ke yang pertama, atau kembali dari yang pertama ke yang terakhir.</string>
 </resources>

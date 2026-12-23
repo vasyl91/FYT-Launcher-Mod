@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről a beállítások megnyíltak</string>
     <string name="grid_margin_bars">A sávok helyettesítik a margókat</string>
     <string name="grid_margin_bars_off">A rács margója a rögzített sáv mellett is megmarad</string>
+    <string name="drawer_infinite_scroll_hint">Az utolsó oldalon vagy lapon túl húzva az elsőre jut, az elsőről visszafelé pedig az utolsóra.</string>
 </resources>

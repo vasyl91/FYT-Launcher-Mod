@@ -68,6 +68,27 @@ public class AppsListRowsViewTest {
     }
 
     @Test
+    public void infiniteScrollIsThereWithPagesOrWithTabs() {
+        prefs().edit().putBoolean(Keys.USER_LAYOUT, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsFragmentSecond screen = open(controller);
+        assertFalse("a list without tabs has no ends to go round", visible(screen, Keys.DRAWER_INFINITE_SCROLL));
+        screen.findPreference(Keys.ALL_APPS_SCROLL).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue("Horizontal", visible(screen, Keys.DRAWER_INFINITE_SCROLL));
+        screen.findPreference(Keys.ALL_APPS_SCROLL).performClick();
+        ShadowLooper.idleMainLooper();
+        assertFalse("Vertical again", visible(screen, Keys.DRAWER_INFINITE_SCROLL));
+        com.android.launcher66.DrawerTabs tabs = new com.android.launcher66.DrawerTabs();
+        tabs.add("Tools", true);
+        com.android.launcher66.DrawerTabsStore.save(prefs(), tabs);
+        controller.pause().stop().destroy();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        assertTrue("two tabs", visible(open(controller), Keys.DRAWER_INFINITE_SCROLL));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void withTheAppsShownTheFittingAndTheIconsAreThere() {
         prefs().edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.WIDGET_BAR_NO_APPS, false)
                 .putBoolean(Keys.WIDGET_BAR_FIT_APPS, false).commit();

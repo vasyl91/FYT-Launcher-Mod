@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Бутонът „Начало“ връща към екрана, от който са отворени настройките</string>
     <string name="grid_margin_bars">Лентите заменят полетата</string>
     <string name="grid_margin_bars_off">Полето на мрежата се запазва и до фиксирана лента</string>
+    <string name="drawer_infinite_scroll_hint">Плъзнете след последната страница или раздел, за да стигнете до първия, или назад от първия до последния.</string>
 </resources>

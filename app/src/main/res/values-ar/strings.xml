@@ -773,4 +773,5 @@
     <string name="settings_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها الإعدادات</string>
     <string name="grid_margin_bars">الأشرطة تحل محل الهوامش</string>
     <string name="grid_margin_bars_off">يبقى هامش الشبكة بجانب الشريط الثابت أيضًا</string>
+    <string name="drawer_infinite_scroll_hint">مرّر بعد آخر صفحة أو علامة تبويب للوصول إلى الأولى، أو ارجع من الأولى إلى الأخيرة.</string>
 </resources>

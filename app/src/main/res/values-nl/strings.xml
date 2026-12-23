@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">De startknop gaat terug naar het scherm waarvandaan de instellingen zijn geopend</string>
     <string name="grid_margin_bars">Balken vervangen marges</string>
     <string name="grid_margin_bars_off">De rastermarge blijft ook naast een vaste balk behouden</string>
+    <string name="drawer_infinite_scroll_hint">Veeg voorbij de laatste pagina of het laatste tabblad naar de eerste, of terug van de eerste naar de laatste.</string>
 </resources>

@@ -822,6 +822,63 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     /**
+     * "App drawer: Infinite scroll" (the owner, 2026-12-23) as it was when the last touch came down. Only a touch reads it,
+     * so the drawer is made, filled and opened as without it (claude/STARTUP_PROTECTION.md).
+     */
+    private boolean mInfinite;
+
+    private boolean infiniteWanted() {
+        return HomePrefs.of(getContext()).getBoolean(Keys.DRAWER_INFINITE_SCROLL, false);
+    }
+
+    /** A touch came down: the pages go round their ends from here on, or no longer. */
+    private void readInfiniteScroll() {
+        boolean wanted = mContentType == ContentType.Applications && getVisibility() == View.VISIBLE && infiniteWanted();
+        if (wanted == mInfinite) return;
+        mInfinite = wanted;
+        // The pages past the ends are filled before a finger can bring them
+        if (circularEnabled()) loadAssociatedPages(getCurrentPage());
+    }
+
+    /** During a search in a tab the swipe past the last page goes to the next tab, not to the first page. */
+    @Override
+    protected boolean circularEnabled() {
+        return mInfinite && mContentType == ContentType.Applications && getChildCount() > 1
+                && (mTabPages != null || !tabsShown());
+    }
+
+    private boolean tabsShown() {
+        return mStrip != null && mStrip.getVisibility() == View.VISIBLE && mStrip.count() >= 2;
+    }
+
+    /** The first and the last page side by side, while the pages go round their ends. */
+    private boolean atSeam() {
+        return circularEnabled() && (mOverScrollX < 0 || mOverScrollX > mMaxScrollX);
+    }
+
+    @Override
+    protected void loadAssociatedPages(int page, boolean immediateAndOnly) {
+        int count = getChildCount();
+        if (!circularEnabled() || !mContentIsRefreshable || page < 0 || page >= count
+                || count <= sLookBehindPageCount + sLookAheadPageCount + 1) {
+            super.loadAssociatedPages(page, immediateAndOnly);
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            if (PageWindow.holds(i, page, count, sLookAheadPageCount, true)) continue;
+            Page layout = (Page) getPageAt(i);
+            if (layout.getPageChildCount() > 0) layout.removeAllViewsOnPage();
+            mDirtyPageContent.set(i, true);
+        }
+        for (int i = 0; i < count; i++) {
+            if (i != page && immediateAndOnly || !mDirtyPageContent.get(i)
+                    || !PageWindow.holds(i, page, count, sLookAheadPageCount, true)) continue;
+            syncPageItems(i, i == page && immediateAndOnly);
+            mDirtyPageContent.set(i, false);
+        }
+    }
+
+    /**
      * PagedView centres its pages. With "Split margins" the sides can differ, and the pages go to their own side; the
      * scroll of each page stays as it is.
      */
@@ -1107,6 +1164,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             return 0f;
         }
         int x = getScrollX();
+        if (circularEnabled() && (x < 0 || x > mMaxScrollX)) {
+            float past = (x < 0 ? -x : x - mMaxScrollX) / (float) Math.max(1, getViewportWidth());
+            return (x < 0) != isLayoutRtl() ? -past : count - 1 + past;
+        }
         for (int i = 0; i < count - 1; i++) {
             int a = getScrollForPage(i);
             int b = getScrollForPage(i + 1);
@@ -1146,32 +1207,34 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private final AppsVerticalView.TabSwipe mTabSwipe = new AppsVerticalView.TabSwipe() {
         @Override
         public boolean canSwipe() {
-            return mStrip != null && mStrip.getVisibility() == View.VISIBLE && mStrip.count() >= 2;
+            return tabsShown();
         }
 
         @Override
         public boolean hasTab(int direction) {
-            int at = mTabs.ids().indexOf(mTabId);
-            return DrawerTabGeometry.target(at, direction, mTabs.count()) != at;
+            return nextTab(direction) != mTabs.ids().indexOf(mTabId);
+        }
+
+        private int nextTab(int direction) {
+            return DrawerTabGeometry.target(mTabs.ids().indexOf(mTabId), direction, mTabs.count(), infiniteWanted());
         }
 
         @Override
         public List<AppInfo> appsForSwipe(int direction) {
-            int to = DrawerTabGeometry.target(currentTabIndex(), direction, mTabs.count());
-            return filteredApps(mTabs.ids().get(to));
+            return filteredApps(mTabs.ids().get(nextTab(direction)));
         }
 
         @Override
         public void onSwipeProgress(float fraction) {
             if (mStrip != null) {
-                mStrip.followPosition(mTabs.ids().indexOf(mTabId) - fraction);
+                float position = mTabs.ids().indexOf(mTabId) - fraction;
+                mStrip.followPosition(infiniteWanted() ? DrawerTabGeometry.around(position, mTabs.count()) : position);
             }
         }
 
         @Override
         public void onSwipeCommit(int direction) {
-            int to = DrawerTabGeometry.target(mTabs.ids().indexOf(mTabId), direction, mTabs.count());
-            showTab(mTabs.ids().get(to), false);
+            showTab(mTabs.ids().get(nextTab(direction)), false);
         }
 
         @Override
@@ -1268,6 +1331,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             mPagerLetGo = false;
             mClosingBySwipe = false;
             mCloseFallback = null;
+            readInfiniteScroll();
         } else if (action == android.view.MotionEvent.ACTION_POINTER_DOWN
                 || action == android.view.MotionEvent.ACTION_CANCEL) {
             mDismissArmed = false;
@@ -1345,7 +1409,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             boolean pastTheEnd = (direction > 0 && mDownPage == last && getCurrentPage() == last)
                     || (direction < 0 && mDownPage == 0 && getCurrentPage() == 0);
             if (pastTheEnd && mTabSwipe.hasTab(direction)) {
-                int to = DrawerTabGeometry.target(mTabs.ids().indexOf(mTabId), direction, mTabs.count());
+                int to = DrawerTabGeometry.target(mTabs.ids().indexOf(mTabId), direction, mTabs.count(), mInfinite);
                 showTab(mTabs.ids().get(to), direction < 0);
             }
         }
@@ -2761,8 +2825,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         super.screenScrolled(screenCenter);
         if (mTabPages != null && mStrip != null && mStrip.getVisibility() == View.VISIBLE) {
             // The strip goes with the pages between two tabs, and stands while they move within one (TabPages)
-            mStrip.followPosition(mTabPages.stripPosition(pagePosition()));
+            mStrip.followPosition(mTabPages.stripPosition(pagePosition(), mInfinite));
         }
+        boolean seam = atSeam();
 
         for (int i = 0; i < getChildCount(); i++) {
             View v = getPageAt(i);
@@ -2771,9 +2836,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
                 // Between tabs the two grids slide side by side, just as in the
                 // vertical drawer. Keep the card effect within a single tab.
+                // So do the last page and the first with "Infinite scroll".
                 int adjacent = i + ((scrollProgress > 0) != isRtl ? 1 : -1);
-                if (mTabPages != null && Math.abs(scrollProgress) < 1f
-                        && mTabPages.tabOf(i) != mTabPages.tabOf(adjacent)) {
+                if (Math.abs(scrollProgress) < 1f && (seam || mTabPages != null
+                        && mTabPages.tabOf(i) != mTabPages.tabOf(adjacent))) {
                     v.setTranslationX(0f);
                     v.setRotationY(0f);
                     v.setScaleX(1f);
@@ -2918,7 +2984,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     protected void snapToPage(int whichPage, int delta, int duration, boolean immediate) {
         super.snapToPage(whichPage, delta, duration, immediate);
         if (mTabPages != null && getChildCount() > 0) {
-            int index = mTabPages.tabOf(Math.max(0, Math.min(getChildCount() - 1, whichPage)));
+            int index = mTabPages.tabOf(circularEnabled() ? Math.floorMod(whichPage, getChildCount())
+                    : Math.max(0, Math.min(getChildCount() - 1, whichPage)));
             if (index != currentTabIndex()) {
                 selectTab(index);
             }
@@ -3184,7 +3251,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     protected String getCurrentPageDescription() {
-        int page = (mNextPage != INVALID_PAGE) ? mNextPage : mCurrentPage;
+        int page = getNextPage();
         int stringId = R.string.default_scroll_format;
         int count = 0;
 

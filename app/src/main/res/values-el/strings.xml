@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξαν οι ρυθμίσεις</string>
     <string name="grid_margin_bars">Οι γραμμές αντικαθιστούν τα περιθώρια</string>
     <string name="grid_margin_bars_off">Το περιθώριο του πλέγματος διατηρείται και δίπλα σε μια σταθερή γραμμή</string>
+    <string name="drawer_infinite_scroll_hint">Σύρετε μετά την τελευταία σελίδα ή καρτέλα για να φτάσετε στην πρώτη ή πίσω από την πρώτη στην τελευταία.</string>
 </resources>

@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Нүүр товч тохиргоог нээсэн дэлгэц рүү буцна</string>
     <string name="grid_margin_bars">Самбар захын зайг орлоно</string>
     <string name="grid_margin_bars_off">Торны захын зай тогтмол самбарын хажууд ч хэвээр үлдэнэ</string>
+    <string name="drawer_infinite_scroll_hint">Сүүлийн хуудас эсвэл табаас цааш шударч эхнийх рүү, эсвэл эхнийхээс буцааж сүүлийнх рүү очно.</string>
 </resources>

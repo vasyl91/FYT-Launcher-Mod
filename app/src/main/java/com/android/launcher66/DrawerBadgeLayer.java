@@ -37,6 +37,8 @@ public class DrawerBadgeLayer extends View implements ViewTreeObserver.OnPreDraw
     private final float[] mPoints = new float[4];
     private final RectF mRect = new RectF();
     private float mAlpha;
+    /** How far the page now looked at is drawn from its own place: only while the pages go round their ends. */
+    private int mSeamShift;
 
     private Canvas mCanvas;
     private long mHash;
@@ -153,8 +155,12 @@ public class DrawerBadgeLayer extends View implements ViewTreeObserver.OnPreDraw
             if (child.getVisibility() != VISIBLE) {
                 continue;
             }
-            if (pager && outsidePager(group, child)) {
-                continue;   // a page beside the one shown: none of it is seen
+            if (pager) {
+                PagedView pages = (PagedView) group;
+                mSeamShift = pages.seamShiftForPage(pages.indexToPage(i), pages.getScrollX());
+                if (outsidePager(group, child, mSeamShift)) {
+                    continue;   // a page beside the one shown: none of it is seen
+                }
             }
             if (child instanceof PagedViewIcon) {
                 icon((PagedViewIcon) child);
@@ -162,11 +168,12 @@ public class DrawerBadgeLayer extends View implements ViewTreeObserver.OnPreDraw
                 walk((ViewGroup) child);
             }
         }
+        if (pager) mSeamShift = 0;
     }
 
-    private static boolean outsidePager(ViewGroup pager, View page) {
-        float left = page.getLeft() + page.getTranslationX() - pager.getScrollX();
-        float right = page.getRight() + page.getTranslationX() - pager.getScrollX();
+    private static boolean outsidePager(ViewGroup pager, View page, int shift) {
+        float left = page.getLeft() + page.getTranslationX() - pager.getScrollX() + shift;
+        float right = page.getRight() + page.getTranslationX() - pager.getScrollX() + shift;
         return right < 0f || left > pager.getWidth();
     }
 
@@ -178,6 +185,7 @@ public class DrawerBadgeLayer extends View implements ViewTreeObserver.OnPreDraw
         if (count <= 0 || !toLayer(icon) || mAlpha <= 0f) {
             return;
         }
+        if (mSeamShift != 0) mMatrix.postTranslate(mSeamShift, 0f);
         // the top of the picture and the icon's sides, in the layer
         mPoints[0] = 0f;
         mPoints[1] = icon.getPaddingTop();

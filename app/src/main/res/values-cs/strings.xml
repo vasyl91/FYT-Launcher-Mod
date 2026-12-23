@@ -769,4 +769,5 @@
     <string name="settings_home_return_on">Tlačítko Domů se vrátí na obrazovku, ze které bylo otevřeno nastavení</string>
     <string name="grid_margin_bars">Panely nahrazují okraje</string>
     <string name="grid_margin_bars_off">Okraj mřížky zůstává i vedle pevného panelu</string>
+    <string name="drawer_infinite_scroll_hint">Přejetím za poslední stránku nebo kartu se dostanete na první, zpět z první na poslední.</string>
 </resources>

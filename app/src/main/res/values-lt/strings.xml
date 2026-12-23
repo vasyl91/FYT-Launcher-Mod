@@ -769,4 +769,5 @@
     <string name="settings_home_return_on">Pradžios mygtukas grąžina į ekraną, iš kurio atidaryti nustatymai</string>
     <string name="grid_margin_bars">Juostos pakeičia paraštes</string>
     <string name="grid_margin_bars_off">Tinklelio paraštė lieka ir šalia fiksuotos juostos</string>
+    <string name="drawer_infinite_scroll_hint">Braukite už paskutinio puslapio ar skirtuko, kad pasiektumėte pirmą, arba atgal nuo pirmo iki paskutinio.</string>
 </resources>

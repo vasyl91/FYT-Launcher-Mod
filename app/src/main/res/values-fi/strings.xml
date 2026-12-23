@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Aloituspainike palaa näyttöön, josta asetukset avattiin</string>
     <string name="grid_margin_bars">Palkit korvaavat reunukset</string>
     <string name="grid_margin_bars_off">Ruudukon reunus säilyy myös kiinteän palkin vieressä</string>
+    <string name="drawer_infinite_scroll_hint">Pyyhkäise viimeisen sivun tai välilehden ohi ensimmäiseen tai ensimmäisestä takaisin viimeiseen.</string>
 </resources>

@@ -186,4 +186,5 @@
     <string name="settings_home_return_on">Avakuvanupp naaseb ekraanile, kust seaded avati</string>
     <string name="grid_margin_bars">Ribad asendavad veeriseid</string>
     <string name="grid_margin_bars_off">Ruudustiku veeris jääb alles ka püsiva riba kõrval</string>
+    <string name="drawer_infinite_scroll_hint">Pühkige viimasest lehest või vahelehest edasi, et jõuda esimeseni, või esimesest tagasi viimaseni.</string>
 </resources>

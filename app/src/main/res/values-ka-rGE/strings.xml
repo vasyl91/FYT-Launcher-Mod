@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">მთავარი ეკრანის ღილაკი აბრუნებს იმ ეკრანზე, საიდანაც პარამეტრები გაიხსნა</string>
     <string name="grid_margin_bars">ზოლები ცვლის მინდვრებს</string>
     <string name="grid_margin_bars_off">ბადის მინდორი ფიქსირებული ზოლის გვერდითაც რჩება</string>
+    <string name="drawer_infinite_scroll_hint">გადაფურცლეთ ბოლო გვერდის ან ჩანართის შემდეგ პირველზე გადასასვლელად, ან პირველიდან უკან ბოლოზე.</string>
 </resources>

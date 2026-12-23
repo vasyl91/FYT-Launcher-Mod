@@ -390,6 +390,13 @@
             android:entries="@array/all_apps_scroll_entries"
             android:entryValues="@array/all_apps_scroll_values"
             app:layout="@layout/preference_no_switch" />
+        <!-- Shown with tabs, or without them with "Horizontal" (SettingsFragmentSecond.showDrawerInfiniteScroll) -->
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="drawer_infinite_scroll"
+            android:defaultValue="false"
+            android:title="@string/infinite_scroll"
+            android:summary="@string/drawer_infinite_scroll_hint" />
         <!-- The letters at the edge of the vertical list (LetterScroller) -->
         <SwitchPreferenceCompat
             app:singleLineTitle="false"

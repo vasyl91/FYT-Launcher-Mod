@@ -763,4 +763,5 @@
     <string name="settings_home_return_on">홈 버튼을 누르면 설정을 연 화면으로 돌아갑니다</string>
     <string name="grid_margin_bars">바가 여백을 대신함</string>
     <string name="grid_margin_bars_off">고정된 바 옆에도 그리드 여백을 유지합니다</string>
+    <string name="drawer_infinite_scroll_hint">마지막 페이지나 탭을 지나 스와이프하면 처음으로, 처음에서 뒤로 스와이프하면 마지막으로 이동합니다.</string>
 </resources>

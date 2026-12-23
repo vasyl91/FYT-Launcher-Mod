@@ -767,4 +767,5 @@
     <string name="settings_home_return_on">O botão Início volta ao ecrã a partir do qual as definições foram abertas</string>
     <string name="grid_margin_bars">As barras substituem as margens</string>
     <string name="grid_margin_bars_off">A margem da grelha mantém-se também ao lado de uma barra fixa</string>
+    <string name="drawer_infinite_scroll_hint">Deslize além da última página ou guia para chegar à primeira, ou volte da primeira para a última.</string>
 </resources>

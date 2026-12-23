@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که تنظیمات از آن باز شده است</string>
     <string name="grid_margin_bars">نوارها جای حاشیه‌ها را می‌گیرند</string>
     <string name="grid_margin_bars_off">حاشیهٔ شبکه در کنار نوار ثابت هم حفظ می‌شود</string>
+    <string name="drawer_infinite_scroll_hint">برای رسیدن به اولین صفحه یا برگه، از آخرین مورد رد شوید یا از اولین به آخرین برگردید.</string>
 </resources>

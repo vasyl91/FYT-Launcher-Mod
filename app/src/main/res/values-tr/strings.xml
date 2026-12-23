@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Ana ekran düğmesi, ayarların açıldığı ekrana döner</string>
     <string name="grid_margin_bars">Çubuklar kenar boşluklarının yerini alır</string>
     <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
+    <string name="drawer_infinite_scroll_hint">İlk sayfaya veya sekmeye ulaşmak için sonuncunun ötesine, sonuncuya ulaşmak için ilkinden geriye kaydırın.</string>
 </resources>

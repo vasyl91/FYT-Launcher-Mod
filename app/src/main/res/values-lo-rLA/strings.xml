@@ -763,4 +763,5 @@
     <string name="settings_home_return_on">ປຸ່ມໜ້າຫຼັກກັບໄປໜ້າຈໍທີ່ເປີດການຕັ້ງຄ່າ</string>
     <string name="grid_margin_bars">ແຖບແທນທີ່ຂອບ</string>
     <string name="grid_margin_bars_off">ຂອບຕາຂ່າຍຍັງຄົງຢູ່ຂ້າງແຖບຄົງທີ່ນຳ</string>
+    <string name="drawer_infinite_scroll_hint">ປັດຜ່ານໜ້າ ຫຼື ແຖບສຸດທ້າຍເພື່ອໄປອັນທຳອິດ ຫຼື ປັດກັບຈາກອັນທຳອິດໄປອັນສຸດທ້າຍ.</string>
 </resources>

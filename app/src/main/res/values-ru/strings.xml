@@ -769,4 +769,5 @@
     <string name="settings_home_return_on">Кнопка «Домой» возвращает на экран, с которого открыты настройки</string>
     <string name="grid_margin_bars">Панели заменяют поля</string>
     <string name="grid_margin_bars_off">Поле сетки сохраняется и рядом с закреплённой панелью</string>
+    <string name="drawer_infinite_scroll_hint">Проведите дальше последней страницы или вкладки, чтобы попасть на первую, или назад с первой на последнюю.</string>
 </resources>

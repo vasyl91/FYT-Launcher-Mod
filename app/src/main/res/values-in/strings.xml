@@ -763,4 +763,5 @@
     <string name="settings_home_return_on">Tombol layar utama kembali ke layar tempat setelan dibuka</string>
     <string name="grid_margin_bars">Bilah menggantikan margin</string>
     <string name="grid_margin_bars_off">Margin kisi tetap ada juga di samping bilah tetap</string>
+    <string name="drawer_infinite_scroll_hint">Geser melewati halaman atau tab terakhir untuk ke yang pertama, atau mundur dari yang pertama ke yang terakhir.</string>
 </resources>

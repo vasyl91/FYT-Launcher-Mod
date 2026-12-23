@@ -767,4 +767,5 @@
     <string name="settings_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg su otvorene postavke</string>
     <string name="grid_margin_bars">Trake zamjenjuju margine</string>
     <string name="grid_margin_bars_off">Margina rešetke ostaje i uz fiksnu traku</string>
+    <string name="drawer_infinite_scroll_hint">Prijeđite prstom iza zadnje stranice ili kartice za prvu ili natrag s prve na zadnju.</string>
 </resources>

@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Kitufe cha mwanzo hurudi kwenye skrini ambako mipangilio ilifunguliwa</string>
     <string name="grid_margin_bars">Pau huchukua nafasi ya pambizo</string>
     <string name="grid_margin_bars_off">Pambizo ya gridi hubaki pia kando ya upau usiobadilika</string>
+    <string name="drawer_infinite_scroll_hint">Telezesha kidole kupita ukurasa au kichupo cha mwisho ili ufike cha kwanza, au urudi kutoka cha kwanza hadi cha mwisho.</string>
 </resources>

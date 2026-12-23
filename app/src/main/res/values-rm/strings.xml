@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Il buttun da partenza turna al visur, davent dal qual ils parameters èn vegnids averts</string>
     <string name="grid_margin_bars">Las travas remplazzan ils urs</string>
     <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
+    <string name="drawer_infinite_scroll_hint">Stritgai sur l\'ultima pagina u l\'ultim tab ora per cuntanscher l\'emprim, u enavos da l\'emprim a l\'ultim.</string>
 </resources>

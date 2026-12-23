@@ -767,4 +767,5 @@
     <string name="settings_home_return_on">Il pulsante Home torna alla schermata da cui sono state aperte le impostazioni</string>
     <string name="grid_margin_bars">Le barre sostituiscono i margini</string>
     <string name="grid_margin_bars_off">Il margine della griglia resta anche accanto a una barra fissa</string>
+    <string name="drawer_infinite_scroll_hint">Scorri oltre l\'ultima pagina o scheda per tornare alla prima, o indietro dalla prima all\'ultima.</string>
 </resources>

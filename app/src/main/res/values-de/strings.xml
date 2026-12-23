@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Die Home-Taste führt zu dem Bildschirm zurück, von dem aus die Einstellungen geöffnet wurden</string>
     <string name="grid_margin_bars">Leisten ersetzen Ränder</string>
     <string name="grid_margin_bars_off">Der Rasterrand bleibt auch neben einer festen Leiste erhalten</string>
+    <string name="drawer_infinite_scroll_hint">Wische über die letzte Seite oder den letzten Tab hinaus, um zur ersten Seite zu gelangen, oder von der ersten zurück zur letzten.</string>
 </resources>

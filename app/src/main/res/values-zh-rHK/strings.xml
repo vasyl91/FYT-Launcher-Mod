@@ -197,4 +197,5 @@
     <string name="settings_home_return_on">主畫面按鈕會返回開啟設定時所在的畫面</string>
     <string name="grid_margin_bars">列取代邊界</string>
     <string name="grid_margin_bars_off">固定列旁邊也保留格線邊界</string>
+    <string name="drawer_infinite_scroll_hint">滑過最後一頁或最後一個分頁即可回到第一個，從第一個往回滑則到最後一個。</string>
 </resources>

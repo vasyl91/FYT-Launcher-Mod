@@ -183,4 +183,5 @@
     <string name="settings_home_return_on">The Home button goes back to the screen the settings were opened from</string>
     <string name="grid_margin_bars">Bars replace margins</string>
     <string name="grid_margin_bars_off">The grid margin is kept beside a fixed bar too</string>
+    <string name="drawer_infinite_scroll_hint">Swipe past the last page or tab to reach the first, or back from the first to the last.</string>
 </resources>

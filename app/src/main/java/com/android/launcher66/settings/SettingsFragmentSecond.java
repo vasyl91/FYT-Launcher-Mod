@@ -3,6 +3,7 @@ package com.android.launcher66.settings;
 import com.android.launcher66.DoubleTapActions;
 import com.android.launcher66.DoubleTapChoices;
 import com.android.launcher66.DrawerAccess;
+import com.android.launcher66.DrawerTabsStore;
 import com.android.launcher66.SysCalls;
 import android.Manifest;
 import android.app.AppOpsManager;
@@ -1068,6 +1069,9 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 updateVerticalBarWidthRows();
                 helpers.setBarSettingsChanged(true);
                 break;
+            case Keys.ALL_APPS_SCROLL:
+                showDrawerInfiniteScroll();
+                break;
             case Keys.WIDGET_BAR_NO_COVER:
             case Keys.WIDGET_BAR_FIT_APPS:
                 updateWidgetBarRows();
@@ -1369,11 +1373,23 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         });
     }
 
+    /** "App drawer: Infinite scroll": there is something to go round only with tabs, or with pages ("Horizontal"). */
+    private void showDrawerInfiniteScroll() {
+        Preference row = findPreference(Keys.DRAWER_INFINITE_SCROLL);
+        if (row != null) {
+            row.setVisible("horizontal".equals(sharedPrefs.getString(Keys.ALL_APPS_SCROLL, "vertical"))
+                    || DrawerTabsStore.load(sharedPrefs, null).hasStrip());
+        }
+    }
+
     /**
      * "App drawer": "Tabs" opens the tab creator (DrawerTabsFragment). The screen keeps the place this list was at, as it
      * does for the other screens that are left for a window to come back from (SettingsScrollMemory).
      */
     private void bindDrawerTabs() {
+        Preference direction = findPreference(Keys.ALL_APPS_SCROLL);
+        if (direction != null) direction.setOnPreferenceClickListener(this);
+        showDrawerInfiniteScroll();
         Preference row = findPreference(Keys.DRAWER_TABS);
         if (row == null) {
             return;

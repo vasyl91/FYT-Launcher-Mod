@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Հիմնական էկրանի կոճակը վերադառնում է այն էկրանը, որտեղից բացվել են կարգավորումները</string>
     <string name="grid_margin_bars">Վահանակները փոխարինում են լուսանցքներին</string>
     <string name="grid_margin_bars_off">Ցանցի լուսանցքը պահպանվում է նաև ամրացված վահանակի կողքին</string>
+    <string name="drawer_infinite_scroll_hint">Սահեցրեք վերջին էջից կամ ներդիրից այն կողմ՝ առաջինին անցնելու համար, կամ առաջինից հետ՝ վերջինին։</string>
 </resources>

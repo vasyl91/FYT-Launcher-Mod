@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Startknappen går tilbage til den skærm, som indstillingerne blev åbnet fra</string>
     <string name="grid_margin_bars">Bjælker erstatter margener</string>
     <string name="grid_margin_bars_off">Gitterets margen bevares også ved siden af en fast bjælke</string>
+    <string name="drawer_infinite_scroll_hint">Stryg forbi den sidste side eller fane for at komme til den første, eller tilbage fra den første til den sidste.</string>
 </resources>

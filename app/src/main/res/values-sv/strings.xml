@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Hemknappen går tillbaka till skärmen som inställningarna öppnades från</string>
     <string name="grid_margin_bars">Fälten ersätter marginalerna</string>
     <string name="grid_margin_bars_off">Rutnätets marginal behålls även bredvid ett fast fält</string>
+    <string name="drawer_infinite_scroll_hint">Svep förbi den sista sidan eller fliken för att komma till den första, eller tillbaka från den första till den sista.</string>
 </resources>

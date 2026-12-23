@@ -765,4 +765,5 @@
     <string name="settings_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang mga setting</string>
     <string name="grid_margin_bars">Pinapalitan ng mga bar ang mga margin</string>
     <string name="grid_margin_bars_off">Nananatili ang margin ng grid kahit sa tabi ng nakapirming bar</string>
+    <string name="drawer_infinite_scroll_hint">Mag-swipe lampas sa huling page o tab para pumunta sa una, o pabalik mula sa una papunta sa huli.</string>
 </resources>

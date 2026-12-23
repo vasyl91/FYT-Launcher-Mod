@@ -190,4 +190,5 @@
     <string name="settings_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel les paramètres ont été ouverts</string>
     <string name="grid_margin_bars">Les barres remplacent les marges</string>
     <string name="grid_margin_bars_off">La marge de la grille est conservée aussi à côté d\'une barre fixe</string>
+    <string name="drawer_infinite_scroll_hint">Balayez au-delà de la dernière page ou du dernier onglet pour revenir au début, ou en arrière depuis le début pour aller à la fin.</string>
 </resources>

@@ -115,6 +115,8 @@ public final class Keys {
     public static final String DRAWER_OPEN_ON_MAIN = "drawer_open_on_main";
     /** Home with the drawer open goes back to the page it was opened from (DrawerHomeRule; on by default). */
     public static final String DRAWER_HOME_RETURN = "drawer_home_return";
+    /** "App drawer: Infinite scroll": the pages, or the tabs, go on from the last one to the first; off by default. */
+    public static final String DRAWER_INFINITE_SCROLL = "drawer_infinite_scroll";
     /** "App drawer: Scroll bar": the letters at the edge of the vertical list (AppsVerticalView), on by default. */
     public static final String DRAWER_SCROLLBAR = "drawer_scrollbar";
     /** "Update reminder" of the first settings screen, and "Turn off" in the notice itself (UpdateNotice). */

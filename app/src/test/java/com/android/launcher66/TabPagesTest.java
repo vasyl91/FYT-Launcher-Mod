@@ -29,20 +29,29 @@ class TabPagesTest {
 
     @Test
     void theStripMovesOnlyBetweenTheLastPageOfATabAndTheNextTab() {
-        assertEquals(0f, PAGES.stripPosition(0.5f), 0.001f, "within a tab it stands still");
-        assertEquals(0f, PAGES.stripPosition(1.7f), 0.001f);
-        assertEquals(0.25f, PAGES.stripPosition(2.25f), 0.001f, "from the first tab's last page to the second tab");
-        assertEquals(1f, PAGES.stripPosition(3f), 0.001f);
-        assertEquals(1.5f, PAGES.stripPosition(3.5f), 0.001f);
-        assertEquals(2f, PAGES.stripPosition(4f), 0.001f);
-        assertEquals(2f, PAGES.stripPosition(9f), 0.001f, "past the end it stays on the last tab");
-        assertEquals(0f, PAGES.stripPosition(-0.4f), 0.001f);
+        assertEquals(0f, PAGES.stripPosition(0.5f, false), 0.001f, "within a tab it stands still");
+        assertEquals(0f, PAGES.stripPosition(1.7f, false), 0.001f);
+        assertEquals(0.25f, PAGES.stripPosition(2.25f, false), 0.001f, "from the first tab's last page to the second tab");
+        assertEquals(1f, PAGES.stripPosition(3f, false), 0.001f);
+        assertEquals(1.5f, PAGES.stripPosition(3.5f, false), 0.001f);
+        assertEquals(2f, PAGES.stripPosition(4f, false), 0.001f);
+        assertEquals(2f, PAGES.stripPosition(9f, false), 0.001f, "past the end it stays on the last tab");
+        assertEquals(0f, PAGES.stripPosition(-0.4f, false), 0.001f);
+    }
+
+    @Test
+    void withInfiniteScrollTheStripCrossesBackToTheOtherEnd() {
+        assertEquals(1.5f, PAGES.stripPosition(4.25f, true), 0.001f, "from the last page on to the first");
+        assertEquals(0f, PAGES.stripPosition(5f, true), 0.001f);
+        assertEquals(0.5f, PAGES.stripPosition(-0.25f, true), 0.001f, "from the first page back to the last");
+        assertEquals(2f, PAGES.stripPosition(-1f, true), 0.001f);
+        assertEquals(1.5f, PAGES.stripPosition(3.5f, true), 0.001f, "between the ends as without it");
     }
 
     @Test
     void noTabsNoPages() {
         TabPages none = TabPages.of(new int[0], 20);
         assertEquals(0, none.total());
-        assertEquals(0f, none.stripPosition(1f), 0f);
+        assertEquals(0f, none.stripPosition(1f, false), 0f);
     }
 }

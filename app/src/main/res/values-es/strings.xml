@@ -767,4 +767,5 @@
     <string name="settings_home_return_on">El botón de inicio vuelve a la pantalla desde la que se abrieron los ajustes</string>
     <string name="grid_margin_bars">Las barras sustituyen los márgenes</string>
     <string name="grid_margin_bars_off">El margen de la cuadrícula se mantiene también junto a una barra fija</string>
+    <string name="drawer_infinite_scroll_hint">Desliza más allá de la última página o pestaña para llegar a la primera, o hacia atrás desde la primera hasta la última.</string>
 </resources>
