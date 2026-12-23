@@ -39,6 +39,14 @@ that replaces a grid margin; "Default" for the indicator's colour; the "+" in a 
 as the sample. The owner opened the start for the inside of the bar's music widget only: without a stored arrangement it is
 built as before. What to test is in KI-88 too.
 
+**2026-12-23 · The owner's third list of the day is in the code (D-197 to D-200), not yet on a device.** "Fit text" of the bar's
+music widget follows the height and the text scrolls; a page for the bar's weather widget, with the OpenWeather key; "Large
+text" is gone; "Icon position" on the grids' pages; a page "Folders" with a shape, an icon layout and a label. The owner
+opened the start for the weather widget and the closed folder: with nothing chosen both are built as before. What to
+test is in KI-88. **Waiting for the owner:** the plan of "Gestures and input", without code yet, with five questions
+([`prompts/active/plan-2026-12-23-gestures-and-input.md`](prompts/active/plan-2026-12-23-gestures-and-input.md)). Its step for the
+Home button would change the way back to the home screen, which the freeze protects.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

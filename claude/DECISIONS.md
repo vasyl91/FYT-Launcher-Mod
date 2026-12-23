@@ -2509,7 +2509,7 @@ Device verification: [P] (KI-80).
 
 ### D-157 A folder's "Edit" opens the folder's settings alone
 
-**2026-12-19 · testBranch · `e8b26320`**
+**2026-12-19 · testBranch · `e8b26320` · SUPERSEDED by D-200 (2026-12-23): "Edit" opens the page "Folders", without a scrim.**
 
 The owner: "Edit" in the three-dots menu of a home-screen folder must leave the folder's settings as the only ones that
 can be changed: a dark overlay that takes no touch over the rest, and no scrolling.
@@ -2836,7 +2836,8 @@ left as it was, as each entry says.
   `d4f11a8`.
 
 ### D-177 The own OpenWeather key is under "Large text" in "Bars", and the widget editors show the whole widget
-- **Status:** ACTIVE (amended the same day: the row was first the last one of "Bars"). **By:** the owner, 2026-12-22.
+- **Status:** ACTIVE for the previews; the key's place is SUPERSEDED by D-198 (2026-12-23). Amended the same day: the row
+  was first the last one of "Bars". **By:** the owner, 2026-12-22.
 - **Decision:** the key's row moves from the first settings screen to "Bars" in the creator, under "Large text", and is
   hidden with the other rows of the horizontal bar while that bar is off (`a865ec1`); the stored value
   and the rule for "Stock layout" (D-137) stay. The previews of "Music", "Radio" and "Date and time" are scaled down
@@ -2894,7 +2895,7 @@ None of these has been tried on a device yet (KI-85).
 - **Where:** `AppsVerticalView.setContentPadding`, `Keys.DRAWER_SCROLLBAR`, `df23c2a`.
 
 ### D-184 "Icon position": one of nine places in the cell
-- **Status:** ACTIVE. **By:** the owner, 2026-12-22 (the control with the launcher's icon and arrows, its geometry, the
+- **Status:** ACTIVE; the row is on the pages of the grids since D-199. **By:** the owner, 2026-12-22 (the control with the launcher's icon and arrows, its geometry, the
   note under it, the icon a fifth smaller here and in "Notification badges"); the rest by the assistant.
 - **Decision:** until an arrow is tapped nothing is stored and an icon is measured as before, in the middle of the top edge;
   the control shows that place. A slanting arrow leaves the icon at 45 degrees wherever the icon is, and its head is
@@ -3057,7 +3058,7 @@ None of these has been tried on a device yet (KI-85).
   nothing is stored until something differs. While no element was moved, the switch of the rows, the lines of the texts and
   the cover arrange the elements again as the bar would: one row below the texts, two rows beside them. "Buttons beside the
   title" is gone from the page; its stored value still decides the arrangement until one is stored. "Fit text" is off
-  until chosen, so the texts keep their size and scroll.
+  until chosen, so the texts keep their size and scroll (what it does: D-197).
 - **The start (D-173), opened by the owner for this part:** the bar is built while the launcher starts. Without a stored
   arrangement that is one more read of the preferences in memory, and the same views, sizer and callbacks as before; only
   the cover's margin and the search for the screen's edge are gone. With one, `L/BarMusicBox` takes the place of the usual
@@ -3079,3 +3080,42 @@ None of these has been tried on a device yet (KI-85).
   filled corner.
 - **The start stays (D-173):** all of it runs from the first look of D-194 on, and only with a radius chosen.
 - **Where:** `L/WidgetPixels` (pure), `L/WidgetPaint`, `L/CornerFilling`, `L/HomeWidgetCorners`, `fdd732db`.
+
+### D-197 "Fit text" in the bar's music widget follows the height
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: 90 % of the free height, and the marquee stays for good.
+- **Decision:** the letters, from the top of the ascent to the bottom of the descent, fill 90 % of the height of their area,
+  whatever the length of the text. A text wider than its area scrolls, fitted or not. Before, a long title was made small
+  enough for the width and no longer scrolled.
+- **Where:** `BarMusicBox`, `TextSizeSearch.byHeight`, `ffe9dc4d`.
+
+### D-198 The bar's weather widget has a page, and "Large text" is gone
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: a page "Weather widget" modelled on "Date and time widget", with "Own
+  OpenWeather API key (optional)" on it; "Large text" is then not needed.
+- **Decision (the assistant's):** the elements are the icon, the conditions, the city and the temperature. A long press opens the
+  page, a tap does nothing until chosen. "Restore default" leaves the key alone. The stored value of "Large text" is no
+  longer read and not turned into "Fit text", so its users see the usual size until they choose.
+- **The start (D-173), opened by the owner for this part:** the bar is built while the launcher starts. Until something is
+  changed on the page that is one more look at the preferences in memory, with the same views, sizes and callbacks.
+- **Where:** `L/BarWeather` (pure), `L/BarWeatherLayout`, `S/BarWeatherFragment`, `S/BarElementsFragment` (what it shares with
+  the date's page), `277b786d`, `20e00bdc`.
+
+### D-199 "Icon position" is on the grids' pages
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23. "Home grid" and "Drawer grid" end with it; the stored value and its effect
+  are those of D-184. `8da776d0`.
+
+### D-200 The folders of the home screen have a page of their own
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: the row "Folders" in "Home screen layout"; "Choose background" and "Follow home
+  screen grid" on its page, a preview of a folder, the shapes of the icons, the seven layouts of the owner's picture in
+  another order than there, and a "Label" section; "Edit" of a folder opens the page and the scrim over the other settings goes.
+- **Decision (the assistant's):**
+  - Nothing is stored by opening the page. Without a choice a folder is built and drawn by the old code.
+  - Each part of the label follows the names of the icons until it is set for the folders. The pages leave room for the
+    larger of the two names; the pictures of icons and folders stay in line.
+  - The order of the tiles: stack (the usual one), line, grids of 4 and 9; fan, rings of 5 and 9.
+  - No icon of a layout crosses the outline of the folder; the whole group gets smaller instead.
+  - A chosen shape has the colours of the usual picture, light on phones and dark on screens from 600 dp.
+  - The drawer's folders keep their own settings and look.
+- **The start (D-173), opened by the owner for the closed folder:** folders are built while a page is bound. By default that is a
+  few more reads of the preferences in memory and three pictures as before. A layout with more icons prepares up to nine.
+- **Where:** `L/FolderLook`, `L/FolderPreviewLayout` (pure), `L/FolderIcon`, `S/LayoutSettings.folders`, `S/FolderSample`,
+  `S/FolderLayoutChoices`, `f46d4e52`, `43b9bda5`.

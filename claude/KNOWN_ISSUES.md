@@ -74,7 +74,7 @@ file and named in the round's report.
 | KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
 | KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
 | KI-87 | The page indicator of 2026-12-23 on a device (D-188) | unverified | watching | the owner's test: over the panes and both bars, a swipe with "Infinite scroll", the drawer, a reboot with the switch on and off |
-| KI-88 | The owner's list of 2026-12-23 on a device (D-189 to D-194) | unverified | watching | the owner's test: Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
+| KI-88 | The owner's lists of 2026-12-23 on a device (D-189 to D-200) | unverified | watching | the owner's test: Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
 
 ## Problems
 
@@ -1682,7 +1682,7 @@ D-188 is covered by JVM and Robolectric tests [V], with pictures of the dialog a
 
 ### KI-88 The owner's list of 2026-12-23 on a device
 
-D-189 to D-196 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
+D-189 to D-200 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
 the widgets' corners was drawn once by the hardware renderer. No device has run them. To check:
 
 - **Back** from "Position and color" of the page indicator on the A55 (Android 17), by the gesture and by the button: one
@@ -1703,5 +1703,14 @@ the widgets' corners was drawn once by the hardware renderer. No device has run 
   changed on its page it has to look as before, without the gap in front of the cover. Then each element moved, resized
   and left out, the buttons in one row and in two, in both orientations, with another bar height, with a long title
   that scrolls, and after "Restore defaults".
+- **"Fit text" in the bar's music widget** (D-197): the height of the letters with several heights of the bar, and a short and
+  a long title, which has to scroll.
+- **The bar's weather widget** (D-198): as before until something is changed on its page, then each element moved and hidden,
+  the city and the temperature on one line and on two, fitted texts, in the first page's bar and in the bar's window. A
+  long press opens the page. A user of "Large text" gets the usual size.
+- **Folders** (D-200): unchanged until something is chosen. Then every shape and layout with 1, 2, 4 and 9 apps, on the 7862 (dark
+  picture) and the A55 (light one), a drag of an icon over a folder and into it, opening and closing, a label larger than the
+  icons' and one without the icons', "Icon position" with it, "Edit" from the menu. How long the pages take to
+  bind with a layout of nine icons and many folders.
 - **The page indicator's colour** after "Default", and after another global colour.
 - **A reboot** with everything at the defaults has to give the times it gave before.

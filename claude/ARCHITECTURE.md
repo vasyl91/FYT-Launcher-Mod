@@ -737,7 +737,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     widgets' editor for the bar's. Its arrangement (`L/BarMusicLayout`, pure) is stored once it differs from the usual one;
     `WidgetBarLayout.apply` then puts `L/BarMusicBox` in the place of the usual inside, and without one the bar is built
     as ever. `S/BarMusicPreview` is that box with the areas to drag. `L/BarMusicActions` has the widget's tap and long touch, the
-    latter armed by a touch that comes down (`LauncherMusicWidget.onBarTouchDown`). Since 2026-12-01 (D-113) the widget bar is the
+    latter armed by a touch that comes down (`LauncherMusicWidget.onBarTouchDown`). "Weather widget" opens
+    `S/BarWeatherFragment` (D-198), which shares its lists with the date's page (`S/BarElementsFragment`); `L/BarWeather` (pure)
+    has the order and the rows, `L/BarWeatherLayout` places them in its own measure once something is changed. Since 2026-12-01 (D-113) the widget bar is the
     user layout's bar (no `widget_bar` key) and every element has the width the user gave it with the sliders of
     `BarOrderFragment` (`L/BarShares`, `WidgetBarLayout.storedWidth`; nothing is shared out for a hidden element, a hidden
     drawer button stays at no width). Since round 32 the widths always fit the bar (`BarShares.fit`: the last elements
@@ -1164,8 +1166,8 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - The first screen (2026-12-14): `S/LayoutSettings` builds "Layout"; above it `S/NotDefaultBanner` shows a red
     framed row while another app is the home app (checked at every `onResume`, `resolveActivity` of the HOME intent)
     and opens `Settings.ACTION_HOME_SETTINGS`; `S/StockLayoutRows` hides "Popup menu" and
-    "Notification badges" with the stock layout (D-137; "Own OpenWeather API key" is under "Large text" in the creator's
-    "Bars" since 2026-12-22, which the stock layout does not show either). "Restart launcher" asks in a
+    "Notification badges" with the stock layout (D-137; "Own OpenWeather API key" is on the page "Weather widget"
+    in the creator's "Bars" since 2026-12-23, which the stock layout does not show either). "Restart launcher" asks in a
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
     `S/GridSampleView` (the grid preview) takes the drawer's apps (`AllAppsList.snapshot()`, by name, at most 64) and
@@ -1177,6 +1179,12 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   `iconBox()` gives `CellLayout` the same area for a folder's ring, the outline of a drop and the target of a new folder;
   in the drawer `PagedViewIcon.placeIn` does, for the pages (`PagedViewCellLayoutChildren`) and the list
   (`AppsVerticalView`, the rest of the cell as margins). Without a choice none of it runs.
+- **Folders of the home screen (D-200):** the page "Folders" is `S/LayoutSettings.folders`, which "Edit" in the menu of a folder
+  opens alone (`homeFolderIntent`). `L/FolderLook` reads the shape, the layout of the icons and the label, and says what of
+  the label is the folders' own. `L/FolderPreviewLayout` (pure) has the places of the icons and makes them fit into the
+  outline. `L/FolderIcon` uses both for the closed folder, its drag rings included; without a choice it keeps
+  `computePreviewItemDrawingParams`. The preview is `S/FolderSample`, drawn by `S/GridSampleView`, the tiles are
+  `S/FolderLayoutChoices` and `S/ShapeChoices`.
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),
   `L/StartNotices` (made in `LauncherApplication.runDeferredStartupWork`, follows the activities' callbacks; the wakes come
   from `S/WakeDetection.onWake`), `S/UpdateNotice` (the dialog with the update), `S/HomeAppPrompt` (Android's question).

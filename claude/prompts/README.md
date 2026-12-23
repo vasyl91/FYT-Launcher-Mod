@@ -7,7 +7,7 @@ catalogue is in English.
 
 | Folder | Holds |
 |---|---|
-| `active/` | The brief being implemented or waiting for its device review, and the analyses it uses. Now: empty (round 29 had no brief: one session planned and implemented it). |
+| `active/` | The brief being implemented or waiting for its device review, and the analyses it uses. Now: the plan of "Gestures and input" (2026-12-23), which waits for the owner's answers. |
 | `archive/` | Finished briefs. **Read-only history: never edit them.** |
 | `archive/analysis/` | Log analyses and comparisons written as input for a brief. |
 
@@ -87,6 +87,7 @@ section "Device results on record" below.
 | 31 | 11-08 | `sonnet-prompt-2026-11-08-top-bar-box-vertical-corner-creators.md` | Top bar on the page's box, the vertical bar in the empty corner, creators as the home screen | `752222ec` `6961a9ca` `8a0229d5` | ✅ confirmed by the owner on a device (see below) |
 | 32 | 11-08 | `sonnet-prompt-2026-11-08-vertical-window-side-one-creator-stats.md` | Vertical bar window on the right, one creator for every page, stats window moved by the bars | `fc5cac17` `76c1c110` `f791b67e` | ✅ confirmed by the owner on a device (see below) |
 | 33 | 11-08 | `sonnet-prompt-2026-11-08-workspace-load-widget-style-creator-overlap.md` | G1–G3 with rules R1–R3: workspace load watchdog, widget colors as view tints, one overlap rule | `e3136f45` `b1fe254c` `3dd71894` | ✅ confirmed by the owner on a device, 2026-11-12 (see below) |
+| – | 12-23 | `active/plan-2026-12-23-gestures-and-input.md` | Plan of the page "Gestures and input": gestures, the Home button, the choice of an action, an app or a shortcut | none | a proposal without code; waits for the owner's answers to its five questions |
 
 Note: commit `0ea8f2eb` (fYT Rating, C6 of #29) carries a lower-case subject (`fYT Rating: …`), which the
 verbatim match missed; it was matched by hand.
