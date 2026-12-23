@@ -309,4 +309,6 @@
     <string name="grid_margin_bars_off">A margem da grelha mantém-se também ao lado de uma barra fixa</string>
     <string name="drawer_infinite_scroll_hint">Deslize para além da última página ou separador para chegar ao primeiro, ou volte do primeiro para o último.</string>
     <string name="bar_music_hint">Escolhe o que o widget de música da barra mostra. O título, o artista e os controlos de reprodução ficam sempre.</string>
+    <string name="app_widgets">Widgets de aplicações</string>
+    <string name="widget_corner_hint">Arredonda da mesma forma todos os widgets do ecrã principal (dp). Até mover o controlo de deslize, os widgets mantêm os próprios cantos.</string>
 </resources>

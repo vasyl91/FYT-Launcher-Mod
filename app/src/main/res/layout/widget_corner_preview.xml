@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sample of "Corner radius" in "App widgets", laid out as the pop-up menu's (popup_preview): a digital clock as
+     Android's own widget, on the wallpaper. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/popup_gap">
+    <com.android.launcher66.settings.WidgetCornerPreview
+        android:id="@+id/widget_corner_preview"
+        android:layout_width="match_parent"
+        android:layout_height="144dp"
+        android:contentDescription="@string/app_widgets"
+        android:importantForAccessibility="yes">
+
+        <ImageView
+            android:id="@+id/widget_corner_wallpaper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#263238"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:id="@+id/widget_corner_sample"
+            android:layout_width="248dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical">
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#202124"
+                android:textSize="48dp" />
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE, d MMMM"
+                android:format24Hour="EEEE, d MMMM"
+                android:maxLines="1"
+                android:textColor="#5F6368"
+                android:textSize="16dp" />
+        </LinearLayout>
+    </com.android.launcher66.settings.WidgetCornerPreview>
+</FrameLayout>

@@ -51,6 +51,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private boolean awaitingAccessibility;
     private LayoutPreview preview;
     private PopupPreviewView popupSample;
+    private WidgetCornerPreview widgetSample;
     private boolean previewDrawer = true;
     private androidx.appcompat.app.AlertDialog resetDialog;
     private androidx.appcompat.app.AlertDialog restartDialog;
@@ -82,7 +83,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     };
 
     static void bind(PreferenceFragmentCompat parent) {
-        for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor",
+        for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor","app_widgets",
                 "system_bars","screen_lock_method","launcher_management"}) {
             Preference entry = parent.findPreference(id);
             if (entry == null) continue;
@@ -128,6 +129,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "screen_lock_method": lockMethod(); break;
             case "double_tap_wake_grant": wakeGrant(); break;
             case "popup_editor": popup(); break;
+            case "app_widgets": appWidgets(); break;
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
@@ -325,6 +327,99 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         action(R.string.popup_text_icons_color,
                 () -> pickColor(PopupAppearance.TEXT_COLOR, PopupAppearance.textColor(prefs)))
                 .setKey(PopupAppearance.TEXT_COLOR);
+    }
+
+    /**
+     * "App widgets" (the owner, 2026-12-23): the corners of every widget on the home screen with a sample of them, in the
+     * form of the pop-up menu's editor, and below them the two switches of where widgets may be.
+     */
+    private void appWidgets() {
+        Context context = requireContext();
+        Preference sample = new Preference(context) {
+            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                widgetSample = (WidgetCornerPreview) holder.findViewById(R.id.widget_corner_preview);
+                widgetSample.show(cornerRadius());
+            }
+        };
+        sample.setLayoutResource(R.layout.widget_corner_preview);
+        sample.setSelectable(false);
+        getPreferenceScreen().addPreference(sample);
+        SeekBarPreference radius = new SeekBarPreference(context) {
+            @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+                super.onBindViewHolder(holder);
+                android.widget.TextView value = (android.widget.TextView) holder.findViewById(R.id.seekbar_value);
+                if (!prefs.contains(Keys.WIDGET_CORNER_RADIUS)) value.setText(R.string.color_picker_default);
+            }
+        };
+        radius.setKey(Keys.WIDGET_CORNER_RADIUS);
+        radius.setPersistent(false);
+        radius.setTitle(R.string.popup_radius);
+        radius.setSummary(R.string.widget_corner_hint);
+        radius.setLayoutResource(R.layout.popup_radius_slider);
+        radius.setMax(WidgetCorners.MAX_DP);
+        radius.setValue(cornerRadius());
+        radius.setShowSeekBarValue(true);
+        radius.setUpdatesContinuously(true);
+        getPreferenceScreen().addPreference(radius);
+        Preference restore = action(R.string.popup_default, () -> {
+            prefs.edit().remove(Keys.WIDGET_CORNER_RADIUS).apply();
+            HomeWidgetCorners.changed(requireContext());
+            cornersChanged();
+        });
+        restore.setKey("widget_corner_restore");
+        restore.setPersistent(false);
+        restore.setEnabled(prefs.contains(Keys.WIDGET_CORNER_RADIUS));
+        radius.setOnPreferenceChangeListener((p, value) -> {
+            prefs.edit().putInt(Keys.WIDGET_CORNER_RADIUS, (Integer) value).apply();
+            HomeWidgetCorners.changed(requireContext());
+            restore.setEnabled(true);
+            if (widgetSample != null) widgetSample.show((Integer) value);
+            return true;
+        });
+
+        separator();
+        SwitchPreferenceCompat freeform = toggle(Keys.WIDGET_FREEFORM, R.string.widget_freeform, false);
+        freeform.setSummaryOn(R.string.widget_freeform_on);
+        freeform.setSummaryOff(R.string.widget_freeform_off);
+        SwitchPreferenceCompat overlap = toggle(Keys.WIDGET_OVERLAP, R.string.widget_overlap, false);
+        overlap.setSummaryOn(R.string.widget_overlap_on);
+        overlap.setSummaryOff(R.string.widget_overlap_off);
+        overlap.setOnPreferenceChangeListener((p, value) -> {
+            if (Boolean.TRUE.equals(value) || !overlap.isChecked()) return true;
+            confirmNoOverlap(overlap);
+            return false;
+        });
+    }
+
+    private int cornerRadius() {
+        return prefs.getInt(Keys.WIDGET_CORNER_RADIUS, WidgetCorners.START_DP);
+    }
+
+    private void cornersChanged() {
+        SeekBarPreference radius = findPreference(Keys.WIDGET_CORNER_RADIUS);
+        radius.setValue(cornerRadius());
+        // Its value says "Default" again, also where the slider stood at that place already
+        if (getListView().getAdapter() instanceof PreferenceGroupAdapter rows) {
+            rows.notifyItemChanged(rows.getPreferenceAdapterPosition(radius));
+        }
+        findPreference("widget_corner_restore").setEnabled(prefs.contains(Keys.WIDGET_CORNER_RADIUS));
+        if (widgetSample != null) widgetSample.show(cornerRadius());
+    }
+
+    /**
+     * "Allow widgets to overlap": turning it on is as any switch; turning it off asks first, because the widgets that
+     * overlap other items are put on the grid again and the ones with no room are removed (Workspace.refitWidgetsToGrid,
+     * done by the launcher when the setting changes). Cancel leaves the switch on.
+     */
+    private void confirmNoOverlap(SwitchPreferenceCompat overlap) {
+        if (resetDialog != null && resetDialog.isShowing()) return;
+        resetDialog = SettingsDialogs.builder(requireContext())
+                .setTitle(R.string.widget_overlap_off_title)
+                .setMessage(R.string.widget_overlap_off_message)
+                .setNegativeButton(R.string.cancel_btn, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> overlap.setChecked(false))
+                .show();
     }
 
     private void confirmPopupDefaults() {
@@ -831,6 +926,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "screen_lock_method":return R.string.screen_lock_method;
             case "double_tap_wake_grant":return R.string.double_tap_wake;
             case "popup_editor":return R.string.popup_editor;
+            case "app_widgets":return R.string.app_widgets;
             case "launcher_management":return R.string.launcher_management;
             case "drawer_icons":return R.string.drawer_icons;
             case "home_icons":return R.string.home_icons;
@@ -896,6 +992,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         if (materialDialog != null) materialDialog.dismiss();
         materialDialog = null;
         popupSample = null;
+        widgetSample = null;
         if (resetDialog != null) resetDialog.dismiss();
         resetDialog = null;
         if (restartDialog != null) restartDialog.dismiss();

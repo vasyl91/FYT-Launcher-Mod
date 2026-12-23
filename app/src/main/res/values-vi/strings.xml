@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">Lề của lưới vẫn được giữ cả bên cạnh thanh cố định</string>
     <string name="drawer_infinite_scroll_hint">Vuốt qua trang hoặc thẻ cuối cùng để đến trang đầu tiên hoặc vuốt ngược từ trang đầu tiên về trang cuối cùng.</string>
     <string name="bar_music_hint">Chọn những gì tiện ích nhạc trên thanh hiển thị. Tên bài, nghệ sĩ và các nút phát luôn được giữ lại.</string>
+    <string name="app_widgets">Widget ứng dụng</string>
+    <string name="widget_corner_hint">Bo tròn đều mọi widget trên màn hình chính (dp). Cho đến khi bạn di chuyển thanh trượt, các widget vẫn giữ góc riêng của chúng.</string>
 </resources>

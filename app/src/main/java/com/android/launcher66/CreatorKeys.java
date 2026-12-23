@@ -60,6 +60,8 @@ public final class CreatorKeys {
             // the bar's "Music widget" (BarMusicFragment)
             "widget_bar_no_cover", "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
             "bar_music_click", "bar_music_long_click",
+            // "App widgets" (LayoutSettings)
+            "widget_freeform", "widget_overlap", "widget_corner_radius",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
             // "Page indicator": what its dialog and the screen of its place store (Keys.PAGE_INDICATOR)
             "home_page_indicator_style", "home_page_indicator_size", "home_page_indicator_place",
@@ -114,7 +116,7 @@ public final class CreatorKeys {
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "home_page_indicator", "screen_lock_method",
             "start_page", "theme_accent_color",
-            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap",
+            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "app_widgets",
             "all_apps_search", "all_apps_scroll", "drawer_infinite_scroll", "drawer_scrollbar", "drawer_tabs", "drawer_folders", "drawer_home_return",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",

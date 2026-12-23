@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Imajini yegridi iyagcinwa naseceleni kwebha engashintshi</string>
     <string name="drawer_infinite_scroll_hint">Swayipha udlule ikhasi noma ithebhu yokugcina ukuze ufike kweyokuqala, noma ubuyele emuva kusuka kweyokuqala uye kweyokugcina.</string>
     <string name="bar_music_hint">Khetha ukuthi iwijethi yomculo ebhani ibonisani. Isihloko, umculi nezilawuli zokudlala zihlala zikhona njalo.</string>
+    <string name="app_widgets">Amawijethi ohlelo lokusebenza</string>
+    <string name="widget_corner_hint">Yenza amakhona awo wonke amawijethi esikrinini sasekhaya abe yindilinga ngokufanayo (dp). Uze uhambise isilayida, amawijethi agcina amakhona awo.</string>
 </resources>

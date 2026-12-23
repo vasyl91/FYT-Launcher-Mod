@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Gitterets margen bevares også ved siden af en fast bjælke</string>
     <string name="drawer_infinite_scroll_hint">Stryg forbi den sidste side eller fane for at komme til den første, eller tilbage fra den første til den sidste.</string>
     <string name="bar_music_hint">Vælg, hvad musikwidgetten på bjælken viser. Titlen, kunstneren og afspilningsknapperne bliver altid.</string>
+    <string name="app_widgets">Appwidgets</string>
+    <string name="widget_corner_hint">Afrunder alle widgets på startskærmen ens (dp). Indtil du flytter skyderen, beholder widgets deres egne hjørner.</string>
 </resources>

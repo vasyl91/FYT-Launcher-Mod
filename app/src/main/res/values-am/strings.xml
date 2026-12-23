@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">የፍርግርግ ህዳጉ ከቋሚ አሞሌ አጠገብም ይቆያል</string>
     <string name="drawer_infinite_scroll_hint">ከመጨረሻው ገጽ ወይም ትር አልፈው ያንሸራትቱ ወደ መጀመሪያው ለመሄድ፣ ወይም ከመጀመሪያው ወደ መጨረሻው ይመለሱ።</string>
     <string name="bar_music_hint">በአሞሌው ላይ ያለው የሙዚቃ ምግብር የሚያሳየውን ይምረጡ። ርዕሱ፣ አርቲስቱ እና የማጫወቻ መቆጣጠሪያዎች ሁልጊዜ ይቆያሉ።</string>
+    <string name="app_widgets">የመተግበሪያ ምግብሮች</string>
+    <string name="widget_corner_hint">በመነሻ ማያ ገጹ ላይ ያለ እያንዳንዱን ምግብር በእኩል ያጠጋጋል (dp)። ተንሸራታቹን እስኪያንቀሳቅሱ ድረስ ምግብሮች የራሳቸውን ማዕዘኖች ይይዛሉ።</string>
 </resources>

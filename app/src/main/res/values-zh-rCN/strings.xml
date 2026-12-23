@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">固定栏旁边也保留网格边距</string>
     <string name="drawer_infinite_scroll_hint">滑过最后一页或最后一个标签页即可回到第一个，从第一个往回滑则到最后一个。</string>
     <string name="bar_music_hint">选择栏上的音乐小部件显示哪些内容。标题、艺术家和播放控件始终保留。</string>
+    <string name="app_widgets">应用小部件</string>
+    <string name="widget_corner_hint">将主屏幕上所有小部件的圆角设为一致（dp）。在您移动滑块之前，小部件保留各自的边角。</string>
 </resources>

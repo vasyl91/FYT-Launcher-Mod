@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">حاشیهٔ شبکه در کنار نوار ثابت هم حفظ می‌شود</string>
     <string name="drawer_infinite_scroll_hint">برای رسیدن به اولین صفحه یا برگه، از آخرین مورد رد شوید یا از اولین به آخرین برگردید.</string>
     <string name="bar_music_hint">انتخاب کنید ابزارک موسیقی روی نوار چه چیزی را نشان دهد. عنوان، هنرمند و دکمه‌های پخش همیشه می‌مانند.</string>
+    <string name="app_widgets">ویجت‌های برنامه‌ها</string>
+    <string name="widget_corner_hint">گوشه‌های همهٔ ویجت‌های صفحهٔ اصلی را یکسان گرد می‌کند (dp). تا زمانی که لغزنده را جابه‌جا نکنید، ویجت‌ها گوشه‌های خود را حفظ می‌کنند.</string>
 </resources>

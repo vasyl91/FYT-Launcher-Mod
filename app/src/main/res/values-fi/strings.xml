@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Ruudukon reunus säilyy myös kiinteän palkin vieressä</string>
     <string name="drawer_infinite_scroll_hint">Pyyhkäise viimeisen sivun tai välilehden ohi ensimmäiseen tai ensimmäisestä takaisin viimeiseen.</string>
     <string name="bar_music_hint">Valitse, mitä palkin musiikkiwidget näyttää. Kappaleen nimi, esittäjä ja toistopainikkeet pysyvät aina.</string>
+    <string name="app_widgets">Sovelluswidgetit</string>
+    <string name="widget_corner_hint">Pyöristää kaikki aloitusnäytön widgetit samalla tavalla (dp). Widgetit säilyttävät omat kulmansa, kunnes siirrät liukusäädintä.</string>
 </resources>

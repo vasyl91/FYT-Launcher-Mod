@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Rutenettets marg beholdes også ved siden av en fast linje</string>
     <string name="drawer_infinite_scroll_hint">Sveip forbi den siste siden eller fanen for å komme til den første, eller tilbake fra den første til den siste.</string>
     <string name="bar_music_hint">Velg hva musikkmodulen på linjen viser. Tittelen, artisten og avspillingsknappene er alltid der.</string>
+    <string name="app_widgets">Appwidgeter</string>
+    <string name="widget_corner_hint">Avrunder alle widgeter på startskjermen likt (dp). Til du flytter glidebryteren, beholder widgetene sine egne hjørner.</string>
 </resources>

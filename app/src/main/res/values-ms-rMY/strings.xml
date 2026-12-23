@@ -183,4 +183,6 @@
     <string name="grid_margin_bars_off">Jidar grid dikekalkan juga di sebelah bar tetap</string>
     <string name="drawer_infinite_scroll_hint">Leret melepasi halaman atau tab terakhir untuk ke yang pertama, atau kembali dari yang pertama ke yang terakhir.</string>
     <string name="bar_music_hint">Pilih perkara yang ditunjukkan oleh widget muzik pada bar. Tajuk, artis dan kawalan main balik sentiasa kekal.</string>
+    <string name="app_widgets">Widget aplikasi</string>
+    <string name="widget_corner_hint">Membulatkan semua widget pada skrin utama dengan sama (dp). Selagi anda tidak menggerakkan peluncur, widget mengekalkan sudutnya sendiri.</string>
 </resources>

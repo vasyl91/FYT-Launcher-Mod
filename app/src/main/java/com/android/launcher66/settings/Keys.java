@@ -90,6 +90,8 @@ public final class Keys {
     public static final String WIDGET_FREEFORM = "widget_freeform";
     /** "Allow widgets to overlap": widgets take no cells and lie over other items (FreeformWidgets.overlapOn), off by default. */
     public static final String WIDGET_OVERLAP = "widget_overlap";
+    /** "App widgets: Corner radius" in dp (HomeWidgetCorners); not stored while the widgets keep their own corners. */
+    public static final String WIDGET_CORNER_RADIUS = "widget_corner_radius";
     /**
      * "App drawer" (a creator setting): the cells of its pages along the long and the short edge of the screen (AppsGrid),
      * the rows and the columns of the sliders that set them, the colour of the names (IconTextColor.drawer), the search

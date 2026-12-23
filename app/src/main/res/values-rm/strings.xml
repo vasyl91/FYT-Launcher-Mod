@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
     <string name="drawer_infinite_scroll_hint">Stritgai sur l\'ultima pagina u l\'ultim tab ora per cuntanscher l\'emprim, u enavos da l\'emprim a l\'ultim.</string>
     <string name="bar_music_hint">Tscherna tge ch\'il widget da musica sin la trav mussa. Il titel, l\'artist ed ils buttuns da reproducziun restan adina.</string>
+    <string name="app_widgets">Widgets dad apps</string>
+    <string name="widget_corner_hint">Radunda tuts ils widgets da la surfatscha da partenza a medema moda (dp). Fin che ti na moventas betg il regulatur, mantegnan ils widgets lur agens chantuns.</string>
 </resources>

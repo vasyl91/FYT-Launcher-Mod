@@ -190,4 +190,6 @@
     <string name="grid_margin_bars_off">La marge de la grille est conservée aussi à côté d\'une barre fixe</string>
     <string name="drawer_infinite_scroll_hint">Balayez au-delà de la dernière page ou du dernier onglet pour revenir au début, ou en arrière depuis le début pour aller à la fin.</string>
     <string name="bar_music_hint">Choisissez ce que le widget musical de la barre affiche. Le titre, l\'artiste et les commandes de lecture restent toujours.</string>
+    <string name="app_widgets">Widgets d\'applications</string>
+    <string name="widget_corner_hint">Arrondit de la même façon tous les widgets de l\'écran d\'accueil (dp). Tant que vous ne déplacez pas le curseur, les widgets gardent leurs propres coins.</string>
 </resources>

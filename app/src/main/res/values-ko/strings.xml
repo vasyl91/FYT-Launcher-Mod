@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">고정된 바 옆에도 그리드 여백을 유지합니다</string>
     <string name="drawer_infinite_scroll_hint">마지막 페이지나 탭을 지나 스와이프하면 처음으로, 처음에서 뒤로 스와이프하면 마지막으로 이동합니다.</string>
     <string name="bar_music_hint">막대의 음악 위젯에 표시할 항목을 선택하세요. 제목, 아티스트, 재생 버튼은 항상 표시됩니다.</string>
+    <string name="app_widgets">앱 위젯</string>
+    <string name="widget_corner_hint">홈 화면의 모든 위젯 모서리를 똑같이 둥글게 만듭니다(dp). 슬라이더를 움직이기 전까지 위젯은 원래 모서리를 유지합니다.</string>
 </resources>

@@ -767,4 +767,6 @@
     <string name="grid_margin_bars_off">Маргина мреже остаје и поред фиксне траке</string>
     <string name="drawer_infinite_scroll_hint">Превуците преко последње странице или картице да бисте дошли до прве, или назад са прве на последњу.</string>
     <string name="bar_music_hint">Изаберите шта музички виџет на траци приказује. Наслов, извођач и дугмад за репродукцију увек остају.</string>
+    <string name="app_widgets">Виџети апликација</string>
+    <string name="widget_corner_hint">Једнако заобљује све виџете на почетном екрану (dp). Док не померите клизач, виџети задржавају сопствене углове.</string>
 </resources>

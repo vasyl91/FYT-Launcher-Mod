@@ -767,4 +767,6 @@
     <string name="grid_margin_bars_off">Marginea grilei se păstrează și lângă o bară fixă</string>
     <string name="drawer_infinite_scroll_hint">Glisează dincolo de ultima pagină sau filă pentru a ajunge la prima ori înapoi de la prima la ultima.</string>
     <string name="bar_music_hint">Alegeți ce arată widgetul de muzică de pe bară. Titlul, artistul și butoanele de redare rămân mereu.</string>
+    <string name="app_widgets">Widgeturi de aplicații</string>
+    <string name="widget_corner_hint">Rotunjește la fel toate widgeturile de pe ecranul principal (dp). Până când mutați glisorul, widgeturile își păstrează propriile colțuri.</string>
 </resources>

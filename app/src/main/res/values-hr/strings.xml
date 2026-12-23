@@ -767,4 +767,6 @@
     <string name="grid_margin_bars_off">Margina rešetke ostaje i uz fiksnu traku</string>
     <string name="drawer_infinite_scroll_hint">Prijeđite prstom iza zadnje stranice ili kartice za prvu ili natrag s prve na zadnju.</string>
     <string name="bar_music_hint">Odaberite što prikazuje glazbeni widget na traci. Naslov, izvođač i kontrole reprodukcije uvijek ostaju.</string>
+    <string name="app_widgets">Widgeti aplikacija</string>
+    <string name="widget_corner_hint">Jednako zaobljuje sve widgete na početnom zaslonu (dp). Dok ne pomaknete klizač, widgeti zadržavaju vlastite kutove.</string>
 </resources>

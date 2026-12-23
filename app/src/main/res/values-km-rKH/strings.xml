@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">រឹមក្រឡាក៏នៅដដែលនៅជាប់របារថេរ</string>
     <string name="drawer_infinite_scroll_hint">អូសហួសទំព័រ ឬផ្ទាំងចុងក្រោយដើម្បីទៅទំព័រដំបូង ឬថយពីដំបូងទៅចុងក្រោយ។</string>
     <string name="bar_music_hint">ជ្រើសរើសអ្វីដែលធាតុក្រាហ្វិកតន្ត្រីនៅលើរបារបង្ហាញ។ ចំណងជើង សិល្បករ និងប៊ូតុងចាក់នៅជានិច្ច។</string>
+    <string name="app_widgets">ធាតុក្រាហ្វិកកម្មវិធី</string>
+    <string name="widget_corner_hint">ធ្វើឱ្យជ្រុងនៃធាតុក្រាហ្វិកទាំងអស់នៅលើអេក្រង់ដើមមូលដូចគ្នា (dp)។ ធាតុក្រាហ្វិករក្សាជ្រុងដើមរបស់វា រហូតដល់អ្នករំកិលគ្រាប់រំកិល។</string>
 </resources>

@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Der Rasterrand bleibt auch neben einer festen Leiste erhalten</string>
     <string name="drawer_infinite_scroll_hint">Wische über die letzte Seite oder den letzten Tab hinaus, um zur ersten Seite zu gelangen, oder von der ersten zurück zur letzten.</string>
     <string name="bar_music_hint">Wähle, was das Musik-Widget auf der Leiste zeigt. Titel, Interpret und Wiedergabesteuerung bleiben immer.</string>
+    <string name="app_widgets">App-Widgets</string>
+    <string name="widget_corner_hint">Rundet alle Widgets auf dem Startbildschirm gleich ab (dp). Bis du den Schieberegler bewegst, behalten Widgets ihre eigenen Ecken.</string>
 </resources>

@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
     <string name="drawer_infinite_scroll_hint">İlk sayfaya veya sekmeye ulaşmak için sonuncunun ötesine, sonuncuya ulaşmak için ilkinden geriye kaydırın.</string>
     <string name="bar_music_hint">Çubuktaki müzik widget\'ının ne göstereceğini seçin. Başlık, sanatçı ve oynatma düğmeleri her zaman kalır.</string>
+    <string name="app_widgets">Uygulama widget\'ları</string>
+    <string name="widget_corner_hint">Ana ekrandaki tüm widget\'ların köşelerini aynı ölçüde yuvarlar (dp). Kaydırma çubuğunu oynatana kadar widget\'lar kendi köşelerini korur.</string>
 </resources>

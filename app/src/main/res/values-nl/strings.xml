@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">De rastermarge blijft ook naast een vaste balk behouden</string>
     <string name="drawer_infinite_scroll_hint">Veeg voorbij de laatste pagina of het laatste tabblad naar de eerste, of terug van de eerste naar de laatste.</string>
     <string name="bar_music_hint">Kies wat de muziekwidget op de balk toont. De titel, artiest en afspeelknoppen blijven altijd.</string>
+    <string name="app_widgets">App-widgets</string>
+    <string name="widget_corner_hint">Rondt alle widgets op het startscherm gelijk af (dp). Totdat je de schuifregelaar verplaatst, houden widgets hun eigen hoeken.</string>
 </resources>

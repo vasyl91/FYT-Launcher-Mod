@@ -769,4 +769,6 @@
     <string name="grid_margin_bars_off">Okraj mřížky zůstává i vedle pevného panelu</string>
     <string name="drawer_infinite_scroll_hint">Přejetím za poslední stránku nebo kartu se dostanete na první, zpět z první na poslední.</string>
     <string name="bar_music_hint">Vyberte, co hudební widget na liště zobrazuje. Název, interpret a ovládání přehrávání zůstávají vždy.</string>
+    <string name="app_widgets">Widgety aplikací</string>
+    <string name="widget_corner_hint">Zaoblí všechny widgety na domovské obrazovce stejně (dp). Dokud posuvník neposunete, widgety si ponechají vlastní rohy.</string>
 </resources>

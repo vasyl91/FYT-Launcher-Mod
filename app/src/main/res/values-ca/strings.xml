@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">El marge de la graella també es manté al costat d\'una barra fixa</string>
     <string name="drawer_infinite_scroll_hint">Llisca més enllà de l\'última pàgina o pestanya per arribar a la primera, o enrere de la primera a l\'última.</string>
     <string name="bar_music_hint">Tria què mostra el widget de música de la barra. El títol, l\'artista i els controls de reproducció hi són sempre.</string>
+    <string name="app_widgets">Ginys d\'aplicacions</string>
+    <string name="widget_corner_hint">Arrodoneix igual tots els ginys de la pantalla d\'inici (dp). Fins que no moguis el control lliscant, els ginys mantenen les seves cantonades.</string>
 </resources>

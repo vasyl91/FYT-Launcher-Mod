@@ -183,4 +183,6 @@
     <string name="grid_margin_bars_off">The grid margin is kept beside a fixed bar too</string>
     <string name="drawer_infinite_scroll_hint">Swipe past the last page or tab to reach the first, or back from the first to the last.</string>
     <string name="bar_music_hint">Choose what the music widget on the bar shows. The title, artist and playback controls always stay.</string>
+    <string name="app_widgets">App widgets</string>
+    <string name="widget_corner_hint">Rounds every widget on the home screen the same (dp). Until you move the slider, widgets keep their own corners.</string>
 </resources>

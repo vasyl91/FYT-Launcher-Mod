@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Ruudustiku veeris jääb alles ka püsiva riba kõrval</string>
     <string name="drawer_infinite_scroll_hint">Pühkige viimasest lehest või vahelehest edasi, et jõuda esimeseni, või esimesest tagasi viimaseni.</string>
     <string name="bar_music_hint">Valige, mida riba muusikavidin näitab. Pealkiri, esitaja ja taasesituse nupud jäävad alati alles.</string>
+    <string name="app_widgets">Rakenduste vidinad</string>
+    <string name="widget_corner_hint">Ümardab kõik avakuva vidinad ühtemoodi (dp). Kuni sa liugurit ei liiguta, säilitavad vidinad oma nurgad.</string>
 </resources>

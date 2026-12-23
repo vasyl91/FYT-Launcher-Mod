@@ -769,4 +769,6 @@
     <string name="grid_margin_bars_off">Margines siatki zostaje także obok stałego paska</string>
     <string name="drawer_infinite_scroll_hint">Z ostatniej strony lub zakładki możesz przesunąć się na pierwszą, a z pierwszej na ostatnią.</string>
     <string name="bar_music_hint">Wybierz, co pokazuje widget muzyki na pasku. Tytuł, wykonawca i przyciski odtwarzania zostają zawsze.</string>
+    <string name="app_widgets">Widgety aplikacji</string>
+    <string name="widget_corner_hint">Zaokrągla tak samo każdy widżet na ekranie głównym (w dp). Dopóki nie przesuniesz suwaka, widżety zachowują własne narożniki.</string>
 </resources>

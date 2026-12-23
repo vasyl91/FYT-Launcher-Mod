@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">ຂອບຕາຂ່າຍຍັງຄົງຢູ່ຂ້າງແຖບຄົງທີ່ນຳ</string>
     <string name="drawer_infinite_scroll_hint">ປັດຜ່ານໜ້າ ຫຼື ແຖບສຸດທ້າຍເພື່ອໄປອັນທຳອິດ ຫຼື ປັດກັບຈາກອັນທຳອິດໄປອັນສຸດທ້າຍ.</string>
     <string name="bar_music_hint">ເລືອກສິ່ງທີ່ວິດເຈັດເພງໃນແຖບສະແດງ. ຊື່ເພງ, ສິນລະປິນ ແລະ ປຸ່ມຄວບຄຸມການຫຼິ້ນຈະຢູ່ສະເໝີ.</string>
+    <string name="app_widgets">ວິດເຈັດແອັບ</string>
+    <string name="widget_corner_hint">ເຮັດໃຫ້ມຸມຂອງວິດເຈັດທຸກອັນໃນໜ້າຈໍຫຼັກມົນເທົ່າກັນ (dp). ວິດເຈັດຈະຮັກສາມຸມຂອງມັນເອງໄວ້ ຈົນກວ່າທ່ານຈະເລື່ອນແຖບເລື່ອນ.</string>
 </resources>

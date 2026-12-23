@@ -7,6 +7,7 @@ import android.graphics.Point;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import androidx.appcompat.widget.AppCompatImageView;
 import com.android.launcher66.PopupAppearance;
 import com.android.launcher66.PopupMenuSize;
@@ -82,13 +83,18 @@ public final class PopupPreviewView extends AppCompatImageView {
         super.onSizeChanged(w, h, oldWidth, oldHeight);
         if (w <= 0 || h <= 0 || loadingStarted) return;
         loadingStarted = true;
-        Context context = getContext().getApplicationContext();
+        wallpaper(this, w, h);
+    }
+
+    /** Puts the home screen's wallpaper into the view, read off the main thread, or its main colour. */
+    static void wallpaper(ImageView view, int w, int h) {
+        Context context = view.getContext().getApplicationContext();
         loader.execute(() -> {
             Bitmap bitmap = HomeWallpaperSource.read(context, w, h);
             int color = bitmap == null ? HomeWallpaperSource.primaryColor(context) : 0;
-            post(() -> {
-                if (bitmap == null) setBackgroundColor(color);
-                else setImageBitmap(bitmap);
+            view.post(() -> {
+                if (bitmap == null) view.setBackgroundColor(color);
+                else view.setImageBitmap(bitmap);
             });
         });
     }

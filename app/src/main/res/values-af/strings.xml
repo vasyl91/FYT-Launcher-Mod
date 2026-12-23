@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Die roosterkantlyn bly ook langs \'n vaste balk</string>
     <string name="drawer_infinite_scroll_hint">Swiep verby die laaste bladsy of oortjie na die eerste, of terug van die eerste na die laaste.</string>
     <string name="bar_music_hint">Kies wat die musieklegstuk op die balk wys. Die titel, kunstenaar en speelkontroles bly altyd.</string>
+    <string name="app_widgets">Toep-legstukke</string>
+    <string name="widget_corner_hint">Rond elke legstuk op die tuisskerm eenders af (dp). Totdat jy die skuiwer beweeg, behou legstukke hul eie hoeke.</string>
 </resources>

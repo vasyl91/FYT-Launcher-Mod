@@ -767,4 +767,6 @@
     <string name="grid_margin_bars_off">Il margine della griglia resta anche accanto a una barra fissa</string>
     <string name="drawer_infinite_scroll_hint">Scorri oltre l\'ultima pagina o scheda per tornare alla prima, o indietro dalla prima all\'ultima.</string>
     <string name="bar_music_hint">Scegli cosa mostra il widget musicale sulla barra. Il titolo, l\'artista e i controlli di riproduzione restano sempre.</string>
+    <string name="app_widgets">Widget delle app</string>
+    <string name="widget_corner_hint">Arrotonda allo stesso modo tutti i widget della schermata Home (dp). Finché non sposti il cursore, i widget mantengono i propri angoli.</string>
 </resources>

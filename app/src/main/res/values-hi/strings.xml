@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">स्थिर बार के बगल में भी ग्रिड का मार्जिन बना रहता है</string>
     <string name="drawer_infinite_scroll_hint">पहले पेज या टैब पर जाने के लिए आखिरी से आगे स्वाइप करें, या पहले से वापस आखिरी पर जाएं।</string>
     <string name="bar_music_hint">चुनें कि बार पर संगीत विजेट क्या दिखाए। शीर्षक, कलाकार और प्लेबैक नियंत्रण हमेशा रहते हैं।</string>
+    <string name="app_widgets">ऐप विजेट</string>
+    <string name="widget_corner_hint">होम स्क्रीन के हर विजेट के कोनों को एक जैसा गोल करता है (dp)। जब तक आप स्लाइडर नहीं खिसकाते, विजेट अपने कोने बनाए रखते हैं।</string>
 </resources>

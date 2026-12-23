@@ -1196,5 +1196,7 @@ public class LauncherApplication extends Application {
         StartNotices.start(this, coldStart != null && coldStart.isColdBoot());
         // As well, and only where "Page indicator" is on: it is off by default and nothing is made then
         HomePageIndicator.start(this);
+        // The same way, and only where "Corner radius" of "App widgets" was chosen
+        HomeWidgetCorners.start(this);
     }
 }

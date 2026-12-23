@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">固定バーの横でもグリッドの余白を残します</string>
     <string name="drawer_infinite_scroll_hint">最後のページやタブの先へスワイプすると最初に、最初から戻る方向にスワイプすると最後に移動します。</string>
     <string name="bar_music_hint">バーの音楽ウィジェットに表示する項目を選びます。タイトル、アーティスト、再生ボタンは常に表示されます。</string>
+    <string name="app_widgets">アプリのウィジェット</string>
+    <string name="widget_corner_hint">ホーム画面のすべてのウィジェットの角を同じ丸みにします（dp）。スライダーを動かすまで、ウィジェットは元の角のままです。</string>
 </resources>

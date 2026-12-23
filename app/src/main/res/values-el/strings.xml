@@ -765,4 +765,6 @@
     <string name="grid_margin_bars_off">Το περιθώριο του πλέγματος διατηρείται και δίπλα σε μια σταθερή γραμμή</string>
     <string name="drawer_infinite_scroll_hint">Σύρετε μετά την τελευταία σελίδα ή καρτέλα για να φτάσετε στην πρώτη ή πίσω από την πρώτη στην τελευταία.</string>
     <string name="bar_music_hint">Επιλέξτε τι δείχνει το widget μουσικής στη γραμμή. Ο τίτλος, ο καλλιτέχνης και τα χειριστήρια αναπαραγωγής μένουν πάντα.</string>
+    <string name="app_widgets">Widget εφαρμογών</string>
+    <string name="widget_corner_hint">Στρογγυλεύει το ίδιο όλα τα widget στην αρχική οθόνη (dp). Μέχρι να μετακινήσετε το ρυθμιστικό, τα widget διατηρούν τις δικές τους γωνίες.</string>
 </resources>

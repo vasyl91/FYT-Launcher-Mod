@@ -763,4 +763,6 @@
     <string name="grid_margin_bars_off">Margin kisi tetap ada juga di samping bilah tetap</string>
     <string name="drawer_infinite_scroll_hint">Geser melewati halaman atau tab terakhir untuk ke yang pertama, atau mundur dari yang pertama ke yang terakhir.</string>
     <string name="bar_music_hint">Pilih yang ditampilkan widget musik di bilah. Judul, artis, dan kontrol pemutaran selalu ada.</string>
+    <string name="app_widgets">Widget aplikasi</string>
+    <string name="widget_corner_hint">Membulatkan semua widget di layar utama secara sama (dp). Sebelum Anda menggeser penggeser, widget mempertahankan sudutnya sendiri.</string>
 </resources>
