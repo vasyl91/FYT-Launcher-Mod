@@ -227,4 +227,7 @@
     <string name="gesture_drawer_only_way">Rien d\'autre n\'ouvre le tiroir d\'applications pour l\'instant, ce geste s\'en charge donc</string>
     <string name="gesture_notifications_fyt">Ouvre le panneau des réglages rapides sur cet appareil</string>
     <string name="screen_lock_allowed_summary">Permet de verrouiller l\'écran par un geste ou avec le bouton Accueil</string>
+    <string name="gesture_tab_shortcuts">Raccourcis</string>
+    <string name="search_shortcuts_hint">Rechercher des applications et des raccourcis</string>
+    <string name="gesture_shortcuts_default_only">Les raccourcis propres aux applications ne sont disponibles que si ce lanceur est celui par défaut</string>
 </resources>

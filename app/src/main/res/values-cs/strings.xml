@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Nabídku aplikací teď neotevírá nic jiného, proto to dělá toto gesto</string>
     <string name="gesture_notifications_fyt">Na tomto zařízení otevře panel rychlého nastavení</string>
     <string name="screen_lock_allowed_summary">Umožní zamknout obrazovku gestem nebo tlačítkem Domů</string>
+    <string name="gesture_tab_shortcuts">Zkratky</string>
+    <string name="search_shortcuts_hint">Hledat aplikace a zkratky</string>
+    <string name="gesture_shortcuts_default_only">Vlastní zkratky aplikací jsou dostupné, jen když je toto výchozí spouštěč</string>
 </resources>

@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Ara res més no obre el calaix d\'aplicacions, per això ho fa aquest gest</string>
     <string name="gesture_notifications_fyt">En aquesta unitat obre el tauler de configuració ràpida</string>
     <string name="screen_lock_allowed_summary">Permet que un gest o el botó d\'inici bloquegi la pantalla</string>
+    <string name="gesture_tab_shortcuts">Dreceres</string>
+    <string name="search_shortcuts_hint">Cerca aplicacions i dreceres</string>
+    <string name="gesture_shortcuts_default_only">Les dreceres pròpies de les aplicacions només estan disponibles mentre aquest és el llançador predeterminat</string>
 </resources>

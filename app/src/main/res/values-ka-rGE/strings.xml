@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">ახლა აპების უჯრას სხვა არაფერი ხსნის, ამიტომ ამას ეს ჟესტი აკეთებს</string>
     <string name="gesture_notifications_fyt">ამ მოწყობილობაზე ხსნის სწრაფი პარამეტრების პანელს</string>
     <string name="screen_lock_allowed_summary">ჟესტით ან მთავარი ეკრანის ღილაკით ეკრანის ჩაკეტვა</string>
+    <string name="gesture_tab_shortcuts">მალსახმობები</string>
+    <string name="search_shortcuts_hint">აპებისა და მალსახმობების ძიება</string>
+    <string name="gesture_shortcuts_default_only">აპების საკუთარი მალსახმობები ხელმისაწვდომია მხოლოდ მაშინ, როცა ეს ნაგულისხმევი გამშვებია</string>
 </resources>

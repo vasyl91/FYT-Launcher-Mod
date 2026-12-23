@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Al momento nient\'altro apre il cassetto delle app, quindi lo fa questo gesto</string>
     <string name="gesture_notifications_fyt">Su questa unità apre il pannello delle impostazioni rapide</string>
     <string name="screen_lock_allowed_summary">Permette di bloccare lo schermo con un gesto o con il tasto Home</string>
+    <string name="gesture_tab_shortcuts">Scorciatoie</string>
+    <string name="search_shortcuts_hint">Cerca applicazioni e scorciatoie</string>
+    <string name="gesture_shortcuts_default_only">Le scorciatoie proprie delle app sono disponibili solo se questo è il launcher predefinito</string>
 </resources>

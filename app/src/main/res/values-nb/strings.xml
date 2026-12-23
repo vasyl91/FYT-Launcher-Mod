@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Ingenting annet åpner appskuffen nå, så det gjør denne bevegelsen</string>
     <string name="gesture_notifications_fyt">Åpner panelet med hurtiginnstillinger på denne enheten</string>
     <string name="screen_lock_allowed_summary">Lar en bevegelse eller Hjem-knappen låse skjermen</string>
+    <string name="gesture_tab_shortcuts">Snarveier</string>
+    <string name="search_shortcuts_hint">Søk i apper og snarveier</string>
+    <string name="gesture_shortcuts_default_only">Appenes egne snarveier er bare tilgjengelige mens dette er standard startprogram</string>
 </resources>

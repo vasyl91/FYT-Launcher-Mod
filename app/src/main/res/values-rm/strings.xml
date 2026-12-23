@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Ussa n\'avra nagut auter la tschaina d\'apps, perquai fa quai quest gest</string>
     <string name="gesture_notifications_fyt">Avra sin quest apparat la panela dals parameters rapids</string>
     <string name="screen_lock_allowed_summary">In gest u il buttun Home po bloccar il visur</string>
+    <string name="gesture_tab_shortcuts">Scursanidas</string>
+    <string name="search_shortcuts_hint">Tschertgar applicaziuns e scursanidas</string>
+    <string name="gesture_shortcuts_default_only">Las scursanidas da las apps stattan a disposiziun mo sche quai è il launcher da standard</string>
 </resources>

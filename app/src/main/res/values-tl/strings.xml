@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Walang ibang nagbubukas sa drawer ng app ngayon, kaya ang galaw na ito ang gumagawa nito</string>
     <string name="gesture_notifications_fyt">Binubuksan ang panel ng mabilisang setting sa unit na ito</string>
     <string name="screen_lock_allowed_summary">Hinahayaang i-lock ng galaw o ng Home button ang screen</string>
+    <string name="gesture_tab_shortcuts">Mga shortcut</string>
+    <string name="search_shortcuts_hint">Maghanap ng mga app at shortcut</string>
+    <string name="gesture_shortcuts_default_only">Available lang ang sariling mga shortcut ng mga app habang ito ang default na launcher</string>
 </resources>

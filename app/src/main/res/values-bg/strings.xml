@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Сега нищо друго не отваря менюто с приложения, затова го прави този жест</string>
     <string name="gesture_notifications_fyt">На това устройство отваря панела с бързи настройки</string>
     <string name="screen_lock_allowed_summary">Позволява жест или бутонът „Начало“ да заключва екрана</string>
+    <string name="gesture_tab_shortcuts">Преки пътища</string>
+    <string name="search_shortcuts_hint">Търсене на приложения и преки пътища</string>
+    <string name="gesture_shortcuts_default_only">Собствените преки пътища на приложенията са достъпни само когато това е лаунчерът по подразбиране</string>
 </resources>

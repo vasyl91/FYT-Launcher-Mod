@@ -15,6 +15,7 @@ import com.android.launcher66.GestureActions;
 import com.android.launcher66.GestureChoice;
 import com.android.launcher66.GestureInput;
 import com.android.launcher66.GestureSettings;
+import com.android.launcher66.GestureShortcuts;
 import com.android.launcher66.LauncherModel;
 import com.android.launcher66.R;
 import com.android.launcher66.WorkspaceScreenPlan;
@@ -68,11 +69,20 @@ final class GestureSetup {
         }
     }
 
-    /** Stores a choice as it is. */
+    /** Stores a choice as it is. The shortcuts an app publishes are kept for as long as one of the inputs has them. */
     void store(GestureInput input, GestureChoice choice, Runnable stored) {
+        GestureChoice before = GestureSettings.stored(prefs, input);
         Log.i(TAG, input.key + ": " + choice);
         prefs.edit().putString(input.key, choice.store()).apply();
+        keepShortcuts(before);
+        keepShortcuts(choice);
         stored.run();
+    }
+
+    private void keepShortcuts(GestureChoice changed) {
+        if (changed.kind != GestureChoice.Kind.SHORTCUT_ID) return;
+        Context app = context().getApplicationContext();
+        LayoutSettings.catalogs.execute(() -> GestureShortcuts.keepChosen(app, prefs, changed.owner));
     }
 
     /** Whether the choice has settings of its own, behind a gear. */

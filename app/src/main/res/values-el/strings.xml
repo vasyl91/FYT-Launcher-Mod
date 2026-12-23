@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Τίποτα άλλο δεν ανοίγει τώρα το συρτάρι εφαρμογών, γι\' αυτό το κάνει αυτή η κίνηση</string>
     <string name="gesture_notifications_fyt">Σε αυτή τη συσκευή ανοίγει τον πίνακα γρήγορων ρυθμίσεων</string>
     <string name="screen_lock_allowed_summary">Επιτρέπει σε μια κίνηση ή στο κουμπί αρχικής οθόνης να κλειδώνει την οθόνη</string>
+    <string name="gesture_tab_shortcuts">Συντομεύσεις</string>
+    <string name="search_shortcuts_hint">Αναζήτηση εφαρμογών και συντομεύσεων</string>
+    <string name="gesture_shortcuts_default_only">Οι συντομεύσεις των ίδιων των εφαρμογών είναι διαθέσιμες μόνο όταν αυτή είναι η προεπιλεγμένη εφαρμογή εκκίνησης</string>
 </resources>

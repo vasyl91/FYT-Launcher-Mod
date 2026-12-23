@@ -223,4 +223,7 @@
     <string name="gesture_drawer_only_way">Praegu ei ava rakenduste sahtlit miski muu, seega teeb seda see liigutus</string>
     <string name="gesture_notifications_fyt">Avab selles seadmes kiirseadete paneeli</string>
     <string name="screen_lock_allowed_summary">Liigutus või avakuva nupp saab ekraani lukustada</string>
+    <string name="gesture_tab_shortcuts">Otseteed</string>
+    <string name="search_shortcuts_hint">Otsi rakendusi ja otseteid</string>
+    <string name="gesture_shortcuts_default_only">Rakenduste enda otseteed on saadaval ainult siis, kui see on vaikekäivitaja</string>
 </resources>

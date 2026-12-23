@@ -334,7 +334,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/StatusBarPanel` opens the shade and the quick settings.
   **Its page "Gestures and input"** is a page of `S/LayoutSettings`: `S/GestureRows` keeps the rows (`GesturePreference`,
   layout `gesture_row`), a row opens `S/GestureChoiceFragment` with its pages side by side under `GestureTabs`: the
-  actions (`GestureActionList`) and the apps (`GestureAppList`, in the order of `DrawerAppsFragment.sortedApps`).
+  actions (`GestureActionList`), the apps (`GestureAppList`, in the order of `DrawerAppsFragment.sortedApps`) and the
+  shortcuts (`GestureShortcutsPage`: `ShortcutCatalog` reads them on a worker, `ShortcutTree`, plain Java, has the rows).
+  `L/GestureShortcuts` pins and starts the shortcuts apps publish, which Android allows the default launcher only, and
+  starts the intent of one an app made only where that app could start it itself: on FYT the launcher runs as the system.
   `S/GestureSetup` asks what an action needs first (the warning of "Screen lock", the page of "Jump to page", the
   accessibility service), stores the choice and opens the settings behind a gear; `S/GestureLooks` has the names, the
   icons (`ic_gesture_*`, `ic_action_*`) and why an action cannot work now.

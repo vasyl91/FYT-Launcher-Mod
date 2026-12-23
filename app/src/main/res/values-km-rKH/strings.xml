@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">ឥឡូវនេះគ្មានអ្វីផ្សេងបើកថតកម្មវិធីទេ ដូច្នេះកាយវិការនេះបើកវា</string>
     <string name="gesture_notifications_fyt">បើកផ្ទាំងការកំណត់រហ័សនៅលើឧបករណ៍នេះ</string>
     <string name="screen_lock_allowed_summary">អនុញ្ញាតឱ្យកាយវិការ ឬប៊ូតុងដើមចាក់សោអេក្រង់</string>
+    <string name="gesture_tab_shortcuts">ផ្លូវកាត់</string>
+    <string name="search_shortcuts_hint">ស្វែងរកកម្មវិធី និងផ្លូវកាត់</string>
+    <string name="gesture_shortcuts_default_only">ផ្លូវកាត់ផ្ទាល់របស់កម្មវិធីអាចប្រើបានតែពេលដែលនេះជាកម្មវិធីចាប់ផ្ដើមលំនាំដើម</string>
 </resources>

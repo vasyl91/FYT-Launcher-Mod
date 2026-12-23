@@ -346,4 +346,7 @@
     <string name="gesture_drawer_only_way">Agora nada mais abre a gaveta de aplicações, por isso é este gesto que o faz</string>
     <string name="gesture_notifications_fyt">Neste aparelho abre o painel de definições rápidas</string>
     <string name="screen_lock_allowed_summary">Permite bloquear o ecrã com um gesto ou com o botão Início</string>
+    <string name="gesture_tab_shortcuts">Atalhos</string>
+    <string name="search_shortcuts_hint">Pesquisar aplicações e atalhos</string>
+    <string name="gesture_shortcuts_default_only">Os atalhos próprios das aplicações só estão disponíveis enquanto este for o launcher predefinido</string>
 </resources>

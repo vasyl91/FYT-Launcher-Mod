@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Niets anders opent nu de app-lade, dus doet dit gebaar dat</string>
     <string name="gesture_notifications_fyt">Opent op dit apparaat het paneel met snelle instellingen</string>
     <string name="screen_lock_allowed_summary">Een gebaar of de Home-knop kan het scherm vergrendelen</string>
+    <string name="gesture_tab_shortcuts">Snelkoppelingen</string>
+    <string name="search_shortcuts_hint">Apps en snelkoppelingen zoeken</string>
+    <string name="gesture_shortcuts_default_only">Eigen snelkoppelingen van apps zijn alleen beschikbaar zolang dit de standaardlauncher is</string>
 </resources>

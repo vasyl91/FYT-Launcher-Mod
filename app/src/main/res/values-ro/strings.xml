@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Acum nimic altceva nu deschide sertarul de aplicații, așa că o face acest gest</string>
     <string name="gesture_notifications_fyt">Pe acest dispozitiv deschide panoul de setări rapide</string>
     <string name="screen_lock_allowed_summary">Permite blocarea ecranului printr-un gest sau cu butonul Acasă</string>
+    <string name="gesture_tab_shortcuts">Comenzi rapide</string>
+    <string name="search_shortcuts_hint">Căutați aplicații și comenzi rapide</string>
+    <string name="gesture_shortcuts_default_only">Comenzile rapide proprii ale aplicațiilor sunt disponibile doar cât timp acesta este lansatorul implicit</string>
 </resources>

@@ -40,6 +40,10 @@ public final class GestureActions {
             openApp(launcher, ComponentName.unflattenFromString(choice.target));
             return;
         }
+        if (choice.shortcut()) {
+            GestureShortcuts.open(launcher, choice);
+            return;
+        }
         switch (choice.action) {
             case APP_DRAWER -> launcher.onClickAllAppsButton();
             case DEFAULT_PAGE -> launcher.getWorkspace().moveToDefaultScreen(true);

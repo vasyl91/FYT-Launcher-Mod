@@ -234,4 +234,7 @@
     <string name="gesture_drawer_only_way">目前沒有其他方式開啟應用程式抽屜，因此由此手勢開啟</string>
     <string name="gesture_notifications_fyt">在此裝置上會開啟快速設定面板</string>
     <string name="screen_lock_allowed_summary">允許以手勢或主畫面按鈕鎖定螢幕</string>
+    <string name="gesture_tab_shortcuts">捷徑</string>
+    <string name="search_shortcuts_hint">搜尋應用程式和捷徑</string>
+    <string name="gesture_shortcuts_default_only">只有當這是預設啟動器時，才能使用應用程式自己的捷徑</string>
 </resources>

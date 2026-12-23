@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">現在、アプリドロワーを開く方法がほかにないため、このジェスチャーで開きます</string>
     <string name="gesture_notifications_fyt">この端末ではクイック設定パネルが開きます</string>
     <string name="screen_lock_allowed_summary">ジェスチャーまたはホームボタンで画面をロックできるようにします</string>
+    <string name="gesture_tab_shortcuts">ショートカット</string>
+    <string name="search_shortcuts_hint">アプリとショートカットを検索</string>
+    <string name="gesture_shortcuts_default_only">アプリ独自のショートカットは、これがデフォルトのランチャーのときだけ利用できます</string>
 </resources>

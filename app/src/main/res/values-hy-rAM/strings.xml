@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Այժմ ուրիշ ոչինչ չի բացում հավելվածների ցանկը, ուստի դա անում է այս ժեստը</string>
     <string name="gesture_notifications_fyt">Այս սարքում բացում է արագ կարգավորումների վահանակը</string>
     <string name="screen_lock_allowed_summary">Թույլ է տալիս ժեստով կամ «Գլխավոր էկրան» կոճակով կողպել էկրանը</string>
+    <string name="gesture_tab_shortcuts">Դյուրանցումներ</string>
+    <string name="search_shortcuts_hint">Որոնել հավելվածներ և դյուրանցումներ</string>
+    <string name="gesture_shortcuts_default_only">Հավելվածների սեփական դյուրանցումները հասանելի են միայն, երբ սա կանխադրված գործարկիչն է</string>
 </resources>

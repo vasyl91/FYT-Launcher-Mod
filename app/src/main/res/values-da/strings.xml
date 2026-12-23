@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Intet andet åbner appskuffen nu, så det gør denne bevægelse</string>
     <string name="gesture_notifications_fyt">Åbner panelet med hurtige indstillinger på denne enhed</string>
     <string name="screen_lock_allowed_summary">Lader en bevægelse eller startknappen låse skærmen</string>
+    <string name="gesture_tab_shortcuts">Genveje</string>
+    <string name="search_shortcuts_hint">Søg i apps og genveje</string>
+    <string name="gesture_shortcuts_default_only">Appenes egne genveje er kun tilgængelige, mens dette er standardlauncheren</string>
 </resources>

@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">ตอนนี้ไม่มีวิธีอื่นในการเปิดลิ้นชักแอป ท่าทางนี้จึงเปิดให้</string>
     <string name="gesture_notifications_fyt">เปิดแผงการตั้งค่าด่วนในเครื่องนี้</string>
     <string name="screen_lock_allowed_summary">ให้ท่าทางหรือปุ่มโฮมล็อกหน้าจอได้</string>
+    <string name="gesture_tab_shortcuts">ทางลัด</string>
+    <string name="search_shortcuts_hint">ค้นหาแอปและทางลัด</string>
+    <string name="gesture_shortcuts_default_only">ทางลัดของแอปเองใช้ได้เฉพาะเมื่อนี่เป็นตัวเรียกใช้งานเริ่มต้น</string>
 </resources>

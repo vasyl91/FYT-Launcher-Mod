@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Цяпер больш нішто не адкрывае меню праграм, таму гэта робіць гэты жэст</string>
     <string name="gesture_notifications_fyt">На гэтай прыладзе адкрывае панэль хуткіх налад</string>
     <string name="screen_lock_allowed_summary">Дазваляе блакіраваць экран жэстам або кнопкай «Дадому»</string>
+    <string name="gesture_tab_shortcuts">Ярлыкі</string>
+    <string name="search_shortcuts_hint">Пошук праграм і ярлыкоў</string>
+    <string name="gesture_shortcuts_default_only">Уласныя ярлыкі праграм даступныя, толькі калі гэта лаўнчар па змаўчанні</string>
 </resources>

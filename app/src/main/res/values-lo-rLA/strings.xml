@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">ຕອນນີ້ບໍ່ມີຢ່າງອື່ນເປີດລິ້ນຊັກແອັບ, ທ່າທາງນີ້ຈຶ່ງເປີດມັນ</string>
     <string name="gesture_notifications_fyt">ເປີດແຜງການຕັ້ງຄ່າດ່ວນໃນອຸປະກອນນີ້</string>
     <string name="screen_lock_allowed_summary">ໃຫ້ທ່າທາງ ຫຼື ປຸ່ມໂຮມລັອກໜ້າຈໍໄດ້</string>
+    <string name="gesture_tab_shortcuts">ທາງລັດ</string>
+    <string name="search_shortcuts_hint">ຄົ້ນຫາແອັບ ແລະ ທາງລັດ</string>
+    <string name="gesture_shortcuts_default_only">ທາງລັດຂອງແອັບເອງໃຊ້ໄດ້ສະເພາະເມື່ອນີ້ເປັນລອນເຊີເລີ່ມຕົ້ນ</string>
 </resources>

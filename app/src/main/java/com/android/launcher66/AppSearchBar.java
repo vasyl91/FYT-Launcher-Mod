@@ -133,8 +133,8 @@ public final class AppSearchBar extends FrameLayout {
         mListener = listener;
     }
 
-    /** The hint of the field: applications or widgets. */
-    void setHint(int resource) {
+    /** The hint of the field: applications, widgets or shortcuts. */
+    public void setHint(int resource) {
         mField.setHint(resource);
     }
 

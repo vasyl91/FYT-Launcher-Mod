@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Zurzeit öffnet nichts anderes die App-Übersicht, daher tut es diese Geste</string>
     <string name="gesture_notifications_fyt">Öffnet auf diesem Gerät das Feld mit den Schnelleinstellungen</string>
     <string name="screen_lock_allowed_summary">Eine Geste oder die Home-Taste kann den Bildschirm sperren</string>
+    <string name="gesture_tab_shortcuts">Verknüpfungen</string>
+    <string name="search_shortcuts_hint">Apps und Verknüpfungen durchsuchen</string>
+    <string name="gesture_shortcuts_default_only">Eigene Verknüpfungen der Apps sind nur verfügbar, solange dies der Standard-Launcher ist</string>
 </resources>

@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Одоо аппын шургуулгыг өөр юу ч нээхгүй тул энэ зангаа нээнэ</string>
     <string name="gesture_notifications_fyt">Энэ төхөөрөмжид шуурхай тохиргооны самбарыг нээнэ</string>
     <string name="screen_lock_allowed_summary">Зангаа эсвэл Нүүр товчоор дэлгэцийг түгжих боломжтой</string>
+    <string name="gesture_tab_shortcuts">Товчлолууд</string>
+    <string name="search_shortcuts_hint">Апп болон товчлол хайх</string>
+    <string name="gesture_shortcuts_default_only">Аппын өөрийн товчлолууд зөвхөн энэ нь өгөгдмөл лаунчер байх үед боломжтой</string>
 </resources>

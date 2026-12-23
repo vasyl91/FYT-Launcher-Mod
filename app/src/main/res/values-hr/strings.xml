@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Trenutačno ništa drugo ne otvara ladicu aplikacija, pa to čini ovaj pokret</string>
     <string name="gesture_notifications_fyt">Na ovom uređaju otvara ploču brzih postavki</string>
     <string name="screen_lock_allowed_summary">Pokret ili tipka Početna mogu zaključati zaslon</string>
+    <string name="gesture_tab_shortcuts">Prečaci</string>
+    <string name="search_shortcuts_hint">Pretraži aplikacije i prečace</string>
+    <string name="gesture_shortcuts_default_only">Vlastiti prečaci aplikacija dostupni su samo dok je ovo zadani pokretač</string>
 </resources>

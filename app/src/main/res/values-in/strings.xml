@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">Saat ini tidak ada cara lain untuk membuka laci aplikasi, jadi gestur ini yang membukanya</string>
     <string name="gesture_notifications_fyt">Membuka panel setelan cepat di perangkat ini</string>
     <string name="screen_lock_allowed_summary">Memungkinkan gestur atau tombol Beranda mengunci layar</string>
+    <string name="gesture_tab_shortcuts">Pintasan</string>
+    <string name="search_shortcuts_hint">Cari aplikasi dan pintasan</string>
+    <string name="gesture_shortcuts_default_only">Pintasan milik aplikasi hanya tersedia selama ini adalah peluncur default</string>
 </resources>

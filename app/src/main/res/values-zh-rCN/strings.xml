@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">目前没有其他方式打开应用抽屉，因此由此手势打开</string>
     <string name="gesture_notifications_fyt">在此设备上会打开快捷设置面板</string>
     <string name="screen_lock_allowed_summary">允许通过手势或主屏幕按钮锁定屏幕</string>
+    <string name="gesture_tab_shortcuts">快捷方式</string>
+    <string name="search_shortcuts_hint">搜索应用和快捷方式</string>
+    <string name="gesture_shortcuts_default_only">只有当这是默认启动器时，才能使用应用自带的快捷方式</string>
 </resources>

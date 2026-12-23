@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Akukho okunye okuvula idrowa lezinhlelo zokusebenza manje, ngakho lokhu kuthinta kuyakwenza</string>
     <string name="gesture_notifications_fyt">Ivula iphaneli yezilungiselelo ezisheshayo kule yunithi</string>
     <string name="screen_lock_allowed_summary">Ivumela ukuthinta noma inkinobho Yasekhaya ukuthi ikhiye isikrini</string>
+    <string name="gesture_tab_shortcuts">Izinqamuleli</string>
+    <string name="search_shortcuts_hint">Sesha izinhlelo zokusebenza nezinqamuleli</string>
+    <string name="gesture_shortcuts_default_only">Izinqamuleli zezinhlelo zokusebenza uqobo zitholakala kuphela uma lesi kuyisiqalisi esizenzakalelayo</string>
 </resources>

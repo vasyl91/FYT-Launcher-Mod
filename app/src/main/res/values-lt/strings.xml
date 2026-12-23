@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Dabar niekas kitas neatidaro programų stalčiaus, todėl tai daro šis gestas</string>
     <string name="gesture_notifications_fyt">Šiame įrenginyje atidaro sparčiųjų nustatymų skydelį</string>
     <string name="screen_lock_allowed_summary">Leidžia gestu arba pagrindinio ekrano mygtuku užrakinti ekraną</string>
+    <string name="gesture_tab_shortcuts">Nuorodos</string>
+    <string name="search_shortcuts_hint">Ieškoti programų ir nuorodų</string>
+    <string name="gesture_shortcuts_default_only">Pačių programų nuorodos pasiekiamos tik tada, kai tai yra numatytoji paleidimo priemonė</string>
 </resources>

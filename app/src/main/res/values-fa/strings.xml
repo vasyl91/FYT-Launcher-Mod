@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">اکنون چیز دیگری کشوی برنامه‌ها را باز نمی‌کند، بنابراین این اشاره آن را باز می‌کند</string>
     <string name="gesture_notifications_fyt">در این دستگاه پنل تنظیمات سریع را باز می‌کند</string>
     <string name="screen_lock_allowed_summary">اجازه می‌دهد یک اشاره یا دکمه خانه صفحه را قفل کند</string>
+    <string name="gesture_tab_shortcuts">میان‌برها</string>
+    <string name="search_shortcuts_hint">جستجوی برنامه‌ها و میان‌برها</string>
+    <string name="gesture_shortcuts_default_only">میان‌برهای خود برنامه‌ها فقط زمانی در دسترس هستند که این لانچر پیش‌فرض باشد</string>
 </resources>

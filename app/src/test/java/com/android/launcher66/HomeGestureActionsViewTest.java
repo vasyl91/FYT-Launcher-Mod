@@ -12,6 +12,9 @@ import static org.robolectric.util.ReflectionHelpers.setField;
 
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
+import android.content.pm.LauncherApps;
 import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.View;
@@ -28,14 +31,19 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLauncherApps;
+import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.shadows.ShadowToast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /** A gesture of the home screen does what "Gestures and input" says: once, and nothing else gets its touch. */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
+@Config(application = TestLauncherApplication.class,
+        shadows = {LauncherStrictMode.Screens.class, ShadowPublishedShortcuts.class})
 public class HomeGestureActionsViewTest {
     @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
@@ -73,6 +81,7 @@ public class HomeGestureActionsViewTest {
     }
 
     @Before public void setup() {
+        ShadowPublishedShortcuts.reset();
         home = Robolectric.buildActivity(Home.class).get();
         home.done = done;
         LauncherAppState.setApplicationContext(home);
@@ -193,6 +202,65 @@ public class HomeGestureActionsViewTest {
         swipe(2000, -1);
         assertEquals(List.of("settings"), done);
         assertNull(home.started);
+    }
+
+    /** Lets the worker that asks the system finish, and what it posts. */
+    private static void lookup() throws InterruptedException {
+        CountDownLatch over = new CountDownLatch(1);
+        DateWidgetActions.LOOKUP.execute(over::countDown);
+        assertTrue(over.await(10, TimeUnit.SECONDS));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private void isDefault(boolean launcher) {
+        ((ShadowLauncherApps) Shadows.shadowOf(home.getSystemService(LauncherApps.class))).setHasShortcutHostPermission(launcher);
+    }
+
+    @Test public void aPublishedShortcutStartsAndOneThatCannotSaysWhy() throws InterruptedException {
+        isDefault(true);
+        ShadowPublishedShortcuts.publish("p.drive", "scan", "Scan");
+        choose(GestureInput.SWIPE_UP, GestureChoice.shortcutId("p.drive", "Scan", "scan"));
+        swipe(1000, -1);
+        lookup();
+        assertEquals(List.of("p.drive/scan"), ShadowPublishedShortcuts.started);
+        assertNull(ShadowToast.getLatestToast());
+
+        ShadowPublishedShortcuts.published.clear();
+        swipe(2000, -1);
+        lookup();
+        assertEquals(home.getString(R.string.shortcut_uninstalled, "Scan"), ShadowToast.getTextOfLatestToast());
+        isDefault(false);
+        swipe(3000, -1);
+        lookup();
+        assertEquals(home.getString(R.string.gesture_shortcuts_default_only), ShadowToast.getTextOfLatestToast());
+        assertEquals(1, ShadowPublishedShortcuts.started.size());
+    }
+
+    @Test public void theShortcutAnAppMadeIsCheckedAtEveryStart() throws InterruptedException {
+        ShadowPackageManager packages = Shadows.shadowOf(home.getPackageManager());
+        ActivityInfo target = new ActivityInfo();
+        target.packageName = "p.bank";
+        target.name = "p.bank.Main";
+        target.exported = true;
+        packages.addOrUpdateActivity(target);
+        // Android finds an activity by its name alone, Robolectric looks at its filters then too
+        IntentFilter filter = new IntentFilter(Intent.ACTION_VIEW);
+        filter.addCategory(Intent.CATEGORY_DEFAULT);
+        packages.addIntentFilterForActivity(new ComponentName(target.packageName, target.name), filter);
+        Intent intent = new Intent(Intent.ACTION_VIEW).setClassName("p.bank", "p.bank.Main").putExtra("to", "home");
+        choose(GestureInput.SWIPE_UP, GestureChoice.shortcutIntent("p.maps", "Way home", intent.toUri(Intent.URI_INTENT_SCHEME)));
+        swipe(1000, -1);
+        lookup();
+        assertEquals(intent.getComponent(), home.started.getComponent());
+        assertEquals("home", home.started.getStringExtra("to"));
+
+        home.started = null;
+        target.exported = false;
+        packages.addOrUpdateActivity(target);
+        swipe(2000, -1);
+        lookup();
+        assertNull("the launcher may, the app of the shortcut may not", home.started);
+        assertEquals(home.getString(R.string.shortcut_uninstalled, "Way home"), ShadowToast.getTextOfLatestToast());
     }
 
     private void tap(long down) {

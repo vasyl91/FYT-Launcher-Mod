@@ -2,6 +2,7 @@ package com.android.launcher66.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 
 import com.android.launcher66.AllAppsList;
 import com.android.launcher66.AppInfo;
@@ -87,6 +88,7 @@ final class GestureLooks {
     /** What a row says under its name: the choice, and why it cannot work now. */
     static String summary(Context context, SharedPreferences prefs, GestureChoice choice) {
         if (choice.kind == GestureChoice.Kind.APP) return appName(context, choice);
+        if (choice.shortcut()) return shortcutName(context, choice);
         String text = context.getString(name(choice.action));
         if (choice.is(GestureAction.JUMP_TO_PAGE)) return text + ": " + choice.page;
         String reason = unavailable(context, prefs, choice.action);
@@ -100,6 +102,16 @@ final class GestureLooks {
             if (app.title != null && choice.equals(GestureAppList.choice(app))) return app.title.toString();
         }
         return apps.isEmpty() ? choice.packageName() : context.getString(R.string.activity_not_found);
+    }
+
+    /** The name a shortcut had when it was chosen; one whose app went away says so. */
+    private static String shortcutName(Context context, GestureChoice choice) {
+        try {
+            context.getPackageManager().getApplicationInfo(choice.owner, 0);
+            return choice.name.isEmpty() ? choice.owner : choice.name;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return context.getString(R.string.activity_not_found);
+        }
     }
 
     /** Why an action cannot work on this device with its settings now; null when it can. */

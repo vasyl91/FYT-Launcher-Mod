@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Сада ништа друго не отвара фиоку апликација, па то ради овај покрет</string>
     <string name="gesture_notifications_fyt">На овом уређају отвара таблу са брзим подешавањима</string>
     <string name="screen_lock_allowed_summary">Покрет или дугме Почетна може да закључа екран</string>
+    <string name="gesture_tab_shortcuts">Пречице</string>
+    <string name="search_shortcuts_hint">Претражи апликације и пречице</string>
+    <string name="gesture_shortcuts_default_only">Сопствене пречице апликација доступне су само док је ово подразумевани покретач</string>
 </resources>

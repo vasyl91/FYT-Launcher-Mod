@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Ahora nada más abre el cajón de aplicaciones, por eso lo hace este gesto</string>
     <string name="gesture_notifications_fyt">En esta unidad abre el panel de ajustes rápidos</string>
     <string name="screen_lock_allowed_summary">Permite bloquear la pantalla con un gesto o con el botón de inicio</string>
+    <string name="gesture_tab_shortcuts">Accesos directos</string>
+    <string name="search_shortcuts_hint">Buscar aplicaciones y accesos directos</string>
+    <string name="gesture_shortcuts_default_only">Los accesos directos propios de las aplicaciones solo están disponibles mientras este sea el launcher predeterminado</string>
 </resources>

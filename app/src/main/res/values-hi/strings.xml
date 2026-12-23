@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">अभी और कुछ ऐप ड्रॉअर नहीं खोलता, इसलिए यह जेस्चर खोलता है</string>
     <string name="gesture_notifications_fyt">इस यूनिट पर क्विक सेटिंग पैनल खोलता है</string>
     <string name="screen_lock_allowed_summary">किसी जेस्चर या होम बटन से स्क्रीन लॉक करने देता है</string>
+    <string name="gesture_tab_shortcuts">शॉर्टकट</string>
+    <string name="search_shortcuts_hint">ऐप और शॉर्टकट खोजें</string>
+    <string name="gesture_shortcuts_default_only">ऐप्लिकेशन के अपने शॉर्टकट तभी उपलब्ध होते हैं जब यह डिफ़ॉल्ट लॉन्चर हो</string>
 </resources>

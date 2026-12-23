@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Most semmi más nem nyitja meg az alkalmazásfiókot, ezért ez a mozdulat teszi</string>
     <string name="gesture_notifications_fyt">Ezen az egységen a gyorsbeállítások paneljét nyitja meg</string>
     <string name="screen_lock_allowed_summary">Egy mozdulat vagy a Kezdőképernyő gomb zárolhatja a képernyőt</string>
+    <string name="gesture_tab_shortcuts">Parancsikonok</string>
+    <string name="search_shortcuts_hint">Alkalmazások és parancsikonok keresése</string>
+    <string name="gesture_shortcuts_default_only">Az alkalmazások saját parancsikonjai csak akkor érhetők el, ha ez az alapértelmezett indító</string>
 </resources>

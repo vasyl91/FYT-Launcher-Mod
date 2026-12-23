@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">አሁን የመተግበሪያ መሳቢያውን የሚከፍት ሌላ ነገር የለም፣ ስለዚህ ይህ ምልክት ይከፍታል</string>
     <string name="gesture_notifications_fyt">በዚህ መሣሪያ ላይ የፈጣን ቅንብሮች ፓነልን ይከፍታል</string>
     <string name="screen_lock_allowed_summary">ምልክት ወይም የመነሻ አዝራር ማያ ገጹን እንዲቆልፍ ያስችላል</string>
+    <string name="gesture_tab_shortcuts">አቋራጮች</string>
+    <string name="search_shortcuts_hint">መተግበሪያዎችን እና አቋራጮችን ይፈልጉ</string>
+    <string name="gesture_shortcuts_default_only">የመተግበሪያዎች የራሳቸው አቋራጮች የሚገኙት ይህ ነባሪ አስጀማሪ ሲሆን ብቻ ነው</string>
 </resources>

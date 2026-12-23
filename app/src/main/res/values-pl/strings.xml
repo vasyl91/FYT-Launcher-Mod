@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Nic innego nie otwiera teraz szuflady aplikacji, dlatego robi to ten gest</string>
     <string name="gesture_notifications_fyt">Na tym urządzeniu otwiera panel szybkich ustawień</string>
     <string name="screen_lock_allowed_summary">Pozwala zablokować ekran gestem lub przyciskiem Home</string>
+    <string name="gesture_tab_shortcuts">Skróty</string>
+    <string name="search_shortcuts_hint">Szukaj aplikacji i skrótów</string>
+    <string name="gesture_shortcuts_default_only">Własne skróty aplikacji są dostępne tylko wtedy, gdy to jest domyślny launcher</string>
 </resources>

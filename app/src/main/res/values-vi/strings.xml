@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">Hiện không có cách nào khác để mở ngăn kéo ứng dụng, nên cử chỉ này sẽ mở</string>
     <string name="gesture_notifications_fyt">Mở bảng cài đặt nhanh trên thiết bị này</string>
     <string name="screen_lock_allowed_summary">Cho phép khóa màn hình bằng cử chỉ hoặc nút Màn hình chính</string>
+    <string name="gesture_tab_shortcuts">Lối tắt</string>
+    <string name="search_shortcuts_hint">Tìm ứng dụng và lối tắt</string>
+    <string name="gesture_shortcuts_default_only">Lối tắt của chính các ứng dụng chỉ dùng được khi đây là trình khởi chạy mặc định</string>
 </resources>

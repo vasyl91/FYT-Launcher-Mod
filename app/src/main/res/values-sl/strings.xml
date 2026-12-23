@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Zdaj predala z aplikacijami ne odpre nič drugega, zato to stori ta poteza</string>
     <string name="gesture_notifications_fyt">V tej napravi odpre ploščo s hitrimi nastavitvami</string>
     <string name="screen_lock_allowed_summary">Poteza ali gumb Domov lahko zaklene zaslon</string>
+    <string name="gesture_tab_shortcuts">Bližnjice</string>
+    <string name="search_shortcuts_hint">Išči aplikacije in bližnjice</string>
+    <string name="gesture_shortcuts_default_only">Lastne bližnjice aplikacij so na voljo le, dokler je to privzeti zaganjalnik</string>
 </resources>

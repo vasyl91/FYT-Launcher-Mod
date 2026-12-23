@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Şu anda uygulama çekmecesini başka hiçbir şey açmıyor, bu yüzden bu hareket açar</string>
     <string name="gesture_notifications_fyt">Bu cihazda hızlı ayarlar panelini açar</string>
     <string name="screen_lock_allowed_summary">Bir hareketin veya Ana Ekran düğmesinin ekranı kilitlemesine izin verir</string>
+    <string name="gesture_tab_shortcuts">Kısayollar</string>
+    <string name="search_shortcuts_hint">Uygulama ve kısayol ara</string>
+    <string name="gesture_shortcuts_default_only">Uygulamaların kendi kısayolları yalnızca bu varsayılan başlatıcıyken kullanılabilir</string>
 </resources>

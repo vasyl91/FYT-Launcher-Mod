@@ -793,4 +793,7 @@
     <string name="gesture_drawer_only_way">Сейчас меню приложений больше ничто не открывает, поэтому это делает этот жест</string>
     <string name="gesture_notifications_fyt">На этом устройстве открывает панель быстрых настроек</string>
     <string name="screen_lock_allowed_summary">Позволяет блокировать экран жестом или кнопкой «Домой»</string>
+    <string name="gesture_tab_shortcuts">Ярлыки</string>
+    <string name="search_shortcuts_hint">Поиск приложений и ярлыков</string>
+    <string name="gesture_shortcuts_default_only">Собственные ярлыки приложений доступны, только пока это лаунчер по умолчанию</string>
 </resources>

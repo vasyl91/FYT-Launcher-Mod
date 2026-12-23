@@ -797,4 +797,7 @@
     <string name="gesture_drawer_only_way">لا يوجد الآن ما يفتح درج التطبيقات سوى هذه الإيماءة</string>
     <string name="gesture_notifications_fyt">يفتح لوحة الإعدادات السريعة على هذا الجهاز</string>
     <string name="screen_lock_allowed_summary">يتيح لإيماءة أو لزر الصفحة الرئيسية قفل الشاشة</string>
+    <string name="gesture_tab_shortcuts">الاختصارات</string>
+    <string name="search_shortcuts_hint">البحث في التطبيقات والاختصارات</string>
+    <string name="gesture_shortcuts_default_only">لا تتوفر اختصارات التطبيقات الخاصة إلا عندما يكون هذا هو المشغّل الافتراضي</string>
 </resources>

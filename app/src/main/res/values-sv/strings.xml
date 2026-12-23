@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Inget annat öppnar applådan just nu, så den här gesten gör det</string>
     <string name="gesture_notifications_fyt">Öppnar panelen med snabbinställningar på den här enheten</string>
     <string name="screen_lock_allowed_summary">Låter en gest eller hemknappen låsa skärmen</string>
+    <string name="gesture_tab_shortcuts">Genvägar</string>
+    <string name="search_shortcuts_hint">Sök appar och genvägar</string>
+    <string name="gesture_shortcuts_default_only">Apparnas egna genvägar är bara tillgängliga när detta är standardstartprogrammet</string>
 </resources>

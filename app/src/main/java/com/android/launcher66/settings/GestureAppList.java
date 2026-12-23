@@ -58,7 +58,7 @@ final class GestureAppList extends RecyclerView.Adapter<GestureAppRow> {
     @NonNull
     @Override
     public GestureAppRow onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-        return new GestureAppRow(parent);
+        return new GestureAppRow(parent, false);
     }
 
     @Override

@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Hakuna kingine kinachofungua droo ya programu sasa, kwa hivyo ishara hii inaifungua</string>
     <string name="gesture_notifications_fyt">Hufungua kidirisha cha mipangilio ya haraka kwenye kifaa hiki</string>
     <string name="screen_lock_allowed_summary">Huruhusu ishara au kitufe cha Mwanzo kufunga skrini</string>
+    <string name="gesture_tab_shortcuts">Njia za mkato</string>
+    <string name="search_shortcuts_hint">Tafuta programu na njia za mkato</string>
+    <string name="gesture_shortcuts_default_only">Njia za mkato za programu zenyewe zinapatikana tu wakati hiki ndicho kizindua chaguomsingi</string>
 </resources>

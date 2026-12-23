@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An app in the lists of the choice screen (GestureAppRow): the letter it is the first of, its icon, its name and a line
-     below it. The icon gets its size in code, so that it goes with the text. -->
+<!-- An app in the lists of the choice screen, or one of its shortcuts (GestureAppRow): the letter it is the first of, an
+     icon, a name, a line below it and the arrow of a list under it. The pictures get their size in code, so that they go
+     with the text. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -57,5 +58,15 @@
                 android:layout_height="wrap_content"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/gesture_app_arrow"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="16dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/list_arrow"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

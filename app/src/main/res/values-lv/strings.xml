@@ -791,4 +791,7 @@
     <string name="gesture_drawer_only_way">Tagad nekas cits neatver lietotņu atvilktni, tāpēc to dara šis žests</string>
     <string name="gesture_notifications_fyt">Šajā ierīcē atver ātro iestatījumu paneli</string>
     <string name="screen_lock_allowed_summary">Ļauj bloķēt ekrānu ar žestu vai sākuma pogu</string>
+    <string name="gesture_tab_shortcuts">Saīsnes</string>
+    <string name="search_shortcuts_hint">Meklēt lietotnes un saīsnes</string>
+    <string name="gesture_shortcuts_default_only">Lietotņu pašu saīsnes ir pieejamas tikai tad, kad šis ir noklusējuma palaidējs</string>
 </resources>

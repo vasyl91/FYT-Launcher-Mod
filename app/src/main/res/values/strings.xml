@@ -801,4 +801,7 @@
     <string name="gesture_drawer_only_way">Nothing else opens the app drawer now, so this gesture does</string>
     <string name="gesture_notifications_fyt">Opens the quick settings panel on this unit</string>
     <string name="screen_lock_allowed_summary">Lets a gesture or the Home button lock the screen</string>
+    <string name="gesture_tab_shortcuts">Shortcuts</string>
+    <string name="search_shortcuts_hint">Search apps and shortcuts</string>
+    <string name="gesture_shortcuts_default_only">Apps\' own shortcuts are available only while this is the default launcher</string>
 </resources>

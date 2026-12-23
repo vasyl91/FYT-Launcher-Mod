@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Niks anders maak nou die programlaai oop nie, daarom doen hierdie gebaar dit</string>
     <string name="gesture_notifications_fyt">Maak op hierdie eenheid die kitsinstellingspaneel oop</string>
     <string name="screen_lock_allowed_summary">Laat \'n gebaar of die Tuis-knoppie die skerm sluit</string>
+    <string name="gesture_tab_shortcuts">Kortpaaie</string>
+    <string name="search_shortcuts_hint">Soek programme en kortpaaie</string>
+    <string name="gesture_shortcuts_default_only">Programme se eie kortpaaie is net beskikbaar terwyl dit die verstek-lanseerder is</string>
 </resources>

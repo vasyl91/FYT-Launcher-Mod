@@ -787,4 +787,7 @@
     <string name="gesture_drawer_only_way">지금은 앱 서랍을 여는 다른 방법이 없어 이 동작으로 열립니다</string>
     <string name="gesture_notifications_fyt">이 기기에서는 빠른 설정 패널이 열립니다</string>
     <string name="screen_lock_allowed_summary">동작이나 홈 버튼으로 화면을 잠글 수 있습니다</string>
+    <string name="gesture_tab_shortcuts">바로가기</string>
+    <string name="search_shortcuts_hint">앱 및 바로가기 검색</string>
+    <string name="gesture_shortcuts_default_only">앱 자체 바로가기는 이 런처가 기본 런처일 때만 사용할 수 있습니다</string>
 </resources>

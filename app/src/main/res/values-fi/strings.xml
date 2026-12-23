@@ -789,4 +789,7 @@
     <string name="gesture_drawer_only_way">Mikään muu ei nyt avaa sovellusvalikkoa, joten tämä ele tekee sen</string>
     <string name="gesture_notifications_fyt">Avaa tässä laitteessa pika-asetusten paneelin</string>
     <string name="screen_lock_allowed_summary">Ele tai aloituspainike voi lukita näytön</string>
+    <string name="gesture_tab_shortcuts">Pikakuvakkeet</string>
+    <string name="search_shortcuts_hint">Hae sovelluksia ja pikakuvakkeita</string>
+    <string name="gesture_shortcuts_default_only">Sovellusten omat pikakuvakkeet ovat käytettävissä vain, kun tämä on oletuskäynnistysohjelma</string>
 </resources>
