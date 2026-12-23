@@ -163,7 +163,7 @@ public class PopupSettingsViewTest {
         prefs.edit().putInt(ThemeAccent.KEY, 0xff912375).apply();
         LayoutSettings page = open("home_icons");
         PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
-        int[] titles = {R.string.theme_editor, R.string.shape_editor, R.string.icon_label, R.string.icon_place};
+        int[] titles = {R.string.theme_editor, R.string.shape_editor, R.string.icon_label};
         int headings = 0;
         for (int i = 0; i < adapter.getItemCount(); i++) {
             if (!(adapter.getItem(i) instanceof androidx.preference.PreferenceCategory)) continue;
@@ -651,14 +651,15 @@ public class PopupSettingsViewTest {
         assertTrue(size.isEnabled() && color.isEnabled());
     }
 
-    @Test public void theIconPositionIsUnderTheTextRowsAndStoresOnlyAnArrow() {
+    @Test public void theIconPositionIsUnderTheMarginsOfTheGridAndStoresOnlyAnArrow() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().remove(IconPlace.HOME).apply();
-        LayoutSettings page = open("home_icons");
+        LayoutSettings page = grid("home_grid");
+        assertTrue(page.findPreference("home_icon_scale").getOrder()
+                < page.findPreference(IconPlace.HOME).getParent().getOrder());
         Preference row = page.findPreference(IconPlace.HOME);
         assertNotNull(row);
         assertEquals(activity.getString(R.string.icon_place), row.getParent().getTitle());
-        assertTrue(row.getParent().getOrder() > page.findPreference(IconLabels.HOME).getOrder());
         View bound = bind(page, IconPlacePreference.class);
         IconPlaceView view = bound.findViewById(R.id.icon_place);
         assertEquals("as the icons stand without a choice", IconPlace.TOP, view.place());
@@ -666,6 +667,8 @@ public class PopupSettingsViewTest {
         view.moveBy(0, 1);
         assertEquals(4, prefs.getInt(IconPlace.HOME, -1));
         prefs.edit().remove(IconPlace.HOME).apply();
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        assertNull("moved to the grid (the owner, 2026-12-23)", open("home_icons").findPreference(IconPlace.HOME));
     }
     @Test public void theSuggestionOfTheDefaultLauncherIsUnderItsChoice() {
         LayoutSettings page = open("launcher_management");

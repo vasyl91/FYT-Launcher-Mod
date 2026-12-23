@@ -168,6 +168,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         iconScale = gridValue(drawer ? "drawer_icon_scale" : "home_icon_scale", R.string.scale_icons, 70, 150, 100);
         preview.onLimit(iconScale::limit);
         separator();
+        // Beside the margins and the scale it acts with; the grid above shows the place at once
+        category(R.string.icon_place).addPreference(new IconPlacePreference(requireContext(), prefs, drawer));
     }
 
     /**
@@ -287,8 +289,6 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             color.setEnabled(Boolean.TRUE.equals(value));
             return true;
         });
-
-        category(R.string.icon_place).addPreference(new IconPlacePreference(requireContext(), prefs, drawer));
     }
 
     private void showPopupSurface(boolean drawer) {

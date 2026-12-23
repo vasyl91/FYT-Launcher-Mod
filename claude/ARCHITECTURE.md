@@ -1121,8 +1121,9 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - The second screen (reachable while the user layout is on) starts with "Home screen layout": the rows
     and columns sliders (`S/GridSeekBarPreference`) and the start page. "Home icons" and "Drawer icons"
     (`S/LayoutSettings.appearance`) end with the category "Label": "Display label" (`L/IconLabels`), "Icon text size" (`S/IconTextSizePreference`, a
-    slider in per cent of `L/IconTextSize.standardPx`), "Icon text color" and "Icon position" (`S/IconPlacePreference`;
-    the control is `S/IconPlaceView`, its geometry the pure `S/IconPlaceArrows`, which also decides what a touch means: an arrow's margin, else a field of the 3x3).
+    slider in per cent of `L/IconTextSize.standardPx`) and "Icon text color". "Home grid" and "Drawer grid"
+    (`S/LayoutSettings.grid`) end with "Icon position" (`S/IconPlacePreference`; the control is `S/IconPlaceView`, its
+    geometry the pure `S/IconPlaceArrows`, which also decides what a touch means: an arrow's margin, else a field of the 3x3).
   - Since round 28: one accent colour for the settings (`L/ThemeAccent`, `L/AccentPainter`: every row as it is
     attached, every switch, the dialogs; the colour is the user's only with the creator on), and the screens that are
     not preference lists (`S/DrawerTabsFragment`, `S/DrawerAppsFragment`, `S/NotificationBadgesFragment`'s rows) use
