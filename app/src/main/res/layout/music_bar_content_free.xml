@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The inside of the music widget (horizontal bar) where the user arranged it ("Bars: Music widget"): the elements lie side
+    by side in BarMusicBox, which gives each its place and its size, so the sizes here are placeholders. The ids are those
+    of music_bar_content.xml.
+-->
+<merge
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/iv_album_bg_two"
+        android:tag="@string/skin_ruleless"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/music_album_def"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/tv_musicName_two"
+        android:textSize="0sp"
+        android:textColor="@android:color/white"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="@string/music_name"
+        android:singleLine="true" />
+
+    <TextView
+        android:id="@+id/tv_artist_two"
+        android:textSize="0sp"
+        android:textColor="#aaffffff"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:text="@string/music_author"
+        android:singleLine="true" />
+
+    <FrameLayout
+        android:id="@+id/constraint_layout_prev_two"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <Button
+            android:id="@+id/music_prev_two"
+            android:background="@drawable/btn_ic_prev"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/constraint_layout_playpause_two"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <Button
+            android:id="@+id/music_playpause_two"
+            android:background="@drawable/music_pause_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/constraint_layout_next_two"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <Button
+            android:id="@+id/music_next_two"
+            android:background="@drawable/btn_ic_next"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/constraint_layout_favorite_two"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <Button
+            android:id="@+id/music_favorite_two"
+            android:background="@drawable/btn_ic_favorite"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+</merge>

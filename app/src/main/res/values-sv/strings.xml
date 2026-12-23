@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Kräver behörighet att visas ovanpå andra appar</string>
     <string name="widget_bar_line_mode">Placering av titel och artist</string>
     <string name="widget_bar_one_line_on">En rad: artist – titel</string>
-    <string name="widget_bar_buttons_beside">Knappar bredvid titeln</string>
-    <string name="widget_bar_buttons_beside_on">Knappar till höger om titel och artist</string>
-    <string name="widget_bar_buttons_beside_off">Knappar under titel och artist</string>
     <string name="widget_bar_one_line_reversed">En rad: titel – artist</string>
     <string name="widget_bar_buttons_one_line">Knappar på en rad</string>
-    <string name="widget_bar_buttons_one_line_on">En rad med fyra knappar bredvid titel och artist</string>
     <string name="widget_bar_buttons_one_line_off">Två rader med två knappar</string>
     <string name="spotify_state_signing_in">Loggar in…</string>
     <string name="fyt_rating_state_checking">Kontrollerar anslutningen till fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Hemknappen går tillbaka till skärmen som inställningarna öppnades från</string>
     <string name="grid_margin_bars_off">Rutnätets marginal behålls även bredvid ett fast fält</string>
     <string name="drawer_infinite_scroll_hint">Svep förbi den sista sidan eller fliken för att komma till den första, eller tillbaka från den första till den sista.</string>
-    <string name="bar_music_hint">Välj vad musikwidgeten i fältet visar. Titeln, artisten och uppspelningsknapparna är alltid kvar.</string>
     <string name="app_widgets">Appwidgetar</string>
     <string name="widget_corner_hint">Rundar alla widgetar på startskärmen lika mycket (dp). Tills du flyttar reglaget behåller widgetarna sina egna hörn.</string>
     <string name="grid_margin_vertical_bar">Vertikalt fält ersätter marginalen</string>
     <string name="grid_margin_horizontal_bar">Horisontellt fält ersätter marginalen</string>
+    <string name="widget_bar_buttons_one_row">En rad med fyra knappar</string>
 </resources>

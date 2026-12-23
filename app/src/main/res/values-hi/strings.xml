@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">दूसरे ऐप्लिकेशन के ऊपर दिखाने की अनुमति ज़रूरी है</string>
     <string name="widget_bar_line_mode">शीर्षक और कलाकार का क्रम</string>
     <string name="widget_bar_one_line_on">एक पंक्ति: कलाकार – शीर्षक</string>
-    <string name="widget_bar_buttons_beside">बटन शीर्षक के बगल में</string>
-    <string name="widget_bar_buttons_beside_on">बटन शीर्षक और कलाकार के दाईं ओर</string>
-    <string name="widget_bar_buttons_beside_off">बटन शीर्षक और कलाकार के नीचे</string>
     <string name="widget_bar_one_line_reversed">एक पंक्ति: शीर्षक – कलाकार</string>
     <string name="widget_bar_buttons_one_line">बटन एक पंक्ति में</string>
-    <string name="widget_bar_buttons_one_line_on">शीर्षक और कलाकार के बगल में चार बटनों की एक पंक्ति</string>
     <string name="widget_bar_buttons_one_line_off">दो-दो बटनों की दो पंक्तियाँ</string>
     <string name="spotify_state_signing_in">साइन इन हो रहा है…</string>
     <string name="fyt_rating_state_checking">fYT Rating से कनेक्शन जाँचा जा रहा है…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से सेटिंग खोली गई थी</string>
     <string name="grid_margin_bars_off">स्थिर बार के बगल में भी ग्रिड का मार्जिन बना रहता है</string>
     <string name="drawer_infinite_scroll_hint">पहले पेज या टैब पर जाने के लिए आखिरी से आगे स्वाइप करें, या पहले से वापस आखिरी पर जाएं।</string>
-    <string name="bar_music_hint">चुनें कि बार पर संगीत विजेट क्या दिखाए। शीर्षक, कलाकार और प्लेबैक नियंत्रण हमेशा रहते हैं।</string>
     <string name="app_widgets">ऐप विजेट</string>
     <string name="widget_corner_hint">होम स्क्रीन के हर विजेट के कोनों को एक जैसा गोल करता है (dp)। जब तक आप स्लाइडर नहीं खिसकाते, विजेट अपने कोने बनाए रखते हैं।</string>
     <string name="grid_margin_vertical_bar">ऊर्ध्वाधर बार मार्जिन की जगह लेता है</string>
     <string name="grid_margin_horizontal_bar">क्षैतिज बार मार्जिन की जगह लेता है</string>
+    <string name="widget_bar_buttons_one_row">चार बटनों की एक पंक्ति</string>
 </resources>

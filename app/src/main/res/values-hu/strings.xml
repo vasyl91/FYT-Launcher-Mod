@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Engedély kell a más alkalmazások feletti megjelenítéshez</string>
     <string name="widget_bar_line_mode">A cím és az előadó elrendezése</string>
     <string name="widget_bar_one_line_on">Egy sor: előadó – cím</string>
-    <string name="widget_bar_buttons_beside">Gombok a cím mellett</string>
-    <string name="widget_bar_buttons_beside_on">Gombok a cím és az előadó jobb oldalán</string>
-    <string name="widget_bar_buttons_beside_off">Gombok a cím és az előadó alatt</string>
     <string name="widget_bar_one_line_reversed">Egy sor: cím – előadó</string>
     <string name="widget_bar_buttons_one_line">Gombok egy sorban</string>
-    <string name="widget_bar_buttons_one_line_on">Egy sor négy gomb a cím és az előadó mellett</string>
     <string name="widget_bar_buttons_one_line_off">Két sor, soronként két gomb</string>
     <string name="spotify_state_signing_in">Bejelentkezés…</string>
     <string name="fyt_rating_state_checking">Kapcsolat ellenőrzése az fYT Rating alkalmazással…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről a beállítások megnyíltak</string>
     <string name="grid_margin_bars_off">A rács margója a rögzített sáv mellett is megmarad</string>
     <string name="drawer_infinite_scroll_hint">Az utolsó oldalon vagy lapon túl húzva az elsőre jut, az elsőről visszafelé pedig az utolsóra.</string>
-    <string name="bar_music_hint">Válassza ki, mit mutat a sáv zenei modulja. A cím, az előadó és a lejátszásvezérlők mindig megmaradnak.</string>
     <string name="app_widgets">Alkalmazáswidgetek</string>
     <string name="widget_corner_hint">A kezdőképernyő minden widgetjét egyformán kerekíti le (dp). Amíg nem mozdítja el a csúszkát, a widgetek megtartják saját sarkaikat.</string>
     <string name="grid_margin_vertical_bar">A függőleges sáv helyettesíti a margót</string>
     <string name="grid_margin_horizontal_bar">A vízszintes sáv helyettesíti a margót</string>
+    <string name="widget_bar_buttons_one_row">Egy sor négy gomb</string>
 </resources>

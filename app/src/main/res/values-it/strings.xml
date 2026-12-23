@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Richiede l\'autorizzazione a mostrarsi sopra le altre app</string>
     <string name="widget_bar_line_mode">Disposizione di titolo e artista</string>
     <string name="widget_bar_one_line_on">Una riga: artista – titolo</string>
-    <string name="widget_bar_buttons_beside">Pulsanti accanto al titolo</string>
-    <string name="widget_bar_buttons_beside_on">Pulsanti a destra di titolo e artista</string>
-    <string name="widget_bar_buttons_beside_off">Pulsanti sotto titolo e artista</string>
     <string name="widget_bar_one_line_reversed">Una riga: titolo – artista</string>
     <string name="widget_bar_buttons_one_line">Pulsanti su una sola riga</string>
-    <string name="widget_bar_buttons_one_line_on">Una riga di quattro pulsanti accanto a titolo e artista</string>
     <string name="widget_bar_buttons_one_line_off">Due file di due pulsanti</string>
     <string name="spotify_state_signing_in">Accesso in corso…</string>
     <string name="fyt_rating_state_checking">Controllo della connessione a fYT Rating…</string>
@@ -765,9 +761,9 @@
     <string name="settings_home_return_on">Il pulsante Home torna alla schermata da cui sono state aperte le impostazioni</string>
     <string name="grid_margin_bars_off">Il margine della griglia resta anche accanto a una barra fissa</string>
     <string name="drawer_infinite_scroll_hint">Scorri oltre l\'ultima pagina o scheda per tornare alla prima, o indietro dalla prima all\'ultima.</string>
-    <string name="bar_music_hint">Scegli cosa mostra il widget musicale sulla barra. Il titolo, l\'artista e i controlli di riproduzione restano sempre.</string>
     <string name="app_widgets">Widget delle app</string>
     <string name="widget_corner_hint">Arrotonda allo stesso modo tutti i widget della schermata Home (dp). Finché non sposti il cursore, i widget mantengono i propri angoli.</string>
     <string name="grid_margin_vertical_bar">La barra verticale sostituisce il margine</string>
     <string name="grid_margin_horizontal_bar">La barra orizzontale sostituisce il margine</string>
+    <string name="widget_bar_buttons_one_row">Una riga di quattro pulsanti</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Бусад аппын дээр харуулах зөвшөөрөл шаардлагатай</string>
     <string name="widget_bar_line_mode">Гарчиг, уран бүтээлчийн байршил</string>
     <string name="widget_bar_one_line_on">Нэг мөр: уран бүтээлч – гарчиг</string>
-    <string name="widget_bar_buttons_beside">Товчнууд гарчгийн хажууд</string>
-    <string name="widget_bar_buttons_beside_on">Товчнууд гарчиг, уран бүтээлчийн баруун талд</string>
-    <string name="widget_bar_buttons_beside_off">Товчнууд гарчиг, уран бүтээлчийн доор</string>
     <string name="widget_bar_one_line_reversed">Нэг мөр: гарчиг – уран бүтээлч</string>
     <string name="widget_bar_buttons_one_line">Товчнууд нэг мөрөнд</string>
-    <string name="widget_bar_buttons_one_line_on">Гарчиг, уран бүтээлчийн хажууд дөрвөн товчтой нэг мөр</string>
     <string name="widget_bar_buttons_one_line_off">Хоёр товчтой хоёр мөр</string>
     <string name="spotify_state_signing_in">Нэвтэрч байна…</string>
     <string name="fyt_rating_state_checking">fYT Rating-тэй холболтыг шалгаж байна…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Нүүр товч тохиргоог нээсэн дэлгэц рүү буцна</string>
     <string name="grid_margin_bars_off">Торны захын зай тогтмол самбарын хажууд ч хэвээр үлдэнэ</string>
     <string name="drawer_infinite_scroll_hint">Сүүлийн хуудас эсвэл табаас цааш шударч эхнийх рүү, эсвэл эхнийхээс буцааж сүүлийнх рүү очно.</string>
-    <string name="bar_music_hint">Самбар дээрх хөгжмийн виджет юу харуулахыг сонгоно уу. Нэр, уран бүтээлч, тоглуулах товчлуурууд үргэлж үлдэнэ.</string>
     <string name="app_widgets">Аппын виджетүүд</string>
     <string name="widget_corner_hint">Нүүр дэлгэцийн бүх виджетийг ижил дугуйруулна (dp). Гулсуурыг хөдөлгөх хүртэл виджетүүд өөрийн булангаа хадгална.</string>
     <string name="grid_margin_vertical_bar">Босоо самбар захын зайг орлоно</string>
     <string name="grid_margin_horizontal_bar">Хэвтээ самбар захын зайг орлоно</string>
+    <string name="widget_bar_buttons_one_row">Дөрвөн товчтой нэг мөр</string>
 </resources>

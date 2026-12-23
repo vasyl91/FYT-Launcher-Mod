@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Dovra l\'autorisaziun da mussar sur autras apps</string>
     <string name="widget_bar_line_mode">Disposiziun dal titel e da l\'artist</string>
     <string name="widget_bar_one_line_on">Ina lingia: artist – titel</string>
-    <string name="widget_bar_buttons_beside">Buttuns ordaifer il titel</string>
-    <string name="widget_bar_buttons_beside_on">Buttuns a dretga dal titel e da l\'artist</string>
-    <string name="widget_bar_buttons_beside_off">Buttuns sut il titel e l\'artist</string>
     <string name="widget_bar_one_line_reversed">Ina lingia: titel – artist</string>
     <string name="widget_bar_buttons_one_line">Buttuns en ina retscha</string>
-    <string name="widget_bar_buttons_one_line_on">Ina retscha da quatter buttuns ordaifer il titel e l\'artist</string>
     <string name="widget_bar_buttons_one_line_off">Duas retschas cun duos buttuns</string>
     <string name="spotify_state_signing_in">Annunzia…</string>
     <string name="fyt_rating_state_checking">Controllar la colliaziun cun fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Il buttun da partenza turna al visur, davent dal qual ils parameters èn vegnids averts</string>
     <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
     <string name="drawer_infinite_scroll_hint">Stritgai sur l\'ultima pagina u l\'ultim tab ora per cuntanscher l\'emprim, u enavos da l\'emprim a l\'ultim.</string>
-    <string name="bar_music_hint">Tscherna tge ch\'il widget da musica sin la trav mussa. Il titel, l\'artist ed ils buttuns da reproducziun restan adina.</string>
     <string name="app_widgets">Widgets dad apps</string>
     <string name="widget_corner_hint">Radunda tuts ils widgets da la surfatscha da partenza a medema moda (dp). Fin che ti na moventas betg il regulatur, mantegnan ils widgets lur agens chantuns.</string>
     <string name="grid_margin_vertical_bar">La bara verticala remplazza l’ur</string>
     <string name="grid_margin_horizontal_bar">La bara orizontala remplazza l’ur</string>
+    <string name="widget_bar_buttons_one_row">Ina retscha da quatter buttuns</string>
 </resources>

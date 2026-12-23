@@ -43,12 +43,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Needs the permission to display over other apps</string>
     <string name="widget_bar_line_mode">Title and artist arrangement</string>
     <string name="widget_bar_one_line_on">One line: artist – title</string>
-    <string name="widget_bar_buttons_beside">Buttons beside the title</string>
-    <string name="widget_bar_buttons_beside_on">Buttons to the right of the title and artist</string>
-    <string name="widget_bar_buttons_beside_off">Buttons below the title and artist</string>
     <string name="widget_bar_one_line_reversed">One line: title – artist</string>
     <string name="widget_bar_buttons_one_line">Buttons in one line</string>
-    <string name="widget_bar_buttons_one_line_on">One row of four buttons beside the title and artist</string>
     <string name="widget_bar_buttons_one_line_off">Two rows of two buttons</string>
     <string name="spotify_state_signing_in">Signing in…</string>
     <string name="fyt_rating_state_checking">Checking the connection to fYT Rating…</string>
@@ -181,9 +177,9 @@
     <string name="settings_home_return_on">The Home button goes back to the screen the settings were opened from</string>
     <string name="grid_margin_bars_off">The grid margin is kept beside a fixed bar too</string>
     <string name="drawer_infinite_scroll_hint">Swipe past the last page or tab to reach the first, or back from the first to the last.</string>
-    <string name="bar_music_hint">Choose what the music widget on the bar shows. The title, artist and playback controls always stay.</string>
     <string name="app_widgets">App widgets</string>
     <string name="widget_corner_hint">Rounds every widget on the home screen the same (dp). Until you move the slider, widgets keep their own corners.</string>
     <string name="grid_margin_vertical_bar">Vertical bar replaces margin</string>
     <string name="grid_margin_horizontal_bar">Horizontal bar replaces margin</string>
+    <string name="widget_bar_buttons_one_row">One row of four buttons</string>
 </resources>

@@ -50,12 +50,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Nécessite l\'autorisation d\'afficher par-dessus les autres applications</string>
     <string name="widget_bar_line_mode">Disposition du titre et de l\'artiste</string>
     <string name="widget_bar_one_line_on">Une ligne : artiste – titre</string>
-    <string name="widget_bar_buttons_beside">Boutons à côté du titre</string>
-    <string name="widget_bar_buttons_beside_on">Boutons à droite du titre et de l\'artiste</string>
-    <string name="widget_bar_buttons_beside_off">Boutons sous le titre et l\'artiste</string>
     <string name="widget_bar_one_line_reversed">Une ligne : titre – artiste</string>
     <string name="widget_bar_buttons_one_line">Boutons sur une seule rangée</string>
-    <string name="widget_bar_buttons_one_line_on">Une rangée de quatre boutons à côté du titre et de l\'artiste</string>
     <string name="widget_bar_buttons_one_line_off">Deux rangées de deux boutons</string>
     <string name="spotify_state_signing_in">Connexion en cours…</string>
     <string name="fyt_rating_state_checking">Vérification de la connexion à fYT Rating…</string>
@@ -188,9 +184,9 @@
     <string name="settings_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel les paramètres ont été ouverts</string>
     <string name="grid_margin_bars_off">La marge de la grille est conservée aussi à côté d\'une barre fixe</string>
     <string name="drawer_infinite_scroll_hint">Balayez au-delà de la dernière page ou du dernier onglet pour revenir au début, ou en arrière depuis le début pour aller à la fin.</string>
-    <string name="bar_music_hint">Choisissez ce que le widget musical de la barre affiche. Le titre, l\'artiste et les commandes de lecture restent toujours.</string>
     <string name="app_widgets">Widgets d\'applications</string>
     <string name="widget_corner_hint">Arrondit de la même façon tous les widgets de l\'écran d\'accueil (dp). Tant que vous ne déplacez pas le curseur, les widgets gardent leurs propres coins.</string>
     <string name="grid_margin_vertical_bar">La barre verticale remplace la marge</string>
     <string name="grid_margin_horizontal_bar">La barre horizontale remplace la marge</string>
+    <string name="widget_bar_buttons_one_row">Une rangée de quatre boutons</string>
 </resources>

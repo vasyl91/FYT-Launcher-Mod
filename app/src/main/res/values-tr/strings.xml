@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Diğer uygulamaların üzerinde gösterme izni gerekir</string>
     <string name="widget_bar_line_mode">Başlık ve sanatçı düzeni</string>
     <string name="widget_bar_one_line_on">Tek satır: sanatçı – başlık</string>
-    <string name="widget_bar_buttons_beside">Düğmeler başlığın yanında</string>
-    <string name="widget_bar_buttons_beside_on">Düğmeler başlığın ve sanatçının sağında</string>
-    <string name="widget_bar_buttons_beside_off">Düğmeler başlığın ve sanatçının altında</string>
     <string name="widget_bar_one_line_reversed">Tek satır: başlık – sanatçı</string>
     <string name="widget_bar_buttons_one_line">Düğmeler tek sırada</string>
-    <string name="widget_bar_buttons_one_line_on">Başlığın ve sanatçının yanında dört düğmeli tek sıra</string>
     <string name="widget_bar_buttons_one_line_off">İkişer düğmeli iki sıra</string>
     <string name="spotify_state_signing_in">Oturum açılıyor…</string>
     <string name="fyt_rating_state_checking">fYT Rating bağlantısı denetleniyor…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Ana ekran düğmesi, ayarların açıldığı ekrana döner</string>
     <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
     <string name="drawer_infinite_scroll_hint">İlk sayfaya veya sekmeye ulaşmak için sonuncunun ötesine, sonuncuya ulaşmak için ilkinden geriye kaydırın.</string>
-    <string name="bar_music_hint">Çubuktaki müzik widget\'ının ne göstereceğini seçin. Başlık, sanatçı ve oynatma düğmeleri her zaman kalır.</string>
     <string name="app_widgets">Uygulama widget\'ları</string>
     <string name="widget_corner_hint">Ana ekrandaki tüm widget\'ların köşelerini aynı ölçüde yuvarlar (dp). Kaydırma çubuğunu oynatana kadar widget\'lar kendi köşelerini korur.</string>
     <string name="grid_margin_vertical_bar">Dikey çubuk kenar boşluğunun yerini alır</string>
     <string name="grid_margin_horizontal_bar">Yatay çubuk kenar boşluğunun yerini alır</string>
+    <string name="widget_bar_buttons_one_row">Dört düğmeli tek sıra</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Inahitaji ruhusa ya kuonyesha juu ya programu zingine</string>
     <string name="widget_bar_line_mode">Mpangilio wa kichwa na msanii</string>
     <string name="widget_bar_one_line_on">Mstari mmoja: msanii – kichwa</string>
-    <string name="widget_bar_buttons_beside">Vitufe kando ya kichwa</string>
-    <string name="widget_bar_buttons_beside_on">Vitufe upande wa kulia wa kichwa na msanii</string>
-    <string name="widget_bar_buttons_beside_off">Vitufe chini ya kichwa na msanii</string>
     <string name="widget_bar_one_line_reversed">Mstari mmoja: kichwa – msanii</string>
     <string name="widget_bar_buttons_one_line">Vitufe katika safu moja</string>
-    <string name="widget_bar_buttons_one_line_on">Safu moja ya vitufe vinne kando ya kichwa na msanii</string>
     <string name="widget_bar_buttons_one_line_off">Safu mbili za vitufe viwili viwili</string>
     <string name="spotify_state_signing_in">Inaingia…</string>
     <string name="fyt_rating_state_checking">Inakagua muunganisho na fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Kitufe cha mwanzo hurudi kwenye skrini ambako mipangilio ilifunguliwa</string>
     <string name="grid_margin_bars_off">Pambizo ya gridi hubaki pia kando ya upau usiobadilika</string>
     <string name="drawer_infinite_scroll_hint">Telezesha kidole kupita ukurasa au kichupo cha mwisho ili ufike cha kwanza, au urudi kutoka cha kwanza hadi cha mwisho.</string>
-    <string name="bar_music_hint">Chagua kile ambacho wijeti ya muziki kwenye upau inaonyesha. Jina, msanii na vidhibiti vya kucheza hubaki kila wakati.</string>
     <string name="app_widgets">Wijeti za programu</string>
     <string name="widget_corner_hint">Hufanya pembe za wijeti zote kwenye skrini ya kwanza ziwe na mviringo sawa (dp). Hadi utakaposogeza kitelezi, wijeti huhifadhi pembe zake.</string>
     <string name="grid_margin_vertical_bar">Upau wima huchukua nafasi ya pambizo</string>
     <string name="grid_margin_horizontal_bar">Upau mlalo huchukua nafasi ya pambizo</string>
+    <string name="widget_bar_buttons_one_row">Safu moja ya vitufe vinne</string>
 </resources>

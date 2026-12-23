@@ -16,8 +16,6 @@ import android.widget.TextView;
 import com.android.launcher66.settings.Keys;
 import com.google.android.flexbox.FlexboxLayout;
 
-import java.util.List;
-
 /**
  * Sizes the children of a music widget (home screen or horizontal bar) from the size the widget has,
  * following the plan MusicWidgetPlan makes: the cover, the two text rows (one font for both), the
@@ -55,7 +53,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     private int mLastH = -1;
     private int mLastBarH = -1;
     private int mLastMaxText = -1;
-    private boolean mLastInsetCover;
     private Boolean mLastCompact;
     private String mLastPlan;
     /** Px per sp, as of the last plan: the floor of the one line's text size. */
@@ -94,8 +91,7 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     @Override
     public void onLayoutChange(View v, int left, int top, int right, int bottom,
             int oldLeft, int oldTop, int oldRight, int oldBottom) {
-        if (right - left == oldRight - oldLeft && bottom - top == oldBottom - oldTop
-                && (!mBar || left == oldLeft)) {
+        if (right - left == oldRight - oldLeft && bottom - top == oldBottom - oldTop) {
             return;
         }
         schedule();
@@ -137,13 +133,9 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                 Launcher.textSizeTitle, dm));
         SharedPreferences prefs = mBar ? HomePrefs.of(mRoot.getContext()) : null;
         boolean portraitBar = mRoot.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-        boolean insetCover = mBar && (atScreensLeftEdge(Math.round(w * MusicWidgetPlan.BAR_COLUMN_GAP))
-                || followsDate(prefs, portraitBar));
-        if (!force && w == mLastW && h == mLastH && barH == mLastBarH && maxText == mLastMaxText
-                && insetCover == mLastInsetCover) {
+        if (!force && w == mLastW && h == mLastH && barH == mLastBarH && maxText == mLastMaxText) {
             return;
         }
-        mLastInsetCover = insetCover;
         mLastW = w;
         mLastH = h;
         mLastBarH = barH;
@@ -166,11 +158,11 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
             if (buttons instanceof FlexboxLayout) {
                 // The wide layout (WidgetBarLayout): the buttons are a block beside the text.
                 plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, largeText, oneLine,
-                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden, insetCover);
+                        WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBarWide(plan, w);
             } else {
-                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden, insetCover);
+                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBar(plan, w);
             }
@@ -233,25 +225,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                 R.id.music_favorite);
     }
 
-    private static boolean followsDate(SharedPreferences prefs, boolean portrait) {
-        List<BarOrder.Element> order = BarOrderLayout.seen(prefs, portrait);
-        int music = order.indexOf(BarOrder.Element.MUSIC);
-        return music > 0 && order.get(music - 1) == BarOrder.Element.DATE;
-    }
-
-    /**
-     * Whether the widget's content starts within {@code gapPx} of the screen's left edge, where its cover touched it
-     * (MusicWidgetPlan.placeCover): the music widget first on the bar, and the bar at the edge.
-     */
-    private boolean atScreensLeftEdge(int gapPx) {
-        if (!mRoot.isAttachedToWindow()) {
-            return false;
-        }
-        int[] at = new int[2];
-        mRoot.getLocationOnScreen(at);
-        return at[0] + mRoot.getPaddingLeft() < Math.max(1, gapPx);
-    }
-
     private void applyBar(MusicWidgetPlan.Plan plan, int w) {
         View cover = mRoot.findViewById(R.id.iv_album_bg_two);
         View column = mRoot.findViewById(R.id.music_bar_column);
@@ -262,7 +235,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         if (cover != null) {
             setVisibility(cover, plan.cover ? View.VISIBLE : View.GONE);
             setBox(cover, plan.coverPx, plan.coverPx, 0, 0);
-            setLeftMargin(cover, plan.coverLeftPx);
         }
         if (column != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) column.getLayoutParams();
@@ -296,7 +268,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         if (cover != null) {
             setVisibility(cover, plan.cover ? View.VISIBLE : View.GONE);
             setBox(cover, plan.coverPx, plan.coverPx, 0, 0);
-            setLeftMargin(cover, plan.coverLeftPx);
         }
         if (column != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) column.getLayoutParams();
@@ -406,17 +377,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
     }
 
     /** Size and top margin (and the same margin on both sides) of a child of a LinearLayout. */
-    /** Sets the bar cover's left margin after setBox sets both sides. */
-    private static void setLeftMargin(View view, int leftMargin) {
-        if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-            if (lp.leftMargin != leftMargin) {
-                lp.leftMargin = leftMargin;
-                view.setLayoutParams(lp);
-            }
-        }
-    }
-
     private static void setBox(View view, int width, int height, int topMargin, int sideMargin) {
         setBox(view, width, height, topMargin, sideMargin, 0);
     }

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Potrebno je dopuštenje za prikaz preko drugih aplikacija</string>
     <string name="widget_bar_line_mode">Raspored naslova i izvođača</string>
     <string name="widget_bar_one_line_on">Jedan redak: izvođač – naslov</string>
-    <string name="widget_bar_buttons_beside">Gumbi pokraj naslova</string>
-    <string name="widget_bar_buttons_beside_on">Gumbi desno od naslova i izvođača</string>
-    <string name="widget_bar_buttons_beside_off">Gumbi ispod naslova i izvođača</string>
     <string name="widget_bar_one_line_reversed">Jedan redak: naslov – izvođač</string>
     <string name="widget_bar_buttons_one_line">Gumbi u jednom redu</string>
-    <string name="widget_bar_buttons_one_line_on">Jedan red od četiri gumba pokraj naslova i izvođača</string>
     <string name="widget_bar_buttons_one_line_off">Dva reda po dva gumba</string>
     <string name="spotify_state_signing_in">Prijava u tijeku…</string>
     <string name="fyt_rating_state_checking">Provjera veze s fYT Ratingom…</string>
@@ -765,9 +761,9 @@
     <string name="settings_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg su otvorene postavke</string>
     <string name="grid_margin_bars_off">Margina rešetke ostaje i uz fiksnu traku</string>
     <string name="drawer_infinite_scroll_hint">Prijeđite prstom iza zadnje stranice ili kartice za prvu ili natrag s prve na zadnju.</string>
-    <string name="bar_music_hint">Odaberite što prikazuje glazbeni widget na traci. Naslov, izvođač i kontrole reprodukcije uvijek ostaju.</string>
     <string name="app_widgets">Widgeti aplikacija</string>
     <string name="widget_corner_hint">Jednako zaobljuje sve widgete na početnom zaslonu (dp). Dok ne pomaknete klizač, widgeti zadržavaju vlastite kutove.</string>
     <string name="grid_margin_vertical_bar">Okomita traka zamjenjuje marginu</string>
     <string name="grid_margin_horizontal_bar">Vodoravna traka zamjenjuje marginu</string>
+    <string name="widget_bar_buttons_one_row">Jedan red od četiri gumba</string>
 </resources>

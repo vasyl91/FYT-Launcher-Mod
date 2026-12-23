@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Απαιτείται η άδεια εμφάνισης πάνω από άλλες εφαρμογές</string>
     <string name="widget_bar_line_mode">Διάταξη τίτλου και καλλιτέχνη</string>
     <string name="widget_bar_one_line_on">Μία γραμμή: καλλιτέχνης – τίτλος</string>
-    <string name="widget_bar_buttons_beside">Κουμπιά δίπλα στον τίτλο</string>
-    <string name="widget_bar_buttons_beside_on">Κουμπιά δεξιά από τον τίτλο και τον καλλιτέχνη</string>
-    <string name="widget_bar_buttons_beside_off">Κουμπιά κάτω από τον τίτλο και τον καλλιτέχνη</string>
     <string name="widget_bar_one_line_reversed">Μία γραμμή: τίτλος – καλλιτέχνης</string>
     <string name="widget_bar_buttons_one_line">Κουμπιά σε μία σειρά</string>
-    <string name="widget_bar_buttons_one_line_on">Μία σειρά τεσσάρων κουμπιών δίπλα στον τίτλο και τον καλλιτέχνη</string>
     <string name="widget_bar_buttons_one_line_off">Δύο σειρές των δύο κουμπιών</string>
     <string name="spotify_state_signing_in">Σύνδεση…</string>
     <string name="fyt_rating_state_checking">Έλεγχος σύνδεσης με το fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξαν οι ρυθμίσεις</string>
     <string name="grid_margin_bars_off">Το περιθώριο του πλέγματος διατηρείται και δίπλα σε μια σταθερή γραμμή</string>
     <string name="drawer_infinite_scroll_hint">Σύρετε μετά την τελευταία σελίδα ή καρτέλα για να φτάσετε στην πρώτη ή πίσω από την πρώτη στην τελευταία.</string>
-    <string name="bar_music_hint">Επιλέξτε τι δείχνει το widget μουσικής στη γραμμή. Ο τίτλος, ο καλλιτέχνης και τα χειριστήρια αναπαραγωγής μένουν πάντα.</string>
     <string name="app_widgets">Widget εφαρμογών</string>
     <string name="widget_corner_hint">Στρογγυλεύει το ίδιο όλα τα widget στην αρχική οθόνη (dp). Μέχρι να μετακινήσετε το ρυθμιστικό, τα widget διατηρούν τις δικές τους γωνίες.</string>
     <string name="grid_margin_vertical_bar">Η κάθετη γραμμή αντικαθιστά το περιθώριο</string>
     <string name="grid_margin_horizontal_bar">Η οριζόντια γραμμή αντικαθιστά το περιθώριο</string>
+    <string name="widget_bar_buttons_one_row">Μία σειρά τεσσάρων κουμπιών</string>
 </resources>

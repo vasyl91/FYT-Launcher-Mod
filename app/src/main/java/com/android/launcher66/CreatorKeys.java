@@ -59,7 +59,9 @@ public final class CreatorKeys {
             "vertical_bar_icons_port", "vertical_bar_icons_land",
             // the bar's "Music widget" (BarMusicFragment)
             "widget_bar_no_cover", "widget_bar_buttons_beside", "widget_bar_buttons_one_line", "widget_bar_line_mode",
-            "bar_music_click", "bar_music_long_click",
+            "bar_music_click", "bar_music_long_click", "bar_music_layout", "bar_music_outer_x", "bar_music_outer_y",
+            "bar_music_split_margins", "bar_music_outer_left", "bar_music_outer_right", "bar_music_outer_top",
+            "bar_music_outer_bottom", "bar_music_inner", "bar_music_fit_title", "bar_music_fit_artist",
             // "App widgets" (LayoutSettings)
             "widget_freeform", "widget_overlap", "widget_corner_radius",
             "horizontal_bar_order_port", "horizontal_bar_order_land",

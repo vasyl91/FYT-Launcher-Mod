@@ -25,7 +25,7 @@ import com.android.launcher66.R;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The home editors share draft lifetime, validation, margins and the wallpaper preview. */
+/** The editors of the home widgets and of the bar's music widget share draft lifetime, validation, margins and the preview. */
 abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragment {
     record KeysForLayout(String layout, String x, String y, String inner, String split,
                          String left, String right, String top, String bottom) {
@@ -40,6 +40,19 @@ abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragm
     abstract int label(P part);
     abstract HomeWidgetLayout<P> decode(String value);
     abstract HomeWidgetGuides.Preview<P> newPreview(Context context);
+    /** Stores an arrangement, with whatever else belongs to it. */
+    void store(SharedPreferences.Editor edit, HomeWidgetLayout<P> arrangement) {
+        edit.putString(keys.layout(), arrangement.encode());
+    }
+    /** Shows an element or leaves it out. */
+    void toggle(P part, boolean on) { draft.show(part, on); }
+    /** Whether the arrangement has to be stored although no element was moved. */
+    boolean storeUnmoved() { return false; }
+    /** The draft and what else a turn of the screen must not lose. */
+    void saveDraft(Bundle out) {
+        out.putString(keys.layout(), draft.encode());
+        out.putBundle(ORIGINAL, initial);
+    }
 
     private static final String ORIGINAL = "widget_initial_values";
     private final List<String> strings = new ArrayList<>();
@@ -197,7 +210,9 @@ abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragm
         }
     }
 
-    private void refresh() {
+    /** Shows the draft and the options as they are now. */
+    void refresh() {
+        if (checks == null) return;
         int gray = requireContext().getColor(R.color.gray_medium);
         for (P part : parts()) {
             CheckBox check = (CheckBox) checks.getChildAt(part.ordinal());
@@ -209,7 +224,7 @@ abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragm
             if (selected) AccentPainter.paint(check);
             else check.setButtonTintList(ColorStateList.valueOf(gray));
             check.setOnCheckedChangeListener((button, on) -> {
-                draft.show(part, on);
+                toggle(part, on);
                 refresh();
             });
         }
@@ -236,17 +251,26 @@ abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragm
         saveDraft(out);
     }
 
-    private void saveDraft(Bundle out) {
-        out.putString(keys.layout(), draft.encode());
-        out.putBundle(ORIGINAL, initial);
-    }
-
     private void save() {
         String value = draft.encode();
         String saved = prefs.getString(keys.layout(), null);
-        if (!value.equals(saved) && (saved != null || !value.equals(decode(null).encode()))) {
-            prefs.edit().putString(keys.layout(), value).apply();
+        if (storeUnmoved() || !value.equals(saved) && (saved != null || !value.equals(decode(null).encode()))) {
+            SharedPreferences.Editor edit = prefs.edit();
+            store(edit, draft);
+            edit.apply();
         }
+    }
+
+    /** Stores the draft before the settings are left, if it can be. */
+    final void saveIfValid() {
+        if (draft.valid(content(), inner)) save();
+    }
+
+    final HomeWidgetLayout<P> draft() { return draft; }
+
+    final void draft(HomeWidgetLayout<P> other) {
+        draft = other;
+        refresh();
     }
 
     private AlertDialog.Builder question(Runnable exit) {
@@ -257,7 +281,9 @@ abstract class HomeWidgetFragment<P extends Enum<P>> extends WidgetSettingsFragm
                 .setNeutralButton(R.string.home_date_fit, (window, button) -> {
                     HomeWidgetLayout<P> fitted = decode(snapshot);
                     fitted.fit(content(), inner);
-                    prefs.edit().putString(keys.layout(), fitted.encode()).apply();
+                    SharedPreferences.Editor edit = prefs.edit();
+                    store(edit, fitted);
+                    edit.apply();
                     exit.run();
                 })
                 .setPositiveButton(R.string.home_date_discard, (window, button) -> {

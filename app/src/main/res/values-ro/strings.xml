@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Necesită permisiunea de afișare peste alte aplicații</string>
     <string name="widget_bar_line_mode">Aranjarea titlului și a artistului</string>
     <string name="widget_bar_one_line_on">Un rând: artist – titlu</string>
-    <string name="widget_bar_buttons_beside">Butoane lângă titlu</string>
-    <string name="widget_bar_buttons_beside_on">Butoane în dreapta titlului și a artistului</string>
-    <string name="widget_bar_buttons_beside_off">Butoane sub titlu și artist</string>
     <string name="widget_bar_one_line_reversed">Un rând: titlu – artist</string>
     <string name="widget_bar_buttons_one_line">Butoane pe un singur rând</string>
-    <string name="widget_bar_buttons_one_line_on">Un rând de patru butoane lângă titlu și artist</string>
     <string name="widget_bar_buttons_one_line_off">Două rânduri a câte două butoane</string>
     <string name="spotify_state_signing_in">Se conectează…</string>
     <string name="fyt_rating_state_checking">Se verifică conexiunea cu fYT Rating…</string>
@@ -765,9 +761,9 @@
     <string name="settings_home_return_on">Butonul ecran de pornire revine la ecranul din care au fost deschise setările</string>
     <string name="grid_margin_bars_off">Marginea grilei se păstrează și lângă o bară fixă</string>
     <string name="drawer_infinite_scroll_hint">Glisează dincolo de ultima pagină sau filă pentru a ajunge la prima ori înapoi de la prima la ultima.</string>
-    <string name="bar_music_hint">Alegeți ce arată widgetul de muzică de pe bară. Titlul, artistul și butoanele de redare rămân mereu.</string>
     <string name="app_widgets">Widgeturi de aplicații</string>
     <string name="widget_corner_hint">Rotunjește la fel toate widgeturile de pe ecranul principal (dp). Până când mutați glisorul, widgeturile își păstrează propriile colțuri.</string>
     <string name="grid_margin_vertical_bar">Bara verticală înlocuiește marginea</string>
     <string name="grid_margin_horizontal_bar">Bara orizontală înlocuiește marginea</string>
+    <string name="widget_bar_buttons_one_row">Un rând de patru butoane</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Wymaga zgody na wyświetlanie nad innymi aplikacjami</string>
     <string name="widget_bar_line_mode">Układ tytułu i wykonawcy</string>
     <string name="widget_bar_one_line_on">Jedna linia: wykonawca – tytuł</string>
-    <string name="widget_bar_buttons_beside">Przyciski obok tytułu</string>
-    <string name="widget_bar_buttons_beside_on">Przyciski na prawo od tytułu i wykonawcy</string>
-    <string name="widget_bar_buttons_beside_off">Przyciski pod tytułem i wykonawcą</string>
     <string name="widget_bar_one_line_reversed">Jedna linia: tytuł – wykonawca</string>
     <string name="widget_bar_buttons_one_line">Przyciski w jednej linii</string>
-    <string name="widget_bar_buttons_one_line_on">Jeden rząd czterech przycisków obok tytułu i wykonawcy</string>
     <string name="widget_bar_buttons_one_line_off">Dwa rzędy po dwa przyciski</string>
     <string name="spotify_state_signing_in">Logowanie…</string>
     <string name="fyt_rating_state_checking">Sprawdzanie połączenia z fYT Rating…</string>
@@ -767,9 +763,9 @@
     <string name="settings_home_return_on">Przycisk Home wraca do ekranu, z którego otwarto ustawienia</string>
     <string name="grid_margin_bars_off">Margines siatki zostaje także obok stałego paska</string>
     <string name="drawer_infinite_scroll_hint">Z ostatniej strony lub zakładki możesz przesunąć się na pierwszą, a z pierwszej na ostatnią.</string>
-    <string name="bar_music_hint">Wybierz, co pokazuje widget muzyki na pasku. Tytuł, wykonawca i przyciski odtwarzania zostają zawsze.</string>
     <string name="app_widgets">Widgety aplikacji</string>
     <string name="widget_corner_hint">Zaokrągla tak samo każdy widżet na ekranie głównym (w dp). Dopóki nie przesuniesz suwaka, widżety zachowują własne narożniki.</string>
     <string name="grid_margin_vertical_bar">Pasek pionowy zastępuje margines</string>
     <string name="grid_margin_horizontal_bar">Pasek poziomy zastępuje margines</string>
+    <string name="widget_bar_buttons_one_row">Jeden rząd czterech przycisków</string>
 </resources>

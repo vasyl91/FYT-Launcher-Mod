@@ -10,6 +10,8 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -20,6 +22,7 @@ import androidx.fragment.app.Fragment;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.TwoStatePreference;
 
 import com.android.launcher66.settings.BarMusicFragment;
 import com.android.launcher66.settings.Helpers;
@@ -92,66 +95,176 @@ public class BarMusicViewTest {
         return page.requireView().findViewById(R.id.bar_music_preview).findViewById(id);
     }
 
-    @Test public void theRowNamesTheElementsAndThePageTurnsTheCoverOff() {
-        Preference row = row();
-        assertEquals("Album cover · Title and artist · Playback controls", row.getSummary());
-        new Helpers().setBarSettingsChanged(false);
+    private static void turnOver(BarMusicFragment page, String key) {
+        page.findPreference(key).performClick();
+        idle();
+    }
+
+    private void back() {
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle();
+    }
+
+    private static BarMusicLayout stored(SharedPreferences prefs) {
+        return new BarMusicLayout(prefs.getString(Keys.BAR_MUSIC_LAYOUT, null));
+    }
+
+    private static void drag(View preview, float fromX, float fromY, float toX, float toY) {
+        long down = SystemClock.uptimeMillis();
+        float[][] steps = {{fromX, fromY}, {(fromX + toX) / 2, (fromY + toY) / 2}, {toX, toY}, {toX, toY}};
+        int[] actions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP};
+        for (int i = 0; i < steps.length; i++) {
+            MotionEvent event = MotionEvent.obtain(down, down + 20 * i, actions[i], steps[i][0] * preview.getWidth(),
+                    steps[i][1] * preview.getHeight(), 0);
+            preview.dispatchTouchEvent(event);
+            event.recycle();
+        }
+        idle();
+    }
+
+    @Test public void lookingAtThePageStoresNothing() {
         BarMusicFragment page = page();
         assertEquals("Music widget (Bar)",
                 ((TextView) page.requireView().findViewById(R.id.bar_order_title)).getText().toString());
-        assertEquals(View.VISIBLE, preview(page, R.id.iv_album_bg_two).getVisibility());
-        for (int i = 0; i < 3; i++) {
-            assertTrue(check(page, i).isChecked());
-            assertEquals("only the cover can be left out", i == 0, check(page, i).isEnabled());
-        }
-        assertFalse(new Helpers().hasBarSettingsChanged());
-        check(page, 0).performClick();
-        idle();
-        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false));
-        assertTrue("the bar is built again on the way home", new Helpers().hasBarSettingsChanged());
-        assertFalse(check(page, 0).isChecked());
-        assertEquals(View.GONE, preview(page, R.id.iv_album_bg_two).getVisibility());
-        controller.get().getOnBackPressedDispatcher().onBackPressed();
-        assertEquals("Title and artist · Playback controls",
+        for (int i = 0; i < 3; i++) assertTrue(check(page, i).isChecked() && check(page, i).isEnabled());
+        new Helpers().setBarSettingsChanged(false);
+        back();
+        assertFalse(prefs.contains(Keys.BAR_MUSIC_LAYOUT));
+        assertFalse("the bar stays as it is", new Helpers().hasBarSettingsChanged());
+        assertEquals("Album cover · Title and artist · Playback controls",
                 ((SettingsFragmentSecond) shown()).findPreference(Keys.BAR_MUSIC_WIDGET).getSummary());
     }
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Test public void theOptionsOfTheBarAreShownInThePreviewAndGoBackToTheirDefaults() {
+    @Test public void theCoverIsLeftOutAndTheTextsTakeItsPlace() {
+        assertEquals("Album cover · Title and artist · Playback controls", row().getSummary());
         BarMusicFragment page = page();
-        Preference oneRow = page.findPreference(Keys.WIDGET_BAR_BUTTONS_ONE_LINE);
-        assertFalse(oneRow.isVisible());
-        TextView title = preview(page, R.id.tv_musicName_two);
-        View buttons = preview(page, R.id.music_bar_buttons);
-        assertSame("the buttons under the title", title.getParent(), buttons.getParent());
-        assertTrue("sized as on the bar", title.getTextSize() > 1f && buttons.getHeight() > 0);
-        page.findPreference(Keys.WIDGET_BAR_BUTTONS_BESIDE).performClick();
+        new Helpers().setBarSettingsChanged(false);
+        View title = preview(page, R.id.tv_musicName_two);
+        int before = title.getWidth();
+        check(page, 0).performClick();
         idle();
-        assertTrue(oneRow.isVisible());
-        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_BESIDE, false));
-        title = preview(page, R.id.tv_musicName_two);
-        assertFalse("beside it", title.getParent() == preview(page, R.id.music_bar_buttons).getParent());
+        assertEquals(View.GONE, preview(page, R.id.iv_album_bg_two).getVisibility());
+        assertTrue("nothing was moved, so the bar's usual arrangement without a cover", title.getWidth() > before);
+        back();
+        assertFalse(stored(prefs).shown(BarMusicLayout.Part.COVER));
+        assertTrue(prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false));
+        assertTrue("the bar is built again on the way home", new Helpers().hasBarSettingsChanged());
+        assertEquals("Title and artist · Playback controls",
+                ((SettingsFragmentSecond) shown()).findPreference(Keys.BAR_MUSIC_WIDGET).getSummary());
+        page = page();
+        check(page, 0).performClick();
+        idle();
+        back();
+        assertTrue(stored(prefs).shown(BarMusicLayout.Part.COVER) && stored(prefs).valid(0, 0, 0));
+        assertFalse(prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, true));
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void anElementIsDraggedAndStaysThereWhenAnOptionChanges() {
+        BarMusicFragment page = page();
+        View preview = page.requireView().findViewById(R.id.bar_music_preview);
+        assertTrue("as large as the home editor's", preview.getHeight() > 200);
+        // The buttons out of the way first, or the cover would end on them
+        check(page, 2).performClick();
+        idle();
+        View cover = preview(page, R.id.iv_album_bg_two);
+        assertEquals("no margin in front of the cover", 0f, cover.getLeft(), 1f);
+        View title = preview(page, R.id.tv_musicName_two);
+        float middle = (title.getTop() + title.getBottom()) / 2f / preview.getHeight();
+        float from = (title.getLeft() + title.getRight()) / 2f / preview.getWidth();
+        int left = title.getLeft(), top = title.getTop();
+        drag(preview, from, middle, from, middle + .2f);
+        assertEquals(left, title.getLeft());
+        assertTrue("moved down", title.getTop() > top + preview.getHeight() / 10);
+        int moved = title.getTop();
+        turnOver(page, Keys.WIDGET_BAR_BUTTONS_ONE_LINE);
+        assertEquals("what the user moved stays", moved, title.getTop());
+        back();
+        assertFalse(prefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_ONE_LINE, true));
+        assertFalse(stored(prefs).shown(BarMusicLayout.Part.BUTTONS));
+        page = page();
+        idle();
+        assertEquals(moved, preview(page, R.id.tv_musicName_two).getTop(), 1f);
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void theOptionsAreShownInThePreviewAndGoBackToTheirDefaults() {
+        BarMusicFragment page = page();
+        TwoStatePreference oneRow = page.findPreference(Keys.WIDGET_BAR_BUTTONS_ONE_LINE);
+        assertTrue("one row below the texts, as the bar has it", oneRow.isChecked());
+        assertEquals("One row of four buttons", oneRow.getSummaryOn().toString());
+        View previous = (View) preview(page, R.id.music_prev_two).getParent();
+        View play = (View) preview(page, R.id.music_playpause_two).getParent();
+        View title = preview(page, R.id.tv_musicName_two);
+        assertEquals(previous.getTop(), play.getTop());
+        assertTrue("below the texts", previous.getTop() >= title.getBottom());
+        turnOver(page, Keys.WIDGET_BAR_BUTTONS_ONE_LINE);
+        assertEquals("two rows", previous.getBottom(), play.getTop());
+        assertEquals(previous.getLeft(), play.getLeft());
+        assertTrue("beside the texts", previous.getLeft() >= title.getRight());
         ListPreference lines = page.findPreference(Keys.WIDGET_BAR_LINE_MODE);
         assertEquals("two", lines.getValue());
         lines.setValue("title_artist");
         idle();
         assertEquals("one line", View.GONE, preview(page, R.id.tv_artist_two).getVisibility());
-        title = preview(page, R.id.tv_musicName_two);
-        assertTrue(title.getText().toString(), title.getText().toString().contains(MusicWidgetText.SEPARATOR));
+        String text = ((TextView) title).getText().toString();
+        assertTrue(text, text.contains(MusicWidgetText.SEPARATOR));
+        assertFalse(page.findPreference(Keys.BAR_MUSIC_FIT_ARTIST).isVisible());
+        assertFalse("the texts scroll until they are fitted",
+                ((TwoStatePreference) page.findPreference(Keys.BAR_MUSIC_FIT_TITLE)).isChecked());
+        turnOver(page, Keys.BAR_MUSIC_FIT_TITLE);
+        back();
+        assertFalse(prefs.getBoolean(Keys.WIDGET_BAR_BUTTONS_ONE_LINE, true));
+        assertTrue(prefs.contains(Keys.BAR_MUSIC_LAYOUT));
 
+        page = page();
         page.requireView().findViewById(R.id.bar_order_default).performClick();
         idle();
         ((androidx.appcompat.app.AlertDialog) ShadowDialog.getLatestDialog())
                 .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
         idle();
+        for (String key : prefs.getAll().keySet()) assertFalse(key, key.startsWith("bar_music_"));
         for (String key : new String[] {Keys.WIDGET_BAR_NO_COVER, Keys.WIDGET_BAR_BUTTONS_BESIDE,
-                Keys.WIDGET_BAR_BUTTONS_ONE_LINE, Keys.WIDGET_BAR_LINE_MODE, Keys.BAR_MUSIC_CLICK,
-                Keys.BAR_MUSIC_LONG_CLICK}) {
-            assertFalse(key, prefs.contains(key));
-        }
-        assertFalse(oneRow.isVisible());
-        assertEquals("two", lines.getValue());
+                Keys.WIDGET_BAR_BUTTONS_ONE_LINE, Keys.WIDGET_BAR_LINE_MODE}) assertFalse(key, prefs.contains(key));
+        assertTrue(((TwoStatePreference) page.findPreference(Keys.WIDGET_BAR_BUTTONS_ONE_LINE)).isChecked());
         assertEquals(View.VISIBLE, preview(page, R.id.tv_artist_two).getVisibility());
+        back();
+        assertFalse(prefs.contains(Keys.BAR_MUSIC_LAYOUT));
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void theBarShowsTheStoredArrangement() {
+        LinearLayout widget = widget();
+        assertFalse("nothing stored: the bar as it always was", BarMusicBox.replace(widget, prefs));
+        assertNull(BarMusicBox.in(widget));
+        prefs.edit().putString(Keys.BAR_MUSIC_LAYOUT, "7,7000,0,10000,10000,3000,0,7000,10000,0,0,3000,10000")
+                .putBoolean(Keys.WIDGET_BAR_BUTTONS_ONE_LINE, false).apply();
+        assertTrue(BarMusicBox.replace(widget, prefs));
+        BarMusicBox box = BarMusicBox.in(widget);
+        idle();
+        widget.measure(View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+        widget.layout(0, 0, 500, 150);
+        View cover = widget.findViewById(R.id.iv_album_bg_two);
+        assertEquals("the cover on the right, whole", 150, cover.getWidth());
+        assertEquals(500, cover.getRight());
+        TextView title = widget.findViewById(R.id.tv_musicName_two);
+        assertEquals(150, title.getLeft());
+        assertEquals(75, title.getHeight());
+        assertTrue(title.getTextSize() > 40f);
+        View play = (View) widget.findViewById(R.id.music_playpause_two).getParent();
+        assertEquals(new android.graphics.Rect(0, 75, 75, 150),
+                new android.graphics.Rect(play.getLeft(), play.getTop(), play.getRight(), play.getBottom()));
+
+        Launcher launcher = Robolectric.buildActivity(Launcher.class).get();
+        LauncherMusicWidget music = new LauncherMusicWidget(launcher);
+        music.bindMusicBarOnclickListener(widget);
+        for (int id : new int[] {R.id.music_prev_two, R.id.music_playpause_two, R.id.music_next_two,
+                R.id.music_favorite_two}) {
+            assertTrue(((View) widget.findViewById(id).getParent()).hasOnClickListeners());
+        }
+        assertSame(box, title.getParent());
     }
 
     private LinearLayout widget() {

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Krever tillatelse til å vises over andre apper</string>
     <string name="widget_bar_line_mode">Plassering av tittel og artist</string>
     <string name="widget_bar_one_line_on">Én linje: artist – tittel</string>
-    <string name="widget_bar_buttons_beside">Knapper ved siden av tittelen</string>
-    <string name="widget_bar_buttons_beside_on">Knapper til høyre for tittel og artist</string>
-    <string name="widget_bar_buttons_beside_off">Knapper under tittel og artist</string>
     <string name="widget_bar_one_line_reversed">Én linje: tittel – artist</string>
     <string name="widget_bar_buttons_one_line">Knapper på én rad</string>
-    <string name="widget_bar_buttons_one_line_on">Én rad med fire knapper ved siden av tittel og artist</string>
     <string name="widget_bar_buttons_one_line_off">To rader med to knapper</string>
     <string name="spotify_state_signing_in">Logger inn…</string>
     <string name="fyt_rating_state_checking">Sjekker forbindelsen til fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Hjem-knappen går tilbake til skjermen innstillingene ble åpnet fra</string>
     <string name="grid_margin_bars_off">Rutenettets marg beholdes også ved siden av en fast linje</string>
     <string name="drawer_infinite_scroll_hint">Sveip forbi den siste siden eller fanen for å komme til den første, eller tilbake fra den første til den siste.</string>
-    <string name="bar_music_hint">Velg hva musikkmodulen på linjen viser. Tittelen, artisten og avspillingsknappene er alltid der.</string>
     <string name="app_widgets">Appwidgeter</string>
     <string name="widget_corner_hint">Avrunder alle widgeter på startskjermen likt (dp). Til du flytter glidebryteren, beholder widgetene sine egne hjørner.</string>
     <string name="grid_margin_vertical_bar">Vertikalt felt erstatter margen</string>
     <string name="grid_margin_horizontal_bar">Horisontalt felt erstatter margen</string>
+    <string name="widget_bar_buttons_one_row">Én rad med fire knapper</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Изисква разрешение за показване върху други приложения</string>
     <string name="widget_bar_line_mode">Подредба на заглавието и изпълнителя</string>
     <string name="widget_bar_one_line_on">Един ред: изпълнител – заглавие</string>
-    <string name="widget_bar_buttons_beside">Бутони до заглавието</string>
-    <string name="widget_bar_buttons_beside_on">Бутони вдясно от заглавието и изпълнителя</string>
-    <string name="widget_bar_buttons_beside_off">Бутони под заглавието и изпълнителя</string>
     <string name="widget_bar_one_line_reversed">Един ред: заглавие – изпълнител</string>
     <string name="widget_bar_buttons_one_line">Бутони на един ред</string>
-    <string name="widget_bar_buttons_one_line_on">Един ред от четири бутона до заглавието и изпълнителя</string>
     <string name="widget_bar_buttons_one_line_off">Два реда по два бутона</string>
     <string name="spotify_state_signing_in">Влизане…</string>
     <string name="fyt_rating_state_checking">Проверка на връзката с fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Бутонът „Начало“ връща към екрана, от който са отворени настройките</string>
     <string name="grid_margin_bars_off">Полето на мрежата се запазва и до фиксирана лента</string>
     <string name="drawer_infinite_scroll_hint">Плъзнете след последната страница или раздел, за да стигнете до първия, или назад от първия до последния.</string>
-    <string name="bar_music_hint">Изберете какво да показва музикалната приставка на лентата. Заглавието, изпълнителят и бутоните за възпроизвеждане остават винаги.</string>
     <string name="app_widgets">Джаджи на приложенията</string>
     <string name="widget_corner_hint">Закръгля еднакво всички джаджи на началния екран (dp). Докато не преместите плъзгача, джаджите запазват собствените си ъгли.</string>
     <string name="grid_margin_vertical_bar">Вертикалната лента заменя полето</string>
     <string name="grid_margin_horizontal_bar">Хоризонталната лента заменя полето</string>
+    <string name="widget_bar_buttons_one_row">Един ред от четири бутона</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">يتطلب إذن العرض فوق التطبيقات الأخرى</string>
     <string name="widget_bar_line_mode">ترتيب العنوان والفنان</string>
     <string name="widget_bar_one_line_on">سطر واحد: الفنان – العنوان</string>
-    <string name="widget_bar_buttons_beside">الأزرار بجانب العنوان</string>
-    <string name="widget_bar_buttons_beside_on">الأزرار على يمين العنوان والفنان</string>
-    <string name="widget_bar_buttons_beside_off">الأزرار تحت العنوان والفنان</string>
     <string name="widget_bar_one_line_reversed">سطر واحد: العنوان – الفنان</string>
     <string name="widget_bar_buttons_one_line">الأزرار في سطر واحد</string>
-    <string name="widget_bar_buttons_one_line_on">صف واحد من أربعة أزرار بجانب العنوان والفنان</string>
     <string name="widget_bar_buttons_one_line_off">صفّان من زرّين</string>
     <string name="spotify_state_signing_in">جارٍ تسجيل الدخول…</string>
     <string name="fyt_rating_state_checking">جارٍ التحقق من الاتصال بـ fYT Rating…</string>
@@ -771,9 +767,9 @@
     <string name="settings_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها الإعدادات</string>
     <string name="grid_margin_bars_off">يبقى هامش الشبكة بجانب الشريط الثابت أيضًا</string>
     <string name="drawer_infinite_scroll_hint">مرّر بعد آخر صفحة أو علامة تبويب للوصول إلى الأولى، أو ارجع من الأولى إلى الأخيرة.</string>
-    <string name="bar_music_hint">اختر ما تعرضه أداة الموسيقى على الشريط. يبقى العنوان والفنان وعناصر التحكم في التشغيل دائمًا.</string>
     <string name="app_widgets">أدوات التطبيقات</string>
     <string name="widget_corner_hint">يجعل زوايا كل أدوات الشاشة الرئيسية بالاستدارة نفسها (dp). وتحتفظ الأدوات بزواياها إلى أن تحرّك شريط التمرير.</string>
     <string name="grid_margin_vertical_bar">الشريط العمودي يحل محل الهامش</string>
     <string name="grid_margin_horizontal_bar">الشريط الأفقي يحل محل الهامش</string>
+    <string name="widget_bar_buttons_one_row">صف واحد من أربعة أزرار</string>
 </resources>

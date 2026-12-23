@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Պահանջվում է այլ հավելվածների վրայով ցուցադրելու թույլտվություն</string>
     <string name="widget_bar_line_mode">Վերնագրի և կատարողի դասավորությունը</string>
     <string name="widget_bar_one_line_on">Մեկ տող՝ կատարող – վերնագիր</string>
-    <string name="widget_bar_buttons_beside">Կոճակները վերնագրի կողքին</string>
-    <string name="widget_bar_buttons_beside_on">Կոճակները վերնագրի և կատարողի աջ կողմում</string>
-    <string name="widget_bar_buttons_beside_off">Կոճակները վերնագրի և կատարողի տակ</string>
     <string name="widget_bar_one_line_reversed">Մեկ տող՝ վերնագիր – կատարող</string>
     <string name="widget_bar_buttons_one_line">Կոճակները մեկ շարքով</string>
-    <string name="widget_bar_buttons_one_line_on">Չորս կոճակի մեկ շարք վերնագրի և կատարողի կողքին</string>
     <string name="widget_bar_buttons_one_line_off">Երկու շարք՝ երկուական կոճակով</string>
     <string name="spotify_state_signing_in">Մուտք…</string>
     <string name="fyt_rating_state_checking">fYT Rating-ի հետ կապը ստուգվում է…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Հիմնական էկրանի կոճակը վերադառնում է այն էկրանը, որտեղից բացվել են կարգավորումները</string>
     <string name="grid_margin_bars_off">Ցանցի լուսանցքը պահպանվում է նաև ամրացված վահանակի կողքին</string>
     <string name="drawer_infinite_scroll_hint">Սահեցրեք վերջին էջից կամ ներդիրից այն կողմ՝ առաջինին անցնելու համար, կամ առաջինից հետ՝ վերջինին։</string>
-    <string name="bar_music_hint">Ընտրեք, թե ինչ է ցույց տալիս գոտու երաժշտության վիջեթը։ Վերնագիրը, կատարողը և նվագարկման կոճակները միշտ մնում են։</string>
     <string name="app_widgets">Հավելվածների վիջեթներ</string>
     <string name="widget_corner_hint">Հավասարապես կլորացնում է գլխավոր էկրանի բոլոր վիջեթները (dp)։ Քանի դեռ չեք տեղաշարժել սահիչը, վիջեթները պահպանում են իրենց անկյունները։</string>
     <string name="grid_margin_vertical_bar">Ուղղահայաց գոտին փոխարինում է լուսանցքին</string>
     <string name="grid_margin_horizontal_bar">Հորիզոնական գոտին փոխարինում է լուսանցքին</string>
+    <string name="widget_bar_buttons_one_row">Չորս կոճակի մեկ շարք</string>
 </resources>

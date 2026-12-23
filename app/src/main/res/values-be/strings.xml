@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Патрабуецца дазвол паказваць паверх іншых праграм</string>
     <string name="widget_bar_line_mode">Размяшчэнне назвы і выканаўцы</string>
     <string name="widget_bar_one_line_on">Адзін радок: выканаўца – назва</string>
-    <string name="widget_bar_buttons_beside">Кнопкі побач з назвай</string>
-    <string name="widget_bar_buttons_beside_on">Кнопкі справа ад назвы і выканаўцы</string>
-    <string name="widget_bar_buttons_beside_off">Кнопкі пад назвай і выканаўцам</string>
     <string name="widget_bar_one_line_reversed">Адзін радок: назва – выканаўца</string>
     <string name="widget_bar_buttons_one_line">Кнопкі ў адзін рад</string>
-    <string name="widget_bar_buttons_one_line_on">Адзін рад з чатырох кнопак побач з назвай і выканаўцам</string>
     <string name="widget_bar_buttons_one_line_off">Два рады па дзве кнопкі</string>
     <string name="spotify_state_signing_in">Уваход…</string>
     <string name="fyt_rating_state_checking">Праверка сувязі з fYT Rating…</string>
@@ -767,9 +763,9 @@
     <string name="settings_home_return_on">Кнопка «Дадому» вяртае на экран, з якога адкрыты налады</string>
     <string name="grid_margin_bars_off">Поле сеткі захоўваецца і побач з замацаванай панэллю</string>
     <string name="drawer_infinite_scroll_hint">Правядзіце далей за апошнюю старонку або ўкладку, каб трапіць на першую, або назад з першай на апошнюю.</string>
-    <string name="bar_music_hint">Выберыце, што паказвае музычны віджэт на панэлі. Назва, выканаўца і кнопкі прайгравання застаюцца заўсёды.</string>
     <string name="app_widgets">Віджэты праграм</string>
     <string name="widget_corner_hint">Аднолькава закругляе ўсе віджэты на галоўным экране (dp). Пакуль вы не перасунеце паўзунок, віджэты захоўваюць свае куты.</string>
     <string name="grid_margin_vertical_bar">Вертыкальная панэль замяняе поле</string>
     <string name="grid_margin_horizontal_bar">Гарызантальная панэль замяняе поле</string>
+    <string name="widget_bar_buttons_one_row">Адзін рад з чатырох кнопак</string>
 </resources>

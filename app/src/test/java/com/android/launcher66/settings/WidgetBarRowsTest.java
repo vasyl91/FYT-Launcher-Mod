@@ -14,12 +14,6 @@ class WidgetBarRowsTest {
     }
 
     @Test
-    void buttonsInOneLineOnlyWithTheMusicAndItsButtonsBesideTheTitle() {
-        assertTrue(WidgetBarRows.oneLineRow(true));
-        assertFalse(WidgetBarRows.oneLineRow(false));
-    }
-
-    @Test
     void fitOnlyWithTheAppsList() {
         assertTrue(WidgetBarRows.fitRow(true));
         assertFalse(WidgetBarRows.fitRow(false));

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Kailangan ng pahintulot na magpakita sa ibabaw ng iba pang app</string>
     <string name="widget_bar_line_mode">Ayos ng pamagat at artist</string>
     <string name="widget_bar_one_line_on">Isang linya: artist – pamagat</string>
-    <string name="widget_bar_buttons_beside">Mga button sa tabi ng pamagat</string>
-    <string name="widget_bar_buttons_beside_on">Mga button sa kanan ng pamagat at artist</string>
-    <string name="widget_bar_buttons_beside_off">Mga button sa ibaba ng pamagat at artist</string>
     <string name="widget_bar_one_line_reversed">Isang linya: pamagat – artist</string>
     <string name="widget_bar_buttons_one_line">Mga button sa isang hanay</string>
-    <string name="widget_bar_buttons_one_line_on">Isang hanay ng apat na button sa tabi ng pamagat at artist</string>
     <string name="widget_bar_buttons_one_line_off">Dalawang hanay na may tig-dalawang button</string>
     <string name="spotify_state_signing_in">Nagsa-sign in…</string>
     <string name="fyt_rating_state_checking">Sinusuri ang koneksyon sa fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang mga setting</string>
     <string name="grid_margin_bars_off">Nananatili ang margin ng grid kahit sa tabi ng nakapirming bar</string>
     <string name="drawer_infinite_scroll_hint">Mag-swipe lampas sa huling page o tab para pumunta sa una, o pabalik mula sa una papunta sa huli.</string>
-    <string name="bar_music_hint">Piliin kung ano ang ipapakita ng music widget sa bar. Laging naroon ang pamagat, artist at mga kontrol sa pag-play.</string>
     <string name="app_widgets">Mga widget ng app</string>
     <string name="widget_corner_hint">Pare-parehong binibilog ang mga sulok ng lahat ng widget sa home screen (dp). Hangga\'t hindi mo ginagalaw ang slider, pinapanatili ng mga widget ang sarili nilang mga sulok.</string>
     <string name="grid_margin_vertical_bar">Pinapalitan ng patayong bar ang margin</string>
     <string name="grid_margin_horizontal_bar">Pinapalitan ng pahalang na bar ang margin</string>
+    <string name="widget_bar_buttons_one_row">Isang hanay ng apat na button</string>
 </resources>

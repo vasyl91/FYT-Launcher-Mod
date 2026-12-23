@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">በሌሎች መተግበሪያዎች ላይ የማሳየት ፈቃድ ያስፈልጋል</string>
     <string name="widget_bar_line_mode">የርዕስና የአርቲስት አቀማመጥ</string>
     <string name="widget_bar_one_line_on">አንድ መስመር፦ አርቲስት – ርዕስ</string>
-    <string name="widget_bar_buttons_beside">አዝራሮች ከርዕሱ ጎን</string>
-    <string name="widget_bar_buttons_beside_on">አዝራሮች ከርዕሱና ከአርቲስቱ በስተቀኝ</string>
-    <string name="widget_bar_buttons_beside_off">አዝራሮች ከርዕሱና ከአርቲስቱ በታች</string>
     <string name="widget_bar_one_line_reversed">አንድ መስመር፦ ርዕስ – አርቲስት</string>
     <string name="widget_bar_buttons_one_line">አዝራሮች በአንድ መስመር</string>
-    <string name="widget_bar_buttons_one_line_on">አራት አዝራሮች በአንድ ረድፍ ከርዕሱና ከአርቲስቱ ጎን</string>
     <string name="widget_bar_buttons_one_line_off">ሁለት ረድፍ፣ በእያንዳንዱ ሁለት አዝራሮች</string>
     <string name="spotify_state_signing_in">በመግባት ላይ…</string>
     <string name="fyt_rating_state_checking">ከ fYT Rating ጋር ያለው ግንኙነት በመፈተሽ ላይ…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">የመነሻ አዝራሩ ቅንብሮቹ ወደተከፈቱበት ማያ ገጽ ይመለሳል</string>
     <string name="grid_margin_bars_off">የፍርግርግ ህዳጉ ከቋሚ አሞሌ አጠገብም ይቆያል</string>
     <string name="drawer_infinite_scroll_hint">ከመጨረሻው ገጽ ወይም ትር አልፈው ያንሸራትቱ ወደ መጀመሪያው ለመሄድ፣ ወይም ከመጀመሪያው ወደ መጨረሻው ይመለሱ።</string>
-    <string name="bar_music_hint">በአሞሌው ላይ ያለው የሙዚቃ ምግብር የሚያሳየውን ይምረጡ። ርዕሱ፣ አርቲስቱ እና የማጫወቻ መቆጣጠሪያዎች ሁልጊዜ ይቆያሉ።</string>
     <string name="app_widgets">የመተግበሪያ ምግብሮች</string>
     <string name="widget_corner_hint">በመነሻ ማያ ገጹ ላይ ያለ እያንዳንዱን ምግብር በእኩል ያጠጋጋል (dp)። ተንሸራታቹን እስኪያንቀሳቅሱ ድረስ ምግብሮች የራሳቸውን ማዕዘኖች ይይዛሉ።</string>
     <string name="grid_margin_vertical_bar">ቀጥ ያለ አሞሌ ህዳግን ይተካል</string>
     <string name="grid_margin_horizontal_bar">አግድም አሞሌ ህዳግን ይተካል</string>
+    <string name="widget_bar_buttons_one_row">አራት አዝራሮች በአንድ ረድፍ</string>
 </resources>

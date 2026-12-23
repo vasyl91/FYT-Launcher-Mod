@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Vaatii luvan näyttää muiden sovellusten päällä</string>
     <string name="widget_bar_line_mode">Nimen ja esittäjän asettelu</string>
     <string name="widget_bar_one_line_on">Yksi rivi: esittäjä – nimi</string>
-    <string name="widget_bar_buttons_beside">Painikkeet nimen vieressä</string>
-    <string name="widget_bar_buttons_beside_on">Painikkeet nimen ja esittäjän oikealla puolella</string>
-    <string name="widget_bar_buttons_beside_off">Painikkeet nimen ja esittäjän alla</string>
     <string name="widget_bar_one_line_reversed">Yksi rivi: nimi – esittäjä</string>
     <string name="widget_bar_buttons_one_line">Painikkeet yhdellä rivillä</string>
-    <string name="widget_bar_buttons_one_line_on">Yksi neljän painikkeen rivi nimen ja esittäjän vieressä</string>
     <string name="widget_bar_buttons_one_line_off">Kaksi kahden painikkeen riviä</string>
     <string name="spotify_state_signing_in">Kirjaudutaan sisään…</string>
     <string name="fyt_rating_state_checking">Tarkistetaan yhteyttä fYT Ratingiin…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">Aloituspainike palaa näyttöön, josta asetukset avattiin</string>
     <string name="grid_margin_bars_off">Ruudukon reunus säilyy myös kiinteän palkin vieressä</string>
     <string name="drawer_infinite_scroll_hint">Pyyhkäise viimeisen sivun tai välilehden ohi ensimmäiseen tai ensimmäisestä takaisin viimeiseen.</string>
-    <string name="bar_music_hint">Valitse, mitä palkin musiikkiwidget näyttää. Kappaleen nimi, esittäjä ja toistopainikkeet pysyvät aina.</string>
     <string name="app_widgets">Sovelluswidgetit</string>
     <string name="widget_corner_hint">Pyöristää kaikki aloitusnäytön widgetit samalla tavalla (dp). Widgetit säilyttävät omat kulmansa, kunnes siirrät liukusäädintä.</string>
     <string name="grid_margin_vertical_bar">Pystypalkki korvaa reunuksen</string>
     <string name="grid_margin_horizontal_bar">Vaakapalkki korvaa reunuksen</string>
+    <string name="widget_bar_buttons_one_row">Yksi neljän painikkeen rivi</string>
 </resources>

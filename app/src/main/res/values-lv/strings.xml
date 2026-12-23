@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Nepieciešama atļauja attēlot pāri citām lietotnēm</string>
     <string name="widget_bar_line_mode">Nosaukuma un izpildītāja izkārtojums</string>
     <string name="widget_bar_one_line_on">Viena rinda: izpildītājs – nosaukums</string>
-    <string name="widget_bar_buttons_beside">Pogas blakus nosaukumam</string>
-    <string name="widget_bar_buttons_beside_on">Pogas pa labi no nosaukuma un izpildītāja</string>
-    <string name="widget_bar_buttons_beside_off">Pogas zem nosaukuma un izpildītāja</string>
     <string name="widget_bar_one_line_reversed">Viena rinda: nosaukums – izpildītājs</string>
     <string name="widget_bar_buttons_one_line">Pogas vienā rindā</string>
-    <string name="widget_bar_buttons_one_line_on">Viena četru pogu rinda blakus nosaukumam un izpildītājam</string>
     <string name="widget_bar_buttons_one_line_off">Divas rindas ar divām pogām</string>
     <string name="spotify_state_signing_in">Notiek pieteikšanās…</string>
     <string name="fyt_rating_state_checking">Tiek pārbaudīts savienojums ar fYT Rating…</string>
@@ -765,9 +761,9 @@
     <string name="settings_home_return_on">Sākuma poga atgriežas ekrānā, no kura tika atvērti iestatījumi</string>
     <string name="grid_margin_bars_off">Režģa piemale paliek arī blakus fiksētai joslai</string>
     <string name="drawer_infinite_scroll_hint">Velciet tālāk par pēdējo lapu vai cilni, lai nokļūtu pirmajā, vai atpakaļ no pirmās uz pēdējo.</string>
-    <string name="bar_music_hint">Izvēlieties, ko rāda mūzikas logrīks joslā. Nosaukums, izpildītājs un atskaņošanas pogas paliek vienmēr.</string>
     <string name="app_widgets">Lietotņu logrīki</string>
     <string name="widget_corner_hint">Vienādi noapaļo visus sākuma ekrāna logrīkus (dp). Kamēr nepārvietojat slīdni, logrīki saglabā savus stūrus.</string>
     <string name="grid_margin_vertical_bar">Vertikālā josla aizstāj piemali</string>
     <string name="grid_margin_horizontal_bar">Horizontālā josla aizstāj piemali</string>
+    <string name="widget_bar_buttons_one_row">Viena četru pogu rinda</string>
 </resources>

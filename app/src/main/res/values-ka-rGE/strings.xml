@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">საჭიროა სხვა აპებზე გამოსახვის ნებართვა</string>
     <string name="widget_bar_line_mode">სათაურისა და შემსრულებლის განლაგება</string>
     <string name="widget_bar_one_line_on">ერთი ხაზი: შემსრულებელი – სათაური</string>
-    <string name="widget_bar_buttons_beside">ღილაკები სათაურის გვერდით</string>
-    <string name="widget_bar_buttons_beside_on">ღილაკები სათაურისა და შემსრულებლის მარჯვნივ</string>
-    <string name="widget_bar_buttons_beside_off">ღილაკები სათაურისა და შემსრულებლის ქვემოთ</string>
     <string name="widget_bar_one_line_reversed">ერთი ხაზი: სათაური – შემსრულებელი</string>
     <string name="widget_bar_buttons_one_line">ღილაკები ერთ რიგში</string>
-    <string name="widget_bar_buttons_one_line_on">ოთხი ღილაკის ერთი რიგი სათაურისა და შემსრულებლის გვერდით</string>
     <string name="widget_bar_buttons_one_line_off">ორი რიგი, თითოეულში ორი ღილაკი</string>
     <string name="spotify_state_signing_in">შესვლა…</string>
     <string name="fyt_rating_state_checking">მოწმდება კავშირი fYT Rating-თან…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">მთავარი ეკრანის ღილაკი აბრუნებს იმ ეკრანზე, საიდანაც პარამეტრები გაიხსნა</string>
     <string name="grid_margin_bars_off">ბადის მინდორი ფიქსირებული ზოლის გვერდითაც რჩება</string>
     <string name="drawer_infinite_scroll_hint">გადაფურცლეთ ბოლო გვერდის ან ჩანართის შემდეგ პირველზე გადასასვლელად, ან პირველიდან უკან ბოლოზე.</string>
-    <string name="bar_music_hint">აირჩიეთ, რას აჩვენებს მუსიკის ვიჯეტი ზოლზე. სათაური, შემსრულებელი და დაკვრის ღილაკები ყოველთვის რჩება.</string>
     <string name="app_widgets">აპების ვიჯეტები</string>
     <string name="widget_corner_hint">ერთნაირად ამრგვალებს მთავარი ეკრანის ყველა ვიჯეტს (dp). სანამ სლაიდერს არ გადააადგილებთ, ვიჯეტები საკუთარ კუთხეებს ინარჩუნებს.</string>
     <string name="grid_margin_vertical_bar">ვერტიკალური ზოლი ცვლის მინდორს</string>
     <string name="grid_margin_horizontal_bar">ჰორიზონტალური ზოლი ცვლის მინდორს</string>
+    <string name="widget_bar_buttons_one_row">ოთხი ღილაკის ერთი რიგი</string>
 </resources>

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Cần quyền hiển thị trên các ứng dụng khác</string>
     <string name="widget_bar_line_mode">Bố cục tiêu đề và nghệ sĩ</string>
     <string name="widget_bar_one_line_on">Một dòng: nghệ sĩ – tiêu đề</string>
-    <string name="widget_bar_buttons_beside">Nút bên cạnh tiêu đề</string>
-    <string name="widget_bar_buttons_beside_on">Nút ở bên phải tiêu đề và nghệ sĩ</string>
-    <string name="widget_bar_buttons_beside_off">Nút bên dưới tiêu đề và nghệ sĩ</string>
     <string name="widget_bar_one_line_reversed">Một dòng: tiêu đề – nghệ sĩ</string>
     <string name="widget_bar_buttons_one_line">Nút trên một hàng</string>
-    <string name="widget_bar_buttons_one_line_on">Một hàng bốn nút bên cạnh tiêu đề và nghệ sĩ</string>
     <string name="widget_bar_buttons_one_line_off">Hai hàng, mỗi hàng hai nút</string>
     <string name="spotify_state_signing_in">Đang đăng nhập…</string>
     <string name="fyt_rating_state_checking">Đang kiểm tra kết nối với fYT Rating…</string>
@@ -761,9 +757,9 @@
     <string name="settings_home_return_on">Nút Màn hình chính quay lại màn hình đã mở phần cài đặt</string>
     <string name="grid_margin_bars_off">Lề của lưới vẫn được giữ cả bên cạnh thanh cố định</string>
     <string name="drawer_infinite_scroll_hint">Vuốt qua trang hoặc thẻ cuối cùng để đến trang đầu tiên hoặc vuốt ngược từ trang đầu tiên về trang cuối cùng.</string>
-    <string name="bar_music_hint">Chọn những gì tiện ích nhạc trên thanh hiển thị. Tên bài, nghệ sĩ và các nút phát luôn được giữ lại.</string>
     <string name="app_widgets">Widget ứng dụng</string>
     <string name="widget_corner_hint">Bo tròn đều mọi widget trên màn hình chính (dp). Cho đến khi bạn di chuyển thanh trượt, các widget vẫn giữ góc riêng của chúng.</string>
     <string name="grid_margin_vertical_bar">Thanh dọc thay thế lề</string>
     <string name="grid_margin_horizontal_bar">Thanh ngang thay thế lề</string>
+    <string name="widget_bar_buttons_one_row">Một hàng bốn nút</string>
 </resources>

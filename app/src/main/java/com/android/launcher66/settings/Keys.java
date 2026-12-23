@@ -330,8 +330,8 @@ public final class Keys {
     /** The widget bar's apps list as wide as its icons, its room to the widgets (WidgetBarPlan). */
     public static final String WIDGET_BAR_FIT_APPS = "widget_bar_fit_apps";
     /**
-     * With the date or the weather hidden, the buttons of the music widget are beside the title and
-     * artist in two rows (on), or below them as usual (off).
+     * The buttons of the bar's music widget are beside the title and artist (on), or below them as usual (off). Nothing
+     * sets it any more: it counts until the user arranges the widget (BAR_MUSIC_LAYOUT).
      */
     public static final String WIDGET_BAR_BUTTONS_BESIDE = "widget_bar_buttons_beside";
     /** The texts of the widget bar are as large as the room allows (the usual size otherwise). */
@@ -346,7 +346,7 @@ public final class Keys {
      * artist), "artist_title" or "title_artist" (one line); see WidgetBarLines.
      */
     public static final String WIDGET_BAR_LINE_MODE = "widget_bar_line_mode";
-    /** The buttons of the music widget beside the text are in one row of four (two rows of two otherwise). */
+    /** The buttons of the bar's music widget are in one row of four, or in two rows of two (BarMusicBox.oneRow). */
     public static final String WIDGET_BAR_BUTTONS_ONE_LINE = "widget_bar_buttons_one_line";
     public static final String WIDGETS_BACKGROUND = "choose_widgets_background";
     public static final String BAR_BACKGROUND = "choose_bar_background";
@@ -443,6 +443,20 @@ public final class Keys {
     /** The gestures of the bar's music widget (BarMusicActions). */
     public static final String BAR_MUSIC_CLICK = "bar_music_click";
     public static final String BAR_MUSIC_LONG_CLICK = "bar_music_long_click";
+    /** Where its elements are (BarMusicLayout); absent = the usual arrangement (MusicWidgetPlan). */
+    public static final String BAR_MUSIC_LAYOUT = "bar_music_layout";
+    /** The margins of its editor, as of the home widgets' (HomeWidgetFragment.KeysForLayout). */
+    public static final String BAR_MUSIC_OUTER_X = "bar_music_outer_x";
+    public static final String BAR_MUSIC_OUTER_Y = "bar_music_outer_y";
+    public static final String BAR_MUSIC_SPLIT_MARGINS = "bar_music_split_margins";
+    public static final String BAR_MUSIC_OUTER_LEFT = "bar_music_outer_left";
+    public static final String BAR_MUSIC_OUTER_RIGHT = "bar_music_outer_right";
+    public static final String BAR_MUSIC_OUTER_TOP = "bar_music_outer_top";
+    public static final String BAR_MUSIC_OUTER_BOTTOM = "bar_music_outer_bottom";
+    public static final String BAR_MUSIC_INNER = "bar_music_inner";
+    /** Its texts as large as shows them whole; off, they have the usual size and scroll. */
+    public static final String BAR_MUSIC_FIT_TITLE = "bar_music_fit_title";
+    public static final String BAR_MUSIC_FIT_ARTIST = "bar_music_fit_artist";
     public static final String BAR_DATE_LINES = "bar_date_lines";
     public static final String BAR_DATE_FORMAT = "bar_date_format";
     public static final String BAR_WEEKDAY_FORMAT = "bar_weekday_format";

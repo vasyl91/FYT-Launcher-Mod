@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Cal el permís per mostrar sobre altres aplicacions</string>
     <string name="widget_bar_line_mode">Disposició del títol i l\'artista</string>
     <string name="widget_bar_one_line_on">Una línia: artista – títol</string>
-    <string name="widget_bar_buttons_beside">Botons al costat del títol</string>
-    <string name="widget_bar_buttons_beside_on">Botons a la dreta del títol i l\'artista</string>
-    <string name="widget_bar_buttons_beside_off">Botons sota el títol i l\'artista</string>
     <string name="widget_bar_one_line_reversed">Una línia: títol – artista</string>
     <string name="widget_bar_buttons_one_line">Botons en una sola fila</string>
-    <string name="widget_bar_buttons_one_line_on">Una fila de quatre botons al costat del títol i l\'artista</string>
     <string name="widget_bar_buttons_one_line_off">Dues files de dos botons</string>
     <string name="spotify_state_signing_in">S\'està iniciant la sessió…</string>
     <string name="fyt_rating_state_checking">S\'està comprovant la connexió amb fYT Rating…</string>
@@ -763,9 +759,9 @@
     <string name="settings_home_return_on">El botó d\'inici torna a la pantalla des d\'on s\'ha obert la configuració</string>
     <string name="grid_margin_bars_off">El marge de la graella també es manté al costat d\'una barra fixa</string>
     <string name="drawer_infinite_scroll_hint">Llisca més enllà de l\'última pàgina o pestanya per arribar a la primera, o enrere de la primera a l\'última.</string>
-    <string name="bar_music_hint">Tria què mostra el widget de música de la barra. El títol, l\'artista i els controls de reproducció hi són sempre.</string>
     <string name="app_widgets">Ginys d\'aplicacions</string>
     <string name="widget_corner_hint">Arrodoneix igual tots els ginys de la pantalla d\'inici (dp). Fins que no moguis el control lliscant, els ginys mantenen les seves cantonades.</string>
     <string name="grid_margin_vertical_bar">La barra vertical substitueix el marge</string>
     <string name="grid_margin_horizontal_bar">La barra horitzontal substitueix el marge</string>
+    <string name="widget_bar_buttons_one_row">Una fila de quatre botons</string>
 </resources>

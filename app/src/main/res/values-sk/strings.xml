@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Vyžaduje povolenie zobrazovať sa nad inými aplikáciami</string>
     <string name="widget_bar_line_mode">Usporiadanie názvu a interpreta</string>
     <string name="widget_bar_one_line_on">Jeden riadok: interpret – názov</string>
-    <string name="widget_bar_buttons_beside">Tlačidlá vedľa názvu</string>
-    <string name="widget_bar_buttons_beside_on">Tlačidlá vpravo od názvu a interpreta</string>
-    <string name="widget_bar_buttons_beside_off">Tlačidlá pod názvom a interpretom</string>
     <string name="widget_bar_one_line_reversed">Jeden riadok: názov – interpret</string>
     <string name="widget_bar_buttons_one_line">Tlačidlá v jednom rade</string>
-    <string name="widget_bar_buttons_one_line_on">Jeden rad štyroch tlačidiel vedľa názvu a interpreta</string>
     <string name="widget_bar_buttons_one_line_off">Dva rady po dve tlačidlá</string>
     <string name="spotify_state_signing_in">Prihlasovanie…</string>
     <string name="fyt_rating_state_checking">Kontroluje sa spojenie s fYT Rating…</string>
@@ -767,9 +763,9 @@
     <string name="settings_home_return_on">Tlačidlo Domov sa vráti na obrazovku, z ktorej boli otvorené nastavenia</string>
     <string name="grid_margin_bars_off">Okraj mriežky zostáva aj vedľa pevného panela</string>
     <string name="drawer_infinite_scroll_hint">Potiahnutím za poslednú stránku alebo kartu sa dostanete na prvú, späť z prvej na poslednú.</string>
-    <string name="bar_music_hint">Vyberte, čo hudobná miniaplikácia na lište zobrazuje. Názov, interpret a ovládanie prehrávania zostávajú vždy.</string>
     <string name="app_widgets">Widgety aplikácií</string>
     <string name="widget_corner_hint">Rovnako zaoblí všetky widgety na domovskej obrazovke (dp). Kým neposuniete posúvač, widgety si ponechajú vlastné rohy.</string>
     <string name="grid_margin_vertical_bar">Zvislý panel nahrádza okraj</string>
     <string name="grid_margin_horizontal_bar">Vodorovný panel nahrádza okraj</string>
+    <string name="widget_bar_buttons_one_row">Jeden rad štyroch tlačidiel</string>
 </resources>

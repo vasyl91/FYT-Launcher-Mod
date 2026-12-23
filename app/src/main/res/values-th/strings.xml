@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">ต้องได้รับสิทธิ์แสดงทับแอปอื่น</string>
     <string name="widget_bar_line_mode">การจัดวางชื่อเพลงและศิลปิน</string>
     <string name="widget_bar_one_line_on">บรรทัดเดียว: ศิลปิน – ชื่อเพลง</string>
-    <string name="widget_bar_buttons_beside">ปุ่มอยู่ข้างชื่อเพลง</string>
-    <string name="widget_bar_buttons_beside_on">ปุ่มอยู่ทางขวาของชื่อเพลงและศิลปิน</string>
-    <string name="widget_bar_buttons_beside_off">ปุ่มอยู่ใต้ชื่อเพลงและศิลปิน</string>
     <string name="widget_bar_one_line_reversed">บรรทัดเดียว: ชื่อเพลง – ศิลปิน</string>
     <string name="widget_bar_buttons_one_line">ปุ่มในแถวเดียว</string>
-    <string name="widget_bar_buttons_one_line_on">ปุ่มสี่ปุ่มในแถวเดียวข้างชื่อเพลงและศิลปิน</string>
     <string name="widget_bar_buttons_one_line_off">สองแถว แถวละสองปุ่ม</string>
     <string name="spotify_state_signing_in">กำลังลงชื่อเข้าใช้…</string>
     <string name="fyt_rating_state_checking">กำลังตรวจสอบการเชื่อมต่อกับ fYT Rating…</string>
@@ -761,9 +757,9 @@
     <string name="settings_home_return_on">ปุ่มโฮมจะกลับไปยังหน้าจอที่เปิดการตั้งค่า</string>
     <string name="grid_margin_bars_off">ระยะขอบของตารางยังคงอยู่ข้างแถบที่ตรึงไว้ด้วย</string>
     <string name="drawer_infinite_scroll_hint">ปัดเลยหน้าหรือแท็บสุดท้ายเพื่อไปยังหน้าแรก หรือปัดกลับจากหน้าแรกไปยังหน้าสุดท้าย</string>
-    <string name="bar_music_hint">เลือกสิ่งที่วิดเจ็ตเพลงบนแถบแสดง ชื่อเพลง ศิลปิน และปุ่มควบคุมการเล่นจะอยู่เสมอ</string>
     <string name="app_widgets">วิดเจ็ตแอป</string>
     <string name="widget_corner_hint">ทำให้มุมของวิดเจ็ตทั้งหมดบนหน้าจอหลักโค้งมนเท่ากัน (dp) วิดเจ็ตจะคงมุมเดิมไว้จนกว่าคุณจะเลื่อนแถบเลื่อน</string>
     <string name="grid_margin_vertical_bar">แถบแนวตั้งแทนที่ระยะขอบ</string>
     <string name="grid_margin_horizontal_bar">แถบแนวนอนแทนที่ระยะขอบ</string>
+    <string name="widget_bar_buttons_one_row">ปุ่มสี่ปุ่มในแถวเดียว</string>
 </resources>

@@ -51,8 +51,8 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
     abstract int widgetName();
     abstract void addDisplayPreferences(PreferenceScreen screen);
     abstract void addFitPreferences(PreferenceCategory sizes);
-    /** Whether the page has "Fit text". */
-    boolean hasFitPreferences() { return true; }
+    /** Whether a text is fitted until the user says otherwise. */
+    boolean fitDefault() { return true; }
     void addFooter(PreferenceScreen screen) {
         separator(screen, R.layout.preference_separator);
     }
@@ -145,7 +145,6 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
         action(actions, gestures().click(), R.string.date_click);
         action(actions, gestures().longClick(), R.string.date_long_click);
 
-        if (!hasFitPreferences()) return;
         PreferenceCategory sizes = new PreferenceCategory(context);
         sizes.setTitle(R.string.date_fit_text);
         sizes.setIconSpaceReserved(false);
@@ -164,7 +163,7 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
         fit.setKey(key);
         fit.setTitle(name);
         fit.setSingleLineTitle(false);
-        fit.setChecked(prefs.getBoolean(key, true));
+        fit.setChecked(prefs.getBoolean(key, fitDefault()));
         fit.setOnPreferenceChangeListener((row, value) -> {
             prefs.edit().putBoolean(key, (Boolean) value).apply();
             return true;
@@ -385,7 +384,7 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
         }
         for (SwitchPreferenceCompat fit : fitRows) {
             edit.remove(fit.getKey());
-            fit.setChecked(true);
+            fit.setChecked(fitDefault());
         }
         for (ListPreference row : defaults.keySet()) {
             edit.remove(row.getKey());

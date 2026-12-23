@@ -12,7 +12,6 @@ import android.widget.ImageView;
 
 import androidx.core.widget.NestedScrollView;
 
-import com.android.launcher66.BarMusicPreview;
 import com.android.launcher66.HomePrefs;
 import com.android.launcher66.R;
 
@@ -85,8 +84,6 @@ public final class HomeDateScroll extends NestedScrollView {
         boolean portrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         ViewGroup.LayoutParams lp = preview.getLayoutParams();
         int previewWidth = HomePreviewFit.width(width, height, ratio, portrait, gap, pad);
-        // The bar's widget is small: no more than twice its size, so the options below it stay in sight
-        if (preview instanceof BarMusicPreview bar) previewWidth = Math.min(previewWidth, 2 * bar.widgetWidth());
         int previewHeight = HomePreviewFit.height(previewWidth, ratio);
         if (lp.width != previewWidth || lp.height != previewHeight) {
             lp.width = previewWidth;

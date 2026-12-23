@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Memerlukan kebenaran untuk dipaparkan di atas apl lain</string>
     <string name="widget_bar_line_mode">Susunan tajuk dan artis</string>
     <string name="widget_bar_one_line_on">Satu baris: artis – tajuk</string>
-    <string name="widget_bar_buttons_beside">Butang di sebelah tajuk</string>
-    <string name="widget_bar_buttons_beside_on">Butang di sebelah kanan tajuk dan artis</string>
-    <string name="widget_bar_buttons_beside_off">Butang di bawah tajuk dan artis</string>
     <string name="widget_bar_one_line_reversed">Satu baris: tajuk – artis</string>
     <string name="widget_bar_buttons_one_line">Butang dalam satu baris</string>
-    <string name="widget_bar_buttons_one_line_on">Satu baris empat butang di sebelah tajuk dan artis</string>
     <string name="widget_bar_buttons_one_line_off">Dua baris, setiap satu dua butang</string>
     <string name="spotify_state_signing_in">Sedang log masuk…</string>
     <string name="fyt_rating_state_checking">Menyemak sambungan ke fYT Rating…</string>
@@ -761,9 +757,9 @@
     <string name="settings_home_return_on">Butang utama kembali ke skrin tempat tetapan dibuka</string>
     <string name="grid_margin_bars_off">Jidar grid dikekalkan juga di sebelah bar tetap</string>
     <string name="drawer_infinite_scroll_hint">Leret melepasi halaman atau tab terakhir untuk ke yang pertama, atau kembali dari yang pertama ke yang terakhir.</string>
-    <string name="bar_music_hint">Pilih perkara yang ditunjukkan oleh widget muzik pada bar. Tajuk, artis dan kawalan main balik sentiasa kekal.</string>
     <string name="app_widgets">Widget aplikasi</string>
     <string name="widget_corner_hint">Membulatkan semua widget pada skrin utama dengan sama (dp). Selagi anda tidak menggerakkan peluncur, widget mengekalkan sudutnya sendiri.</string>
     <string name="grid_margin_vertical_bar">Bar menegak menggantikan jidar</string>
     <string name="grid_margin_horizontal_bar">Bar mendatar menggantikan jidar</string>
+    <string name="widget_bar_buttons_one_row">Satu baris empat butang</string>
 </resources>

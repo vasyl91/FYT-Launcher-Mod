@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Reikia leidimo rodyti virš kitų programų</string>
     <string name="widget_bar_line_mode">Pavadinimo ir atlikėjo išdėstymas</string>
     <string name="widget_bar_one_line_on">Viena eilutė: atlikėjas – pavadinimas</string>
-    <string name="widget_bar_buttons_beside">Mygtukai šalia pavadinimo</string>
-    <string name="widget_bar_buttons_beside_on">Mygtukai dešinėje nuo pavadinimo ir atlikėjo</string>
-    <string name="widget_bar_buttons_beside_off">Mygtukai po pavadinimu ir atlikėju</string>
     <string name="widget_bar_one_line_reversed">Viena eilutė: pavadinimas – atlikėjas</string>
     <string name="widget_bar_buttons_one_line">Mygtukai vienoje eilutėje</string>
-    <string name="widget_bar_buttons_one_line_on">Viena keturių mygtukų eilė šalia pavadinimo ir atlikėjo</string>
     <string name="widget_bar_buttons_one_line_off">Dvi eilės po du mygtukus</string>
     <string name="spotify_state_signing_in">Prisijungiama…</string>
     <string name="fyt_rating_state_checking">Tikrinamas ryšys su fYT Rating…</string>
@@ -767,9 +763,9 @@
     <string name="settings_home_return_on">Pradžios mygtukas grąžina į ekraną, iš kurio atidaryti nustatymai</string>
     <string name="grid_margin_bars_off">Tinklelio paraštė lieka ir šalia fiksuotos juostos</string>
     <string name="drawer_infinite_scroll_hint">Braukite už paskutinio puslapio ar skirtuko, kad pasiektumėte pirmą, arba atgal nuo pirmo iki paskutinio.</string>
-    <string name="bar_music_hint">Pasirinkite, ką rodo muzikos valdiklis juostoje. Pavadinimas, atlikėjas ir atkūrimo mygtukai lieka visada.</string>
     <string name="app_widgets">Programų valdikliai</string>
     <string name="widget_corner_hint">Vienodai suapvalina visus pagrindinio ekrano valdiklius (dp). Kol nepajudinate slankiklio, valdikliai išlaiko savo kampus.</string>
     <string name="grid_margin_vertical_bar">Vertikalioji juosta pakeičia paraštę</string>
     <string name="grid_margin_horizontal_bar">Horizontalioji juosta pakeičia paraštę</string>
+    <string name="widget_bar_buttons_one_row">Viena keturių mygtukų eilė</string>
 </resources>

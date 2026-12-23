@@ -37,6 +37,7 @@ public final class HomeDateExit {
         HomeWidgetFragment<?> editor;
         if (returning.containsKey(Keys.HOME_MUSIC_LAYOUT)) editor = new MusicWidgetFragment();
         else if (returning.containsKey(Keys.HOME_RADIO_LAYOUT)) editor = new RadioWidgetFragment();
+        else if (returning.containsKey(Keys.BAR_MUSIC_LAYOUT)) editor = new BarMusicFragment();
         else editor = new HomeDateFragment();
         editor.setArguments(returning);
         returning = null;

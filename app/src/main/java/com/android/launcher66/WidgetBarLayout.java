@@ -15,7 +15,8 @@ import com.android.launcher66.settings.Keys;
  * Builds the widget bar from the user's settings: the elements that are hidden are out of the way, and every other one
  * has the width the user gave it (BarShares; nothing is worked out for a hidden element, the order screen gave its
  * width to the neighbours when it was hidden). The apps list fitted to its icons gives the room it does not need to
- * the other visible elements (WidgetBarPlan). One piece of code for the four layouts (custom_layout_two_user and
+ * the other visible elements (WidgetBarPlan). Where the user arranged the inside of the music widget, his arrangement
+ * replaces the usual one (BarMusicBox). One piece of code for the four layouts (custom_layout_two_user and
  * custom_layout_two_user_vertical, in layout-land and layout-port), for the bar of the first page and
  * for the overlay of the auto-hide bar.
  *
@@ -271,7 +272,7 @@ public final class WidgetBarLayout {
         if (music != null) {
             if (!r.shown(BarOrder.Element.MUSIC)) {
                 music.setVisibility(View.GONE);
-            } else {
+            } else if (!BarMusicBox.replace(music, prefs)) {
                 // With the buttons beside the text the wide variant of the music widget replaces the usual one
                 if (buttonsBeside(prefs, portrait)) {
                     music.removeAllViews();

@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Потребна је дозвола за приказ преко других апликација</string>
     <string name="widget_bar_line_mode">Распоред наслова и извођача</string>
     <string name="widget_bar_one_line_on">Један ред: извођач – наслов</string>
-    <string name="widget_bar_buttons_beside">Дугмад поред наслова</string>
-    <string name="widget_bar_buttons_beside_on">Дугмад десно од наслова и извођача</string>
-    <string name="widget_bar_buttons_beside_off">Дугмад испод наслова и извођача</string>
     <string name="widget_bar_one_line_reversed">Један ред: наслов – извођач</string>
     <string name="widget_bar_buttons_one_line">Дугмад у једном реду</string>
-    <string name="widget_bar_buttons_one_line_on">Један ред од четири дугмета поред наслова и извођача</string>
     <string name="widget_bar_buttons_one_line_off">Два реда по два дугмета</string>
     <string name="spotify_state_signing_in">Пријављивање…</string>
     <string name="fyt_rating_state_checking">Провера везе са fYT Rating…</string>
@@ -765,9 +761,9 @@
     <string name="settings_home_return_on">Дугме за почетак враћа на екран са којег су отворена подешавања</string>
     <string name="grid_margin_bars_off">Маргина мреже остаје и поред фиксне траке</string>
     <string name="drawer_infinite_scroll_hint">Превуците преко последње странице или картице да бисте дошли до прве, или назад са прве на последњу.</string>
-    <string name="bar_music_hint">Изаберите шта музички виџет на траци приказује. Наслов, извођач и дугмад за репродукцију увек остају.</string>
     <string name="app_widgets">Виџети апликација</string>
     <string name="widget_corner_hint">Једнако заобљује све виџете на почетном екрану (dp). Док не померите клизач, виџети задржавају сопствене углове.</string>
     <string name="grid_margin_vertical_bar">Вертикална трака замењује маргину</string>
     <string name="grid_margin_horizontal_bar">Хоризонтална трака замењује маргину</string>
+    <string name="widget_bar_buttons_one_row">Један ред од четири дугмета</string>
 </resources>

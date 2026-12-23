@@ -526,12 +526,8 @@
     <string name="horizontal_bar_every_page_no_overlay">Memerlukan izin untuk tampil di atas aplikasi lain</string>
     <string name="widget_bar_line_mode">Susunan judul dan artis</string>
     <string name="widget_bar_one_line_on">Satu baris: artis – judul</string>
-    <string name="widget_bar_buttons_beside">Tombol di samping judul</string>
-    <string name="widget_bar_buttons_beside_on">Tombol di sebelah kanan judul dan artis</string>
-    <string name="widget_bar_buttons_beside_off">Tombol di bawah judul dan artis</string>
     <string name="widget_bar_one_line_reversed">Satu baris: judul – artis</string>
     <string name="widget_bar_buttons_one_line">Tombol dalam satu baris</string>
-    <string name="widget_bar_buttons_one_line_on">Satu baris berisi empat tombol di samping judul dan artis</string>
     <string name="widget_bar_buttons_one_line_off">Dua baris, masing-masing dua tombol</string>
     <string name="spotify_state_signing_in">Sedang masuk…</string>
     <string name="fyt_rating_state_checking">Memeriksa koneksi ke fYT Rating…</string>
@@ -761,9 +757,9 @@
     <string name="settings_home_return_on">Tombol layar utama kembali ke layar tempat setelan dibuka</string>
     <string name="grid_margin_bars_off">Margin kisi tetap ada juga di samping bilah tetap</string>
     <string name="drawer_infinite_scroll_hint">Geser melewati halaman atau tab terakhir untuk ke yang pertama, atau mundur dari yang pertama ke yang terakhir.</string>
-    <string name="bar_music_hint">Pilih yang ditampilkan widget musik di bilah. Judul, artis, dan kontrol pemutaran selalu ada.</string>
     <string name="app_widgets">Widget aplikasi</string>
     <string name="widget_corner_hint">Membulatkan semua widget di layar utama secara sama (dp). Sebelum Anda menggeser penggeser, widget mempertahankan sudutnya sendiri.</string>
     <string name="grid_margin_vertical_bar">Bilah vertikal menggantikan margin</string>
     <string name="grid_margin_horizontal_bar">Bilah horizontal menggantikan margin</string>
+    <string name="widget_bar_buttons_one_row">Satu baris berisi empat tombol</string>
 </resources>
