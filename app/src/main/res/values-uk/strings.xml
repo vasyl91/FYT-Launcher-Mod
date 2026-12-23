@@ -768,4 +768,11 @@
     <string name="grid_margin_vertical_bar">Вертикальна панель замінює поле</string>
     <string name="grid_margin_horizontal_bar">Горизонтальна панель замінює поле</string>
     <string name="widget_bar_buttons_one_row">Один ряд із чотирьох кнопок</string>
+    <string name="weather_widget">Віджет погоди</string>
+    <string name="weather_icon">Значок</string>
+    <string name="weather_conditions">Умови</string>
+    <string name="weather_city">Місто</string>
+    <string name="weather_temperature">Температура</string>
+    <string name="weather_one_line">Місто й температура в одному рядку</string>
+    <string name="weather_one_line_summary">Поки вони поруч у списку</string>
 </resources>

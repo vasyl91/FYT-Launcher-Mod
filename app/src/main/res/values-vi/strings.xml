@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">Thanh dọc thay thế lề</string>
     <string name="grid_margin_horizontal_bar">Thanh ngang thay thế lề</string>
     <string name="widget_bar_buttons_one_row">Một hàng bốn nút</string>
+    <string name="weather_widget">Widget thời tiết</string>
+    <string name="weather_icon">Biểu tượng</string>
+    <string name="weather_conditions">Tình trạng</string>
+    <string name="weather_city">Thành phố</string>
+    <string name="weather_temperature">Nhiệt độ</string>
+    <string name="weather_one_line">Thành phố và nhiệt độ trên một dòng</string>
+    <string name="weather_one_line_summary">Khi chúng nằm cạnh nhau trong danh sách</string>
 </resources>

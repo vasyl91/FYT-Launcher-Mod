@@ -69,7 +69,8 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
     void back() {
         android.content.Intent opened = requireActivity().getIntent();
         if (opened != null && (opened.hasExtra(SettingsActivity.DATE_WIDGET)
-                || opened.hasExtra(SettingsActivity.BAR_MUSIC_WIDGET))) {
+                || opened.hasExtra(SettingsActivity.BAR_MUSIC_WIDGET)
+                || opened.hasExtra(SettingsActivity.BAR_WEATHER_WIDGET))) {
             requireActivity().finish();
             return;
         }

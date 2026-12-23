@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">ვერტიკალური ზოლი ცვლის მინდორს</string>
     <string name="grid_margin_horizontal_bar">ჰორიზონტალური ზოლი ცვლის მინდორს</string>
     <string name="widget_bar_buttons_one_row">ოთხი ღილაკის ერთი რიგი</string>
+    <string name="weather_widget">ამინდის ვიჯეტი</string>
+    <string name="weather_icon">ხატულა</string>
+    <string name="weather_conditions">პირობები</string>
+    <string name="weather_city">ქალაქი</string>
+    <string name="weather_temperature">ტემპერატურა</string>
+    <string name="weather_one_line">ქალაქი და ტემპერატურა ერთ ხაზზე</string>
+    <string name="weather_one_line_summary">სანამ სიაში ერთმანეთის გვერდით არიან</string>
 </resources>

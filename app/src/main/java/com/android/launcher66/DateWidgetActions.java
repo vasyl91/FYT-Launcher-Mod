@@ -62,6 +62,7 @@ public final class DateWidgetActions {
             Context context = view.getContext();
             launch(view, gestures == WidgetGestures.RADIO ? SettingsActivity.radioWidgetIntent(context)
                     : gestures == WidgetGestures.MUSIC ? SettingsActivity.musicWidgetIntent(context)
+                    : gestures == WidgetGestures.WEATHER ? SettingsActivity.barWeatherWidgetIntent(context)
                     : SettingsActivity.barMusicWidgetIntent(context), R.string.activity_not_found);
         } else openApp(view, action);
     }

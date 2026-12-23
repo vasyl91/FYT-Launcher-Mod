@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Vertikale Leiste ersetzt den Rand</string>
     <string name="grid_margin_horizontal_bar">Horizontale Leiste ersetzt den Rand</string>
     <string name="widget_bar_buttons_one_row">Eine Reihe mit vier Tasten</string>
+    <string name="weather_widget">Wetter-Widget</string>
+    <string name="weather_icon">Symbol</string>
+    <string name="weather_conditions">Wetterlage</string>
+    <string name="weather_city">Stadt</string>
+    <string name="weather_temperature">Temperatur</string>
+    <string name="weather_one_line">Stadt und Temperatur in einer Zeile</string>
+    <string name="weather_one_line_summary">Solange sie in der Liste nebeneinander stehen</string>
 </resources>

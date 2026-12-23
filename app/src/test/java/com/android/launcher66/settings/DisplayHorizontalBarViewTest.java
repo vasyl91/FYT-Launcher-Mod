@@ -97,15 +97,15 @@ public class DisplayHorizontalBarViewTest {
         Preference music = screen.findPreference(Keys.BAR_MUSIC_WIDGET);
         assertTrue(top.isVisible());
         assertTrue("the widget bar is the user layout's bar: its rows are there", music.isVisible());
-        Preference weatherKey = screen.findPreference(Keys.OPENWEATHER_API_KEY);
-        assertTrue(weatherKey.isVisible());
+        Preference weather = screen.findPreference(Keys.BAR_WEATHER_WIDGET);
+        assertTrue(weather.isVisible());
 
         display.performClick();
         ShadowLooper.idleMainLooper();
         assertFalse(prefs().getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true));
         assertFalse(top.isVisible());
         assertFalse(music.isVisible());
-        assertFalse("the weather is on the horizontal bar only", weatherKey.isVisible());
+        assertFalse("the weather is on the horizontal bar only", weather.isVisible());
         TwoStatePreference swipe = screen.findPreference(Keys.SWIPE_UP_APP_DRAWER);
         if (swipe != null) {
             assertTrue("the swipe up is the way to the drawer now", swipe.isChecked());
@@ -116,7 +116,7 @@ public class DisplayHorizontalBarViewTest {
         ShadowLooper.idleMainLooper();
         assertTrue(top.isVisible());
         assertTrue("back as it was", music.isVisible());
-        assertTrue(weatherKey.isVisible());
+        assertTrue(weather.isVisible());
         if (swipe != null) {
             assertTrue(swipe.isEnabled());
         }

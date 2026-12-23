@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">A függőleges sáv helyettesíti a margót</string>
     <string name="grid_margin_horizontal_bar">A vízszintes sáv helyettesíti a margót</string>
     <string name="widget_bar_buttons_one_row">Egy sor négy gomb</string>
+    <string name="weather_widget">Időjárás-widget</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Időjárási viszonyok</string>
+    <string name="weather_city">Város</string>
+    <string name="weather_temperature">Hőmérséklet</string>
+    <string name="weather_one_line">Város és hőmérséklet egy sorban</string>
+    <string name="weather_one_line_summary">Amíg egymás mellett vannak a listában</string>
 </resources>

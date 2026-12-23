@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Vertikale balk vervang kantlyn</string>
     <string name="grid_margin_horizontal_bar">Horisontale balk vervang kantlyn</string>
     <string name="widget_bar_buttons_one_row">Een ry van vier knoppies</string>
+    <string name="weather_widget">Weerlegstuk</string>
+    <string name="weather_icon">Ikoon</string>
+    <string name="weather_conditions">Toestande</string>
+    <string name="weather_city">Stad</string>
+    <string name="weather_temperature">Temperatuur</string>
+    <string name="weather_one_line">Stad en temperatuur op een reël</string>
+    <string name="weather_one_line_summary">Solank hulle langs mekaar in die lys is</string>
 </resources>

@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Vertikalt felt erstatter margen</string>
     <string name="grid_margin_horizontal_bar">Horisontalt felt erstatter margen</string>
     <string name="widget_bar_buttons_one_row">Én rad med fire knapper</string>
+    <string name="weather_widget">Værwidget</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Værforhold</string>
+    <string name="weather_city">By</string>
+    <string name="weather_temperature">Temperatur</string>
+    <string name="weather_one_line">By og temperatur på én linje</string>
+    <string name="weather_one_line_summary">Så lenge de står ved siden av hverandre i listen</string>
 </resources>

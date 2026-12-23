@@ -766,4 +766,11 @@
     <string name="grid_margin_vertical_bar">Bara verticală înlocuiește marginea</string>
     <string name="grid_margin_horizontal_bar">Bara orizontală înlocuiește marginea</string>
     <string name="widget_bar_buttons_one_row">Un rând de patru butoane</string>
+    <string name="weather_widget">Widget meteo</string>
+    <string name="weather_icon">Pictogramă</string>
+    <string name="weather_conditions">Condiții</string>
+    <string name="weather_city">Oraș</string>
+    <string name="weather_temperature">Temperatură</string>
+    <string name="weather_one_line">Orașul și temperatura pe un rând</string>
+    <string name="weather_one_line_summary">Cât timp sunt alăturate în listă</string>
 </resources>

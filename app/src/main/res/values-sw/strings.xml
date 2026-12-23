@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Upau wima huchukua nafasi ya pambizo</string>
     <string name="grid_margin_horizontal_bar">Upau mlalo huchukua nafasi ya pambizo</string>
     <string name="widget_bar_buttons_one_row">Safu moja ya vitufe vinne</string>
+    <string name="weather_widget">Wijeti ya hali ya hewa</string>
+    <string name="weather_icon">Aikoni</string>
+    <string name="weather_conditions">Hali</string>
+    <string name="weather_city">Jiji</string>
+    <string name="weather_temperature">Halijoto</string>
+    <string name="weather_one_line">Jiji na halijoto kwenye mstari mmoja</string>
+    <string name="weather_one_line_summary">Mradi viko karibu kwenye orodha</string>
 </resources>

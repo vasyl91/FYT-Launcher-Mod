@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">세로 바가 여백을 대신함</string>
     <string name="grid_margin_horizontal_bar">가로 바가 여백을 대신함</string>
     <string name="widget_bar_buttons_one_row">버튼 4개를 한 줄로 표시</string>
+    <string name="weather_widget">날씨 위젯</string>
+    <string name="weather_icon">아이콘</string>
+    <string name="weather_conditions">날씨 상태</string>
+    <string name="weather_city">도시</string>
+    <string name="weather_temperature">기온</string>
+    <string name="weather_one_line">도시와 기온을 한 줄에 표시</string>
+    <string name="weather_one_line_summary">목록에서 서로 붙어 있을 때</string>
 </resources>

@@ -61,12 +61,8 @@ public class PreferenceScreensTest {
     }
 
     @Test
-    public void theOwnWeatherKeyIsUnderLargeTextWithTheRowsOfTheHorizontalBar() {
-        PreferenceCategory bars = inflate(R.xml.creator_preferences).findPreference("bars_category");
-        int largeText = bars.findPreference("widget_bar_large_text").getOrder();
-        assertEquals("openweather_api_key", bars.getPreference(largeText + 1).getKey());
-        // Next comes the line above the vertical bar's rows, which has no key
-        assertNull(bars.getPreference(largeText + 2).getKey());
+    public void theOwnWeatherKeyIsOnThePageOfTheWeatherWidget() {
+        assertNull(inflate(R.xml.creator_preferences).findPreference("openweather_api_key"));
     }
 
     @Test
@@ -142,7 +138,8 @@ public class PreferenceScreensTest {
         int tint = keys.indexOf("choose_bar_tint");
         assertEquals("bar_date_widget", keys.get(tint + 1));
         assertEquals("bar_music_widget", keys.get(tint + 2));
-        assertEquals("widget_bar_fit_apps", keys.get(tint + 3));
+        assertEquals("bar_weather_widget", keys.get(tint + 3));
+        assertEquals("widget_bar_fit_apps", keys.get(tint + 4));
         assertEquals(true, keys.indexOf("widget_bar_large_text") < keys.indexOf("left_bar"));
     }
 

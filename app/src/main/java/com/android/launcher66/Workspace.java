@@ -1092,18 +1092,20 @@ public class Workspace extends SmoothPagedView
         final boolean largeText = mPrefs.getBoolean(Keys.WIDGET_BAR_LARGE_TEXT, false);
         final float weatherShare = largeText ? BAR_WEATHER_SHARE_LARGE : BAR_WEATHER_SHARE;
         cityText = barView.findViewById(R.id.weather_city1);
-        if (cityText != null) {
+        // The user's arrangement sizes its texts itself
+        final boolean arranged = cityText != null && cityText.getParent() instanceof BarWeatherLayout tile && tile.arranged();
+        if (cityText != null && !arranged) {
             adjustTextSize(cityText, weatherShare);
         }
         weatherText = barView.findViewById(R.id.weather_weather1);
-        if (weatherText != null) {
+        if (weatherText != null && !arranged) {
             adjustTextSize(weatherText, weatherShare);
         }
         tempText = barView.findViewById(R.id.weather_temp1);
-        if (tempText != null) {
+        if (tempText != null && !arranged) {
             adjustTextSize(tempText, weatherShare);
         }
-        applyWeatherTextShares(barView, largeText);
+        if (!arranged) applyWeatherTextShares(barView, largeText);
         applyBarTexts(barTint);
     }
 

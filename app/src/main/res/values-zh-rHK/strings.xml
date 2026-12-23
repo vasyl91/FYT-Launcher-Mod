@@ -196,4 +196,11 @@
     <string name="grid_margin_vertical_bar">縱欄取代邊界</string>
     <string name="grid_margin_horizontal_bar">橫欄取代邊界</string>
     <string name="widget_bar_buttons_one_row">四個按鈕排成一行</string>
+    <string name="weather_widget">天氣小工具</string>
+    <string name="weather_icon">圖示</string>
+    <string name="weather_conditions">天氣狀況</string>
+    <string name="weather_city">城市</string>
+    <string name="weather_temperature">溫度</string>
+    <string name="weather_one_line">城市和溫度顯示在同一行</string>
+    <string name="weather_one_line_summary">當它們在清單中相鄰時</string>
 </resources>

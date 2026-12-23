@@ -42,7 +42,7 @@ public class StockLayoutRowsViewTest {
     }
 
     private static void assertRows(SettingsFragmentSecond creator, boolean visible) {
-        Preference row = creator.findPreference(Keys.OPENWEATHER_API_KEY);
+        Preference row = creator.findPreference(Keys.NOTIFICATION_BADGES);
         assertNotNull(row);
         if (visible) assertTrue(row.isVisible());
         else assertFalse(row.isVisible());

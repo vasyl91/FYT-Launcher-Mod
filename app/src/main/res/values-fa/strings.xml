@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">نوار عمودی جای حاشیه را می‌گیرد</string>
     <string name="grid_margin_horizontal_bar">نوار افقی جای حاشیه را می‌گیرد</string>
     <string name="widget_bar_buttons_one_row">یک ردیف چهار دکمه‌ای</string>
+    <string name="weather_widget">ویجت آب و هوا</string>
+    <string name="weather_icon">نماد</string>
+    <string name="weather_conditions">وضعیت هوا</string>
+    <string name="weather_city">شهر</string>
+    <string name="weather_temperature">دما</string>
+    <string name="weather_one_line">شهر و دما در یک خط</string>
+    <string name="weather_one_line_summary">تا زمانی که در فهرست کنار هم باشند</string>
 </resources>

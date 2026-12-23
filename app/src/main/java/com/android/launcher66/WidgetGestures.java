@@ -13,6 +13,10 @@ public record WidgetGestures(String click, String longClick, String... choices) 
     public static final WidgetGestures MUSIC = new WidgetGestures(Keys.HOME_MUSIC_CLICK,
             Keys.HOME_MUSIC_LONG_CLICK, NONE, LAST, APP, EDIT);
 
+    /** The bar's weather widget (BarWeatherLayout). */
+    public static final WidgetGestures WEATHER = new WidgetGestures(Keys.BAR_WEATHER_CLICK,
+            Keys.BAR_WEATHER_LONG_CLICK, NONE, APP, EDIT);
+
     public static WidgetGestures date(DateWidgetOptions options) {
         return new WidgetGestures(options.click, options.longClick, NONE, SETTINGS, ALARM, APP, EDIT);
     }

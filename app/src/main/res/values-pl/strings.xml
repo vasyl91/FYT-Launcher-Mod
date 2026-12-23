@@ -768,4 +768,11 @@
     <string name="grid_margin_vertical_bar">Pasek pionowy zastępuje margines</string>
     <string name="grid_margin_horizontal_bar">Pasek poziomy zastępuje margines</string>
     <string name="widget_bar_buttons_one_row">Jeden rząd czterech przycisków</string>
+    <string name="weather_widget">Widget pogody</string>
+    <string name="weather_icon">Ikona</string>
+    <string name="weather_conditions">Warunki</string>
+    <string name="weather_city">Miasto</string>
+    <string name="weather_temperature">Temperatura</string>
+    <string name="weather_one_line">Miasto i temperatura w jednej linii</string>
+    <string name="weather_one_line_summary">Dopóki sąsiadują ze sobą na liście</string>
 </resources>

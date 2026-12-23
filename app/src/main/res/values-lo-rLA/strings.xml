@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">ແຖບແນວຕັ້ງແທນທີ່ຂອບ</string>
     <string name="grid_margin_horizontal_bar">ແຖບແນວນອນແທນທີ່ຂອບ</string>
     <string name="widget_bar_buttons_one_row">ປຸ່ມສີ່ປຸ່ມໃນແຖວດຽວ</string>
+    <string name="weather_widget">ວິດເຈັດສະພາບອາກາດ</string>
+    <string name="weather_icon">ໄອຄອນ</string>
+    <string name="weather_conditions">ສະພາບ</string>
+    <string name="weather_city">ເມືອງ</string>
+    <string name="weather_temperature">ອຸນຫະພູມ</string>
+    <string name="weather_one_line">ເມືອງ ແລະ ອຸນຫະພູມໃນແຖວດຽວ</string>
+    <string name="weather_one_line_summary">ຕາບໃດທີ່ພວກມັນຢູ່ຕິດກັນໃນລາຍການ</string>
 </resources>

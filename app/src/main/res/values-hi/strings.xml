@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">ऊर्ध्वाधर बार मार्जिन की जगह लेता है</string>
     <string name="grid_margin_horizontal_bar">क्षैतिज बार मार्जिन की जगह लेता है</string>
     <string name="widget_bar_buttons_one_row">चार बटनों की एक पंक्ति</string>
+    <string name="weather_widget">मौसम विजेट</string>
+    <string name="weather_icon">आइकॉन</string>
+    <string name="weather_conditions">मौसम की स्थिति</string>
+    <string name="weather_city">शहर</string>
+    <string name="weather_temperature">तापमान</string>
+    <string name="weather_one_line">शहर और तापमान एक लाइन में</string>
+    <string name="weather_one_line_summary">जब तक वे सूची में एक-दूसरे के बगल में हों</string>
 </resources>

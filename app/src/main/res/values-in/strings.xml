@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">Bilah vertikal menggantikan margin</string>
     <string name="grid_margin_horizontal_bar">Bilah horizontal menggantikan margin</string>
     <string name="widget_bar_buttons_one_row">Satu baris berisi empat tombol</string>
+    <string name="weather_widget">Widget cuaca</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Kondisi</string>
+    <string name="weather_city">Kota</string>
+    <string name="weather_temperature">Suhu</string>
+    <string name="weather_one_line">Kota dan suhu dalam satu baris</string>
+    <string name="weather_one_line_summary">Selama keduanya bersebelahan dalam daftar</string>
 </resources>

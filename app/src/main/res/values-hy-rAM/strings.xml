@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Ուղղահայաց գոտին փոխարինում է լուսանցքին</string>
     <string name="grid_margin_horizontal_bar">Հորիզոնական գոտին փոխարինում է լուսանցքին</string>
     <string name="widget_bar_buttons_one_row">Չորս կոճակի մեկ շարք</string>
+    <string name="weather_widget">Եղանակի վիջեթ</string>
+    <string name="weather_icon">Պատկերակ</string>
+    <string name="weather_conditions">Պայմաններ</string>
+    <string name="weather_city">Քաղաք</string>
+    <string name="weather_temperature">Ջերմաստիճան</string>
+    <string name="weather_one_line">Քաղաքը և ջերմաստիճանը մեկ տողում</string>
+    <string name="weather_one_line_summary">Քանի դեռ ցանկում իրար կողքի են</string>
 </resources>

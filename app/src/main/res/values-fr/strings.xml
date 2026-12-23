@@ -766,4 +766,11 @@
     <string name="grid_margin_vertical_bar">La barre verticale remplace la marge</string>
     <string name="grid_margin_horizontal_bar">La barre horizontale remplace la marge</string>
     <string name="widget_bar_buttons_one_row">Une rangée de quatre boutons</string>
+    <string name="weather_widget">Widget météo</string>
+    <string name="weather_icon">Icône</string>
+    <string name="weather_conditions">Conditions</string>
+    <string name="weather_city">Ville</string>
+    <string name="weather_temperature">Température</string>
+    <string name="weather_one_line">Ville et température sur une ligne</string>
+    <string name="weather_one_line_summary">Tant qu\'elles se suivent dans la liste</string>
 </resources>

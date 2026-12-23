@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Вертикалната лента заменя полето</string>
     <string name="grid_margin_horizontal_bar">Хоризонталната лента заменя полето</string>
     <string name="widget_bar_buttons_one_row">Един ред от четири бутона</string>
+    <string name="weather_widget">Приспособление за времето</string>
+    <string name="weather_icon">Икона</string>
+    <string name="weather_conditions">Условия</string>
+    <string name="weather_city">Град</string>
+    <string name="weather_temperature">Температура</string>
+    <string name="weather_one_line">Град и температура на един ред</string>
+    <string name="weather_one_line_summary">Докато са един до друг в списъка</string>
 </resources>

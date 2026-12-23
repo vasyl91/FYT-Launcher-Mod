@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Dikey çubuk kenar boşluğunun yerini alır</string>
     <string name="grid_margin_horizontal_bar">Yatay çubuk kenar boşluğunun yerini alır</string>
     <string name="widget_bar_buttons_one_row">Dört düğmeli tek sıra</string>
+    <string name="weather_widget">Hava durumu widget\'ı</string>
+    <string name="weather_icon">Simge</string>
+    <string name="weather_conditions">Koşullar</string>
+    <string name="weather_city">Şehir</string>
+    <string name="weather_temperature">Sıcaklık</string>
+    <string name="weather_one_line">Şehir ve sıcaklık tek satırda</string>
+    <string name="weather_one_line_summary">Listede yan yana oldukları sürece</string>
 </resources>

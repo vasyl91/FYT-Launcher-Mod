@@ -182,4 +182,11 @@
     <string name="grid_margin_vertical_bar">Vertical bar replaces margin</string>
     <string name="grid_margin_horizontal_bar">Horizontal bar replaces margin</string>
     <string name="widget_bar_buttons_one_row">One row of four buttons</string>
+    <string name="weather_widget">Weather widget</string>
+    <string name="weather_icon">Icon</string>
+    <string name="weather_conditions">Conditions</string>
+    <string name="weather_city">City</string>
+    <string name="weather_temperature">Temperature</string>
+    <string name="weather_one_line">City and temperature in one line</string>
+    <string name="weather_one_line_summary">While they are next to each other in the list</string>
 </resources>

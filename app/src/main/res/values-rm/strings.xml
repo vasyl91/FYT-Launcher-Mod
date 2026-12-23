@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">La bara verticala remplazza l’ur</string>
     <string name="grid_margin_horizontal_bar">La bara orizontala remplazza l’ur</string>
     <string name="widget_bar_buttons_one_row">Ina retscha da quatter buttuns</string>
+    <string name="weather_widget">Widget da l\'aura</string>
+    <string name="weather_icon">Icona</string>
+    <string name="weather_conditions">Cundiziuns</string>
+    <string name="weather_city">Citad</string>
+    <string name="weather_temperature">Temperatura</string>
+    <string name="weather_one_line">Citad e temperatura en ina lingia</string>
+    <string name="weather_one_line_summary">Uschè ditg ch\'ellas èn ina sper l\'autra en la glista</string>
 </resources>

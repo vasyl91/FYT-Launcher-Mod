@@ -128,6 +128,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private Preference barOrderRow;
     private Preference barDateRow;
     private Preference barMusicRow;
+    private Preference barWeatherRow;
     private EditText startPageEditText;
     private AlertDialog alertStartPageDialog;
     private SwitchPreferenceCompat autoHidePreference;
@@ -201,11 +202,8 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
      */
     private static final String[] TURN_DIALOGS = {
             Keys.START_PAGE, Keys.LAYOUT_MARGIN, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
-            Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE,
-            Keys.OPENWEATHER_API_KEY
+            Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE
     };
-    /** The row for an OpenWeather key of the user's own, the last of the horizontal bar's in "Bars" (WeatherKeyRow). */
-    private WeatherKeyRow weatherKeyRow;
     private EditText skipCodesEditText;
     private AlertDialog alertPipDialog;
     private AlertDialog alertMarginsDialog;
@@ -443,8 +441,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             return true;
         });
         LayoutSettings.bind(this);
-        weatherKeyRow = new WeatherKeyRow(this, sharedPrefs);
-        weatherKeyRow.bind();
         padding = SettingsActivity.dialogPadding;
         if (!LauncherApplication.showsFytOptions()) {
             for (String key : new String[]{ Keys.USER_RADIO, "stats_category", "canbus_reader" }) {
@@ -1244,6 +1240,14 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 return true;
             });
         }
+        barWeatherRow = findPreference(Keys.BAR_WEATHER_WIDGET);
+        if (barWeatherRow != null) {
+            barWeatherRow.setOnPreferenceClickListener(preference -> {
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new BarWeatherFragment()).commit();
+                return true;
+            });
+        }
         if (barOrderRow != null) {
             barOrderRow.setOnPreferenceClickListener(preference -> {
                 requireActivity().getSupportFragmentManager().beginTransaction()
@@ -1260,6 +1264,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             barOrderRow.setSummary(BarOrderFragment.summary(requireContext(), sharedPrefs));
         }
         updateBarDateRow();
+        updateBarWeatherRow();
     }
 
     private void updateBarDateRow() {
@@ -1269,6 +1274,14 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 && BarOrderLayout.seen(sharedPrefs, portrait).contains(BarOrder.Element.DATE);
         barDateRow.setVisible(visible);
         if (visible) barDateRow.setSummary(BarDateFragment.summary(requireContext(), sharedPrefs));
+    }
+
+    private void updateBarWeatherRow() {
+        if (barWeatherRow == null || !isAdded()) return;
+        boolean visible = sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true)
+                && !sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_WEATHER, false);
+        barWeatherRow.setVisible(visible);
+        if (visible) barWeatherRow.setSummary(BarWeatherFragment.summary(requireContext(), sharedPrefs));
     }
 
     /**
@@ -1646,7 +1659,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             Keys.HORIZONTAL_BAR_TOP, Keys.HORIZONTAL_BAR_EVERY_PAGE, Keys.AUTO_HIDE_HORIZONTAL_BAR, "auto_hide_timeout",
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
             "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER, Keys.BAR_DATE_WIDGET,
-            Keys.BAR_MUSIC_WIDGET, "widget_bar_fit_apps", "widget_bar_large_text", Keys.OPENWEATHER_API_KEY};
+            Keys.BAR_MUSIC_WIDGET, Keys.BAR_WEATHER_WIDGET, "widget_bar_fit_apps", "widget_bar_large_text"};
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();
@@ -1705,6 +1718,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             return;
         }
         updateBarDateRow();
+        updateBarWeatherRow();
         boolean music = !sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_MUSIC, false);
         boolean apps = !WidgetBarPlan.appsHidden(sharedPrefs.getBoolean(Keys.USER_LAYOUT, false),
                 sharedPrefs.getBoolean(Keys.WIDGET_BAR_NO_APPS, false));
@@ -1801,8 +1815,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 return libraryResetDialog;
             case TURN_LIBRARY_IMPORT_DONE:
                 return libraryImportDoneDialog;
-            case Keys.OPENWEATHER_API_KEY:
-                return weatherKeyRow != null ? weatherKeyRow.openDialog() : null;
             default:
                 return null;
         }
@@ -1852,9 +1864,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         // executePendingTransactions(): called while the FragmentManager replaces this screen, that threw
         // "FragmentManager is already executing transactions"; the removal runs right after.
         boolean turning = getActivity() != null && getActivity().isChangingConfigurations();
-        if (weatherKeyRow != null) {
-            weatherKeyRow.dismiss();
-        }
         if (libraryImportDialog != null && libraryImportDialog.isShowing()) {
             // The work goes on without this screen (IMPORT, onDestroyView)
             libraryImportDialog.dismiss();

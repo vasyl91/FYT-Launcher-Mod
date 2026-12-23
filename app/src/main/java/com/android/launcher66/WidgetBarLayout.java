@@ -265,6 +265,8 @@ public final class WidgetBarLayout {
         }
         if (!r.shown(BarOrder.Element.WEATHER) && weather != null) {
             weather.setVisibility(View.GONE);
+        } else if (weather instanceof BarWeatherLayout tile) {
+            tile.arrange(prefs);
         }
         if (!r.shown(BarOrder.Element.APPS) && apps != null) {
             apps.setVisibility(View.GONE);

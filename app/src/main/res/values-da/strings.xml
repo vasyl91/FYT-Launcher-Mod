@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Lodret bjælke erstatter margen</string>
     <string name="grid_margin_horizontal_bar">Vandret bjælke erstatter margen</string>
     <string name="widget_bar_buttons_one_row">Én række med fire knapper</string>
+    <string name="weather_widget">Vejrwidget</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Vejrforhold</string>
+    <string name="weather_city">By</string>
+    <string name="weather_temperature">Temperatur</string>
+    <string name="weather_one_line">By og temperatur på én linje</string>
+    <string name="weather_one_line_summary">Så længe de står ved siden af hinanden på listen</string>
 </resources>

@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Pystypalkki korvaa reunuksen</string>
     <string name="grid_margin_horizontal_bar">Vaakapalkki korvaa reunuksen</string>
     <string name="widget_bar_buttons_one_row">Yksi neljän painikkeen rivi</string>
+    <string name="weather_widget">Sää-widget</string>
+    <string name="weather_icon">Kuvake</string>
+    <string name="weather_conditions">Säätila</string>
+    <string name="weather_city">Kaupunki</string>
+    <string name="weather_temperature">Lämpötila</string>
+    <string name="weather_one_line">Kaupunki ja lämpötila samalla rivillä</string>
+    <string name="weather_one_line_summary">Kun ne ovat luettelossa vierekkäin</string>
 </resources>

@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">縦バーを余白の代わりにする</string>
     <string name="grid_margin_horizontal_bar">横バーを余白の代わりにする</string>
     <string name="widget_bar_buttons_one_row">ボタン4つを1列で表示</string>
+    <string name="weather_widget">天気ウィジェット</string>
+    <string name="weather_icon">アイコン</string>
+    <string name="weather_conditions">天候</string>
+    <string name="weather_city">都市</string>
+    <string name="weather_temperature">気温</string>
+    <string name="weather_one_line">都市と気温を 1 行に表示</string>
+    <string name="weather_one_line_summary">リストで隣り合っている場合</string>
 </resources>

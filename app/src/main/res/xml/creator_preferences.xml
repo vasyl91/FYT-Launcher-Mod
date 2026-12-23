@@ -271,6 +271,11 @@
             android:persistent="false"
             app:singleLineTitle="false"
             android:title="@string/music_widget" />
+        <Preference
+            android:key="bar_weather_widget"
+            android:persistent="false"
+            app:singleLineTitle="false"
+            android:title="@string/weather_widget" />
         <SwitchPreferenceCompat
             android:key="widget_bar_fit_apps"
             android:defaultValue="false"
@@ -282,12 +287,6 @@
             android:title="@string/widget_bar_large_text"
             android:summaryOn="@string/widget_bar_large_text_on"
             android:summaryOff="@string/widget_bar_large_text_off" />
-        <!-- The weather is an element of the horizontal bar (WeatherKeyRow): its row goes with the
-             bar's others -->
-        <Preference
-            android:key="openweather_api_key"
-            android:title="@string/openweather_key_title"
-            android:summary="@string/openweather_key_summary" />
         <Preference
             android:layout="@layout/preference_separator_within"
             android:selectable="false" />

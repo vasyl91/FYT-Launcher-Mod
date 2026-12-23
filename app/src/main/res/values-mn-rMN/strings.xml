@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Босоо самбар захын зайг орлоно</string>
     <string name="grid_margin_horizontal_bar">Хэвтээ самбар захын зайг орлоно</string>
     <string name="widget_bar_buttons_one_row">Дөрвөн товчтой нэг мөр</string>
+    <string name="weather_widget">Цаг агаарын виджет</string>
+    <string name="weather_icon">Дүрс</string>
+    <string name="weather_conditions">Нөхцөл</string>
+    <string name="weather_city">Хот</string>
+    <string name="weather_temperature">Температур</string>
+    <string name="weather_one_line">Хот ба температурыг нэг мөрөнд</string>
+    <string name="weather_one_line_summary">Жагсаалтад зэрэгцэн байх үед</string>
 </resources>

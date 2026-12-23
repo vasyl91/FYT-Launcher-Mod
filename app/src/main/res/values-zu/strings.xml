@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Ibha eqondile ithatha indawo yemajini</string>
     <string name="grid_margin_horizontal_bar">Ibha evundlile ithatha indawo yemajini</string>
     <string name="widget_bar_buttons_one_row">Umugqa owodwa wezinkinobho ezine</string>
+    <string name="weather_widget">Iwijethi yesimo sezulu</string>
+    <string name="weather_icon">Isithonjana</string>
+    <string name="weather_conditions">Izimo</string>
+    <string name="weather_city">Idolobha</string>
+    <string name="weather_temperature">Izinga lokushisa</string>
+    <string name="weather_one_line">Idolobha nezinga lokushisa emugqeni owodwa</string>
+    <string name="weather_one_line_summary">Uma nje zilandelana ohlwini</string>
 </resources>

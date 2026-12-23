@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Vertikaalne riba asendab veerist</string>
     <string name="grid_margin_horizontal_bar">Horisontaalne riba asendab veerist</string>
     <string name="widget_bar_buttons_one_row">Üks neljast nupust rida</string>
+    <string name="weather_widget">Ilmavidin</string>
+    <string name="weather_icon">Ikoon</string>
+    <string name="weather_conditions">Ilmaolud</string>
+    <string name="weather_city">Linn</string>
+    <string name="weather_temperature">Temperatuur</string>
+    <string name="weather_one_line">Linn ja temperatuur ühel real</string>
+    <string name="weather_one_line_summary">Kui need on loendis kõrvuti</string>
 </resources>

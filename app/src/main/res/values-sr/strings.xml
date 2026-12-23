@@ -766,4 +766,11 @@
     <string name="grid_margin_vertical_bar">Вертикална трака замењује маргину</string>
     <string name="grid_margin_horizontal_bar">Хоризонтална трака замењује маргину</string>
     <string name="widget_bar_buttons_one_row">Један ред од четири дугмета</string>
+    <string name="weather_widget">Виџет за време</string>
+    <string name="weather_icon">Икона</string>
+    <string name="weather_conditions">Услови</string>
+    <string name="weather_city">Град</string>
+    <string name="weather_temperature">Температура</string>
+    <string name="weather_one_line">Град и температура у једном реду</string>
+    <string name="weather_one_line_summary">Док су један до другог на листи</string>
 </resources>

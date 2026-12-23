@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Η κάθετη γραμμή αντικαθιστά το περιθώριο</string>
     <string name="grid_margin_horizontal_bar">Η οριζόντια γραμμή αντικαθιστά το περιθώριο</string>
     <string name="widget_bar_buttons_one_row">Μία σειρά τεσσάρων κουμπιών</string>
+    <string name="weather_widget">Γραφικό στοιχείο καιρού</string>
+    <string name="weather_icon">Εικονίδιο</string>
+    <string name="weather_conditions">Συνθήκες</string>
+    <string name="weather_city">Πόλη</string>
+    <string name="weather_temperature">Θερμοκρασία</string>
+    <string name="weather_one_line">Πόλη και θερμοκρασία σε μία γραμμή</string>
+    <string name="weather_one_line_summary">Όσο βρίσκονται δίπλα δίπλα στη λίστα</string>
 </resources>

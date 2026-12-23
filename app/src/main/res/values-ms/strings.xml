@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">Bar menegak menggantikan jidar</string>
     <string name="grid_margin_horizontal_bar">Bar mendatar menggantikan jidar</string>
     <string name="widget_bar_buttons_one_row">Satu baris empat butang</string>
+    <string name="weather_widget">Widget cuaca</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Keadaan</string>
+    <string name="weather_city">Bandar</string>
+    <string name="weather_temperature">Suhu</string>
+    <string name="weather_one_line">Bandar dan suhu dalam satu baris</string>
+    <string name="weather_one_line_summary">Selagi kedua-duanya bersebelahan dalam senarai</string>
 </resources>

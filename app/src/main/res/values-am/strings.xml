@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">ቀጥ ያለ አሞሌ ህዳግን ይተካል</string>
     <string name="grid_margin_horizontal_bar">አግድም አሞሌ ህዳግን ይተካል</string>
     <string name="widget_bar_buttons_one_row">አራት አዝራሮች በአንድ ረድፍ</string>
+    <string name="weather_widget">የአየር ሁኔታ ምግብር</string>
+    <string name="weather_icon">አዶ</string>
+    <string name="weather_conditions">ሁኔታዎች</string>
+    <string name="weather_city">ከተማ</string>
+    <string name="weather_temperature">ሙቀት</string>
+    <string name="weather_one_line">ከተማ እና ሙቀት በአንድ መስመር</string>
+    <string name="weather_one_line_summary">በዝርዝሩ ውስጥ አጠገብ ለአጠገብ እስካሉ ድረስ</string>
 </resources>

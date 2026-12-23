@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Verticale balk vervangt de marge</string>
     <string name="grid_margin_horizontal_bar">Horizontale balk vervangt de marge</string>
     <string name="widget_bar_buttons_one_row">Eén rij van vier knoppen</string>
+    <string name="weather_widget">Weerwidget</string>
+    <string name="weather_icon">Pictogram</string>
+    <string name="weather_conditions">Weersomstandigheden</string>
+    <string name="weather_city">Plaats</string>
+    <string name="weather_temperature">Temperatuur</string>
+    <string name="weather_one_line">Plaats en temperatuur op één regel</string>
+    <string name="weather_one_line_summary">Zolang ze in de lijst naast elkaar staan</string>
 </resources>

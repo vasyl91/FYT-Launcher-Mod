@@ -766,4 +766,11 @@
     <string name="grid_margin_vertical_bar">Vertikālā josla aizstāj piemali</string>
     <string name="grid_margin_horizontal_bar">Horizontālā josla aizstāj piemali</string>
     <string name="widget_bar_buttons_one_row">Viena četru pogu rinda</string>
+    <string name="weather_widget">Laikapstākļu logrīks</string>
+    <string name="weather_icon">Ikona</string>
+    <string name="weather_conditions">Apstākļi</string>
+    <string name="weather_city">Pilsēta</string>
+    <string name="weather_temperature">Temperatūra</string>
+    <string name="weather_one_line">Pilsēta un temperatūra vienā rindā</string>
+    <string name="weather_one_line_summary">Kamēr tās sarakstā ir blakus</string>
 </resources>

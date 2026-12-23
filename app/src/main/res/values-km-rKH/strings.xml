@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">របារបញ្ឈរជំនួសរឹម</string>
     <string name="grid_margin_horizontal_bar">របារផ្ដេកជំនួសរឹម</string>
     <string name="widget_bar_buttons_one_row">ប៊ូតុងបួនក្នុងមួយជួរ</string>
+    <string name="weather_widget">ធាតុក្រាហ្វិកអាកាសធាតុ</string>
+    <string name="weather_icon">រូបតំណាង</string>
+    <string name="weather_conditions">លក្ខខណ្ឌ</string>
+    <string name="weather_city">ទីក្រុង</string>
+    <string name="weather_temperature">សីតុណ្ហភាព</string>
+    <string name="weather_one_line">ទីក្រុង និងសីតុណ្ហភាពក្នុងមួយបន្ទាត់</string>
+    <string name="weather_one_line_summary">ដរាបណាពួកវានៅជាប់គ្នាក្នុងបញ្ជី</string>
 </resources>

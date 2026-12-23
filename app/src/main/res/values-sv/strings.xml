@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Vertikalt fält ersätter marginalen</string>
     <string name="grid_margin_horizontal_bar">Horisontellt fält ersätter marginalen</string>
     <string name="widget_bar_buttons_one_row">En rad med fyra knappar</string>
+    <string name="weather_widget">Väderwidget</string>
+    <string name="weather_icon">Ikon</string>
+    <string name="weather_conditions">Väderförhållanden</string>
+    <string name="weather_city">Stad</string>
+    <string name="weather_temperature">Temperatur</string>
+    <string name="weather_one_line">Stad och temperatur på en rad</string>
+    <string name="weather_one_line_summary">Så länge de står bredvid varandra i listan</string>
 </resources>

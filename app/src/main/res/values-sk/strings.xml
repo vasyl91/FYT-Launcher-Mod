@@ -768,4 +768,11 @@
     <string name="grid_margin_vertical_bar">Zvislý panel nahrádza okraj</string>
     <string name="grid_margin_horizontal_bar">Vodorovný panel nahrádza okraj</string>
     <string name="widget_bar_buttons_one_row">Jeden rad štyroch tlačidiel</string>
+    <string name="weather_widget">Widget počasia</string>
+    <string name="weather_icon">Ikona</string>
+    <string name="weather_conditions">Podmienky</string>
+    <string name="weather_city">Mesto</string>
+    <string name="weather_temperature">Teplota</string>
+    <string name="weather_one_line">Mesto a teplota v jednom riadku</string>
+    <string name="weather_one_line_summary">Kým sú v zozname vedľa seba</string>
 </resources>

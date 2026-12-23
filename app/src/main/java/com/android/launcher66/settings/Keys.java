@@ -457,6 +457,17 @@ public final class Keys {
     /** Its texts as large as shows them whole; off, they have the usual size and scroll. */
     public static final String BAR_MUSIC_FIT_TITLE = "bar_music_fit_title";
     public static final String BAR_MUSIC_FIT_ARTIST = "bar_music_fit_artist";
+    /** The row that opens the bar's "Weather widget" (BarWeatherFragment); what its page stores follows. */
+    public static final String BAR_WEATHER_WIDGET = "bar_weather_widget";
+    /** The elements of the bar's weather widget from top to bottom, a hidden one with a minus (BarWeather). */
+    public static final String BAR_WEATHER_ORDER = "bar_weather_order";
+    /** "City and temperature in one line", on by default. */
+    public static final String BAR_WEATHER_ONE_LINE = "bar_weather_one_line";
+    public static final String BAR_WEATHER_FIT_CONDITIONS = "bar_weather_fit_conditions";
+    public static final String BAR_WEATHER_FIT_CITY = "bar_weather_fit_city";
+    public static final String BAR_WEATHER_FIT_TEMPERATURE = "bar_weather_fit_temperature";
+    public static final String BAR_WEATHER_CLICK = "bar_weather_click";
+    public static final String BAR_WEATHER_LONG_CLICK = "bar_weather_long_click";
     public static final String BAR_DATE_LINES = "bar_date_lines";
     public static final String BAR_DATE_FORMAT = "bar_date_format";
     public static final String BAR_WEEKDAY_FORMAT = "bar_weekday_format";

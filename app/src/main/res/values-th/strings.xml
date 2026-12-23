@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">แถบแนวตั้งแทนที่ระยะขอบ</string>
     <string name="grid_margin_horizontal_bar">แถบแนวนอนแทนที่ระยะขอบ</string>
     <string name="widget_bar_buttons_one_row">ปุ่มสี่ปุ่มในแถวเดียว</string>
+    <string name="weather_widget">วิดเจ็ตสภาพอากาศ</string>
+    <string name="weather_icon">ไอคอน</string>
+    <string name="weather_conditions">สภาพอากาศ</string>
+    <string name="weather_city">เมือง</string>
+    <string name="weather_temperature">อุณหภูมิ</string>
+    <string name="weather_one_line">เมืองและอุณหภูมิในบรรทัดเดียว</string>
+    <string name="weather_one_line_summary">ตราบใดที่อยู่ติดกันในรายการ</string>
 </resources>

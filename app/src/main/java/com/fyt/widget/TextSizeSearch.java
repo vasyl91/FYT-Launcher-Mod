@@ -32,12 +32,27 @@ public final class TextSizeSearch {
      * its width. For a view without extra font padding ({@link #tight}).
      */
     public static float byHeight(TextPaint paint, float height) {
-        TextPaint sample = new TextPaint(paint);
-        sample.setTextSize(100f);
-        Paint.FontMetrics metrics = sample.getFontMetrics();
-        float line = metrics.descent - metrics.ascent;
-        return Math.max(1f, line > 0f ? height * 100f / line : height);
+        Paint.FontMetrics metrics = metrics(paint);
+        return size(height, metrics.descent - metrics.ascent);
     }
+
+    /** The same for a view with font padding: {@code height} is that of the whole line, with the room above and below. */
+    public static float byLine(TextPaint paint, float height) {
+        Paint.FontMetrics metrics = metrics(paint);
+        return size(height, metrics.bottom - metrics.top);
+    }
+
+    private static Paint.FontMetrics metrics(TextPaint paint) {
+        TextPaint sample = new TextPaint(paint);
+        sample.setTextSize(SAMPLE);
+        return sample.getFontMetrics();
+    }
+
+    private static float size(float height, float line) {
+        return Math.max(1f, line > 0f ? height * SAMPLE / line : height);
+    }
+
+    private static final float SAMPLE = 100f;
 
     /** A line as high as {@link #byHeight} says, also where a letter comes from a font with taller lines. */
     public static void tight(TextView view, boolean tight) {

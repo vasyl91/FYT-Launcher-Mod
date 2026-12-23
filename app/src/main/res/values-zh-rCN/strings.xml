@@ -762,4 +762,11 @@
     <string name="grid_margin_vertical_bar">纵栏取代边距</string>
     <string name="grid_margin_horizontal_bar">横栏取代边距</string>
     <string name="widget_bar_buttons_one_row">四个按钮排成一行</string>
+    <string name="weather_widget">天气小部件</string>
+    <string name="weather_icon">图标</string>
+    <string name="weather_conditions">天气状况</string>
+    <string name="weather_city">城市</string>
+    <string name="weather_temperature">温度</string>
+    <string name="weather_one_line">城市和温度显示在同一行</string>
+    <string name="weather_one_line_summary">当它们在列表中相邻时</string>
 </resources>

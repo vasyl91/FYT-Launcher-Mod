@@ -62,6 +62,10 @@ public final class CreatorKeys {
             "bar_music_click", "bar_music_long_click", "bar_music_layout", "bar_music_outer_x", "bar_music_outer_y",
             "bar_music_split_margins", "bar_music_outer_left", "bar_music_outer_right", "bar_music_outer_top",
             "bar_music_outer_bottom", "bar_music_inner", "bar_music_fit_title", "bar_music_fit_artist",
+            // the bar's "Weather widget" (BarWeatherFragment). Without the own OpenWeather key ("Stock layout" too) the
+            // built-in one is used
+            "bar_weather_order", "bar_weather_one_line", "bar_weather_fit_conditions", "bar_weather_fit_city",
+            "bar_weather_fit_temperature", "bar_weather_click", "bar_weather_long_click", "openweather_api_key",
             // "App widgets" (LayoutSettings)
             "widget_freeform", "widget_overlap", "widget_corner_radius",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
@@ -127,11 +131,11 @@ public final class CreatorKeys {
             "bottom_bar_every_page", "auto_hide_bottom_bar", "auto_hide_timeout", "edge_handle_right",
             "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title", "horizontal_bar_icons",
             "choose_bar_background", "choose_bar_tint", "horizontal_bar_order", "bar_date_widget", "bar_music_widget",
+            "bar_weather_widget",
             "widget_bar_fit_apps",
             "widget_bar_large_text", "left_bar", "vertical_bar_right", "vertical_bar_every_page",
             "resizable_vertical_bar", "vertical_bar_width", "vertical_bar_icons_title", "vertical_bar_icons",
-            // Without the own OpenWeather key ("Stock layout" too) the built-in one is used
-            "choose_vertical_bar_background", "openweather_api_key", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
+            "choose_vertical_bar_background", "display_horizontal_bar", "user_stats", "stats_display", "stats_codes", "extra_stats_codes", "fuel_estimate",
             "main_screen_stats", "choose_stats_background", "color_picker", "app_list", "app_stats_coordinates",
             "display_canbus_reader", "codes_guide", "skip_codes", "canbus_library_import", "canbus_library_export",
             "canbus_library_reset", "code_inspector", "code_inspector_data", "skip_zero_codes",

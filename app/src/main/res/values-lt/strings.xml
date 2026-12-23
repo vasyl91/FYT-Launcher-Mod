@@ -768,4 +768,11 @@
     <string name="grid_margin_vertical_bar">Vertikalioji juosta pakeičia paraštę</string>
     <string name="grid_margin_horizontal_bar">Horizontalioji juosta pakeičia paraštę</string>
     <string name="widget_bar_buttons_one_row">Viena keturių mygtukų eilė</string>
+    <string name="weather_widget">Orų valdiklis</string>
+    <string name="weather_icon">Piktograma</string>
+    <string name="weather_conditions">Sąlygos</string>
+    <string name="weather_city">Miestas</string>
+    <string name="weather_temperature">Temperatūra</string>
+    <string name="weather_one_line">Miestas ir temperatūra vienoje eilutėje</string>
+    <string name="weather_one_line_summary">Kol jie sąraše yra greta</string>
 </resources>

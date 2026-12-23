@@ -764,4 +764,11 @@
     <string name="grid_margin_vertical_bar">Pinapalitan ng patayong bar ang margin</string>
     <string name="grid_margin_horizontal_bar">Pinapalitan ng pahalang na bar ang margin</string>
     <string name="widget_bar_buttons_one_row">Isang hanay ng apat na button</string>
+    <string name="weather_widget">Widget ng panahon</string>
+    <string name="weather_icon">Icon</string>
+    <string name="weather_conditions">Kondisyon</string>
+    <string name="weather_city">Lungsod</string>
+    <string name="weather_temperature">Temperatura</string>
+    <string name="weather_one_line">Lungsod at temperatura sa isang linya</string>
+    <string name="weather_one_line_summary">Habang magkatabi ang mga ito sa listahan</string>
 </resources>

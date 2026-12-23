@@ -772,4 +772,11 @@
     <string name="grid_margin_vertical_bar">الشريط العمودي يحل محل الهامش</string>
     <string name="grid_margin_horizontal_bar">الشريط الأفقي يحل محل الهامش</string>
     <string name="widget_bar_buttons_one_row">صف واحد من أربعة أزرار</string>
+    <string name="weather_widget">عنصر واجهة الطقس</string>
+    <string name="weather_icon">الرمز</string>
+    <string name="weather_conditions">الأحوال الجوية</string>
+    <string name="weather_city">المدينة</string>
+    <string name="weather_temperature">درجة الحرارة</string>
+    <string name="weather_one_line">المدينة ودرجة الحرارة في سطر واحد</string>
+    <string name="weather_one_line_summary">ما داما متجاورين في القائمة</string>
 </resources>
