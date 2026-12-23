@@ -123,25 +123,25 @@ public class HomeFoldersViewTest {
         assertTrue(tiles(bind(FolderLook.SHAPE)).get(1).isSelected());
     }
 
-    @Test public void theLayoutsAreFourAndThreeAsInThePictureOfTheOwner() {
+    @Test public void theLayoutsAreFourAndThreeWithTheUsualOneFirst() {
         LinearLayout list = (LinearLayout) bind(FolderLook.LAYOUT);
         assertEquals(2, list.getChildCount());
         List<LinearLayout> tiles = tiles(list);
-        String[] names = {"Grid", "Grid", "Radial", "Radial", "Stack", "Fan", "Line"};
+        String[] names = {"Stack", "Line", "Grid", "Grid", "Fan", "Radial", "Radial"};
         assertEquals(names.length, tiles.size());
         int accent = ThemeAccent.color(activity);
         for (int i = 0; i < names.length; i++) {
             TextView name = (TextView) tiles.get(i).getChildAt(1);
-            boolean stack = i == 4;
+            boolean stack = i == 0;
             assertEquals(names[i], name.getText().toString());
             assertEquals("what a folder is without a choice", stack, tiles.get(i).isSelected());
             assertEquals(stack ? accent : Color.WHITE, name.getCurrentTextColor());
             assertEquals(stack, tiles.get(i).getBackground() != null);
         }
-        assertNotEquals("told apart by a screen reader", tiles.get(0).getContentDescription(), tiles.get(1).getContentDescription());
-        tiles.get(3).performClick();
+        assertNotEquals("told apart by a screen reader", tiles.get(2).getContentDescription(), tiles.get(3).getContentDescription());
+        tiles.get(6).performClick();
         assertSame(FolderPreviewLayout.RADIAL_9, FolderLook.of(prefs).layout);
-        assertTrue(tiles(bind(FolderLook.LAYOUT)).get(3).isSelected());
+        assertTrue(tiles(bind(FolderLook.LAYOUT)).get(6).isSelected());
         assertTrue(new Helpers().hasBarSettingsChanged());
     }
 
@@ -193,7 +193,7 @@ public class HomeFoldersViewTest {
         assertFalse(prefs.contains(Keys.FOLDERS_SELECTED_BACKGROUND));
         assertFalse(prefs.getBoolean(Keys.FOLDER_FOLLOW_GRID, false));
         assertTrue(((SwitchPreferenceCompat) page.findPreference(FolderLook.LABEL)).isChecked());
-        assertTrue(tiles(bind(FolderLook.LAYOUT)).get(4).isSelected());
+        assertTrue(tiles(bind(FolderLook.LAYOUT)).get(0).isSelected());
     }
 
     /** The colours of nine icons in the sample: every icon of the layout can be seen, and the open folder follows the switch. */

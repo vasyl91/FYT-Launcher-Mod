@@ -31,8 +31,9 @@ import java.util.List;
 
 /**
  * "Icon layout" of "Folders" (the owner's picture, 2026-12-23): a tile for each {@link FolderPreviewLayout} with real
- * icons in it, four in the first row and three in the middle of the second, or all in one row in landscape. The chosen
- * one has a frame, its name in the accent and its icons in colour; the others are grey.
+ * icons in it, in their order there: four in the first row and three in the middle of the second, or all in one row in
+ * landscape. The usual one comes first (the owner asked for another order than the picture's). The chosen one has a
+ * frame, its name in the accent and its icons in colour; the others are grey.
  */
 final class FolderLayoutChoices extends Preference {
     private final SharedPreferences prefs;

@@ -20,8 +20,9 @@ package com.android.launcher66;
  * Pure Java, so that it has a test.
  */
 public enum FolderPreviewLayout {
-    GRID_4("grid_4", 4), GRID_9("grid_9", 9), RADIAL_5("radial_5", 5), RADIAL_9("radial_9", 9),
-    STACK("stack", 3), FAN("fan", 3), LINE("line", 3);
+    // The order of the tiles in the settings: what a folder is without a choice comes first
+    STACK("stack", 3), LINE("line", 3), GRID_4("grid_4", 4), GRID_9("grid_9", 9),
+    FAN("fan", 3), RADIAL_5("radial_5", 5), RADIAL_9("radial_9", 9);
 
     /** An icon in the body of the folder: its middle and its side, as shares of the body's side. */
     public record Place(float x, float y, float size) {
