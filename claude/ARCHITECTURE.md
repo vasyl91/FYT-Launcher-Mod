@@ -238,7 +238,7 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     bar that does not hide. The bars' strips are cut out of the page and the cells share the rest.
   - `S/WorkspaceGrids` builds it from the settings for the first page or for the others; the page
     (`CellLayout.useWorkspaceGrid`), the loader (`LauncherModel`) and the settings ask there. `L/GridMargins` (pure)
-    has the margins of both grids: for each axis or, with "Split margins", for each edge, and beside a fixed bar (D-192).
+    has the margins of both grids: for each axis or, with "Split margins", for each edge, and beside each fixed bar (D-192).
   - `CellLayout` keeps its children at the whole page, from the page's corner. Only the cells start beside
     the bars and are centred in what the bars leave (`WorkspaceGrid.firstCellX`, an offset in
     `ShortcutAndWidgetContainer` set from the page's measure). The bars and the elements placed by pixels
@@ -733,8 +733,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     and hides the bar's views, and `DrawerAccess` makes the swipe up the way to the drawer;
     `SettingsFragmentSecond.updateHorizontalBarRows` hides the bar's rows; with the bar, `updateWidgetBarRows` shows
     "Music widget" only with the music widget and "Fit the apps to their icons" only with the apps list
-    (`S/WidgetBarRows`, pure, tested; round 33). "Music widget" opens `S/BarMusicFragment` (D-193), whose preview
-    `L/BarMusicPreview` is made by the bar's layouts and sizer; `L/BarMusicActions` has the widget's tap and long touch, the
+    (`S/WidgetBarRows`, pure, tested; round 33). "Music widget" opens `S/BarMusicFragment` (D-195), the home
+    widgets' editor for the bar's. Its arrangement (`L/BarMusicLayout`, pure) is stored once it differs from the usual one;
+    `WidgetBarLayout.apply` then puts `L/BarMusicBox` in the place of the usual inside, and without one the bar is built
+    as ever. `S/BarMusicPreview` is that box with the areas to drag. `L/BarMusicActions` has the widget's tap and long touch, the
     latter armed by a touch that comes down (`LauncherMusicWidget.onBarTouchDown`). Since 2026-12-01 (D-113) the widget bar is the
     user layout's bar (no `widget_bar` key) and every element has the width the user gave it with the sliders of
     `BarOrderFragment` (`L/BarShares`, `WidgetBarLayout.storedWidth`; nothing is shared out for a hidden element, a hidden
@@ -928,9 +930,8 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
 
 - **Views:** `L/LauncherMusicWidget`, `L/LauncherRadioWidget`. Both music bar layouts centre the
   four square buttons in clickable `FrameLayout` cells. Sizing and text: `L/MusicWidgetPlan`,
-  `L/MusicWidgetSizer`, `L/MusicWidgetText`, `L/RadioWidgetPlan`, `L/RadioWidgetSizer` (since round 32 the bar's
-  cover at the screen's left edge has the gap behind it in front of it too, `Plan.coverLeftPx`, the sizer finding the
-  edge on the screen). Look:
+  `L/MusicWidgetSizer`, `L/MusicWidgetText`, `L/RadioWidgetPlan`, `L/RadioWidgetSizer`; the bar's music widget the
+  user arranged sizes itself (`L/BarMusicBox`, D-195). Look:
   `L/WidgetStyle` + `L/WidgetStyler` + `L/ViewTint`. Colors are view tints, never color filters on shared
   drawables (rule R2, 2026-11-08). The one exception (round 33): a liked heart (`music_favorite_p`, a layer-list of
   `heart_fill` and `heart_outline`) has only its outline coloured, by a filter on that layer of a mutated copy
@@ -1192,8 +1193,10 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
 - **Corners of the widgets (D-194):** the page "App widgets" is `S/LayoutSettings.appWidgets` with the sample
   `S/WidgetCornerPreview`. `L/WidgetCorners` (pure) says what of a widget is rounded. `L/HomeWidgetCorners` is made in
   `LauncherApplication.runDeferredStartupWork` only when a radius is stored, or by the slider; once the home is bound it
-  looks at the widgets after each layout of the launcher's window and cuts them by their outline, gives shapes the
-  radius, and undoes all of it when the radius goes. `L/SpilledBackground` takes the launcher's own widgets' pictures past
+  looks at the widgets after each layout of the launcher's window, and before a frame at those in sight that changed, cuts
+  them by their outline, gives shapes the radius, and undoes all of it when the radius goes. Where the cards are is read
+  from their pixels (`L/WidgetPaint`, `L/WidgetPixels`, pure), and a corner an app painted rounder is filled by
+  `L/CornerFilling` in the widget's overlay (D-196). `L/SpilledBackground` takes the launcher's own widgets' pictures past
   the cut where their corners are rounder.
 - **Home in the settings (D-190):** `L/SettingsHomeReturn`, with the rule in `L/HomeReturnRule` (pure).
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads

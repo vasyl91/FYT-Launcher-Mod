@@ -153,7 +153,7 @@ entry that replaces it.
 | D-114 | The drawer's main tab moves like any other | ACTIVE (the A55, 2026-12-03) | Owner |
 | D-115 | Recents leaves the home screen on its page | ACTIVE (the A55, 2026-12-03; the 7862 not tried) | Owner |
 | D-116 | The drawer's top in one unit: the search field, the tab strip and the gaps | ACTIVE (changed 2026-12-03: four fifths of the A55's share, the 7862 not tried since; the A55 as before) | Owner (the fault) / Assistant |
-| D-117 | The bar's music cover keeps a gap from the screen's left edge | ACTIVE (the A55, 2026-12-03) | Owner (the fault) / Assistant |
+| D-117 | The bar's music cover keeps a gap from the screen's left edge | SUPERSEDED by D-195 (2026-12-23) | Owner (the fault) / Assistant |
 | D-118 | The position slider's unplayed part in its own, greyer colour | ACTIVE (the A55, 2026-12-03) | Owner |
 | D-119 | The auto-hide bar and its edge handle in the top layer of the launcher's windows | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner (requirement) / Assistant |
 | D-120 | The drawer opens on the first tab of the list; a switch opens it on the main tab | ACTIVE (the A55 and the 7862, 2026-12-03) | Owner |
@@ -1566,7 +1566,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   and `stripHeight`, `DrawerSpacing.GAP_DP`.
 
 ### D-117 The bar's music cover keeps a gap from the screen's left edge
-- **Status:** ACTIVE (the A55, 2026-12-03). **By:** the owner, 2026-12-02 (the cover touched the screen's edge); the
+- **Status:** SUPERSEDED by D-195 (the owner, 2026-12-23: no margin). Was active since the A55, 2026-12-03. **By:** the owner, 2026-12-02 (the cover touched the screen's edge); the
   rule by the assistant.
 - **Decision:** on the horizontal bar, when the music widget's left edge is at the screen's left edge, its cover has a
   left margin of the column's gap (`coverGapPx`), taken from the room of the texts. Elsewhere, and in the other layouts,
@@ -2978,11 +2978,15 @@ None of these has been tried on a device yet (KI-85).
   creators gets smaller until it fits and breaks between words only, and "Indicator color" has the shadow of "Confirm". While
   the status bar is hidden, the screens with movable rectangles say that one at the top moves after a long touch. The
   chosen look of the page indicator has a very faint glow over the whole width of the dialog. In "Choose background for..." the
-  chosen tile stands first and has a wider frame, and the "+" of the own colour is always seen, black or white by what is
-  under it. "Home icons" and "Drawer icons" have a category "Label" with "Display label". "Icon position" and
-  "Notification badges" show a sample icon of their own, a filled house on a dark disc.
+  chosen tile stands first and has a wider frame, and the "+" of the own colour is always seen. "Home icons" and "Drawer
+  icons" have a category "Label" with "Display label".
+- **Corrected by the owner the same day:** the "+" is a shade of the tile's colour with a contrast of 3:1 and keeps its
+  outline, instead of black or white. The sample icon of "Icon position" and "Notification badges" is the launcher's own
+  icon, drawn as shapes so that it is sharp, a little larger and with a rim; a filled house on a dark disc was another icon.
+  "Default" in the picker of the indicator's colour forgets the own colour, and every look then has the global colour of
+  the theme and follows it (dots, diamonds and squares were white).
 - **Where:** `S/PageIndicatorEditor`, `S/CreatorWordButton`, `S/PageIndicatorDialog`, `S/BackgroundSelectorDialog`,
-  `S/ColorTileDrawable`, `S/LayoutSettings.appearance`; `7e19986d`, `80a819e0`, `72854962`, `6c38c090`.
+  `S/ColorTileDrawable`, `S/LayoutSettings.appearance`; `7e19986d`, `80a819e0`, `72854962`, `6c38c090`, `5c894a40`, `366716e4`, `21468745`.
 
 ### D-190 Home in the settings goes back to the screen they were opened from
 - **Status:** ACTIVE. **By:** the owner, 2026-12-23: a switch in "Launcher management", the twin of the drawer's (D-178), on
@@ -3003,15 +3007,19 @@ None of these has been tried on a device yet (KI-85).
 
 ### D-192 A grid's margins for each edge, and beside a fixed bar
 - **Status:** ACTIVE. **By:** the owner, 2026-12-23: "Split margins" as in the widgets' editors; the note "A fixed bar at an edge
-  replaces the grid margin on that side" is a switch, on by default, and off the margin lies between the bar and the grid.
-- **Decision:** both sets of margins are kept, and the edges begin with the values of their axes. The switch is on the home
-  grid only, as the drawer has no bar beside its grid.
+  replaces the grid margin on that side" is a switch for each bar, on by default, and off the margin lies between that bar
+  and the grid. The vertical bar's is under the horizontal margin, the horizontal bar's under the vertical one (the owner,
+  later the same day; one switch for both before).
+- **Decision:** both sets of margins are kept, and the edges begin with the values of their axes. The switches are on the
+  home grid only, as the drawer has no bar beside its grid. "home_margin_bars", the key of the single switch, is the
+  vertical bar's.
 - **The start (D-173):** the pages are measured during the start, and `GridMargins` is asked there. With the options at their
   defaults that is one stored boolean more, in memory, and the same numbers.
-- **Where:** `L/GridMargins` (pure rules and the keys), `4c38ad67`.
+- **Where:** `L/GridMargins` (pure rules and the keys), `4c38ad67`, `1f6349bb`.
 
 ### D-193 The bar's music widget has a page of its own
-- **Status:** ACTIVE. **By:** the owner, 2026-12-23: "Music widget" under "Date and time widget" in "Bars", a twin of the home
+- **Status:** ACTIVE for the place of the page, its keys and the gestures; what the page is, and "Not included", are
+  SUPERSEDED by D-195. **By:** the owner, 2026-12-23: "Music widget" under "Date and time widget" in "Bars", a twin of the home
   widget's page without "Music players and integrations", with the elements as its summary; it takes over "Hide the album
   cover", "Buttons beside the title", "Buttons in one line" and "Title and artist arrangement" with their keys.
 - **Decision:** the page has a preview made by the bar's own layouts and sizer, and the two gestures of the bar's date: a tap
@@ -3031,7 +3039,7 @@ None of these has been tried on a device yet (KI-85).
   backgrounds and pictures fill, and a shape that is the card gets the radius too, because a cut cannot fill a corner. A
   widget without a card (a clock on the wallpaper) is left alone: a cut would only take pieces of its text. Where
   something lies beside the card, only the card is rounded. The panes and the statistics are not widgets.
-- **The limit:** round corners painted into a picture stay when they are rounder than the radius.
+- **The limit until D-196:** round corners painted into a picture stayed when they were rounder than the radius.
 - **The start stays (D-173):** without a radius nothing is made. With one, `HomeWidgetCorners.start` is in
   `LauncherApplication.runDeferredStartupWork` next to D-188's, and the first look comes when the home has been bound for 2 s
   and the main thread is idle. So after a start of the launcher the widgets have their own corners at first. Nothing in the
@@ -3039,3 +3047,35 @@ None of these has been tried on a device yet (KI-85).
   frame.
 - **Where:** `L/WidgetCorners` (pure), `L/HomeWidgetCorners`, `L/SpilledBackground`, `S/LayoutSettings.appWidgets`,
   `S/WidgetCornerPreview`.
+
+### D-195 The inside of the bar's music widget is arranged by hand
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: every element of the bar's music widget can be moved as in the home
+  widget's editor, with margins and a preview as large; one row of buttons or two stays a switch, the rest is set by hand on
+  the preview; no margin in front of the cover, at the screen's edge or after the date.
+- **Decision (the assistant's):** `S/BarMusicFragment` is the home widgets' editor (`S/HomeWidgetFragment`) with three
+  elements: cover, title and artist, buttons. The bar has no position slider. The editor starts from what the bar shows, and
+  nothing is stored until something differs. While no element was moved, the switch of the rows, the lines of the texts and
+  the cover arrange the elements again as the bar would: one row below the texts, two rows beside them. "Buttons beside the
+  title" is gone from the page; its stored value still decides the arrangement until one is stored. "Fit text" is off
+  until chosen, so the texts keep their size and scroll.
+- **The start (D-173), opened by the owner for this part:** the bar is built while the launcher starts. Without a stored
+  arrangement that is one more read of the preferences in memory, and the same views, sizer and callbacks as before; only
+  the cover's margin and the search for the screen's edge are gone. With one, `L/BarMusicBox` takes the place of the usual
+  inside with the same ids and sizes its children in its own measure, without `MusicWidgetSizer` and a second layout.
+- **Where:** `L/BarMusicLayout` (pure), `L/BarMusicBox`, `WidgetBarLayout.apply`, `S/BarMusicFragment`,
+  `S/BarMusicPreview`, `music_bar_content_free.xml`, `514644fc`.
+
+### D-196 The corner radius reaches the corners an app painted itself
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: the radius was not forced on some widgets; system, root or Shizuku rights
+  may be used, in that order, if they help.
+- **Decision (the assistant's):** no rights are used, because they would add nothing. The views of an app's widget are made
+  and drawn in the launcher's process, and what the app paints into a picture is painted before it gets there. The only
+  value of the system, `system_app_widget_background_radius` (Android 12), would need an overlay for the whole system,
+  restarts the activities of all apps and reaches only the apps that ask for it; the units with Android 10 have none.
+- Instead the launcher reads the pixels. A background or picture with straight edges is a card, without its shadow, margin or
+  invisible parts. A corner painted rounder than the radius is filled with the card's own colour a little inside the edge,
+  as opaque as the card is. A widget in sight is looked at before it is drawn again, as new content of the same size
+  comes without a layout. A round dial stays round, and a border painted into a picture keeps its own curve inside the
+  filled corner.
+- **The start stays (D-173):** all of it runs from the first look of D-194 on, and only with a radius chosen.
+- **Where:** `L/WidgetPixels` (pure), `L/WidgetPaint`, `L/CornerFilling`, `L/HomeWidgetCorners`, `fdd732db`.

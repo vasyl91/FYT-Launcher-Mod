@@ -30,8 +30,14 @@ indicator's place; "App widgets" with one corner radius for every widget; Home i
 they were opened from; "Infinite scroll" in the drawer; "Split margins" and a margin beside a fixed bar in the grids; a
 page for the bar's music widget; "Label", the sample icon and the background dialogs. The start was left as it was. The
 grids' margins are read where the pages are measured, in memory and with the same numbers at the defaults; the corners
-come after the start and only where a radius was chosen. The bar's music widget has no "Fit text" and always shows the
-title and the buttons, because the bar is sized during the start. What to test is in KI-88.
+come after the start and only where a radius was chosen. What to test is in KI-88.
+
+**2026-12-23 · The owner's corrections to that list are in the code (D-195, D-196, and D-189 and D-192 as changed), not yet on
+a device.** The bar's music widget has the home widget's editor, and its cover no margin in front of it; the corner radius
+reaches corners an app painted itself, without system, root or Shizuku rights, which would not help; a switch for each bar
+that replaces a grid margin; "Default" for the indicator's colour; the "+" in a shade of its tile; the launcher's own icon
+as the sample. The owner opened the start for the inside of the bar's music widget only: without a stored arrangement it is
+built as before. What to test is in KI-88 too.
 
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.

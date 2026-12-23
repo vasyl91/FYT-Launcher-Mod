@@ -1682,20 +1682,26 @@ D-188 is covered by JVM and Robolectric tests [V], with pictures of the dialog a
 
 ### KI-88 The owner's list of 2026-12-23 on a device
 
-D-189 to D-194 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
+D-189 to D-196 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
 the widgets' corners was drawn once by the hardware renderer. No device has run them. To check:
 
 - **Back** from "Position and color" of the page indicator on the A55 (Android 17), by the gesture and by the button: one
   gesture, and the dialog is there. The log of 03:14 showed why it failed.
 - **A rectangle under the hidden status bar**, by a long touch, and the hint for it on the three screens.
 - **"Corner radius"** at 0, 8 and 32 with widgets of several apps: Google's and Samsung's, one with a list, a clock without a
-  background, a widget made to fit its cells. After a restart of the launcher the widgets are first seen with their own
+  background, a widget made to fit its cells. Above all those that kept their own corners before D-196: name the app and the
+  widget if one still does. A widget with a border painted into a picture shows the border's own curve in a filled
+  corner. Scrolling the pages with a widget that changes all the time (a player, a progress bar) has to stay smooth. After a restart of the launcher the widgets are first seen with their own
   corners; "HomeWidgetCorners: The widgets' corners are followed" comes once, after "bind finished". A dragged widget is
   a picture without the cut while it is held.
 - **The date, music and radio** with a picture and with the own colour as their background, at 0 and at 32.
 - **Home in the settings** from another page than the start page, with and without a change that builds the pages again.
 - **"Infinite scroll" in the drawer**: horizontal without tabs, horizontal and vertical with tabs, the badges at the seam.
-- **The margins** of both grids with "Split margins", and with "Bars replace margins" off beside the vertical bar on
-  either side. With all of it at the defaults the pages have to lie where they lay.
-- **The bar's music widget**: a tap, a long touch, on the first page and in the bar's window on the others.
+- **The margins** of both grids with "Split margins", and with "Vertical bar replaces margin" off beside the
+  vertical bar on either side, and "Horizontal bar replaces margin" off above and below the horizontal one. With all of it at the defaults the pages have to lie where they lay.
+- **The bar's music widget**: a tap, a long touch, on the first page and in the bar's window on the others. Before anything is
+  changed on its page it has to look as before, without the gap in front of the cover. Then each element moved, resized
+  and left out, the buttons in one row and in two, in both orientations, with another bar height, with a long title
+  that scrolls, and after "Restore defaults".
+- **The page indicator's colour** after "Default", and after another global colour.
 - **A reboot** with everything at the defaults has to give the times it gave before.
