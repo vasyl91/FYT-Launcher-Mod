@@ -98,7 +98,7 @@ public final class PageIndicatorEditor extends Fragment {
         if (fragments.isStateSaved() || ColorPickerTargets.find(fragments, ColorPickerTargets.TAG_PAGE_INDICATOR) != null) {
             return;
         }
-        ColorPicker picker = ColorPicker.newBackgroundInstance(PageIndicatorLook.of(requireContext(), prefs).color);
+        ColorPicker picker = ColorPicker.newBackgroundInstance(PageIndicatorLook.of(requireContext(), prefs).color, true);
         picker.enableAutoClose();
         ColorPickerTargets.bindPageIndicator(picker, prefs);
         picker.showNow(fragments, ColorPickerTargets.TAG_PAGE_INDICATOR);

@@ -2,7 +2,6 @@ package com.android.launcher66;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.graphics.Point;
 
 import com.android.launcher66.PageIndicatorGeometry.Align;
@@ -38,21 +37,20 @@ public final class PageIndicatorLook {
         return new PageIndicatorLook(style,
                 PageIndicatorGeometry.size(prefs.getInt(Keys.PAGE_INDICATOR_SIZE, PageIndicatorGeometry.DEFAULT_SIZE)),
                 Align.of(prefs.getInt(Keys.PAGE_INDICATOR_ALIGN, Align.CENTER.ordinal())),
-                color(context, prefs, style), prefs.getFloat(Keys.PAGE_INDICATOR_PLACE, -1f));
+                color(context, prefs), prefs.getFloat(Keys.PAGE_INDICATOR_PLACE, -1f));
     }
 
     /**
-     * The colour the user chose, with its transparency. Without one the elements are white, as the names under the icons
-     * are, and the line has the accent, as the bar under the drawer's tabs that it takes its height from.
+     * The colour the user chose, with its transparency. Without one, and after "Default" in the picker, every look has the
+     * global colour of the theme and follows it (the owner, 2026-12-23).
      */
-    private static int color(Context context, SharedPreferences prefs, PageIndicatorStyle style) {
-        int own = style.isLine() ? ThemeAccent.color(context) : Color.WHITE;
-        return prefs.getInt(Keys.PAGE_INDICATOR_COLOR, own);
+    private static int color(Context context, SharedPreferences prefs) {
+        return prefs.getInt(Keys.PAGE_INDICATOR_COLOR, ThemeAccent.color(context));
     }
 
     /** The same look with another style, for the samples of the dialog. */
-    public PageIndicatorLook with(Context context, SharedPreferences prefs, PageIndicatorStyle other) {
-        return new PageIndicatorLook(other, size, align, color(context, prefs, other), place);
+    public PageIndicatorLook with(PageIndicatorStyle other) {
+        return new PageIndicatorLook(other, size, align, color, place);
     }
 
     /** The width the vertical bar has as standard on a screen of this size. */

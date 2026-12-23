@@ -84,10 +84,11 @@ final class ColorPickerTargets {
         });
     }
 
-    /** The page indicator: the colour with its transparency. */
+    /** The page indicator: the colour with its transparency; "Default" forgets it, and the global colour comes back. */
     static void bindPageIndicator(ColorPicker picker, SharedPreferences prefs) {
         picker.storesUnder(Keys.PAGE_INDICATOR_COLOR, null);
         picker.setCallback(color -> prefs.edit().putInt(Keys.PAGE_INDICATOR_COLOR, color).apply());
+        picker.setDefaultCallback(() -> prefs.edit().remove(Keys.PAGE_INDICATOR_COLOR).apply());
     }
 
     /** The settings were created again: the pickers that came back store their colour as before. */

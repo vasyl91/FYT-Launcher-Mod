@@ -34,6 +34,7 @@ import com.android.launcher66.PageIndicatorLook;
 import com.android.launcher66.PageIndicatorStyle;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.colorpicker.ColorPicker;
 
 import org.junit.After;
@@ -392,6 +393,29 @@ public class PageIndicatorSettingsViewTest {
         idle();
         assertEquals(Color.argb(ColorAlpha.toAlpha(50), 10, 20, 30), prefs.getInt(Keys.PAGE_INDICATOR_COLOR, 0));
         assertFalse(picker.isAdded());
+    }
+
+    @Test public void defaultGivesTheIndicatorTheGlobalColour() {
+        prefs.edit().putInt(Keys.PAGE_INDICATOR_COLOR, 0x80102030).putInt(ThemeAccent.KEY, 0xFF22AA55).apply();
+        PageIndicatorEditor editor = openEditor();
+        editor.requireView().findViewById(R.id.page_indicator_color).performClick();
+        idle();
+        ColorPicker picker = (ColorPicker) editor.getChildFragmentManager()
+                .findFragmentByTag(ColorPickerTargets.TAG_PAGE_INDICATOR);
+        View button = picker.requireView().findViewById(R.id.defaultColorButton);
+        assertEquals(View.VISIBLE, button.getVisibility());
+        assertEquals("beside the slider of the transparency", View.VISIBLE,
+                picker.requireView().findViewById(R.id.alphaSeekBar).getVisibility());
+        button.performClick();
+        idle();
+        assertFalse(picker.isAdded());
+        assertFalse(prefs.contains(Keys.PAGE_INDICATOR_COLOR));
+        for (PageIndicatorStyle style : PageIndicatorStyle.values()) {
+            PageIndicatorLook look = PageIndicatorLook.of(controller.get(), prefs).with(style);
+            assertEquals(style.id, 0xFF22AA55, look.color);
+        }
+        prefs.edit().putInt(ThemeAccent.KEY, 0xFFAA2255).apply();
+        assertEquals("and follows it", 0xFFAA2255, PageIndicatorLook.of(controller.get(), prefs).color);
     }
 
     @Test public void theTextOfTheButtonBreaksBetweenWordsOnly() {

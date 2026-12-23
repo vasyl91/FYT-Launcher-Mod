@@ -165,7 +165,7 @@ public final class PageIndicatorDialog extends DialogFragment {
             if (chosen) AccentPainter.paint(check);
             else check.setButtonTintList(ColorStateList.valueOf(gray));
             PageIndicatorSample sample = row.findViewById(R.id.page_indicator_sample);
-            sample.show(look.with(context, prefs, style));
+            sample.show(look.with(style));
         }
     }
 

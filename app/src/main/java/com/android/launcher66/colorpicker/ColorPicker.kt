@@ -34,7 +34,7 @@ import com.google.android.flexbox.FlexboxLayout
  *  - the text mode ([newTextInstance]): red, green and blue, an opaque colour, as the picker always was. It can
  *    offer "Default", which reports that no colour is wanted (the look without a tint);
  *  - the background mode ([newBackgroundInstance]): a fourth slider below the three, "Alpha: NN%", in steps of
- *    exactly 1 % (ColorAlpha), and the colour comes back with that transparency.
+ *    exactly 1 % (ColorAlpha), and the colour comes back with that transparency. It can offer "Default" too.
  *
  * The selection callback runs only on "Select". A picker can also paint a local, unsaved preview.
  *
@@ -91,15 +91,17 @@ open class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
             return ColorPicker().apply { arguments = args }
         }
 
-        /** The background mode: the colour with its transparency, chosen in percent. */
+        /** The background mode: the colour with its transparency, in percent; "Default" with [allowDefault]. */
         @JvmStatic
-        fun newBackgroundInstance(@ColorInt color: Int): ColorPicker {
+        @JvmOverloads
+        fun newBackgroundInstance(@ColorInt color: Int, allowDefault: Boolean = false): ColorPicker {
             val args = Bundle().apply {
                 putInt(ARG_ALPHA, Color.alpha(color))
                 putInt(ARG_RED, Color.red(color))
                 putInt(ARG_GREEN, Color.green(color))
                 putInt(ARG_BLUE, Color.blue(color))
                 putBoolean(ARG_WITH_ALPHA, true)
+                putBoolean(ARG_ALLOW_DEFAULT, allowDefault)
             }
             return ColorPicker().apply { arguments = args }
         }
@@ -321,7 +323,7 @@ open class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
             left = textSize,
             right = textSize
         )
-        defaultColor?.visibility = if (allowDefault && !withAlpha) View.VISIBLE else View.GONE
+        defaultColor?.visibility = if (allowDefault) View.VISIBLE else View.GONE
         defaultColor?.setOnClickListener {
             defaultCallback?.run()
             if (autoclose) {
@@ -398,7 +400,7 @@ open class ColorPicker : DialogFragment(), OnSeekBarChangeListener {
         callback = listener
     }
 
-    /** What "Default" does (text mode with allowDefault): the caller forgets its colour. */
+    /** What "Default" does (with allowDefault): the caller forgets its colour. */
     fun setDefaultCallback(listener: Runnable?) {
         defaultCallback = listener
     }
