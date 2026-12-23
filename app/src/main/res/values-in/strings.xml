@@ -746,4 +746,16 @@
     <string name="home_app_prompt">Sarankan sebagai peluncur default</string>
     <string name="home_app_prompt_summary">Setiap ke-10 kali Anda membuka layar utama dari aplikasi lain, Android menanyakan peluncur default selama peluncur lain yang ditetapkan.</string>
     <string name="settings_back">Kembali</string>
+    <string name="page_indicator">Indikator halaman</string>
+    <string name="page_indicator_summary">Ketuk untuk menyiapkan indikator</string>
+    <string name="page_indicator_message">Menampilkan jumlah halaman layar utama dan halaman tempat Anda berada. Pilih tampilannya.</string>
+    <string name="page_indicator_position">Posisi dan warna</string>
+    <string name="page_indicator_color">Warna indikator</string>
+    <string name="page_indicator_hint">Ketuk dua kali indikator untuk memindahkannya ke atas atau ke bawah di dalam wadahnya\nKetuk dua kali di mana saja di luar wadah indikator\nuntuk menampilkan/menyembunyikan bilah horizontal</string>
+    <string name="page_indicator_dots">Titik</string>
+    <string name="page_indicator_diamonds">Belah ketupat</string>
+    <string name="page_indicator_squares">Persegi</string>
+    <string name="page_indicator_line">Garis</string>
+    <string name="page_indicator_larger">%1$s, halaman saat ini lebih besar</string>
+    <string name="page_indicator_smaller">%1$s, halaman saat ini lebih kecil</string>
 </resources>

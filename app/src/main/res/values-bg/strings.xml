@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Предлагане като стандартен стартер</string>
     <string name="home_app_prompt_summary">При всяко 10-о отваряне на началния екран от друго приложение Android пита за стандартния стартер, докато е зададен друг.</string>
     <string name="settings_back">Назад</string>
+    <string name="page_indicator">Индикатор на страниците</string>
+    <string name="page_indicator_summary">Докоснете, за да настроите индикатора</string>
+    <string name="page_indicator_message">Показва колко страници има началният екран и на коя сте. Изберете как да изглежда.</string>
+    <string name="page_indicator_position">Позиция и цвят</string>
+    <string name="page_indicator_color">Цвят на индикатора</string>
+    <string name="page_indicator_hint">Докоснете два пъти индикатора, за да го преместите нагоре или надолу в контейнера му\nДокоснете два пъти някъде извън контейнера на индикатора,\nза да покажете/скриете хоризонталната лента</string>
+    <string name="page_indicator_dots">Точки</string>
+    <string name="page_indicator_diamonds">Ромбове</string>
+    <string name="page_indicator_squares">Квадрати</string>
+    <string name="page_indicator_line">Линия</string>
+    <string name="page_indicator_larger">%1$s, текущата страница е по-голяма</string>
+    <string name="page_indicator_smaller">%1$s, текущата страница е по-малка</string>
 </resources>

@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Felajánlás alapértelmezett indítóként</string>
     <string name="home_app_prompt_summary">Minden 10. alkalommal, amikor másik alkalmazásból nyitja meg a kezdőképernyőt, az Android rákérdez az alapértelmezett indítóra, amíg más van beállítva.</string>
     <string name="settings_back">Vissza</string>
+    <string name="page_indicator">Oldaljelző</string>
+    <string name="page_indicator_summary">Koppintson a jelző beállításához</string>
+    <string name="page_indicator_message">Megmutatja, hány oldala van a kezdőképernyőnek, és melyiken áll. Válassza ki a megjelenését.</string>
+    <string name="page_indicator_position">Elhelyezkedés és szín</string>
+    <string name="page_indicator_color">A jelző színe</string>
+    <string name="page_indicator_hint">Koppintson duplán a jelzőre, hogy feljebb vagy lejjebb kerüljön a keretében\nKoppintson duplán bárhová a jelző keretén kívül\na vízszintes sáv megjelenítéséhez/elrejtéséhez</string>
+    <string name="page_indicator_dots">Pontok</string>
+    <string name="page_indicator_diamonds">Rombuszok</string>
+    <string name="page_indicator_squares">Négyzetek</string>
+    <string name="page_indicator_line">Vonal</string>
+    <string name="page_indicator_larger">%1$s, az aktuális oldal nagyobb</string>
+    <string name="page_indicator_smaller">%1$s, az aktuális oldal kisebb</string>
 </resources>

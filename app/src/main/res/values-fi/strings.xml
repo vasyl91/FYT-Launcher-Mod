@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Ehdota oletuskäynnistyssovellukseksi</string>
     <string name="home_app_prompt_summary">Joka 10. kerta, kun avaat aloitusnäytön toisesta sovelluksesta, Android kysyy oletuskäynnistyssovellusta, kun jokin muu on asetettuna.</string>
     <string name="settings_back">Takaisin</string>
+    <string name="page_indicator">Sivun ilmaisin</string>
+    <string name="page_indicator_summary">Määritä ilmaisin napauttamalla</string>
+    <string name="page_indicator_message">Näyttää, montako sivua aloitusnäytössä on ja millä niistä olet. Valitse ulkoasu.</string>
+    <string name="page_indicator_position">Sijainti ja väri</string>
+    <string name="page_indicator_color">Ilmaisimen väri</string>
+    <string name="page_indicator_hint">Kaksoisnapauta ilmaisinta siirtääksesi sitä ylös tai alas kehyksessään\nKaksoisnapauta mitä tahansa ilmaisimen kehyksen ulkopuolella\nnäyttääksesi/piilottaaksesi vaakapalkin</string>
+    <string name="page_indicator_dots">Pisteet</string>
+    <string name="page_indicator_diamonds">Vinoneliöt</string>
+    <string name="page_indicator_squares">Neliöt</string>
+    <string name="page_indicator_line">Viiva</string>
+    <string name="page_indicator_larger">%1$s, nykyinen sivu suurempi</string>
+    <string name="page_indicator_smaller">%1$s, nykyinen sivu pienempi</string>
 </resources>

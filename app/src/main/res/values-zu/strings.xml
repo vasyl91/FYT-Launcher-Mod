@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Phakamisa njengesiqalisi esizenzakalelayo</string>
     <string name="home_app_prompt_summary">Njalo ngesikhathi se-10 uvula isikrini sasekhaya usuka kolunye uhlelo lokusebenza, i-Android ibuza ngesiqalisi esizenzakalelayo, inqobo nje uma kusethwe esinye.</string>
     <string name="settings_back">Emuva</string>
+    <string name="page_indicator">Inkomba yekhasi</string>
+    <string name="page_indicator_summary">Thepha ukuze usethe inkomba</string>
+    <string name="page_indicator_message">Ibonisa ukuthi isikrini sasekhaya sinamakhasi amangaki nokuthi ukuliphi. Khetha ukubukeka kwayo.</string>
+    <string name="page_indicator_position">Indawo nombala</string>
+    <string name="page_indicator_color">Umbala wenkomba</string>
+    <string name="page_indicator_hint">Thepha kabili inkomba ukuze uyihambise phezulu noma phansi ngaphakathi kohlaka lwayo\nThepha kabili noma kuphi ngaphandle kohlaka lwenkomba\nukuze ubonise/ufihle ibha evundlile</string>
+    <string name="page_indicator_dots">Amachashazi</string>
+    <string name="page_indicator_diamonds">Amadayimane</string>
+    <string name="page_indicator_squares">Izikwele</string>
+    <string name="page_indicator_line">Umugqa</string>
+    <string name="page_indicator_larger">%1$s, ikhasi lamanje likhulu</string>
+    <string name="page_indicator_smaller">%1$s, ikhasi lamanje lincane</string>
 </resources>

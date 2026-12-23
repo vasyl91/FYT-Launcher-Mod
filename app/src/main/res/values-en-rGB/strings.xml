@@ -166,4 +166,16 @@
     <string name="home_app_prompt">Suggest as default launcher</string>
     <string name="home_app_prompt_summary">Every 10th time you open the home screen from another app, Android asks for the default launcher, as long as another one is set.</string>
     <string name="settings_back">Back</string>
+    <string name="page_indicator">Page indicator</string>
+    <string name="page_indicator_summary">Tap to set up the indicator</string>
+    <string name="page_indicator_message">Shows how many pages the home screen has and which one you\'re on. Choose how it looks.</string>
+    <string name="page_indicator_position">Position and colour</string>
+    <string name="page_indicator_color">Indicator colour</string>
+    <string name="page_indicator_hint">Double-tap the indicator to move it up or down inside its container\nDouble-tap anywhere outside the indicator container\nto show/hide the horizontal bar</string>
+    <string name="page_indicator_dots">Dots</string>
+    <string name="page_indicator_diamonds">Diamonds</string>
+    <string name="page_indicator_squares">Squares</string>
+    <string name="page_indicator_line">Line</string>
+    <string name="page_indicator_larger">%1$s, current page larger</string>
+    <string name="page_indicator_smaller">%1$s, current page smaller</string>
 </resources>

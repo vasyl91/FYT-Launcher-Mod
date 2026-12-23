@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Sugerează ca lansator prestabilit</string>
     <string name="home_app_prompt_summary">La fiecare a 10-a deschidere a ecranului de pornire din altă aplicație, Android întreabă de lansatorul prestabilit, cât timp este setat altul.</string>
     <string name="settings_back">Înapoi</string>
+    <string name="page_indicator">Indicator de pagină</string>
+    <string name="page_indicator_summary">Atingeți pentru a configura indicatorul</string>
+    <string name="page_indicator_message">Arată câte pagini are ecranul de pornire și pe care vă aflați. Alegeți aspectul.</string>
+    <string name="page_indicator_position">Poziție și culoare</string>
+    <string name="page_indicator_color">Culoarea indicatorului</string>
+    <string name="page_indicator_hint">Atingeți de două ori indicatorul pentru a-l muta în sus sau în jos în chenarul său\nAtingeți de două ori oriunde în afara chenarului indicatorului\npentru a afișa/ascunde bara orizontală</string>
+    <string name="page_indicator_dots">Puncte</string>
+    <string name="page_indicator_diamonds">Romburi</string>
+    <string name="page_indicator_squares">Pătrate</string>
+    <string name="page_indicator_line">Linie</string>
+    <string name="page_indicator_larger">%1$s, pagina curentă mai mare</string>
+    <string name="page_indicator_smaller">%1$s, pagina curentă mai mică</string>
 </resources>

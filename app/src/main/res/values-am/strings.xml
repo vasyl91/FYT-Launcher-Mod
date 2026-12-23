@@ -748,4 +748,16 @@
     <string name="home_app_prompt">እንደ ነባሪ ማስጀመሪያ ጠቁም</string>
     <string name="home_app_prompt_summary">የመነሻ ማያውን ከሌላ መተግበሪያ በየ10ኛው ጊዜ ሲከፍቱ፣ ሌላ ማስጀመሪያ እስከተቀናበረ ድረስ Android ስለ ነባሪው ማስጀመሪያ ይጠይቃል።</string>
     <string name="settings_back">ተመለስ</string>
+    <string name="page_indicator">የገጽ አመላካች</string>
+    <string name="page_indicator_summary">አመላካቹን ለማዋቀር መታ ያድርጉ</string>
+    <string name="page_indicator_message">የመነሻ ማያ ገጹ ስንት ገጾች እንዳሉት እና በየትኛው ላይ እንዳሉ ያሳያል። መልኩን ይምረጡ።</string>
+    <string name="page_indicator_position">ቦታ እና ቀለም</string>
+    <string name="page_indicator_color">የአመላካች ቀለም</string>
+    <string name="page_indicator_hint">አመላካቹን በመያዣው ውስጥ ወደ ላይ ወይም ወደ ታች ለማንቀሳቀስ ሁለቴ መታ ያድርጉት\nአግድም አሞሌን ለማሳየት/ለመደበቅ\nከአመላካቹ መያዣ ውጭ በየትኛውም ቦታ ሁለቴ መታ ያድርጉ</string>
+    <string name="page_indicator_dots">ነጥቦች</string>
+    <string name="page_indicator_diamonds">አልማዞች</string>
+    <string name="page_indicator_squares">ካሬዎች</string>
+    <string name="page_indicator_line">መስመር</string>
+    <string name="page_indicator_larger">%1$s፣ የአሁኑ ገጽ ትልቅ</string>
+    <string name="page_indicator_smaller">%1$s፣ የአሁኑ ገጽ ትንሽ</string>
 </resources>

@@ -63,6 +63,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.launcher66.BarOrder;
 import com.android.launcher66.BarOrderLayout;
 import com.android.launcher66.CustomElement;
+import com.android.launcher66.HomePageIndicator;
 import com.android.launcher66.LauncherApplication;
 import com.android.launcher66.LauncherModel;
 import com.android.launcher66.R;
@@ -435,6 +436,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             getParentFragmentManager().beginTransaction()
                     .replace(android.R.id.content, new NotificationBadgesFragment())
                     .addToBackStack(Keys.NOTIFICATION_BADGES).commit();
+            return true;
+        });
+        PageIndicatorPreference pageIndicator = findPreference(Keys.PAGE_INDICATOR);
+        pageIndicator.opens(() -> PageIndicatorDialog.show(this));
+        pageIndicator.setOnPreferenceChangeListener((row, on) -> {
+            HomePageIndicator.turned(requireContext(), Boolean.TRUE.equals(on));
             return true;
         });
         LayoutSettings.bind(this);

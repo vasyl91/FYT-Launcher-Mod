@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Sugerir como lançador predefinido</string>
     <string name="home_app_prompt_summary">A cada 10.ª vez que abre o ecrã inicial a partir de outra aplicação, o Android pergunta pelo lançador predefinido, enquanto estiver definido outro.</string>
     <string name="settings_back">Voltar</string>
+    <string name="page_indicator">Indicador de página</string>
+    <string name="page_indicator_summary">Toque para configurar o indicador</string>
+    <string name="page_indicator_message">Mostra quantas páginas a tela inicial tem e em qual você está. Escolha a aparência.</string>
+    <string name="page_indicator_position">Posição e cor</string>
+    <string name="page_indicator_color">Cor do indicador</string>
+    <string name="page_indicator_hint">Toque duas vezes no indicador para movê-lo para cima ou para baixo dentro da moldura\nToque duas vezes em qualquer lugar fora da moldura do indicador\npara mostrar/ocultar a barra horizontal</string>
+    <string name="page_indicator_dots">Pontos</string>
+    <string name="page_indicator_diamonds">Losangos</string>
+    <string name="page_indicator_squares">Quadrados</string>
+    <string name="page_indicator_line">Linha</string>
+    <string name="page_indicator_larger">%1$s, página atual maior</string>
+    <string name="page_indicator_smaller">%1$s, página atual menor</string>
 </resources>

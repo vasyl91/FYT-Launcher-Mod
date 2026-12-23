@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Predlagaj kot privzeti zaganjalnik</string>
     <string name="home_app_prompt_summary">Ob vsakem 10. odprtju začetnega zaslona iz druge aplikacije Android vpraša po privzetem zaganjalniku, dokler je nastavljen drug.</string>
     <string name="settings_back">Nazaj</string>
+    <string name="page_indicator">Kazalnik strani</string>
+    <string name="page_indicator_summary">Dotaknite se za nastavitev kazalnika</string>
+    <string name="page_indicator_message">Pokaže, koliko strani ima začetni zaslon in na kateri ste. Izberite videz.</string>
+    <string name="page_indicator_position">Položaj in barva</string>
+    <string name="page_indicator_color">Barva kazalnika</string>
+    <string name="page_indicator_hint">Dvakrat se dotaknite kazalnika, da ga premaknete navzgor ali navzdol v okvirju\nDvakrat se dotaknite kjer koli zunaj okvirja kazalnika,\nda prikažete/skrijete vodoravno vrstico</string>
+    <string name="page_indicator_dots">Pike</string>
+    <string name="page_indicator_diamonds">Rombi</string>
+    <string name="page_indicator_squares">Kvadrati</string>
+    <string name="page_indicator_line">Črta</string>
+    <string name="page_indicator_larger">%1$s, trenutna stran večja</string>
+    <string name="page_indicator_smaller">%1$s, trenutna stran manjša</string>
 </resources>

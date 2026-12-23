@@ -746,4 +746,16 @@
     <string name="home_app_prompt">ແນະນຳເປັນ Launcher ເລີ່ມຕົ້ນ</string>
     <string name="home_app_prompt_summary">ທຸກໆຄັ້ງທີ 10 ທີ່ທ່ານເປີດໜ້າຈໍຫຼັກຈາກແອັບອື່ນ, Android ຈະຖາມຫາ Launcher ເລີ່ມຕົ້ນ ຕາບໃດທີ່ຕັ້ງອັນອື່ນໄວ້.</string>
     <string name="settings_back">ກັບຄືນ</string>
+    <string name="page_indicator">ຕົວຊີ້ບອກໜ້າ</string>
+    <string name="page_indicator_summary">ແຕະເພື່ອຕັ້ງຄ່າຕົວຊີ້ບອກ</string>
+    <string name="page_indicator_message">ສະແດງຈຳນວນໜ້າຂອງໜ້າຈໍຫຼັກ ແລະ ໜ້າທີ່ທ່ານຢູ່. ເລືອກຮູບແບບ.</string>
+    <string name="page_indicator_position">ຕຳແໜ່ງ ແລະ ສີ</string>
+    <string name="page_indicator_color">ສີຕົວຊີ້ບອກ</string>
+    <string name="page_indicator_hint">ແຕະຕົວຊີ້ບອກສອງຄັ້ງເພື່ອຍ້າຍມັນຂຶ້ນ ຫຼື ລົງພາຍໃນກອບຂອງມັນ\nແຕະສອງຄັ້ງບ່ອນໃດກໍໄດ້ນອກກອບຕົວຊີ້ບອກ\nເພື່ອສະແດງ/ເຊື່ອງແຖບແນວນອນ</string>
+    <string name="page_indicator_dots">ຈຸດ</string>
+    <string name="page_indicator_diamonds">ຮູບເພັດ</string>
+    <string name="page_indicator_squares">ສີ່ຫຼ່ຽມ</string>
+    <string name="page_indicator_line">ເສັ້ນ</string>
+    <string name="page_indicator_larger">%1$s, ໜ້າປັດຈຸບັນໃຫຍ່ກວ່າ</string>
+    <string name="page_indicator_smaller">%1$s, ໜ້າປັດຈຸບັນນ້ອຍກວ່າ</string>
 </resources>

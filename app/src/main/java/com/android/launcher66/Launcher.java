@@ -7895,6 +7895,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     public void onClickShowBarButton() {
         mWorkspace.toggleHorizontalBar();
+        HomePageIndicator.barToggled();
     }
 
     public void onTouchDownAllAppsButton(View v) {
@@ -8702,6 +8703,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     boolean homeUnderDrawer() {
         return drawerSliding() && mDrawerSlide.home;
+    }
+
+    /** The drawer's picture is or will be above the launcher's windows; else the drawer moves in its own, under them. */
+    boolean drawerPictureAbove() {
+        return mDrawerOverlay != null && mDrawerOverlay.active();
     }
 
     private void removePanesForDrawer() {

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The look of the page indicator (PageIndicatorDialog). The choices and the slider scroll; the two buttons stay in the
+     corners. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/settings_dialog_panel"
+    android:orientation="vertical"
+    android:padding="16dp" >
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_indicator_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fadeScrollbars="false"
+        android:scrollbars="vertical" >
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp" >
+
+            <TextView
+                android:id="@+id/page_indicator_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/page_indicator"
+                android:textAlignment="viewStart"
+                android:textColor="@color/white"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/page_indicator_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/page_indicator_message"
+                android:textAlignment="viewStart"
+                android:textColor="@color/gray_medium" />
+
+            <LinearLayout
+                android:id="@+id/page_indicator_choices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/page_indicator_size_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/badges_size"
+                android:textAlignment="viewStart"
+                android:textColor="@color/white" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" >
+
+                <SeekBar
+                    android:id="@+id/page_indicator_size"
+                    style="@style/LayoutEditorSeekBar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/badges_size" />
+
+                <TextView
+                    android:id="@+id/page_indicator_size_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/gray_medium" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" >
+
+        <!-- A long translation takes a second line and leaves OK its place -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_weight="1" >
+
+            <Button
+                android:id="@+id/page_indicator_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:background="@color/colorAccent"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/page_indicator_position"
+                android:textColor="@color/white" />
+        </FrameLayout>
+
+        <Button
+            android:id="@+id/page_indicator_ok"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@color/colorAccent"
+            android:minHeight="48dp"
+            android:paddingHorizontal="16dp"
+            android:text="@android:string/ok"
+            android:textColor="@color/white" />
+    </LinearLayout>
+</LinearLayout>

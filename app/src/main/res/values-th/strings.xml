@@ -746,4 +746,16 @@
     <string name="home_app_prompt">แนะนำเป็นตัวเรียกใช้งานเริ่มต้น</string>
     <string name="home_app_prompt_summary">ทุกครั้งที่ 10 ที่คุณเปิดหน้าจอหลักจากแอปอื่น Android จะถามถึงตัวเรียกใช้งานเริ่มต้น ตราบใดที่ตั้งค่าตัวอื่นไว้</string>
     <string name="settings_back">กลับ</string>
+    <string name="page_indicator">ตัวบ่งชี้หน้า</string>
+    <string name="page_indicator_summary">แตะเพื่อตั้งค่าตัวบ่งชี้</string>
+    <string name="page_indicator_message">แสดงจำนวนหน้าของหน้าจอหลักและหน้าที่คุณอยู่ เลือกรูปแบบ</string>
+    <string name="page_indicator_position">ตำแหน่งและสี</string>
+    <string name="page_indicator_color">สีตัวบ่งชี้</string>
+    <string name="page_indicator_hint">แตะตัวบ่งชี้สองครั้งเพื่อเลื่อนขึ้นหรือลงภายในกรอบ\nแตะสองครั้งที่ใดก็ได้นอกกรอบของตัวบ่งชี้\nเพื่อแสดง/ซ่อนแถบแนวนอน</string>
+    <string name="page_indicator_dots">จุด</string>
+    <string name="page_indicator_diamonds">สี่เหลี่ยมข้าวหลามตัด</string>
+    <string name="page_indicator_squares">สี่เหลี่ยมจัตุรัส</string>
+    <string name="page_indicator_line">เส้น</string>
+    <string name="page_indicator_larger">%1$s หน้าปัจจุบันใหญ่กว่า</string>
+    <string name="page_indicator_smaller">%1$s หน้าปัจจุบันเล็กกว่า</string>
 </resources>

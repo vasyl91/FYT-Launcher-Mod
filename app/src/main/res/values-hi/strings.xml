@@ -748,4 +748,16 @@
     <string name="home_app_prompt">डिफ़ॉल्ट लॉन्चर के रूप में सुझाएँ</string>
     <string name="home_app_prompt_summary">हर 10वीं बार जब आप किसी दूसरे ऐप्लिकेशन से होम स्क्रीन खोलते हैं, तो Android डिफ़ॉल्ट लॉन्चर के बारे में पूछता है, जब तक कोई दूसरा लॉन्चर सेट है।</string>
     <string name="settings_back">वापस जाएं</string>
+    <string name="page_indicator">पेज इंडिकेटर</string>
+    <string name="page_indicator_summary">इंडिकेटर सेट अप करने के लिए टैप करें</string>
+    <string name="page_indicator_message">दिखाता है कि होम स्क्रीन पर कितने पेज हैं और आप किस पर हैं। इसका रूप चुनें।</string>
+    <string name="page_indicator_position">स्थिति और रंग</string>
+    <string name="page_indicator_color">इंडिकेटर का रंग</string>
+    <string name="page_indicator_hint">इंडिकेटर को उसके बॉक्स में ऊपर या नीचे ले जाने के लिए उस पर दो बार टैप करें\nक्षैतिज बार दिखाने/छिपाने के लिए\nइंडिकेटर के बॉक्स के बाहर कहीं भी दो बार टैप करें</string>
+    <string name="page_indicator_dots">बिंदु</string>
+    <string name="page_indicator_diamonds">हीरे</string>
+    <string name="page_indicator_squares">वर्ग</string>
+    <string name="page_indicator_line">रेखा</string>
+    <string name="page_indicator_larger">%1$s, मौजूदा पेज बड़ा</string>
+    <string name="page_indicator_smaller">%1$s, मौजूदा पेज छोटा</string>
 </resources>

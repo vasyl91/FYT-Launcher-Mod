@@ -194,4 +194,16 @@
     <string name="home_app_prompt">Sugerir como lanzador predeterminado</string>
     <string name="home_app_prompt_summary">Cada 10.ª vez que abres la pantalla de inicio desde otra aplicación, Android pregunta por el lanzador predeterminado, mientras haya otro definido.</string>
     <string name="settings_back">Atrás</string>
+    <string name="page_indicator">Indicador de página</string>
+    <string name="page_indicator_summary">Toca para configurar el indicador</string>
+    <string name="page_indicator_message">Muestra cuántas páginas tiene la pantalla de inicio y en cuál estás. Elige su aspecto.</string>
+    <string name="page_indicator_position">Posición y color</string>
+    <string name="page_indicator_color">Color del indicador</string>
+    <string name="page_indicator_hint">Toca dos veces el indicador para moverlo hacia arriba o hacia abajo dentro de su contenedor\nToca dos veces en cualquier lugar fuera del contenedor del indicador\npara mostrar u ocultar la barra horizontal</string>
+    <string name="page_indicator_dots">Puntos</string>
+    <string name="page_indicator_diamonds">Rombos</string>
+    <string name="page_indicator_squares">Cuadrados</string>
+    <string name="page_indicator_line">Línea</string>
+    <string name="page_indicator_larger">%1$s, página actual más grande</string>
+    <string name="page_indicator_smaller">%1$s, página actual más pequeña</string>
 </resources>

@@ -38,6 +38,8 @@ final class ColorPickerTargets {
     static final String TAG_DRAWER_TEXT = "DrawerTextPicker";
     /** "Badge color": the notification badges (BadgeStyle). */
     static final String TAG_BADGE = "BadgePicker";
+    /** The colour of the page indicator, from the screen that places it (PageIndicatorEditor). */
+    static final String TAG_PAGE_INDICATOR = "PageIndicatorPicker";
     /** A background's own colour, from the background selector. */
     static final String TAG_BACKGROUND = "BackgroundColorPicker";
 
@@ -82,6 +84,12 @@ final class ColorPickerTargets {
         });
     }
 
+    /** The page indicator: the colour with its transparency. */
+    static void bindPageIndicator(ColorPicker picker, SharedPreferences prefs) {
+        picker.storesUnder(Keys.PAGE_INDICATOR_COLOR, null);
+        picker.setCallback(color -> prefs.edit().putInt(Keys.PAGE_INDICATOR_COLOR, color).apply());
+    }
+
     /** The settings were created again: the pickers that came back store their colour as before. */
     static void rebind(FragmentManager fragments, SharedPreferences prefs, Context app) {
         ColorPicker stats = find(fragments, TAG_STATS);
@@ -107,6 +115,10 @@ final class ColorPickerTargets {
         ColorPicker accent = find(fragments, TAG_ACCENT);
         if (accent != null) {
             bindAccent(accent, prefs);
+        }
+        ColorPicker indicator = find(fragments, TAG_PAGE_INDICATOR);
+        if (indicator != null) {
+            bindPageIndicator(indicator, prefs);
         }
         ColorPicker background = find(fragments, TAG_BACKGROUND);
         if (background != null && background.storeKey() != null && background.storeExtra() != null) {

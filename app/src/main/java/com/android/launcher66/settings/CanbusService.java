@@ -1183,6 +1183,28 @@ public class CanbusService extends Service implements PropertyChangeListener {
         onStatsWindowAdded();
     }
 
+    /**
+     * Where the statistics of the home screen are on the screen in this frame, for the page indicator: its window lies
+     * above theirs, and it leaves out their place (HomePageIndicator). Only reads. Main thread.
+     *
+     * @return whether they are shown as a window under it; as an overlay they are above it anyway
+     */
+    public static boolean homeStatsUnderBars(android.graphics.Rect out) {
+        CanbusService service = sInstance;
+        View stats = service == null || !service.statsAsSubWindow ? null : service.absoluteStats;
+        if (stats == null || service.statsLayoutParams == null || !stats.isShown() || stats.getAlpha() == 0f
+                || stats.getWidth() == 0) {
+            return false;
+        }
+        int[] place = new int[2];
+        stats.getLocationOnScreen(place);
+        // Their own window is moved with the pages before Android 14, and its view hears of it a frame later
+        int left = service.statsHost != null ? place[0]
+                : service.statsLayoutParams.x + Math.round(stats.getTranslationX());
+        out.set(left, place[1], left + stats.getWidth(), place[1] + stats.getHeight());
+        return true;
+    }
+
     // A fallback overlay follows the same workspace as a sub-window. A replacement
     // launcher can already own the current stats when the previous one is destroyed.
     public static void onLauncherDestroyed(Launcher owner) {

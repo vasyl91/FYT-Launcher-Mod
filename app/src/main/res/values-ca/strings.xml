@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Suggereix com a llançador predeterminat</string>
     <string name="home_app_prompt_summary">Cada 10a vegada que obres la pantalla d\'inici des d\'una altra aplicació, Android pregunta pel llançador predeterminat, mentre n\'hi hagi un altre de definit.</string>
     <string name="settings_back">Enrere</string>
+    <string name="page_indicator">Indicador de pàgina</string>
+    <string name="page_indicator_summary">Toca per configurar l\'indicador</string>
+    <string name="page_indicator_message">Mostra quantes pàgines té la pantalla d\'inici i en quina ets. Tria\'n l\'aspecte.</string>
+    <string name="page_indicator_position">Posició i color</string>
+    <string name="page_indicator_color">Color de l\'indicador</string>
+    <string name="page_indicator_hint">Toca dues vegades l\'indicador per moure\'l amunt o avall dins del seu contenidor\nToca dues vegades en qualsevol lloc fora del contenidor de l\'indicador\nper mostrar o amagar la barra horitzontal</string>
+    <string name="page_indicator_dots">Punts</string>
+    <string name="page_indicator_diamonds">Rombes</string>
+    <string name="page_indicator_squares">Quadrats</string>
+    <string name="page_indicator_line">Línia</string>
+    <string name="page_indicator_larger">%1$s, pàgina actual més gran</string>
+    <string name="page_indicator_smaller">%1$s, pàgina actual més petita</string>
 </resources>

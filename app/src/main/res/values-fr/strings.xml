@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Proposer comme lanceur par défaut</string>
     <string name="home_app_prompt_summary">Toutes les 10 ouvertures de l\'écran d\'accueil depuis une autre application, Android demande le lanceur par défaut, tant qu\'un autre est défini.</string>
     <string name="settings_back">Retour</string>
+    <string name="page_indicator">Indicateur de page</string>
+    <string name="page_indicator_summary">Appuyez pour configurer l\'indicateur</string>
+    <string name="page_indicator_message">Indique le nombre de pages de l\'écran d\'accueil et celle où vous êtes. Choisissez son apparence.</string>
+    <string name="page_indicator_position">Position et couleur</string>
+    <string name="page_indicator_color">Couleur de l\'indicateur</string>
+    <string name="page_indicator_hint">Appuyez deux fois sur l\'indicateur pour le déplacer vers le haut ou le bas dans son cadre\nAppuyez deux fois n\'importe où en dehors du cadre de l\'indicateur\npour afficher/masquer la barre horizontale</string>
+    <string name="page_indicator_dots">Points</string>
+    <string name="page_indicator_diamonds">Losanges</string>
+    <string name="page_indicator_squares">Carrés</string>
+    <string name="page_indicator_line">Ligne</string>
+    <string name="page_indicator_larger">%1$s, page actuelle plus grande</string>
+    <string name="page_indicator_smaller">%1$s, page actuelle plus petite</string>
 </resources>

@@ -746,4 +746,16 @@
     <string name="home_app_prompt">デフォルトのランチャーとして提案</string>
     <string name="home_app_prompt_summary">他のランチャーが設定されている間、別のアプリからホーム画面を10回開くごとに、Android がデフォルトのランチャーを確認します。</string>
     <string name="settings_back">戻る</string>
+    <string name="page_indicator">ページ インジケーター</string>
+    <string name="page_indicator_summary">タップしてインジケーターを設定</string>
+    <string name="page_indicator_message">ホーム画面のページ数と現在のページを表示します。表示スタイルを選択してください。</string>
+    <string name="page_indicator_position">位置と色</string>
+    <string name="page_indicator_color">インジケーターの色</string>
+    <string name="page_indicator_hint">インジケーターをダブルタップすると枠内で上下に移動します\nインジケーターの枠の外をダブルタップして\n横バーを表示/非表示</string>
+    <string name="page_indicator_dots">ドット</string>
+    <string name="page_indicator_diamonds">ひし形</string>
+    <string name="page_indicator_squares">四角形</string>
+    <string name="page_indicator_line">ライン</string>
+    <string name="page_indicator_larger">%1$s、現在のページを大きく</string>
+    <string name="page_indicator_smaller">%1$s、現在のページを小さく</string>
 </resources>

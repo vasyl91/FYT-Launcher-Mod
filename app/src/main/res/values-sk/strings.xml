@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Navrhovať ako predvolený spúšťač</string>
     <string name="home_app_prompt_summary">Pri každom 10. otvorení domovskej obrazovky z inej aplikácie sa Android opýta na predvolený spúšťač, kým je nastavený iný.</string>
     <string name="settings_back">Späť</string>
+    <string name="page_indicator">Indikátor stránok</string>
+    <string name="page_indicator_summary">Klepnutím nastavíte indikátor</string>
+    <string name="page_indicator_message">Ukazuje, koľko stránok má plocha a na ktorej ste. Vyberte jeho vzhľad.</string>
+    <string name="page_indicator_position">Umiestnenie a farba</string>
+    <string name="page_indicator_color">Farba indikátora</string>
+    <string name="page_indicator_hint">Dvojitým klepnutím na indikátor ho posuniete nahor alebo nadol v jeho rámčeku\nDvojitým klepnutím kdekoľvek mimo rámčeka indikátora\nzobrazíte/skryjete vodorovný panel</string>
+    <string name="page_indicator_dots">Bodky</string>
+    <string name="page_indicator_diamonds">Kosoštvorce</string>
+    <string name="page_indicator_squares">Štvorce</string>
+    <string name="page_indicator_line">Čiara</string>
+    <string name="page_indicator_larger">%1$s, aktuálna stránka väčšia</string>
+    <string name="page_indicator_smaller">%1$s, aktuálna stránka menšia</string>
 </resources>

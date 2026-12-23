@@ -20,6 +20,12 @@
             android:title="@string/start_page"
             android:summary="1" />
         <SwitchPreferenceCompat android:key="infinite_scroll" android:title="@string/infinite_scroll" android:summary="@string/infinite_scroll_hint" android:defaultValue="false" />
+        <!-- On, the row opens the dialog of its look, and the switch at its end turns it off (PageIndicatorPreference) -->
+        <com.android.launcher66.settings.PageIndicatorPreference
+            android:key="home_page_indicator"
+            android:title="@string/page_indicator"
+            android:summaryOn="@string/page_indicator_summary"
+            android:defaultValue="false" />
         <!-- Opens the colour picker (text mode, with "Default"): the colour of the settings' accent (ThemeAccent),
              stored under theme_accent_color -->
         <Preference

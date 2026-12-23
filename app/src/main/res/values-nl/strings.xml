@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Voorstellen als standaardlauncher</string>
     <string name="home_app_prompt_summary">Elke 10e keer dat je het startscherm vanuit een andere app opent, vraagt Android naar de standaardlauncher, zolang er een andere is ingesteld.</string>
     <string name="settings_back">Terug</string>
+    <string name="page_indicator">Pagina-indicator</string>
+    <string name="page_indicator_summary">Tik om de indicator in te stellen</string>
+    <string name="page_indicator_message">Toont hoeveel pagina\'s het startscherm heeft en op welke je bent. Kies het uiterlijk.</string>
+    <string name="page_indicator_position">Positie en kleur</string>
+    <string name="page_indicator_color">Indicatorkleur</string>
+    <string name="page_indicator_hint">Dubbeltik op de indicator om deze in het kader omhoog of omlaag te verplaatsen\nDubbeltik ergens buiten het kader van de indicator\nom de horizontale balk te tonen/verbergen</string>
+    <string name="page_indicator_dots">Stippen</string>
+    <string name="page_indicator_diamonds">Ruiten</string>
+    <string name="page_indicator_squares">Vierkanten</string>
+    <string name="page_indicator_line">Lijn</string>
+    <string name="page_indicator_larger">%1$s, huidige pagina groter</string>
+    <string name="page_indicator_smaller">%1$s, huidige pagina kleiner</string>
 </resources>

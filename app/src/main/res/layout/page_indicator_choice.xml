@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One look of the page indicator: the check of "Radio widget" and beside it what the look is (PageIndicatorDialog) -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/settings_row_handle"
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:baselineAligned="false"
+    android:orientation="horizontal" >
+
+    <CheckBox
+        android:id="@+id/page_indicator_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/settings_row_handle"
+        android:minHeight="@dimen/settings_row_handle"
+        android:button="@drawable/settings_check" />
+
+    <com.android.launcher66.settings.PageIndicatorSample
+        android:id="@+id/page_indicator_sample"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:importantForAccessibility="no" />
+</LinearLayout>

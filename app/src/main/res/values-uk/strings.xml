@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Пропонувати як стандартний лаунчер</string>
     <string name="home_app_prompt_summary">Під час кожного 10-го відкриття головного екрана з іншої програми Android запитує про стандартний лаунчер, поки вибрано інший.</string>
     <string name="settings_back">Назад</string>
+    <string name="page_indicator">Індикатор сторінок</string>
+    <string name="page_indicator_summary">Торкніться, щоб налаштувати індикатор</string>
+    <string name="page_indicator_message">Показує, скільки сторінок має головний екран і на якій ви. Виберіть вигляд.</string>
+    <string name="page_indicator_position">Розташування й колір</string>
+    <string name="page_indicator_color">Колір індикатора</string>
+    <string name="page_indicator_hint">Двічі торкніться індикатора, щоб перемістити його вгору або вниз у рамці\nДвічі торкніться будь-де поза рамкою індикатора,\nщоб показати/сховати горизонтальну панель</string>
+    <string name="page_indicator_dots">Крапки</string>
+    <string name="page_indicator_diamonds">Ромби</string>
+    <string name="page_indicator_squares">Квадрати</string>
+    <string name="page_indicator_line">Лінія</string>
+    <string name="page_indicator_larger">%1$s, поточна сторінка більша</string>
+    <string name="page_indicator_smaller">%1$s, поточна сторінка менша</string>
 </resources>

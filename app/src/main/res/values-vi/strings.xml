@@ -746,4 +746,16 @@
     <string name="home_app_prompt">Đề xuất làm trình khởi chạy mặc định</string>
     <string name="home_app_prompt_summary">Cứ mỗi lần thứ 10 bạn mở màn hình chính từ ứng dụng khác, Android hỏi về trình khởi chạy mặc định, miễn là đang đặt một trình khác.</string>
     <string name="settings_back">Quay lại</string>
+    <string name="page_indicator">Chỉ báo trang</string>
+    <string name="page_indicator_summary">Nhấn để thiết lập chỉ báo</string>
+    <string name="page_indicator_message">Cho biết màn hình chính có bao nhiêu trang và bạn đang ở trang nào. Chọn kiểu hiển thị.</string>
+    <string name="page_indicator_position">Vị trí và màu</string>
+    <string name="page_indicator_color">Màu chỉ báo</string>
+    <string name="page_indicator_hint">Nhấn đúp vào chỉ báo để di chuyển lên hoặc xuống trong khung\nNhấn đúp vào bất kỳ đâu bên ngoài khung chỉ báo\nđể hiện/ẩn thanh ngang</string>
+    <string name="page_indicator_dots">Dấu chấm</string>
+    <string name="page_indicator_diamonds">Hình thoi</string>
+    <string name="page_indicator_squares">Hình vuông</string>
+    <string name="page_indicator_line">Đường kẻ</string>
+    <string name="page_indicator_larger">%1$s, trang hiện tại lớn hơn</string>
+    <string name="page_indicator_smaller">%1$s, trang hiện tại nhỏ hơn</string>
 </resources>

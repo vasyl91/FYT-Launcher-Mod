@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Proponer sco launcher da standard</string>
     <string name="home_app_prompt_summary">Mintga 10avla giada che Vus avris il visur da partenza ord in\'autra app dumonda Android tenor il launcher da standard, uschè ditg ch\'in auter è definì.</string>
     <string name="settings_back">Enavos</string>
+    <string name="page_indicator">Indicatur da pagina</string>
+    <string name="page_indicator_summary">Tutgar per configurar l\'indicatur</string>
+    <string name="page_indicator_message">Mussa quantas paginas ch\'il visur da partenza ha e sin tgenina che Vus essas. Tscherni l\'aspect.</string>
+    <string name="page_indicator_position">Posiziun e colur</string>
+    <string name="page_indicator_color">Colur da l\'indicatur</string>
+    <string name="page_indicator_hint">Tutgar duas giadas l\'indicatur per al spustar ensi u engiu en ses rom\nTutgar duas giadas insanua ordaifer il rom da l\'indicatur\nper mussar/zuppar la bara orizontala</string>
+    <string name="page_indicator_dots">Puncts</string>
+    <string name="page_indicator_diamonds">Rombus</string>
+    <string name="page_indicator_squares">Quadrats</string>
+    <string name="page_indicator_line">Lingia</string>
+    <string name="page_indicator_larger">%1$s, pagina actuala pli gronda</string>
+    <string name="page_indicator_smaller">%1$s, pagina actuala pli pitschna</string>
 </resources>

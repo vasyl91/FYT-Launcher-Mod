@@ -748,4 +748,16 @@
     <string name="home_app_prompt">ნაგულისხმევ გამშვებად შეთავაზება</string>
     <string name="home_app_prompt_summary">მთავარი ეკრანის სხვა აპიდან ყოველ მე-10 გახსნაზე Android იკითხავს ნაგულისხმევ გამშვებს, სანამ სხვაა არჩეული.</string>
     <string name="settings_back">უკან</string>
+    <string name="page_indicator">გვერდის ინდიკატორი</string>
+    <string name="page_indicator_summary">შეეხეთ ინდიკატორის დასაყენებლად</string>
+    <string name="page_indicator_message">აჩვენებს, რამდენი გვერდი აქვს მთავარ ეკრანს და რომელზე ხართ. აირჩიეთ მისი იერსახე.</string>
+    <string name="page_indicator_position">პოზიცია და ფერი</string>
+    <string name="page_indicator_color">ინდიკატორის ფერი</string>
+    <string name="page_indicator_hint">ორჯერ შეეხეთ ინდიკატორს, რომ ის თავის ჩარჩოში ზემოთ ან ქვემოთ გადაიტანოთ\nორჯერ შეეხეთ ნებისმიერ ადგილას ინდიკატორის ჩარჩოს გარეთ,\nრათა ჰორიზონტალური ზოლი აჩვენოთ/დამალოთ</string>
+    <string name="page_indicator_dots">წერტილები</string>
+    <string name="page_indicator_diamonds">რომბები</string>
+    <string name="page_indicator_squares">კვადრატები</string>
+    <string name="page_indicator_line">ხაზი</string>
+    <string name="page_indicator_larger">%1$s, მიმდინარე გვერდი უფრო დიდია</string>
+    <string name="page_indicator_smaller">%1$s, მიმდინარე გვერდი უფრო პატარაა</string>
 </resources>

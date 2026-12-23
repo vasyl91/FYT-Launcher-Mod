@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Stel voor as verstek-launcher</string>
     <string name="home_app_prompt_summary">Elke 10de keer dat jy die tuisskerm vanuit \'n ander app oopmaak, vra Android na die verstek-launcher, solank \'n ander een gestel is.</string>
     <string name="settings_back">Terug</string>
+    <string name="page_indicator">Bladsy-aanwyser</string>
+    <string name="page_indicator_summary">Tik om die aanwyser op te stel</string>
+    <string name="page_indicator_message">Wys hoeveel bladsye die tuisskerm het en op watter een jy is. Kies hoe dit lyk.</string>
+    <string name="page_indicator_position">Posisie en kleur</string>
+    <string name="page_indicator_color">Aanwyserkleur</string>
+    <string name="page_indicator_hint">Dubbeltik die aanwyser om dit op of af binne sy houer te skuif\nDubbeltik enige plek buite die aanwyser se houer\nom die horisontale balk te wys/versteek</string>
+    <string name="page_indicator_dots">Kolletjies</string>
+    <string name="page_indicator_diamonds">Diamante</string>
+    <string name="page_indicator_squares">Vierkante</string>
+    <string name="page_indicator_line">Lyn</string>
+    <string name="page_indicator_larger">%1$s, huidige bladsy groter</string>
+    <string name="page_indicator_smaller">%1$s, huidige bladsy kleiner</string>
 </resources>

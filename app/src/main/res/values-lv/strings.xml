@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Ieteikt kā noklusējuma palaidēju</string>
     <string name="home_app_prompt_summary">Katru 10. reizi, kad atverat sākuma ekrānu no citas lietotnes, Android jautā par noklusējuma palaidēju, kamēr ir iestatīts cits.</string>
     <string name="settings_back">Atpakaļ</string>
+    <string name="page_indicator">Lapas indikators</string>
+    <string name="page_indicator_summary">Pieskarieties, lai iestatītu indikatoru</string>
+    <string name="page_indicator_message">Rāda, cik lapu ir sākuma ekrānam un kurā jūs esat. Izvēlieties izskatu.</string>
+    <string name="page_indicator_position">Novietojums un krāsa</string>
+    <string name="page_indicator_color">Indikatora krāsa</string>
+    <string name="page_indicator_hint">Divreiz pieskarieties indikatoram, lai pārvietotu to augšup vai lejup tā rāmī\nDivreiz pieskarieties jebkur ārpus indikatora rāmja,\nlai rādītu/slēptu horizontālo joslu</string>
+    <string name="page_indicator_dots">Punkti</string>
+    <string name="page_indicator_diamonds">Rombi</string>
+    <string name="page_indicator_squares">Kvadrāti</string>
+    <string name="page_indicator_line">Līnija</string>
+    <string name="page_indicator_larger">%1$s, pašreizējā lapa lielāka</string>
+    <string name="page_indicator_smaller">%1$s, pašreizējā lapa mazāka</string>
 </resources>

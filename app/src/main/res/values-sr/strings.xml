@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Предлажи као подразумевани лаунчер</string>
     <string name="home_app_prompt_summary">При сваком 10. отварању почетног екрана из друге апликације Android пита за подразумевани лаунчер, све док је подешен неки други.</string>
     <string name="settings_back">Назад</string>
+    <string name="page_indicator">Индикатор странице</string>
+    <string name="page_indicator_summary">Додирните да бисте подесили индикатор</string>
+    <string name="page_indicator_message">Приказује колико страница има почетни екран и на којој сте. Изаберите изглед.</string>
+    <string name="page_indicator_position">Положај и боја</string>
+    <string name="page_indicator_color">Боја индикатора</string>
+    <string name="page_indicator_hint">Двапут додирните индикатор да бисте га померили нагоре или надоле у његовом оквиру\nДвапут додирните било где изван оквира индикатора\nда прикажете/сакријете хоризонталну траку</string>
+    <string name="page_indicator_dots">Тачке</string>
+    <string name="page_indicator_diamonds">Ромбови</string>
+    <string name="page_indicator_squares">Квадрати</string>
+    <string name="page_indicator_line">Линија</string>
+    <string name="page_indicator_larger">%1$s, тренутна страница већа</string>
+    <string name="page_indicator_smaller">%1$s, тренутна страница мања</string>
 </resources>

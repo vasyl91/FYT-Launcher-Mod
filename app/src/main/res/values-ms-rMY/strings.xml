@@ -166,4 +166,16 @@
     <string name="home_app_prompt">Cadangkan sebagai pelancar lalai</string>
     <string name="home_app_prompt_summary">Setiap kali ke-10 anda membuka skrin utama daripada apl lain, Android bertanya tentang pelancar lalai selagi pelancar lain ditetapkan.</string>
     <string name="settings_back">Kembali</string>
+    <string name="page_indicator">Penunjuk halaman</string>
+    <string name="page_indicator_summary">Ketik untuk menyediakan penunjuk</string>
+    <string name="page_indicator_message">Menunjukkan bilangan halaman skrin utama dan halaman anda sekarang. Pilih rupanya.</string>
+    <string name="page_indicator_position">Kedudukan dan warna</string>
+    <string name="page_indicator_color">Warna penunjuk</string>
+    <string name="page_indicator_hint">Ketik dua kali pada penunjuk untuk mengalihkannya ke atas atau ke bawah di dalam bekasnya\nKetik dua kali di mana-mana di luar bekas penunjuk\nuntuk menunjukkan/menyembunyikan bar mendatar</string>
+    <string name="page_indicator_dots">Titik</string>
+    <string name="page_indicator_diamonds">Berlian</string>
+    <string name="page_indicator_squares">Segi empat sama</string>
+    <string name="page_indicator_line">Garisan</string>
+    <string name="page_indicator_larger">%1$s, halaman semasa lebih besar</string>
+    <string name="page_indicator_smaller">%1$s, halaman semasa lebih kecil</string>
 </resources>

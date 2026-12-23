@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Предлагать как лаунчер по умолчанию</string>
     <string name="home_app_prompt_summary">При каждом 10-м открытии главного экрана из другого приложения Android спрашивает о лаунчере по умолчанию, пока выбран другой.</string>
     <string name="settings_back">Назад</string>
+    <string name="page_indicator">Индикатор страниц</string>
+    <string name="page_indicator_summary">Нажмите, чтобы настроить индикатор</string>
+    <string name="page_indicator_message">Показывает, сколько страниц на главном экране и на какой вы находитесь. Выберите внешний вид.</string>
+    <string name="page_indicator_position">Положение и цвет</string>
+    <string name="page_indicator_color">Цвет индикатора</string>
+    <string name="page_indicator_hint">Дважды нажмите на индикатор, чтобы переместить его вверх или вниз внутри рамки\nДважды нажмите в любом месте за пределами рамки индикатора,\nчтобы показать/скрыть горизонтальную панель</string>
+    <string name="page_indicator_dots">Точки</string>
+    <string name="page_indicator_diamonds">Ромбы</string>
+    <string name="page_indicator_squares">Квадраты</string>
+    <string name="page_indicator_line">Линия</string>
+    <string name="page_indicator_larger">%1$s, текущая страница крупнее</string>
+    <string name="page_indicator_smaller">%1$s, текущая страница мельче</string>
 </resources>

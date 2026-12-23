@@ -1,0 +1,360 @@
+package com.android.launcher66.settings;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Point;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.launcher66.ColorAlpha;
+import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.PageIndicatorGeometry;
+import com.android.launcher66.PageIndicatorGeometry.Align;
+import com.android.launcher66.PageIndicatorLook;
+import com.android.launcher66.PageIndicatorStyle;
+import com.android.launcher66.R;
+import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.colorpicker.ColorPicker;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.time.Duration;
+
+/** "Page indicator" in the settings: the row, its dialog and the screen of the place (the owner, 2026-12-23). */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
+        qualifiers = "w1280dp-h720dp-land-mdpi")
+public class PageIndicatorSettingsViewTest {
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    private SharedPreferences prefs;
+    private ActivityController<SettingsActivity> controller;
+
+    @Before public void open() {
+        prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        controller.get().getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new SettingsFragmentSecond()).commitNow();
+        idle();
+    }
+
+    @After public void close() {
+        controller.pause().stop().destroy();
+        SettingsDialogMemory.forget();
+    }
+
+    private static void idle() {
+        ShadowLooper.idleMainLooper();
+    }
+
+    private SettingsFragmentSecond list() {
+        return (SettingsFragmentSecond) controller.get().getSupportFragmentManager()
+                .findFragmentById(android.R.id.content);
+    }
+
+    private PageIndicatorPreference row() {
+        return list().findPreference(Keys.PAGE_INDICATOR);
+    }
+
+    private PageIndicatorDialog dialog() {
+        return (PageIndicatorDialog) list().getChildFragmentManager().findFragmentByTag(PageIndicatorDialog.TAG);
+    }
+
+    private PageIndicatorDialog openDialog() {
+        prefs.edit().putBoolean(Keys.PAGE_INDICATOR, true).apply();
+        row().setChecked(true);
+        row().performClick();
+        idle();
+        PageIndicatorDialog dialog = dialog();
+        assertNotNull(dialog);
+        return dialog;
+    }
+
+    private PageIndicatorEditor openEditor() {
+        openDialog().requireView().findViewById(R.id.page_indicator_position).performClick();
+        idle();
+        return editor();
+    }
+
+    private PageIndicatorEditor editor() {
+        PageIndicatorEditor editor = (PageIndicatorEditor) controller.get().getSupportFragmentManager()
+                .findFragmentByTag(PageIndicatorEditor.TAG);
+        assertNotNull(editor);
+        View root = editor.requireView();
+        Point screen = LauncherApplication.getRealScreenSize();
+        root.measure(View.MeasureSpec.makeMeasureSpec(screen.x, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(screen.y, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, screen.x, screen.y);
+        idle();
+        return editor;
+    }
+
+    private static View canvas(PageIndicatorEditor editor) {
+        return ((ViewGroup) editor.requireView().findViewById(R.id.creator_screen)).getChildAt(0);
+    }
+
+    private static void touch(View view, int action, float y) {
+        MotionEvent event = MotionEvent.obtain(SystemClock.uptimeMillis(), SystemClock.uptimeMillis(), action, 300, y, 0);
+        view.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
+    private static void wait(int ms) {
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+
+    private static void doubleTap(View view, float y) {
+        for (int tap = 0; tap < 2; tap++) {
+            touch(view, MotionEvent.ACTION_DOWN, y);
+            wait(10);
+            touch(view, MotionEvent.ACTION_UP, y);
+            wait(60);
+        }
+        wait(1_000);
+    }
+
+    /** The middle of the container on the canvas, from what is stored. */
+    private float middle(View canvas) {
+        Point screen = LauncherApplication.getRealScreenSize();
+        PageIndicatorLook look = PageIndicatorLook.of(canvas.getContext(), prefs);
+        return look.top(canvas.getContext(), prefs, screen) + look.containerHeight(screen) / 2f;
+    }
+
+    // ---------------------------------------------------------------- the row
+
+    @Test public void itIsOffAndATapTurnsItOn() {
+        assertFalse(row().isChecked());
+        assertNull("no summary while it is off", row().getSummary());
+        row().performClick();
+        idle();
+        assertTrue(row().isChecked());
+        assertTrue(prefs.getBoolean(Keys.PAGE_INDICATOR, false));
+        assertNull("the first tap only turns it on", dialog());
+        assertEquals("Tap to set up the indicator", String.valueOf(row().getSummaryOn()));
+    }
+
+    @Test public void onItOpensTheDialogAndOnlyTheSwitchTurnsItOff() {
+        openDialog();
+        assertTrue("a tap on the row leaves it on", row().isChecked());
+        dialog().dismissNow();
+
+        RecyclerView rows = list().getListView();
+        int position = ((PreferenceGroup.PreferencePositionCallback) rows.getAdapter())
+                .getPreferenceAdapterPosition(Keys.PAGE_INDICATOR);
+        rows.scrollToPosition(position);
+        rows.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(700, View.MeasureSpec.EXACTLY));
+        rows.layout(0, 0, 1280, 700);
+        idle();
+        View toggle = rows.findViewHolderForAdapterPosition(position).itemView
+                .findViewById(androidx.preference.R.id.switchWidget);
+        assertTrue(toggle.isClickable());
+        toggle.performClick();
+        idle();
+        assertFalse(row().isChecked());
+        assertFalse(prefs.getBoolean(Keys.PAGE_INDICATOR, true));
+        assertNull(dialog());
+    }
+
+    // ---------------------------------------------------------------- the dialog
+
+    @Test public void theDialogHasThePickersSizeAndScrolls() {
+        View view = openDialog().requireView();
+        int[] size = PageIndicatorDialog.size(controller.get());
+        assertEquals(size[0], dialog().requireDialog().getWindow().getAttributes().width);
+        assertEquals(size[1], dialog().requireDialog().getWindow().getAttributes().height);
+        view.measure(View.MeasureSpec.makeMeasureSpec(size[0], View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(size[1], View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, size[0], size[1]);
+        ViewGroup scroll = view.findViewById(R.id.page_indicator_scroll);
+        assertTrue("everything can be reached", scroll.canScrollVertically(1)
+                || scroll.getChildAt(0).getHeight() <= scroll.getHeight());
+        View ok = view.findViewById(R.id.page_indicator_ok);
+        View position = view.findViewById(R.id.page_indicator_position);
+        assertTrue("both are in the lower corners, whatever scrolls",
+                ((View) ok.getParent()).getBottom() <= size[1] && ((View) ok.getParent()).getTop() >= scroll.getBottom());
+        assertTrue(((View) position.getParent()).getRight() <= ok.getLeft());
+    }
+
+    @Test public void oneLookIsCheckedAndAChoiceIsStoredAtOnce() {
+        View view = openDialog().requireView();
+        ViewGroup choices = view.findViewById(R.id.page_indicator_choices);
+        assertEquals(PageIndicatorStyle.values().length, choices.getChildCount());
+        assertEquals(PageIndicatorStyle.DOTS_LARGER, onlyChecked(choices));
+        for (PageIndicatorStyle style : PageIndicatorStyle.values()) {
+            choices.getChildAt(style.ordinal()).findViewById(R.id.page_indicator_check).performClick();
+            assertEquals(style, onlyChecked(choices));
+            assertEquals(style.id, prefs.getString(Keys.PAGE_INDICATOR_STYLE, null));
+        }
+        // The chosen one again: it stays
+        choices.getChildAt(PageIndicatorStyle.LINE.ordinal()).findViewById(R.id.page_indicator_check).performClick();
+        assertEquals(PageIndicatorStyle.LINE, onlyChecked(choices));
+        view.findViewById(R.id.page_indicator_ok).performClick();
+        idle();
+        assertNull(dialog());
+    }
+
+    private static PageIndicatorStyle onlyChecked(ViewGroup choices) {
+        PageIndicatorStyle checked = null;
+        for (PageIndicatorStyle style : PageIndicatorStyle.values()) {
+            View row = choices.getChildAt(style.ordinal());
+            PageIndicatorSample sample = row.findViewById(R.id.page_indicator_sample);
+            assertEquals("each row shows its own look", style, sample.look().style);
+            if (!((CheckBox) row.findViewById(R.id.page_indicator_check)).isChecked()) continue;
+            assertNull("one only", checked);
+            checked = style;
+        }
+        return checked;
+    }
+
+    @Test public void theSliderChangesTheSamplesAsItMoves() {
+        View view = openDialog().requireView();
+        SeekBar slider = view.findViewById(R.id.page_indicator_size);
+        TextView value = view.findViewById(R.id.page_indicator_size_value);
+        assertEquals("100%", value.getText().toString());
+        shadowOf(slider).getOnSeekBarChangeListener().onProgressChanged(slider, slider.getMax(), true);
+        assertEquals("300%", value.getText().toString());
+        assertEquals(PageIndicatorGeometry.MAX_SIZE, prefs.getInt(Keys.PAGE_INDICATOR_SIZE, 0));
+        ViewGroup choices = view.findViewById(R.id.page_indicator_choices);
+        PageIndicatorSample sample = choices.getChildAt(0).findViewById(R.id.page_indicator_sample);
+        assertEquals(PageIndicatorGeometry.MAX_SIZE, sample.look().size);
+    }
+
+    // ---------------------------------------------------------------- the screen of the place
+
+    @Test public void backFromThePlaceFindsTheDialogOpen() {
+        openDialog();
+        SettingsFragmentSecond list = list();
+        dialog().requireView().findViewById(R.id.page_indicator_position).performClick();
+        idle();
+        editor();
+        assertNull("the list and its dialog are away", list.getView());
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        assertNotNull(row());
+        assertTrue(dialog().requireDialog().isShowing());
+        dialog().requireView().findViewById(R.id.page_indicator_ok).performClick();
+        idle();
+        assertNull(dialog());
+    }
+
+    @Test public void aTurnOfTheScreenInThePlaceKeepsTheWayBack() {
+        PageIndicatorEditor before = openEditor();
+        RuntimeEnvironment.setQualifiers("w720dp-h1280dp-port-mdpi");
+        controller.recreate();
+        idle();
+        assertNotSame(before, editor());
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        assertTrue(dialog().requireDialog().isShowing());
+    }
+
+    @Test public void doubleTapsGoFromTheMiddleToTheTopAndTheBottom() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 0.5f).apply();
+        View canvas = canvas(openEditor());
+        for (Align align : new Align[] {Align.TOP, Align.BOTTOM, Align.CENTER, Align.TOP}) {
+            doubleTap(canvas, middle(canvas));
+            assertEquals(align.ordinal(), prefs.getInt(Keys.PAGE_INDICATOR_ALIGN, -1));
+        }
+    }
+
+    @Test public void aDoubleTapBesideTheContainerTurnsTheControls() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 0.5f).apply();
+        PageIndicatorEditor editor = openEditor();
+        View controls = editor.requireView().findViewById(R.id.creator_bar);
+        assertEquals(View.VISIBLE, controls.getVisibility());
+        doubleTap(canvas(editor), 50f);
+        assertEquals(View.GONE, controls.getVisibility());
+        doubleTap(canvas(editor), 50f);
+        assertEquals(View.VISIBLE, controls.getVisibility());
+        assertFalse(prefs.contains(Keys.PAGE_INDICATOR_ALIGN));
+    }
+
+    @Test public void theControlsMakeWayForAContainerUnderThem() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 1f).apply();
+        PageIndicatorEditor editor = openEditor();
+        assertEquals(View.GONE, editor.requireView().findViewById(R.id.creator_bar).getVisibility());
+    }
+
+    @Test public void aDragAndTheArrowsMoveItUpAndDown() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 0.5f).apply();
+        PageIndicatorEditor editor = openEditor();
+        View canvas = canvas(editor);
+        float from = middle(canvas);
+        touch(canvas, MotionEvent.ACTION_DOWN, from);
+        for (int step = 1; step <= 10; step++) touch(canvas, MotionEvent.ACTION_MOVE, from - 20f * step);
+        touch(canvas, MotionEvent.ACTION_UP, from - 200f);
+        int slop = android.view.ViewConfiguration.get(canvas.getContext()).getScaledTouchSlop();
+        assertEquals(from - 200f + slop, middle(canvas), 1.5f);
+
+        float dragged = middle(canvas);
+        editor.requireView().findViewById(R.id.stats_up).performClick();
+        editor.requireView().findViewById(R.id.stats_up).performClick();
+        assertEquals(dragged - 2f, middle(canvas), 0.01f);
+        editor.requireView().findViewById(R.id.stats_down).performClick();
+        assertEquals(dragged - 1f, middle(canvas), 0.01f);
+        assertEquals("no way to the sides", View.INVISIBLE,
+                editor.requireView().findViewById(R.id.stats_left).getVisibility());
+        assertEquals(View.INVISIBLE, editor.requireView().findViewById(R.id.stats_right).getVisibility());
+    }
+
+    @Test public void aTapBesideTheContainerMovesNothing() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 0.5f).apply();
+        View canvas = canvas(openEditor());
+        touch(canvas, MotionEvent.ACTION_DOWN, 40f);
+        for (int step = 1; step <= 10; step++) touch(canvas, MotionEvent.ACTION_MOVE, 40f + 20f * step);
+        touch(canvas, MotionEvent.ACTION_UP, 240f);
+        assertEquals(0.5f, prefs.getFloat(Keys.PAGE_INDICATOR_PLACE, 0f), 0f);
+    }
+
+    @Test public void theButtonOfTheColourKeepsItsTransparency() {
+        PageIndicatorEditor editor = openEditor();
+        ViewGroup selection = editor.requireView().findViewById(R.id.creator_selection);
+        assertEquals("Selected is not there", View.GONE, selection.findViewById(R.id.selected_widget_string).getVisibility());
+        assertEquals(View.GONE, selection.findViewById(R.id.rectangle_name).getVisibility());
+        selection.findViewById(R.id.page_indicator_color).performClick();
+        idle();
+        ColorPicker picker = (ColorPicker) editor.getChildFragmentManager()
+                .findFragmentByTag(ColorPickerTargets.TAG_PAGE_INDICATOR);
+        assertNotNull(picker);
+        picker.setColors(10, 20, 30);
+        SeekBar alpha = picker.requireView().findViewById(R.id.alphaSeekBar);
+        assertEquals("the transparency can be set", View.VISIBLE, alpha.getVisibility());
+        alpha.setProgress(50);
+        picker.requireView().findViewById(R.id.okColorButton).performClick();
+        idle();
+        assertEquals(Color.argb(ColorAlpha.toAlpha(50), 10, 20, 30), prefs.getInt(Keys.PAGE_INDICATOR_COLOR, 0));
+        assertFalse(picker.isAdded());
+    }
+}

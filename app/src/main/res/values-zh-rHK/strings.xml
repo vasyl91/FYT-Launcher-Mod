@@ -180,4 +180,16 @@
     <string name="home_app_prompt">建議設為預設桌面應用程式</string>
     <string name="home_app_prompt_summary">只要預設的是其他桌面應用程式，您每 10 次從其他應用程式開啟主畫面時，Android 就會詢問預設桌面應用程式。</string>
     <string name="settings_back">返回</string>
+    <string name="page_indicator">頁面指示器</string>
+    <string name="page_indicator_summary">輕觸即可設定指示器</string>
+    <string name="page_indicator_message">顯示主畫面的頁數以及您所在的頁面。請選擇外觀。</string>
+    <string name="page_indicator_position">位置和顏色</string>
+    <string name="page_indicator_color">指示器顏色</string>
+    <string name="page_indicator_hint">輕點兩下指示器可在其邊框內上下移動\n在指示器邊框外的任意位置輕點兩下\n可隱藏/顯示橫欄</string>
+    <string name="page_indicator_dots">圓點</string>
+    <string name="page_indicator_diamonds">菱形</string>
+    <string name="page_indicator_squares">方塊</string>
+    <string name="page_indicator_line">線條</string>
+    <string name="page_indicator_larger">%1$s，目前頁面較大</string>
+    <string name="page_indicator_smaller">%1$s，目前頁面較小</string>
 </resources>

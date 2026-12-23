@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Varsayılan başlatıcı olarak öner</string>
     <string name="home_app_prompt_summary">Ana ekranı başka bir uygulamadan her 10. kez açtığınızda, başka bir başlatıcı ayarlı olduğu sürece Android varsayılan başlatıcıyı sorar.</string>
     <string name="settings_back">Geri</string>
+    <string name="page_indicator">Sayfa göstergesi</string>
+    <string name="page_indicator_summary">Göstergeyi ayarlamak için dokunun</string>
+    <string name="page_indicator_message">Ana ekranda kaç sayfa olduğunu ve hangisinde olduğunuzu gösterir. Görünümünü seçin.</string>
+    <string name="page_indicator_position">Konum ve renk</string>
+    <string name="page_indicator_color">Gösterge rengi</string>
+    <string name="page_indicator_hint">Göstergeyi çerçevesi içinde yukarı veya aşağı taşımak için çift dokunun\nYatay çubuğu göstermek/gizlemek için\ngösterge çerçevesinin dışında herhangi bir yere çift dokunun</string>
+    <string name="page_indicator_dots">Noktalar</string>
+    <string name="page_indicator_diamonds">Eşkenar dörtgenler</string>
+    <string name="page_indicator_squares">Kareler</string>
+    <string name="page_indicator_line">Çizgi</string>
+    <string name="page_indicator_larger">%1$s, geçerli sayfa daha büyük</string>
+    <string name="page_indicator_smaller">%1$s, geçerli sayfa daha küçük</string>
 </resources>

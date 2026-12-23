@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Прапаноўваць як стандартны лаўнчар</string>
     <string name="home_app_prompt_summary">Пры кожным 10-м адкрыцці галоўнага экрана з іншай праграмы Android пытаецца пра стандартны лаўнчар, пакуль выбраны іншы.</string>
     <string name="settings_back">Назад</string>
+    <string name="page_indicator">Індыкатар старонак</string>
+    <string name="page_indicator_summary">Націсніце, каб наладзіць індыкатар</string>
+    <string name="page_indicator_message">Паказвае, колькі старонак на галоўным экране і на якой вы знаходзіцеся. Выберыце яго выгляд.</string>
+    <string name="page_indicator_position">Размяшчэнне і колер</string>
+    <string name="page_indicator_color">Колер індыкатара</string>
+    <string name="page_indicator_hint">Двойчы націсніце на індыкатар, каб перамясціць яго ўверх або ўніз у яго кантэйнеры\nДвойчы націсніце ў любым месцы па-за кантэйнерам індыкатара,\nкаб паказаць/схаваць гарызантальную панэль</string>
+    <string name="page_indicator_dots">Кропкі</string>
+    <string name="page_indicator_diamonds">Ромбы</string>
+    <string name="page_indicator_squares">Квадраты</string>
+    <string name="page_indicator_line">Лінія</string>
+    <string name="page_indicator_larger">%1$s, бягучая старонка большая</string>
+    <string name="page_indicator_smaller">%1$s, бягучая старонка меншая</string>
 </resources>

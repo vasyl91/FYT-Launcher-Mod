@@ -55,6 +55,9 @@ public final class CreatorKeys {
             "horizontal_bar_icons_port", "horizontal_bar_icons_land",
             "vertical_bar_icons_port", "vertical_bar_icons_land",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
+            // "Page indicator": what its dialog and the screen of its place store (Keys.PAGE_INDICATOR)
+            "home_page_indicator_style", "home_page_indicator_size", "home_page_indicator_place",
+            "home_page_indicator_align", "home_page_indicator_color",
             "home_date_click", "home_date_long_click", "home_date_fit_date", "home_date_fit_weekday", "home_date_fit_time",
             "bar_date_click", "bar_date_long_click", "bar_date_fit_date", "bar_date_fit_weekday", "bar_date_fit_time",
             "home_date_split_margins", "home_date_outer_left", "home_date_outer_right",
@@ -103,7 +106,7 @@ public final class CreatorKeys {
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "screen_lock_method",
+            "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "home_page_indicator", "screen_lock_method",
             "start_page", "theme_accent_color",
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "widget_freeform", "widget_overlap",
             "all_apps_search", "all_apps_scroll", "drawer_scrollbar", "drawer_tabs", "drawer_folders", "drawer_home_return",

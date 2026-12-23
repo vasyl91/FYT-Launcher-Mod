@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Siūlyti kaip numatytąją leistuvę</string>
     <string name="home_app_prompt_summary">Kas 10-ą kartą atidarius pradžios ekraną iš kitos programos, „Android“ klausia numatytosios leistuvės, kol nustatyta kita.</string>
     <string name="settings_back">Atgal</string>
+    <string name="page_indicator">Puslapio indikatorius</string>
+    <string name="page_indicator_summary">Palieskite, kad nustatytumėte indikatorių</string>
+    <string name="page_indicator_message">Rodo, kiek puslapių turi pagrindinis ekranas ir kuriame esate. Pasirinkite išvaizdą.</string>
+    <string name="page_indicator_position">Padėtis ir spalva</string>
+    <string name="page_indicator_color">Indikatoriaus spalva</string>
+    <string name="page_indicator_hint">Dukart palieskite indikatorių, kad perkeltumėte jį aukštyn arba žemyn rėmelyje\nPalieskite dukart bet kur už indikatoriaus rėmelio,\nkad parodytumėte / paslėptumėte horizontaliąją juostą</string>
+    <string name="page_indicator_dots">Taškai</string>
+    <string name="page_indicator_diamonds">Rombai</string>
+    <string name="page_indicator_squares">Kvadratai</string>
+    <string name="page_indicator_line">Linija</string>
+    <string name="page_indicator_larger">%1$s, dabartinis puslapis didesnis</string>
+    <string name="page_indicator_smaller">%1$s, dabartinis puslapis mažesnis</string>
 </resources>

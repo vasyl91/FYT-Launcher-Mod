@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Föreslå som standardstartapp</string>
     <string name="home_app_prompt_summary">Var 10:e gång du öppnar startskärmen från en annan app frågar Android efter standardstartappen, så länge en annan är inställd.</string>
     <string name="settings_back">Tillbaka</string>
+    <string name="page_indicator">Sidindikator</string>
+    <string name="page_indicator_summary">Tryck för att ställa in indikatorn</string>
+    <string name="page_indicator_message">Visar hur många sidor startskärmen har och vilken du är på. Välj utseende.</string>
+    <string name="page_indicator_position">Placering och färg</string>
+    <string name="page_indicator_color">Indikatorns färg</string>
+    <string name="page_indicator_hint">Dubbeltryck på indikatorn för att flytta den uppåt eller nedåt i ramen\nDubbeltryck var som helst utanför indikatorns ram\nför att visa/dölja det horisontella fältet</string>
+    <string name="page_indicator_dots">Prickar</string>
+    <string name="page_indicator_diamonds">Romber</string>
+    <string name="page_indicator_squares">Kvadrater</string>
+    <string name="page_indicator_line">Linje</string>
+    <string name="page_indicator_larger">%1$s, aktuell sida större</string>
+    <string name="page_indicator_smaller">%1$s, aktuell sida mindre</string>
 </resources>

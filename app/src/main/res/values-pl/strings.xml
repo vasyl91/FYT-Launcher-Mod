@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Proponuj jako domyślny launcher</string>
     <string name="home_app_prompt_summary">Przy co 10. otwarciu ekranu głównego z innej aplikacji Android pyta o domyślny launcher, dopóki ustawiony jest inny.</string>
     <string name="settings_back">Wstecz</string>
+    <string name="page_indicator">Wskaźnik strony</string>
+    <string name="page_indicator_summary">Kliknij, aby ustawić wskaźnik</string>
+    <string name="page_indicator_message">Pokazuje, ile stron ma ekran główny i na której jesteś. Wybierz jego wygląd.</string>
+    <string name="page_indicator_position">Położenie i kolor</string>
+    <string name="page_indicator_color">Kolor wskaźnika</string>
+    <string name="page_indicator_hint">Kliknij dwukrotnie wskaźnik, aby przesunąć go w górę lub w dół wewnątrz ramki\nKliknij dwukrotnie gdziekolwiek poza ramką wskaźnika,\naby pokazać/ukryć poziomy pasek</string>
+    <string name="page_indicator_dots">Kropki</string>
+    <string name="page_indicator_diamonds">Romby</string>
+    <string name="page_indicator_squares">Kwadraty</string>
+    <string name="page_indicator_line">Kreska</string>
+    <string name="page_indicator_larger">%1$s, bieżąca strona większa</string>
+    <string name="page_indicator_smaller">%1$s, bieżąca strona mniejsza</string>
 </resources>

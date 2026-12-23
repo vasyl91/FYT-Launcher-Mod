@@ -750,4 +750,16 @@
     <string name="home_app_prompt">Predloži kao zadani pokretač</string>
     <string name="home_app_prompt_summary">Pri svakom 10. otvaranju početnog zaslona iz druge aplikacije Android pita za zadani pokretač, sve dok je postavljen neki drugi.</string>
     <string name="settings_back">Natrag</string>
+    <string name="page_indicator">Pokazatelj stranice</string>
+    <string name="page_indicator_summary">Dodirnite za postavljanje pokazatelja</string>
+    <string name="page_indicator_message">Pokazuje koliko stranica ima početni zaslon i na kojoj ste. Odaberite izgled.</string>
+    <string name="page_indicator_position">Položaj i boja</string>
+    <string name="page_indicator_color">Boja pokazatelja</string>
+    <string name="page_indicator_hint">Dvaput dodirnite pokazatelj da biste ga pomaknuli gore ili dolje unutar okvira\nDvaput dodirnite bilo gdje izvan okvira pokazatelja\nza prikaz/skrivanje vodoravne trake</string>
+    <string name="page_indicator_dots">Točke</string>
+    <string name="page_indicator_diamonds">Rombovi</string>
+    <string name="page_indicator_squares">Kvadrati</string>
+    <string name="page_indicator_line">Crta</string>
+    <string name="page_indicator_larger">%1$s, trenutačna stranica veća</string>
+    <string name="page_indicator_smaller">%1$s, trenutačna stranica manja</string>
 </resources>

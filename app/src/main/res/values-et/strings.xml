@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Paku vaikekäivitiks</string>
     <string name="home_app_prompt_summary">Iga 10. korda, kui avate avakuva mõnest teisest rakendusest, küsib Android vaikekäivitit, kuni määratud on mõni muu.</string>
     <string name="settings_back">Tagasi</string>
+    <string name="page_indicator">Lehe indikaator</string>
+    <string name="page_indicator_summary">Puudutage indikaatori seadistamiseks</string>
+    <string name="page_indicator_message">Näitab, mitu lehte avakuval on ja millisel te olete. Valige selle välimus.</string>
+    <string name="page_indicator_position">Asukoht ja värv</string>
+    <string name="page_indicator_color">Indikaatori värv</string>
+    <string name="page_indicator_hint">Puudutage indikaatorit kaks korda, et liigutada seda oma raamis üles või alla\nPuudutage kaks korda suvalises kohas väljaspool indikaatori raami,\net horisontaalset riba kuvada/peita</string>
+    <string name="page_indicator_dots">Täpid</string>
+    <string name="page_indicator_diamonds">Rombid</string>
+    <string name="page_indicator_squares">Ruudud</string>
+    <string name="page_indicator_line">Joon</string>
+    <string name="page_indicator_larger">%1$s, praegune leht suurem</string>
+    <string name="page_indicator_smaller">%1$s, praegune leht väiksem</string>
 </resources>

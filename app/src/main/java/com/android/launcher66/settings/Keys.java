@@ -122,6 +122,18 @@ public final class Keys {
     /** "Suggest as default launcher" in "Launcher management" (HomeAppPrompt). */
     public static final String HOME_APP_PROMPT = "home_app_prompt";
     /**
+     * "Page indicator" of "Home screen layout" (HomePageIndicator, PageIndicatorLook): the switch, off by default, and what
+     * its dialog and the screen of its place store: a PageIndicatorStyle's id, per cent, the share of the way down the
+     * screen (absent until it is moved), the place in the container (PageIndicatorGeometry.Align) and an ARGB colour
+     * (absent until one is chosen).
+     */
+    public static final String PAGE_INDICATOR = "home_page_indicator";
+    public static final String PAGE_INDICATOR_STYLE = "home_page_indicator_style";
+    public static final String PAGE_INDICATOR_SIZE = "home_page_indicator_size";
+    public static final String PAGE_INDICATOR_PLACE = "home_page_indicator_place";
+    public static final String PAGE_INDICATOR_ALIGN = "home_page_indicator_align";
+    public static final String PAGE_INDICATOR_COLOR = "home_page_indicator_color";
+    /**
      * "Notification badges" (BadgeModel, BadgeStyle): the settings of the number of notifications on an icon. They are
      * the launcher's own, not the creator's (CreatorKeys has none of them): they work with the stock layout too.
      */

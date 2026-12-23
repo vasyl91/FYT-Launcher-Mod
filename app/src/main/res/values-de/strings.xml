@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Als Standard-Launcher vorschlagen</string>
     <string name="home_app_prompt_summary">Bei jedem 10. Öffnen des Startbildschirms aus einer anderen App fragt Android nach dem Standard-Launcher, solange ein anderer festgelegt ist.</string>
     <string name="settings_back">Zurück</string>
+    <string name="page_indicator">Seitenanzeige</string>
+    <string name="page_indicator_summary">Tippen, um die Anzeige einzurichten</string>
+    <string name="page_indicator_message">Zeigt, wie viele Seiten der Startbildschirm hat und auf welcher Sie sind. Wählen Sie das Aussehen.</string>
+    <string name="page_indicator_position">Position und Farbe</string>
+    <string name="page_indicator_color">Farbe der Anzeige</string>
+    <string name="page_indicator_hint">Doppelt auf die Anzeige tippen, um sie in ihrem Rahmen nach oben oder unten zu verschieben\nAußerhalb des Rahmens der Anzeige doppelt tippen,\num die horizontale Leiste ein-/auszublenden</string>
+    <string name="page_indicator_dots">Punkte</string>
+    <string name="page_indicator_diamonds">Rauten</string>
+    <string name="page_indicator_squares">Quadrate</string>
+    <string name="page_indicator_line">Linie</string>
+    <string name="page_indicator_larger">%1$s, aktuelle Seite größer</string>
+    <string name="page_indicator_smaller">%1$s, aktuelle Seite kleiner</string>
 </resources>

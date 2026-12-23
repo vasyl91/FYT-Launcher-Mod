@@ -37,6 +37,14 @@ class WindowLayersTest {
         assertFalse(WindowLayers.handleRaisedAfter(Window.DRAWER_OVERLAY), "the handle is not put above it");
     }
 
+    /** The page indicator lies above everything of the home screen but the drawer and the statistics (2026-12-23). */
+    @Test
+    void thePageIndicatorIsInTheLayerOfTheBars() {
+        assertEquals(WindowLayers.ABOVE_SUB_PANEL, WindowLayers.type(Window.PAGE_INDICATOR));
+        assertTrue(WindowLayers.type(Window.PAGE_INDICATOR) > WindowLayers.type(Window.PANE));
+        assertFalse(WindowLayers.handleRaisedAfter(Window.PAGE_INDICATOR), "it is not one of the bars");
+    }
+
     @Test
     void theHandleIsAddedAgainAfterTheBarsOnEveryPage() {
         assertTrue(WindowLayers.handleRaisedAfter(Window.VERTICAL_BAR), "the revealed bar's handle over the vertical bar");

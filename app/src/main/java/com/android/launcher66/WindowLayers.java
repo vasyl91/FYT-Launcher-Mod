@@ -17,6 +17,9 @@ package com.android.launcher66;
  * these when a window joins this layer (StatusBarStyle.raiseAbove). The status bar uses the same layer for the
  * hidden edge or the strips over panes below a temporarily shown bar (StatusBarSurfaceWindows).
  * The drawer mirror uses a separate, non-touchable window here during a slide (DrawerOverlay).
+ * The page indicator has a non-touchable window here too, over the bars and under that mirror: it is added again above a
+ * bar that came after it, never during a slide, and leaves out the place of the statistics, whose window is lower
+ * (HomePageIndicator).
  * Nothing of the launcher can lie over FYT's own pinned PiP of the 7862, a task of its own above the launcher. Pure
  * Java, so that it has a test.
  */
@@ -31,7 +34,8 @@ final class WindowLayers {
 
     /** The launcher's sub-windows. */
     enum Window {
-        PANE, HOME_STATS, VERTICAL_BAR, BAR_ON_EVERY_PAGE, AUTO_HIDE_BAR, EDGE_HANDLE, STATUS_BAR_SURFACE, DRAWER_OVERLAY
+        PANE, HOME_STATS, VERTICAL_BAR, BAR_ON_EVERY_PAGE, AUTO_HIDE_BAR, EDGE_HANDLE, STATUS_BAR_SURFACE, DRAWER_OVERLAY,
+        PAGE_INDICATOR
     }
 
     private WindowLayers() {

@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Imungkahi bilang default na launcher</string>
     <string name="home_app_prompt_summary">Sa bawat ika-10 beses na bubuksan mo ang home screen mula sa ibang app, nagtatanong ang Android tungkol sa default na launcher hangga\'t iba ang nakatakda.</string>
     <string name="settings_back">Bumalik</string>
+    <string name="page_indicator">Indicator ng page</string>
+    <string name="page_indicator_summary">I-tap para i-set up ang indicator</string>
+    <string name="page_indicator_message">Ipinapakita kung ilan ang page ng home screen at kung nasaan ka. Piliin ang hitsura nito.</string>
+    <string name="page_indicator_position">Posisyon at kulay</string>
+    <string name="page_indicator_color">Kulay ng indicator</string>
+    <string name="page_indicator_hint">I-double-tap ang indicator para itaas o ibaba ito sa loob ng lalagyan nito\nI-double-tap kahit saan sa labas ng lalagyan ng indicator\npara ipakita/itago ang pahalang na bar</string>
+    <string name="page_indicator_dots">Mga tuldok</string>
+    <string name="page_indicator_diamonds">Mga diamond</string>
+    <string name="page_indicator_squares">Mga parisukat</string>
+    <string name="page_indicator_line">Linya</string>
+    <string name="page_indicator_larger">%1$s, mas malaki ang kasalukuyang page</string>
+    <string name="page_indicator_smaller">%1$s, mas maliit ang kasalukuyang page</string>
 </resources>

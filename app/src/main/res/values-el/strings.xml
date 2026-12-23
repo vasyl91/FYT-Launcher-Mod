@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Πρόταση ως προεπιλεγμένης εφαρμογής εκκίνησης</string>
     <string name="home_app_prompt_summary">Κάθε 10η φορά που ανοίγετε την αρχική οθόνη από άλλη εφαρμογή, το Android ρωτά για την προεπιλεγμένη εφαρμογή εκκίνησης, όσο έχει οριστεί άλλη.</string>
     <string name="settings_back">Πίσω</string>
+    <string name="page_indicator">Ένδειξη σελίδας</string>
+    <string name="page_indicator_summary">Πατήστε για ρύθμιση της ένδειξης</string>
+    <string name="page_indicator_message">Δείχνει πόσες σελίδες έχει η αρχική οθόνη και σε ποια βρίσκεστε. Επιλέξτε την εμφάνισή της.</string>
+    <string name="page_indicator_position">Θέση και χρώμα</string>
+    <string name="page_indicator_color">Χρώμα ένδειξης</string>
+    <string name="page_indicator_hint">Πατήστε δύο φορές την ένδειξη για να τη μετακινήσετε πάνω ή κάτω μέσα στο πλαίσιό της\nΠατήστε δύο φορές οπουδήποτε έξω από το πλαίσιο της ένδειξης\nγια εμφάνιση/απόκρυψη της οριζόντιας γραμμής</string>
+    <string name="page_indicator_dots">Κουκκίδες</string>
+    <string name="page_indicator_diamonds">Ρόμβοι</string>
+    <string name="page_indicator_squares">Τετράγωνα</string>
+    <string name="page_indicator_line">Γραμμή</string>
+    <string name="page_indicator_larger">%1$s, τρέχουσα σελίδα μεγαλύτερη</string>
+    <string name="page_indicator_smaller">%1$s, τρέχουσα σελίδα μικρότερη</string>
 </resources>

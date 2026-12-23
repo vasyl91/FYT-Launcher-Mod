@@ -756,4 +756,16 @@
     <string name="home_app_prompt">اقتراح كمشغّل افتراضي</string>
     <string name="home_app_prompt_summary">في كل عاشر مرة تفتح فيها الشاشة الرئيسية من تطبيق آخر، يسأل Android عن مشغّل التطبيقات الافتراضي ما دام هناك مشغّل آخر معيّن.</string>
     <string name="settings_back">رجوع</string>
+    <string name="page_indicator">مؤشر الصفحات</string>
+    <string name="page_indicator_summary">انقر لإعداد المؤشر</string>
+    <string name="page_indicator_message">يعرض عدد صفحات الشاشة الرئيسية والصفحة التي أنت عليها. اختر شكله.</string>
+    <string name="page_indicator_position">الموضع واللون</string>
+    <string name="page_indicator_color">لون المؤشر</string>
+    <string name="page_indicator_hint">المس المؤشر مرتين لتحريكه لأعلى أو لأسفل داخل حاويته\nالمس مرتين في أي مكان خارج حاوية المؤشر\nلإظهار/إخفاء الشريط الأفقي</string>
+    <string name="page_indicator_dots">نقاط</string>
+    <string name="page_indicator_diamonds">معيّنات</string>
+    <string name="page_indicator_squares">مربعات</string>
+    <string name="page_indicator_line">خط</string>
+    <string name="page_indicator_larger">%1$s، الصفحة الحالية أكبر</string>
+    <string name="page_indicator_smaller">%1$s، الصفحة الحالية أصغر</string>
 </resources>

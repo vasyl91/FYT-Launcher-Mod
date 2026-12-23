@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Foreslå som standard startprogram</string>
     <string name="home_app_prompt_summary">Hver 10. gang du åpner startskjermen fra en annen app, spør Android om standard startprogram så lenge et annet er valgt.</string>
     <string name="settings_back">Tilbake</string>
+    <string name="page_indicator">Sideindikator</string>
+    <string name="page_indicator_summary">Trykk for å konfigurere indikatoren</string>
+    <string name="page_indicator_message">Viser hvor mange sider startskjermen har, og hvilken du er på. Velg utseendet.</string>
+    <string name="page_indicator_position">Plassering og farge</string>
+    <string name="page_indicator_color">Indikatorfarge</string>
+    <string name="page_indicator_hint">Dobbelttrykk på indikatoren for å flytte den opp eller ned i rammen\nDobbelttrykk hvor som helst utenfor indikatorens ramme\nfor å vise/skjule horisontalt felt</string>
+    <string name="page_indicator_dots">Prikker</string>
+    <string name="page_indicator_diamonds">Ruter</string>
+    <string name="page_indicator_squares">Kvadrater</string>
+    <string name="page_indicator_line">Strek</string>
+    <string name="page_indicator_larger">%1$s, gjeldende side større</string>
+    <string name="page_indicator_smaller">%1$s, gjeldende side mindre</string>
 </resources>

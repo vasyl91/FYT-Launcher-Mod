@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Foreslå som standardlauncher</string>
     <string name="home_app_prompt_summary">Hver 10. gang du åbner startskærmen fra en anden app, spørger Android om standardlauncheren, så længe en anden er valgt.</string>
     <string name="settings_back">Tilbage</string>
+    <string name="page_indicator">Sideindikator</string>
+    <string name="page_indicator_summary">Tryk for at konfigurere indikatoren</string>
+    <string name="page_indicator_message">Viser, hvor mange sider startskærmen har, og hvilken du er på. Vælg udseendet.</string>
+    <string name="page_indicator_position">Placering og farve</string>
+    <string name="page_indicator_color">Indikatorens farve</string>
+    <string name="page_indicator_hint">Tryk to gange på indikatoren for at flytte den op eller ned i dens felt\nTryk to gange hvor som helst uden for indikatorens felt\nfor at vise/skjule den vandrette bjælke</string>
+    <string name="page_indicator_dots">Prikker</string>
+    <string name="page_indicator_diamonds">Ruder</string>
+    <string name="page_indicator_squares">Firkanter</string>
+    <string name="page_indicator_line">Streg</string>
+    <string name="page_indicator_larger">%1$s, aktuel side større</string>
+    <string name="page_indicator_smaller">%1$s, aktuel side mindre</string>
 </resources>

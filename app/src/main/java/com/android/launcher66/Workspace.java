@@ -3149,6 +3149,7 @@ public class Workspace extends SmoothPagedView
             return;
         }
         toggleHorizontalBar();
+        HomePageIndicator.barToggled();
     }
 
     private void releaseEdgeHandle() {

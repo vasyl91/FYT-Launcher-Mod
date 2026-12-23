@@ -746,4 +746,16 @@
     <string name="home_app_prompt">ស្នើជា Launcher លំនាំដើម</string>
     <string name="home_app_prompt_summary">រាល់លើកទី 10 ដែលអ្នកបើកអេក្រង់ដើមពីកម្មវិធីផ្សេង Android សួរអំពី Launcher លំនាំដើម ដរាបណាមាន Launcher ផ្សេងត្រូវបានកំណត់។</string>
     <string name="settings_back">ថយក្រោយ</string>
+    <string name="page_indicator">សូចនាករទំព័រ</string>
+    <string name="page_indicator_summary">ប៉ះដើម្បីរៀបចំសូចនាករ</string>
+    <string name="page_indicator_message">បង្ហាញចំនួនទំព័រនៃអេក្រង់ដើម និងទំព័រដែលអ្នកកំពុងនៅ។ ជ្រើសរើសរូបរាងរបស់វា។</string>
+    <string name="page_indicator_position">ទីតាំង និងពណ៌</string>
+    <string name="page_indicator_color">ពណ៌សូចនាករ</string>
+    <string name="page_indicator_hint">ប៉ះសូចនាករពីរដង ដើម្បីផ្លាស់ទីវាឡើងលើ ឬចុះក្រោមក្នុងប្រអប់របស់វា\nប៉ះពីរដងនៅកន្លែងណាក៏បានក្រៅប្រអប់សូចនាករ\nដើម្បីបង្ហាញ/លាក់របារផ្ដេក</string>
+    <string name="page_indicator_dots">ចំណុច</string>
+    <string name="page_indicator_diamonds">រាងពេជ្រ</string>
+    <string name="page_indicator_squares">ការ៉េ</string>
+    <string name="page_indicator_line">បន្ទាត់</string>
+    <string name="page_indicator_larger">%1$s ទំព័របច្ចុប្បន្នធំជាង</string>
+    <string name="page_indicator_smaller">%1$s ទំព័របច្ចុប្បន្នតូចជាង</string>
 </resources>

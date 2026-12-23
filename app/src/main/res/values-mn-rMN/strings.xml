@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Үндсэн лаунчераар санал болгох</string>
     <string name="home_app_prompt_summary">Та өөр аппаас нүүр дэлгэцийг 10 дахь удаа нээх бүрд, өөр лаунчер тохируулсан үед Android үндсэн лаунчерыг асууна.</string>
     <string name="settings_back">Буцах</string>
+    <string name="page_indicator">Хуудасны заагч</string>
+    <string name="page_indicator_summary">Заагчийг тохируулахын тулд товшино уу</string>
+    <string name="page_indicator_message">Нүүр дэлгэц хэдэн хуудастай, та аль дээр нь байгааг харуулна. Харагдах байдлыг нь сонгоно уу.</string>
+    <string name="page_indicator_position">Байршил ба өнгө</string>
+    <string name="page_indicator_color">Заагчийн өнгө</string>
+    <string name="page_indicator_hint">Заагчийг хүрээн дотор нь дээш эсвэл доош зөөхийн тулд хоёр товшино уу\nХэвтээ самбарыг харуулах/нуухын тулд\nзаагчийн хүрээнээс гадна хаана ч хоёр товшино уу</string>
+    <string name="page_indicator_dots">Цэгүүд</string>
+    <string name="page_indicator_diamonds">Ромбууд</string>
+    <string name="page_indicator_squares">Квадратууд</string>
+    <string name="page_indicator_line">Зураас</string>
+    <string name="page_indicator_larger">%1$s, одоогийн хуудас томоор</string>
+    <string name="page_indicator_smaller">%1$s, одоогийн хуудас жижгээр</string>
 </resources>

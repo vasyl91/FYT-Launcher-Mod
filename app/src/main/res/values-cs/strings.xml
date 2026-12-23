@@ -752,4 +752,16 @@
     <string name="home_app_prompt">Navrhovat jako výchozí spouštěč</string>
     <string name="home_app_prompt_summary">Při každém 10. otevření domovské obrazovky z jiné aplikace se Android zeptá na výchozí spouštěč, pokud je nastaven jiný.</string>
     <string name="settings_back">Zpět</string>
+    <string name="page_indicator">Indikátor stránek</string>
+    <string name="page_indicator_summary">Klepnutím nastavíte indikátor</string>
+    <string name="page_indicator_message">Ukazuje, kolik stránek má plocha a na které jste. Vyberte jeho vzhled.</string>
+    <string name="page_indicator_position">Umístění a barva</string>
+    <string name="page_indicator_color">Barva indikátoru</string>
+    <string name="page_indicator_hint">Dvojitým klepnutím na indikátor ho posunete nahoru nebo dolů v jeho rámečku\nDvojitým klepnutím kamkoli mimo rámeček indikátoru\nzobrazíte/skryjete vodorovný panel</string>
+    <string name="page_indicator_dots">Tečky</string>
+    <string name="page_indicator_diamonds">Kosočtverce</string>
+    <string name="page_indicator_squares">Čtverce</string>
+    <string name="page_indicator_line">Čára</string>
+    <string name="page_indicator_larger">%1$s, aktuální stránka větší</string>
+    <string name="page_indicator_smaller">%1$s, aktuální stránka menší</string>
 </resources>

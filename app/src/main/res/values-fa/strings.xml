@@ -748,4 +748,16 @@
     <string name="home_app_prompt">پیشنهاد به‌عنوان لانچر پیش‌فرض</string>
     <string name="home_app_prompt_summary">هر ۱۰ بار که صفحهٔ اصلی را از برنامه‌ای دیگر باز می‌کنید، تا وقتی لانچر دیگری تنظیم شده باشد، Android دربارهٔ لانچر پیش‌فرض می‌پرسد.</string>
     <string name="settings_back">برگشت</string>
+    <string name="page_indicator">نشانگر صفحه</string>
+    <string name="page_indicator_summary">برای تنظیم نشانگر ضربه بزنید</string>
+    <string name="page_indicator_message">نشان می‌دهد صفحه اصلی چند صفحه دارد و در کدام یک هستید. ظاهر آن را انتخاب کنید.</string>
+    <string name="page_indicator_position">موقعیت و رنگ</string>
+    <string name="page_indicator_color">رنگ نشانگر</string>
+    <string name="page_indicator_hint">برای جابه‌جا کردن نشانگر به بالا یا پایین در کادرش، روی آن دو بار ضربه بزنید\nبرای نمایش/پنهان کردن نوار افقی\nهر جا بیرون از کادر نشانگر دو بار ضربه بزنید</string>
+    <string name="page_indicator_dots">نقطه‌ها</string>
+    <string name="page_indicator_diamonds">لوزی‌ها</string>
+    <string name="page_indicator_squares">مربع‌ها</string>
+    <string name="page_indicator_line">خط</string>
+    <string name="page_indicator_larger">%1$s، صفحه فعلی بزرگ‌تر</string>
+    <string name="page_indicator_smaller">%1$s، صفحه فعلی کوچک‌تر</string>
 </resources>

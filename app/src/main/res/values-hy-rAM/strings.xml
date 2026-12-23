@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Առաջարկել որպես կանխադրված գործարկիչ</string>
     <string name="home_app_prompt_summary">Ամեն 10-րդ անգամ, երբ այլ հավելվածից բացում եք հիմնական էկրանը, Android-ը հարցնում է կանխադրված գործարկիչի մասին, քանի դեռ սահմանված է մեկ ուրիշը։</string>
     <string name="settings_back">Հետ</string>
+    <string name="page_indicator">Էջի ցուցիչ</string>
+    <string name="page_indicator_summary">Հպեք՝ ցուցիչը կարգավորելու համար</string>
+    <string name="page_indicator_message">Ցույց է տալիս, թե քանի էջ ունի հիմնական էկրանը և որ էջում եք։ Ընտրեք տեսքը։</string>
+    <string name="page_indicator_position">Դիրք և գույն</string>
+    <string name="page_indicator_color">Ցուցիչի գույնը</string>
+    <string name="page_indicator_hint">Երկու անգամ հպեք ցուցիչին՝ այն իր շրջանակում վերև կամ ներքև տեղափոխելու համար\nԵրկու անգամ հպեք ցուցիչի շրջանակից դուրս ցանկացած տեղ՝\nհորիզոնական գոտին ցուցադրելու/թաքցնելու համար</string>
+    <string name="page_indicator_dots">Կետեր</string>
+    <string name="page_indicator_diamonds">Շեղանկյուններ</string>
+    <string name="page_indicator_squares">Քառակուսիներ</string>
+    <string name="page_indicator_line">Գիծ</string>
+    <string name="page_indicator_larger">%1$s, ընթացիկ էջը՝ ավելի մեծ</string>
+    <string name="page_indicator_smaller">%1$s, ընթացիկ էջը՝ ավելի փոքր</string>
 </resources>

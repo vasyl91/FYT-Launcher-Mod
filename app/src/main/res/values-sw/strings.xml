@@ -748,4 +748,16 @@
     <string name="home_app_prompt">Pendekeza kama kizindua chaguo-msingi</string>
     <string name="home_app_prompt_summary">Kila mara ya 10 unapofungua skrini ya kwanza kutoka programu nyingine, Android huuliza kuhusu kizindua chaguo-msingi, mradi kingine kimewekwa.</string>
     <string name="settings_back">Rudi nyuma</string>
+    <string name="page_indicator">Kiashiria cha ukurasa</string>
+    <string name="page_indicator_summary">Gusa ili uweke mipangilio ya kiashiria</string>
+    <string name="page_indicator_message">Huonyesha skrini ya kwanza ina kurasa ngapi na uko kwenye upi. Chagua mwonekano wake.</string>
+    <string name="page_indicator_position">Nafasi na rangi</string>
+    <string name="page_indicator_color">Rangi ya kiashiria</string>
+    <string name="page_indicator_hint">Gusa kiashiria mara mbili ili ukisogeze juu au chini ndani ya fremu yake\nGusa mara mbili popote nje ya fremu ya kiashiria\nili kuonyesha/kuficha upau mlalo</string>
+    <string name="page_indicator_dots">Nukta</string>
+    <string name="page_indicator_diamonds">Almasi</string>
+    <string name="page_indicator_squares">Miraba</string>
+    <string name="page_indicator_line">Mstari</string>
+    <string name="page_indicator_larger">%1$s, ukurasa wa sasa mkubwa zaidi</string>
+    <string name="page_indicator_smaller">%1$s, ukurasa wa sasa mdogo zaidi</string>
 </resources>
