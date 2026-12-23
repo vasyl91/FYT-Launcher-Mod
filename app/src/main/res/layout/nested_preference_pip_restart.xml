@@ -37,6 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="?attr/textAppearanceListItemSecondary"
+                android:textColor="?android:attr/textColorSecondary"
                 android:ellipsize="end"
                 android:maxLines="5"
                 android:paddingBottom="16dp"
