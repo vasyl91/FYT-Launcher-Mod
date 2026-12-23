@@ -517,9 +517,6 @@
     <string name="tabs_creator">탭 만들기</string>
     <string name="folders_creator">폴더 만들기</string>
     <string name="lock_wake_category">잠금 / 깨우기</string>
-    <string name="widget_bar_large_text">큰 글자</string>
-    <string name="widget_bar_large_text_on">바에 들어가는 가장 큰 크기</string>
-    <string name="widget_bar_large_text_off">일반 글자 크기</string>
     <string name="horizontal_bar_every_page">모든 페이지에 가로 바 표시</string>
     <string name="horizontal_bar_every_page_on">홈 화면의 모든 페이지에 표시됩니다</string>
     <string name="horizontal_bar_every_page_off">첫 페이지에만</string>

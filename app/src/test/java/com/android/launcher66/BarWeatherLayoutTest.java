@@ -22,12 +22,12 @@ public class BarWeatherLayoutTest {
     @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     @Test @Config(qualifiers = "port")
-    public void portraitMatchesXmlWithNormalAndLargeText() {
+    public void portraitMatchesXml() {
         checkBothLayouts(141, 158);
     }
 
     @Test @Config(qualifiers = "land")
-    public void landscapeMatchesXmlWithNormalAndLargeText() {
+    public void landscapeMatchesXml() {
         checkBothLayouts(240, 196);
     }
 
@@ -45,10 +45,9 @@ public class BarWeatherLayoutTest {
                 reference.addView(view);
             }
             assertEquals(4, tile.getChildCount());
-            for (boolean large : new boolean[]{false, true, false}) {
-                int h = large ? height + 37 : height;
-                layout(reference, width, h, large);
-                layout(tile, width, h, large);
+            for (int h : new int[]{height, height + 37, height}) {
+                layout(reference, width, h);
+                layout(tile, width, h);
                 for (int i = 0; i < tile.getChildCount(); i++) {
                     View actual = tile.getChildAt(i);
                     View expected = reference.findViewById(actual.getId());
@@ -63,14 +62,8 @@ public class BarWeatherLayoutTest {
         }
     }
 
-    private static void layout(ConstraintLayout tile, int width, int height, boolean large) {
-        float[] shares = large ? WidgetBarPlan.largeWeatherShares(.25f, .4f) : new float[]{.25f, .4f};
-        for (int i = 0; i < tile.getChildCount(); i++) {
-            View view = tile.getChildAt(i);
-            ConstraintLayout.LayoutParams lp = (ConstraintLayout.LayoutParams) view.getLayoutParams();
-            lp.matchConstraintPercentHeight = shares[view.getId() == R.id.weather_imge1 ? 1 : 0];
-            view.setLayoutParams(lp);
-        }
+    private static void layout(ConstraintLayout tile, int width, int height) {
+        for (int i = 0; i < tile.getChildCount(); i++) tile.getChildAt(i).requestLayout();
         tile.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
         tile.layout(0, 0, width, height);

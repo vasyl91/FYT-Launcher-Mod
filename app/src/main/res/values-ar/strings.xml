@@ -517,9 +517,6 @@
     <string name="tabs_creator">منشئ علامات التبويب</string>
     <string name="folders_creator">منشئ المجلدات</string>
     <string name="lock_wake_category">القفل / الإيقاظ</string>
-    <string name="widget_bar_large_text">نص كبير</string>
-    <string name="widget_bar_large_text_on">بأكبر حجم يتسع له الشريط</string>
-    <string name="widget_bar_large_text_off">حجم النص المعتاد</string>
     <string name="horizontal_bar_every_page">الشريط الأفقي في كل صفحة</string>
     <string name="horizontal_bar_every_page_on">يظهر في كل صفحة من الشاشة الرئيسية</string>
     <string name="horizontal_bar_every_page_off">في الصفحة الأولى فقط</string>

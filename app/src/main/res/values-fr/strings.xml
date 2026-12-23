@@ -517,9 +517,6 @@
     <string name="tabs_creator">Créateur d’onglets</string>
     <string name="folders_creator">Créateur de dossiers</string>
     <string name="lock_wake_category">Verrouillage / Réveil</string>
-    <string name="widget_bar_large_text">Grand texte</string>
-    <string name="widget_bar_large_text_on">Aussi grand que la barre le permet</string>
-    <string name="widget_bar_large_text_off">Taille de texte habituelle</string>
     <string name="horizontal_bar_every_page">Barre horizontale sur chaque page</string>
     <string name="horizontal_bar_every_page_on">Affichée sur chaque page de l\'écran d\'accueil</string>
     <string name="horizontal_bar_every_page_off">Uniquement sur la première page</string>

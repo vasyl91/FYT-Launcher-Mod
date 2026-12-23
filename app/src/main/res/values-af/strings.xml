@@ -517,9 +517,6 @@
     <string name="tabs_creator">Oortjieskepper</string>
     <string name="folders_creator">Vouerskepper</string>
     <string name="lock_wake_category">Sluit / Ontwaak</string>
-    <string name="widget_bar_large_text">Groot teks</string>
-    <string name="widget_bar_large_text_on">So groot as wat die balk ruimte voor het</string>
-    <string name="widget_bar_large_text_off">Gewone teksgrootte</string>
     <string name="horizontal_bar_every_page">Horisontale balk op elke bladsy</string>
     <string name="horizontal_bar_every_page_on">Op elke bladsy van die tuisskerm gewys</string>
     <string name="horizontal_bar_every_page_off">Net op die eerste bladsy</string>

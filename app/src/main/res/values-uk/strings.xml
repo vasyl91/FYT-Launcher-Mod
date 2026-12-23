@@ -517,9 +517,6 @@
     <string name="tabs_creator">Створення вкладок</string>
     <string name="folders_creator">Створення папок</string>
     <string name="lock_wake_category">Блокування / Пробудження</string>
-    <string name="widget_bar_large_text">Великий текст</string>
-    <string name="widget_bar_large_text_on">Настільки великий, наскільки дозволяє панель</string>
-    <string name="widget_bar_large_text_off">Звичайний розмір тексту</string>
     <string name="horizontal_bar_every_page">Горизонтальна панель на кожній сторінці</string>
     <string name="horizontal_bar_every_page_on">Показується на кожній сторінці головного екрана</string>
     <string name="horizontal_bar_every_page_off">Лише на першій сторінці</string>

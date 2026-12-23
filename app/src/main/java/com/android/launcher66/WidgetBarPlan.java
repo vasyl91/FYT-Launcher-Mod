@@ -1,9 +1,9 @@
 package com.android.launcher66;
 
 /**
- * Rules of the widget bar that are about its apps list and its texts, not about the elements' widths (those are the
- * user's: {@link BarShares}, set with the sliders of BarOrderFragment). Kept free of views so that the arithmetic can
- * be tested; {@link WidgetBarLayout} applies it.
+ * Rules of the widget bar that are about its apps list and the music widget's buttons, not about the elements' widths
+ * (those are the user's: {@link BarShares}, set with the sliders of BarOrderFragment). Kept free of views so that the
+ * arithmetic can be tested; {@link WidgetBarLayout} applies it.
  *
  * <p>The apps list fitted to its icons ("Fit the apps to their icons", the owner's choice of 2026-12-03, "tight to the
  * icons"): the tiles stand as close as two icons may anywhere on the bars, {@link BarCapacity#MIN_SLOT_PITCH} times the
@@ -19,11 +19,6 @@ public final class WidgetBarPlan {
     static final float APPS_RATIO_PORT = BarCapacity.RECYCLER_H_WIDGET_PORTRAIT;
     static final float WEATHER_RATIO_PORT = 0.95f;
 
-    /** 'Large text': the text rows of the weather widget get this much more of its height. */
-    static final float WEATHER_ROW_GROWTH = 0.15f;
-    /** The icon above the weather texts keeps at least this share of its usual height. */
-    static final float WEATHER_ICON_MIN_SHARE = 0.6f;
-
     /** With the buttons beside the text in two rows of two, they take this share of the room right of the cover. */
     static final float BESIDE_BUTTONS_TWO_ROWS = 0.35f;
     /** In one row of four ('Buttons in one line'), in landscape. */
@@ -32,22 +27,6 @@ public final class WidgetBarPlan {
     static final float BESIDE_BUTTONS_ONE_ROW_PORT = 0.50f;
 
     private WidgetBarPlan() {
-    }
-
-    /**
-     * The height shares of the weather widget's text rows and of its icon with 'Large text' on,
-     * computed from the shares of the layout file. They must never be computed from the shares the
-     * views have now: the bar is attached again after every wake, and a result that feeds back
-     * into its input would grow the rows (and shrink the icon) a little more every time.
-     *
-     * @return {row share, icon share}
-     */
-    static float[] largeWeatherShares(float usualRow, float usualIcon) {
-        float largeRow = usualRow * (1f + WEATHER_ROW_GROWTH);
-        // Two rows of text sit under the icon (the city and the temperature share the second one)
-        float largeIcon = Math.max(usualIcon * WEATHER_ICON_MIN_SHARE,
-                usualIcon - 2f * (largeRow - usualRow));
-        return new float[] {largeRow, largeIcon};
     }
 
     /** Whether the bar shows no apps list: "Hide the apps", in the user layout only. */

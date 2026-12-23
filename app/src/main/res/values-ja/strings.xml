@@ -517,9 +517,6 @@
     <string name="tabs_creator">タブの作成</string>
     <string name="folders_creator">フォルダの作成</string>
     <string name="lock_wake_category">ロック / スリープ解除</string>
-    <string name="widget_bar_large_text">大きな文字</string>
-    <string name="widget_bar_large_text_on">バーに収まる最大の大きさ</string>
-    <string name="widget_bar_large_text_off">通常の文字サイズ</string>
     <string name="horizontal_bar_every_page">すべてのページに横バーを表示</string>
     <string name="horizontal_bar_every_page_on">ホーム画面のすべてのページに表示します</string>
     <string name="horizontal_bar_every_page_off">最初のページのみ</string>

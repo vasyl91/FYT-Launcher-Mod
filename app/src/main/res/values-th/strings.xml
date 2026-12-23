@@ -517,9 +517,6 @@
     <string name="tabs_creator">สร้างแท็บ</string>
     <string name="folders_creator">สร้างโฟลเดอร์</string>
     <string name="lock_wake_category">ล็อก / ปลุก</string>
-    <string name="widget_bar_large_text">ข้อความขนาดใหญ่</string>
-    <string name="widget_bar_large_text_on">ใหญ่เท่าที่แถบมีที่ว่าง</string>
-    <string name="widget_bar_large_text_off">ขนาดข้อความปกติ</string>
     <string name="horizontal_bar_every_page">แถบแนวนอนในทุกหน้า</string>
     <string name="horizontal_bar_every_page_on">แสดงในทุกหน้าของหน้าจอหลัก</string>
     <string name="horizontal_bar_every_page_off">เฉพาะหน้าแรก</string>

@@ -517,9 +517,6 @@
     <string name="tabs_creator">Creazione schede</string>
     <string name="folders_creator">Creazione cartelle</string>
     <string name="lock_wake_category">Blocco / Riattivazione</string>
-    <string name="widget_bar_large_text">Testo grande</string>
-    <string name="widget_bar_large_text_on">Grande quanto lo spazio della barra consente</string>
-    <string name="widget_bar_large_text_off">Dimensione normale del testo</string>
     <string name="horizontal_bar_every_page">Barra orizzontale su ogni pagina</string>
     <string name="horizontal_bar_every_page_on">Visibile in ogni pagina della schermata Home</string>
     <string name="horizontal_bar_every_page_off">Solo nella prima pagina</string>

@@ -517,9 +517,6 @@
     <string name="tabs_creator">Creator de file</string>
     <string name="folders_creator">Creator de dosare</string>
     <string name="lock_wake_category">Blocare / Trezire</string>
-    <string name="widget_bar_large_text">Text mare</string>
-    <string name="widget_bar_large_text_on">Cât de mare permite spațiul din bară</string>
-    <string name="widget_bar_large_text_off">Dimensiune obișnuită a textului</string>
     <string name="horizontal_bar_every_page">Bara orizontală pe fiecare pagină</string>
     <string name="horizontal_bar_every_page_on">Afișată pe fiecare pagină a ecranului de pornire</string>
     <string name="horizontal_bar_every_page_off">Doar pe prima pagină</string>

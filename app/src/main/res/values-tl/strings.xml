@@ -517,9 +517,6 @@
     <string name="tabs_creator">Tagagawa ng mga tab</string>
     <string name="folders_creator">Tagagawa ng mga folder</string>
     <string name="lock_wake_category">I-lock / Gisingin</string>
-    <string name="widget_bar_large_text">Malaking teksto</string>
-    <string name="widget_bar_large_text_on">Kasing laki ng kasya sa bar</string>
-    <string name="widget_bar_large_text_off">Karaniwang laki ng teksto</string>
     <string name="horizontal_bar_every_page">Pahalang na bar sa bawat pahina</string>
     <string name="horizontal_bar_every_page_on">Ipinapakita sa bawat pahina ng home screen</string>
     <string name="horizontal_bar_every_page_off">Sa unang pahina lang</string>

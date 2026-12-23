@@ -517,9 +517,6 @@
     <string name="tabs_creator">የትሮች ፈጣሪ</string>
     <string name="folders_creator">የአቃፊዎች ፈጣሪ</string>
     <string name="lock_wake_category">መቆለፍ / ማንቃት</string>
-    <string name="widget_bar_large_text">ትልቅ ጽሑፍ</string>
-    <string name="widget_bar_large_text_on">አሞሌው በሚፈቅደው መጠን ትልቅ</string>
-    <string name="widget_bar_large_text_off">መደበኛ የጽሑፍ መጠን</string>
     <string name="horizontal_bar_every_page">አግድም አሞሌ በእያንዳንዱ ገጽ ላይ</string>
     <string name="horizontal_bar_every_page_on">በመነሻ ማያ ገጽ በእያንዳንዱ ገጽ ላይ ይታያል</string>
     <string name="horizontal_bar_every_page_off">በመጀመሪያው ገጽ ላይ ብቻ</string>

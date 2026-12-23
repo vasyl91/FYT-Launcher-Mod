@@ -136,7 +136,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private Preference everyPagePreference;
     private Preference verticalEveryPagePreference;
     private Preference widgetBarFitAppsPreference;
-    private Preference widgetBarLargeTextPreference;
     private SwitchPreferenceCompat resizableBarPreference;
     private HorizontalBarHeightSeekBarPreference barHeightSeekBar;
     private SwitchPreferenceCompat resizableVerticalBarPreference;
@@ -550,7 +549,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
         Preference verticalBar = findPreference(Keys.VERTICAL_BAR);
         widgetBarFitAppsPreference = findPreference(Keys.WIDGET_BAR_FIT_APPS);
-        widgetBarLargeTextPreference = findPreference(Keys.WIDGET_BAR_LARGE_TEXT);
 
         margin = findPreference(Keys.LAYOUT_MARGIN);
         String marginStr = sharedPrefs.getString(Keys.LAYOUT_MARGIN, "5");
@@ -831,9 +829,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (widgetBarFitAppsPreference != null) {
             widgetBarFitAppsPreference.setOnPreferenceClickListener(this);
         }
-        if (widgetBarLargeTextPreference != null) {
-            widgetBarLargeTextPreference.setOnPreferenceClickListener(this);
-        }
         updateWidgetBarRows();
         for (String key : new String[] {Keys.DISPLAY_HORIZONTAL_BAR}) {
             Preference row = findPreference(key);
@@ -1054,9 +1049,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 updateHorizontalBarRows();
                 updateBarIconSliders();
                 updateBarOrderSummary();
-                helpers.setBarSettingsChanged(true);
-                break;
-            case Keys.WIDGET_BAR_LARGE_TEXT:
                 helpers.setBarSettingsChanged(true);
                 break;
             case Keys.LAYOUT_MARGIN:
@@ -1621,7 +1613,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         everyPagePreference = null;
         verticalEveryPagePreference = null;
         widgetBarFitAppsPreference = null;
-        widgetBarLargeTextPreference = null;
         resizableBarPreference = null;
         barHeightSeekBar = null;
         resizableVerticalBarPreference = null;
@@ -1659,7 +1650,7 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             Keys.HORIZONTAL_BAR_TOP, Keys.HORIZONTAL_BAR_EVERY_PAGE, Keys.AUTO_HIDE_HORIZONTAL_BAR, "auto_hide_timeout",
             Keys.EDGE_HANDLE_RIGHT, "resizable_bottom_bar", "bottom_bar_height", "horizontal_bar_icons_title",
             "horizontal_bar_icons", "choose_bar_background", "choose_bar_tint", Keys.HORIZONTAL_BAR_ORDER, Keys.BAR_DATE_WIDGET,
-            Keys.BAR_MUSIC_WIDGET, Keys.BAR_WEATHER_WIDGET, "widget_bar_fit_apps", "widget_bar_large_text"};
+            Keys.BAR_MUSIC_WIDGET, Keys.BAR_WEATHER_WIDGET, "widget_bar_fit_apps"};
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();

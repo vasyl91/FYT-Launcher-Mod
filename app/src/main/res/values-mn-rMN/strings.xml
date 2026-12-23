@@ -517,9 +517,6 @@
     <string name="tabs_creator">Таб үүсгэгч</string>
     <string name="folders_creator">Хавтас үүсгэгч</string>
     <string name="lock_wake_category">Түгжих / Сэрээх</string>
-    <string name="widget_bar_large_text">Том текст</string>
-    <string name="widget_bar_large_text_on">Самбарт багтах хэмжээгээрээ том</string>
-    <string name="widget_bar_large_text_off">Энгийн текстийн хэмжээ</string>
     <string name="horizontal_bar_every_page">Хуудас бүр дээр хэвтээ самбар</string>
     <string name="horizontal_bar_every_page_on">Үндсэн дэлгэцийн хуудас бүр дээр харагдана</string>
     <string name="horizontal_bar_every_page_off">Зөвхөн эхний хуудас дээр</string>

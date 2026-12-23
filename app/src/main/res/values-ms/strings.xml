@@ -517,9 +517,6 @@
     <string name="tabs_creator">Pencipta tab</string>
     <string name="folders_creator">Pencipta folder</string>
     <string name="lock_wake_category">Kunci / Bangunkan</string>
-    <string name="widget_bar_large_text">Teks besar</string>
-    <string name="widget_bar_large_text_on">Sebesar yang ruang bar membenarkan</string>
-    <string name="widget_bar_large_text_off">Saiz teks biasa</string>
     <string name="horizontal_bar_every_page">Bar mendatar pada setiap halaman</string>
     <string name="horizontal_bar_every_page_on">Dipaparkan pada setiap halaman skrin utama</string>
     <string name="horizontal_bar_every_page_off">Pada halaman pertama sahaja</string>

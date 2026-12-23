@@ -517,9 +517,6 @@
     <string name="tabs_creator">Criador de guias</string>
     <string name="folders_creator">Criador de pastas</string>
     <string name="lock_wake_category">Bloquear / Ativar</string>
-    <string name="widget_bar_large_text">Texto grande</string>
-    <string name="widget_bar_large_text_on">O maior possível para o espaço da barra</string>
-    <string name="widget_bar_large_text_off">Tamanho de texto normal</string>
     <string name="horizontal_bar_every_page">Barra horizontal em todas as páginas</string>
     <string name="horizontal_bar_every_page_on">Exibida em todas as páginas da tela inicial</string>
     <string name="horizontal_bar_every_page_off">Somente na primeira página</string>

@@ -334,8 +334,6 @@ public final class Keys {
      * sets it any more: it counts until the user arranges the widget (BAR_MUSIC_LAYOUT).
      */
     public static final String WIDGET_BAR_BUTTONS_BESIDE = "widget_bar_buttons_beside";
-    /** The texts of the widget bar are as large as the room allows (the usual size otherwise). */
-    public static final String WIDGET_BAR_LARGE_TEXT = "widget_bar_large_text";
     /**
      * Old boolean (one line "artist - title"); migrated to WIDGET_BAR_LINE_MODE, once, by
      * LauncherApplication.

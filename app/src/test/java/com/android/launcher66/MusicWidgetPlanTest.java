@@ -14,10 +14,10 @@ class MusicWidgetPlanTest {
     void theBarShowsOneRowOnlyWhenTheUserAsksForIt() {
         // the height of the bar does not matter any more: 40 px and 120 px give the same answer
         for (int h : new int[] {40, 66, 72, 73, 91, 120}) {
-            assertFalse(MusicWidgetPlan.planBar(400, h, 400, 1f, false, false).compact, "two lines " + h);
-            assertTrue(MusicWidgetPlan.planBar(400, h, 400, 1f, false, true).compact, "one line " + h);
-            assertFalse(MusicWidgetPlan.planBarWide(400, h, 400, 1f, false, false, false, false).compact, "wide two lines " + h);
-            assertTrue(MusicWidgetPlan.planBarWide(400, h, 400, 1f, false, true, false, false).compact, "wide one line " + h);
+            assertFalse(MusicWidgetPlan.planBar(400, h, 400, 1f, false).compact, "two lines " + h);
+            assertTrue(MusicWidgetPlan.planBar(400, h, 400, 1f, true).compact, "one line " + h);
+            assertFalse(MusicWidgetPlan.planBarWide(400, h, 400, 1f, false, false, false).compact, "wide two lines " + h);
+            assertTrue(MusicWidgetPlan.planBarWide(400, h, 400, 1f, true, false, false).compact, "wide one line " + h);
         }
     }
 
@@ -58,8 +58,8 @@ class MusicWidgetPlanTest {
 
     @Test
     void theBarHasButtonsInBothModes() {
-        assertTrue(MusicWidgetPlan.planBar(400, 72, 400, 1f, false, true).buttonSidePx > 0);
-        assertTrue(MusicWidgetPlan.planBar(400, 91, 400, 1f, false, false).buttonSidePx > 0);
+        assertTrue(MusicWidgetPlan.planBar(400, 72, 400, 1f, true).buttonSidePx > 0);
+        assertTrue(MusicWidgetPlan.planBar(400, 91, 400, 1f, false).buttonSidePx > 0);
     }
 
     @Test
@@ -73,7 +73,7 @@ class MusicWidgetPlanTest {
                 assertTrue(homeSum <= h, "home " + w + "x" + h + " " + home + " sum " + homeSum);
 
                 for (boolean oneLine : new boolean[] {false, true}) {
-                    MusicWidgetPlan.Plan bar = MusicWidgetPlan.planBar(w, h, w, 1f, false, oneLine);
+                    MusicWidgetPlan.Plan bar = MusicWidgetPlan.planBar(w, h, w, 1f, oneLine);
                     int barSum = bar.rows() * (bar.rowTopPx + bar.rowPx) + bar.buttonsTopPx + bar.buttonsHeightPx
                             + bar.buttonsBottomPx;
                     assertTrue(barSum <= h, "bar " + w + "x" + h + " " + bar + " sum " + barSum);
@@ -109,7 +109,7 @@ class MusicWidgetPlanTest {
         for (int w : new int[] {200, 359, 400, 560, 800}) {
             for (int h : new int[] {40, 66, 91, 120}) {
                 for (boolean oneLine : new boolean[] {false, true}) {
-                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, false, oneLine, false, false);
+                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, oneLine, false, false);
                     assertTrue(plan.wide);
                     int rest = w - plan.coverPx - plan.coverGapPx;
                     assertEquals(rest, plan.restPx);
@@ -125,14 +125,12 @@ class MusicWidgetPlanTest {
     void theButtonsAreAlwaysInTwoRowsOfTwo() {
         for (int h : new int[] {40, 54, 66, 72, 73, 91, 120}) {
             for (boolean oneLine : new boolean[] {false, true}) {
-                for (boolean large : new boolean[] {false, true}) {
-                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 250, 1f, large, oneLine, false, false);
-                    assertEquals(2, plan.buttonRows, "rows " + h);
-                    assertEquals(h / 2, plan.buttonRowPx);
-                    assertEquals(plan.buttonBlockPx / 2, plan.cellWidthPx);
-                    assertEquals(Math.round(Math.min(plan.cellWidthPx, plan.buttonRowPx) * MusicWidgetPlan.BUTTON_FILL),
-                            plan.buttonSidePx);
-                }
+                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 250, 1f, oneLine, false, false);
+                assertEquals(2, plan.buttonRows, "rows " + h);
+                assertEquals(h / 2, plan.buttonRowPx);
+                assertEquals(plan.buttonBlockPx / 2, plan.cellWidthPx);
+                assertEquals(Math.round(Math.min(plan.cellWidthPx, plan.buttonRowPx) * MusicWidgetPlan.BUTTON_FILL),
+                        plan.buttonSidePx);
             }
         }
     }
@@ -142,18 +140,16 @@ class MusicWidgetPlanTest {
         // W0 is the width with nothing hidden; hiding the date and the weather widens the widget to W
         int w0 = 359;
         for (int h : new int[] {40, 66, 91, 120}) {
-            MusicWidgetPlan.Plan usual = MusicWidgetPlan.planBar(w0, h, w0, 1f, false, false);
+            MusicWidgetPlan.Plan usual = MusicWidgetPlan.planBar(w0, h, w0, 1f, false);
             for (int w : new int[] {w0, 430, 520, 650}) {
                 for (boolean oneLine : new boolean[] {false, true}) {
-                    for (boolean large : new boolean[] {false, true}) {
-                        MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(w, h, w0, 1f, large, oneLine);
-                        MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(w, h, w0, 1f, large, oneLine, false, false);
-                        String where = w + "x" + h + " large=" + large + " oneLine=" + oneLine;
-                        assertEquals(usual.coverPx, below.coverPx, "cover below " + where);
-                        assertEquals(usual.coverPx, beside.coverPx, "cover beside " + where);
-                        assertEquals(usual.coverGapPx, below.coverGapPx, "gap below " + where);
-                        assertEquals(usual.coverGapPx, beside.coverGapPx, "gap beside " + where);
-                    }
+                    MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(w, h, w0, 1f, oneLine);
+                    MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(w, h, w0, 1f, oneLine, false, false);
+                    String where = w + "x" + h + " oneLine=" + oneLine;
+                    assertEquals(usual.coverPx, below.coverPx, "cover below " + where);
+                    assertEquals(usual.coverPx, beside.coverPx, "cover beside " + where);
+                    assertEquals(usual.coverGapPx, below.coverGapPx, "gap below " + where);
+                    assertEquals(usual.coverGapPx, beside.coverGapPx, "gap beside " + where);
                 }
             }
         }
@@ -162,7 +158,7 @@ class MusicWidgetPlanTest {
     @Test
     void theUsualLayoutWithNothingHiddenIsTheTodaysPlan() {
         // W = W0: the column is what is left of the cover and a 3% gap, as before the rule changes
-        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, 66, 359, 1f, false, false);
+        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, 66, 359, 1f, false);
         assertEquals(Math.min((int) (66 * 0.86f), (int) (359 * 0.25f)), plan.coverPx);
         assertEquals(359 - plan.coverPx - (int) (359 * 0.03f), plan.columnPx);
         assertEquals(16, plan.rowPx);   // 0.25 of 66
@@ -172,7 +168,7 @@ class MusicWidgetPlanTest {
 
     @Test
     void theUsualLayoutGetsTheWholeWidenedWidth() {
-        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(500, 66, 359, 1f, false, false);
+        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(500, 66, 359, 1f, false);
         assertEquals(500 - plan.coverPx - plan.coverGapPx, plan.columnPx);
         assertEquals(Math.round(Math.min(plan.buttonRowPx, plan.columnPx / 4f) * MusicWidgetPlan.BUTTON_FILL),
                 plan.buttonSidePx);
@@ -192,7 +188,7 @@ class MusicWidgetPlanTest {
         for (int w : new int[]{200, 359, 400, 560, 800}) {
             for (int h : new int[]{40, 54, 66, 72, 73, 91, 120}) {
                 for (boolean oneLine : new boolean[] {false, true}) {
-                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, false, oneLine, false, false);
+                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, oneLine, false, false);
                     assertTrue(plan.coverPx + plan.coverGapPx + plan.columnPx + plan.buttonBlockPx <= w,
                             "width " + w + "x" + h);
                     assertTrue(plan.buttonRows * plan.buttonRowPx <= h, "buttons " + w + "x" + h);
@@ -203,120 +199,32 @@ class MusicWidgetPlanTest {
         }
     }
 
-    // 'Large text' of the widget bar.
-
-    @Test
-    void largeTextIsNeverSmallerThanTheUsualTextInTheUsualBar() {
-        for (int h : new int[]{40, 54, 66, 72, 73, 91, 120}) {
-            for (boolean oneLine : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan usual = MusicWidgetPlan.planBar(359, h, 359, 1f, false, oneLine);
-                MusicWidgetPlan.Plan large = MusicWidgetPlan.planBar(359, h, 359, 1f, true, oneLine);
-                assertTrue(large.textPx >= usual.textPx, "text " + h);
-                assertTrue(large.rowPx >= usual.rowPx, "row " + h);
-            }
-        }
-    }
-
-    @Test
-    void largeTextIsNeverSmallerThanTheUsualTextInTheWideBar() {
-        for (int h : new int[]{40, 54, 66, 72, 73, 91, 120}) {
-            for (boolean oneLine : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan usual = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, oneLine, false, false);
-                MusicWidgetPlan.Plan large = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, oneLine, false, false);
-                assertTrue(large.textPx >= usual.textPx, "text " + h);
-                // the block of buttons keeps its width
-                assertEquals(usual.buttonBlockPx, large.buttonBlockPx);
-                assertEquals(usual.buttonRows, large.buttonRows);
-            }
-        }
-    }
-
-    @Test
-    void largeTextKeepsTheButtonsAsBigAsTheirRowAllows() {
-        for (int h : new int[]{40, 54, 66, 72, 73, 91, 120}) {
-            for (boolean oneLine : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan usual = MusicWidgetPlan.planBar(359, h, 359, 1f, false, oneLine);
-                MusicWidgetPlan.Plan large = MusicWidgetPlan.planBar(359, h, 359, 1f, true, oneLine);
-                assertTrue(large.buttonSidePx >= Math.min(usual.buttonSidePx, large.buttonRowPx), "buttons " + h);
-                assertTrue(large.buttonSidePx <= large.buttonRowPx + 1, "row " + h);
-            }
-        }
-    }
-
-    @Test
-    void theSharesOfTheLargePlansAddUpToNoMoreThanTheHeight() {
-        float standard = 0f;
-        for (float share : MusicWidgetPlan.BAR_STANDARD_LARGE) standard += share;
-        float compact = 0f;
-        for (float share : MusicWidgetPlan.BAR_COMPACT_LARGE) compact += share;
-        assertTrue(standard <= 1.0001f);
-        assertTrue(compact <= 1.0001f);
-        for (int h : new int[]{40, 66, 91, 120}) {
-            for (boolean oneLine : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, h, 359, 1f, true, oneLine);
-                assertTrue(plan.rows() * (plan.rowTopPx + plan.rowPx) + plan.buttonsTopPx + plan.buttonsHeightPx
-                        + plan.buttonsBottomPx <= h, "bar " + h);
-                MusicWidgetPlan.Plan wideLarge = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, oneLine, false, false);
-                assertTrue(wideLarge.rows() * (wideLarge.rowPx + wideLarge.gapPx) <= h, "wide " + h);
-            }
-        }
-    }
-
     // One line: centred, and sized from the box of the font.
 
     @Test
     void theOneLineHasNoMarginOnTopAndTheWholeRoomAboveTheButtons() {
         for (int h : new int[] {40, 66, 91, 120}) {
-            for (boolean large : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(359, h, 359, 1f, large, true, false, false);
-                assertEquals(0, beside.rowTopPx, "beside top " + h);
-                assertEquals(h, beside.rowPx, "beside row " + h);
-                MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(359, h, 359, 1f, large, true);
-                assertEquals(0, below.rowTopPx, "below top " + h);
-                // the text row, the row of buttons and the room left under them are the whole height
-                assertEquals(h, below.rowPx + below.buttonsHeightPx + below.buttonsBottomPx, "below " + h);
-                assertEquals(below.yButtonsPx, below.rowPx, "text row ends at the buttons " + h);
-            }
+            MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, false, false);
+            assertEquals(0, beside.rowTopPx, "beside top " + h);
+            assertEquals(h, beside.rowPx, "beside row " + h);
+            MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(359, h, 359, 1f, true);
+            assertEquals(0, below.rowTopPx, "below top " + h);
+            // the text row, the row of buttons and the room left under them are the whole height
+            assertEquals(h, below.rowPx + below.buttonsHeightPx + below.buttonsBottomPx, "below " + h);
+            assertEquals(below.yButtonsPx, below.rowPx, "text row ends at the buttons " + h);
         }
     }
 
     @Test
     void twoLinesKeepTheirMarginsAndHeights() {
-        MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, false, false, false, false);
+        MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, false, false, false);
         assertEquals(beside.gapPx, beside.rowTopPx);
         assertEquals((int) (66 * MusicWidgetPlan.BAR_WIDE_STANDARD[0]), beside.rowPx);
-        // 'Large text' changes the size of the text, not the rows
-        MusicWidgetPlan.Plan large = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, true, false, false, false);
-        assertEquals(beside.rowPx, large.rowPx);
-        assertEquals(beside.gapPx, large.gapPx);
-        assertEquals(large.gapPx, large.rowTopPx);
-    }
-
-    @Test
-    void theBoxOfTheLargeOneLineIsBiggerThanTheUsualAndNeverBiggerThanTheRow() {
-        for (int h : new int[] {40, 66, 91, 120}) {
-            for (boolean beside : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan usual = beside
-                        ? MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, true, false, false)
-                        : MusicWidgetPlan.planBar(359, h, 359, 1f, false, true);
-                MusicWidgetPlan.Plan large = beside
-                        ? MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, true, false, false)
-                        : MusicWidgetPlan.planBar(359, h, 359, 1f, true, true);
-                assertTrue(large.fontBoxPx > usual.fontBoxPx, "box " + h + " beside=" + beside);
-                assertTrue(large.fontBoxPx <= large.rowPx, "box in row " + h);
-                assertTrue(usual.fontBoxPx <= usual.rowPx);
-                if (!beside) {
-                    assertEquals(MusicWidgetPlan.ONE_LINE_BOX * usual.rowPx, usual.fontBoxPx, 0.01f);
-                    assertEquals(MusicWidgetPlan.ONE_LINE_BOX_LARGE * large.rowPx, large.fontBoxPx, 0.01f);
-                }
-                assertTrue(large.textPx > usual.textPx, "text " + h + " beside=" + beside);
-            }
-        }
     }
 
     @Test
     void theOneLineIsSizedFromTheMetricsOfTheFont() {
-        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, true, true, false, false);
+        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, true, false, false);
         // a font whose box is 1.4 times its size gets a smaller size than one with 1.0
         float tall = plan.withFont(new MusicWidgetPlan.FontShape(1.4f, 0.7f, 1.1f), 1f).textPx;
         float flat = plan.withFont(new MusicWidgetPlan.FontShape(1.0f, 0.7f, 0.8f), 1f).textPx;
@@ -326,7 +234,7 @@ class MusicWidgetPlanTest {
         // the box of the text fills the box it was given
         assertEquals(plan.fontBoxPx, flat * 1.0f, 0.01f);
         // two lines keep their size whatever the metrics say
-        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, true, false, false, false);
+        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBar(359, 66, 359, 1f, false);
         float before = two.textPx;
         assertEquals(before, two.withFont(new MusicWidgetPlan.FontShape(1.4f, 0.7f, 1.1f), 1f).textPx, 0f);
         // never under the floor
@@ -337,7 +245,7 @@ class MusicWidgetPlanTest {
     void theOneLineIsCentredInItsRoom() {
         // the room is the row's own height, so the free space above and below the line is equal
         for (int h : new int[] {40, 66, 91, 120}) {
-            MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, true, false, false);
+            MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, false, false);
             int free = plan.rowPx - Math.round(plan.fontBoxPx);
             int above = plan.rowTopPx + free / 2;
             int below = h - above - Math.round(plan.fontBoxPx);
@@ -349,7 +257,7 @@ class MusicWidgetPlanTest {
     void theBlockIsWholeCellsWideSoTheFlexboxNeverWrapsToOneButtonPerRow() {
         for (int w = 150; w < 900; w++) {
             for (boolean oneLine : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, 66, w * 28 / 45, 1f, false, oneLine, false, false);
+                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, 66, w * 28 / 45, 1f, oneLine, false, false);
                 assertEquals(2 * plan.cellWidthPx, plan.buttonBlockPx, "block " + w);
                 assertEquals(plan.restPx, plan.columnPx + plan.buttonBlockPx, "rest " + w);
             }
@@ -365,7 +273,7 @@ class MusicWidgetPlanTest {
             for (int w : new int[] {200, 359, 400, 560, 800}) {
                 for (int h : new int[] {40, 66, 91, 120}) {
                     for (boolean oneLine : new boolean[] {false, true}) {
-                        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, false, oneLine, true,
+                        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(w, h, w, 1f, oneLine, true,
                                 portrait);
                         int rest = plan.restPx;
                         String where = (portrait ? "portrait " : "landscape ") + w + "x" + h;
@@ -387,7 +295,7 @@ class MusicWidgetPlanTest {
         for (boolean portrait : new boolean[] {false, true}) {
             for (int w : new int[] {300, 359, 500, 800}) {
                 for (int h : new int[] {40, 66, 91, 120}) {
-                    MusicWidgetPlan.Plan row = MusicWidgetPlan.planBarWide(w, h, w, 1f, false, false, true, portrait);
+                    MusicWidgetPlan.Plan row = MusicWidgetPlan.planBarWide(w, h, w, 1f, false, true, portrait);
                     int small = Math.round(Math.min(row.cellWidthPx, row.buttonRowPx) * MusicWidgetPlan.BUTTON_FILL);
                     int expected = Math.round(Math.min(row.cellWidthPx, row.buttonRowPx)
                             * MusicWidgetPlan.BUTTON_FILL_ONE_ROW);
@@ -399,15 +307,15 @@ class MusicWidgetPlanTest {
             }
         }
         // two rows of two keep 0.8
-        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, false, false, false, false);
+        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, 66, 359, 1f, false, false, false);
         assertEquals(Math.round(Math.min(two.cellWidthPx, two.buttonRowPx) * MusicWidgetPlan.BUTTON_FILL),
                 two.buttonSidePx);
     }
 
     @Test
     void buttonsInOneRowKeepTheCoverAndTheTextHeights() {
-        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, 66, 223, 1f, false, false, false, false);
-        MusicWidgetPlan.Plan row = MusicWidgetPlan.planBarWide(359, 66, 223, 1f, false, false, true, false);
+        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, 66, 223, 1f, false, false, false);
+        MusicWidgetPlan.Plan row = MusicWidgetPlan.planBarWide(359, 66, 223, 1f, false, true, false);
         assertEquals(two.coverPx, row.coverPx);
         assertEquals(two.coverGapPx, row.coverGapPx);
         assertEquals(two.rowPx, row.rowPx);
@@ -420,18 +328,15 @@ class MusicWidgetPlanTest {
     @Test
     void theVisibleButtonsStayWhereTheyWere() {
         for (int h : new int[] {40, 66, 91, 110, 120}) {
-            for (boolean large : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan one = MusicWidgetPlan.planBar(359, h, 359, 1f, large, true);
-                // their row ended at h and they stood in its middle: the top edge is the same
-                int topBefore = h - (one.buttonRowPx + one.buttonSidePx) / 2;
-                assertEquals(topBefore, one.yButtonsPx, 1, "top " + h + " large=" + large);
-                assertEquals(one.buttonSidePx, one.buttonsHeightPx);
-                assertEquals(0, one.buttonsTopPx);
-                assertEquals(h, one.rowPx + one.buttonsHeightPx + one.buttonsBottomPx);
-                // the font box is taken from the new, taller, row
-                assertEquals((large ? MusicWidgetPlan.ONE_LINE_BOX_LARGE : MusicWidgetPlan.ONE_LINE_BOX)
-                        * one.rowPx, one.fontBoxPx, 0.01f);
-            }
+            MusicWidgetPlan.Plan one = MusicWidgetPlan.planBar(359, h, 359, 1f, true);
+            // their row ended at h and they stood in its middle: the top edge is the same
+            int topBefore = h - (one.buttonRowPx + one.buttonSidePx) / 2;
+            assertEquals(topBefore, one.yButtonsPx, 1, "top " + h);
+            assertEquals(one.buttonSidePx, one.buttonsHeightPx);
+            assertEquals(0, one.buttonsTopPx);
+            assertEquals(h, one.rowPx + one.buttonsHeightPx + one.buttonsBottomPx);
+            // the font box is taken from the new, taller, row
+            assertEquals(MusicWidgetPlan.ONE_LINE_BOX * one.rowPx, one.fontBoxPx, 0.01f);
         }
     }
 
@@ -439,17 +344,15 @@ class MusicWidgetPlanTest {
     void theLettersAreAsFarFromTheTopAsFromTheButtons() {
         MusicWidgetPlan.FontShape font = MusicWidgetPlan.DEFAULT_FONT;
         for (int h : new int[] {66, 110}) {
-            for (boolean large : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, h, 359, 1f, large, true)
-                        .withFont(font, 1f);
-                float capH = font.capRatio * plan.textPx;
-                float baseline = plan.textTopPaddingPx + font.ascentRatio * plan.textPx;
-                float aboveCaps = baseline - capH;
-                float belowBaseline = plan.yButtonsPx - baseline;
-                assertEquals(aboveCaps, belowBaseline, 1f, "gaps " + h + " large=" + large);
-                assertEquals(aboveCaps, plan.capTopPx, 1f, "capTop " + h + " large=" + large);
-                assertTrue(aboveCaps > 0, "room " + h);
-            }
+            MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, h, 359, 1f, true)
+                    .withFont(font, 1f);
+            float capH = font.capRatio * plan.textPx;
+            float baseline = plan.textTopPaddingPx + font.ascentRatio * plan.textPx;
+            float aboveCaps = baseline - capH;
+            float belowBaseline = plan.yButtonsPx - baseline;
+            assertEquals(aboveCaps, belowBaseline, 1f, "gaps " + h);
+            assertEquals(aboveCaps, plan.capTopPx, 1f, "capTop " + h);
+            assertTrue(aboveCaps > 0, "room " + h);
         }
     }
 
@@ -457,7 +360,7 @@ class MusicWidgetPlanTest {
     void theLettersOfTheLineBesideTheButtonsAreCentredToo() {
         MusicWidgetPlan.FontShape font = MusicWidgetPlan.DEFAULT_FONT;
         for (int h : new int[] {66, 110}) {
-            MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, true, false, false)
+            MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, false, false)
                     .withFont(font, 1f);
             float baseline = plan.textTopPaddingPx + font.ascentRatio * plan.textPx;
             assertEquals(baseline - font.capRatio * plan.textPx, plan.rowPx - baseline, 1f, "beside " + h);
@@ -476,13 +379,13 @@ class MusicWidgetPlanTest {
 
     @Test
     void twoLinesInTheUsualLayoutKeepTheButtonsRow() {
-        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBar(359, 66, 359, 1f, false, false);
+        MusicWidgetPlan.Plan two = MusicWidgetPlan.planBar(359, 66, 359, 1f, false);
         assertEquals(two.gapPx, two.buttonsTopPx);
         assertEquals(two.buttonRowPx, two.buttonsHeightPx);
         assertEquals(0, two.buttonsBottomPx);
     }
 
-    // The text beside the buttons: smaller, with 'Large text' as the usual text used to be.
+    // The text beside the buttons: that of the one line of the usual layout.
 
     private static final MusicWidgetPlan.FontShape TALL = new MusicWidgetPlan.FontShape(1.3f, 0.75f, 1.0f);
 
@@ -491,11 +394,11 @@ class MusicWidgetPlanTest {
         for (int h : new int[] {40, 66, 91, 110, 120}) {
             for (MusicWidgetPlan.FontShape font : new MusicWidgetPlan.FontShape[] {
                     MusicWidgetPlan.DEFAULT_FONT, TALL}) {
-                float below = MusicWidgetPlan.planBar(359, h, 359, 1f, false, true)
+                float below = MusicWidgetPlan.planBar(359, h, 359, 1f, true)
                         .withFont(font, 1f).textPx;
                 for (boolean oneLine : new boolean[] {false, true}) {
                     for (boolean row : new boolean[] {false, true}) {
-                        float beside = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, oneLine, row, false)
+                        float beside = MusicWidgetPlan.planBarWide(359, h, 359, 1f, oneLine, row, false)
                                 .withFont(font, 1f).textPx;
                         assertEquals(below, beside, 0.001f, "h=" + h + " oneLine=" + oneLine + " row=" + row);
                     }
@@ -507,40 +410,10 @@ class MusicWidgetPlanTest {
     @Test
     void theUsualTextBesideTheButtonsDoesNotDependOnTheWidth() {
         for (int h : new int[] {66, 110}) {
-            float at359 = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, true, false, false).textPx;
+            float at359 = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, false, false).textPx;
             for (int w : new int[] {300, 430, 577, 900}) {
-                assertEquals(at359, MusicWidgetPlan.planBarWide(w, h, w * 28 / 45, 1f, false, true, false, false).textPx,
+                assertEquals(at359, MusicWidgetPlan.planBarWide(w, h, w * 28 / 45, 1f, true, false, false).textPx,
                         0.001f, "w=" + w + " h=" + h);
-            }
-        }
-    }
-
-    @Test
-    void largeTextBesideTheButtonsIsTheOldUsualText() {
-        for (int h : new int[] {40, 66, 91, 110, 120}) {
-            // two lines: a row of 0.45 of the height over the line factor of 1.3
-            MusicWidgetPlan.Plan two = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, false, false, false);
-            float oldTwo = Math.max((int) (h * 0.45f) / 1.3f, MusicWidgetPlan.MIN_TEXT_SP_FLOOR);
-            assertEquals(oldTwo, two.textPx, 0.001f, "two lines " + h);
-            assertEquals((int) (h * 0.45f), two.rowPx);
-            // one line: the box of the font is 0.60 of the height
-            MusicWidgetPlan.Plan one = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, true, false, false)
-                    .withFont(MusicWidgetPlan.DEFAULT_FONT, 1f);
-            float oldOne = Math.max(0.60f * h / MusicWidgetPlan.DEFAULT_FONT.boxRatio,
-                    MusicWidgetPlan.MIN_TEXT_SP_FLOOR);
-            assertEquals(oldOne, one.textPx, 0.001f, "one line " + h);
-        }
-    }
-
-    @Test
-    void largeTextBesideTheButtonsIsNotSmallerThanTheUsual() {
-        for (int h : new int[] {40, 66, 91, 110, 120}) {
-            for (boolean oneLine : new boolean[] {false, true}) {
-                float usual = MusicWidgetPlan.planBarWide(359, h, 359, 1f, false, oneLine, false, false)
-                        .withFont(MusicWidgetPlan.DEFAULT_FONT, 1f).textPx;
-                float large = MusicWidgetPlan.planBarWide(359, h, 359, 1f, true, oneLine, false, false)
-                        .withFont(MusicWidgetPlan.DEFAULT_FONT, 1f).textPx;
-                assertTrue(large >= usual, "h=" + h + " oneLine=" + oneLine);
             }
         }
     }
@@ -549,13 +422,11 @@ class MusicWidgetPlanTest {
     void theTextBesideTheButtonsFitsItsRow() {
         for (int h : new int[] {40, 66, 91, 110, 120}) {
             for (boolean oneLine : new boolean[] {false, true}) {
-                for (boolean large : new boolean[] {false, true}) {
-                    MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, large, oneLine, false, false)
-                            .withFont(MusicWidgetPlan.DEFAULT_FONT, 1f);
-                    // the line factor is the height of a row over the size: 1.3 at most is in the row
-                    assertTrue(plan.textPx * MusicWidgetPlan.DEFAULT_FONT.boxRatio <= plan.rowPx + 0.5f
-                            || plan.textPx == MusicWidgetPlan.MIN_TEXT_SP_FLOOR, "h=" + h + " " + plan);
-                }
+                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(359, h, 359, 1f, oneLine, false, false)
+                        .withFont(MusicWidgetPlan.DEFAULT_FONT, 1f);
+                // the line factor is the height of a row over the size: 1.3 at most is in the row
+                assertTrue(plan.textPx * MusicWidgetPlan.DEFAULT_FONT.boxRatio <= plan.rowPx + 0.5f
+                        || plan.textPx == MusicWidgetPlan.MIN_TEXT_SP_FLOOR, "h=" + h + " " + plan);
             }
         }
     }
@@ -567,9 +438,9 @@ class MusicWidgetPlanTest {
         for (int w : new int[] {300, 359, 577}) {
             int w0 = w * 28 / 45;
             for (int h : new int[] {40, 66, 110}) {
-                MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(w, h, w0, 1f, false, false, true);
-                MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(w, h, w0, 1f, false, false, false, false, true);
-                MusicWidgetPlan.Plan withCover = MusicWidgetPlan.planBarWide(w, h, w0, 1f, false, false, false, false);
+                MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(w, h, w0, 1f, false, true);
+                MusicWidgetPlan.Plan beside = MusicWidgetPlan.planBarWide(w, h, w0, 1f, false, false, false, true);
+                MusicWidgetPlan.Plan withCover = MusicWidgetPlan.planBarWide(w, h, w0, 1f, false, false, false);
                 int gap = (int) (w0 * MusicWidgetPlan.BAR_COLUMN_GAP);
                 assertFalse(below.cover);
                 assertFalse(beside.cover);
@@ -590,7 +461,7 @@ class MusicWidgetPlanTest {
     void theSplitsAreCountedFromTheNewRoom() {
         for (boolean portrait : new boolean[] {false, true}) {
             for (boolean oneRow : new boolean[] {false, true}) {
-                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(400, 66, 400, 1f, false, false, oneRow,
+                MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBarWide(400, 66, 400, 1f, false, oneRow,
                         portrait, true);
                 float share = WidgetBarPlan.besideButtonsShare(portrait, oneRow);
                 assertEquals(plan.restPx * share, plan.buttonBlockPx, 4f, "buttons " + portrait + oneRow);
@@ -603,15 +474,15 @@ class MusicWidgetPlanTest {
     @Test
     void theTextSizeDoesNotDependOnTheCover() {
         for (int h : new int[] {66, 110}) {
-            float with = MusicWidgetPlan.planBarWide(359, h, 223, 1f, false, true, false, false, false).textPx;
-            float without = MusicWidgetPlan.planBarWide(359, h, 223, 1f, false, true, false, false, true).textPx;
+            float with = MusicWidgetPlan.planBarWide(359, h, 223, 1f, true, false, false, false).textPx;
+            float without = MusicWidgetPlan.planBarWide(359, h, 223, 1f, true, false, false, true).textPx;
             assertEquals(with, without, 0.001f, "h=" + h);
         }
     }
 
     @Test
     void theShownCoverIsTheOneItWas() {
-        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, 66, 359, 1f, false, false, false);
+        MusicWidgetPlan.Plan plan = MusicWidgetPlan.planBar(359, 66, 359, 1f, false, false);
         assertTrue(plan.cover);
         assertTrue(plan.coverPx > 0);
     }
@@ -643,10 +514,10 @@ class MusicWidgetPlanTest {
     /** The owner, 2026-12-23: no margin in front of the cover, at the screen's edge and after the date alike. */
     @Test
     void theCoverHasNoMarginInFrontOfIt() {
-        MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false, false);
+        MusicWidgetPlan.Plan below = MusicWidgetPlan.planBar(600, 100, 600, 2f, false, false);
         assertEquals(600, below.coverPx + below.coverGapPx + below.restPx);
         assertEquals(MusicWidgetPlan.barCover(100, 600), below.coverPx);
-        MusicWidgetPlan.Plan wide = MusicWidgetPlan.planBarWide(800, 100, 800, 2f, false, false, false, false, false);
+        MusicWidgetPlan.Plan wide = MusicWidgetPlan.planBarWide(800, 100, 800, 2f, false, false, false, false);
         assertEquals(800, wide.coverPx + wide.coverGapPx + wide.restPx);
         assertEquals(wide.restPx, wide.columnPx + wide.buttonBlockPx);
     }

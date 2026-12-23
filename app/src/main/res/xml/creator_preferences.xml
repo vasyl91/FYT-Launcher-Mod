@@ -281,12 +281,6 @@
             android:defaultValue="false"
             android:title="@string/widget_bar_fit_apps"
             android:summary="@string/widget_bar_fit_apps_summary" />
-        <SwitchPreferenceCompat
-            android:key="widget_bar_large_text"
-            android:defaultValue="false"
-            android:title="@string/widget_bar_large_text"
-            android:summaryOn="@string/widget_bar_large_text_on"
-            android:summaryOff="@string/widget_bar_large_text_off" />
         <Preference
             android:layout="@layout/preference_separator_within"
             android:selectable="false" />

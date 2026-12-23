@@ -517,9 +517,6 @@
     <string name="tabs_creator">Lapok létrehozása</string>
     <string name="folders_creator">Mappák létrehozása</string>
     <string name="lock_wake_category">Zárolás / Ébresztés</string>
-    <string name="widget_bar_large_text">Nagy szöveg</string>
-    <string name="widget_bar_large_text_on">Akkora, amekkorának a sávban van hely</string>
-    <string name="widget_bar_large_text_off">Szokásos szövegméret</string>
     <string name="horizontal_bar_every_page">Vízszintes sáv minden oldalon</string>
     <string name="horizontal_bar_every_page_on">A kezdőképernyő minden oldalán látható</string>
     <string name="horizontal_bar_every_page_off">Csak az első oldalon</string>

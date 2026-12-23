@@ -517,9 +517,6 @@
     <string name="tabs_creator">Tvorba karet</string>
     <string name="folders_creator">Tvorba složek</string>
     <string name="lock_wake_category">Zamknutí / Probuzení</string>
-    <string name="widget_bar_large_text">Velký text</string>
-    <string name="widget_bar_large_text_on">Tak velký, jak dovolí místo na panelu</string>
-    <string name="widget_bar_large_text_off">Obvyklá velikost textu</string>
     <string name="horizontal_bar_every_page">Vodorovný panel na každé stránce</string>
     <string name="horizontal_bar_every_page_on">Zobrazen na každé stránce domovské obrazovky</string>
     <string name="horizontal_bar_every_page_off">Jen na první stránce</string>

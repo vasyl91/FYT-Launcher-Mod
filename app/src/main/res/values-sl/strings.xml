@@ -517,9 +517,6 @@
     <string name="tabs_creator">Ustvarjanje zavihkov</string>
     <string name="folders_creator">Ustvarjanje map</string>
     <string name="lock_wake_category">Zaklepanje / Prebujanje</string>
-    <string name="widget_bar_large_text">Veliko besedilo</string>
-    <string name="widget_bar_large_text_on">Tako veliko, kot dopušča prostor v vrstici</string>
-    <string name="widget_bar_large_text_off">Običajna velikost besedila</string>
     <string name="horizontal_bar_every_page">Vodoravna vrstica na vsaki strani</string>
     <string name="horizontal_bar_every_page_on">Prikazana na vsaki strani začetnega zaslona</string>
     <string name="horizontal_bar_every_page_off">Samo na prvi strani</string>

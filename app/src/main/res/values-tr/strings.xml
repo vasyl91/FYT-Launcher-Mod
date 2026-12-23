@@ -517,9 +517,6 @@
     <string name="tabs_creator">Sekme oluşturucu</string>
     <string name="folders_creator">Klasör oluşturucu</string>
     <string name="lock_wake_category">Kilitle / Uyandır</string>
-    <string name="widget_bar_large_text">Büyük metin</string>
-    <string name="widget_bar_large_text_on">Çubukta yer olduğu kadar büyük</string>
-    <string name="widget_bar_large_text_off">Olağan metin boyutu</string>
     <string name="horizontal_bar_every_page">Her sayfada yatay çubuk</string>
     <string name="horizontal_bar_every_page_on">Ana ekranın her sayfasında gösterilir</string>
     <string name="horizontal_bar_every_page_off">Yalnızca ilk sayfada</string>

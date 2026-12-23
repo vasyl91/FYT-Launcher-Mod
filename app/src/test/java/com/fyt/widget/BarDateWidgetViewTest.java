@@ -150,9 +150,8 @@ public class BarDateWidgetViewTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(qualifiers = "pl-rPL")
-    public void everyFormatFitsWithPolishNamesAndLargeText() {
-        prefs.edit().putString(Keys.BAR_DATE_LINES, "date,weekday,time")
-                .putBoolean(Keys.WIDGET_BAR_LARGE_TEXT, true).commit();
+    public void everyFormatFitsWithPolishNames() {
+        prefs.edit().putString(Keys.BAR_DATE_LINES, "date,weekday,time").commit();
         TimeZone utc = TimeZone.getTimeZone("UTC");
         Calendar sample = Calendar.getInstance(utc);
         sample.set(2026, Calendar.SEPTEMBER, 23, 23, 58, 50);

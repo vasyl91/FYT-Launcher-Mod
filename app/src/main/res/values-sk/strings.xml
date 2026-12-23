@@ -517,9 +517,6 @@
     <string name="tabs_creator">Tvorba kariet</string>
     <string name="folders_creator">Tvorba priečinkov</string>
     <string name="lock_wake_category">Uzamknutie / Prebudenie</string>
-    <string name="widget_bar_large_text">Veľký text</string>
-    <string name="widget_bar_large_text_on">Taký veľký, aký dovolí miesto na paneli</string>
-    <string name="widget_bar_large_text_off">Obvyklá veľkosť textu</string>
     <string name="horizontal_bar_every_page">Vodorovný panel na každej stránke</string>
     <string name="horizontal_bar_every_page_on">Zobrazený na každej stránke domovskej obrazovky</string>
     <string name="horizontal_bar_every_page_off">Iba na prvej stránke</string>

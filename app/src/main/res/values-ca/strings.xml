@@ -517,9 +517,6 @@
     <string name="tabs_creator">Creador de pestanyes</string>
     <string name="folders_creator">Creador de carpetes</string>
     <string name="lock_wake_category">Bloqueig / Activació</string>
-    <string name="widget_bar_large_text">Text gran</string>
-    <string name="widget_bar_large_text_on">Tan gran com permeti l\'espai de la barra</string>
-    <string name="widget_bar_large_text_off">Mida de text habitual</string>
     <string name="horizontal_bar_every_page">Barra horitzontal a cada pàgina</string>
     <string name="horizontal_bar_every_page_on">Es mostra a cada pàgina de la pantalla d\'inici</string>
     <string name="horizontal_bar_every_page_off">Només a la primera pàgina</string>

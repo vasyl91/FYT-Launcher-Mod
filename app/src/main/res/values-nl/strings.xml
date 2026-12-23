@@ -517,9 +517,6 @@
     <string name="tabs_creator">Tabbladen maken</string>
     <string name="folders_creator">Mappen maken</string>
     <string name="lock_wake_category">Vergrendelen / Activeren</string>
-    <string name="widget_bar_large_text">Grote tekst</string>
-    <string name="widget_bar_large_text_on">Zo groot als de balk ruimte biedt</string>
-    <string name="widget_bar_large_text_off">Gebruikelijke tekstgrootte</string>
     <string name="horizontal_bar_every_page">Horizontale balk op elke pagina</string>
     <string name="horizontal_bar_every_page_on">Op elke pagina van het startscherm getoond</string>
     <string name="horizontal_bar_every_page_off">Alleen op de eerste pagina</string>

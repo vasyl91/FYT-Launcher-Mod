@@ -517,9 +517,6 @@
     <string name="tabs_creator">Стварэнне ўкладак</string>
     <string name="folders_creator">Стварэнне папак</string>
     <string name="lock_wake_category">Блакіроўка / Абуджэнне</string>
-    <string name="widget_bar_large_text">Вялікі тэкст</string>
-    <string name="widget_bar_large_text_on">Такі вялікі, наколькі дазваляе месца на панэлі</string>
-    <string name="widget_bar_large_text_off">Звычайны памер тэксту</string>
     <string name="horizontal_bar_every_page">Гарызантальная панэль на кожнай старонцы</string>
     <string name="horizontal_bar_every_page_on">Паказваецца на кожнай старонцы галоўнага экрана</string>
     <string name="horizontal_bar_every_page_off">Толькі на першай старонцы</string>

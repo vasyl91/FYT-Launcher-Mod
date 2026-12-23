@@ -517,9 +517,6 @@
     <string name="tabs_creator">Opprett faner</string>
     <string name="folders_creator">Opprett mapper</string>
     <string name="lock_wake_category">Lås / Vekk</string>
-    <string name="widget_bar_large_text">Stor tekst</string>
-    <string name="widget_bar_large_text_on">Så stor som det er plass til i feltet</string>
-    <string name="widget_bar_large_text_off">Vanlig tekststørrelse</string>
     <string name="horizontal_bar_every_page">Horisontalt felt på hver side</string>
     <string name="horizontal_bar_every_page_on">Vises på alle sidene på startskjermen</string>
     <string name="horizontal_bar_every_page_off">Bare på første side</string>

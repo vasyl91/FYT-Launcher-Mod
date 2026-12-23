@@ -19,14 +19,15 @@ import java.util.TimeZone;
 /** One unwrapped line fitted to its actual slot, independent of the widths of its siblings. */
 final class BarDateLine extends AppCompatTextView {
     private final SimpleDateFormat format;
-    private final float heightShare;
+    /** The share of its slot a fitted text fills. */
+    private static final float HEIGHT_SHARE = 0.9f;
     private final boolean autoFit;
     private final float fixedSize;
     private int fittedWidth = -1;
     private int fittedHeight = -1;
     private int fits;
 
-    BarDateLine(Context context, Part part, String pattern, boolean large, int tint, boolean autoFit) {
+    BarDateLine(Context context, Part part, String pattern, int tint, boolean autoFit) {
         super(context);
         setId(switch (part) {
             case DATE -> R.id.date;
@@ -34,14 +35,13 @@ final class BarDateLine extends AppCompatTextView {
             case TIME -> R.id.bar_widget_time;
         });
         format = new SimpleDateFormat(pattern, getResources().getConfiguration().getLocales().get(0));
-        heightShare = large ? 0.95f : 0.9f;
         setGravity(Gravity.CENTER);
         setSingleLine(true);
         this.autoFit = autoFit;
         setEllipsize(autoFit ? null : TextUtils.TruncateAt.END);
         // Settings has its own density. Scale a fixed workspace font with the preview, just like its box.
         fixedSize = autoFit ? 0f : TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
-                large ? 20 : 18, context.getApplicationContext().getResources().getDisplayMetrics());
+                18, context.getApplicationContext().getResources().getDisplayMetrics());
         scaleFixedText(1f);
         setIncludeFontPadding(true);
         setTextColor(Color.WHITE);
@@ -78,7 +78,7 @@ final class BarDateLine extends AppCompatTextView {
     /** A hard minimum in sp would clip long formats in narrow bars. Search in pixels, measuring the whole line. */
     private void fit(int width, int height) {
         fits++;
-        float size = TextSizeSearch.fit(this, width, height, heightShare);
+        float size = TextSizeSearch.fit(this, width, height, HEIGHT_SHARE);
         if (getTextSize() != size) setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
     }
 

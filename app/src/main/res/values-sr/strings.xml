@@ -517,9 +517,6 @@
     <string name="tabs_creator">Прављење картица</string>
     <string name="folders_creator">Прављење директоријума</string>
     <string name="lock_wake_category">Закључавање / Буђење</string>
-    <string name="widget_bar_large_text">Велики текст</string>
-    <string name="widget_bar_large_text_on">Онолико велики колико трака има места</string>
-    <string name="widget_bar_large_text_off">Уобичајена величина текста</string>
     <string name="horizontal_bar_every_page">Хоризонтална трака на свакој страници</string>
     <string name="horizontal_bar_every_page_on">Приказује се на свакој страници почетног екрана</string>
     <string name="horizontal_bar_every_page_off">Само на првој страници</string>

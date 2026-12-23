@@ -62,9 +62,6 @@
     <string name="tabs_creator">Creador de pestañas</string>
     <string name="folders_creator">Creador de carpetas</string>
     <string name="lock_wake_category">Bloquear / Activar</string>
-    <string name="widget_bar_large_text">Texto grande</string>
-    <string name="widget_bar_large_text_on">Tan grande como permita el espacio de la barra</string>
-    <string name="widget_bar_large_text_off">Tamaño de texto habitual</string>
     <string name="horizontal_bar_every_page">Barra horizontal en todas las páginas</string>
     <string name="horizontal_bar_every_page_on">Se muestra en todas las páginas de la pantalla de inicio</string>
     <string name="horizontal_bar_every_page_off">Solo en la primera página</string>

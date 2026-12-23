@@ -517,9 +517,6 @@
     <string name="tabs_creator">Izrada kartica</string>
     <string name="folders_creator">Izrada mapa</string>
     <string name="lock_wake_category">Zaključavanje / Buđenje</string>
-    <string name="widget_bar_large_text">Veliki tekst</string>
-    <string name="widget_bar_large_text_on">Onoliko velik koliko traka ima mjesta</string>
-    <string name="widget_bar_large_text_off">Uobičajena veličina teksta</string>
     <string name="horizontal_bar_every_page">Vodoravna traka na svakoj stranici</string>
     <string name="horizontal_bar_every_page_on">Prikazuje se na svakoj stranici početnog zaslona</string>
     <string name="horizontal_bar_every_page_off">Samo na prvoj stranici</string>

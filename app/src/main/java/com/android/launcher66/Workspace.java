@@ -479,9 +479,8 @@ public class Workspace extends SmoothPagedView
      * the parent gets a real size, a minimum size is enforced, and transient layouts are skipped.
      */
     private static final float BAR_TEXT_MIN_SP = 8f;
-    /** The share of its slot the weather texts may fill, usual and with 'Large text'. */
+    /** The share of its slot the weather texts may fill. */
     private static final float BAR_WEATHER_SHARE = 0.65f;
-    private static final float BAR_WEATHER_SHARE_LARGE = 0.95f;
     private static final float BAR_TEXT_MAX_SP = 300f;
     /** A parent lower than this fraction of the bar height is a transient layout - do not fit from it. */
     private static final float BAR_TEXT_MIN_PARENT_FRACTION = 0.25f;
@@ -1088,24 +1087,20 @@ public class Workspace extends SmoothPagedView
         // The music texts are sized by MusicWidgetSizer; only their colour is set here
         titleText = barView.findViewById(R.id.tv_musicName_two);
         artistText = barView.findViewById(R.id.tv_artist_two);
-        // 'Large text': the weather texts get most of their slot instead of two thirds of it
-        final boolean largeText = mPrefs.getBoolean(Keys.WIDGET_BAR_LARGE_TEXT, false);
-        final float weatherShare = largeText ? BAR_WEATHER_SHARE_LARGE : BAR_WEATHER_SHARE;
         cityText = barView.findViewById(R.id.weather_city1);
         // The user's arrangement sizes its texts itself
         final boolean arranged = cityText != null && cityText.getParent() instanceof BarWeatherLayout tile && tile.arranged();
         if (cityText != null && !arranged) {
-            adjustTextSize(cityText, weatherShare);
+            adjustTextSize(cityText, BAR_WEATHER_SHARE);
         }
         weatherText = barView.findViewById(R.id.weather_weather1);
         if (weatherText != null && !arranged) {
-            adjustTextSize(weatherText, weatherShare);
+            adjustTextSize(weatherText, BAR_WEATHER_SHARE);
         }
         tempText = barView.findViewById(R.id.weather_temp1);
         if (tempText != null && !arranged) {
-            adjustTextSize(tempText, weatherShare);
+            adjustTextSize(tempText, BAR_WEATHER_SHARE);
         }
-        if (!arranged) applyWeatherTextShares(barView, largeText);
         applyBarTexts(barTint);
     }
 
@@ -1185,71 +1180,6 @@ public class Workspace extends SmoothPagedView
         if (mVerticalWindow != null) {
             mVerticalWindow.refreshBackgrounds();
             count[0]++;
-        }
-    }
-
-    /**
-     * 'Large text': one line with an ellipsis at the end, and the text rows of the weather widget
-     * get 15% more of its height at the cost of the icon above them (which keeps more than 60% of
-     * its usual height). The text then fills its row; the icon is the only neighbour that gives way.
-     *
-     * <p>The shares are always computed from those of the layout file, which are remembered in a
-     * view tag the first time. This method runs again whenever the bar is attached (after every
-     * wake, after every return to the first page); computed from the current shares it would
-     * grow the rows a little more each time. With the option off the remembered shares are put back.
-     */
-    private void applyWeatherTextShares(View barView, boolean largeText) {
-        int[] rows = {R.id.weather_weather1, R.id.weather_city1, R.id.weather_temp1};
-        if (largeText) {
-            for (int id : rows) {
-                View row = barView.findViewById(id);
-                if (row instanceof TextView) {
-                    ((TextView) row).setEllipsize(TextUtils.TruncateAt.END);
-                    ((TextView) row).setSingleLine(true);
-                }
-            }
-        }
-        View icon = barView.findViewById(R.id.weather_imge1);
-        View weatherRow = barView.findViewById(R.id.weather_weather1);
-        if (icon == null || weatherRow == null
-                || !(icon.getLayoutParams() instanceof ConstraintLayout.LayoutParams iconLp)
-                || !(weatherRow.getLayoutParams() instanceof ConstraintLayout.LayoutParams weatherLp)) {
-            return;
-        }
-        Object rememberedRow = weatherRow.getTag(R.id.weather_usual_share);
-        Object rememberedIcon = icon.getTag(R.id.weather_usual_share);
-        float usualRow;
-        float usualIcon;
-        if (rememberedRow instanceof Float && rememberedIcon instanceof Float) {
-            usualRow = (Float) rememberedRow;
-            usualIcon = (Float) rememberedIcon;
-        } else {
-            usualRow = weatherLp.matchConstraintPercentHeight;
-            usualIcon = iconLp.matchConstraintPercentHeight;
-            if (!largeText) {
-                return;   // nothing was changed yet, so there is nothing to put back
-            }
-            weatherRow.setTag(R.id.weather_usual_share, usualRow);
-            icon.setTag(R.id.weather_usual_share, usualIcon);
-        }
-        float rowShare = usualRow;
-        float iconShare = usualIcon;
-        if (largeText) {
-            float[] large = WidgetBarPlan.largeWeatherShares(usualRow, usualIcon);
-            rowShare = large[0];
-            iconShare = large[1];
-        }
-        for (int id : rows) {
-            View row = barView.findViewById(id);
-            if (row != null && row.getLayoutParams() instanceof ConstraintLayout.LayoutParams lp
-                    && rowShare != lp.matchConstraintPercentHeight) {
-                lp.matchConstraintPercentHeight = rowShare;
-                row.setLayoutParams(lp);
-            }
-        }
-        if (iconShare != iconLp.matchConstraintPercentHeight) {
-            iconLp.matchConstraintPercentHeight = iconShare;
-            icon.setLayoutParams(iconLp);
         }
     }
 

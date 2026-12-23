@@ -41,7 +41,7 @@ public class BarMusicBox extends ViewGroup {
     private final View[] cells = new View[BUTTONS.length];
     private BarMusicLayout layout;
     private WidgetBarLines.Text lines;
-    private boolean oneRow, large, fitTitle, fitArtist;
+    private boolean oneRow, fitTitle, fitArtist;
 
     protected BarMusicBox(Context context, SharedPreferences prefs, BarMusicLayout layout, boolean oneRow) {
         super(context);
@@ -112,11 +112,10 @@ public class BarMusicBox extends ViewGroup {
         int usualWidth = MusicWidgetPlan.usualWidth(size.x,
                 WidgetBarLayout.storedWidth(prefs, BarOrder.Element.MUSIC, portrait),
                 WidgetBarLayout.barShares(prefs, portrait).share(BarOrder.Element.MUSIC));
-        boolean large = prefs.getBoolean(Keys.WIDGET_BAR_LARGE_TEXT, false);
         boolean oneLine = WidgetBarLayout.lineText(prefs).oneLine();
         MusicWidgetPlan.Plan plan = !oneRow || WidgetBarLayout.buttonsBeside(prefs, portrait)
-                ? MusicWidgetPlan.planBarWide(size.x, size.y, usualWidth, density, large, oneLine, oneRow, portrait, noCover)
-                : MusicWidgetPlan.planBar(size.x, size.y, usualWidth, density, large, oneLine, noCover);
+                ? MusicWidgetPlan.planBarWide(size.x, size.y, usualWidth, density, oneLine, oneRow, portrait, noCover)
+                : MusicWidgetPlan.planBar(size.x, size.y, usualWidth, density, oneLine, noCover);
         return BarMusicLayout.of(plan, MusicWidgetPlan.barCover(size.y, usualWidth), size.x, size.y);
     }
 
@@ -128,7 +127,6 @@ public class BarMusicBox extends ViewGroup {
         this.layout = layout;
         this.oneRow = oneRow;
         lines = WidgetBarLayout.lineText(prefs);
-        large = prefs.getBoolean(Keys.WIDGET_BAR_LARGE_TEXT, false);
         fitTitle = prefs.getBoolean(Keys.BAR_MUSIC_FIT_TITLE, false);
         fitArtist = prefs.getBoolean(Keys.BAR_MUSIC_FIT_ARTIST, false);
         show(cover, layout.shown(Part.COVER));
@@ -195,7 +193,7 @@ public class BarMusicBox extends ViewGroup {
         boolean both = artist.getVisibility() == VISIBLE;
         int row = both ? height / 2 : height;
         if (measure) {
-            float usual = Math.max(1f, BarMusicLayout.textPx(height, lines.oneLine(), large));
+            float usual = Math.max(1f, BarMusicLayout.textPx(height, lines.oneLine()));
             size(title, row, usual, fitTitle);
             if (both) size(artist, row, usual, fitArtist);
         }
@@ -206,7 +204,7 @@ public class BarMusicBox extends ViewGroup {
 
     private void buttons(int x, int y, int width, int height, boolean measure) {
         int columns = oneRow ? 4 : 2, rows = oneRow ? 1 : 2;
-        int side = BarMusicLayout.buttonSide(width / columns, height / rows, oneRow, large);
+        int side = BarMusicLayout.buttonSide(width / columns, height / rows, oneRow);
         for (int i = 0; i < cells.length; i++) {
             View cell = cells[oneRow ? i : TWO_ROWS[i]];
             int column = i % columns, line = i / columns;

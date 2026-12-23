@@ -517,9 +517,6 @@
     <string name="tabs_creator">Välilehtien luonti</string>
     <string name="folders_creator">Kansioiden luonti</string>
     <string name="lock_wake_category">Lukitus / Herätys</string>
-    <string name="widget_bar_large_text">Suuri teksti</string>
-    <string name="widget_bar_large_text_on">Niin suuri kuin palkissa on tilaa</string>
-    <string name="widget_bar_large_text_off">Tavallinen tekstikoko</string>
     <string name="horizontal_bar_every_page">Vaakapalkki joka sivulla</string>
     <string name="horizontal_bar_every_page_on">Näkyy aloitusnäytön jokaisella sivulla</string>
     <string name="horizontal_bar_every_page_off">Vain ensimmäisellä sivulla</string>

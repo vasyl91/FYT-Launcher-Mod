@@ -517,9 +517,6 @@
     <string name="tabs_creator">ჩანართების შექმნა</string>
     <string name="folders_creator">საქაღალდეების შექმნა</string>
     <string name="lock_wake_category">დაბლოკვა / გაღვიძება</string>
-    <string name="widget_bar_large_text">დიდი ტექსტი</string>
-    <string name="widget_bar_large_text_on">იმდენად დიდი, რამდენსაც ზოლი იტევს</string>
-    <string name="widget_bar_large_text_off">ჩვეულებრივი ტექსტის ზომა</string>
     <string name="horizontal_bar_every_page">ჰორიზონტალური ზოლი ყველა გვერდზე</string>
     <string name="horizontal_bar_every_page_on">ჩანს მთავარი ეკრანის ყველა გვერდზე</string>
     <string name="horizontal_bar_every_page_off">მხოლოდ პირველ გვერდზე</string>

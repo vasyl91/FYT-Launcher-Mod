@@ -517,9 +517,6 @@
     <string name="tabs_creator">Skapa flikar</string>
     <string name="folders_creator">Skapa mappar</string>
     <string name="lock_wake_category">Lås / Väck</string>
-    <string name="widget_bar_large_text">Stor text</string>
-    <string name="widget_bar_large_text_on">Så stor som det finns plats för i fältet</string>
-    <string name="widget_bar_large_text_off">Vanlig textstorlek</string>
     <string name="horizontal_bar_every_page">Horisontellt fält på varje sida</string>
     <string name="horizontal_bar_every_page_on">Visas på alla sidor på startskärmen</string>
     <string name="horizontal_bar_every_page_off">Bara på första sidan</string>

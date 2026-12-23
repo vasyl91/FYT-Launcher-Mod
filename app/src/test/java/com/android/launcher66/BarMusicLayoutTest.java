@@ -24,13 +24,13 @@ class BarMusicLayoutTest {
     /** What the bar shows now is what the editor starts from: nothing overlaps, and the sizes are the plan's. */
     @Test void theUsualArrangementIsThatOfThePlan() {
         boolean[] both = {false, true};
-        for (int[] size : SIZES) for (boolean large : both) for (boolean oneLine : both) for (boolean noCover : both) {
+        for (int[] size : SIZES) for (boolean oneLine : both) for (boolean noCover : both) {
             int w = size[0], h = size[1];
             for (int kind = 0; kind < 3; kind++) {
                 boolean oneRow = kind != 1;
-                Plan plan = kind == 0 ? MusicWidgetPlan.planBar(w, h, w, 1f, large, oneLine, noCover)
-                        : MusicWidgetPlan.planBarWide(w, h, w, 1f, large, oneLine, oneRow, false, noCover);
-                String name = w + "x" + h + " large=" + large + " " + plan;
+                Plan plan = kind == 0 ? MusicWidgetPlan.planBar(w, h, w, 1f, oneLine, noCover)
+                        : MusicWidgetPlan.planBarWide(w, h, w, 1f, oneLine, oneRow, false, noCover);
+                String name = w + "x" + h + " " + plan;
                 BarMusicLayout layout = BarMusicLayout.of(plan, MusicWidgetPlan.barCover(h, w), w, h);
                 assertTrue(layout.valid(0, 0, 0), name);
                 assertEquals(!noCover, layout.shown(Part.COVER), name);
@@ -42,35 +42,32 @@ class BarMusicLayoutTest {
 
                 Box track = layout.box(Part.TRACK);
                 assertEquals(plan.columnPx, width(track, w), 1, name);
-                float text = BarMusicLayout.textPx(height(track, h), oneLine, large);
+                float text = BarMusicLayout.textPx(height(track, h), oneLine);
                 assertTrue(text <= plan.textPx * 1.06f, text + " of " + name);
                 assertTrue(text >= plan.textPx * .85f, text + " of " + name);
 
                 Box buttons = layout.box(Part.BUTTONS);
                 int columns = oneRow ? 4 : 2, rows = oneRow ? 1 : 2;
-                int side = BarMusicLayout.buttonSide(width(buttons, w) / columns, height(buttons, h) / rows, oneRow,
-                        large);
+                int side = BarMusicLayout.buttonSide(width(buttons, w) / columns, height(buttons, h) / rows, oneRow);
                 assertEquals(plan.buttonSidePx, side, Math.max(2f, plan.buttonSidePx * .2f), name);
             }
         }
     }
 
     @Test void theTextFollowsTheHeightOfItsArea() {
-        for (boolean oneLine : new boolean[] {false, true}) for (boolean large : new boolean[] {false, true}) {
-            float text = BarMusicLayout.textPx(80f, oneLine, large);
-            assertEquals(2f * text, BarMusicLayout.textPx(160f, oneLine, large), .01f);
-            assertEquals(80f, BarMusicLayout.textHeight(text, oneLine, large), .01f);
+        for (boolean oneLine : new boolean[] {false, true}) {
+            float text = BarMusicLayout.textPx(80f, oneLine);
+            assertEquals(2f * text, BarMusicLayout.textPx(160f, oneLine), .01f);
+            assertEquals(80f, BarMusicLayout.textHeight(text, oneLine), .01f);
         }
-        assertTrue(BarMusicLayout.textPx(80f, true, false) > BarMusicLayout.textPx(80f, false, false));
-        assertTrue(BarMusicLayout.textPx(80f, false, true) > BarMusicLayout.textPx(80f, false, false));
+        assertTrue(BarMusicLayout.textPx(80f, true) > BarMusicLayout.textPx(80f, false));
     }
 
     @Test void aButtonNeverLeavesItsCell() {
-        assertEquals(80, BarMusicLayout.buttonSide(100, 200, false, true));
-        assertEquals(80, BarMusicLayout.buttonSide(200, 100, true, false));
-        assertEquals(95, BarMusicLayout.buttonSide(200, 100, true, true));
-        assertEquals(88, BarMusicLayout.buttonSide(100, 200, true, true));
-        assertEquals(1, BarMusicLayout.buttonSide(0, 0, true, true));
+        assertEquals(80, BarMusicLayout.buttonSide(100, 200, false));
+        assertEquals(80, BarMusicLayout.buttonSide(200, 100, true));
+        assertEquals(88, BarMusicLayout.buttonSide(100, 200, true));
+        assertEquals(1, BarMusicLayout.buttonSide(0, 0, true));
     }
 
     @Test void whatCannotBeReadIsAnArrangementWithoutOverlaps() {

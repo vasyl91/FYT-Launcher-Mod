@@ -517,9 +517,6 @@
     <string name="tabs_creator">Skirtukų kūrimas</string>
     <string name="folders_creator">Aplankų kūrimas</string>
     <string name="lock_wake_category">Užrakinimas / Pažadinimas</string>
-    <string name="widget_bar_large_text">Didelis tekstas</string>
-    <string name="widget_bar_large_text_on">Toks didelis, kiek leidžia juostos vieta</string>
-    <string name="widget_bar_large_text_off">Įprastas teksto dydis</string>
     <string name="horizontal_bar_every_page">Horizontalioji juosta kiekviename puslapyje</string>
     <string name="horizontal_bar_every_page_on">Rodoma kiekviename pagrindinio ekrano puslapyje</string>
     <string name="horizontal_bar_every_page_off">Tik pirmame puslapyje</string>

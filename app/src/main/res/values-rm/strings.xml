@@ -517,9 +517,6 @@
     <string name="tabs_creator">Crear tabs</string>
     <string name="folders_creator">Crear ordinaturs</string>
     <string name="lock_wake_category">Bloccar / Sveglier</string>
-    <string name="widget_bar_large_text">Text grond</string>
-    <string name="widget_bar_large_text_on">Uschè grond sco che la bara lubescha</string>
-    <string name="widget_bar_large_text_off">Grondezza da text usitada</string>
     <string name="horizontal_bar_every_page">Bara orizontala sin mintga pagina</string>
     <string name="horizontal_bar_every_page_on">Visibla sin mintga pagina da la surfatscha da partenza</string>
     <string name="horizontal_bar_every_page_off">Be sin l\'emprima pagina</string>

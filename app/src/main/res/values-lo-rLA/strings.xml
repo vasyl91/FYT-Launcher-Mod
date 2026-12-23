@@ -517,9 +517,6 @@
     <string name="tabs_creator">ສ້າງແຖບ</string>
     <string name="folders_creator">ສ້າງໂຟນເດີ</string>
     <string name="lock_wake_category">ລັອກ / ປຸກ</string>
-    <string name="widget_bar_large_text">ຕົວອັກສອນໃຫຍ່</string>
-    <string name="widget_bar_large_text_on">ໃຫຍ່ເທົ່າທີ່ແຖບມີບ່ອນ</string>
-    <string name="widget_bar_large_text_off">ຂະໜາດຕົວອັກສອນປົກກະຕິ</string>
     <string name="horizontal_bar_every_page">ແຖບແນວນອນໃນທຸກໜ້າ</string>
     <string name="horizontal_bar_every_page_on">ສະແດງໃນທຸກໜ້າຂອງໜ້າຈໍຫຼັກ</string>
     <string name="horizontal_bar_every_page_off">ສະເພາະໜ້າທຳອິດ</string>

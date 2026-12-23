@@ -517,9 +517,6 @@
     <string name="tabs_creator">سازندهٔ برگه‌ها</string>
     <string name="folders_creator">سازندهٔ پوشه‌ها</string>
     <string name="lock_wake_category">قفل / بیدارسازی</string>
-    <string name="widget_bar_large_text">متن بزرگ</string>
-    <string name="widget_bar_large_text_on">تا جایی که نوار جا دارد بزرگ</string>
-    <string name="widget_bar_large_text_off">اندازه معمول متن</string>
     <string name="horizontal_bar_every_page">نوار افقی در هر صفحه</string>
     <string name="horizontal_bar_every_page_on">در هر صفحه از صفحه اصلی نمایش داده می‌شود</string>
     <string name="horizontal_bar_every_page_off">فقط در صفحه اول</string>

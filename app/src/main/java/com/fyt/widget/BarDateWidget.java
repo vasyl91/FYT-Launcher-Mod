@@ -58,8 +58,7 @@ public final class BarDateWidget extends LinearLayout implements SharedPreferenc
         if (key == null || DateWidgetOptions.BAR.isFitKey(key)
                 || Keys.BAR_DATE_LINES.equals(key) || Keys.BAR_DATE_FORMAT.equals(key)
                 || Keys.BAR_WEEKDAY_FORMAT.equals(key) || Keys.BAR_TIME_FORMAT.equals(key)
-                || Keys.WIDGET_BAR_LARGE_TEXT.equals(key) || Keys.BAR_TINT_COLOR.equals(key)
-                || Keys.USER_LAYOUT.equals(key)) {
+                || Keys.BAR_TINT_COLOR.equals(key) || Keys.USER_LAYOUT.equals(key)) {
             load();
         }
     }
@@ -76,12 +75,11 @@ public final class BarDateWidget extends LinearLayout implements SharedPreferenc
         seconds = null;
         removeAllViews();
         BarDate lines = new BarDate(prefs.getString(Keys.BAR_DATE_LINES, null));
-        boolean large = prefs.getBoolean(Keys.WIDGET_BAR_LARGE_TEXT, false);
         int tint = WidgetStyler.barTint(prefs);
         for (Part part : lines.order()) {
             if (!lines.shown(part)) continue;
             String pattern = part.pattern(prefs.getString(part.formatKey, null));
-            BarDateLine line = new BarDateLine(getContext(), part, pattern, large, tint,
+            BarDateLine line = new BarDateLine(getContext(), part, pattern, tint,
                     prefs.getBoolean(DateWidgetOptions.BAR.fitKey(part), true));
             addView(line, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
             if (part == Part.TIME && pattern.contains("ss")) seconds = line;

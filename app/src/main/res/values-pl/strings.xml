@@ -517,9 +517,6 @@
     <string name="tabs_creator">Kreator zakładek</string>
     <string name="folders_creator">Kreator folderów</string>
     <string name="lock_wake_category">Blokowanie / Wybudzanie</string>
-    <string name="widget_bar_large_text">Duży tekst</string>
-    <string name="widget_bar_large_text_on">Tak duży, jak pozwala miejsce na pasku</string>
-    <string name="widget_bar_large_text_off">Zwykły rozmiar tekstu</string>
     <string name="horizontal_bar_every_page">Pasek poziomy na każdej stronie</string>
     <string name="horizontal_bar_every_page_on">Widoczny na każdej stronie ekranu głównego</string>
     <string name="horizontal_bar_every_page_off">Tylko na pierwszej stronie</string>

@@ -517,9 +517,6 @@
     <string name="tabs_creator">Trình tạo thẻ</string>
     <string name="folders_creator">Trình tạo thư mục</string>
     <string name="lock_wake_category">Khóa / Đánh thức</string>
-    <string name="widget_bar_large_text">Chữ lớn</string>
-    <string name="widget_bar_large_text_on">Lớn tối đa theo chỗ trống trên thanh</string>
-    <string name="widget_bar_large_text_off">Cỡ chữ thông thường</string>
     <string name="horizontal_bar_every_page">Thanh ngang ở mọi trang</string>
     <string name="horizontal_bar_every_page_on">Hiển thị ở mọi trang của màn hình chính</string>
     <string name="horizontal_bar_every_page_off">Chỉ ở trang đầu tiên</string>

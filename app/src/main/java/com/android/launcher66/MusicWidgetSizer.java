@@ -146,7 +146,6 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
         MusicWidgetPlan.Plan plan;
         if (mBar) {
             View buttons = mRoot.findViewById(R.id.music_bar_buttons);
-            boolean largeText = prefs.getBoolean(com.android.launcher66.settings.Keys.WIDGET_BAR_LARGE_TEXT, false);
             // The user's arrangement of the title and artist, in either layout (WidgetBarLines)
             boolean oneLine = WidgetBarLayout.lineText(prefs).oneLine();
             boolean coverHidden = prefs.getBoolean(Keys.WIDGET_BAR_NO_COVER, false);
@@ -157,12 +156,12 @@ final class MusicWidgetSizer implements View.OnLayoutChangeListener {
                     WidgetBarLayout.barShares(prefs, portraitBar).share(BarOrder.Element.MUSIC));
             if (buttons instanceof FlexboxLayout) {
                 // The wide layout (WidgetBarLayout): the buttons are a block beside the text.
-                plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, largeText, oneLine,
+                plan = MusicWidgetPlan.planBarWide(w, h, baseW, density, oneLine,
                         WidgetBarLayout.buttonsInOneRow(prefs, portraitBar), portraitBar, coverHidden);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBarWide(plan, w);
             } else {
-                plan = MusicWidgetPlan.planBar(w, h, baseW, density, largeText, oneLine, coverHidden);
+                plan = MusicWidgetPlan.planBar(w, h, baseW, density, oneLine, coverHidden);
                 plan.withFont(fontShape(mRoot.findViewById(R.id.tv_musicName_two)), density);
                 applyBar(plan, w);
             }

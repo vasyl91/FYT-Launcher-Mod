@@ -49,7 +49,7 @@ public final class BarMusicLayout extends HomeWidgetLayout<BarMusicLayout.Part> 
         }
         float middle = plan.oneLine ? plan.rowPx / 2f
                 : (h - content(plan)) / 2f + plan.gapPx + plan.rowPx + plan.gapPx / 2f;
-        float half = textHeight(plan.textPx, plan.oneLine, plan.largeText) / 2f;
+        float half = textHeight(plan.textPx, plan.oneLine) / 2f;
         layout.place(Part.TRACK, box(left, middle - half, left + plan.columnPx, Math.min(buttonsTop, middle + half), w, h));
         layout.show(Part.COVER, plan.cover);
         return layout;
@@ -70,26 +70,19 @@ public final class BarMusicLayout extends HomeWidgetLayout<BarMusicLayout.Part> 
     }
 
     /** The size of the texts in an area {@code height} px high, one line or two. */
-    static float textPx(float height, boolean oneLine, boolean large) {
-        return oneLine
-                ? height * (large ? MusicWidgetPlan.ONE_LINE_BOX_LARGE : MusicWidgetPlan.ONE_LINE_BOX)
-                        / MusicWidgetPlan.DEFAULT_FONT_RATIO
-                : height / 2f / (large ? MusicWidgetPlan.LINE_FACTOR_LARGE : MusicWidgetPlan.LINE_FACTOR);
+    static float textPx(float height, boolean oneLine) {
+        return oneLine ? height * MusicWidgetPlan.ONE_LINE_BOX / MusicWidgetPlan.DEFAULT_FONT_RATIO
+                : height / 2f / MusicWidgetPlan.LINE_FACTOR;
     }
 
     /** The height the texts of this size need, the other way round. */
-    static float textHeight(float textPx, boolean oneLine, boolean large) {
-        return textPx / textPx(1f, oneLine, large);
+    static float textHeight(float textPx, boolean oneLine) {
+        return textPx / textPx(1f, oneLine);
     }
 
-    /** With "Large text" the row below the texts is lower, and the usual buttons nearly fill it (MusicWidgetPlan.planBar). */
-    private static final float BUTTON_FILL_LOW_ROW = 0.95f;
-
     /** The side of a button in its cell. */
-    static int buttonSide(int cellWidth, int cellHeight, boolean oneRow, boolean large) {
-        float fill = !oneRow ? MusicWidgetPlan.BUTTON_FILL
-                : cellWidth < cellHeight ? MusicWidgetPlan.BUTTON_FILL_ONE_ROW
-                : large ? BUTTON_FILL_LOW_ROW : MusicWidgetPlan.BUTTON_FILL;
+    static int buttonSide(int cellWidth, int cellHeight, boolean oneRow) {
+        float fill = oneRow && cellWidth < cellHeight ? MusicWidgetPlan.BUTTON_FILL_ONE_ROW : MusicWidgetPlan.BUTTON_FILL;
         return Math.max(1, Math.round(Math.min(cellWidth, cellHeight) * fill));
     }
 }

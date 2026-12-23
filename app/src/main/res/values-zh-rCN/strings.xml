@@ -517,9 +517,6 @@
     <string name="tabs_creator">标签页创建器</string>
     <string name="folders_creator">文件夹创建器</string>
     <string name="lock_wake_category">锁定 / 唤醒</string>
-    <string name="widget_bar_large_text">大字体</string>
-    <string name="widget_bar_large_text_on">尽可能大，以栏内空间为限</string>
-    <string name="widget_bar_large_text_off">常规字号</string>
     <string name="horizontal_bar_every_page">每页都显示横栏</string>
     <string name="horizontal_bar_every_page_on">在主屏幕的每一页显示</string>
     <string name="horizontal_bar_every_page_off">仅在第一页</string>

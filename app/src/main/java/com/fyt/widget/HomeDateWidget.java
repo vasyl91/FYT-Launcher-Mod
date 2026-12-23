@@ -79,7 +79,7 @@ public class HomeDateWidget extends ViewGroup implements SharedPreferences.OnSha
         for (Part p : Part.values()) {
             if (!layout.shown(p)) continue;
             String pattern = HomeDateLayout.pattern(p, prefs.getString(HomeDateLayout.key(p), null));
-            BarDateLine line = new BarDateLine(getContext(), p, pattern, false, tint,
+            BarDateLine line = new BarDateLine(getContext(), p, pattern, tint,
                     prefs.getBoolean(DateWidgetOptions.HOME.fitKey(p), true));
             if (p == Part.TIME) {
                 line.setId(R.id.digit_clock);

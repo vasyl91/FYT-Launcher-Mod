@@ -517,9 +517,6 @@
     <string name="tabs_creator">Ciļņu veidotājs</string>
     <string name="folders_creator">Mapju veidotājs</string>
     <string name="lock_wake_category">Bloķēšana / Aktivizēšana</string>
-    <string name="widget_bar_large_text">Liels teksts</string>
-    <string name="widget_bar_large_text_on">Tik liels, cik joslā ir vietas</string>
-    <string name="widget_bar_large_text_off">Parastais teksta izmērs</string>
     <string name="horizontal_bar_every_page">Horizontālā josla katrā lapā</string>
     <string name="horizontal_bar_every_page_on">Tiek rādīta katrā sākuma ekrāna lapā</string>
     <string name="horizontal_bar_every_page_off">Tikai pirmajā lapā</string>

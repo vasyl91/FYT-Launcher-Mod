@@ -517,9 +517,6 @@
     <string name="tabs_creator">Създаване на раздели</string>
     <string name="folders_creator">Създаване на папки</string>
     <string name="lock_wake_category">Заключване / Събуждане</string>
-    <string name="widget_bar_large_text">Едър текст</string>
-    <string name="widget_bar_large_text_on">Толкова голям, колкото позволява лентата</string>
-    <string name="widget_bar_large_text_off">Обичаен размер на текста</string>
     <string name="horizontal_bar_every_page">Хоризонтална лента на всяка страница</string>
     <string name="horizontal_bar_every_page_on">Показва се на всяка страница на началния екран</string>
     <string name="horizontal_bar_every_page_off">Само на първата страница</string>

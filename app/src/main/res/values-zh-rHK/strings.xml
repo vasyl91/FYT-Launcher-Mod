@@ -45,9 +45,6 @@
     <string name="tabs_creator">分頁建立工具</string>
     <string name="folders_creator">資料夾建立工具</string>
     <string name="lock_wake_category">鎖定 / 喚醒</string>
-    <string name="widget_bar_large_text">大字體</string>
-    <string name="widget_bar_large_text_on">盡可能大，以欄內空間為限</string>
-    <string name="widget_bar_large_text_off">一般字級</string>
     <string name="horizontal_bar_every_page">每頁都顯示橫欄</string>
     <string name="horizontal_bar_every_page_on">在主畫面的每一頁顯示</string>
     <string name="horizontal_bar_every_page_off">僅在第一頁</string>

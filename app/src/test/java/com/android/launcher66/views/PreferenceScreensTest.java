@@ -140,7 +140,8 @@ public class PreferenceScreensTest {
         assertEquals("bar_music_widget", keys.get(tint + 2));
         assertEquals("bar_weather_widget", keys.get(tint + 3));
         assertEquals("widget_bar_fit_apps", keys.get(tint + 4));
-        assertEquals(true, keys.indexOf("widget_bar_large_text") < keys.indexOf("left_bar"));
+        assertEquals("under a separator", "left_bar", keys.get(tint + 6));
+        assertEquals("the widgets' own pages size their texts", false, keys.contains("widget_bar_large_text"));
     }
 
     @Test

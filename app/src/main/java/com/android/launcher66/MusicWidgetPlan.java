@@ -53,26 +53,8 @@ final class MusicWidgetPlan {
      */
     static final float[] BAR_COMPACT = {0.42f, 0.52f, 0.06f};
 
-    // Large text (settings 'Large text' of the widget bar): the text rows get a bigger share of
-    // the height and the font a smaller line factor, at the cost of the buttons' row and the gaps.
-    /** Two text rows, buttons, gaps. */
-    static final float[] BAR_STANDARD_LARGE = {0.30f, 0.30f, 0.35f, 0.05f};
-
-    /** One text row, buttons, gaps. */
-    static final float[] BAR_COMPACT_LARGE = {0.50f, 0.44f, 0.06f};
-
-    /** Height of a text row / font size in px with large text. */
-    static final float LINE_FACTOR_LARGE = 1.2f;
-
-    /**
-     * One line of text: the box of the font (ascent to descent) is this share of the height of the
-     * line's row; with 'Large text' in the usual layout it is the share
-     * {@link #ONE_LINE_BOX_LARGE} (the whole height that is there to be used). Beside the buttons
-     * 'Large text' is the size the text used to have without it (see {@link #planBarWide}).
-     */
+    /** One line of text: the box of the font (ascent to descent) is this share of the height of the line's row. */
     static final float ONE_LINE_BOX = 0.60f;
-
-    static final float ONE_LINE_BOX_LARGE = 0.95f;
 
     /**
      * (descent - ascent) / text size of the usual fonts, for a plan made without the metrics of the
@@ -140,7 +122,6 @@ final class MusicWidgetPlan {
         int coverGapPx;
         /** What is left of the widget right of the cover and its gap (the bar only). */
         int restPx;
-        boolean largeText;
         boolean oneLine;
         /** Top margin of a text row: the gap, and none for the one line, which is centred. */
         int rowTopPx;
@@ -195,14 +176,14 @@ final class MusicWidgetPlan {
         @Override
         public String toString() {
             if (wide) {
-                return "layout=beside oneLine=" + oneLine + " large=" + largeText + " cover=" + coverPx + "+"
+                return "layout=beside oneLine=" + oneLine + " cover=" + coverPx + "+"
                         + coverGapPx + " R=" + restPx + " text=" + columnPx + " buttons=" + buttonBlockPx
                         + "(" + (buttonRows == 1 ? "1x4, " + Math.round(100f * buttonBlockPx / Math.max(1, restPx)) + "%"
                         : "2x2") + ") row=" + rowPx + " textPx=" + textPx + " cell="
                         + cellWidthPx + "x" + buttonRowPx + "/" + buttonSidePx + " gap=" + gapPx + " capTop=" + capTopPx;
             }
             if (columnPx > 0) {
-                return "layout=below oneLine=" + oneLine + " large=" + largeText + " cover=" + coverPx + "+"
+                return "layout=below oneLine=" + oneLine + " cover=" + coverPx + "+"
                         + coverGapPx + " R=" + restPx + " text=" + columnPx + " buttons=" + columnPx
                         + "(1x4) row=" + rowPx + " textPx=" + textPx + " buttonRow=" + buttonRowPx + "/"
                         + buttonSidePx + " gap=" + gapPx + " yButtons=" + yButtonsPx + " capTop=" + capTopPx;
@@ -332,33 +313,21 @@ final class MusicWidgetPlan {
      * bar height. {@code baseW} is the usual width W0 of the widget (see {@link #usualWidth}); with
      * nothing hidden it equals {@code w}. The column right of the cover is all that is left of w.
      */
-    static Plan planBar(int w, int h, int baseW, float density, boolean largeText, boolean oneLine) {
-        return planBar(w, h, baseW, density, largeText, oneLine, false);
+    static Plan planBar(int w, int h, int baseW, float density, boolean oneLine) {
+        return planBar(w, h, baseW, density, oneLine, false);
     }
 
     /** {@link #planBar} with {@code coverHidden}: the cover takes no room (see {@link #placeCover}). */
-    static Plan planBar(int w, int h, int baseW, float density, boolean largeText, boolean oneLine,
-                        boolean coverHidden) {
+    static Plan planBar(int w, int h, int baseW, float density, boolean oneLine, boolean coverHidden) {
         Plan plan = new Plan();
         plan.compact = oneLine;
         plan.oneLine = oneLine;
-        plan.largeText = largeText;
         placeCover(plan, w, h, baseW, coverHidden);
         plan.columnPx = plan.restPx;
-        float[] shares = largeText
-                ? (plan.compact ? BAR_COMPACT_LARGE : BAR_STANDARD_LARGE)
-                : (plan.compact ? BAR_COMPACT : BAR_STANDARD);
+        float[] shares = plan.compact ? BAR_COMPACT : BAR_STANDARD;
         plan.buttonRowPx = part(h, plan.compact ? shares[1] : shares[2]);
         plan.gapPx = part(h, shares[shares.length - 1] / (plan.rows() + 1));
-        float lineFactor = largeText ? LINE_FACTOR_LARGE : LINE_FACTOR;
         plan.buttonSidePx = Math.round(Math.min(plan.buttonRowPx, plan.columnPx / 4f) * BUTTON_FILL);
-        if (largeText) {
-            // The buttons are not smaller than today's, as far as their (now lower) row allows.
-            float[] usual = plan.compact ? BAR_COMPACT : BAR_STANDARD;
-            int usualRow = part(h, plan.compact ? usual[1] : usual[2]);
-            int usualSide = Math.round(Math.min(usualRow, plan.columnPx / 4f) * BUTTON_FILL);
-            plan.buttonSidePx = Math.max(plan.buttonSidePx, Math.min(usualSide, plan.buttonRowPx));
-        }
         if (oneLine) {
             // The visible buttons are lower than their row and stand in its middle, so the row has
             // empty room over them. The text takes everything above the buttons themselves: the
@@ -370,12 +339,12 @@ final class MusicWidgetPlan {
             plan.yButtonsPx = Math.max(0, h - plan.buttonsHeightPx - plan.buttonsBottomPx);
             plan.rowTopPx = 0;
             plan.rowPx = plan.yButtonsPx;
-            plan.fontBoxPx = plan.rowPx * (largeText ? ONE_LINE_BOX_LARGE : ONE_LINE_BOX);
+            plan.fontBoxPx = plan.rowPx * ONE_LINE_BOX;
             plan.textPx = textForBox(plan.fontBoxPx, DEFAULT_FONT_RATIO, density);
         } else {
             plan.rowTopPx = plan.gapPx;
             plan.rowPx = part(h, shares[0]);
-            plan.textPx = Math.max(plan.rowPx / lineFactor, MIN_TEXT_SP_FLOOR * density);
+            plan.textPx = Math.max(plan.rowPx / LINE_FACTOR, MIN_TEXT_SP_FLOOR * density);
             plan.buttonsTopPx = plan.gapPx;
             plan.buttonsHeightPx = plan.buttonRowPx;
             plan.buttonsBottomPx = 0;
@@ -384,12 +353,12 @@ final class MusicWidgetPlan {
     }
 
     /**
-     * The usual text of the bar at this height: the one line of the usual layout without 'Large
-     * text'. The layout with the buttons beside the text takes its text size (and the box of its
-     * font) from this plan, so that the two cannot drift apart.
+     * The text of the bar at this height: the one line of the usual layout. The layout with the
+     * buttons beside the text takes its text size (and the box of its font) from this plan, so that
+     * the two cannot drift apart.
      */
     static Plan belowOneLine(int w, int h, int baseW, float density) {
-        return planBar(w, h, baseW, density, false, true);
+        return planBar(w, h, baseW, density, true);
     }
 
     /**
@@ -399,22 +368,20 @@ final class MusicWidgetPlan {
      * and with one line or two. With {@code buttonsOneRow} ('Buttons in one line') it is one row
      * of four (prev, play/pause, next, favorite) and takes half of R in portrait and 40% in
      * landscape (WidgetBarPlan.besideButtonsShare), with buttons 10% larger than in 2 x 2. The text is
-     * smaller here than the room would allow: the usual size is that of the one line of the usual
-     * layout, and 'Large text' is the size the usual text used to have here.
+     * smaller here than the room would allow: its size is that of the one line of the usual layout.
      */
-    static Plan planBarWide(int w, int h, int baseW, float density, boolean largeText, boolean oneLine,
+    static Plan planBarWide(int w, int h, int baseW, float density, boolean oneLine,
                             boolean buttonsOneRow, boolean portrait) {
-        return planBarWide(w, h, baseW, density, largeText, oneLine, buttonsOneRow, portrait, false);
+        return planBarWide(w, h, baseW, density, oneLine, buttonsOneRow, portrait, false);
     }
 
     /** {@link #planBarWide} with {@code coverHidden}: the cover takes no room, R is all but the gap. */
-    static Plan planBarWide(int w, int h, int baseW, float density, boolean largeText, boolean oneLine,
+    static Plan planBarWide(int w, int h, int baseW, float density, boolean oneLine,
                             boolean buttonsOneRow, boolean portrait, boolean coverHidden) {
         Plan plan = new Plan();
         plan.wide = true;
         plan.compact = oneLine;
         plan.oneLine = oneLine;
-        plan.largeText = largeText;
         placeCover(plan, w, h, baseW, coverHidden);
         // The block is a whole number of cells wide, each a whole number of px. A block of an odd
         // width with cells of 50% each would round both cells up (52.5 -> 53 + 53 = 106 > 105),
@@ -425,12 +392,9 @@ final class MusicWidgetPlan {
         plan.buttonBlockPx = cells * plan.cellWidthPx;
         plan.buttonRows = buttonsOneRow ? 1 : 2;
         plan.columnPx = plan.restPx - plan.buttonBlockPx;
-        // The rows keep the heights they always had; the size of the text is what differs, and it
-        // is the same for one line and for two. Usual text: the size of the one line of the usual
+        // The size of the text is the same for one line and for two: that of the one line of the usual
         // layout at the same h ({@link #belowOneLine}, the very function that sizes it there, so the two
-        // layouts cannot drift apart). 'Large text': the size the usual text used to have here: the
-        // box of the font is 0.60 of the height with one line, and a row of 0.45 of the height
-        // over the line factor with two.
+        // layouts cannot drift apart).
         Plan below = belowOneLine(w, h, baseW, density);
         float[] shares = BAR_WIDE_STANDARD;
         if (oneLine) {
@@ -443,15 +407,8 @@ final class MusicWidgetPlan {
             plan.gapPx = part(h, shares[shares.length - 1] / (plan.rows() + 1));
             plan.rowTopPx = plan.gapPx;
         }
-        if (!largeText) {
-            plan.fontBoxPx = below.fontBoxPx;
-            plan.textPx = below.textPx;
-        } else if (oneLine) {
-            plan.fontBoxPx = plan.rowPx * ONE_LINE_BOX;
-            plan.textPx = textForBox(plan.fontBoxPx, DEFAULT_FONT_RATIO, density);
-        } else {
-            plan.textPx = Math.max(plan.rowPx / LINE_FACTOR, MIN_TEXT_SP_FLOOR * density);
-        }
+        plan.fontBoxPx = below.fontBoxPx;
+        plan.textPx = below.textPx;
         plan.buttonRowPx = buttonsOneRow ? h : h / 2;
         plan.buttonSidePx = Math.min(plan.cellWidthPx, Math.round(Math.min(plan.cellWidthPx, plan.buttonRowPx)
                 * (buttonsOneRow ? BUTTON_FILL_ONE_ROW : BUTTON_FILL)));

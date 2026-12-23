@@ -517,9 +517,6 @@
     <string name="tabs_creator">បង្កើតផ្ទាំង</string>
     <string name="folders_creator">បង្កើតថត</string>
     <string name="lock_wake_category">ចាក់សោ / ដាស់</string>
-    <string name="widget_bar_large_text">អក្សរធំ</string>
-    <string name="widget_bar_large_text_on">ធំតាមដែលរបារមានកន្លែង</string>
-    <string name="widget_bar_large_text_off">ទំហំអក្សរធម្មតា</string>
     <string name="horizontal_bar_every_page">របារផ្ដេកនៅគ្រប់ទំព័រ</string>
     <string name="horizontal_bar_every_page_on">បង្ហាញនៅគ្រប់ទំព័រនៃអេក្រង់ដើម</string>
     <string name="horizontal_bar_every_page_off">តែនៅទំព័រដំបូងប៉ុណ្ណោះ</string>

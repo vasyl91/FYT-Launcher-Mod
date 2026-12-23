@@ -517,9 +517,6 @@
     <string name="tabs_creator">Isidali samathebhu</string>
     <string name="folders_creator">Isidali samafolda</string>
     <string name="lock_wake_category">Khiya / Vusa</string>
-    <string name="widget_bar_large_text">Umbhalo omkhulu</string>
-    <string name="widget_bar_large_text_on">Mkhulu njengoba ibha inendawo</string>
-    <string name="widget_bar_large_text_off">Usayizi wombhalo ojwayelekile</string>
     <string name="horizontal_bar_every_page">Ibha evundlile ekhasini ngalinye</string>
     <string name="horizontal_bar_every_page_on">Ibonakala ekhasini ngalinye lesikrini sasekhaya</string>
     <string name="horizontal_bar_every_page_off">Ekhasini lokuqala kuphela</string>

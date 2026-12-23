@@ -517,9 +517,6 @@
     <string name="tabs_creator">Vahekaartide looja</string>
     <string name="folders_creator">Kaustade looja</string>
     <string name="lock_wake_category">Lukustamine / Äratamine</string>
-    <string name="widget_bar_large_text">Suur tekst</string>
-    <string name="widget_bar_large_text_on">Nii suur, kui riba ruum võimaldab</string>
-    <string name="widget_bar_large_text_off">Tavaline tekstisuurus</string>
     <string name="horizontal_bar_every_page">Horisontaalne riba igal lehel</string>
     <string name="horizontal_bar_every_page_on">Kuvatakse avaekraani igal lehel</string>
     <string name="horizontal_bar_every_page_off">Ainult esimesel lehel</string>

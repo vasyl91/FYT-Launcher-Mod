@@ -517,9 +517,6 @@
     <string name="tabs_creator">टैब बनाएं</string>
     <string name="folders_creator">फ़ोल्डर बनाएं</string>
     <string name="lock_wake_category">लॉक / जगाएं</string>
-    <string name="widget_bar_large_text">बड़ा टेक्स्ट</string>
-    <string name="widget_bar_large_text_on">जितना बड़ा बार में जगह हो</string>
-    <string name="widget_bar_large_text_off">सामान्य टेक्स्ट आकार</string>
     <string name="horizontal_bar_every_page">हर पेज पर क्षैतिज बार</string>
     <string name="horizontal_bar_every_page_on">होम स्क्रीन के हर पेज पर दिखता है</string>
     <string name="horizontal_bar_every_page_off">केवल पहले पेज पर</string>

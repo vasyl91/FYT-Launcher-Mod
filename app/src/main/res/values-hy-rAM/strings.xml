@@ -517,9 +517,6 @@
     <string name="tabs_creator">Ներդիրների ստեղծում</string>
     <string name="folders_creator">Պանակների ստեղծում</string>
     <string name="lock_wake_category">Կողպում / Արթնացում</string>
-    <string name="widget_bar_large_text">Մեծ տեքստ</string>
-    <string name="widget_bar_large_text_on">Այնքան մեծ, որքան տեղ կա գոտում</string>
-    <string name="widget_bar_large_text_off">Սովորական տեքստի չափ</string>
     <string name="horizontal_bar_every_page">Հորիզոնական գոտին յուրաքանչյուր էջում</string>
     <string name="horizontal_bar_every_page_on">Ցուցադրվում է հիմնական էկրանի յուրաքանչյուր էջում</string>
     <string name="horizontal_bar_every_page_off">Միայն առաջին էջում</string>
