@@ -759,4 +759,5 @@
     <string name="page_indicator_larger">%1$s, trang hiện tại lớn hơn</string>
     <string name="page_indicator_smaller">%1$s, trang hiện tại nhỏ hơn</string>
     <string name="creator_hidden_bar_hint">Để kéo hình chữ nhật ra khỏi bên dưới thanh trạng thái đang ẩn, hãy chạm và giữ rồi kéo</string>
+    <string name="icon_label_display">Hiện nhãn</string>
 </resources>

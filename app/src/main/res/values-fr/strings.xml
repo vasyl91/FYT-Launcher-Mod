@@ -763,4 +763,5 @@
     <string name="page_indicator_larger">%1$s, page actuelle plus grande</string>
     <string name="page_indicator_smaller">%1$s, page actuelle plus petite</string>
     <string name="creator_hidden_bar_hint">Pour sortir un rectangle de sous la barre d\'état masquée, appuyez dessus de manière prolongée, puis faites-le glisser</string>
+    <string name="icon_label_display">Afficher le libellé</string>
 </resources>

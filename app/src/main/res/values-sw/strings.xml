@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, ukurasa wa sasa mkubwa zaidi</string>
     <string name="page_indicator_smaller">%1$s, ukurasa wa sasa mdogo zaidi</string>
     <string name="creator_hidden_bar_hint">Ili utoe mstatili chini ya upau wa hali uliofichwa, uguse na uushikilie, kisha uburute</string>
+    <string name="icon_label_display">Onyesha lebo</string>
 </resources>

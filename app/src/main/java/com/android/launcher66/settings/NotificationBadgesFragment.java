@@ -20,7 +20,7 @@ import com.android.launcher66.colorpicker.ColorPicker;
 /**
  * The screen "Notification badges" (H2): the number of notifications on the icons (BadgeModel, BadgeDrawable).
  *
- * <p>One category, in this order: "Enable notification badges"; a preview, the launcher's icon a fifth smaller than the
+ * <p>One category, in this order: "Enable notification badges"; a preview, the settings' sample icon a fifth smaller than the
  * icons of the home screen with a badge of "4" made from the settings below it (each change shows at once); the corner; the size
  * (a slider, 15 to 35 per cent of the seen icon); the corner radius (a slider, 0 a square, 100 a circle); the colour of
  * the badge (the accent while none was chosen); the outline.

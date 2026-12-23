@@ -207,4 +207,5 @@
     <string name="page_indicator_larger">%1$s, página actual más grande</string>
     <string name="page_indicator_smaller">%1$s, página actual más pequeña</string>
     <string name="creator_hidden_bar_hint">Para sacar un rectángulo de debajo de la barra de estado oculta, mantenlo pulsado y arrástralo</string>
+    <string name="icon_label_display">Mostrar etiqueta</string>
 </resources>

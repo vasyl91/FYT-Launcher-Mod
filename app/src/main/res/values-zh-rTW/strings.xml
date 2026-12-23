@@ -759,4 +759,5 @@
     <string name="page_indicator_larger">%1$s，目前頁面較大</string>
     <string name="page_indicator_smaller">%1$s，目前頁面較小</string>
     <string name="creator_hidden_bar_hint">如要將矩形從隱藏的狀態列下方移出，請按住它，然後拖曳</string>
+    <string name="icon_label_display">顯示標籤</string>
 </resources>

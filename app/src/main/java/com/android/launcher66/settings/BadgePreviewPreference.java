@@ -15,7 +15,7 @@ import com.android.launcher66.BadgePreview;
 import com.android.launcher66.R;
 
 /**
- * The preview of the notification badge: the launcher's own icon, a fifth smaller than the icons of the home screen and without
+ * The preview of the notification badge: the sample icon of the settings, a fifth smaller than the icons of the home screen and without
  * a name, with room round it for the part of the badge past the icon, centred between two separators, with a badge of "4"
  * made from the settings below it, and in the icon text colour of the home screen. Every change of a badge setting, of
  * the accent or of the icon text colour shows at once: the row listens to the preferences while it is on a screen.

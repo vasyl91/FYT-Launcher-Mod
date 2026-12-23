@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, τρέχουσα σελίδα μεγαλύτερη</string>
     <string name="page_indicator_smaller">%1$s, τρέχουσα σελίδα μικρότερη</string>
     <string name="creator_hidden_bar_hint">Για να μετακινήσετε ένα ορθογώνιο κάτω από την κρυφή γραμμή κατάστασης, πατήστε το παρατεταμένα και μετά σύρετέ το</string>
+    <string name="icon_label_display">Εμφάνιση ετικέτας</string>
 </resources>

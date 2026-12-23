@@ -759,4 +759,5 @@
     <string name="page_indicator_larger">%1$s、現在のページを大きく</string>
     <string name="page_indicator_smaller">%1$s、現在のページを小さく</string>
     <string name="creator_hidden_bar_hint">非表示のステータスバーの下から四角形を引き出すには、長押ししてからドラッグします</string>
+    <string name="icon_label_display">ラベルを表示</string>
 </resources>

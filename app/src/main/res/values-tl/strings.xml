@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, mas malaki ang kasalukuyang page</string>
     <string name="page_indicator_smaller">%1$s, mas maliit ang kasalukuyang page</string>
     <string name="creator_hidden_bar_hint">Para ilabas ang parihaba mula sa ilalim ng nakatagong status bar, pindutin nang matagal ito, pagkatapos ay i-drag</string>
+    <string name="icon_label_display">Ipakita ang label</string>
 </resources>

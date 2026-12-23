@@ -765,4 +765,5 @@
     <string name="page_indicator_larger">%1$s, aktuální stránka větší</string>
     <string name="page_indicator_smaller">%1$s, aktuální stránka menší</string>
     <string name="creator_hidden_bar_hint">Chcete-li vytáhnout obdélník zpod skrytého stavového řádku, podržte ho a potom přetáhněte</string>
+    <string name="icon_label_display">Zobrazit popisek</string>
 </resources>

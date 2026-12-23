@@ -1,7 +1,7 @@
 package com.android.launcher66.settings;
 
 /**
- * The geometry of the control "Icon position" (IconPlaceView): the launcher's icon in a square, with arrows from the icon to
+ * The geometry of the control "Icon position" (IconPlaceView): the sample icon in a square, with arrows from the icon to
  * the places it can be moved to.
  *
  * <p>The rules (the owner, 2026-12-22):
@@ -14,7 +14,7 @@ package com.android.launcher66.settings;
  *       icon's middle, and move along the edges with it. The slanting ones leave the icon's middle at 45 degrees
  *       to both axes wherever the icon is, and their heads lie where they meet the circle inscribed in the square; with the
  *       icon in the middle all eight lie on the circle.</li>
- *   <li>The launcher's icon is round: an arrow starts at its edge, so with the icon in the middle all eight are as long.</li>
+ *   <li>The sample icon is round: an arrow starts at its edge, so with the icon in the middle all eight are as long.</li>
  *   <li>While the icon moves, its column and row are fractions, and an arrow fades with the way that is left.</li>
  *   <li>A touch need not hit a line. Round each arrow lies a margin that takes it too, as wide as it can be without lying
  *       over the margin of a neighbouring arrow: half of the way to the nearest one. A touch beside every margin counts by

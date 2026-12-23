@@ -222,12 +222,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         toggle(shapeSection, target.reshapeKey, R.string.icon_reshape_legacy, target.reshape(prefs))
                 .setSummary(R.string.icon_reshape_legacy_summary);
 
-        separator();
-        SwitchPreferenceCompat label = toggle(drawer ? IconLabels.DRAWER : IconLabels.HOME, R.string.icon_label, true);
+        PreferenceCategory labels = category(R.string.icon_label);
+        SwitchPreferenceCompat label = toggle(labels, drawer ? IconLabels.DRAWER : IconLabels.HOME,
+                R.string.icon_label_display, true);
         Preference size = new IconTextSizePreference(requireContext(), prefs, helpers, drawer);
-        getPreferenceScreen().addPreference(size);
+        labels.addPreference(size);
         String key = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
-        Preference color = action(R.string.icon_text_color, () -> pickColor(key, Color.WHITE));
+        Preference color = action(labels, getString(R.string.icon_text_color), () -> pickColor(key, Color.WHITE));
         color.setKey(key);
         // Without names their size and colour have nothing to act on
         size.setEnabled(label.isChecked());
@@ -673,10 +674,11 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     private Preference action(int title,Runnable run) { return action(getString(title),run); }
-    private Preference action(CharSequence title,Runnable run) {
+    private Preference action(CharSequence title,Runnable run) { return action(getPreferenceScreen(), title, run); }
+    private Preference action(PreferenceGroup group, CharSequence title, Runnable run) {
         Preference p = new Preference(requireContext());
         p.setTitle(title);
-        getPreferenceScreen().addPreference(p);
+        group.addPreference(p);
         p.setOnPreferenceClickListener(row -> { run.run(); return true; });
         return p;
     }

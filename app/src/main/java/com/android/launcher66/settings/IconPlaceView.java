@@ -23,7 +23,7 @@ import com.android.launcher66.ThemeAccent;
 import java.util.function.IntConsumer;
 
 /**
- * The control "Icon position": the launcher's icon with arrows in the accent colour ("Set global theme color") towards the
+ * The control "Icon position": a sample icon with arrows in the accent colour ("Set global theme color") towards the
  * places it can be moved to ({@link IconPlaceArrows} has the rules). A tap on an arrow, or on the field beside it, moves the
  * icon one place that way.
  */
@@ -56,7 +56,7 @@ public final class IconPlaceView extends View {
     public IconPlaceView(Context context, AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
-        icon = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_home);
+        icon = ContextCompat.getDrawable(context, R.drawable.settings_sample_icon);
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);

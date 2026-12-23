@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, geçerli sayfa daha büyük</string>
     <string name="page_indicator_smaller">%1$s, geçerli sayfa daha küçük</string>
     <string name="creator_hidden_bar_hint">Bir dikdörtgeni gizli durum çubuğunun altından çıkarmak için dokunup basılı tutun, ardından sürükleyin</string>
+    <string name="icon_label_display">Etiketi göster</string>
 </resources>

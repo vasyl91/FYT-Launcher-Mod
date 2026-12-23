@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, მიმდინარე გვერდი უფრო დიდია</string>
     <string name="page_indicator_smaller">%1$s, მიმდინარე გვერდი უფრო პატარაა</string>
     <string name="creator_hidden_bar_hint">დამალული სტატუსის ზოლის ქვეშიდან მართკუთხედის გამოსატანად შეეხეთ მას და არ აუშვათ, შემდეგ გადაიტანეთ</string>
+    <string name="icon_label_display">წარწერის ჩვენება</string>
 </resources>

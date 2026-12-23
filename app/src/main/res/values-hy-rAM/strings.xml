@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, ընթացիկ էջը՝ ավելի մեծ</string>
     <string name="page_indicator_smaller">%1$s, ընթացիկ էջը՝ ավելի փոքր</string>
     <string name="creator_hidden_bar_hint">Ուղղանկյունը թաքցված կարգավիճակի գոտու տակից հանելու համար հպեք և պահեք այն, ապա քաշեք</string>
+    <string name="icon_label_display">Ցուցադրել մակագրությունը</string>
 </resources>

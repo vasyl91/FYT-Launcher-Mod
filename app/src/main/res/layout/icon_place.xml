@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The row of the category "Icon position" (IconPlacePreference): the launcher's icon with its arrows in the middle, the note
+<!-- The row of the category "Icon position" (IconPlacePreference): the sample icon with its arrows in the middle, the note
      under it. The category above it has the title. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"

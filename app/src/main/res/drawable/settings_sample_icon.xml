@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon the settings show in place of an app's: "Icon position" and "Notification badges". The launcher's own icon is a
+     thin line on white and was hard to make out there; this one is a filled house on a dark disc with a light rim, which
+     stands out from the page, from the accent's arrows and under a badge -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,2 A46,46 0 1,1 48,94 A46,46 0 1,1 48,2 Z" />
+    <path android:pathData="M48,6.5 A41.5,41.5 0 1,1 48,89.5 A41.5,41.5 0 1,1 48,6.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startColor="#2F8BFF"
+                android:endColor="#0A3F9E"
+                android:startX="20"
+                android:startY="8"
+                android:endX="76"
+                android:endY="88"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineJoin="round"
+        android:pathData="M48,24.5 L73,47 H66.5 V69 H54.5 V55 H41.5 V69 H29.5 V47 H23 Z" />
+</vector>

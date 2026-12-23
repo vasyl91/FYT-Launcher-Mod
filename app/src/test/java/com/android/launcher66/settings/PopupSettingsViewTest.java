@@ -151,7 +151,7 @@ public class PopupSettingsViewTest {
         prefs.edit().putInt(ThemeAccent.KEY, 0xff912375).apply();
         LayoutSettings page = open("home_icons");
         PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
-        int[] titles = {R.string.theme_editor, R.string.shape_editor, R.string.icon_place};
+        int[] titles = {R.string.theme_editor, R.string.shape_editor, R.string.icon_label, R.string.icon_place};
         int headings = 0;
         for (int i = 0; i < adapter.getItemCount(); i++) {
             if (!(adapter.getItem(i) instanceof androidx.preference.PreferenceCategory)) continue;
@@ -548,7 +548,7 @@ public class PopupSettingsViewTest {
         assertNull(page.findPreference(Keys.WORKSPACE_TEXT_COLOR));
         assertNull(page.findPreference(Keys.ICON_SHAPE_HORIZONTAL_BAR));
         assertNull(page.findPreference(Keys.ICON_SHAPE_VERTICAL_BAR));
-        assertSame(page.getPreferenceScreen(), page.findPreference(Keys.ALL_APPS_TEXT_COLOR).getParent());
+        assertSame(page.findPreference(IconLabels.DRAWER).getParent(), page.findPreference(Keys.ALL_APPS_TEXT_COLOR).getParent());
         LinearLayout grid = (LinearLayout) bind(page, ShapeChoices.class);
         ((LinearLayout) grid.getChildAt(0)).getChildAt(1).performClick();
         assertEquals("Round", prefs.getString("drawer_icon_shape", ""));
@@ -563,7 +563,7 @@ public class PopupSettingsViewTest {
         assertNull(page.findPreference(Keys.ALL_APPS_TEXT_COLOR));
         assertNotNull(page.findPreference(Keys.ICON_SHAPE_HORIZONTAL_BAR));
         assertNotNull(page.findPreference(Keys.ICON_SHAPE_VERTICAL_BAR));
-        assertSame(page.getPreferenceScreen(), page.findPreference(Keys.WORKSPACE_TEXT_SIZE).getParent());
+        assertSame(page.findPreference(IconLabels.HOME).getParent(), page.findPreference(Keys.WORKSPACE_TEXT_SIZE).getParent());
     }
 
     @Test public void theTextSizeOfTheHomeScreenIsASliderFromItsStandard() {
@@ -616,6 +616,14 @@ public class PopupSettingsViewTest {
         Preference size = page.findPreference(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
         Preference color = page.findPreference(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR);
         assertTrue(label.isChecked());
+        // A category as the others of the page, without a line above it (the owner, 2026-12-23)
+        assertEquals("Label", label.getParent().getTitle().toString());
+        assertEquals("Display label", label.getTitle().toString());
+        androidx.preference.PreferenceGroup screen = page.getPreferenceScreen();
+        for (int i = 0; i < screen.getPreferenceCount(); i++) {
+            assertNotEquals(R.layout.preference_separator_within, screen.getPreference(i).getLayoutResource());
+        }
+        assertSame(label, label.getParent().getPreference(0));
         assertEquals(label.getOrder() + 1, size.getOrder());
         assertEquals(label.getOrder() + 2, color.getOrder());
         assertTrue(size.isEnabled() && color.isEnabled());

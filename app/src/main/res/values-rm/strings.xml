@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, pagina actuala pli gronda</string>
     <string name="page_indicator_smaller">%1$s, pagina actuala pli pitschna</string>
     <string name="creator_hidden_bar_hint">Per trair or in rectangul dad sut la trav da status zuppada, tutgar e tegnair el, alura il trair</string>
+    <string name="icon_label_display">Mussar l\'inscripziun</string>
 </resources>

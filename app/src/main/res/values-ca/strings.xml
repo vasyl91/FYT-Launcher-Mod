@@ -761,4 +761,5 @@
     <string name="page_indicator_larger">%1$s, pàgina actual més gran</string>
     <string name="page_indicator_smaller">%1$s, pàgina actual més petita</string>
     <string name="creator_hidden_bar_hint">Per treure un rectangle de sota la barra d\'estat amagada, mantén-lo premut i arrossega\'l</string>
+    <string name="icon_label_display">Mostra l\'etiqueta</string>
 </resources>
