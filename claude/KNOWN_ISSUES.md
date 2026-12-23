@@ -74,6 +74,7 @@ file and named in the round's report.
 | KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
 | KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
 | KI-87 | The page indicator of 2026-12-23 on a device (D-188) | unverified | watching | the owner's test: over the panes and both bars, a swipe with "Infinite scroll", the drawer, a reboot with the switch on and off |
+| KI-88 | The owner's list of 2026-12-23 on a device (D-189 to D-194) | unverified | watching | the owner's test: Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
 
 ## Problems
 
@@ -1678,3 +1679,23 @@ D-188 is covered by JVM and Robolectric tests [V], with pictures of the dialog a
 - **Touches** through it, on icons and in the panes, and on the screen's lower edge.
 - **The pinned PiP of the 7862** covers it.
 - **The colour with transparency**: while it is added again both windows are there for a frame or two.
+
+### KI-88 The owner's list of 2026-12-23 on a device
+
+D-189 to D-194 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
+the widgets' corners was drawn once by the hardware renderer. No device has run them. To check:
+
+- **Back** from "Position and color" of the page indicator on the A55 (Android 17), by the gesture and by the button: one
+  gesture, and the dialog is there. The log of 03:14 showed why it failed.
+- **A rectangle under the hidden status bar**, by a long touch, and the hint for it on the three screens.
+- **"Corner radius"** at 0, 8 and 32 with widgets of several apps: Google's and Samsung's, one with a list, a clock without a
+  background, a widget made to fit its cells. After a restart of the launcher the widgets are first seen with their own
+  corners; "HomeWidgetCorners: The widgets' corners are followed" comes once, after "bind finished". A dragged widget is
+  a picture without the cut while it is held.
+- **The date, music and radio** with a picture and with the own colour as their background, at 0 and at 32.
+- **Home in the settings** from another page than the start page, with and without a change that builds the pages again.
+- **"Infinite scroll" in the drawer**: horizontal without tabs, horizontal and vertical with tabs, the badges at the seam.
+- **The margins** of both grids with "Split margins", and with "Bars replace margins" off beside the vertical bar on
+  either side. With all of it at the defaults the pages have to lie where they lay.
+- **The bar's music widget**: a tap, a long touch, on the first page and in the bar's window on the others.
+- **A reboot** with everything at the defaults has to give the times it gave before.

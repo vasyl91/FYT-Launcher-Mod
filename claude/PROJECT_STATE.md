@@ -25,6 +25,14 @@ start's path only a bar icon that already has a notification is bound differentl
 "Home screen layout": "Page indicator", off by default. The start was left as it was: with the switch off nothing is made,
 with it on the window comes after the start. What to test is in KI-87.
 
+**2026-12-23 · The owner's list of eleven points is in the code (D-189 to D-194), not yet on a device.** Back from the page
+indicator's place; "App widgets" with one corner radius for every widget; Home in the settings goes back to the screen
+they were opened from; "Infinite scroll" in the drawer; "Split margins" and a margin beside a fixed bar in the grids; a
+page for the bar's music widget; "Label", the sample icon and the background dialogs. The start was left as it was. The
+grids' margins are read where the pages are measured, in memory and with the same numbers at the defaults; the corners
+come after the start and only where a radius was chosen. The bar's music widget has no "Fit text" and always shows the
+title and the buttons, because the bar is sized during the start. What to test is in KI-88.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

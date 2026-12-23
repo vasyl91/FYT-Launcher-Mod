@@ -2971,3 +2971,71 @@ None of these has been tried on a device yet (KI-85).
   launcher is made, measured or bound for it.
 - **Where:** `PageIndicatorGeometry`, `PageIndicatorWindowRule`, `HomePageIndicator`, `S/PageIndicatorDialog`,
   `S/PageIndicatorEditor`, `S/PageIndicatorCanvas`.
+
+### D-189 The settings' own screens, the owner's points of 2026-12-23
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23.
+- **Decision:** Back leaves the screen of the page indicator's place by one gesture. The text of a button of the screen
+  creators gets smaller until it fits and breaks between words only, and "Indicator color" has the shadow of "Confirm". While
+  the status bar is hidden, the screens with movable rectangles say that one at the top moves after a long touch. The
+  chosen look of the page indicator has a very faint glow over the whole width of the dialog. In "Choose background for..." the
+  chosen tile stands first and has a wider frame, and the "+" of the own colour is always seen, black or white by what is
+  under it. "Home icons" and "Drawer icons" have a category "Label" with "Display label". "Icon position" and
+  "Notification badges" show a sample icon of their own, a filled house on a dark disc.
+- **Where:** `S/PageIndicatorEditor`, `S/CreatorWordButton`, `S/PageIndicatorDialog`, `S/BackgroundSelectorDialog`,
+  `S/ColorTileDrawable`, `S/LayoutSettings.appearance`; `7e19986d`, `80a819e0`, `72854962`, `6c38c090`.
+
+### D-190 Home in the settings goes back to the screen they were opened from
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: a switch in "Launcher management", the twin of the drawer's (D-178), on
+  by default.
+- **Decision:** a change in the settings builds the pages again on the way back, and a build ends on the start page.
+  `L/SettingsHomeReturn` begins with the press of Home in the settings and moves each new build once, between its layout
+  and its first draw. A touch, 1.5 s of quiet or 15 s end it. The start and the binding are as they were (D-173); a launcher
+  the system ended behind the settings starts on its start page.
+- **Where:** `L/SettingsHomeReturn`, `L/HomeReturnRule` (pure), `0de08626`.
+
+### D-191 "Infinite scroll" in the app drawer
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: under "Scrolling direction", seen and in force only with tabs, or without
+  them with "Horizontal". Off by default.
+- **Decision:** the horizontal pages go round across all tabs, the vertical list goes round its tabs. The option is read when a
+  touch comes down and nowhere before it, so making, filling and opening the drawer are as they were (D-173); the pages past
+  the ends are filled at that touch.
+- **Where:** `L/PageWindow`, `L/DrawerTabGeometry`, `L/TabPages` (pure), `AppsCustomizePagedView.readInfiniteScroll`, `473e4204`.
+
+### D-192 A grid's margins for each edge, and beside a fixed bar
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: "Split margins" as in the widgets' editors; the note "A fixed bar at an edge
+  replaces the grid margin on that side" is a switch, on by default, and off the margin lies between the bar and the grid.
+- **Decision:** both sets of margins are kept, and the edges begin with the values of their axes. The switch is on the home
+  grid only, as the drawer has no bar beside its grid.
+- **The start (D-173):** the pages are measured during the start, and `GridMargins` is asked there. With the options at their
+  defaults that is one stored boolean more, in memory, and the same numbers.
+- **Where:** `L/GridMargins` (pure rules and the keys), `4c38ad67`.
+
+### D-193 The bar's music widget has a page of its own
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: "Music widget" under "Date and time widget" in "Bars", a twin of the home
+  widget's page without "Music players and integrations", with the elements as its summary; it takes over "Hide the album
+  cover", "Buttons beside the title", "Buttons in one line" and "Title and artist arrangement" with their keys.
+- **Decision:** the page has a preview made by the bar's own layouts and sizer, and the two gestures of the bar's date: a tap
+  opens the last music app as before until another action is chosen, a long touch opens this page. The long touch is
+  given to the widget by the first touch that comes down, not at the binding of the bar.
+- **Not included:** hiding the title or the buttons, and "Fit text". `MusicWidgetSizer` and `WidgetBarLayout.apply` size the bar
+  while the launcher starts, so both would change the start's path (D-173). "Large text" stays in "Bars": it is for the date
+  and the weather too.
+- **Where:** `S/BarMusicFragment`, `L/BarMusicPreview`, `L/BarMusicActions`, `9e09aeaf`.
+
+### D-194 One corner radius for every widget of the grid
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: a page "App widgets" in "Home screen layout" with "Freeform widgets", "Allow
+  widgets to overlap", a slider "Corner radius" and a sample in the form of the popup menu's editor; the corners are forced on
+  every widget of the grid, the date, music and radio included.
+- **Decision (the assistant's):** 0 to 32 dp, as seen on the screen whatever scale a widget is drawn at. Until the slider is
+  moved, and after "Restore defaults", the widgets keep their own corners. An app's widget is cut to its card, what its
+  backgrounds and pictures fill, and a shape that is the card gets the radius too, because a cut cannot fill a corner. A
+  widget without a card (a clock on the wallpaper) is left alone: a cut would only take pieces of its text. Where
+  something lies beside the card, only the card is rounded. The panes and the statistics are not widgets.
+- **The limit:** round corners painted into a picture stay when they are rounder than the radius.
+- **The start stays (D-173):** without a radius nothing is made. With one, `HomeWidgetCorners.start` is in
+  `LauncherApplication.runDeferredStartupWork` next to D-188's, and the first look comes when the home has been bound for 2 s
+  and the main thread is idle. So after a start of the launcher the widgets have their own corners at first. Nothing in the
+  widgets' host, binding or measuring was changed. Later a look follows each layout of the launcher's window, in the same
+  frame.
+- **Where:** `L/WidgetCorners` (pure), `L/HomeWidgetCorners`, `L/SpilledBackground`, `S/LayoutSettings.appWidgets`,
+  `S/WidgetCornerPreview`.
