@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Skakel die lanseerder se toeganklikheidsdiens aan om die skerm met \'n dubbeltik te sluit.</string>
     <string name="folders_background_preference">Kies agtergrond vir vouers</string>
     <string name="folders_background_dialog_title">Kies agtergrond vir vouers:</string>
-    <string name="folder_follow_grid">Volg tuisskerm-rooster binne vouers</string>
     <string name="widget_freeform">Vrye plasing van legstukke</string>
     <string name="widget_overlap">Laat legstukke oorvleuel</string>
     <string name="autostart_apps_summary_fyt">Programme wat deur die stelsel se outostart-funksie begin word, kan die lanseerder se opstart vertraag. Die lanseerder se ingeboude opsie begin hulle eers nadat die lanseerder sy koue begin voltooi het. Onthou wanneer jy hierdie lys gebruik om hierdie programme in die FYT-instellings en enige ander plek waar hulle outomaties begin, af te skakel; anders word hulle twee keer begin.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatuur</string>
     <string name="weather_one_line">Stad en temperatuur op een reël</string>
     <string name="weather_one_line_summary">Solank hulle langs mekaar in die lys is</string>
+    <string name="home_folders">Vouers</string>
+    <string name="folder_background">Kies agtergrond</string>
+    <string name="folder_follow_home_grid">Volg tuisskerm-rooster</string>
+    <string name="folder_shape">Vouervorm</string>
+    <string name="folder_icon_layout">Ikoonuitleg</string>
+    <string name="folder_layout_grid">Rooster</string>
+    <string name="folder_layout_radial">Radiaal</string>
+    <string name="folder_layout_stack">Stapel</string>
+    <string name="folder_layout_fan">Waaier</string>
+    <string name="folder_layout_line">Lyn</string>
+    <string name="folder_reset_message">Stel die verstekvoorkoms van die vouers op die tuisskerm terug?</string>
 </resources>

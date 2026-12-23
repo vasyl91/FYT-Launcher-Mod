@@ -189,4 +189,15 @@
     <string name="weather_temperature">Temperatuur</string>
     <string name="weather_one_line">Linn ja temperatuur ühel real</string>
     <string name="weather_one_line_summary">Kui need on loendis kõrvuti</string>
+    <string name="home_folders">Kaustad</string>
+    <string name="folder_background">Vali taust</string>
+    <string name="folder_follow_home_grid">Kasuta avakuva ruudustikku</string>
+    <string name="folder_shape">Kausta kuju</string>
+    <string name="folder_icon_layout">Ikoonide paigutus</string>
+    <string name="folder_layout_grid">Ruudustik</string>
+    <string name="folder_layout_radial">Ring</string>
+    <string name="folder_layout_stack">Virn</string>
+    <string name="folder_layout_fan">Lehvik</string>
+    <string name="folder_layout_line">Rida</string>
+    <string name="folder_reset_message">Kas taastada avakuva kaustade vaikevälimus?</string>
 </resources>

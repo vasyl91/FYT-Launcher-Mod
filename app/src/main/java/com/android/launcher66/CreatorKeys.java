@@ -40,6 +40,9 @@ public final class CreatorKeys {
             "workspace_textSize", "all_apps_textSize", "workspace_text_color", "all_apps_text_color",
             IconTextSize.HOME_PERCENT, IconTextSize.DRAWER_PERCENT, IconLabels.HOME, IconLabels.DRAWER,
             IconPlace.HOME, IconPlace.DRAWER,
+            // the closed folders of the home screen (FolderLook), on the page "Folders" (LayoutSettings)
+            FolderLook.SHAPE, FolderLook.LAYOUT, FolderLook.LABEL, FolderLook.TEXT_SIZE, FolderLook.TEXT_PERCENT,
+            FolderLook.TEXT_COLOR, "choose_folders_background", "folder_follow_grid",
             "workspace_grid_long", "workspace_grid_short", "all_apps_grid_long", "all_apps_grid_short",
             // the tab creator's own screen (DrawerTabsFragment): where the strip of tabs is, and whether the drawer
             // always opens on the main tab; the tabs themselves are the key of the row that opens it, drawer_tabs
@@ -122,7 +125,7 @@ public final class CreatorKeys {
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "home_page_indicator", "screen_lock_method",
             "start_page", "theme_accent_color",
-            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "choose_folders_background", "folder_follow_grid", "app_widgets",
+            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "home_folders", "app_widgets",
             "all_apps_search", "all_apps_scroll", "drawer_infinite_scroll", "drawer_scrollbar", "drawer_tabs", "drawer_folders", "drawer_home_return",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",

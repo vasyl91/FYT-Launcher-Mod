@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">ეკრანის ორმაგი შეხებით დასაბლოკად ჩართეთ ლაუნჩერის მისაწვდომობის სერვისი.</string>
     <string name="folders_background_preference">აირჩიეთ საქაღალდეების ფონი</string>
     <string name="folders_background_dialog_title">აირჩიეთ საქაღალდეების ფონი:</string>
-    <string name="folder_follow_grid">საქაღალდეებში მთავარი ეკრანის ბადის გამოყენება</string>
     <string name="widget_freeform">ვიჯეტების თავისუფალი განლაგება</string>
     <string name="widget_overlap">ვიჯეტების გადაფარვის დაშვება</string>
     <string name="autostart_apps_summary_fyt">სისტემის ავტომატური გაშვების ფუნქციით გაშვებულმა აპებმა შეიძლება ლანჩერის გაშვება შეანელონ. ლანჩერის ჩაშენებული ოპცია მათ მხოლოდ მას შემდეგ უშვებს, რაც ლანჩერი ცივ გაშვებას დაასრულებს. ამ სიის გამოყენებისას არ დაგავიწყდეთ ამ აპების გამორთვა FYT-ის პარამეტრებში და ყველგან, სადაც ისინი ავტომატურად გასაშვებად არის დაყენებული; წინააღმდეგ შემთხვევაში ისინი ორჯერ გაეშვება.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">ტემპერატურა</string>
     <string name="weather_one_line">ქალაქი და ტემპერატურა ერთ ხაზზე</string>
     <string name="weather_one_line_summary">სანამ სიაში ერთმანეთის გვერდით არიან</string>
+    <string name="home_folders">საქაღალდეები</string>
+    <string name="folder_background">აირჩიეთ ფონი</string>
+    <string name="folder_follow_home_grid">მთავარი ეკრანის ბადის გამოყენება</string>
+    <string name="folder_shape">საქაღალდის ფორმა</string>
+    <string name="folder_icon_layout">ხატულების განლაგება</string>
+    <string name="folder_layout_grid">ბადე</string>
+    <string name="folder_layout_radial">წრე</string>
+    <string name="folder_layout_stack">დასტა</string>
+    <string name="folder_layout_fan">მარაო</string>
+    <string name="folder_layout_line">ხაზი</string>
+    <string name="folder_reset_message">აღდგეს მთავარი ეკრანის საქაღალდეების ნაგულისხმევი იერსახე?</string>
 </resources>

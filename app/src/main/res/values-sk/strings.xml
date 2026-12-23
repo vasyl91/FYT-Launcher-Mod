@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Ak chcete zamykať obrazovku dvojitým klepnutím, zapnite službu dostupnosti launchera.</string>
     <string name="folders_background_preference">Vyberte pozadie priečinkov</string>
     <string name="folders_background_dialog_title">Vyberte pozadie priečinkov:</string>
-    <string name="folder_follow_grid">Mriežka domovskej obrazovky v priečinkoch</string>
     <string name="widget_freeform">Voľné umiestnenie widgetov</string>
     <string name="widget_overlap">Povoliť prekrývanie widgetov</string>
     <string name="autostart_apps_summary_fyt">Aplikácie spúšťané funkciou automatického spúšťania systému môžu spomaliť štart launchera. Vstavaná možnosť launchera ich spustí až po dokončení jeho studeného štartu. Pri používaní tohto zoznamu nezabudnite tieto aplikácie vypnúť v nastaveniach FYT a všade, kde je nastavené ich automatické spustenie; inak sa spustia dvakrát.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Teplota</string>
     <string name="weather_one_line">Mesto a teplota v jednom riadku</string>
     <string name="weather_one_line_summary">Kým sú v zozname vedľa seba</string>
+    <string name="home_folders">Priečinky</string>
+    <string name="folder_background">Vybrať pozadie</string>
+    <string name="folder_follow_home_grid">Použiť mriežku domovskej obrazovky</string>
+    <string name="folder_shape">Tvar priečinka</string>
+    <string name="folder_icon_layout">Rozloženie ikon</string>
+    <string name="folder_layout_grid">Mriežka</string>
+    <string name="folder_layout_radial">Kruh</string>
+    <string name="folder_layout_stack">Stoh</string>
+    <string name="folder_layout_fan">Vejár</string>
+    <string name="folder_layout_line">Rad</string>
+    <string name="folder_reset_message">Obnoviť predvolený vzhľad priečinkov na domovskej obrazovke?</string>
 </resources>

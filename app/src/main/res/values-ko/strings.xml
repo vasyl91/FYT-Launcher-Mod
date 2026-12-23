@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">두 번 탭하여 화면을 잠그려면 런처의 접근성 서비스를 켜세요.</string>
     <string name="folders_background_preference">폴더 배경 선택</string>
     <string name="folders_background_dialog_title">폴더 배경을 선택하세요:</string>
-    <string name="folder_follow_grid">폴더 안에서 홈 화면 격자 따르기</string>
     <string name="widget_freeform">위젯 자유 배치</string>
     <string name="widget_overlap">위젯 겹침 허용</string>
     <string name="autostart_apps_summary_fyt">시스템의 자동 시작 기능으로 실행되는 앱은 런처의 시작을 느리게 할 수 있습니다. 런처의 내장 옵션은 런처가 콜드 스타트를 마친 뒤에야 앱을 실행합니다. 이 목록을 사용할 때는 이 앱들을 FYT 설정과 자동으로 시작하도록 설정된 다른 모든 곳에서 꺼 두세요. 그렇지 않으면 두 번 실행됩니다.</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">기온</string>
     <string name="weather_one_line">도시와 기온을 한 줄에 표시</string>
     <string name="weather_one_line_summary">목록에서 서로 붙어 있을 때</string>
+    <string name="home_folders">폴더</string>
+    <string name="folder_background">배경 선택</string>
+    <string name="folder_follow_home_grid">홈 화면 격자 따르기</string>
+    <string name="folder_shape">폴더 모양</string>
+    <string name="folder_icon_layout">아이콘 배치</string>
+    <string name="folder_layout_grid">격자</string>
+    <string name="folder_layout_radial">원형</string>
+    <string name="folder_layout_stack">스택</string>
+    <string name="folder_layout_fan">부채꼴</string>
+    <string name="folder_layout_line">선</string>
+    <string name="folder_reset_message">홈 화면 폴더의 기본 모양을 복원하시겠습니까?</string>
 </resources>

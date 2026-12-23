@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Էկրանը կրկնակի հպումով արգելափակելու համար միացրեք լաունչերի հասանելիության ծառայությունը։</string>
     <string name="folders_background_preference">Ընտրեք թղթապանակների ֆոնը</string>
     <string name="folders_background_dialog_title">Ընտրեք թղթապանակների ֆոնը՝</string>
-    <string name="folder_follow_grid">Թղթապանակներում օգտագործել գլխավոր էկրանի ցանցը</string>
     <string name="widget_freeform">Վիջեթների ազատ տեղադրում</string>
     <string name="widget_overlap">Թույլ տալ վիջեթների համընկնումը</string>
     <string name="autostart_apps_summary_fyt">Համակարգի ինքնագործարկման գործառույթով գործարկվող հավելվածները կարող են դանդաղեցնել լաունչերի գործարկումը։ Լաունչերի ներկառուցված տարբերակը դրանք գործարկում է միայն այն բանից հետո, երբ լաունչերն ավարտել է իր սառը գործարկումը։ Այս ցանկն օգտագործելիս մի մոռացեք անջատել այս հավելվածները FYT-ի կարգավորումներում և ամենուր, որտեղ դրանք ավտոմատ գործարկվելու են սահմանված. հակառակ դեպքում դրանք կգործարկվեն երկու անգամ։</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Ջերմաստիճան</string>
     <string name="weather_one_line">Քաղաքը և ջերմաստիճանը մեկ տողում</string>
     <string name="weather_one_line_summary">Քանի դեռ ցանկում իրար կողքի են</string>
+    <string name="home_folders">Պանակներ</string>
+    <string name="folder_background">Ընտրել ֆոնը</string>
+    <string name="folder_follow_home_grid">Օգտագործել գլխավոր էկրանի ցանցը</string>
+    <string name="folder_shape">Պանակի ձևը</string>
+    <string name="folder_icon_layout">Պատկերակների դասավորությունը</string>
+    <string name="folder_layout_grid">Ցանց</string>
+    <string name="folder_layout_radial">Շրջան</string>
+    <string name="folder_layout_stack">Կույտ</string>
+    <string name="folder_layout_fan">Հովհար</string>
+    <string name="folder_layout_line">Գիծ</string>
+    <string name="folder_reset_message">Վերականգնե՞լ գլխավոր էկրանի պանակների կանխադրված տեսքը</string>
 </resources>

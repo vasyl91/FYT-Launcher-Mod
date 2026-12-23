@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Aktivieren Sie den Bedienungshilfendienst des Launchers, um den Bildschirm mit doppeltem Tippen zu sperren.</string>
     <string name="folders_background_preference">Hintergrund für Ordner wählen</string>
     <string name="folders_background_dialog_title">Hintergrund für Ordner auswählen:</string>
-    <string name="folder_follow_grid">Raster des Startbildschirms in Ordnern verwenden</string>
     <string name="widget_freeform">Widgets frei platzieren</string>
     <string name="widget_overlap">Überlappen von Widgets erlauben</string>
     <string name="autostart_apps_summary_fyt">Apps, die über die Autostart-Funktion des Systems gestartet werden, können den Start des Launchers verlangsamen. Die integrierte Option des Launchers startet sie erst, nachdem der Launcher seinen Kaltstart abgeschlossen hat. Wenn Sie diese Liste verwenden, deaktivieren Sie diese Apps in den FYT-Einstellungen und überall sonst, wo sie automatisch starten sollen; sonst werden sie doppelt gestartet.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatur</string>
     <string name="weather_one_line">Stadt und Temperatur in einer Zeile</string>
     <string name="weather_one_line_summary">Solange sie in der Liste nebeneinander stehen</string>
+    <string name="home_folders">Ordner</string>
+    <string name="folder_background">Hintergrund wählen</string>
+    <string name="folder_follow_home_grid">Raster des Startbildschirms verwenden</string>
+    <string name="folder_shape">Ordnerform</string>
+    <string name="folder_icon_layout">Symbolanordnung</string>
+    <string name="folder_layout_grid">Raster</string>
+    <string name="folder_layout_radial">Kreis</string>
+    <string name="folder_layout_stack">Stapel</string>
+    <string name="folder_layout_fan">Fächer</string>
+    <string name="folder_layout_line">Linie</string>
+    <string name="folder_reset_message">Standardaussehen der Ordner auf dem Startbildschirm wiederherstellen?</string>
 </resources>

@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Pentru a bloca ecranul cu o atingere dublă, activați serviciul de accesibilitate al launcherului.</string>
     <string name="folders_background_preference">Alegeți fundalul pentru dosare</string>
     <string name="folders_background_dialog_title">Selectați fundalul pentru dosare:</string>
-    <string name="folder_follow_grid">Folosește grila ecranului principal în dosare</string>
     <string name="widget_freeform">Plasare liberă a widgeturilor</string>
     <string name="widget_overlap">Permite suprapunerea widgeturilor</string>
     <string name="autostart_apps_summary_fyt">Aplicațiile pornite de funcția de pornire automată a sistemului pot încetini pornirea launcherului. Opțiunea integrată a launcherului le pornește abia după ce launcherul și-a încheiat pornirea la rece. Când folosiți această listă, nu uitați să dezactivați aceste aplicații în setările FYT și oriunde altundeva sunt setate să pornească automat; altfel vor fi pornite de două ori.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Temperatură</string>
     <string name="weather_one_line">Orașul și temperatura pe un rând</string>
     <string name="weather_one_line_summary">Cât timp sunt alăturate în listă</string>
+    <string name="home_folders">Foldere</string>
+    <string name="folder_background">Alegeți fundalul</string>
+    <string name="folder_follow_home_grid">Urmează grila ecranului principal</string>
+    <string name="folder_shape">Forma folderului</string>
+    <string name="folder_icon_layout">Aranjarea pictogramelor</string>
+    <string name="folder_layout_grid">Grilă</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Stivă</string>
+    <string name="folder_layout_fan">Evantai</string>
+    <string name="folder_layout_line">Linie</string>
+    <string name="folder_reset_message">Restabiliți aspectul implicit al folderelor de pe ecranul principal?</string>
 </resources>

@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">若要點兩下鎖定螢幕，請開啟啟動器的無障礙服務。</string>
     <string name="folders_background_preference">選擇資料夾背景</string>
     <string name="folders_background_dialog_title">選擇資料夾的背景：</string>
-    <string name="folder_follow_grid">資料夾內沿用主畫面格線</string>
     <string name="widget_freeform">自由放置小工具</string>
     <string name="widget_overlap">允許小工具重疊</string>
     <string name="autostart_apps_summary_fyt">系統自動啟動功能所啟動的應用程式可能會拖慢啟動器的啟動。啟動器的內建選項只會在啟動器完成冷啟動之後才啟動它們。使用此清單時，請記得在 FYT 設定以及其他所有設定了自動啟動的地方關閉這些應用程式；否則它們會被啟動兩次。</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">溫度</string>
     <string name="weather_one_line">城市和溫度顯示在同一行</string>
     <string name="weather_one_line_summary">當它們在清單中相鄰時</string>
+    <string name="home_folders">資料夾</string>
+    <string name="folder_background">選擇背景</string>
+    <string name="folder_follow_home_grid">沿用主畫面格線</string>
+    <string name="folder_shape">資料夾形狀</string>
+    <string name="folder_icon_layout">圖示排列</string>
+    <string name="folder_layout_grid">格線</string>
+    <string name="folder_layout_radial">環形</string>
+    <string name="folder_layout_stack">堆疊</string>
+    <string name="folder_layout_fan">扇形</string>
+    <string name="folder_layout_line">直線</string>
+    <string name="folder_reset_message">要還原主畫面資料夾的預設外觀嗎？</string>
 </resources>

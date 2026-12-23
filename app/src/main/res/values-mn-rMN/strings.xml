@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Дэлгэцийг хоёр товшиж түгжихийн тулд лаунчерын хандалтын үйлчилгээг асаана уу.</string>
     <string name="folders_background_preference">Хавтасны дэвсгэр сонгох</string>
     <string name="folders_background_dialog_title">Хавтасны дэвсгэрийг сонгоно уу:</string>
-    <string name="folder_follow_grid">Хавтас дотор нүүр дэлгэцийн торыг дагах</string>
     <string name="widget_freeform">Виджетийг чөлөөтэй байрлуулах</string>
     <string name="widget_overlap">Виджетүүд давхцахыг зөвшөөрөх</string>
     <string name="autostart_apps_summary_fyt">Системийн автомат эхлүүлэх боломжоор эхэлсэн аппууд лаунчерын эхлэлтийг удаашруулж болно. Лаунчерын суурилуулсан сонголт нь лаунчер хүйтэн эхлэлтээ дуусгасны дараа л тэдгээрийг эхлүүлнэ. Энэ жагсаалтыг ашиглахдаа эдгээр аппуудыг FYT-ийн тохиргоо болон автоматаар эхлэхээр тохируулсан бусад бүх газарт унтраахаа бүү март; үгүй бол тэд хоёр удаа эхэлнэ.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Температур</string>
     <string name="weather_one_line">Хот ба температурыг нэг мөрөнд</string>
     <string name="weather_one_line_summary">Жагсаалтад зэрэгцэн байх үед</string>
+    <string name="home_folders">Хавтаснууд</string>
+    <string name="folder_background">Дэвсгэр сонгох</string>
+    <string name="folder_follow_home_grid">Нүүр дэлгэцийн торыг дагах</string>
+    <string name="folder_shape">Хавтасны хэлбэр</string>
+    <string name="folder_icon_layout">Дүрсний байрлал</string>
+    <string name="folder_layout_grid">Тор</string>
+    <string name="folder_layout_radial">Тойрог</string>
+    <string name="folder_layout_stack">Овоолго</string>
+    <string name="folder_layout_fan">Дэвүүр</string>
+    <string name="folder_layout_line">Зураас</string>
+    <string name="folder_reset_message">Нүүр дэлгэцийн хавтаснуудын анхдагч харагдах байдлыг сэргээх үү?</string>
 </resources>

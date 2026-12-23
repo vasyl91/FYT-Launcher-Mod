@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">За да заключвате екрана с двукратно докосване, включете услугата за достъпност на лаунчъра.</string>
     <string name="folders_background_preference">Изберете фон за папките</string>
     <string name="folders_background_dialog_title">Изберете фон за папките:</string>
-    <string name="folder_follow_grid">Мрежата на началния екран в папките</string>
     <string name="widget_freeform">Свободно поставяне на джаджите</string>
     <string name="widget_overlap">Позволяване на джаджите да се застъпват</string>
     <string name="autostart_apps_summary_fyt">Приложенията, стартирани от функцията за автоматично стартиране на системата, може да забавят стартирането на лаунчъра. Вградената опция на лаунчъра ги стартира едва след като лаунчърът е завършил студения си старт. Когато използвате този списък, не забравяйте да изключите тези приложения в настройките на FYT и навсякъде, където са зададени да стартират автоматично; иначе ще бъдат стартирани два пъти.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Температура</string>
     <string name="weather_one_line">Град и температура на един ред</string>
     <string name="weather_one_line_summary">Докато са един до друг в списъка</string>
+    <string name="home_folders">Папки</string>
+    <string name="folder_background">Избор на фон</string>
+    <string name="folder_follow_home_grid">Следване на мрежата на началния екран</string>
+    <string name="folder_shape">Форма на папката</string>
+    <string name="folder_icon_layout">Подредба на иконите</string>
+    <string name="folder_layout_grid">Мрежа</string>
+    <string name="folder_layout_radial">Кръг</string>
+    <string name="folder_layout_stack">Купчина</string>
+    <string name="folder_layout_fan">Ветрило</string>
+    <string name="folder_layout_line">Линия</string>
+    <string name="folder_reset_message">Да се възстанови ли стандартният вид на папките на началния екран?</string>
 </resources>

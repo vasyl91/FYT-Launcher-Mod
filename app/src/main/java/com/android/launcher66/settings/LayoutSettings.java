@@ -34,6 +34,9 @@ import com.android.launcher66.colorpicker.ColorPicker;
  */
 public class LayoutSettings extends PreferenceFragmentCompat {
     private static final String MARSHMALLOW = "builtin:marshmallow";
+    /** The page "Folders" and the key of the row that opens it. */
+    static final String HOME_FOLDERS = "home_folders";
+    static final String OPEN_HOME_FOLDER = "com.android.launcher66.OPEN_HOME_FOLDER";
     static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
     private int catalogGeneration;
     private int homeGeneration;
@@ -47,6 +50,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private IconTarget target;
     private androidx.appcompat.app.AlertDialog materialDialog;
     private ShapeChoices shapes;
+    /** The rows of "Folders" that show what is stored; null on the other pages. */
+    private FolderLayoutChoices folderLayouts;
+    private SwitchPreferenceCompat folderLabel;
+    private IconTextSizePreference folderLabelSize;
+    private final androidx.activity.result.ActivityResultLauncher<String[]> wallpaperPermission =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
+                    .RequestMultiplePermissions(), result -> showFolderBackground());
     private boolean iconsChanged;
     private boolean awaitingAccessibility;
     private LayoutPreview preview;
@@ -77,13 +87,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             // nothing on the pages, so it is no change of the bars
             return;
         }
-        if (page.endsWith("_grid") || target == IconTarget.HOME || page.equals("system_bars")) {
+        if (page.endsWith("_grid") || target == IconTarget.HOME || page.equals("system_bars") || FolderLook.owns(key)) {
             helpers.setBarSettingsChanged(true);
         }
     };
 
     static void bind(PreferenceFragmentCompat parent) {
-        for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor","app_widgets",
+        for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor","app_widgets",HOME_FOLDERS,
                 "system_bars","screen_lock_method","launcher_management"}) {
             Preference entry = parent.findPreference(id);
             if (entry == null) continue;
@@ -97,12 +107,28 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     static void open(PreferenceFragmentCompat parent, String page) {
+        parent.getParentFragmentManager().beginTransaction().replace(android.R.id.content, of(page))
+                .addToBackStack(page).commit();
+    }
+
+    private static LayoutSettings of(String page) {
         LayoutSettings child = new LayoutSettings();
         Bundle args = new Bundle();
         args.putString("page", page);
         child.setArguments(args);
-        parent.getParentFragmentManager().beginTransaction().replace(android.R.id.content, child)
-                .addToBackStack(page).commit();
+        return child;
+    }
+
+    /**
+     * "Edit" in the menu of a folder on the home screen opens the page "Folders" alone, so that Back leaves the settings
+     * (SettingsActivity).
+     */
+    public static Intent homeFolderIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(OPEN_HOME_FOLDER, true);
+    }
+
+    static LayoutSettings forHomeFolder() {
+        return of(HOME_FOLDERS);
     }
 
     static int[] counts(Context context, boolean drawer) {
@@ -130,6 +156,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "double_tap_wake_grant": wakeGrant(); break;
             case "popup_editor": popup(); break;
             case "app_widgets": appWidgets(); break;
+            case HOME_FOLDERS: folders(); break;
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
@@ -291,6 +318,73 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
     }
 
+    /**
+     * "Folders" (the owner, 2026-12-23): how the folders of the home screen look, with a closed and an open one at the
+     * top. The closed one has a shape, a layout of its icons and a label (FolderLook), the open one a background and its
+     * grid. "Edit" in the menu of a folder opens this page too.
+     */
+    private void folders() {
+        Context context = requireContext();
+        folderLayouts = new FolderLayoutChoices(context, prefs);
+        preview = LayoutPreview.folder(context, folderLayouts::icons);
+        getPreferenceScreen().addPreference(preview);
+        action(R.string.folder_background, () -> {
+            java.util.List<String> missing = SettingsFragmentSecond.getMissingReadWallpaperPermissions(requireContext());
+            if (missing.isEmpty()) showFolderBackground();
+            else wallpaperPermission.launch(missing.toArray(new String[0]));
+        }).setKey(Keys.FOLDERS_BACKGROUND);
+        SwitchPreferenceCompat follow = toggle(Keys.FOLDER_FOLLOW_GRID, R.string.folder_follow_home_grid, false);
+        follow.setSummaryOn(R.string.folder_follow_grid_on);
+        follow.setSummaryOff(R.string.folder_follow_grid_off);
+        shapes = ShapeChoices.folders(context, prefs);
+        category(R.string.folder_shape).addPreference(shapes);
+        category(R.string.folder_icon_layout).addPreference(folderLayouts);
+
+        PreferenceCategory labels = category(R.string.icon_label);
+        // Not a persistent switch: that one stores its default as soon as it is shown, and the names would no longer
+        // follow those of the icons
+        folderLabel = new SwitchPreferenceCompat(context);
+        folderLabel.setKey(FolderLook.LABEL);
+        folderLabel.setPersistent(false);
+        folderLabel.setTitle(R.string.icon_label_display);
+        folderLabel.setSingleLineTitle(false);
+        labels.addPreference(folderLabel);
+        folderLabelSize = IconTextSizePreference.folders(context, prefs);
+        labels.addPreference(folderLabelSize);
+        action(labels, getString(R.string.icon_text_color),
+                () -> pickColor(FolderLook.TEXT_COLOR, FolderLook.textColor(prefs, requireContext())))
+                .setKey(FolderLook.TEXT_COLOR);
+        folderLabel.setOnPreferenceChangeListener((row, value) -> {
+            prefs.edit().putBoolean(FolderLook.LABEL, (Boolean) value).apply();
+            folderLabelShown((Boolean) value);
+            return true;
+        });
+        folderLabelShown(FolderLook.labelShown(prefs));
+    }
+
+    private void folderLabelShown(boolean shown) {
+        folderLabel.setChecked(shown);
+        folderLabelSize.setEnabled(shown);
+        findPreference(FolderLook.TEXT_COLOR).setEnabled(shown);
+    }
+
+    private void showFolderBackground() {
+        if (isAdded()) {
+            BackgroundSelectorDialog.showWithLoadedBackground(getParentFragmentManager(), requireContext(), "folders", "bg_custom");
+        }
+    }
+
+    private void resetFolders() {
+        prefs.edit().remove(FolderLook.SHAPE).remove(FolderLook.LAYOUT).remove(FolderLook.LABEL).remove(FolderLook.TEXT_SIZE)
+                .remove(FolderLook.TEXT_PERCENT).remove(FolderLook.TEXT_COLOR).remove(Keys.FOLDERS_SELECTED_BACKGROUND)
+                .remove(Keys.FOLDERS_CUSTOM_BACKGROUND_COLOR).apply();
+        ((SwitchPreferenceCompat) findPreference(Keys.FOLDER_FOLLOW_GRID)).setChecked(false);
+        shapes.refresh();
+        folderLayouts.refresh();
+        folderLabelShown(FolderLook.labelShown(prefs));
+        folderLabelSize.refresh();
+    }
+
     private void showPopupSurface(boolean drawer) {
         previewDrawer = drawer;
         if (popupSample != null) popupSample.showMenu(drawer);
@@ -434,13 +528,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 .show();
     }
 
-    private void confirmPopupDefaults() {
+    private void confirmDefaults(int message, Runnable reset) {
         if (resetDialog != null && resetDialog.isShowing()) return;
         resetDialog = SettingsDialogs.builder(requireContext())
                 .setTitle(R.string.popup_default)
-                .setMessage(R.string.popup_reset_message)
+                .setMessage(message)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> resetPopup())
+                .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> reset.run())
                 .show();
     }
 
@@ -912,11 +1006,14 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         ((android.widget.TextView) screen.findViewById(R.id.layout_settings_title)).setText(title());
         screen.addView(list, 1, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        if ("popup_editor".equals(page)) {
+        boolean folders = HOME_FOLDERS.equals(page);
+        if ("popup_editor".equals(page) || folders) {
             android.widget.TextView restore = screen.findViewById(R.id.popup_restore);
             AccentPainter.paintText(restore);
             restore.setVisibility(View.VISIBLE);
-            restore.setOnClickListener(v -> confirmPopupDefaults());
+            restore.setOnClickListener(v -> confirmDefaults(
+                    folders ? R.string.folder_reset_message : R.string.popup_reset_message,
+                    folders ? this::resetFolders : this::resetPopup));
         }
         return screen;
     }
@@ -942,6 +1039,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "launcher_management":return R.string.launcher_management;
             case "drawer_icons":return R.string.drawer_icons;
             case "home_icons":return R.string.home_icons;
+            case HOME_FOLDERS:return R.string.home_folders;
             default:throw new IllegalArgumentException(page);
         }
     }
@@ -991,6 +1089,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         super.onConfigurationChanged(config);
         if (preview != null) preview.refresh();
         if (shapes != null) shapes.refresh();
+        if (folderLayouts != null) folderLayouts.refresh();
     }
 
     @Override public void onSaveInstanceState(Bundle state) {

@@ -452,8 +452,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         mIconScale = p.getInt("home_icon_scale", 100);
         int place = IconPlace.chosen(p, false);
         if (place != IconPlace.NONE) {
-            mShortcutsAndWidgets.setIconPlace(place,
-                    IconLabels.shown(p, false) ? BubbleTextView.labelTextPx(p) : 0);
+            mShortcutsAndWidgets.setIconPlace(place, FolderLook.nameRoomPx(p));
         }
         mGridInsetLeft = insets[0];
         mGridInsetTop = insets[1];
@@ -475,16 +474,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     private int mIconLabelPx;
 
     /**
-     * The height the label below an icon takes: one line of the text size the user set for the home screen, nothing
-     * with "Label" off (IconLabels).
+     * The height the label below an icon takes: one line of the text size the user set for the home screen, or of the
+     * folders' names where that is larger (FolderLook), nothing with "Label" off for both (IconLabels).
      */
     public static int iconLabelHeight(SharedPreferences p) {
-        if (!IconLabels.shown(p, false)) {
-            return 0;
-        }
         float textPx;
         try {
-            textPx = Integer.parseInt(CreatorPrefs.of(p).getString(Keys.WORKSPACE_TEXT_SIZE, String.valueOf(Launcher.textSizeWorkspace)));
+            textPx = FolderLook.nameRoomPx(p);
         } catch (NumberFormatException e) {
             textPx = Launcher.textSizeWorkspace;
         }
@@ -717,7 +713,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
 
                 // Draw outer ring, if it exists
                 if (FolderIcon.HAS_OUTER_RING) {
-                    d = FolderRingAnimator.sSharedOuterRingDrawable;
+                    d = fra.outerRing();
                     width = (int) (fra.getOuterRingSize() * getChildrenScale());
                     height = width;
                     canvas.save();
@@ -728,7 +724,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 }
 
                 // Draw inner ring
-                d = FolderRingAnimator.sSharedInnerRingDrawable;
+                d = fra.innerRing();
                 width = (int) (fra.getInnerRingSize() * getChildrenScale());
                 height = width;
                 canvas.save();

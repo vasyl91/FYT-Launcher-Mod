@@ -186,4 +186,15 @@
     <string name="weather_temperature">Temperature</string>
     <string name="weather_one_line">City and temperature in one line</string>
     <string name="weather_one_line_summary">While they are next to each other in the list</string>
+    <string name="home_folders">Folders</string>
+    <string name="folder_background">Choose background</string>
+    <string name="folder_follow_home_grid">Follow home screen grid</string>
+    <string name="folder_shape">Folder shape</string>
+    <string name="folder_icon_layout">Icon layout</string>
+    <string name="folder_layout_grid">Grid</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Stack</string>
+    <string name="folder_layout_fan">Fan</string>
+    <string name="folder_layout_line">Line</string>
+    <string name="folder_reset_message">Restore the default look of the folders on the home screen?</string>
 </resources>

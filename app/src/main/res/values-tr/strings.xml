@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Ekranı çift dokunuşla kilitlemek için başlatıcının erişilebilirlik hizmetini açın.</string>
     <string name="folders_background_preference">Klasörler için arka plan seçin</string>
     <string name="folders_background_dialog_title">Klasörler için arka planı seçin:</string>
-    <string name="folder_follow_grid">Klasörlerde ana ekran ızgarasını izle</string>
     <string name="widget_freeform">Widget\'ların serbest yerleşimi</string>
     <string name="widget_overlap">Widget\'ların çakışmasına izin ver</string>
     <string name="autostart_apps_summary_fyt">Sistemin otomatik başlatma özelliğiyle başlatılan uygulamalar başlatıcının açılışını yavaşlatabilir. Başlatıcının yerleşik seçeneği bunları yalnızca başlatıcı soğuk açılışını tamamladıktan sonra başlatır. Bu listeyi kullanırken bu uygulamaları FYT ayarlarında ve otomatik başlayacak şekilde ayarlandıkları diğer tüm yerlerde kapatmayı unutmayın; aksi halde iki kez başlatılırlar.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Sıcaklık</string>
     <string name="weather_one_line">Şehir ve sıcaklık tek satırda</string>
     <string name="weather_one_line_summary">Listede yan yana oldukları sürece</string>
+    <string name="home_folders">Klasörler</string>
+    <string name="folder_background">Arka plan seçin</string>
+    <string name="folder_follow_home_grid">Ana ekran ızgarasını izle</string>
+    <string name="folder_shape">Klasör şekli</string>
+    <string name="folder_icon_layout">Simge düzeni</string>
+    <string name="folder_layout_grid">Izgara</string>
+    <string name="folder_layout_radial">Dairesel</string>
+    <string name="folder_layout_stack">Yığın</string>
+    <string name="folder_layout_fan">Yelpaze</string>
+    <string name="folder_layout_line">Çizgi</string>
+    <string name="folder_reset_message">Ana ekrandaki klasörlerin varsayılan görünümü geri yüklensin mi?</string>
 </resources>

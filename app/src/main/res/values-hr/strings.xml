@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Da biste zaslon zaključavali dvostrukim dodirom, uključite uslugu pristupačnosti pokretača.</string>
     <string name="folders_background_preference">Odaberite pozadinu za mape</string>
     <string name="folders_background_dialog_title">Odaberite pozadinu za mape:</string>
-    <string name="folder_follow_grid">Koristi mrežu početnog zaslona u mapama</string>
     <string name="widget_freeform">Slobodan smještaj widgeta</string>
     <string name="widget_overlap">Dopusti preklapanje widgeta</string>
     <string name="autostart_apps_summary_fyt">Aplikacije koje pokreće automatsko pokretanje sustava mogu usporiti pokretanje launchera. Ugrađena opcija launchera pokrenut će ih tek nakon što launcher završi hladni start. Kad koristite ovaj popis, ne zaboravite isključiti te aplikacije u FYT postavkama i svugdje drugdje gdje su postavljene da se pokreću automatski; inače će se pokrenuti dvaput.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Grad i temperatura u jednom retku</string>
     <string name="weather_one_line_summary">Dok su jedno do drugoga na popisu</string>
+    <string name="home_folders">Mape</string>
+    <string name="folder_background">Odaberi pozadinu</string>
+    <string name="folder_follow_home_grid">Koristi mrežu početnog zaslona</string>
+    <string name="folder_shape">Oblik mape</string>
+    <string name="folder_icon_layout">Raspored ikona</string>
+    <string name="folder_layout_grid">Mreža</string>
+    <string name="folder_layout_radial">Krug</string>
+    <string name="folder_layout_stack">Hrpa</string>
+    <string name="folder_layout_fan">Lepeza</string>
+    <string name="folder_layout_line">Crta</string>
+    <string name="folder_reset_message">Vratiti zadani izgled mapa na početnom zaslonu?</string>
 </resources>

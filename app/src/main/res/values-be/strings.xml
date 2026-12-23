@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Каб блакіраваць экран падвойным націскам, уключыце службу спецыяльных магчымасцей лаўнчара.</string>
     <string name="folders_background_preference">Выберыце фон для папак</string>
     <string name="folders_background_dialog_title">Выберыце фон для папак:</string>
-    <string name="folder_follow_grid">Выкарыстоўваць сетку галоўнага экрана ў папках</string>
     <string name="widget_freeform">Свабоднае размяшчэнне віджэтаў</string>
     <string name="widget_overlap">Дазволіць віджэтам перакрывацца</string>
     <string name="autostart_apps_summary_fyt">Праграмы, якія запускае аўтазапуск сістэмы, могуць запаволіць запуск лаунчара. Убудаваная опцыя лаунчара запусціць іх толькі пасля завяршэння халоднага старту лаунчара. Выкарыстоўваючы гэты спіс, не забудзьцеся адключыць гэтыя праграмы ў наладах FYT і ўсюды, дзе для іх уключаны аўтазапуск; інакш яны запусцяцца двойчы.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Тэмпература</string>
     <string name="weather_one_line">Горад і тэмпература ў адным радку</string>
     <string name="weather_one_line_summary">Пакуль яны побач у спісе</string>
+    <string name="home_folders">Папкі</string>
+    <string name="folder_background">Выбраць фон</string>
+    <string name="folder_follow_home_grid">Выкарыстоўваць сетку галоўнага экрана</string>
+    <string name="folder_shape">Форма папкі</string>
+    <string name="folder_icon_layout">Размяшчэнне значкоў</string>
+    <string name="folder_layout_grid">Сетка</string>
+    <string name="folder_layout_radial">Па крузе</string>
+    <string name="folder_layout_stack">Стос</string>
+    <string name="folder_layout_fan">Веер</string>
+    <string name="folder_layout_line">Лінія</string>
+    <string name="folder_reset_message">Аднавіць стандартны выгляд папак на галоўным экране?</string>
 </resources>

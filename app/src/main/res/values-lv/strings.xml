@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Lai bloķētu ekrānu ar dubulto pieskārienu, ieslēdziet palaidēja pieejamības pakalpojumu.</string>
     <string name="folders_background_preference">Izvēlieties mapju fonu</string>
     <string name="folders_background_dialog_title">Izvēlieties mapju fonu:</string>
-    <string name="folder_follow_grid">Mapēs izmantot sākuma ekrāna režģi</string>
     <string name="widget_freeform">Brīva logrīku izvietošana</string>
     <string name="widget_overlap">Atļaut logrīku pārklāšanos</string>
     <string name="autostart_apps_summary_fyt">Lietotnes, ko palaiž sistēmas automātiskās palaišanas funkcija, var palēnināt palaidēja startēšanu. Palaidēja iebūvētā opcija tās palaiž tikai pēc tam, kad palaidējs ir pabeidzis aukstās startēšanas procesu. Izmantojot šo sarakstu, neaizmirstiet izslēgt šīs lietotnes FYT iestatījumos un visur citur, kur tās iestatītas palaisties automātiski; citādi tās tiks palaistas divreiz.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Temperatūra</string>
     <string name="weather_one_line">Pilsēta un temperatūra vienā rindā</string>
     <string name="weather_one_line_summary">Kamēr tās sarakstā ir blakus</string>
+    <string name="home_folders">Mapes</string>
+    <string name="folder_background">Izvēlēties fonu</string>
+    <string name="folder_follow_home_grid">Izmantot sākuma ekrāna režģi</string>
+    <string name="folder_shape">Mapes forma</string>
+    <string name="folder_icon_layout">Ikonu izkārtojums</string>
+    <string name="folder_layout_grid">Režģis</string>
+    <string name="folder_layout_radial">Aplis</string>
+    <string name="folder_layout_stack">Kaudze</string>
+    <string name="folder_layout_fan">Vēdeklis</string>
+    <string name="folder_layout_line">Līnija</string>
+    <string name="folder_reset_message">Vai atjaunot sākuma ekrāna mapju noklusējuma izskatu?</string>
 </resources>

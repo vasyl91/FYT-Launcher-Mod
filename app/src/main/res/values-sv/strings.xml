@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Aktivera startskärmens tillgänglighetstjänst för att låsa skärmen med dubbeltryck.</string>
     <string name="folders_background_preference">Välj bakgrund för mappar</string>
     <string name="folders_background_dialog_title">Välj bakgrund för mappar:</string>
-    <string name="folder_follow_grid">Följ startskärmens rutnät i mappar</string>
     <string name="widget_freeform">Fri placering av widgets</string>
     <string name="widget_overlap">Tillåt att widgets överlappar</string>
     <string name="autostart_apps_summary_fyt">Appar som startas av systemets autostartfunktion kan göra att launchern startar långsammare. Launcherns inbyggda alternativ startar dem först när launchern har slutfört sin kallstart. När du använder den här listan, kom ihåg att stänga av apparna i FYT-inställningarna och överallt annars där de är inställda på att starta automatiskt; annars startas de två gånger.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatur</string>
     <string name="weather_one_line">Stad och temperatur på en rad</string>
     <string name="weather_one_line_summary">Så länge de står bredvid varandra i listan</string>
+    <string name="home_folders">Mappar</string>
+    <string name="folder_background">Välj bakgrund</string>
+    <string name="folder_follow_home_grid">Följ startskärmens rutnät</string>
+    <string name="folder_shape">Mappform</string>
+    <string name="folder_icon_layout">Ikonlayout</string>
+    <string name="folder_layout_grid">Rutnät</string>
+    <string name="folder_layout_radial">Cirkel</string>
+    <string name="folder_layout_stack">Stapel</string>
+    <string name="folder_layout_fan">Solfjäder</string>
+    <string name="folder_layout_line">Linje</string>
+    <string name="folder_reset_message">Vill du återställa standardutseendet för mapparna på startskärmen?</string>
 </resources>

@@ -186,4 +186,15 @@
     <string name="weather_temperature">Suhu</string>
     <string name="weather_one_line">Bandar dan suhu dalam satu baris</string>
     <string name="weather_one_line_summary">Selagi kedua-duanya bersebelahan dalam senarai</string>
+    <string name="home_folders">Folder</string>
+    <string name="folder_background">Pilih latar belakang</string>
+    <string name="folder_follow_home_grid">Ikut grid skrin utama</string>
+    <string name="folder_shape">Bentuk folder</string>
+    <string name="folder_icon_layout">Susun atur ikon</string>
+    <string name="folder_layout_grid">Grid</string>
+    <string name="folder_layout_radial">Jejari</string>
+    <string name="folder_layout_stack">Tindanan</string>
+    <string name="folder_layout_fan">Kipas</string>
+    <string name="folder_layout_line">Garisan</string>
+    <string name="folder_reset_message">Pulihkan rupa lalai folder pada skrin utama?</string>
 </resources>

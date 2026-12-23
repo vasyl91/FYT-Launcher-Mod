@@ -46,7 +46,7 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.android.launcher66.settings.WorkspaceGrids;
 import com.android.launcher66.settings.Keys;
-import com.android.launcher66.settings.SettingsFragmentSecond;
+import com.android.launcher66.settings.LayoutSettings;
 import androidx.core.widget.AutoScrollHelper;
 
 import com.android.launcher66.FolderInfo.FolderListener;
@@ -619,7 +619,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         }, () -> {
             hideOverlay();
             mLauncher.closeFolder(this);
-            mLauncher.startActivity(SettingsFragmentSecond.homeFolderIntent(mLauncher));
+            mLauncher.startActivity(LayoutSettings.homeFolderIntent(mLauncher));
         });
     }
 

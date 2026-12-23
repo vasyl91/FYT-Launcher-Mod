@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Kad užrakintumėte ekraną dvigubu palietimu, įjunkite paleidimo priemonės pritaikymo neįgaliesiems paslaugą.</string>
     <string name="folders_background_preference">Pasirinkite aplankų foną</string>
     <string name="folders_background_dialog_title">Pasirinkite aplankų foną:</string>
-    <string name="folder_follow_grid">Aplankuose naudoti pagrindinio ekrano tinklelį</string>
     <string name="widget_freeform">Laisva valdiklių išdėstymas</string>
     <string name="widget_overlap">Leisti valdikliams persidengti</string>
     <string name="autostart_apps_summary_fyt">Programos, paleidžiamos sistemos automatinio paleidimo funkcijos, gali sulėtinti paleidimo programos starto laiką. Integruota paleidimo programos parinktis jas paleidžia tik tada, kai paleidimo programa baigia šaltąjį startą. Naudodami šį sąrašą nepamirškite išjungti šių programų FYT nustatymuose ir visur kitur, kur jos nustatytos paleisti automatiškai; kitaip jos bus paleistos du kartus.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Temperatūra</string>
     <string name="weather_one_line">Miestas ir temperatūra vienoje eilutėje</string>
     <string name="weather_one_line_summary">Kol jie sąraše yra greta</string>
+    <string name="home_folders">Aplankai</string>
+    <string name="folder_background">Pasirinkti foną</string>
+    <string name="folder_follow_home_grid">Naudoti pagrindinio ekrano tinklelį</string>
+    <string name="folder_shape">Aplanko forma</string>
+    <string name="folder_icon_layout">Piktogramų išdėstymas</string>
+    <string name="folder_layout_grid">Tinklelis</string>
+    <string name="folder_layout_radial">Ratas</string>
+    <string name="folder_layout_stack">Krūva</string>
+    <string name="folder_layout_fan">Vėduoklė</string>
+    <string name="folder_layout_line">Linija</string>
+    <string name="folder_reset_message">Atkurti numatytąją pagrindinio ekrano aplankų išvaizdą?</string>
 </resources>

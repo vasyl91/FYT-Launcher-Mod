@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Щоб блокувати екран подвійним дотиком, увімкніть службу спеціальних можливостей лаунчера.</string>
     <string name="folders_background_preference">Виберіть тло для папок</string>
     <string name="folders_background_dialog_title">Виберіть тло для папок:</string>
-    <string name="folder_follow_grid">Сітка головного екрана всередині папок</string>
     <string name="widget_freeform">Вільне розміщення віджетів</string>
     <string name="widget_overlap">Дозволити віджетам перекриватися</string>
     <string name="autostart_apps_summary_fyt">Програми, які запускає функція автозапуску системи, можуть уповільнити запуск лаунчера. Вбудований параметр лаунчера запускає їх лише після завершення холодного старту лаунчера. Користуючись цим списком, не забудьте вимкнути ці програми в налаштуваннях FYT і всюди, де для них налаштовано автозапуск; інакше вони запустяться двічі.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Температура</string>
     <string name="weather_one_line">Місто й температура в одному рядку</string>
     <string name="weather_one_line_summary">Поки вони поруч у списку</string>
+    <string name="home_folders">Папки</string>
+    <string name="folder_background">Вибрати тло</string>
+    <string name="folder_follow_home_grid">Використовувати сітку головного екрана</string>
+    <string name="folder_shape">Форма папки</string>
+    <string name="folder_icon_layout">Розташування іконок</string>
+    <string name="folder_layout_grid">Сітка</string>
+    <string name="folder_layout_radial">По колу</string>
+    <string name="folder_layout_stack">Стос</string>
+    <string name="folder_layout_fan">Віяло</string>
+    <string name="folder_layout_line">Лінія</string>
+    <string name="folder_reset_message">Відновити стандартний вигляд папок на головному екрані?</string>
 </resources>

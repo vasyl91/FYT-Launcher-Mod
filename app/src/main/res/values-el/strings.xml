@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Για να κλειδώνετε την οθόνη με διπλό πάτημα, ενεργοποιήστε την υπηρεσία προσβασιμότητας του launcher.</string>
     <string name="folders_background_preference">Επιλογή φόντου για φακέλους</string>
     <string name="folders_background_dialog_title">Επιλέξτε φόντο για φακέλους:</string>
-    <string name="folder_follow_grid">Ακολούθηση του πλέγματος της αρχικής οθόνης στους φακέλους</string>
     <string name="widget_freeform">Ελεύθερη τοποθέτηση widget</string>
     <string name="widget_overlap">Να επικαλύπτονται τα widget</string>
     <string name="autostart_apps_summary_fyt">Οι εφαρμογές που εκκινούνται από τη λειτουργία αυτόματης εκκίνησης του συστήματος μπορεί να επιβραδύνουν την εκκίνηση του launcher. Η ενσωματωμένη επιλογή του launcher τις εκκινεί μόνο αφού ο launcher ολοκληρώσει την ψυχρή εκκίνησή του. Όταν χρησιμοποιείτε αυτή τη λίστα, θυμηθείτε να απενεργοποιήσετε αυτές τις εφαρμογές στις ρυθμίσεις FYT και σε κάθε άλλο σημείο όπου έχουν οριστεί να ξεκινούν αυτόματα· διαφορετικά θα εκκινηθούν δύο φορές.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Θερμοκρασία</string>
     <string name="weather_one_line">Πόλη και θερμοκρασία σε μία γραμμή</string>
     <string name="weather_one_line_summary">Όσο βρίσκονται δίπλα δίπλα στη λίστα</string>
+    <string name="home_folders">Φάκελοι</string>
+    <string name="folder_background">Επιλογή φόντου</string>
+    <string name="folder_follow_home_grid">Ακολούθηση του πλέγματος της αρχικής οθόνης</string>
+    <string name="folder_shape">Σχήμα φακέλου</string>
+    <string name="folder_icon_layout">Διάταξη εικονιδίων</string>
+    <string name="folder_layout_grid">Πλέγμα</string>
+    <string name="folder_layout_radial">Κυκλική</string>
+    <string name="folder_layout_stack">Στοίβα</string>
+    <string name="folder_layout_fan">Βεντάλια</string>
+    <string name="folder_layout_line">Γραμμή</string>
+    <string name="folder_reset_message">Επαναφορά της προεπιλεγμένης εμφάνισης των φακέλων στην αρχική οθόνη;</string>
 </resources>

@@ -67,6 +67,8 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     public static Drawable sSharedFolderLeaveBehind = null;
 
+    /** The shape of the folder and the layout of the little icons ("Folders"). */
+    private FolderLook mLook = FolderLook.USUAL;
     private ImageView mPreviewBackground;
     private BubbleTextView mFolderName;
 
@@ -122,8 +124,15 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         FolderIcon icon = (FolderIcon) LayoutInflater.from(launcher).inflate(resId, group, false);
         icon.setClipToPadding(false);
         icon.mFolderName = (BubbleTextView) icon.findViewById(R.id.folder_icon_name);
+        android.content.SharedPreferences prefs = HomePrefs.of(launcher);
+        icon.mLook = FolderLook.of(prefs);
+        FolderLook.applyToName(icon.mFolderName, prefs);
         icon.mFolderName.setText(folderInfo.title);
         icon.mPreviewBackground = (ImageView) icon.findViewById(R.id.preview_background);
+        if (icon.mLook.shaped()) {
+            icon.mPreviewBackground.setScaleType(ImageView.ScaleType.FIT_XY);
+            icon.mPreviewBackground.setImageDrawable(icon.mLook.body(launcher));
+        }
         LauncherAppState app = LauncherAppState.getInstance();
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         // Offset the preview background to center this view accordingly
@@ -140,7 +149,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         icon.setContentDescription(String.format(launcher.getString(R.string.folder_name_format),
                 folderInfo.title));
         // Creation animations add the first two children to an empty folder.
-        // A populated, closed folder needs only its three preview pictures.
+        // A populated, closed folder needs only the pictures its layout shows.
         if (folderInfo.contents.isEmpty() || folderInfo.opened) {
             icon.getFolder();
         } else {
@@ -174,9 +183,28 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
         private ValueAnimator mAcceptAnimator;
         private ValueAnimator mNeutralAnimator;
+        private final Context mContext;
+        private final FolderLook mLook;
+        /** The rings in the shape of the folders ("Folders"); not made while they have the usual one. */
+        private Drawable mOuterShape;
+        private Drawable mInnerShape;
+
+        Drawable outerRing() {
+            if (!mLook.shaped()) return sSharedOuterRingDrawable;
+            if (mOuterShape == null) mOuterShape = mLook.body(mContext, mContext.getColor(R.color.folder_shape_outer_ring));
+            return mOuterShape;
+        }
+
+        Drawable innerRing() {
+            if (!mLook.shaped()) return sSharedInnerRingDrawable;
+            if (mInnerShape == null) mInnerShape = mLook.body(mContext, mContext.getColor(R.color.folder_shape_inner_ring));
+            return mInnerShape;
+        }
 
         public FolderRingAnimator(Launcher launcher, FolderIcon folderIcon) {
             mFolderIcon = folderIcon;
+            mContext = launcher;
+            mLook = folderIcon != null ? folderIcon.mLook : FolderLook.of(HomePrefs.of(launcher));
             Resources res = launcher.getResources();
             // Each time: the icon size goes with the orientation.
             sPreviewSize = ringBaseSize();
@@ -305,7 +333,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
             ArrayList<ShortcutInfo> ordered = new ArrayList<>(mInfo.contents);
             ordered.sort(java.util.Comparator.comparingInt((ShortcutInfo i) -> i.cellY)
                     .thenComparingInt(i -> i.cellX));
-            mClosedPreview = new Drawable[Math.min(NUM_ITEMS_IN_PREVIEW, ordered.size())];
+            mClosedPreview = new Drawable[mLook.layout.shown(ordered.size())];
             for (int i = 0; i < mClosedPreview.length; i++) {
                 ShortcutInfo item = ordered.get(i);
                 Drawable icon = ShortcutEditor.drawable(getContext(), item,
@@ -463,7 +491,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
             to.offset(center[0] - animateView.getMeasuredWidth() / 2,
                       center[1] - animateView.getMeasuredHeight() / 2);
 
-            float finalAlpha = index < NUM_ITEMS_IN_PREVIEW ? 0.5f : 0f;
+            float finalAlpha = index < mLook.layout.count ? 0.5f : 0f;
 
             float finalScale = scale * scaleRelativeToDragLayer;
             dragLayer.animateView(animateView, from, to, finalAlpha,
@@ -561,7 +589,8 @@ public class FolderIcon extends LinearLayout implements FolderListener {
     }
 
     private float getLocalCenterForIndex(int index, int[] center) {
-        mParams = computePreviewItemDrawingParams(Math.min(NUM_ITEMS_IN_PREVIEW, index), mParams);
+        mParams = mLook.usual() ? computePreviewItemDrawingParams(Math.min(NUM_ITEMS_IN_PREVIEW, index), mParams)
+                : previewItem(Math.min(mLook.layout.count - 1, index), Math.max(2, index + 1), mParams);
 
         mParams.transX += mPreviewOffsetX;
         mParams.transY += mPreviewOffsetY;
@@ -571,6 +600,26 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         center[0] = (int) Math.round(offsetX);
         center[1] = (int) Math.round(offsetY);
         return mParams.scale;
+    }
+
+    /**
+     * Where the picture of an app lies in the closed folder.
+     *
+     * @param index its place among the apps, in reading order
+     * @param apps  how many apps the folder shows or will show: a ring is divided by it
+     */
+    private PreviewItemDrawingParams previewItem(int index, int apps, PreviewItemDrawingParams params) {
+        if (mLook.usual()) return computePreviewItemDrawingParams(index, params);
+        FolderPreviewLayout.Place place = mLook.places(apps)[index];
+        float view = mPreviewBackground.getLayoutParams().height;
+        float edge = view * FolderLook.INSET, body = view - 2 * edge;
+        float size = place.size() * body;
+        if (params == null) params = new PreviewItemDrawingParams();
+        // mPreviewOffsetX and mPreviewOffsetY already count the padding of the usual picture
+        params.transX = edge + place.x() * body - size / 2 - FolderRingAnimator.sPreviewPadding;
+        params.transY = edge + place.y() * body - size / 2 - FolderRingAnimator.sPreviewPadding + getPaddingTop();
+        params.scale = size / mPreviewIconSize;
+        return params;
     }
 
     private PreviewItemDrawingParams computePreviewItemDrawingParams(int index,
@@ -732,7 +781,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         if (mClosedPreview != null) {
             computePreviewDrawingParams(mClosedPreview[0], getMeasuredWidth());
             for (int i = mClosedPreview.length - 1; i >= 0; i--) {
-                mParams = computePreviewItemDrawingParams(i, mParams);
+                mParams = previewItem(i, mClosedPreview.length, mParams);
                 mParams.drawable = mClosedPreview[i];
                 drawPreviewItem(canvas, mParams);
             }
@@ -754,13 +803,13 @@ public class FolderIcon extends LinearLayout implements FolderListener {
             computePreviewDrawingParams(d, getMeasuredWidth());
         }
 
-        int nItemsInPreview = Math.min(items.size(), NUM_ITEMS_IN_PREVIEW);
+        int nItemsInPreview = mLook.layout.shown(items.size());
         if (!mAnimating) {
             for (int i = nItemsInPreview - 1; i >= 0; i--) {
                 v = (TextView) items.get(i);
                 if (!mHiddenItems.contains(v.getTag())) {
                     d = v.getCompoundDrawables()[1];
-                    mParams = computePreviewItemDrawingParams(i, mParams);
+                    mParams = previewItem(i, nItemsInPreview, mParams);
                     mParams.drawable = d;
                     drawPreviewItem(canvas, mParams);
                 }
@@ -772,7 +821,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     private void animateFirstItem(final Drawable d, int duration, final boolean reverse,
             final Runnable onCompleteRunnable) {
-        final PreviewItemDrawingParams finalParams = computePreviewItemDrawingParams(0, null);
+        final PreviewItemDrawingParams finalParams = previewItem(0, Math.max(2, mInfo.contents.size()), null);
 
         final float scale0 = 1.0f;
         final float transX0 = (mAvailableSpaceInPreview - mPreviewIconSize) / 2f;
@@ -811,8 +860,9 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         va.start();
     }
 
-    /** The colour of the name under the folder's icon ("Icon text color"). */
+    /** The colour of the name under the folder's icon ("Icon text color"), unless the folders have their own. */
     void setNameColor(int color) {
+        if (FolderLook.hasTextColor(HomePrefs.of(getContext()))) return;
         mFolderName.setTextColor(color);
     }
 

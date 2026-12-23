@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">A képernyő dupla koppintással történő zárolásához kapcsolja be a kezdőképernyő-kezelő kisegítő szolgáltatását.</string>
     <string name="folders_background_preference">Mappák hátterének kiválasztása</string>
     <string name="folders_background_dialog_title">Válassza ki a mappák hátterét:</string>
-    <string name="folder_follow_grid">Kezdőképernyő rácsának követése a mappákban</string>
     <string name="widget_freeform">Widgetek szabad elhelyezése</string>
     <string name="widget_overlap">Widgetek átfedésének engedélyezése</string>
     <string name="autostart_apps_summary_fyt">A rendszer automatikus indítása által elindított alkalmazások lassíthatják a launcher indulását. A launcher beépített lehetősége csak azután indítja el őket, hogy a launcher befejezte a hidegindítást. A lista használatakor ne felejtse el kikapcsolni ezeket az alkalmazásokat az FYT beállításaiban és mindenhol máshol, ahol automatikus indításra vannak állítva; különben kétszer indulnak el.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Hőmérséklet</string>
     <string name="weather_one_line">Város és hőmérséklet egy sorban</string>
     <string name="weather_one_line_summary">Amíg egymás mellett vannak a listában</string>
+    <string name="home_folders">Mappák</string>
+    <string name="folder_background">Háttér kiválasztása</string>
+    <string name="folder_follow_home_grid">Kezdőképernyő rácsának követése</string>
+    <string name="folder_shape">Mappa alakja</string>
+    <string name="folder_icon_layout">Ikonok elrendezése</string>
+    <string name="folder_layout_grid">Rács</string>
+    <string name="folder_layout_radial">Kör</string>
+    <string name="folder_layout_stack">Halom</string>
+    <string name="folder_layout_fan">Legyező</string>
+    <string name="folder_layout_line">Sor</string>
+    <string name="folder_reset_message">Visszaállítja a kezdőképernyőn lévő mappák alapértelmezett megjelenését?</string>
 </resources>

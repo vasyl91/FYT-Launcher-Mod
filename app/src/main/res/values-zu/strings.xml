@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Ukuze ukhiye isikrini ngokuthinta kabili, vula isevisi yokufinyeleleka ye-launcher.</string>
     <string name="folders_background_preference">Khetha ingemuva yamafolda</string>
     <string name="folders_background_dialog_title">Khetha ingemuva yamafolda:</string>
-    <string name="folder_follow_grid">Landela igridi yesikrini sasekhaya ngaphakathi kwamafolda</string>
     <string name="widget_freeform">Ukubeka amawijethi ngokukhululeka</string>
     <string name="widget_overlap">Vumela amawijethi ukugcwalisana</string>
     <string name="autostart_apps_summary_fyt">Izinhlelo zokusebenza eziqalwa isici sokuziqalela sesistimu zingehlisa ukuqala komqalisi. Inketho eyakhelwe ngaphakathi yomqalisi izoziqala kuphela ngemva kokuba umqalisi eqede ukuqala kwakhe okubandayo. Uma usebenzisa lolu hlu, khumbula ukukhubaza lezi zinhlelo zokusebenza kumasethingi e-FYT nakwenye indawo yonke ezisethelwe ukuqala ngokuzenzakalelayo; ngaphandle kwalokho ziyaqalwa kabili.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Izinga lokushisa</string>
     <string name="weather_one_line">Idolobha nezinga lokushisa emugqeni owodwa</string>
     <string name="weather_one_line_summary">Uma nje zilandelana ohlwini</string>
+    <string name="home_folders">Amafolda</string>
+    <string name="folder_background">Khetha ingemuva</string>
+    <string name="folder_follow_home_grid">Landela igridi yesikrini sasekhaya</string>
+    <string name="folder_shape">Umumo wefolda</string>
+    <string name="folder_icon_layout">Isakhiwo sezithonjana</string>
+    <string name="folder_layout_grid">Igridi</string>
+    <string name="folder_layout_radial">Isiyingi</string>
+    <string name="folder_layout_stack">Isitaki</string>
+    <string name="folder_layout_fan">Ifeni</string>
+    <string name="folder_layout_line">Umugqa</string>
+    <string name="folder_reset_message">Buyisela ukubukeka okuzenzakalelayo kwamafolda esikrinini sasekhaya?</string>
 </resources>

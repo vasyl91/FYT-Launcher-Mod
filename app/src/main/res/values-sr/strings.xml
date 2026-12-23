@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Da biste zaključavali ekran dvostrukim dodirom, uključite uslugu pristupačnosti pokretača.</string>
     <string name="folders_background_preference">Изаберите позадину за фасцикле</string>
     <string name="folders_background_dialog_title">Изаберите позадину за фасцикле:</string>
-    <string name="folder_follow_grid">Користи мрежу почетног екрана у фасциклама</string>
     <string name="widget_freeform">Слободан распоред виџета</string>
     <string name="widget_overlap">Дозволи преклапање виџета</string>
     <string name="autostart_apps_summary_fyt">Апликације које покреће функција аутоматског покретања система могу успорити покретање покретача. Уграђена опција покретача покреће их тек пошто покретач заврши хладно покретање. Када користите ову листу, не заборавите да искључите ове апликације у FYT подешавањима и свуда другде где су подешене да се аутоматски покрећу; иначе ће се покренути двапут.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Температура</string>
     <string name="weather_one_line">Град и температура у једном реду</string>
     <string name="weather_one_line_summary">Док су један до другог на листи</string>
+    <string name="home_folders">Фасцикле</string>
+    <string name="folder_background">Изабери позадину</string>
+    <string name="folder_follow_home_grid">Користи мрежу почетног екрана</string>
+    <string name="folder_shape">Облик фасцикле</string>
+    <string name="folder_icon_layout">Распоред икона</string>
+    <string name="folder_layout_grid">Мрежа</string>
+    <string name="folder_layout_radial">Круг</string>
+    <string name="folder_layout_stack">Гомила</string>
+    <string name="folder_layout_fan">Лепеза</string>
+    <string name="folder_layout_line">Линија</string>
+    <string name="folder_reset_message">Желите ли да вратите подразумевани изглед фасцикли на почетном екрану?</string>
 </resources>

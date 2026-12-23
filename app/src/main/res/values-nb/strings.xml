@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Slå på tilgjengelighetstjenesten til launcheren for å låse skjermen med et dobbelttrykk.</string>
     <string name="folders_background_preference">Velg bakgrunn for mapper</string>
     <string name="folders_background_dialog_title">Velg bakgrunn for mapper:</string>
-    <string name="folder_follow_grid">Følg startskjermens rutenett i mapper</string>
     <string name="widget_freeform">Fri plassering av widgeter</string>
     <string name="widget_overlap">Tillat at widgeter overlapper</string>
     <string name="autostart_apps_summary_fyt">Apper som startes av systemets autostartfunksjon, kan gjøre at launcheren starter tregere. Launcherens innebygde alternativ starter dem først etter at launcheren har fullført kaldstarten. Når du bruker denne listen, husk å slå av disse appene i FYT-innstillingene og alle andre steder de er satt til å starte automatisk; ellers startes de to ganger.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatur</string>
     <string name="weather_one_line">By og temperatur på én linje</string>
     <string name="weather_one_line_summary">Så lenge de står ved siden av hverandre i listen</string>
+    <string name="home_folders">Mapper</string>
+    <string name="folder_background">Velg bakgrunn</string>
+    <string name="folder_follow_home_grid">Følg startskjermens rutenett</string>
+    <string name="folder_shape">Mappeform</string>
+    <string name="folder_icon_layout">Ikonoppsett</string>
+    <string name="folder_layout_grid">Rutenett</string>
+    <string name="folder_layout_radial">Sirkel</string>
+    <string name="folder_layout_stack">Stabel</string>
+    <string name="folder_layout_fan">Vifte</string>
+    <string name="folder_layout_line">Linje</string>
+    <string name="folder_reset_message">Vil du gjenopprette standardutseendet for mappene på startskjermen?</string>
 </resources>

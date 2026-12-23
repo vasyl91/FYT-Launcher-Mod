@@ -26,7 +26,7 @@ import com.android.launcher66.settings.DrawerAppsFragment;
 import com.android.launcher66.settings.DrawerFoldersFragment;
 import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.SettingsActivity;
-import com.android.launcher66.settings.SettingsFragmentSecond;
+import com.android.launcher66.settings.LayoutSettings;
 import com.android.launcher66.settings.SettingsTextScale;
 
 import org.junit.After;
@@ -38,7 +38,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.shadows.ShadowDialog;
 
 import java.time.Duration;
@@ -1053,7 +1052,7 @@ public class DrawerFoldersViewTest {
         assertFalse(info.opened);
         assertFalse(popup.isShowing());
         Intent edit = shadowOf(launcher).getNextStartedActivity();
-        assertHomeSettingsFocus(edit);
+        assertHomeFolderPage(edit);
     }
 
     @Test @Config(shadows = {Database.class, LauncherStrictMode.Screens.class})
@@ -1145,189 +1144,43 @@ public class DrawerFoldersViewTest {
     }
 
     @Test @Config(qualifiers = "w384dp-h832dp-port-450dpi")
-    public void homeFolderSettingsCenterBothRowsOnAPhoneInPortrait() {
-        assertHomeSettingsFocus(SettingsFragmentSecond.homeFolderIntent(RuntimeEnvironment.getApplication()));
+    public void editOfAHomeFolderOpensThePageOfFoldersOnAPhone() {
+        assertHomeFolderPage(LayoutSettings.homeFolderIntent(RuntimeEnvironment.getApplication()));
     }
 
     @Test @Config(qualifiers = "w1333dp-h800dp-land-240dpi")
-    public void homeFolderSettingsCenterBothRowsWithLargeTextOnTheHeadUnit() {
+    public void editOfAHomeFolderOpensThePageOfFoldersWithLargeTextOnTheHeadUnit() {
         ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset", FytPlatform.Chipset.FYT_7862);
         ReflectionHelpers.setStaticField(ScreenScale.class, "sApplies", null);
         prefs.edit().putInt(SettingsTextScale.KEY, SettingsTextScale.MAX).apply();
-        assertHomeSettingsFocus(SettingsFragmentSecond.homeFolderIntent(RuntimeEnvironment.getApplication()));
+        assertHomeFolderPage(LayoutSettings.homeFolderIntent(RuntimeEnvironment.getApplication()));
     }
 
-    private void assertHomeSettingsFocus(Intent intent) {
+    /** "Edit" of a home folder (the owner, 2026-12-23): the page "Folders" alone, without anything shut or dimmed. */
+    private void assertHomeFolderPage(Intent intent) {
         assertEquals(SettingsActivity.class.getName(), intent.getComponent().getClassName());
-        // Advance the animation explicitly. Otherwise setup() runs through both pulses.
-        ShadowChoreographer.setPaused(true);
         controller = Robolectric.buildActivity(SettingsActivity.class, intent).setup();
         activity = controller.get();
         advanceFrames(6);
-        SettingsFragmentSecond screen = (SettingsFragmentSecond)
-                activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        RecyclerView list = screen.getListView();
-        androidx.preference.PreferenceGroupAdapter adapter =
-                (androidx.preference.PreferenceGroupAdapter) list.getAdapter();
-        View first = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDERS_BACKGROUND));
-        View last = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDER_FOLLOW_GRID));
-        assertNotNull(first);
-        assertNotNull(last);
-        assertEquals(list.getPaddingTop() + list.getHeight() - list.getPaddingBottom(),
-                first.getTop() + last.getBottom(), 2);
-        int decorations = list.getItemDecorationCount();
-        Object focus = ReflectionHelpers.getField(screen, "folderFocus");
-        android.animation.ValueAnimator pulse = ReflectionHelpers.getField(focus, "pulse");
-        int peaks = 0;
-        boolean bright = false;
-        for (int frame = 0; frame < 90; frame++) {
-            advanceFrames(1);
-            boolean lit = (int) pulse.getAnimatedValue() > 24;
-            if (lit && !bright) peaks++;
-            bright = lit;
-        }
-        assertEquals(2, peaks);
-        assertFalse(pulse.isRunning());
-        assertEquals(list.getPaddingTop() + list.getHeight() - list.getPaddingBottom(),
-                first.getTop() + last.getBottom(), 2);
-        // The pulse is over, the scrim over the other rows stays (FolderSettingsFocus)
-        assertEquals(decorations, list.getItemDecorationCount());
-        assertFalse(prefs.getBoolean(Keys.FOLDER_FOLLOW_GRID, false));
-        activity.getOnBackPressedDispatcher().onBackPressed();
-        assertTrue(activity.isFinishing());
-        controller.pause().stop().destroy();
-    }
-
-    /** A folder's "Edit": its settings alone can be changed, and the list does not scroll (the owner, 2026-12-19). */
-    @Test @Config(qualifiers = "w384dp-h832dp-port-450dpi")
-    public void homeFolderSettingsAreTheOnlyOnesThatCanBeChanged() {
-        controller = Robolectric.buildActivity(SettingsActivity.class,
-                SettingsFragmentSecond.homeFolderIntent(RuntimeEnvironment.getApplication())).setup();
-        activity = controller.get();
-        advanceFrames(120);
-        RecyclerView list = folderList();
-        androidx.preference.PreferenceGroupAdapter adapter =
-                (androidx.preference.PreferenceGroupAdapter) list.getAdapter();
-        View background = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDERS_BACKGROUND));
-        View followGrid = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDER_FOLLOW_GRID));
-        View below = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDER_FOLLOW_GRID) + 1);
-        assertNotNull(background);
-        assertNotNull(followGrid);
-        assertNotNull("a row under the folder's ones is on the screen", below);
-        String belowKey = adapter.getItem(adapter.getPreferenceAdapterPosition(Keys.FOLDER_FOLLOW_GRID) + 1).getKey();
-
-        // The list is locked: no scroll either way, and a drag moves nothing
-        assertFalse(list.getLayoutManager().canScrollVertically());
-        assertFalse(list.canScrollVertically(1));
-        assertFalse(list.canScrollVertically(-1));
-        int top = background.getTop();
-        drag(list, followGrid, -400);
-        assertEquals(top, background.getTop());
-
-        // A row outside takes no touch and no key focus; the folder's row does
-        assertFalse(below.isFocusable());
-        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, below.getImportantForAccessibility());
-        java.util.Map<String, ?> before = new java.util.HashMap<>(prefs.getAll());
-        tap(list, below);
-        assertEquals("nothing outside the folder's rows changes", before.get(belowKey), prefs.getAll().get(belowKey));
-        assertTrue(followGrid.isFocusable());
-        tap(list, followGrid);
-        assertTrue(prefs.getBoolean(Keys.FOLDER_FOLLOW_GRID, false));
-
-        // The scrim is drawn over the list
-        Object focus = ReflectionHelpers.getField(activity.getSupportFragmentManager()
-                .findFragmentById(android.R.id.content), "folderFocus");
-        boolean drawn = false;
-        for (int i = 0; i < list.getItemDecorationCount(); i++) drawn |= list.getItemDecorationAt(i) == focus;
-        assertTrue(drawn);
-        controller.pause().stop().destroy();
-    }
-
-    /** The mode holds after a turn of the screen, without a second pulse. */
-    @Test @Config(qualifiers = "w384dp-h832dp-port-450dpi")
-    public void homeFolderSettingsStayAloneAfterATurn() {
-        controller = Robolectric.buildActivity(SettingsActivity.class,
-                SettingsFragmentSecond.homeFolderIntent(RuntimeEnvironment.getApplication())).setup();
-        advanceFrames(120);
+        assertFoldersPage();
+        // It stays the page after a turn of the screen
         controller.recreate();
         activity = controller.get();
-        advanceFrames(20);
-        RecyclerView list = folderList();
-        androidx.preference.PreferenceGroupAdapter adapter =
-                (androidx.preference.PreferenceGroupAdapter) list.getAdapter();
-        View first = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDERS_BACKGROUND));
-        View last = list.getLayoutManager().findViewByPosition(
-                adapter.getPreferenceAdapterPosition(Keys.FOLDER_FOLLOW_GRID));
-        assertNotNull(first);
-        assertNotNull(last);
-        assertEquals(list.getPaddingTop() + list.getHeight() - list.getPaddingBottom(),
-                first.getTop() + last.getBottom(), 2);
-        assertFalse(list.canScrollVertically(1));
-        assertFalse(list.canScrollVertically(-1));
-        Object focus = ReflectionHelpers.getField(activity.getSupportFragmentManager()
-                .findFragmentById(android.R.id.content), "folderFocus");
-        android.animation.ValueAnimator pulse = ReflectionHelpers.getField(focus, "pulse");
-        assertFalse(pulse.isStarted());
+        advanceFrames(6);
+        assertFoldersPage();
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        assertTrue("Back leaves the settings", activity.isFinishing());
         controller.pause().stop().destroy();
     }
 
-    /** The second screen opened from the first scrolls and takes every touch as before. */
-    @Test @Config(qualifiers = "w384dp-h832dp-port-450dpi")
-    public void theSecondScreenOpenedAsUsualIsWhole() {
-        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
-        activity = controller.get();
-        activity.getSupportFragmentManager().beginTransaction()
-                .replace(android.R.id.content, new SettingsFragmentSecond()).commitNow();
-        advanceFrames(10);
-        RecyclerView list = folderList();
+    private void assertFoldersPage() {
+        LayoutSettings screen = (LayoutSettings) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        assertEquals(activity.getString(R.string.home_folders),
+                ((TextView) screen.requireView().findViewById(R.id.layout_settings_title)).getText().toString());
+        assertNotNull(screen.findPreference(Keys.FOLDERS_BACKGROUND));
+        assertNotNull(screen.findPreference(Keys.FOLDER_FOLLOW_GRID));
+        RecyclerView list = screen.getListView();
         assertTrue(list.getLayoutManager().canScrollVertically());
-        assertTrue(list.canScrollVertically(1));
-        assertNull(ReflectionHelpers.getField(activity.getSupportFragmentManager()
-                .findFragmentById(android.R.id.content), "folderFocus"));
-        controller.pause().stop().destroy();
-    }
-
-    private RecyclerView folderList() {
-        return ((SettingsFragmentSecond) activity.getSupportFragmentManager()
-                .findFragmentById(android.R.id.content)).getListView();
-    }
-
-    private static void tap(RecyclerView list, View row) {
-        float x = row.getLeft() + row.getWidth() / 2f;
-        float y = row.getTop() + row.getHeight() / 2f;
-        long now = android.os.SystemClock.uptimeMillis();
-        MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
-        MotionEvent up = MotionEvent.obtain(now, now + 40, MotionEvent.ACTION_UP, x, y, 0);
-        list.dispatchTouchEvent(down);
-        list.dispatchTouchEvent(up);
-        down.recycle();
-        up.recycle();
-        shadowOf(Looper.getMainLooper()).idle();
-    }
-
-    private static void drag(RecyclerView list, View row, int dy) {
-        float x = row.getLeft() + row.getWidth() / 2f;
-        float y = row.getTop() + row.getHeight() / 2f;
-        long now = android.os.SystemClock.uptimeMillis();
-        MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
-        list.dispatchTouchEvent(down);
-        down.recycle();
-        for (int step = 1; step <= 10; step++) {
-            MotionEvent move = MotionEvent.obtain(now, now + 16L * step, MotionEvent.ACTION_MOVE, x,
-                    y + dy * step / 10f, 0);
-            list.dispatchTouchEvent(move);
-            move.recycle();
-        }
-        MotionEvent up = MotionEvent.obtain(now, now + 200, MotionEvent.ACTION_UP, x, y + dy, 0);
-        list.dispatchTouchEvent(up);
-        up.recycle();
-        advanceFrames(30);
     }
 
     private static void advanceFrames(int frames) {

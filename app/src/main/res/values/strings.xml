@@ -594,7 +594,6 @@
     <string name="double_tap_needs_accessibility">To lock the screen with a double tap, turn on the launcher\'s accessibility service.</string>
     <string name="folders_background_preference">Choose background for folders</string>
     <string name="folders_background_dialog_title">Select background for folders:</string>
-    <string name="folder_follow_grid">Follow home screen grid inside folders</string>
     <string name="widget_freeform">Freeform widgets</string>
     <string name="widget_overlap">Allow widgets to overlap</string>
     <string name="autostart_apps_summary_fyt">Apps launched by the system\'s autostart feature may slow down the launcher\'s startup. The launcher\'s built-in option will launch them only after the launcher has completed its cold start. When using this list, remember to disable these apps in the FYT settings and anywhere else they are set to start automatically; otherwise, they will be launched twice.</string>
@@ -780,4 +779,15 @@
     <string name="weather_temperature">Temperature</string>
     <string name="weather_one_line">City and temperature in one line</string>
     <string name="weather_one_line_summary">While they are next to each other in the list</string>
+    <string name="home_folders">Folders</string>
+    <string name="folder_background">Choose background</string>
+    <string name="folder_follow_home_grid">Follow home screen grid</string>
+    <string name="folder_shape">Folder shape</string>
+    <string name="folder_icon_layout">Icon layout</string>
+    <string name="folder_layout_grid">Grid</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Stack</string>
+    <string name="folder_layout_fan">Fan</string>
+    <string name="folder_layout_line">Line</string>
+    <string name="folder_reset_message">Restore the default look of the folders on the home screen?</string>
 </resources>

@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">لقفل الشاشة بالنقر المزدوج، فعّل خدمة إمكانية الوصول الخاصة بالمشغّل.</string>
     <string name="folders_background_preference">اختر خلفية للمجلدات</string>
     <string name="folders_background_dialog_title">اختر خلفية للمجلدات:</string>
-    <string name="folder_follow_grid">اتباع شبكة الشاشة الرئيسية داخل المجلدات</string>
     <string name="widget_freeform">وضع الأدوات بحرية</string>
     <string name="widget_overlap">السماح للأدوات بالتداخل</string>
     <string name="autostart_apps_summary_fyt">قد تُبطئ التطبيقات التي تُشغَّل بميزة التشغيل التلقائي في النظام بدء تشغيل المشغّل. سيُشغّلها خيار المشغّل المدمج فقط بعد أن يُكمل المشغّل بدءه البارد. عند استخدام هذه القائمة، تذكّر تعطيل هذه التطبيقات في إعدادات FYT وفي أي مكان آخر مضبوطة فيه للبدء تلقائيًا؛ وإلا ستُشغَّل مرتين.</string>
@@ -776,4 +775,15 @@
     <string name="weather_temperature">درجة الحرارة</string>
     <string name="weather_one_line">المدينة ودرجة الحرارة في سطر واحد</string>
     <string name="weather_one_line_summary">ما داما متجاورين في القائمة</string>
+    <string name="home_folders">المجلدات</string>
+    <string name="folder_background">اختيار الخلفية</string>
+    <string name="folder_follow_home_grid">اتباع شبكة الشاشة الرئيسية</string>
+    <string name="folder_shape">شكل المجلد</string>
+    <string name="folder_icon_layout">تخطيط الأيقونات</string>
+    <string name="folder_layout_grid">شبكة</string>
+    <string name="folder_layout_radial">دائري</string>
+    <string name="folder_layout_stack">مكدّس</string>
+    <string name="folder_layout_fan">مروحة</string>
+    <string name="folder_layout_line">خط</string>
+    <string name="folder_reset_message">هل تريد استعادة المظهر الافتراضي للمجلدات على الشاشة الرئيسية؟</string>
 </resources>

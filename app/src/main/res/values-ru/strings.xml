@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Чтобы блокировать экран двойным касанием, включите службу специальных возможностей лаунчера.</string>
     <string name="folders_background_preference">Выберите фон для папок</string>
     <string name="folders_background_dialog_title">Выберите фон для папок:</string>
-    <string name="folder_follow_grid">Сетка главного экрана внутри папок</string>
     <string name="widget_freeform">Свободное размещение виджетов</string>
     <string name="widget_overlap">Разрешить виджетам перекрываться</string>
     <string name="autostart_apps_summary_fyt">Приложения, запускаемые функцией автозапуска системы, могут замедлить запуск лаунчера. Встроенная опция лаунчера запускает их только после завершения холодного старта лаунчера. При использовании этого списка не забудьте отключить эти приложения в настройках FYT и везде, где для них включён автозапуск; иначе они запустятся дважды.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Температура</string>
     <string name="weather_one_line">Город и температура в одной строке</string>
     <string name="weather_one_line_summary">Пока они стоят рядом в списке</string>
+    <string name="home_folders">Папки</string>
+    <string name="folder_background">Выбрать фон</string>
+    <string name="folder_follow_home_grid">Использовать сетку главного экрана</string>
+    <string name="folder_shape">Форма папки</string>
+    <string name="folder_icon_layout">Расположение иконок</string>
+    <string name="folder_layout_grid">Сетка</string>
+    <string name="folder_layout_radial">По кругу</string>
+    <string name="folder_layout_stack">Стопка</string>
+    <string name="folder_layout_fan">Веер</string>
+    <string name="folder_layout_line">Линия</string>
+    <string name="folder_reset_message">Восстановить стандартный вид папок на главном экране?</string>
 </resources>

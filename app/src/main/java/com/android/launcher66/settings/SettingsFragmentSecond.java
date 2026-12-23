@@ -97,7 +97,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private enum PendingDialog {
         NONE,
         WIDGETS,
-        FOLDERS,
         BAR,
         VERTICAL_BAR
     }
@@ -215,25 +214,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private WeakReference<ColorPicker> tintPicker;
     private InputMethodManager imm;
     private RecyclerView recyclerView;
-    private FolderSettingsFocus folderFocus;
-    static final String OPEN_HOME_FOLDER = "com.android.launcher66.OPEN_HOME_FOLDER";
-
-    public static Intent homeFolderIntent(Context context) {
-        return new Intent(context, SettingsActivity.class).putExtra(OPEN_HOME_FOLDER, true);
-    }
-
-    static SettingsFragmentSecond forHomeFolder() {
-        SettingsFragmentSecond screen = new SettingsFragmentSecond();
-        Bundle args = new Bundle();
-        args.putBoolean(OPEN_HOME_FOLDER, true);
-        screen.setArguments(args);
-        return screen;
-    }
-
-    private boolean fromHomeFolder() {
-        return getArguments() != null && getArguments().getBoolean(OPEN_HOME_FOLDER);
-    }
-
     private CustomDualPipPreference pipDualPref;
     private CustomPipSwitchPreference pipFirstPref;
     private CustomPipSwitchPreference pipSecondPref;
@@ -362,11 +342,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             recyclerView = findRecyclerView(view);
             PreferenceScaleHelper.applySystemBarInsets(recyclerView);
         }
-        if (fromHomeFolder()) {
-            // The folder's settings alone, also after a turn of the screen; they pulse at the first opening only
-            folderFocus = new FolderSettingsFocus(getListView());
-            folderFocus.show(savedInstanceState == null);
-        }
     }
 
     private RecyclerView findRecyclerView(View view) {
@@ -392,10 +367,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         OnBackPressedCallback callback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (fromHomeFolder()) {
-                    requireActivity().finish();
-                    return;
-                }
                 helpers.setBackFromCreator(true);
                 SettingsScrollMemory.betweenScreens();
                 requireActivity().getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SettingsFragmentFirst()).commit();
@@ -410,13 +381,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     @Override
     protected RecyclerView.Adapter onCreateAdapter(@NonNull androidx.preference.PreferenceScreen preferenceScreen) {
         return new DimmingPreferenceAdapter(preferenceScreen);
-    }
-
-    /** Opened from a folder's "Edit": a list that stops scrolling once the folder's rows are centred. */
-    @NonNull
-    @Override
-    public RecyclerView.LayoutManager onCreateLayoutManager() {
-        return fromHomeFolder() ? new FolderSettingsFocus.Layout(requireContext()) : super.onCreateLayoutManager();
     }
 
     @Override
@@ -505,7 +469,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
         Preference widgetsBackground = findPreference(Keys.WIDGETS_BACKGROUND);
         Preference barBackground = findPreference(Keys.BAR_BACKGROUND);
-        Preference foldersBackground = findPreference(Keys.FOLDERS_BACKGROUND);
         Preference widgetsTint = findPreference(Keys.WIDGETS_TINT);
         Preference accentRow = findPreference(ThemeAccent.KEY);
         Preference iconTextRow = findPreference(Keys.WORKSPACE_TEXT_COLOR);
@@ -704,12 +667,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (widgetsBackground != null) {
             widgetsBackground.setOnPreferenceClickListener(preference -> {
                 checkAndShowWidgetsBackgroundSelector();
-                return true;
-            });
-        }
-        if (foldersBackground != null) {
-            foldersBackground.setOnPreferenceClickListener(preference -> {
-                checkAndShowFoldersBackgroundSelector();
                 return true;
             });
         }
@@ -1439,17 +1396,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         }
     }
 
-    private void checkAndShowFoldersBackgroundSelector() {
-        List<String> perms = getMissingReadWallpaperPermissions(requireContext());
-        if (perms.isEmpty()) {
-            BackgroundSelectorDialog.showWithLoadedBackground(getParentFragmentManager(), requireContext(), "folders", "bg_custom");
-            pendingDialog = PendingDialog.NONE;
-        } else {
-            pendingDialog = PendingDialog.FOLDERS;
-            requestPermissions(perms.toArray(new String[0]), REQ_READ_WALLPAPER);
-        }
-    }
-
     private void checkAndShowBarBackgroundSelector() {
         List<String> perms = getMissingReadWallpaperPermissions(requireContext());
         if (perms.isEmpty()) {
@@ -1511,9 +1457,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             case WIDGETS:
                 BackgroundSelectorDialog.showWithLoadedBackground(getParentFragmentManager(), requireContext(), "widgets", "bg_custom");
                 break;
-            case FOLDERS:
-                BackgroundSelectorDialog.showWithLoadedBackground(getParentFragmentManager(), requireContext(), "folders", "bg_custom");
-                break;
             case BAR:
                 BackgroundSelectorDialog.showWithLoadedBackground(getParentFragmentManager(), requireContext(), "bar", "app_list_bg");
                 break;
@@ -1550,10 +1493,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
     @Override
     public void onDestroyView() {
-        if (folderFocus != null) {
-            folderFocus.cancel();
-            folderFocus = null;
-        }
         if (sharedPrefs != null) {
             sharedPrefs.unregisterOnSharedPreferenceChangeListener(accentListener);
         }

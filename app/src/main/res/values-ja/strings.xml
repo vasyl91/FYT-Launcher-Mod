@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">ダブルタップで画面をロックするには、ランチャーのユーザー補助サービスをオンにしてください。</string>
     <string name="folders_background_preference">フォルダの背景を選択</string>
     <string name="folders_background_dialog_title">フォルダの背景を選んでください:</string>
-    <string name="folder_follow_grid">フォルダ内でホーム画面のグリッドに合わせる</string>
     <string name="widget_freeform">ウィジェットの自由配置</string>
     <string name="widget_overlap">ウィジェットの重なりを許可</string>
     <string name="autostart_apps_summary_fyt">システムの自動起動機能で起動されるアプリは、ランチャーの起動を遅くする場合があります。ランチャー内蔵のオプションは、ランチャーのコールドスタートが完了してからアプリを起動します。このリストを使うときは、これらのアプリをFYTの設定や、自動起動に設定されているほかの場所すべてでオフにしてください。そうしないと2回起動されます。</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">気温</string>
     <string name="weather_one_line">都市と気温を 1 行に表示</string>
     <string name="weather_one_line_summary">リストで隣り合っている場合</string>
+    <string name="home_folders">フォルダ</string>
+    <string name="folder_background">背景を選択</string>
+    <string name="folder_follow_home_grid">ホーム画面のグリッドに合わせる</string>
+    <string name="folder_shape">フォルダの形状</string>
+    <string name="folder_icon_layout">アイコンの配置</string>
+    <string name="folder_layout_grid">グリッド</string>
+    <string name="folder_layout_radial">放射状</string>
+    <string name="folder_layout_stack">スタック</string>
+    <string name="folder_layout_fan">扇形</string>
+    <string name="folder_layout_line">ライン</string>
+    <string name="folder_reset_message">ホーム画面のフォルダの外観をデフォルトに戻しますか？</string>
 </resources>

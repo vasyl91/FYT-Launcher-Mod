@@ -377,8 +377,8 @@ public class SettingsActivity extends AppCompatActivity {
                 first = DrawerAppsFragment.fromIntent(opened);
             } else if (opened != null && opened.getBooleanExtra(DrawerFoldersFragment.OPEN_FOLDERS, false)) {
                 first = new DrawerFoldersFragment();
-            } else if (opened != null && opened.getBooleanExtra(SettingsFragmentSecond.OPEN_HOME_FOLDER, false)) {
-                first = SettingsFragmentSecond.forHomeFolder();
+            } else if (opened != null && opened.getBooleanExtra(LayoutSettings.OPEN_HOME_FOLDER, false)) {
+                first = LayoutSettings.forHomeFolder();
             } else {
                 first = new SettingsFragmentFirst();
                 captureHomeSettings = true;

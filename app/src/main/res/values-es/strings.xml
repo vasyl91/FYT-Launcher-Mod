@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Para bloquear la pantalla con un doble toque, activa el servicio de accesibilidad del launcher.</string>
     <string name="folders_background_preference">Elegir fondo para carpetas</string>
     <string name="folders_background_dialog_title">Selecciona el fondo de las carpetas:</string>
-    <string name="folder_follow_grid">Seguir la cuadrícula de la pantalla de inicio en las carpetas</string>
     <string name="widget_freeform">Colocación libre de widgets</string>
     <string name="widget_overlap">Permitir que los widgets se superpongan</string>
     <string name="autostart_apps_summary_fyt">Las aplicaciones que inicia la función de inicio automático del sistema pueden ralentizar el arranque del launcher. La opción integrada del launcher solo las inicia cuando el launcher ha terminado su arranque en frío. Al usar esta lista, recuerda desactivar estas aplicaciones en los ajustes de FYT y en cualquier otro lugar donde estén configuradas para iniciarse automáticamente; de lo contrario, se iniciarán dos veces.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Ciudad y temperatura en una línea</string>
     <string name="weather_one_line_summary">Mientras estén juntas en la lista</string>
+    <string name="home_folders">Carpetas</string>
+    <string name="folder_background">Elegir fondo</string>
+    <string name="folder_follow_home_grid">Seguir la cuadrícula de la pantalla de inicio</string>
+    <string name="folder_shape">Forma de la carpeta</string>
+    <string name="folder_icon_layout">Disposición de iconos</string>
+    <string name="folder_layout_grid">Cuadrícula</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Pila</string>
+    <string name="folder_layout_fan">Abanico</string>
+    <string name="folder_layout_line">Línea</string>
+    <string name="folder_reset_message">¿Restaurar el aspecto predeterminado de las carpetas de la pantalla de inicio?</string>
 </resources>

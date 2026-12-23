@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Ekraani topeltpuudutusega lukustamiseks lülitage sisse käivitaja juurdepääsetavusteenus.</string>
     <string name="folders_background_preference">Vali kaustade taust</string>
     <string name="folders_background_dialog_title">Valige kaustade taust:</string>
-    <string name="folder_follow_grid">Kasuta kaustades avakuva ruudustikku</string>
     <string name="widget_freeform">Vidinate vaba paigutus</string>
     <string name="widget_overlap">Luba vidinatel kattuda</string>
     <string name="autostart_apps_summary_fyt">Süsteemi automaatkäivituse funktsiooni kaudu käivitatud rakendused võivad launcheri käivitamist aeglustada. Launcheri sisseehitatud valik käivitab need alles pärast launcheri külmkäivituse lõppu. Selle loendi kasutamisel pidage meeles need rakendused FYT seadetes ja kõikjal mujal, kus need automaatselt käivituvad, välja lülitada; muidu käivituvad need kaks korda.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatuur</string>
     <string name="weather_one_line">Linn ja temperatuur ühel real</string>
     <string name="weather_one_line_summary">Kui need on loendis kõrvuti</string>
+    <string name="home_folders">Kaustad</string>
+    <string name="folder_background">Vali taust</string>
+    <string name="folder_follow_home_grid">Kasuta avakuva ruudustikku</string>
+    <string name="folder_shape">Kausta kuju</string>
+    <string name="folder_icon_layout">Ikoonide paigutus</string>
+    <string name="folder_layout_grid">Ruudustik</string>
+    <string name="folder_layout_radial">Ring</string>
+    <string name="folder_layout_stack">Virn</string>
+    <string name="folder_layout_fan">Lehvik</string>
+    <string name="folder_layout_line">Rida</string>
+    <string name="folder_reset_message">Kas taastada avakuva kaustade vaikevälimus?</string>
 </resources>

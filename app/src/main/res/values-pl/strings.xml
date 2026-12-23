@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Aby blokować ekran dwukrotnym dotknięciem, włącz usługę dostępności launchera.</string>
     <string name="folders_background_preference">Wybierz tło folderów</string>
     <string name="folders_background_dialog_title">Wybierz tło dla folderów:</string>
-    <string name="folder_follow_grid">Siatka ekranu głównego w folderach</string>
     <string name="widget_freeform">Swobodne rozmieszczanie widżetów</string>
     <string name="widget_overlap">Zezwalaj na nakładanie się widżetów</string>
     <string name="autostart_apps_summary_fyt">Aplikacje uruchamiane przez systemowy autostart mogą spowalniać uruchamianie launchera. Opcja wbudowana w launcher uruchomi je dopiero po zakończeniu jego zimnego startu. Korzystając z tej listy, pamiętaj, aby wyłączyć te aplikacje w ustawieniach FYT i wszędzie indziej, gdzie są ustawione na automatyczny start; w przeciwnym razie uruchomią się dwukrotnie.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Miasto i temperatura w jednej linii</string>
     <string name="weather_one_line_summary">Dopóki sąsiadują ze sobą na liście</string>
+    <string name="home_folders">Foldery</string>
+    <string name="folder_background">Wybierz tło</string>
+    <string name="folder_follow_home_grid">Siatka jak na ekranie głównym</string>
+    <string name="folder_shape">Kształt folderu</string>
+    <string name="folder_icon_layout">Układ ikon</string>
+    <string name="folder_layout_grid">Siatka</string>
+    <string name="folder_layout_radial">Okrąg</string>
+    <string name="folder_layout_stack">Stos</string>
+    <string name="folder_layout_fan">Wachlarz</string>
+    <string name="folder_layout_line">Linia</string>
+    <string name="folder_reset_message">Przywrócić domyślny wygląd folderów na ekranie głównym?</string>
 </resources>

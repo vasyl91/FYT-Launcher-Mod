@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">डबल टैप से स्क्रीन लॉक करने के लिए, लॉन्चर की सुलभता सेवा चालू करें।</string>
     <string name="folders_background_preference">फ़ोल्डर के लिए पृष्ठभूमि चुनें</string>
     <string name="folders_background_dialog_title">फ़ोल्डर के लिए पृष्ठभूमि चुनें:</string>
-    <string name="folder_follow_grid">फ़ोल्डर में होम स्क्रीन की ग्रिड अपनाएँ</string>
     <string name="widget_freeform">विजेट की मनचाही जगह</string>
     <string name="widget_overlap">विजेट को ओवरलैप होने दें</string>
     <string name="autostart_apps_summary_fyt">सिस्टम की ऑटोस्टार्ट सुविधा से शुरू होने वाले ऐप लॉन्चर की शुरुआत को धीमा कर सकते हैं। लॉन्चर का अंतर्निहित विकल्प उन्हें तभी शुरू करेगा जब लॉन्चर अपना कोल्ड स्टार्ट पूरा कर लेगा। इस सूची का उपयोग करते समय इन ऐप को FYT सेटिंग्स में और हर उस जगह बंद करना न भूलें जहाँ वे अपने आप शुरू होने के लिए सेट हैं; अन्यथा वे दो बार शुरू होंगे।</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">तापमान</string>
     <string name="weather_one_line">शहर और तापमान एक लाइन में</string>
     <string name="weather_one_line_summary">जब तक वे सूची में एक-दूसरे के बगल में हों</string>
+    <string name="home_folders">फ़ोल्डर</string>
+    <string name="folder_background">पृष्ठभूमि चुनें</string>
+    <string name="folder_follow_home_grid">होम स्क्रीन की ग्रिड अपनाएँ</string>
+    <string name="folder_shape">फ़ोल्डर की आकृति</string>
+    <string name="folder_icon_layout">आइकन का लेआउट</string>
+    <string name="folder_layout_grid">ग्रिड</string>
+    <string name="folder_layout_radial">गोलाकार</string>
+    <string name="folder_layout_stack">ढेर</string>
+    <string name="folder_layout_fan">पंखा</string>
+    <string name="folder_layout_line">रेखा</string>
+    <string name="folder_reset_message">होम स्क्रीन के फ़ोल्डर का डिफ़ॉल्ट रूप वापस लाएँ?</string>
 </resources>

@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Để khóa màn hình bằng cách chạm đúp, hãy bật dịch vụ hỗ trợ tiếp cận của trình khởi chạy.</string>
     <string name="folders_background_preference">Chọn nền cho thư mục</string>
     <string name="folders_background_dialog_title">Chọn nền cho thư mục:</string>
-    <string name="folder_follow_grid">Dùng lưới màn hình chính trong thư mục</string>
     <string name="widget_freeform">Đặt widget tự do</string>
     <string name="widget_overlap">Cho phép widget chồng lên nhau</string>
     <string name="autostart_apps_summary_fyt">Các ứng dụng được khởi chạy bởi tính năng tự khởi động của hệ thống có thể làm trình khởi chạy khởi động chậm hơn. Tùy chọn tích hợp của trình khởi chạy chỉ khởi chạy chúng sau khi trình khởi chạy hoàn tất khởi động nguội. Khi dùng danh sách này, hãy nhớ tắt các ứng dụng này trong cài đặt FYT và ở mọi nơi khác đã đặt chúng tự khởi động; nếu không chúng sẽ được khởi chạy hai lần.</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">Nhiệt độ</string>
     <string name="weather_one_line">Thành phố và nhiệt độ trên một dòng</string>
     <string name="weather_one_line_summary">Khi chúng nằm cạnh nhau trong danh sách</string>
+    <string name="home_folders">Thư mục</string>
+    <string name="folder_background">Chọn nền</string>
+    <string name="folder_follow_home_grid">Dùng lưới màn hình chính</string>
+    <string name="folder_shape">Hình dạng thư mục</string>
+    <string name="folder_icon_layout">Bố cục biểu tượng</string>
+    <string name="folder_layout_grid">Lưới</string>
+    <string name="folder_layout_radial">Vòng tròn</string>
+    <string name="folder_layout_stack">Chồng</string>
+    <string name="folder_layout_fan">Quạt</string>
+    <string name="folder_layout_line">Đường thẳng</string>
+    <string name="folder_reset_message">Khôi phục giao diện mặc định của các thư mục trên màn hình chính?</string>
 </resources>

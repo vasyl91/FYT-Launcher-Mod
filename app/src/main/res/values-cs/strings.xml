@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Chcete-li zamykat obrazovku dvojitým klepnutím, zapněte službu usnadnění přístupu launcheru.</string>
     <string name="folders_background_preference">Vyberte pozadí složek</string>
     <string name="folders_background_dialog_title">Vyberte pozadí složek:</string>
-    <string name="folder_follow_grid">Mřížka domovské obrazovky ve složkách</string>
     <string name="widget_freeform">Volné umístění widgetů</string>
     <string name="widget_overlap">Povolit překrývání widgetů</string>
     <string name="autostart_apps_summary_fyt">Aplikace spouštěné automatickým spouštěním systému mohou zpomalit start launcheru. Vestavěná možnost launcheru je spustí až po dokončení jeho studeného startu. Při použití tohoto seznamu nezapomeňte tyto aplikace vypnout v nastavení FYT a všude, kde je nastaveno jejich automatické spuštění; jinak se spustí dvakrát.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Teplota</string>
     <string name="weather_one_line">Město a teplota na jednom řádku</string>
     <string name="weather_one_line_summary">Pokud jsou v seznamu vedle sebe</string>
+    <string name="home_folders">Složky</string>
+    <string name="folder_background">Vybrat pozadí</string>
+    <string name="folder_follow_home_grid">Použít mřížku domovské obrazovky</string>
+    <string name="folder_shape">Tvar složky</string>
+    <string name="folder_icon_layout">Rozložení ikon</string>
+    <string name="folder_layout_grid">Mřížka</string>
+    <string name="folder_layout_radial">Kruh</string>
+    <string name="folder_layout_stack">Stoh</string>
+    <string name="folder_layout_fan">Vějíř</string>
+    <string name="folder_layout_line">Řada</string>
+    <string name="folder_reset_message">Obnovit výchozí vzhled složek na domovské obrazovce?</string>
 </resources>

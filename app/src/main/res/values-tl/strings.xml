@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Para i-lock ang screen gamit ang double tap, i-on ang accessibility service ng launcher.</string>
     <string name="folders_background_preference">Pumili ng background para sa mga folder</string>
     <string name="folders_background_dialog_title">Pumili ng background para sa mga folder:</string>
-    <string name="folder_follow_grid">Sundin ang grid ng home screen sa loob ng mga folder</string>
     <string name="widget_freeform">Malayang paglalagay ng widget</string>
     <string name="widget_overlap">Payagan ang mga widget na magpatong</string>
     <string name="autostart_apps_summary_fyt">Ang mga app na sinimulan ng autostart feature ng system ay maaaring magpabagal sa pagsisimula ng launcher. Ang built-in na opsyon ng launcher ay sisimulan lang ang mga ito pagkatapos matapos ng launcher ang cold start nito. Kapag ginagamit ang listahang ito, tandaang i-disable ang mga app na ito sa mga setting ng FYT at sa iba pang lugar na nakatakda silang magsimula nang awtomatiko; kung hindi, dalawang beses silang masisimulan.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Lungsod at temperatura sa isang linya</string>
     <string name="weather_one_line_summary">Habang magkatabi ang mga ito sa listahan</string>
+    <string name="home_folders">Mga folder</string>
+    <string name="folder_background">Pumili ng background</string>
+    <string name="folder_follow_home_grid">Sundin ang grid ng home screen</string>
+    <string name="folder_shape">Hugis ng folder</string>
+    <string name="folder_icon_layout">Ayos ng mga icon</string>
+    <string name="folder_layout_grid">Grid</string>
+    <string name="folder_layout_radial">Pabilog</string>
+    <string name="folder_layout_stack">Patong-patong</string>
+    <string name="folder_layout_fan">Pamaypay</string>
+    <string name="folder_layout_line">Linya</string>
+    <string name="folder_reset_message">Ibalik ang default na hitsura ng mga folder sa home screen?</string>
 </resources>

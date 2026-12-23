@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Per bloccar la visur cun in dubel clic, activescha il servetsch d\'accessibilitad dal launcher.</string>
     <string name="folders_background_preference">Tscherner il fund da las cartellas</string>
     <string name="folders_background_dialog_title">Tscherner il fund per las cartellas:</string>
-    <string name="folder_follow_grid">Suandar la rasté da la surfatscha da partenza en las cartellas</string>
     <string name="widget_freeform">Placazion libra dals widgets</string>
     <string name="widget_overlap">Lubir che ils widgets sa surlappan</string>
     <string name="autostart_apps_summary_fyt">Las applicaziuns che la funcziun d\'autostart dal sistem lantscha pon retardar l\'avertura dal launcher. L\'opziun integrada dal launcher las lantscha mo suenter che il launcher ha terminà sia partenza a fraid. Cura che ti utiliseschas questa glista, regorda da deactivar questas applicaziuns en las parameters FYT e en mintga auter lieu nua ch\'ellas èn definidas per partir automaticamain; uschiglio vegnan ellas lantschadas duas giadas.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Citad e temperatura en ina lingia</string>
     <string name="weather_one_line_summary">Uschè ditg ch\'ellas èn ina sper l\'autra en la glista</string>
+    <string name="home_folders">Ordinaturs</string>
+    <string name="folder_background">Tscherner il fund</string>
+    <string name="folder_follow_home_grid">Suandar la griglia da la pagina da partenza</string>
+    <string name="folder_shape">Furma da l\'ordinatur</string>
+    <string name="folder_icon_layout">Disposiziun dals icons</string>
+    <string name="folder_layout_grid">Griglia</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Mantun</string>
+    <string name="folder_layout_fan">Ventagl</string>
+    <string name="folder_layout_line">Lingia</string>
+    <string name="folder_reset_message">Restaurar l\'aspect da standard dals ordinaturs sin la pagina da partenza?</string>
 </resources>

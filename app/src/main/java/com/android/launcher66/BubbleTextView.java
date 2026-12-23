@@ -80,6 +80,11 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         return mLabelHidden;
     }
 
+    /** The name of a folder can be shown or hidden on its own (FolderLook); set before the text. */
+    void setLabelHidden(boolean hidden) {
+        mLabelHidden = hidden;
+    }
+
     @Override
     public void setText(CharSequence text, BufferType type) {
         if (mLabelHidden) {

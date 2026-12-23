@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Untuk mengunci skrin dengan ketik dua kali, hidupkan perkhidmatan kebolehcapaian pelancar.</string>
     <string name="folders_background_preference">Pilih latar belakang folder</string>
     <string name="folders_background_dialog_title">Pilih latar belakang untuk folder:</string>
-    <string name="folder_follow_grid">Ikut grid skrin utama dalam folder</string>
     <string name="widget_freeform">Penempatan widget bebas</string>
     <string name="widget_overlap">Benarkan widget bertindih</string>
     <string name="autostart_apps_summary_fyt">Aplikasi yang dilancarkan oleh ciri autostart sistem boleh melambatkan permulaan pelancar. Pilihan terbina dalam pelancar hanya akan melancarkannya selepas pelancar selesai permulaan sejuk. Apabila menggunakan senarai ini, ingat untuk melumpuhkan aplikasi ini dalam tetapan FYT dan di tempat lain yang ditetapkan untuk bermula secara automatik; jika tidak, ia akan dilancarkan dua kali.</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">Suhu</string>
     <string name="weather_one_line">Bandar dan suhu dalam satu baris</string>
     <string name="weather_one_line_summary">Selagi kedua-duanya bersebelahan dalam senarai</string>
+    <string name="home_folders">Folder</string>
+    <string name="folder_background">Pilih latar belakang</string>
+    <string name="folder_follow_home_grid">Ikut grid skrin utama</string>
+    <string name="folder_shape">Bentuk folder</string>
+    <string name="folder_icon_layout">Susun atur ikon</string>
+    <string name="folder_layout_grid">Grid</string>
+    <string name="folder_layout_radial">Jejari</string>
+    <string name="folder_layout_stack">Tindanan</string>
+    <string name="folder_layout_fan">Kipas</string>
+    <string name="folder_layout_line">Garisan</string>
+    <string name="folder_reset_message">Pulihkan rupa lalai folder pada skrin utama?</string>
 </resources>

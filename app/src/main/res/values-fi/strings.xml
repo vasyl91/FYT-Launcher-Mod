@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Jos haluat lukita näytön kaksoisnapautuksella, ota käyttöön käynnistysnäkymän esteettömyyspalvelu.</string>
     <string name="folders_background_preference">Valitse kansioiden tausta</string>
     <string name="folders_background_dialog_title">Valitse kansioiden tausta:</string>
-    <string name="folder_follow_grid">Käytä aloitusnäytön ruudukkoa kansioissa</string>
     <string name="widget_freeform">Widgetien vapaa sijoittelu</string>
     <string name="widget_overlap">Salli widgetien päällekkäisyys</string>
     <string name="autostart_apps_summary_fyt">Järjestelmän automaattikäynnistyksen käynnistämät sovellukset voivat hidastaa laukaisimen käynnistymistä. Laukaisimen sisäänrakennettu vaihtoehto käynnistää ne vasta, kun laukaisin on saanut kylmäkäynnistyksensä valmiiksi. Kun käytät tätä luetteloa, muista poistaa nämä sovellukset käytöstä FYT-asetuksissa ja kaikkialla muualla, missä ne on asetettu käynnistymään automaattisesti; muuten ne käynnistyvät kahdesti.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Lämpötila</string>
     <string name="weather_one_line">Kaupunki ja lämpötila samalla rivillä</string>
     <string name="weather_one_line_summary">Kun ne ovat luettelossa vierekkäin</string>
+    <string name="home_folders">Kansiot</string>
+    <string name="folder_background">Valitse tausta</string>
+    <string name="folder_follow_home_grid">Käytä aloitusnäytön ruudukkoa</string>
+    <string name="folder_shape">Kansion muoto</string>
+    <string name="folder_icon_layout">Kuvakkeiden asettelu</string>
+    <string name="folder_layout_grid">Ruudukko</string>
+    <string name="folder_layout_radial">Ympyrä</string>
+    <string name="folder_layout_stack">Pino</string>
+    <string name="folder_layout_fan">Viuhka</string>
+    <string name="folder_layout_line">Jono</string>
+    <string name="folder_reset_message">Palautetaanko aloitusnäytön kansioiden oletusulkoasu?</string>
 </resources>

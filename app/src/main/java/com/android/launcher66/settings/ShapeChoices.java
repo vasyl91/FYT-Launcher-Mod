@@ -8,25 +8,40 @@ import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
+import com.android.launcher66.FolderLook;
 import com.android.launcher66.IconStyle;
 import com.android.launcher66.IconTarget;
 import com.android.launcher66.R;
 import com.android.launcher66.ThemeAccent;
 import java.util.Arrays;
+import java.util.function.Supplier;
 
+/** The shapes of {@link IconStyle} as tiles: for the icons of the home screen or the drawer, and for the folders. */
 final class ShapeChoices extends Preference {
     private static final String MORE = "more";
     private final SharedPreferences prefs;
-    private final IconTarget target;
+    private final Supplier<String> chosen;
+    /** What the tile "Default" shows; the icons' own default is the system's outline. */
+    private final String defaultSample;
     private AlertDialog dialog;
 
     ShapeChoices(Context context, SharedPreferences prefs, IconTarget target) {
+        this(context, prefs, target.shapeKey, () -> target.shape(prefs), "Default");
+    }
+
+    private ShapeChoices(Context context, SharedPreferences prefs, String key, Supplier<String> chosen, String defaultSample) {
         super(context);
         this.prefs = prefs;
-        this.target = target;
-        setKey(target.shapeKey);
+        this.chosen = chosen;
+        this.defaultSample = defaultSample;
+        setKey(key);
         setSelectable(false);
         setLayoutResource(R.layout.shape_choices);
+    }
+
+    /** "Folder shape": the usual picture of a folder is a circle. */
+    static ShapeChoices folders(Context context, SharedPreferences prefs) {
+        return new ShapeChoices(context, prefs, FolderLook.SHAPE, () -> FolderLook.of(prefs).shape, "Round");
     }
 
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {
@@ -41,7 +56,7 @@ final class ShapeChoices extends Preference {
 
     private void fill(LinearLayout grid, String[] names, int columns) {
         Context c = grid.getContext();
-        String current = target.shape(prefs);
+        String current = chosen.get();
         float density = c.getResources().getDisplayMetrics().density;
         for (int first=0; first<names.length; first+=columns) {
             LinearLayout row = new LinearLayout(c);
@@ -67,7 +82,7 @@ final class ShapeChoices extends Preference {
                 if (more) {
                     icon.setImageResource(R.drawable.ic_more_shapes);
                     icon.setColorFilter(ink);
-                } else icon.setImageDrawable(IconStyle.sample(c,name,ink));
+                } else icon.setImageDrawable(IconStyle.sample(c,FolderLook.DEFAULT_SHAPE.equals(name) ? defaultSample : name,ink));
                 icon.setScaleType(ImageView.ScaleType.FIT_XY);
                 int size = Math.round(54.6f*density);
                 tile.addView(icon,size,size);
@@ -89,7 +104,7 @@ final class ShapeChoices extends Preference {
                 tile.setOnClickListener(v -> {
                     if (more) showMore();
                     else {
-                        prefs.edit().putString(target.shapeKey,name).apply();
+                        prefs.edit().putString(getKey(),name).apply();
                         dismiss();
                         notifyChanged();
                     }

@@ -38,4 +38,8 @@
     <color name="materialcolorpicker__blue">#2196f3</color>
     <color name="materialcolorpicker__grey">#b3b3b3</color>
     <color name="materialcolorpicker__lightgrey">#d9d9d9</color>
+    <!-- A closed folder in a chosen shape and the rings of a drag over it (FolderLook): the colours of portal_ring_* -->
+    <color name="folder_shape_body">#66ffffff</color>
+    <color name="folder_shape_outer_ring">#b0ffffff</color>
+    <color name="folder_shape_inner_ring">#ffffffff</color>
 </resources>

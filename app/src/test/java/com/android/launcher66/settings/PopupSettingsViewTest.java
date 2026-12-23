@@ -106,10 +106,10 @@ public class PopupSettingsViewTest {
 
     @Test public void editorsShowTheirLocalizedTitleAboveTheList() {
         String[] pages = {"system_bars", "screen_lock_method", "home_grid", "drawer_grid",
-                "popup_editor", "app_widgets", "drawer_icons", "home_icons"};
+                "popup_editor", "app_widgets", "drawer_icons", "home_icons", "home_folders"};
         int[] titles = {R.string.system_bars_editor, R.string.screen_lock_method,
                 R.string.home_grid_title, R.string.drawer_grid_title, R.string.popup_editor,
-                R.string.app_widgets, R.string.drawer_icons, R.string.home_icons};
+                R.string.app_widgets, R.string.drawer_icons, R.string.home_icons, R.string.home_folders};
         android.widget.TextView heading = null;
         for (int i = 0; i < pages.length; i++) {
             LayoutSettings.open(parent, pages[i]);
@@ -201,7 +201,8 @@ public class PopupSettingsViewTest {
                 .findFragmentById(android.R.id.content);
         Preference badges = creator.findPreference(Keys.NOTIFICATION_BADGES);
         assertSame(creator.findPreference("home_layout_category"), badges.getParent());
-        assertEquals(creator.findPreference("home_icons").getOrder() + 1, badges.getOrder());
+        assertEquals(creator.findPreference("home_icons").getOrder() + 1, creator.findPreference("home_folders").getOrder());
+        assertEquals(creator.findPreference("home_folders").getOrder() + 1, badges.getOrder());
         assertEquals(badges.getOrder() + 1, creator.findPreference("popup_editor").getOrder());
         badges.performClick();
         idle();

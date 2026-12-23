@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Per bloquejar la pantalla amb un doble toc, activa el servei d\'accessibilitat de l\'iniciador.</string>
     <string name="folders_background_preference">Tria el fons de les carpetes</string>
     <string name="folders_background_dialog_title">Tria el fons de les carpetes:</string>
-    <string name="folder_follow_grid">Segueix la quadrícula de la pantalla d\'inici dins les carpetes</string>
     <string name="widget_freeform">Col·locació lliure dels ginys</string>
     <string name="widget_overlap">Permet que els ginys se superposin</string>
     <string name="autostart_apps_summary_fyt">Les aplicacions que inicia la funció d\'inici automàtic del sistema poden alentir l\'arrencada del llançador. L\'opció integrada del llançador només les iniciarà quan el llançador hagi acabat l\'arrencada en fred. Quan useu aquesta llista, recordeu desactivar aquestes aplicacions a la configuració d\'FYT i a qualsevol altre lloc on estiguin configurades per iniciar-se automàticament; si no, s\'iniciaran dues vegades.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Ciutat i temperatura en una línia</string>
     <string name="weather_one_line_summary">Mentre siguin l\'una al costat de l\'altra a la llista</string>
+    <string name="home_folders">Carpetes</string>
+    <string name="folder_background">Tria el fons</string>
+    <string name="folder_follow_home_grid">Segueix la quadrícula de la pantalla d\'inici</string>
+    <string name="folder_shape">Forma de la carpeta</string>
+    <string name="folder_icon_layout">Disposició de les icones</string>
+    <string name="folder_layout_grid">Graella</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Pila</string>
+    <string name="folder_layout_fan">Ventall</string>
+    <string name="folder_layout_line">Línia</string>
+    <string name="folder_reset_message">Vols restaurar l\'aspecte predeterminat de les carpetes de la pantalla d\'inici?</string>
 </resources>

@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Če želite zaslon zakleniti z dvojnim dotikom, vklopite storitev za dostopnost zaganjalnika.</string>
     <string name="folders_background_preference">Izberite ozadje map</string>
     <string name="folders_background_dialog_title">Izberite ozadje za mape:</string>
-    <string name="folder_follow_grid">Mreža domačega zaslona v mapah</string>
     <string name="widget_freeform">Prosta razporeditev pripomočkov</string>
     <string name="widget_overlap">Dovoli prekrivanje pripomočkov</string>
     <string name="autostart_apps_summary_fyt">Aplikacije, ki jih zažene funkcija samodejnega zagona sistema, lahko upočasnijo zagon zaganjalnika. Vgrajena možnost zaganjalnika jih zažene šele, ko zaganjalnik konča hladni zagon. Pri uporabi tega seznama ne pozabite izklopiti teh aplikacij v nastavitvah FYT in povsod drugje, kjer so nastavljene na samodejni zagon; sicer se bodo zagnale dvakrat.</string>
@@ -772,4 +771,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Mesto in temperatura v eni vrstici</string>
     <string name="weather_one_line_summary">Dokler sta na seznamu drug ob drugem</string>
+    <string name="home_folders">Mape</string>
+    <string name="folder_background">Izberi ozadje</string>
+    <string name="folder_follow_home_grid">Uporabi mrežo domačega zaslona</string>
+    <string name="folder_shape">Oblika mape</string>
+    <string name="folder_icon_layout">Razporeditev ikon</string>
+    <string name="folder_layout_grid">Mreža</string>
+    <string name="folder_layout_radial">Krog</string>
+    <string name="folder_layout_stack">Sklad</string>
+    <string name="folder_layout_fan">Pahljača</string>
+    <string name="folder_layout_line">Črta</string>
+    <string name="folder_reset_message">Želite obnoviti privzeti videz map na domačem zaslonu?</string>
 </resources>

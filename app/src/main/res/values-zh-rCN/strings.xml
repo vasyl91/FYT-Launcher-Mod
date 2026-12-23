@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">要通过双击锁定屏幕，请开启启动器的无障碍服务。</string>
     <string name="folders_background_preference">选择文件夹背景</string>
     <string name="folders_background_dialog_title">选择文件夹的背景：</string>
-    <string name="folder_follow_grid">文件夹内沿用主屏幕网格</string>
     <string name="widget_freeform">自由放置小部件</string>
     <string name="widget_overlap">允许小部件重叠</string>
     <string name="autostart_apps_summary_fyt">系统自启动功能启动的应用可能会拖慢启动器的启动。启动器的内置选项只会在启动器完成冷启动之后才启动它们。使用此列表时，请记得在 FYT 设置以及其他所有设置了自动启动的地方关闭这些应用；否则它们会被启动两次。</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">温度</string>
     <string name="weather_one_line">城市和温度显示在同一行</string>
     <string name="weather_one_line_summary">当它们在列表中相邻时</string>
+    <string name="home_folders">文件夹</string>
+    <string name="folder_background">选择背景</string>
+    <string name="folder_follow_home_grid">沿用主屏幕网格</string>
+    <string name="folder_shape">文件夹形状</string>
+    <string name="folder_icon_layout">图标布局</string>
+    <string name="folder_layout_grid">网格</string>
+    <string name="folder_layout_radial">环形</string>
+    <string name="folder_layout_stack">堆叠</string>
+    <string name="folder_layout_fan">扇形</string>
+    <string name="folder_layout_line">直线</string>
+    <string name="folder_reset_message">恢复主屏幕文件夹的默认外观？</string>
 </resources>

@@ -12,6 +12,15 @@ final class LayoutPreview extends Preference {
     private java.util.function.IntConsumer limit;
     private GridPreviewGeometry geometry;
     private android.graphics.Point screen;
+    private java.util.function.Consumer<java.util.List<android.graphics.drawable.Drawable>> folderIcons;
+
+    /** The preview of "Folders" (FolderSample); {@code icons} gets the loaded icons for the page's own tiles. */
+    static LayoutPreview folder(Context context,
+                                java.util.function.Consumer<java.util.List<android.graphics.drawable.Drawable>> icons) {
+        LayoutPreview preview = new LayoutPreview(context, false, true);
+        preview.folderIcons = icons;
+        return preview;
+    }
 
     void onLimit(java.util.function.IntConsumer listener) {
         limit = listener;
@@ -47,11 +56,14 @@ final class LayoutPreview extends Preference {
         super.onBindViewHolder(holder);
         view=(GridSampleView)holder.itemView;
         view.setGeometry(geometry);
-        view.configure(drawer,samples);
+        if (folderIcons != null) view.configureFolder(folderIcons);
+        else view.configure(drawer,samples);
     }
     void refresh() {
         screen = null;
         refreshGeometry(null, 0);
-        if (view != null) view.refresh();
+        if (view == null) return;
+        if (folderIcons != null) view.changed(null);
+        view.refresh();
     }
 }

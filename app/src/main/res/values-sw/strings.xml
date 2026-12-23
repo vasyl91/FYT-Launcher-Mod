@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Ili kufunga skrini kwa kugusa mara mbili, washa huduma ya ufikivu ya kizindua.</string>
     <string name="folders_background_preference">Chagua mandharinyuma ya folda</string>
     <string name="folders_background_dialog_title">Chagua mandharinyuma ya folda:</string>
-    <string name="folder_follow_grid">Fuata gridi ya skrini ya kwanza ndani ya folda</string>
     <string name="widget_freeform">Uwekaji huru wa wijeti</string>
     <string name="widget_overlap">Ruhusu wijeti kupishana</string>
     <string name="autostart_apps_summary_fyt">Programu zinazoanzishwa na kipengele cha kuanza kiotomatiki cha mfumo zinaweza kupunguza kasi ya kuanza kwa kizinduzi. Chaguo lililojengewa ndani la kizinduzi huzianzisha tu baada ya kizinduzi kumaliza kuanza kwa baridi. Unapotumia orodha hii, kumbuka kuzima programu hizi katika mipangilio ya FYT na kila mahali pengine zilipowekwa kuanza kiotomatiki; vinginevyo zitaanzishwa mara mbili.</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">Halijoto</string>
     <string name="weather_one_line">Jiji na halijoto kwenye mstari mmoja</string>
     <string name="weather_one_line_summary">Mradi viko karibu kwenye orodha</string>
+    <string name="home_folders">Folda</string>
+    <string name="folder_background">Chagua mandharinyuma</string>
+    <string name="folder_follow_home_grid">Fuata gridi ya skrini ya kwanza</string>
+    <string name="folder_shape">Umbo la folda</string>
+    <string name="folder_icon_layout">Mpangilio wa ikoni</string>
+    <string name="folder_layout_grid">Gridi</string>
+    <string name="folder_layout_radial">Mduara</string>
+    <string name="folder_layout_stack">Rundo</string>
+    <string name="folder_layout_fan">Feni</string>
+    <string name="folder_layout_line">Mstari</string>
+    <string name="folder_reset_message">Ungependa kurejesha mwonekano chaguomsingi wa folda kwenye skrini ya kwanza?</string>
 </resources>

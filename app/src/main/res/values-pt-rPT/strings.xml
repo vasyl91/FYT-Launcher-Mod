@@ -312,4 +312,15 @@
     <string name="weather_temperature">Temperatura</string>
     <string name="weather_one_line">Cidade e temperatura numa linha</string>
     <string name="weather_one_line_summary">Enquanto estiverem lado a lado na lista</string>
+    <string name="home_folders">Pastas</string>
+    <string name="folder_background">Escolher fundo</string>
+    <string name="folder_follow_home_grid">Seguir a grelha do ecrã principal</string>
+    <string name="folder_shape">Forma da pasta</string>
+    <string name="folder_icon_layout">Disposição dos ícones</string>
+    <string name="folder_layout_grid">Grelha</string>
+    <string name="folder_layout_radial">Radial</string>
+    <string name="folder_layout_stack">Pilha</string>
+    <string name="folder_layout_fan">Leque</string>
+    <string name="folder_layout_line">Linha</string>
+    <string name="folder_reset_message">Restaurar o aspeto predefinido das pastas no ecrã principal?</string>
 </resources>

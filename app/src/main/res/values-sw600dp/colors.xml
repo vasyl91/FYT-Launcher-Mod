@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- As in drawable-sw600dp-*, where the pictures of a folder (portal_ring_*) are dark -->
+    <color name="folder_shape_body">#ff1c1c1c</color>
+    <color name="folder_shape_outer_ring">#b00099cc</color>
+    <color name="folder_shape_inner_ring">#ff1c1c1c</color>
+</resources>

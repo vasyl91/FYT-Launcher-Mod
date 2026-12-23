@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">ເພື່ອລັອກໜ້າຈໍດ້ວຍການແຕະສອງຄັ້ງ, ກະລຸນາເປີດບໍລິການການຊ່ວຍເຂົ້າເຖິງຂອງ launcher.</string>
     <string name="folders_background_preference">ເລືອກພື້ນຫຼັງສຳລັບແຟ້ມ</string>
     <string name="folders_background_dialog_title">ເລືອກພື້ນຫຼັງສຳລັບແຟ້ມ:</string>
-    <string name="folder_follow_grid">ໃຊ້ຕາຕະລາງໜ້າຈໍຫຼັກໃນແຟ້ມ</string>
     <string name="widget_freeform">ການວາງວິດເຈັດແບບອິດສະຫຼະ</string>
     <string name="widget_overlap">ອະນຸຍາດໃຫ້ວິດເຈັດຊ້ອນກັນ</string>
     <string name="autostart_apps_summary_fyt">ແອັບທີ່ເລີ່ມໂດຍຄຸນສົມບັດເລີ່ມອັດຕະໂນມັດຂອງລະບົບອາດເຮັດໃຫ້ການເລີ່ມຂອງຕົວເປີດໜ້າຈໍຊ້າລົງ. ຕົວເລືອກໃນຕົວຂອງຕົວເປີດໜ້າຈໍຈະເລີ່ມມັນຫຼັງຈາກຕົວເປີດໜ້າຈໍເລີ່ມແບບເຢັນສຳເລັດແລ້ວເທົ່ານັ້ນ. ເມື່ອໃຊ້ລາຍການນີ້, ຢ່າລືມປິດແອັບເຫຼົ່ານີ້ໃນການຕັ້ງຄ່າ FYT ແລະ ທຸກບ່ອນອື່ນທີ່ຕັ້ງໃຫ້ເລີ່ມອັດຕະໂນມັດ; ບໍ່ດັ່ງນັ້ນມັນຈະຖືກເລີ່ມສອງຄັ້ງ.</string>
@@ -766,4 +765,15 @@
     <string name="weather_temperature">ອຸນຫະພູມ</string>
     <string name="weather_one_line">ເມືອງ ແລະ ອຸນຫະພູມໃນແຖວດຽວ</string>
     <string name="weather_one_line_summary">ຕາບໃດທີ່ພວກມັນຢູ່ຕິດກັນໃນລາຍການ</string>
+    <string name="home_folders">ໂຟນເດີ</string>
+    <string name="folder_background">ເລືອກພື້ນຫຼັງ</string>
+    <string name="folder_follow_home_grid">ໃຊ້ຕາຕະລາງໜ້າຈໍຫຼັກ</string>
+    <string name="folder_shape">ຮູບຊົງໂຟນເດີ</string>
+    <string name="folder_icon_layout">ການຈັດວາງໄອຄອນ</string>
+    <string name="folder_layout_grid">ຕາໜ່າງ</string>
+    <string name="folder_layout_radial">ວົງມົນ</string>
+    <string name="folder_layout_stack">ຊ້ອນກັນ</string>
+    <string name="folder_layout_fan">ພັດ</string>
+    <string name="folder_layout_line">ເສັ້ນ</string>
+    <string name="folder_reset_message">ກູ້ຄືນຮູບລັກສະນະເລີ່ມຕົ້ນຂອງໂຟນເດີໃນໜ້າຈໍຫຼັກບໍ?</string>
 </resources>

@@ -27,6 +27,18 @@ public final class GridSampleView extends View {
     private final List<ComponentName> components=new ArrayList<>();
     private final List<Drawable> styled=new ArrayList<>();
     private boolean drawer,samples,loaded;
+    /** Draws "Folders" in place of three icons; null on the other pages. */
+    private FolderSample folder;
+    private java.util.function.Consumer<List<Drawable>> iconsListener;
+
+    /** The page "Folders": folders of the home screen's icons, which {@code listener} gets as well. */
+    void configureFolder(java.util.function.Consumer<List<Drawable>> listener) {
+        iconsListener = listener;
+        if (folder == null) folder = new FolderSample(getContext(), prefs);
+        else folder.refresh();
+        configure(false, true);
+    }
+
     private GridPreviewGeometry geometry;
     private AppSearchBar searchBar;
     private DrawerTabStrip tabStrip;
@@ -39,6 +51,7 @@ public final class GridSampleView extends View {
     }
 
     void changed(String key) {
+        if (folder != null) folder.refresh();
         if ((drawer ? IconTarget.DRAWER : IconTarget.HOME).owns(key)) refresh();
         else invalidate();
     }
@@ -129,7 +142,7 @@ public final class GridSampleView extends View {
     void refresh() {
         final int generation=++refreshes;
         final Context c=getContext();
-        int count = samples ? Math.min(3, icons.size()) : icons.size();
+        int count = samples ? Math.min(folder != null ? FolderSample.ICONS : 3, icons.size()) : icons.size();
         final List<Drawable> sources=new ArrayList<>(icons.subList(0, count));
         final List<ComponentName> ids=new ArrayList<>(components.subList(0, count));
         invalidate();
@@ -141,6 +154,7 @@ public final class GridSampleView extends View {
             post(()->{
                 if(generation!=refreshes) return;
                 styled.clear();styled.addAll(out);invalidate();
+                if (iconsListener != null) iconsListener.accept(new ArrayList<>(out));
             });
         });
     }
@@ -151,6 +165,7 @@ public final class GridSampleView extends View {
         searchBar = null;
         tabKey = null;
         if (geometry != null && geometry.tabs != null) prepareDrawerHeader(geometry);
+        if (folder != null) folder.refresh();
         requestLayout();
     }
 
@@ -171,6 +186,11 @@ public final class GridSampleView extends View {
             int stripHeight = Math.max(1, getHeight() - 2 * gap);
             c.clipRect(0, 0, stripWidth, stripHeight);
             backdrop(c, stripWidth, stripHeight);
+            if (folder != null) {
+                folder.draw(c, stripWidth, stripHeight, styled, names);
+                c.restoreToCount(save);
+                return;
+            }
             float slot = stripWidth / 3f;
             float density = getResources().getDisplayMetrics().density;
             float label = GridPreviewGeometry.labelSize(getContext().getApplicationContext().getResources(),

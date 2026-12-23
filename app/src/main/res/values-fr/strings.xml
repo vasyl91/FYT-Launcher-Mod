@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">Pour verrouiller l\'écran par un double appui, activez le service d\'accessibilité du lanceur.</string>
     <string name="folders_background_preference">Choisir l\'arrière-plan des dossiers</string>
     <string name="folders_background_dialog_title">Sélectionnez l\'arrière-plan des dossiers :</string>
-    <string name="folder_follow_grid">Suivre la grille de l\'écran d\'accueil dans les dossiers</string>
     <string name="widget_freeform">Placement libre des widgets</string>
     <string name="widget_overlap">Autoriser le chevauchement des widgets</string>
     <string name="autostart_apps_summary_fyt">Les applications lancées par la fonction de démarrage automatique du système peuvent ralentir le démarrage du lanceur. L\'option intégrée du lanceur ne les lance qu\'une fois le démarrage à froid du lanceur terminé. Lorsque vous utilisez cette liste, pensez à désactiver ces applications dans les réglages FYT et partout ailleurs où elles sont configurées pour démarrer automatiquement ; sinon, elles seront lancées deux fois.</string>
@@ -770,4 +769,15 @@
     <string name="weather_temperature">Température</string>
     <string name="weather_one_line">Ville et température sur une ligne</string>
     <string name="weather_one_line_summary">Tant qu\'elles se suivent dans la liste</string>
+    <string name="home_folders">Dossiers</string>
+    <string name="folder_background">Choisir l\'arrière-plan</string>
+    <string name="folder_follow_home_grid">Suivre la grille de l\'écran d\'accueil</string>
+    <string name="folder_shape">Forme du dossier</string>
+    <string name="folder_icon_layout">Disposition des icônes</string>
+    <string name="folder_layout_grid">Grille</string>
+    <string name="folder_layout_radial">Radiale</string>
+    <string name="folder_layout_stack">Pile</string>
+    <string name="folder_layout_fan">Éventail</string>
+    <string name="folder_layout_line">Ligne</string>
+    <string name="folder_reset_message">Rétablir l\'apparence par défaut des dossiers de l\'écran d\'accueil ?</string>
 </resources>

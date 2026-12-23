@@ -582,7 +582,6 @@
     <string name="double_tap_needs_accessibility">ማያ ገጹን በሁለቴ መታ ለመቆለፍ የማስጀመሪያውን የተደራሽነት አገልግሎት ያብሩ።</string>
     <string name="folders_background_preference">ለአቃፊዎች ዳራ ይምረጡ</string>
     <string name="folders_background_dialog_title">ለአቃፊዎች ዳራ ይምረጡ፦</string>
-    <string name="folder_follow_grid">በአቃፊዎች ውስጥ የመነሻ ማያ ገጹን ፍርግርግ ተከተል</string>
     <string name="widget_freeform">የምግብር ነጻ አቀማመጥ</string>
     <string name="widget_overlap">ምግብሮች እንዲደራረቡ ፍቀድ</string>
     <string name="autostart_apps_summary_fyt">በስርዓቱ የራስ-ጀምር ባህሪ የሚጀምሩ መተግበሪያዎች የማስጀመሪያውን ጅምር ሊያዘገዩ ይችላሉ። የማስጀመሪያው አብሮ የተሰራ አማራጭ ማስጀመሪያው ቀዝቃዛ ጅምሩን ካጠናቀቀ በኋላ ብቻ ያስጀምራቸዋል። ይህን ዝርዝር ሲጠቀሙ እነዚህን መተግበሪያዎች በFYT ቅንብሮች እና በራስ-ሰር እንዲጀምሩ በተዘጋጁበት ሌላ ቦታ ሁሉ ማጥፋትዎን ያስታውሱ፤ አለበለዚያ ሁለት ጊዜ ይጀምራሉ።</string>
@@ -768,4 +767,15 @@
     <string name="weather_temperature">ሙቀት</string>
     <string name="weather_one_line">ከተማ እና ሙቀት በአንድ መስመር</string>
     <string name="weather_one_line_summary">በዝርዝሩ ውስጥ አጠገብ ለአጠገብ እስካሉ ድረስ</string>
+    <string name="home_folders">አቃፊዎች</string>
+    <string name="folder_background">ዳራ ይምረጡ</string>
+    <string name="folder_follow_home_grid">የመነሻ ማያ ገጹን ፍርግርግ ተከተል</string>
+    <string name="folder_shape">የአቃፊ ቅርጽ</string>
+    <string name="folder_icon_layout">የአዶ አቀማመጥ</string>
+    <string name="folder_layout_grid">ፍርግርግ</string>
+    <string name="folder_layout_radial">ክብ</string>
+    <string name="folder_layout_stack">ቁልል</string>
+    <string name="folder_layout_fan">ማራገቢያ</string>
+    <string name="folder_layout_line">መስመር</string>
+    <string name="folder_reset_message">በመነሻ ማያ ገጹ ላይ ያሉ አቃፊዎች ነባሪ መልክ ይመለስ?</string>
 </resources>
