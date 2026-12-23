@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One look of the page indicator: the check of "Radio widget" and beside it what the look is (PageIndicatorDialog) -->
+<!-- One look of the page indicator: the check of "Radio widget" and beside it what the look is (PageIndicatorDialog). The
+     touch is in the foreground: the background is the glow of the chosen row. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="@dimen/settings_row_handle"
-    android:background="?android:attr/selectableItemBackground"
+    android:paddingHorizontal="8dp"
+    android:foreground="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:baselineAligned="false"
     android:orientation="horizontal" >

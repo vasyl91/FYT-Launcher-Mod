@@ -233,7 +233,9 @@ public class PageIndicatorSettingsViewTest {
             View row = choices.getChildAt(style.ordinal());
             PageIndicatorSample sample = row.findViewById(R.id.page_indicator_sample);
             assertEquals("each row shows its own look", style, sample.look().style);
-            if (!((CheckBox) row.findViewById(R.id.page_indicator_check)).isChecked()) continue;
+            boolean chosen = ((CheckBox) row.findViewById(R.id.page_indicator_check)).isChecked();
+            assertEquals("a glow behind the chosen row only", chosen, row.getBackground() != null);
+            if (!chosen) continue;
             assertNull("one only", checked);
             checked = style;
         }

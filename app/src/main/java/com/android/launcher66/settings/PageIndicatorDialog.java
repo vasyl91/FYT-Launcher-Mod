@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Insets;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -22,6 +24,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
@@ -33,6 +36,7 @@ import com.android.launcher66.PageIndicatorGeometry;
 import com.android.launcher66.PageIndicatorLook;
 import com.android.launcher66.PageIndicatorStyle;
 import com.android.launcher66.R;
+import com.android.launcher66.ThemeAccent;
 
 /**
  * The dialog of "Page indicator" (the owner, 2026-12-23): its looks, each with a check and a sample, the size, and the way
@@ -42,7 +46,7 @@ import com.android.launcher66.R;
  * <ul>
  *   <li>It is as large as the colour picker (SettingsDialogSize), and its content scrolls between the title and the two
  *       buttons in the lower corners.</li>
- *   <li>One look is always checked. Every choice and every step of the slider is stored at once and shown in all the
+ *   <li>One look is always checked, and its row has a faint glow of the accent behind it. Every choice and every step of the slider is stored at once and shown in all the
  *       samples, so OK only closes the dialog, as Back does.</li>
  *   <li>It belongs to the list it is opened from (its child FragmentManager), so it goes with the list while the screen of
  *       the place is open and is there again, scrolled to where it was, on the way back.</li>
@@ -51,6 +55,8 @@ import com.android.launcher66.R;
 public final class PageIndicatorDialog extends DialogFragment {
 
     static final String TAG = "PageIndicatorDialog";
+    /** The strength of the glow behind the chosen row, of 255. */
+    private static final int GLOW = 0x1E;
 
     private SharedPreferences prefs;
     private LinearLayout choices;
@@ -152,11 +158,20 @@ public final class PageIndicatorDialog extends DialogFragment {
             CheckBox check = row.findViewById(R.id.page_indicator_check);
             boolean chosen = style == look.style;
             check.setChecked(chosen);
+            row.setBackground(chosen ? glow(context) : null);
             if (chosen) AccentPainter.paint(check);
             else check.setButtonTintList(ColorStateList.valueOf(gray));
             PageIndicatorSample sample = row.findViewById(R.id.page_indicator_sample);
             sample.show(look.with(context, prefs, style));
         }
+    }
+
+    /** Behind the chosen row: a breath of the accent (the owner, 2026-12-23: really subtle). Even, as a fade shows bands. */
+    private static Drawable glow(Context context) {
+        GradientDrawable glow = new GradientDrawable();
+        glow.setColor(ColorUtils.setAlphaComponent(ThemeAccent.color(context), GLOW));
+        glow.setCornerRadius(12f * context.getResources().getDisplayMetrics().density);
+        return glow;
     }
 
     private void bindSize(SeekBar slider, TextView value) {
