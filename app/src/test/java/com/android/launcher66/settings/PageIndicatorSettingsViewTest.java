@@ -235,6 +235,7 @@ public class PageIndicatorSettingsViewTest {
             assertEquals("each row shows its own look", style, sample.look().style);
             boolean chosen = ((CheckBox) row.findViewById(R.id.page_indicator_check)).isChecked();
             assertEquals("a glow behind the chosen row only", chosen, row.getBackground() != null);
+            assertEquals("from edge to edge of the dialog", row.getRootView().getWidth(), row.getWidth());
             if (!chosen) continue;
             assertNull("one only", checked);
             checked = style;
