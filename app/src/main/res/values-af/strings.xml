@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Knyp oop</string>
     <string name="gesture_rotate_counterclockwise">Draai met twee vingers (antikloksgewys)</string>
     <string name="gesture_rotate_clockwise">Draai met twee vingers (kloksgewys)</string>
+    <string name="gesture_swipe_left">Swiep links</string>
+    <string name="gesture_swipe_right">Swiep regs</string>
+    <string name="gesture_single_page_only">Slegs terwyl die tuisskerm \'n enkele bladsy het</string>
 </resources>

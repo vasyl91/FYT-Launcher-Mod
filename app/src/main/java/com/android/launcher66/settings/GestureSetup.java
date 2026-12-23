@@ -118,11 +118,15 @@ final class GestureSetup {
         dialog = builder.show();
     }
 
-    private void askForPage(GestureInput input, GestureChoice choice, Runnable stored) {
+    /** How many pages the home screen has; 1 while they are not known. */
+    static int pages() {
         WorkspaceScreenPlan.Snapshot screens = LauncherModel.getScreenSnapshot();
-        int pages = Math.max(choice.page, screens != null && screens.isReady() ? screens.pageCount() : 1);
-        CharSequence[] numbers = new CharSequence[pages];
-        for (int i = 0; i < pages; i++) numbers[i] = String.valueOf(i + 1);
+        return screens != null && screens.isReady() ? screens.pageCount() : 1;
+    }
+
+    private void askForPage(GestureInput input, GestureChoice choice, Runnable stored) {
+        CharSequence[] numbers = new CharSequence[Math.max(choice.page, pages())];
+        for (int i = 0; i < numbers.length; i++) numbers[i] = String.valueOf(i + 1);
         show(SettingsDialogs.builder(context())
                 .setTitle(R.string.gesture_jump_to_page)
                 .setSingleChoiceItems(numbers, choice.page - 1, (asked, which) -> {

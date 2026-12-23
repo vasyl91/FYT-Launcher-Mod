@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Tanua vidole</string>
     <string name="gesture_rotate_counterclockwise">Zungusha kwa vidole viwili (kinyume na saa)</string>
     <string name="gesture_rotate_clockwise">Zungusha kwa vidole viwili (kwa mwelekeo wa saa)</string>
+    <string name="gesture_swipe_left">Telezesha kushoto</string>
+    <string name="gesture_swipe_right">Telezesha kulia</string>
+    <string name="gesture_single_page_only">Wakati skrini ya kwanza ina ukurasa mmoja pekee</string>
 </resources>

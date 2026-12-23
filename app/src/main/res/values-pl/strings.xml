@@ -804,4 +804,7 @@
     <string name="gesture_pinch_out">Rozsunięcie palców</string>
     <string name="gesture_rotate_counterclockwise">Obrót dwoma palcami (w lewo)</string>
     <string name="gesture_rotate_clockwise">Obrót dwoma palcami (w prawo)</string>
+    <string name="gesture_swipe_left">Przesunięcie w lewo</string>
+    <string name="gesture_swipe_right">Przesunięcie w prawo</string>
+    <string name="gesture_single_page_only">Tylko gdy ekran główny ma jedną stronę</string>
 </resources>

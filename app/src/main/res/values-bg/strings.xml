@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Раздалечаване на пръстите</string>
     <string name="gesture_rotate_counterclockwise">Завъртане с два пръста (обратно на часовниковата стрелка)</string>
     <string name="gesture_rotate_clockwise">Завъртане с два пръста (по часовниковата стрелка)</string>
+    <string name="gesture_swipe_left">Плъзгане наляво</string>
+    <string name="gesture_swipe_right">Плъзгане надясно</string>
+    <string name="gesture_single_page_only">Само когато началният екран има една страница</string>
 </resources>

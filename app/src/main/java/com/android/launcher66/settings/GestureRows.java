@@ -15,8 +15,9 @@ import java.util.Map;
 /**
  * The rows of "Gestures and input" (LayoutSettings): one for each gesture, and the Home button.
  *
- * <p>The rule: a row says what the launcher does ({@link GestureSettings#chosen}), not only what is stored. While "Swipe
- * up" is the only way to the app drawer it opens the drawer, so its row is off and says why.
+ * <p>The rule: a row says what the launcher does ({@link GestureSettings#chosen}), not only what is stored. A row that
+ * changes nothing now is off and says why: "Swipe up" while it is the only way to the app drawer, and the swipes to the
+ * side while the home screen has more pages than one, which they turn then.
  */
 final class GestureRows {
 
@@ -46,15 +47,23 @@ final class GestureRows {
 
     /** Again at every return to the page and after every change: one choice can change what another row says. */
     void refresh() {
-        boolean onlyWay = GestureSettings.swipeUpIsTheOnlyWay(prefs);
         rows.forEach((input, row) -> {
             GestureChoice choice = GestureSettings.chosen(prefs, input);
             String text = GestureLooks.summary(row.getContext(), prefs, choice);
-            boolean locked = onlyWay && input == GestureInput.SWIPE_UP;
-            row.setEnabled(!locked);
-            row.show(locked ? text + "\n" + page.getString(R.string.gesture_drawer_only_way) : text,
-                    setup.hasOptions(choice) ? () -> setup.options(input, this::refresh) : null);
+            int off = whyOff(input);
+            row.setEnabled(off == 0);
+            row.show(off == 0 ? text : text + "\n" + page.getString(off),
+                    off == 0 && setup.hasOptions(choice) ? () -> setup.options(input, this::refresh) : null);
         });
+    }
+
+    /** Why the choice of this input changes nothing now, 0 when it counts. */
+    private int whyOff(GestureInput input) {
+        return switch (input) {
+            case SWIPE_UP -> GestureSettings.swipeUpIsTheOnlyWay(prefs) ? R.string.gesture_drawer_only_way : 0;
+            case SWIPE_LEFT, SWIPE_RIGHT -> GestureSetup.pages() > 1 ? R.string.gesture_single_page_only : 0;
+            default -> 0;
+        };
     }
 
     void dismiss() {

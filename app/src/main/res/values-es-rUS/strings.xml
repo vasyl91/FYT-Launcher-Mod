@@ -259,4 +259,7 @@
     <string name="gesture_pinch_out">Separar los dedos</string>
     <string name="gesture_rotate_counterclockwise">Girar con dos dedos (en sentido antihorario)</string>
     <string name="gesture_rotate_clockwise">Girar con dos dedos (en sentido horario)</string>
+    <string name="gesture_swipe_left">Deslizar hacia la izquierda</string>
+    <string name="gesture_swipe_right">Deslizar hacia la derecha</string>
+    <string name="gesture_single_page_only">Solo mientras la pantalla de inicio tiene una sola página</string>
 </resources>

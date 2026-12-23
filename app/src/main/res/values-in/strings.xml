@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">Renggangkan jari</string>
     <string name="gesture_rotate_counterclockwise">Putar dengan dua jari (berlawanan arah jarum jam)</string>
     <string name="gesture_rotate_clockwise">Putar dengan dua jari (searah jarum jam)</string>
+    <string name="gesture_swipe_left">Geser ke kiri</string>
+    <string name="gesture_swipe_right">Geser ke kanan</string>
+    <string name="gesture_single_page_only">Hanya saat layar utama memiliki satu halaman</string>
 </resources>

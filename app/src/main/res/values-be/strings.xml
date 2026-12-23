@@ -804,4 +804,7 @@
     <string name="gesture_pinch_out">Развядзенне пальцаў</string>
     <string name="gesture_rotate_counterclockwise">Паварот двума пальцамі (супраць гадзіннікавай стрэлкі)</string>
     <string name="gesture_rotate_clockwise">Паварот двума пальцамі (па гадзіннікавай стрэлцы)</string>
+    <string name="gesture_swipe_left">Правядзенне ўлева</string>
+    <string name="gesture_swipe_right">Правядзенне ўправа</string>
+    <string name="gesture_single_page_only">Толькі калі на галоўным экране адна старонка</string>
 </resources>

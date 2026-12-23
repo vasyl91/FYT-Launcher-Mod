@@ -802,4 +802,7 @@
     <string name="gesture_pinch_out">Pirkstu izplešana</string>
     <string name="gesture_rotate_counterclockwise">Pagriešana ar diviem pirkstiem (pretēji pulksteņrādītāja virzienam)</string>
     <string name="gesture_rotate_clockwise">Pagriešana ar diviem pirkstiem (pulksteņrādītāja virzienā)</string>
+    <string name="gesture_swipe_left">Vilkšana pa kreisi</string>
+    <string name="gesture_swipe_right">Vilkšana pa labi</string>
+    <string name="gesture_single_page_only">Tikai, kad sākuma ekrānam ir viena lapa</string>
 </resources>

@@ -28,6 +28,8 @@ final class GestureLooks {
         return switch (input) {
             case SWIPE_UP -> R.string.gesture_swipe_up;
             case SWIPE_DOWN -> R.string.gesture_swipe_down;
+            case SWIPE_LEFT -> R.string.gesture_swipe_left;
+            case SWIPE_RIGHT -> R.string.gesture_swipe_right;
             case DOUBLE_TAP -> R.string.gesture_double_tap;
             case DOUBLE_TAP_SWIPE_UP -> R.string.gesture_double_tap_swipe_up;
             case DOUBLE_TAP_SWIPE_DOWN -> R.string.gesture_double_tap_swipe_down;
@@ -45,6 +47,8 @@ final class GestureLooks {
         return switch (input) {
             case SWIPE_UP -> R.drawable.ic_gesture_swipe_up;
             case SWIPE_DOWN -> R.drawable.ic_gesture_swipe_down;
+            case SWIPE_LEFT -> R.drawable.ic_gesture_swipe_left;
+            case SWIPE_RIGHT -> R.drawable.ic_gesture_swipe_right;
             case DOUBLE_TAP -> R.drawable.ic_gesture_double_tap;
             case DOUBLE_TAP_SWIPE_UP -> R.drawable.ic_gesture_double_tap_up;
             case DOUBLE_TAP_SWIPE_DOWN -> R.drawable.ic_gesture_double_tap_down;

@@ -1,7 +1,7 @@
 package com.android.launcher66;
 
 /**
- * What a swipe on the home screen is: up (the app drawer), down (the notifications) or nothing.
+ * What a swipe on the home screen is: up, down or nothing. For one to the side {@link HomeSwipe} exchanges the two ways.
  *
  * <p>The rules (the owner's, 2026-11-25):
  * <ul>
@@ -60,10 +60,5 @@ final class HomeGesture {
     static boolean mayStart(boolean onPip, boolean editing, boolean onSlider, boolean overview,
                             boolean drawerOpen, boolean folderOpen, boolean dragging) {
         return !(onPip || editing || onSlider || overview || drawerOpen || folderOpen || dragging);
-    }
-
-    /** Whether a gesture is wanted: the matching setting is on. */
-    static boolean wanted(Result result, boolean swipeUpOn, boolean swipeDownOn) {
-        return (result == Result.UP && swipeUpOn) || (result == Result.DOWN && swipeDownOn);
     }
 }

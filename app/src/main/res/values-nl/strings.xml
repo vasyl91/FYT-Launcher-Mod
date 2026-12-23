@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Vingers spreiden</string>
     <string name="gesture_rotate_counterclockwise">Met twee vingers draaien (tegen de klok in)</string>
     <string name="gesture_rotate_clockwise">Met twee vingers draaien (met de klok mee)</string>
+    <string name="gesture_swipe_left">Naar links vegen</string>
+    <string name="gesture_swipe_right">Naar rechts vegen</string>
+    <string name="gesture_single_page_only">Alleen als het startscherm één pagina heeft</string>
 </resources>

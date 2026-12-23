@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">손가락 벌리기</string>
     <string name="gesture_rotate_counterclockwise">두 손가락 회전(시계 반대 방향)</string>
     <string name="gesture_rotate_clockwise">두 손가락 회전(시계 방향)</string>
+    <string name="gesture_swipe_left">왼쪽으로 스와이프</string>
+    <string name="gesture_swipe_right">오른쪽으로 스와이프</string>
+    <string name="gesture_single_page_only">홈 화면이 한 페이지일 때만</string>
 </resources>

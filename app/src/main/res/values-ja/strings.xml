@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">ピンチアウト</string>
     <string name="gesture_rotate_counterclockwise">2 本の指で回転（反時計回り）</string>
     <string name="gesture_rotate_clockwise">2 本の指で回転（時計回り）</string>
+    <string name="gesture_swipe_left">左にスワイプ</string>
+    <string name="gesture_swipe_right">右にスワイプ</string>
+    <string name="gesture_single_page_only">ホーム画面が 1 ページだけのときのみ</string>
 </resources>

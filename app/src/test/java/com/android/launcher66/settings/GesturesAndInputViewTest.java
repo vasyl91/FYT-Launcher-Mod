@@ -36,9 +36,11 @@ import com.android.launcher66.GestureAction;
 import com.android.launcher66.GestureChoice;
 import com.android.launcher66.GestureInput;
 import com.android.launcher66.GestureSettings;
+import com.android.launcher66.LauncherModel;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 import com.android.launcher66.ThemeAccent;
+import com.android.launcher66.WorkspaceScreenPlan;
 
 import org.junit.After;
 import org.junit.Before;
@@ -63,8 +65,10 @@ public class GesturesAndInputViewTest {
     private ActivityController<SettingsActivity> controller;
     private SettingsActivity activity;
     private SharedPreferences prefs;
+    private WorkspaceScreenPlan.Snapshot screens;
 
     @Before public void openPage() {
+        screens = LauncherModel.getScreenSnapshot();
         prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         shadowOf(RuntimeEnvironment.getApplication().getSystemService(android.os.Vibrator.class)).setHasVibrator(true);
@@ -77,6 +81,7 @@ public class GesturesAndInputViewTest {
 
     @After public void closeSettings() {
         AllAppsList.data = new ArrayList<>();
+        ReflectionHelpers.setStaticField(LauncherModel.class, "sScreenSnapshot", screens);
         controller.pause().stop().destroy();
     }
 
@@ -171,8 +176,8 @@ public class GesturesAndInputViewTest {
             assertNotNull(row.getIcon());
             assertEquals(View.GONE, gear(drawn(GestureInput.of(row.getKey()))).getVisibility());
         }
-        assertEquals(List.of("Swipe up", "Swipe down", "Double tap", "Double tap + swipe up", "Double tap + swipe down",
-                "Two finger swipe up", "Two finger swipe down", "Pinch in", "Pinch out",
+        assertEquals(List.of("Swipe up", "Swipe down", "Swipe left", "Swipe right", "Double tap", "Double tap + swipe up",
+                "Double tap + swipe down", "Two finger swipe up", "Two finger swipe down", "Pinch in", "Pinch out",
                 "Two finger rotation (counterclockwise)", "Two finger rotation (clockwise)"), gestures);
         open(GestureInput.DOUBLE_TAP);
         assertEquals("Double tap", title());
@@ -192,6 +197,39 @@ public class GesturesAndInputViewTest {
         assertEquals("Gestures and input", title());
         assertEquals("action:assistant", prefs.getString(Keys.GESTURE_DOUBLE_TAP, null));
         assertEquals("Assistant", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+    }
+
+    /** The home screen has these pages beside its first one. */
+    private static void morePages(Long... screens) {
+        ReflectionHelpers.setStaticField(LauncherModel.class, "sScreenSnapshot",
+                new WorkspaceScreenPlan.Snapshot(List.of(screens), null, null));
+    }
+
+    @Test public void theSwipesToTheSideCountOnASinglePageOnly() {
+        prefs.edit().putString(GestureInput.SWIPE_LEFT.key, "action:notifications").commit();
+        morePages(5L);
+        openAgain();
+        for (GestureInput side : List.of(GestureInput.SWIPE_LEFT, GestureInput.SWIPE_RIGHT)) {
+            assertFalse(row(side).isEnabled());
+            assertTrue(row(side).getSummary().toString().endsWith("\nOnly while the home screen has a single page"));
+        }
+        assertTrue(row(GestureInput.SWIPE_LEFT).getSummary().toString().startsWith("Expand notifications\n"));
+        assertEquals("no settings of what does not count", View.GONE, gear(drawn(GestureInput.SWIPE_LEFT)).getVisibility());
+        assertTrue(row(GestureInput.SWIPE_DOWN).isEnabled());
+
+        morePages();
+        openAgain();
+        assertTrue(row(GestureInput.SWIPE_LEFT).isEnabled());
+        assertEquals("Expand notifications", row(GestureInput.SWIPE_LEFT).getSummary().toString());
+        assertEquals(View.VISIBLE, gear(drawn(GestureInput.SWIPE_LEFT)).getVisibility());
+        choose(GestureInput.SWIPE_RIGHT, GestureAction.APP_DRAWER);
+        assertEquals("App drawer", row(GestureInput.SWIPE_RIGHT).getSummary().toString());
+    }
+
+    private void openAgain() {
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        LayoutSettings.open(shown(), LayoutSettings.GESTURES);
+        idle();
     }
 
     @Test public void backLeavesTheChoiceAsItIs() {

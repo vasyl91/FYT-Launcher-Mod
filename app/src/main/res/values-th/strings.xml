@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">กางนิ้วออก</string>
     <string name="gesture_rotate_counterclockwise">ใช้สองนิ้วหมุน (ทวนเข็มนาฬิกา)</string>
     <string name="gesture_rotate_clockwise">ใช้สองนิ้วหมุน (ตามเข็มนาฬิกา)</string>
+    <string name="gesture_swipe_left">ปัดซ้าย</string>
+    <string name="gesture_swipe_right">ปัดขวา</string>
+    <string name="gesture_single_page_only">เฉพาะเมื่อหน้าจอหลักมีหน้าเดียว</string>
 </resources>

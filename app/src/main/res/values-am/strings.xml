@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">ጣቶችን ማራራቅ</string>
     <string name="gesture_rotate_counterclockwise">በሁለት ጣቶች ማሽከርከር (በተቃራኒ ሰዓት አቅጣጫ)</string>
     <string name="gesture_rotate_clockwise">በሁለት ጣቶች ማሽከርከር (በሰዓት አቅጣጫ)</string>
+    <string name="gesture_swipe_left">ወደ ግራ ማንሸራተት</string>
+    <string name="gesture_swipe_right">ወደ ቀኝ ማንሸራተት</string>
+    <string name="gesture_single_page_only">የመነሻ ማያ ገጹ አንድ ገጽ ብቻ ሲኖረው ብቻ</string>
 </resources>

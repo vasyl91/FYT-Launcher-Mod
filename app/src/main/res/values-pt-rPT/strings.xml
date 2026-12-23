@@ -357,4 +357,7 @@
     <string name="gesture_pinch_out">Afastar os dedos</string>
     <string name="gesture_rotate_counterclockwise">Rodar com dois dedos (sentido anti-horário)</string>
     <string name="gesture_rotate_clockwise">Rodar com dois dedos (sentido horário)</string>
+    <string name="gesture_swipe_left">Deslizar para a esquerda</string>
+    <string name="gesture_swipe_right">Deslizar para a direita</string>
+    <string name="gesture_single_page_only">Apenas enquanto o ecrã principal tem uma única página</string>
 </resources>

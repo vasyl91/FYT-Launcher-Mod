@@ -7,8 +7,10 @@ import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import com.android.launcher66.HomeSwipe.Step;
+
 /**
- * One observer per launcher window. A child gets the original touch until a vertical gesture wins,
+ * One observer per launcher window. A child gets the original touch until a gesture wins,
  * then one CANCEL. Observing before the view tree also works when a widget disallows interception
  * or the drawer moves between DOWN and MOVE. The status bar's edge gets first refusal.
  *
@@ -18,6 +20,8 @@ import android.view.ViewConfiguration;
  * opens the drawer and a swipe down that opens the notifications move them with the finger, every other action comes
  * once, when the swipe is long enough (GestureActions).
  * A swipe right after a tap on empty space has a choice of its own; without one it is a plain swipe.
+ * A swipe to the side turns the pages. Only while the home screen has a single one it can have an action (the owner,
+ * 2026-12-23).
  * Two fingers make a gesture on the pages only ({@link TwoFingerGesture}), not on a bar or a pane, and only while one of
  * their gestures has an action. They never land at the same moment: a swipe of the first one waits for the second then
  * ({@link #SECOND_FINGER_MS}). Later, up to the long press, the second one counts while the first one rests.
@@ -58,6 +62,8 @@ final class HomeGestures {
     /** What the swipes of this touch do; null until the first touch that may be one. */
     private GestureChoice mUp;
     private GestureChoice mDown;
+    private GestureChoice mLeft;
+    private GestureChoice mRight;
     /** When this touch and the one before it went down: a double tap began with the first of its two. */
     private long mTouchTime;
     private long mTouchTimeBefore;
@@ -74,7 +80,7 @@ final class HomeGestures {
         return TouchSettings.gesture(mRoot.getContext(), input);
     }
 
-    /** What a swipe of one finger does. */
+    /** What a swipe of one finger up or down does. */
     private GestureChoice swipe(GestureInput plain, GestureInput afterTap) {
         GestureChoice own = mAfterTap ? choice(afterTap) : GestureChoice.NONE;
         return own.none() ? choice(plain) : own;
@@ -131,15 +137,17 @@ final class HomeGestures {
         mAfterTap = mDoubleTap.follows(mDownTime, x, y, ViewConfiguration.getDoubleTapTimeout(), doubleTapSlop());
         mUp = swipe(GestureInput.SWIPE_UP, GestureInput.DOUBLE_TAP_SWIPE_UP);
         mDown = swipe(GestureInput.SWIPE_DOWN, GestureInput.DOUBLE_TAP_SWIPE_DOWN);
-        boolean one = !mUp.none() || !mDown.none();
+        boolean singlePage = mWorkspace.getPageCount() == 1;
+        mLeft = singlePage ? choice(GestureInput.SWIPE_LEFT) : GestureChoice.NONE;
+        mRight = singlePage ? choice(GestureInput.SWIPE_RIGHT) : GestureChoice.NONE;
+        int one = (mUp.none() ? 0 : Step.UP.bit) | (mDown.none() ? 0 : Step.DOWN.bit)
+                | (mLeft.none() ? 0 : Step.LEFT.bit) | (mRight.none() ? 0 : Step.RIGHT.bit);
         boolean two = mRoot == mWorkspace && twoFingersHaveAnAction();
-        if (!one && !two || !mayStart(launcher, x, y)) return;
+        if (one == 0 && !two || !mayStart(launcher, x, y)) return;
         mSecondFinger = two;
-        if (!one) return;
+        if (one == 0) return;
 
-        int scroll = mTarget.scrollDirections(mRoot, x, y);
-        mSwipe.down(mDownTime, x, y, true, !mUp.none() && (scroll & HomeSwipeTarget.UP) == 0,
-                !mDown.none() && (scroll & HomeSwipeTarget.DOWN) == 0, shortSide());
+        mSwipe.down(mDownTime, x, y, one & ~mTarget.scrollDirections(mRoot, x, y), shortSide());
         if (mSwipe.armed()) {
             mVelocity = VelocityTracker.obtain();
             mVelocity.addMovement(ev);
@@ -186,7 +194,7 @@ final class HomeGestures {
             return target.dispatch(ev);
         }
         if (mVelocity != null) mVelocity.addMovement(ev);
-        HomeSwipe.Step step = mSwipe.move(ev.getEventTime(), ev.getRawX(), ev.getRawY());
+        Step step = mSwipe.move(ev.getEventTime(), ev.getRawX(), ev.getRawY());
         if (!mSwipe.taking()) {
             if (!mSwipe.armed() || action == MotionEvent.ACTION_UP) cancel();
             return target.dispatch(ev);
@@ -273,7 +281,7 @@ final class HomeGestures {
     /** The drawer or the hidden status bar follows the finger; false for an action that comes at once. */
     private boolean startMoving(Launcher launcher, MotionEvent ev) {
         float dy = ev.getRawY() - mDownRawY;
-        if (!(dy < 0f ? mUp.is(GestureAction.APP_DRAWER) : mDown.is(GestureAction.NOTIFICATIONS))) {
+        if (mSwipe.sideways() || !(dy < 0f ? mUp.is(GestureAction.APP_DRAWER) : mDown.is(GestureAction.NOTIFICATIONS))) {
             return false;
         }
         if (dy < 0f) {
@@ -343,7 +351,7 @@ final class HomeGestures {
                 float speed = 0f;
                 if (mVelocity != null) {
                     mVelocity.computeCurrentVelocity(1000);
-                    speed = mVelocity.getYVelocity() / mDensity;
+                    speed = (mSwipe.sideways() ? mVelocity.getXVelocity() : mVelocity.getYVelocity()) / mDensity;
                 }
                 act(mSwipe.up(ev.getRawX(), ev.getRawY(), speed), ev, speed);
             }
@@ -355,14 +363,19 @@ final class HomeGestures {
         }
     }
 
-    private void act(HomeSwipe.Step step, MotionEvent ev, float speed) {
-        if (step != HomeSwipe.Step.UP && step != HomeSwipe.Step.DOWN) return;
+    private void act(Step step, MotionEvent ev, float speed) {
+        GestureChoice choice = switch (step) {
+            case UP -> mUp;
+            case DOWN -> mDown;
+            case LEFT -> mLeft;
+            case RIGHT -> mRight;
+            case NONE, TAKE -> null;
+        };
         Launcher launcher = mWorkspace.homeLauncher();
-        if (launcher == null) return;
-        GestureChoice choice = step == HomeSwipe.Step.UP ? mUp : mDown;
-        Log.i(TAG, "Home swipe " + step + " (dy " + Math.round(ev.getRawY() - mDownRawY)
-                + " px, " + Math.round(speed) + " dp/s): " + choice);
-        if (step == HomeSwipe.Step.DOWN && choice.is(GestureAction.NOTIFICATIONS)
+        if (choice == null || launcher == null) return;
+        Log.i(TAG, "Home swipe " + step + " (dx " + Math.round(ev.getRawX() - mDownRawX) + ", dy "
+                + Math.round(ev.getRawY() - mDownRawY) + " px, " + Math.round(speed) + " dp/s): " + choice);
+        if (step == Step.DOWN && choice.is(GestureAction.NOTIFICATIONS)
                 && SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
                 == SystemBarRules.DownSwipe.BAR) {
             GestureActions.haptic(launcher, choice);

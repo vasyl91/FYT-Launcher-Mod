@@ -804,4 +804,7 @@
     <string name="gesture_pinch_out">Разведение пальцев</string>
     <string name="gesture_rotate_counterclockwise">Поворот двумя пальцами (против часовой стрелки)</string>
     <string name="gesture_rotate_clockwise">Поворот двумя пальцами (по часовой стрелке)</string>
+    <string name="gesture_swipe_left">Проведение влево</string>
+    <string name="gesture_swipe_right">Проведение вправо</string>
+    <string name="gesture_single_page_only">Только если на главном экране одна страница</string>
 </resources>

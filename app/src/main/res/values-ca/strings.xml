@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Separar els dits</string>
     <string name="gesture_rotate_counterclockwise">Gir amb dos dits (en sentit antihorari)</string>
     <string name="gesture_rotate_clockwise">Gir amb dos dits (en sentit horari)</string>
+    <string name="gesture_swipe_left">Lliscament cap a l\'esquerra</string>
+    <string name="gesture_swipe_right">Lliscament cap a la dreta</string>
+    <string name="gesture_single_page_only">Només mentre la pantalla d\'inici té una sola pàgina</string>
 </resources>

@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Хуруугаа холдуулах</string>
     <string name="gesture_rotate_counterclockwise">Хоёр хуруугаар эргүүлэх (цагийн зүүний эсрэг)</string>
     <string name="gesture_rotate_clockwise">Хоёр хуруугаар эргүүлэх (цагийн зүүний дагуу)</string>
+    <string name="gesture_swipe_left">Зүүн тийш шудрах</string>
+    <string name="gesture_swipe_right">Баруун тийш шудрах</string>
+    <string name="gesture_single_page_only">Зөвхөн үндсэн дэлгэц нэг хуудастай үед</string>
 </resources>

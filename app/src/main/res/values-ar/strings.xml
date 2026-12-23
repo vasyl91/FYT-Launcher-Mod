@@ -808,4 +808,7 @@
     <string name="gesture_pinch_out">إبعاد الإصبعين</string>
     <string name="gesture_rotate_counterclockwise">التدوير بإصبعين (عكس اتجاه عقارب الساعة)</string>
     <string name="gesture_rotate_clockwise">التدوير بإصبعين (في اتجاه عقارب الساعة)</string>
+    <string name="gesture_swipe_left">التمرير لليسار</string>
+    <string name="gesture_swipe_right">التمرير لليمين</string>
+    <string name="gesture_single_page_only">فقط عندما تحتوي الشاشة الرئيسية على صفحة واحدة</string>
 </resources>

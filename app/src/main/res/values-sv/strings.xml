@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Dra isär fingrarna</string>
     <string name="gesture_rotate_counterclockwise">Rotera med två fingrar (moturs)</string>
     <string name="gesture_rotate_clockwise">Rotera med två fingrar (medurs)</string>
+    <string name="gesture_swipe_left">Svep åt vänster</string>
+    <string name="gesture_swipe_right">Svep åt höger</string>
+    <string name="gesture_single_page_only">Endast när startskärmen har en enda sida</string>
 </resources>

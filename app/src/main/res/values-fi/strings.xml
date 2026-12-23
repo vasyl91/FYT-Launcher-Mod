@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Sormien levitys</string>
     <string name="gesture_rotate_counterclockwise">Kierto kahdella sormella (vastapäivään)</string>
     <string name="gesture_rotate_clockwise">Kierto kahdella sormella (myötäpäivään)</string>
+    <string name="gesture_swipe_left">Pyyhkäisy vasemmalle</string>
+    <string name="gesture_swipe_right">Pyyhkäisy oikealle</string>
+    <string name="gesture_single_page_only">Vain kun aloitusnäytössä on yksi sivu</string>
 </resources>

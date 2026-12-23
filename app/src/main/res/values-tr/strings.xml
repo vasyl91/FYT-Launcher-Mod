@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Parmakları uzaklaştırma</string>
     <string name="gesture_rotate_counterclockwise">İki parmakla döndürme (saat yönünün tersine)</string>
     <string name="gesture_rotate_clockwise">İki parmakla döndürme (saat yönünde)</string>
+    <string name="gesture_swipe_left">Sola kaydırma</string>
+    <string name="gesture_swipe_right">Sağa kaydırma</string>
+    <string name="gesture_single_page_only">Yalnızca ana ekranda tek sayfa varken</string>
 </resources>

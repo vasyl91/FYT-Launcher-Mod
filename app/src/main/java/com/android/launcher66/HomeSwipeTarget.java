@@ -5,6 +5,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.android.launcher66.HomeSwipe.Step;
+
 /**
  * Which directions the touched content can use at DOWN. A list keeps a swipe it can scroll,
  * even if it reaches its end during the gesture. An empty list, a non-scrolling widget or a
@@ -12,12 +14,10 @@ import android.widget.TextView;
  * of the actual window, including the scale and translation of hosted widgets.
  */
 final class HomeSwipeTarget {
-    static final int UP = 1;
-    static final int DOWN = 2;
-
     private final int[] origin = new int[2];
     private final Rect bounds = new Rect();
 
+    /** @return a set of {@link Step#bit} */
     int scrollDirections(View root, float rawX, float rawY) {
         root.getRootView().getLocationOnScreen(origin);
         return directions(root, (int) (rawX - origin[0]), (int) (rawY - origin[1]));
@@ -28,8 +28,10 @@ final class HomeSwipeTarget {
         // Without a movement method the label cannot scroll under the finger.
         if (view instanceof TextView text && text.getMovementMethod() == null) return 0;
         int result = 0;
-        if (view.canScrollVertically(1)) result |= UP;
-        if (view.canScrollVertically(-1)) result |= DOWN;
+        if (view.canScrollVertically(1)) result |= Step.UP.bit;
+        if (view.canScrollVertically(-1)) result |= Step.DOWN.bit;
+        if (view.canScrollHorizontally(1)) result |= Step.LEFT.bit;
+        if (view.canScrollHorizontally(-1)) result |= Step.RIGHT.bit;
         if (view instanceof ViewGroup group) {
             for (int i = group.getChildCount() - 1; i >= 0; i--) {
                 View child = group.getChildAt(i);

@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Απομάκρυνση των δαχτύλων</string>
     <string name="gesture_rotate_counterclockwise">Περιστροφή με δύο δάχτυλα (αριστερόστροφα)</string>
     <string name="gesture_rotate_clockwise">Περιστροφή με δύο δάχτυλα (δεξιόστροφα)</string>
+    <string name="gesture_swipe_left">Ολίσθηση προς τα αριστερά</string>
+    <string name="gesture_swipe_right">Ολίσθηση προς τα δεξιά</string>
+    <string name="gesture_single_page_only">Μόνο όταν η αρχική οθόνη έχει μία σελίδα</string>
 </resources>

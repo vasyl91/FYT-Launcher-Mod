@@ -804,4 +804,7 @@
     <string name="gesture_pinch_out">Roztiahnutie prstov</string>
     <string name="gesture_rotate_counterclockwise">Otočenie dvoma prstami (proti smeru hodinových ručičiek)</string>
     <string name="gesture_rotate_clockwise">Otočenie dvoma prstami (v smere hodinových ručičiek)</string>
+    <string name="gesture_swipe_left">Potiahnutie doľava</string>
+    <string name="gesture_swipe_right">Potiahnutie doprava</string>
+    <string name="gesture_single_page_only">Iba keď má plocha jedinú stránku</string>
 </resources>

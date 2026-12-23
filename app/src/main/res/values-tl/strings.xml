@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Paghiwalayin ang mga daliri</string>
     <string name="gesture_rotate_counterclockwise">I-rotate gamit ang dalawang daliri (pakaliwa)</string>
     <string name="gesture_rotate_clockwise">I-rotate gamit ang dalawang daliri (pakanan)</string>
+    <string name="gesture_swipe_left">Mag-swipe pakaliwa</string>
+    <string name="gesture_swipe_right">Mag-swipe pakanan</string>
+    <string name="gesture_single_page_only">Kapag iisa lang ang page ng home screen</string>
 </resources>

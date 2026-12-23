@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">თითების დაშორება</string>
     <string name="gesture_rotate_counterclockwise">ორი თითით შემობრუნება (საათის ისრის საწინააღმდეგოდ)</string>
     <string name="gesture_rotate_clockwise">ორი თითით შემობრუნება (საათის ისრის მიმართულებით)</string>
+    <string name="gesture_swipe_left">მარცხნივ გადაწევა</string>
+    <string name="gesture_swipe_right">მარჯვნივ გადაწევა</string>
+    <string name="gesture_single_page_only">მხოლოდ მაშინ, როცა მთავარ ეკრანს ერთი გვერდი აქვს</string>
 </resources>

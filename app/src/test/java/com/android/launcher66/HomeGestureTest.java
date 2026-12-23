@@ -59,13 +59,4 @@ class HomeGestureTest {
         assertFalse(HomeGesture.mayStart(false, false, false, false, false, true, false));
         assertFalse(HomeGesture.mayStart(false, false, false, false, false, false, true));
     }
-
-    @Test
-    void aGestureIsWantedOnlyWhenItsSettingIsOn() {
-        assertTrue(HomeGesture.wanted(HomeGesture.Result.UP, true, false));
-        assertFalse(HomeGesture.wanted(HomeGesture.Result.UP, false, true));
-        assertTrue(HomeGesture.wanted(HomeGesture.Result.DOWN, false, true));
-        assertFalse(HomeGesture.wanted(HomeGesture.Result.DOWN, true, false));
-        assertFalse(HomeGesture.wanted(HomeGesture.Result.NONE, true, true));
-    }
 }

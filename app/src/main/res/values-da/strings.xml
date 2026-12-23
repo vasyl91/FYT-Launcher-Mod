@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Spred fingrene</string>
     <string name="gesture_rotate_counterclockwise">Drej med to fingre (mod uret)</string>
     <string name="gesture_rotate_clockwise">Drej med to fingre (med uret)</string>
+    <string name="gesture_swipe_left">Stryg til venstre</string>
+    <string name="gesture_swipe_right">Stryg til højre</string>
+    <string name="gesture_single_page_only">Kun når startskærmen har én side</string>
 </resources>

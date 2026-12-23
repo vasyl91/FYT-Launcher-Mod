@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Slargiar ils dets</string>
     <string name="gesture_rotate_counterclockwise">Rotaziun cun dus dets (cunter l\'ura)</string>
     <string name="gesture_rotate_clockwise">Rotaziun cun dus dets (en direcziun da l\'ura)</string>
+    <string name="gesture_swipe_left">Stritgar a sanestra</string>
+    <string name="gesture_swipe_right">Stritgar a dretga</string>
+    <string name="gesture_single_page_only">Mo sch\'il visur da partenza ha ina suletta pagina</string>
 </resources>

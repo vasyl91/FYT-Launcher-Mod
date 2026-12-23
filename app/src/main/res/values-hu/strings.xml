@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Ujjak széthúzása</string>
     <string name="gesture_rotate_counterclockwise">Forgatás két ujjal (az óramutató járásával ellentétesen)</string>
     <string name="gesture_rotate_clockwise">Forgatás két ujjal (az óramutató járásával megegyezően)</string>
+    <string name="gesture_swipe_left">Húzás balra</string>
+    <string name="gesture_swipe_right">Húzás jobbra</string>
+    <string name="gesture_single_page_only">Csak ha a kezdőképernyőnek egyetlen oldala van</string>
 </resources>

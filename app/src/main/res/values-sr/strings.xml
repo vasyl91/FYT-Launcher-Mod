@@ -802,4 +802,7 @@
     <string name="gesture_pinch_out">Ширење прстију</string>
     <string name="gesture_rotate_counterclockwise">Окретање помоћу два прста (супротно од казаљке на сату)</string>
     <string name="gesture_rotate_clockwise">Окретање помоћу два прста (у смеру казаљке на сату)</string>
+    <string name="gesture_swipe_left">Превлачење налево</string>
+    <string name="gesture_swipe_right">Превлачење надесно</string>
+    <string name="gesture_single_page_only">Само док почетни екран има једну страницу</string>
 </resources>

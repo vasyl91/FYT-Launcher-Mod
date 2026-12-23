@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">ຖ່າງນິ້ວອອກ</string>
     <string name="gesture_rotate_counterclockwise">ໝຸນດ້ວຍສອງນິ້ວ (ທວນເຂັມໂມງ)</string>
     <string name="gesture_rotate_clockwise">ໝຸນດ້ວຍສອງນິ້ວ (ຕາມເຂັມໂມງ)</string>
+    <string name="gesture_swipe_left">ປັດຊ້າຍ</string>
+    <string name="gesture_swipe_right">ປັດຂວາ</string>
+    <string name="gesture_single_page_only">ສະເພາະເມື່ອໜ້າຈໍຫຼັກມີໜ້າດຽວ</string>
 </resources>

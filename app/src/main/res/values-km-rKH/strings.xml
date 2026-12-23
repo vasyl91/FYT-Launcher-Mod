@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">ពង្រីកម្រាមដៃ</string>
     <string name="gesture_rotate_counterclockwise">បង្វិលដោយម្រាមដៃពីរ (ច្រាសទ្រនិចនាឡិកា)</string>
     <string name="gesture_rotate_clockwise">បង្វិលដោយម្រាមដៃពីរ (ស្របទ្រនិចនាឡិកា)</string>
+    <string name="gesture_swipe_left">អូសទៅឆ្វេង</string>
+    <string name="gesture_swipe_right">អូសទៅស្ដាំ</string>
+    <string name="gesture_single_page_only">តែនៅពេលអេក្រង់ដើមមានទំព័រតែមួយប៉ុណ្ណោះ</string>
 </resources>

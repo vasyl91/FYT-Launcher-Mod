@@ -75,7 +75,9 @@ public class HomeGestureActionsViewTest {
 
     private static final class Pages extends Workspace {
         private final List<String> done;
+        private int count;
         Pages(Home home) { super(home, null); done = home.done; }
+        @Override int getPageCount() { return count; }
         @Override void moveToDefaultScreen(boolean animate) { done.add("default page"); }
         @Override boolean moveToPage(int number) { done.add("page " + number); return number < 3; }
         @Override public boolean enterOverviewMode() { done.add("overview"); return true; }
@@ -186,6 +188,60 @@ public class HomeGestureActionsViewTest {
         done.clear();
         List<String> want = List.of(expected);
         return seen.size() == want.size() && seen.containsAll(want) ? want : seen;
+    }
+
+    /** A swipe of 300 px to a side from the middle of the screen, in five moves. */
+    private void swipeAside(int direction) {
+        done.clear();
+        child.clear();
+        send(ACTION_DOWN, 1000, 400, 600);
+        for (int i = 1; i <= 5; i++) send(ACTION_MOVE, 1000 + 20L * i, 400 + direction * 60f * i, 600 + i);
+        send(ACTION_UP, 1120, 400 + direction * 300f, 605);
+    }
+
+    @Test public void aSwipeToTheSideHasAnActionOnlyWhileThereIsNoPageToTurn() {
+        choose(GestureInput.SWIPE_LEFT, GestureChoice.action(GestureAction.LAUNCHER_SETTINGS));
+        choose(GestureInput.SWIPE_RIGHT, GestureChoice.action(GestureAction.DESKTOP_PREVIEWS));
+        pages.count = 2;
+        swipeAside(-1);
+        assertTrue(done.isEmpty());
+        assertFalse("the pages keep it", child.contains(ACTION_CANCEL));
+        assertEquals(7, child.size());
+
+        pages.count = 1;
+        swipeAside(-1);
+        assertEquals(List.of("settings"), done);
+        assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+        swipeAside(1);
+        assertEquals(List.of("overview"), done);
+        choose(GestureInput.SWIPE_RIGHT, GestureChoice.NONE);
+        swipeAside(1);
+        assertTrue(done.isEmpty());
+        assertFalse(child.contains(ACTION_CANCEL));
+
+        // A short fast one counts by its speed to the side
+        done.clear();
+        send(ACTION_DOWN, 1000, 400, 600);
+        for (int i = 1; i <= 4; i++) send(ACTION_MOVE, 1000 + 8L * i, 400 - 15f * i, 600);
+        send(ACTION_UP, 1040, 325, 600);
+        assertEquals(List.of("settings"), done);
+    }
+
+    @Test public void aListUnderTheFingerThatScrollsToTheSideKeepsTheSwipe() {
+        choose(GestureInput.SWIPE_LEFT, GestureChoice.action(GestureAction.LAUNCHER_SETTINGS));
+        choose(GestureInput.SWIPE_RIGHT, GestureChoice.action(GestureAction.DESKTOP_PREVIEWS));
+        pages.count = 1;
+        View list = new View(home) {
+            @Override public boolean canScrollHorizontally(int direction) { return direction > 0; }
+        };
+        HomeGestures bar = new HomeGestures(pages, list);
+        assertEquals(HomeSwipe.Step.LEFT.bit, new HomeSwipeTarget().scrollDirections(list, 400, 600));
+        for (int direction : new int[] {-1, 1}) {
+            send(bar, ACTION_DOWN, 1000, 400, 600);
+            send(bar, ACTION_MOVE, 1050, 400 + direction * 200, 600);
+            send(bar, ACTION_UP, 1100, 400 + direction * 200, 600);
+        }
+        assertEquals("the list is at its start: nothing for it to do to the right", List.of("overview"), done);
     }
 
     @Test public void aDirectionWithoutAnActionLeavesTheTouchAlone() {

@@ -245,4 +245,7 @@
     <string name="gesture_pinch_out">雙指張開</string>
     <string name="gesture_rotate_counterclockwise">雙指旋轉（逆時針）</string>
     <string name="gesture_rotate_clockwise">雙指旋轉（順時針）</string>
+    <string name="gesture_swipe_left">向左滑動</string>
+    <string name="gesture_swipe_right">向右滑動</string>
+    <string name="gesture_single_page_only">僅在主畫面只有一頁時</string>
 </resources>

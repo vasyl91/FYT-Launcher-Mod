@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">دور کردن انگشتان</string>
     <string name="gesture_rotate_counterclockwise">چرخاندن با دو انگشت (پادساعت‌گرد)</string>
     <string name="gesture_rotate_clockwise">چرخاندن با دو انگشت (ساعت‌گرد)</string>
+    <string name="gesture_swipe_left">کشیدن به چپ</string>
+    <string name="gesture_swipe_right">کشیدن به راست</string>
+    <string name="gesture_single_page_only">فقط وقتی صفحهٔ اصلی یک صفحه دارد</string>
 </resources>

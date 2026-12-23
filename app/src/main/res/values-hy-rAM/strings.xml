@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Հեռացնել մատները</string>
     <string name="gesture_rotate_counterclockwise">Պտտել երկու մատով (ժամսլաքին հակառակ)</string>
     <string name="gesture_rotate_clockwise">Պտտել երկու մատով (ժամսլաքի ուղղությամբ)</string>
+    <string name="gesture_swipe_left">Սահեցնել ձախ</string>
+    <string name="gesture_swipe_right">Սահեցնել աջ</string>
+    <string name="gesture_single_page_only">Միայն երբ հիմնական էկրանը մեկ էջ ունի</string>
 </resources>

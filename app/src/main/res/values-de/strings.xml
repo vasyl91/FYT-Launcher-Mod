@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Finger auseinanderziehen</string>
     <string name="gesture_rotate_counterclockwise">Drehen mit zwei Fingern (gegen den Uhrzeigersinn)</string>
     <string name="gesture_rotate_clockwise">Drehen mit zwei Fingern (im Uhrzeigersinn)</string>
+    <string name="gesture_swipe_left">Nach links wischen</string>
+    <string name="gesture_swipe_right">Nach rechts wischen</string>
+    <string name="gesture_single_page_only">Nur wenn der Startbildschirm eine einzige Seite hat</string>
 </resources>

@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Spre fingrene</string>
     <string name="gesture_rotate_counterclockwise">Roter med to fingre (mot klokken)</string>
     <string name="gesture_rotate_clockwise">Roter med to fingre (med klokken)</string>
+    <string name="gesture_swipe_left">Sveip til venstre</string>
+    <string name="gesture_swipe_right">Sveip til høyre</string>
+    <string name="gesture_single_page_only">Bare når startskjermen har én side</string>
 </resources>

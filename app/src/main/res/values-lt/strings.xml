@@ -804,4 +804,7 @@
     <string name="gesture_pinch_out">Pirštų išskėtimas</string>
     <string name="gesture_rotate_counterclockwise">Sukimas dviem pirštais (prieš laikrodžio rodyklę)</string>
     <string name="gesture_rotate_clockwise">Sukimas dviem pirštais (pagal laikrodžio rodyklę)</string>
+    <string name="gesture_swipe_left">Perbraukimas kairėn</string>
+    <string name="gesture_swipe_right">Perbraukimas dešinėn</string>
+    <string name="gesture_single_page_only">Tik kai pradžios ekranas turi vieną puslapį</string>
 </resources>

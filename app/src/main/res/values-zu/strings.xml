@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Qhelisa iminwe</string>
     <string name="gesture_rotate_counterclockwise">Zungezisa ngeminwe emibili (ngokuphambene newashi)</string>
     <string name="gesture_rotate_clockwise">Zungezisa ngeminwe emibili (ngokuya kwewashi)</string>
+    <string name="gesture_swipe_left">Swayiphela kwesokunxele</string>
+    <string name="gesture_swipe_right">Swayiphela kwesokudla</string>
+    <string name="gesture_single_page_only">Kuphela uma isikrini sasekhaya sinekhasi elilodwa</string>
 </resources>

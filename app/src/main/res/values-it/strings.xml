@@ -802,4 +802,7 @@
     <string name="gesture_pinch_out">Allontanare le dita</string>
     <string name="gesture_rotate_counterclockwise">Rotazione con due dita (in senso antiorario)</string>
     <string name="gesture_rotate_clockwise">Rotazione con due dita (in senso orario)</string>
+    <string name="gesture_swipe_left">Scorrimento verso sinistra</string>
+    <string name="gesture_swipe_right">Scorrimento verso destra</string>
+    <string name="gesture_single_page_only">Solo se la schermata Home ha una sola pagina</string>
 </resources>

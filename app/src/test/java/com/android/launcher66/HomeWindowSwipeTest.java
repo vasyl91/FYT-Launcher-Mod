@@ -544,7 +544,7 @@ public class HomeWindowSwipeTest {
             home.moves.clear();
         }
         label.setMovementMethod(ScrollingMovementMethod.getInstance());
-        assertEquals(HomeSwipeTarget.UP | HomeSwipeTarget.DOWN, new HomeSwipeTarget().scrollDirections(bar, 60, 620));
+        assertEquals(HomeSwipe.Step.UP.bit | HomeSwipe.Step.DOWN.bit, new HomeSwipeTarget().scrollDirections(bar, 60, 620));
     }
 
     @Test public void finishingAScrollDoesNotCancelANewEdgeRevealButAnInstantPageChangeStillDoes() {

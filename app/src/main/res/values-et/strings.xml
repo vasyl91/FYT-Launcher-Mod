@@ -800,4 +800,7 @@
     <string name="gesture_pinch_out">Sõrmede lahkuviimine</string>
     <string name="gesture_rotate_counterclockwise">Kahe sõrmega pööramine (vastupäeva)</string>
     <string name="gesture_rotate_clockwise">Kahe sõrmega pööramine (päripäeva)</string>
+    <string name="gesture_swipe_left">Vasakule pühkimine</string>
+    <string name="gesture_swipe_right">Paremale pühkimine</string>
+    <string name="gesture_single_page_only">Ainult siis, kui avakuval on üks leht</string>
 </resources>

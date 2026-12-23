@@ -231,4 +231,7 @@
     <string name="gesture_pinch_out">Pinch out</string>
     <string name="gesture_rotate_counterclockwise">Two finger rotation (counterclockwise)</string>
     <string name="gesture_rotate_clockwise">Two finger rotation (clockwise)</string>
+    <string name="gesture_swipe_left">Swipe left</string>
+    <string name="gesture_swipe_right">Swipe right</string>
+    <string name="gesture_single_page_only">Only while the home screen has a single page</string>
 </resources>

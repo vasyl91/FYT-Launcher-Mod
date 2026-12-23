@@ -322,9 +322,10 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 - **Gestures:** `L/HomeGestures` observes screen coordinates in `Launcher.dispatchTouchEvent`,
   `BarSwipeFrame` and `VerticalBarWindow.CornerPassLayout` after the status bar's edge. Each window
   has its own `HomeSwipe`. `HomeSwipeTarget` checks the scroll directions available under the finger
-  at touch down. A vertical gesture cancels the original target once, including a widget that disallows
+  at touch down. A gesture cancels the original target once, including a widget that disallows
   interception. The horizontal bar's paging copy only handles page movement. PiP, the music slider,
-  editing and long presses stay with their owners.
+  editing and long presses stay with their owners. A swipe to the side turns the pages; it can have an action only while
+  the home screen has a single page (`HomeSwipe.Step` has the four directions).
   **What a gesture does (2026-12-23):** `L/GestureInput` lists the gestures and the Home button with the key of each,
   `L/GestureChoice` (plain Java) is the stored value: an action of `L/GestureAction`, an app or a shortcut.
   `L/GestureSettings` reads it: without a choice of its own an input keeps the setting it replaced, "Screen lock" needs

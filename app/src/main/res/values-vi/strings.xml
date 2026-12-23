@@ -798,4 +798,7 @@
     <string name="gesture_pinch_out">Mở rộng ngón tay</string>
     <string name="gesture_rotate_counterclockwise">Xoay bằng hai ngón tay (ngược chiều kim đồng hồ)</string>
     <string name="gesture_rotate_clockwise">Xoay bằng hai ngón tay (theo chiều kim đồng hồ)</string>
+    <string name="gesture_swipe_left">Vuốt sang trái</string>
+    <string name="gesture_swipe_right">Vuốt sang phải</string>
+    <string name="gesture_single_page_only">Chỉ khi màn hình chính có một trang</string>
 </resources>

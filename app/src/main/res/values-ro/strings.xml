@@ -802,4 +802,7 @@
     <string name="gesture_pinch_out">Depărtarea degetelor</string>
     <string name="gesture_rotate_counterclockwise">Rotire cu două degete (în sens antiorar)</string>
     <string name="gesture_rotate_clockwise">Rotire cu două degete (în sens orar)</string>
+    <string name="gesture_swipe_left">Glisare spre stânga</string>
+    <string name="gesture_swipe_right">Glisare spre dreapta</string>
+    <string name="gesture_single_page_only">Numai cât timp ecranul de pornire are o singură pagină</string>
 </resources>
