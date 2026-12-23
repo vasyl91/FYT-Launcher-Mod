@@ -1,6 +1,7 @@
 package com.fyt.widget;
 
 import android.graphics.Paint;
+import android.os.Build;
 import android.text.Layout;
 import android.text.TextPaint;
 import android.widget.TextView;
@@ -24,6 +25,24 @@ public final class TextSizeSearch {
             paint.getFontMetricsInt(metrics);
             return metrics.bottom - metrics.top;
         }, 1f);
+    }
+
+    /**
+     * The size at which a line of text, from the top of its letters to the bottom, is {@code height} px high, whatever
+     * its width. For a view without extra font padding ({@link #tight}).
+     */
+    public static float byHeight(TextPaint paint, float height) {
+        TextPaint sample = new TextPaint(paint);
+        sample.setTextSize(100f);
+        Paint.FontMetrics metrics = sample.getFontMetrics();
+        float line = metrics.descent - metrics.ascent;
+        return Math.max(1f, line > 0f ? height * 100f / line : height);
+    }
+
+    /** A line as high as {@link #byHeight} says, also where a letter comes from a font with taller lines. */
+    public static void tight(TextView view, boolean tight) {
+        view.setIncludeFontPadding(!tight);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) view.setFallbackLineSpacing(!tight);
     }
 
     /** The search stops when the range is this narrow. */

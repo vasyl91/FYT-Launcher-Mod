@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Point;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +32,8 @@ public class BarMusicBox extends ViewGroup {
             R.id.music_favorite_two};
     /** Previous and next above play and favorite, as in the usual layout of two rows. */
     private static final int[] TWO_ROWS = {0, 2, 1, 3};
+
+    private static final float FIT = .9f;
 
     protected final SharedPreferences prefs;
     private final View cover;
@@ -162,11 +163,6 @@ public class BarMusicBox extends ViewGroup {
         artist.setText(singer);
     }
 
-    /** The bar shows another track: only a text fitted to its area is sized again. */
-    final void trackChanged() {
-        if (fitTitle || fitArtist) requestLayout();
-    }
-
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int w = MeasureSpec.getSize(widthSpec), h = MeasureSpec.getSize(heightSpec);
         setMeasuredDimension(w, h);
@@ -200,8 +196,8 @@ public class BarMusicBox extends ViewGroup {
         int row = both ? height / 2 : height;
         if (measure) {
             float usual = Math.max(1f, BarMusicLayout.textPx(height, lines.oneLine(), large));
-            size(title, width, row, usual, fitTitle);
-            if (both) size(artist, width, row, usual, fitArtist);
+            size(title, row, usual, fitTitle);
+            if (both) size(artist, row, usual, fitArtist);
         }
         boolean artistAbove = both && lines.artistAbove();
         place(title, x, artistAbove ? y + row : y, width, row, measure);
@@ -228,11 +224,14 @@ public class BarMusicBox extends ViewGroup {
         }
     }
 
-    private static void size(TextView view, int width, int row, float usual, boolean fit) {
-        float size = fit ? TextSizeSearch.fit(view, width, row, .9f) : usual;
+    /**
+     * "Fit text" makes a line as high as {@link #FIT} of its room, whatever the length of the text: one that is wider than
+     * its area scrolls, fitted or not (the owner, 2026-12-23).
+     */
+    private static void size(TextView view, int row, float usual, boolean fit) {
+        TextSizeSearch.tight(view, fit);
+        float size = fit ? TextSizeSearch.byHeight(view.getPaint(), row * FIT) : usual;
         if (view.getTextSize() != size) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
-        TextUtils.TruncateAt overflow = fit ? null : TextUtils.TruncateAt.MARQUEE;
-        if (view.getEllipsize() != overflow) view.setEllipsize(overflow);
     }
 
     private static void place(View child, int x, int y, int w, int h, boolean measure) {

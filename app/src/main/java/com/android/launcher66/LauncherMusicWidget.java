@@ -1228,7 +1228,6 @@ final class LauncherMusicWidget {
         }
         // A single-line TextView may keep its old measured bounds after a text change.
         if (changed && first != null && first.getParent() instanceof HomeMusicWidget home) home.requestLayout();
-        if (changed && first != null && first.getParent() instanceof BarMusicBox box) box.trackChanged();
     }
 
     private void showPlayerTrack(String rawTitle, String rawArtist, boolean radio, boolean live) {

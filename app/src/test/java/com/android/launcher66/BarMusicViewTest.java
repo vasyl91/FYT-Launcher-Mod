@@ -189,6 +189,25 @@ public class BarMusicViewTest {
     }
 
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void aFittedTextFillsTheHeightAndScrollsWhateverItsLength() {
+        BarMusicFragment page = page();
+        turnOver(page, Keys.BAR_MUSIC_FIT_TITLE);
+        TextView title = preview(page, R.id.tv_musicName_two);
+        android.graphics.Paint.FontMetrics line = title.getPaint().getFontMetrics();
+        assertEquals("90% of its room", .9f * title.getHeight(), line.descent - line.ascent, 1f);
+        float size = title.getTextSize();
+        title.setText("A title much longer than the room between the cover and the end of the widget, whatever it is");
+        idle();
+        assertTrue("wider than its area", title.getPaint().measureText(title.getText().toString()) > title.getWidth());
+        assertEquals("the length does not change the size", size, title.getTextSize(), 0f);
+        for (int id : new int[] {R.id.tv_musicName_two, R.id.tv_artist_two}) {
+            TextView text = preview(page, id);
+            assertEquals("it scrolls, fitted or not", android.text.TextUtils.TruncateAt.MARQUEE, text.getEllipsize());
+            assertTrue(text.isSelected());
+        }
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test public void theOptionsAreShownInThePreviewAndGoBackToTheirDefaults() {
         BarMusicFragment page = page();
         TwoStatePreference oneRow = page.findPreference(Keys.WIDGET_BAR_BUTTONS_ONE_LINE);

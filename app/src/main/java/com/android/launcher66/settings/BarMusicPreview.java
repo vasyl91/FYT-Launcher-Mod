@@ -35,6 +35,9 @@ final class BarMusicPreview extends BarMusicBox implements HomeWidgetGuides.Prev
         onBar = sizeOnBar(context, prefs);
         setBackground(BarBackground.horizontal(context, prefs, prefs.getBoolean(Keys.HORIZONTAL_BAR_TOP, false)));
         setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+        // A text wider than its area scrolls here as it does on the bar
+        findViewById(R.id.tv_musicName_two).setSelected(true);
+        findViewById(R.id.tv_artist_two).setSelected(true);
         display(layout);
     }
 
