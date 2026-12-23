@@ -62,6 +62,9 @@ import java.util.concurrent.Executors;
  * 2026-11-27: 0.7 x 0.9 of the settings' window in landscape, as the colour picker and the lists of apps, and 0.8 x 0.8
  * in portrait), from the window as it is now (a turn on a phone creates the dialog again); the wallpaper is drawn
  * center-crop at the size the dialog has at each draw (CenterCropDrawable).
+ *
+ * <p>The rule for the order of the tiles (the owner, 2026-12-23): the chosen one, the user's own colour, no background
+ * where it is offered, then the pictures. The chosen one has a frame (SelectedFrameDrawable).
  */
 public class BackgroundSelectorDialog extends DialogFragment {
     private static final String TAG = "BgWidgetsSelector";
@@ -79,6 +82,8 @@ public class BackgroundSelectorDialog extends DialogFragment {
     private String defaultBackground;
     /** The colour the picker starts from the first time: a dark grey that lets a fifth of the wallpaper through. */
     private static final int DEFAULT_CUSTOM_COLOR = 0xCC212121;
+    /** The ground of the tile of the user's colour before one was chosen. */
+    private static final int NO_COLOR_YET = 0x66000000;
     /** Where an older version kept an image picked as the backdrop of this dialog; removed when found. */
     private static final String OLD_KEY_PICKED_IMAGE = "selected_background_uri";
 
@@ -436,7 +441,8 @@ public class BackgroundSelectorDialog extends DialogFragment {
 
         gridLayout.addView(customColorTile(sharedPreferences, chosen, itemSize, halfGap, cornerRadiusPx));
         if (offersNone) {
-            gridLayout.addView(noBackgroundTile(sharedPreferences, chosen, itemSize, halfGap, cornerRadiusPx));
+            gridLayout.addView(noBackgroundTile(sharedPreferences, chosen, itemSize, halfGap, cornerRadiusPx),
+                    chosen.kind == BackgroundChoice.Kind.NONE ? 0 : -1);
         }
 
         for (String bgName : backgroundNames) {
@@ -494,7 +500,8 @@ public class BackgroundSelectorDialog extends DialogFragment {
                 dismiss();
             });
 
-            gridLayout.addView(cardView);
+            // The chosen one stands first, before the user's colour too (the owner, 2026-12-23)
+            gridLayout.addView(cardView, bgName.equals(selectedBackground) ? 0 : -1);
         }
     }
 
@@ -510,13 +517,13 @@ public class BackgroundSelectorDialog extends DialogFragment {
     /** The chosen tile, whatever it shows: the same frame in every selector (SelectedFrameDrawable). */
     private void addFrame(CardView cardView) {
         float density = requireContext().getResources().getDisplayMetrics().density;
-        cardView.setForeground(new SelectedFrameDrawable(cardView.getRadius(), 5f * density, 1.5f * density));
+        cardView.setForeground(new SelectedFrameDrawable(cardView.getRadius(), 9f * density, 2f * density));
     }
 
     /**
-     * The first tile: the user's own colour for this component. Without one it is the "+" of an empty place in
-     * the horizontal bar, and a tap closes the selector and opens the colour picker. With one it shows the
-     * colour with its transparency over what is behind the selector; a tap chooses it, and a tap on it while it is the chosen one, or a long
+     * The user's own colour for this component, before the other tiles that are not chosen. A "+" lies on it in any
+     * case (ColorTileDrawable). Without a colour a tap closes the selector and opens the colour picker. With one it
+     * shows the colour with its transparency over what is behind the selector; a tap chooses it, and a tap on it while it is the chosen one, or a long
      * press, opens the picker to change it. The colour is stored only when "Select" is pressed in the picker.
      */
     private View customColorTile(SharedPreferences sharedPreferences, BackgroundChoice chosen, int itemSize,
@@ -534,19 +541,9 @@ public class BackgroundSelectorDialog extends DialogFragment {
         cardView.setPreventCornerOverlap(false);
 
         ImageView imageView = new ImageView(requireContext());
-        if (hasColor) {
-            imageView.setImageDrawable(new ColorTileDrawable(color, cornerRadiusPx, dpToPx(1), false));
-            imageView.setScaleType(ImageView.ScaleType.FIT_XY);
-        } else {
-            GradientDrawable ground = new GradientDrawable();
-            ground.setColor(0x66000000);
-            ground.setCornerRadius(cornerRadiusPx);
-            imageView.setBackground(ground);
-            imageView.setImageResource(R.drawable.icon_add);
-            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            int pad = itemSize / 4;
-            imageView.setPadding(pad, pad, pad, pad);
-        }
+        imageView.setImageDrawable(new ColorTileDrawable(hasColor ? color : NO_COLOR_YET, cornerRadiusPx, dpToPx(1),
+                ColorTileDrawable.Mark.PLUS));
+        imageView.setScaleType(ImageView.ScaleType.FIT_XY);
         cardView.addView(imageView, new FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -585,7 +582,8 @@ public class BackgroundSelectorDialog extends DialogFragment {
         cardView.setUseCompatPadding(false);
         cardView.setPreventCornerOverlap(false);
         ImageView imageView = new ImageView(requireContext());
-        imageView.setImageDrawable(new ColorTileDrawable(Color.TRANSPARENT, cornerRadiusPx, dpToPx(1), true));
+        imageView.setImageDrawable(new ColorTileDrawable(Color.TRANSPARENT, cornerRadiusPx, dpToPx(1),
+                ColorTileDrawable.Mark.CROSSED));
         imageView.setScaleType(ImageView.ScaleType.FIT_XY);
         cardView.addView(imageView, new FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
