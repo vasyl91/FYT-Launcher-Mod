@@ -24,7 +24,7 @@ import com.syu.util.FytPackage;
  *   <li>What cannot be done here says so in a toast; the choice stays.</li>
  * </ul>
  */
-final class GestureActions {
+public final class GestureActions {
 
     private static final String TAG = "GestureActions";
 
@@ -81,24 +81,30 @@ final class GestureActions {
         }
     }
 
-    /** The recent apps need the accessibility service, or the system uid of a FYT unit, which may press the system's key. */
-    static boolean recentAppsAvailable() {
-        return StateAccessibilityService.isRunning() || Process.myUid() == Process.SYSTEM_UID;
+    /**
+     * Whether an action cannot work before the launcher's accessibility service is on. The recent apps need it, except for
+     * the system uid of a FYT unit, which may press the system's key; the quick settings where the platform refuses its
+     * own method to an app.
+     */
+    public static boolean needsAccessibility(GestureAction action) {
+        if (StateAccessibilityService.isRunning()) return false;
+        return action == GestureAction.RECENT_APPS ? Process.myUid() != Process.SYSTEM_UID
+                : action == GestureAction.QUICK_SETTINGS && !StatusBarPanel.quickSettingsWithoutService();
     }
 
     private static void recentApps(Launcher launcher) {
         if (!StateAccessibilityService.perform(AccessibilityService.GLOBAL_ACTION_RECENTS)
                 && !EdgeInject.key(launcher, KeyEvent.KEYCODE_APP_SWITCH)) {
-            needsAccessibility(launcher);
+            sayAccessibility(launcher);
         }
     }
 
     private static void quickSettings(Launcher launcher) {
-        if (!StatusBarPanel.expandQuickSettings(launcher)) needsAccessibility(launcher);
+        if (!StatusBarPanel.expandQuickSettings(launcher)) sayAccessibility(launcher);
     }
 
-    private static void needsAccessibility(Launcher launcher) {
-        Toast.makeText(launcher, R.string.double_tap_needs_accessibility, Toast.LENGTH_LONG).show();
+    private static void sayAccessibility(Launcher launcher) {
+        Toast.makeText(launcher, R.string.gesture_needs_accessibility, Toast.LENGTH_LONG).show();
     }
 
     /** The assistant's voice screen, else the assistant itself, else the voice app of a FYT unit. */

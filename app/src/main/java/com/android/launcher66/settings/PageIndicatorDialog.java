@@ -59,7 +59,7 @@ public final class PageIndicatorDialog extends DialogFragment {
      * The strength of the glow behind the chosen row, of 255: a breath of the accent (the owner, 2026-12-23: really
      * subtle). Even, as a fade shows bands.
      */
-    private static final int GLOW = 0x1E;
+    static final int GLOW = 0x1E;
 
     private SharedPreferences prefs;
     private LinearLayout choices;

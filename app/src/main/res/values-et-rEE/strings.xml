@@ -111,7 +111,6 @@
     <string name="icon_reshape_legacy">Vormi vanad ikoonid ümber</string>
     <string name="icon_reshape_legacy_summary">Muuda kuju või lisa taust, et kõik ikoonid sobiksid</string>
     <string name="double_tap_lock_allowed">Luba ekraanilukk</string>
-    <string name="double_tap_lock_allowed_summary">Topeltpuudutus saab ekraani lukustada</string>
     <string name="double_tap_lock_warning">Füüsiliste nuppudeta seadmetes, nagu paljud autoseadmed, ei pruugi ekraan pärast lukustamist uuesti sisse lülituda ja võib jääda välja kuni seadme taaskäivitamiseni. Kas lubada siiski?</string>
     <string name="double_tap_lock_allow">Luba</string>
     <string name="lock_permission_category">Lukustamise luba</string>
@@ -200,4 +199,28 @@
     <string name="folder_layout_fan">Lehvik</string>
     <string name="folder_layout_line">Rida</string>
     <string name="folder_reset_message">Kas taastada avakuva kaustade vaikevälimus?</string>
+    <string name="gestures_and_input">Liigutused ja sisestus</string>
+    <string name="gestures_category">Liigutused</string>
+    <string name="gesture_swipe_up">Üles pühkimine</string>
+    <string name="gesture_swipe_down">Alla pühkimine</string>
+    <string name="gesture_double_tap">Topeltpuudutus</string>
+    <string name="gesture_tab_actions">Toimingud</string>
+    <string name="gesture_default_page">Vaikeleht</string>
+    <string name="gesture_jump_to_page">Hüppa lehele</string>
+    <string name="gesture_desktop_previews">Avakuvade eelvaated</string>
+    <string name="gesture_recent_apps">Hiljutised rakendused</string>
+    <string name="gesture_notifications">Ava märguanded</string>
+    <string name="gesture_quick_settings">Ava kiirseaded</string>
+    <string name="gesture_toggle_status_bar">Kuva/peida teavitusriba</string>
+    <string name="gesture_toggle_dock">Kuva/peida horisontaalne riba</string>
+    <string name="gesture_screen_lock">Ekraanilukk</string>
+    <string name="gesture_assistant">Assistent</string>
+    <string name="gesture_haptic">Haptiline tagasiside</string>
+    <string name="gesture_screen_off_hint">Topeltpuudutage ekraani, et see uuesti sisse lülitada</string>
+    <string name="gesture_needs_off">Ainult siis, kui „%1$s“ on väljas</string>
+    <string name="gesture_needs_on">Ainult siis, kui „%1$s“ on sees</string>
+    <string name="gesture_needs_accessibility">See toiming vajab käivitaja juurdepääsetavusteenust. Lülitage see süsteemi seadetes sisse.</string>
+    <string name="gesture_drawer_only_way">Praegu ei ava rakenduste sahtlit miski muu, seega teeb seda see liigutus</string>
+    <string name="gesture_notifications_fyt">Avab selles seadmes kiirseadete paneeli</string>
+    <string name="screen_lock_allowed_summary">Liigutus või avakuva nupp saab ekraani lukustada</string>
 </resources>

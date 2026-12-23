@@ -115,7 +115,6 @@
     <string name="icon_reshape_legacy">Remodeler les anciennes icônes</string>
     <string name="icon_reshape_legacy_summary">Remodeler ou ajouter un arrière-plan pour harmoniser toutes les icônes</string>
     <string name="double_tap_lock_allowed">Autoriser le verrouillage de l\'écran</string>
-    <string name="double_tap_lock_allowed_summary">Permet de verrouiller l\'écran par un double appui</string>
     <string name="double_tap_lock_warning">Sur les appareils sans boutons physiques, comme de nombreux autoradios, l\'écran peut ne pas se rallumer après le verrouillage et rester éteint jusqu\'au redémarrage de l\'appareil. Autoriser quand même ?</string>
     <string name="double_tap_lock_allow">Autoriser</string>
     <string name="lock_permission_category">Autorisation de verrouillage</string>
@@ -204,4 +203,28 @@
     <string name="folder_layout_fan">Éventail</string>
     <string name="folder_layout_line">Ligne</string>
     <string name="folder_reset_message">Rétablir l\'apparence par défaut des dossiers de l\'écran d\'accueil ?</string>
+    <string name="gestures_and_input">Gestes et commandes</string>
+    <string name="gestures_category">Gestes</string>
+    <string name="gesture_swipe_up">Balayage vers le haut</string>
+    <string name="gesture_swipe_down">Balayage vers le bas</string>
+    <string name="gesture_double_tap">Double appui</string>
+    <string name="gesture_tab_actions">Actions</string>
+    <string name="gesture_default_page">Page par défaut</string>
+    <string name="gesture_jump_to_page">Aller à la page</string>
+    <string name="gesture_desktop_previews">Aperçu des pages</string>
+    <string name="gesture_recent_apps">Applications récentes</string>
+    <string name="gesture_notifications">Développer les notifications</string>
+    <string name="gesture_quick_settings">Développer les réglages rapides</string>
+    <string name="gesture_toggle_status_bar">Afficher/masquer la barre de notifications</string>
+    <string name="gesture_toggle_dock">Afficher/masquer la barre horizontale</string>
+    <string name="gesture_screen_lock">Verrouillage de l\'écran</string>
+    <string name="gesture_assistant">Assistant</string>
+    <string name="gesture_haptic">Retour haptique</string>
+    <string name="gesture_screen_off_hint">Appuyez deux fois sur l\'écran pour le rallumer</string>
+    <string name="gesture_needs_off">Uniquement si « %1$s » est désactivé</string>
+    <string name="gesture_needs_on">Uniquement si « %1$s » est activé</string>
+    <string name="gesture_needs_accessibility">Cette action a besoin du service d\'accessibilité du lanceur. Activez-le dans les paramètres du système.</string>
+    <string name="gesture_drawer_only_way">Rien d\'autre n\'ouvre le tiroir d\'applications pour l\'instant, ce geste s\'en charge donc</string>
+    <string name="gesture_notifications_fyt">Ouvre le panneau des réglages rapides sur cet appareil</string>
+    <string name="screen_lock_allowed_summary">Permet de verrouiller l\'écran par un geste ou avec le bouton Accueil</string>
 </resources>

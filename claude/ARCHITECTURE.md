@@ -332,11 +332,16 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   touches, `L/GestureActions` does the actions. A swipe up that opens the drawer and a swipe down that opens the
   notifications move them with the finger; every other action comes once, when the swipe is long enough.
   `L/StatusBarPanel` opens the shade and the quick settings.
+  **Its page "Gestures and input"** is a page of `S/LayoutSettings`: `S/GestureRows` keeps the rows (`GesturePreference`,
+  layout `gesture_row`), a row opens `S/GestureChoiceFragment` with the list of the actions (`GestureActionList`).
+  `S/GestureSetup` asks what an action needs first (the warning of "Screen lock", the page of "Jump to page", the
+  accessibility service), stores the choice and opens the settings behind a gear; `S/GestureLooks` has the names, the
+  icons (`ic_gesture_*`, `ic_action_*`) and why an action cannot work now.
   `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`
   has a step `ACCESSIBILITY`.
-- **"Screen lock method" (2026-12-14, D-142, D-143):** `L/DoubleTapChoices` (plain Java) gives the choices of
-  "Double-tap action": "Lock screen" only after "Allow screen lock" (`DoubleTapActions.lockAllowed`).
+- **"Screen lock method" (2026-12-14, D-142, D-143):** the page behind the gear of the action "Screen lock", with
+  "Allow screen lock" (`DoubleTapActions.lockAllowed`) on top; off, no input locks (`GestureSettings.withoutLock`).
   `L/DoubleTapWakePlan` (plain Java) holds the rules of "Double tap to wake" (default, route, what a sync writes, the
   row's state); `L/DoubleTapWake` brings `Settings.Secure double_tap_to_wake` to the switch on its own thread (at the
   start from `StartupWarmUp`, on a host attached, from the settings) and grants `WRITE_SECURE_SETTINGS` through a

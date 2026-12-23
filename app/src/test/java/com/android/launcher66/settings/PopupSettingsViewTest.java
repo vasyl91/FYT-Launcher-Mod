@@ -2,6 +2,8 @@ package com.android.launcher66.settings;
 
 import com.android.launcher66.Launcher;
 import com.android.launcher66.LauncherStrictMode;
+import com.android.launcher66.GestureInput;
+import com.android.launcher66.GestureSettings;
 import com.android.launcher66.GridMargins;
 import com.android.launcher66.IconColors;
 import com.android.launcher66.IconLabels;
@@ -106,10 +108,11 @@ public class PopupSettingsViewTest {
 
     @Test public void editorsShowTheirLocalizedTitleAboveTheList() {
         String[] pages = {"system_bars", "screen_lock_method", "home_grid", "drawer_grid",
-                "popup_editor", "app_widgets", "drawer_icons", "home_icons", "home_folders"};
+                "popup_editor", "app_widgets", "drawer_icons", "home_icons", "home_folders", "gestures_and_input"};
         int[] titles = {R.string.system_bars_editor, R.string.screen_lock_method,
                 R.string.home_grid_title, R.string.drawer_grid_title, R.string.popup_editor,
-                R.string.app_widgets, R.string.drawer_icons, R.string.home_icons, R.string.home_folders};
+                R.string.app_widgets, R.string.drawer_icons, R.string.home_icons, R.string.home_folders,
+                R.string.gestures_and_input};
         android.widget.TextView heading = null;
         for (int i = 0; i < pages.length; i++) {
             LayoutSettings.open(parent, pages[i]);
@@ -1102,7 +1105,8 @@ public class PopupSettingsViewTest {
         idle();
         assertFalse(allow.isChecked());
         assertFalse(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true));
-        assertEquals("none", prefs.getString(Keys.DOUBLE_TAP_ACTION, "lock"));
+        assertTrue(GestureSettings.chosen(prefs, GestureInput.DOUBLE_TAP).none());
+        assertEquals("also once locking is allowed again", "action:none", prefs.getString(Keys.GESTURE_DOUBLE_TAP, null));
         assertFalse(methods.findPreference("lock_method_admin").isEnabled());
     }
 

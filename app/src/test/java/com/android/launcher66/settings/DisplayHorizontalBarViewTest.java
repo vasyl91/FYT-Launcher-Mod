@@ -24,7 +24,7 @@ import org.robolectric.shadows.ShadowLooper;
 
 /**
  * "Display horizontal bar" in the creator (E1 of round 28, done in round 29): off, the rows of the horizontal bar and of the
- * widget bar are hidden and the swipe up is on and cannot be turned off; on again, the rows are back as they were.
+ * widget bar are hidden; on again, the rows are back as they were.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
@@ -86,7 +86,7 @@ public class DisplayHorizontalBarViewTest {
     }
 
     @Test
-    public void offHidesTheBarsRowsAndLocksTheSwipeUpOnAndOnBringsThemBack() {
+    public void offHidesTheBarsRowsAndOnBringsThemBack() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         SettingsFragmentSecond screen = open(controller);
@@ -106,20 +106,12 @@ public class DisplayHorizontalBarViewTest {
         assertFalse(top.isVisible());
         assertFalse(music.isVisible());
         assertFalse("the weather is on the horizontal bar only", weather.isVisible());
-        TwoStatePreference swipe = screen.findPreference(Keys.SWIPE_UP_APP_DRAWER);
-        if (swipe != null) {
-            assertTrue("the swipe up is the way to the drawer now", swipe.isChecked());
-            assertFalse("and cannot be turned off", swipe.isEnabled());
-        }
 
         display.performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(top.isVisible());
         assertTrue("back as it was", music.isVisible());
         assertTrue(weather.isVisible());
-        if (swipe != null) {
-            assertTrue(swipe.isEnabled());
-        }
         controller.pause().stop().destroy();
     }
 }

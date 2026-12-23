@@ -190,7 +190,7 @@ public class DateWidgetActionsViewTest {
         PreferenceFragmentCompat bar = (PreferenceFragmentCompat) controller.get()
                 .getSupportFragmentManager().findFragmentById(android.R.id.content);
         assertEquals(bar.getString(R.string.date_edit_widget), bar.findPreference(DateWidgetOptions.BAR.longClick).getSummary());
-        assertEquals(bar.getString(R.string.double_tap_none), bar.findPreference(DateWidgetOptions.BAR.click).getSummary());
+        assertEquals(bar.getString(R.string.action_none), bar.findPreference(DateWidgetOptions.BAR.click).getSummary());
         assertEquals(DateWidgetOptions.ALARM, prefs.getString(DateWidgetOptions.HOME.longClick, null));
         for (Part part : Part.values()) {
             assertFalse(prefs.contains(DateWidgetOptions.BAR.fitKey(part)));

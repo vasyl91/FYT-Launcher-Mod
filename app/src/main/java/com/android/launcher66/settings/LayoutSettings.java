@@ -36,6 +36,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private static final String MARSHMALLOW = "builtin:marshmallow";
     /** The page "Folders" and the key of the row that opens it. */
     static final String HOME_FOLDERS = "home_folders";
+    /** The page "Gestures and input" and the key of the row that opens it. */
+    static final String GESTURES = "gestures_and_input";
     static final String OPEN_HOME_FOLDER = "com.android.launcher66.OPEN_HOME_FOLDER";
     static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
     private int catalogGeneration;
@@ -52,6 +54,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     private ShapeChoices shapes;
     /** The rows of "Folders" that show what is stored; null on the other pages. */
     private FolderLayoutChoices folderLayouts;
+    /** The rows of "Gestures and input"; null on the other pages. */
+    private GestureRows gestures;
     private SwitchPreferenceCompat folderLabel;
     private IconTextSizePreference folderLabelSize;
     private final androidx.activity.result.ActivityResultLauncher<String[]> wallpaperPermission =
@@ -94,7 +98,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     static void bind(PreferenceFragmentCompat parent) {
         for (String id : new String[]{"home_grid","drawer_grid","home_icons","drawer_icons","popup_editor","app_widgets",HOME_FOLDERS,
-                "system_bars","screen_lock_method","launcher_management"}) {
+                "system_bars",GESTURES,"launcher_management"}) {
             Preference entry = parent.findPreference(id);
             if (entry == null) continue;
             if (id.endsWith("_grid")) {
@@ -106,7 +110,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         NotDefaultBanner.bind(parent);
     }
 
-    static void open(PreferenceFragmentCompat parent, String page) {
+    static void open(androidx.fragment.app.Fragment parent, String page) {
         parent.getParentFragmentManager().beginTransaction().replace(android.R.id.content, of(page))
                 .addToBackStack(page).commit();
     }
@@ -157,6 +161,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "popup_editor": popup(); break;
             case "app_widgets": appWidgets(); break;
             case HOME_FOLDERS: folders(); break;
+            case GESTURES: gestures(); break;
             case "launcher_management":
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
@@ -360,6 +365,13 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             return true;
         });
         folderLabelShown(FolderLook.labelShown(prefs));
+    }
+
+    /** "Gestures and input" (the owner, 2026-12-23): what each gesture of the home screen does (GestureSettings). */
+    private void gestures() {
+        gestures = new GestureRows(this, prefs);
+        gestures.add(category(R.string.gestures_category), GestureInput.SWIPE_UP, GestureInput.SWIPE_DOWN,
+                GestureInput.DOUBLE_TAP);
     }
 
     private void folderLabelShown(boolean shown) {
@@ -744,8 +756,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     /**
-     * "Screen lock method": "Allow screen lock" on top (DoubleTapChoices), then the two ways to lock in their own
-     * category, greyed while locking is not allowed.
+     * "Screen lock method", opened by the gear of "Screen lock": "Allow screen lock" on top (GestureSettings), then the
+     * two ways to lock in their own category, greyed while locking is not allowed.
      */
     private void lockMethod() {
         PreferenceCategory lockWake = category(R.string.lock_wake_category);
@@ -754,7 +766,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         // Stored here, after the warning was confirmed, not by the switch itself
         allow.setPersistent(false);
         allow.setTitle(R.string.double_tap_lock_allowed);
-        allow.setSummary(R.string.double_tap_lock_allowed_summary);
+        allow.setSummary(R.string.screen_lock_allowed_summary);
         allow.setChecked(DoubleTapActions.lockAllowed(prefs));
         allow.setOnPreferenceChangeListener((p, value) -> {
             if (Boolean.TRUE.equals(value)) {
@@ -873,26 +885,18 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     /** Every time locking is allowed: a unit without buttons may not turn its screen on again after a lock. */
     private void confirmLockAllowed(SwitchPreferenceCompat allow) {
         if (lockDialog != null && lockDialog.isShowing()) return;
-        lockDialog = SettingsDialogs.builder(requireContext())
-                .setTitle(R.string.double_tap_lock_allowed)
-                .setMessage(R.string.double_tap_lock_warning)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.double_tap_lock_allow, (dialog, which) -> {
-                    setLockAllowed(true);
-                    allow.setChecked(true);
-                })
-                .show();
+        lockDialog = GestureSetup.lockWarning(requireContext(), () -> {
+            setLockAllowed(true);
+            allow.setChecked(true);
+        }).show();
     }
 
-    /** Stores the switch; off, "Lock screen" as the double tap's action becomes "None" (DoubleTapChoices). */
+    /** Stores the switch; off, "Screen lock" becomes "None" wherever it was chosen (GestureSettings.withoutLock). */
     private void setLockAllowed(boolean allowed) {
-        String action = prefs.getString(Keys.DOUBLE_TAP_ACTION, DoubleTapActions.NONE);
         SharedPreferences.Editor edit = prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, allowed);
-        String next = allowed ? action : DoubleTapChoices.afterLockDisallowed(action);
-        if (!next.equals(action)) edit.putString(Keys.DOUBLE_TAP_ACTION, next);
+        if (!allowed) GestureSettings.withoutLock(prefs, edit);
         edit.apply();
-        android.util.Log.i("LayoutSettings", "Allow screen lock: " + allowed
-                + (next.equals(action) ? "" : "; the double tap's action " + action + " became " + next));
+        android.util.Log.i("LayoutSettings", "Allow screen lock: " + allowed);
         if (lockMethods != null) lockMethods.setEnabled(allowed);
     }
 
@@ -1040,6 +1044,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "drawer_icons":return R.string.drawer_icons;
             case "home_icons":return R.string.home_icons;
             case HOME_FOLDERS:return R.string.home_folders;
+            case GESTURES:return R.string.gestures_and_input;
             default:throw new IllegalArgumentException(page);
         }
     }
@@ -1060,6 +1065,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             DoubleTapWake.sync(requireContext(), "settings shown");
         }
         if ("double_tap_wake_grant".equals(page)) refreshWakeGrant();
+        if (gestures != null) gestures.refresh();
         if (preview != null) preview.refresh();
         Preference home = findPreference("default_home_info");
         if (home != null) {
@@ -1110,6 +1116,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         restartDialog = null;
         if (lockDialog != null) lockDialog.dismiss();
         lockDialog = null;
+        if (gestures != null) gestures.dismiss();
         super.onDestroyView();
     }
 }

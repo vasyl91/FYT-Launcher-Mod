@@ -1,8 +1,5 @@
 package com.android.launcher66.settings;
 
-import com.android.launcher66.DoubleTapActions;
-import com.android.launcher66.DoubleTapChoices;
-import com.android.launcher66.DrawerAccess;
 import com.android.launcher66.DrawerTabsStore;
 import com.android.launcher66.SysCalls;
 import android.Manifest;
@@ -51,7 +48,6 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -307,7 +303,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     public void onResume() {
         super.onResume();
         LayoutSettings.bind(this);
-        refreshDoubleTapChoices();
         // External activities can resize the existing list without recreating the fragment.
         SettingsScroll.restore(this, 2);
     }
@@ -473,7 +468,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         Preference accentRow = findPreference(ThemeAccent.KEY);
         Preference iconTextRow = findPreference(Keys.WORKSPACE_TEXT_COLOR);
         Preference drawerTextRow = findPreference(Keys.ALL_APPS_TEXT_COLOR);
-        bindDoubleTap();
         bindDrawerTabs();
         Preference drawerFolders = findPreference(Keys.DRAWER_FOLDERS);
         if (drawerFolders != null) {
@@ -482,11 +476,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                         .replace(android.R.id.content, new DrawerFoldersFragment()).commit();
                 return true;
             });
-        }
-        // On an FYT unit the framework shows its panel of quick settings for this swipe, not the notifications
-        SwitchPreferenceCompat swipeDown = findPreference(Keys.SWIPE_DOWN_NOTIFICATIONS);
-        if (swipeDown != null && LauncherApplication.isFytDevice()) {
-            swipeDown.setSummaryOn(R.string.swipe_down_notifications_on_fyt);
         }
         Preference barTint = findPreference(Keys.BAR_TINT);
         bindBarOrder();
@@ -1320,59 +1309,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         });
     }
 
-    /**
-     * "Double-tap action". Choosing "Lock screen" keeps this screen: the way to lock is chosen in "Screen lock method",
-     * where "Allow screen lock" made the choice possible in the first place (DoubleTapChoices), and it opened again at
-     * every choice (the owner, 2026-12-14). With the accessibility service as the way, its step is armed; a lock that
-     * has no working way says so when the double tap comes (DoubleTapActions.lock).
-     */
-    private void bindDoubleTap() {
-        ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
-        if (row == null) {
-            return;
-        }
-        refreshDoubleTapChoices();
-        row.setOnPreferenceChangeListener((preference, value) -> {
-            if (DoubleTapActions.LOCK.equals(value)) {
-                if ("accessibility".equals(DoubleTapActions.lockMethod(sharedPrefs)) && DoubleTapActions.lockAvailable()) {
-                    DoubleTapActions.lockChosen();
-                }
-            } else if (DoubleTapActions.SCREEN_OFF.equals(value)) {
-                Toast.makeText(requireContext().getApplicationContext(), R.string.double_tap_screen_off_hint,
-                        Toast.LENGTH_LONG).show();
-            }
-            return true;
-        });
-    }
-
-    /**
-     * The choices of "Double-tap action": "Lock screen" only once "Allow screen lock" is on and Android has a way to
-     * lock (DoubleTapChoices). Again at every return: the switch, and with it the choice, may have changed in
-     * "Screen lock method".
-     */
-    private void refreshDoubleTapChoices() {
-        ListPreference row = findPreference(Keys.DOUBLE_TAP_ACTION);
-        if (row == null) {
-            return;
-        }
-        java.util.List<String> values = DoubleTapChoices.values(DoubleTapActions.lockAllowed(sharedPrefs),
-                DoubleTapActions.lockAvailable(), DoubleTapActions.adminAvailable(requireContext()));
-        CharSequence[] entries = new CharSequence[values.size()];
-        for (int i = 0; i < entries.length; i++) {
-            String value = values.get(i);
-            entries[i] = getString(DoubleTapActions.LOCK.equals(value) ? R.string.double_tap_lock
-                    : DoubleTapActions.SCREEN_OFF.equals(value) ? R.string.double_tap_screen_off
-                    : R.string.double_tap_none);
-        }
-        row.setEntries(entries);
-        row.setEntryValues(values.toArray(new CharSequence[0]));
-        String stored = sharedPrefs.getString(Keys.DOUBLE_TAP_ACTION, DoubleTapActions.NONE);
-        String shown = values.contains(stored) ? stored : DoubleTapActions.NONE;
-        if (!shown.equals(row.getValue())) {
-            row.setValue(shown);
-        }
-    }
-
     /** The settings follow every change of the accent, or of the stock layout that turns it off. */
     private final SharedPreferences.OnSharedPreferenceChangeListener accentListener = (prefs, key) -> {
         if (ThemeAccent.KEY.equals(key) || Keys.USER_LAYOUT.equals(key)) {
@@ -1593,14 +1529,12 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
 
     /** How each bar row was shown before "Display horizontal bar" hid it; given back when the bar is shown again. */
     private final java.util.Map<String, Boolean> barRowsBefore = new java.util.HashMap<>();
-    private CharSequence swipeUpSummaryOn;
 
     /**
      * "Display horizontal bar" (the owner, 2026-11-25; HorizontalBarPlacement): off, every row of the horizontal bar and
-     * of the widget bar is hidden; on, each comes back as it was. Without the bar the swipe up is the way to the drawer
-     * (DrawerAccess): its row is on and cannot be turned off, and says why.
+     * of the widget bar is hidden; on, each comes back as it was. Without the bar the swipe up can be the only way to the
+     * drawer (DrawerAccess): the page "Gestures and input" says so (GestureRows).
      */
-
     private void updateHorizontalBarRows() {
         boolean shown = sharedPrefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true);
         for (String key : HORIZONTAL_BAR_ROWS) {
@@ -1619,21 +1553,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         }
         if (shown) {
             updateWidgetBarRows();
-        }
-        Preference swipe = findPreference(Keys.SWIPE_UP_APP_DRAWER);
-        if (swipe instanceof TwoStatePreference) {
-            TwoStatePreference row = (TwoStatePreference) swipe;
-            if (swipeUpSummaryOn == null) {
-                swipeUpSummaryOn = row.getSummaryOn();
-            }
-            if (DrawerAccess.swipeUpRequired(shown, sharedPrefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false))) {
-                row.setChecked(true);
-                row.setEnabled(false);
-                row.setSummaryOn(R.string.swipe_up_app_drawer_required);
-            } else {
-                row.setEnabled(true);
-                row.setSummaryOn(swipeUpSummaryOn);
-            }
         }
     }
 

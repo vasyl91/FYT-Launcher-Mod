@@ -89,7 +89,7 @@ public final class DoubleTapActions {
         }
         Log.w(TAG, "Cannot lock the screen (accessibility service "
                 + (StateAccessibilityService.isRunning() ? "refused" : "off") + ")");
-        Toast.makeText(launcher, R.string.double_tap_needs_accessibility, Toast.LENGTH_LONG).show();
+        Toast.makeText(launcher, R.string.gesture_needs_accessibility, Toast.LENGTH_LONG).show();
         armIfOff();
     }
 

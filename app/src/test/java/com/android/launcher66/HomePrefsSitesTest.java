@@ -38,7 +38,7 @@ class HomePrefsSitesTest {
                 "BadgeCornerSeekBarPreference", "BadgeOffsetSeekBarPreference", "BadgePreviewPreference",
                 "BadgeSizeSeekBarPreference", "BarIconsSeekBarPreference", "BarOrderFragment", "ColorPickerTargets",
                 "CreatorScreen", "CustomPipRestartPreference", "DimmingPreferenceAdapter", "DrawViewAppStats",
-                "DrawViewScreen", "DrawerAppsFragment", "DrawerTabsFragment", "GridSeekBarPreference",
+                "DrawViewScreen", "DrawerAppsFragment", "DrawerTabsFragment", "GestureChoiceFragment", "GridSeekBarPreference",
                 "LayoutSettings", "PageIndicatorDialog", "PageIndicatorEditor", "PopupChoices", "GridValueRow",
                 "GridSampleView",
                 "HorizontalBarHeightSeekBarPreference", "LogcatStopButton", "NotificationBadgesFragment",

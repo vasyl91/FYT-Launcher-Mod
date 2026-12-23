@@ -1,0 +1,331 @@
+package com.android.launcher66.settings;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceManager;
+import androidx.preference.PreferenceViewHolder;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.launcher66.GestureAction;
+import com.android.launcher66.GestureChoice;
+import com.android.launcher66.GestureInput;
+import com.android.launcher66.GestureSettings;
+import com.android.launcher66.R;
+import com.android.launcher66.TestLauncherApplication;
+import com.android.launcher66.ThemeAccent;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
+
+/** "Gestures and input": the rows, the list of the actions, what an action asks for first, and the gears. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
+public class GesturesAndInputViewTest {
+
+    private ActivityController<SettingsActivity> controller;
+    private SettingsActivity activity;
+    private SharedPreferences prefs;
+
+    @Before public void openPage() {
+        prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        shadowOf(RuntimeEnvironment.getApplication().getSystemService(android.os.Vibrator.class)).setHasVibrator(true);
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        activity = controller.get();
+        idle();
+        LayoutSettings.open(shown(), LayoutSettings.GESTURES);
+        idle();
+    }
+
+    @After public void closeSettings() {
+        controller.pause().stop().destroy();
+    }
+
+    private static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private Fragment shown() {
+        return activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+    }
+
+    private LayoutSettings page() {
+        return (LayoutSettings) shown();
+    }
+
+    private Preference row(GestureInput input) {
+        return page().findPreference(input.key);
+    }
+
+    private String title() {
+        return ((TextView) shown().requireView().findViewById(R.id.layout_settings_title)).getText().toString();
+    }
+
+    /** The row of a gesture as the page draws it. */
+    private View drawn(GestureInput input) {
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page().getListView().getAdapter();
+        int position = adapter.getPreferenceAdapterPosition(input.key);
+        PreferenceViewHolder holder = adapter.onCreateViewHolder(page().getListView(), adapter.getItemViewType(position));
+        adapter.onBindViewHolder(holder, position);
+        return holder.itemView;
+    }
+
+    private void open(GestureInput input) {
+        row(input).performClick();
+        idle();
+        assertTrue(shown() instanceof GestureChoiceFragment);
+    }
+
+    /** The row of an action as the list draws it. */
+    private View action(GestureAction action) {
+        RecyclerView list = shown().requireView().findViewById(R.id.gesture_actions);
+        @SuppressWarnings("unchecked")
+        RecyclerView.Adapter<RecyclerView.ViewHolder> adapter = (RecyclerView.Adapter<RecyclerView.ViewHolder>) list.getAdapter();
+        RecyclerView.ViewHolder holder = adapter.createViewHolder(list, 0);
+        adapter.bindViewHolder(holder, action.ordinal());
+        return holder.itemView;
+    }
+
+    private static TextView text(View row, int id) {
+        return row.findViewById(id);
+    }
+
+    private static View gear(View row) {
+        return row.findViewById(R.id.gesture_options);
+    }
+
+    private void choose(GestureInput input, GestureAction action) {
+        open(input);
+        action(action).performClick();
+        idle();
+    }
+
+    private static AlertDialog dialog() {
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertTrue(dialog.isShowing());
+        return dialog;
+    }
+
+    private static void press(int button) {
+        dialog().getButton(button).performClick();
+        idle();
+    }
+
+    /** A tap on an entry of the dialog's list. */
+    private static void pick(int item) {
+        ListView list = dialog().getListView();
+        list.performItemClick(list.getChildAt(item), item, item);
+    }
+
+    private GestureChoice stored(GestureInput input) {
+        return GestureSettings.stored(prefs, input);
+    }
+
+    @Test public void aRowSaysWhatItsGestureDoesAndOpensTheListOfTheActions() {
+        assertEquals("Gestures and input", title());
+        for (GestureInput input : new GestureInput[] {GestureInput.SWIPE_UP, GestureInput.SWIPE_DOWN, GestureInput.DOUBLE_TAP}) {
+            assertEquals("None", row(input).getSummary().toString());
+            assertNotNull(row(input).getIcon());
+            assertEquals(View.GONE, gear(drawn(input)).getVisibility());
+        }
+        open(GestureInput.DOUBLE_TAP);
+        assertEquals("Double tap", title());
+        RecyclerView list = shown().requireView().findViewById(R.id.gesture_actions);
+        assertEquals(GestureAction.values().length, list.getAdapter().getItemCount());
+        View none = action(GestureAction.NONE);
+        assertTrue("the current choice stands out", none.isSelected());
+        assertNotNull(none.getBackground());
+        assertEquals(ThemeAccent.color(activity), text(none, android.R.id.title).getCurrentTextColor());
+
+        View assistant = action(GestureAction.ASSISTANT);
+        assertFalse(assistant.isSelected());
+        assertNull(assistant.getBackground());
+        assertEquals("Assistant", text(assistant, android.R.id.title).getText().toString());
+        assistant.performClick();
+        idle();
+        assertEquals("Gestures and input", title());
+        assertEquals("action:assistant", prefs.getString(Keys.GESTURE_DOUBLE_TAP, null));
+        assertEquals("Assistant", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+    }
+
+    @Test public void backLeavesTheChoiceAsItIs() {
+        prefs.edit().putBoolean(Keys.SWIPE_DOWN_NOTIFICATIONS, true).commit();
+        open(GestureInput.SWIPE_DOWN);
+        assertTrue("the former switch counts", action(GestureAction.NOTIFICATIONS).isSelected());
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        assertEquals("Expand notifications", row(GestureInput.SWIPE_DOWN).getSummary().toString());
+        assertFalse(prefs.contains(GestureInput.SWIPE_DOWN.key));
+    }
+
+    @Test public void lockingIsWarnedAboutOnceAndOpensNoOtherPage() {
+        int pages = activity.getSupportFragmentManager().getBackStackEntryCount();
+        choose(GestureInput.DOUBLE_TAP, GestureAction.SCREEN_LOCK);
+        assertEquals(activity.getString(R.string.double_tap_lock_warning),
+                ((TextView) dialog().findViewById(android.R.id.message)).getText().toString());
+        press(DialogInterface.BUTTON_NEGATIVE);
+        assertTrue(stored(GestureInput.DOUBLE_TAP).none());
+        assertFalse(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false));
+        assertTrue("the list stays", shown() instanceof GestureChoiceFragment);
+
+        action(GestureAction.SCREEN_LOCK).performClick();
+        idle();
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(prefs.getBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false));
+        assertEquals("Screen lock", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+        assertEquals("back on the page, with no other one over it", pages,
+                activity.getSupportFragmentManager().getBackStackEntryCount());
+
+        // Allowed, another gesture gets it without a question
+        AlertDialog last = (AlertDialog) ShadowDialog.getLatestDialog();
+        choose(GestureInput.SWIPE_DOWN, GestureAction.SCREEN_LOCK);
+        assertSame(last, ShadowDialog.getLatestDialog());
+        assertTrue(stored(GestureInput.SWIPE_DOWN).is(GestureAction.SCREEN_LOCK));
+    }
+
+    @Test public void theGearOfScreenLockOpensItsPage() {
+        open(GestureInput.DOUBLE_TAP);
+        assertEquals("only this action has a page here", View.GONE, gear(action(GestureAction.NOTIFICATIONS)).getVisibility());
+        gear(action(GestureAction.SCREEN_LOCK)).performClick();
+        idle();
+        assertEquals("Screen lock method", title());
+        assertNotNull(page().findPreference(Keys.DOUBLE_TAP_WAKE));
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        assertTrue(shown() instanceof GestureChoiceFragment);
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+
+        prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).putString(Keys.GESTURE_DOUBLE_TAP, "action:screen_lock").commit();
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        LayoutSettings.open(shown(), LayoutSettings.GESTURES);
+        idle();
+        gear(drawn(GestureInput.DOUBLE_TAP)).performClick();
+        idle();
+        assertEquals("Screen lock method", title());
+        // Locking turned off there: the row says so at the return
+        ((androidx.preference.TwoStatePreference) page().findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED)).performClick();
+        idle();
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        assertEquals("None", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+    }
+
+    @Test public void jumpToPageAsksForThePage() {
+        choose(GestureInput.SWIPE_UP, GestureAction.JUMP_TO_PAGE);
+        assertTrue("nothing is stored before the answer", stored(GestureInput.SWIPE_UP).none());
+        pick(0);
+        idle();
+        assertEquals(1, stored(GestureInput.SWIPE_UP).page);
+        assertEquals("Jump to page: 1", row(GestureInput.SWIPE_UP).getSummary().toString());
+
+        prefs.edit().putString(GestureInput.SWIPE_UP.key, "action:jump_to_page:3").commit();
+        gear(drawn(GestureInput.SWIPE_UP)).performClick();
+        idle();
+        assertEquals("a page that is not there now stays in the list", 3, dialog().getListView().getAdapter().getCount());
+        pick(1);
+        idle();
+        assertEquals("Jump to page: 2", row(GestureInput.SWIPE_UP).getSummary().toString());
+    }
+
+    @Test public void theHapticFeedbackOfThePanelsIsBehindTheirGear() {
+        choose(GestureInput.SWIPE_DOWN, GestureAction.NOTIFICATIONS);
+        assertEquals("action:notifications", prefs.getString(GestureInput.SWIPE_DOWN.key, null));
+        View gear = gear(drawn(GestureInput.SWIPE_DOWN));
+        assertEquals(View.VISIBLE, gear.getVisibility());
+        assertEquals("Settings: Swipe down", gear.getContentDescription().toString());
+        gear.performClick();
+        idle();
+        pick(0);
+        press(DialogInterface.BUTTON_NEGATIVE);
+        assertFalse(stored(GestureInput.SWIPE_DOWN).haptic);
+        gear.performClick();
+        idle();
+        pick(0);
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(stored(GestureInput.SWIPE_DOWN).haptic);
+
+        // The same action chosen again keeps it
+        choose(GestureInput.SWIPE_DOWN, GestureAction.NOTIFICATIONS);
+        assertTrue(stored(GestureInput.SWIPE_DOWN).haptic);
+    }
+
+    @Test public void theRecentAppsAreStoredOnlyWithAWayToTheirService() {
+        choose(GestureInput.SWIPE_UP, GestureAction.RECENT_APPS);
+        press(DialogInterface.BUTTON_NEGATIVE);
+        assertTrue(stored(GestureInput.SWIPE_UP).none());
+        action(GestureAction.RECENT_APPS).performClick();
+        idle();
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(stored(GestureInput.SWIPE_UP).is(GestureAction.RECENT_APPS));
+        Intent page = shadowOf(activity).getNextStartedActivity();
+        assertEquals("android.settings.ACCESSIBILITY_DETAILS_SETTINGS", page.getAction());
+        assertEquals("Recent apps", row(GestureInput.SWIPE_UP).getSummary().toString());
+    }
+
+    @Test public void anActionThatCannotWorkIsGreyAndSaysWhy() {
+        open(GestureInput.DOUBLE_TAP);
+        View bar = action(GestureAction.TOGGLE_STATUS_BAR);
+        assertEquals("Only while “" + activity.getString(R.string.status_visible) + "” is off",
+                text(bar, android.R.id.summary).getText().toString());
+        assertEquals(SettingsRowDim.DIMMED, ((ViewGroup) bar).getChildAt(0).getAlpha(), 0.001f);
+        bar.performClick();
+        action(GestureAction.TOGGLE_DOCK).performClick();
+        idle();
+        assertTrue(shown() instanceof GestureChoiceFragment);
+        assertTrue(stored(GestureInput.DOUBLE_TAP).none());
+
+        prefs.edit().putBoolean("show_status_bar", false).putBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, true).commit();
+        assertEquals(View.GONE, text(action(GestureAction.TOGGLE_STATUS_BAR), android.R.id.summary).getVisibility());
+        action(GestureAction.TOGGLE_DOCK).performClick();
+        idle();
+        assertEquals("Toggle dock", row(GestureInput.DOUBLE_TAP).getSummary().toString());
+        // The bar stays in sight again: the row says why nothing happens
+        prefs.edit().putBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false).commit();
+        controller.pause().resume();
+        idle();
+        assertTrue(row(GestureInput.DOUBLE_TAP).getSummary().toString()
+                .contains(activity.getString(R.string.auto_hide_horizontal_bar)));
+    }
+
+    @Test public void theOnlyWayToTheDrawerCannotBeTakenAway() {
+        prefs.edit().putBoolean(Keys.DISPLAY_HORIZONTAL_BAR, false).putString(GestureInput.SWIPE_UP.key, "action:assistant").commit();
+        controller.pause().resume();
+        idle();
+        Preference up = row(GestureInput.SWIPE_UP);
+        assertFalse(up.isEnabled());
+        assertEquals("App drawer\n" + activity.getString(R.string.gesture_drawer_only_way), up.getSummary().toString());
+        // Another gesture opens the drawer: the swipe up has its own choice again
+        choose(GestureInput.DOUBLE_TAP, GestureAction.APP_DRAWER);
+        assertTrue(row(GestureInput.SWIPE_UP).isEnabled());
+        assertEquals("Assistant", row(GestureInput.SWIPE_UP).getSummary().toString());
+    }
+}

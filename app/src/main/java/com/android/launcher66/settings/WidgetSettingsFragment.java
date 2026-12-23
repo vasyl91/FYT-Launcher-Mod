@@ -211,7 +211,7 @@ abstract class WidgetSettingsFragment extends PreferenceFragmentCompat {
                 case DateWidgetOptions.APP -> appLabel(value);
                 case WidgetGestures.OPEN_RADIO -> getString(R.string.home_radio_open);
                 case WidgetGestures.LAST -> getString(R.string.home_music_last);
-                default -> getString(R.string.double_tap_none);
+                default -> getString(R.string.action_none);
             };
         }
         return names;

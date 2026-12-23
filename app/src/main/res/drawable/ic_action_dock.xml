@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three dots, the middle one larger: "Toggle dock" (GestureLooks) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M1.7,12a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8,12a4,4 0,1 1,8 0a4,4 0,1 1,-8 0Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.1,12a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0Z" />
+</vector>

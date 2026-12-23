@@ -76,7 +76,7 @@ public class GestureSettingsTest {
         // Without its button the swipe up is the way, whatever is chosen for it
         prefs.edit().putBoolean(Keys.DISPLAY_HORIZONTAL_BAR, false).commit();
         assertEquals(GestureAction.APP_DRAWER, active(GestureInput.SWIPE_UP));
-        assertTrue(GestureSettings.swipeUpForced(prefs));
+        assertTrue(GestureSettings.swipeUpIsTheOnlyWay(prefs));
         choose(GestureInput.SWIPE_UP, GestureAction.ASSISTANT);
         assertEquals(GestureAction.APP_DRAWER, active(GestureInput.SWIPE_UP));
         assertEquals("the choice is kept", GestureAction.ASSISTANT, GestureSettings.stored(prefs, GestureInput.SWIPE_UP).action);
@@ -84,6 +84,7 @@ public class GestureSettingsTest {
         // Any other gesture or the Home button that opens it frees the swipe up
         choose(GestureInput.HOME_BUTTON, GestureAction.APP_DRAWER);
         assertEquals(GestureAction.ASSISTANT, active(GestureInput.SWIPE_UP));
+        assertFalse(GestureSettings.swipeUpIsTheOnlyWay(prefs));
         choose(GestureInput.HOME_BUTTON, GestureAction.NONE);
         choose(GestureInput.PINCH_OUT, GestureAction.APP_DRAWER);
         assertEquals(GestureAction.ASSISTANT, active(GestureInput.SWIPE_UP));
@@ -93,14 +94,15 @@ public class GestureSettingsTest {
         choose(GestureInput.SWIPE_LEFT, GestureAction.APP_DRAWER);
         assertEquals(GestureAction.APP_DRAWER, active(GestureInput.SWIPE_UP));
 
-        // Chosen for the swipe up itself, nothing is forced
+        // Chosen for the swipe up itself, it is still the only way: another choice would do nothing
         choose(GestureInput.SWIPE_UP, GestureAction.APP_DRAWER);
-        assertFalse(GestureSettings.swipeUpForced(prefs));
+        assertTrue(GestureSettings.swipeUpIsTheOnlyWay(prefs));
 
         // The bar is back, but without the button
         choose(GestureInput.SWIPE_UP, GestureAction.NONE);
         prefs.edit().putBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true).commit();
         assertEquals(GestureAction.NONE, active(GestureInput.SWIPE_UP));
+        assertFalse(GestureSettings.swipeUpIsTheOnlyWay(prefs));
         prefs.edit().putBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, true).commit();
         assertEquals(GestureAction.APP_DRAWER, active(GestureInput.SWIPE_UP));
     }
@@ -114,6 +116,19 @@ public class GestureSettingsTest {
         prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, false).commit();
         assertEquals(GestureAction.NONE, active(GestureInput.PINCH_IN));
         assertEquals("the choice is kept", GestureAction.SCREEN_LOCK, GestureSettings.stored(prefs, GestureInput.PINCH_IN).action);
+    }
+
+    @Test public void withoutTheLockItsInputsDoNothingForGood() {
+        prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).putString(Keys.DOUBLE_TAP_ACTION, "lock").commit();
+        choose(GestureInput.PINCH_IN, GestureAction.SCREEN_LOCK);
+        choose(GestureInput.PINCH_OUT, GestureAction.ASSISTANT);
+        SharedPreferences.Editor edit = prefs.edit();
+        GestureSettings.withoutLock(prefs, edit);
+        edit.commit();
+        assertTrue("the former double tap too", GestureSettings.stored(prefs, GestureInput.DOUBLE_TAP).none());
+        assertTrue(GestureSettings.stored(prefs, GestureInput.PINCH_IN).none());
+        assertEquals(GestureAction.ASSISTANT, active(GestureInput.PINCH_OUT));
+        assertFalse("nothing is written for an input without a choice", prefs.contains(GestureInput.SWIPE_UP.key));
     }
 
     @Test public void lockingIsOffByDefaultUnlessTheFormerDoubleTapLocks() {

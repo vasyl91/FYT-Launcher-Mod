@@ -108,7 +108,6 @@
     <string name="icon_reshape_legacy">Bentuk semula ikon lama</string>
     <string name="icon_reshape_legacy_summary">Bentuk semula atau tambah latar belakang supaya semua ikon sepadan</string>
     <string name="double_tap_lock_allowed">Benarkan kunci skrin</string>
-    <string name="double_tap_lock_allowed_summary">Membolehkan ketik dua kali mengunci skrin</string>
     <string name="double_tap_lock_warning">Pada peranti tanpa butang fizikal, seperti banyak unit kereta, skrin mungkin tidak hidup semula selepas dikunci dan boleh kekal mati sehingga peranti dimulakan semula. Benarkan juga?</string>
     <string name="double_tap_lock_allow">Benarkan</string>
     <string name="lock_permission_category">Kebenaran mengunci</string>
@@ -197,4 +196,28 @@
     <string name="folder_layout_fan">Kipas</string>
     <string name="folder_layout_line">Garisan</string>
     <string name="folder_reset_message">Pulihkan rupa lalai folder pada skrin utama?</string>
+    <string name="gestures_and_input">Gerak isyarat dan input</string>
+    <string name="gestures_category">Gerak isyarat</string>
+    <string name="gesture_swipe_up">Leret ke atas</string>
+    <string name="gesture_swipe_down">Leret ke bawah</string>
+    <string name="gesture_double_tap">Ketik dua kali</string>
+    <string name="gesture_tab_actions">Tindakan</string>
+    <string name="gesture_default_page">Halaman lalai</string>
+    <string name="gesture_jump_to_page">Lompat ke halaman</string>
+    <string name="gesture_desktop_previews">Pratonton skrin utama</string>
+    <string name="gesture_recent_apps">Apl terbaharu</string>
+    <string name="gesture_notifications">Kembangkan pemberitahuan</string>
+    <string name="gesture_quick_settings">Kembangkan tetapan pantas</string>
+    <string name="gesture_toggle_status_bar">Tunjukkan/sembunyikan bar notifikasi</string>
+    <string name="gesture_toggle_dock">Tunjukkan/sembunyikan bar mendatar</string>
+    <string name="gesture_screen_lock">Kunci skrin</string>
+    <string name="gesture_assistant">Pembantu</string>
+    <string name="gesture_haptic">Maklum balas haptik</string>
+    <string name="gesture_screen_off_hint">Ketik dua kali skrin untuk menghidupkannya semula</string>
+    <string name="gesture_needs_off">Hanya apabila “%1$s” dimatikan</string>
+    <string name="gesture_needs_on">Hanya apabila “%1$s” dihidupkan</string>
+    <string name="gesture_needs_accessibility">Tindakan ini memerlukan perkhidmatan kebolehcapaian pelancar. Hidupkannya dalam tetapan sistem.</string>
+    <string name="gesture_drawer_only_way">Tiada cara lain membuka laci apl sekarang, jadi gerak isyarat ini membukanya</string>
+    <string name="gesture_notifications_fyt">Membuka panel tetapan pantas pada unit ini</string>
+    <string name="screen_lock_allowed_summary">Membolehkan gerak isyarat atau butang Laman Utama mengunci skrin</string>
 </resources>

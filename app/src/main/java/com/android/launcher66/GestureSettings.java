@@ -56,7 +56,7 @@ public final class GestureSettings {
 
     /** The choice after the rules of the lock and of the drawer: what the row of the input shows. */
     public static GestureChoice chosen(SharedPreferences prefs, GestureInput input) {
-        if (input == GestureInput.SWIPE_UP && swipeUpForced(prefs)) return GestureChoice.action(GestureAction.APP_DRAWER);
+        if (input == GestureInput.SWIPE_UP && swipeUpIsTheOnlyWay(prefs)) return GestureChoice.action(GestureAction.APP_DRAWER);
         GestureChoice choice = stored(prefs, input);
         return choice.is(GestureAction.SCREEN_LOCK) && !DoubleTapActions.lockAllowed(prefs) ? GestureChoice.NONE : choice;
     }
@@ -73,18 +73,21 @@ public final class GestureSettings {
         return all;
     }
 
-    /** Whether "Swipe up" opens the drawer although something else is chosen for it: nothing else opens it. */
-    public static boolean swipeUpForced(SharedPreferences prefs) {
-        return DrawerAccess.swipeUpRequired(prefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true),
-                prefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false))
-                && !stored(prefs, GestureInput.SWIPE_UP).is(GestureAction.APP_DRAWER) && !otherWayToDrawer(prefs);
+    /** Whether nothing but "Swipe up" opens the drawer: it does then, whatever is chosen for it. */
+    public static boolean swipeUpIsTheOnlyWay(SharedPreferences prefs) {
+        if (!DrawerAccess.swipeUpRequired(prefs.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true),
+                prefs.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false))) return false;
+        for (GestureInput input : GestureInput.values()) {
+            if (DrawerAccess.isWayIn(input) && stored(prefs, input).is(GestureAction.APP_DRAWER)) return false;
+        }
+        return true;
     }
 
-    private static boolean otherWayToDrawer(SharedPreferences prefs) {
+    /** "Allow screen lock" was turned off: every input that locked the screen does nothing from now on. */
+    public static void withoutLock(SharedPreferences prefs, SharedPreferences.Editor edit) {
         for (GestureInput input : GestureInput.values()) {
-            if (DrawerAccess.isWayIn(input) && stored(prefs, input).is(GestureAction.APP_DRAWER)) return true;
+            if (stored(prefs, input).is(GestureAction.SCREEN_LOCK)) edit.putString(input.key, GestureChoice.NONE.store());
         }
-        return false;
     }
 
     /** Whether "Screen lock" is chosen for an input. */

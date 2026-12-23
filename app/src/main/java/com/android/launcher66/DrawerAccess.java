@@ -5,7 +5,7 @@ package com.android.launcher66;
  *
  * <p>The rule: the drawer must always have a way to be opened. Its button is on the horizontal bar; when that bar
  * is not displayed or has no drawer button, a gesture or the Home button is the way ({@link #swipeUpRequired}). With none
- * of them set to open it, "Swipe up" opens it whatever is chosen for it (GestureSettings.swipeUpForced); the stored
+ * of them set to open it, "Swipe up" opens it whatever is chosen for it (GestureSettings.swipeUpIsTheOnlyWay); the stored
  * choice is kept. Pure Java, so that it has a test.
  */
 public final class DrawerAccess {

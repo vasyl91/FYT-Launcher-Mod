@@ -733,13 +733,7 @@ public class SettingsFragmentFirst extends PreferenceFragmentCompat implements P
                 startActivity(intentNoti);
                 break;
             case Keys.ACCESSIBILITY_SETTINGS:
-                Intent service = new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
-                        .putExtra(Intent.EXTRA_COMPONENT_NAME, new android.content.ComponentName(
-                                requireContext(), StateAccessibilityService.class).flattenToString());
-                try { startActivity(service); }
-                catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
-                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                }
+                AccessibilityPage.open(requireActivity());
                 break;
             case Keys.WALLPAPER_PICKER:
                 onClickWallpaperPicker(rootView);

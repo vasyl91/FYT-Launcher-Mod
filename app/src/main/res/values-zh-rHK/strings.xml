@@ -121,7 +121,6 @@
     <string name="icon_reshape_legacy">調整舊式圖示形狀</string>
     <string name="icon_reshape_legacy_summary">調整形狀或加入背景，令所有圖示保持一致</string>
     <string name="double_tap_lock_allowed">允許鎖定螢幕</string>
-    <string name="double_tap_lock_allowed_summary">允許輕按兩下鎖定螢幕</string>
     <string name="double_tap_lock_warning">在沒有實體按鍵的裝置上(例如許多車機),螢幕鎖定後可能無法再次亮起,並可能一直熄滅直至裝置重新啟動。仍要允許嗎?</string>
     <string name="double_tap_lock_allow">允許</string>
     <string name="lock_permission_category">鎖定權限</string>
@@ -211,4 +210,28 @@
     <string name="folder_layout_fan">扇形</string>
     <string name="folder_layout_line">直線</string>
     <string name="folder_reset_message">要還原主畫面資料夾的預設外觀嗎？</string>
+    <string name="gestures_and_input">手勢與輸入</string>
+    <string name="gestures_category">手勢</string>
+    <string name="gesture_swipe_up">向上滑動</string>
+    <string name="gesture_swipe_down">向下滑動</string>
+    <string name="gesture_double_tap">輕觸兩下</string>
+    <string name="gesture_tab_actions">動作</string>
+    <string name="gesture_default_page">預設頁面</string>
+    <string name="gesture_jump_to_page">跳至頁面</string>
+    <string name="gesture_desktop_previews">主畫面預覽</string>
+    <string name="gesture_recent_apps">最近使用的應用程式</string>
+    <string name="gesture_notifications">展開通知</string>
+    <string name="gesture_quick_settings">展開快速設定</string>
+    <string name="gesture_toggle_status_bar">顯示/隱藏通知列</string>
+    <string name="gesture_toggle_dock">顯示/隱藏橫欄</string>
+    <string name="gesture_screen_lock">螢幕鎖定</string>
+    <string name="gesture_assistant">助理</string>
+    <string name="gesture_haptic">觸覺回饋</string>
+    <string name="gesture_screen_off_hint">輕觸螢幕兩下即可重新開啟</string>
+    <string name="gesture_needs_off">僅在「%1$s」關閉時</string>
+    <string name="gesture_needs_on">僅在「%1$s」開啟時</string>
+    <string name="gesture_needs_accessibility">此動作需要啟動器的無障礙服務。請在系統設定中開啟。</string>
+    <string name="gesture_drawer_only_way">目前沒有其他方式開啟應用程式抽屜，因此由此手勢開啟</string>
+    <string name="gesture_notifications_fyt">在此裝置上會開啟快速設定面板</string>
+    <string name="screen_lock_allowed_summary">允許以手勢或主畫面按鈕鎖定螢幕</string>
 </resources>

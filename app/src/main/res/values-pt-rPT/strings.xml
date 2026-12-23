@@ -232,7 +232,6 @@
     <string name="icon_reshape_legacy">Remodelar ícones antigos</string>
     <string name="icon_reshape_legacy_summary">Remodelar ou adicionar um fundo para que todos os ícones condigam</string>
     <string name="double_tap_lock_allowed">Permitir bloqueio do ecrã</string>
-    <string name="double_tap_lock_allowed_summary">Permite bloquear o ecrã com um toque duplo</string>
     <string name="double_tap_lock_warning">Em dispositivos sem botões físicos, como muitos rádios de automóvel, o ecrã pode não voltar a ligar depois de bloqueado e ficar desligado até o dispositivo reiniciar. Permitir mesmo assim?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permissão de bloqueio</string>
@@ -323,4 +322,28 @@
     <string name="folder_layout_fan">Leque</string>
     <string name="folder_layout_line">Linha</string>
     <string name="folder_reset_message">Restaurar o aspeto predefinido das pastas no ecrã principal?</string>
+    <string name="gestures_and_input">Gestos e entrada</string>
+    <string name="gestures_category">Gestos</string>
+    <string name="gesture_swipe_up">Deslizar para cima</string>
+    <string name="gesture_swipe_down">Deslizar para baixo</string>
+    <string name="gesture_double_tap">Toque duplo</string>
+    <string name="gesture_tab_actions">Ações</string>
+    <string name="gesture_default_page">Página predefinida</string>
+    <string name="gesture_jump_to_page">Ir para a página</string>
+    <string name="gesture_desktop_previews">Pré-visualização das páginas</string>
+    <string name="gesture_recent_apps">Aplicações recentes</string>
+    <string name="gesture_notifications">Expandir notificações</string>
+    <string name="gesture_quick_settings">Expandir definições rápidas</string>
+    <string name="gesture_toggle_status_bar">Mostrar/ocultar a barra de notificações</string>
+    <string name="gesture_toggle_dock">Mostrar/ocultar a barra horizontal</string>
+    <string name="gesture_screen_lock">Bloqueio do ecrã</string>
+    <string name="gesture_assistant">Assistente</string>
+    <string name="gesture_haptic">Resposta tátil</string>
+    <string name="gesture_screen_off_hint">Toque duas vezes no ecrã para o ligar de novo</string>
+    <string name="gesture_needs_off">Apenas com “%1$s” desativado</string>
+    <string name="gesture_needs_on">Apenas com “%1$s” ativado</string>
+    <string name="gesture_needs_accessibility">Esta ação precisa do serviço de acessibilidade do launcher. Ative-o nas definições do sistema.</string>
+    <string name="gesture_drawer_only_way">Agora nada mais abre a gaveta de aplicações, por isso é este gesto que o faz</string>
+    <string name="gesture_notifications_fyt">Neste aparelho abre o painel de definições rápidas</string>
+    <string name="screen_lock_allowed_summary">Permite bloquear o ecrã com um gesto ou com o botão Início</string>
 </resources>

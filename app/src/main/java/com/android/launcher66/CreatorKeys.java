@@ -77,6 +77,9 @@ public final class CreatorKeys {
             "gesture_double_tap_swipe_up", "gesture_double_tap_swipe_down", "gesture_two_finger_swipe_up",
             "gesture_two_finger_swipe_down", "gesture_pinch_in", "gesture_pinch_out", "gesture_rotate_counterclockwise",
             "gesture_rotate_clockwise", "input_home",
+            // what gestures did before that page, read until one has a choice of its own (GestureSettings), and the way
+            // "Screen lock" locks ("Screen lock method")
+            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "screen_lock_method",
             // "Page indicator": what its dialog and the screen of its place store (Keys.PAGE_INDICATOR)
             "home_page_indicator_style", "home_page_indicator_size", "home_page_indicator_place",
             "home_page_indicator_align", "home_page_indicator_color",
@@ -128,9 +131,8 @@ public final class CreatorKeys {
 
     /** The keys of the creator screen's XML, as the test finds them there (kept in step by CreatorKeysTest). */
     static final Set<String> XML_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "home_page_indicator", "screen_lock_method",
-            "start_page", "theme_accent_color",
-            "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "home_folders", "app_widgets",
+            "home_grid", "drawer_grid", "home_icons", "notification_badges", "popup_editor", "drawer_icons", "system_bars", "infinite_scroll", "home_page_indicator", "gestures_and_input",
+            "start_page", "theme_accent_color", "home_folders", "app_widgets",
             "all_apps_search", "all_apps_scroll", "drawer_infinite_scroll", "drawer_scrollbar", "drawer_tabs", "drawer_folders", "drawer_home_return",
             "display_pip", "pip_dual", "pip_first", "pip_second", "pip_third", "pip_fourth",
             "restart_pip", "fab_overlay_button", "fab_overlay_button_left", "fab_overlay_button_right",
