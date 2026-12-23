@@ -381,6 +381,8 @@ public class Workspace extends SmoothPagedView
     private boolean mBarRevealed = false;
     /** The overlay bar is sliding out; it is removed when the animation ends. */
     private boolean mOverlayHideAnimating = false;
+    /** When a touch on the page put the auto-hide bar away, {@code SystemClock.uptimeMillis()} ({@link #toggleAutoHideBar}). */
+    private long mBarTouchedAwayAt;
     /** A finger is on the overlay window (BarSwipeFrame). */
     private boolean mOverlayTouchHeld = false;
     /** The overlay bar has slid out, but its window stays until the finger is lifted. */
@@ -1815,6 +1817,32 @@ public class Workspace extends SmoothPagedView
         hideOverlayHorizontalBar();
     }
 
+    /**
+     * "Toggle dock" of a gesture (GestureActions): the auto-hide bar comes as its button or handle brings it, or goes. A
+     * touch on the page puts a bar that is shown away at its DOWN ({@link #setupOverlayView}): one that went since the
+     * gesture began has been toggled by it and stays away.
+     *
+     * @param since when the gesture began, {@code SystemClock.uptimeMillis()}
+     * @return false where the page has no bar that hides by itself
+     */
+    boolean toggleAutoHideBar(long since) {
+        if (!autoHideHorizontalBar || HorizontalBarPlacement.bar(placementPage(), mEveryPage, true, verticalBarOnShownPage(),
+                mBarSidesAgree, false, mPrefs.getBoolean(Keys.USER_LAYOUT, false), mHorizontalShown)
+                == HorizontalBarPlacement.Bar.NONE) {
+            return false;
+        }
+        if (mBarTouchedAwayAt >= since) {
+            return true;
+        }
+        if (isOverlayShowing) {
+            hideAutoHideBarIfShown("a gesture");
+        } else {
+            toggleHorizontalBar();
+            HomePageIndicator.barToggled();
+        }
+        return true;
+    }
+
     /** Width of the collapsed button (vertical bar only): the vertical bar's (VerticalBarDimensions). */
     private int getCollapsedBarWidth() {
         return Launcher.calculatedVerticalBarWidth;
@@ -2163,6 +2191,7 @@ public class Workspace extends SmoothPagedView
                 if (mOverlayPersistent) {
                     return false;   // a touch on the page does not put the page's bar away
                 }
+                mBarTouchedAwayAt = event.getEventTime();
                 hideOverlayHorizontalBar();
                 return true;
             }
@@ -9533,6 +9562,13 @@ public class Workspace extends SmoothPagedView
         if (child != null) {
             child.requestFocus();
         }
+    }
+
+    /** "Jump to page" of a gesture (GestureActions): the page counted as the start page is; false where there is none. */
+    boolean moveToPage(int number) {
+        if (!StartPageRule.accepts(number, getChildCount())) return false;
+        moveToScreen(number - 1, true);
+        return true;
     }
 
     void moveToDefaultScreen(boolean animate) {

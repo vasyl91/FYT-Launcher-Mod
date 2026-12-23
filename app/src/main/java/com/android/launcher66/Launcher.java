@@ -2677,6 +2677,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     }
 
     /**
+     * "Toggle notification bar" of a gesture (GestureActions): the status bar the user hides is shown for a while, or goes
+     * at once. False while the bar is not hidden.
+     */
+    boolean toggleStatusBarPeek(String why) {
+        if (!statusBarHiddenBySetting()) return false;
+        if (statusBarPeeking()) mSystemBars.peek().hidePeek(why);
+        else peekStatusBar(why);
+        return true;
+    }
+
+    /**
      * The home screen's first swipe down, from the move that made it a swipe: the hidden status bar follows the finger
      * (StatusBarPeek.followDown, D-145). False where it cannot: the swipe shows the bar as before.
      */

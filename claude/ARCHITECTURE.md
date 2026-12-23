@@ -324,8 +324,14 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   has its own `HomeSwipe`. `HomeSwipeTarget` checks the scroll directions available under the finger
   at touch down. A vertical gesture cancels the original target once, including a widget that disallows
   interception. The horizontal bar's paging copy only handles page movement. PiP, the music slider,
-  editing and long presses stay with their owners. Up moves the drawer and down follows the notification
-  setting, using `L/StatusBarPanel` for the shade.
+  editing and long presses stay with their owners.
+  **What a gesture does (2026-12-23):** `L/GestureInput` lists the gestures and the Home button with the key of each,
+  `L/GestureChoice` (plain Java) is the stored value: an action of `L/GestureAction`, an app or a shortcut.
+  `L/GestureSettings` reads it: without a choice of its own an input keeps the setting it replaced, "Screen lock" needs
+  "Allow screen lock", and the drawer keeps a way in (`L/DrawerAccess`). `L/TouchSettings` keeps the answers for the
+  touches, `L/GestureActions` does the actions. A swipe up that opens the drawer and a swipe down that opens the
+  notifications move them with the finger; every other action comes once, when the swipe is long enough.
+  `L/StatusBarPanel` opens the shade and the quick settings.
   `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`
   has a step `ACCESSIBILITY`.

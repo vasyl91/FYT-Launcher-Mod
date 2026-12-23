@@ -64,15 +64,20 @@ public final class Keys {
      * and the bars; absent = white, what the layouts give (IconTextColor). The row itself keeps nothing else.
      */
     public static final String WORKSPACE_TEXT_COLOR = "workspace_text_color";
-    /** "Swipe up to open the app drawer" and "Swipe down for notifications" on the home screen (HomeGestures), off by default. */
+    /** "Double tap" of "Gestures and input" (GestureInput has the key of every gesture and of the Home button). */
+    public static final String GESTURE_DOUBLE_TAP = "gesture_double_tap";
+    /**
+     * "Swipe up to open the app drawer" and "Swipe down for notifications", off by default: what the two swipes do while
+     * they have no choice of their own (GestureSettings).
+     */
     public static final String SWIPE_UP_APP_DRAWER = "swipe_up_app_drawer";
     public static final String SWIPE_DOWN_NOTIFICATIONS = "swipe_down_notifications";
-    /** "Double-tap action" on empty space of the home screen: "none" (default), "lock" or "screen_off" (DoubleTapActions). */
+    /** "Double-tap action", "none" (default), "lock" or "screen_off": the double tap while it has no choice of its own. */
     public static final String DOUBLE_TAP_ACTION = "double_tap_action";
     /**
-     * "Allow screen lock" ("Screen lock method"): whether "Double-tap action" offers "Lock screen". Off by default (a
-     * unit without buttons may not turn its screen on again); unset, it is on for an install that already locks with a
-     * double tap (DoubleTapChoices.lockAllowed).
+     * "Allow screen lock" ("Screen lock method"): whether a gesture may lock the screen. Off by default (a unit
+     * without buttons may not turn its screen on again); unset, it is on for an install that already locks with a
+     * double tap (DoubleTapActions.lockAllowed).
      */
     public static final String DOUBLE_TAP_LOCK_ALLOWED = "double_tap_lock_allowed";
     /**

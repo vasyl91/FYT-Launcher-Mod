@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,11 +17,10 @@ class DrawerAccessTest {
     }
 
     @Test
-    void theLauncherActsOnTheStoredValueOrTheRequirement() {
-        assertFalse(DrawerAccess.swipeUpActive(false, true, false));
-        assertTrue(DrawerAccess.swipeUpActive(true, true, false));
-        // required: on whatever is stored
-        assertTrue(DrawerAccess.swipeUpActive(false, false, false));
-        assertTrue(DrawerAccess.swipeUpActive(false, true, true));
+    void everyOtherInputIsAWayInButASwipeToTheSide() {
+        for (GestureInput input : GestureInput.values()) {
+            boolean side = input == GestureInput.SWIPE_LEFT || input == GestureInput.SWIPE_RIGHT;
+            assertEquals(input != GestureInput.SWIPE_UP && !side, DrawerAccess.isWayIn(input), input.key);
+        }
     }
 }

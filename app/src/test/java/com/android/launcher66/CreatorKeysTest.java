@@ -110,6 +110,14 @@ class CreatorKeysTest {
         }
     }
 
+    /** "Stock layout" has no gestures and leaves the Home button alone. */
+    @Test
+    void everyGestureIsTheCreators() {
+        for (GestureInput input : GestureInput.values()) {
+            assertTrue(CreatorKeys.contains(input.key), input + ": " + input.key);
+        }
+    }
+
     private static int countAll() {
         Set<String> all = new HashSet<>(CreatorKeys.XML_KEYS);
         all.addAll(CreatorKeys.STORED_ELSEWHERE);

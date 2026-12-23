@@ -13,8 +13,7 @@ import java.util.List;
  *       a way to lock (the accessibility action from Android 9, or a device administrator). The switch is off by
  *       default: a unit without physical buttons, as many FYT units are, may not turn its screen on again after a
  *       lock.</li>
- *   <li>An install that already locks with a double tap keeps it: with the switch never set, it counts as on while
- *       "Lock screen" is the choice (nothing is written for it).</li>
+ *   <li>An install that already locks with a double tap keeps it ({@link DoubleTapActions#lockAllowed}).</li>
  *   <li>"Allow screen lock" turned off while "Lock screen" is the choice makes the choice "None".</li>
  * </ul>
  * Pure Java, so that it has a test.
@@ -22,11 +21,6 @@ import java.util.List;
 public final class DoubleTapChoices {
 
     private DoubleTapChoices() {
-    }
-
-    /** Whether "Lock screen" is allowed: the stored switch, or when it was never set whether locking is the choice. */
-    public static boolean lockAllowed(Boolean stored, String chosen) {
-        return stored != null ? stored : DoubleTapActions.LOCK.equals(chosen);
     }
 
     /** The values "Double-tap action" offers, in their order. */

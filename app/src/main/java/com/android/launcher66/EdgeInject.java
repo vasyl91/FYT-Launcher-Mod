@@ -1,14 +1,23 @@
 package com.android.launcher66;
 
+import android.content.Context;
+import android.hardware.input.InputManager;
+import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import java.lang.reflect.Method;
 
 /**
- * Injects a touch on a given display, for the edge handle (see EdgePassRoute). The calls are hidden:
- * MotionEvent.setDisplayId (API 29) and InputManager.injectInputEvent. The system uid, which this
- * path is meant for, may call both; anything else fails and the caller falls back, with one log line.
+ * Injects a touch on a given display, for the edge handle (see EdgePassRoute), and a press of a key of the system, for
+ * the recent apps (GestureActions). The calls are hidden: MotionEvent.setDisplayId (API 29) and
+ * InputManager.injectInputEvent. The system uid, which this path is meant for, may call both; anything
+ * else fails and the caller falls back, with one log line.
  */
 final class EdgeInject {
 
@@ -22,6 +31,29 @@ final class EdgeInject {
     private static boolean sFailureLogged;
 
     private EdgeInject() {
+    }
+
+    /** Presses and releases a key; false for an app that may not. */
+    static boolean key(Context context, int code) {
+        if (Process.myUid() != Process.SYSTEM_UID) {
+            return false;
+        }
+        try {
+            InputManager input = context.getSystemService(InputManager.class);
+            Method inject = InputManager.class.getMethod("injectInputEvent", InputEvent.class, int.class);
+            long now = SystemClock.uptimeMillis();
+            for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                KeyEvent event = new KeyEvent(now, now, action, code, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                        KeyEvent.FLAG_FROM_SYSTEM, InputDevice.SOURCE_KEYBOARD);
+                if (Boolean.FALSE.equals(inject.invoke(input, event, INJECT_INPUT_EVENT_MODE_ASYNC))) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.w(TAG, "Key " + KeyEvent.keyCodeToString(code) + " not injected", e);
+            return false;
+        }
     }
 
     /** @return whether the event was injected */

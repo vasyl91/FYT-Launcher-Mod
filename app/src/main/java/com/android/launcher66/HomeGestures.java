@@ -1,6 +1,5 @@
 package com.android.launcher66;
 
-import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -15,6 +14,9 @@ import android.view.ViewConfiguration;
  *
  * The home screen and both bars use the same screen coordinates. Only the workspace handles
  * empty-space double taps. A second touch during a drawer opening stays eligible through handoff.
+ * What a gesture does is its choice on the page "Gestures and input" (GestureSettings), read at DOWN. A swipe up that
+ * opens the drawer and a swipe down that opens the notifications move them with the finger, every other action comes
+ * once, when the swipe is long enough (GestureActions).
  * When a home folder is open the DragLayer handles DOWN first, including through the folder mirror.
  * A swipe can start if that DOWN actually closed the folder and menu. Touches on the folder and
  * touches that only ended name editing stay with the folder. Bar windows never close it.
@@ -39,6 +41,12 @@ final class HomeGestures {
     private DrawerSwipeDismiss mOpenFallback;
     private float mDownRawY;
     private long mDownTime;
+    /** What the swipes of this touch do; null until the first touch that may be one. */
+    private GestureChoice mUp;
+    private GestureChoice mDown;
+    /** When this touch and the one before it went down: a double tap began with the first of its two. */
+    private long mTouchTime;
+    private long mTouchTimeBefore;
 
     HomeGestures(Workspace workspace, View root) {
         mWorkspace = workspace;
@@ -46,10 +54,6 @@ final class HomeGestures {
         mDensity = root.getResources().getDisplayMetrics().density;
         mSwipe = new HomeSwipe(ViewConfiguration.get(root.getContext()).getScaledTouchSlop(),
                 ViewConfiguration.getLongPressTimeout());
-    }
-
-    private SharedPreferences prefs() {
-        return mWorkspace.homePrefs();
     }
 
     private boolean busy(Launcher launcher) {
@@ -71,10 +75,10 @@ final class HomeGestures {
             mSwipe.downOnDrawer(mDownTime, x, y);
             return;
         }
-        if (launcher.mState != Launcher.State.WORKSPACE || prefs() == null) return;
-        boolean up = TouchSettings.swipeUp(mRoot.getContext());
-        boolean down = TouchSettings.swipeDown(mRoot.getContext());
-        if (!up && !down) return;
+        if (launcher.mState != Launcher.State.WORKSPACE || mWorkspace.homePrefs() == null) return;
+        mUp = TouchSettings.gesture(mRoot.getContext(), GestureInput.SWIPE_UP);
+        mDown = TouchSettings.gesture(mRoot.getContext(), GestureInput.SWIPE_DOWN);
+        if (mUp.none() && mDown.none()) return;
 
         // Only the activity can hit a placeholder. A bar above a pane has its own touch target.
         boolean pip = mRoot == mWorkspace && mWorkspace.onPip(x, y);
@@ -82,8 +86,9 @@ final class HomeGestures {
                 mWorkspace.isSmall(), launcher.isAllAppsVisible(), mWorkspace.getOpenFolder() != null,
                 mWorkspace.mIsDragOccuring)) return;
         int scroll = mTarget.scrollDirections(mRoot, x, y);
-        mSwipe.down(mDownTime, x, y, true, up && (scroll & HomeSwipeTarget.UP) == 0,
-                down && (scroll & HomeSwipeTarget.DOWN) == 0, Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
+        mSwipe.down(mDownTime, x, y, true, !mUp.none() && (scroll & HomeSwipeTarget.UP) == 0,
+                !mDown.none() && (scroll & HomeSwipeTarget.DOWN) == 0,
+                Math.min(mWorkspace.getWidth(), mWorkspace.getHeight()));
         if (mSwipe.armed()) {
             mVelocity = VelocityTracker.obtain();
             mVelocity.addMovement(ev);
@@ -94,6 +99,8 @@ final class HomeGestures {
     boolean dispatch(MotionEvent ev, Target target) {
         int action = ev.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            mTouchTimeBefore = mTouchTime;
+            mTouchTime = ev.getEventTime();
             Launcher launcher = mWorkspace.homeLauncher();
             if (mRoot == mWorkspace && launcher != null && launcher.getDragLayer() != null
                     && mWorkspace.getOpenFolder() != null) {
@@ -154,8 +161,12 @@ final class HomeGestures {
         return true;
     }
 
+    /** The drawer or the hidden status bar follows the finger; false for an action that comes at once. */
     private boolean startMoving(Launcher launcher, MotionEvent ev) {
         float dy = ev.getRawY() - mDownRawY;
+        if (!(dy < 0f ? mUp.is(GestureAction.APP_DRAWER) : mDown.is(GestureAction.NOTIFICATIONS))) {
+            return false;
+        }
         if (dy < 0f) {
             if (!launcher.beginAllAppsDrag(mDownRawY, mDownTime)) {
                 mOpenFallback = new DrawerSwipeDismiss(false, mDownRawY, mDownTime, launcher.drawerTravel());
@@ -173,6 +184,7 @@ final class HomeGestures {
             return false;
         }
         mMoves = Moves.BAR;
+        GestureActions.haptic(launcher, mDown);
         Log.i(TAG, "Home swipe down: the hidden status bar follows the finger (dy " + Math.round(dy) + " px)");
         return true;
     }
@@ -233,33 +245,35 @@ final class HomeGestures {
     }
 
     private void act(HomeSwipe.Step step, MotionEvent ev, float speed) {
-        if (step != HomeSwipe.Step.DOWN) return;
+        if (step != HomeSwipe.Step.UP && step != HomeSwipe.Step.DOWN) return;
         Launcher launcher = mWorkspace.homeLauncher();
         if (launcher == null) return;
+        GestureChoice choice = step == HomeSwipe.Step.UP ? mUp : mDown;
         Log.i(TAG, "Home swipe " + step + " (dy " + Math.round(ev.getRawY() - mDownRawY)
-                + " px, " + Math.round(speed) + " dp/s)");
-        if (SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
+                + " px, " + Math.round(speed) + " dp/s): " + choice);
+        if (step == HomeSwipe.Step.DOWN && choice.is(GestureAction.NOTIFICATIONS)
+                && SystemBarRules.downSwipe(launcher.statusBarHiddenBySetting(), launcher.statusBarPeeking())
                 == SystemBarRules.DownSwipe.BAR) {
+            GestureActions.haptic(launcher, choice);
             launcher.peekStatusBar("home swipe down");
         } else {
-            StatusBarPanel.expand(launcher);
+            GestureActions.perform(launcher, choice, mDownTime);
         }
     }
 
     /**
      * A tap on empty space of the home screen (the up of a touch that began on no icon and no widget): the second of two
-     * close in time and place ({@link DoubleTap}, with the system's timeout and slop) does what "Double-tap action" says.
+     * close in time and place ({@link DoubleTap}, with the system's timeout and slop) does what "Double tap" is set to.
      * Both ways a tap reaches the workspace may report the same up: the same event counts once.
      */
     void onEmptyTap(MotionEvent up) {
-        SharedPreferences prefs = prefs();
         Launcher launcher = mWorkspace.homeLauncher();
-        if (prefs == null || launcher == null || launcher.mState != Launcher.State.WORKSPACE
+        if (mWorkspace.homePrefs() == null || launcher == null || launcher.mState != Launcher.State.WORKSPACE
                 || mWorkspace.isInOverviewMode() || mWorkspace.isSmall()) {
             return;
         }
-        String action = DoubleTapActions.chosen(prefs);
-        if (DoubleTapActions.NONE.equals(action)) {
+        GestureChoice choice = TouchSettings.gesture(mWorkspace.getContext(), GestureInput.DOUBLE_TAP);
+        if (choice.none()) {
             mDoubleTap.reset();
             return;
         }
@@ -270,8 +284,10 @@ final class HomeGestures {
         ViewConfiguration configuration = ViewConfiguration.get(mWorkspace.getContext());
         if (mDoubleTap.onTap(up.getEventTime(), up.getX(), up.getY(), ViewConfiguration.getDoubleTapTimeout(),
                 configuration.getScaledDoubleTapSlop())) {
-            Log.i(TAG, "Home double tap: " + action);
-            DoubleTapActions.perform(launcher, action);
+            Log.i(TAG, "Home double tap: " + choice);
+            long since = mTouchTimeBefore;
+            // The workspace is told of this up before the pages let go of the touch, and the overview refuses until then
+            launcher.mHandler.post(() -> GestureActions.perform(launcher, choice, since));
         }
     }
 

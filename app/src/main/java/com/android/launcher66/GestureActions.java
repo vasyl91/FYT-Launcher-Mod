@@ -1,0 +1,122 @@
+package com.android.launcher66;
+
+import android.accessibilityservice.AccessibilityService;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.os.Process;
+import android.util.Log;
+import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
+import android.widget.Toast;
+
+import com.android.launcher66.settings.StateAccessibilityService;
+import com.syu.util.FytPackage;
+
+/**
+ * Does what a gesture of the home screen or the Home button is set to do ({@link GestureChoice}).
+ *
+ * <p>The rules:
+ * <ul>
+ *   <li>It is called on the main thread, once the touch that asks for it is over for the views: the pages open no overview
+ *       while they are held.</li>
+ *   <li>Nothing of the system is changed. The status bar and the bar that hide by themselves are shown or put away for
+ *       now, their settings stay.</li>
+ *   <li>What cannot be done here says so in a toast; the choice stays.</li>
+ * </ul>
+ */
+final class GestureActions {
+
+    private static final String TAG = "GestureActions";
+
+    private GestureActions() {
+    }
+
+    /** @param since when the gesture began, {@code SystemClock.uptimeMillis()} (Workspace.toggleAutoHideBar) */
+    static void perform(Launcher launcher, GestureChoice choice, long since) {
+        haptic(launcher, choice);
+        switch (choice.action) {
+            case APP_DRAWER -> launcher.onClickAllAppsButton();
+            case DEFAULT_PAGE -> launcher.getWorkspace().moveToDefaultScreen(true);
+            case JUMP_TO_PAGE -> jumpToPage(launcher, choice.page);
+            case DESKTOP_PREVIEWS -> desktopPreviews(launcher);
+            case RECENT_APPS -> recentApps(launcher);
+            case NOTIFICATIONS -> StatusBarPanel.expand(launcher);
+            case QUICK_SETTINGS -> quickSettings(launcher);
+            case TOGGLE_STATUS_BAR -> {
+                if (!launcher.toggleStatusBarPeek("a gesture")) PopupOperations.unavailable(launcher);
+            }
+            case TOGGLE_DOCK -> {
+                if (!launcher.getWorkspace().toggleAutoHideBar(since)) PopupOperations.unavailable(launcher);
+            }
+            case SCREEN_LOCK -> DoubleTapActions.lock(launcher);
+            case SCREEN_OFF -> DoubleTapActions.screenOff(launcher);
+            case ASSISTANT -> assistant(launcher);
+            case LAUNCHER_SETTINGS -> launcher.onClickSettingsButton(null);
+            case NONE -> { }
+        }
+    }
+
+    /** "Haptic feedback" of the choice, when the gesture is recognized. */
+    static void haptic(Launcher launcher, GestureChoice choice) {
+        if (choice.haptic) {
+            launcher.getWorkspace().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        }
+    }
+
+    private static void jumpToPage(Launcher launcher, int page) {
+        Workspace workspace = launcher.getWorkspace();
+        if (!workspace.moveToPage(page)) {
+            Toast.makeText(launcher, launcher.getString(R.string.start_page_missing, page, workspace.getChildCount()),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** The overview, as a long press on empty space opens it (Launcher.onLongClick). */
+    private static void desktopPreviews(Launcher launcher) {
+        Workspace workspace = launcher.getWorkspace();
+        if (launcher.isDraggingEnabled() && !launcher.isWorkspaceLocked() && launcher.mState == Launcher.State.WORKSPACE
+                && !workspace.isInOverviewMode() && workspace.enterOverviewMode()) {
+            launcher.hideHotseat(true, true);
+        }
+    }
+
+    /** The recent apps need the accessibility service, or the system uid of a FYT unit, which may press the system's key. */
+    static boolean recentAppsAvailable() {
+        return StateAccessibilityService.isRunning() || Process.myUid() == Process.SYSTEM_UID;
+    }
+
+    private static void recentApps(Launcher launcher) {
+        if (!StateAccessibilityService.perform(AccessibilityService.GLOBAL_ACTION_RECENTS)
+                && !EdgeInject.key(launcher, KeyEvent.KEYCODE_APP_SWITCH)) {
+            needsAccessibility(launcher);
+        }
+    }
+
+    private static void quickSettings(Launcher launcher) {
+        if (!StatusBarPanel.expandQuickSettings(launcher)) needsAccessibility(launcher);
+    }
+
+    private static void needsAccessibility(Launcher launcher) {
+        Toast.makeText(launcher, R.string.double_tap_needs_accessibility, Toast.LENGTH_LONG).show();
+    }
+
+    /** The assistant's voice screen, else the assistant itself, else the voice app of a FYT unit. */
+    private static void assistant(Launcher launcher) {
+        if (!start(launcher, new Intent(Intent.ACTION_VOICE_COMMAND)) && !start(launcher, new Intent(Intent.ACTION_ASSIST))
+                && !start(launcher, FytPackage.getLaunchIntent(launcher, FytPackage.voiceAction))) {
+            Toast.makeText(launcher, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static boolean start(Launcher launcher, Intent intent) {
+        if (intent == null) return false;
+        try {
+            launcher.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.i(TAG, "Nothing opened for " + intent.getAction() + ": " + e.getMessage());
+            return false;
+        }
+    }
+}

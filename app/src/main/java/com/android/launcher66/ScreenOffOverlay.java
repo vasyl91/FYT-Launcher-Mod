@@ -119,7 +119,7 @@ final class ScreenOffOverlay {
             }
         };
         mContext.registerReceiver(mScreenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
-        Log.i(TAG, "Home double tap: the black window is up, a double tap on it closes it");
+        Log.i(TAG, "The black window is up, a double tap on it closes it");
         return true;
     }
 

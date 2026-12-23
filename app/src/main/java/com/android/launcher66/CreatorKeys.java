@@ -72,6 +72,11 @@ public final class CreatorKeys {
             // "App widgets" (LayoutSettings)
             "widget_freeform", "widget_overlap", "widget_corner_radius",
             "horizontal_bar_order_port", "horizontal_bar_order_land",
+            // what each gesture and the Home button do ("Gestures and input", GestureInput)
+            "gesture_swipe_up", "gesture_swipe_down", "gesture_swipe_left", "gesture_swipe_right", "gesture_double_tap",
+            "gesture_double_tap_swipe_up", "gesture_double_tap_swipe_down", "gesture_two_finger_swipe_up",
+            "gesture_two_finger_swipe_down", "gesture_pinch_in", "gesture_pinch_out", "gesture_rotate_counterclockwise",
+            "gesture_rotate_clockwise", "input_home",
             // "Page indicator": what its dialog and the screen of its place store (Keys.PAGE_INDICATOR)
             "home_page_indicator_style", "home_page_indicator_size", "home_page_indicator_place",
             "home_page_indicator_align", "home_page_indicator_color",

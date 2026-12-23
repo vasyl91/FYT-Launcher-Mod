@@ -9,15 +9,17 @@ import com.android.launcher66.settings.BarLayouts;
 import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.WorkspaceGrids;
 
+import java.util.Map;
+
 /**
  * The settings that a touch and a drag ask about on every move, read once and kept (KeptReading) until any
  * setting changes. The search for a cell while an item is dragged (CellLayout.findNearestArea and the
  * reorder that calls it again and again) asked the preferences for the bars' sides and the auto-hide bar's
- * corner cell hundreds of times for one move of the finger, and the home screen's gestures asked for their
- * switches at every touch.
+ * corner cell hundreds of times for one move of the finger, and the home screen's gestures ask what they do
+ * at every touch.
  *
  * <p>The rules: a value here is worked out by the same code as before (WorkspaceGrids, BarLayouts,
- * DrawerAccess), so it is the same value; it is forgotten on every change of the default preferences, whatever
+ * GestureSettings), so it is the same value; it is forgotten on every change of the default preferences, whatever
  * the key, so no key can be missed. The preferences keep their listeners only weakly, so the listener is held
  * here. The preferences are those of the application of the context asked with; another application (a test)
  * brings its own.
@@ -38,16 +40,8 @@ public final class TouchSettings {
         SharedPreferences prefs = prefs();
         return BarLayouts.sides(prefs, prefs.getBoolean(Keys.VERTICAL_BAR, false));
     });
-    private static final KeptReading<Boolean> SWIPE_UP = new KeptReading<>(() -> {
-        SharedPreferences prefs = prefs();
-        CreatorPrefs creator = CreatorPrefs.of(prefs);
-        boolean stored = creator.getBoolean(Keys.SWIPE_UP_APP_DRAWER, false);
-        // Without the horizontal bar (and its drawer button) the swipe is the way to the drawer (DrawerAccess)
-        return DrawerAccess.swipeUpActive(stored, creator.getBoolean(Keys.DISPLAY_HORIZONTAL_BAR, true),
-                prefs.getBoolean(Keys.USER_LAYOUT, false) && creator.getBoolean(Keys.HORIZONTAL_BAR_NO_DRAWER, false));
-    });
-    private static final KeptReading<Boolean> SWIPE_DOWN = new KeptReading<>(() ->
-            CreatorPrefs.of(prefs()).getBoolean(Keys.SWIPE_DOWN_NOTIFICATIONS, false));
+    private static final KeptReading<Map<GestureInput, GestureChoice>> GESTURES =
+            new KeptReading<>(() -> GestureSettings.active(prefs()));
 
     private TouchSettings() {
     }
@@ -64,16 +58,10 @@ public final class TouchSettings {
         return BAR_SIDES.get();
     }
 
-    /** Whether a swipe up opens the app drawer (HomeGestures). */
-    public static boolean swipeUp(Context context) {
+    /** What a gesture does now (HomeGestures), by GestureSettings. */
+    static GestureChoice gesture(Context context, GestureInput input) {
         attach(context);
-        return SWIPE_UP.get();
-    }
-
-    /** Whether a swipe down opens the notifications (HomeGestures). */
-    public static boolean swipeDown(Context context) {
-        attach(context);
-        return SWIPE_DOWN.get();
+        return GESTURES.get().get(input);
     }
 
     private static void attach(Context context) {
@@ -109,7 +97,6 @@ public final class TouchSettings {
         CORNER_FIRST_PAGE.forget();
         CORNER_OTHER_PAGE.forget();
         BAR_SIDES.forget();
-        SWIPE_UP.forget();
-        SWIPE_DOWN.forget();
+        GESTURES.forget();
     }
 }

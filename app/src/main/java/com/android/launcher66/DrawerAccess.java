@@ -1,25 +1,28 @@
 package com.android.launcher66;
 
 /**
- * Whether the app drawer can be reached, and when "Swipe up to open the app drawer" is forced on.
+ * Whether the app drawer can be reached without a gesture, and which inputs are a way to it.
  *
  * <p>The rule: the drawer must always have a way to be opened. Its button is on the horizontal bar; when that bar
- * is not displayed or has no drawer button, the swipe up is the way, so it is on and cannot be turned off
- * ({@link #swipeUpRequired}); the setting's stored value is kept, the launcher uses the stored value or the
- * requirement. Pure Java, so that it has a test.
+ * is not displayed or has no drawer button, a gesture or the Home button is the way ({@link #swipeUpRequired}). With none
+ * of them set to open it, "Swipe up" opens it whatever is chosen for it (GestureSettings.swipeUpForced); the stored
+ * choice is kept. Pure Java, so that it has a test.
  */
 public final class DrawerAccess {
 
     private DrawerAccess() {
     }
 
-    /** The swipe up is the only way to the drawer: no horizontal bar, or the bar without its button. */
+    /** The drawer has no button: no horizontal bar, or the bar without it. */
     public static boolean swipeUpRequired(boolean displayHorizontalBar, boolean drawerButtonHidden) {
         return !displayHorizontalBar || drawerButtonHidden;
     }
 
-    /** What the launcher does: the setting's value, or the requirement. */
-    public static boolean swipeUpActive(boolean stored, boolean displayHorizontalBar, boolean drawerButtonHidden) {
-        return stored || swipeUpRequired(displayHorizontalBar, drawerButtonHidden);
+    /**
+     * Whether the input is a way to the drawer in place of the swipe up. A swipe to the side is none: it works while the
+     * home screen has a single page, and a page added later would close the way.
+     */
+    static boolean isWayIn(GestureInput input) {
+        return input != GestureInput.SWIPE_UP && input != GestureInput.SWIPE_LEFT && input != GestureInput.SWIPE_RIGHT;
     }
 }

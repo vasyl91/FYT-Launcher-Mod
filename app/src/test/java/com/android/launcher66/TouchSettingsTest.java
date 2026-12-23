@@ -68,11 +68,14 @@ public class TouchSettingsTest {
     }
 
     private static void oneMove() {
-        TouchSettings.swipeUp(app());
-        TouchSettings.swipeDown(app());
+        for (GestureInput input : GestureInput.values()) TouchSettings.gesture(app(), input);
         TouchSettings.cornerCell(app(), true);
         TouchSettings.cornerCell(app(), false);
         TouchSettings.barSides(app());
+    }
+
+    private static boolean swipeUp() {
+        return TouchSettings.gesture(app(), GestureInput.SWIPE_UP).is(GestureAction.APP_DRAWER);
     }
 
     @After
@@ -95,11 +98,11 @@ public class TouchSettingsTest {
     @Test
     public void aChangeOfASettingIsSeenAtTheNextMove() {
         Counting prefs = counting();
-        assertFalse(TouchSettings.swipeUp(app()));
+        assertFalse(swipeUp());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.SWIPE_UP_APP_DRAWER, true).commit();
-        assertTrue(TouchSettings.swipeUp(app()));
+        assertTrue(swipeUp());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, false).commit();
-        assertFalse("with Stock layout the creator's swipe is off", TouchSettings.swipeUp(app()));
+        assertFalse("with Stock layout the creator's swipe is off", swipeUp());
     }
 
     @Test

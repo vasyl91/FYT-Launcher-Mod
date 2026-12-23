@@ -1,0 +1,203 @@
+package com.android.launcher66;
+
+import static android.view.MotionEvent.ACTION_CANCEL;
+import static android.view.MotionEvent.ACTION_DOWN;
+import static android.view.MotionEvent.ACTION_MOVE;
+import static android.view.MotionEvent.ACTION_UP;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.util.ReflectionHelpers.setField;
+
+import android.os.Looper;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+
+import com.android.launcher66.settings.Keys;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowToast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** A gesture of the home screen does what "Gestures and input" says: once, and nothing else gets its touch. */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
+public class HomeGestureActionsViewTest {
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    private final List<String> done = new ArrayList<>();
+    private final List<Integer> child = new ArrayList<>();
+    private Home home;
+    private Pages pages;
+
+    public static class Home extends Launcher {
+        List<String> done;
+        boolean barHidden;
+        @Override public void onClickAllAppsButton() { done.add("drawer"); }
+        @Override public void onClickSettingsButton(View v) { done.add("settings"); }
+        @Override boolean beginAllAppsDrag(float y, long time) { done.add("drawer follows"); return true; }
+        @Override void dragAllApps(int action, float y, long time) { }
+        @Override boolean statusBarHiddenBySetting() { return barHidden; }
+        @Override boolean toggleStatusBarPeek(String why) { done.add("status bar"); return barHidden; }
+        @Override boolean followStatusBarDown(float y, long time) { done.add("bar follows"); return true; }
+        @Override void followStatusBar(int action, float y, long time) { }
+        @Override void hideHotseat(boolean animated, boolean hide) { }
+        @Override public boolean isDraggingEnabled() { return true; }
+        @Override public boolean isWorkspaceLocked() { return false; }
+    }
+
+    private static final class Pages extends Workspace {
+        private final List<String> done;
+        Pages(Home home) { super(home, null); done = home.done; }
+        @Override void moveToDefaultScreen(boolean animate) { done.add("default page"); }
+        @Override boolean moveToPage(int number) { done.add("page " + number); return number < 3; }
+        @Override public boolean enterOverviewMode() { done.add("overview"); return true; }
+        @Override boolean toggleAutoHideBar(long since) { done.add("dock " + since); return true; }
+        @Override public boolean performHapticFeedback(int constant, int flags) { done.add("haptic"); return true; }
+    }
+
+    @Before public void setup() {
+        home = Robolectric.buildActivity(Home.class).get();
+        home.done = done;
+        LauncherAppState.setApplicationContext(home);
+        LauncherAppState.getInstance().initDynamicGrid(home, 800, 1200, 800, 1200, 800, 1200);
+        home.mPrefs = HomePrefs.of(home);
+        home.mPrefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
+        setField(home, "mDragController", new DragController(home));
+        home.mDragLayer = new DragLayer(home, null);
+        home.mDragLayer.setup(home, home.getDragController());
+        home.mWorkspace = pages = new Pages(home);
+        pages.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY));
+        pages.layout(0, 0, 800, 1200);
+    }
+
+    private void choose(GestureInput input, GestureChoice choice) {
+        home.mPrefs.edit().putString(input.key, choice.store()).apply();
+    }
+
+    private void send(int action, long time, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(1000, time, action, x, y, 0);
+        pages.homeGestures().dispatch(event, e -> child.add(e.getActionMasked()));
+        event.recycle();
+    }
+
+    /** From the middle of the screen; a touch of 700 px in five moves. */
+    private void swipe(long time, int direction) {
+        send(ACTION_DOWN, time, 400, 600);
+        for (int i = 1; i <= 5; i++) send(ACTION_MOVE, time + 10L * i, 400, 600 + direction * 70f * i);
+        send(ACTION_UP, time + 60, 400, 600 + direction * 350f);
+    }
+
+    @Test public void aSwipeDoesItsActionOnceAndItsTouchIsOverForTheViews() {
+        for (int direction : new int[] {-1, 1}) {
+            choose(direction < 0 ? GestureInput.SWIPE_UP : GestureInput.SWIPE_DOWN, GestureChoice.action(GestureAction.LAUNCHER_SETTINGS));
+            swipe(1000, direction);
+            assertEquals(List.of("settings"), done);
+            assertEquals(List.of(ACTION_DOWN, ACTION_CANCEL), child);
+            done.clear();
+            child.clear();
+        }
+    }
+
+    @Test public void theActionComesWhenTheSwipeIsLongEnoughNotWhenTheFingerIsLifted() {
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.DEFAULT_PAGE));
+        float enough = HomeGesture.MIN_DISTANCE_SHARE * 800;
+        send(ACTION_DOWN, 1000, 400, 600);
+        send(ACTION_MOVE, 1020, 400, 601 - enough);
+        assertTrue(done.isEmpty());
+        send(ACTION_MOVE, 1040, 400, 599 - enough);
+        assertEquals(List.of("default page"), done);
+        send(ACTION_UP, 1060, 400, 300);
+        assertEquals(1, done.size());
+
+        // A short one that is slow does nothing
+        done.clear();
+        send(ACTION_DOWN, 2000, 400, 600);
+        send(ACTION_MOVE, 2200, 400, 560);
+        send(ACTION_MOVE, 2400, 400, 558);
+        send(ACTION_UP, 2600, 400, 558);
+        assertTrue(done.isEmpty());
+    }
+
+    @Test public void onlyTheDrawerAndTheHiddenStatusBarFollowTheFinger() {
+        home.barHidden = true;
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.APP_DRAWER));
+        choose(GestureInput.SWIPE_DOWN, GestureChoice.action(GestureAction.NOTIFICATIONS).withHaptic(true));
+        swipe(1000, -1);
+        swipe(2000, 1);
+        assertEquals(List.of("drawer follows", "haptic", "bar follows"), sorted("drawer follows", "haptic", "bar follows"));
+
+        // The other way round neither is moved by the finger: the drawer opens, the status bar is the swipe down's own
+        choose(GestureInput.SWIPE_DOWN, GestureChoice.action(GestureAction.APP_DRAWER));
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.TOGGLE_STATUS_BAR));
+        swipe(3000, 1);
+        swipe(4000, -1);
+        assertEquals(List.of("drawer", "status bar"), done);
+    }
+
+    /** What was done since the last look, in the expected order when it holds the same things. */
+    private List<String> sorted(String... expected) {
+        List<String> seen = new ArrayList<>(done);
+        done.clear();
+        List<String> want = List.of(expected);
+        return seen.size() == want.size() && seen.containsAll(want) ? want : seen;
+    }
+
+    @Test public void aDirectionWithoutAnActionLeavesTheTouchAlone() {
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.LAUNCHER_SETTINGS));
+        swipe(1000, 1);
+        assertTrue(done.isEmpty());
+        assertEquals(7, child.size());
+        assertFalse(child.contains(ACTION_CANCEL));
+    }
+
+    @Test public void theOptionsOfAnActionAreUsed() {
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.JUMP_TO_PAGE).withPage(2));
+        swipe(1000, -1);
+        assertEquals(List.of("page 2"), done);
+        assertEquals(0, ShadowToast.shownToastCount());
+        choose(GestureInput.SWIPE_UP, GestureChoice.action(GestureAction.JUMP_TO_PAGE).withPage(9));
+        swipe(2000, -1);
+        assertEquals("a page that is not there says so", home.getString(R.string.start_page_missing, 9, pages.getChildCount()),
+                ShadowToast.getTextOfLatestToast());
+    }
+
+    private void tap(long down) {
+        send(ACTION_DOWN, down, 400, 600);
+        MotionEvent up = MotionEvent.obtain(down, down + 40, ACTION_UP, 400, 600, 0);
+        send(ACTION_UP, down + 40, 400, 600);
+        pages.homeGestures().onEmptyTap(up);
+        pages.homeGestures().onEmptyTap(up);   // both ways a tap is reported tell of the same up
+        up.recycle();
+    }
+
+    @Test public void aDoubleTapActsAfterItsTouchAndKnowsWhenItBegan() {
+        choose(GestureInput.DOUBLE_TAP, GestureChoice.action(GestureAction.TOGGLE_DOCK));
+        tap(1000);
+        tap(1000 + ViewConfiguration.getDoubleTapTimeout() / 2);
+        assertTrue("not while the pages are still told of the finger up", done.isEmpty());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(List.of("dock 1000"), done);
+
+        done.clear();
+        choose(GestureInput.DOUBLE_TAP, GestureChoice.action(GestureAction.DESKTOP_PREVIEWS));
+        tap(5000);
+        tap(5000 + ViewConfiguration.getDoubleTapTimeout() * 3L);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("two single taps", done.isEmpty());
+        tap(5000 + ViewConfiguration.getDoubleTapTimeout() * 3L + 100);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(List.of("overview"), done);
+    }
+}
