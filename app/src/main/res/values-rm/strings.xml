@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Stritgar a sanestra</string>
     <string name="gesture_swipe_right">Stritgar a dretga</string>
     <string name="gesture_single_page_only">Mo sch\'il visur da partenza ha ina suletta pagina</string>
+    <string name="input_category">Endataziun</string>
+    <string name="input_home">Buttun da partenza</string>
+    <string name="home_start_page_first">L\'emprim la pagina da partenza</string>
+    <string name="home_start_page_first_on">Da mintga autra pagina maina il buttun da partenza a la pagina da partenza. Smatgai el là anc ina giada per exequir l\'acziun</string>
+    <string name="home_start_page_first_off">Il buttun da partenza exequescha l\'acziun da mintga pagina</string>
 </resources>

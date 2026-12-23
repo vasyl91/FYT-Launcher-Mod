@@ -807,4 +807,9 @@
     <string name="gesture_swipe_left">Přejetí doleva</string>
     <string name="gesture_swipe_right">Přejetí doprava</string>
     <string name="gesture_single_page_only">Jen když má plocha jedinou stránku</string>
+    <string name="input_category">Vstup</string>
+    <string name="input_home">Tlačítko Domů</string>
+    <string name="home_start_page_first">Nejdřív úvodní stránka</string>
+    <string name="home_start_page_first_on">Z jiné stránky vás tlačítko Domů přenese na úvodní stránku. Dalším stisknutím na ní provedete akci</string>
+    <string name="home_start_page_first_off">Tlačítko Domů provede akci z každé stránky</string>
 </resources>

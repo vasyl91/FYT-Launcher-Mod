@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">Vuốt sang trái</string>
     <string name="gesture_swipe_right">Vuốt sang phải</string>
     <string name="gesture_single_page_only">Chỉ khi màn hình chính có một trang</string>
+    <string name="input_category">Phương thức nhập</string>
+    <string name="input_home">Nút Màn hình chính</string>
+    <string name="home_start_page_first">Trang bắt đầu trước</string>
+    <string name="home_start_page_first_on">Từ bất kỳ trang nào khác, nút Màn hình chính đưa bạn đến trang bắt đầu. Nhấn lại nút này tại đó để thực hiện thao tác</string>
+    <string name="home_start_page_first_off">Nút Màn hình chính thực hiện thao tác từ mọi trang</string>
 </resources>

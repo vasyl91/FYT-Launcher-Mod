@@ -807,4 +807,9 @@
     <string name="gesture_swipe_left">Vlečenje v levo</string>
     <string name="gesture_swipe_right">Vlečenje v desno</string>
     <string name="gesture_single_page_only">Samo, ko ima začetni zaslon eno samo stran</string>
+    <string name="input_category">Vnos</string>
+    <string name="input_home">Gumb za začetni zaslon</string>
+    <string name="home_start_page_first">Najprej začetna stran</string>
+    <string name="home_start_page_first_on">Z vsake druge strani vas gumb za začetni zaslon odpelje na začetno stran. Tam ga pritisnite znova, da izvedete dejanje</string>
+    <string name="home_start_page_first_off">Gumb za začetni zaslon izvede dejanje z vsake strani</string>
 </resources>

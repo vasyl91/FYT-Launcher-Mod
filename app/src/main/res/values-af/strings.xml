@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Swiep links</string>
     <string name="gesture_swipe_right">Swiep regs</string>
     <string name="gesture_single_page_only">Slegs terwyl die tuisskerm \'n enkele bladsy het</string>
+    <string name="input_category">Invoer</string>
+    <string name="input_home">Tuisknoppie</string>
+    <string name="home_start_page_first">Beginbladsy kom eerste</string>
+    <string name="home_start_page_first_on">Van enige ander bladsy af neem die tuisknoppie jou na die beginbladsy. Druk dit weer daar om die aksie uit te voer</string>
+    <string name="home_start_page_first_off">Die tuisknoppie voer die aksie van elke bladsy af uit</string>
 </resources>

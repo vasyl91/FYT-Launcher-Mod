@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">ወደ ግራ ማንሸራተት</string>
     <string name="gesture_swipe_right">ወደ ቀኝ ማንሸራተት</string>
     <string name="gesture_single_page_only">የመነሻ ማያ ገጹ አንድ ገጽ ብቻ ሲኖረው ብቻ</string>
+    <string name="input_category">ግቤት</string>
+    <string name="input_home">የመነሻ አዝራር</string>
+    <string name="home_start_page_first">መጀመሪያ የመነሻ ገጽ</string>
+    <string name="home_start_page_first_on">ከማንኛውም ሌላ ገጽ የመነሻ አዝራሩ ወደ መነሻ ገጹ ይወስድዎታል። እርምጃውን ለማስኬድ እዚያ እንደገና ይጫኑት</string>
+    <string name="home_start_page_first_off">የመነሻ አዝራሩ እርምጃውን ከእያንዳንዱ ገጽ ያስኬዳል</string>
 </resources>

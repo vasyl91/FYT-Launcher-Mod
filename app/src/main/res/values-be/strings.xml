@@ -807,4 +807,9 @@
     <string name="gesture_swipe_left">Правядзенне ўлева</string>
     <string name="gesture_swipe_right">Правядзенне ўправа</string>
     <string name="gesture_single_page_only">Толькі калі на галоўным экране адна старонка</string>
+    <string name="input_category">Увод</string>
+    <string name="input_home">Кнопка «Дадому»</string>
+    <string name="home_start_page_first">Спачатку пачатковая старонка</string>
+    <string name="home_start_page_first_on">З любой іншай старонкі кнопка «Дадому» вяртае на пачатковую. Націсніце яе там яшчэ раз, каб выканаць дзеянне</string>
+    <string name="home_start_page_first_off">Кнопка «Дадому» выконвае дзеянне з кожнай старонкі</string>
 </resources>

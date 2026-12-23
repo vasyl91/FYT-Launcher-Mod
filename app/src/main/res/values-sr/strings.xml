@@ -805,4 +805,9 @@
     <string name="gesture_swipe_left">Превлачење налево</string>
     <string name="gesture_swipe_right">Превлачење надесно</string>
     <string name="gesture_single_page_only">Само док почетни екран има једну страницу</string>
+    <string name="input_category">Унос</string>
+    <string name="input_home">Дугме за почетак</string>
+    <string name="home_start_page_first">Прво почетна страница</string>
+    <string name="home_start_page_first_on">Са било које друге странице дугме за почетак води на почетну страницу. Притисните га тамо поново да бисте извршили радњу</string>
+    <string name="home_start_page_first_off">Дугме за почетак извршава радњу са сваке странице</string>
 </resources>

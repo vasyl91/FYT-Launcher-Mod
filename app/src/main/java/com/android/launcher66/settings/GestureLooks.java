@@ -39,7 +39,7 @@ final class GestureLooks {
             case PINCH_OUT -> R.string.gesture_pinch_out;
             case ROTATE_COUNTERCLOCKWISE -> R.string.gesture_rotate_counterclockwise;
             case ROTATE_CLOCKWISE -> R.string.gesture_rotate_clockwise;
-            default -> throw new IllegalArgumentException("No row for " + input);
+            case HOME_BUTTON -> R.string.input_home;
         };
     }
 
@@ -58,7 +58,7 @@ final class GestureLooks {
             case PINCH_OUT -> R.drawable.ic_gesture_pinch_out;
             case ROTATE_COUNTERCLOCKWISE -> R.drawable.ic_gesture_rotate_left;
             case ROTATE_CLOCKWISE -> R.drawable.ic_gesture_rotate_right;
-            default -> throw new IllegalArgumentException("No row for " + input);
+            case HOME_BUTTON -> R.drawable.ic_input_home;
         };
     }
 

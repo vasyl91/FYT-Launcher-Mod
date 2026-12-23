@@ -1322,6 +1322,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         String reason = intent.getStringExtra(Keys.SYSTEM_DIALOG_REASON_KEY);
                         if (reason != null) {
                             if (reason.equals(Keys.SYSTEM_DIALOG_REASON_HOME_KEY)) {
+                                if (homeActionDone(DrawerHomeRule.Signal.HOME_KEY)) return;
                                 mHomeButtonPressed = true;
                                 // Before the drawer is closed below
                                 homeKeepsPage(DrawerHomeRule.Signal.HOME_KEY);
@@ -1392,7 +1393,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                mWorkspace.getCurrentPage() == getStartPageIndex();
     }
 
-    private int getStartPageIndex() {
+    int getStartPageIndex() {
         // The creator's setting (the stock layout starts on its first page, D-85), and the page the workspace starts on
         // (StartPageRule): a page that does not exist is the first, or the home screen was never "the main one"
         int pages = mWorkspace != null ? mWorkspace.getChildCount() : 0;
@@ -3178,7 +3179,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             if (processPendingUpdate) {
                 processPendingUpdateOnResume();
             }
-            mHomeRecovery.check("fastHomeDeferred", true);
+            // The Home button's action may have opened the overview meanwhile
+            mHomeRecovery.check("fastHomeDeferred", !mWorkspace.isInOverviewMode());
             scheduleFastHomeDeferredPip();
             mHomeFromAllAppsPending = false;
             mFastHomeResumePending = false;
@@ -3743,6 +3745,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             super.onPause();
             return;
         }
+        HomeButton home = homeButton();
+        if (home != null) home.pausing();
         closeItemMenu();
         if (mDragLayer != null) mDragLayer.closeFolderMenu(-1);
         if (mAppsCustomizeContent != null) mAppsCustomizeContent.dismissDrawerFolder();
@@ -6949,7 +6953,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             // also will cancel mWaitingForResult.
             closeSystemDialogs();
-            final boolean keepPage = homeKeepsPage(DrawerHomeRule.Signal.INTENT);
+            if (homeActionDone(DrawerHomeRule.Signal.INTENT)) return;
+            final boolean keepPage = homeKeepsPage(DrawerHomeRule.Signal.INTENT, intent.getFlags());
 
             if (mHomeFromAllAppsPending
                     && (mHomeWorkspaceRefreshHandled || mState == State.WORKSPACE)) {
@@ -7014,14 +7019,39 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
+    private HomeButton mHomeButton;
+
+    /** The Home button's action; null while it has none or the pages are loading, and no more than that is asked then. */
+    private HomeButton homeButton() {
+        if (mWorkspaceLoading || !HomePrefs.of(this).contains(Keys.INPUT_HOME)
+                || TouchSettings.gesture(this, GestureInput.HOME_BUTTON).none()) return null;
+        if (mHomeButton == null) mHomeButton = new HomeButton(this);
+        return mHomeButton;
+    }
+
+    /** Whether this signal is of a Home press that has had its action already ({@link HomeButtonRule#done}). */
+    private boolean homeActionDone(DrawerHomeRule.Signal signal) {
+        HomeButton home = homeButton();
+        return home != null && home.done(signal);
+    }
+
     /** Home from the app drawer; null until the first Home with the drawer open. */
     private DrawerHomeRule mDrawerHome;
 
-    /**
-     * Whether this signal of a Home press leaves the pages where they are: on the page the app drawer was opened from
-     * ({@link DrawerHomeRule}). To be asked before the drawer is closed.
-     */
     private boolean homeKeepsPage(DrawerHomeRule.Signal signal) {
+        return homeKeepsPage(signal, 0);
+    }
+
+    /**
+     * Whether this signal of a Home press leaves the pages where they are: for the action of the Home button
+     * ({@link HomeButton}), or on the page the app drawer was opened from ({@link DrawerHomeRule}). To be asked before the
+     * drawer is closed.
+     *
+     * @param flags the home intent's
+     */
+    private boolean homeKeepsPage(DrawerHomeRule.Signal signal, int flags) {
+        HomeButton home = homeButton();
+        if (home != null && home.acts(signal, flags)) return true;
         boolean drawer = isAllAppsVisible() && mAppsCustomizeContent != null
                 && mAppsCustomizeContent.getContentType() == AppsCustomizePagedView.ContentType.Applications;
         if (mDrawerHome == null) {
@@ -9152,6 +9182,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
         }
         return title;
+    }
+
+    boolean isNotificationsDialogShowing() {
+        return mNotificationsDialog != null && mNotificationsDialog.isShowing();
     }
 
     void closeNotificationsDialog() {

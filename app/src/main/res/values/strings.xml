@@ -815,4 +815,9 @@
     <string name="gesture_swipe_left">Swipe left</string>
     <string name="gesture_swipe_right">Swipe right</string>
     <string name="gesture_single_page_only">Only while the home screen has a single page</string>
+    <string name="input_category">Input</string>
+    <string name="input_home">Home button</string>
+    <string name="home_start_page_first">Start page comes first</string>
+    <string name="home_start_page_first_on">From any other page, Home takes you to the start page. Press it again there to run the action</string>
+    <string name="home_start_page_first_off">Home runs the action from every page</string>
 </resources>

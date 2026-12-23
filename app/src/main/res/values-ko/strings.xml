@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">왼쪽으로 스와이프</string>
     <string name="gesture_swipe_right">오른쪽으로 스와이프</string>
     <string name="gesture_single_page_only">홈 화면이 한 페이지일 때만</string>
+    <string name="input_category">입력</string>
+    <string name="input_home">홈 버튼</string>
+    <string name="home_start_page_first">시작 페이지 먼저</string>
+    <string name="home_start_page_first_on">다른 페이지에서 홈 버튼을 누르면 시작 페이지로 이동합니다. 그곳에서 다시 누르면 동작을 실행합니다</string>
+    <string name="home_start_page_first_off">홈 버튼을 누르면 모든 페이지에서 동작을 실행합니다</string>
 </resources>

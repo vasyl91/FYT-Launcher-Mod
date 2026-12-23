@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Sveip til venstre</string>
     <string name="gesture_swipe_right">Sveip til høyre</string>
     <string name="gesture_single_page_only">Bare når startskjermen har én side</string>
+    <string name="input_category">Inndata</string>
+    <string name="input_home">Hjem-knapp</string>
+    <string name="home_start_page_first">Startsiden kommer først</string>
+    <string name="home_start_page_first_on">Fra alle andre sider tar Hjem-knappen deg til startsiden. Trykk på den igjen der for å utføre handlingen</string>
+    <string name="home_start_page_first_off">Hjem-knappen utfører handlingen fra alle sider</string>
 </resources>

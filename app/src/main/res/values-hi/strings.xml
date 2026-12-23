@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">बाईं ओर स्वाइप</string>
     <string name="gesture_swipe_right">दाईं ओर स्वाइप</string>
     <string name="gesture_single_page_only">केवल जब होम स्क्रीन पर एक ही पेज हो</string>
+    <string name="input_category">इनपुट</string>
+    <string name="input_home">होम बटन</string>
+    <string name="home_start_page_first">पहले प्रारंभ पृष्ठ</string>
+    <string name="home_start_page_first_on">किसी भी दूसरे पेज से होम बटन आपको प्रारंभ पृष्ठ पर ले जाता है। कार्रवाई चलाने के लिए वहाँ इसे दोबारा दबाएँ</string>
+    <string name="home_start_page_first_off">होम बटन हर पेज से कार्रवाई चलाता है</string>
 </resources>

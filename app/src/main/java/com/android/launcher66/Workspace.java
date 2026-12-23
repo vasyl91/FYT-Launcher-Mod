@@ -1817,6 +1817,13 @@ public class Workspace extends SmoothPagedView
         hideOverlayHorizontalBar();
     }
 
+    /** Whether the bar that hides by itself is shown and not on its way out. */
+    boolean autoHideBarShown() {
+        synchronized (overlayLock) {
+            return autoHideHorizontalBar && isOverlayShowing && !mOverlayHideAnimating;
+        }
+    }
+
     /**
      * "Toggle dock" of a gesture (GestureActions): the auto-hide bar comes as its button or handle brings it, or goes. A
      * touch on the page puts a bar that is shown away at its DOWN ({@link #setupOverlayView}): one that went since the

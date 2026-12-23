@@ -367,7 +367,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         folderLabelShown(FolderLook.labelShown(prefs));
     }
 
-    /** "Gestures and input" (the owner, 2026-12-23): what each gesture of the home screen does (GestureSettings). */
+    /** "Gestures and input" (the owner, 2026-12-23): what the gestures of the home screen and the Home button do. */
     private void gestures() {
         gestures = new GestureRows(this, prefs);
         gestures.add(category(R.string.gestures_category), GestureInput.SWIPE_UP, GestureInput.SWIPE_DOWN,
@@ -375,6 +375,12 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 GestureInput.DOUBLE_TAP_SWIPE_UP, GestureInput.DOUBLE_TAP_SWIPE_DOWN, GestureInput.TWO_FINGER_SWIPE_UP,
                 GestureInput.TWO_FINGER_SWIPE_DOWN, GestureInput.PINCH_IN, GestureInput.PINCH_OUT,
                 GestureInput.ROTATE_COUNTERCLOCKWISE, GestureInput.ROTATE_CLOCKWISE);
+        PreferenceGroup input = category(R.string.input_category);
+        gestures.add(input, GestureInput.HOME_BUTTON);
+        SwitchPreferenceCompat startPage = toggle(input, Keys.HOME_START_PAGE_FIRST, R.string.home_start_page_first, true);
+        startPage.setSummaryOn(R.string.home_start_page_first_on);
+        startPage.setSummaryOff(R.string.home_start_page_first_off);
+        gestures.refresh();
     }
 
     private void folderLabelShown(boolean shown) {

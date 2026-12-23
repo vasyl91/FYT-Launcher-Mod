@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Naar links vegen</string>
     <string name="gesture_swipe_right">Naar rechts vegen</string>
     <string name="gesture_single_page_only">Alleen als het startscherm één pagina heeft</string>
+    <string name="input_category">Invoer</string>
+    <string name="input_home">Startknop</string>
+    <string name="home_start_page_first">Startpagina eerst</string>
+    <string name="home_start_page_first_on">Vanaf elke andere pagina brengt de startknop je naar de startpagina. Druk er daar nogmaals op om de actie uit te voeren</string>
+    <string name="home_start_page_first_off">De startknop voert de actie vanaf elke pagina uit</string>
 </resources>

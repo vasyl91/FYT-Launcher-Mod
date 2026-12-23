@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Mag-swipe pakaliwa</string>
     <string name="gesture_swipe_right">Mag-swipe pakanan</string>
     <string name="gesture_single_page_only">Kapag iisa lang ang page ng home screen</string>
+    <string name="input_category">Input</string>
+    <string name="input_home">Home button</string>
+    <string name="home_start_page_first">Panimulang page muna</string>
+    <string name="home_start_page_first_on">Mula sa ibang page, dinadala ka ng Home button sa panimulang page. Pindutin itong muli roon para patakbuhin ang aksyon</string>
+    <string name="home_start_page_first_off">Pinapatakbo ng Home button ang aksyon mula sa bawat page</string>
 </resources>

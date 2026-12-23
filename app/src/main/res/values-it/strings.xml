@@ -805,4 +805,9 @@
     <string name="gesture_swipe_left">Scorrimento verso sinistra</string>
     <string name="gesture_swipe_right">Scorrimento verso destra</string>
     <string name="gesture_single_page_only">Solo se la schermata Home ha una sola pagina</string>
+    <string name="input_category">Input</string>
+    <string name="input_home">Pulsante Home</string>
+    <string name="home_start_page_first">Prima la pagina iniziale</string>
+    <string name="home_start_page_first_on">Da qualsiasi altra pagina, il pulsante Home porta alla pagina iniziale. Premilo di nuovo lì per eseguire l\'azione</string>
+    <string name="home_start_page_first_off">Il pulsante Home esegue l\'azione da ogni pagina</string>
 </resources>

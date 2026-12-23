@@ -360,4 +360,9 @@
     <string name="gesture_swipe_left">Deslizar para a esquerda</string>
     <string name="gesture_swipe_right">Deslizar para a direita</string>
     <string name="gesture_single_page_only">Apenas enquanto o ecrã principal tem uma única página</string>
+    <string name="input_category">Entrada</string>
+    <string name="input_home">Botão Início</string>
+    <string name="home_start_page_first">Primeiro a página inicial</string>
+    <string name="home_start_page_first_on">Em qualquer outra página, o botão Início leva à página inicial. Prima-o novamente aí para executar a ação</string>
+    <string name="home_start_page_first_off">O botão Início executa a ação em todas as páginas</string>
 </resources>

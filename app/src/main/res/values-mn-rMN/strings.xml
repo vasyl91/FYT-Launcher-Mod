@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Зүүн тийш шудрах</string>
     <string name="gesture_swipe_right">Баруун тийш шудрах</string>
     <string name="gesture_single_page_only">Зөвхөн үндсэн дэлгэц нэг хуудастай үед</string>
+    <string name="input_category">Оролт</string>
+    <string name="input_home">Нүүр товч</string>
+    <string name="home_start_page_first">Эхлээд эхлэх хуудас</string>
+    <string name="home_start_page_first_on">Бусад хуудаснаас нүүр товч таныг эхлэх хуудас руу аваачна. Үйлдлийг ажиллуулахын тулд тэнд дахин дарна уу</string>
+    <string name="home_start_page_first_off">Нүүр товч үйлдлийг хуудас бүрээс ажиллуулна</string>
 </resources>

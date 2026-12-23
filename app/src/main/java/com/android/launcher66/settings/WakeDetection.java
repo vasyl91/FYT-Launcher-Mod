@@ -108,6 +108,24 @@ public final class WakeDetection implements WakeSignals.Listener {
         return at > 0L ? SystemClock.elapsedRealtime() - at : -1L;
     }
 
+    /** Within 16 s of a wake the 7870 went through the home intent six times (log 26-10-2026 19:45:55). */
+    private static final long OWN_HOME_AFTER_WAKE_MS = 20_000L;
+
+    /**
+     * Whether Home may have been pressed by the FYT unit itself: com.syu.ms does it about a second after the sleep signal,
+     * the 7870 again after a wake. Of a unit asleep for longer only a touch says that a wake was missed.
+     */
+    static boolean ownHomePress(boolean asleep, long sinceSleepMs, boolean touchedSinceSleep, long sinceWakeMs) {
+        return skipPipForSleep(asleep, sinceSleepMs) || asleep && !touchedSinceSleep
+                || sinceWakeMs >= 0L && sinceWakeMs < OWN_HOME_AFTER_WAKE_MS;
+    }
+
+    /** The same now, for HomeButton. */
+    public static boolean ownHomePress() {
+        long at = sSleepElapsedMs;
+        return ownHomePress(sAsleep, SystemClock.elapsedRealtime() - at, HomeFrontGuard.userActedSince(at), msSinceWake());
+    }
+
     /**
      * With LAUNCHER_HOME_WAKE on, the app com.syu.ms opens again at the wake (see
      * restoreCandidates) is sent back behind the launcher if it comes up within this, and nothing

@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">Leret ke kiri</string>
     <string name="gesture_swipe_right">Leret ke kanan</string>
     <string name="gesture_single_page_only">Hanya apabila skrin utama mempunyai satu halaman</string>
+    <string name="input_category">Input</string>
+    <string name="input_home">Butang utama</string>
+    <string name="home_start_page_first">Halaman permulaan dahulu</string>
+    <string name="home_start_page_first_on">Dari mana-mana halaman lain, butang utama membawa anda ke halaman permulaan. Tekan sekali lagi di sana untuk menjalankan tindakan</string>
+    <string name="home_start_page_first_off">Butang utama menjalankan tindakan dari setiap halaman</string>
 </resources>

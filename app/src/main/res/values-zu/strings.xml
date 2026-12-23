@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Swayiphela kwesokunxele</string>
     <string name="gesture_swipe_right">Swayiphela kwesokudla</string>
     <string name="gesture_single_page_only">Kuphela uma isikrini sasekhaya sinekhasi elilodwa</string>
+    <string name="input_category">Okokufaka</string>
+    <string name="input_home">Inkinobho yasekhaya</string>
+    <string name="home_start_page_first">Ikhasi lokuqala kuqala</string>
+    <string name="home_start_page_first_on">Kunoma yiliphi elinye ikhasi, inkinobho yasekhaya ikuyisa ekhasini lokuqala. Yicindezele futhi lapho ukuze wenze isenzo</string>
+    <string name="home_start_page_first_off">Inkinobho yasekhaya yenza isenzo kuwo wonke amakhasi</string>
 </resources>

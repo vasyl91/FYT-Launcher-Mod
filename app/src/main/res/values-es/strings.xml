@@ -805,4 +805,9 @@
     <string name="gesture_swipe_left">Deslizar hacia la izquierda</string>
     <string name="gesture_swipe_right">Deslizar hacia la derecha</string>
     <string name="gesture_single_page_only">Solo mientras la pantalla de inicio tiene una sola página</string>
+    <string name="input_category">Entrada</string>
+    <string name="input_home">Botón de inicio</string>
+    <string name="home_start_page_first">Primero la página de inicio</string>
+    <string name="home_start_page_first_on">Desde cualquier otra página, el botón de inicio lleva a la página de inicio. Púlselo de nuevo allí para ejecutar la acción</string>
+    <string name="home_start_page_first_off">El botón de inicio ejecuta la acción desde todas las páginas</string>
 </resources>

@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">ปัดซ้าย</string>
     <string name="gesture_swipe_right">ปัดขวา</string>
     <string name="gesture_single_page_only">เฉพาะเมื่อหน้าจอหลักมีหน้าเดียว</string>
+    <string name="input_category">การป้อนข้อมูล</string>
+    <string name="input_home">ปุ่มโฮม</string>
+    <string name="home_start_page_first">หน้าเริ่มต้นก่อน</string>
+    <string name="home_start_page_first_on">จากหน้าอื่น ปุ่มโฮมจะพาไปยังหน้าเริ่มต้น กดอีกครั้งที่หน้านั้นเพื่อเรียกใช้การทำงาน</string>
+    <string name="home_start_page_first_off">ปุ่มโฮมเรียกใช้การทำงานจากทุกหน้า</string>
 </resources>

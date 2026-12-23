@@ -805,4 +805,9 @@
     <string name="gesture_swipe_left">Glisare spre stânga</string>
     <string name="gesture_swipe_right">Glisare spre dreapta</string>
     <string name="gesture_single_page_only">Numai cât timp ecranul de pornire are o singură pagină</string>
+    <string name="input_category">Intrare</string>
+    <string name="input_home">Buton ecran de pornire</string>
+    <string name="home_start_page_first">Întâi pagina de start</string>
+    <string name="home_start_page_first_on">De pe orice altă pagină, butonul ecran de pornire duce la pagina de start. Apăsați-l din nou acolo pentru a executa acțiunea</string>
+    <string name="home_start_page_first_off">Butonul ecran de pornire execută acțiunea de pe fiecare pagină</string>
 </resources>

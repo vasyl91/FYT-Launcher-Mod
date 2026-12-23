@@ -2,6 +2,7 @@ package com.android.launcher66.settings;
 
 import android.content.SharedPreferences;
 
+import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 
 import com.android.launcher66.GestureChoice;
@@ -17,7 +18,8 @@ import java.util.Map;
  *
  * <p>The rule: a row says what the launcher does ({@link GestureSettings#chosen}), not only what is stored. A row that
  * changes nothing now is off and says why: "Swipe up" while it is the only way to the app drawer, and the swipes to the
- * side while the home screen has more pages than one, which they turn then.
+ * side while the home screen has more pages than one, which they turn then. The switch under the Home button counts only
+ * while the button has an action.
  */
 final class GestureRows {
 
@@ -55,6 +57,8 @@ final class GestureRows {
             row.show(off == 0 ? text : text + "\n" + page.getString(off),
                     off == 0 && setup.hasOptions(choice) ? () -> setup.options(input, this::refresh) : null);
         });
+        Preference startPage = page.findPreference(Keys.HOME_START_PAGE_FIRST);
+        if (startPage != null) startPage.setEnabled(!GestureSettings.chosen(prefs, GestureInput.HOME_BUTTON).none());
     }
 
     /** Why the choice of this input changes nothing now, 0 when it counts. */

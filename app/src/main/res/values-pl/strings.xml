@@ -807,4 +807,9 @@
     <string name="gesture_swipe_left">Przesunięcie w lewo</string>
     <string name="gesture_swipe_right">Przesunięcie w prawo</string>
     <string name="gesture_single_page_only">Tylko gdy ekran główny ma jedną stronę</string>
+    <string name="input_category">Przyciski</string>
+    <string name="input_home">Przycisk Home</string>
+    <string name="home_start_page_first">Najpierw strona startowa</string>
+    <string name="home_start_page_first_on">Z innej strony przycisk Home wraca na stronę startową. Naciśnij go tam ponownie, aby wykonać akcję</string>
+    <string name="home_start_page_first_off">Przycisk Home wykonuje akcję z każdej strony</string>
 </resources>

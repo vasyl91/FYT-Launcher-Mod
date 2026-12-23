@@ -268,6 +268,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   drawer lies over (`drawer_home_return`, on by default). `Launcher.homeKeepsPage` asks it wherever a Home press can
   move the pages: the Home key's broadcast, the closing of the system dialogs, the HOME intent and the resume after it.
   Nothing is noted when the drawer opens, as the pages do not move under it.
+- **The Home button's action (2026-12-23):** `L/HomeButtonRule` (plain Java) says which press of Home runs the action chosen in
+  "Gestures and input" (`GestureInput.HOME_BUTTON`): one that finds the launcher in front with nothing open over its pages
+  and, with "Start page comes first" (`home_start_page_first`), the start page. `L/HomeButton` looks at the screen for it and
+  brings the action with the HOME intent, as a message of its own after the resume. `Launcher.homeKeepsPage` asks it before
+  `DrawerHomeRule`, and `Launcher.homeActionDone` leaves out the signals that come after the action. Without an action, and
+  while the pages load, neither class is touched. A press that may be a head unit's own has no action
+  (`WakeDetection.ownHomePress`, and the first 45 s after a boot).
 - **Taps on the widgets:** `L/WidgetLaunchRule` decides what a tap on the radio (and the other stock
   shortcuts) can start; the panes and the music are touched only when something starts.
 - **Custom elements:** `L/CustomElement` lists the nine elements: the date, music and radio widgets, five

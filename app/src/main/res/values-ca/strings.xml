@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Lliscament cap a l\'esquerra</string>
     <string name="gesture_swipe_right">Lliscament cap a la dreta</string>
     <string name="gesture_single_page_only">Només mentre la pantalla d\'inici té una sola pàgina</string>
+    <string name="input_category">Entrada</string>
+    <string name="input_home">Botó d\'inici</string>
+    <string name="home_start_page_first">Primer la pàgina d\'inici</string>
+    <string name="home_start_page_first_on">Des de qualsevol altra pàgina, el botó d\'inici us porta a la pàgina d\'inici. Premeu-lo allà una altra vegada per executar l\'acció</string>
+    <string name="home_start_page_first_off">El botó d\'inici executa l\'acció des de totes les pàgines</string>
 </resources>

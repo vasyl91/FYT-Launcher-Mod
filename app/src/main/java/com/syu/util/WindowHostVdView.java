@@ -267,6 +267,15 @@ public class WindowHostVdView extends ViewGroup {
         return true;
     }
 
+    /**
+     * Whether the pane on the screen, not the launcher's window, may have the input focus. The user works in a pane of this
+     * class from a touch on it on. Panes of another kind (the ActivityView of Android 10, FYT's pinned PiP) do not tell.
+     */
+    public static boolean mayHaveFocus() {
+        WindowHostVdView pane = sFocusedPane != null ? sFocusedPane.get() : null;
+        return sOpenViews.isEmpty() || pane != null && pane.mOpened && pane.isAttachedToWindow();
+    }
+
     /** The launcher's own window was touched or got the focus back: Back is the launcher's again. */
     public static void noteLauncherInteraction() {
         sFocusedPane = null;

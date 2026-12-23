@@ -807,4 +807,9 @@
     <string name="gesture_swipe_left">Perbraukimas kairėn</string>
     <string name="gesture_swipe_right">Perbraukimas dešinėn</string>
     <string name="gesture_single_page_only">Tik kai pradžios ekranas turi vieną puslapį</string>
+    <string name="input_category">Įvestis</string>
+    <string name="input_home">Pradžios mygtukas</string>
+    <string name="home_start_page_first">Pirma pradžios puslapis</string>
+    <string name="home_start_page_first_on">Iš bet kurio kito puslapio pradžios mygtukas nukelia į pradžios puslapį. Paspauskite jį ten dar kartą, kad atliktumėte veiksmą</string>
+    <string name="home_start_page_first_off">Pradžios mygtukas atlieka veiksmą iš kiekvieno puslapio</string>
 </resources>

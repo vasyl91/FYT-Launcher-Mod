@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Плъзгане наляво</string>
     <string name="gesture_swipe_right">Плъзгане надясно</string>
     <string name="gesture_single_page_only">Само когато началният екран има една страница</string>
+    <string name="input_category">Въвеждане</string>
+    <string name="input_home">Бутон „Начало“</string>
+    <string name="home_start_page_first">Първо началната страница</string>
+    <string name="home_start_page_first_on">От всяка друга страница бутонът „Начало“ ви отвежда на началната. Натиснете го отново там, за да изпълните действието</string>
+    <string name="home_start_page_first_off">Бутонът „Начало“ изпълнява действието от всяка страница</string>
 </resources>

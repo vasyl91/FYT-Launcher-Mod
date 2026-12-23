@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">ປັດຊ້າຍ</string>
     <string name="gesture_swipe_right">ປັດຂວາ</string>
     <string name="gesture_single_page_only">ສະເພາະເມື່ອໜ້າຈໍຫຼັກມີໜ້າດຽວ</string>
+    <string name="input_category">ການປ້ອນຂໍ້ມູນ</string>
+    <string name="input_home">ປຸ່ມໜ້າຫຼັກ</string>
+    <string name="home_start_page_first">ໜ້າເລີ່ມຕົ້ນກ່ອນ</string>
+    <string name="home_start_page_first_on">ຈາກໜ້າອື່ນ ປຸ່ມໜ້າຫຼັກຈະພາທ່ານໄປໜ້າເລີ່ມຕົ້ນ. ກົດອີກເທື່ອຢູ່ບ່ອນນັ້ນເພື່ອດຳເນີນຄຳສັ່ງ</string>
+    <string name="home_start_page_first_off">ປຸ່ມໜ້າຫຼັກດຳເນີນຄຳສັ່ງຈາກທຸກໜ້າ</string>
 </resources>

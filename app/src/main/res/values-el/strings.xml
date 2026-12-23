@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Ολίσθηση προς τα αριστερά</string>
     <string name="gesture_swipe_right">Ολίσθηση προς τα δεξιά</string>
     <string name="gesture_single_page_only">Μόνο όταν η αρχική οθόνη έχει μία σελίδα</string>
+    <string name="input_category">Είσοδος</string>
+    <string name="input_home">Κουμπί αρχικής οθόνης</string>
+    <string name="home_start_page_first">Πρώτα η αρχική σελίδα</string>
+    <string name="home_start_page_first_on">Από οποιαδήποτε άλλη σελίδα, το κουμπί αρχικής οθόνης σάς μεταφέρει στην αρχική σελίδα. Πατήστε το ξανά εκεί για να εκτελεστεί η ενέργεια</string>
+    <string name="home_start_page_first_off">Το κουμπί αρχικής οθόνης εκτελεί την ενέργεια από κάθε σελίδα</string>
 </resources>

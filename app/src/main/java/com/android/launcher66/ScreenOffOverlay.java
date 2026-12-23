@@ -54,6 +54,10 @@ final class ScreenOffOverlay {
         }
     }
 
+    static boolean shown() {
+        return sShown != null;
+    }
+
     /** Closes it, when it is shown. */
     static void hide() {
         if (sShown != null) {

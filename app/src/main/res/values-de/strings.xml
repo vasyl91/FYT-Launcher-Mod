@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Nach links wischen</string>
     <string name="gesture_swipe_right">Nach rechts wischen</string>
     <string name="gesture_single_page_only">Nur wenn der Startbildschirm eine einzige Seite hat</string>
+    <string name="input_category">Eingabe</string>
+    <string name="input_home">Home-Taste</string>
+    <string name="home_start_page_first">Zuerst die Startseite</string>
+    <string name="home_start_page_first_on">Von jeder anderen Seite führt die Home-Taste zur Startseite. Drücken Sie sie dort erneut, um die Aktion auszuführen</string>
+    <string name="home_start_page_first_off">Die Home-Taste führt die Aktion von jeder Seite aus</string>
 </resources>

@@ -24,7 +24,7 @@ public enum GestureInput {
     PINCH_OUT("gesture_pinch_out"),
     ROTATE_COUNTERCLOCKWISE("gesture_rotate_counterclockwise"),
     ROTATE_CLOCKWISE("gesture_rotate_clockwise"),
-    HOME_BUTTON("input_home");
+    HOME_BUTTON(Keys.INPUT_HOME);
 
     /** The preference that holds the choice. */
     public final String key;

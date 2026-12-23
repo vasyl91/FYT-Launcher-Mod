@@ -801,4 +801,9 @@
     <string name="gesture_swipe_left">左滑</string>
     <string name="gesture_swipe_right">右滑</string>
     <string name="gesture_single_page_only">仅当主屏幕只有一页时</string>
+    <string name="input_category">输入</string>
+    <string name="input_home">主屏幕按钮</string>
+    <string name="home_start_page_first">先回起始页</string>
+    <string name="home_start_page_first_on">在其他页面按主屏幕按钮会回到起始页。在起始页再按一次即可执行操作</string>
+    <string name="home_start_page_first_off">在任意页面按主屏幕按钮都会执行操作</string>
 </resources>

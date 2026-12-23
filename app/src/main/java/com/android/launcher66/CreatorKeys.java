@@ -76,7 +76,7 @@ public final class CreatorKeys {
             "gesture_swipe_up", "gesture_swipe_down", "gesture_swipe_left", "gesture_swipe_right", "gesture_double_tap",
             "gesture_double_tap_swipe_up", "gesture_double_tap_swipe_down", "gesture_two_finger_swipe_up",
             "gesture_two_finger_swipe_down", "gesture_pinch_in", "gesture_pinch_out", "gesture_rotate_counterclockwise",
-            "gesture_rotate_clockwise", "input_home",
+            "gesture_rotate_clockwise", "input_home", "home_start_page_first",
             // what gestures did before that page, read until one has a choice of its own (GestureSettings), and the way
             // "Screen lock" locks ("Screen lock method")
             "swipe_up_app_drawer", "swipe_down_notifications", "double_tap_action", "screen_lock_method",

@@ -132,6 +132,10 @@ public final class Keys {
     public static final String HOME_APP_PROMPT = "home_app_prompt";
     /** Home in the settings goes back to the page they were opened from (SettingsHomeReturn; on by default). */
     public static final String SETTINGS_HOME_RETURN = "settings_home_return";
+    /** What the Home button does on the home screen (GestureInput.HOME_BUTTON, a GestureChoice); without it, nothing new. */
+    public static final String INPUT_HOME = "input_home";
+    /** "Start page comes first": Home runs its action only on the start page (HomeButtonRule; on by default). */
+    public static final String HOME_START_PAGE_FIRST = "home_start_page_first";
     /**
      * "Page indicator" of "Home screen layout" (HomePageIndicator, PageIndicatorLook): the switch, off by default, and what
      * its dialog and the screen of its place store: a PageIndicatorStyle's id, per cent, the share of the way down the

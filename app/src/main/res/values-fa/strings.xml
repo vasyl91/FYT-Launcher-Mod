@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">کشیدن به چپ</string>
     <string name="gesture_swipe_right">کشیدن به راست</string>
     <string name="gesture_single_page_only">فقط وقتی صفحهٔ اصلی یک صفحه دارد</string>
+    <string name="input_category">ورودی</string>
+    <string name="input_home">دکمهٔ خانه</string>
+    <string name="home_start_page_first">اول صفحهٔ شروع</string>
+    <string name="home_start_page_first_on">از هر صفحهٔ دیگر، دکمهٔ خانه شما را به صفحهٔ شروع می‌برد. آنجا دوباره آن را فشار دهید تا کنش اجرا شود</string>
+    <string name="home_start_page_first_off">دکمهٔ خانه کنش را از هر صفحه‌ای اجرا می‌کند</string>
 </resources>

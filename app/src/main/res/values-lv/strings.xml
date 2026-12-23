@@ -805,4 +805,9 @@
     <string name="gesture_swipe_left">Vilkšana pa kreisi</string>
     <string name="gesture_swipe_right">Vilkšana pa labi</string>
     <string name="gesture_single_page_only">Tikai, kad sākuma ekrānam ir viena lapa</string>
+    <string name="input_category">Ievade</string>
+    <string name="input_home">Sākuma poga</string>
+    <string name="home_start_page_first">Vispirms sākuma lapa</string>
+    <string name="home_start_page_first_on">No jebkuras citas lapas sākuma poga aizved uz sākuma lapu. Nospiediet to tur vēlreiz, lai izpildītu darbību</string>
+    <string name="home_start_page_first_off">Sākuma poga izpilda darbību no katras lapas</string>
 </resources>

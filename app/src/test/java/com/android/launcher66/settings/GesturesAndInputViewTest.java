@@ -2,6 +2,7 @@ package com.android.launcher66.settings;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -26,6 +27,7 @@ import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
+import androidx.preference.SwitchPreferenceCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
@@ -230,6 +232,32 @@ public class GesturesAndInputViewTest {
         activity.getSupportFragmentManager().popBackStackImmediate();
         LayoutSettings.open(shown(), LayoutSettings.GESTURES);
         idle();
+    }
+
+    @Test public void theHomeButtonHasTheSameChoiceAndASwitchForTheStartPage() {
+        PreferenceGroup category = row(GestureInput.HOME_BUTTON).getParent();
+        assertEquals("Input", category.getTitle().toString());
+        assertEquals(2, category.getPreferenceCount());
+        assertEquals("Home button", row(GestureInput.HOME_BUTTON).getTitle().toString());
+        assertEquals("None", row(GestureInput.HOME_BUTTON).getSummary().toString());
+        assertNotNull(row(GestureInput.HOME_BUTTON).getIcon());
+        assertFalse("nothing to put second", startPage().isEnabled());
+        assertTrue(startPage().isChecked());
+
+        choose(GestureInput.HOME_BUTTON, GestureAction.APP_DRAWER);
+        assertEquals("App drawer", row(GestureInput.HOME_BUTTON).getSummary().toString());
+        assertTrue(startPage().isEnabled());
+        startPage().performClick();
+        idle();
+        assertFalse(prefs.getBoolean(Keys.HOME_START_PAGE_FIRST, true));
+        assertNotEquals(startPage().getSummaryOn(), startPage().getSummaryOff());
+
+        choose(GestureInput.HOME_BUTTON, GestureAction.NONE);
+        assertFalse(startPage().isEnabled());
+    }
+
+    private SwitchPreferenceCompat startPage() {
+        return page().findPreference(Keys.HOME_START_PAGE_FIRST);
     }
 
     @Test public void backLeavesTheChoiceAsItIs() {

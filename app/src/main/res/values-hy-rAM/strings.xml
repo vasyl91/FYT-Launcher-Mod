@@ -803,4 +803,9 @@
     <string name="gesture_swipe_left">Սահեցնել ձախ</string>
     <string name="gesture_swipe_right">Սահեցնել աջ</string>
     <string name="gesture_single_page_only">Միայն երբ հիմնական էկրանը մեկ էջ ունի</string>
+    <string name="input_category">Մուտքագրում</string>
+    <string name="input_home">Հիմնական էկրանի կոճակ</string>
+    <string name="home_start_page_first">Սկզբում՝ մեկնարկային էջը</string>
+    <string name="home_start_page_first_on">Ցանկացած այլ էջից հիմնական էկրանի կոճակը տանում է մեկնարկային էջ։ Գործողությունը կատարելու համար այնտեղ կրկին սեղմեք այն</string>
+    <string name="home_start_page_first_off">Հիմնական էկրանի կոճակը գործողությունը կատարում է ամեն էջից</string>
 </resources>
