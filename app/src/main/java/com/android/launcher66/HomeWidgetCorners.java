@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Matrix;
 import android.graphics.Outline;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
@@ -33,6 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.Lifecycle;
 
+import com.android.launcher66.CornerFilling.Layer;
 import com.android.launcher66.WidgetCorners.Card;
 import com.android.launcher66.WidgetCorners.Kind;
 import com.android.launcher66.WidgetCorners.Piece;
@@ -41,6 +41,7 @@ import com.android.launcher66.settings.Keys;
 import com.syu.util.WindowUtil;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -55,13 +56,17 @@ import java.util.WeakHashMap;
  * or measured for it, so after a start the widgets are first seen with their own corners.
  *
  * <p>From then on it looks again after each layout of the launcher's window, before that frame is drawn, because a
- * widget's app sends new content at any time. A look reads the views and changes only what is not as it should be.
+ * widget's app sends new content at any time. Content of the same size comes without a layout, so a widget in sight that
+ * is about to be drawn again is looked at as well. A look reads the views and changes only what is not as it should be.
  *
  * <p>How a widget is rounded:
  * <ul>
  *   <li>An app's widget is cut to its card by the outline of its host view, or of the card's own view.</li>
  *   <li>A cut cannot fill a corner. So a shape that is the card itself gets the radius too, and a view that cuts itself
- *       to the card stops doing so. A picture with round corners painted into it keeps them if they are rounder.</li>
+ *       to the card stops doing so. Where a picture has rounder corners painted into it, they are filled from its own
+ *       pixels ({@link CornerFilling}).</li>
+ *   <li>None of this needs a right of the system, root or Shizuku, and none would help: a widget's views are the
+ *       launcher's own, drawn in its process. What an app paints into a picture is painted before it gets here.</li>
  *   <li>The launcher's own widgets are cut at their edges, and their background goes past them where its own corners are
  *       rounder ({@link SpilledBackground}).</li>
  * </ul>
@@ -80,6 +85,11 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
     /** After a layout once more: a widget made to fit its cells is scaled a moment later, without a layout. */
     private static final long LOOK_AGAIN_MS = 400L;
 
+    /** The roundest corner of an app's picture that is filled, as far as half of the card goes. */
+    private static final int LARGEST_CORNER_DP = 64;
+    /** The colour of a corner is taken this far inside the edge, past a border. */
+    private static final int BORDER_DP = 3;
+
     private static HomeWidgetCorners sInstance;
 
     private final Application mApp;
@@ -90,6 +100,11 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
     private final ViewTreeObserver.OnGlobalLayoutListener mLaidOut = () -> {
         look();
         lookIn(LOOK_AGAIN_MS);
+    };
+
+    private final ViewTreeObserver.OnPreDrawListener mDrawn = () -> {
+        lookAtChanged();
+        return true;
     };
 
     /** The launcher while it is resumed. */
@@ -105,6 +120,8 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
     private final Map<View, Cut> mCuts = new WeakHashMap<>();
     private final Map<View, Boolean> mUncut = new WeakHashMap<>();
     private final Map<GradientDrawable, Shape> mShapes = new WeakHashMap<>();
+    private final Map<LauncherAppWidgetHostView, CornerFilling> mFillings = new WeakHashMap<>();
+    private final WidgetPaint mPaint = new WidgetPaint();
 
     private HomeWidgetCorners(Application app, boolean starting) {
         mApp = app;
@@ -240,6 +257,7 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
         mHost = launcher;
         mDecor = launcher.getWindow().getDecorView();
         mDecor.getViewTreeObserver().addOnGlobalLayoutListener(mLaidOut);
+        mDecor.getViewTreeObserver().addOnPreDrawListener(mDrawn);
         look();
         Log.i(TAG, "The widgets' corners are followed, " + mCuts.size() + " cut");
     }
@@ -247,7 +265,10 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
     private void leave() {
         if (mHost == null) return;
         ViewTreeObserver observer = mDecor.getViewTreeObserver();
-        if (observer.isAlive()) observer.removeOnGlobalLayoutListener(mLaidOut);
+        if (observer.isAlive()) {
+            observer.removeOnGlobalLayoutListener(mLaidOut);
+            observer.removeOnPreDrawListener(mDrawn);
+        }
         mHost = null;
         mDecor = null;
     }
@@ -266,8 +287,7 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
             undo();
             return;
         }
-        int radius = px(mApp, Math.max(0, Math.min(WidgetCorners.MAX_DP,
-                mPrefs.getInt(Keys.WIDGET_CORNER_RADIUS, WidgetCorners.START_DP))));
+        int radius = radiusPx();
         for (int i = 0; i < mHost.mWorkspace.getChildCount(); i++) {
             if (!(mHost.mWorkspace.getChildAt(i) instanceof CellLayout page)) continue;
             ViewGroup items = page.getShortcutsAndWidgets();
@@ -279,6 +299,32 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
                 } else if (isOwn(item)) {
                     roundOwn(item, radius);
                 }
+            }
+        }
+    }
+
+    private int radiusPx() {
+        return px(mApp, Math.max(0, Math.min(WidgetCorners.MAX_DP,
+                mPrefs.getInt(Keys.WIDGET_CORNER_RADIUS, WidgetCorners.START_DP))));
+    }
+
+    /** Before a frame: the apps' widgets in sight that changed. Out of sight they would stay "changed" in every frame. */
+    private void lookAtChanged() {
+        if (mHost == null || mHost.mWorkspace == null || !Launcher.homeBound()) return;
+        int radius = -1;
+        for (int i = 0; i < mHost.mWorkspace.getChildCount(); i++) {
+            if (!(mHost.mWorkspace.getChildAt(i) instanceof CellLayout page)) continue;
+            float left = page.getX() - mHost.mWorkspace.getScrollX();
+            if (left >= mHost.mWorkspace.getWidth() || left + page.getWidth() <= 0) continue;
+            ViewGroup items = page.getShortcutsAndWidgets();
+            for (int j = 0; items != null && j < items.getChildCount(); j++) {
+                if (!(items.getChildAt(j) instanceof LauncherAppWidgetHostView widget) || !widget.isDirty()
+                        || widget.getWidth() <= 0 || widget.getHeight() <= 0) continue;
+                if (radius < 0) {
+                    if (!mPrefs.contains(Keys.WIDGET_CORNER_RADIUS)) return;
+                    radius = radiusPx();
+                }
+                round(widget, WidgetCorners.inside(radius, widget.getScaleToFit()));
             }
         }
     }
@@ -307,15 +353,18 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
 
     private void round(LauncherAppWidgetHostView widget, float radius) {
         List<Piece> pieces = new ArrayList<>();
-        List<View> views = new ArrayList<>();
-        collect(widget, new Matrix(), new RectF(0, 0, widget.getWidth(), widget.getHeight()), pieces, views);
+        List<Layer> layers = new ArrayList<>();
+        collect(widget, new Matrix(), 1f, new RectF(0, 0, widget.getWidth(), widget.getHeight()), pieces, layers);
         Card card = WidgetCorners.card(pieces);
-        View target = card == null ? null : card.piece() == WidgetCorners.WHOLE ? widget : views.get(card.piece());
+        View target = card == null ? null : card.piece() == WidgetCorners.WHOLE ? widget : layers.get(card.piece()).view();
         // Content of another kind than before: the cut goes with it
         for (View view : new ArrayList<>(mCuts.keySet())) {
             if (view != target && (view == widget || isInside(view, widget))) uncut(view);
         }
-        if (target == null) return;
+        if (target == null) {
+            unfill(widget);
+            return;
+        }
         Piece area = card.area();
         if (target == widget) {
             cut(widget, new Rect(area.left(), area.top(), area.right(), area.bottom()), radius);
@@ -323,6 +372,42 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
             cut(target, new Rect(0, 0, target.getWidth(), target.getHeight()), radius);
         }
         shape(widget, new Matrix(), area, target, radius);
+        fill(widget, pieces, layers, area, target == widget, radius);
+    }
+
+    /** The corners its app painted rounder than the radius, once the shapes among them have it. */
+    private void fill(LauncherAppWidgetHostView widget, List<Piece> pieces, List<Layer> layers, Piece card,
+                      boolean cut, float radius) {
+        List<Layer> painted = new ArrayList<>();
+        List<Object> madeFrom = new ArrayList<>(List.of(card, cut, radius));
+        boolean own = false;
+        for (int i = 0; i < pieces.size(); i++) {
+            Layer layer = layers.get(i);
+            if (layer.view() == null || pieces.get(i).kind() == Kind.CONTENT) continue;
+            painted.add(layer);
+            Drawable drawable = layer.picture() ? ((ImageView) layer.view()).getDrawable() : layer.view().getBackground();
+            madeFrom.addAll(Arrays.asList(drawable, drawable.getCurrent(), pieces.get(i), layer.alpha(), drawable.getAlpha(),
+                    layer.picture() ? ((ImageView) layer.view()).getImageTintList() : layer.view().getBackgroundTintList()));
+            // A colour fills its corners, and so does a shape of the card's size: it has the radius
+            own |= !(drawable instanceof ColorDrawable)
+                    && !(drawable instanceof GradientDrawable shape && mShapes.containsKey(shape));
+        }
+        CornerFilling filling = mFillings.get(widget);
+        if (filling == null) {
+            if (!own) return;
+            mFillings.put(widget, filling = new CornerFilling());
+            widget.getOverlay().add(filling);
+        }
+        int side = Math.min(px(mApp, LARGEST_CORNER_DP),
+                Math.min(card.right() - card.left(), card.bottom() - card.top()) / 2);
+        filling.setBounds(0, 0, widget.getWidth(), widget.getHeight());
+        filling.make(madeFrom, painted, new Rect(card.left(), card.top(), card.right(), card.bottom()), radius, !cut,
+                own ? side : 0, px(mApp, BORDER_DP));
+    }
+
+    private void unfill(LauncherAppWidgetHostView widget) {
+        CornerFilling filling = mFillings.remove(widget);
+        if (filling != null) widget.getOverlay().remove(filling);
     }
 
     private static boolean isInside(View view, View root) {
@@ -335,34 +420,36 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
     // ---------------------------------------------------------------- what a widget draws
 
     /** What the view and the views in it draw, in the pixels of the widget; nothing below a background that fills a view. */
-    private static void collect(View view, Matrix toWidget, RectF room, List<Piece> pieces, List<View> views) {
+    private void collect(View view, Matrix toWidget, float alpha, RectF room, List<Piece> pieces, List<Layer> layers) {
         if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0f || view.getWidth() <= 0 || view.getHeight() <= 0) {
             return;
         }
         Rect all = new Rect(0, 0, view.getWidth(), view.getHeight());
-        Rect filled = filled(view.getBackground(), all);
+        alpha *= view.getAlpha();
+        WidgetPaint.Area filled = mPaint.background(view);
         if (filled != null) {
-            add(filled, Kind.CARD, view, toWidget, room, pieces, views);
-            if (filled.contains(all)) return;
+            add(filled.rect(), filled.kind(), new Layer(view, false, toWidget, alpha), room, pieces, layers);
+            if (filled.kind() == Kind.CARD && filled.rect().contains(all)) return;
         }
         if (view instanceof ImageView image) {
-            Drawable picture = image.getDrawable();
-            if (picture == null || picture.getAlpha() == 0) return;
-            add(pictureArea(image, picture), picture.getOpacity() == PixelFormat.OPAQUE ? Kind.CARD : Kind.PICTURE,
-                    view, toWidget, room, pieces, views);
+            WidgetPaint.Area picture = mPaint.picture(image);
+            if (picture != null) {
+                add(picture.rect(), picture.kind(), new Layer(view, true, toWidget, alpha), room, pieces, layers);
+            }
         } else if (view instanceof TextView text) {
             Rect area = textArea(text);
-            if (area != null) add(area, Kind.CONTENT, view, toWidget, room, pieces, views);
+            if (area != null) add(area, Kind.CONTENT, new Layer(null, false, toWidget, alpha), room, pieces, layers);
         } else if (view instanceof ViewGroup group) {
             RectF inside = new RectF(all);
             toWidget.mapRect(inside);
             if (!inside.intersect(room)) return;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
-                collect(child, childMatrix(group, child, toWidget), inside, pieces, views);
+                collect(child, childMatrix(group, child, toWidget), alpha, inside, pieces, layers);
             }
-        } else if (!view.willNotDraw()) {
-            add(all, Kind.CONTENT, view, toWidget, room, pieces, views);
+        } else if (!view.willNotDraw() && view.getClass() != View.class) {
+            // A plain view is a spacer or takes taps: it draws nothing but its background
+            add(all, Kind.CONTENT, new Layer(null, false, toWidget, alpha), room, pieces, layers);
         }
     }
 
@@ -373,57 +460,16 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
         return matrix;
     }
 
-    private static void add(Rect area, Kind kind, View view, Matrix toWidget, RectF room, List<Piece> pieces,
-                            List<View> views) {
+    private static void add(Rect area, Kind kind, Layer layer, RectF room, List<Piece> pieces, List<Layer> layers) {
         RectF seen = new RectF(area);
-        toWidget.mapRect(seen);
+        layer.toWidget().mapRect(seen);
         if (!seen.intersect(room)) return;
         pieces.add(piece(seen, kind));
-        views.add(view);
+        layers.add(layer);
     }
 
     private static Piece piece(RectF area, Kind kind) {
         return new Piece(Math.round(area.left), Math.round(area.top), Math.round(area.right), Math.round(area.bottom), kind);
-    }
-
-    /** The area a background fills; null for one that is not seen, such as a ripple alone. */
-    private static Rect filled(Drawable background, Rect view) {
-        if (background == null || background.getAlpha() == 0) return null;
-        if (background instanceof DrawableContainer) return filled(background.getCurrent(), view);
-        if (background instanceof ColorDrawable color) return color.getColor() >>> 24 == 0 ? null : new Rect(view);
-        if (background instanceof InsetDrawable inset) {
-            Rect inner = filled(inset.getDrawable(), view);
-            return inner == null ? null : inBounds(inset.getDrawable(), inner);
-        }
-        if (background instanceof LayerDrawable layers) {
-            Rect all = null;
-            for (int i = 0; i < layers.getNumberOfLayers(); i++) {
-                if (background instanceof RippleDrawable && layers.getId(i) == android.R.id.mask) continue;
-                Rect layer = filled(layers.getDrawable(i), view);
-                if (layer == null) continue;
-                layer = inBounds(layers.getDrawable(i), layer);
-                if (all == null) all = layer;
-                else all.union(layer);
-            }
-            return all;
-        }
-        return new Rect(view);
-    }
-
-    /** A drawable inside another has its own bounds, once it was drawn. */
-    private static Rect inBounds(Drawable drawable, Rect otherwise) {
-        return drawable.getBounds().isEmpty() ? otherwise : new Rect(drawable.getBounds());
-    }
-
-    /** Where the picture is in its view: it may be fitted into it. */
-    private static Rect pictureArea(ImageView image, Drawable picture) {
-        RectF area = new RectF(picture.getBounds());
-        if (area.isEmpty()) area.set(0, 0, image.getWidth(), image.getHeight());
-        else image.getImageMatrix().mapRect(area);
-        area.offset(image.getPaddingLeft() - image.getScrollX(), image.getPaddingTop() - image.getScrollY());
-        Rect seen = new Rect();
-        area.round(seen);
-        return seen.intersect(0, 0, image.getWidth(), image.getHeight()) ? seen : new Rect();
     }
 
     /** Where the text is in its view, which is often as wide as the widget; null without text. */
@@ -452,14 +498,13 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
         toWidget.mapRect(all);
         Piece area = piece(all, Kind.CARD);
         if (!area.contains(card)) return;
-        if (area.near(card)) {
-            Drawable background = view.getBackground();
-            if (background != null) shape(background.mutate(), radius);
-            if (view instanceof ImageView image && image.getDrawable() != null) shape(image.getDrawable().mutate(), radius);
-            if (view != target && view.getClipToOutline()) {
-                view.setClipToOutline(false);
-                mUncut.put(view, Boolean.TRUE);
-            }
+        if (isCard(mPaint.background(view), toWidget, card)) shape(view.getBackground().mutate(), radius);
+        if (view instanceof ImageView image && isCard(mPaint.picture(image), toWidget, card)) {
+            shape(image.getDrawable().mutate(), radius);
+        }
+        if (area.near(card) && view != target && view.getClipToOutline()) {
+            view.setClipToOutline(false);
+            mUncut.put(view, Boolean.TRUE);
         }
         if (view instanceof ViewGroup group) {
             for (int i = 0; i < group.getChildCount(); i++) {
@@ -469,6 +514,13 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
                 }
             }
         }
+    }
+
+    private static boolean isCard(WidgetPaint.Area painted, Matrix toWidget, Piece card) {
+        if (painted == null) return false;
+        RectF seen = new RectF(painted.rect());
+        toWidget.mapRect(seen);
+        return piece(seen, Kind.CARD).near(card);
     }
 
     private void shape(Drawable drawable, float radius) {
@@ -514,6 +566,8 @@ public final class HomeWidgetCorners implements Application.ActivityLifecycleCal
             uncut(view);
             if (view.getBackground() instanceof SpilledBackground spilled) view.setBackground(spilled.getDrawable());
         }
+        for (LauncherAppWidgetHostView widget : new ArrayList<>(mFillings.keySet())) unfill(widget);
+        mPaint.clear();
         for (View view : mUncut.keySet()) view.setClipToOutline(true);
         mUncut.clear();
         for (Map.Entry<GradientDrawable, Shape> shape : mShapes.entrySet()) shape.getValue().giveBack(shape.getKey());

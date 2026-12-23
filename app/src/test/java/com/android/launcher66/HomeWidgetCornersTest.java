@@ -9,18 +9,25 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.setField;
 
 import android.app.Application;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.android.launcher66.settings.Keys;
@@ -35,6 +42,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.time.Duration;
@@ -43,6 +51,8 @@ import java.time.Duration;
 @RunWith(RobolectricTestRunner.class)
 @Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class,
         qualifiers = "w1280dp-h720dp-land-mdpi")
+// Backgrounds and pictures are read from their pixels
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class HomeWidgetCornersTest {
     @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
@@ -238,6 +248,102 @@ public class HomeWidgetCornersTest {
         clock.setBackground(null);
         home.getWindow().getDecorView().getViewTreeObserver().dispatchOnGlobalLayout();
         assertFalse(widget.getClipToOutline());
+    }
+
+    /** A picture of a white card with these corners painted into it, inside a margin. */
+    private Drawable picture(int width, int height, int margin, float radius) {
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.WHITE);
+        new Canvas(bitmap).drawRoundRect(margin, margin, width - margin, height - margin, radius, radius, paint);
+        return new BitmapDrawable(app.getResources(), bitmap);
+    }
+
+    private static int alphaAt(View widget, int x, int y) {
+        Bitmap bitmap = Bitmap.createBitmap(widget.getWidth(), widget.getHeight(), Bitmap.Config.ARGB_8888);
+        widget.draw(new Canvas(bitmap));
+        return Color.alpha(bitmap.getPixel(x, y));
+    }
+
+    @Test public void cornersPaintedIntoAPictureAreFilled() {
+        ImageView card = new ImageView(home);
+        card.setScaleType(ImageView.ScaleType.FIT_XY);
+        card.setImageDrawable(picture(400, 200, 10, 60));
+        LauncherAppWidgetHostView widget = widget(card);
+        assertEquals(0, alphaAt(widget, 22, 22));
+        follow();
+        assertCut(widget, new Rect(10, 10, 390, 190), px(20));
+        for (int x : new int[] {22, 377}) for (int y : new int[] {22, 177}) assertEquals(255, alphaAt(widget, x, y));
+        assertEquals("nothing beside the card", 0, alphaAt(widget, 5, 100));
+
+        card.setBackground(null);
+        card.setImageDrawable(picture(400, 200, 0, 0));
+        home.getWindow().getDecorView().getViewTreeObserver().dispatchOnGlobalLayout();
+        assertCut(widget, new Rect(0, 0, 400, 200), px(20));
+
+        card.setImageDrawable(picture(400, 200, 10, 60));
+        prefs.edit().remove(Keys.WIDGET_CORNER_RADIUS).apply();
+        HomeWidgetCorners.changed(app);
+        assertEquals("as its app painted it", 0, alphaAt(widget, 22, 22));
+    }
+
+    @Test public void anInvisibleBackgroundDoesNotHideTheCardInIt() {
+        FrameLayout content = new FrameLayout(home);
+        GradientDrawable invisible = shape(0);
+        invisible.setColor(Color.TRANSPARENT);
+        content.setBackground(invisible);
+        View card = new View(home);
+        card.setBackground(new InsetDrawable(shape(50), 4));
+        FrameLayout.LayoutParams inside = new FrameLayout.LayoutParams(380, 180);
+        inside.setMargins(10, 10, 10, 10);
+        content.addView(card, inside);
+        LauncherAppWidgetHostView widget = widget(content);
+        follow();
+        assertCut(widget, new Rect(14, 14, 386, 186), px(20));
+        assertEquals("the shape itself has the radius", px(20),
+                ((GradientDrawable) ((InsetDrawable) card.getBackground()).getDrawable()).getCornerRadius(), 0.01f);
+    }
+
+    @Test public void aHeadAndAFootWithCornersOfTheirOwnMakeOneCard() {
+        LinearLayout content = new LinearLayout(home);
+        content.setOrientation(LinearLayout.VERTICAL);
+        for (float[] radii : new float[][] {{50, 50, 50, 50, 0, 0, 0, 0}, {0, 0, 0, 0, 50, 50, 50, 50}}) {
+            GradientDrawable half = shape(0);
+            half.setCornerRadii(radii);
+            View part = new View(home);
+            part.setBackground(half);
+            content.addView(part, new LinearLayout.LayoutParams(400, 100));
+        }
+        LauncherAppWidgetHostView widget = widget(content);
+        assertEquals(0, alphaAt(widget, 12, 12));
+        follow();
+        assertCut(widget, new Rect(0, 0, 400, 200), px(20));
+        for (int x : new int[] {12, 387}) for (int y : new int[] {12, 187}) assertEquals(255, alphaAt(widget, x, y));
+    }
+
+    @Test public void contentThatComesWithoutALayoutIsLookedAtBeforeItIsDrawn() {
+        View card = new View(home);
+        card.setBackground(shape(0));
+        LauncherAppWidgetHostView widget = widget(card);
+        home.mWorkspace.layout(0, 0, 1280, 720);
+        items.getParent().requestLayout();
+        ((View) items.getParent()).layout(0, 0, 1280, 720);
+        place(widget, 0, 0, 400, 200);
+        follow();
+        GradientDrawable next = shape(48);
+        card.setBackground(next);
+        assertTrue(widget.isDirty());
+        home.getWindow().getDecorView().getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(px(20), next.getCornerRadius(), 0.01f);
+    }
+
+    @Test public void aRoundDialStaysRound() {
+        ImageView dial = new ImageView(home);
+        dial.setImageDrawable(picture(200, 200, 0, 100));
+        LauncherAppWidgetHostView widget = widget(dial);
+        follow();
+        assertFalse(widget.getClipToOutline());
+        assertEquals(0, alphaAt(widget, 110, 10));
     }
 
     // ---------------------------------------------------------------- the launcher's own

@@ -36,11 +36,11 @@ public final class WidgetCorners {
 
     /** What a view draws. */
     enum Kind {
-        /** A background, or a picture without transparency. */
+        /** A background or a picture with straight edges (WidgetPixels). */
         CARD,
-        /** A picture that may be transparent: a card only when it lies behind everything else. */
+        /** A picture whose pixels could not be read: a card only when it lies behind everything else. */
         PICTURE,
-        /** Text and everything else. */
+        /** Text, a round dial, an icon and everything else. */
         CONTENT
     }
 
