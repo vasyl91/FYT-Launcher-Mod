@@ -758,4 +758,5 @@
     <string name="page_indicator_line">Garisan</string>
     <string name="page_indicator_larger">%1$s, halaman semasa lebih besar</string>
     <string name="page_indicator_smaller">%1$s, halaman semasa lebih kecil</string>
+    <string name="creator_hidden_bar_hint">Untuk mengeluarkan segi empat tepat dari bawah bar status yang tersembunyi, sentuh dan tahan, kemudian seret</string>
 </resources>

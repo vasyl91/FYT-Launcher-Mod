@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Linje</string>
     <string name="page_indicator_larger">%1$s, aktuell sida större</string>
     <string name="page_indicator_smaller">%1$s, aktuell sida mindre</string>
+    <string name="creator_hidden_bar_hint">Om du vill flytta fram en rektangel under det dolda statusfältet trycker du länge på den och drar</string>
 </resources>

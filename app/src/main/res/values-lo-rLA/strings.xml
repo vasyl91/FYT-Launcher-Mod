@@ -758,4 +758,5 @@
     <string name="page_indicator_line">ເສັ້ນ</string>
     <string name="page_indicator_larger">%1$s, ໜ້າປັດຈຸບັນໃຫຍ່ກວ່າ</string>
     <string name="page_indicator_smaller">%1$s, ໜ້າປັດຈຸບັນນ້ອຍກວ່າ</string>
+    <string name="creator_hidden_bar_hint">ເພື່ອຍ້າຍສີ່ຫຼ່ຽມອອກຈາກກ້ອງແຖບສະຖານະທີ່ເຊື່ອງໄວ້, ໃຫ້ແຕະຄ້າງໄວ້ ແລ້ວລາກ</string>
 </resources>

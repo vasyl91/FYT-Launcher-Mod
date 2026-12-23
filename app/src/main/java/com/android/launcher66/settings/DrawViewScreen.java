@@ -87,6 +87,7 @@ public class DrawViewScreen extends View implements View.OnClickListener {
     private GestureDetector gestureDetector;
     private TextView rectangleName;
     private AlertDialog alertDialog;
+    private final CreatorHiddenBarHint hiddenBarHint = new CreatorHiddenBarHint(getContext());
 
     // Sizing / prefs
     private final int margin;
@@ -597,14 +598,17 @@ public class DrawViewScreen extends View implements View.OnClickListener {
             for (int i = 0; i < lines.length; i++) {
                 canvas.drawText(lines[i], centerX, startY + (i * lineHeight), hint);
             }
+            hiddenBarHint.draw(canvas, hint, startY + (lines.length - 1) * lineHeight, getWidth());
         } else if (mPage == 0) {
             float centerY = getHeight() / 2f;
             String centerText = getSafeContext().getString(R.string.screen_first);
             canvas.drawText(centerText, centerX, centerY, hint);
+            hiddenBarHint.draw(canvas, hint, centerY, getWidth());
         } else {
             // A double tap hides nothing here, so the hint only names the page.
             canvas.drawText(getSafeContext().getString(R.string.screen_number, String.valueOf(mPage + 1)),
                     centerX, getHeight() / 2f, hint);
+            hiddenBarHint.draw(canvas, hint, getHeight() / 2f, getWidth());
         }
 
         // Draw rectangles (and glare if both opted-in and overlapping)

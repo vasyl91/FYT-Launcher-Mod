@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Streg</string>
     <string name="page_indicator_larger">%1$s, aktuel side større</string>
     <string name="page_indicator_smaller">%1$s, aktuel side mindre</string>
+    <string name="creator_hidden_bar_hint">Hvis du vil flytte et rektangel frem under den skjulte statusbjælke, skal du holde fingeren på det og derefter trække</string>
 </resources>

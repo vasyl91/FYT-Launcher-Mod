@@ -758,4 +758,5 @@
     <string name="page_indicator_line">เส้น</string>
     <string name="page_indicator_larger">%1$s หน้าปัจจุบันใหญ่กว่า</string>
     <string name="page_indicator_smaller">%1$s หน้าปัจจุบันเล็กกว่า</string>
+    <string name="creator_hidden_bar_hint">หากต้องการเลื่อนสี่เหลี่ยมออกจากใต้แถบสถานะที่ซ่อนอยู่ ให้แตะค้างไว้แล้วลาก</string>
 </resources>

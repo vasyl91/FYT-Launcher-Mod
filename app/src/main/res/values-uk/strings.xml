@@ -764,4 +764,5 @@
     <string name="page_indicator_line">Лінія</string>
     <string name="page_indicator_larger">%1$s, поточна сторінка більша</string>
     <string name="page_indicator_smaller">%1$s, поточна сторінка менша</string>
+    <string name="creator_hidden_bar_hint">Щоб витягти прямокутник з-під прихованого рядка стану, натисніть і утримуйте його, а потім перетягніть</string>
 </resources>

@@ -764,4 +764,5 @@
     <string name="page_indicator_line">Kreska</string>
     <string name="page_indicator_larger">%1$s, bieżąca strona większa</string>
     <string name="page_indicator_smaller">%1$s, bieżąca strona mniejsza</string>
+    <string name="creator_hidden_bar_hint">Aby wysunąć prostokąt spod ukrytego paska stanu, naciśnij go i przytrzymaj, a potem przeciągnij</string>
 </resources>

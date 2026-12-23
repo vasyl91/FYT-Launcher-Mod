@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -30,6 +31,11 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * <p>What differs: the indicator is as wide as the screen, so the arrows to the left and right are not there, and the
  * button of the colour stands in the place of "Selected". Back leaves by the back stack: the list comes back with the
  * dialog that opened this screen (PageIndicatorDialog).
+ *
+ * <p>The rule of that way back: nothing of the list is shown before Back is done. The back stack on its own makes the
+ * screen below ready as soon as the gesture of Back begins (Android 14 and later), and the dialog in it took the focus of
+ * the window, for which the system cancelled the gesture: Back went through only when it was quicker than the dialog (the
+ * owner's log, 2026-12-23). A callback without the steps of the gesture ({@link #onAttach}) leaves only the last one.
  */
 public final class PageIndicatorEditor extends Fragment {
 
@@ -41,6 +47,18 @@ public final class PageIndicatorEditor extends Fragment {
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (stored, key) -> {
         if (canvas != null && Keys.PAGE_INDICATOR_COLOR.equals(key)) canvas.reload();
     };
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                FragmentManager fragments = getParentFragmentManager();
+                if (!fragments.isStateSaved()) fragments.popBackStack();
+            }
+        });
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, @Nullable Bundle state) {
@@ -58,20 +76,21 @@ public final class PageIndicatorEditor extends Fragment {
         // Unseen and not gone: the four arrows share the room and are drawn at one scale
         root.findViewById(R.id.stats_left).setVisibility(View.INVISIBLE);
         root.findViewById(R.id.stats_right).setVisibility(View.INVISIBLE);
-        bindColor(own, root.findViewById(R.id.creator_selection));
+        bindColor(own, root.findViewById(R.id.creator_bar));
         screen.addView(canvas, new ConstraintLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return root;
     }
 
-    private void bindColor(LayoutInflater inflater, ViewGroup selection) {
-        for (int i = 0; i < selection.getChildCount(); i++) selection.getChildAt(i).setVisibility(View.GONE);
-        TextView button = (TextView) inflater.inflate(R.layout.creator_color_button, selection, false);
+    private void bindColor(LayoutInflater inflater, ViewGroup controls) {
+        // Unseen and not gone: the button takes its place by it
+        controls.findViewById(R.id.creator_selection).setVisibility(View.INVISIBLE);
+        TextView button = (TextView) inflater.inflate(R.layout.creator_color_button, controls, false);
         int accent = ThemeAccent.color(requireContext());
         button.setBackgroundColor(accent);
         button.setTextColor(ThemeAccent.onButton(accent));
         button.setOnClickListener(view -> pickColor());
-        selection.addView(button);
+        controls.addView(button);
     }
 
     private void pickColor() {

@@ -764,4 +764,5 @@
     <string name="page_indicator_line">Лінія</string>
     <string name="page_indicator_larger">%1$s, бягучая старонка большая</string>
     <string name="page_indicator_smaller">%1$s, бягучая старонка меншая</string>
+    <string name="creator_hidden_bar_hint">Каб выцягнуць прамавугольнік з-пад схаванага радка стану, націсніце і ўтрымлівайце яго, а потым перацягніце</string>
 </resources>

@@ -19,6 +19,8 @@ import android.widget.CheckBox;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.activity.BackEventCompat;
+import androidx.activity.OnBackPressedDispatcher;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -269,6 +271,38 @@ public class PageIndicatorSettingsViewTest {
         assertNull(dialog());
     }
 
+    /**
+     * The owner's log of 2026-12-23 (Android 17): the dialog came up as soon as the gesture of Back began, took the focus
+     * of the window, and the system cancelled the gesture for it. Back went through only when it was quicker than that.
+     */
+    @Test public void aGestureOfBackShowsNothingBeforeItIsDone() {
+        PageIndicatorEditor editor = openEditor();
+        OnBackPressedDispatcher back = controller.get().getOnBackPressedDispatcher();
+        BackEventCompat event = new BackEventCompat(10f, 300f, 0.2f, BackEventCompat.EDGE_LEFT);
+        back.dispatchOnBackStarted(event);
+        idle();
+        back.dispatchOnBackProgressed(event);
+        idle();
+        assertTrue("the screen stays while the finger moves", editor.isResumed());
+        assertTrue("nothing takes the focus from the gesture", dialogs().isEmpty());
+        back.dispatchOnBackCancelled();
+        idle();
+        assertTrue(editor.isResumed());
+
+        back.dispatchOnBackStarted(event);
+        back.onBackPressed();
+        idle();
+        assertTrue(dialog().requireDialog().isShowing());
+    }
+
+    private static java.util.List<android.app.Dialog> dialogs() {
+        java.util.List<android.app.Dialog> shown = new java.util.ArrayList<>();
+        for (android.app.Dialog dialog : org.robolectric.shadows.ShadowDialog.getShownDialogs()) {
+            if (dialog.isShowing()) shown.add(dialog);
+        }
+        return shown;
+    }
+
     @Test public void aTurnOfTheScreenInThePlaceKeepsTheWayBack() {
         PageIndicatorEditor before = openEditor();
         RuntimeEnvironment.setQualifiers("w720dp-h1280dp-port-mdpi");
@@ -340,10 +374,9 @@ public class PageIndicatorSettingsViewTest {
 
     @Test public void theButtonOfTheColourKeepsItsTransparency() {
         PageIndicatorEditor editor = openEditor();
-        ViewGroup selection = editor.requireView().findViewById(R.id.creator_selection);
-        assertEquals("Selected is not there", View.GONE, selection.findViewById(R.id.selected_widget_string).getVisibility());
-        assertEquals(View.GONE, selection.findViewById(R.id.rectangle_name).getVisibility());
-        selection.findViewById(R.id.page_indicator_color).performClick();
+        assertEquals("Selected is not there", View.INVISIBLE,
+                editor.requireView().findViewById(R.id.creator_selection).getVisibility());
+        editor.requireView().findViewById(R.id.page_indicator_color).performClick();
         idle();
         ColorPicker picker = (ColorPicker) editor.getChildFragmentManager()
                 .findFragmentByTag(ColorPickerTargets.TAG_PAGE_INDICATOR);
@@ -356,5 +389,46 @@ public class PageIndicatorSettingsViewTest {
         idle();
         assertEquals(Color.argb(ColorAlpha.toAlpha(50), 10, 20, 30), prefs.getInt(Keys.PAGE_INDICATOR_COLOR, 0));
         assertFalse(picker.isAdded());
+    }
+
+    @Test public void theTextOfTheButtonBreaksBetweenWordsOnly() {
+        for (String screen : new String[] {"w1280dp-h720dp-land-mdpi", "w411dp-h891dp-port-420dpi", "pl-w411dp-h891dp-port-420dpi",
+                "de-w320dp-h640dp-port-xhdpi"}) {
+            RuntimeEnvironment.setQualifiers(screen);
+            controller.recreate();
+            idle();
+            if (controller.get().getSupportFragmentManager().findFragmentByTag(PageIndicatorEditor.TAG) == null) openEditor();
+            TextView button = editor().requireView().findViewById(R.id.page_indicator_color);
+            android.text.Layout text = button.getLayout();
+            String shown = text.getText().toString();
+            assertTrue(screen + " " + shown, text.getLineCount() <= 2);
+            for (int line = 0; line < text.getLineCount() - 1; line++) {
+                assertEquals(screen + ": a line ends with a word", ' ', shown.charAt(text.getLineEnd(line) - 1));
+            }
+            assertTrue(screen + ": whole", text.getHeight()
+                    <= button.getHeight() - button.getPaddingTop() - button.getPaddingBottom());
+            assertTrue(screen + ": can be read", button.getTextSize()
+                    >= 8f * button.getResources().getDisplayMetrics().density);
+        }
+    }
+
+    @Test public void theButtonOfTheColourHasTheShadowOfConfirm() {
+        View root = openEditor().requireView();
+        View color = root.findViewById(R.id.page_indicator_color);
+        View confirm = root.findViewById(R.id.confirm_layout);
+        assertEquals("nothing smaller cuts it", confirm.getParent(), color.getParent());
+        assertEquals(confirm.getHeight(), color.getHeight(), 1f);
+        assertEquals(confirm.getElevation(), color.getElevation(), 0f);
+        assertNotNull(color.getStateListAnimator());
+        assertEquals(confirm.getOutlineProvider(), color.getOutlineProvider());
+    }
+
+    @Test public void onlyWithAHiddenStatusBarTheHintSaysHowToGetARectangleFromUnderIt() {
+        openEditor();
+        assertNull(CreatorHiddenBarHint.text(controller.get()));
+        prefs.edit().putBoolean("show_status_bar", false).apply();
+        idle();
+        assertEquals(controller.get().getString(R.string.creator_hidden_bar_hint),
+                CreatorHiddenBarHint.text(controller.get()));
     }
 }

@@ -762,4 +762,5 @@
     <string name="page_indicator_line">Линија</string>
     <string name="page_indicator_larger">%1$s, тренутна страница већа</string>
     <string name="page_indicator_smaller">%1$s, тренутна страница мања</string>
+    <string name="creator_hidden_bar_hint">Да бисте извукли правоугаоник испод скривене статусне траке, додирните га и задржите, па превуците</string>
 </resources>

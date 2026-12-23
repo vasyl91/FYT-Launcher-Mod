@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Strek</string>
     <string name="page_indicator_larger">%1$s, gjeldende side større</string>
     <string name="page_indicator_smaller">%1$s, gjeldende side mindre</string>
+    <string name="creator_hidden_bar_hint">For å flytte et rektangel fram fra under den skjulte statuslinjen, trykk og hold på det og dra</string>
 </resources>

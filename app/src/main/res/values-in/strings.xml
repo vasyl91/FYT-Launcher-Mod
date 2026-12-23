@@ -758,4 +758,5 @@
     <string name="page_indicator_line">Garis</string>
     <string name="page_indicator_larger">%1$s, halaman saat ini lebih besar</string>
     <string name="page_indicator_smaller">%1$s, halaman saat ini lebih kecil</string>
+    <string name="creator_hidden_bar_hint">Untuk mengeluarkan persegi panjang dari bawah status bar yang disembunyikan, sentuh lama, lalu tarik</string>
 </resources>

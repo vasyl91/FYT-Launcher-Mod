@@ -57,6 +57,7 @@ public class DrawViewAppStats extends View implements View.OnClickListener {
     private GestureDetector gestureDetector;
     private TextView rectangleName;
     private AlertDialog alertDialog;
+    private final CreatorHiddenBarHint hiddenBarHint = new CreatorHiddenBarHint(getContext());
 
     // Sizing / prefs
     private final int margin;
@@ -277,6 +278,7 @@ public class DrawViewAppStats extends View implements View.OnClickListener {
         for (int i = 0; i < lines.length; i++) {
             canvas.drawText(lines[i], centerX, startY + (i * lineHeight), hint);
         }
+        hiddenBarHint.draw(canvas, hint, startY + (lines.length - 1) * lineHeight, getWidth());
 
         // Draw rectangles (and glare if both opted-in and overlapping)
         for (RectangleConfig config : rectangleConfigs) {

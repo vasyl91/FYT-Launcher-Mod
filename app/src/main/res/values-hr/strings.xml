@@ -762,4 +762,5 @@
     <string name="page_indicator_line">Crta</string>
     <string name="page_indicator_larger">%1$s, trenutačna stranica veća</string>
     <string name="page_indicator_smaller">%1$s, trenutačna stranica manja</string>
+    <string name="creator_hidden_bar_hint">Da biste izvukli pravokutnik ispod skrivene trake stanja, dodirnite ga i zadržite, a zatim povucite</string>
 </resources>

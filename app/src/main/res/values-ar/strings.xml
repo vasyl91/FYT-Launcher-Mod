@@ -768,4 +768,5 @@
     <string name="page_indicator_line">خط</string>
     <string name="page_indicator_larger">%1$s، الصفحة الحالية أكبر</string>
     <string name="page_indicator_smaller">%1$s، الصفحة الحالية أصغر</string>
+    <string name="creator_hidden_bar_hint">لإخراج المستطيل من أسفل شريط الحالة المخفي، المسه مع الاستمرار ثم اسحبه</string>
 </resources>

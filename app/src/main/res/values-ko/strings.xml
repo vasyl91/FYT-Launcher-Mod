@@ -758,4 +758,5 @@
     <string name="page_indicator_line">선</string>
     <string name="page_indicator_larger">%1$s, 현재 페이지 크게</string>
     <string name="page_indicator_smaller">%1$s, 현재 페이지 작게</string>
+    <string name="creator_hidden_bar_hint">숨겨진 상태 표시줄 아래에서 사각형을 꺼내려면 길게 터치한 다음 드래그하세요</string>
 </resources>

@@ -59,6 +59,40 @@ final class ButtonTextFit {
         return px;
     }
 
+    /**
+     * The largest whole text size at which a text broken between its words only lies in its room: no line holds a part of
+     * a word, so a size at which the longest word is wider than the room is no size for it.
+     *
+     * @param words      the width of each word per pixel of text size
+     * @param spaceRatio the width of the space between two of them, the same way
+     * @param maxLines   the most lines the text may take
+     */
+    static float wordsPx(float wantedPx, int heightPx, float lineRatio, int roomPx, float[] words, float spaceRatio,
+            int maxLines) {
+        for (int px = (int) wantedPx; px > 1; px--) {
+            // A pixel is left: the platform rounds the width of a line up
+            int lines = lines(words, spaceRatio, (roomPx - 1f) / px);
+            if (lines <= maxLines && lines * lineRatio * px <= heightPx) return px;
+        }
+        return 1f;
+    }
+
+    /** The lines of the words filled one after another, or the most there can be where a word is wider than a line. */
+    private static int lines(float[] words, float space, float room) {
+        int lines = 1;
+        float line = 0f;
+        for (float word : words) {
+            if (word > room) return Integer.MAX_VALUE;
+            float with = line == 0f ? word : line + space + word;
+            if (with > room) {
+                lines++;
+                with = word;
+            }
+            line = with;
+        }
+        return lines;
+    }
+
     /** The room at each side of the text of a button with a width of its own, as a share of its height. */
     static final float SIDE_SHARE = 0.18f;
 

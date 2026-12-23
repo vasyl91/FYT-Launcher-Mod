@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- In the place of "Selected" of the creators' controls (creator_bar.xml), of the look of Confirm at their other end -->
-<androidx.appcompat.widget.AppCompatButton
+<!-- In the place of "Selected" of the creators' controls (creator_bar.xml), of the look of Confirm at their other end. A
+     child of the bar itself, as Confirm is: "Selected" is as high as a button and would cut the button's shadow -->
+<com.android.launcher66.settings.CreatorWordButton
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/page_indicator_color"
-    style="@style/CreatorLabel"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
     android:layout_marginHorizontal="8dp"
     android:background="@color/colorAccent"
+    android:gravity="center"
+    android:includeFontPadding="false"
     android:maxLines="2"
     android:padding="6dp"
     android:text="@string/page_indicator_color"
     android:textColor="@color/white"
-    app:autoSizeMaxTextSize="20sp" />
+    android:textSize="20sp"
+    app:layout_constraintHeight_percent="0.80"
+    app:layout_constraintLeft_toLeftOf="@id/creator_selection"
+    app:layout_constraintRight_toRightOf="@id/creator_selection"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintBottom_toBottomOf="parent" />

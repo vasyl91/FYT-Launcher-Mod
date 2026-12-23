@@ -65,4 +65,27 @@ class ButtonTextFitTest {
     void aButtonAsWideAsItsTextHasNoWidthLimit() {
         assertEquals(30f, ButtonTextFit.textPx(30f, 60, ROBOTO, 0, 99f), 0.001f);
     }
+
+    /** "INDICATOR COLOR": about 5.4 and 3.8 px of width per px of text. */
+    private static final float[] TWO_WORDS = {5.4f, 3.8f};
+
+    @Test
+    void aLineBreaksBetweenWordsOnly() {
+        // The room takes "INDICATOR" at 25 px and no more: at 26 its last letter would go to the next line
+        assertEquals(25f, ButtonTextFit.wordsPx(52f, 200, ROBOTO, 137, TWO_WORDS, 0.25f, 2), 0f);
+    }
+
+    @Test
+    void theHeightOfAllTheLinesCounts() {
+        float px = ButtonTextFit.wordsPx(52f, 40, ROBOTO, 137, TWO_WORDS, 0.25f, 2);
+        // Two lines would be 17 px of text; one line has 14
+        assertEquals(17f, px, 0f);
+        assertEquals(14f, ButtonTextFit.wordsPx(52f, 40, ROBOTO, 137, TWO_WORDS, 0.25f, 1), 0f);
+    }
+
+    @Test
+    void aTextWithRoomKeepsTheSizeOfTheLayout() {
+        assertEquals(52f, ButtonTextFit.wordsPx(52f, 400, ROBOTO, 900, TWO_WORDS, 0.25f, 2), 0f);
+        assertEquals(1f, ButtonTextFit.wordsPx(52f, 1, ROBOTO, 1, TWO_WORDS, 0.25f, 2), 0f);
+    }
 }

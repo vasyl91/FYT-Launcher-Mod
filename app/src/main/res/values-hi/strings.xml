@@ -760,4 +760,5 @@
     <string name="page_indicator_line">रेखा</string>
     <string name="page_indicator_larger">%1$s, मौजूदा पेज बड़ा</string>
     <string name="page_indicator_smaller">%1$s, मौजूदा पेज छोटा</string>
+    <string name="creator_hidden_bar_hint">छिपे हुए स्टेटस बार के नीचे से आयत को बाहर लाने के लिए, उसे दबाकर रखें, फिर खींचें</string>
 </resources>

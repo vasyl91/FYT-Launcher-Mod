@@ -764,4 +764,5 @@
     <string name="page_indicator_line">Čiara</string>
     <string name="page_indicator_larger">%1$s, aktuálna stránka väčšia</string>
     <string name="page_indicator_smaller">%1$s, aktuálna stránka menšia</string>
+    <string name="creator_hidden_bar_hint">Ak chcete vytiahnuť obdĺžnik spod skrytého stavového riadka, podržte ho a potom presuňte</string>
 </resources>

@@ -764,4 +764,5 @@
     <string name="page_indicator_line">Линия</string>
     <string name="page_indicator_larger">%1$s, текущая страница крупнее</string>
     <string name="page_indicator_smaller">%1$s, текущая страница мельче</string>
+    <string name="creator_hidden_bar_hint">Чтобы вытащить прямоугольник из-под скрытой строки состояния, нажмите на него и удерживайте, затем перетащите</string>
 </resources>

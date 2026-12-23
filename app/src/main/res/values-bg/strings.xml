@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Линия</string>
     <string name="page_indicator_larger">%1$s, текущата страница е по-голяма</string>
     <string name="page_indicator_smaller">%1$s, текущата страница е по-малка</string>
+    <string name="creator_hidden_bar_hint">За да изместите правоъгълник изпод скритата лента на състоянието, докоснете го и го задръжте, след което го плъзнете</string>
 </resources>

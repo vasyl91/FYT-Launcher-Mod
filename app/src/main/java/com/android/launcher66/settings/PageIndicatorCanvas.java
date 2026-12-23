@@ -127,6 +127,8 @@ final class PageIndicatorCanvas extends View implements View.OnClickListener {
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         super.onSizeChanged(w, h, oldW, oldH);
         String text = getContext().getString(R.string.page_indicator_hint);
+        String hidden = CreatorHiddenBarHint.text(getContext());
+        if (hidden != null) text += "\n" + hidden;
         hintLines = StaticLayout.Builder.obtain(text, 0, text.length(), hint, Math.max(1, Math.round(w * 0.9f)))
                 .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.1f).build();
     }

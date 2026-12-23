@@ -758,4 +758,5 @@
     <string name="page_indicator_line">បន្ទាត់</string>
     <string name="page_indicator_larger">%1$s ទំព័របច្ចុប្បន្នធំជាង</string>
     <string name="page_indicator_smaller">%1$s ទំព័របច្ចុប្បន្នតូចជាង</string>
+    <string name="creator_hidden_bar_hint">ដើម្បីទាញចតុកោណកែងចេញពីក្រោមរបារស្ថានភាពដែលបានលាក់ សូមចុចឱ្យជាប់ រួចអូស</string>
 </resources>

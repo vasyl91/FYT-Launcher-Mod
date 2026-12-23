@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Linie</string>
     <string name="page_indicator_larger">%1$s, aktuelle Seite größer</string>
     <string name="page_indicator_smaller">%1$s, aktuelle Seite kleiner</string>
+    <string name="creator_hidden_bar_hint">Um ein Rechteck unter der ausgeblendeten Statusleiste hervorzuholen, halten Sie es gedrückt und ziehen Sie es dann</string>
 </resources>

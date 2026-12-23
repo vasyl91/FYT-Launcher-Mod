@@ -758,4 +758,5 @@
     <string name="page_indicator_line">线条</string>
     <string name="page_indicator_larger">%1$s，当前页面较大</string>
     <string name="page_indicator_smaller">%1$s，当前页面较小</string>
+    <string name="creator_hidden_bar_hint">要将矩形从隐藏的状态栏下方移出，请轻触并按住它，然后拖动</string>
 </resources>

@@ -760,4 +760,5 @@
     <string name="page_indicator_line">Lyn</string>
     <string name="page_indicator_larger">%1$s, huidige bladsy groter</string>
     <string name="page_indicator_smaller">%1$s, huidige bladsy kleiner</string>
+    <string name="creator_hidden_bar_hint">Om \'n reghoek onder die versteekte statusbalk uit te skuif, raak en hou dit en sleep dan</string>
 </resources>
