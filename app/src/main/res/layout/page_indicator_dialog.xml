@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The look of the page indicator (PageIndicatorDialog). The choices and the slider scroll; the two buttons stay in the
-     corners. -->
+     corners. The panel has no padding at its sides: the glow of the chosen row goes from edge to edge. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/settings_dialog_panel"
     android:orientation="vertical"
-    android:padding="16dp" >
+    android:paddingVertical="16dp" >
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/page_indicator_scroll"
@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp" >
+            android:paddingHorizontal="24dp" >
 
             <TextView
                 android:id="@+id/page_indicator_title"
@@ -47,7 +47,7 @@
                 android:id="@+id/page_indicator_choices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="-8dp"
+                android:layout_marginHorizontal="-24dp"
                 android:orientation="vertical" />
 
             <TextView
@@ -85,6 +85,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="12dp"
         android:baselineAligned="false"
         android:gravity="center_vertical"

@@ -6,8 +6,7 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Insets;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -46,8 +45,9 @@ import com.android.launcher66.ThemeAccent;
  * <ul>
  *   <li>It is as large as the colour picker (SettingsDialogSize), and its content scrolls between the title and the two
  *       buttons in the lower corners.</li>
- *   <li>One look is always checked, and its row has a faint glow of the accent behind it. Every choice and every step of the slider is stored at once and shown in all the
- *       samples, so OK only closes the dialog, as Back does.</li>
+ *   <li>One look is always checked, and its row has a faint glow of the accent behind it, as wide as the dialog. Every
+ *       choice and every step of the slider is stored at once and shown in all the samples, so OK only closes the dialog,
+ *       as Back does.</li>
  *   <li>It belongs to the list it is opened from (its child FragmentManager), so it goes with the list while the screen of
  *       the place is open and is there again, scrolled to where it was, on the way back.</li>
  * </ul>
@@ -55,7 +55,10 @@ import com.android.launcher66.ThemeAccent;
 public final class PageIndicatorDialog extends DialogFragment {
 
     static final String TAG = "PageIndicatorDialog";
-    /** The strength of the glow behind the chosen row, of 255. */
+    /**
+     * The strength of the glow behind the chosen row, of 255: a breath of the accent (the owner, 2026-12-23: really
+     * subtle). Even, as a fade shows bands.
+     */
     private static final int GLOW = 0x1E;
 
     private SharedPreferences prefs;
@@ -158,20 +161,12 @@ public final class PageIndicatorDialog extends DialogFragment {
             CheckBox check = row.findViewById(R.id.page_indicator_check);
             boolean chosen = style == look.style;
             check.setChecked(chosen);
-            row.setBackground(chosen ? glow(context) : null);
+            row.setBackground(chosen ? new ColorDrawable(ColorUtils.setAlphaComponent(ThemeAccent.color(context), GLOW)) : null);
             if (chosen) AccentPainter.paint(check);
             else check.setButtonTintList(ColorStateList.valueOf(gray));
             PageIndicatorSample sample = row.findViewById(R.id.page_indicator_sample);
             sample.show(look.with(context, prefs, style));
         }
-    }
-
-    /** Behind the chosen row: a breath of the accent (the owner, 2026-12-23: really subtle). Even, as a fade shows bands. */
-    private static Drawable glow(Context context) {
-        GradientDrawable glow = new GradientDrawable();
-        glow.setColor(ColorUtils.setAlphaComponent(ThemeAccent.color(context), GLOW));
-        glow.setCornerRadius(12f * context.getResources().getDisplayMetrics().density);
-        return glow;
     }
 
     private void bindSize(SeekBar slider, TextView value) {
