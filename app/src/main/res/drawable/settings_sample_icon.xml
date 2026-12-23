@@ -1,32 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The icon the settings show in place of an app's: "Icon position" and "Notification badges". The launcher's own icon is a
-     thin line on white and was hard to make out there; this one is a filled house on a dark disc with a light rim, which
-     stands out from the page, from the accent's arrows and under a badge -->
+<!-- The icon the settings show in place of an app's: "Icon position" and "Notification badges". It is the launcher's own icon
+     (mipmap/ic_launcher_home) drawn as shapes, so that it is sharp at every size it is shown at. The house is a little larger
+     and its lines are thicker than in the picture, and a gray rim marks the edge of the white disc -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="96dp"
     android:height="96dp"
-    android:viewportWidth="96"
-    android:viewportHeight="96">
+    android:viewportWidth="192"
+    android:viewportHeight="192">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M48,2 A46,46 0 1,1 48,94 A46,46 0 1,1 48,2 Z" />
-    <path android:pathData="M48,6.5 A41.5,41.5 0 1,1 48,89.5 A41.5,41.5 0 1,1 48,6.5 Z">
+        android:fillColor="#B9C6D6"
+        android:pathData="M96,2 A94,94 0 1,1 96,190 A94,94 0 1,1 96,2 Z" />
+    <path android:pathData="M96,5 A91,91 0 1,1 96,187 A91,91 0 1,1 96,5 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startColor="#2F8BFF"
-                android:endColor="#0A3F9E"
-                android:startX="20"
-                android:startY="8"
-                android:endX="76"
-                android:endY="88"
+                android:startColor="#FFFFFF"
+                android:endColor="#EAF1FA"
+                android:startX="96"
+                android:startY="40"
+                android:endX="96"
+                android:endY="187"
                 android:type="linear" />
         </aapt:attr>
     </path>
-    <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineJoin="round"
-        android:pathData="M48,24.5 L73,47 H66.5 V69 H54.5 V55 H41.5 V69 H29.5 V47 H23 Z" />
+    <group
+        android:pivotX="96"
+        android:pivotY="96"
+        android:scaleX="1.16"
+        android:scaleY="1.16">
+        <path
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M63.5,58 V78 M49.5,91 L95.5,53 L141.5,91 M63.5,110 V135 H128 V110">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:startColor="#1E9BFF"
+                    android:endColor="#0069E0"
+                    android:startX="96"
+                    android:startY="46"
+                    android:endX="96"
+                    android:endY="142"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+    </group>
 </vector>
