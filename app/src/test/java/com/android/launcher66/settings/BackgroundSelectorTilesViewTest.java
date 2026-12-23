@@ -119,11 +119,26 @@ public class BackgroundSelectorTilesViewTest {
                 double rim = luminance(drawn.getPixel(120, 91));
                 double ground = luminance(drawn.getPixel(150, 60));
                 String name = String.format("%08X on %08X", colour, wallpaper);
-                assertTrue(name + ": the sign on its rim", contrast(sign, rim) >= 4);
+                assertTrue(name + ": the sign on its rim", contrast(sign, rim) >= 2);
                 assertTrue(name + ": the sign or its rim on the tile",
                         Math.max(contrast(sign, ground), contrast(rim, ground)) >= 3);
             }
         }
+    }
+
+    @Test public void theSignIsAShadeOfItsTile() {
+        for (int colour : new int[] {0xFF336699, 0xFF4285F4, 0xFFFFEB3B, 0xFFB71C1C, 0xFFA5D6A7, 0xFF1B5E20}) {
+            int sign = ColorTileDrawable.plusColor(colour);
+            String name = String.format("%08X on %08X", sign, colour);
+            assertTrue(name, contrast(luminance(sign), luminance(colour)) >= ColorTileDrawable.SIGN_CONTRAST);
+            assertTrue(name + ": near its colour", contrast(luminance(sign), luminance(colour)) < 3.4);
+            float[] tile = new float[3], plus = new float[3];
+            androidx.core.graphics.ColorUtils.colorToHSL(colour, tile);
+            androidx.core.graphics.ColorUtils.colorToHSL(sign, plus);
+            assertEquals(name + ": the same hue", tile[0], plus[0], 4f);
+        }
+        assertTrue("a grey on white and on black", contrast(luminance(ColorTileDrawable.plusColor(Color.WHITE)), 1) >= 3
+                && contrast(luminance(ColorTileDrawable.plusColor(Color.BLACK)), 0) >= 3);
     }
 
     private static double luminance(int pixel) {

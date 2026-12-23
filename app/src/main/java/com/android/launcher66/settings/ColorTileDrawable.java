@@ -26,13 +26,16 @@ import com.android.launcher66.ThemeAccent;
  * Rounded like the other tiles.
  *
  * <p>The tile of the user's colour has a "+" in its middle, with a colour and without one: it is the only tile that can
- * be changed (the owner, 2026-12-23). The sign is black or white, whichever stands out from the colour, and lies on a
- * wider one of the other shade, so that one of the two contrasts also with a wallpaper that shows through.
+ * be changed (the owner, 2026-12-23). The sign is a lighter or a darker shade of the tile's own colour, with enough
+ * contrast to be seen on it ({@link #SIGN_CONTRAST}). It lies on a wider one, white around a dark sign and black around a
+ * light one, so that one of the two contrasts also with a wallpaper that shows through.
  */
 final class ColorTileDrawable extends Drawable {
 
     private static final int OUTER_LINE = 0xB3FFFFFF;
     private static final int INNER_LINE = 0x66000000;
+    /** The contrast of the "+" with the tile: what WCAG asks of a graphical object. */
+    static final double SIGN_CONTRAST = 3;
     /** Half of the "+" as a share of the tile's side. */
     private static final float PLUS_ARM = 0.18f;
 
@@ -75,7 +78,7 @@ final class ColorTileDrawable extends Drawable {
         if (mark == Mark.PLUS) {
             float arm = Math.min(rect.width(), rect.height()) * PLUS_ARM;
             int sign = plusColor(colour.getColor());
-            plus(canvas, arm, arm * 0.5f, sign == Color.WHITE ? 0xCC000000 : 0xCCFFFFFF);
+            plus(canvas, arm, arm * 0.5f, lighterSign(ground(colour.getColor())) ? 0xCC000000 : 0xCCFFFFFF);
             plus(canvas, arm, arm * 0.26f, sign);
         } else {
             float inset = radius * 0.3f + lineWidth * 2f;
@@ -101,9 +104,29 @@ final class ColorTileDrawable extends Drawable {
         canvas.drawPath(sign, line);
     }
 
-    /** Black or white, whichever stands out from the tile: its colour over a middle grey, for the wallpaper behind it. */
+    /** The tile's colour over a middle grey, for the wallpaper behind it. */
+    private static int ground(int tile) {
+        return ColorUtils.compositeColors(tile, 0xFF808080);
+    }
+
+    /** Towards the end of the scale that is further away, where the contrast can always be reached. */
+    private static boolean lighterSign(int ground) {
+        return ThemeAccent.onColor(ground) == Color.WHITE;
+    }
+
+    /** The shade of the tile's colour nearest to it that has {@link #SIGN_CONTRAST} with it: the same hue, lighter or darker. */
     static int plusColor(int tile) {
-        return ThemeAccent.onColor(ColorUtils.compositeColors(tile, 0xFF808080));
+        int ground = ground(tile);
+        float step = lighterSign(ground) ? 0.01f : -0.01f;
+        float[] hsl = new float[3];
+        ColorUtils.colorToHSL(ground, hsl);
+        int sign = ground;
+        while (ColorUtils.calculateContrast(sign, ground) < SIGN_CONTRAST && hsl[2] > 0f && hsl[2] < 1f
+                || sign == ground) {
+            hsl[2] = Math.max(0f, Math.min(1f, hsl[2] + step));
+            sign = ColorUtils.HSLToColor(hsl);
+        }
+        return sign;
     }
 
     private void outline(Canvas canvas, float inset, int color) {
