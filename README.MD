@@ -310,6 +310,10 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **Settings without the status bar**: while "Show notification bar" is off, every title bar in the settings has a back button on the right. It does what the system's back does and disappears while the status bar is on the screen.
 - **Buttons** such as "ADJUST" and "PAGE" have white text; black text is only for a really light accent color.
 
+**2026-12-23**
+
+- **Page indicator** ("Home screen layout"). It shows how many pages the home screen has and which one you are on: dots, diamonds or squares, with the current one larger or smaller, or a line along the screen. It moves with the pages while you swipe, also with "Infinite scroll". Turn it on, then tap its row: choose the look and the size, and "Position and color" opens a screen where you drag it up or down, double-tap it to put it at the top, at the bottom or in the middle of its container, and choose its color with transparency. Touches go through it. It lies above everything on the home screen except the app drawer and the statistics (and the pinned PiP of FYT units). It is off by default, and after a restart of the device it appears a moment after the home screen.
+
 ---
 
 **Night mode:**

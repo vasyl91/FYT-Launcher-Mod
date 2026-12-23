@@ -2946,3 +2946,28 @@ None of these has been tried on a device yet (KI-85).
 - **Decision:** a picture that fills its cell and fits the icon into it (`BarIconImage`) counts with the icon's own square
   and its seen part, not with the cell. An icon without notifications is bound exactly as before (D-173).
 - **Where:** `BadgeViews`, `6bff2a0`.
+
+### D-188 A page indicator over the home screen, whose window the start does not know
+- **Status:** ACTIVE. **By:** the owner, 2026-12-23: off by default; dots, diamonds or squares with the current one larger or
+  smaller, or a line; on an unseen strip over the whole width that lets touches through, above everything of the launcher
+  but the drawer and the statistics; margins of the standard width of the vertical bar (not for the line), a fifth of it
+  between the elements, as many as fit, then they move with the pages, with "Infinite scroll" too; a size slider; a
+  screen of its place like that of the statistics in apps, with a container three larger elements high, a double tap for
+  the middle, the top and the bottom of it, and the colour with its transparency. The rest by the assistant.
+- **Decision:** the larger element is a fifth of the standard bar at 100 %, the smaller one 60 % of it; the slider goes from
+  50 to 300 %. The line is as thick as the bar under the drawer's tabs and grows with the slider. One colour serves every
+  look; until one is chosen the elements are white and the line has the accent. Until it is moved, the container stands
+  right above the horizontal bar at the bottom, else at the bottom of the screen. The place is stored as a share of the
+  way down, so it means the same after a turn. Every choice is stored at once; OK closes.
+- **The row:** off, a tap turns it on; on, a tap opens the dialog and only the switch turns it off.
+- **Above and below:** one more sub-window in the bars' layer. The statistics' window stays in its lower layer (D-69), and the
+  indicator leaves out its place, which looks the same as lying under it. FYT's own pinned PiP of the 7862 is a task above
+  the launcher and covers it, as it covers the bars.
+- **Hidden** in the overview and on the small pages of a drag, with the drawer in, and while the keyboard is shown
+  (Android 12+ keeps touches from it that pass through another window).
+- **The start stays (D-173):** nothing is made with the switch off. With it on, `HomePageIndicator.start` is the last line of
+  `LauncherApplication.runDeferredStartupWork`, as D-185's is, and the window comes when the home has been bound and its
+  panes up for 2 s and the main thread is idle. So after a cold boot the indicator is not there at first. No view of the
+  launcher is made, measured or bound for it.
+- **Where:** `PageIndicatorGeometry`, `PageIndicatorWindowRule`, `HomePageIndicator`, `S/PageIndicatorDialog`,
+  `S/PageIndicatorEditor`, `S/PageIndicatorCanvas`.

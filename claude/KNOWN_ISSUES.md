@@ -73,6 +73,7 @@ file and named in the round's report.
 | KI-84 | The owner's eight requests of 2026-12-22 on a device (D-174 to D-180); a first tap after a start can still be the old window's | unverified | watching | the owner's test, above all on the 7862 (Android 10): taps in the status bar's place |
 | KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
 | KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
+| KI-87 | The page indicator of 2026-12-23 on a device (D-188) | unverified | watching | the owner's test: over the panes and both bars, a swipe with "Infinite scroll", the drawer, a reboot with the switch on and off |
 
 ## Problems
 
@@ -1659,3 +1660,21 @@ which the build does not carry. No device has run any of it. To check:
   window's insets; if they do not tell, the button goes back at once.
 - **The titles** of the two main lists with "Settings text size" at 70 and 150 %, and the room above them with the status bar
   shown, on the phone also after a turn of the screen.
+
+### KI-87 The page indicator of 2026-12-23 on a device
+
+D-188 is covered by JVM and Robolectric tests [V], with pictures of the dialog and of the screen of the place drawn at the
+7862's and the A55's sizes. No device has run it. To check:
+
+- **A reboot** with the switch off and with it on. Off, the start has one more look into the preferences that are already
+  in memory, in the work put off until after it. On, the log says "HomePageIndicator: The indicator is added" once, after
+  "bind finished" and after the panes; after a cold boot that is when 45 s of uptime are over.
+- **A swipe**: the elements move in the same frame as the pages, also from the last page to the first with "Infinite scroll",
+  and with more pages than elements that fit (size 300 %).
+- **What it lies above**: icons, widgets, the panes, the bars on every page, and the auto-hide bar after it is revealed, by
+  the button and by the edge handle. "Above it came ...: it is added again" should come once for each reveal and not
+  again and again. Below Android 10 it is added again after each return to the home screen, without a look at the others.
+- **What lies above it**: the drawer from the first frame of a swipe up to the last of the closing, and the statistics.
+- **Touches** through it, on icons and in the panes, and on the screen's lower edge.
+- **The pinned PiP of the 7862** covers it.
+- **The colour with transparency**: while it is added again both windows are there for a frame or two.

@@ -765,7 +765,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
     after the bars on every page (`HorizontalBarEdgeHandle.raise`), the bar at each reveal, so both lie above the
     vertical bar and the panes; before, as panels, they lay under them. The drawer's overlay while it slides after a
     swipe or under the finger (`WindowLayers` `DRAWER_OVERLAY`, `L/DrawerOverlay`, D-146) is added in that layer at
-    the start of each move, so it lies above all of them. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
+    the start of each move, so it lies above all of them. The page indicator (`PAGE_INDICATOR`, `L/HomePageIndicator`,
+    D-188) is in that layer as well, under the drawer's overlay. The statistics over an app stay an overlay. On Android 10 and older `L/ImeAnchor` (round 29) is
     the top of those layers: a one-pixel window that may take the input method, added again after every bar and the
     statistics window, so the keyboard (drawn above its target window) is above all of them. From Android 12, while
     the keyboard is shown, a bar's window that shows nothing (alpha 0, parked or in standby) has its view INVISIBLE, so
@@ -1174,6 +1175,17 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),
   `L/StartNotices` (made in `LauncherApplication.runDeferredStartupWork`, follows the activities' callbacks; the wakes come
   from `S/WakeDetection.onWake`), `S/UpdateNotice` (the dialog with the update), `S/HomeAppPrompt` (Android's question).
+- **Page indicator (D-188):** `S/PageIndicatorPreference` is the row (off, a tap turns it on; on, it opens the dialog),
+  `S/PageIndicatorDialog` the looks and the size, in the list's child FragmentManager so that it is there again on the
+  way back from `S/PageIndicatorEditor` with `S/PageIndicatorCanvas`, the screen of the place and the colour.
+  `L/PageIndicatorGeometry` (pure) says where the elements are at any point of a swipe, `L/PageIndicatorLook` reads the
+  settings, `L/PageIndicatorPainter` draws all of them. On the home screen `L/HomePageIndicator` has the window: made in
+  `LauncherApplication.runDeferredStartupWork` only when the switch is on, or by the switch; it follows the activities'
+  callbacks, adds a strip that takes no touch once the home is bound and the main thread idle, reads
+  `PagedView.scrollXForThisFrame` in each frame while the pages move, and adds itself again above a bar that came later
+  (`L/PageIndicatorWindowRule`, pure). The statistics' place is left out by a clip (`CanbusService.homeStatsUnderBars`).
+  `L/PageIndicator` and `L/PageIndicatorMarker` are something else, the original launcher's: the drawer's pages show them
+  (`apps_customize_pane.xml`), while the one in `launcher.xml` is `gone` and the workspace has no reference to it.
 - **Updater:** `S/VersionChecker` reads `github.com/vasyl91/FYT-Launcher-Mod/releases/latest`, downloads
   `system_release_<v>.apk` or `standard_release_<v>.apk`, and installs it with Ackpine. `S/ReleasesPage`
   copies the link when there is no browser. The download's thread also checks the file (`S/UpdateApkCheck`: not
