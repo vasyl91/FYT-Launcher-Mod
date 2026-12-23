@@ -764,4 +764,5 @@
     <string name="page_indicator_smaller">%1$s, pagina corrente più piccola</string>
     <string name="creator_hidden_bar_hint">Per spostare un rettangolo da sotto la barra di stato nascosta, toccalo e tienilo premuto, poi trascinalo</string>
     <string name="icon_label_display">Mostra l\'etichetta</string>
+    <string name="settings_home_return_on">Il pulsante Home torna alla schermata da cui sono state aperte le impostazioni</string>
 </resources>

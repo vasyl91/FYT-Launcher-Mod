@@ -764,4 +764,5 @@
     <string name="page_indicator_smaller">%1$s, trenutačna stranica manja</string>
     <string name="creator_hidden_bar_hint">Da biste izvukli pravokutnik ispod skrivene trake stanja, dodirnite ga i zadržite, a zatim povucite</string>
     <string name="icon_label_display">Prikaži oznaku</string>
+    <string name="settings_home_return_on">Gumb početnog zaslona vraća na zaslon s kojeg su otvorene postavke</string>
 </resources>

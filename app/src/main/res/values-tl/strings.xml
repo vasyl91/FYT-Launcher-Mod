@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, mas maliit ang kasalukuyang page</string>
     <string name="creator_hidden_bar_hint">Para ilabas ang parihaba mula sa ilalim ng nakatagong status bar, pindutin nang matagal ito, pagkatapos ay i-drag</string>
     <string name="icon_label_display">Ipakita ang label</string>
+    <string name="settings_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang mga setting</string>
 </resources>

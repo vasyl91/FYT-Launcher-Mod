@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, текущата страница е по-малка</string>
     <string name="creator_hidden_bar_hint">За да изместите правоъгълник изпод скритата лента на състоянието, докоснете го и го задръжте, след което го плъзнете</string>
     <string name="icon_label_display">Показване на надписа</string>
+    <string name="settings_home_return_on">Бутонът „Начало“ връща към екрана, от който са отворени настройките</string>
 </resources>

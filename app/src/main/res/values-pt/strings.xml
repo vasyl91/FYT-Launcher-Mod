@@ -764,4 +764,5 @@
     <string name="page_indicator_smaller">%1$s, página atual menor</string>
     <string name="creator_hidden_bar_hint">Para tirar um retângulo de baixo da barra de status oculta, toque nele e mantenha-o pressionado e depois arraste</string>
     <string name="icon_label_display">Mostrar etiqueta</string>
+    <string name="settings_home_return_on">O botão Início volta ao ecrã a partir do qual as definições foram abertas</string>
 </resources>

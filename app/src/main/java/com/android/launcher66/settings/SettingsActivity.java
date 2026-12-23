@@ -41,6 +41,7 @@ import com.android.launcher66.ThemeAccent;
 import com.android.launcher66.R;
 import com.android.launcher66.ScreenScale;
 import com.android.launcher66.DateWidgetOptions;
+import com.android.launcher66.SettingsHomeReturn;
 import com.android.launcher66.StatusBarPeek;
 import com.fyt.skin.SkinAttribute;
 import com.fyt.skin.SkinUtils;
@@ -338,6 +339,7 @@ public class SettingsActivity extends AppCompatActivity {
             // Opened afresh: from the top (SettingsScrollMemory), and no dialog of an earlier one (SettingsDialogMemory)
             SettingsScrollMemory.forget();
             SettingsDialogMemory.forget();
+            SettingsHomeReturn.opened();
             // The drawer opens the list of a tab's apps, or of the hidden ones, on its own (DrawerAppsFragment.intent)
             Intent opened = getIntent();
             androidx.fragment.app.Fragment first = HomeDateExit.take(opened);
@@ -705,6 +707,7 @@ public class SettingsActivity extends AppCompatActivity {
         // Brightness: SettingsFragmentFirst.onStop() applies it, after a home press too.
 
         if (refresh) PendingUpdateStore.saveIfGreater(this, SystemClock.uptimeMillis());
+        SettingsHomeReturn.left(this);
     }
 
     private void getSunriseAndSunsetTimes() {

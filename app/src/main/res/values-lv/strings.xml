@@ -764,4 +764,5 @@
     <string name="page_indicator_smaller">%1$s, pašreizējā lapa mazāka</string>
     <string name="creator_hidden_bar_hint">Lai izvilktu taisnstūri no paslēptās statusa joslas apakšas, pieskarieties tam un turiet, pēc tam velciet</string>
     <string name="icon_label_display">Rādīt nosaukumu</string>
+    <string name="settings_home_return_on">Sākuma poga atgriežas ekrānā, no kura tika atvērti iestatījumi</string>
 </resources>

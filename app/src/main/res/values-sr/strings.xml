@@ -764,4 +764,5 @@
     <string name="page_indicator_smaller">%1$s, тренутна страница мања</string>
     <string name="creator_hidden_bar_hint">Да бисте извукли правоугаоник испод скривене статусне траке, додирните га и задржите, па превуците</string>
     <string name="icon_label_display">Прикажи натпис</string>
+    <string name="settings_home_return_on">Дугме за почетак враћа на екран са којег су отворена подешавања</string>
 </resources>

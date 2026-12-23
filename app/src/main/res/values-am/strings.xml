@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s፣ የአሁኑ ገጽ ትንሽ</string>
     <string name="creator_hidden_bar_hint">አራት ማዕዘኑን ከተደበቀው የሁኔታ አሞሌ ስር ለማውጣት ነክተው ይያዙት፣ ከዚያ ይጎትቱት</string>
     <string name="icon_label_display">መለያ ጽሑፍን አሳይ</string>
+    <string name="settings_home_return_on">የመነሻ አዝራሩ ቅንብሮቹ ወደተከፈቱበት ማያ ገጽ ይመለሳል</string>
 </resources>

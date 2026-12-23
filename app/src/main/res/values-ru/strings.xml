@@ -766,4 +766,5 @@
     <string name="page_indicator_smaller">%1$s, текущая страница мельче</string>
     <string name="creator_hidden_bar_hint">Чтобы вытащить прямоугольник из-под скрытой строки состояния, нажмите на него и удерживайте, затем перетащите</string>
     <string name="icon_label_display">Показывать подпись</string>
+    <string name="settings_home_return_on">Кнопка «Домой» возвращает на экран, с которого открыты настройки</string>
 </resources>

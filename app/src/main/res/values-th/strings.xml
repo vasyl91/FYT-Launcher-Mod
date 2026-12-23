@@ -760,4 +760,5 @@
     <string name="page_indicator_smaller">%1$s หน้าปัจจุบันเล็กกว่า</string>
     <string name="creator_hidden_bar_hint">หากต้องการเลื่อนสี่เหลี่ยมออกจากใต้แถบสถานะที่ซ่อนอยู่ ให้แตะค้างไว้แล้วลาก</string>
     <string name="icon_label_display">แสดงป้ายชื่อ</string>
+    <string name="settings_home_return_on">ปุ่มโฮมจะกลับไปยังหน้าจอที่เปิดการตั้งค่า</string>
 </resources>

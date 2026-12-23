@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, aktuelle Seite kleiner</string>
     <string name="creator_hidden_bar_hint">Um ein Rechteck unter der ausgeblendeten Statusleiste hervorzuholen, halten Sie es gedrückt und ziehen Sie es dann</string>
     <string name="icon_label_display">Beschriftung anzeigen</string>
+    <string name="settings_home_return_on">Die Home-Taste führt zu dem Bildschirm zurück, von dem aus die Einstellungen geöffnet wurden</string>
 </resources>

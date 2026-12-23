@@ -770,4 +770,5 @@
     <string name="page_indicator_smaller">%1$s، الصفحة الحالية أصغر</string>
     <string name="creator_hidden_bar_hint">لإخراج المستطيل من أسفل شريط الحالة المخفي، المسه مع الاستمرار ثم اسحبه</string>
     <string name="icon_label_display">عرض التسمية</string>
+    <string name="settings_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها الإعدادات</string>
 </resources>

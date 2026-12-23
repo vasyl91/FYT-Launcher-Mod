@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, одоогийн хуудас жижгээр</string>
     <string name="creator_hidden_bar_hint">Тэгш өнцөгтийг нуусан статус самбарын доороос гаргахын тулд хүрээд удаан дарж, дараа нь чирнэ үү</string>
     <string name="icon_label_display">Нэрийг харуулах</string>
+    <string name="settings_home_return_on">Нүүр товч тохиргоог нээсэн дэлгэц рүү буцна</string>
 </resources>

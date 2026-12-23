@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, τρέχουσα σελίδα μικρότερη</string>
     <string name="creator_hidden_bar_hint">Για να μετακινήσετε ένα ορθογώνιο κάτω από την κρυφή γραμμή κατάστασης, πατήστε το παρατεταμένα και μετά σύρετέ το</string>
     <string name="icon_label_display">Εμφάνιση ετικέτας</string>
+    <string name="settings_home_return_on">Το κουμπί αρχικής οθόνης επιστρέφει στην οθόνη από την οποία άνοιξαν οι ρυθμίσεις</string>
 </resources>

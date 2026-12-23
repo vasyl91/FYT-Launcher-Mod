@@ -661,6 +661,14 @@ public class PopupSettingsViewTest {
         assertEquals(Keys.HOME_APP_PROMPT, page.getPreferenceScreen().getPreference(1).getKey());
         assertTrue(((androidx.preference.SwitchPreferenceCompat) page.getPreferenceScreen().getPreference(1)).isChecked());
     }
+    @Test public void homeGoesBackToTheLastScreenUnlessSwitchedOff() {
+        androidx.preference.SwitchPreferenceCompat row =
+                open("launcher_management").findPreference(Keys.SETTINGS_HOME_RETURN);
+        assertTrue(row.isChecked());
+        assertEquals("the twin of the drawer's switch", activity.getString(R.string.drawer_home_return), row.getTitle());
+        assertEquals(activity.getString(R.string.settings_home_return_on), row.getSummaryOn());
+        assertEquals(activity.getString(R.string.drawer_home_return_off), row.getSummaryOff());
+    }
     @Test public void popupShowsSeparatorsImmediatelyAboveActionsAndBackgroundColor() {
         LayoutSettings page = open("popup_editor");
         PreferenceGroupAdapter rows = (PreferenceGroupAdapter) page.getListView().getAdapter();

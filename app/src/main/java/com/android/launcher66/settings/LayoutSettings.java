@@ -132,6 +132,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 action(R.string.default_launcher_setting, () -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)))
                     .setKey("default_home_info");
                 homePrompt();
+                SwitchPreferenceCompat back = toggle(Keys.SETTINGS_HOME_RETURN, R.string.drawer_home_return, true);
+                back.setSummaryOn(R.string.settings_home_return_on);
+                back.setSummaryOff(R.string.drawer_home_return_off);
                 action(R.string.restart_launcher_setting, this::confirmRestart);
                 break;
 

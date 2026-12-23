@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s، صفحه فعلی کوچک‌تر</string>
     <string name="creator_hidden_bar_hint">برای بیرون آوردن مستطیل از زیر نوار وضعیت پنهان، آن را لمس کنید و نگه دارید، سپس بکشید</string>
     <string name="icon_label_display">نمایش برچسب</string>
+    <string name="settings_home_return_on">دکمهٔ خانه به صفحه‌ای برمی‌گردد که تنظیمات از آن باز شده است</string>
 </resources>

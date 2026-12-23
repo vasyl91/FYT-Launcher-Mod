@@ -766,4 +766,5 @@
     <string name="page_indicator_smaller">%1$s, trenutna stran manjša</string>
     <string name="creator_hidden_bar_hint">Če želite pravokotnik izvleči izpod skrite vrstice stanja, se ga dotaknite in ga pridržite, nato povlecite</string>
     <string name="icon_label_display">Prikaži oznako</string>
+    <string name="settings_home_return_on">Gumb za začetni zaslon se vrne na zaslon, s katerega so bile odprte nastavitve</string>
 </resources>

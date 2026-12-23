@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, मौजूदा पेज छोटा</string>
     <string name="creator_hidden_bar_hint">छिपे हुए स्टेटस बार के नीचे से आयत को बाहर लाने के लिए, उसे दबाकर रखें, फिर खींचें</string>
     <string name="icon_label_display">लेबल दिखाएं</string>
+    <string name="settings_home_return_on">होम बटन उस स्क्रीन पर लौटता है जहाँ से सेटिंग खोली गई थी</string>
 </resources>

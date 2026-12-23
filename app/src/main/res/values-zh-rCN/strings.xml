@@ -760,4 +760,5 @@
     <string name="page_indicator_smaller">%1$s，当前页面较小</string>
     <string name="creator_hidden_bar_hint">要将矩形从隐藏的状态栏下方移出，请轻触并按住它，然后拖动</string>
     <string name="icon_label_display">显示标签</string>
+    <string name="settings_home_return_on">主屏幕按钮返回打开设置时所在的屏幕</string>
 </resources>

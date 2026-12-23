@@ -760,4 +760,5 @@
     <string name="page_indicator_smaller">%1$s, 현재 페이지 작게</string>
     <string name="creator_hidden_bar_hint">숨겨진 상태 표시줄 아래에서 사각형을 꺼내려면 길게 터치한 다음 드래그하세요</string>
     <string name="icon_label_display">라벨 표시</string>
+    <string name="settings_home_return_on">홈 버튼을 누르면 설정을 연 화면으로 돌아갑니다</string>
 </resources>

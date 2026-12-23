@@ -762,4 +762,5 @@
     <string name="page_indicator_smaller">%1$s, ukurasa wa sasa mdogo zaidi</string>
     <string name="creator_hidden_bar_hint">Ili utoe mstatili chini ya upau wa hali uliofichwa, uguse na uushikilie, kisha uburute</string>
     <string name="icon_label_display">Onyesha lebo</string>
+    <string name="settings_home_return_on">Kitufe cha mwanzo hurudi kwenye skrini ambako mipangilio ilifunguliwa</string>
 </resources>
