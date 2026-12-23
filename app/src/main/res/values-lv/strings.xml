@@ -763,10 +763,11 @@
     <string name="creator_hidden_bar_hint">Lai izvilktu taisnstūri no paslēptās statusa joslas apakšas, pieskarieties tam un turiet, pēc tam velciet</string>
     <string name="icon_label_display">Rādīt nosaukumu</string>
     <string name="settings_home_return_on">Sākuma poga atgriežas ekrānā, no kura tika atvērti iestatījumi</string>
-    <string name="grid_margin_bars">Joslas aizstāj piemales</string>
     <string name="grid_margin_bars_off">Režģa piemale paliek arī blakus fiksētai joslai</string>
     <string name="drawer_infinite_scroll_hint">Velciet tālāk par pēdējo lapu vai cilni, lai nokļūtu pirmajā, vai atpakaļ no pirmās uz pēdējo.</string>
     <string name="bar_music_hint">Izvēlieties, ko rāda mūzikas logrīks joslā. Nosaukums, izpildītājs un atskaņošanas pogas paliek vienmēr.</string>
     <string name="app_widgets">Lietotņu logrīki</string>
     <string name="widget_corner_hint">Vienādi noapaļo visus sākuma ekrāna logrīkus (dp). Kamēr nepārvietojat slīdni, logrīki saglabā savus stūrus.</string>
+    <string name="grid_margin_vertical_bar">Vertikālā josla aizstāj piemali</string>
+    <string name="grid_margin_horizontal_bar">Horizontālā josla aizstāj piemali</string>
 </resources>

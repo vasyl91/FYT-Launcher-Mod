@@ -765,10 +765,11 @@
     <string name="creator_hidden_bar_hint">Чтобы вытащить прямоугольник из-под скрытой строки состояния, нажмите на него и удерживайте, затем перетащите</string>
     <string name="icon_label_display">Показывать подпись</string>
     <string name="settings_home_return_on">Кнопка «Домой» возвращает на экран, с которого открыты настройки</string>
-    <string name="grid_margin_bars">Панели заменяют поля</string>
     <string name="grid_margin_bars_off">Поле сетки сохраняется и рядом с закреплённой панелью</string>
     <string name="drawer_infinite_scroll_hint">Проведите дальше последней страницы или вкладки, чтобы попасть на первую, или назад с первой на последнюю.</string>
     <string name="bar_music_hint">Выберите, что показывает виджет музыки на панели. Название, исполнитель и кнопки воспроизведения остаются всегда.</string>
     <string name="app_widgets">Виджеты приложений</string>
     <string name="widget_corner_hint">Одинаково скругляет все виджеты на главном экране (dp). Пока вы не сдвинете ползунок, виджеты сохраняют свои углы.</string>
+    <string name="grid_margin_vertical_bar">Вертикальная панель заменяет поле</string>
+    <string name="grid_margin_horizontal_bar">Горизонтальная панель заменяет поле</string>
 </resources>

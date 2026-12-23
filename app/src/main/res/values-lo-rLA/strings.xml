@@ -759,10 +759,11 @@
     <string name="creator_hidden_bar_hint">ເພື່ອຍ້າຍສີ່ຫຼ່ຽມອອກຈາກກ້ອງແຖບສະຖານະທີ່ເຊື່ອງໄວ້, ໃຫ້ແຕະຄ້າງໄວ້ ແລ້ວລາກ</string>
     <string name="icon_label_display">ສະແດງປ້າຍຊື່</string>
     <string name="settings_home_return_on">ປຸ່ມໜ້າຫຼັກກັບໄປໜ້າຈໍທີ່ເປີດການຕັ້ງຄ່າ</string>
-    <string name="grid_margin_bars">ແຖບແທນທີ່ຂອບ</string>
     <string name="grid_margin_bars_off">ຂອບຕາຂ່າຍຍັງຄົງຢູ່ຂ້າງແຖບຄົງທີ່ນຳ</string>
     <string name="drawer_infinite_scroll_hint">ປັດຜ່ານໜ້າ ຫຼື ແຖບສຸດທ້າຍເພື່ອໄປອັນທຳອິດ ຫຼື ປັດກັບຈາກອັນທຳອິດໄປອັນສຸດທ້າຍ.</string>
     <string name="bar_music_hint">ເລືອກສິ່ງທີ່ວິດເຈັດເພງໃນແຖບສະແດງ. ຊື່ເພງ, ສິນລະປິນ ແລະ ປຸ່ມຄວບຄຸມການຫຼິ້ນຈະຢູ່ສະເໝີ.</string>
     <string name="app_widgets">ວິດເຈັດແອັບ</string>
     <string name="widget_corner_hint">ເຮັດໃຫ້ມຸມຂອງວິດເຈັດທຸກອັນໃນໜ້າຈໍຫຼັກມົນເທົ່າກັນ (dp). ວິດເຈັດຈະຮັກສາມຸມຂອງມັນເອງໄວ້ ຈົນກວ່າທ່ານຈະເລື່ອນແຖບເລື່ອນ.</string>
+    <string name="grid_margin_vertical_bar">ແຖບແນວຕັ້ງແທນທີ່ຂອບ</string>
+    <string name="grid_margin_horizontal_bar">ແຖບແນວນອນແທນທີ່ຂອບ</string>
 </resources>

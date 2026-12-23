@@ -759,10 +759,11 @@
     <string name="creator_hidden_bar_hint">如要將矩形從隱藏的狀態列下方移出，請按住它，然後拖曳</string>
     <string name="icon_label_display">顯示標籤</string>
     <string name="settings_home_return_on">主畫面按鈕會返回開啟設定時所在的畫面</string>
-    <string name="grid_margin_bars">列取代邊界</string>
     <string name="grid_margin_bars_off">固定列旁邊也保留格線邊界</string>
     <string name="drawer_infinite_scroll_hint">滑過最後一頁或最後一個分頁即可回到第一個，從第一個往回滑則到最後一個。</string>
     <string name="bar_music_hint">選擇列上的音樂小工具顯示哪些內容。標題、藝人和播放控制項一律保留。</string>
     <string name="app_widgets">應用程式小工具</string>
     <string name="widget_corner_hint">將主畫面上所有小工具的圓角設為一致 (dp)。在您移動滑桿之前，小工具會保留各自的邊角。</string>
+    <string name="grid_margin_vertical_bar">縱欄取代邊界</string>
+    <string name="grid_margin_horizontal_bar">橫欄取代邊界</string>
 </resources>

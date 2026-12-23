@@ -182,10 +182,11 @@
     <string name="creator_hidden_bar_hint">Ristküliku toomiseks peidetud olekuriba alt puudutage seda pikalt ja seejärel lohistage</string>
     <string name="icon_label_display">Kuva silt</string>
     <string name="settings_home_return_on">Avakuvanupp naaseb ekraanile, kust seaded avati</string>
-    <string name="grid_margin_bars">Ribad asendavad veeriseid</string>
     <string name="grid_margin_bars_off">Ruudustiku veeris jääb alles ka püsiva riba kõrval</string>
     <string name="drawer_infinite_scroll_hint">Pühkige viimasest lehest või vahelehest edasi, et jõuda esimeseni, või esimesest tagasi viimaseni.</string>
     <string name="bar_music_hint">Valige, mida riba muusikavidin näitab. Pealkiri, esitaja ja taasesituse nupud jäävad alati alles.</string>
     <string name="app_widgets">Rakenduste vidinad</string>
     <string name="widget_corner_hint">Ümardab kõik avakuva vidinad ühtemoodi (dp). Kuni sa liugurit ei liiguta, säilitavad vidinad oma nurgad.</string>
+    <string name="grid_margin_vertical_bar">Vertikaalne riba asendab veerist</string>
+    <string name="grid_margin_horizontal_bar">Horisontaalne riba asendab veerist</string>
 </resources>

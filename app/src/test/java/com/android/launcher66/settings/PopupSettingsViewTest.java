@@ -869,7 +869,7 @@ public class PopupSettingsViewTest {
                 .putBoolean(Keys.HORIZONTAL_BAR_TOP, true).putBoolean(Keys.VERTICAL_BAR_RIGHT, true)
                 .putBoolean(Keys.AUTO_HIDE_HORIZONTAL_BAR, false).apply();
         GridPreviewGeometry fixed = new GridPreviewGeometry(activity, prefs, screen, false,
-                new GridMargins.Sides(5, 5, 5, 5, false), 100);
+                new GridMargins.Sides(5, 5, 5, 5, false, false), 100);
         assertTrue(fixed.bars[1] > 0 && fixed.bars[2] > 0);
         assertEquals(fixed.bars[1], fixed.edges[1]);
         assertEquals(fixed.bars[2], fixed.edges[2]);
@@ -888,31 +888,40 @@ public class PopupSettingsViewTest {
             page.findPreference(keys.split()).performClick();
             for (String key : axes) assertFalse(page.findPreference(key).isVisible());
             for (String key : edges) assertTrue(page.findPreference(key).isVisible());
-            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false, false), GridMargins.sides(prefs, keys));
             prefs.edit().putInt(keys.left(), 7).apply();
             page.findPreference(keys.split()).performClick();
-            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            assertEquals(new GridMargins.Sides(4, 2, 4, 2, false, false), GridMargins.sides(prefs, keys));
             page.findPreference(keys.split()).performClick();
-            assertEquals("not seeded again", new GridMargins.Sides(7, 2, 4, 2, false), GridMargins.sides(prefs, keys));
+            assertEquals("not seeded again", new GridMargins.Sides(7, 2, 4, 2, false, false), GridMargins.sides(prefs, keys));
             prefs.edit().remove(keys.split()).apply();
             back();
         }
     }
 
-    @Test public void theBarsReplaceTheMarginsOfHomeUntilSwitchedOff() {
+    @Test public void eachBarReplacesTheMarginsOfHomeUntilSwitchedOff() {
         LayoutSettings page = grid("home_grid");
-        androidx.preference.SwitchPreferenceCompat bars = page.findPreference("home_margin_bars");
-        assertTrue(bars.isChecked());
-        assertEquals(activity.getString(R.string.grid_margin_hint), bars.getSummaryOn());
-        assertEquals(activity.getString(R.string.grid_margin_bars_off), bars.getSummaryOff());
-        assertTrue("under the sliders of the margins, above the size of the icons",
-                bars.getOrder() > page.findPreference("home_margin_bottom").getOrder()
-                        && bars.getOrder() < page.findPreference("home_icon_scale").getOrder());
+        androidx.preference.SwitchPreferenceCompat vertical = page.findPreference("home_margin_bars");
+        androidx.preference.SwitchPreferenceCompat horizontal = page.findPreference("home_margin_horizontal_bar");
+        for (var bar : java.util.List.of(vertical, horizontal)) {
+            assertTrue(bar.isChecked());
+            assertEquals(activity.getString(R.string.grid_margin_hint), bar.getSummaryOn());
+            assertEquals(activity.getString(R.string.grid_margin_bars_off), bar.getSummaryOff());
+        }
+        String[] rows = {"home_margin_x", "home_margin_right", "home_margin_bars", "home_margin_y",
+                "home_margin_bottom", "home_margin_horizontal_bar", "home_icon_scale"};
+        for (int i = 1; i < rows.length; i++) {
+            assertTrue(rows[i], page.findPreference(rows[i]).getOrder() > page.findPreference(rows[i - 1]).getOrder());
+        }
         prefs.edit().putInt("home_margin_x", 3).apply();
-        bars.performClick();
-        assertTrue(GridMargins.sides(prefs, GridMargins.HOME).besideBars());
+        vertical.performClick();
+        assertEquals(new GridMargins.Sides(3, 0, 3, 0, true, false), GridMargins.sides(prefs, GridMargins.HOME));
+        horizontal.performClick();
+        assertEquals(new GridMargins.Sides(3, 0, 3, 0, true, true), GridMargins.sides(prefs, GridMargins.HOME));
         back();
-        assertNull("no bar lies beside the drawer's grid", grid("drawer_grid").findPreference("drawer_margin_bars"));
+        page = grid("drawer_grid");
+        assertNull("no bar lies beside the drawer's grid", page.findPreference("drawer_margin_vertical_bar"));
+        assertNull(page.findPreference("drawer_margin_horizontal_bar"));
     }
 
     @Test public void sizeHintTracksTheLimitWithoutNeedingThePreviewOnScreen() {

@@ -172,31 +172,43 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     /**
      * The margins of a grid: one for each axis or, with "Split margins", one for each edge, as in the widgets' editors. The
-     * edges begin with the values of their axes the first time; both sets are kept.
+     * edges begin with the values of their axes the first time; both sets are kept. Under the margins at the sides stands
+     * the switch of the vertical bar, and under those at the top and the bottom that of the horizontal one.
      */
     private void margins(GridMargins.Keys keys) {
         SwitchPreferenceCompat split = toggle(keys.split(), R.string.home_split_margins, false);
-        GridValueRow[] axes = {gridValue(keys.x(), R.string.home_margin_x, 0, GridMargins.MAX, 0),
-                gridValue(keys.y(), R.string.home_margin_y, 0, GridMargins.MAX, 0)};
-        GridValueRow[] edges = {gridValue(keys.left(), R.string.home_margin_left, 0, GridMargins.MAX, 0),
-                gridValue(keys.right(), R.string.home_margin_right, 0, GridMargins.MAX, 0),
-                gridValue(keys.top(), R.string.home_margin_top, 0, GridMargins.MAX, 0),
-                gridValue(keys.bottom(), R.string.home_margin_bottom, 0, GridMargins.MAX, 0)};
+        GridValueRow x = margin(keys.x(), R.string.home_margin_x);
+        GridValueRow left = margin(keys.left(), R.string.home_margin_left);
+        GridValueRow right = margin(keys.right(), R.string.home_margin_right);
+        barReplacesMargin(keys.verticalBar(), R.string.grid_margin_vertical_bar);
+        GridValueRow y = margin(keys.y(), R.string.home_margin_y);
+        GridValueRow top = margin(keys.top(), R.string.home_margin_top);
+        GridValueRow bottom = margin(keys.bottom(), R.string.home_margin_bottom);
+        barReplacesMargin(keys.horizontalBar(), R.string.grid_margin_horizontal_bar);
+        GridValueRow[] axes = {x, y};
+        GridValueRow[] edges = {left, right, top, bottom};
         showMargins(axes, edges, split.isChecked());
         split.setOnPreferenceChangeListener((row, value) -> {
             boolean on = Boolean.TRUE.equals(value);
             if (on && !prefs.contains(keys.left())) {
-                int x = prefs.getInt(keys.x(), 0), y = prefs.getInt(keys.y(), 0);
-                prefs.edit().putInt(keys.left(), x).putInt(keys.right(), x)
-                        .putInt(keys.top(), y).putInt(keys.bottom(), y).apply();
+                int across = prefs.getInt(keys.x(), 0), down = prefs.getInt(keys.y(), 0);
+                prefs.edit().putInt(keys.left(), across).putInt(keys.right(), across)
+                        .putInt(keys.top(), down).putInt(keys.bottom(), down).apply();
             }
             showMargins(axes, edges, on);
             return true;
         });
-        if (keys.bars() == null) return;
-        SwitchPreferenceCompat bars = toggle(keys.bars(), R.string.grid_margin_bars, true);
-        bars.setSummaryOn(R.string.grid_margin_hint);
-        bars.setSummaryOff(R.string.grid_margin_bars_off);
+    }
+
+    private GridValueRow margin(String key, int title) {
+        return gridValue(key, title, 0, GridMargins.MAX, 0);
+    }
+
+    private void barReplacesMargin(String key, int title) {
+        if (key == null) return;
+        SwitchPreferenceCompat bar = toggle(key, title, true);
+        bar.setSummaryOn(R.string.grid_margin_hint);
+        bar.setSummaryOff(R.string.grid_margin_bars_off);
     }
 
     private static void showMargins(GridValueRow[] axes, GridValueRow[] edges, boolean split) {

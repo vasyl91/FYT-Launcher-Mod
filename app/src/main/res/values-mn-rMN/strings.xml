@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Тэгш өнцөгтийг нуусан статус самбарын доороос гаргахын тулд хүрээд удаан дарж, дараа нь чирнэ үү</string>
     <string name="icon_label_display">Нэрийг харуулах</string>
     <string name="settings_home_return_on">Нүүр товч тохиргоог нээсэн дэлгэц рүү буцна</string>
-    <string name="grid_margin_bars">Самбар захын зайг орлоно</string>
     <string name="grid_margin_bars_off">Торны захын зай тогтмол самбарын хажууд ч хэвээр үлдэнэ</string>
     <string name="drawer_infinite_scroll_hint">Сүүлийн хуудас эсвэл табаас цааш шударч эхнийх рүү, эсвэл эхнийхээс буцааж сүүлийнх рүү очно.</string>
     <string name="bar_music_hint">Самбар дээрх хөгжмийн виджет юу харуулахыг сонгоно уу. Нэр, уран бүтээлч, тоглуулах товчлуурууд үргэлж үлдэнэ.</string>
     <string name="app_widgets">Аппын виджетүүд</string>
     <string name="widget_corner_hint">Нүүр дэлгэцийн бүх виджетийг ижил дугуйруулна (dp). Гулсуурыг хөдөлгөх хүртэл виджетүүд өөрийн булангаа хадгална.</string>
+    <string name="grid_margin_vertical_bar">Босоо самбар захын зайг орлоно</string>
+    <string name="grid_margin_horizontal_bar">Хэвтээ самбар захын зайг орлоно</string>
 </resources>

@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Om du vill flytta fram en rektangel under det dolda statusfältet trycker du länge på den och drar</string>
     <string name="icon_label_display">Visa etikett</string>
     <string name="settings_home_return_on">Hemknappen går tillbaka till skärmen som inställningarna öppnades från</string>
-    <string name="grid_margin_bars">Fälten ersätter marginalerna</string>
     <string name="grid_margin_bars_off">Rutnätets marginal behålls även bredvid ett fast fält</string>
     <string name="drawer_infinite_scroll_hint">Svep förbi den sista sidan eller fliken för att komma till den första, eller tillbaka från den första till den sista.</string>
     <string name="bar_music_hint">Välj vad musikwidgeten i fältet visar. Titeln, artisten och uppspelningsknapparna är alltid kvar.</string>
     <string name="app_widgets">Appwidgetar</string>
     <string name="widget_corner_hint">Rundar alla widgetar på startskärmen lika mycket (dp). Tills du flyttar reglaget behåller widgetarna sina egna hörn.</string>
+    <string name="grid_margin_vertical_bar">Vertikalt fält ersätter marginalen</string>
+    <string name="grid_margin_horizontal_bar">Horisontellt fält ersätter marginalen</string>
 </resources>

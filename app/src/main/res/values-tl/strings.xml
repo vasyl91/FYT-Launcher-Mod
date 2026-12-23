@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Para ilabas ang parihaba mula sa ilalim ng nakatagong status bar, pindutin nang matagal ito, pagkatapos ay i-drag</string>
     <string name="icon_label_display">Ipakita ang label</string>
     <string name="settings_home_return_on">Bumabalik ang Home button sa screen kung saan binuksan ang mga setting</string>
-    <string name="grid_margin_bars">Pinapalitan ng mga bar ang mga margin</string>
     <string name="grid_margin_bars_off">Nananatili ang margin ng grid kahit sa tabi ng nakapirming bar</string>
     <string name="drawer_infinite_scroll_hint">Mag-swipe lampas sa huling page o tab para pumunta sa una, o pabalik mula sa una papunta sa huli.</string>
     <string name="bar_music_hint">Piliin kung ano ang ipapakita ng music widget sa bar. Laging naroon ang pamagat, artist at mga kontrol sa pag-play.</string>
     <string name="app_widgets">Mga widget ng app</string>
     <string name="widget_corner_hint">Pare-parehong binibilog ang mga sulok ng lahat ng widget sa home screen (dp). Hangga\'t hindi mo ginagalaw ang slider, pinapanatili ng mga widget ang sarili nilang mga sulok.</string>
+    <string name="grid_margin_vertical_bar">Pinapalitan ng patayong bar ang margin</string>
+    <string name="grid_margin_horizontal_bar">Pinapalitan ng pahalang na bar ang margin</string>
 </resources>

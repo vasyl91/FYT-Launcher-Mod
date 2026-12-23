@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Ili utoe mstatili chini ya upau wa hali uliofichwa, uguse na uushikilie, kisha uburute</string>
     <string name="icon_label_display">Onyesha lebo</string>
     <string name="settings_home_return_on">Kitufe cha mwanzo hurudi kwenye skrini ambako mipangilio ilifunguliwa</string>
-    <string name="grid_margin_bars">Pau huchukua nafasi ya pambizo</string>
     <string name="grid_margin_bars_off">Pambizo ya gridi hubaki pia kando ya upau usiobadilika</string>
     <string name="drawer_infinite_scroll_hint">Telezesha kidole kupita ukurasa au kichupo cha mwisho ili ufike cha kwanza, au urudi kutoka cha kwanza hadi cha mwisho.</string>
     <string name="bar_music_hint">Chagua kile ambacho wijeti ya muziki kwenye upau inaonyesha. Jina, msanii na vidhibiti vya kucheza hubaki kila wakati.</string>
     <string name="app_widgets">Wijeti za programu</string>
     <string name="widget_corner_hint">Hufanya pembe za wijeti zote kwenye skrini ya kwanza ziwe na mviringo sawa (dp). Hadi utakaposogeza kitelezi, wijeti huhifadhi pembe zake.</string>
+    <string name="grid_margin_vertical_bar">Upau wima huchukua nafasi ya pambizo</string>
+    <string name="grid_margin_horizontal_bar">Upau mlalo huchukua nafasi ya pambizo</string>
 </resources>

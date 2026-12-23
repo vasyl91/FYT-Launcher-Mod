@@ -9,8 +9,9 @@ import android.content.SharedPreferences;
  * <ul>
  *   <li>There is one margin for the two sides and one for the top and the bottom, or with "Split margins" one for each
  *       edge ({@link Sides}).</li>
- *   <li>A fixed bar at an edge takes the place of the margin there. With "Bars replace margins" off (the owner,
- *       2026-12-23) the margin lies between the bar and the grid. The drawer has no bars beside it.</li>
+ *   <li>A fixed bar at an edge takes the place of the margin there. The vertical bar and the horizontal one have a switch
+ *       each (the owner, 2026-12-23): with it off, the margin lies between that bar and the grid. The drawer has no bars
+ *       beside it.</li>
  *   <li>The pages are measured during the start of the launcher (claude/STARTUP_PROTECTION.md). With no margin set, which
  *       is the default, one stored switch is read more than before and {@link Sides#NONE} is used.</li>
  * </ul>
@@ -21,27 +22,34 @@ public final class GridMargins {
     /** The largest margin, per cent. */
     public static final int MAX = 8;
 
-    /** Where the margins of one grid are stored; {@code bars} is null where no bar can lie beside the grid. */
+    /**
+     * Where the margins of one grid are stored; {@code verticalBar} and {@code horizontalBar} are null where no bar can lie
+     * beside the grid.
+     */
     public record Keys(String x, String y, String split, String left, String top, String right, String bottom,
-                       String bars) {
+                       String verticalBar, String horizontalBar) {
         public boolean owns(String key) {
             return x.equals(key) || y.equals(key) || split.equals(key) || left.equals(key) || top.equals(key)
-                    || right.equals(key) || bottom.equals(key) || key != null && key.equals(bars);
+                    || right.equals(key) || bottom.equals(key)
+                    || key != null && (key.equals(verticalBar) || key.equals(horizontalBar));
         }
     }
 
+    /** "home_margin_bars" was the one switch of both bars for a day; it stays the vertical bar's. */
     public static final Keys HOME = new Keys("home_margin_x", "home_margin_y", "home_margin_split",
-            "home_margin_left", "home_margin_top", "home_margin_right", "home_margin_bottom", "home_margin_bars");
+            "home_margin_left", "home_margin_top", "home_margin_right", "home_margin_bottom",
+            "home_margin_bars", "home_margin_horizontal_bar");
     public static final Keys DRAWER = new Keys("drawer_margin_x", "drawer_margin_y", "drawer_margin_split",
-            "drawer_margin_left", "drawer_margin_top", "drawer_margin_right", "drawer_margin_bottom", null);
+            "drawer_margin_left", "drawer_margin_top", "drawer_margin_right", "drawer_margin_bottom", null, null);
 
     /**
      * The margins of the four edges, per cent.
      *
-     * @param besideBars whether they count at the edge of a bar too
+     * @param besideVertical   whether they count at the edge of the vertical bar too
+     * @param besideHorizontal whether they count at the edge of the horizontal bar too
      */
-    public record Sides(int left, int top, int right, int bottom, boolean besideBars) {
-        public static final Sides NONE = new Sides(0, 0, 0, 0, false);
+    public record Sides(int left, int top, int right, int bottom, boolean besideVertical, boolean besideHorizontal) {
+        public static final Sides NONE = new Sides(0, 0, 0, 0, false, false);
 
         public boolean none() {
             return left == 0 && top == 0 && right == 0 && bottom == 0;
@@ -60,7 +68,12 @@ public final class GridMargins {
         int right = split ? value(prefs, keys.right, changing, value) : left;
         int bottom = split ? value(prefs, keys.bottom, changing, value) : top;
         if (left == 0 && top == 0 && right == 0 && bottom == 0) return Sides.NONE;
-        return new Sides(left, top, right, bottom, keys.bars != null && !prefs.getBoolean(keys.bars, true));
+        return new Sides(left, top, right, bottom, keptBeside(prefs, keys.verticalBar),
+                keptBeside(prefs, keys.horizontalBar));
+    }
+
+    private static boolean keptBeside(SharedPreferences prefs, String bar) {
+        return bar != null && !prefs.getBoolean(bar, true);
     }
 
     private static int value(SharedPreferences prefs, String key, String changing, int value) {
@@ -75,14 +88,14 @@ public final class GridMargins {
     public static int[] edges(int width, int height, int[] bars, Sides margins) {
         int across = width - bars[0] - bars[2];
         int down = height - bars[1] - bars[3];
-        return new int[] {edge(bars[0], pixels(across, margins.left), margins.besideBars),
-                edge(bars[1], pixels(down, margins.top), margins.besideBars),
-                edge(bars[2], pixels(across, margins.right), margins.besideBars),
-                edge(bars[3], pixels(down, margins.bottom), margins.besideBars)};
+        return new int[] {edge(bars[0], pixels(across, margins.left), margins.besideVertical),
+                edge(bars[1], pixels(down, margins.top), margins.besideHorizontal),
+                edge(bars[2], pixels(across, margins.right), margins.besideVertical),
+                edge(bars[3], pixels(down, margins.bottom), margins.besideHorizontal)};
     }
 
-    private static int edge(int bar, int margin, boolean besideBars) {
-        return bar <= 0 ? margin : besideBars ? bar + margin : bar;
+    private static int edge(int bar, int margin, boolean beside) {
+        return bar <= 0 ? margin : beside ? bar + margin : bar;
     }
 
     public static int homeIconSize(int nominal, int width, int height, int labelHeight,

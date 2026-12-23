@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">დამალული სტატუსის ზოლის ქვეშიდან მართკუთხედის გამოსატანად შეეხეთ მას და არ აუშვათ, შემდეგ გადაიტანეთ</string>
     <string name="icon_label_display">წარწერის ჩვენება</string>
     <string name="settings_home_return_on">მთავარი ეკრანის ღილაკი აბრუნებს იმ ეკრანზე, საიდანაც პარამეტრები გაიხსნა</string>
-    <string name="grid_margin_bars">ზოლები ცვლის მინდვრებს</string>
     <string name="grid_margin_bars_off">ბადის მინდორი ფიქსირებული ზოლის გვერდითაც რჩება</string>
     <string name="drawer_infinite_scroll_hint">გადაფურცლეთ ბოლო გვერდის ან ჩანართის შემდეგ პირველზე გადასასვლელად, ან პირველიდან უკან ბოლოზე.</string>
     <string name="bar_music_hint">აირჩიეთ, რას აჩვენებს მუსიკის ვიჯეტი ზოლზე. სათაური, შემსრულებელი და დაკვრის ღილაკები ყოველთვის რჩება.</string>
     <string name="app_widgets">აპების ვიჯეტები</string>
     <string name="widget_corner_hint">ერთნაირად ამრგვალებს მთავარი ეკრანის ყველა ვიჯეტს (dp). სანამ სლაიდერს არ გადააადგილებთ, ვიჯეტები საკუთარ კუთხეებს ინარჩუნებს.</string>
+    <string name="grid_margin_vertical_bar">ვერტიკალური ზოლი ცვლის მინდორს</string>
+    <string name="grid_margin_horizontal_bar">ჰორიზონტალური ზოლი ცვლის მინდორს</string>
 </resources>

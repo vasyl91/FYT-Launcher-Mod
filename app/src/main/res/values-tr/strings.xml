@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Bir dikdörtgeni gizli durum çubuğunun altından çıkarmak için dokunup basılı tutun, ardından sürükleyin</string>
     <string name="icon_label_display">Etiketi göster</string>
     <string name="settings_home_return_on">Ana ekran düğmesi, ayarların açıldığı ekrana döner</string>
-    <string name="grid_margin_bars">Çubuklar kenar boşluklarının yerini alır</string>
     <string name="grid_margin_bars_off">Izgara kenar boşluğu sabit bir çubuğun yanında da korunur</string>
     <string name="drawer_infinite_scroll_hint">İlk sayfaya veya sekmeye ulaşmak için sonuncunun ötesine, sonuncuya ulaşmak için ilkinden geriye kaydırın.</string>
     <string name="bar_music_hint">Çubuktaki müzik widget\'ının ne göstereceğini seçin. Başlık, sanatçı ve oynatma düğmeleri her zaman kalır.</string>
     <string name="app_widgets">Uygulama widget\'ları</string>
     <string name="widget_corner_hint">Ana ekrandaki tüm widget\'ların köşelerini aynı ölçüde yuvarlar (dp). Kaydırma çubuğunu oynatana kadar widget\'lar kendi köşelerini korur.</string>
+    <string name="grid_margin_vertical_bar">Dikey çubuk kenar boşluğunun yerini alır</string>
+    <string name="grid_margin_horizontal_bar">Yatay çubuk kenar boşluğunun yerini alır</string>
 </resources>

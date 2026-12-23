@@ -763,10 +763,11 @@
     <string name="creator_hidden_bar_hint">Para sacar un rectángulo de debajo de la barra de estado oculta, mantenlo pulsado y arrástralo</string>
     <string name="icon_label_display">Mostrar etiqueta</string>
     <string name="settings_home_return_on">El botón de inicio vuelve a la pantalla desde la que se abrieron los ajustes</string>
-    <string name="grid_margin_bars">Las barras sustituyen los márgenes</string>
     <string name="grid_margin_bars_off">El margen de la cuadrícula se mantiene también junto a una barra fija</string>
     <string name="drawer_infinite_scroll_hint">Desliza más allá de la última página o pestaña para llegar a la primera, o hacia atrás desde la primera hasta la última.</string>
     <string name="bar_music_hint">Elige qué muestra el widget de música de la barra. El título, el artista y los controles de reproducción siempre permanecen.</string>
     <string name="app_widgets">Widgets de aplicaciones</string>
     <string name="widget_corner_hint">Redondea por igual todos los widgets de la pantalla de inicio (dp). Hasta que muevas el control deslizante, los widgets conservan sus propias esquinas.</string>
+    <string name="grid_margin_vertical_bar">La barra vertical sustituye el margen</string>
+    <string name="grid_margin_horizontal_bar">La barra horizontal sustituye el margen</string>
 </resources>

@@ -765,10 +765,11 @@
     <string name="creator_hidden_bar_hint">Če želite pravokotnik izvleči izpod skrite vrstice stanja, se ga dotaknite in ga pridržite, nato povlecite</string>
     <string name="icon_label_display">Prikaži oznako</string>
     <string name="settings_home_return_on">Gumb za začetni zaslon se vrne na zaslon, s katerega so bile odprte nastavitve</string>
-    <string name="grid_margin_bars">Vrstice nadomestijo robove</string>
     <string name="grid_margin_bars_off">Rob mreže ostane tudi ob pritrjeni vrstici</string>
     <string name="drawer_infinite_scroll_hint">Povlecite mimo zadnje strani ali zavihka na prvega ali nazaj s prvega na zadnjega.</string>
     <string name="bar_music_hint">Izberite, kaj prikazuje glasbeni pripomoček v vrstici. Naslov, izvajalec in gumbi za predvajanje vedno ostanejo.</string>
     <string name="app_widgets">Pripomočki aplikacij</string>
     <string name="widget_corner_hint">Enako zaobli vse pripomočke na domačem zaslonu (dp). Dokler ne premaknete drsnika, pripomočki ohranijo svoje vogale.</string>
+    <string name="grid_margin_vertical_bar">Navpična vrstica nadomesti rob</string>
+    <string name="grid_margin_horizontal_bar">Vodoravna vrstica nadomesti rob</string>
 </resources>

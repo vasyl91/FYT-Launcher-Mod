@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">For å flytte et rektangel fram fra under den skjulte statuslinjen, trykk og hold på det og dra</string>
     <string name="icon_label_display">Vis etikett</string>
     <string name="settings_home_return_on">Hjem-knappen går tilbake til skjermen innstillingene ble åpnet fra</string>
-    <string name="grid_margin_bars">Linjer erstatter marger</string>
     <string name="grid_margin_bars_off">Rutenettets marg beholdes også ved siden av en fast linje</string>
     <string name="drawer_infinite_scroll_hint">Sveip forbi den siste siden eller fanen for å komme til den første, eller tilbake fra den første til den siste.</string>
     <string name="bar_music_hint">Velg hva musikkmodulen på linjen viser. Tittelen, artisten og avspillingsknappene er alltid der.</string>
     <string name="app_widgets">Appwidgeter</string>
     <string name="widget_corner_hint">Avrunder alle widgeter på startskjermen likt (dp). Til du flytter glidebryteren, beholder widgetene sine egne hjørner.</string>
+    <string name="grid_margin_vertical_bar">Vertikalt felt erstatter margen</string>
+    <string name="grid_margin_horizontal_bar">Horisontalt felt erstatter margen</string>
 </resources>

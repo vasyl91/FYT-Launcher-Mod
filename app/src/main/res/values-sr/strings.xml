@@ -763,10 +763,11 @@
     <string name="creator_hidden_bar_hint">Да бисте извукли правоугаоник испод скривене статусне траке, додирните га и задржите, па превуците</string>
     <string name="icon_label_display">Прикажи натпис</string>
     <string name="settings_home_return_on">Дугме за почетак враћа на екран са којег су отворена подешавања</string>
-    <string name="grid_margin_bars">Траке замењују маргине</string>
     <string name="grid_margin_bars_off">Маргина мреже остаје и поред фиксне траке</string>
     <string name="drawer_infinite_scroll_hint">Превуците преко последње странице или картице да бисте дошли до прве, или назад са прве на последњу.</string>
     <string name="bar_music_hint">Изаберите шта музички виџет на траци приказује. Наслов, извођач и дугмад за репродукцију увек остају.</string>
     <string name="app_widgets">Виџети апликација</string>
     <string name="widget_corner_hint">Једнако заобљује све виџете на почетном екрану (dp). Док не померите клизач, виџети задржавају сопствене углове.</string>
+    <string name="grid_margin_vertical_bar">Вертикална трака замењује маргину</string>
+    <string name="grid_margin_horizontal_bar">Хоризонтална трака замењује маргину</string>
 </resources>

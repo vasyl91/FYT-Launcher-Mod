@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Per trair or in rectangul dad sut la trav da status zuppada, tutgar e tegnair el, alura il trair</string>
     <string name="icon_label_display">Mussar l\'inscripziun</string>
     <string name="settings_home_return_on">Il buttun da partenza turna al visur, davent dal qual ils parameters èn vegnids averts</string>
-    <string name="grid_margin_bars">Las travas remplazzan ils urs</string>
     <string name="grid_margin_bars_off">L\'ur da la grilla resta era sper ina trava fixa</string>
     <string name="drawer_infinite_scroll_hint">Stritgai sur l\'ultima pagina u l\'ultim tab ora per cuntanscher l\'emprim, u enavos da l\'emprim a l\'ultim.</string>
     <string name="bar_music_hint">Tscherna tge ch\'il widget da musica sin la trav mussa. Il titel, l\'artist ed ils buttuns da reproducziun restan adina.</string>
     <string name="app_widgets">Widgets dad apps</string>
     <string name="widget_corner_hint">Radunda tuts ils widgets da la surfatscha da partenza a medema moda (dp). Fin che ti na moventas betg il regulatur, mantegnan ils widgets lur agens chantuns.</string>
+    <string name="grid_margin_vertical_bar">La bara verticala remplazza l’ur</string>
+    <string name="grid_margin_horizontal_bar">La bara orizontala remplazza l’ur</string>
 </resources>

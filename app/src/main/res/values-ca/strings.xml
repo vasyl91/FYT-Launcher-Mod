@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Per treure un rectangle de sota la barra d\'estat amagada, mantén-lo premut i arrossega\'l</string>
     <string name="icon_label_display">Mostra l\'etiqueta</string>
     <string name="settings_home_return_on">El botó d\'inici torna a la pantalla des d\'on s\'ha obert la configuració</string>
-    <string name="grid_margin_bars">Les barres substitueixen els marges</string>
     <string name="grid_margin_bars_off">El marge de la graella també es manté al costat d\'una barra fixa</string>
     <string name="drawer_infinite_scroll_hint">Llisca més enllà de l\'última pàgina o pestanya per arribar a la primera, o enrere de la primera a l\'última.</string>
     <string name="bar_music_hint">Tria què mostra el widget de música de la barra. El títol, l\'artista i els controls de reproducció hi són sempre.</string>
     <string name="app_widgets">Ginys d\'aplicacions</string>
     <string name="widget_corner_hint">Arrodoneix igual tots els ginys de la pantalla d\'inici (dp). Fins que no moguis el control lliscant, els ginys mantenen les seves cantonades.</string>
+    <string name="grid_margin_vertical_bar">La barra vertical substitueix el marge</string>
+    <string name="grid_margin_horizontal_bar">La barra horitzontal substitueix el marge</string>
 </resources>

@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Ha ki szeretne húzni egy téglalapot a rejtett állapotsor alól, tartsa lenyomva, majd húzza</string>
     <string name="icon_label_display">Felirat megjelenítése</string>
     <string name="settings_home_return_on">A Kezdőképernyő gomb arra a képernyőre tér vissza, amelyről a beállítások megnyíltak</string>
-    <string name="grid_margin_bars">A sávok helyettesítik a margókat</string>
     <string name="grid_margin_bars_off">A rács margója a rögzített sáv mellett is megmarad</string>
     <string name="drawer_infinite_scroll_hint">Az utolsó oldalon vagy lapon túl húzva az elsőre jut, az elsőről visszafelé pedig az utolsóra.</string>
     <string name="bar_music_hint">Válassza ki, mit mutat a sáv zenei modulja. A cím, az előadó és a lejátszásvezérlők mindig megmaradnak.</string>
     <string name="app_widgets">Alkalmazáswidgetek</string>
     <string name="widget_corner_hint">A kezdőképernyő minden widgetjét egyformán kerekíti le (dp). Amíg nem mozdítja el a csúszkát, a widgetek megtartják saját sarkaikat.</string>
+    <string name="grid_margin_vertical_bar">A függőleges sáv helyettesíti a margót</string>
+    <string name="grid_margin_horizontal_bar">A vízszintes sáv helyettesíti a margót</string>
 </resources>

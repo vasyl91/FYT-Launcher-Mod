@@ -769,10 +769,11 @@
     <string name="creator_hidden_bar_hint">لإخراج المستطيل من أسفل شريط الحالة المخفي، المسه مع الاستمرار ثم اسحبه</string>
     <string name="icon_label_display">عرض التسمية</string>
     <string name="settings_home_return_on">يعود زر الشاشة الرئيسية إلى الشاشة التي فُتحت منها الإعدادات</string>
-    <string name="grid_margin_bars">الأشرطة تحل محل الهوامش</string>
     <string name="grid_margin_bars_off">يبقى هامش الشبكة بجانب الشريط الثابت أيضًا</string>
     <string name="drawer_infinite_scroll_hint">مرّر بعد آخر صفحة أو علامة تبويب للوصول إلى الأولى، أو ارجع من الأولى إلى الأخيرة.</string>
     <string name="bar_music_hint">اختر ما تعرضه أداة الموسيقى على الشريط. يبقى العنوان والفنان وعناصر التحكم في التشغيل دائمًا.</string>
     <string name="app_widgets">أدوات التطبيقات</string>
     <string name="widget_corner_hint">يجعل زوايا كل أدوات الشاشة الرئيسية بالاستدارة نفسها (dp). وتحتفظ الأدوات بزواياها إلى أن تحرّك شريط التمرير.</string>
+    <string name="grid_margin_vertical_bar">الشريط العمودي يحل محل الهامش</string>
+    <string name="grid_margin_horizontal_bar">الشريط الأفقي يحل محل الهامش</string>
 </resources>

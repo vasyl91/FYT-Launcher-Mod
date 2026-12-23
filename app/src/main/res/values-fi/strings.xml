@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">Jos haluat siirtää suorakulmion pois piilotetun tilapalkin alta, kosketa sitä pitkään ja vedä sitten</string>
     <string name="icon_label_display">Näytä nimi</string>
     <string name="settings_home_return_on">Aloituspainike palaa näyttöön, josta asetukset avattiin</string>
-    <string name="grid_margin_bars">Palkit korvaavat reunukset</string>
     <string name="grid_margin_bars_off">Ruudukon reunus säilyy myös kiinteän palkin vieressä</string>
     <string name="drawer_infinite_scroll_hint">Pyyhkäise viimeisen sivun tai välilehden ohi ensimmäiseen tai ensimmäisestä takaisin viimeiseen.</string>
     <string name="bar_music_hint">Valitse, mitä palkin musiikkiwidget näyttää. Kappaleen nimi, esittäjä ja toistopainikkeet pysyvät aina.</string>
     <string name="app_widgets">Sovelluswidgetit</string>
     <string name="widget_corner_hint">Pyöristää kaikki aloitusnäytön widgetit samalla tavalla (dp). Widgetit säilyttävät omat kulmansa, kunnes siirrät liukusäädintä.</string>
+    <string name="grid_margin_vertical_bar">Pystypalkki korvaa reunuksen</string>
+    <string name="grid_margin_horizontal_bar">Vaakapalkki korvaa reunuksen</string>
 </resources>

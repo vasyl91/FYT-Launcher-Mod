@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">አራት ማዕዘኑን ከተደበቀው የሁኔታ አሞሌ ስር ለማውጣት ነክተው ይያዙት፣ ከዚያ ይጎትቱት</string>
     <string name="icon_label_display">መለያ ጽሑፍን አሳይ</string>
     <string name="settings_home_return_on">የመነሻ አዝራሩ ቅንብሮቹ ወደተከፈቱበት ማያ ገጽ ይመለሳል</string>
-    <string name="grid_margin_bars">አሞሌዎች ህዳጎችን ይተካሉ</string>
     <string name="grid_margin_bars_off">የፍርግርግ ህዳጉ ከቋሚ አሞሌ አጠገብም ይቆያል</string>
     <string name="drawer_infinite_scroll_hint">ከመጨረሻው ገጽ ወይም ትር አልፈው ያንሸራትቱ ወደ መጀመሪያው ለመሄድ፣ ወይም ከመጀመሪያው ወደ መጨረሻው ይመለሱ።</string>
     <string name="bar_music_hint">በአሞሌው ላይ ያለው የሙዚቃ ምግብር የሚያሳየውን ይምረጡ። ርዕሱ፣ አርቲስቱ እና የማጫወቻ መቆጣጠሪያዎች ሁልጊዜ ይቆያሉ።</string>
     <string name="app_widgets">የመተግበሪያ ምግብሮች</string>
     <string name="widget_corner_hint">በመነሻ ማያ ገጹ ላይ ያለ እያንዳንዱን ምግብር በእኩል ያጠጋጋል (dp)። ተንሸራታቹን እስኪያንቀሳቅሱ ድረስ ምግብሮች የራሳቸውን ማዕዘኖች ይይዛሉ።</string>
+    <string name="grid_margin_vertical_bar">ቀጥ ያለ አሞሌ ህዳግን ይተካል</string>
+    <string name="grid_margin_horizontal_bar">አግድም አሞሌ ህዳግን ይተካል</string>
 </resources>

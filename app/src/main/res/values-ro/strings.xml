@@ -763,10 +763,11 @@
     <string name="creator_hidden_bar_hint">Pentru a scoate un dreptunghi de sub bara de stare ascunsă, atingeți-l lung, apoi trageți-l</string>
     <string name="icon_label_display">Afișează eticheta</string>
     <string name="settings_home_return_on">Butonul ecran de pornire revine la ecranul din care au fost deschise setările</string>
-    <string name="grid_margin_bars">Barele înlocuiesc marginile</string>
     <string name="grid_margin_bars_off">Marginea grilei se păstrează și lângă o bară fixă</string>
     <string name="drawer_infinite_scroll_hint">Glisează dincolo de ultima pagină sau filă pentru a ajunge la prima ori înapoi de la prima la ultima.</string>
     <string name="bar_music_hint">Alegeți ce arată widgetul de muzică de pe bară. Titlul, artistul și butoanele de redare rămân mereu.</string>
     <string name="app_widgets">Widgeturi de aplicații</string>
     <string name="widget_corner_hint">Rotunjește la fel toate widgeturile de pe ecranul principal (dp). Până când mutați glisorul, widgeturile își păstrează propriile colțuri.</string>
+    <string name="grid_margin_vertical_bar">Bara verticală înlocuiește marginea</string>
+    <string name="grid_margin_horizontal_bar">Bara orizontală înlocuiește marginea</string>
 </resources>

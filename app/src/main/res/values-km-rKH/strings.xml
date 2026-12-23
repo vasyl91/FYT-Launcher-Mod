@@ -759,10 +759,11 @@
     <string name="creator_hidden_bar_hint">ដើម្បីទាញចតុកោណកែងចេញពីក្រោមរបារស្ថានភាពដែលបានលាក់ សូមចុចឱ្យជាប់ រួចអូស</string>
     <string name="icon_label_display">បង្ហាញស្លាក</string>
     <string name="settings_home_return_on">ប៊ូតុងដើមត្រឡប់ទៅអេក្រង់ដែលបានបើកការកំណត់</string>
-    <string name="grid_margin_bars">របារជំនួសរឹម</string>
     <string name="grid_margin_bars_off">រឹមក្រឡាក៏នៅដដែលនៅជាប់របារថេរ</string>
     <string name="drawer_infinite_scroll_hint">អូសហួសទំព័រ ឬផ្ទាំងចុងក្រោយដើម្បីទៅទំព័រដំបូង ឬថយពីដំបូងទៅចុងក្រោយ។</string>
     <string name="bar_music_hint">ជ្រើសរើសអ្វីដែលធាតុក្រាហ្វិកតន្ត្រីនៅលើរបារបង្ហាញ។ ចំណងជើង សិល្បករ និងប៊ូតុងចាក់នៅជានិច្ច។</string>
     <string name="app_widgets">ធាតុក្រាហ្វិកកម្មវិធី</string>
     <string name="widget_corner_hint">ធ្វើឱ្យជ្រុងនៃធាតុក្រាហ្វិកទាំងអស់នៅលើអេក្រង់ដើមមូលដូចគ្នា (dp)។ ធាតុក្រាហ្វិករក្សាជ្រុងដើមរបស់វា រហូតដល់អ្នករំកិលគ្រាប់រំកិល។</string>
+    <string name="grid_margin_vertical_bar">របារបញ្ឈរជំនួសរឹម</string>
+    <string name="grid_margin_horizontal_bar">របារផ្ដេកជំនួសរឹម</string>
 </resources>

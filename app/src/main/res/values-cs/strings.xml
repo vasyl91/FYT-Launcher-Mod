@@ -765,10 +765,11 @@
     <string name="creator_hidden_bar_hint">Chcete-li vytáhnout obdélník zpod skrytého stavového řádku, podržte ho a potom přetáhněte</string>
     <string name="icon_label_display">Zobrazit popisek</string>
     <string name="settings_home_return_on">Tlačítko Domů se vrátí na obrazovku, ze které bylo otevřeno nastavení</string>
-    <string name="grid_margin_bars">Panely nahrazují okraje</string>
     <string name="grid_margin_bars_off">Okraj mřížky zůstává i vedle pevného panelu</string>
     <string name="drawer_infinite_scroll_hint">Přejetím za poslední stránku nebo kartu se dostanete na první, zpět z první na poslední.</string>
     <string name="bar_music_hint">Vyberte, co hudební widget na liště zobrazuje. Název, interpret a ovládání přehrávání zůstávají vždy.</string>
     <string name="app_widgets">Widgety aplikací</string>
     <string name="widget_corner_hint">Zaoblí všechny widgety na domovské obrazovce stejně (dp). Dokud posuvník neposunete, widgety si ponechají vlastní rohy.</string>
+    <string name="grid_margin_vertical_bar">Svislý panel nahrazuje okraj</string>
+    <string name="grid_margin_horizontal_bar">Vodorovný panel nahrazuje okraj</string>
 </resources>

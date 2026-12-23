@@ -38,15 +38,15 @@ class GridMarginsTest {
     @Test void theAxesCountUntilTheMarginsAreSplit() {
         stored.putAll(Map.of("home_margin_x", 5, "home_margin_y", 2, "home_margin_left", 1, "home_margin_top", 3,
                 "home_margin_right", 7, "home_margin_bottom", 0));
-        assertEquals(new GridMargins.Sides(5, 2, 5, 2, false), GridMargins.sides(prefs, GridMargins.HOME));
+        assertEquals(new GridMargins.Sides(5, 2, 5, 2, false, false), GridMargins.sides(prefs, GridMargins.HOME));
         stored.put("home_margin_split", true);
-        assertEquals(new GridMargins.Sides(1, 3, 7, 0, false), GridMargins.sides(prefs, GridMargins.HOME));
+        assertEquals(new GridMargins.Sides(1, 3, 7, 0, false, false), GridMargins.sides(prefs, GridMargins.HOME));
         assertSame(GridMargins.Sides.NONE, GridMargins.sides(prefs, GridMargins.DRAWER), "the drawer has its own");
     }
 
     @Test void theSliderInMotionCountsBeforeItIsStored() {
         stored.putAll(Map.of("drawer_margin_split", true, "drawer_margin_left", 1));
-        assertEquals(new GridMargins.Sides(1, 0, 4, 0, false),
+        assertEquals(new GridMargins.Sides(1, 0, 4, 0, false, false),
                 GridMargins.sides(prefs, GridMargins.DRAWER, "drawer_margin_right", 4));
     }
 
@@ -57,8 +57,14 @@ class GridMarginsTest {
         assertArrayEquals(new int[] {100, 100, 50, 200},
                 GridMargins.edges(1100, 2200, bars, GridMargins.sides(prefs, GridMargins.HOME)));
         stored.put("home_margin_bars", false);
+        assertArrayEquals(new int[] {150, 100, 50, 200},
+                GridMargins.edges(1100, 2200, bars, GridMargins.sides(prefs, GridMargins.HOME)), "beside the vertical one");
+        stored.put("home_margin_horizontal_bar", false);
         assertArrayEquals(new int[] {150, 100, 50, 300},
-                GridMargins.edges(1100, 2200, bars, GridMargins.sides(prefs, GridMargins.HOME)));
+                GridMargins.edges(1100, 2200, bars, GridMargins.sides(prefs, GridMargins.HOME)), "beside both");
+        stored.put("home_margin_bars", true);
+        assertArrayEquals(new int[] {100, 100, 50, 300},
+                GridMargins.edges(1100, 2200, bars, GridMargins.sides(prefs, GridMargins.HOME)), "beside the horizontal one");
     }
 
     @Test void theKeysOfTheDrawerAreThoseItsPagesAreMadeAnewFor() {
@@ -68,7 +74,10 @@ class GridMarginsTest {
             assertTrue(CreatorKeys.contains(key), key);
             assertTrue(CreatorKeys.contains(key.replace("drawer", "home")), key);
         }
-        assertTrue(GridMargins.HOME.owns("home_margin_bars"));
+        for (String key : new String[] {"home_margin_bars", "home_margin_horizontal_bar"}) {
+            assertTrue(GridMargins.HOME.owns(key), key);
+            assertTrue(CreatorKeys.contains(key), key);
+        }
         assertFalse(GridMargins.DRAWER.owns("home_margin_x"));
         assertFalse(GridMargins.DRAWER.owns(null));
     }

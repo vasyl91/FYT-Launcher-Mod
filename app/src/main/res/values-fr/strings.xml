@@ -763,10 +763,11 @@
     <string name="creator_hidden_bar_hint">Pour sortir un rectangle de sous la barre d\'état masquée, appuyez dessus de manière prolongée, puis faites-le glisser</string>
     <string name="icon_label_display">Afficher le libellé</string>
     <string name="settings_home_return_on">Le bouton d\'accueil revient à l\'écran depuis lequel les paramètres ont été ouverts</string>
-    <string name="grid_margin_bars">Les barres remplacent les marges</string>
     <string name="grid_margin_bars_off">La marge de la grille est conservée aussi à côté d\'une barre fixe</string>
     <string name="drawer_infinite_scroll_hint">Balayez au-delà de la dernière page ou du dernier onglet pour revenir au début, ou en arrière depuis le début pour aller à la fin.</string>
     <string name="bar_music_hint">Choisissez ce que le widget musical de la barre affiche. Le titre, l\'artiste et les commandes de lecture restent toujours.</string>
     <string name="app_widgets">Widgets d\'applications</string>
     <string name="widget_corner_hint">Arrondit de la même façon tous les widgets de l\'écran d\'accueil (dp). Tant que vous ne déplacez pas le curseur, les widgets gardent leurs propres coins.</string>
+    <string name="grid_margin_vertical_bar">La barre verticale remplace la marge</string>
+    <string name="grid_margin_horizontal_bar">La barre horizontale remplace la marge</string>
 </resources>

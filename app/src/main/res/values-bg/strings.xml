@@ -761,10 +761,11 @@
     <string name="creator_hidden_bar_hint">За да изместите правоъгълник изпод скритата лента на състоянието, докоснете го и го задръжте, след което го плъзнете</string>
     <string name="icon_label_display">Показване на надписа</string>
     <string name="settings_home_return_on">Бутонът „Начало“ връща към екрана, от който са отворени настройките</string>
-    <string name="grid_margin_bars">Лентите заменят полетата</string>
     <string name="grid_margin_bars_off">Полето на мрежата се запазва и до фиксирана лента</string>
     <string name="drawer_infinite_scroll_hint">Плъзнете след последната страница или раздел, за да стигнете до първия, или назад от първия до последния.</string>
     <string name="bar_music_hint">Изберете какво да показва музикалната приставка на лентата. Заглавието, изпълнителят и бутоните за възпроизвеждане остават винаги.</string>
     <string name="app_widgets">Джаджи на приложенията</string>
     <string name="widget_corner_hint">Закръгля еднакво всички джаджи на началния екран (dp). Докато не преместите плъзгача, джаджите запазват собствените си ъгли.</string>
+    <string name="grid_margin_vertical_bar">Вертикалната лента заменя полето</string>
+    <string name="grid_margin_horizontal_bar">Хоризонталната лента заменя полето</string>
 </resources>
