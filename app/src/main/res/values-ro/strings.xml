@@ -810,4 +810,5 @@
     <string name="home_start_page_first">Întâi pagina de start</string>
     <string name="home_start_page_first_on">De pe orice altă pagină, butonul ecran de pornire duce la pagina de start. Apăsați-l din nou acolo pentru a executa acțiunea</string>
     <string name="home_start_page_first_off">Butonul ecran de pornire execută acțiunea de pe fiecare pagină</string>
+    <string name="widget_corner_reset_message">Restabiliți colțurile implicite ale widgeturilor? Celelalte setări de pe această pagină nu se schimbă.</string>
 </resources>

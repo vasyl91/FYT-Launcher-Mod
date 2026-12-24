@@ -810,4 +810,5 @@
     <string name="home_start_page_first">Primeiro a página inicial</string>
     <string name="home_start_page_first_on">De qualquer outra página, o botão Início leva à página inicial. Pressione-o novamente ali para executar a ação</string>
     <string name="home_start_page_first_off">O botão Início executa a ação de qualquer página</string>
+    <string name="widget_corner_reset_message">Restaurar os cantos padrão dos widgets? As outras configurações desta página não mudam.</string>
 </resources>

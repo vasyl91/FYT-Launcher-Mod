@@ -810,4 +810,5 @@
     <string name="home_start_page_first">Prima la pagina iniziale</string>
     <string name="home_start_page_first_on">Da qualsiasi altra pagina, il pulsante Home porta alla pagina iniziale. Premilo di nuovo lì per eseguire l\'azione</string>
     <string name="home_start_page_first_off">Il pulsante Home esegue l\'azione da ogni pagina</string>
+    <string name="widget_corner_reset_message">Ripristinare gli angoli predefiniti dei widget? Le altre impostazioni di questa pagina non cambiano.</string>
 </resources>

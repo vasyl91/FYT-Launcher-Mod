@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Nejdřív úvodní stránka</string>
     <string name="home_start_page_first_on">Z jiné stránky vás tlačítko Domů přenese na úvodní stránku. Dalším stisknutím na ní provedete akci</string>
     <string name="home_start_page_first_off">Tlačítko Domů provede akci z každé stránky</string>
+    <string name="widget_corner_reset_message">Obnovit výchozí rohy widgetů? Ostatní nastavení na této stránce se nezmění.</string>
 </resources>

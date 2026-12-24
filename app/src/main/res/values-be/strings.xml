@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Спачатку пачатковая старонка</string>
     <string name="home_start_page_first_on">З любой іншай старонкі кнопка «Дадому» вяртае на пачатковую. Націсніце яе там яшчэ раз, каб выканаць дзеянне</string>
     <string name="home_start_page_first_off">Кнопка «Дадому» выконвае дзеянне з кожнай старонкі</string>
+    <string name="widget_corner_reset_message">Аднавіць стандартныя вуглы віджэтаў? Астатнія налады на гэтай старонцы не зменяцца.</string>
 </resources>

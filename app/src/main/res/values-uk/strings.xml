@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Спершу початкова сторінка</string>
     <string name="home_start_page_first_on">З будь-якої іншої сторінки кнопка «Додому» повертає на початкову. Натисніть її там ще раз, щоб виконати дію</string>
     <string name="home_start_page_first_off">Кнопка «Додому» виконує дію з кожної сторінки</string>
+    <string name="widget_corner_reset_message">Відновити стандартні кути віджетів? Інші налаштування на цій сторінці не зміняться.</string>
 </resources>

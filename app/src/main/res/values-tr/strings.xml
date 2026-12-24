@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Önce başlangıç sayfası</string>
     <string name="home_start_page_first_on">Başka bir sayfadayken ana ekran düğmesi sizi başlangıç sayfasına götürür. İşlemi çalıştırmak için orada yeniden basın</string>
     <string name="home_start_page_first_off">Ana ekran düğmesi işlemi her sayfadan çalıştırır</string>
+    <string name="widget_corner_reset_message">Widget\'ların varsayılan köşeleri geri yüklensin mi? Bu sayfadaki diğer ayarlar değişmez.</string>
 </resources>

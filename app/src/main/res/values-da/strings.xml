@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Startsiden kommer først</string>
     <string name="home_start_page_first_on">Fra enhver anden side fører startknappen dig til startsiden. Tryk på den igen der for at udføre handlingen</string>
     <string name="home_start_page_first_off">Startknappen udfører handlingen fra alle sider</string>
+    <string name="widget_corner_reset_message">Vil du gendanne standardhjørnerne for widgets? De andre indstillinger på siden ændres ikke.</string>
 </resources>

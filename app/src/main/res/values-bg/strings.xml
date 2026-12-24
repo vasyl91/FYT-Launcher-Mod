@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Първо началната страница</string>
     <string name="home_start_page_first_on">От всяка друга страница бутонът „Начало“ ви отвежда на началната. Натиснете го отново там, за да изпълните действието</string>
     <string name="home_start_page_first_off">Бутонът „Начало“ изпълнява действието от всяка страница</string>
+    <string name="widget_corner_reset_message">Да се възстановят ли стандартните ъгли на джаджите? Другите настройки на тази страница не се променят.</string>
 </resources>

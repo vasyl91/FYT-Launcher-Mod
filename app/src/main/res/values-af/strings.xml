@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Beginbladsy kom eerste</string>
     <string name="home_start_page_first_on">Van enige ander bladsy af neem die tuisknoppie jou na die beginbladsy. Druk dit weer daar om die aksie uit te voer</string>
     <string name="home_start_page_first_off">Die tuisknoppie voer die aksie van elke bladsy af uit</string>
+    <string name="widget_corner_reset_message">Stel die verstekhoeke van die legstukke terug? Die ander instellings op hierdie bladsy bly soos dit is.</string>
 </resources>

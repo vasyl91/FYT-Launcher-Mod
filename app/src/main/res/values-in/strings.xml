@@ -806,4 +806,5 @@
     <string name="home_start_page_first">Halaman awal lebih dulu</string>
     <string name="home_start_page_first_on">Dari halaman lain, tombol layar utama membawa Anda ke halaman awal. Tekan lagi di sana untuk menjalankan tindakan</string>
     <string name="home_start_page_first_off">Tombol layar utama menjalankan tindakan dari setiap halaman</string>
+    <string name="widget_corner_reset_message">Pulihkan sudut default widget? Setelan lain di halaman ini tidak berubah.</string>
 </resources>

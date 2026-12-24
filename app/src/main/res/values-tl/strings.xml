@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Panimulang page muna</string>
     <string name="home_start_page_first_on">Mula sa ibang page, dinadala ka ng Home button sa panimulang page. Pindutin itong muli roon para patakbuhin ang aksyon</string>
     <string name="home_start_page_first_off">Pinapatakbo ng Home button ang aksyon mula sa bawat page</string>
+    <string name="widget_corner_reset_message">Ibalik ang mga default na sulok ng mga widget? Hindi magbabago ang iba pang setting sa page na ito.</string>
 </resources>

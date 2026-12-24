@@ -808,4 +808,5 @@
     <string name="home_start_page_first">መጀመሪያ የመነሻ ገጽ</string>
     <string name="home_start_page_first_on">ከማንኛውም ሌላ ገጽ የመነሻ አዝራሩ ወደ መነሻ ገጹ ይወስድዎታል። እርምጃውን ለማስኬድ እዚያ እንደገና ይጫኑት</string>
     <string name="home_start_page_first_off">የመነሻ አዝራሩ እርምጃውን ከእያንዳንዱ ገጽ ያስኬዳል</string>
+    <string name="widget_corner_reset_message">የምግብሮች ነባሪ ማዕዘኖች ይመለሱ? በዚህ ገጽ ላይ ያሉ ሌሎች ቅንብሮች አይለወጡም።</string>
 </resources>

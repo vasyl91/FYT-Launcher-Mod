@@ -806,4 +806,5 @@
     <string name="home_start_page_first">ទំព័រចាប់ផ្តើមមុនគេ</string>
     <string name="home_start_page_first_on">ពីទំព័រផ្សេងទៀត ប៊ូតុងដើមនាំអ្នកទៅទំព័រចាប់ផ្តើម។ ចុចវាម្តងទៀតនៅទីនោះដើម្បីដំណើរការសកម្មភាព</string>
     <string name="home_start_page_first_off">ប៊ូតុងដើមដំណើរការសកម្មភាពពីគ្រប់ទំព័រ</string>
+    <string name="widget_corner_reset_message">ស្ដារជ្រុងលំនាំដើមនៃធាតុក្រាហ្វិកឬ? ការកំណត់ផ្សេងទៀតនៅលើទំព័រនេះមិនផ្លាស់ប្ដូរទេ។</string>
 </resources>

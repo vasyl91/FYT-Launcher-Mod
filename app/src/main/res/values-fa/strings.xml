@@ -808,4 +808,5 @@
     <string name="home_start_page_first">اول صفحهٔ شروع</string>
     <string name="home_start_page_first_on">از هر صفحهٔ دیگر، دکمهٔ خانه شما را به صفحهٔ شروع می‌برد. آنجا دوباره آن را فشار دهید تا کنش اجرا شود</string>
     <string name="home_start_page_first_off">دکمهٔ خانه کنش را از هر صفحه‌ای اجرا می‌کند</string>
+    <string name="widget_corner_reset_message">گوشه‌های پیش‌فرض ویجت‌ها بازیابی شود؟ تنظیمات دیگر این صفحه تغییر نمی‌کند.</string>
 </resources>

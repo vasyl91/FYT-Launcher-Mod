@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Előbb a kezdőoldal</string>
     <string name="home_start_page_first_on">Bármely más oldalról a Kezdőképernyő gomb a kezdőoldalra visz. A művelet futtatásához ott nyomja meg újra</string>
     <string name="home_start_page_first_off">A Kezdőképernyő gomb minden oldalról futtatja a műveletet</string>
+    <string name="widget_corner_reset_message">Visszaállítja a widgetek alapértelmezett sarkait? Az oldal többi beállítása nem változik.</string>
 </resources>

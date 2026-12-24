@@ -489,18 +489,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         radius.setShowSeekBarValue(true);
         radius.setUpdatesContinuously(true);
         getPreferenceScreen().addPreference(radius);
-        Preference restore = action(R.string.popup_default, () -> {
-            prefs.edit().remove(Keys.WIDGET_CORNER_RADIUS).apply();
-            HomeWidgetCorners.changed(requireContext());
-            cornersChanged();
-        });
-        restore.setKey("widget_corner_restore");
-        restore.setPersistent(false);
-        restore.setEnabled(prefs.contains(Keys.WIDGET_CORNER_RADIUS));
         radius.setOnPreferenceChangeListener((p, value) -> {
             prefs.edit().putInt(Keys.WIDGET_CORNER_RADIUS, (Integer) value).apply();
             HomeWidgetCorners.changed(requireContext());
-            restore.setEnabled(true);
             if (widgetSample != null) widgetSample.show((Integer) value);
             return true;
         });
@@ -523,14 +514,20 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         return prefs.getInt(Keys.WIDGET_CORNER_RADIUS, WidgetCorners.START_DP);
     }
 
-    private void cornersChanged() {
+    /**
+     * "Restore defaults" of "App widgets": the corners alone, as it always was. The two switches decide where widgets may
+     * be, and turning "Allow widgets to overlap" off moves widgets and can remove some, so it keeps its own question
+     * ({@link #confirmNoOverlap}).
+     */
+    private void resetCorners() {
+        prefs.edit().remove(Keys.WIDGET_CORNER_RADIUS).apply();
+        HomeWidgetCorners.changed(requireContext());
         SeekBarPreference radius = findPreference(Keys.WIDGET_CORNER_RADIUS);
         radius.setValue(cornerRadius());
         // Its value says "Default" again, also where the slider stood at that place already
         if (getListView().getAdapter() instanceof PreferenceGroupAdapter rows) {
             rows.notifyItemChanged(rows.getPreferenceAdapterPosition(radius));
         }
-        findPreference("widget_corner_restore").setEnabled(prefs.contains(Keys.WIDGET_CORNER_RADIUS));
         if (widgetSample != null) widgetSample.show(cornerRadius());
     }
 
@@ -551,12 +548,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     private void confirmDefaults(int message, Runnable reset) {
         if (resetDialog != null && resetDialog.isShowing()) return;
-        resetDialog = SettingsDialogs.builder(requireContext())
-                .setTitle(R.string.popup_default)
-                .setMessage(message)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.bar_order_reset_confirm, (dialog, which) -> reset.run())
-                .show();
+        resetDialog = RestoreDefaults.ask(requireContext(), message, reset);
     }
 
     /** "Restart launcher" ends the launcher's process (LauncherRestart): only once the user confirmed it. */
@@ -1019,16 +1011,16 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         ((android.widget.TextView) screen.findViewById(R.id.layout_settings_title)).setText(title());
         screen.addView(list, 1, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        boolean folders = HOME_FOLDERS.equals(page);
-        if ("popup_editor".equals(page) || folders) {
-            android.widget.TextView restore = screen.findViewById(R.id.popup_restore);
-            AccentPainter.paintText(restore);
-            restore.setVisibility(View.VISIBLE);
-            restore.setOnClickListener(v -> confirmDefaults(
-                    folders ? R.string.folder_reset_message : R.string.popup_reset_message,
-                    folders ? this::resetFolders : this::resetPopup));
+        switch (page) {
+            case "popup_editor": restorable(screen, R.string.popup_reset_message, this::resetPopup); break;
+            case "app_widgets": restorable(screen, R.string.widget_corner_reset_message, this::resetCorners); break;
+            case HOME_FOLDERS: restorable(screen, R.string.folder_reset_message, this::resetFolders); break;
         }
         return screen;
+    }
+
+    private void restorable(View screen, int message, Runnable reset) {
+        RestoreDefaults.show(screen, () -> confirmDefaults(message, reset));
     }
 
     @Override public void onViewCreated(View view,Bundle state) {

@@ -806,4 +806,5 @@
     <string name="home_start_page_first">Halaman permulaan dahulu</string>
     <string name="home_start_page_first_on">Dari mana-mana halaman lain, butang utama membawa anda ke halaman permulaan. Tekan sekali lagi di sana untuk menjalankan tindakan</string>
     <string name="home_start_page_first_off">Butang utama menjalankan tindakan dari setiap halaman</string>
+    <string name="widget_corner_reset_message">Pulihkan bucu lalai widget? Tetapan lain pada halaman ini tidak berubah.</string>
 </resources>

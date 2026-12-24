@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Ukurasa wa kuanzia kwanza</string>
     <string name="home_start_page_first_on">Kutoka ukurasa mwingine wowote, kitufe cha mwanzo hukupeleka kwenye ukurasa wa kuanzia. Kibonyeze tena hapo ili kutekeleza kitendo</string>
     <string name="home_start_page_first_off">Kitufe cha mwanzo hutekeleza kitendo kutoka kila ukurasa</string>
+    <string name="widget_corner_reset_message">Ungependa kurejesha pembe chaguomsingi za wijeti? Mipangilio mingine kwenye ukurasa huu haitabadilika.</string>
 </resources>

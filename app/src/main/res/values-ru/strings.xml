@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Сначала стартовая страница</string>
     <string name="home_start_page_first_on">С любой другой страницы кнопка «Домой» возвращает на стартовую. Нажмите её там ещё раз, чтобы выполнить действие</string>
     <string name="home_start_page_first_off">Кнопка «Домой» выполняет действие с каждой страницы</string>
+    <string name="widget_corner_reset_message">Восстановить стандартные углы виджетов? Остальные настройки на этой странице не изменятся.</string>
 </resources>

@@ -810,4 +810,5 @@
     <string name="home_start_page_first">Prvo početna stranica</string>
     <string name="home_start_page_first_on">S bilo koje druge stranice gumb početnog zaslona vodi na početnu stranicu. Ondje ga ponovno pritisnite da biste pokrenuli radnju</string>
     <string name="home_start_page_first_off">Gumb početnog zaslona pokreće radnju sa svake stranice</string>
+    <string name="widget_corner_reset_message">Vratiti zadane kutove widgeta? Ostale postavke na ovoj stranici ostaju iste.</string>
 </resources>

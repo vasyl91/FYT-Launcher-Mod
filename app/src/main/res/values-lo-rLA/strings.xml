@@ -806,4 +806,5 @@
     <string name="home_start_page_first">ໜ້າເລີ່ມຕົ້ນກ່ອນ</string>
     <string name="home_start_page_first_on">ຈາກໜ້າອື່ນ ປຸ່ມໜ້າຫຼັກຈະພາທ່ານໄປໜ້າເລີ່ມຕົ້ນ. ກົດອີກເທື່ອຢູ່ບ່ອນນັ້ນເພື່ອດຳເນີນຄຳສັ່ງ</string>
     <string name="home_start_page_first_off">ປຸ່ມໜ້າຫຼັກດຳເນີນຄຳສັ່ງຈາກທຸກໜ້າ</string>
+    <string name="widget_corner_reset_message">ກູ້ຄືນມຸມເລີ່ມຕົ້ນຂອງວິດເຈັດບໍ? ການຕັ້ງຄ່າອື່ນໃນໜ້ານີ້ຈະບໍ່ປ່ຽນ.</string>
 </resources>

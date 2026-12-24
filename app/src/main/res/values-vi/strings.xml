@@ -806,4 +806,5 @@
     <string name="home_start_page_first">Trang bắt đầu trước</string>
     <string name="home_start_page_first_on">Từ bất kỳ trang nào khác, nút Màn hình chính đưa bạn đến trang bắt đầu. Nhấn lại nút này tại đó để thực hiện thao tác</string>
     <string name="home_start_page_first_off">Nút Màn hình chính thực hiện thao tác từ mọi trang</string>
+    <string name="widget_corner_reset_message">Khôi phục góc mặc định của các widget? Các cài đặt khác trên trang này không thay đổi.</string>
 </resources>

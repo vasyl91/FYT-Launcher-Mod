@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Pirma pradžios puslapis</string>
     <string name="home_start_page_first_on">Iš bet kurio kito puslapio pradžios mygtukas nukelia į pradžios puslapį. Paspauskite jį ten dar kartą, kad atliktumėte veiksmą</string>
     <string name="home_start_page_first_off">Pradžios mygtukas atlieka veiksmą iš kiekvieno puslapio</string>
+    <string name="widget_corner_reset_message">Atkurti numatytuosius valdiklių kampus? Kiti šio puslapio nustatymai nesikeis.</string>
 </resources>

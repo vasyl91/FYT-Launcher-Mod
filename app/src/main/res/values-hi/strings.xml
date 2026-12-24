@@ -808,4 +808,5 @@
     <string name="home_start_page_first">पहले प्रारंभ पृष्ठ</string>
     <string name="home_start_page_first_on">किसी भी दूसरे पेज से होम बटन आपको प्रारंभ पृष्ठ पर ले जाता है। कार्रवाई चलाने के लिए वहाँ इसे दोबारा दबाएँ</string>
     <string name="home_start_page_first_off">होम बटन हर पेज से कार्रवाई चलाता है</string>
+    <string name="widget_corner_reset_message">विजेट के डिफ़ॉल्ट कोने वापस लाएँ? इस पेज की बाकी सेटिंग नहीं बदलेंगी।</string>
 </resources>

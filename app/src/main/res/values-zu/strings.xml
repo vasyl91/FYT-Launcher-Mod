@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Ikhasi lokuqala kuqala</string>
     <string name="home_start_page_first_on">Kunoma yiliphi elinye ikhasi, inkinobho yasekhaya ikuyisa ekhasini lokuqala. Yicindezele futhi lapho ukuze wenze isenzo</string>
     <string name="home_start_page_first_off">Inkinobho yasekhaya yenza isenzo kuwo wonke amakhasi</string>
+    <string name="widget_corner_reset_message">Buyisela amakhona azenzakalelayo amawijethi? Ezinye izilungiselelo kuleli khasi azishintshi.</string>
 </resources>

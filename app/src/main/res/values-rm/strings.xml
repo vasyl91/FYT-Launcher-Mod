@@ -808,4 +808,5 @@
     <string name="home_start_page_first">L\'emprim la pagina da partenza</string>
     <string name="home_start_page_first_on">Da mintga autra pagina maina il buttun da partenza a la pagina da partenza. Smatgai el là anc ina giada per exequir l\'acziun</string>
     <string name="home_start_page_first_off">Il buttun da partenza exequescha l\'acziun da mintga pagina</string>
+    <string name="widget_corner_reset_message">Restaurar ils chantuns da standard dals widgets? Ils auters parameters da questa pagina na sa midan betg.</string>
 </resources>

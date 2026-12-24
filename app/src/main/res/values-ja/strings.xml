@@ -806,4 +806,5 @@
     <string name="home_start_page_first">開始ページを優先</string>
     <string name="home_start_page_first_on">ほかのページでは、ホームボタンで開始ページに移動します。そこでもう一度押すとアクションを実行します</string>
     <string name="home_start_page_first_off">ホームボタンで、どのページからでもアクションを実行します</string>
+    <string name="widget_corner_reset_message">ウィジェットの角をデフォルトに戻しますか？このページの他の設定は変わりません。</string>
 </resources>

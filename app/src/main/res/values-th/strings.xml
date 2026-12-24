@@ -806,4 +806,5 @@
     <string name="home_start_page_first">หน้าเริ่มต้นก่อน</string>
     <string name="home_start_page_first_on">จากหน้าอื่น ปุ่มโฮมจะพาไปยังหน้าเริ่มต้น กดอีกครั้งที่หน้านั้นเพื่อเรียกใช้การทำงาน</string>
     <string name="home_start_page_first_off">ปุ่มโฮมเรียกใช้การทำงานจากทุกหน้า</string>
+    <string name="widget_corner_reset_message">คืนค่ามุมเริ่มต้นของวิดเจ็ตไหม การตั้งค่าอื่นในหน้านี้จะไม่เปลี่ยน</string>
 </resources>

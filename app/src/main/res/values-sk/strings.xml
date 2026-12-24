@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Najprv úvodná stránka</string>
     <string name="home_start_page_first_on">Z inej stránky vás tlačidlo Domov prenesie na úvodnú stránku. Ďalším stlačením na nej vykonáte akciu</string>
     <string name="home_start_page_first_off">Tlačidlo Domov vykoná akciu z každej stránky</string>
+    <string name="widget_corner_reset_message">Obnoviť predvolené rohy widgetov? Ostatné nastavenia na tejto stránke sa nezmenia.</string>
 </resources>

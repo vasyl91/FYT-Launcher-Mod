@@ -812,4 +812,5 @@
     <string name="home_start_page_first">Najpierw strona startowa</string>
     <string name="home_start_page_first_on">Z innej strony przycisk Home wraca na stronę startową. Naciśnij go tam ponownie, aby wykonać akcję</string>
     <string name="home_start_page_first_off">Przycisk Home wykonuje akcję z każdej strony</string>
+    <string name="widget_corner_reset_message">Przywrócić domyślne narożniki widgetów? Pozostałe ustawienia na tej stronie się nie zmienią.</string>
 </resources>

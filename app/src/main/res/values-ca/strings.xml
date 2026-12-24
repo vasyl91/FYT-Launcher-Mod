@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Primer la pàgina d\'inici</string>
     <string name="home_start_page_first_on">Des de qualsevol altra pàgina, el botó d\'inici us porta a la pàgina d\'inici. Premeu-lo allà una altra vegada per executar l\'acció</string>
     <string name="home_start_page_first_off">El botó d\'inici executa l\'acció des de totes les pàgines</string>
+    <string name="widget_corner_reset_message">Vols restaurar les cantonades predeterminades dels ginys? La resta de la configuració d\'aquesta pàgina no canvia.</string>
 </resources>

@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Πρώτα η αρχική σελίδα</string>
     <string name="home_start_page_first_on">Από οποιαδήποτε άλλη σελίδα, το κουμπί αρχικής οθόνης σάς μεταφέρει στην αρχική σελίδα. Πατήστε το ξανά εκεί για να εκτελεστεί η ενέργεια</string>
     <string name="home_start_page_first_off">Το κουμπί αρχικής οθόνης εκτελεί την ενέργεια από κάθε σελίδα</string>
+    <string name="widget_corner_reset_message">Επαναφορά των προεπιλεγμένων γωνιών των widget; Οι άλλες ρυθμίσεις αυτής της σελίδας δεν αλλάζουν.</string>
 </resources>

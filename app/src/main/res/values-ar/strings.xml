@@ -816,4 +816,5 @@
     <string name="home_start_page_first">صفحة البداية أولاً</string>
     <string name="home_start_page_first_on">من أي صفحة أخرى، ينقلك زر الشاشة الرئيسية إلى صفحة البداية. اضغط عليه مرة أخرى هناك لتنفيذ الإجراء</string>
     <string name="home_start_page_first_off">ينفّذ زر الشاشة الرئيسية الإجراء من كل صفحة</string>
+    <string name="widget_corner_reset_message">هل تريد استعادة الزوايا الافتراضية للأدوات؟ لن تتغير الإعدادات الأخرى في هذه الصفحة.</string>
 </resources>

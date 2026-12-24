@@ -117,16 +117,18 @@ public class AppWidgetsSettingsViewTest {
             if (row.getKey() != null) keys.add(row.getKey());
         }
         assertEquals(R.layout.widget_corner_preview, screen.getPreference(0).getLayoutResource());
-        assertEquals(Arrays.asList(Keys.WIDGET_CORNER_RADIUS, "widget_corner_restore", Keys.WIDGET_FREEFORM,
-                Keys.WIDGET_OVERLAP), keys);
+        assertEquals(Arrays.asList(Keys.WIDGET_CORNER_RADIUS, Keys.WIDGET_FREEFORM, Keys.WIDGET_OVERLAP), keys);
         assertEquals(activity.getString(R.string.app_widgets),
                 ((TextView) page.requireView().findViewById(R.id.layout_settings_title)).getText().toString());
     }
 
     @Test public void theSliderRoundsTheSampleAtOnceAndRestoreGivesTheWidgetsTheirOwnCorners() {
-        Preference restore = page.findPreference("widget_corner_restore");
+        // The button of the other pages, under the list (RestoreDefaults)
+        View restore = page.requireView().findViewById(R.id.popup_restore);
+        assertEquals(View.VISIBLE, restore.getVisibility());
+        assertEquals(activity.getString(R.string.popup_default), ((TextView) restore).getText().toString());
+        prefs.edit().putBoolean(Keys.WIDGET_FREEFORM, true).putBoolean(Keys.WIDGET_OVERLAP, true).apply();
         assertEquals(activity.getString(R.string.color_picker_default), value());
-        assertFalse(restore.isEnabled());
         assertNull("nothing follows the home screen", corners());
         for (int dp : new int[] {0, 24, 32}) {
             slide(dp);
@@ -134,14 +136,20 @@ public class AppWidgetsSettingsViewTest {
             assertEquals(String.valueOf(dp), value());
             assertEquals(HomeWidgetCorners.px(activity, dp), sampleRadius(), 0.01f);
         }
-        assertTrue(restore.isEnabled());
         assertTrue(corners() != null);
         restore.performClick();
+        AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
+        question.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        idle();
+        assertEquals("cancelled", 32, prefs.getInt(Keys.WIDGET_CORNER_RADIUS, -1));
+        restore.performClick();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         idle();
         assertFalse(prefs.contains(Keys.WIDGET_CORNER_RADIUS));
         assertEquals(activity.getString(R.string.color_picker_default), value());
-        assertFalse(restore.isEnabled());
         assertNull(corners());
+        assertTrue("where widgets may be is no matter of their corners", prefs.getBoolean(Keys.WIDGET_FREEFORM, false)
+                && prefs.getBoolean(Keys.WIDGET_OVERLAP, false));
     }
 
     @Test public void overlapAsksBeforeItIsTurnedOff() {

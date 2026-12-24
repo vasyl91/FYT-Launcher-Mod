@@ -808,4 +808,5 @@
     <string name="home_start_page_first">Эхлээд эхлэх хуудас</string>
     <string name="home_start_page_first_on">Бусад хуудаснаас нүүр товч таныг эхлэх хуудас руу аваачна. Үйлдлийг ажиллуулахын тулд тэнд дахин дарна уу</string>
     <string name="home_start_page_first_off">Нүүр товч үйлдлийг хуудас бүрээс ажиллуулна</string>
+    <string name="widget_corner_reset_message">Виджетүүдийн анхдагч буланг сэргээх үү? Энэ хуудасны бусад тохиргоо өөрчлөгдөхгүй.</string>
 </resources>
