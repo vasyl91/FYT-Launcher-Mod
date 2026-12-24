@@ -119,7 +119,7 @@
     <string name="radio_widget">Radio widget</string>
     <string name="start_page">Ustaw ekran startowy</string>
     <string name="start_page_str">Ustaw ekran startowy (1 domyślny):</string>
-    <string name="margins_str">Marginesy (max. 25)</string>
+    <string name="layout_margins">Marginesy</string>
     <string name="status_bar_background">Tło paska stanu</string>
     <string name="status_bar_transparent">Przezroczyste</string>
     <string name="status_bar_system">Systemowe</string>

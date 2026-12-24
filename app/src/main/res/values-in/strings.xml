@@ -119,7 +119,7 @@
     <string name="radio_widget">Widget radio</string>
     <string name="start_page">Setel halaman awal</string>
     <string name="start_page_str">Setel halaman awal (default adalah 1):</string>
-    <string name="margins_str">Margin (maks. 25)</string>
+    <string name="layout_margins">Margin</string>
     <string name="status_bar_background">Latar belakang bilah status</string>
     <string name="status_bar_transparent">Transparan</string>
     <string name="status_bar_system">Default sistem</string>

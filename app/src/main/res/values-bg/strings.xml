@@ -119,7 +119,7 @@
     <string name="radio_widget">Приспособление за радио</string>
     <string name="start_page">Задаване на начална страница</string>
     <string name="start_page_str">Задаване на начална страница (по подразбиране 1):</string>
-    <string name="margins_str">Полета (макс. 25)</string>
+    <string name="layout_margins">Полета</string>
     <string name="status_bar_background">Фон на лентата на състоянието</string>
     <string name="status_bar_transparent">Прозрачен</string>
     <string name="status_bar_system">Системен</string>

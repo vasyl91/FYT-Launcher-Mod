@@ -148,10 +148,10 @@
             android:key="choose_widgets_tint"
             android:persistent="false"
             android:title="@string/black_widgets"/>
-        <Preference
+        <!-- A slider, 0 to 25, 5 unless moved (LayoutMargin); stored as text -->
+        <com.android.launcher66.settings.LayoutMarginPreference
             android:key="layout_margin"
-            android:title="@string/margins_str"
-            android:summary="10" />
+            android:title="@string/layout_margins" />
 
     </PreferenceCategory>
 

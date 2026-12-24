@@ -119,7 +119,7 @@
     <string name="radio_widget">Widget de radio</string>
     <string name="start_page">Establecer la página de inicio</string>
     <string name="start_page_str">Establecer la página de inicio (1 es la predeterminada):</string>
-    <string name="margins_str">Márgenes (máx. 25)</string>
+    <string name="layout_margins">Márgenes</string>
     <string name="status_bar_background">Fondo de la barra de estado</string>
     <string name="status_bar_transparent">Transparente</string>
     <string name="status_bar_system">Predeterminado del sistema</string>

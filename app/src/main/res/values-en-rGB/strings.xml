@@ -239,4 +239,5 @@
     <string name="home_start_page_first">Start page comes first</string>
     <string name="home_start_page_first_on">From any other page, Home takes you to the start page. Press it again there to run the action</string>
     <string name="home_start_page_first_off">Home runs the action from every page</string>
+    <string name="layout_margins">Margins</string>
 </resources>

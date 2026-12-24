@@ -139,8 +139,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
     private BarIconsSeekBarPreference verticalIconsSlider;
     private Preference verticalIconsTitle;
     private VerticalBarWidthSeekBarPreference verticalBarWidthSeekBar;
-    private Preference margin;
-    private EditText marginEditText;
     private SwitchPreferenceCompat userStats;
     private CustomWidgetPreference statsScreen;
     private Preference statsCodes;
@@ -195,12 +193,11 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
      * the key of the row that opens them.
      */
     private static final String[] TURN_DIALOGS = {
-            Keys.START_PAGE, Keys.LAYOUT_MARGIN, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
+            Keys.START_PAGE, Keys.STATS_CODES, Keys.EXTRA_STATS_CODES, Keys.SKIP_CODES,
             Keys.CODE_INSPECTOR_DATA, Keys.CANBUS_LIBRARY_RESET, TURN_LIBRARY_IMPORT_DONE
     };
     private EditText skipCodesEditText;
     private AlertDialog alertPipDialog;
-    private AlertDialog alertMarginsDialog;
     private AlertDialog alertCodesDialog;
     private AlertDialog alertExtraCodesDialog;
     private AlertDialog alertSkipCodesDialog;
@@ -502,11 +499,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         Preference verticalBar = findPreference(Keys.VERTICAL_BAR);
         widgetBarFitAppsPreference = findPreference(Keys.WIDGET_BAR_FIT_APPS);
 
-        margin = findPreference(Keys.LAYOUT_MARGIN);
-        String marginStr = sharedPrefs.getString(Keys.LAYOUT_MARGIN, "5");
-        margin.setSummary(marginStr);
-
-
         updatePipSummaries();
         sharedPrefs.registerOnSharedPreferenceChangeListener(pipPkgListener);        
         sharedPrefs.registerOnSharedPreferenceChangeListener(barIconsListener);
@@ -522,7 +514,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         updateBarIconSliders();
 
         dialogStartPageEditText();
-        dialogMarginEditText();
         dialogSkipCodesEditText();
 
         if (displayPip != null) {
@@ -783,9 +774,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
             }
         }
         updateHorizontalBarRows();
-        if (margin != null) {
-            margin.setOnPreferenceClickListener(this);
-        }
         initUserStats();
         userStatsSwitch();
         if (statsScreen != null) {
@@ -996,28 +984,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
                 updateBarIconSliders();
                 updateBarOrderSummary();
                 helpers.setBarSettingsChanged(true);
-                break;
-            case Keys.LAYOUT_MARGIN:
-                alertMarginsDialog = displayMarginsDialog().create();
-
-                alertMarginsDialog.setOnShowListener(dialog -> {
-                    Button negativeButtonMargin = alertMarginsDialog.getButton(DialogInterface.BUTTON_NEGATIVE);
-                    negativeButtonMargin.setLayoutParams(params);
-
-                    ViewGroup.LayoutParams editMarginTextParams = marginEditText.getLayoutParams();
-                    if (editMarginTextParams instanceof ViewGroup.MarginLayoutParams marginParams) {
-                        marginParams.setMargins(padding, padding, padding, padding);
-                        marginEditText.setLayoutParams(marginParams);
-                    }
-
-                    marginEditText.requestFocus();
-                    imm.showSoftInput(marginEditText, InputMethodManager.SHOW_IMPLICIT);
-                    marginEditText.setSelection(marginEditText.getText().length());
-                });
-
-                // One field: the keyboard opens with the dialog (DialogKeyboard)
-                DialogKeyboard.openFor(alertMarginsDialog, marginEditText);
-                alertMarginsDialog.show();
                 break;
             case Keys.USER_STATS:
                 userStatsSwitch();
@@ -1650,8 +1616,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         switch (key) {
             case Keys.START_PAGE:
                 return alertStartPageDialog;
-            case Keys.LAYOUT_MARGIN:
-                return alertMarginsDialog;
             case Keys.STATS_CODES:
                 return alertCodesDialog;
             case Keys.EXTRA_STATS_CODES:
@@ -1784,10 +1748,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         if (alertStartPageDialog != null && alertStartPageDialog.isShowing()) {
             alertStartPageDialog.dismiss();
             alertStartPageDialog = null;
-        }
-        if (alertMarginsDialog != null && alertMarginsDialog.isShowing()) {
-            alertMarginsDialog.dismiss();
-            alertMarginsDialog = null;
         }
     }
     
@@ -1995,20 +1955,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         });
     }
 
-    private void dialogMarginEditText() {
-        marginEditText = new EditText(this.getContext());
-        marginEditText.setFilters(new InputFilter[]{ new InputFilterMinMax("0", "25")});
-        marginEditText.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        marginEditText.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        marginEditText.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                saveMargin();
-                alertMarginsDialog.dismiss();
-            }
-            return false;
-        });
-    }
-
     private void dialogCodesEditText(EditText codesEditText) {
         codesEditText.setFilters(new InputFilter[]{ new InputFilterMinMax("0", "9999")});
         codesEditText.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -2130,20 +2076,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         startPageEditText.setText(startPage.getSummary());
         SettingsDialogs.styleField(startPageEditText);
         builder.setPositiveButton(R.string.set_btn, (dialog, which) -> saveStartPage());
-        builder.setNegativeButton(R.string.cancel_btn, (dialog, which) -> dialog.dismiss());
-        return builder;
-    }
-
-    private AlertDialog.Builder displayMarginsDialog() {
-        AlertDialog.Builder builder = SettingsDialogs.builder(this.requireContext());
-        builder.setTitle(R.string.margins_str);
-        if(marginEditText.getParent() != null) {
-            ((ViewGroup)marginEditText.getParent()).removeView(marginEditText);
-        }
-        builder.setView(marginEditText);
-        marginEditText.setText(margin.getSummary());
-        SettingsDialogs.styleField(marginEditText);
-        builder.setPositiveButton(R.string.set_btn, (dialog, which) -> saveMargin());
         builder.setNegativeButton(R.string.cancel_btn, (dialog, which) -> dialog.dismiss());
         return builder;
     }
@@ -2751,14 +2683,6 @@ public class SettingsFragmentSecond extends PreferenceFragmentCompat implements 
         String valueStr = String.valueOf(typed);
         startPage.setSummary(valueStr);
         editor.putString(Keys.START_PAGE, valueStr);
-        editor.apply();
-    }
-
-    private void saveMargin() {
-        String valueStr = marginEditText.getText().toString();
-        if (valueStr.isEmpty()) valueStr = "5";
-        margin.setSummary(valueStr);
-        editor.putString(Keys.LAYOUT_MARGIN, valueStr);
         editor.apply();
     }
 

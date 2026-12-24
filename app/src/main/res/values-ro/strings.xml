@@ -119,7 +119,7 @@
     <string name="radio_widget">Widget radio</string>
     <string name="start_page">Setați pagina de start</string>
     <string name="start_page_str">Setați pagina de start (1 este implicit):</string>
-    <string name="margins_str">Margini (max. 25)</string>
+    <string name="layout_margins">Margini</string>
     <string name="status_bar_background">Fundalul barei de stare</string>
     <string name="status_bar_transparent">Transparent</string>
     <string name="status_bar_system">Implicit pentru sistem</string>

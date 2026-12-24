@@ -69,7 +69,7 @@ public class SettingsDialogTurnViewTest {
     }
 
     @Test
-    public void theMarginsDialogComesBackWithWhatWasTyped() {
+    public void theStartPageDialogComesBackWithWhatWasTyped() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().putBoolean(Keys.USER_LAYOUT, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
@@ -78,14 +78,14 @@ public class SettingsDialogTurnViewTest {
                 .replace(android.R.id.content, screen).commitNow();
         shadowOf(Looper.getMainLooper()).idle();
 
-        Preference row = screen.findPreference(Keys.LAYOUT_MARGIN);
+        Preference row = screen.findPreference(Keys.START_PAGE);
         assertNotNull(row);
         row.performClick();
         shadowOf(Looper.getMainLooper()).idle();
         Dialog before = ShadowDialog.getLatestDialog();
         assertTrue(before.isShowing());
         firstField(before).setText("17");
-        assertEquals("the field takes 0 to 25", "17", firstField(before).getText().toString());
+        assertEquals("the field takes 1 to 99", "17", firstField(before).getText().toString());
 
         // The screen turns on a phone: the settings are created again
         RuntimeEnvironment.setQualifiers("w1200dp-h2000dp-port-mdpi");

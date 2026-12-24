@@ -246,4 +246,5 @@
     <string name="home_start_page_first">La page de démarrage d\'abord</string>
     <string name="home_start_page_first_on">Depuis toute autre page, le bouton d\'accueil mène à la page de démarrage. Appuyez-y à nouveau pour exécuter l\'action</string>
     <string name="home_start_page_first_off">Le bouton d\'accueil exécute l\'action depuis chaque page</string>
+    <string name="layout_margins">Marges</string>
 </resources>

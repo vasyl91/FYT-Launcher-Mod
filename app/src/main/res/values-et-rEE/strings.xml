@@ -242,4 +242,5 @@
     <string name="home_start_page_first">Kõigepealt avaleht</string>
     <string name="home_start_page_first_on">Mis tahes muult lehelt viib avakuvanupp avalehele. Toimingu käivitamiseks vajutage seda seal uuesti</string>
     <string name="home_start_page_first_off">Avakuvanupp käivitab toimingu igalt lehelt</string>
+    <string name="layout_margins">Veerised</string>
 </resources>
