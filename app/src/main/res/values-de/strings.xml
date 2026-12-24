@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Von jeder anderen Seite führt die Home-Taste zur Startseite. Drücken Sie sie dort erneut, um die Aktion auszuführen</string>
     <string name="home_start_page_first_off">Die Home-Taste führt die Aktion von jeder Seite aus</string>
     <string name="widget_corner_reset_message">Standardecken der Widgets wiederherstellen? Die übrigen Einstellungen auf dieser Seite bleiben unverändert.</string>
+    <string name="home_icons_reset_message">Standardaussehen der Symbole auf dem Startbildschirm wiederherstellen?</string>
+    <string name="drawer_icons_reset_message">Standardaussehen der Symbole in der App-Übersicht wiederherstellen?</string>
+    <string name="badges_reset_message">Standardeinstellungen der Benachrichtigungs-Badges wiederherstellen? Sie werden dabei auch eingeschaltet.</string>
 </resources>

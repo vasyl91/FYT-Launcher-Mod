@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Kutoka ukurasa mwingine wowote, kitufe cha mwanzo hukupeleka kwenye ukurasa wa kuanzia. Kibonyeze tena hapo ili kutekeleza kitendo</string>
     <string name="home_start_page_first_off">Kitufe cha mwanzo hutekeleza kitendo kutoka kila ukurasa</string>
     <string name="widget_corner_reset_message">Ungependa kurejesha pembe chaguomsingi za wijeti? Mipangilio mingine kwenye ukurasa huu haitabadilika.</string>
+    <string name="home_icons_reset_message">Ungependa kurejesha mwonekano chaguomsingi wa ikoni kwenye skrini ya kwanza?</string>
+    <string name="drawer_icons_reset_message">Ungependa kurejesha mwonekano chaguomsingi wa ikoni kwenye droo ya programu?</string>
+    <string name="badges_reset_message">Ungependa kurejesha mipangilio chaguomsingi ya beji za arifa? Beji pia zitawashwa.</string>
 </resources>

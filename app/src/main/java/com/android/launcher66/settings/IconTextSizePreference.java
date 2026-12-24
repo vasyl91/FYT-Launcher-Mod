@@ -62,6 +62,12 @@ final class IconTextSizePreference extends Preference {
         setLayoutResource(R.layout.popup_radius_slider);
     }
 
+    /** "Restore defaults" of the icons' pages: 100 %, with which the launcher works the size out for the screen again. */
+    void restoreDefault() {
+        save(PopupMenuSize.DEFAULT);
+        notifyChanged();
+    }
+
     private String percentKey() {
         return drawer ? IconTextSize.DRAWER_PERCENT : IconTextSize.HOME_PERCENT;
     }

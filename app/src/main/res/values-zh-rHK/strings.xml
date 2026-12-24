@@ -255,4 +255,7 @@
     <string name="home_start_page_first_off">在任何頁面按主畫面按鈕都會執行動作</string>
     <string name="layout_margins">邊距</string>
     <string name="widget_corner_reset_message">要還原小工具的預設邊角嗎？此頁面的其他設定維持不變。</string>
+    <string name="home_icons_reset_message">要還原主畫面圖示的預設外觀嗎？</string>
+    <string name="drawer_icons_reset_message">要還原應用程式列表圖示的預設外觀嗎？</string>
+    <string name="badges_reset_message">要還原通知徽章的預設設定嗎？徽章也會一併啟用。</string>
 </resources>

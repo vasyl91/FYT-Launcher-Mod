@@ -367,4 +367,7 @@
     <string name="home_start_page_first_off">O botão Início executa a ação em todas as páginas</string>
     <string name="layout_margins">Margens</string>
     <string name="widget_corner_reset_message">Restaurar os cantos predefinidos dos widgets? As outras definições desta página não mudam.</string>
+    <string name="home_icons_reset_message">Restaurar o aspeto predefinido dos ícones no ecrã principal?</string>
+    <string name="drawer_icons_reset_message">Restaurar o aspeto predefinido dos ícones na gaveta de aplicações?</string>
+    <string name="badges_reset_message">Restaurar as definições predefinidas dos emblemas de notificação? Também serão ativados.</string>
 </resources>

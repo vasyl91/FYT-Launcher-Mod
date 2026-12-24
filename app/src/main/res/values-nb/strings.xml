@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Fra alle andre sider tar Hjem-knappen deg til startsiden. Trykk på den igjen der for å utføre handlingen</string>
     <string name="home_start_page_first_off">Hjem-knappen utfører handlingen fra alle sider</string>
     <string name="widget_corner_reset_message">Vil du gjenopprette standardhjørnene for widgetene? De andre innstillingene på siden endres ikke.</string>
+    <string name="home_icons_reset_message">Vil du gjenopprette standardutseendet for ikonene på startskjermen?</string>
+    <string name="drawer_icons_reset_message">Vil du gjenopprette standardutseendet for ikonene i appskuffen?</string>
+    <string name="badges_reset_message">Vil du gjenopprette standardinnstillingene for varselmerkene? De blir også slått på.</string>
 </resources>

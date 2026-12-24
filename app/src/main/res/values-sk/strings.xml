@@ -813,4 +813,7 @@
     <string name="home_start_page_first_on">Z inej stránky vás tlačidlo Domov prenesie na úvodnú stránku. Ďalším stlačením na nej vykonáte akciu</string>
     <string name="home_start_page_first_off">Tlačidlo Domov vykoná akciu z každej stránky</string>
     <string name="widget_corner_reset_message">Obnoviť predvolené rohy widgetov? Ostatné nastavenia na tejto stránke sa nezmenia.</string>
+    <string name="home_icons_reset_message">Obnoviť predvolený vzhľad ikon na domovskej obrazovke?</string>
+    <string name="drawer_icons_reset_message">Obnoviť predvolený vzhľad ikon v zásuvke aplikácií?</string>
+    <string name="badges_reset_message">Obnoviť predvolené nastavenia odznakov upozornení? Zároveň sa zapnú.</string>
 </resources>

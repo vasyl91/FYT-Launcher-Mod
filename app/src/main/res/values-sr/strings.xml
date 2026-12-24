@@ -811,4 +811,7 @@
     <string name="home_start_page_first_on">Са било које друге странице дугме за почетак води на почетну страницу. Притисните га тамо поново да бисте извршили радњу</string>
     <string name="home_start_page_first_off">Дугме за почетак извршава радњу са сваке странице</string>
     <string name="widget_corner_reset_message">Желите ли да вратите подразумеване углове виџета? Остала подешавања на овој страници се не мењају.</string>
+    <string name="home_icons_reset_message">Желите ли да вратите подразумевани изглед икона на почетном екрану?</string>
+    <string name="drawer_icons_reset_message">Желите ли да вратите подразумевани изглед икона у фиоци апликација?</string>
+    <string name="badges_reset_message">Желите ли да вратите подразумевана подешавања значки обавештења? Тиме се значке и укључују.</string>
 </resources>

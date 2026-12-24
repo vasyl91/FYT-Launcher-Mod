@@ -811,4 +811,7 @@
     <string name="home_start_page_first_on">Desde cualquier otra página, el botón de inicio lleva a la página de inicio. Púlselo de nuevo allí para ejecutar la acción</string>
     <string name="home_start_page_first_off">El botón de inicio ejecuta la acción desde todas las páginas</string>
     <string name="widget_corner_reset_message">¿Restaurar las esquinas predeterminadas de los widgets? Los demás ajustes de esta página no cambian.</string>
+    <string name="home_icons_reset_message">¿Restaurar el aspecto predeterminado de los iconos de la pantalla de inicio?</string>
+    <string name="drawer_icons_reset_message">¿Restaurar el aspecto predeterminado de los iconos del cajón de aplicaciones?</string>
+    <string name="badges_reset_message">¿Restaurar los ajustes predeterminados de las insignias de notificaciones? También se activarán.</string>
 </resources>

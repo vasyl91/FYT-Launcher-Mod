@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Vanaf elke andere pagina brengt de startknop je naar de startpagina. Druk er daar nogmaals op om de actie uit te voeren</string>
     <string name="home_start_page_first_off">De startknop voert de actie vanaf elke pagina uit</string>
     <string name="widget_corner_reset_message">Standaardhoeken van de widgets herstellen? De andere instellingen op deze pagina blijven gelijk.</string>
+    <string name="home_icons_reset_message">Standaardweergave van de pictogrammen op het startscherm herstellen?</string>
+    <string name="drawer_icons_reset_message">Standaardweergave van de pictogrammen in de app-lade herstellen?</string>
+    <string name="badges_reset_message">Standaardinstellingen van de meldingsbadges herstellen? Ze worden dan ook ingeschakeld.</string>
 </resources>

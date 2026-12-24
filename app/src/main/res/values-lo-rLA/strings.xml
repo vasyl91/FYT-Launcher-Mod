@@ -807,4 +807,7 @@
     <string name="home_start_page_first_on">ຈາກໜ້າອື່ນ ປຸ່ມໜ້າຫຼັກຈະພາທ່ານໄປໜ້າເລີ່ມຕົ້ນ. ກົດອີກເທື່ອຢູ່ບ່ອນນັ້ນເພື່ອດຳເນີນຄຳສັ່ງ</string>
     <string name="home_start_page_first_off">ປຸ່ມໜ້າຫຼັກດຳເນີນຄຳສັ່ງຈາກທຸກໜ້າ</string>
     <string name="widget_corner_reset_message">ກູ້ຄືນມຸມເລີ່ມຕົ້ນຂອງວິດເຈັດບໍ? ການຕັ້ງຄ່າອື່ນໃນໜ້ານີ້ຈະບໍ່ປ່ຽນ.</string>
+    <string name="home_icons_reset_message">ກູ້ຄືນຮູບລັກສະນະເລີ່ມຕົ້ນຂອງໄອຄອນໃນໜ້າຈໍຫຼັກບໍ?</string>
+    <string name="drawer_icons_reset_message">ກູ້ຄືນຮູບລັກສະນະເລີ່ມຕົ້ນຂອງໄອຄອນໃນລິ້ນຊັກແອັບບໍ?</string>
+    <string name="badges_reset_message">ກູ້ຄືນການຕັ້ງຄ່າເລີ່ມຕົ້ນຂອງປ້າຍການແຈ້ງເຕືອນບໍ? ປ້າຍຈະຖືກເປີດໃຊ້ນຳ.</string>
 </resources>

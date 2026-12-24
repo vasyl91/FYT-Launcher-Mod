@@ -807,4 +807,7 @@
     <string name="home_start_page_first_on">จากหน้าอื่น ปุ่มโฮมจะพาไปยังหน้าเริ่มต้น กดอีกครั้งที่หน้านั้นเพื่อเรียกใช้การทำงาน</string>
     <string name="home_start_page_first_off">ปุ่มโฮมเรียกใช้การทำงานจากทุกหน้า</string>
     <string name="widget_corner_reset_message">คืนค่ามุมเริ่มต้นของวิดเจ็ตไหม การตั้งค่าอื่นในหน้านี้จะไม่เปลี่ยน</string>
+    <string name="home_icons_reset_message">คืนค่าลักษณะเริ่มต้นของไอคอนบนหน้าจอหลักไหม</string>
+    <string name="drawer_icons_reset_message">คืนค่าลักษณะเริ่มต้นของไอคอนในลิ้นชักแอปไหม</string>
+    <string name="badges_reset_message">คืนค่าการตั้งค่าเริ่มต้นของป้ายการแจ้งเตือนไหม ป้ายจะเปิดใช้ด้วย</string>
 </resources>

@@ -90,6 +90,47 @@ public class NotificationBadgesFragmentTest {
         controller.pause().stop().destroy();
     }
 
+    /** "Restore defaults" (the owner, 2026-12-24): asks first, then every row of the page is as on a new launcher. */
+    @Test
+    public void restoreDefaultsTakesEveryRowBackOnceConfirmed() {
+        prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).putString(Keys.BADGES_POSITION, "bottom_left")
+                .putInt(Keys.BADGES_SIZE_PERCENT, BadgeGeometry.MAX_PERCENT).putInt(Keys.BADGES_CORNER, 100)
+                .putFloat(Keys.BADGES_OFFSET, 0.5f).putInt(Keys.BADGES_COLOR, 0xff00ff00)
+                .putBoolean(Keys.BADGES_OUTLINE, true).putBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, false)
+                .putBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, true).putBoolean(Keys.DISPLAY_BADGES_VERTICAL, true)
+                .putString("another_setting", "kept").commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        android.view.View restore = screen.requireView().findViewById(com.android.launcher66.R.id.popup_restore);
+        assertEquals(android.view.View.VISIBLE, restore.getVisibility());
+
+        restore.performClick();
+        androidx.appcompat.app.AlertDialog question =
+                (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        question.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("bottom_left", prefs().getString(Keys.BADGES_POSITION, ""));
+        assertFalse(prefs().getBoolean(Keys.BADGES_ENABLED, true));
+
+        restore.performClick();
+        ((androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog())
+                .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        for (String key : new String[] {Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER, Keys.BADGES_OFFSET,
+                Keys.BADGES_COLOR}) {
+            assertFalse(key, prefs().contains(key));
+        }
+        assertEquals("top_right", prefs().getString(Keys.BADGES_POSITION, ""));
+        assertTrue(prefs().getBoolean(Keys.BADGES_ENABLED, false));
+        assertFalse(prefs().getBoolean(Keys.BADGES_OUTLINE, true));
+        assertTrue(prefs().getBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, false));
+        assertFalse(prefs().getBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, true));
+        assertFalse(prefs().getBoolean(Keys.DISPLAY_BADGES_VERTICAL, true));
+        assertEquals("kept", prefs().getString("another_setting", ""));
+        assertTrue("the rows respond again", screen.findPreference(Keys.BADGES_SIZE_PERCENT).isEnabled());
+        controller.pause().stop().destroy();
+    }
+
     @Test
     public void theBadgeSettingsAreNotTheCreators() {
         // CreatorKeys has none of them: the badges work with the stock layout too

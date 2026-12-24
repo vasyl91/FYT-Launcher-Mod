@@ -807,4 +807,7 @@
     <string name="home_start_page_first_on">Từ bất kỳ trang nào khác, nút Màn hình chính đưa bạn đến trang bắt đầu. Nhấn lại nút này tại đó để thực hiện thao tác</string>
     <string name="home_start_page_first_off">Nút Màn hình chính thực hiện thao tác từ mọi trang</string>
     <string name="widget_corner_reset_message">Khôi phục góc mặc định của các widget? Các cài đặt khác trên trang này không thay đổi.</string>
+    <string name="home_icons_reset_message">Khôi phục giao diện mặc định của các biểu tượng trên màn hình chính?</string>
+    <string name="drawer_icons_reset_message">Khôi phục giao diện mặc định của các biểu tượng trong ngăn kéo ứng dụng?</string>
+    <string name="badges_reset_message">Khôi phục cài đặt mặc định của huy hiệu thông báo? Huy hiệu cũng sẽ được bật.</string>
 </resources>

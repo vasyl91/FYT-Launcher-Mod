@@ -241,4 +241,7 @@
     <string name="home_start_page_first_off">Home runs the action from every page</string>
     <string name="layout_margins">Margins</string>
     <string name="widget_corner_reset_message">Restore the default corners of the widgets? The other settings on this page stay as they are.</string>
+    <string name="home_icons_reset_message">Restore the default look of the icons on the home screen?</string>
+    <string name="drawer_icons_reset_message">Restore the default look of the icons in the app drawer?</string>
+    <string name="badges_reset_message">Restore the default settings of the notification badges? This also turns them on.</string>
 </resources>

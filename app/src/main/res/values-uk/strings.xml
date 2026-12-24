@@ -813,4 +813,7 @@
     <string name="home_start_page_first_on">З будь-якої іншої сторінки кнопка «Додому» повертає на початкову. Натисніть її там ще раз, щоб виконати дію</string>
     <string name="home_start_page_first_off">Кнопка «Додому» виконує дію з кожної сторінки</string>
     <string name="widget_corner_reset_message">Відновити стандартні кути віджетів? Інші налаштування на цій сторінці не зміняться.</string>
+    <string name="home_icons_reset_message">Відновити стандартний вигляд значків на головному екрані?</string>
+    <string name="drawer_icons_reset_message">Відновити стандартний вигляд значків у меню програм?</string>
+    <string name="badges_reset_message">Відновити стандартні налаштування значків сповіщень? Їх також буде ввімкнено.</string>
 </resources>

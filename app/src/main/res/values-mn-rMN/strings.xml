@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Бусад хуудаснаас нүүр товч таныг эхлэх хуудас руу аваачна. Үйлдлийг ажиллуулахын тулд тэнд дахин дарна уу</string>
     <string name="home_start_page_first_off">Нүүр товч үйлдлийг хуудас бүрээс ажиллуулна</string>
     <string name="widget_corner_reset_message">Виджетүүдийн анхдагч буланг сэргээх үү? Энэ хуудасны бусад тохиргоо өөрчлөгдөхгүй.</string>
+    <string name="home_icons_reset_message">Нүүр дэлгэцийн дүрснүүдийн анхдагч харагдах байдлыг сэргээх үү?</string>
+    <string name="drawer_icons_reset_message">Аппын шургуулгын дүрснүүдийн анхдагч харагдах байдлыг сэргээх үү?</string>
+    <string name="badges_reset_message">Мэдэгдлийн тэмдгийн анхдагч тохиргоог сэргээх үү? Тэмдгүүд мөн асна.</string>
 </resources>

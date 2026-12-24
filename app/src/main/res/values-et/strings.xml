@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">Mis tahes muult lehelt viib avakuvanupp avalehele. Toimingu käivitamiseks vajutage seda seal uuesti</string>
     <string name="home_start_page_first_off">Avakuvanupp käivitab toimingu igalt lehelt</string>
     <string name="widget_corner_reset_message">Kas taastada vidinate vaikenurgad? Selle lehe muud seaded jäävad samaks.</string>
+    <string name="home_icons_reset_message">Kas taastada avakuva ikoonide vaikevälimus?</string>
+    <string name="drawer_icons_reset_message">Kas taastada rakenduste sahtli ikoonide vaikevälimus?</string>
+    <string name="badges_reset_message">Kas taastada teavituse märkide vaikeseaded? Ühtlasi lülitatakse märgid sisse.</string>
 </resources>

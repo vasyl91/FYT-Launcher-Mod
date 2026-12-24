@@ -655,6 +655,61 @@ public class PopupSettingsViewTest {
         assertTrue(size.isEnabled() && color.isEnabled());
     }
 
+    @Test public void restoreDefaultsOfTheHomeIconsLeavesTheDrawersAlone() {
+        checkRestoredIcons(IconTarget.HOME);
+    }
+
+    @Test public void restoreDefaultsOfTheDrawerIconsLeavesThoseOfHomeAlone() {
+        checkRestoredIcons(IconTarget.DRAWER);
+    }
+
+    private void checkRestoredIcons(IconTarget target) {
+        boolean drawer = target == IconTarget.DRAWER;
+        IconTarget other = drawer ? IconTarget.HOME : IconTarget.DRAWER;
+        // The settings both places once shared: they would show through where only this place's value is removed
+        prefs.edit().putString("icon_shape", "Square").putString("icon_pack", "old.pack").putBoolean("themed_icons", true)
+                .putBoolean(Keys.ICON_RESHAPE_LEGACY, false).apply();
+        for (IconTarget each : IconTarget.values()) {
+            each.selectColors(prefs, "a.pack", new IconColors(Color.RED, Color.BLUE));
+            prefs.edit().putString(each.shapeKey, "Flower").putBoolean(each.reshapeKey, false).apply();
+        }
+        prefs.edit().putBoolean(IconLabels.HOME, false).putBoolean(IconLabels.DRAWER, false)
+                .putInt(Keys.WORKSPACE_TEXT_COLOR, Color.RED).putInt(Keys.ALL_APPS_TEXT_COLOR, Color.RED)
+                .putBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, true).putBoolean(Keys.ICON_SHAPE_VERTICAL_BAR, true)
+                .putInt(IconTextSize.HOME_PERCENT, 150).putString(Keys.WORKSPACE_TEXT_SIZE, "77")
+                .putInt(IconTextSize.DRAWER_PERCENT, 150).putString(Keys.ALL_APPS_TEXT_SIZE, "77").apply();
+        String kept = other.signature(prefs);
+        LayoutSettings page = open(drawer ? "drawer_icons" : "home_icons");
+        View restore = page.requireView().findViewById(R.id.popup_restore);
+        assertEquals(View.VISIBLE, restore.getVisibility());
+        restore.performClick();
+        AlertDialog question = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertEquals("asks first", "Flower", target.shape(prefs));
+        question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+
+        assertEquals("", target.pack(prefs));
+        assertFalse(target.themed(prefs));
+        assertEquals(IconVariant.STANDARD, target.variant(prefs));
+        assertEquals("Default", target.shape(prefs));
+        assertTrue(target.reshape(prefs));
+        assertEquals("the colours of a pack are forgotten", IconColors.defaults(activity),
+                target.colors(activity, prefs, "a.pack"));
+        assertTrue(prefs.getBoolean(drawer ? IconLabels.DRAWER : IconLabels.HOME, true));
+        assertFalse(prefs.contains(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR));
+        assertEquals(100, prefs.getInt(drawer ? IconTextSize.DRAWER_PERCENT : IconTextSize.HOME_PERCENT, 0));
+        assertNotEquals("77", prefs.getString(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE, ""));
+        assertTrue(page.findPreference(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE).isEnabled());
+        assertTrue(page.findPreference(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR).isEnabled());
+        assertEquals("the bars' switches are on the home page", drawer, prefs.getBoolean(Keys.ICON_SHAPE_HORIZONTAL_BAR, false));
+        assertEquals(drawer, prefs.getBoolean(Keys.ICON_SHAPE_VERTICAL_BAR, false));
+
+        assertEquals("the other place", kept, other.signature(prefs));
+        assertFalse(prefs.getBoolean(drawer ? IconLabels.HOME : IconLabels.DRAWER, true));
+        assertEquals("77", prefs.getString(drawer ? Keys.WORKSPACE_TEXT_SIZE : Keys.ALL_APPS_TEXT_SIZE, ""));
+        assertTrue(prefs.contains(drawer ? Keys.WORKSPACE_TEXT_COLOR : Keys.ALL_APPS_TEXT_COLOR));
+    }
+
     @Test public void theIconPositionIsUnderTheMarginsOfTheGridAndStoresOnlyAnArrow() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().remove(IconPlace.HOME).apply();

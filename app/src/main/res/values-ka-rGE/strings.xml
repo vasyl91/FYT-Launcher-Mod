@@ -809,4 +809,7 @@
     <string name="home_start_page_first_on">ნებისმიერი სხვა გვერდიდან მთავარი ეკრანის ღილაკი გადაგიყვანთ საწყის გვერდზე. მოქმედების შესასრულებლად იქ ხელახლა დააჭირეთ</string>
     <string name="home_start_page_first_off">მთავარი ეკრანის ღილაკი მოქმედებას ყველა გვერდიდან ასრულებს</string>
     <string name="widget_corner_reset_message">აღდგეს ვიჯეტების ნაგულისხმევი კუთხეები? ამ გვერდის სხვა პარამეტრები არ შეიცვლება.</string>
+    <string name="home_icons_reset_message">აღდგეს მთავარი ეკრანის ხატულების ნაგულისხმევი იერსახე?</string>
+    <string name="drawer_icons_reset_message">აღდგეს აპების უჯრის ხატულების ნაგულისხმევი იერსახე?</string>
+    <string name="badges_reset_message">აღდგეს შეტყობინების ბეჯების ნაგულისხმევი პარამეტრები? ბეჯებიც ჩაირთვება.</string>
 </resources>

@@ -76,6 +76,21 @@ public enum IconTarget {
         selection(prefs, pack, IconVariant.CUSTOM).putLong(colorsPrefix + pack, colors.packed()).apply();
     }
 
+    /**
+     * "Restore defaults" of this place's icons, from the settings only: the system's icons in their own shape, and every
+     * colour chosen for a pack forgotten. A value of the old shared settings would show through once the one of this
+     * place is gone, so the default is stored over it.
+     */
+    public void restoreDefaults(SharedPreferences prefs) {
+        SharedPreferences.Editor edit = prefs.edit();
+        for (String key : prefs.getAll().keySet()) if (owns(key)) edit.remove(key);
+        if (prefs.contains("icon_pack")) edit.putString(packKey, "");
+        if (prefs.contains("themed_icons")) edit.putBoolean(themedKey, false);
+        if (prefs.contains("icon_shape")) edit.putString(shapeKey, LegacyIcons.NONE);
+        if (prefs.contains(Keys.ICON_RESHAPE_LEGACY)) edit.putBoolean(reshapeKey, LegacyIcons.RESHAPE_BY_DEFAULT);
+        edit.apply();
+    }
+
     public String signature(SharedPreferences prefs) {
         String pack = pack(prefs);
         IconVariant variant = variant(prefs);

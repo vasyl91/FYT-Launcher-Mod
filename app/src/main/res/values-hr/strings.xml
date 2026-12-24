@@ -811,4 +811,7 @@
     <string name="home_start_page_first_on">S bilo koje druge stranice gumb početnog zaslona vodi na početnu stranicu. Ondje ga ponovno pritisnite da biste pokrenuli radnju</string>
     <string name="home_start_page_first_off">Gumb početnog zaslona pokreće radnju sa svake stranice</string>
     <string name="widget_corner_reset_message">Vratiti zadane kutove widgeta? Ostale postavke na ovoj stranici ostaju iste.</string>
+    <string name="home_icons_reset_message">Vratiti zadani izgled ikona na početnom zaslonu?</string>
+    <string name="drawer_icons_reset_message">Vratiti zadani izgled ikona u ladici aplikacija?</string>
+    <string name="badges_reset_message">Vratiti zadane postavke znački obavijesti? Time se značke i uključuju.</string>
 </resources>

@@ -813,4 +813,7 @@
     <string name="home_start_page_first_on">Z vsake druge strani vas gumb za začetni zaslon odpelje na začetno stran. Tam ga pritisnite znova, da izvedete dejanje</string>
     <string name="home_start_page_first_off">Gumb za začetni zaslon izvede dejanje z vsake strani</string>
     <string name="widget_corner_reset_message">Želite obnoviti privzete vogale pripomočkov? Druge nastavitve na tej strani ostanejo nespremenjene.</string>
+    <string name="home_icons_reset_message">Želite obnoviti privzeti videz ikon na domačem zaslonu?</string>
+    <string name="drawer_icons_reset_message">Želite obnoviti privzeti videz ikon v predalu z aplikacijami?</string>
+    <string name="badges_reset_message">Želite obnoviti privzete nastavitve značk obvestil? Značke se s tem tudi vklopijo.</string>
 </resources>

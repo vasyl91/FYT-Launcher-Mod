@@ -807,4 +807,7 @@
     <string name="home_start_page_first_on">在其他页面按主屏幕按钮会回到起始页。在起始页再按一次即可执行操作</string>
     <string name="home_start_page_first_off">在任意页面按主屏幕按钮都会执行操作</string>
     <string name="widget_corner_reset_message">恢复小部件的默认边角？此页面的其他设置保持不变。</string>
+    <string name="home_icons_reset_message">恢复主屏幕图标的默认外观？</string>
+    <string name="drawer_icons_reset_message">恢复应用抽屉图标的默认外观？</string>
+    <string name="badges_reset_message">恢复通知角标的默认设置？角标也会随之启用。</string>
 </resources>

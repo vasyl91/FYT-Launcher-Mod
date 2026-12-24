@@ -811,4 +811,7 @@
     <string name="home_start_page_first_on">Depuis toute autre page, le bouton d\'accueil mène à la page de démarrage. Appuyez-y à nouveau pour exécuter l\'action</string>
     <string name="home_start_page_first_off">Le bouton d\'accueil exécute l\'action depuis chaque page</string>
     <string name="widget_corner_reset_message">Rétablir les coins par défaut des widgets ? Les autres réglages de cette page ne changent pas.</string>
+    <string name="home_icons_reset_message">Rétablir l\'apparence par défaut des icônes de l\'écran d\'accueil ?</string>
+    <string name="drawer_icons_reset_message">Rétablir l\'apparence par défaut des icônes du tiroir d\'applications ?</string>
+    <string name="badges_reset_message">Rétablir les réglages par défaut des pastilles de notification ? Elles seront aussi activées.</string>
 </resources>

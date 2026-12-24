@@ -323,6 +323,31 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
     }
 
+    /** "Restore defaults" of "Home icons" and "Drawer icons": every row of the page, and nothing of the other one's. */
+    private void resetIcons() {
+        boolean drawer = target == IconTarget.DRAWER;
+        target.restoreDefaults(prefs);
+        setChecked(target.reshapeKey, LegacyIcons.RESHAPE_BY_DEFAULT);
+        if (!drawer) {
+            setChecked(Keys.ICON_SHAPE_HORIZONTAL_BAR, false);
+            setChecked(Keys.ICON_SHAPE_VERTICAL_BAR, false);
+        }
+        setChecked(drawer ? IconLabels.DRAWER : IconLabels.HOME, true);
+        IconTextSizePreference size = findPreference(drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
+        size.setEnabled(true);
+        size.restoreDefault();
+        String color = drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR;
+        prefs.edit().remove(color).apply();
+        findPreference(color).setEnabled(true);
+        updateMaterialRow();
+        refreshChecks(themes);
+        shapes.refresh();
+    }
+
+    private void setChecked(String key, boolean on) {
+        ((SwitchPreferenceCompat) findPreference(key)).setChecked(on);
+    }
+
     /**
      * "Folders" (the owner, 2026-12-23): how the folders of the home screen look, with a closed and an open one at the
      * top. The closed one has a shape, a layout of its icons and a label (FolderLook), the open one a background and its
@@ -1012,6 +1037,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         screen.addView(list, 1, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         switch (page) {
+            case "home_icons": restorable(screen, R.string.home_icons_reset_message, this::resetIcons); break;
+            case "drawer_icons": restorable(screen, R.string.drawer_icons_reset_message, this::resetIcons); break;
             case "popup_editor": restorable(screen, R.string.popup_reset_message, this::resetPopup); break;
             case "app_widgets": restorable(screen, R.string.widget_corner_reset_message, this::resetCorners); break;
             case HOME_FOLDERS: restorable(screen, R.string.folder_reset_message, this::resetFolders); break;

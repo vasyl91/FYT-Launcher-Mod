@@ -241,4 +241,7 @@
     <string name="home_start_page_first_off">Butang utama menjalankan tindakan dari setiap halaman</string>
     <string name="layout_margins">Margin</string>
     <string name="widget_corner_reset_message">Pulihkan bucu lalai widget? Tetapan lain pada halaman ini tidak berubah.</string>
+    <string name="home_icons_reset_message">Pulihkan rupa lalai ikon pada skrin utama?</string>
+    <string name="drawer_icons_reset_message">Pulihkan rupa lalai ikon dalam laci aplikasi?</string>
+    <string name="badges_reset_message">Pulihkan tetapan lalai lencana pemberitahuan? Lencana juga akan dihidupkan.</string>
 </resources>

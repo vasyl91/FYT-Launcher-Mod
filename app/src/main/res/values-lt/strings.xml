@@ -813,4 +813,7 @@
     <string name="home_start_page_first_on">Iš bet kurio kito puslapio pradžios mygtukas nukelia į pradžios puslapį. Paspauskite jį ten dar kartą, kad atliktumėte veiksmą</string>
     <string name="home_start_page_first_off">Pradžios mygtukas atlieka veiksmą iš kiekvieno puslapio</string>
     <string name="widget_corner_reset_message">Atkurti numatytuosius valdiklių kampus? Kiti šio puslapio nustatymai nesikeis.</string>
+    <string name="home_icons_reset_message">Atkurti numatytąją pagrindinio ekrano piktogramų išvaizdą?</string>
+    <string name="drawer_icons_reset_message">Atkurti numatytąją programų stalčiaus piktogramų išvaizdą?</string>
+    <string name="badges_reset_message">Atkurti numatytuosius pranešimų ženkliukų nustatymus? Jie taip pat bus įjungti.</string>
 </resources>

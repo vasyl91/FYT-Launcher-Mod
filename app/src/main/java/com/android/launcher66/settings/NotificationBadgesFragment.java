@@ -7,9 +7,12 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
+import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.AccentPainter;
@@ -26,7 +29,7 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * the badge (the accent while none was chosen); the outline.
  * With the first switch off everything below it is dimmed (SettingsRowDim) and does not respond, and is still seen. The settings are
  * the launcher's own and not the creator's: they work with the stock layout too (CreatorKeys has none). Back goes to
- * "Launcher settings".
+ * "Launcher settings". "Restore defaults" under the list (RestoreDefaults) takes every row back, the first switch too.
  */
 public class NotificationBadgesFragment extends PreferenceFragmentCompat {
 
@@ -38,6 +41,7 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
     };
 
     private SharedPreferences sharedPrefs;
+    private AlertDialog resetDialog;
 
     /** The rows are drawn dimmed while they are off (SettingsRowDim). */
     @NonNull
@@ -75,6 +79,10 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
         ((android.widget.TextView) root.findViewById(R.id.layout_settings_title)).setText(R.string.notification_badges);
         root.addView(super.onCreateView(inflater, root, state), 1, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        RestoreDefaults.show(root, () -> {
+            if (resetDialog != null && resetDialog.isShowing()) return;
+            resetDialog = RestoreDefaults.ask(requireContext(), R.string.badges_reset_message, this::restoreDefaults);
+        });
         return root;
     }
 
@@ -89,6 +97,40 @@ public class NotificationBadgesFragment extends PreferenceFragmentCompat {
         // A colour picker the screen brought back stores its colour as before
         view.post(() -> ColorPickerTargets.rebind(getParentFragmentManager(), sharedPrefs,
                 requireContext().getApplicationContext()));
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (resetDialog != null) resetDialog.dismiss();
+        resetDialog = null;
+        super.onDestroyView();
+    }
+
+    /** The defaults of badge_preferences.xml, BadgeStyle and BadgeGeometry; without a colour the badges have the accent. */
+    private void restoreDefaults() {
+        sharedPrefs.edit().remove(Keys.BADGES_SIZE_PERCENT).remove(Keys.BADGES_CORNER).remove(Keys.BADGES_OFFSET)
+                .remove(Keys.BADGES_COLOR).apply();
+        ((ListPreference) findPreference(Keys.BADGES_POSITION)).setValue("top_right");
+        setChecked(Keys.BADGES_OUTLINE, false);
+        setChecked(Keys.BADGES_POPUP_NOTIFICATIONS, true);
+        setChecked(Keys.DISPLAY_BADGES_HORIZONTAL, false);
+        setChecked(Keys.DISPLAY_BADGES_VERTICAL, false);
+        setChecked(Keys.BADGES_ENABLED, true);
+        setBelowEnabled(true);
+        // The sliders read their values as they are bound
+        for (String key : new String[] {Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER, Keys.BADGES_OFFSET}) {
+            bindAgain(findPreference(key));
+        }
+    }
+
+    private void setChecked(String key, boolean on) {
+        ((TwoStatePreference) findPreference(key)).setChecked(on);
+    }
+
+    private void bindAgain(Preference row) {
+        if (getListView().getAdapter() instanceof androidx.preference.PreferenceGroupAdapter rows) {
+            rows.notifyItemChanged(rows.getPreferenceAdapterPosition(row));
+        }
     }
 
     private void setBelowEnabled(boolean enabled) {

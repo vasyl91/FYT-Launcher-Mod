@@ -813,4 +813,7 @@
     <string name="home_start_page_first_on">Z innej strony przycisk Home wraca na stronę startową. Naciśnij go tam ponownie, aby wykonać akcję</string>
     <string name="home_start_page_first_off">Przycisk Home wykonuje akcję z każdej strony</string>
     <string name="widget_corner_reset_message">Przywrócić domyślne narożniki widgetów? Pozostałe ustawienia na tej stronie się nie zmienią.</string>
+    <string name="home_icons_reset_message">Przywrócić domyślny wygląd ikon na ekranie głównym?</string>
+    <string name="drawer_icons_reset_message">Przywrócić domyślny wygląd ikon w szufladzie aplikacji?</string>
+    <string name="badges_reset_message">Przywrócić domyślne ustawienia plakietek powiadomień? Spowoduje to także ich włączenie.</string>
 </resources>
