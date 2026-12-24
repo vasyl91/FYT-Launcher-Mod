@@ -74,7 +74,7 @@ file and named in the round's report.
 | KI-85 | The owner's second list of 2026-12-22 on a device (D-177 as amended, D-181 to D-185) | unverified | watching | the owner's test: the reminder over the panes and the pinned PiP of the 7862, Android's question, the nine places of an icon |
 | KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
 | KI-87 | The page indicator of 2026-12-23 on a device (D-188) | unverified | watching | the owner's test: over the panes and both bars, a swipe with "Infinite scroll", the drawer, a reboot with the switch on and off |
-| KI-88 | The owner's lists of 2026-12-23 on a device (D-189 to D-200) | unverified | watching | the owner's test: Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
+| KI-88 | The owner's lists of 2026-12-23 on a device (D-189 to D-202) | unverified | watching | the owner's test: the gestures of two fingers and the Home button's action on the units, Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
 
 ## Problems
 
@@ -1682,7 +1682,7 @@ D-188 is covered by JVM and Robolectric tests [V], with pictures of the dialog a
 
 ### KI-88 The owner's list of 2026-12-23 on a device
 
-D-189 to D-200 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
+D-189 to D-202 are covered by JVM and Robolectric tests [V]; pictures of the changed screens were looked at, and the cut of
 the widgets' corners was drawn once by the hardware renderer. No device has run them. To check:
 
 - **Back** from "Position and color" of the page indicator on the A55 (Android 17), by the gesture and by the button: one
@@ -1713,4 +1713,22 @@ the widgets' corners was drawn once by the hardware renderer. No device has run 
   icons' and one without the icons', "Icon position" with it, "Edit" from the menu. How long the pages take to
   bind with a layout of nine icons and many folders.
 - **The page indicator's colour** after "Default", and after another global colour.
+- **"Gestures and input"** (D-201). After the update the swipes and the double tap do what they were set to. Then:
+  - Whether the touch screens of the 7862 and the 7870 report two fingers at all [U]; a map in a pane still zooms with two
+    fingers; the drawer still follows one finger at once.
+  - The swipes to the side with one page left. Android's own gesture navigation takes those that begin at the edge.
+  - "Recent apps", "Assistant" and "Expand quick settings" on the units [U] (the FYT system has a panel of its own); "Toggle dock"
+    and "Toggle notification bar"; "Screen lock" and its gear.
+  - An app, a shortcut an app publishes (only while the launcher is the default one) and one it makes, and each again after
+    the app was updated and removed.
+- **The Home button's action** (D-202). The log says "HomeButton: HOME_KEY finds START_PAGE" (or AWAY, COVERED, OTHER_PAGE,
+  UNIT) for each press and "HomeButton: Home button: ..." for the action.
+  - From the start page and from another page, with the switch on and off, one press and two quick ones. No action for Home in
+    an app, and for Home that closes the drawer, a folder, a menu, the overview, a dialog or the notifications.
+  - With gesture navigation [U]: Android may pause the launcher before it sends the home intent. Then there is no action.
+  - On the units the button on the screen and the one on the case or the wheel, also after a touch in a pane. On the 7862 a
+    pane keeps the focus and does not say what else has it: Home that closes the notifications while a pane is on the screen
+    runs the action too [A].
+  - Ignition off and on, a reboot and an unlock with an action chosen: none of them may run it, and the times have to be
+    those without it.
 - **A reboot** with everything at the defaults has to give the times it gave before.

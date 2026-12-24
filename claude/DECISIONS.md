@@ -127,7 +127,7 @@ entry that replaces it.
 | D-88 | The app drawer: vertical by default, a search bar, a grid of its own, tabs | ACTIVE (D-94 changed the keep rule, D-114 the main tab's place, D-116 the strip's height) | Owner |
 | D-89 | The widget list | ACTIVE (round 29) | Owner / Assistant |
 | D-90 | Notification badges | ACTIVE (D-95 changed the size) | Owner |
-| D-91 | Gestures on the home screen, and the double tap | ACTIVE | Owner |
+| D-91 | Gestures on the home screen, and the double tap | ACTIVE for the touches; its settings SUPERSEDED by D-201 | Owner |
 | D-92 | Free widgets and overlap | ACTIVE (D-96 changed the placement) | Owner |
 | D-93 | CI in batches | ACTIVE | Owner |
 | D-94 | "Keep apps in main app tab" only with the two stricter rules | ACTIVE | Owner |
@@ -178,7 +178,7 @@ entry that replaces it.
 | D-139 | "Reshape legacy icons", on by default; a free-standing logo on a colour that matches it | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-140 | "Show notification bar" off: a full-screen home, the bar with the first swipe; both bars may be transparent | ACTIVE (not tried on a device) | Owner |
 | D-141 | On FYT units the new screens, the shortcut editor and the item menu are the size of the other settings | ACTIVE (changed the same night: the item menu's text no larger than a settings title; 2026-12-15: 30 % larger on a 2000x1200 screen; not tried on a device) | Owner |
-| D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE (not tried on a device) | Owner |
+| D-142 | "Lock screen" as the double tap's action only after "Allow screen lock" and its warning | ACTIVE for the switch (not tried on a device); "Double-tap action" SUPERSEDED by D-201 | Owner |
 | D-143 | "Double tap to wake": Settings.Secure double_tap_to_wake, on by default on FYT units only | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-144 | A hidden status bar: the second swipe down for the notifications, the user's time, a surface under it, the settings too | ACTIVE (not tried on a device) | Owner / Assistant |
 | D-145 | The status bar and the app drawer move with the finger; the finger may take them back in the same touch | ACTIVE (changed by D-146 the same day; not tried on a device) | Owner / Assistant |
@@ -1249,7 +1249,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `NotificationBadgesFragment`, `fef9ab74`, `1e9f52db`.
 
 ### D-91 Gestures on the home screen, and the double tap
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-25 (points 4 and 3 of the answers).
+- **Status:** ACTIVE for the touches; its three settings are SUPERSEDED by D-201 (2026-12-23). **By:** the owner, 2026-11-25
+  (points 4 and 3 of the answers).
 - **Decision:** "Swipe up to open the app drawer" and "Swipe down for notifications" (the quick settings panel on an FYT unit),
   both off by default; a swipe is vertical when it is steeper than 60 degrees and at least 12 % of the shorter side, or at
   least 1000 dp/s. A touch that begins on a widget, an element of the user's layout, the music slider, in the overview, the
@@ -1960,8 +1961,10 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   among them, do not change (`88404bc`).
 
 ### D-142 "Lock screen" as the double tap's action only after "Allow screen lock" and its warning
-- **Status:** ACTIVE (not tried on a device, KI-70). **By:** the owner, 2026-12-14, late night ("Lock screen should be
-  guarded by a boolean, false by default: some devices such as FYT may have no physical buttons").
+- **Status:** ACTIVE for the switch and its warning (not tried on a device, KI-70); "Double-tap action" is SUPERSEDED by D-201
+  (2026-12-23): "Screen lock" is on the list of every gesture and asks with the same warning when it is chosen. **By:** the
+  owner, 2026-12-14, late night ("Lock screen should be guarded by a boolean, false by default: some devices such as FYT may
+  have no physical buttons").
 - **Decision:**
   - "Double-tap action" offers "Lock screen" only while "Allow screen lock" is on (`Keys.DOUBLE_TAP_LOCK_ALLOWED`,
     `double_tap_lock_allowed`, off by default); off, it offers "None" and "Turn off screen".
@@ -1972,8 +1975,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     while the switch is off.
   - An install that already locked with a double tap keeps doing so while the switch was never stored (nothing is
     written for it), so that an update does not undo the user's choice (D-28).
-- **Where:** `DoubleTapChoices` (plain Java), `DoubleTapActions.lockAllowed`/`chosen`, `LayoutSettings.lockMethod`,
-  `SettingsFragmentSecond.refreshDoubleTapChoices`, `8a4bc77`.
+- **Where:** `DoubleTapActions.lockAllowed`, `GestureSettings.withoutLock`, `GestureSetup.lockWarning`,
+  `LayoutSettings.lockMethod`, `8a4bc77`, `44e0f20e`.
 - **Changed after the test of `6dd6598`** (the owner: "choosing Lock screen in Double-tap action takes me to Screen lock
   method; remove that"): choosing "Lock screen" opens no other page; a double tap with no working method still says so
   in a message (`SettingsFragmentSecond.bindDoubleTap`, `3ea4305`). With "Allow screen lock" off, the whole rows of the
@@ -3119,3 +3122,51 @@ None of these has been tried on a device yet (KI-85).
   few more reads of the preferences in memory and three pictures as before. A layout with more icons prepares up to nine.
 - **Where:** `L/FolderLook`, `L/FolderPreviewLayout` (pure), `L/FolderIcon`, `S/LayoutSettings.folders`, `S/FolderSample`,
   `S/FolderLayoutChoices`, `f46d4e52`, `43b9bda5`.
+
+### D-201 "Gestures and input": every gesture has the same choice
+- **Status:** ACTIVE (not tried on a device, KI-88). **By:** the owner, 2026-12-23: the accepted plan of the page
+  (`plan-2026-12-23-gestures-and-input.md` in `prompts/`) with the answers to its questions. The three settings of D-91 are
+  replaced by it.
+- **Decision (the owner's):**
+  - One row of "Home screen layout" in place of four. Thirteen gestures and the Home button (D-202) open the same screen with
+    "Actions", "Apps" and "Shortcuts".
+  - A gesture that is new starts as "None".
+  - "Swipe left" and "Swipe right" count only while the home screen has a single page. With more pages they turn them.
+  - "Turn off screen" stays an action of its own.
+  - The gear of "Screen lock" opens the page "Screen lock method", not a dialog.
+- **Decision (the assistant's):**
+  - Nothing is migrated. The swipes up and down and the double tap do what the former settings say until they have a
+    choice of their own.
+  - The app drawer keeps a way in: with no button and no other input that opens it, "Swipe up" does, and its row says so.
+  - Only the drawer and the hidden status bar follow the finger. Every other action comes once, when the swipe is long
+    enough.
+  - Two fingers count on the pages only; a bar, a pane and the music slider keep them. A swipe of one finger waits 80 ms for
+    a second one, but only while a gesture of two has an action.
+  - A shortcut an app made is started only where that app could start it itself, as the launcher of a FYT unit runs as the
+    system. The shortcuts apps publish are open to the default launcher only; Android sets that.
+  - "Double tap to wake" stays on "Screen lock method". The gear in the list of the actions leads there with any choice.
+- **The start stays (D-173):** the choices are read at the first touch, the lists when the settings show them.
+- **Where:** `L/GestureInput`, `L/GestureChoice`, `L/GestureSettings` (pure), `L/GestureActions`, `L/TwoFingerGesture` (pure),
+  `L/GestureShortcuts`, `S/GestureRows`, `S/GestureSetup`, `S/GestureChoiceFragment`, `36083cdb` to `9fe5c4a7`.
+
+### D-202 The Home button has an action of its own
+- **Status:** ACTIVE (not tried on a device, KI-88). **By:** the owner, 2026-12-23: Home can run an action, an app or a
+  shortcut, with a switch that puts the start page first.
+- **Decision (the owner's):** the switch "Start page comes first" is on by default. From another page Home goes to the start
+  page, and pressed there it runs the action. Off, it runs the action from every page. "None" is the default and leaves
+  Home as it was.
+- **Decision (the assistant's):**
+  - The button stays Android's. Home pressed in an app brings the launcher and nothing more, and so does Home that closes the
+    drawer, a folder, a menu, the overview, a dialog or the notifications. "Return to the previous screen" is as it was.
+  - One press can reach the launcher as four signals. What the first one finds counts for all, and the action comes once, with
+    the home intent, in a message of its own after the resume.
+  - Never after a start, an unlock or a new activity, and not in the first 45 s after a boot. A FYT unit presses Home by
+    itself around its sleep, so there it has no action while the unit sleeps and for 20 s after a wake.
+  - The notifications and the quick settings open 250 ms later, because the system closes its panels for the same press.
+  - An action that shows or hides a bar does not bring back the bar that the press itself has just put away.
+- **The start (D-173), opened by the owner for the way back to the home screen:** "with particular care that it does not block the
+  threads that start the app". Without an action, and while the pages load, that way asks for one value in memory and
+  loads no class of this feature. With one it reads fields and preferences in memory: no file, no call into the system, no
+  wait, nothing on another thread.
+- **Where:** `L/HomeButtonRule` (pure), `L/HomeButton`, `Launcher.homeButton`, `homeActionDone` and `homeKeepsPage`,
+  `WakeDetection.ownHomePress`, `3bf4c7cd`.

@@ -1,8 +1,10 @@
 # Plan: podekran „Gestures and input”
 
-**2026-12-23 · tylko plan, bez kodu.** Właściciel poprosił o propozycję podekranu i jego wdrożenia. Wzorem wyglądu są jego
-zrzuty ekranu (ekran gestów, okna opcji, wybór akcji z zakładkami, przełącznik pod przyciskiem Home). Wdrożenie zaczyna
-się dopiero po jego zgodzie. Pytania, na które musi odpowiedzieć, są na końcu.
+**2026-12-23 · zaakceptowany i wdrożony tego samego dnia.** Odpowiedzi właściciela są w punkcie 11. Tam, gdzie różnią się od
+planu, obowiązują one. Decyzje: D-201 i D-202.
+
+Właściciel poprosił o propozycję podekranu i jego wdrożenia. Wzorem wyglądu są jego zrzuty ekranu (ekran gestów, okna
+opcji, wybór akcji z zakładkami, przełącznik pod przyciskiem Home).
 
 Znaczniki: **[V]** sprawdzone w kodzie 2026-12-23, **[P]** propozycja, **[U]** nie wiadomo, do sprawdzenia na urządzeniu.
 
@@ -192,3 +194,12 @@ Wiersze gestów z kroków 5–7 pojawiają się na ekranie dopiero razem z dzia�
    trzeci wiersz w „Input”.
 5. Czy nowe gesty mają na początku None (propozycja), czy ustawienia ze zrzutów: dwa palce w górę = Launcher settings,
    Pinch in = Desktop previews, Pinch out = Recent apps?
+
+## 11. Odpowiedzi właściciela (2026-12-23)
+
+1. Krok 7 może zmienić powrót na ekran główny, „ze szczególnym uwzględnieniem tego, aby nie blokował wątków uruchamiających
+   aplikację”.
+2. Swipe w lewo i w prawo: tylko przy jednej stronie na ekranie głównym.
+3. „Turn off screen” zostaje.
+4. Zębatka „Screen lock” otwiera ekran „Screen lock method” zamiast okna. „Double tap to wake” zostaje więc na nim.
+5. Nowe gesty mają na początku None.

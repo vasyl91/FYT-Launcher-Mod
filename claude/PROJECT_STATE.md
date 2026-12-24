@@ -43,9 +43,14 @@ built as before. What to test is in KI-88 too.
 music widget follows the height and the text scrolls; a page for the bar's weather widget, with the OpenWeather key; "Large
 text" is gone; "Icon position" on the grids' pages; a page "Folders" with a shape, an icon layout and a label. The owner
 opened the start for the weather widget and the closed folder: with nothing chosen both are built as before. What to
-test is in KI-88. **Waiting for the owner:** the plan of "Gestures and input", without code yet, with five questions
-([`prompts/active/plan-2026-12-23-gestures-and-input.md`](prompts/active/plan-2026-12-23-gestures-and-input.md)). Its step for the
-Home button would change the way back to the home screen, which the freeze protects.
+test is in KI-88.
+
+**2026-12-23 · "Gestures and input" is in the code (D-201, D-202), not yet on a device.** One page for thirteen gestures of the
+home screen and for the Home button, each with an action, an app or a shortcut
+([the accepted plan](prompts/active/plan-2026-12-23-gestures-and-input.md)). The former settings of the swipes and the double tap
+still count until a gesture has a choice of its own; the new gestures start as "None". The owner opened the way back to the
+home screen for the Home button's action, on the condition that it does not block the threads that start the app: without
+an action that way asks for one value in memory more, and nothing of it runs while the pages load. What to test is in KI-88.
 
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
@@ -727,7 +732,7 @@ it working, asked again above (KI-72, KI-73):**
 **The owner's requests after the test of `6dd6598`, `3f26aea` … `7bc4305`, waiting for the owner's test (KI-71 has the
 details and the log lines):**
 - [ ] "Allow screen lock" off: the whole rows "Accessibility" and "Device administrator" grey
-- [ ] "Lock screen" chosen under "Double-tap action": the list stays
+- [ ] "Lock screen" chosen under "Double-tap action": the list stays (since 2026-12-23 "Screen lock" in "Gestures and input")
 - [ ] "System bars": two categories; the slider only with "Show notification bar" off; "Timeout: Ns" in the summary
 - [ ] "Show notification bar" off, the home screen: the first swipe down the bar only, the second the notifications;
   the bar goes after the slider's seconds; a swipe up under it hides it, a swipe down there opens the notifications;
