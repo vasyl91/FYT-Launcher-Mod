@@ -1211,6 +1211,16 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   outline. `L/FolderIcon` uses both for the closed folder, its drag rings included; without a choice it keeps
   `computePreviewItemDrawingParams`. The preview is `S/FolderSample`, drawn by `S/GridSampleView`, the tiles are
   `S/FolderLayoutChoices` and `S/ShapeChoices`.
+- **Folders of the drawer (D-205):** the same page. `S/DrawerFoldersFragment` extends `S/LayoutSettings`: its creator is a
+  `PreferenceCategory` with a preference for each tab and folder, and "Folder order" is its row too, as the folders and
+  their order are one value (`L/DrawerFolders`). `L/DrawerFolderLook` reads the look (keys `drawer_folder_...`) and makes the picture
+  with `L/FolderLook` and `L/FolderPreviewLayout`; without a choice `DrawerFolderItem.preview` draws it as ever. The binds of the
+  drawer do not know of it: `L/DrawerFolderStyles` puts it on after them, in the vertical list by a binder round the usual
+  one (`AppsVerticalView.setFolderStyle`), on the horizontal pages by listeners of the views added. It is made in
+  `LauncherApplication.runDeferredStartupWork` only when a look is stored, or by the settings, starts once the home is bound
+  and idle, and undoes everything when the look goes. `L/ShortcutRestyle` redraws an edited icon's folders in it.
+- **"Restore defaults" (D-204):** the button is in `layout_settings_screen` and in the badges' page; `S/RestoreDefaults` shows it and
+  asks, and `S/LayoutSettings.onCreateView` says for each page what is asked and reset.
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),
   `L/StartNotices` (made in `LauncherApplication.runDeferredStartupWork`, follows the activities' callbacks; the wakes come
   from `S/WakeDetection.onWake`), `S/UpdateNotice` (the dialog with the update), `S/HomeAppPrompt` (Android's question).

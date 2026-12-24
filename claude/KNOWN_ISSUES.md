@@ -75,6 +75,7 @@ file and named in the round's report.
 | KI-86 | The owner's third list of 2026-12-22 on a device (D-184 as amended, D-186, D-187) | unverified | watching | the owner's test: the badges of the vertical bar, the arrows on the 7862, the back button while the status bar is hidden |
 | KI-87 | The page indicator of 2026-12-23 on a device (D-188) | unverified | watching | the owner's test: over the panes and both bars, a swipe with "Infinite scroll", the drawer, a reboot with the switch on and off |
 | KI-88 | The owner's lists of 2026-12-23 on a device (D-189 to D-202) | unverified | watching | the owner's test: the gestures of two fingers and the Home button's action on the units, Back from the indicator's place, the widgets' corners, Home in the settings, the drawer's "Infinite scroll", the grids' margins, a reboot with the defaults |
+| KI-89 | The owner's list of 2026-12-24 on a device (D-203 to D-205) | unverified | watching | the owner's test: the drawer's folders with a look in both scrolling directions, after a reboot and after a restart of the launcher; a reboot with the defaults |
 
 ## Problems
 
@@ -1732,3 +1733,23 @@ the widgets' corners was drawn once by the hardware renderer. No device has run 
   - Ignition off and on, a reboot and an unlock with an action chosen: none of them may run it, and the times have to be
     those without it.
 - **A reboot** with everything at the defaults has to give the times it gave before.
+
+### KI-89 The owner's list of 2026-12-24 on a device
+
+D-203 to D-205 are covered by JVM and Robolectric tests [V], and pictures of the two pages "Folders" were compared. No device
+has run them. To check:
+
+- **Folders in the drawer**: unchanged until something is chosen. Then every shape and layout with 1, 2, 4 and 9 apps, in the
+  vertical and in the horizontal direction, with tabs and a swipe between them; a label larger and smaller than the icons', a
+  label without the icons' and the other way round; a folder opened, renamed, dragged to the home screen (it takes the
+  look of the home screen's folders); an icon in it changed in "Edit shortcut".
+- **After a start** with a look chosen: the folders are the usual ones at first. "DrawerFolderStyles: The drawer's folders have
+  the chosen look" comes once, after "bind finished": about 3 s after a restart of the launcher, later after a boot, as the
+  work put off waits for up to 45 s of uptime. With the drawer open at that moment the folders change in sight.
+- **Two limits, known from the code [V]:** with "Icon position" chosen for the drawer, a folder whose label is larger than the names of
+  the icons does not stand exactly in line with them, because the place is worked out in the frozen code from the view's own
+  text size. On the horizontal pages a much larger label makes the folder's picture smaller.
+- **"Restore defaults"** on the four pages, above all that the created folders stay, and the size of the icons' names after it.
+- **"Margins"** in the layout creator: the slider, and the layout after it.
+- **A reboot** with everything at the defaults has to give the times it gave before: one look at the preferences in memory more
+  in the work after the start.

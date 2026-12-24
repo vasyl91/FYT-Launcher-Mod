@@ -3117,7 +3117,8 @@ None of these has been tried on a device yet (KI-85).
   - The order of the tiles: stack (the usual one), line, grids of 4 and 9; fan, rings of 5 and 9.
   - No icon of a layout crosses the outline of the folder; the whole group gets smaller instead.
   - A chosen shape has the colours of the usual picture, light on phones and dark on screens from 600 dp.
-  - The drawer's folders keep their own settings and look.
+  - The drawer's folders keep their own settings and look. (Since 2026-12-24 they have the same page and the same
+    choices under keys of their own: D-205.)
 - **The start (D-173), opened by the owner for the closed folder:** folders are built while a page is bound. By default that is a
   few more reads of the preferences in memory and three pictures as before. A layout with more icons prepares up to nine.
 - **Where:** `L/FolderLook`, `L/FolderPreviewLayout` (pure), `L/FolderIcon`, `S/LayoutSettings.folders`, `S/FolderSample`,
@@ -3170,3 +3171,48 @@ None of these has been tried on a device yet (KI-85).
   wait, nothing on another thread.
 - **Where:** `L/HomeButtonRule` (pure), `L/HomeButton`, `Launcher.homeButton`, `homeActionDone` and `homeKeepsPage`,
   `WakeDetection.ownHomePress`, `3bf4c7cd`.
+
+### D-203 "Margins" of the layout creator is a slider
+- **Status:** ACTIVE (not tried on a device, KI-89). **By:** the owner, 2026-12-24.
+- **Decision (the owner's):** in place of the field "Margins (max. 25)" a slider "Margins" in steps of 1, with its value
+  beside it as in "Popup menu". The default stays 5.
+- **Decision (the assistant's):** the value is stored as before, as a text under the same key, so nothing is migrated and the
+  code that reads it is unchanged. A stored text that is no number, or is out of range, shows what the launcher uses for it.
+- **Correction:** the message of `0b3e7c40` says that nothing showed the value before the dialog was open. The summary of the
+  old row did.
+- **Where:** `S/LayoutMargin` (pure), `S/LayoutMarginPreference`, `0b3e7c40`.
+
+### D-204 "Restore defaults" on every page with a look, in one form
+- **Status:** ACTIVE (not tried on a device, KI-89). **By:** the owner, 2026-12-24.
+- **Decision (the owner's):** "Home icons", "Drawer icons" and "Notification badges" get the button, and the one of "App
+  widgets" looks as on the other pages: at the bottom, under the list, with a question first.
+- **Decision (the assistant's):**
+  - "Home icons" and "Drawer icons": every row of the page and nothing of the other one's. The size of the names is the one the
+    launcher works out for the screen again.
+  - "Notification badges": every row, "Enable notification badges" too, which is on by default. The question says so.
+  - "App widgets": the corner radius alone, as the old button did, and the question says so. "Freeform widgets" and "Allow
+    widgets to overlap" decide where widgets are, and turning the second off can remove some; it has its own question.
+- **Where:** `S/RestoreDefaults`, `S/LayoutSettings.restorable`, `L/IconTarget.restoreDefaults`, `S/NotificationBadgesFragment`,
+  `14001930`, `4fe97c14`.
+
+### D-205 The folders of the drawer have the page of the home screen's folders
+- **Status:** ACTIVE (not tried on a device, KI-89). **By:** the owner, 2026-12-24.
+- **Decision (the owner's):** the settings of "Folders" from "Home screen layout" (D-200) again for the drawer, in place of the
+  category "Miscellaneous". "Folder order" stays, under "Follow drawer grid". "Restore defaults" is for the settings under the
+  preview only and never touches the creator of the folders; the question says so.
+- **Decision (the assistant's):**
+  - One page in the code: `S/DrawerFoldersFragment` is a `S/LayoutSettings`, with the creator's rows above the preview. The looks of
+    the two pages are stored apart.
+  - Without a choice, and with "Stock layout", a folder is the ring with four icons in a grid it always was, drawn by the old
+    code. Each part of the label follows the drawer's icons until it is set for the folders.
+  - The picture of a folder stays in line with the icons beside it. In the vertical list a larger name makes the rows
+    higher; on the horizontal pages, whose rows are given, it can make the folder's picture smaller.
+  - "Restore defaults" puts the order back to "Alphabetically with apps".
+- **The start stays (D-173):** the drawer's icons are bound while the launcher starts, and none of that code was changed.
+  `L/DrawerFolderStyles` is made only where something was chosen, by one line at the end of
+  `LauncherApplication.runDeferredStartupWork` (as D-188 and D-194) or by the settings. It waits until the home has been bound
+  for 2 s and the main thread is idle, and then binds the folders again. **What it costs:** after a start of the launcher
+  the folders have their usual look until then. Giving them the chosen one at the first bind would open the start, which is
+  the owner's to decide.
+- **Where:** `L/DrawerFolderLook`, `L/DrawerFolderStyles`, `AppsVerticalView.setFolderStyle`, `PagedViewIcon.applyFolderLook`,
+  `S/DrawerFoldersFragment`, `S/LayoutSettings.folders`, `94975db4`, `08a7843e`.

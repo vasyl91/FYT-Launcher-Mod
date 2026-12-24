@@ -52,6 +52,12 @@ still count until a gesture has a choice of its own; the new gestures start as "
 home screen for the Home button's action, on the condition that it does not block the threads that start the app: without
 an action that way asks for one value in memory more, and nothing of it runs while the pages load. What to test is in KI-88.
 
+**2026-12-24 · The owner's list of four points is in the code (D-203 to D-205), not yet on a device.** "Restore defaults" on
+"Home icons", "Drawer icons" and "Notification badges", and in the usual form on "App widgets"; the page of the home screen's
+folders for those of the drawer, in place of "Miscellaneous"; a slider for the margins of the layout creator. The start was
+left as it was: the chosen look of the drawer's folders comes after it, so for a moment they are the usual ones. What to test
+is in KI-89.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 
