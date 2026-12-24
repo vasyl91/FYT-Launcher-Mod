@@ -1198,5 +1198,7 @@ public class LauncherApplication extends Application {
         HomePageIndicator.start(this);
         // The same way, and only where "Corner radius" of "App widgets" was chosen
         HomeWidgetCorners.start(this);
+        // And only where the drawer's folders have a look of their own ("Folders" of "App drawer")
+        DrawerFolderStyles.start(this);
     }
 }

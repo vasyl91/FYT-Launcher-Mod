@@ -84,15 +84,16 @@ final class ShortcutRestyle {
         if (views.isEmpty()) return;
         Context context = launcher.getApplicationContext();
         List<DrawerTarget> targets = new ArrayList<>();
+        FolderLook look = DrawerFolderLook.of(HomePrefs.of(context));
         for (PagedViewIcon view : views) {
             AppInfo info = (AppInfo) view.getTag();
             targets.add(new DrawerTarget(view, info,
-                    info instanceof DrawerFolderItem folder ? folder.previewMembers() : null));
+                    info instanceof DrawerFolderItem folder ? DrawerFolderLook.picture(look, folder) : null));
         }
         ShortcutEditor.later(() -> {
             List<Drawable> pictures = new ArrayList<>();
             for (DrawerTarget target : targets) {
-                pictures.add(target.members != null ? DrawerFolderItem.preview(context, target.members)
+                pictures.add(target.folder != null ? target.folder.draw(context)
                         : ShortcutEditor.drawable(context, target.info,
                                 Utilities.createIconDrawable(target.info.iconBitmap)));
             }
@@ -105,12 +106,15 @@ final class ShortcutRestyle {
         });
     }
 
-    private record DrawerTarget(PagedViewIcon view, AppInfo info, List<AppInfo> members) {
+    /** {@code folder} is what the picture of a folder is made of, null for an app. */
+    private record DrawerTarget(PagedViewIcon view, AppInfo info, DrawerFolderLook.Picture folder) {
         void apply(Context context, Drawable picture) {
             if (view.getTag() != info) return;
-            if (info instanceof DrawerFolderItem folder) {
+            if (info instanceof DrawerFolderItem item) {
                 // A drag may have reordered this same folder while the editor read the picture.
-                if (members.equals(folder.previewMembers())) view.applyAppStyle(picture, folder.title);
+                if (folder.members().equals(item.pictured(folder.look().layout.count))) {
+                    DrawerFolderStyles.put(view, item, picture);
+                }
             } else {
                 view.applyAppStyle(picture, ShortcutEditor.label(context, info));
             }
@@ -119,7 +123,8 @@ final class ShortcutRestyle {
 
     static boolean showsApp(AppInfo info, ComponentName app) {
         if (info instanceof DrawerFolderItem folder) {
-            for (AppInfo member : folder.previewMembers()) {
+            int shown = DrawerFolderLook.of(HomePrefs.of(LauncherApplication.sApp)).layout.count;
+            for (AppInfo member : folder.pictured(shown)) {
                 if (app.equals(member.componentName)) return true;
             }
             return false;

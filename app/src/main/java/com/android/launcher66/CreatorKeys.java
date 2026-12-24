@@ -48,6 +48,9 @@ public final class CreatorKeys {
             // always opens on the main tab; the tabs themselves are the key of the row that opens it, drawer_tabs
             "drawer_tab_bar_position", "drawer_open_on_main",
             "drawer_folder_follow_grid", "drawer_folders_selected_background", "drawer_folders_custom_background_color",
+            // the closed folders of the drawer (DrawerFolderLook), on the drawer's own page "Folders"
+            DrawerFolderLook.SHAPE, DrawerFolderLook.LAYOUT, DrawerFolderLook.LABEL, DrawerFolderLook.TEXT_SIZE,
+            DrawerFolderLook.TEXT_PERCENT, DrawerFolderLook.TEXT_COLOR,
             // the colour rows of "Choose background for ..." and "Set ... text and button color"
             "widgets_selected_background", "bar_selected_background", "vertical_bar_selected_background",
             "stats_selected_background",

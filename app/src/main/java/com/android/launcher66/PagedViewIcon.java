@@ -86,6 +86,35 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         setLabel(label);
     }
 
+    /**
+     * A folder of the drawer in the look of the page "Folders" (DrawerFolderStyles), put on after the usual bind.
+     *
+     * <p>Its picture is to stand in line with those of the icons beside it, and their place and size follow from the
+     * name's text size ({@link #iconPx}, {@link #placeIn}). So the view keeps the icons' text size where the folder's name
+     * is smaller, which is then only written smaller, or hidden, which leaves an empty line.
+     *
+     * @param iconsNamed whether the icons beside it have names, of the size {@code iconSp}
+     * @param named      whether the folder has one, of the size {@code nameSp}
+     */
+    void applyFolderLook(Drawable picture, CharSequence name, boolean iconsNamed, float iconSp, boolean named, float nameSp,
+                         int color) {
+        Drawable shown = getCompoundDrawables()[1];
+        if (shown != null && !shown.getBounds().isEmpty()) picture.setBounds(shown.getBounds());
+        setCompoundDrawables(null, picture, null, null);
+        mLabelHidden = !named && !iconsNamed;
+        float line = Math.max(iconsNamed ? iconSp : 0, named ? nameSp : 0);
+        if (line > 0) setTextSize(TypedValue.COMPLEX_UNIT_SP, line);
+        CharSequence text = named && name != null ? name : "";
+        if (named && nameSp < line) {
+            android.text.SpannableString smaller = new android.text.SpannableString(text);
+            smaller.setSpan(new android.text.style.RelativeSizeSpan(nameSp / line), 0, text.length(), 0);
+            text = smaller;
+        }
+        setText(text);
+        setTextColor(color);
+        setContentDescription(getContext().getString(R.string.folder_name_format, name));
+    }
+
     /** "Label" of the drawer is off (IconLabels). */
     private boolean mLabelHidden;
 

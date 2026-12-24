@@ -24,7 +24,8 @@ import java.util.Map;
  *       set for the folders; from then on it is the folders' own.</li>
  *   <li>The names of a page need the room of the larger of the two sizes, so that neither is cut and the pictures of the
  *       folders and the icons stay in line ({@link #nameRoomPx}).</li>
- *   <li>Only folders of the home screen have this look. The drawer's have settings of their own (DrawerFolders).</li>
+ *   <li>What is read here is the look of the folders of the home screen. Those of the drawer are chosen on a page of
+ *       their own and read by {@link DrawerFolderLook}, which draws them with {@link #with}.</li>
  * </ul>
  */
 public final class FolderLook {
@@ -54,6 +55,11 @@ public final class FolderLook {
     public static FolderLook of(SharedPreferences prefs) {
         CreatorPrefs creator = CreatorPrefs.of(prefs);
         return new FolderLook(creator.getString(SHAPE, DEFAULT_SHAPE), FolderPreviewLayout.of(creator.getString(LAYOUT, null)));
+    }
+
+    /** A shape and a layout chosen somewhere else than for the home screen (DrawerFolderLook). */
+    static FolderLook with(String shape, FolderPreviewLayout layout) {
+        return new FolderLook(shape, layout);
     }
 
     /** Whether a key changes how a closed folder is built, so that the pages must be bound again. */

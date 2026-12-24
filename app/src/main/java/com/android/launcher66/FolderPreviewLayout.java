@@ -2,7 +2,7 @@ package com.android.launcher66;
 
 /**
  * "Icon layout" of "Folders": how the little icons lie in the picture of a closed folder on the home screen (the owner,
- * 2026-12-23).
+ * 2026-12-23) and in the drawer, where {@link #GRID_4} is the usual one (DrawerFolderLook).
  *
  * <p>The rules:
  * <ul>

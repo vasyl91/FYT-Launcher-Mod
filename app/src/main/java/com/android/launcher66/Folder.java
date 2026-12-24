@@ -985,7 +985,11 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
                 ContextCompat.getColor(getContext(), R.color.folder_items_text_color));
         applyGridSpacing(look, follow);
         List<PagedViewIcon> icons = new ArrayList<>(item.members.size());
-        float labelSize = follow ? source.getTextSize()
+        // The size of the names of the drawer's icons, which the folder's own name has too until one is chosen for it
+        float iconText = DrawerFolderLook.textNumber(prefs) <= 0 ? source.getTextSize()
+                : android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                        profile.labelTextSizeSp(), getResources().getDisplayMetrics());
+        float labelSize = follow ? iconText
                 : ((TextView) mInflater.inflate(R.layout.application, this, false)).getTextSize();
         for (int i = 0; i < item.members.size(); i++) {
             PagedViewIcon icon = (PagedViewIcon) mInflater.inflate(R.layout.apps_customize_application, mContent, false);

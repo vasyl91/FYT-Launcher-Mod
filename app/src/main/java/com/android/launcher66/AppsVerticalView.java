@@ -483,6 +483,41 @@ public final class AppsVerticalView extends FrameLayout {
         refreshGrids();
     }
 
+    /** Puts the look of the page "Folders" on the drawer's folders (DrawerFolderStyles), after their usual bind. */
+    interface FolderStyle {
+        void apply(PagedViewIcon folder);
+
+        /** How much more room than the icons' names the folders' names need, px ({@code gap}: DrawerFolderLook.extraRoom). */
+        int extraRoom(int gap);
+    }
+
+    /** What the rows are higher by for the folders' names, px. */
+    private int mFolderRoom;
+
+    /**
+     * The folders have this look from now on, null for their usual one. Nobody calls it while the launcher starts. Only the
+     * folders are bound again, so that the next opening of the drawer has no more to do than before, unless their names
+     * need higher rows.
+     */
+    void setFolderStyle(FolderStyle style) {
+        mBinder = style == null ? new PagerIcons() : new StyledIcons(style);
+        int room = style == null ? 0 : style.extraRoom(mLabelGap);
+        if (room != mFolderRoom) {
+            mFolderRoom = room;
+            mContentHeight = 0;
+            refreshGrids();
+            return;
+        }
+        bindFoldersAgain(mList);
+        if (mNeighbour != null) bindFoldersAgain(mNeighbour);
+    }
+
+    private static void bindFoldersAgain(Grid grid) {
+        for (int i = 0; i < grid.apps.size(); i++) {
+            if (grid.apps.get(i) instanceof DrawerFolderItem) grid.icons.notifyItemChanged(i);
+        }
+    }
+
     /** The columns and the rows in view ("App drawer: Columns" and "Rows"). */
     void setGrid(int columns, int rows) {
         int c = Math.max(1, columns);
@@ -803,6 +838,32 @@ public final class AppsVerticalView extends FrameLayout {
                     return false;
                 });
             }
+        }
+    }
+
+    /** The pager's icons with a look for the folders among them ({@link #setFolderStyle}). */
+    private final class StyledIcons implements IconBinder {
+        private final IconBinder usual = new PagerIcons();
+        private final FolderStyle style;
+
+        StyledIcons(FolderStyle style) {
+            this.style = style;
+        }
+
+        @Override
+        public View create(ViewGroup parent) {
+            return usual.create(parent);
+        }
+
+        @Override
+        public void bind(View icon, AppInfo info, Host host) {
+            usual.bind(icon, info, host);
+            if (mContentHeight <= 0) {
+                // The rows are as high as the usual icon needs, which GridAdapter measures, and the largest name with it
+                mFolderRoom = style.extraRoom(mLabelGap);
+                mContentHeight = contentHeight(icon) + mFolderRoom;
+            }
+            if (info instanceof DrawerFolderItem) style.apply((PagedViewIcon) icon);
         }
     }
 }

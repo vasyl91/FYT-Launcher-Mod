@@ -71,6 +71,16 @@ final class DrawerFolderItem extends AppInfo {
         return shown;
     }
 
+    /** The members in a picture with another number of icons (DrawerFolderLook), chosen as {@link #previewMembers} does. */
+    List<AppInfo> pictured(int most) {
+        List<AppInfo> shown = new ArrayList<>(most);
+        for (AppInfo app : members) {
+            if (shown.size() == most) break;
+            if (app.iconBitmap != null && !app.iconBitmap.isRecycled()) shown.add(app);
+        }
+        return shown;
+    }
+
     /** Ring used on Home, with up to four live app icons. Scale with the bounds set by PagedViewIcon. */
     Drawable preview(Context context) {
         return preview(context, previewMembers());
