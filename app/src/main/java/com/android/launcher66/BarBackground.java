@@ -97,6 +97,18 @@ public final class BarBackground {
                 R.drawable.portal_container_holo, RoundedColorDrawable.WIDGET_CORNERS);
     }
 
+    /** The background of an open folder of the drawer, which is chosen for these folders alone. */
+    public static Drawable drawerFolders(Context context, SharedPreferences prefs) {
+        return drawable(context, choice(prefs, Keys.DRAWER_FOLDERS_BACKGROUND, FOLDERS_DEFAULT),
+                R.drawable.portal_container_holo, RoundedColorDrawable.WIDGET_CORNERS);
+    }
+
+    /** {@link #foldersOwn} for the folders of the drawer. */
+    public static boolean drawerFoldersOwn(SharedPreferences prefs) {
+        BackgroundChoice choice = choice(prefs, Keys.DRAWER_FOLDERS_BACKGROUND, FOLDERS_DEFAULT);
+        return choice.kind != BackgroundChoice.Kind.PICTURE || !FOLDERS_DEFAULT.equals(choice.picture);
+    }
+
     /**
      * Whether the folders have a background of their own (not the picture the layout gives): their text then follows
      * "Icon text color" and not the dark grey made for the light default.

@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">تعديل مجلد في درج التطبيقات</string>
     <string name="delete_drawer_folder">هل تريد حذف المجلد «%1$s»؟</string>
     <string name="select_tab">اختر علامة تبويب</string>
-    <string name="drawer_folder_grid">استخدم شبكة درج التطبيقات داخل المجلدات</string>
     <string name="drawer_folder_grid_on">تستخدم المجلدات الصفوف والأعمدة في درج التطبيقات</string>
     <string name="drawer_folder_order">ترتيب المجلدات</string>
     <string-array name="drawer_folder_positions">

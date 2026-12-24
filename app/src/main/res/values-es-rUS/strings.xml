@@ -272,4 +272,6 @@
     <string name="home_icons_reset_message">¿Restaurar el aspecto predeterminado de los iconos de la pantalla de inicio?</string>
     <string name="drawer_icons_reset_message">¿Restaurar el aspecto predeterminado de los iconos del cajón de aplicaciones?</string>
     <string name="badges_reset_message">¿Restaurar los ajustes predeterminados de las insignias de notificaciones? También se activarán.</string>
+    <string name="folder_follow_drawer_grid">Seguir la cuadrícula del cajón de aplicaciones</string>
+    <string name="drawer_folder_reset_message">¿Restaurar el aspecto y el orden predeterminados de las carpetas del cajón de aplicaciones? Solo cambian los ajustes situados debajo de la vista previa. Las carpetas creadas se mantienen.</string>
 </resources>

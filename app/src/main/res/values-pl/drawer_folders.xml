@@ -7,7 +7,6 @@
     <string name="edit_drawer_folder">Edytuj folder w szufladzie</string>
     <string name="delete_drawer_folder">Usunąć folder „%1$s”?</string>
     <string name="select_tab">Wybierz kartę</string>
-    <string name="drawer_folder_grid">Używaj siatki szuflady w folderach</string>
     <string name="drawer_folder_grid_on">Foldery mają taki sam układ wierszy i kolumn jak szuflada aplikacji</string>
     <string name="drawer_folder_order">Kolejność folderów</string>
     <string-array name="drawer_folder_positions">

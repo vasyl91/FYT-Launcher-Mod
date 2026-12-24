@@ -568,7 +568,6 @@
     <string name="icon_text_color">Barva besedila ikon</string>
     <string name="action_none">Brez</string>
     <string name="gesture_screen_off">Izklopi zaslon</string>
-    <string name="folders_background_preference">Izberite ozadje map</string>
     <string name="folders_background_dialog_title">Izberite ozadje za mape:</string>
     <string name="widget_freeform">Prosta razporeditev pripomočkov</string>
     <string name="widget_overlap">Dovoli prekrivanje pripomočkov</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Želite obnoviti privzeti videz ikon na domačem zaslonu?</string>
     <string name="drawer_icons_reset_message">Želite obnoviti privzeti videz ikon v predalu z aplikacijami?</string>
     <string name="badges_reset_message">Želite obnoviti privzete nastavitve značk obvestil? Značke se s tem tudi vklopijo.</string>
+    <string name="folder_follow_drawer_grid">Uporabi mrežo predala z aplikacijami</string>
+    <string name="drawer_folder_reset_message">Želite obnoviti privzeti videz in vrstni red map v predalu z aplikacijami? Spremenijo se samo nastavitve pod predogledom. Ustvarjene mape ostanejo nespremenjene.</string>
 </resources>

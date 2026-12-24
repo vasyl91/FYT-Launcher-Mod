@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Επεξεργασία φακέλου στο συρτάρι εφαρμογών</string>
     <string name="delete_drawer_folder">Διαγραφή φακέλου «%1$s»;</string>
     <string name="select_tab">Επιλογή καρτέλας</string>
-    <string name="drawer_folder_grid">Χρήση του πλέγματος του συρταριού εφαρμογών μέσα στους φακέλους</string>
     <string name="drawer_folder_grid_on">Οι φάκελοι χρησιμοποιούν τις γραμμές και τις στήλες του συρταριού εφαρμογών</string>
     <string name="drawer_folder_order">Σειρά φακέλων</string>
     <string-array name="drawer_folder_positions">

@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Uygulama çekmecesindeki klasörü düzenle</string>
     <string name="delete_drawer_folder">“%1$s” klasörü silinsin mi?</string>
     <string name="select_tab">Sekmeyi seçin</string>
-    <string name="drawer_folder_grid">Klasörlerin içinde uygulama çekmecesi ızgarasını kullan</string>
     <string name="drawer_folder_grid_on">Klasörler, uygulama çekmecesindeki satır ve sütun düzenini kullanır</string>
     <string name="drawer_folder_order">Klasör sırası</string>
     <string-array name="drawer_folder_positions">

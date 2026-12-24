@@ -568,7 +568,6 @@
     <string name="icon_text_color">Textfärg för ikoner</string>
     <string name="action_none">Ingen</string>
     <string name="gesture_screen_off">Stäng av skärmen</string>
-    <string name="folders_background_preference">Välj bakgrund för mappar</string>
     <string name="folders_background_dialog_title">Välj bakgrund för mappar:</string>
     <string name="widget_freeform">Fri placering av widgets</string>
     <string name="widget_overlap">Tillåt att widgets överlappar</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Vill du återställa standardutseendet för ikonerna på startskärmen?</string>
     <string name="drawer_icons_reset_message">Vill du återställa standardutseendet för ikonerna i applådan?</string>
     <string name="badges_reset_message">Vill du återställa standardinställningarna för aviseringsmärken? De aktiveras då också.</string>
+    <string name="folder_follow_drawer_grid">Följ applådans rutnät</string>
+    <string name="drawer_folder_reset_message">Vill du återställa standardutseendet och standardordningen för mapparna i applådan? Bara inställningarna under förhandsvisningen ändras. Mapparna du har skapat ändras inte.</string>
 </resources>

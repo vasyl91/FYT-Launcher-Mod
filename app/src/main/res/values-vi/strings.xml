@@ -568,7 +568,6 @@
     <string name="icon_text_color">Màu chữ của biểu tượng</string>
     <string name="action_none">Không</string>
     <string name="gesture_screen_off">Tắt màn hình</string>
-    <string name="folders_background_preference">Chọn nền cho thư mục</string>
     <string name="folders_background_dialog_title">Chọn nền cho thư mục:</string>
     <string name="widget_freeform">Đặt widget tự do</string>
     <string name="widget_overlap">Cho phép widget chồng lên nhau</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">Khôi phục giao diện mặc định của các biểu tượng trên màn hình chính?</string>
     <string name="drawer_icons_reset_message">Khôi phục giao diện mặc định của các biểu tượng trong ngăn kéo ứng dụng?</string>
     <string name="badges_reset_message">Khôi phục cài đặt mặc định của huy hiệu thông báo? Huy hiệu cũng sẽ được bật.</string>
+    <string name="folder_follow_drawer_grid">Dùng lưới ngăn kéo ứng dụng</string>
+    <string name="drawer_folder_reset_message">Khôi phục giao diện và thứ tự mặc định của các thư mục trong ngăn kéo ứng dụng? Chỉ các cài đặt bên dưới bản xem trước thay đổi. Các thư mục bạn đã tạo vẫn giữ nguyên.</string>
 </resources>

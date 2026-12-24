@@ -568,7 +568,6 @@
     <string name="icon_text_color">رنگ متن نمادها</string>
     <string name="action_none">هیچ</string>
     <string name="gesture_screen_off">خاموش کردن صفحه</string>
-    <string name="folders_background_preference">پس‌زمینه پوشه‌ها را انتخاب کنید</string>
     <string name="folders_background_dialog_title">پس‌زمینهٔ پوشه‌ها را انتخاب کنید:</string>
     <string name="widget_freeform">قرار دادن آزاد ویجت‌ها</string>
     <string name="widget_overlap">اجازهٔ هم‌پوشانی ویجت‌ها</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">ظاهر پیش‌فرض نمادهای صفحهٔ اصلی بازیابی شود؟</string>
     <string name="drawer_icons_reset_message">ظاهر پیش‌فرض نمادهای کشوی برنامه‌ها بازیابی شود؟</string>
     <string name="badges_reset_message">تنظیمات پیش‌فرض نشان‌های اعلان بازیابی شود؟ نشان‌ها هم روشن می‌شوند.</string>
+    <string name="folder_follow_drawer_grid">پیروی از شبکهٔ کشوی برنامه‌ها</string>
+    <string name="drawer_folder_reset_message">ظاهر و ترتیب پیش‌فرض پوشه‌های کشوی برنامه‌ها بازیابی شود؟ فقط تنظیمات زیر پیش‌نمایش تغییر می‌کند. پوشه‌هایی که ساخته‌اید همان‌طور می‌مانند.</string>
 </resources>

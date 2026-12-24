@@ -568,7 +568,6 @@
     <string name="icon_text_color">Колер тэксту значкоў</string>
     <string name="action_none">Няма</string>
     <string name="gesture_screen_off">Выключыць экран</string>
-    <string name="folders_background_preference">Выберыце фон для папак</string>
     <string name="folders_background_dialog_title">Выберыце фон для папак:</string>
     <string name="widget_freeform">Свабоднае размяшчэнне віджэтаў</string>
     <string name="widget_overlap">Дазволіць віджэтам перакрывацца</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Аднавіць стандартны выгляд значкоў на галоўным экране?</string>
     <string name="drawer_icons_reset_message">Аднавіць стандартны выгляд значкоў у меню праграм?</string>
     <string name="badges_reset_message">Аднавіць стандартныя налады значкоў апавяшчэнняў? Яны таксама будуць уключаны.</string>
+    <string name="folder_follow_drawer_grid">Выкарыстоўваць сетку меню праграм</string>
+    <string name="drawer_folder_reset_message">Аднавіць стандартны выгляд і парадак папак у меню праграм? Зменяцца толькі налады пад папярэднім праглядам. Створаныя папкі застануцца без змен.</string>
 </resources>

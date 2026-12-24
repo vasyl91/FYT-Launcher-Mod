@@ -568,7 +568,6 @@
     <string name="icon_text_color">ხატულების ტექსტის ფერი</string>
     <string name="action_none">არცერთი</string>
     <string name="gesture_screen_off">ეკრანის გამორთვა</string>
-    <string name="folders_background_preference">აირჩიეთ საქაღალდეების ფონი</string>
     <string name="folders_background_dialog_title">აირჩიეთ საქაღალდეების ფონი:</string>
     <string name="widget_freeform">ვიჯეტების თავისუფალი განლაგება</string>
     <string name="widget_overlap">ვიჯეტების გადაფარვის დაშვება</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">აღდგეს მთავარი ეკრანის ხატულების ნაგულისხმევი იერსახე?</string>
     <string name="drawer_icons_reset_message">აღდგეს აპების უჯრის ხატულების ნაგულისხმევი იერსახე?</string>
     <string name="badges_reset_message">აღდგეს შეტყობინების ბეჯების ნაგულისხმევი პარამეტრები? ბეჯებიც ჩაირთვება.</string>
+    <string name="folder_follow_drawer_grid">აპების უჯრის ბადის გამოყენება</string>
+    <string name="drawer_folder_reset_message">აღდგეს აპების უჯრის საქაღალდეების ნაგულისხმევი იერსახე და რიგი? შეიცვლება მხოლოდ გადახედვის ქვემოთ მდებარე პარამეტრები. შექმნილი საქაღალდეები უცვლელი დარჩება.</string>
 </resources>

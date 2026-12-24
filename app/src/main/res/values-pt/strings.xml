@@ -568,7 +568,6 @@
     <string name="icon_text_color">Cor do texto dos ícones</string>
     <string name="action_none">Nenhuma</string>
     <string name="gesture_screen_off">Desligar tela</string>
-    <string name="folders_background_preference">Escolher fundo das pastas</string>
     <string name="folders_background_dialog_title">Selecione o fundo das pastas:</string>
     <string name="widget_freeform">Colocação livre de widgets</string>
     <string name="widget_overlap">Permitir sobreposição de widgets</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Restaurar a aparência padrão dos ícones da tela inicial?</string>
     <string name="drawer_icons_reset_message">Restaurar a aparência padrão dos ícones da gaveta de aplicativos?</string>
     <string name="badges_reset_message">Restaurar as configurações padrão dos emblemas de notificação? Eles também serão ativados.</string>
+    <string name="folder_follow_drawer_grid">Seguir a grade da gaveta de aplicativos</string>
+    <string name="drawer_folder_reset_message">Restaurar a aparência e a ordem padrão das pastas da gaveta de aplicativos? Só mudam as configurações abaixo da prévia. As pastas criadas permanecem como estão.</string>
 </resources>

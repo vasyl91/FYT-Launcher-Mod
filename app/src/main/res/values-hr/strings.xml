@@ -568,7 +568,6 @@
     <string name="icon_text_color">Boja teksta ikona</string>
     <string name="action_none">Nijedna</string>
     <string name="gesture_screen_off">Isključi zaslon</string>
-    <string name="folders_background_preference">Odaberite pozadinu za mape</string>
     <string name="folders_background_dialog_title">Odaberite pozadinu za mape:</string>
     <string name="widget_freeform">Slobodan smještaj widgeta</string>
     <string name="widget_overlap">Dopusti preklapanje widgeta</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Vratiti zadani izgled ikona na početnom zaslonu?</string>
     <string name="drawer_icons_reset_message">Vratiti zadani izgled ikona u ladici aplikacija?</string>
     <string name="badges_reset_message">Vratiti zadane postavke znački obavijesti? Time se značke i uključuju.</string>
+    <string name="folder_follow_drawer_grid">Koristi mrežu ladice aplikacija</string>
+    <string name="drawer_folder_reset_message">Vratiti zadani izgled i redoslijed mapa u ladici aplikacija? Mijenjaju se samo postavke ispod pregleda. Stvorene mape ostaju kakve jesu.</string>
 </resources>

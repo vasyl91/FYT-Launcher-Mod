@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Wysig ’n map in die programlys</string>
     <string name="delete_drawer_folder">Vee die map “%1$s” uit?</string>
     <string name="select_tab">Kies oortjie</string>
-    <string name="drawer_folder_grid">Gebruik die programlysrooster binne mappe</string>
     <string name="drawer_folder_grid_on">Mappe gebruik die programlys se rye en kolomme</string>
     <string name="drawer_folder_order">Mapvolgorde</string>
     <string-array name="drawer_folder_positions">

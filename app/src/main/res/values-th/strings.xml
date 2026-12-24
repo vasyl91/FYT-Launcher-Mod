@@ -568,7 +568,6 @@
     <string name="icon_text_color">สีข้อความของไอคอน</string>
     <string name="action_none">ไม่มี</string>
     <string name="gesture_screen_off">ปิดหน้าจอ</string>
-    <string name="folders_background_preference">เลือกพื้นหลังของโฟลเดอร์</string>
     <string name="folders_background_dialog_title">เลือกพื้นหลังของโฟลเดอร์:</string>
     <string name="widget_freeform">วางวิดเจ็ตได้อิสระ</string>
     <string name="widget_overlap">อนุญาตให้วิดเจ็ตซ้อนทับกัน</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">คืนค่าลักษณะเริ่มต้นของไอคอนบนหน้าจอหลักไหม</string>
     <string name="drawer_icons_reset_message">คืนค่าลักษณะเริ่มต้นของไอคอนในลิ้นชักแอปไหม</string>
     <string name="badges_reset_message">คืนค่าการตั้งค่าเริ่มต้นของป้ายการแจ้งเตือนไหม ป้ายจะเปิดใช้ด้วย</string>
+    <string name="folder_follow_drawer_grid">ใช้ตารางลิ้นชักแอป</string>
+    <string name="drawer_folder_reset_message">คืนค่าลักษณะและลำดับเริ่มต้นของโฟลเดอร์ในลิ้นชักแอปไหม เปลี่ยนเฉพาะการตั้งค่าที่อยู่ใต้ตัวอย่างเท่านั้น โฟลเดอร์ที่คุณสร้างจะยังคงเดิม</string>
 </resources>

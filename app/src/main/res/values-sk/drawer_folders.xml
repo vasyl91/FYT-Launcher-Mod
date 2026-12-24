@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Upraviť priečinok v zásuvke aplikácií</string>
     <string name="delete_drawer_folder">Odstrániť priečinok „%1$s“?</string>
     <string name="select_tab">Vyberte kartu</string>
-    <string name="drawer_folder_grid">Používať mriežku zásuvky aplikácií v priečinkoch</string>
     <string name="drawer_folder_grid_on">Priečinky používajú rovnaký počet riadkov a stĺpcov ako zásuvka aplikácií</string>
     <string name="drawer_folder_order">Poradie priečinkov</string>
     <string-array name="drawer_folder_positions">

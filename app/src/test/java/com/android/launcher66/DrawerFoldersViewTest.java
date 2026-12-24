@@ -83,7 +83,7 @@ public class DrawerFoldersViewTest {
                 .replace(android.R.id.content, new DrawerFoldersFragment()).commitNow();
         idle();
         assertEquals(activity.getString(R.string.drawer_folders),
-                ((android.widget.TextView) activity.findViewById(R.id.drawer_settings_title)).getText());
+                ((android.widget.TextView) activity.findViewById(R.id.layout_settings_title)).getText());
     }
 
     private void idle() { shadowOf(Looper.getMainLooper()).idle(); }
@@ -96,7 +96,7 @@ public class DrawerFoldersViewTest {
         return holder.itemView;
     }
 
-    private View folderRow(int position) { return row(R.id.drawer_tabs_list, position); }
+    private View folderRow(int position) { return row(androidx.preference.R.id.recycler_view, position); }
     private View appRow(int position) { return row(R.id.drawer_apps_list, position); }
     private AlertDialog dialog() {
         idle();
@@ -117,7 +117,7 @@ public class DrawerFoldersViewTest {
         assertTrue(check.isChecked());
         check.performClick();
         assertFalse(DrawerFolders.load(prefs, tabs).get(1).enabled);
-        assertTrue(row.getAlpha() < 1f);
+        assertTrue(row.findViewById(R.id.tab_name).getAlpha() < 1f);
         row.findViewById(R.id.tab_delete).performClick();
         assertNotNull(DrawerFolders.load(prefs, tabs).get(1));
         dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
@@ -126,7 +126,7 @@ public class DrawerFoldersViewTest {
         assertFalse(folderRow(1).isEnabled());
     }
 
-    @Test public void groupsFollowReorderedTabsAndMiscellaneousEditsOnlyDrawerSettings() {
+    @Test public void groupsFollowReorderedTabsAndTheRowsBelowEditOnlyDrawerSettings() {
         int work = tabs.add("Work", false);
         tabs.move(1, 0);
         DrawerTabsStore.save(prefs, tabs);
@@ -151,6 +151,7 @@ public class DrawerFoldersViewTest {
         folderRow(7).performClick();
         assertTrue(prefs.getBoolean(Keys.DRAWER_FOLDER_GRID, false));
         assertFalse(prefs.getBoolean(Keys.FOLDER_FOLLOW_GRID, false));
+        // The creator, the preview, the background, the grid, and the order under it
         folderRow(8).performClick();
         dialog().getListView().performItemClick(null, 2, 2);
         idle();

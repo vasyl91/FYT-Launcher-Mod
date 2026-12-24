@@ -568,7 +568,6 @@
     <string name="icon_text_color">Colur dal text da las icunas</string>
     <string name="action_none">Nagina</string>
     <string name="gesture_screen_off">Stizzar la visur</string>
-    <string name="folders_background_preference">Tscherner il fund da las cartellas</string>
     <string name="folders_background_dialog_title">Tscherner il fund per las cartellas:</string>
     <string name="widget_freeform">Placazion libra dals widgets</string>
     <string name="widget_overlap">Lubir che ils widgets sa surlappan</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Restaurar l\'aspect da standard da las icons sin la pagina da partenza?</string>
     <string name="drawer_icons_reset_message">Restaurar l\'aspect da standard da las icons en il chaschun d\'applicaziuns?</string>
     <string name="badges_reset_message">Restaurar ils parameters da standard da las badges da notificaziuns? Ellas vegnan er activadas.</string>
+    <string name="folder_follow_drawer_grid">Suandar la griglia dal tirader d\'applicaziuns</string>
+    <string name="drawer_folder_reset_message">Restaurar l\'aspect e la successiun da standard dals ordinaturs en il chaschun d\'applicaziuns? Mo ils parameters sut la prevista sa midan. Ils ordinaturs creads restan sco ch\'els èn.</string>
 </resources>

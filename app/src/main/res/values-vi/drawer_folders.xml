@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Chỉnh sửa thư mục trong ngăn kéo ứng dụng</string>
     <string name="delete_drawer_folder">Xóa thư mục \"%1$s\"?</string>
     <string name="select_tab">Chọn tab</string>
-    <string name="drawer_folder_grid">Dùng lưới ngăn kéo ứng dụng trong các thư mục</string>
     <string name="drawer_folder_grid_on">Thư mục sử dụng các hàng và cột của ngăn kéo ứng dụng</string>
     <string name="drawer_folder_order">Thứ tự thư mục</string>
     <string-array name="drawer_folder_positions">

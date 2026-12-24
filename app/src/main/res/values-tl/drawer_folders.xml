@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">I-edit ang folder sa drawer ng app</string>
     <string name="delete_drawer_folder">Tanggalin ang folder \"%1$s\"?</string>
     <string name="select_tab">Pumili ng tab</string>
-    <string name="drawer_folder_grid">Gamitin ang grid ng drawer ng app sa loob ng mga folder</string>
     <string name="drawer_folder_grid_on">Ginagamit ng mga folder ang mga row at column ng drawer ng app</string>
     <string name="drawer_folder_order">Pagkakasunod-sunod ng mga folder</string>
     <string-array name="drawer_folder_positions">

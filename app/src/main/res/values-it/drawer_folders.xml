@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Modifica cartella del cassetto delle app</string>
     <string name="delete_drawer_folder">Elimina la cartella \"%1$s\"?</string>
     <string name="select_tab">Seleziona scheda</string>
-    <string name="drawer_folder_grid">Usa la griglia del cassetto delle app nelle cartelle</string>
     <string name="drawer_folder_grid_on">Le cartelle utilizzano le righe e le colonne del cassetto delle app</string>
     <string name="drawer_folder_order">Ordine delle cartelle</string>
     <string-array name="drawer_folder_positions">

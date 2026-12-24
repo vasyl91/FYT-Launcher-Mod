@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">កែសម្រួលថតក្នុងបន្ទះកម្មវិធី</string>
     <string name="delete_drawer_folder">លុបថត «%1$s» ឬ?</string>
     <string name="select_tab">ជ្រើសផ្ទាំង</string>
-    <string name="drawer_folder_grid">ប្រើក្រឡាចត្រង្គបន្ទះកម្មវិធីក្នុងថត</string>
     <string name="drawer_folder_grid_on">ថតប្រើចំនួនជួរដេក និងជួរឈរដូចបន្ទះកម្មវិធី</string>
     <string name="drawer_folder_order">លំដាប់ថត</string>
     <string-array name="drawer_folder_positions">

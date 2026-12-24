@@ -568,7 +568,6 @@
     <string name="icon_text_color">Simge metni rengi</string>
     <string name="action_none">Yok</string>
     <string name="gesture_screen_off">Ekranı kapat</string>
-    <string name="folders_background_preference">Klasörler için arka plan seçin</string>
     <string name="folders_background_dialog_title">Klasörler için arka planı seçin:</string>
     <string name="widget_freeform">Widget\'ların serbest yerleşimi</string>
     <string name="widget_overlap">Widget\'ların çakışmasına izin ver</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Ana ekrandaki ikonların varsayılan görünümü geri yüklensin mi?</string>
     <string name="drawer_icons_reset_message">Uygulama çekmecesindeki ikonların varsayılan görünümü geri yüklensin mi?</string>
     <string name="badges_reset_message">Bildirim rozetlerinin varsayılan ayarları geri yüklensin mi? Rozetler de açılır.</string>
+    <string name="folder_follow_drawer_grid">Uygulama çekmecesi ızgarasını izle</string>
+    <string name="drawer_folder_reset_message">Uygulama çekmecesindeki klasörlerin varsayılan görünümü ve sırası geri yüklensin mi? Yalnızca önizlemenin altındaki ayarlar değişir. Oluşturduğunuz klasörler olduğu gibi kalır.</string>
 </resources>

@@ -568,7 +568,6 @@
     <string name="icon_text_color">Պատկերակների տեքստի գույնը</string>
     <string name="action_none">Ոչինչ</string>
     <string name="gesture_screen_off">Անջատել էկրանը</string>
-    <string name="folders_background_preference">Ընտրեք թղթապանակների ֆոնը</string>
     <string name="folders_background_dialog_title">Ընտրեք թղթապանակների ֆոնը՝</string>
     <string name="widget_freeform">Վիջեթների ազատ տեղադրում</string>
     <string name="widget_overlap">Թույլ տալ վիջեթների համընկնումը</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Վերականգնե՞լ գլխավոր էկրանի պատկերակների կանխադրված տեսքը</string>
     <string name="drawer_icons_reset_message">Վերականգնե՞լ հավելվածների դարակի պատկերակների կանխադրված տեսքը</string>
     <string name="badges_reset_message">Վերականգնե՞լ ծանուցումների նշանների կանխադրված կարգավորումները։ Դրանք նաև կմիացվեն։</string>
+    <string name="folder_follow_drawer_grid">Օգտագործել հավելվածների դարակի ցանցը</string>
+    <string name="drawer_folder_reset_message">Վերականգնե՞լ հավելվածների դարակի պանակների կանխադրված տեսքն ու հերթականությունը։ Կփոխվեն միայն նախադիտման ներքևի կարգավորումները։ Ստեղծված պանակները կմնան անփոփոխ։</string>
 </resources>

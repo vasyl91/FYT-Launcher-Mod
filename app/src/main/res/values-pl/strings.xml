@@ -568,7 +568,6 @@
     <string name="icon_text_color">Kolor tekstu ikon</string>
     <string name="action_none">Brak</string>
     <string name="gesture_screen_off">Wyłącz ekran</string>
-    <string name="folders_background_preference">Wybierz tło folderów</string>
     <string name="folders_background_dialog_title">Wybierz tło dla folderów:</string>
     <string name="widget_freeform">Swobodne rozmieszczanie widżetów</string>
     <string name="widget_overlap">Zezwalaj na nakładanie się widżetów</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Przywrócić domyślny wygląd ikon na ekranie głównym?</string>
     <string name="drawer_icons_reset_message">Przywrócić domyślny wygląd ikon w szufladzie aplikacji?</string>
     <string name="badges_reset_message">Przywrócić domyślne ustawienia plakietek powiadomień? Spowoduje to także ich włączenie.</string>
+    <string name="folder_follow_drawer_grid">Siatka jak w szufladzie aplikacji</string>
+    <string name="drawer_folder_reset_message">Przywrócić domyślny wygląd i kolejność folderów w szufladzie aplikacji? Zmienią się tylko ustawienia pod podglądem. Utworzone foldery pozostaną bez zmian.</string>
 </resources>

@@ -568,7 +568,6 @@
     <string name="icon_text_color">Colore del testo delle icone</string>
     <string name="action_none">Nessuna</string>
     <string name="gesture_screen_off">Spegni schermo</string>
-    <string name="folders_background_preference">Scegli lo sfondo per le cartelle</string>
     <string name="folders_background_dialog_title">Seleziona lo sfondo per le cartelle:</string>
     <string name="widget_freeform">Posizionamento libero dei widget</string>
     <string name="widget_overlap">Consenti la sovrapposizione dei widget</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Ripristinare l\'aspetto predefinito delle icone nella schermata Home?</string>
     <string name="drawer_icons_reset_message">Ripristinare l\'aspetto predefinito delle icone nel cassetto delle app?</string>
     <string name="badges_reset_message">Ripristinare le impostazioni predefinite dei badge delle notifiche? Verranno anche attivati.</string>
+    <string name="folder_follow_drawer_grid">Segui la griglia del cassetto delle app</string>
+    <string name="drawer_folder_reset_message">Ripristinare l\'aspetto e l\'ordine predefiniti delle cartelle nel cassetto delle app? Cambiano solo le impostazioni sotto l\'anteprima. Le cartelle create restano invariate.</string>
 </resources>

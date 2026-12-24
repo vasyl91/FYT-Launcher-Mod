@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Edit folder di laci aplikasi</string>
     <string name="delete_drawer_folder">Hapus folder \"%1$s\"?</string>
     <string name="select_tab">Pilih tab</string>
-    <string name="drawer_folder_grid">Gunakan kisi laci aplikasi di dalam folder</string>
     <string name="drawer_folder_grid_on">Folder menggunakan baris dan kolom di laci aplikasi</string>
     <string name="drawer_folder_order">Urutan folder</string>
     <string-array name="drawer_folder_positions">

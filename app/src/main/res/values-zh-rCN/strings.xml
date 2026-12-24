@@ -568,7 +568,6 @@
     <string name="icon_text_color">图标文字颜色</string>
     <string name="action_none">无</string>
     <string name="gesture_screen_off">关闭屏幕</string>
-    <string name="folders_background_preference">选择文件夹背景</string>
     <string name="folders_background_dialog_title">选择文件夹的背景：</string>
     <string name="widget_freeform">自由放置小部件</string>
     <string name="widget_overlap">允许小部件重叠</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">恢复主屏幕图标的默认外观？</string>
     <string name="drawer_icons_reset_message">恢复应用抽屉图标的默认外观？</string>
     <string name="badges_reset_message">恢复通知角标的默认设置？角标也会随之启用。</string>
+    <string name="folder_follow_drawer_grid">沿用应用抽屉网格</string>
+    <string name="drawer_folder_reset_message">恢复应用抽屉文件夹的默认外观和顺序？只更改预览下方的设置。您创建的文件夹保持不变。</string>
 </resources>

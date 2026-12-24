@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">앱 서랍의 폴더 편집</string>
     <string name="delete_drawer_folder">‘%1$s’ 폴더를 삭제할까요?</string>
     <string name="select_tab">탭 선택</string>
-    <string name="drawer_folder_grid">폴더 안에서 앱 서랍 그리드 사용</string>
     <string name="drawer_folder_grid_on">폴더는 앱 서랍의 행과 열을 사용합니다.</string>
     <string name="drawer_folder_order">폴더 순서</string>
     <string-array name="drawer_folder_positions">

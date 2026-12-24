@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Modifitgar la cartella dal tirader d’applicaziuns</string>
     <string name="delete_drawer_folder">Stizzar la cartella «%1$s»?</string>
     <string name="select_tab">Tscherner il tab</string>
-    <string name="drawer_folder_grid">Duvrar la griglia dal tirader en las cartellas</string>
     <string name="drawer_folder_grid_on">Las cartellas dovran las medemas lingias e colonnas sco il tirader d’applicaziuns</string>
     <string name="drawer_folder_order">Successiun da las cartellas</string>
     <string-array name="drawer_folder_positions">

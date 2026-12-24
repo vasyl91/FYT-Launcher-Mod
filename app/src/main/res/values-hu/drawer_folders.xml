@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Mappa szerkesztése az alkalmazásfiókban</string>
     <string name="delete_drawer_folder">Törli a(z) „%1$s” mappát?</string>
     <string name="select_tab">Lap kiválasztása</string>
-    <string name="drawer_folder_grid">Az alkalmazásfiók rácsának használata a mappákban</string>
     <string name="drawer_folder_grid_on">A mappák az alkalmazásfiók sorait és oszlopait használják</string>
     <string name="drawer_folder_order">Mappák sorrendje</string>
     <string-array name="drawer_folder_positions">

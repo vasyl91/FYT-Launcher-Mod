@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Editar pasta da gaveta</string>
     <string name="delete_drawer_folder">Excluir a pasta \"%1$s\"?</string>
     <string name="select_tab">Selecionar aba</string>
-    <string name="drawer_folder_grid">Usar a grade da gaveta de aplicativos nas pastas</string>
     <string name="drawer_folder_grid_on">As pastas usam as linhas e colunas da gaveta de aplicativos</string>
     <string name="drawer_folder_order">Ordem das pastas</string>
     <string-array name="drawer_folder_positions">

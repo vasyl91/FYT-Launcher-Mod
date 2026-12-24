@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Rediger en mappe i appskuffen</string>
     <string name="delete_drawer_folder">Slet mappen »%1$s«?</string>
     <string name="select_tab">Vælg fane</string>
-    <string name="drawer_folder_grid">Brug appskuffens gitter i mapperne</string>
     <string name="drawer_folder_grid_on">Mapper bruger appskuffens rækker og kolonner</string>
     <string name="drawer_folder_order">Mappernes rækkefølge</string>
     <string-array name="drawer_folder_positions">

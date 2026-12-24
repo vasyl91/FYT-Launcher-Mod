@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">ແກ້ໄຂໂຟນເດີໃນລິ້ນຊັກແອັບ</string>
     <string name="delete_drawer_folder">ລຶບໂຟນເດີ “%1$s” ບໍ?</string>
     <string name="select_tab">ເລືອກແຖບ</string>
-    <string name="drawer_folder_grid">ໃຊ້ຕາໜ່າງລິ້ນຊັກແອັບໃນໂຟນເດີ</string>
     <string name="drawer_folder_grid_on">ໂຟນເດີໃຊ້ຈຳນວນແຖວ ແລະ ຖັນດຽວກັບລິ້ນຊັກແອັບ</string>
     <string name="drawer_folder_order">ລຳດັບໂຟນເດີ</string>
     <string-array name="drawer_folder_positions">

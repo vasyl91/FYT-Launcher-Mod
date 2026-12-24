@@ -568,7 +568,6 @@
     <string name="icon_text_color">Farba textu ikon</string>
     <string name="action_none">Žiadna</string>
     <string name="gesture_screen_off">Vypnúť obrazovku</string>
-    <string name="folders_background_preference">Vyberte pozadie priečinkov</string>
     <string name="folders_background_dialog_title">Vyberte pozadie priečinkov:</string>
     <string name="widget_freeform">Voľné umiestnenie widgetov</string>
     <string name="widget_overlap">Povoliť prekrývanie widgetov</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Obnoviť predvolený vzhľad ikon na domovskej obrazovke?</string>
     <string name="drawer_icons_reset_message">Obnoviť predvolený vzhľad ikon v zásuvke aplikácií?</string>
     <string name="badges_reset_message">Obnoviť predvolené nastavenia odznakov upozornení? Zároveň sa zapnú.</string>
+    <string name="folder_follow_drawer_grid">Použiť mriežku zásuvky aplikácií</string>
+    <string name="drawer_folder_reset_message">Obnoviť predvolený vzhľad a poradie priečinkov v zásuvke aplikácií? Zmenia sa iba nastavenia pod ukážkou. Vytvorené priečinky zostanú bez zmeny.</string>
 </resources>

@@ -247,4 +247,6 @@
     <string name="home_icons_reset_message">Kas taastada avakuva ikoonide vaikevälimus?</string>
     <string name="drawer_icons_reset_message">Kas taastada rakenduste sahtli ikoonide vaikevälimus?</string>
     <string name="badges_reset_message">Kas taastada teavituse märkide vaikeseaded? Ühtlasi lülitatakse märgid sisse.</string>
+    <string name="folder_follow_drawer_grid">Kasuta rakenduste sahtli ruudustikku</string>
+    <string name="drawer_folder_reset_message">Kas taastada rakenduste sahtli kaustade vaikevälimus ja -järjestus? Muutuvad ainult eelvaate all olevad seaded. Loodud kaustad jäävad samaks.</string>
 </resources>

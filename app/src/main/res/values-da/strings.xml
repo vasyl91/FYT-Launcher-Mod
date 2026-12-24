@@ -568,7 +568,6 @@
     <string name="icon_text_color">Farve på ikontekst</string>
     <string name="action_none">Ingen</string>
     <string name="gesture_screen_off">Sluk skærm</string>
-    <string name="folders_background_preference">Vælg baggrund til mapper</string>
     <string name="folders_background_dialog_title">Vælg baggrund til mapper:</string>
     <string name="widget_freeform">Fri placering af widgets</string>
     <string name="widget_overlap">Tillad at widgets overlapper</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Vil du gendanne standardudseendet for ikonerne på startskærmen?</string>
     <string name="drawer_icons_reset_message">Vil du gendanne standardudseendet for ikonerne i appskuffen?</string>
     <string name="badges_reset_message">Vil du gendanne standardindstillingerne for notifikationsbadges? De bliver også slået til.</string>
+    <string name="folder_follow_drawer_grid">Følg appskuffens gitter</string>
+    <string name="drawer_folder_reset_message">Vil du gendanne standardudseendet og -rækkefølgen for mapperne i appskuffen? Kun indstillingerne under eksemplet ændres. De mapper, du har oprettet, forbliver, som de er.</string>
 </resources>

@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Editează folderul din sertarul de aplicații</string>
     <string name="delete_drawer_folder">Ștergi folderul „%1$s”?</string>
     <string name="select_tab">Selectează fila</string>
-    <string name="drawer_folder_grid">Folosește grila sertarului de aplicații în foldere</string>
     <string name="drawer_folder_grid_on">Folderele folosesc numărul de rânduri și coloane din sertarul de aplicații</string>
     <string name="drawer_folder_order">Ordinea folderelor</string>
     <string-array name="drawer_folder_positions">

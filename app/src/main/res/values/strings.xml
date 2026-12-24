@@ -580,7 +580,6 @@
     <string name="icon_text_color">Icon text color</string>
     <string name="action_none">None</string>
     <string name="gesture_screen_off">Turn off screen</string>
-    <string name="folders_background_preference">Choose background for folders</string>
     <string name="folders_background_dialog_title">Select background for folders:</string>
     <string name="widget_freeform">Freeform widgets</string>
     <string name="widget_overlap">Allow widgets to overlap</string>
@@ -824,4 +823,6 @@
     <string name="home_icons_reset_message">Restore the default look of the icons on the home screen?</string>
     <string name="drawer_icons_reset_message">Restore the default look of the icons in the app drawer?</string>
     <string name="badges_reset_message">Restore the default settings of the notification badges? This also turns them on.</string>
+    <string name="folder_follow_drawer_grid">Follow drawer grid</string>
+    <string name="drawer_folder_reset_message">Restore the default look and order of the folders in the app drawer? Only the settings below the preview change. The folders you created stay as they are.</string>
 </resources>

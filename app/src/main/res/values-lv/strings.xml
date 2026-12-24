@@ -568,7 +568,6 @@
     <string name="icon_text_color">Ikonu teksta krāsa</string>
     <string name="action_none">Nekas</string>
     <string name="gesture_screen_off">Izslēgt ekrānu</string>
-    <string name="folders_background_preference">Izvēlieties mapju fonu</string>
     <string name="folders_background_dialog_title">Izvēlieties mapju fonu:</string>
     <string name="widget_freeform">Brīva logrīku izvietošana</string>
     <string name="widget_overlap">Atļaut logrīku pārklāšanos</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Vai atjaunot sākuma ekrāna ikonu noklusējuma izskatu?</string>
     <string name="drawer_icons_reset_message">Vai atjaunot lietotņu atvilktnes ikonu noklusējuma izskatu?</string>
     <string name="badges_reset_message">Vai atjaunot paziņojumu nozīmīšu noklusējuma iestatījumus? Tās tiks arī ieslēgtas.</string>
+    <string name="folder_follow_drawer_grid">Izmantot lietotņu atvilktnes režģi</string>
+    <string name="drawer_folder_reset_message">Vai atjaunot lietotņu atvilktnes mapju noklusējuma izskatu un secību? Mainīsies tikai iestatījumi zem priekšskatījuma. Izveidotās mapes nemainīsies.</string>
 </resources>

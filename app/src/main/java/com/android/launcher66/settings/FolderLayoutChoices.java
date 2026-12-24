@@ -20,6 +20,7 @@ import android.widget.TextView;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.launcher66.DrawerFolderLook;
 import com.android.launcher66.FolderLook;
 import com.android.launcher66.FolderPreviewLayout;
 import com.android.launcher66.R;
@@ -33,16 +34,19 @@ import java.util.List;
  * "Icon layout" of "Folders" (the owner's picture, 2026-12-23): a tile for each {@link FolderPreviewLayout} with real
  * icons in it, in their order there: four in the first row and three in the middle of the second, or all in one row in
  * landscape. The usual one comes first (the owner asked for another order than the picture's). The chosen one has a
- * frame, its name in the accent and its icons in colour; the others are grey.
+ * frame, its name in the accent and its icons in colour; the others are grey. The drawer's page has the same tiles in the
+ * same order for its own folders (DrawerFolderLook).
  */
 final class FolderLayoutChoices extends Preference {
     private final SharedPreferences prefs;
+    private final boolean drawer;
     private List<Drawable> icons = new ArrayList<>();
 
-    FolderLayoutChoices(Context context, SharedPreferences prefs) {
+    FolderLayoutChoices(Context context, SharedPreferences prefs, boolean drawer) {
         super(context);
         this.prefs = prefs;
-        setKey(FolderLook.LAYOUT);
+        this.drawer = drawer;
+        setKey(drawer ? DrawerFolderLook.LAYOUT : FolderLook.LAYOUT);
         setSelectable(false);
         setLayoutResource(R.layout.shape_choices);
     }
@@ -81,7 +85,7 @@ final class FolderLayoutChoices extends Preference {
 
     private View tile(Context context, FolderPreviewLayout layout) {
         float density = context.getResources().getDisplayMetrics().density;
-        boolean selected = FolderLook.of(prefs).layout == layout;
+        boolean selected = (drawer ? DrawerFolderLook.of(prefs) : FolderLook.of(prefs)).layout == layout;
         int accent = ThemeAccent.color(context);
         LinearLayout tile = new LinearLayout(context);
         tile.setOrientation(LinearLayout.VERTICAL);
@@ -110,7 +114,7 @@ final class FolderLayoutChoices extends Preference {
         // Two grids and two rings have the same name; the number of icons tells them apart
         tile.setContentDescription(label.getText() + " (" + layout.count + ")");
         tile.setOnClickListener(v -> {
-            prefs.edit().putString(FolderLook.LAYOUT, layout.id).apply();
+            prefs.edit().putString(getKey(), layout.id).apply();
             notifyChanged();
         });
         return tile;

@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">編輯應用程式列表中的資料夾</string>
     <string name="delete_drawer_folder">刪除資料夾「%1$s」？</string>
     <string name="select_tab">選擇分頁</string>
-    <string name="drawer_folder_grid">在資料夾內使用應用程式列表的網格</string>
     <string name="drawer_folder_grid_on">資料夾使用與應用程式列表相同的列數和欄數</string>
     <string name="drawer_folder_order">資料夾順序</string>
     <string-array name="drawer_folder_positions">

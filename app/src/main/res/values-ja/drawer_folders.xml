@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">アプリドロワーのフォルダーを編集</string>
     <string name="delete_drawer_folder">フォルダー「%1$s」を削除しますか？</string>
     <string name="select_tab">タブを選択</string>
-    <string name="drawer_folder_grid">フォルダー内でアプリドロワーと同じグリッドを使う</string>
     <string name="drawer_folder_grid_on">フォルダーはアプリドロワーの行と列を使用します</string>
     <string name="drawer_folder_order">フォルダーの順序</string>
     <string-array name="drawer_folder_positions">

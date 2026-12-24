@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Muokkaa sovellusvalikon kansiota</string>
     <string name="delete_drawer_folder">Poistetaanko kansio ”%1$s”?</string>
     <string name="select_tab">Valitse välilehti</string>
-    <string name="drawer_folder_grid">Käytä sovellusvalikon ruudukkoa kansioissa</string>
     <string name="drawer_folder_grid_on">Kansioissa on sama määrä rivejä ja sarakkeita kuin sovellusvalikossa</string>
     <string name="drawer_folder_order">Kansioiden järjestys</string>
     <string-array name="drawer_folder_positions">

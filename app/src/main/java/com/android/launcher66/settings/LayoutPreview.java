@@ -14,10 +14,10 @@ final class LayoutPreview extends Preference {
     private android.graphics.Point screen;
     private java.util.function.Consumer<java.util.List<android.graphics.drawable.Drawable>> folderIcons;
 
-    /** The preview of "Folders" (FolderSample); {@code icons} gets the loaded icons for the page's own tiles. */
-    static LayoutPreview folder(Context context,
+    /** The preview of a page "Folders" (FolderSample); {@code icons} gets the loaded icons for the page's own tiles. */
+    static LayoutPreview folder(Context context, boolean drawer,
                                 java.util.function.Consumer<java.util.List<android.graphics.drawable.Drawable>> icons) {
-        LayoutPreview preview = new LayoutPreview(context, false, true);
+        LayoutPreview preview = new LayoutPreview(context, drawer, true);
         preview.folderIcons = icons;
         return preview;
     }
@@ -56,7 +56,7 @@ final class LayoutPreview extends Preference {
         super.onBindViewHolder(holder);
         view=(GridSampleView)holder.itemView;
         view.setGeometry(geometry);
-        if (folderIcons != null) view.configureFolder(folderIcons);
+        if (folderIcons != null) view.configureFolder(drawer, folderIcons);
         else view.configure(drawer,samples);
     }
     void refresh() {

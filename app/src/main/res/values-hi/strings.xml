@@ -568,7 +568,6 @@
     <string name="icon_text_color">आइकन टेक्स्ट का रंग</string>
     <string name="action_none">कोई नहीं</string>
     <string name="gesture_screen_off">स्क्रीन बंद करें</string>
-    <string name="folders_background_preference">फ़ोल्डर के लिए पृष्ठभूमि चुनें</string>
     <string name="folders_background_dialog_title">फ़ोल्डर के लिए पृष्ठभूमि चुनें:</string>
     <string name="widget_freeform">विजेट की मनचाही जगह</string>
     <string name="widget_overlap">विजेट को ओवरलैप होने दें</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">होम स्क्रीन के आइकन का डिफ़ॉल्ट रूप वापस लाएँ?</string>
     <string name="drawer_icons_reset_message">ऐप ड्रॉअर के आइकन का डिफ़ॉल्ट रूप वापस लाएँ?</string>
     <string name="badges_reset_message">सूचना बैज की डिफ़ॉल्ट सेटिंग वापस लाएँ? इससे बैज चालू भी हो जाएँगे।</string>
+    <string name="folder_follow_drawer_grid">ऐप ड्रॉअर की ग्रिड अपनाएँ</string>
+    <string name="drawer_folder_reset_message">ऐप ड्रॉअर के फ़ोल्डर का डिफ़ॉल्ट रूप और क्रम वापस लाएँ? सिर्फ़ झलक के नीचे की सेटिंग बदलेंगी। आपके बनाए फ़ोल्डर वैसे ही रहेंगे।</string>
 </resources>

@@ -568,7 +568,6 @@
     <string name="icon_text_color">Цвят на текста на иконите</string>
     <string name="action_none">Няма</string>
     <string name="gesture_screen_off">Изключване на екрана</string>
-    <string name="folders_background_preference">Изберете фон за папките</string>
     <string name="folders_background_dialog_title">Изберете фон за папките:</string>
     <string name="widget_freeform">Свободно поставяне на джаджите</string>
     <string name="widget_overlap">Позволяване на джаджите да се застъпват</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Да се възстанови ли стандартният вид на иконите на началния екран?</string>
     <string name="drawer_icons_reset_message">Да се възстанови ли стандартният вид на иконите в менюто с приложения?</string>
     <string name="badges_reset_message">Да се възстановят ли стандартните настройки на значките за известия? Те също ще бъдат включени.</string>
+    <string name="folder_follow_drawer_grid">Следване на мрежата на чекмеджето с приложения</string>
+    <string name="drawer_folder_reset_message">Да се възстановят ли стандартният вид и ред на папките в менюто с приложения? Променят се само настройките под визуализацията. Създадените папки остават същите.</string>
 </resources>

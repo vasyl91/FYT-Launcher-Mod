@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Edita la carpeta del calaix d’aplicacions</string>
     <string name="delete_drawer_folder">Suprimeix la carpeta «%1$s»?</string>
     <string name="select_tab">Selecciona pestanya</string>
-    <string name="drawer_folder_grid">Utilitza la graella del calaix d’aplicacions dins de les carpetes</string>
     <string name="drawer_folder_grid_on">Les carpetes utilitzen les files i les columnes del calaix d’aplicacions</string>
     <string name="drawer_folder_order">Ordre de carpetes</string>
     <string-array name="drawer_folder_positions">

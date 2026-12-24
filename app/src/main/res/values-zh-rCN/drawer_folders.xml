@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">编辑应用抽屉文件夹</string>
     <string name="delete_drawer_folder">要删除文件夹“%1$s”吗？</string>
     <string name="select_tab">选择标签页</string>
-    <string name="drawer_folder_grid">在文件夹内使用应用抽屉的网格</string>
     <string name="drawer_folder_grid_on">文件夹使用应用抽屉的行和列</string>
     <string name="drawer_folder_order">文件夹顺序</string>
     <string-array name="drawer_folder_positions">

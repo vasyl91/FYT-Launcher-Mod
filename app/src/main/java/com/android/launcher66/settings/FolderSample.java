@@ -14,6 +14,7 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 
 import com.android.launcher66.BarBackground;
+import com.android.launcher66.DrawerFolderLook;
 import com.android.launcher66.FolderLook;
 import com.android.launcher66.FolderPreviewLayout;
 import com.android.launcher66.GridMargins;
@@ -24,7 +25,8 @@ import java.util.List;
 /**
  * The picture at the top of "Folders": a closed folder in the chosen shape, icon layout and label and, beside it, an
  * open one on the chosen background, with its icons as far apart as on the home screen while "Follow home screen grid"
- * is on. {@link GridSampleView} loads the icons and draws the wallpaper behind it.
+ * is on. {@link GridSampleView} loads the icons and draws the wallpaper behind it. The page "Folders" of the drawer has
+ * the same picture of its own folders.
  *
  * <p>The icons of the open folder have the same size either way, so that only the space between them changes with the
  * switch, as it does in a folder.
@@ -36,13 +38,16 @@ final class FolderSample {
 
     private final Context context;
     private final SharedPreferences prefs;
+    private final boolean drawer;
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private Drawable background, body;
     private String bodyOf;
     private GridPreviewGeometry grid;
 
-    FolderSample(Context context, SharedPreferences prefs) {
+    /** @param drawer the folders of the drawer, and not of the home screen */
+    FolderSample(Context context, SharedPreferences prefs, boolean drawer) {
         this.context = context;
+        this.drawer = drawer;
         this.prefs = prefs;
         text.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
         text.setTextAlign(Paint.Align.CENTER);
@@ -51,11 +56,11 @@ final class FolderSample {
 
     /** After a change of a setting or a turn of the screen: the background and the home screen's cells are read again. */
     void refresh() {
-        background = BarBackground.folders(context, prefs);
+        background = drawer ? BarBackground.drawerFolders(context, prefs) : BarBackground.folders(context, prefs);
         Point screen = HomeWallpaperSource.screenSize(context);
-        grid = new GridPreviewGeometry(context, prefs, screen, false,
-                GridMargins.sides(prefs, GridMargins.HOME, null, 0),
-                prefs.getInt("home_icon_scale", 100));
+        grid = new GridPreviewGeometry(context, prefs, screen, drawer,
+                GridMargins.sides(prefs, drawer ? GridMargins.DRAWER : GridMargins.HOME, null, 0),
+                prefs.getInt(drawer ? "drawer_icon_scale" : "home_icon_scale", 100));
     }
 
     void draw(Canvas canvas, int width, int height, List<Drawable> icons, List<String> names) {
@@ -68,13 +73,15 @@ final class FolderSample {
 
     private void closed(Canvas canvas, float left, float width, int height, List<Drawable> icons) {
         float density = context.getResources().getDisplayMetrics().density;
-        float label = FolderLook.labelShown(prefs) ? FolderLook.textPx(prefs) : 0;
+        float label = !(drawer ? DrawerFolderLook.labelShown(prefs) : FolderLook.labelShown(prefs)) ? 0
+                : drawer ? DrawerFolderLook.textPx(prefs, context.getApplicationContext().getResources())
+                : FolderLook.textPx(prefs);
         float side = Math.min(Math.min(width * 0.86f, 100 * density), Math.max(1, height - 2 * label));
         float x = left + (width - side) / 2, y = (height - label - side) / 2;
-        closed(canvas, context, FolderLook.of(prefs), x, y, side, icons);
+        closed(canvas, context, drawer ? DrawerFolderLook.of(prefs) : FolderLook.of(prefs), x, y, side, icons);
         if (label <= 0) return;
         text.setTextSize(label);
-        text.setColor(FolderLook.textColor(prefs, context));
+        text.setColor(drawer ? DrawerFolderLook.textColor(prefs) : FolderLook.textColor(prefs, context));
         text.setShadowLayer(4, 0, 2, 0xdd000000);
         String name = TextUtils.ellipsize(context.getString(R.string.home_folders), text, width, TextUtils.TruncateAt.END).toString();
         canvas.drawText(name, left + width / 2, y + side - text.ascent(), text);
@@ -88,7 +95,10 @@ final class FolderSample {
         }
         body.setBounds(Math.round(x), Math.round(y), Math.round(x + side), Math.round(y + side));
         body.draw(canvas);
-        if (look.usual()) {
+        if (drawer) {
+            float edge = side * DrawerFolderLook.inset(look);
+            icons(canvas, DrawerFolderLook.places(look, ICONS), x + edge, y + edge, side - 2 * edge, icons);
+        } else if (look.usual()) {
             icons(canvas, FolderPreviewLayout.usual(ICONS), x, y, side, icons);
         } else {
             float edge = side * FolderLook.INSET;
@@ -113,8 +123,8 @@ final class FolderSample {
 
     private void open(Canvas canvas, float left, float width, int height, List<Drawable> icons, List<String> names) {
         float density = context.getResources().getDisplayMetrics().density;
-        boolean follow = prefs.getBoolean(Keys.FOLDER_FOLLOW_GRID, false);
-        // Shares of an icon's side: a cell of the home screen, and one of the folder's own grid, where a gap of 12 dp is
+        boolean follow = prefs.getBoolean(drawer ? Keys.DRAWER_FOLDER_GRID : Keys.FOLDER_FOLLOW_GRID, false);
+        // Shares of an icon's side: a cell of the home screen (or of the drawer), and one of the folder's own grid, where a gap of 12 dp is
         // round an icon and its name (Folder.applyGridSpacing)
         float gap = 12 * context.getApplicationContext().getResources().getDisplayMetrics().density / grid.iconSize;
         float name = 1.35f * grid.label / grid.iconSize;
@@ -140,7 +150,9 @@ final class FolderSample {
         if (named) {
             text.setTextSize(Math.max(6 * density, grid.label * side / grid.iconSize));
             if (follow) text.setShadowLayer(4, 0, 2, 0xdd000000);
-            text.setColor(follow || BarBackground.foldersOwn(prefs) ? prefs.getInt(Keys.WORKSPACE_TEXT_COLOR, Color.WHITE)
+            boolean own = drawer ? BarBackground.drawerFoldersOwn(prefs) : BarBackground.foldersOwn(prefs);
+            text.setColor(follow || own
+                    ? prefs.getInt(drawer ? Keys.ALL_APPS_TEXT_COLOR : Keys.WORKSPACE_TEXT_COLOR, Color.WHITE)
                     : context.getColor(R.color.folder_items_text_color));
         }
         float line = named ? text.descent() - text.ascent() : 0;

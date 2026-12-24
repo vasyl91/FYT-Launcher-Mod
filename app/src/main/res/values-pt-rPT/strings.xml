@@ -370,4 +370,6 @@
     <string name="home_icons_reset_message">Restaurar o aspeto predefinido dos ícones no ecrã principal?</string>
     <string name="drawer_icons_reset_message">Restaurar o aspeto predefinido dos ícones na gaveta de aplicações?</string>
     <string name="badges_reset_message">Restaurar as definições predefinidas dos emblemas de notificação? Também serão ativados.</string>
+    <string name="folder_follow_drawer_grid">Seguir a grelha da gaveta de aplicações</string>
+    <string name="drawer_folder_reset_message">Restaurar o aspeto e a ordem predefinidos das pastas na gaveta de aplicações? Só mudam as definições abaixo da pré-visualização. As pastas criadas mantêm-se como estão.</string>
 </resources>

@@ -568,7 +568,6 @@
     <string name="icon_text_color">Culoarea textului pictogramelor</string>
     <string name="action_none">Niciuna</string>
     <string name="gesture_screen_off">Oprește ecranul</string>
-    <string name="folders_background_preference">Alegeți fundalul pentru dosare</string>
     <string name="folders_background_dialog_title">Selectați fundalul pentru dosare:</string>
     <string name="widget_freeform">Plasare liberă a widgeturilor</string>
     <string name="widget_overlap">Permite suprapunerea widgeturilor</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Restabiliți aspectul implicit al pictogramelor de pe ecranul principal?</string>
     <string name="drawer_icons_reset_message">Restabiliți aspectul implicit al pictogramelor din sertarul de aplicații?</string>
     <string name="badges_reset_message">Restabiliți setările implicite ale insignelor de notificări? Acestea vor fi și activate.</string>
+    <string name="folder_follow_drawer_grid">Urmează grila sertarului de aplicații</string>
+    <string name="drawer_folder_reset_message">Restabiliți aspectul și ordinea implicite ale folderelor din sertarul de aplicații? Se schimbă doar setările de sub previzualizare. Folderele create rămân neschimbate.</string>
 </resources>

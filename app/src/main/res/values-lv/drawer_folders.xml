@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Rediģēt mapi lietotņu atvilktnē</string>
     <string name="delete_drawer_folder">Dzēst mapi “%1$s”?</string>
     <string name="select_tab">Izvēlēties cilni</string>
-    <string name="drawer_folder_grid">Mapēs izmantot lietotņu atvilktnes režģi</string>
     <string name="drawer_folder_grid_on">Mapes izmanto lietotņu atvilktnes rindas un kolonnas</string>
     <string name="drawer_folder_order">Mapju secība</string>
     <string-array name="drawer_folder_positions">

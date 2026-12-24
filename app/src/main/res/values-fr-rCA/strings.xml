@@ -251,4 +251,6 @@
     <string name="home_icons_reset_message">Rétablir l\'apparence par défaut des icônes de l\'écran d\'accueil ?</string>
     <string name="drawer_icons_reset_message">Rétablir l\'apparence par défaut des icônes du tiroir d\'applications ?</string>
     <string name="badges_reset_message">Rétablir les réglages par défaut des pastilles de notification ? Elles seront aussi activées.</string>
+    <string name="folder_follow_drawer_grid">Suivre la grille du tiroir d\'applications</string>
+    <string name="drawer_folder_reset_message">Rétablir l\'apparence et l\'ordre par défaut des dossiers du tiroir d\'applications ? Seuls les réglages sous l\'aperçu changent. Les dossiers créés restent tels quels.</string>
 </resources>

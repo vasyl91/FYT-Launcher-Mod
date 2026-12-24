@@ -568,7 +568,6 @@
     <string name="icon_text_color">アイコンの文字色</string>
     <string name="action_none">なし</string>
     <string name="gesture_screen_off">画面をオフにする</string>
-    <string name="folders_background_preference">フォルダの背景を選択</string>
     <string name="folders_background_dialog_title">フォルダの背景を選んでください:</string>
     <string name="widget_freeform">ウィジェットの自由配置</string>
     <string name="widget_overlap">ウィジェットの重なりを許可</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">ホーム画面のアイコンの外観をデフォルトに戻しますか？</string>
     <string name="drawer_icons_reset_message">アプリドロワーのアイコンの外観をデフォルトに戻しますか？</string>
     <string name="badges_reset_message">通知バッジの設定をデフォルトに戻しますか？バッジも有効になります。</string>
+    <string name="folder_follow_drawer_grid">アプリドロワーのグリッドに合わせる</string>
+    <string name="drawer_folder_reset_message">アプリドロワーのフォルダの外観と順序をデフォルトに戻しますか？変わるのはプレビューの下の設定だけです。作成したフォルダはそのまま残ります。</string>
 </resources>

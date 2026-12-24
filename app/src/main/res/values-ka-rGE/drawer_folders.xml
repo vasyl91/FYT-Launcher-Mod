@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">აპების უჯრის საქაღალდის რედაქტირება</string>
     <string name="delete_drawer_folder">წაიშალოს საქაღალდე „%1$s“?</string>
     <string name="select_tab">ჩანართის არჩევა</string>
-    <string name="drawer_folder_grid">აპების უჯრის ბადის გამოყენება საქაღალდეებში</string>
     <string name="drawer_folder_grid_on">საქაღალდეები იყენებს აპების უჯრის მწკრივებისა და სვეტების რაოდენობას</string>
     <string name="drawer_folder_order">საქაღალდეების რიგი</string>
     <string-array name="drawer_folder_positions">

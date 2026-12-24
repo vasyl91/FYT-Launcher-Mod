@@ -568,7 +568,6 @@
     <string name="icon_text_color">لون نص الأيقونات</string>
     <string name="action_none">بدون</string>
     <string name="gesture_screen_off">إيقاف تشغيل الشاشة</string>
-    <string name="folders_background_preference">اختر خلفية للمجلدات</string>
     <string name="folders_background_dialog_title">اختر خلفية للمجلدات:</string>
     <string name="widget_freeform">وضع الأدوات بحرية</string>
     <string name="widget_overlap">السماح للأدوات بالتداخل</string>
@@ -820,4 +819,6 @@
     <string name="home_icons_reset_message">هل تريد استعادة المظهر الافتراضي للأيقونات على الشاشة الرئيسية؟</string>
     <string name="drawer_icons_reset_message">هل تريد استعادة المظهر الافتراضي للأيقونات في درج التطبيقات؟</string>
     <string name="badges_reset_message">هل تريد استعادة الإعدادات الافتراضية لشارات الإشعارات؟ سيتم تفعيلها أيضًا.</string>
+    <string name="folder_follow_drawer_grid">اتباع شبكة درج التطبيقات</string>
+    <string name="drawer_folder_reset_message">هل تريد استعادة المظهر والترتيب الافتراضيين للمجلدات في درج التطبيقات؟ ستتغير الإعدادات الموجودة أسفل المعاينة فقط. تبقى المجلدات التي أنشأتها كما هي.</string>
 </resources>

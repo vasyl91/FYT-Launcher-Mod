@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Muuda kausta rakenduste sahtlis</string>
     <string name="delete_drawer_folder">Kustutada kaust „%1$s“?</string>
     <string name="select_tab">Vali vahekaart</string>
-    <string name="drawer_folder_grid">Kasuta kaustades rakenduste sahtli ruudustikku</string>
     <string name="drawer_folder_grid_on">Kaustad kasutavad rakenduste sahtli ridu ja veerge</string>
     <string name="drawer_folder_order">Kaustade järjestus</string>
     <string-array name="drawer_folder_positions">

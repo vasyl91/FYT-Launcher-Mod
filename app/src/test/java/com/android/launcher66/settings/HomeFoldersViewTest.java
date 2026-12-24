@@ -228,7 +228,7 @@ public class HomeFoldersViewTest {
 
     private Bitmap draw(List<Drawable> icons, List<String> names) {
         Bitmap picture = Bitmap.createBitmap(380, 220, Bitmap.Config.ARGB_8888);
-        new FolderSample(activity, prefs).draw(new Canvas(picture), 380, 220, icons, names);
+        new FolderSample(activity, prefs, false).draw(new Canvas(picture), 380, 220, icons, names);
         return picture;
     }
 

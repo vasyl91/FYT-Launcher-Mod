@@ -568,7 +568,6 @@
     <string name="icon_text_color">ពណ៌អត្ថបទរូបតំណាង</string>
     <string name="action_none">គ្មាន</string>
     <string name="gesture_screen_off">បិទអេក្រង់</string>
-    <string name="folders_background_preference">ជ្រើសរើសផ្ទៃខាងក្រោយសម្រាប់ថត</string>
     <string name="folders_background_dialog_title">ជ្រើសរើសផ្ទៃខាងក្រោយសម្រាប់ថត៖</string>
     <string name="widget_freeform">ការដាក់ធាតុក្រាហ្វិកដោយសេរី</string>
     <string name="widget_overlap">អនុញ្ញាតឱ្យធាតុក្រាហ្វិកត្រួតគ្នា</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">ស្ដាររូបរាងលំនាំដើមនៃរូបតំណាងនៅលើអេក្រង់ដើមឬ?</string>
     <string name="drawer_icons_reset_message">ស្ដាររូបរាងលំនាំដើមនៃរូបតំណាងក្នុងថតកម្មវិធីឬ?</string>
     <string name="badges_reset_message">ស្ដារការកំណត់លំនាំដើមនៃស្លាកជូនដំណឹងឬ? ស្លាកក៏នឹងត្រូវបើកផងដែរ។</string>
+    <string name="folder_follow_drawer_grid">ធ្វើតាមក្រឡាចត្រង្គបន្ទះកម្មវិធី</string>
+    <string name="drawer_folder_reset_message">ស្ដាររូបរាង និងលំដាប់លំនាំដើមនៃថតនៅក្នុងថតកម្មវិធីឬ? មានតែការកំណត់នៅខាងក្រោមការមើលជាមុនប៉ុណ្ណោះដែលផ្លាស់ប្ដូរ។ ថតដែលអ្នកបានបង្កើតនៅដដែល។</string>
 </resources>

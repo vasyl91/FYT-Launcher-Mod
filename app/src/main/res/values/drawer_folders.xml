@@ -7,7 +7,6 @@
     <string name="edit_drawer_folder">Edit drawer folder</string>
     <string name="delete_drawer_folder">Delete folder “%1$s”?</string>
     <string name="select_tab">Select tab</string>
-    <string name="drawer_folder_grid">Follow drawer grid inside folders</string>
     <string name="drawer_folder_grid_on">Folders use the app drawer’s rows and columns</string>
     <string name="drawer_folder_order">Folder order</string>
     <string-array name="drawer_folder_positions">

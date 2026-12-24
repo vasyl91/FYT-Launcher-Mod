@@ -568,7 +568,6 @@
     <string name="icon_text_color">Textfarbe der Symbole</string>
     <string name="action_none">Keine</string>
     <string name="gesture_screen_off">Bildschirm ausschalten</string>
-    <string name="folders_background_preference">Hintergrund für Ordner wählen</string>
     <string name="folders_background_dialog_title">Hintergrund für Ordner auswählen:</string>
     <string name="widget_freeform">Widgets frei platzieren</string>
     <string name="widget_overlap">Überlappen von Widgets erlauben</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Standardaussehen der Symbole auf dem Startbildschirm wiederherstellen?</string>
     <string name="drawer_icons_reset_message">Standardaussehen der Symbole in der App-Übersicht wiederherstellen?</string>
     <string name="badges_reset_message">Standardeinstellungen der Benachrichtigungs-Badges wiederherstellen? Sie werden dabei auch eingeschaltet.</string>
+    <string name="folder_follow_drawer_grid">Raster der App-Übersicht verwenden</string>
+    <string name="drawer_folder_reset_message">Standardaussehen und Reihenfolge der Ordner in der App-Übersicht wiederherstellen? Nur die Einstellungen unter der Vorschau ändern sich. Die erstellten Ordner bleiben unverändert.</string>
 </resources>

@@ -568,7 +568,6 @@
     <string name="icon_text_color">Couleur du texte des icônes</string>
     <string name="action_none">Aucune</string>
     <string name="gesture_screen_off">Éteindre l\'écran</string>
-    <string name="folders_background_preference">Choisir l\'arrière-plan des dossiers</string>
     <string name="folders_background_dialog_title">Sélectionnez l\'arrière-plan des dossiers :</string>
     <string name="widget_freeform">Placement libre des widgets</string>
     <string name="widget_overlap">Autoriser le chevauchement des widgets</string>
@@ -814,4 +813,6 @@
     <string name="home_icons_reset_message">Rétablir l\'apparence par défaut des icônes de l\'écran d\'accueil ?</string>
     <string name="drawer_icons_reset_message">Rétablir l\'apparence par défaut des icônes du tiroir d\'applications ?</string>
     <string name="badges_reset_message">Rétablir les réglages par défaut des pastilles de notification ? Elles seront aussi activées.</string>
+    <string name="folder_follow_drawer_grid">Suivre la grille du tiroir d\'applications</string>
+    <string name="drawer_folder_reset_message">Rétablir l\'apparence et l\'ordre par défaut des dossiers du tiroir d\'applications ? Seuls les réglages sous l\'aperçu changent. Les dossiers créés restent tels quels.</string>
 </resources>

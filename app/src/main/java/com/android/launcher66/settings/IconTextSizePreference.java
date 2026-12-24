@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.launcher66.DrawerFolderLook;
 import com.android.launcher66.FolderLook;
 import com.android.launcher66.IconTextSize;
 import com.android.launcher66.Launcher;
@@ -20,8 +21,8 @@ import com.android.launcher66.R;
 
 /**
  * The slider of the size of the names under the icons ({@link IconTextSize}), one for the home screen, one for the
- * drawer and one for the folders of the home screen (FolderLook), of the same look as "Size" in "Popup menu". The preview above it follows the finger, as every step is stored at
- * once (LayoutSettings).
+ * drawer and one for the folders of each (FolderLook, DrawerFolderLook), of the same look as "Size" in "Popup menu". The
+ * preview above it follows the finger, as every step is stored at once (LayoutSettings).
  */
 final class IconTextSizePreference extends Preference {
     private static final String TAG = "IconTextSize";
@@ -37,8 +38,8 @@ final class IconTextSizePreference extends Preference {
         this(context, prefs, helpers, drawer, false);
     }
 
-    static IconTextSizePreference folders(Context context, SharedPreferences prefs) {
-        return new IconTextSizePreference(context, prefs, null, false, true);
+    static IconTextSizePreference folders(Context context, SharedPreferences prefs, boolean drawer) {
+        return new IconTextSizePreference(context, prefs, null, drawer, true);
     }
 
     private IconTextSizePreference(Context context, SharedPreferences prefs, Helpers helpers, boolean drawer,
@@ -55,7 +56,7 @@ final class IconTextSizePreference extends Preference {
             longSide = Math.max(screen.x, screen.y);
         }
         standardPx = IconTextSize.standardPx(drawer, longSide);
-        setKey(folders ? FolderLook.TEXT_SIZE : drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
+        setKey(folders ? drawer ? DrawerFolderLook.TEXT_SIZE : FolderLook.TEXT_SIZE : drawer ? Keys.ALL_APPS_TEXT_SIZE : Keys.WORKSPACE_TEXT_SIZE);
         setPersistent(false);
         setSelectable(false);
         setTitle(R.string.icon_text_size);
@@ -72,14 +73,18 @@ final class IconTextSizePreference extends Preference {
         return drawer ? IconTextSize.DRAWER_PERCENT : IconTextSize.HOME_PERCENT;
     }
 
+    private String folderPercentKey() {
+        return drawer ? DrawerFolderLook.TEXT_PERCENT : FolderLook.TEXT_PERCENT;
+    }
+
     void refresh() {
         notifyChanged();
     }
 
     private int percent() {
         if (folders) {
-            return IconTextSize.percent(FolderLook.textPx(prefs), standardPx,
-                    prefs.getInt(FolderLook.TEXT_PERCENT, prefs.getInt(IconTextSize.HOME_PERCENT, 0)));
+            return IconTextSize.percent(drawer ? DrawerFolderLook.textNumberShown(prefs) : FolderLook.textPx(prefs), standardPx,
+                    prefs.getInt(folderPercentKey(), prefs.getInt(percentKey(), 0)));
         }
         int stored = 0;
         try {
@@ -129,7 +134,7 @@ final class IconTextSizePreference extends Preference {
     private void save(int percent) {
         int px = IconTextSize.px(standardPx, percent);
         if (folders) {
-            prefs.edit().putInt(FolderLook.TEXT_PERCENT, percent).putString(getKey(), Integer.toString(px)).apply();
+            prefs.edit().putInt(folderPercentKey(), percent).putString(getKey(), Integer.toString(px)).apply();
             return;
         }
         // At 100 % the size is the launcher's own again, which it works out for the screen at each start

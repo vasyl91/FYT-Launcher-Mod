@@ -568,7 +568,6 @@
     <string name="icon_text_color">Piktogramų teksto spalva</string>
     <string name="action_none">Joks</string>
     <string name="gesture_screen_off">Išjungti ekraną</string>
-    <string name="folders_background_preference">Pasirinkite aplankų foną</string>
     <string name="folders_background_dialog_title">Pasirinkite aplankų foną:</string>
     <string name="widget_freeform">Laisva valdiklių išdėstymas</string>
     <string name="widget_overlap">Leisti valdikliams persidengti</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Atkurti numatytąją pagrindinio ekrano piktogramų išvaizdą?</string>
     <string name="drawer_icons_reset_message">Atkurti numatytąją programų stalčiaus piktogramų išvaizdą?</string>
     <string name="badges_reset_message">Atkurti numatytuosius pranešimų ženkliukų nustatymus? Jie taip pat bus įjungti.</string>
+    <string name="folder_follow_drawer_grid">Naudoti programų stalčiaus tinklelį</string>
+    <string name="drawer_folder_reset_message">Atkurti numatytąją programų stalčiaus aplankų išvaizdą ir tvarką? Pasikeis tik po peržiūra esantys nustatymai. Sukurti aplankai liks tokie, kokie yra.</string>
 </resources>

@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">የመተግበሪያ መሳቢያ አቃፊን አርትዕ</string>
     <string name="delete_drawer_folder">«%1$s» አቃፊ ይሰረዝ?</string>
     <string name="select_tab">ትር ይምረጡ</string>
-    <string name="drawer_folder_grid">በአቃፊዎች ውስጥ የመተግበሪያ መሳቢያ ፍርግርግን ተጠቀም</string>
     <string name="drawer_folder_grid_on">አቃፊዎች ከመተግበሪያ መሳቢያው ጋር ተመሳሳይ ረድፎችና ዓምዶችን ይጠቀማሉ</string>
     <string name="drawer_folder_order">የአቃፊዎች ቅደም ተከተል</string>
     <string-array name="drawer_folder_positions">

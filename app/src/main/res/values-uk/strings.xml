@@ -568,7 +568,6 @@
     <string name="icon_text_color">Колір тексту значків</string>
     <string name="action_none">Немає</string>
     <string name="gesture_screen_off">Вимкнути екран</string>
-    <string name="folders_background_preference">Виберіть тло для папок</string>
     <string name="folders_background_dialog_title">Виберіть тло для папок:</string>
     <string name="widget_freeform">Вільне розміщення віджетів</string>
     <string name="widget_overlap">Дозволити віджетам перекриватися</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Відновити стандартний вигляд значків на головному екрані?</string>
     <string name="drawer_icons_reset_message">Відновити стандартний вигляд значків у меню програм?</string>
     <string name="badges_reset_message">Відновити стандартні налаштування значків сповіщень? Їх також буде ввімкнено.</string>
+    <string name="folder_follow_drawer_grid">Використовувати сітку меню програм</string>
+    <string name="drawer_folder_reset_message">Відновити стандартний вигляд і порядок папок у меню програм? Зміняться лише налаштування під попереднім переглядом. Створені папки залишаться без змін.</string>
 </resources>

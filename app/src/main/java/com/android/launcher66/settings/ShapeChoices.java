@@ -8,6 +8,7 @@ import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
+import com.android.launcher66.DrawerFolderLook;
 import com.android.launcher66.FolderLook;
 import com.android.launcher66.IconStyle;
 import com.android.launcher66.IconTarget;
@@ -40,8 +41,9 @@ final class ShapeChoices extends Preference {
     }
 
     /** "Folder shape": the usual picture of a folder is a circle. */
-    static ShapeChoices folders(Context context, SharedPreferences prefs) {
-        return new ShapeChoices(context, prefs, FolderLook.SHAPE, () -> FolderLook.of(prefs).shape, "Round");
+    static ShapeChoices folders(Context context, SharedPreferences prefs, boolean drawer) {
+        return drawer ? new ShapeChoices(context, prefs, DrawerFolderLook.SHAPE, () -> DrawerFolderLook.of(prefs).shape, "Round")
+                : new ShapeChoices(context, prefs, FolderLook.SHAPE, () -> FolderLook.of(prefs).shape, "Round");
     }
 
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {

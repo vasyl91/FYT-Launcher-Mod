@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Редактиране на папка в чекмеджето</string>
     <string name="delete_drawer_folder">Да се изтрие ли папката „%1$s“?</string>
     <string name="select_tab">Избор на раздел</string>
-    <string name="drawer_folder_grid">Използване на мрежата на чекмеджето в папките</string>
     <string name="drawer_folder_grid_on">Папките използват редовете и колоните на чекмеджето с приложения</string>
     <string name="drawer_folder_order">Ред на папките</string>
     <string-array name="drawer_folder_positions">

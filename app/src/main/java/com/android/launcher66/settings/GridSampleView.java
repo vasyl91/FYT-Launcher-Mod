@@ -31,12 +31,12 @@ public final class GridSampleView extends View {
     private FolderSample folder;
     private java.util.function.Consumer<List<Drawable>> iconsListener;
 
-    /** The page "Folders": folders of the home screen's icons, which {@code listener} gets as well. */
-    void configureFolder(java.util.function.Consumer<List<Drawable>> listener) {
+    /** A page "Folders": folders of the icons of the home screen or of the drawer, which {@code listener} gets as well. */
+    void configureFolder(boolean drawer, java.util.function.Consumer<List<Drawable>> listener) {
         iconsListener = listener;
-        if (folder == null) folder = new FolderSample(getContext(), prefs);
+        if (folder == null) folder = new FolderSample(getContext(), prefs, drawer);
         else folder.refresh();
-        configure(false, true);
+        configure(drawer, true);
     }
 
     private GridPreviewGeometry geometry;

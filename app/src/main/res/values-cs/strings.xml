@@ -568,7 +568,6 @@
     <string name="icon_text_color">Barva textu ikon</string>
     <string name="action_none">Žádná</string>
     <string name="gesture_screen_off">Vypnout obrazovku</string>
-    <string name="folders_background_preference">Vyberte pozadí složek</string>
     <string name="folders_background_dialog_title">Vyberte pozadí složek:</string>
     <string name="widget_freeform">Volné umístění widgetů</string>
     <string name="widget_overlap">Povolit překrývání widgetů</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Obnovit výchozí vzhled ikon na domovské obrazovce?</string>
     <string name="drawer_icons_reset_message">Obnovit výchozí vzhled ikon v nabídce aplikací?</string>
     <string name="badges_reset_message">Obnovit výchozí nastavení odznaků oznámení? Zároveň se zapnou.</string>
+    <string name="folder_follow_drawer_grid">Použít mřížku nabídky aplikací</string>
+    <string name="drawer_folder_reset_message">Obnovit výchozí vzhled a pořadí složek v nabídce aplikací? Změní se jen nastavení pod náhledem. Vytvořené složky zůstanou beze změny.</string>
 </resources>

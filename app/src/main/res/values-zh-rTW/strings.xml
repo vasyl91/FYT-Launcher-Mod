@@ -568,7 +568,6 @@
     <string name="icon_text_color">圖示文字顏色</string>
     <string name="action_none">無</string>
     <string name="gesture_screen_off">關閉螢幕</string>
-    <string name="folders_background_preference">選擇資料夾背景</string>
     <string name="folders_background_dialog_title">選擇資料夾的背景：</string>
     <string name="widget_freeform">自由放置小工具</string>
     <string name="widget_overlap">允許小工具重疊</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">要還原主畫面圖示的預設外觀嗎？</string>
     <string name="drawer_icons_reset_message">要還原應用程式抽屜圖示的預設外觀嗎？</string>
     <string name="badges_reset_message">要還原通知徽章的預設設定嗎？徽章也會一併啟用。</string>
+    <string name="folder_follow_drawer_grid">沿用應用程式抽屜格線</string>
+    <string name="drawer_folder_reset_message">要還原應用程式抽屜資料夾的預設外觀和順序嗎？只會變更預覽下方的設定。您建立的資料夾維持不變。</string>
 </resources>

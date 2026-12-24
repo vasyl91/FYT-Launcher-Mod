@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Modifier un dossier du tiroir d’applications</string>
     <string name="delete_drawer_folder">Supprimer le dossier « %1$s » ?</string>
     <string name="select_tab">Sélectionner l\'onglet</string>
-    <string name="drawer_folder_grid">Utiliser la grille du tiroir d’applications dans les dossiers</string>
     <string name="drawer_folder_grid_on">Les dossiers utilisent les lignes et colonnes du tiroir d\'applications</string>
     <string name="drawer_folder_order">Ordre des dossiers</string>
     <string-array name="drawer_folder_positions">

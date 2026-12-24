@@ -568,7 +568,6 @@
     <string name="icon_text_color">Ikoontekskleur</string>
     <string name="action_none">Geen</string>
     <string name="gesture_screen_off">Skakel skerm af</string>
-    <string name="folders_background_preference">Kies agtergrond vir vouers</string>
     <string name="folders_background_dialog_title">Kies agtergrond vir vouers:</string>
     <string name="widget_freeform">Vrye plasing van legstukke</string>
     <string name="widget_overlap">Laat legstukke oorvleuel</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Stel die verstekvoorkoms van die ikone op die tuisskerm terug?</string>
     <string name="drawer_icons_reset_message">Stel die verstekvoorkoms van die ikone in die programlys terug?</string>
     <string name="badges_reset_message">Stel die verstekinstellings van die kennisgewingkentekens terug? Hulle word ook aangeskakel.</string>
+    <string name="folder_follow_drawer_grid">Volg programlysrooster</string>
+    <string name="drawer_folder_reset_message">Stel die verstekvoorkoms en -volgorde van die vouers in die programlys terug? Net die instellings onder die voorskou verander. Die vouers wat jy geskep het, bly soos dit is.</string>
 </resources>

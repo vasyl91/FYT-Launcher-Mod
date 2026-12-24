@@ -568,7 +568,6 @@
     <string name="icon_text_color">Цвет текста значков</string>
     <string name="action_none">Нет</string>
     <string name="gesture_screen_off">Выключить экран</string>
-    <string name="folders_background_preference">Выберите фон для папок</string>
     <string name="folders_background_dialog_title">Выберите фон для папок:</string>
     <string name="widget_freeform">Свободное размещение виджетов</string>
     <string name="widget_overlap">Разрешить виджетам перекрываться</string>
@@ -816,4 +815,6 @@
     <string name="home_icons_reset_message">Восстановить стандартный вид иконок на главном экране?</string>
     <string name="drawer_icons_reset_message">Восстановить стандартный вид иконок в меню приложений?</string>
     <string name="badges_reset_message">Восстановить стандартные настройки значков уведомлений? Значки при этом включатся.</string>
+    <string name="folder_follow_drawer_grid">Использовать сетку меню приложений</string>
+    <string name="drawer_folder_reset_message">Восстановить стандартный вид и порядок папок в меню приложений? Изменятся только настройки под предпросмотром. Созданные папки останутся без изменений.</string>
 </resources>

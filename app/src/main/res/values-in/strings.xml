@@ -568,7 +568,6 @@
     <string name="icon_text_color">Warna teks ikon</string>
     <string name="action_none">Tidak ada</string>
     <string name="gesture_screen_off">Matikan layar</string>
-    <string name="folders_background_preference">Pilih latar belakang folder</string>
     <string name="folders_background_dialog_title">Pilih latar belakang untuk folder:</string>
     <string name="widget_freeform">Penempatan widget bebas</string>
     <string name="widget_overlap">Izinkan widget saling menumpuk</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">Pulihkan tampilan default ikon di layar utama?</string>
     <string name="drawer_icons_reset_message">Pulihkan tampilan default ikon di laci aplikasi?</string>
     <string name="badges_reset_message">Pulihkan setelan default lencana notifikasi? Lencana juga akan diaktifkan.</string>
+    <string name="folder_follow_drawer_grid">Ikuti kisi laci aplikasi</string>
+    <string name="drawer_folder_reset_message">Pulihkan tampilan dan urutan default folder di laci aplikasi? Hanya setelan di bawah pratinjau yang berubah. Folder yang Anda buat tetap seperti semula.</string>
 </resources>

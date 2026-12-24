@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Редагувати папку в меню програм</string>
     <string name="delete_drawer_folder">Видалити папку «%1$s»?</string>
     <string name="select_tab">Оберіть вкладку</string>
-    <string name="drawer_folder_grid">Використовувати сітку меню програм у папках</string>
     <string name="drawer_folder_grid_on">Папки використовують рядки та стовпці меню програм</string>
     <string name="drawer_folder_order">Порядок папок</string>
     <string-array name="drawer_folder_positions">

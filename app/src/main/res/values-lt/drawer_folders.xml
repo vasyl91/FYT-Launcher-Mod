@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Redaguoti programų stalčiaus aplanką</string>
     <string name="delete_drawer_folder">Ištrinti aplanką „%1$s“?</string>
     <string name="select_tab">Pasirinkti skirtuką</string>
-    <string name="drawer_folder_grid">Aplankuose naudoti programų stalčiaus tinklelį</string>
     <string name="drawer_folder_grid_on">Aplankai naudoja programų stalčiaus eilutes ir stulpelius</string>
     <string name="drawer_folder_order">Aplankų tvarka</string>
     <string-array name="drawer_folder_positions">

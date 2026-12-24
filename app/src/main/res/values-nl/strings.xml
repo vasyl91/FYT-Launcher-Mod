@@ -568,7 +568,6 @@
     <string name="icon_text_color">Tekstkleur van pictogrammen</string>
     <string name="action_none">Geen</string>
     <string name="gesture_screen_off">Scherm uitschakelen</string>
-    <string name="folders_background_preference">Kies achtergrond voor mappen</string>
     <string name="folders_background_dialog_title">Selecteer de achtergrond voor mappen:</string>
     <string name="widget_freeform">Widgets vrij plaatsen</string>
     <string name="widget_overlap">Widgets mogen overlappen</string>
@@ -812,4 +811,6 @@
     <string name="home_icons_reset_message">Standaardweergave van de pictogrammen op het startscherm herstellen?</string>
     <string name="drawer_icons_reset_message">Standaardweergave van de pictogrammen in de app-lade herstellen?</string>
     <string name="badges_reset_message">Standaardinstellingen van de meldingsbadges herstellen? Ze worden dan ook ingeschakeld.</string>
+    <string name="folder_follow_drawer_grid">Raster van de app-lade volgen</string>
+    <string name="drawer_folder_reset_message">Standaardweergave en -volgorde van de mappen in de app-lade herstellen? Alleen de instellingen onder het voorbeeld veranderen. De gemaakte mappen blijven zoals ze zijn.</string>
 </resources>

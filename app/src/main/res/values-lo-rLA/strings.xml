@@ -568,7 +568,6 @@
     <string name="icon_text_color">ສີຂໍ້ຄວາມຂອງໄອຄອນ</string>
     <string name="action_none">ບໍ່ມີ</string>
     <string name="gesture_screen_off">ປິດໜ້າຈໍ</string>
-    <string name="folders_background_preference">ເລືອກພື້ນຫຼັງສຳລັບແຟ້ມ</string>
     <string name="folders_background_dialog_title">ເລືອກພື້ນຫຼັງສຳລັບແຟ້ມ:</string>
     <string name="widget_freeform">ການວາງວິດເຈັດແບບອິດສະຫຼະ</string>
     <string name="widget_overlap">ອະນຸຍາດໃຫ້ວິດເຈັດຊ້ອນກັນ</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">ກູ້ຄືນຮູບລັກສະນະເລີ່ມຕົ້ນຂອງໄອຄອນໃນໜ້າຈໍຫຼັກບໍ?</string>
     <string name="drawer_icons_reset_message">ກູ້ຄືນຮູບລັກສະນະເລີ່ມຕົ້ນຂອງໄອຄອນໃນລິ້ນຊັກແອັບບໍ?</string>
     <string name="badges_reset_message">ກູ້ຄືນການຕັ້ງຄ່າເລີ່ມຕົ້ນຂອງປ້າຍການແຈ້ງເຕືອນບໍ? ປ້າຍຈະຖືກເປີດໃຊ້ນຳ.</string>
+    <string name="folder_follow_drawer_grid">ໃຊ້ຕາໜ່າງລິ້ນຊັກແອັບ</string>
+    <string name="drawer_folder_reset_message">ກູ້ຄືນຮູບລັກສະນະ ແລະ ລຳດັບເລີ່ມຕົ້ນຂອງໂຟນເດີໃນລິ້ນຊັກແອັບບໍ? ປ່ຽນສະເພາະການຕັ້ງຄ່າທີ່ຢູ່ລຸ່ມຕົວຢ່າງ. ໂຟນເດີທີ່ທ່ານສ້າງຈະຄືເກົ່າ.</string>
 </resources>

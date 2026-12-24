@@ -8,7 +8,6 @@
     <string name="edit_drawer_folder">Uredi mapo v predalu</string>
     <string name="delete_drawer_folder">Izbrisati mapo »%1$s«?</string>
     <string name="select_tab">Izberite zavihek</string>
-    <string name="drawer_folder_grid">V mapah uporabi mrežo predala z aplikacijami</string>
     <string name="drawer_folder_grid_on">Mape uporabljajo vrstice in stolpce predala z aplikacijami</string>
     <string name="drawer_folder_order">Vrstni red map</string>
     <string-array name="drawer_folder_positions">

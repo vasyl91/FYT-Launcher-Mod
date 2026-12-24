@@ -568,7 +568,6 @@
     <string name="icon_text_color">아이콘 텍스트 색상</string>
     <string name="action_none">없음</string>
     <string name="gesture_screen_off">화면 끄기</string>
-    <string name="folders_background_preference">폴더 배경 선택</string>
     <string name="folders_background_dialog_title">폴더 배경을 선택하세요:</string>
     <string name="widget_freeform">위젯 자유 배치</string>
     <string name="widget_overlap">위젯 겹침 허용</string>
@@ -810,4 +809,6 @@
     <string name="home_icons_reset_message">홈 화면 아이콘의 기본 모양을 복원하시겠습니까?</string>
     <string name="drawer_icons_reset_message">앱 서랍 아이콘의 기본 모양을 복원하시겠습니까?</string>
     <string name="badges_reset_message">알림 배지의 기본 설정을 복원하시겠습니까? 배지도 켜집니다.</string>
+    <string name="folder_follow_drawer_grid">앱 서랍 그리드 따르기</string>
+    <string name="drawer_folder_reset_message">앱 서랍 폴더의 기본 모양과 순서를 복원하시겠습니까? 미리보기 아래의 설정만 바뀝니다. 만든 폴더는 그대로 유지됩니다.</string>
 </resources>
