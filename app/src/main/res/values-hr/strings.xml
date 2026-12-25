@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Vratiti zadane postavke znački obavijesti? Time se značke i uključuju.</string>
     <string name="folder_follow_drawer_grid">Koristi mrežu ladice aplikacija</string>
     <string name="drawer_folder_reset_message">Vratiti zadani izgled i redoslijed mapa u ladici aplikacija? Mijenjaju se samo postavke ispod pregleda. Stvorene mape ostaju kakve jesu.</string>
+    <string name="badges_place_home">Početni zaslon</string>
+    <string name="badges_place_horizontal">Vodoravna traka</string>
+    <string name="badges_place_vertical">Okomita traka</string>
+    <string name="badges_number_color">Boja broja i obruba</string>
 </resources>

@@ -12,6 +12,8 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 
 import com.android.launcher66.BadgeGeometry;
+import com.android.launcher66.BadgePlace;
+import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 
 import org.junit.Test;
@@ -50,18 +52,28 @@ public class NotificationBadgesFragmentTest {
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_ENABLED, Keys.BADGES_PREVIEW, Keys.BADGES_POSITION,
                 Keys.BADGES_SIZE_TITLE, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
-                Keys.BADGES_OFFSET_TITLE, Keys.BADGES_OFFSET, Keys.BADGES_COLOR,
+                Keys.BADGES_OFFSET_TITLE, Keys.BADGES_OFFSET,
                 Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS, Keys.DISPLAY_BADGES_HORIZONTAL,
                 Keys.DISPLAY_BADGES_VERTICAL}) {
             assertNotNull(key + " is a row of the screen", screen.findPreference(key));
         }
+        // Each place has a category of its own with its two colours, a bar's below the switch of its badges
+        for (BadgePlace place : BadgePlace.values()) {
+            androidx.preference.PreferenceGroup rows = screen.findPreference(place.fillKey).getParent();
+            boolean bar = place.ordinal() >= BadgePlace.HORIZONTAL_BAR.ordinal();
+            assertEquals(place.name(), bar ? 3 : 2, rows.getPreferenceCount());
+            if (bar) assertTrue(rows.getPreference(0) instanceof androidx.preference.TwoStatePreference);
+            assertEquals(place.fillKey, rows.getPreference(rows.getPreferenceCount() - 2).getKey());
+            assertEquals(place.numberKey, rows.getPreference(rows.getPreferenceCount() - 1).getKey());
+        }
         assertTrue(prefs().getBoolean(Keys.BADGES_ENABLED, true));
-        // "Notifications in popup menu" (round 35): a switch, on by default, the last row of the section
+        // "Notifications in popup menu" (round 35): a switch, on by default, the last row above the places
         androidx.preference.TwoStatePreference popup = screen.findPreference(Keys.BADGES_POPUP_NOTIFICATIONS);
         assertTrue(popup.isChecked());
         androidx.preference.PreferenceGroup section = popup.getParent();
-        assertEquals(Keys.DISPLAY_BADGES_VERTICAL,
-                section.getPreference(section.getPreferenceCount() - 1).getKey());
+        assertEquals(screen.findPreference(BadgePlace.HOME.fillKey).getParent(),
+                section.getPreference(section.getPreferenceCount() - BadgePlace.values().length));
+        assertEquals(popup, section.getPreference(section.getPreferenceCount() - BadgePlace.values().length - 1));
         androidx.preference.ListPreference position = screen.findPreference(Keys.BADGES_POSITION);
         assertEquals("top_right", position.getValue());
         assertEquals(4, position.getEntries().length);
@@ -79,7 +91,8 @@ public class NotificationBadgesFragmentTest {
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         for (String key : new String[] {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER,
-                Keys.BADGES_OFFSET, Keys.BADGES_COLOR, Keys.BADGES_OUTLINE, Keys.BADGES_POPUP_NOTIFICATIONS, 
+                Keys.BADGES_OFFSET, BadgePlace.HOME.fillKey, BadgePlace.DRAWER.numberKey, Keys.BADGES_OUTLINE,
+                Keys.BADGES_POPUP_NOTIFICATIONS, BadgePlace.VERTICAL_BAR.fillKey,
                 Keys.DISPLAY_BADGES_HORIZONTAL, Keys.DISPLAY_BADGES_VERTICAL}) {
             Preference row = screen.findPreference(key);
             assertNotNull(row);
@@ -90,12 +103,78 @@ public class NotificationBadgesFragmentTest {
         controller.pause().stop().destroy();
     }
 
+    /** The colours of a bar's badges have nothing to act on while its icons show none (the owner, 2026-12-25). */
+    @Test
+    public void theColoursOfABarFollowItsSwitchAndThePreviewShowsThePlacesWithBadges() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putInt(Keys.BADGES_COLOR, 0xff00ff00).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        assertFalse("the common colour is each place's own now", prefs().contains(Keys.BADGES_COLOR));
+        assertEquals(0xff00ff00, prefs().getInt(BadgePlace.DRAWER.fillKey, 0));
+        assertTrue(screen.findPreference(BadgePlace.HOME.fillKey).isEnabled());
+        assertTrue(screen.findPreference(BadgePlace.DRAWER.numberKey).isEnabled());
+        assertFalse(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
+        assertEquals("[VISIBLE, VISIBLE, GONE, GONE]", places(screen));
+
+        screen.findPreference(Keys.DISPLAY_BADGES_HORIZONTAL).performClick();
+        layOut(screen);
+        assertTrue(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
+        assertTrue(screen.findPreference(BadgePlace.HORIZONTAL_BAR.numberKey).isEnabled());
+        assertFalse(screen.findPreference(BadgePlace.VERTICAL_BAR.fillKey).isEnabled());
+        assertEquals("[VISIBLE, VISIBLE, VISIBLE, GONE]", places(screen));
+
+        screen.findPreference(Keys.BADGES_ENABLED).performClick();
+        assertFalse(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
+        assertFalse(screen.findPreference(BadgePlace.HOME.numberKey).isEnabled());
+        controller.pause().stop().destroy();
+    }
+
+    private static String places(NotificationBadgesFragment screen) {
+        android.view.ViewGroup preview = (android.view.ViewGroup) screen.requireView().findViewById(R.id.badge_preview_icon)
+                .getParent().getParent();
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        for (int i = 0; i < preview.getChildCount(); i++) {
+            seen.add(preview.getChildAt(i).getVisibility() == android.view.View.VISIBLE ? "VISIBLE" : "GONE");
+        }
+        return seen.toString();
+    }
+
+    private static void layOut(NotificationBadgesFragment screen) {
+        ShadowLooper.idleMainLooper();
+        androidx.recyclerview.widget.RecyclerView list = screen.getListView();
+        list.setItemAnimator(null);
+        list.measure(android.view.View.MeasureSpec.makeMeasureSpec(1000, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(4000, android.view.View.MeasureSpec.EXACTLY));
+        list.layout(0, 0, 1000, 4000);
+        ShadowLooper.idleMainLooper();
+    }
+
+    /** The picker stores the colour of its own row, also when a turn of the screen made it again. */
+    @Test
+    public void aPickedColourIsThatOfItsPlace() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        layOut(screen);
+        screen.findPreference(BadgePlace.DRAWER.fillKey).performClick();
+        ShadowLooper.idleMainLooper();
+        com.android.launcher66.colorpicker.ColorPicker picker =
+                ColorPickerTargets.find(screen.getParentFragmentManager(), ColorPickerTargets.TAG_BADGE);
+        assertEquals(BadgePlace.DRAWER.fillKey, picker.storeKey());
+        ColorPickerTargets.rebind(screen.getParentFragmentManager(), prefs(), screen.requireContext());
+        picker.requireView().findViewById(R.id.okColorButton).performClick();
+        prefs().edit().putInt(BadgePlace.DRAWER.fillKey, 0xff123456).commit();
+        layOut(screen);
+        controller.pause().stop().destroy();
+    }
+
     /** "Restore defaults" (the owner, 2026-12-24): asks first, then every row of the page is as on a new launcher. */
     @Test
     public void restoreDefaultsTakesEveryRowBackOnceConfirmed() {
         prefs().edit().clear().putBoolean(Keys.BADGES_ENABLED, false).putString(Keys.BADGES_POSITION, "bottom_left")
                 .putInt(Keys.BADGES_SIZE_PERCENT, BadgeGeometry.MAX_PERCENT).putInt(Keys.BADGES_CORNER, 100)
-                .putFloat(Keys.BADGES_OFFSET, 0.5f).putInt(Keys.BADGES_COLOR, 0xff00ff00)
+                .putFloat(Keys.BADGES_OFFSET, 0.5f).putInt(BadgePlace.HOME.fillKey, 0xff00ff00)
+                .putInt(BadgePlace.VERTICAL_BAR.numberKey, 0xff00ff00)
                 .putBoolean(Keys.BADGES_OUTLINE, true).putBoolean(Keys.BADGES_POPUP_NOTIFICATIONS, false)
                 .putBoolean(Keys.DISPLAY_BADGES_HORIZONTAL, true).putBoolean(Keys.DISPLAY_BADGES_VERTICAL, true)
                 .putString("another_setting", "kept").commit();
@@ -119,6 +198,10 @@ public class NotificationBadgesFragmentTest {
         for (String key : new String[] {Keys.BADGES_SIZE_PERCENT, Keys.BADGES_CORNER, Keys.BADGES_OFFSET,
                 Keys.BADGES_COLOR}) {
             assertFalse(key, prefs().contains(key));
+        }
+        for (BadgePlace place : BadgePlace.values()) {
+            assertFalse(place.fillKey, prefs().contains(place.fillKey));
+            assertFalse(place.numberKey, prefs().contains(place.numberKey));
         }
         assertEquals("top_right", prefs().getString(Keys.BADGES_POSITION, ""));
         assertTrue(prefs().getBoolean(Keys.BADGES_ENABLED, false));

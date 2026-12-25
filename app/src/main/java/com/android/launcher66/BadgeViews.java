@@ -130,7 +130,8 @@ public final class BadgeViews {
             }
             roomOf(icon, drawable);
             // the text colour of the bars' icons is the home screen's (the icon text colour)
-            drawable.set(count, style, BadgeModel.iconTextColor(icon.getContext()));
+            drawable.set(count, style, horizontal ? BadgePlace.HORIZONTAL_BAR : BadgePlace.VERTICAL_BAR,
+                    BadgeModel.iconTextColor(icon.getContext()));
         }
     }
 

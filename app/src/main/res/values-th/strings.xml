@@ -811,4 +811,8 @@
     <string name="badges_reset_message">คืนค่าการตั้งค่าเริ่มต้นของป้ายการแจ้งเตือนไหม ป้ายจะเปิดใช้ด้วย</string>
     <string name="folder_follow_drawer_grid">ใช้ตารางลิ้นชักแอป</string>
     <string name="drawer_folder_reset_message">คืนค่าลักษณะและลำดับเริ่มต้นของโฟลเดอร์ในลิ้นชักแอปไหม เปลี่ยนเฉพาะการตั้งค่าที่อยู่ใต้ตัวอย่างเท่านั้น โฟลเดอร์ที่คุณสร้างจะยังคงเดิม</string>
+    <string name="badges_place_home">หน้าจอหลัก</string>
+    <string name="badges_place_horizontal">แถบแนวนอน</string>
+    <string name="badges_place_vertical">แถบแนวตั้ง</string>
+    <string name="badges_number_color">สีของตัวเลขและเส้นขอบ</string>
 </resources>

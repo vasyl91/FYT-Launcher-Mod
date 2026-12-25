@@ -50,11 +50,22 @@ public final class BadgePreview {
                 + context.getResources().getDisplayMetrics().density);
     }
 
+    /** The colour the badges have at a place now, chosen or not: of their number and outline, else of their inside. */
+    public static int color(Context context, BadgePlace place, boolean number) {
+        BadgeStyle style = BadgeStyle.load(context);
+        return number ? style.number(place, iconText(context, place)) : style.fill(place);
+    }
+
+    private static int iconText(Context context, BadgePlace place) {
+        return place != BadgePlace.DRAWER ? BadgeModel.iconTextColor(context)
+                : IconTextColor.drawer(HomePrefs.of(context), android.graphics.Color.WHITE);
+    }
+
     /**
-     * Puts the badge of "4" over the icon image of the preview, in the colour of the home screen's icon text. The view
+     * Puts the badge of "4" over an icon image of the preview, in the colours the badges have at that place. The view
      * is the icon's size and {@code marginPx} more on each side, its padding: the badge may stand past the icon into it.
      */
-    public static void show(ImageView icon, int sizePx, int marginPx) {
+    public static void show(ImageView icon, int sizePx, int marginPx, BadgePlace place) {
         Context context = icon.getContext();
         Object old = icon.getTag(R.id.badge_host);
         if (old instanceof BadgeDrawable) {
@@ -65,7 +76,7 @@ public final class BadgePreview {
         drawable.setRoom(0, 0, sizePx + 2 * marginPx, sizePx + 2 * marginPx);
         // sized by the picture as it is seen, as on the home screen
         drawable.setVisible(IconBounds.of(icon.getDrawable()));
-        drawable.set(NUMBER, BadgeStyle.load(context), BadgeModel.iconTextColor(context));
+        drawable.set(NUMBER, BadgeStyle.load(context), place, iconText(context, place));
         icon.getOverlay().add(drawable);
         icon.setTag(R.id.badge_host, drawable);
     }

@@ -813,4 +813,8 @@
     <string name="badges_reset_message">सूचना बैज की डिफ़ॉल्ट सेटिंग वापस लाएँ? इससे बैज चालू भी हो जाएँगे।</string>
     <string name="folder_follow_drawer_grid">ऐप ड्रॉअर की ग्रिड अपनाएँ</string>
     <string name="drawer_folder_reset_message">ऐप ड्रॉअर के फ़ोल्डर का डिफ़ॉल्ट रूप और क्रम वापस लाएँ? सिर्फ़ झलक के नीचे की सेटिंग बदलेंगी। आपके बनाए फ़ोल्डर वैसे ही रहेंगे।</string>
+    <string name="badges_place_home">होम स्क्रीन</string>
+    <string name="badges_place_horizontal">क्षैतिज बार</string>
+    <string name="badges_place_vertical">ऊर्ध्वाधर बार</string>
+    <string name="badges_number_color">संख्या और रूपरेखा का रंग</string>
 </resources>

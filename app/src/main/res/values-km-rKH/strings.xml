@@ -811,4 +811,8 @@
     <string name="badges_reset_message">ស្ដារការកំណត់លំនាំដើមនៃស្លាកជូនដំណឹងឬ? ស្លាកក៏នឹងត្រូវបើកផងដែរ។</string>
     <string name="folder_follow_drawer_grid">ធ្វើតាមក្រឡាចត្រង្គបន្ទះកម្មវិធី</string>
     <string name="drawer_folder_reset_message">ស្ដាររូបរាង និងលំដាប់លំនាំដើមនៃថតនៅក្នុងថតកម្មវិធីឬ? មានតែការកំណត់នៅខាងក្រោមការមើលជាមុនប៉ុណ្ណោះដែលផ្លាស់ប្ដូរ។ ថតដែលអ្នកបានបង្កើតនៅដដែល។</string>
+    <string name="badges_place_home">អេក្រង់ដើម</string>
+    <string name="badges_place_horizontal">របារផ្ដេក</string>
+    <string name="badges_place_vertical">របារបញ្ឈរ</string>
+    <string name="badges_number_color">ពណ៌លេខ និងគ្រោង</string>
 </resources>

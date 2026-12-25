@@ -811,4 +811,8 @@
     <string name="badges_reset_message">Khôi phục cài đặt mặc định của huy hiệu thông báo? Huy hiệu cũng sẽ được bật.</string>
     <string name="folder_follow_drawer_grid">Dùng lưới ngăn kéo ứng dụng</string>
     <string name="drawer_folder_reset_message">Khôi phục giao diện và thứ tự mặc định của các thư mục trong ngăn kéo ứng dụng? Chỉ các cài đặt bên dưới bản xem trước thay đổi. Các thư mục bạn đã tạo vẫn giữ nguyên.</string>
+    <string name="badges_place_home">Màn hình chính</string>
+    <string name="badges_place_horizontal">Thanh ngang</string>
+    <string name="badges_place_vertical">Thanh dọc</string>
+    <string name="badges_number_color">Màu của số và viền</string>
 </resources>

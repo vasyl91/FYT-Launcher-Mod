@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Vill du återställa standardinställningarna för aviseringsmärken? De aktiveras då också.</string>
     <string name="folder_follow_drawer_grid">Följ applådans rutnät</string>
     <string name="drawer_folder_reset_message">Vill du återställa standardutseendet och standardordningen för mapparna i applådan? Bara inställningarna under förhandsvisningen ändras. Mapparna du har skapat ändras inte.</string>
+    <string name="badges_place_home">Startskärm</string>
+    <string name="badges_place_horizontal">Horisontellt fält</string>
+    <string name="badges_place_vertical">Vertikalt fält</string>
+    <string name="badges_number_color">Siffrans och konturens färg</string>
 </resources>

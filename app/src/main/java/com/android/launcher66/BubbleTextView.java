@@ -416,7 +416,7 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
         int after = placed ? Math.max(0, Math.min(overhang, ((ViewGroup) getParent()).getWidth() - getRight())) : 0;
         mBadge.setRoom(getScrollX() - before, getScrollY() - overhang,
                 getScrollX() + getWidth() + after, getScrollY() + getHeight());
-        mBadge.set(count, style, BadgeModel.iconTextColor(getContext()));
+        mBadge.set(count, style, BadgePlace.HOME, BadgeModel.iconTextColor(getContext()));
         mBadge.draw(canvas);
     }
 

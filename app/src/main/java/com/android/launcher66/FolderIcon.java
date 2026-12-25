@@ -740,7 +740,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         float halfCell = cellWidth() / 2f;
         float centerX = (left + right) / 2f;
         mBadge.setRoom(centerX - halfCell, top - overhang, centerX + halfCell, getScrollY() + getHeight());
-        mBadge.set(count, style, BadgeModel.iconTextColor(getContext()));
+        mBadge.set(count, style, BadgePlace.HOME, BadgeModel.iconTextColor(getContext()));
         mBadge.draw(canvas);
     }
 

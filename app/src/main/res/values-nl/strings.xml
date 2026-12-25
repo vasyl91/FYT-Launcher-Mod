@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Standaardinstellingen van de meldingsbadges herstellen? Ze worden dan ook ingeschakeld.</string>
     <string name="folder_follow_drawer_grid">Raster van de app-lade volgen</string>
     <string name="drawer_folder_reset_message">Standaardweergave en -volgorde van de mappen in de app-lade herstellen? Alleen de instellingen onder het voorbeeld veranderen. De gemaakte mappen blijven zoals ze zijn.</string>
+    <string name="badges_place_home">Startscherm</string>
+    <string name="badges_place_horizontal">Horizontale balk</string>
+    <string name="badges_place_vertical">Verticale balk</string>
+    <string name="badges_number_color">Kleur van getal en omtrek</string>
 </resources>

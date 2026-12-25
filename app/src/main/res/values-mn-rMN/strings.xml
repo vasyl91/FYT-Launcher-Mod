@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Мэдэгдлийн тэмдгийн анхдагч тохиргоог сэргээх үү? Тэмдгүүд мөн асна.</string>
     <string name="folder_follow_drawer_grid">Аппын жагсаалтын торыг дагах</string>
     <string name="drawer_folder_reset_message">Аппын шургуулгын хавтаснуудын анхдагч харагдах байдал, дарааллыг сэргээх үү? Зөвхөн урьдчилан харах хэсгийн доорх тохиргоо өөрчлөгдөнө. Үүсгэсэн хавтаснууд хэвээр үлдэнэ.</string>
+    <string name="badges_place_home">Нүүр дэлгэц</string>
+    <string name="badges_place_horizontal">Хэвтээ самбар</string>
+    <string name="badges_place_vertical">Босоо самбар</string>
+    <string name="badges_number_color">Тоо ба ирмэгийн өнгө</string>
 </resources>

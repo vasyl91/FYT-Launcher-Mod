@@ -813,4 +813,8 @@
     <string name="badges_reset_message">აღდგეს შეტყობინების ბეჯების ნაგულისხმევი პარამეტრები? ბეჯებიც ჩაირთვება.</string>
     <string name="folder_follow_drawer_grid">აპების უჯრის ბადის გამოყენება</string>
     <string name="drawer_folder_reset_message">აღდგეს აპების უჯრის საქაღალდეების ნაგულისხმევი იერსახე და რიგი? შეიცვლება მხოლოდ გადახედვის ქვემოთ მდებარე პარამეტრები. შექმნილი საქაღალდეები უცვლელი დარჩება.</string>
+    <string name="badges_place_home">მთავარი ეკრანი</string>
+    <string name="badges_place_horizontal">ჰორიზონტალური ზოლი</string>
+    <string name="badges_place_vertical">ვერტიკალური ზოლი</string>
+    <string name="badges_number_color">ციფრისა და კონტურის ფერი</string>
 </resources>

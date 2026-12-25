@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Аднавіць стандартныя налады значкоў апавяшчэнняў? Яны таксама будуць уключаны.</string>
     <string name="folder_follow_drawer_grid">Выкарыстоўваць сетку меню праграм</string>
     <string name="drawer_folder_reset_message">Аднавіць стандартны выгляд і парадак папак у меню праграм? Зменяцца толькі налады пад папярэднім праглядам. Створаныя папкі застануцца без змен.</string>
+    <string name="badges_place_home">Галоўны экран</string>
+    <string name="badges_place_horizontal">Гарызантальная панэль</string>
+    <string name="badges_place_vertical">Вертыкальная панэль</string>
+    <string name="badges_number_color">Колер лічбы і контуру</string>
 </resources>

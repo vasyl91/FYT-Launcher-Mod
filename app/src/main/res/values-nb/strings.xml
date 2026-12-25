@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Vil du gjenopprette standardinnstillingene for varselmerkene? De blir også slått på.</string>
     <string name="folder_follow_drawer_grid">Følg appskuffens rutenett</string>
     <string name="drawer_folder_reset_message">Vil du gjenopprette standardutseendet og -rekkefølgen for mappene i appskuffen? Bare innstillingene under forhåndsvisningen endres. Mappene du har laget, blir som de er.</string>
+    <string name="badges_place_home">Startskjerm</string>
+    <string name="badges_place_horizontal">Horisontalt felt</string>
+    <string name="badges_place_vertical">Vertikalt felt</string>
+    <string name="badges_number_color">Farge på tall og omriss</string>
 </resources>

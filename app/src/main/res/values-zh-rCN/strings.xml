@@ -811,4 +811,8 @@
     <string name="badges_reset_message">恢复通知角标的默认设置？角标也会随之启用。</string>
     <string name="folder_follow_drawer_grid">沿用应用抽屉网格</string>
     <string name="drawer_folder_reset_message">恢复应用抽屉文件夹的默认外观和顺序？只更改预览下方的设置。您创建的文件夹保持不变。</string>
+    <string name="badges_place_home">主屏幕</string>
+    <string name="badges_place_horizontal">横栏</string>
+    <string name="badges_place_vertical">纵栏</string>
+    <string name="badges_number_color">数字和轮廓颜色</string>
 </resources>

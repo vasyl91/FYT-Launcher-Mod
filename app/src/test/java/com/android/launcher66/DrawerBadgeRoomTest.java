@@ -71,7 +71,7 @@ public class DrawerBadgeRoomTest {
             BadgeDrawable badge = new BadgeDrawable(context);
             badge.setBounds(0, view.getPaddingTop(), icon, view.getPaddingTop() + icon);
             badge.set(100, new BadgeStyle(true, position, BadgeGeometry.MAX_PERCENT, 50, 0, true,
-                    BadgeGeometry.MAX_OUTSIDE_SHARE), 0);
+                    BadgeGeometry.MAX_OUTSIDE_SHARE), BadgePlace.DRAWER, 0);
             float[] rect = badge.badgeRect();
             int textTop = view.getTotalPaddingTop();
             int textBottom = textTop + view.getLayout().getHeight();

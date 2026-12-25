@@ -813,4 +813,8 @@
     <string name="badges_reset_message">የማሳወቂያ ባጆች ነባሪ ቅንብሮች ይመለሱ? ባጆቹም ይበራሉ።</string>
     <string name="folder_follow_drawer_grid">የመተግበሪያ መሳቢያውን ፍርግርግ ተከተል</string>
     <string name="drawer_folder_reset_message">በመተግበሪያ መሳቢያው ውስጥ ያሉ አቃፊዎች ነባሪ መልክ እና ቅደም ተከተል ይመለስ? ከቅድመ እይታው በታች ያሉ ቅንብሮች ብቻ ይለወጣሉ። የፈጠሯቸው አቃፊዎች እንዳሉ ይቆያሉ።</string>
+    <string name="badges_place_home">የመነሻ ማያ ገጽ</string>
+    <string name="badges_place_horizontal">አግድም አሞሌ</string>
+    <string name="badges_place_vertical">ቀጥ ያለ አሞሌ</string>
+    <string name="badges_number_color">የቁጥር እና የቅርጽ መስመር ቀለም</string>
 </resources>

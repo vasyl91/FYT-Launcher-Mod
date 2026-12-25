@@ -825,4 +825,8 @@
     <string name="badges_reset_message">Restore the default settings of the notification badges? This also turns them on.</string>
     <string name="folder_follow_drawer_grid">Follow drawer grid</string>
     <string name="drawer_folder_reset_message">Restore the default look and order of the folders in the app drawer? Only the settings below the preview change. The folders you created stay as they are.</string>
+    <string name="badges_place_home">Home screen</string>
+    <string name="badges_place_horizontal">Horizontal bar</string>
+    <string name="badges_place_vertical">Vertical bar</string>
+    <string name="badges_number_color">Number and outline color</string>
 </resources>

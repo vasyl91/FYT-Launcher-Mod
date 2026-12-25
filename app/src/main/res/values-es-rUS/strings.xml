@@ -274,4 +274,8 @@
     <string name="badges_reset_message">¿Restaurar los ajustes predeterminados de las insignias de notificaciones? También se activarán.</string>
     <string name="folder_follow_drawer_grid">Seguir la cuadrícula del cajón de aplicaciones</string>
     <string name="drawer_folder_reset_message">¿Restaurar el aspecto y el orden predeterminados de las carpetas del cajón de aplicaciones? Solo cambian los ajustes situados debajo de la vista previa. Las carpetas creadas se mantienen.</string>
+    <string name="badges_place_home">Pantalla principal</string>
+    <string name="badges_place_horizontal">Barra horizontal</string>
+    <string name="badges_place_vertical">Barra vertical</string>
+    <string name="badges_number_color">Color del número y del contorno</string>
 </resources>

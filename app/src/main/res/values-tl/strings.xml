@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Ibalik ang mga default na setting ng mga badge ng notification? Mao-on din ang mga ito.</string>
     <string name="folder_follow_drawer_grid">Sundin ang grid ng drawer ng app</string>
     <string name="drawer_folder_reset_message">Ibalik ang default na hitsura at pagkakasunod-sunod ng mga folder sa drawer ng app? Ang mga setting lang sa ibaba ng preview ang magbabago. Mananatili ang mga ginawa mong folder.</string>
+    <string name="badges_place_home">Home screen</string>
+    <string name="badges_place_horizontal">Pahalang na bar</string>
+    <string name="badges_place_vertical">Patayong bar</string>
+    <string name="badges_number_color">Kulay ng numero at outline</string>
 </resources>

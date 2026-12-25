@@ -12,8 +12,8 @@ import android.graphics.drawable.Drawable;
  * The badge of an icon: a small rounded rectangle with the number of notifications, in a corner of the icon's rectangle (the
  * bounds of this drawable). The size, the corner, the radius and the colours are {@link BadgeStyle}'s, the sizes and the place
  * are {@link BadgeGeometry}'s, the text is {@link BadgeCounts#label}. It draws nothing for no notifications, and nothing while
- * the badges are off. One drawable serves one icon view: the view sets the count, the style and the colour of the number (the
- * colour of the icon's own text: the home screen's, the drawer's) and draws it over its content (or adds it to its overlay).
+ * the badges are off. One drawable serves one icon view: the view sets the count, the style, the place and the colour of the
+ * icon's own text (the home screen's, the drawer's), which the number has while none was chosen for it, and draws it over its content (or adds it to its overlay).
  * The view also gives the room it can draw in ({@link #setRoom}), so that the badge is drawn whole. Main thread.
  */
 final class BadgeDrawable extends Drawable {
@@ -25,6 +25,7 @@ final class BadgeDrawable extends Drawable {
     private final RectF mRect = new RectF();
     private int mCount;
     private BadgeStyle mStyle;
+    private BadgePlace mPlace;
     private int mTextColor = 0xffffffff;
     /** The seen part of the icon's picture (VisibleBounds); null for the whole bounds. */
     private float[] mVisible;
@@ -46,12 +47,13 @@ final class BadgeDrawable extends Drawable {
         mText.setFakeBoldText(true);
     }
 
-    /** The number, the look and the colour of the number; true when anything changed. */
-    boolean set(int count, BadgeStyle style, int textColor) {
-        if (style != null && style.accentText != 0) textColor = style.accentText;
-        if (count == mCount && style == mStyle && textColor == mTextColor) {
+    /** The number, the look, where the icon is and the colour of its text; true when anything changed. */
+    boolean set(int count, BadgeStyle style, BadgePlace place, int iconText) {
+        int textColor = style == null ? iconText : style.number(place, iconText);
+        if (count == mCount && style == mStyle && place == mPlace && textColor == mTextColor) {
             return false;
         }
+        mPlace = place;
         mCount = count;
         mStyle = style;
         mTextColor = textColor;
@@ -118,7 +120,7 @@ final class BadgeDrawable extends Drawable {
         float height = r[3] - r[1];
         float radius = BadgeGeometry.radius(mStyle.corner, height);
         mRect.set(r[0], r[1], r[2], r[3]);
-        mFill.setColor(mStyle.color);
+        mFill.setColor(mStyle.fill(mPlace));
         canvas.drawRoundRect(mRect, radius, radius, mFill);
         if (mStyle.outline) {
             mStroke.setColor(mTextColor);

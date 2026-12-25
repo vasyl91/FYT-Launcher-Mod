@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Restaurar as configurações padrão dos emblemas de notificação? Eles também serão ativados.</string>
     <string name="folder_follow_drawer_grid">Seguir a grade da gaveta de aplicativos</string>
     <string name="drawer_folder_reset_message">Restaurar a aparência e a ordem padrão das pastas da gaveta de aplicativos? Só mudam as configurações abaixo da prévia. As pastas criadas permanecem como estão.</string>
+    <string name="badges_place_home">Tela inicial</string>
+    <string name="badges_place_horizontal">Barra horizontal</string>
+    <string name="badges_place_vertical">Barra vertical</string>
+    <string name="badges_number_color">Cor do número e do contorno</string>
 </resources>

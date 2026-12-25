@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Standardeinstellungen der Benachrichtigungs-Badges wiederherstellen? Sie werden dabei auch eingeschaltet.</string>
     <string name="folder_follow_drawer_grid">Raster der App-Übersicht verwenden</string>
     <string name="drawer_folder_reset_message">Standardaussehen und Reihenfolge der Ordner in der App-Übersicht wiederherstellen? Nur die Einstellungen unter der Vorschau ändern sich. Die erstellten Ordner bleiben unverändert.</string>
+    <string name="badges_place_home">Startbildschirm</string>
+    <string name="badges_place_horizontal">Horizontale Leiste</string>
+    <string name="badges_place_vertical">Vertikale Leiste</string>
+    <string name="badges_number_color">Farbe von Zahl und Umriss</string>
 </resources>

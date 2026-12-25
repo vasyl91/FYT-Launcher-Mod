@@ -44,7 +44,7 @@ public class BadgeDrawableTest {
     private static BadgeDrawable badge(int count, BadgeStyle style) {
         BadgeDrawable drawable = new BadgeDrawable(RuntimeEnvironment.getApplication());
         drawable.setBounds(new Rect(100, 200, 200, 300));
-        drawable.set(count, style, 0xffffffff);
+        drawable.set(count, style, BadgePlace.HOME, 0xffffffff);
         return drawable;
     }
 
@@ -137,7 +137,7 @@ public class BadgeDrawableTest {
         assertEquals(BadgeGeometry.DEFAULT_PERCENT, defaults.sizePercent);
         assertEquals(50, defaults.corner);
         assertFalse(defaults.outline);
-        assertEquals("the accent while no colour was chosen", ThemeAccent.color(context), defaults.color);
+        assertEquals("the accent while no colour was chosen", ThemeAccent.color(context), defaults.fill(BadgePlace.HOME));
         prefs.edit().putBoolean(Keys.BADGES_ENABLED, false).putString(Keys.BADGES_POSITION, "bottom_left")
                 .putInt(Keys.BADGES_SIZE_PERCENT, 33).putInt(Keys.BADGES_CORNER, 0)
                 .putInt(Keys.BADGES_COLOR, 0x00ff0000).putBoolean(Keys.BADGES_OUTLINE, true).commit();
@@ -146,7 +146,7 @@ public class BadgeDrawableTest {
         assertEquals(BadgeGeometry.Position.BOTTOM_LEFT, chosen.position);
         assertEquals(33, chosen.sizePercent);
         assertEquals(0, chosen.corner);
-        assertEquals("opaque", 0xffff0000, chosen.color);
+        assertEquals("opaque", 0xffff0000, chosen.fill(BadgePlace.HOME));
         assertTrue(chosen.outline);
     }
 
@@ -190,7 +190,7 @@ public class BadgeDrawableTest {
         BadgeStyle style = style(true, BadgeGeometry.Position.TOP_RIGHT);
         BadgeDrawable open = new BadgeDrawable(RuntimeEnvironment.getApplication());
         open.setBounds(0, 0, 100, 100);
-        open.set(4, style, 0xffffffff);
+        open.set(4, style, BadgePlace.HORIZONTAL_BAR, 0xffffffff);
         BadgeViews.roomOf(tile(false), open);
         float[] past = open.badgeRect();
         assertEquals("in the tile's room past the icon", -OUT, past[1], 0.01f);
@@ -198,7 +198,7 @@ public class BadgeDrawableTest {
 
         BadgeDrawable clipped = new BadgeDrawable(RuntimeEnvironment.getApplication());
         clipped.setBounds(0, 0, 100, 100);
-        clipped.set(4, style, 0xffffffff);
+        clipped.set(4, style, BadgePlace.HORIZONTAL_BAR, 0xffffffff);
         BadgeViews.roomOf(tile(true), clipped);
         float[] inside = clipped.badgeRect();
         assertEquals("inside the icon's own view", 0f, inside[1], 0.01f);

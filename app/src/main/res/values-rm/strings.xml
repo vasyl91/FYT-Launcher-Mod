@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Restaurar ils parameters da standard da las badges da notificaziuns? Ellas vegnan er activadas.</string>
     <string name="folder_follow_drawer_grid">Suandar la griglia dal tirader d\'applicaziuns</string>
     <string name="drawer_folder_reset_message">Restaurar l\'aspect e la successiun da standard dals ordinaturs en il chaschun d\'applicaziuns? Mo ils parameters sut la prevista sa midan. Ils ordinaturs creads restan sco ch\'els èn.</string>
+    <string name="badges_place_home">Visur da partenza</string>
+    <string name="badges_place_horizontal">Bara orizontala</string>
+    <string name="badges_place_vertical">Bara verticala</string>
+    <string name="badges_number_color">Colur dal dumber e da la contura</string>
 </resources>

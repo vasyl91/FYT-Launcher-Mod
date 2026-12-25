@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Obnovit výchozí nastavení odznaků oznámení? Zároveň se zapnou.</string>
     <string name="folder_follow_drawer_grid">Použít mřížku nabídky aplikací</string>
     <string name="drawer_folder_reset_message">Obnovit výchozí vzhled a pořadí složek v nabídce aplikací? Změní se jen nastavení pod náhledem. Vytvořené složky zůstanou beze změny.</string>
+    <string name="badges_place_home">Domovská obrazovka</string>
+    <string name="badges_place_horizontal">Vodorovný panel</string>
+    <string name="badges_place_vertical">Svislý panel</string>
+    <string name="badges_number_color">Barva čísla a obrysu</string>
 </resources>

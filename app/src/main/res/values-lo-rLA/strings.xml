@@ -811,4 +811,8 @@
     <string name="badges_reset_message">ກູ້ຄືນການຕັ້ງຄ່າເລີ່ມຕົ້ນຂອງປ້າຍການແຈ້ງເຕືອນບໍ? ປ້າຍຈະຖືກເປີດໃຊ້ນຳ.</string>
     <string name="folder_follow_drawer_grid">ໃຊ້ຕາໜ່າງລິ້ນຊັກແອັບ</string>
     <string name="drawer_folder_reset_message">ກູ້ຄືນຮູບລັກສະນະ ແລະ ລຳດັບເລີ່ມຕົ້ນຂອງໂຟນເດີໃນລິ້ນຊັກແອັບບໍ? ປ່ຽນສະເພາະການຕັ້ງຄ່າທີ່ຢູ່ລຸ່ມຕົວຢ່າງ. ໂຟນເດີທີ່ທ່ານສ້າງຈະຄືເກົ່າ.</string>
+    <string name="badges_place_home">ໜ້າຈໍຫຼັກ</string>
+    <string name="badges_place_horizontal">ແຖບແນວນອນ</string>
+    <string name="badges_place_vertical">ແຖບແນວຕັ້ງ</string>
+    <string name="badges_number_color">ສີຕົວເລກ ແລະ ເສັ້ນຂອບ</string>
 </resources>

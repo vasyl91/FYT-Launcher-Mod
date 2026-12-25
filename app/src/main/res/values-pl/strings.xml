@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Przywrócić domyślne ustawienia plakietek powiadomień? Spowoduje to także ich włączenie.</string>
     <string name="folder_follow_drawer_grid">Siatka jak w szufladzie aplikacji</string>
     <string name="drawer_folder_reset_message">Przywrócić domyślny wygląd i kolejność folderów w szufladzie aplikacji? Zmienią się tylko ustawienia pod podglądem. Utworzone foldery pozostaną bez zmian.</string>
+    <string name="badges_place_home">Ekran główny</string>
+    <string name="badges_place_horizontal">Pasek poziomy</string>
+    <string name="badges_place_vertical">Pasek pionowy</string>
+    <string name="badges_number_color">Kolor liczby i obrysu</string>
 </resources>

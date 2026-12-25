@@ -813,4 +813,8 @@
     <string name="badges_reset_message">تنظیمات پیش‌فرض نشان‌های اعلان بازیابی شود؟ نشان‌ها هم روشن می‌شوند.</string>
     <string name="folder_follow_drawer_grid">پیروی از شبکهٔ کشوی برنامه‌ها</string>
     <string name="drawer_folder_reset_message">ظاهر و ترتیب پیش‌فرض پوشه‌های کشوی برنامه‌ها بازیابی شود؟ فقط تنظیمات زیر پیش‌نمایش تغییر می‌کند. پوشه‌هایی که ساخته‌اید همان‌طور می‌مانند.</string>
+    <string name="badges_place_home">صفحهٔ اصلی</string>
+    <string name="badges_place_horizontal">نوار افقی</string>
+    <string name="badges_place_vertical">نوار عمودی</string>
+    <string name="badges_number_color">رنگ عدد و دورخط</string>
 </resources>

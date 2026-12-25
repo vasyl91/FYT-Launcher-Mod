@@ -260,4 +260,8 @@
     <string name="badges_reset_message">要還原通知徽章的預設設定嗎？徽章也會一併啟用。</string>
     <string name="folder_follow_drawer_grid">沿用應用程式列表網格</string>
     <string name="drawer_folder_reset_message">要還原應用程式列表資料夾的預設外觀和順序嗎？只會變更預覽下方的設定。您建立的資料夾維持不變。</string>
+    <string name="badges_place_home">主畫面</string>
+    <string name="badges_place_horizontal">橫欄</string>
+    <string name="badges_place_vertical">縱欄</string>
+    <string name="badges_number_color">數字和外框顏色</string>
 </resources>

@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Visszaállítja az értesítési jelvények alapértelmezett beállításait? Ezzel be is kapcsolja őket.</string>
     <string name="folder_follow_drawer_grid">Alkalmazásfiók rácsának követése</string>
     <string name="drawer_folder_reset_message">Visszaállítja az alkalmazásfiók mappáinak alapértelmezett megjelenését és sorrendjét? Csak az előnézet alatti beállítások változnak. A létrehozott mappák változatlanok maradnak.</string>
+    <string name="badges_place_home">Kezdőképernyő</string>
+    <string name="badges_place_horizontal">Vízszintes sáv</string>
+    <string name="badges_place_vertical">Függőleges sáv</string>
+    <string name="badges_number_color">A szám és a körvonal színe</string>
 </resources>

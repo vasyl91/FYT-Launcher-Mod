@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Želite obnoviti privzete nastavitve značk obvestil? Značke se s tem tudi vklopijo.</string>
     <string name="folder_follow_drawer_grid">Uporabi mrežo predala z aplikacijami</string>
     <string name="drawer_folder_reset_message">Želite obnoviti privzeti videz in vrstni red map v predalu z aplikacijami? Spremenijo se samo nastavitve pod predogledom. Ustvarjene mape ostanejo nespremenjene.</string>
+    <string name="badges_place_home">Začetni zaslon</string>
+    <string name="badges_place_horizontal">Vodoravna vrstica</string>
+    <string name="badges_place_vertical">Navpična vrstica</string>
+    <string name="badges_number_color">Barva številke in obrisa</string>
 </resources>

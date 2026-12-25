@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Buyisela izilungiselelo ezizenzakalelayo zamabheji ezaziso? Amabheji azophinde avulwe.</string>
     <string name="folder_follow_drawer_grid">Landela igridi yedrowa lezinhlelo zokusebenza</string>
     <string name="drawer_folder_reset_message">Buyisela ukubukeka nokuhleleka okuzenzakalelayo kwamafolda edroweni yezinhlelo zokusebenza? Kushintsha kuphela izilungiselelo ezingaphansi kokubuka kuqala. Amafolda owadalile ahlala enjalo.</string>
+    <string name="badges_place_home">Isikrini sasekhaya</string>
+    <string name="badges_place_horizontal">Ibha evundlile</string>
+    <string name="badges_place_vertical">Ibha eqondile</string>
+    <string name="badges_number_color">Umbala wenombolo nowomugqa wangaphandle</string>
 </resources>

@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Atkurti numatytuosius pranešimų ženkliukų nustatymus? Jie taip pat bus įjungti.</string>
     <string name="folder_follow_drawer_grid">Naudoti programų stalčiaus tinklelį</string>
     <string name="drawer_folder_reset_message">Atkurti numatytąją programų stalčiaus aplankų išvaizdą ir tvarką? Pasikeis tik po peržiūra esantys nustatymai. Sukurti aplankai liks tokie, kokie yra.</string>
+    <string name="badges_place_home">Pradžios ekranas</string>
+    <string name="badges_place_horizontal">Horizontalioji juosta</string>
+    <string name="badges_place_vertical">Vertikalioji juosta</string>
+    <string name="badges_number_color">Skaičiaus ir kontūro spalva</string>
 </resources>

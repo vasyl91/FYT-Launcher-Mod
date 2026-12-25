@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Vil du gendanne standardindstillingerne for notifikationsbadges? De bliver også slået til.</string>
     <string name="folder_follow_drawer_grid">Følg appskuffens gitter</string>
     <string name="drawer_folder_reset_message">Vil du gendanne standardudseendet og -rækkefølgen for mapperne i appskuffen? Kun indstillingerne under eksemplet ændres. De mapper, du har oprettet, forbliver, som de er.</string>
+    <string name="badges_place_home">Startskærm</string>
+    <string name="badges_place_horizontal">Vandret bjælke</string>
+    <string name="badges_place_vertical">Lodret bjælke</string>
+    <string name="badges_number_color">Farve på tal og kontur</string>
 </resources>

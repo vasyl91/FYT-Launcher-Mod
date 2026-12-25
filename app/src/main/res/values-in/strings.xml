@@ -811,4 +811,8 @@
     <string name="badges_reset_message">Pulihkan setelan default lencana notifikasi? Lencana juga akan diaktifkan.</string>
     <string name="folder_follow_drawer_grid">Ikuti kisi laci aplikasi</string>
     <string name="drawer_folder_reset_message">Pulihkan tampilan dan urutan default folder di laci aplikasi? Hanya setelan di bawah pratinjau yang berubah. Folder yang Anda buat tetap seperti semula.</string>
+    <string name="badges_place_home">Layar utama</string>
+    <string name="badges_place_horizontal">Bilah horizontal</string>
+    <string name="badges_place_vertical">Bilah vertikal</string>
+    <string name="badges_number_color">Warna angka dan garis tepi</string>
 </resources>

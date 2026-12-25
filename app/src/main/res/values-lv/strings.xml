@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Vai atjaunot paziņojumu nozīmīšu noklusējuma iestatījumus? Tās tiks arī ieslēgtas.</string>
     <string name="folder_follow_drawer_grid">Izmantot lietotņu atvilktnes režģi</string>
     <string name="drawer_folder_reset_message">Vai atjaunot lietotņu atvilktnes mapju noklusējuma izskatu un secību? Mainīsies tikai iestatījumi zem priekšskatījuma. Izveidotās mapes nemainīsies.</string>
+    <string name="badges_place_home">Sākuma ekrāns</string>
+    <string name="badges_place_horizontal">Horizontālā josla</string>
+    <string name="badges_place_vertical">Vertikālā josla</string>
+    <string name="badges_number_color">Skaitļa un kontūras krāsa</string>
 </resources>

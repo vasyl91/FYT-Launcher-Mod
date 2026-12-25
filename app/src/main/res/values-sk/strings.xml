@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Obnoviť predvolené nastavenia odznakov upozornení? Zároveň sa zapnú.</string>
     <string name="folder_follow_drawer_grid">Použiť mriežku zásuvky aplikácií</string>
     <string name="drawer_folder_reset_message">Obnoviť predvolený vzhľad a poradie priečinkov v zásuvke aplikácií? Zmenia sa iba nastavenia pod ukážkou. Vytvorené priečinky zostanú bez zmeny.</string>
+    <string name="badges_place_home">Domovská obrazovka</string>
+    <string name="badges_place_horizontal">Vodorovný panel</string>
+    <string name="badges_place_vertical">Zvislý panel</string>
+    <string name="badges_number_color">Farba čísla a obrysu</string>
 </resources>

@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Restabiliți setările implicite ale insignelor de notificări? Acestea vor fi și activate.</string>
     <string name="folder_follow_drawer_grid">Urmează grila sertarului de aplicații</string>
     <string name="drawer_folder_reset_message">Restabiliți aspectul și ordinea implicite ale folderelor din sertarul de aplicații? Se schimbă doar setările de sub previzualizare. Folderele create rămân neschimbate.</string>
+    <string name="badges_place_home">Ecran de pornire</string>
+    <string name="badges_place_horizontal">Bară orizontală</string>
+    <string name="badges_place_vertical">Bară verticală</string>
+    <string name="badges_number_color">Culoarea cifrei și a conturului</string>
 </resources>

@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Ripristinare le impostazioni predefinite dei badge delle notifiche? Verranno anche attivati.</string>
     <string name="folder_follow_drawer_grid">Segui la griglia del cassetto delle app</string>
     <string name="drawer_folder_reset_message">Ripristinare l\'aspetto e l\'ordine predefiniti delle cartelle nel cassetto delle app? Cambiano solo le impostazioni sotto l\'anteprima. Le cartelle create restano invariate.</string>
+    <string name="badges_place_home">Schermata Home</string>
+    <string name="badges_place_horizontal">Barra orizzontale</string>
+    <string name="badges_place_vertical">Barra verticale</string>
+    <string name="badges_number_color">Colore del numero e del contorno</string>
 </resources>

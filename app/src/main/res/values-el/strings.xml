@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Επαναφορά των προεπιλεγμένων ρυθμίσεων των σημάτων ειδοποιήσεων; Τα σήματα θα ενεργοποιηθούν επίσης.</string>
     <string name="folder_follow_drawer_grid">Ακολούθηση του πλέγματος του συρταριού εφαρμογών</string>
     <string name="drawer_folder_reset_message">Επαναφορά της προεπιλεγμένης εμφάνισης και σειράς των φακέλων στο συρτάρι εφαρμογών; Αλλάζουν μόνο οι ρυθμίσεις κάτω από την προεπισκόπηση. Οι φάκελοι που δημιουργήσατε παραμένουν ως έχουν.</string>
+    <string name="badges_place_home">Αρχική οθόνη</string>
+    <string name="badges_place_horizontal">Οριζόντια γραμμή</string>
+    <string name="badges_place_vertical">Κάθετη γραμμή</string>
+    <string name="badges_number_color">Χρώμα αριθμού και περιγράμματος</string>
 </resources>

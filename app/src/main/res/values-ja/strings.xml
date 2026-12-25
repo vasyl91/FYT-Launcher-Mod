@@ -811,4 +811,8 @@
     <string name="badges_reset_message">通知バッジの設定をデフォルトに戻しますか？バッジも有効になります。</string>
     <string name="folder_follow_drawer_grid">アプリドロワーのグリッドに合わせる</string>
     <string name="drawer_folder_reset_message">アプリドロワーのフォルダの外観と順序をデフォルトに戻しますか？変わるのはプレビューの下の設定だけです。作成したフォルダはそのまま残ります。</string>
+    <string name="badges_place_home">ホーム画面</string>
+    <string name="badges_place_horizontal">横バー</string>
+    <string name="badges_place_vertical">縦バー</string>
+    <string name="badges_number_color">数字とアウトラインの色</string>
 </resources>

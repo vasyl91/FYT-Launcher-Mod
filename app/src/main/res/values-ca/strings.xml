@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Vols restaurar la configuració predeterminada de les insígnies de notificacions? També s\'activaran.</string>
     <string name="folder_follow_drawer_grid">Segueix la graella del calaix d\'aplicacions</string>
     <string name="drawer_folder_reset_message">Vols restaurar l\'aspecte i l\'ordre predeterminats de les carpetes del calaix d\'aplicacions? Només canvia la configuració de sota la previsualització. Les carpetes creades es mantenen.</string>
+    <string name="badges_place_home">Pantalla d\'inici</string>
+    <string name="badges_place_horizontal">Barra horitzontal</string>
+    <string name="badges_place_vertical">Barra vertical</string>
+    <string name="badges_number_color">Color del número i del contorn</string>
 </resources>

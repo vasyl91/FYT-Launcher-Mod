@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Rétablir les réglages par défaut des pastilles de notification ? Elles seront aussi activées.</string>
     <string name="folder_follow_drawer_grid">Suivre la grille du tiroir d\'applications</string>
     <string name="drawer_folder_reset_message">Rétablir l\'apparence et l\'ordre par défaut des dossiers du tiroir d\'applications ? Seuls les réglages sous l\'aperçu changent. Les dossiers créés restent tels quels.</string>
+    <string name="badges_place_home">Écran d\'accueil</string>
+    <string name="badges_place_horizontal">Barre horizontale</string>
+    <string name="badges_place_vertical">Barre verticale</string>
+    <string name="badges_number_color">Couleur du nombre et du contour</string>
 </resources>

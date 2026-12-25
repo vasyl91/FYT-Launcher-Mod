@@ -817,4 +817,8 @@
     <string name="badges_reset_message">Восстановить стандартные настройки значков уведомлений? Значки при этом включатся.</string>
     <string name="folder_follow_drawer_grid">Использовать сетку меню приложений</string>
     <string name="drawer_folder_reset_message">Восстановить стандартный вид и порядок папок в меню приложений? Изменятся только настройки под предпросмотром. Созданные папки останутся без изменений.</string>
+    <string name="badges_place_home">Главный экран</string>
+    <string name="badges_place_horizontal">Горизонтальная панель</string>
+    <string name="badges_place_vertical">Вертикальная панель</string>
+    <string name="badges_number_color">Цвет цифры и контура</string>
 </resources>

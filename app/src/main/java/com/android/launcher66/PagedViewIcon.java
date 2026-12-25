@@ -305,8 +305,8 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
         int after = placed ? Math.max(0, Math.min(overhang, ((ViewGroup) getParent()).getWidth() - getRight())) : 0;
         mBadge.setRoom(getScrollX() - before, getScrollY() - overhang,
                 getScrollX() + getWidth() + after, getScrollY() + getHeight());
-        // the colour of the number is the drawer's own text colour
-        mBadge.set(count, model.style(getContext()), getCurrentTextColor());
+        // the colour of the number is the drawer's own text colour while none was chosen
+        mBadge.set(count, model.style(getContext()), BadgePlace.DRAWER, getCurrentTextColor());
         mBadge.draw(canvas);
     }
 

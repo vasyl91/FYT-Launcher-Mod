@@ -36,7 +36,7 @@ final class ColorPickerTargets {
     static final String TAG_ACCENT = "AccentPicker";
     /** "App drawer: Icon text color": the names under the drawer's icons (IconTextColor.drawer). */
     static final String TAG_DRAWER_TEXT = "DrawerTextPicker";
-    /** "Badge color": the notification badges (BadgeStyle). */
+    /** The colours of the notification badges at each place (BadgePlace). */
     static final String TAG_BADGE = "BadgePicker";
     /** The colour of the page indicator, from the screen that places it (PageIndicatorEditor). */
     static final String TAG_PAGE_INDICATOR = "PageIndicatorPicker";
@@ -110,8 +110,8 @@ final class ColorPickerTargets {
             bindTint(drawerText, prefs, Keys.ALL_APPS_TEXT_COLOR);
         }
         ColorPicker badge = find(fragments, TAG_BADGE);
-        if (badge != null) {
-            bindTint(badge, prefs, Keys.BADGES_COLOR);
+        if (badge != null && badge.storeKey() != null) {
+            bindTint(badge, prefs, badge.storeKey());
         }
         ColorPicker accent = find(fragments, TAG_ACCENT);
         if (accent != null) {

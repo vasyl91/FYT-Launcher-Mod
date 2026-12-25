@@ -15,6 +15,7 @@ import androidx.preference.PreferenceManager;
 import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.launcher66.BadgePlace;
 import com.android.launcher66.TestLauncherApplication;
 import com.android.launcher66.LauncherStrictMode;
 
@@ -76,8 +77,8 @@ public class SettingsRowDimViewTest {
         return alpha * row.getAlpha();
     }
 
-    private static final String[] BELOW = {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT, Keys.BADGES_COLOR,
-            Keys.BADGES_OUTLINE, Keys.BADGES_CORNER};
+    private static final String[] BELOW = {Keys.BADGES_POSITION, Keys.BADGES_SIZE_PERCENT,
+            BadgePlace.HOME.fillKey, BadgePlace.DRAWER.numberKey, Keys.BADGES_OUTLINE, Keys.BADGES_CORNER};
 
     @Test
     public void theRowsBelowTheBadgeSwitchAreDimmedWhileItIsOffAndFullWhenOn() {

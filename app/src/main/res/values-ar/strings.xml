@@ -821,4 +821,8 @@
     <string name="badges_reset_message">هل تريد استعادة الإعدادات الافتراضية لشارات الإشعارات؟ سيتم تفعيلها أيضًا.</string>
     <string name="folder_follow_drawer_grid">اتباع شبكة درج التطبيقات</string>
     <string name="drawer_folder_reset_message">هل تريد استعادة المظهر والترتيب الافتراضيين للمجلدات في درج التطبيقات؟ ستتغير الإعدادات الموجودة أسفل المعاينة فقط. تبقى المجلدات التي أنشأتها كما هي.</string>
+    <string name="badges_place_home">الشاشة الرئيسية</string>
+    <string name="badges_place_horizontal">الشريط الأفقي</string>
+    <string name="badges_place_vertical">الشريط العمودي</string>
+    <string name="badges_number_color">لون الرقم والحد الخارجي</string>
 </resources>

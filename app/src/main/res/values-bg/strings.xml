@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Да се възстановят ли стандартните настройки на значките за известия? Те също ще бъдат включени.</string>
     <string name="folder_follow_drawer_grid">Следване на мрежата на чекмеджето с приложения</string>
     <string name="drawer_folder_reset_message">Да се възстановят ли стандартният вид и ред на папките в менюто с приложения? Променят се само настройките под визуализацията. Създадените папки остават същите.</string>
+    <string name="badges_place_home">Начален екран</string>
+    <string name="badges_place_horizontal">Хоризонтална лента</string>
+    <string name="badges_place_vertical">Вертикална лента</string>
+    <string name="badges_number_color">Цвят на числото и контура</string>
 </resources>

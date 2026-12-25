@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Bildirim rozetlerinin varsayılan ayarları geri yüklensin mi? Rozetler de açılır.</string>
     <string name="folder_follow_drawer_grid">Uygulama çekmecesi ızgarasını izle</string>
     <string name="drawer_folder_reset_message">Uygulama çekmecesindeki klasörlerin varsayılan görünümü ve sırası geri yüklensin mi? Yalnızca önizlemenin altındaki ayarlar değişir. Oluşturduğunuz klasörler olduğu gibi kalır.</string>
+    <string name="badges_place_home">Ana ekran</string>
+    <string name="badges_place_horizontal">Yatay çubuk</string>
+    <string name="badges_place_vertical">Dikey çubuk</string>
+    <string name="badges_number_color">Rakam ve kenar çizgisi rengi</string>
 </resources>

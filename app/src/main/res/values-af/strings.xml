@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Stel die verstekinstellings van die kennisgewingkentekens terug? Hulle word ook aangeskakel.</string>
     <string name="folder_follow_drawer_grid">Volg programlysrooster</string>
     <string name="drawer_folder_reset_message">Stel die verstekvoorkoms en -volgorde van die vouers in die programlys terug? Net die instellings onder die voorskou verander. Die vouers wat jy geskep het, bly soos dit is.</string>
+    <string name="badges_place_home">Tuisskerm</string>
+    <string name="badges_place_horizontal">Horisontale balk</string>
+    <string name="badges_place_vertical">Vertikale balk</string>
+    <string name="badges_number_color">Kleur van getal en buitelyn</string>
 </resources>

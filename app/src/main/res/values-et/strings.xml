@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Kas taastada teavituse märkide vaikeseaded? Ühtlasi lülitatakse märgid sisse.</string>
     <string name="folder_follow_drawer_grid">Kasuta rakenduste sahtli ruudustikku</string>
     <string name="drawer_folder_reset_message">Kas taastada rakenduste sahtli kaustade vaikevälimus ja -järjestus? Muutuvad ainult eelvaate all olevad seaded. Loodud kaustad jäävad samaks.</string>
+    <string name="badges_place_home">Avakuva</string>
+    <string name="badges_place_horizontal">Horisontaalne riba</string>
+    <string name="badges_place_vertical">Vertikaalne riba</string>
+    <string name="badges_number_color">Numbri ja kontuuri värv</string>
 </resources>

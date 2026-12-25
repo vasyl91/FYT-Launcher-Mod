@@ -170,7 +170,7 @@ public final class Keys {
     public static final String BADGES_CORNER = "badges_corner";
     public static final String BADGES_OFFSET_TITLE = "badges_offset_title";
     public static final String BADGES_OFFSET = "badges_offset";
-    /** The badge's colour (an opaque int); none means the settings' accent (ThemeAccent). */
+    /** One colour of the badge for every place, before each had its own (BadgePlace); only read, and given to the places. */
     public static final String BADGES_COLOR = "badges_color";
     public static final String BADGES_OUTLINE = "badges_outline";
     public static final String DISPLAY_BADGES_HORIZONTAL = "display_badges_horizontal";

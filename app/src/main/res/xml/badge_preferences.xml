@@ -46,10 +46,6 @@
         android:selectable="false" />
     <com.android.launcher66.settings.BadgeOffsetSeekBarPreference
         android:key="badges_offset" />
-    <!-- Opens the colour picker (text mode, with "Default": the accent); stored under badges_color -->
-    <Preference
-        android:key="badges_color"
-        android:title="@string/badges_color" />
     <SwitchPreferenceCompat
         android:key="badges_outline"
         android:defaultValue="false"
@@ -57,19 +53,61 @@
         android:summaryOn="@string/badges_outline_on"
         android:summaryOff="@string/badges_outline_off" />
     <!-- Round 35: the app's notifications in the item menu of a long press; only with the badges on, so it is dimmed
-         with the rows above it (NotificationBadgesFragment.BELOW). Last row of the screen. -->
+         with the rows above it (NotificationBadgesFragment.BELOW). -->
     <SwitchPreferenceCompat
         android:key="badges_popup_notifications"
         android:defaultValue="true"
         android:title="@string/badges_popup_notifications"
         android:summary="@string/badges_popup_notifications_summary" />
-    <SwitchPreferenceCompat
-        android:key="display_badges_horizontal"
-        android:defaultValue="false"
-        android:title="@string/display_badges_horizontal" />
-    <SwitchPreferenceCompat
-        android:key="display_badges_vertical"
-        android:defaultValue="false"
-        android:title="@string/display_badges_vertical" />
+    <!-- The two colours of the badges at each place (BadgePlace); each row opens the colour picker (text mode, with
+         "Default": the accent, and the colour of the icons' names) -->
+    <PreferenceCategory
+        android:key="badges_place_home"
+        android:title="@string/badges_place_home">
+        <Preference
+            android:key="badges_color_home"
+            android:title="@string/badges_color" />
+        <Preference
+            android:key="badges_number_color_home"
+            android:title="@string/badges_number_color" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:key="badges_place_drawer"
+        android:title="@string/all_apps_category">
+        <Preference
+            android:key="badges_color_drawer"
+            android:title="@string/badges_color" />
+        <Preference
+            android:key="badges_number_color_drawer"
+            android:title="@string/badges_number_color" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:key="badges_place_horizontal"
+        android:title="@string/badges_place_horizontal">
+        <SwitchPreferenceCompat
+            android:key="display_badges_horizontal"
+            android:defaultValue="false"
+            android:title="@string/display_badges_horizontal" />
+        <Preference
+            android:key="badges_color_horizontal"
+            android:title="@string/badges_color" />
+        <Preference
+            android:key="badges_number_color_horizontal"
+            android:title="@string/badges_number_color" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:key="badges_place_vertical"
+        android:title="@string/badges_place_vertical">
+        <SwitchPreferenceCompat
+            android:key="display_badges_vertical"
+            android:defaultValue="false"
+            android:title="@string/display_badges_vertical" />
+        <Preference
+            android:key="badges_color_vertical"
+            android:title="@string/badges_color" />
+        <Preference
+            android:key="badges_number_color_vertical"
+            android:title="@string/badges_number_color" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

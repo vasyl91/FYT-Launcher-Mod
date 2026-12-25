@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Ungependa kurejesha mipangilio chaguomsingi ya beji za arifa? Beji pia zitawashwa.</string>
     <string name="folder_follow_drawer_grid">Fuata gridi ya droo ya programu</string>
     <string name="drawer_folder_reset_message">Ungependa kurejesha mwonekano na mpangilio chaguomsingi wa folda kwenye droo ya programu? Ni mipangilio iliyo chini ya onyesho la kukagua pekee itakayobadilika. Folda ulizounda zitabaki jinsi zilivyo.</string>
+    <string name="badges_place_home">Skrini ya mwanzo</string>
+    <string name="badges_place_horizontal">Upau mlalo</string>
+    <string name="badges_place_vertical">Upau wima</string>
+    <string name="badges_number_color">Rangi ya nambari na muhtasari</string>
 </resources>

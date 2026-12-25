@@ -815,4 +815,8 @@
     <string name="badges_reset_message">Желите ли да вратите подразумевана подешавања значки обавештења? Тиме се значке и укључују.</string>
     <string name="folder_follow_drawer_grid">Користи мрежу фиоке апликација</string>
     <string name="drawer_folder_reset_message">Желите ли да вратите подразумевани изглед и редослед фасцикли у фиоци апликација? Мењају се само подешавања испод прегледа. Направљене фасцикле остају какве јесу.</string>
+    <string name="badges_place_home">Почетни екран</string>
+    <string name="badges_place_horizontal">Хоризонтална трака</string>
+    <string name="badges_place_vertical">Вертикална трака</string>
+    <string name="badges_number_color">Боја броја и контуре</string>
 </resources>

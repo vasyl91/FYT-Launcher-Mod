@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Վերականգնե՞լ ծանուցումների նշանների կանխադրված կարգավորումները։ Դրանք նաև կմիացվեն։</string>
     <string name="folder_follow_drawer_grid">Օգտագործել հավելվածների դարակի ցանցը</string>
     <string name="drawer_folder_reset_message">Վերականգնե՞լ հավելվածների դարակի պանակների կանխադրված տեսքն ու հերթականությունը։ Կփոխվեն միայն նախադիտման ներքևի կարգավորումները։ Ստեղծված պանակները կմնան անփոփոխ։</string>
+    <string name="badges_place_home">Հիմնական էկրան</string>
+    <string name="badges_place_horizontal">Հորիզոնական գոտի</string>
+    <string name="badges_place_vertical">Ուղղահայաց գոտի</string>
+    <string name="badges_number_color">Թվի և եզրագծի գույն</string>
 </resources>

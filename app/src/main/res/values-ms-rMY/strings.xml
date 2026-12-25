@@ -246,4 +246,8 @@
     <string name="badges_reset_message">Pulihkan tetapan lalai lencana pemberitahuan? Lencana juga akan dihidupkan.</string>
     <string name="folder_follow_drawer_grid">Ikut grid laci aplikasi</string>
     <string name="drawer_folder_reset_message">Pulihkan rupa dan susunan lalai folder dalam laci aplikasi? Hanya tetapan di bawah pratonton berubah. Folder yang anda cipta kekal seperti sedia ada.</string>
+    <string name="badges_place_home">Skrin utama</string>
+    <string name="badges_place_horizontal">Bar mendatar</string>
+    <string name="badges_place_vertical">Bar menegak</string>
+    <string name="badges_number_color">Warna nombor dan garis luar</string>
 </resources>

@@ -813,4 +813,8 @@
     <string name="badges_reset_message">Palautetaanko ilmoitusmerkkien oletusasetukset? Samalla merkit otetaan käyttöön.</string>
     <string name="folder_follow_drawer_grid">Käytä sovellusvalikon ruudukkoa</string>
     <string name="drawer_folder_reset_message">Palautetaanko sovellusvalikon kansioiden oletusulkoasu ja -järjestys? Vain esikatselun alla olevat asetukset muuttuvat. Luodut kansiot säilyvät ennallaan.</string>
+    <string name="badges_place_home">Aloitusnäyttö</string>
+    <string name="badges_place_horizontal">Vaakapalkki</string>
+    <string name="badges_place_vertical">Pystypalkki</string>
+    <string name="badges_number_color">Numeron ja ääriviivan väri</string>
 </resources>
