@@ -213,6 +213,80 @@ public class GestureShortcutsViewTest {
         assertEquals(List.of("drive, 1 shortcut", "- Upload"), rows());
     }
 
+    /** What is seen of the rows now, each as "name from-to" in pixels from the upper edge of the first one. */
+    private List<String> seen() {
+        RecyclerView list = find(R.id.gesture_shortcuts);
+        List<View> views = new ArrayList<>();
+        for (int i = 0; i < list.getChildCount(); i++) views.add(list.getChildAt(i));
+        views.sort(java.util.Comparator.comparingDouble(View::getY));
+        List<String> seen = new ArrayList<>();
+        float end = views.get(0).getY();
+        for (View view : views) {
+            int height = view.getClipBounds() == null ? view.getHeight() : view.getClipBounds().bottom;
+            if (height == 0 || view.getAlpha() == 0) continue;
+            // Neither over the row before it nor away from it
+            assertEquals(text(view, android.R.id.title) + " follows " + seen, end, view.getY(), 1f);
+            end = view.getY() + height;
+            seen.add(text(view, android.R.id.title) + " " + height);
+        }
+        return seen;
+    }
+
+    /** Runs the movement that a tap begins, frame by frame. @return how many different pictures there were */
+    private int watch(int app) {
+        RecyclerView list = find(R.id.gesture_shortcuts);
+        list.findViewHolderForAdapterPosition(app).itemView.findViewById(R.id.gesture_app).performClick();
+        java.util.Set<List<String>> pictures = new java.util.LinkedHashSet<>();
+        for (int frame = 0; frame < 40; frame++) {
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16));
+            pictures.add(seen());
+            // The icons are read meanwhile, and do not end it
+            if (frame == 3) try {
+                LayoutSettings.catalogs.submit(() -> { }).get(10, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }
+        assertFalse(list.isAnimating());
+        for (int i = 0; i < list.getChildCount(); i++) {
+            assertEquals(0, list.getChildAt(i).getTranslationY(), 0);
+            assertEquals(1, list.getChildAt(i).getAlpha(), 0);
+            assertEquals(null, list.getChildAt(i).getClipBounds());
+        }
+        return pictures.size();
+    }
+
+    /** The owner, 2026-12-26: the shortcuts came up behind the next apps, and only then those made room. */
+    @Test public void theShortcutsAreUncoveredAsTheRowsBelowMakeRoom() {
+        for (int i = 0; i < 3; i++) ShadowPublishedShortcuts.publish("p.maps", "place" + i, "Place " + i);
+        open(GestureInput.DOUBLE_TAP);
+        openTab();
+        RecyclerView list = find(R.id.gesture_shortcuts);
+        // Frame by frame, not all of them at once
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true);
+        org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
+        assertTrue("opens in many steps", watch(0) > 8);
+        assertEquals(List.of("drive, 2 shortcuts", "- Scan", "- Upload", "maps, 4 shortcuts"), rows());
+        assertNotNull("without a new bind", ((ImageView) list.findViewHolderForAdapterPosition(1).itemView
+                .findViewById(android.R.id.icon)).getDrawable());
+        assertEquals(180f, list.getChildAt(0).findViewById(R.id.gesture_app_arrow).getRotation(), 0f);
+
+        assertTrue("one closes above the one that opens", watch(3) > 8);
+        assertEquals(6, rows().size());
+        assertTrue("and below it", watch(0) > 8);
+        assertEquals(4, rows().size());
+        assertTrue("closes", watch(0) > 8);
+        assertEquals(2, rows().size());
+        assertEquals(0f, list.getChildAt(0).findViewById(R.id.gesture_app_arrow).getRotation(), 0f);
+
+        // A second tap in the middle of it
+        list.getChildAt(0).findViewById(R.id.gesture_app).performClick();
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+        assertTrue(list.isAnimating());
+        watch(0);
+        assertEquals(2, rows().size());
+    }
+
     @Test public void aPublishedShortcutIsPinnedForAsLongAsAGestureHasIt() {
         open(GestureInput.DOUBLE_TAP);
         openTab();

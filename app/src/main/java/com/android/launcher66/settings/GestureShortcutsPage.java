@@ -19,6 +19,7 @@ import com.android.launcher66.AppSearchBar;
 import com.android.launcher66.GestureChoice;
 import com.android.launcher66.R;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -31,8 +32,9 @@ import java.util.function.BiConsumer;
  * search is that of "Apps", for the names of the apps and of the shortcuts.
  *
  * <p>The rules: the list is read when the page is shown for the first time, off the UI thread ({@link ShortcutCatalog}), and
- * the icons of an app's shortcuts when these are to be seen. The app of the current choice stands out and is open at first.
- * While this is not the default launcher the system hides what the apps publish, and a line says so.
+ * the icons of an app's shortcuts when these are to be seen: they are put into the rows that are there, as an update of the
+ * list would end the movement with which it opens (GestureRowsAnimator). The app of the current choice stands out and is
+ * open at first. While this is not the default launcher the system hides what the apps publish, and a line says so.
  */
 final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
 
@@ -52,6 +54,8 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
     private final boolean restored;
     private final Set<ShortcutTree.App> iconsAsked = new HashSet<>();
     private final Map<ShortcutTree.Shortcut, Drawable> icons = new HashMap<>();
+    /** Every row made for a shortcut, those that are not on the screen now too. */
+    private final List<GestureAppRow> shortcutRows = new ArrayList<>();
     private Map<String, Drawable> appIcons = Map.of();
     private boolean shown;
     private String open;
@@ -78,6 +82,7 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
             list.scrollToPosition(0);
         });
         list.setLayoutManager(new LinearLayoutManager(page.getContext()));
+        list.setItemAnimator(new GestureRowsAnimator());
         list.setAdapter(this);
     }
 
@@ -113,6 +118,7 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
     /** The rows after a tap on an app or a change of the search. Those that stay keep their place on the screen. */
     private void update() {
         if (tree == null) return;
+        if (list.getItemAnimator() != null) list.getItemAnimator().endAnimations();
         List<ShortcutTree.Row> before = rows;
         tree.search(search.query());
         rows = tree.rows();
@@ -136,6 +142,12 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
             public boolean areContentsTheSame(int old, int now) {
                 return before.get(old).equals(rows.get(now));
             }
+
+            /** The app opens or closes: its arrow turns. */
+            @Override
+            public Object getChangePayload(int old, int now) {
+                return before.get(old).open() != rows.get(now).open() ? Boolean.TRUE : null;
+            }
         }).dispatchUpdatesTo(this);
     }
 
@@ -152,19 +164,28 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
     @NonNull
     @Override
     public GestureAppRow onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-        return new GestureAppRow(parent, type == SHORTCUT);
+        GestureAppRow row = new GestureAppRow(parent, type == SHORTCUT);
+        if (type == SHORTCUT) shortcutRows.add(row);
+        return row;
     }
 
     @Override
     public void onBindViewHolder(@NonNull GestureAppRow holder, int position) {
+        onBindViewHolder(holder, position, List.of());
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull GestureAppRow holder, int position, @NonNull List<Object> turns) {
         ShortcutTree.Row row = rows.get(position);
         ShortcutTree.App of = row.app();
         ShortcutTree.Shortcut shortcut = row.shortcut();
+        holder.owner = of.pkg;
+        holder.shortcut = shortcut;
         if (shortcut == null) {
             holder.icon.setImageDrawable(appIcons.get(of.pkg));
             holder.title.setText(of.name);
             holder.summary(holder.itemView.getResources().getQuantityString(R.plurals.shortcut_count, row.count(), row.count()));
-            holder.arrow(row.open());
+            holder.arrow(row.open(), !turns.isEmpty());
             GestureActionList.mark(holder.app, holder.title, of.pkg.equals(current.owner));
             holder.app.setOnClickListener(view -> {
                 tree.toggle(of);
@@ -191,7 +212,10 @@ final class GestureShortcutsPage extends RecyclerView.Adapter<GestureAppRow> {
             Map<ShortcutTree.Shortcut, Drawable> read = ShortcutCatalog.icons(app, of);
             main.post(() -> {
                 icons.putAll(read);
-                notifyItemRangeChanged(0, getItemCount(), read);
+                for (GestureAppRow row : shortcutRows) {
+                    Drawable icon = row.shortcut == null ? null : read.get(row.shortcut);
+                    if (icon != null) row.icon.setImageDrawable(icon);
+                }
             });
         });
     }

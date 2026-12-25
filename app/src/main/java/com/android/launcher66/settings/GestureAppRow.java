@@ -22,6 +22,9 @@ final class GestureAppRow extends RecyclerView.ViewHolder {
     final TextView title;
     final TextView summary;
     private final ImageView arrow;
+    /** On "Shortcuts": the package this row is of, and its shortcut in it, null for the app itself (GestureRowsAnimator). */
+    String owner = "";
+    ShortcutTree.Shortcut shortcut;
 
     /** @param shortcut under the name of its app, with a smaller icon */
     GestureAppRow(ViewGroup parent, boolean shortcut) {
@@ -65,10 +68,16 @@ final class GestureAppRow extends RecyclerView.ViewHolder {
         summary.setVisibility(text == null ? View.GONE : View.VISIBLE);
     }
 
-    /** An app with a list under it: the arrow points down, and up while the list is open. */
-    void arrow(boolean open) {
+    /**
+     * An app with a list under it: the arrow points down, and up while the list is open.
+     *
+     * @param turns the list opens or closes now, and the arrow goes with it
+     */
+    void arrow(boolean open, boolean turns) {
         letter.setVisibility(View.GONE);
         arrow.setVisibility(View.VISIBLE);
-        arrow.setRotation(open ? 180f : 0f);
+        arrow.animate().cancel();
+        if (turns) arrow.animate().rotation(open ? 180f : 0f).setDuration(GestureRowsAnimator.MS);
+        else arrow.setRotation(open ? 180f : 0f);
     }
 }
