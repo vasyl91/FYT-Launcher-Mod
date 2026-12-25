@@ -420,6 +420,10 @@ public class IconThemesTest {
         // The stock layout uses no pack
         p.edit().putBoolean(com.android.launcher66.settings.Keys.USER_LAYOUT, true).apply();
         IconTarget.HOME.select(p, pack, false);
+        // The classes that ran before in this process may have used up its lines (IconPackMisses.MAX_LINES)
+        java.util.Set<String> said = org.robolectric.util.ReflectionHelpers.getField(
+                org.robolectric.util.ReflectionHelpers.getStaticField(IconThemes.class, "misses"), "mSeen");
+        said.clear();
         org.robolectric.shadows.ShadowLog.clear();
         Drawable own = Utilities.createIconDrawable(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888));
 
