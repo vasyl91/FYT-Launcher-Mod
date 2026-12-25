@@ -3239,7 +3239,10 @@ None of these has been tried on a device yet (KI-85).
   - The keys are `badges_color_<place>` and `badges_number_color_<place>`. Without a choice both are what they were.
   - The colour that was chosen for all badges (`badges_color`) still counts in every place without one of its own. The page
     gives it to each place once, when it is opened, and then the common key is gone.
-  - The two rows of a bar are dimmed while the badges of that bar are off. The preview has one icon for each place with badges.
+  - The two rows of a bar are dimmed while the badges of that bar are off.
+  - The preview shows one place at a time with its name; a tap on the icon goes to the next place with badges, and a line under
+    it says so (the owner, later that day; before, there was an icon for each place side by side). A colour that is chosen
+    brings its place into the preview, else the change would not be seen.
 - **The start (D-173):** `BadgeStyle.load` runs at the first look at a badge, which can be during the start. It reads a few
   more preferences that are in memory; when it runs and what follows it is unchanged.
 - **Where:** `L/BadgePlace`, `L/BadgeStyle`, `S/NotificationBadgesFragment`, `S/BadgePreviewPreference`, `eb96210e`.
@@ -3250,7 +3253,9 @@ None of these has been tried on a device yet (KI-85).
 - **Decision (the assistant's):**
   - A filled circle with a thin ring, joined to the last word so that it never stands alone on a line. It is the colour in
     use, so without a choice it is the default one, and it follows a change at once.
-  - No mark where there is no single colour: a tint that was not chosen, a picture as the background, no background.
+  - "Widget text and button color" and the horizontal bar's have a white mark until a colour is chosen, as those texts and
+    buttons are white then (the owner, later that day, missed it on the bar's row).
+  - No mark where there is no single colour: a picture as the background, no background.
   - Two rows have none: "PiP splash color" chooses a rule and not a colour, and the pair of colours of an icon pack is seen
     on its samples.
 - **Where:** `S/ColorMark`, `S/DimmingPreferenceAdapter`, `S/PageIndicatorDialog` ("Position and color"), `3b565858`.

@@ -341,7 +341,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 **2026-12-25**
 
 - **App drawer:** its icons and folders are prepared right after the launcher has started, so they are there when you pull the drawer out. If you open it earlier, the icons you see are loaded first, while the start goes on in the background. A folder with a look of your own has it from the first moment.
-- **Notification badges:** separate colors for the home screen, the app drawer, the horizontal and the vertical bar, for each place one for the inside of the badge and one for its number and outline. The color you had chosen before is kept in all four.
+- **Notification badges:** separate colors for the home screen, the app drawer, the horizontal and the vertical bar, for each place one for the inside of the badge and one for its number and outline. The color you had chosen before is kept in all four. The preview shows one place at a time: tap the icon to see the next one.
 - **Colors in the settings:** every setting of a color shows the current one as a dot at the end of its title.
 - **Icons for apps missing from the pack** (**Home icons** and **Drawer icons**, off by default): apps your icon pack does not have get an icon in the style of the pack, made from their own icon in the colors of Material You, on every Android version. Under it, **Custom colors for selected apps** gives the apps you check a pair of colors of your own; every row shows the icon as it will look.
 - **Material You without an icon pack** (**Home icons** and **Drawer icons**): every icon is made from the app's own one in the colors of Material You, on every Android version, with no pack installed. **Custom colors for selected apps** works with it too and lists all apps.

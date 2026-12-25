@@ -1768,7 +1768,8 @@ D-206 to D-211 are covered by JVM and Robolectric tests [V]. No device has run t
   - The memory in the "Health:" line, with several hundred apps [U].
 - **A reboot** has to give the times it gave before, with the drawer left closed.
 - **The badges** (D-207): the old common colour in all four places after the update, then each colour alone; the number on a light
-  inside; "Restore defaults".
+  inside; "Restore defaults". The one preview: a tap on its icon goes through the places with badges, and a colour that is
+  chosen shows its place.
 - **The marks** (D-208) with a large "Settings text size", with titles of two lines, and in a language written from the right.
 - **The "+"** on a black, a white and a grey tile, and the previews of both pages "Folders" by day and by night (D-206).
 - **Apps an icon pack does not have** (D-210), with Lawnicons on the A55 and on Android 10:
