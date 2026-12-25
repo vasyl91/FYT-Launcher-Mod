@@ -117,6 +117,16 @@ public final class PageIndicatorDialog extends DialogFragment {
         window.setBackgroundDrawableResource(android.R.color.transparent);
     }
 
+    /**
+     * While the screen of the place is open this dialog lives on without its views, which its list's child FragmentManager
+     * would keep through this field (the owner's leak report of 2026-12-25).
+     */
+    @Override
+    public void onDestroyView() {
+        choices = null;
+        super.onDestroyView();
+    }
+
     /** The colour picker's own size on this window (ColorPicker.onStart). */
     static int[] size(Activity activity) {
         int width;
@@ -153,6 +163,7 @@ public final class PageIndicatorDialog extends DialogFragment {
     }
 
     private void refresh() {
+        if (choices == null) return;
         Context context = choices.getContext();
         PageIndicatorLook look = PageIndicatorLook.of(context, prefs);
         int gray = context.getColor(R.color.gray_medium);

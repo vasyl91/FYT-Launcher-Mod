@@ -486,4 +486,24 @@ public class PageIndicatorSettingsViewTest {
         assertTrue("page to sentence: " + blanks, blanks.get(0) >= inside + 0.7f * 24);
         assertTrue("sentence to status bar: " + blanks, blanks.get(2) >= inside + 0.7f * 24);
     }
+
+    /** The owner's leak report of 2026-12-25: the dialog lives on under the screen of the place, but not its views. */
+    @Test public void underTheScreenOfThePlaceTheDialogKeepsNoView() throws Exception {
+        PageIndicatorDialog dialog = openDialog();
+        dialog.requireView().findViewById(R.id.page_indicator_position).performClick();
+        idle();
+        assertNull(dialog.getView());
+        for (java.lang.reflect.Field field : PageIndicatorDialog.class.getDeclaredFields()) {
+            if (!View.class.isAssignableFrom(field.getType())) continue;
+            field.setAccessible(true);
+            assertNull(field.getName(), field.get(dialog));
+        }
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        View back = dialog().requireView();
+        ViewGroup choices = back.findViewById(R.id.page_indicator_choices);
+        choices.getChildAt(1).performClick();
+        assertTrue("the choices work again", ((android.widget.CheckBox)
+                choices.getChildAt(1).findViewById(R.id.page_indicator_check)).isChecked());
+    }
 }
