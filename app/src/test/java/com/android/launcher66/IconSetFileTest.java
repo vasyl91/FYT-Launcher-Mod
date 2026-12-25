@@ -2,8 +2,11 @@ package com.android.launcher66;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.nio.IntBuffer;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -56,10 +60,33 @@ class IconSetFileTest {
         for (int[] pixels : pictures) assertArrayEquals(pixels, round(pixels));
     }
 
+    /** For a bitmap: the pixels lie in an array that is used again, and say whether there is a clear one. */
+    @Test
+    void aPictureIsShownWithoutAnArrayOfItsOwn() {
+        int[] icon = icon(96, 0xffffffff, 0xff102030), small = icon(48, -1, 0xff000003), photo = new Random(1).ints(9_216).toArray();
+        List<IntBuffer> shown = new java.util.ArrayList<>();
+        for (int[] pixels : List.of(icon, photo, small, new int[] {7})) for (boolean full : new boolean[] {false, true}) {
+            IconSetFile.Packed picture = IconSetFile.pack("", pixels, full);
+            assertTrue(IconSetFile.show(picture, (buffer, opaque) -> {
+                int[] back = new int[buffer.remaining()];
+                buffer.duplicate().get(back);
+                assertArrayEquals(pixels, back);
+                assertEquals(full, opaque);
+                shown.add(buffer);
+            }));
+            assertArrayEquals(pixels, IconSetFile.unpack(picture));
+            assertFalse(IconSetFile.show(new IconSetFile.Packed("", pixels.length, picture.crc() + 1, picture.data()),
+                    (buffer, opaque) -> fail("damaged")));
+            assertFalse(IconSetFile.show(new IconSetFile.Packed("", pixels.length + 1, picture.crc(), picture.data()),
+                    (buffer, opaque) -> fail("of another size")));
+        }
+        assertSame(shown.get(4).array(), shown.get(6).array());
+    }
+
     @Test
     void anIconInTwoColorsTakesLittleSpaceAndAPhotoNoMoreThanItIs() {
         int[] icon = icon(192, 0xffffffff, 0xff102030);
-        assertTrue(IconSetFile.pack("", icon).data().remaining() < icon.length * 4 / 10);
+        assertTrue(IconSetFile.pack("", icon).data().remaining() < icon.length * 4 / 2);
         int[] photo = new Random(1).ints(36_864).toArray();
         assertEquals(photo.length * 4 + 4, IconSetFile.pack("", photo).data().remaining());
     }

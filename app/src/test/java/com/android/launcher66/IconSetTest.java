@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -73,7 +74,11 @@ public class IconSetTest {
     static void write() throws Exception {
         IconThemesTest.drainIconLoader();
         IconSet.startIsOver();
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61));
+        written();
+    }
+
+    private static void written() throws Exception {
         ExecutorService writer = ReflectionHelpers.getStaticField(
                 Class.forName("com.android.launcher66.IconSet$Later"), "WRITER");
         writer.submit(() -> { }).get(10, TimeUnit.SECONDS);
@@ -83,16 +88,22 @@ public class IconSetTest {
     /** Nothing but the files is left, as in a new process. */
     static void restart() throws Exception {
         IconThemesTest.drainIconLoader();
-        for (IconSet set : new IconSet[] {IconSet.HOME, IconSet.DRAWER}) {
+        forget();
+        ((android.util.LruCache<?, ?>) ReflectionHelpers.getStaticField(IconThemes.class, "pictures")).evictAll();
+        ((android.util.LruCache<?, ?>) ReflectionHelpers.getStaticField(IconThemes.class, "packCache")).evictAll();
+    }
+
+    /** The sets as they are when the process begins. */
+    static void forget() {
+        for (IconSet set : new IconSet[] {IconSet.HOME, IconSet.DRAWER, IconSet.READY}) {
             ((Map<?, ?>) ReflectionHelpers.getField(set, "items")).clear();
             ReflectionHelpers.setField(set, "loaded", false);
             ReflectionHelpers.setField(set, "dirty", false);
+            ReflectionHelpers.setField(set, "added", 0);
             ReflectionHelpers.setField(set, "file", null);
         }
         ReflectionHelpers.setStaticField(IconSet.class, "startIsOver", false);
         ((Map<?, ?>) ReflectionHelpers.getStaticField(IconSet.class, "installs")).clear();
-        ((android.util.LruCache<?, ?>) ReflectionHelpers.getStaticField(IconThemes.class, "pictures")).evictAll();
-        ((android.util.LruCache<?, ?>) ReflectionHelpers.getStaticField(IconThemes.class, "packCache")).evictAll();
     }
 
     static File[] files(Context c) {
@@ -245,6 +256,78 @@ public class IconSetTest {
         java.nio.file.Files.write(file.toPath(), bytes);
         restart();
         assertTrue(first.sameAs(draw(bind(), SIDE)));
+    }
+
+    private static byte[] png(Bitmap icon) {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        assertTrue(icon.compress(Bitmap.CompressFormat.PNG, 100, out));
+        return out.toByteArray();
+    }
+
+    private static int restored() {
+        return ReflectionHelpers.<Integer>getField(IconSet.READY, "restored");
+    }
+
+    /** The owner, 2026-12-25: the same for all icons, the standard ones too. */
+    @Test public void aStandardIconIsThereAfterARebootWithoutItsPngBeingDecoded() throws Exception {
+        Bitmap glass = draw(new ColorDrawable(0x80402010), SIDE), full = draw(new ColorDrawable(Color.RED), SIDE);
+        byte[] glassPng = png(glass), fullPng = png(full);
+        int before = restored();
+        Bitmap[] first = worker(() -> new Bitmap[] {IconSet.decode(c, glassPng), IconSet.decode(c, fullPng)});
+        assertEquals("nothing is there yet", before, restored());
+        write();
+        assertEquals(1, files(c).length);
+        restart();
+        Bitmap[] again = worker(() -> new Bitmap[] {IconSet.decode(c, glassPng), IconSet.decode(c, fullPng),
+                IconSet.decode(c, fullPng)});
+        assertEquals("not one was decoded", before + 3, restored());
+        for (int i = 0; i < 2; i++) {
+            assertTrue("the same to the last pixel", first[i].sameAs(again[i]));
+            assertEquals(first[i].hasAlpha(), again[i].hasAlpha());
+        }
+        assertNotSame("two apps with the same icon have a bitmap each", again[1], again[2]);
+        // On the main thread no file is touched, and an icon that is not there comes from its PNG
+        assertTrue(first[0].sameAs(IconSet.decode(c, glassPng)));
+        byte[] other = png(draw(new ColorDrawable(Color.BLUE), SIDE));
+        assertEquals(Color.BLUE, worker(() -> IconSet.decode(c, other)).getPixel(9, 9));
+        assertEquals(before + 3, restored());
+        assertNull("a damaged PNG is none, as before", worker(() -> IconSet.decode(c, new byte[] {1, 2, 3})));
+    }
+
+    /** An icon that was drawn in this start is there in the next one: also the PNG of this start is not decoded then. */
+    @Test public void anIconThatWasSavedIsKeptWithItsPng() throws Exception {
+        Bitmap icon = draw(new ColorDrawable(Color.RED), SIDE);
+        byte[] png = png(icon);
+        worker(() -> {
+            IconSet.encoded(c, png, icon);
+            return null;
+        });
+        write();
+        restart();
+        int before = restored();
+        assertTrue(icon.sameAs(worker(() -> IconSet.decode(c, png))));
+        assertEquals(before + 1, restored());
+        // An update of the launcher does not make it wrong: its PNG says which one it is
+        installed(c, c.getPackageName(), 99);
+        write();
+        restart();
+        worker(() -> IconSet.decode(c, png));
+        assertEquals(before + 2, restored());
+    }
+
+    /** The whole file is written each time, so one updated app waits for the others. */
+    @Test public void aFewNewIconsAreWrittenLater() throws Exception {
+        worker(() -> IconSet.READY.load(c));
+        for (int i = 0; i < 20; i++) IconSet.READY.put("icon" + i, "", draw(new ColorDrawable(0xff000000 | i), 8));
+        write();
+        long size = files(c)[0].length();
+        IconSet.READY.put("one", "", draw(new ColorDrawable(Color.RED), 8));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30));
+        written();
+        assertEquals(size, files(c)[0].length());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(31));
+        written();
+        assertTrue(files(c)[0].length() > size);
     }
 
     @Test public void aPixelThatIsNotOpaqueCountsByItsOpacityOnly() {

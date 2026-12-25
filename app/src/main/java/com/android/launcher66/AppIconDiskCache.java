@@ -7,7 +7,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Looper;
 import android.util.Log;
@@ -144,7 +143,7 @@ final class AppIconDiskCache {
     private final ConcurrentHashMap<String, String> mForeignStamps = new ConcurrentHashMap<>();
 
     AppIconDiskCache(Context context) {
-        this(context, png -> BitmapFactory.decodeByteArray(png, 0, png.length));
+        this(context, png -> IconSet.decode(context, png));
     }
 
     AppIconDiskCache(Context context, Function<byte[], Bitmap> decoder) {
@@ -1030,6 +1029,7 @@ final class AppIconDiskCache {
                             e.png = png;
                         }
                     }
+                    IconSet.encoded(mContext, png, icon);
                 }
             }
             rows.add(new Object[] {e.key, apkStamp, title, installTime, w, h, density, legacy, png});

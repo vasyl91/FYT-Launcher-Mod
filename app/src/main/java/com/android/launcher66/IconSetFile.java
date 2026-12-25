@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.CRC32;
 
 /**
@@ -31,9 +32,9 @@ import java.util.zip.CRC32;
  *   <li><b>One file for the whole set.</b> It is opened once and mapped into memory, and only its table is read then. Of the
  *       pictures only those that are asked for are read, and none of the apps nor the icon pack is opened.</li>
  *   <li><b>The pixels are kept as a bitmap has them in memory</b>, so that nothing is decoded or converted. Only a pixel that
- *       repeats is written once with its count, which is what most of an icon in two colours is: it takes a third of the
- *       space or less, and to fill the run is faster than to read it. Read back like this an icon was there three to four
- *       times as fast as from a PNG, and eight times as fast as it was made.</li>
+ *       repeats is written once with its count. As they are, the pixels of 195 icons were there as soon but were 2.6 times
+ *       the bytes, which a head unit reads slowly right after a boot. PNGs were a quarter of the bytes and took three to
+ *       five times as long.</li>
  *   <li>A file is replaced as a whole or not at all, also when the power goes away meanwhile, as it does in a car. The table
  *       and every picture have their checksum. What is damaged is not there, and the icon is made again.</li>
  * </ul>
@@ -41,11 +42,16 @@ import java.util.zip.CRC32;
  */
 final class IconSetFile {
     /** To be changed with the form of the file. The pictures of another build of the launcher are not used anyway (IconSet). */
-    private static final int FORMAT = 0x49435301;
+    private static final int FORMAT = 0x49435302;
     private static final int HEADER = 16;
-    /** Fewer equal pixels in a row are cheaper to write out. */
-    private static final int LEAST_RUN = 3;
+    /** Fewer equal pixels in a row are cheaper to write out: every run is a turn of a loop in Java. */
+    private static final int LEAST_RUN = 16;
     private static final int MOST_PIXELS = 512 * 512;
+
+    /** Before the runs of a picture without a clear pixel: no run has this length. */
+    private static final int OPAQUE = 0;
+    /** For {@link #show}: the start would clear and collect 200 KB for every icon. */
+    private static final AtomicReference<int[]> room = new AtomicReference<>();
 
     /** A picture as it is in the file, and what it was made from. */
     record Packed(String stamp, int pixels, int crc, ByteBuffer data) {}
@@ -58,8 +64,13 @@ final class IconSetFile {
      * how many different pixels follow.
      */
     static Packed pack(String stamp, int[] pixels) {
-        int[] out = new int[pixels.length + pixels.length / LEAST_RUN + 2];
+        return pack(stamp, pixels, false);
+    }
+
+    static Packed pack(String stamp, int[] pixels, boolean opaque) {
+        int[] out = new int[pixels.length + pixels.length / LEAST_RUN + 3];
         int end = 0, plain = 0, at = 0;
+        if (opaque) out[end++] = OPAQUE;
         while (at < pixels.length) {
             int next = at + 1;
             while (next < pixels.length && pixels[next] == pixels[at]) next++;
@@ -84,29 +95,53 @@ final class IconSetFile {
         return end + to - from;
     }
 
-    /** The pixels, or null when the file is damaged there. */
+    /** What was given to {@link #pack}, or null when the file is damaged there. */
     static int[] unpack(Packed picture) {
+        int[] all = new int[picture.pixels + picture.data.remaining() / 4];
+        return unpack(picture, all) ? Arrays.copyOf(all, picture.pixels) : null;
+    }
+
+    interface Show {
+        void pixels(IntBuffer pixels, boolean opaque);
+    }
+
+    /** Hands the pixels over for this call only. False, and nothing is shown, when the file is damaged there. */
+    static boolean show(Packed picture, Show show) {
+        int length = picture.pixels + picture.data.remaining() / 4;
+        int[] all = room.getAndSet(null);
+        if (all == null || all.length < length) all = new int[length];
         try {
-            if (crc(picture.data) != picture.crc) return null;
+            if (!unpack(picture, all)) return false;
+            show.pixels(IntBuffer.wrap(all, 0, picture.pixels),
+                    picture.pixels > 0 && picture.data.duplicate().order(ByteOrder.LITTLE_ENDIAN).getInt(0) == OPAQUE);
+            return true;
+        } finally {
+            room.set(all);
+        }
+    }
+
+    /** Behind the room for the pixels is the one for the runs. */
+    private static boolean unpack(Packed picture, int[] all) {
+        try {
+            if (crc(picture.data) != picture.crc) return false;
             IntBuffer words = picture.data.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
-            int[] in = new int[words.remaining()], pixels = new int[picture.pixels];
-            words.get(in);
-            int at = 0;
-            for (int i = 0; i < in.length; ) {
-                int count = in[i++];
+            int at = 0, i = picture.pixels, end = i + words.remaining();
+            words.get(all, i, words.remaining());
+            if (i < end && all[i] == OPAQUE) i++;
+            while (i < end) {
+                int count = all[i++], next = at + Math.abs(count);
+                if (count == 0 || next > picture.pixels) return false;
                 if (count > 0) {
-                    Arrays.fill(pixels, at, at += count, in[i++]);
-                } else if (count < 0) {
-                    System.arraycopy(in, i, pixels, at, -count);
-                    i -= count;
-                    at -= count;
+                    Arrays.fill(all, at, next, all[i++]);
                 } else {
-                    return null;
+                    System.arraycopy(all, i, all, at, -count);
+                    i -= count;
                 }
+                at = next;
             }
-            return at == pixels.length ? pixels : null;
+            return at == picture.pixels && i == end;
         } catch (RuntimeException damaged) {
-            return null;
+            return false;
         }
     }
 

@@ -24,6 +24,7 @@ public class TestLauncherApplication extends LauncherApplication {
         // As of a new process: its pictures and its preferences are those of the test before
         ReflectionHelpers.setStaticField(DrawerIcons.class, "sInstance", null);
         ReflectionHelpers.setStaticField(DrawerIcons.class, "sStartOver", false);
+        IconSetTest.forget();
         super.onCreate();
     }
 

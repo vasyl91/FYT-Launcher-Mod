@@ -45,6 +45,7 @@ final class IconPackDiskCache {
 
     record Mapping(String name, String clock) {}
 
+    private final Context app;
     private final File index;
     private final String stamp;
     private final Map<String, Mapping> entries = new LinkedHashMap<>();
@@ -66,13 +67,14 @@ final class IconPackDiskCache {
             if (dir == null) return null;
             String file = "pack-" + UUID.nameUUIDFromBytes(pkg.getBytes(StandardCharsets.UTF_8));
             openImages(dir);
-            return new IconPackDiskCache(new File(dir, file), stamp);
+            return new IconPackDiskCache(app, new File(dir, file), stamp);
         } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return null;
         }
     }
 
-    private IconPackDiskCache(File index, String stamp) {
+    private IconPackDiskCache(Context app, File index, String stamp) {
+        this.app = app;
         this.index = index;
         this.stamp = stamp;
         try (DataInputStream file = new DataInputStream(new BufferedInputStream(new FileInputStream(index)))) {
@@ -171,6 +173,7 @@ final class IconPackDiskCache {
             if (saved || !this.shape.equals(shape)) return;
             saved = true;
             ready.put(key, bitmap);
+            IconSet.shaped(key.toString(), bitmap);
             ShortcutEditor.later(() -> {
                 try {
                     images.put(key, file -> {
@@ -185,7 +188,7 @@ final class IconPackDiskCache {
 
     Frame frame(int id, IconVariant variant, int ink, int paper, String shape) {
         ObjectKey key = new ObjectKey(stamp + ":" + id + ":" + variant + ":" + ink + ":" + paper + ":" + shape);
-        return restore(key, shape, 0, 0);
+        return restore(app, key, shape, 0, 0);
     }
 
     // Bitmap fallbacks (including icons absent from a pack) have no stable
@@ -212,17 +215,26 @@ final class IconPackDiskCache {
             }
             String pixels = android.util.Base64.encodeToString(digest.digest(), android.util.Base64.NO_WRAP);
             ObjectKey key = new ObjectKey("shape:1:" + size + ":" + density + ":" + shape + ":" + pixels);
-            return restore(key, shape, size, density);
+            return restore(app, key, shape, size, density);
         } catch (RuntimeException | NoSuchAlgorithmException unavailable) {
             return null;
         }
     }
 
-    private static Frame restore(ObjectKey key, String shape, int expectedSize, int density) {
+    private static Frame restore(Context app, ObjectKey key, String shape, int expectedSize, int density) {
         Frame frame = new Frame(key, shape);
         try {
             Bitmap present = Frame.ready.get(key);
             if (present != null && !present.isRecycled()) {
+                frame.saved = true;
+                return frame;
+            }
+            // The same picture without a file of its own and without the decoding, from the last start
+            present = IconSet.READY.bitmap(app, key.toString(), "");
+            if (present != null && present.getWidth() <= IconStyle.MAX_RENDER_SIZE
+                    && (expectedSize == 0 || present.getWidth() == expectedSize)) {
+                if (expectedSize > 0) present.setDensity(density);
+                Frame.ready.put(key, present);
                 frame.saved = true;
                 return frame;
             }
@@ -241,6 +253,7 @@ final class IconPackDiskCache {
                     if (bitmap != null) {
                         if (expectedSize > 0) bitmap.setDensity(density);
                         Frame.ready.put(key, bitmap);
+                        IconSet.shaped(key.toString(), bitmap);
                         frame.saved = true;
                         return frame;
                     }

@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,35 +27,48 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.Adler32;
+import java.util.zip.CRC32;
 
 /**
  * Icons that were made once and are restored after a reboot (the owner, 2026-12-25: "a set of icons, once made, is to be
  * saved in a cache in the form that is restored the fastest"). The files are {@link IconSetFile}'s.
  *
- * <p>There are two sets. {@link #HOME} has all that is made for the apps an icon pack does not have (MissingIcons): their
+ * <p>There are three sets. {@link #HOME} has all that is made for the apps an icon pack does not have (MissingIcons): their
  * signs, which are the same in every colour, the finished pictures on the home screen, in its folders and on the bars, and
  * the colours a pack has in a style. {@link #DRAWER} has the finished pictures of all apps of the drawer (DrawerIcons).
+ * {@link #READY} is for every other icon (the owner, the same day: "for all icons, the standard ones too"): it has decoded
+ * what the start otherwise decodes from the PNGs of AppIconDiskCache and IconPackDiskCache.
  *
  * <p>The rules:
  * <ul>
  *   <li><b>A picture is used only when all it was made from is the same</b>: it is kept with a stamp of that, and one with
  *       another stamp is not there. An app and a pack are known by the time of their last update, a set by the installed
  *       launcher and the version of Android.</li>
+ *   <li><b>READY decides nothing.</b> A picture in it is known by the bytes of its PNG, or by the key of its PNG. Which icon
+ *       is still right, in which order they are read and how many are kept in memory is the matter of the two caches, as
+ *       before; without the picture here they decode their PNG.</li>
  *   <li><b>Of the start of the launcher only the reading is a part</b> (claude/STARTUP_PROTECTION.md; the owner opened it
- *       for this), on the thread that makes the icons, and only while such icons are on. Nothing is written before the
- *       start is over ({@link #startIsOver}), nor while icons still change.</li>
+ *       for this), on the threads that read and make the icons anyway. Nothing is written before the start is over
+ *       ({@link #startIsOver}), nor while icons still change.</li>
  *   <li>No file is touched on the main thread: there a set only takes what was made.</li>
  *   <li>What does not fit into the set is what was used longest ago. A file that is missing or damaged costs only the time
  *       to make the icons again; both are in the cache of the app and in no backup.</li>
  * </ul>
  */
 final class IconSet {
-    static final IconSet HOME = new IconSet("icons-made", 16L * 1024 * 1024);
-    static final IconSet DRAWER = new IconSet("icons-drawer", 32L * 1024 * 1024);
+    static final IconSet HOME = new IconSet("icons-made", true);
+    static final IconSet DRAWER = new IconSet("icons-drawer", true);
+    static final IconSet READY = new IconSet("icons-ready", false);
 
     private static final String TAG = "IconSet";
+    /** Of each set: some 900 icons of a phone. */
+    private static final long BUDGET = 32L * 1024 * 1024;
     /** The set is written when nothing was added for so long. */
     private static final long QUIET_MS = 3_000L;
+    /** The same when it is only a few: a file is written as a whole, and apps are often updated one after another. */
+    private static final long FEW_QUIET_MS = 60_000L;
+    private static final int FEW = 8;
 
     /** Of each package that was asked for: when it was installed. */
     private static final Map<String, String> installs = new ConcurrentHashMap<>();
@@ -80,21 +94,23 @@ final class IconSet {
     }
 
     private final String name;
-    private final long budget;
+    /** Whether an update of the launcher makes the pictures wrong. */
+    private final boolean ofThisBuild;
     private final Object reading = new Object();
     /** {@link Packed} or {@link Fresh} by the key, the one used longest ago first. Guarded by itself. */
     private final Map<String, Object> items = new LinkedHashMap<>(64, .75f, true);
     private final Runnable quiet = () -> Later.WRITER.execute(this::save);
     private volatile boolean loaded;
     private boolean dirty;
+    private int added;
     /** Null while there can be no file: the installation of the launcher itself is not known. */
     private volatile File file;
     private volatile String stamp;
     private int restored, made;
 
-    private IconSet(String name, long budget) {
+    private IconSet(String name, boolean ofThisBuild) {
         this.name = name;
-        this.budget = budget;
+        this.ofThisBuild = ofThisBuild;
     }
 
     // ---------------------------------------------------------------- what a picture depends on
@@ -162,7 +178,7 @@ final class IconSet {
             if (loaded) return file != null;
             long start = SystemClock.uptimeMillis();
             Context app = c.getApplicationContext();
-            String install = install(app, app.getPackageName());
+            String install = ofThisBuild ? install(app, app.getPackageName()) : "";
             File dir = install == null ? null : app.getCacheDir();
             if (dir != null) {
                 stamp = install + "|" + Build.FINGERPRINT;
@@ -203,13 +219,49 @@ final class IconSet {
 
     private static Bitmap bitmap(Object item) {
         if (item instanceof Fresh fresh) return fresh.bitmap.isRecycled() ? null : fresh.bitmap;
-        int[] pixels = item instanceof Packed packed ? IconSetFile.unpack(packed) : null;
-        if (pixels == null) return null;
-        int side = (int) Math.round(Math.sqrt(pixels.length));
-        if (side == 0 || side * side != pixels.length) return null;
+        if (!(item instanceof Packed packed)) return null;
+        int side = (int) Math.round(Math.sqrt(packed.pixels()));
+        if (side == 0 || side * side != packed.pixels()) return null;
         Bitmap bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-        bitmap.copyPixelsFromBuffer(IntBuffer.wrap(pixels));
-        return bitmap;
+        return IconSetFile.show(packed, (pixels, opaque) -> {
+            bitmap.copyPixelsFromBuffer(pixels);
+            if (opaque) bitmap.setHasAlpha(false);
+        }) ? bitmap : null;
+    }
+
+    // ---------------------------------------------------------------- the PNGs, decoded
+
+    /** The icon in a PNG of AppIconDiskCache. On the main thread it is decoded as ever. */
+    static Bitmap decode(Context c, byte[] png) {
+        String key = Looper.myLooper() == Looper.getMainLooper() ? null : key(png);
+        Object item = key == null ? null : READY.item(c, key, "");
+        // Two apps with the same icon get a bitmap each, as from the PNG
+        Bitmap ready = item instanceof Packed ? bitmap(item) : null;
+        if (ready != null) return ready;
+        Bitmap decoded = BitmapFactory.decodeByteArray(png, 0, png.length);
+        if (key != null && decoded != null && !(item instanceof Fresh)) READY.put(key, "", decoded);
+        return decoded;
+    }
+
+    /** The icon was saved as this PNG: the next start has it from here at once. Not on the main thread. */
+    static void encoded(Context c, byte[] png, Bitmap icon) {
+        if (READY.load(c)) READY.put(key(png), "", icon);
+    }
+
+    private static String key(byte[] png) {
+        CRC32 crc = new CRC32();
+        crc.update(png);
+        Adler32 adler = new Adler32();
+        adler.update(png);
+        return "png:" + png.length + ":" + Long.toHexString(crc.getValue() << 32 | adler.getValue());
+    }
+
+    /**
+     * A finished picture of IconPackDiskCache by its key there. Only what the start asks for is kept: the drawer has its own
+     * set. Any thread.
+     */
+    static void shaped(String key, Bitmap picture) {
+        if (!startIsOver) READY.put(key, "", picture);
     }
 
     // ---------------------------------------------------------------- what was made
@@ -220,7 +272,8 @@ final class IconSet {
 
     /** Any thread. The picture is not changed any more. */
     void put(String key, String stamp, Bitmap bitmap) {
-        if (stamp != null && bitmap.getWidth() == bitmap.getHeight() && bitmap.getConfig() == Bitmap.Config.ARGB_8888) {
+        if (stamp != null && bitmap.getWidth() == bitmap.getHeight() && bitmap.getConfig() == Bitmap.Config.ARGB_8888
+                && bitmap.getColorSpace() != null && bitmap.getColorSpace().isSrgb()) {
             add(key, new Fresh(stamp, bitmap));
         }
     }
@@ -231,6 +284,7 @@ final class IconSet {
         synchronized (items) {
             items.put(key, item);
             dirty = true;
+            added++;
         }
         if (startIsOver) saveSoon();
     }
@@ -240,11 +294,16 @@ final class IconSet {
         startIsOver = true;
         HOME.saveSoon();
         DRAWER.saveSoon();
+        READY.saveSoon();
     }
 
     private void saveSoon() {
+        boolean few;
+        synchronized (items) {
+            few = added * FEW < items.size();
+        }
         Later.MAIN.removeCallbacks(quiet);
-        Later.MAIN.postDelayed(quiet, QUIET_MS);
+        Later.MAIN.postDelayed(quiet, few ? FEW_QUIET_MS : QUIET_MS);
     }
 
     private void save() {
@@ -252,9 +311,10 @@ final class IconSet {
         synchronized (items) {
             if (file == null || !dirty) return;
             dirty = false;
+            added = 0;
             all = new LinkedHashMap<>(items);
         }
-        long start = SystemClock.uptimeMillis(), room = budget;
+        long start = SystemClock.uptimeMillis(), room = BUDGET;
         List<Map.Entry<String, Object>> newestLast = new ArrayList<>(all.entrySet());
         int count;
         try (IconSetFile.Writer writer = new IconSetFile.Writer(file, stamp)) {
@@ -292,7 +352,7 @@ final class IconSet {
             if (fresh.bitmap.getRowBytes() != 4 * side) return null;
             int[] pixels = new int[side * side];
             fresh.bitmap.copyPixelsToBuffer(IntBuffer.wrap(pixels));
-            return IconSetFile.pack(fresh.stamp, pixels);
+            return IconSetFile.pack(fresh.stamp, pixels, !fresh.bitmap.hasAlpha());
         } catch (RuntimeException recycled) {
             return null;
         }

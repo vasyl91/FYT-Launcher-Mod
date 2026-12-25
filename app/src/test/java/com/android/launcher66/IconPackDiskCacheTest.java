@@ -79,6 +79,28 @@ public class IconPackDiskCacheTest {
         IconThemes.invalidate(PACK);
         LruCache<?, ?> frames = ReflectionHelpers.getStaticField(IconPackDiskCache.Frame.class, "ready");
         frames.evictAll();
+        IconSetTest.forget();
+    }
+
+    /** The owner, 2026-12-25: the start has every icon from the set that is restored the fastest, not from its PNG. */
+    @Test public void afterARebootTheShapesOfTheStartAreThereWithoutTheirPngs() throws Exception {
+        Bitmap first = drawIcon(bind());
+        IconSetTest.write();
+        dropRam();
+        worker(() -> {
+            for (File file : new File(context.getCacheDir(), "pack-images").listFiles()) {
+                if (file.getName().endsWith(".0")) assertTrue(file.delete());
+            }
+        });
+        assertTrue(first.sameAs(drawIcon(bind())));
+        assertEquals("neither the PNG nor the pack was needed", 1, draws);
+        // What is asked for once the start is over is the matter of the drawer's own set
+        IconSet.startIsOver();
+        IconSet.shaped("later", first);
+        assertFalse(ReflectionHelpers.<java.util.Map<?, ?>>getField(IconSet.READY, "items").containsKey("later"));
+        worker(() -> {
+            for (File file : IconSetTest.files(context)) assertTrue(file.delete());
+        });
     }
 
     @After public void closeCache() throws Exception {
