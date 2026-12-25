@@ -75,6 +75,10 @@ are in the colours of the chosen style; the icons that were made, and the finish
 restored after a reboot; the shortcuts on "Shortcuts" of "Gestures and input" open as one movement. The owner's request opened
 the start for reading the made icons, with those switches on; the rest of it is as it was. What to test is in KI-92.
 
+**2026-12-25 · All icons are kept in the fast form (D-217), not yet on a device.** The start has the standard icons and the shaped
+ones as finished pixels and decodes their PNGs only when they are not there; the owner's request opened the start for that and
+nothing else. The first start after the installation fills the file, the second one shows the gain. What to test is in KI-93.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

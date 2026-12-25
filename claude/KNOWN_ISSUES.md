@@ -1812,9 +1812,25 @@ D-215 and D-216 are covered by JVM and Robolectric tests [V]. No device has run 
   - After the reboot: "icons-made: N pictures are there, known after X ms", and "DrawerIcons: The pictures of all apps are there after
     X ms, N of them from the last time". Compare "bind finished" and the first icons with a reboot after "Clear cache" in the
     system's app settings.
-  - With the switch off a reboot has to give the times it gave before, and only icons-drawer is there.
+  - With the switch off a reboot has no icons-made in the log; icons-drawer and icons-ready (KI-93) are there.
   - After an update of an app or of the pack, another shape, colour, size of the icons, language, and on the next day (a pack's
     calendar) no icon is an old one.
   - The power cut a moment after a change, as in a car: the icons are whole at the next start.
 - **"Shortcuts"** of "Gestures and input": open and close an app at the top, in the middle and at the end of the list, two after each
   other, quickly, and one with more shortcuts than the screen has room for; also with the animations of the system off.
+
+### KI-93 The kept standard icons at a reboot of a device
+
+D-217 is covered by JVM and Robolectric tests [V]. No device has run it, and what a reboot gains is [U]. To check, on the A55 and
+the FYT 7862:
+
+- Install, start, wait two minutes (the log has "IconSet: icons-ready: N pictures, X KB written in Y ms"), reboot twice. The first
+  start after the installation is no faster: it fills the file. It also holds the decoded icons until the file is written.
+- From the second reboot on: "icons-ready: N pictures are there, known after X ms". Compare "start screen bound", "workspace loaded",
+  "bind finished" and "drawer list ready" with the captures of KI-79, and the time to decode the icons with its 2.9 to 9.5 s. Compare a
+  reboot after "Clear cache" in the system's app settings, which removes the file and leaves the PNGs of the standard icons.
+- If a reboot is slower on one of them, the reading of the larger file is the first suspect (8 MB instead of 1.5 on the A55): the
+  file is read while the system still starts.
+- No icon is an old one or in a wrong colour after an update of an app, another language, shape, size of the icons and skin, and an
+  icon with clear parts has clean edges.
+- Space: up to 32 MB in the app's cache for each of icons-made, icons-drawer and icons-ready.

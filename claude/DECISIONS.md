@@ -3384,13 +3384,13 @@ None of these has been tried on a device yet (KI-85).
   Nothing is written until the start is over and no icon was added for 3 seconds. The rest stays frozen (D-173).
 - **Decision (the assistant's):**
   - Two sets (`L/IconSet`), each one file in the cache of the app. `icons-made`: the signs of the apps, which are the same in every
-    colour and shape, the finished pictures on the home screen, in folders and on the bars, and the pairs of D-215, up to 16 MB.
-    `icons-drawer`: the finished pictures of all apps of the drawer (D-209), not only the made ones, up to 32 MB. They are
-    read after the start, or when the drawer is opened.
+    colour and shape, the finished pictures on the home screen, in folders and on the bars, and the pairs of D-215.
+    `icons-drawer`: the finished pictures of all apps of the drawer (D-209), not only the made ones. They are
+    read after the start, or when the drawer is opened. Each is up to 32 MB (since D-217). A third set is D-217.
   - The form (`L/IconSetFile`): the file is mapped into memory, only its table is read at once, and it has the pixels as a bitmap has
-    them, runs of the same pixel written once. [V in the JVM, 192 px] per icon about 0.1 ms, 0.4 ms from a PNG; 60 icons with their
-    signs and shapes in 68 ms, 550 ms when they were made, without the opening of the apps that a device needs on top.
-    About 40 KB each, a PNG has 8.
+    them, runs of the same pixel written once. **Corrected by D-217:** the "0.1 ms, 0.4 ms from a PNG" that stood here was measured
+    on drawn icons in two colours with code the JVM had compiled. With real icons and code that runs for the first time, as at a
+    start, the form of `f4afb2fc` was no faster than a PNG. To make the icons anew still costs far more than to read them.
   - An icon is used only while everything it was made from is the same: the app and the pack by the time of their last update, the
     launcher's own build, Android's build, languages, density, look; in the drawer the pixels of the app's icon too. Day and
     night are kept beside each other. A calendar of a pack is made anew, a clock is never kept.
@@ -3398,3 +3398,28 @@ None of these has been tried on a device yet (KI-85).
 - **Rejected:** the PNG cache of the packs (`IconPackDiskCache`): slower, a file for each picture, and its limits are protected.
 - **Where:** `L/IconSet`, `L/IconSetFile`, `L/IconFrame`, `L/MissingIcons.of` and `frame`, `L/IconThemes.preload`, `L/DrawerIcons`,
   `f4afb2fc`.
+
+### D-217 Every icon of the start is restored in the fast form, the standard ones too
+- **Status:** ACTIVE (not tried on a device, KI-93). **By:** the owner, 2026-12-25: the same saving for all icons, also the standard
+  ones, so that every start and reboot is quicker.
+- **The start was opened for this, by that request,** at two places and for nothing else: where a worker decodes an icon's PNG
+  (`AppIconDiskCache`) or a shaped picture's (`IconPackDiskCache`), it asks the set `icons-ready` first. Which icons are read, when,
+  by which thread and in which order, what is still valid, the budgets in memory and the frames in between are as they were. A
+  picture that is not in the set costs one look into a table more than before. The main thread decodes its PNG as ever and
+  touches no file. The rest stays frozen (D-173).
+- **Decision (the assistant's):**
+  - **The PNGs stay** and stay in charge. A picture in `icons-ready` is known by the length and two checksums of its PNG, or by the key
+    of the shaped picture, so an updated app, another language or shape can never bring an old icon back.
+  - An icon that was drawn in a start is put into the set with its PNG: the next start has it. Shaped pictures are taken only until the
+    start is over, as those of the drawer are in `icons-drawer`.
+  - **The form was made faster,** for all three sets: a run is written once from 16 equal pixels on instead of 3, one array serves
+    all icons, and an icon without a clear pixel is marked. [V in the JVM, 154 px as on the A55, half of them real icons, the files not
+    in memory, code not compiled | compiled] 195 standard icons in 33 | 23 ms, 54 | 51 ms from their PNGs; 40 shaped pictures in
+    11 | 8 ms, 29 | 24 ms from theirs. A device is slower and busier; what it gains is unknown until KI-93 is done.
+  - **The price is space:** about 40 KB for an icon instead of 8, so some 8 MB for the 195 of the A55. Each set is at most 32 MB and
+    drops what was used longest ago.
+  - **Fewer writings:** a file is written as a whole, so less than an eighth of new pictures waits for 60 quiet seconds, not 3.
+- **Rejected:** the pixels as they are, without runs: as fast in memory, but 2.6 times the bytes to read from a slow disk at a boot.
+  To replace the PNGs: a damaged or cleared file would then cost the opening of every app.
+- **Where:** `L/IconSet.READY`, `decode`, `encoded`, `shaped`; `L/IconSetFile.show`; one line each in `L/AppIconDiskCache` (its decoder and
+  `saveNow`); `L/IconPackDiskCache.restore` and `Frame.remember`; `da9114c9`.

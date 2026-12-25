@@ -489,7 +489,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   a ticking clock clipped. `IconStyle.prepare` shapes bitmap icons on the icon worker when available.
   `L/IconPackDiskCache` also stores eligible square sRGB ARGB_8888 results up to 512 px,
   keyed by source pixels, size, density and shape. This includes fallback art when a pack
-  has no matching entry. Shapes share the existing disk and memory budgets.
+  has no matching entry. Shapes share the existing disk and memory budgets. Before a PNG is decoded, here and in
+  `AppIconDiskCache`, `L/IconSet.READY` is asked for the finished pixels (D-217).
   On a cache miss, hardware-accelerated views (including the bars) send the bitmap to that worker and
   redraw when the result is ready. The UI rasterizes vectors at the actual view size. One-shot bitmap
   snapshots still render synchronously. `IconStyle.reshape` caches results per bitmap and uses the rules of
@@ -851,11 +852,14 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   editor of a shortcut implements too (its mode `colors-<hex>`, `IconColors.ofMode`). `L/SettingsIcon` draws the launcher's
   own "Settings" where it has a shape or two colours (D-211). "Material You without an icon pack" (D-213) is the same with an
   empty pack: `IconTarget.withoutPack` says so to the settings, and the code of the icons has no case for it.
-- **Icons that outlive the process (D-216):** `L/IconSet.HOME` keeps what `MissingIcons` made (signs, pairs, finished pictures by an
-  `L/IconFrame`, as `IconPackDiskCache.Frame` does for the pictures of a pack), `L/IconSet.DRAWER` the pictures of `DrawerIcons`.
+- **Icons that outlive the process (D-216, D-217):** `L/IconSet.HOME` keeps what `MissingIcons` made (signs, pairs, finished pictures by an
+  `L/IconFrame`, as `IconPackDiskCache.Frame` does for the pictures of a pack), `L/IconSet.DRAWER` the pictures of `DrawerIcons`,
+  `L/IconSet.READY` what `AppIconDiskCache` and `IconPackDiskCache` have as PNGs, decoded: by the checksums or the key of the PNG, so
+  that these two alone decide what is valid.
   `L/IconSetFile` (plain Java) is the file: a table and runs of pixels, mapped into memory. Every entry has a stamp of what it
-  was made from. `IconThemes.preload` opens the first set, `DrawerIcons` the second and says when the start is over
-  (`IconSet.startIsOver`): only from then on are they written. `IconThemes.invalidate` tells it of an updated package.
+  was made from. `IconThemes.preload` opens the first set, the first worker that needs a PNG the third, `DrawerIcons` the second.
+  It also says when the start is over (`IconSet.startIsOver`): only from then on are they written. `IconThemes.invalidate` tells
+  it of an updated package.
   `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.
