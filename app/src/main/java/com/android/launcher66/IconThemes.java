@@ -15,6 +15,8 @@ import org.xmlpull.v1.XmlPullParser;
 import java.util.*;
 
 public final class IconThemes {
+    /** So many icons of a pack are asked for the colours of a style. */
+    private static final int PAIR_ICONS = 12;
     private static final String[] ACTIONS={"org.adw.launcher.THEMES","com.novalauncher.THEME",
             "com.anddoes.launcher.THEME","com.teslacoilsw.launcher.THEME",
             "com.fede.launcher.THEME_ICONPACK","com.gau.go.launcherex.theme",
@@ -32,6 +34,8 @@ public final class IconThemes {
         Map<String, String> mappings;
         IconPackDiskCache disk;
         final Map<IconVariant, Resources> styles = new EnumMap<>(IconVariant.class);
+        /** The pair the pack's icons have in a style, by the style; empty for a pack that has none. */
+        private final Map<IconVariant, int[]> pairs = new EnumMap<>(IconVariant.class);
 
         // Worker only. The settings preview and the icon loader can request the same large XML.
         synchronized void load(Context app, String pkg) throws PackageManager.NameNotFoundException {
@@ -67,8 +71,58 @@ public final class IconThemes {
             return mapping;
         }
 
-        private synchronized Resources resources(Context app, PictureKey key) {
-            return styles.computeIfAbsent(key.variant, variant -> variant.resources(app, key.pack, resources));
+        private synchronized Resources resources(Context app, String pkg, IconVariant style) {
+            return styles.computeIfAbsent(style, variant -> variant.resources(app, pkg, resources));
+        }
+
+        /**
+         * The colours for the apps that the pack does not have: those of its own icons as they are shown in this style
+         * (MissingIcons). The icons that are asked are first of all those of the user's own apps.
+         *
+         * @param other when the pack has no pair of its own
+         */
+        IconColors missingStyle(Context app, String pkg, IconVariant style, IconColors other) {
+            int[] pair;
+            synchronized (this) {
+                pair = pairs.computeIfAbsent(style, variant -> pair(app, pkg, variant));
+            }
+            if (pair.length == 0) return other;
+            if (pair.length == 2) return new IconColors(pair[0], pair[1]);
+            // Lines without a ground: under them comes the one of Material You's two shades that they are seen on
+            int dark = shade(app, false), light = shade(app, true);
+            return new IconColors(pair[0], androidx.core.graphics.ColorUtils.calculateContrast(pair[0], dark)
+                    > androidx.core.graphics.ColorUtils.calculateContrast(pair[0], light) ? dark : light);
+        }
+
+        private int[] pair(Context app, String pkg, IconVariant style) {
+            Set<String> names = new LinkedHashSet<>();
+            if (disk != null) names.addAll(disk.names());
+            if (names.isEmpty() && mappings == null) readMappings(pkg);
+            if (mappings != null) for (Map.Entry<String, String> entry : mappings.entrySet()) {
+                if (names.size() >= 4 * PAIR_ICONS) break;
+                if (!entry.getKey().startsWith("clock:") && !entry.getValue().startsWith("@day:")) names.add(entry.getValue());
+            }
+            Resources selected = resources(app, pkg, style);
+            List<int[]> pairs = new ArrayList<>();
+            for (String name : names) {
+                if (pairs.size() == PAIR_ICONS) break;
+                try {
+                    int id = style.drawable(selected, pkg, name);
+                    if (id != 0) pairs.add(MissingIcons.pairOf(live(app, selected.getDrawable(id, null), style, null).icon));
+                } catch (RuntimeException unreadable) {
+                    // Another icon will do
+                }
+            }
+            int[] common = IconGlyph.common(pairs);
+            return common == null ? new int[0] : common;
+        }
+
+        private static Replacement live(Context app, Drawable icon, IconVariant style, IconColors colors) {
+            return switch (style) {
+                case CUSTOM -> new Replacement(colors.apply(icon));
+                case MATERIAL -> themedPackIcon(app, icon);
+                default -> new Replacement(icon);
+            };
         }
 
         Replacement loadIcon(Context app, PictureKey key, IconTarget target) {
@@ -80,7 +134,7 @@ public final class IconThemes {
                         saved ? "by the launcher's saved index of the pack" : null);
                 return Replacement.NONE;
             }
-            Resources selected = resources(app, key);
+            Resources selected = resources(app, key.pack, key.variant);
             IconVariant variant = mapping.clock() == null ? key.variant : IconVariant.STANDARD;
             int id = variant.drawable(selected, key.pack, mapping.name());
             if (id == 0) {
@@ -94,11 +148,7 @@ public final class IconThemes {
                 miss(key.pack, key.component, IconPackMisses.Reason.FAILED, "\"" + mapping.name() + "\": " + e);
                 throw e;
             }
-            Replacement live = switch (key.variant) {
-                case CUSTOM -> new Replacement(new IconColors(key.ink, key.paper).apply(icon));
-                case MATERIAL -> themedPackIcon(app, icon);
-                default -> new Replacement(icon);
-            };
+            Replacement live = live(app, icon, key.variant, new IconColors(key.ink, key.paper));
             // Keep the original layers even on a hit. Another view may use a different size or mask.
             if (target == null || disk == null || mapping.clock() != null || icon.isStateful()
                     || icon instanceof Animatable || icon instanceof ColorDrawable
@@ -113,7 +163,8 @@ public final class IconThemes {
     // "missing" has the colours for an app that the pack does not have (MissingIcons), null while it keeps its icon.
     // "chosen" is one icon's own pair from "Edit shortcut": then the pack's picture has to take it as well.
     private record PictureKey(ComponentName component, String pack, IconVariant variant, boolean original,
-                              boolean absent, int configuration, int ink, int paper, IconColors missing, boolean chosen) {
+                              boolean absent, int configuration, int ink, int paper, IconTarget.Missing missing,
+                              boolean chosen) {
         boolean themed() { return variant == IconVariant.MATERIAL; }
     }
 
@@ -246,7 +297,11 @@ public final class IconThemes {
     static int tone(Context c, boolean ink) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        boolean light = night == ink;
+        return shade(c, night == ink);
+    }
+
+    /** Material You's light shade or its dark one. */
+    static int shade(Context c, boolean light) {
         if (Build.VERSION.SDK_INT >= 31) {
             return c.getColor(light ? android.R.color.system_accent1_100 : android.R.color.system_accent1_700);
         }
@@ -529,10 +584,10 @@ public final class IconThemes {
     }
 
     /** The colours for an app that the pack does not have, or null: one look at a switch while that is off. */
-    private static IconColors missingColors(Context c, SharedPreferences prefs, IconTarget target, String pack,
-                                            IconVariant variant, boolean original, ComponentName component,
-                                            IconColors chosen) {
-        if (chosen != null) return chosen;
+    private static IconTarget.Missing missingColors(Context c, SharedPreferences prefs, IconTarget target, String pack,
+                                                    IconVariant variant, boolean original, ComponentName component,
+                                                    IconColors chosen) {
+        if (chosen != null) return new IconTarget.Missing(chosen, false);
         boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
         return original || component == null || !external && variant != IconVariant.MATERIAL ? null
                 : target.missing(c, prefs, component);
@@ -580,7 +635,7 @@ public final class IconThemes {
     static Drawable colored(Context c, ComponentName component, IconTarget target, IconColors colors) {
         String pack = packFor(target.pack(HomePrefs.of(c.getApplicationContext())), colors);
         Drawable icon = replacement(c, new PictureKey(component, pack, IconVariant.CUSTOM, false, false, 0, colors.ink(),
-                colors.paper(), colors, true), null).icon;
+                colors.paper(), new IconTarget.Missing(colors, false), true), null).icon;
         return icon instanceof AdaptiveIconDrawable && !IconStyle.ticking(icon) || icon instanceof SettingsIcon ? icon : null;
     }
 
@@ -588,9 +643,22 @@ public final class IconThemes {
         return SettingsIcon.is(component) ? new SettingsIcon(null) : appIcon(c, component, false);
     }
 
+    /** The colours that the apps the pack does not have get in the chosen style, for the settings. Not on the main thread. */
+    public static IconColors missingStyle(Context c, IconTarget target) {
+        SharedPreferences prefs = HomePrefs.of(c.getApplicationContext());
+        IconTarget.Missing missing = target.missingStyle(c, prefs);
+        String pkg = target.pack(prefs);
+        if (missing.asPack() && !pkg.isEmpty() && !MarshmallowIcons.PACK.equals(pkg)) try {
+            return pack(c, pkg).missingStyle(c, pkg, target.variant(prefs), missing.colors());
+        } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
+            // Without the pack there is no icon to go with
+        }
+        return missing.colors();
+    }
+
     /**
-     * The icon as it is made for an app that the pack does not have, in the colours of Material You, for the list of these
-     * apps; null when the pack has one, or when none can be made. Without a pack that is every app. Not on the main thread.
+     * The icon as it is made for an app that the pack does not have, in any two colours, for the list of these apps; null
+     * when the pack has one, or when none can be made. Without a pack that is every app. Not on the main thread.
      */
     public static Drawable missingSample(Context c, ComponentName component, IconTarget target) {
         SharedPreferences prefs = HomePrefs.of(c.getApplicationContext());
@@ -625,19 +693,23 @@ public final class IconThemes {
 
     private static Replacement replacement(Context c, PictureKey key, IconTarget target) {
         ComponentName component = key.component;
-        IconColors missing = key.missing;
+        IconTarget.Missing missing = key.missing;
         if (key.original) return new Replacement(SettingsIcon.is(component) ? new SettingsIcon(null)
                 : appIcon(c, component, key.absent));
         if (MarshmallowIcons.PACK.equals(key.pack) && component != null) {
             Drawable icon = MarshmallowIcons.mapped(c, component);
             if (icon != null) return key.themed() ? themedPackIcon(c, icon) : new Replacement(icon);
         } else if (!key.pack.isEmpty() && component != null) try {
-            Replacement packIcon = pack(c, key.pack).loadIcon(c, key, target);
+            Pack pack = pack(c, key.pack);
+            Replacement packIcon = pack.loadIcon(c, key, target);
             // A pair for this one icon reaches a pack's finished picture too, which IconColors leaves as it is
             Drawable made = key.chosen && packIcon.icon != null && !(packIcon.icon instanceof AdaptiveIconDrawable)
-                    ? MissingIcons.make(c, packIcon.icon, key.missing) : null;
+                    ? MissingIcons.make(c, packIcon.icon, key.missing.colors()) : null;
             if (made != null) return new Replacement(made);
             if (packIcon.icon != null) return packIcon;
+            if (missing != null && missing.asPack()) {
+                missing = new IconTarget.Missing(pack.missingStyle(c, key.pack, key.variant, missing.colors()), false);
+            }
         } catch (Exception e) {
             // A removed package or a picture that cannot be read uses the app icon; the log says which (once)
             miss(key.pack, component, IconPackMisses.Reason.FAILED, e.toString());
@@ -645,7 +717,7 @@ public final class IconThemes {
             if (e instanceof PackageManager.NameNotFoundException && !key.chosen) missing = null;
         }
         if (missing != null && component != null) {
-            Drawable made = MissingIcons.make(c, ownIcon(c, component), missing);
+            Drawable made = MissingIcons.make(c, ownIcon(c, component), missing.colors());
             if (made != null) return new Replacement(made);
         }
         if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {

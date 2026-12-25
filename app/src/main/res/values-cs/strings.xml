@@ -822,7 +822,7 @@
     <string name="badges_place_vertical">Svislý panel</string>
     <string name="badges_number_color">Barva čísla a obrysu</string>
     <string name="missing_icons">Ikony pro aplikace, které v balíčku chybí</string>
-    <string name="missing_icons_summary">Vytvořené z vlastní ikony aplikace v barvách Material You</string>
+    <string name="missing_icons_style">Vytvořené z vlastní ikony aplikace v barvách zvoleného stylu</string>
     <string name="missing_icons_apps">Vlastní barvy pro vybrané aplikace</string>
     <string name="missing_icons_none">Balíček ikon má ikonu pro každou aplikaci</string>
     <string name="material_without_pack">Material You bez balíčku ikon</string>

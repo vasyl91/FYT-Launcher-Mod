@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Pystypalkki</string>
     <string name="badges_number_color">Numeron ja ääriviivan väri</string>
     <string name="missing_icons">Kuvakkeet sovelluksille, joita paketissa ei ole</string>
-    <string name="missing_icons_summary">Tehdään sovelluksen omasta kuvakkeesta Material You -väreissä</string>
+    <string name="missing_icons_style">Tehdään sovelluksen omasta kuvakkeesta valitun tyylin väreissä</string>
     <string name="missing_icons_apps">Omat värit valituille sovelluksille</string>
     <string name="missing_icons_none">Kuvakepaketissa on kuvake jokaiselle sovellukselle</string>
     <string name="material_without_pack">Material You ilman kuvakepakettia</string>

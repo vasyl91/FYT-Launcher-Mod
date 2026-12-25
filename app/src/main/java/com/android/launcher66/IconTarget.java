@@ -120,14 +120,33 @@ public enum IconTarget {
         return prefs.getBoolean(missingKey, false);
     }
 
-    /** The colours of the icon of an app that the pack does not have; null while it keeps its own icon. */
-    IconColors missing(Context context, SharedPreferences prefs, ComponentName app) {
+    /**
+     * The colours of the icon of an app that the pack does not have.
+     *
+     * @param asPack the pack's own icons have the first word on them ({@link IconThemes#missingStyle}); these are for a
+     *               pack that has no pair of its own
+     */
+    record Missing(IconColors colors, boolean asPack) {}
+
+    /** What an app that the pack does not have gets now; null while it keeps its own icon. Only looks into memory. */
+    Missing missing(Context context, SharedPreferences prefs, ComponentName app) {
         if (!makesMissing(prefs)) return null;
-        return ownColorApps(prefs).contains(app.flattenToShortString()) ? missingColors(context, prefs)
-                : IconColors.defaults(context);
+        return ownColorApps(prefs).contains(app.flattenToShortString()) ? new Missing(missingColors(context, prefs), false)
+                : missingStyle(context, prefs);
     }
 
-    /** The apps that take {@link #missingColors} instead of Material You, by their activities; not to be changed. */
+    /** The colours that go with the chosen style (the owner, 2026-12-26). */
+    Missing missingStyle(Context context, SharedPreferences prefs) {
+        String pack = pack(prefs);
+        return switch (variant(prefs)) {
+            case CUSTOM -> new Missing(colors(context, prefs, pack), false);
+            case LIGHT -> new Missing(IconColors.defaults(context, false), true);
+            case DARK -> new Missing(IconColors.defaults(context, true), true);
+            default -> new Missing(IconColors.defaults(context), !pack.isEmpty());
+        };
+    }
+
+    /** The apps that take {@link #missingColors} instead of those of the style, by their activities; not to be changed. */
     public Set<String> ownColorApps(SharedPreferences prefs) {
         return prefs.getStringSet(missingAppsKey, Collections.emptySet());
     }

@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Vertikale Leiste</string>
     <string name="badges_number_color">Farbe von Zahl und Umriss</string>
     <string name="missing_icons">Symbole für Apps, die im Paket fehlen</string>
-    <string name="missing_icons_summary">Aus dem eigenen Symbol der App in den Farben von Material You</string>
+    <string name="missing_icons_style">Aus dem eigenen Symbol der App in den Farben des gewählten Stils</string>
     <string name="missing_icons_apps">Eigene Farben für ausgewählte Apps</string>
     <string name="missing_icons_none">Das Symbolpaket hat für jede App ein Symbol</string>
     <string name="material_without_pack">Material You ohne Symbolpaket</string>

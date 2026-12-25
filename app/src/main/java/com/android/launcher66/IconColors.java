@@ -22,6 +22,11 @@ public record IconColors(int ink, int paper) {
         return new IconColors(IconThemes.tone(c, true), IconThemes.tone(c, false));
     }
 
+    /** Material You's pair as it is by day or by night, whichever of them it is now. */
+    static IconColors defaults(Context c, boolean night) {
+        return new IconColors(IconThemes.shade(c, night), IconThemes.shade(c, !night));
+    }
+
     long packed() { return ((long) ink << 32) | (paper & 0xffffffffL); }
 
     static IconColors unpack(long value) { return new IconColors((int) (value >>> 32), (int) value); }

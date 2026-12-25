@@ -38,6 +38,43 @@ class IconGlyphTest {
         }
     }
 
+    /** The two colours are read as exactly as they are drawn, on lines two pixels wide with soft edges too. */
+    @Test
+    void thePairOfAPackIsReadFromItsIcons() {
+        for (int[] pair : new int[][] {{0xff101010, 0xffffffff}, {0xffe0e8f8, 0xff203060}, {0xff0a0a10, 0xffb0c0ff}}) {
+            int[] icon = picture((x, y) -> {
+                int away = Math.max(Math.abs(x - MIDDLE), Math.abs(y - MIDDLE));
+                return away == 25 || away == 26 ? pair[1] : away == 24 || away == 27 ? mix(pair[0], pair[1]) : pair[0];
+            });
+            org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {pair[1], pair[0]}, IconGlyph.pair(icon, SIDE, false));
+            int[] lines = picture((x, y) -> box(x, y, 26) && !box(x, y, 24) ? pair[1] : 0);
+            for (boolean free : new boolean[] {true, false}) {
+                org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {pair[1]}, IconGlyph.pair(lines, SIDE, free));
+            }
+        }
+        assertNull(IconGlyph.pair(picture((x, y) -> 0xff305070), SIDE, false), "one colour");
+        assertNull(IconGlyph.pair(picture((x, y) -> 0), SIDE, true), "nothing");
+        assertNull(IconGlyph.pair(picture((x, y) -> !box(x, y, 25) ? 0xffffffff
+                : 0xff << 24 | (x * 9 & 0xFF) << 16 | (y * 7 & 0xFF) << 8 | (x * y & 0xFF)), SIDE, false), "all colours");
+    }
+
+    private static int mix(int a, int b) {
+        return 0xff << 24 | ((a >> 16 & 255) + (b >> 16 & 255)) / 2 << 16 | ((a >> 8 & 255) + (b >> 8 & 255)) / 2 << 8
+                | ((a & 255) + (b & 255)) / 2;
+    }
+
+    @Test
+    void aPackHasAPairWhenMostOfItsIconsAreInIt() {
+        int[] one = {0xffffffff, 0xff102030}, shade = {0xfffafafa, 0xff142434}, other = {0xffff0000, 0xff102030},
+                lines = {0xffffffff};
+        assertEquals(one, IconGlyph.common(java.util.List.of(one, shade, other)));
+        assertNull(IconGlyph.common(java.util.List.of(one, other)));
+        assertNull(IconGlyph.common(java.util.Arrays.asList(one, null)));
+        assertNull(IconGlyph.common(java.util.List.of(one, lines)));
+        assertEquals(lines, IconGlyph.common(java.util.List.of(lines)));
+        assertNull(IconGlyph.common(java.util.List.of()));
+    }
+
     @Test
     void aGradientFromSideToSideIsGroundAndTheSignOverItHasOneShade() {
         int[] sign = IconGlyph.of(picture((x, y) -> box(x, y, 22) ? 0xffffffff

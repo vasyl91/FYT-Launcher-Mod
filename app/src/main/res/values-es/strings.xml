@@ -820,7 +820,7 @@
     <string name="badges_place_vertical">Barra vertical</string>
     <string name="badges_number_color">Color del número y del contorno</string>
     <string name="missing_icons">Iconos para las aplicaciones que faltan en el paquete</string>
-    <string name="missing_icons_summary">Hechos a partir del icono de la propia aplicación, con los colores de Material You</string>
+    <string name="missing_icons_style">Hechos a partir del icono de la propia aplicación, con los colores del estilo elegido</string>
     <string name="missing_icons_apps">Colores personalizados para aplicaciones seleccionadas</string>
     <string name="missing_icons_none">El paquete de iconos tiene un icono para cada aplicación</string>
     <string name="material_without_pack">Material You sin paquete de iconos</string>

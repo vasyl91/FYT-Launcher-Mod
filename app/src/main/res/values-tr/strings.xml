@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Dikey çubuk</string>
     <string name="badges_number_color">Rakam ve kenar çizgisi rengi</string>
     <string name="missing_icons">Pakette olmayan uygulamalar için simgeler</string>
-    <string name="missing_icons_summary">Uygulamanın kendi simgesinden, Material You renklerinde yapılır</string>
+    <string name="missing_icons_style">Uygulamanın kendi simgesinden, seçilen stilin renklerinde yapılır</string>
     <string name="missing_icons_apps">Seçili uygulamalar için özel renkler</string>
     <string name="missing_icons_none">Simge paketinde her uygulama için bir simge var</string>
     <string name="material_without_pack">Simge paketi olmadan Material You</string>

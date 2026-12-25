@@ -251,7 +251,7 @@
     <string name="badges_place_vertical">Bar menegak</string>
     <string name="badges_number_color">Warna nombor dan garis luar</string>
     <string name="missing_icons">Ikon untuk apl yang tiada dalam pek</string>
-    <string name="missing_icons_summary">Dibuat daripada ikon apl itu sendiri dalam warna Material You</string>
+    <string name="missing_icons_style">Dibuat daripada ikon apl itu sendiri dalam warna gaya yang dipilih</string>
     <string name="missing_icons_apps">Warna tersuai untuk apl yang dipilih</string>
     <string name="missing_icons_none">Pek ikon mempunyai ikon untuk setiap apl</string>
     <string name="material_without_pack">Material You tanpa pek ikon</string>

@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">ვერტიკალური ზოლი</string>
     <string name="badges_number_color">ციფრისა და კონტურის ფერი</string>
     <string name="missing_icons">ხატულები აპებისთვის, რომლებიც ნაკრებში არ არის</string>
-    <string name="missing_icons_summary">იქმნება აპის საკუთარი ხატულიდან Material You-ს ფერებში</string>
+    <string name="missing_icons_style">იქმნება აპის საკუთარი ხატულიდან არჩეული სტილის ფერებში</string>
     <string name="missing_icons_apps">საკუთარი ფერები არჩეული აპებისთვის</string>
     <string name="missing_icons_none">ხატულების ნაკრებს ყველა აპისთვის აქვს ხატულა</string>
     <string name="material_without_pack">Material You ხატულების პაკეტის გარეშე</string>

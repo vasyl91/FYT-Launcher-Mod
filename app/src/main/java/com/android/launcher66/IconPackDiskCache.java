@@ -99,6 +99,15 @@ final class IconPackDiskCache {
     synchronized boolean isEmpty() { return entries.isEmpty(); }
     synchronized Mapping get(String activity) { return entries.get(activity); }
 
+    /** The pictures of the activities asked for until now, but those of calendars. */
+    synchronized java.util.List<String> names() {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (Mapping mapping : entries.values()) {
+            if (mapping.name != null && !mapping.name.startsWith("@day:")) names.add(mapping.name);
+        }
+        return names;
+    }
+
     synchronized void put(String activity, Mapping mapping) {
         if (entries.size() >= MAX_ACTIVITIES) entries.remove(entries.keySet().iterator().next());
         entries.put(activity, mapping);

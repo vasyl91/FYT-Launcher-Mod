@@ -826,7 +826,7 @@
     <string name="badges_place_vertical">الشريط العمودي</string>
     <string name="badges_number_color">لون الرقم والحد الخارجي</string>
     <string name="missing_icons">أيقونات للتطبيقات غير الموجودة في الحزمة</string>
-    <string name="missing_icons_summary">تُصنع من أيقونة التطبيق نفسه بألوان Material You</string>
+    <string name="missing_icons_style">تُصنع من أيقونة التطبيق نفسه بألوان النمط المختار</string>
     <string name="missing_icons_apps">ألوان مخصّصة لتطبيقات محدّدة</string>
     <string name="missing_icons_none">تحتوي حزمة الأيقونات على أيقونة لكل تطبيق</string>
     <string name="material_without_pack">Material You بدون حزمة أيقونات</string>

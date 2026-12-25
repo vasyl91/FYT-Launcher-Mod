@@ -43,6 +43,8 @@ public class MissingIconsTest {
     private static final ComponentName KNOWN = new ComponentName("example.app", "example.app.Main"),
             OTHER = new ComponentName("other.app", "other.app.Main"), THIRD = new ComponentName("third.app", "third.app.Main");
     private static final IconColors PAIR = new IconColors(0xff102030, 0xffe0d0c0);
+    /** What the pack's own icons are drawn in. */
+    private static final IconColors PACKS = new IconColors(Color.YELLOW, Color.RED);
 
     private final Context c = RuntimeEnvironment.getApplication();
     private final HomePrefs prefs = HomePrefs.of(c);
@@ -136,16 +138,99 @@ public class MissingIconsTest {
         prefs.edit().putBoolean(home.missingKey, true).apply();
         home.ownColors(prefs, THIRD, true);
         home.selectMissingColors(prefs, PAIR);
-        assertColors("Material You", IconColors.defaults(c), shown(OTHER, home));
+        assertColors("as the pack's", PACKS, shown(OTHER, home));
         assertColors("the user's own", PAIR, shown(THIRD, home));
-        assertColors("the pack's", new IconColors(Color.YELLOW, Color.RED), shown(KNOWN, home));
+        assertColors("the pack's", PACKS, shown(KNOWN, home));
         assertColors("synchronous", PAIR, IconThemes.resolve(c, THIRD, source, home));
         // The drawer has a switch of its own
         assertSame(source, unwrap(shown(OTHER, IconTarget.DRAWER)));
 
         home.ownColors(prefs, THIRD, false);
-        assertColors("Material You again", IconColors.defaults(c), shown(THIRD, home));
+        assertColors("as the pack's again", PACKS, shown(THIRD, home));
         assertEquals(Set.of(), home.ownColorApps(prefs));
+    }
+
+    /** The owner, 2026-12-26: the colours go with the chosen style. */
+    @Test public void everyStyleGivesTheMissingAppsItsOwnColors() throws Exception {
+        IconColors light = new IconColors(0xff203040, 0xfff0f0e0), dark = new IconColors(0xffc0d0ff, 0xff181820),
+                other = new IconColors(0xff004020, 0xffa0e0b0);
+        Context c = packWith(light, dark, other);
+        IconTarget home = IconTarget.HOME;
+        prefs.edit().putBoolean(home.missingKey, true).apply();
+        java.util.Map<IconVariant, IconColors> expected = new java.util.EnumMap<>(java.util.Map.of(
+                IconVariant.STANDARD, light, IconVariant.LIGHT, light, IconVariant.DARK, dark, IconVariant.ALTERNATIVE, other,
+                IconVariant.MATERIAL, light, IconVariant.CUSTOM, PAIR));
+        java.util.Set<String> signatures = new java.util.HashSet<>();
+        for (IconVariant style : expected.keySet()) {
+            if (style == IconVariant.CUSTOM) home.selectColors(prefs, PACK, PAIR);
+            else home.select(prefs, PACK, style);
+            assertTrue(signatures.add(home.signature(prefs)));
+            Drawable missing = IconThemes.forView(c, OTHER, source, home), known = IconThemes.forView(c, KNOWN, source, home);
+            IconThemesTest.drainIconLoader();
+            assertColors(style + ", the pack's", expected.get(style), known);
+            assertColors(style + ", made", expected.get(style), missing);
+            java.util.concurrent.FutureTask<IconColors> setting =
+                    new java.util.concurrent.FutureTask<>(() -> IconThemes.missingStyle(c, home));
+            ShortcutEditor.later(setting);
+            assertEquals(style + " in the settings", expected.get(style), setting.get(10, java.util.concurrent.TimeUnit.SECONDS));
+        }
+    }
+
+    /** A pack with night colours and alternatives, in these pairs. */
+    private Context packWith(IconColors light, IconColors dark, IconColors other) {
+        Context app = new android.content.ContextWrapper(c) {
+            @Override public Context getApplicationContext() { return this; }
+            @Override public Context createPackageContext(String pkg, int flags) { return this; }
+            @Override public Context createConfigurationContext(android.content.res.Configuration override) {
+                android.content.res.Resources selected = resources(override, light, dark, other);
+                return new android.content.ContextWrapper(this) {
+                    @Override public android.content.res.Resources getResources() { return selected; }
+                };
+            }
+        };
+        org.robolectric.shadows.ShadowPackageManager.resources.put(PACK,
+                resources(c.getResources().getConfiguration(), light, dark, other));
+        IconThemes.invalidate(PACK);
+        return app;
+    }
+
+    private android.content.res.Resources resources(android.content.res.Configuration of, IconColors light, IconColors dark,
+                                                    IconColors other) {
+        android.content.res.Resources base = c.getResources();
+        boolean night = (of.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        android.content.res.Configuration config = new android.content.res.Configuration(base.getConfiguration());
+        config.uiMode = of.uiMode;
+        return new android.content.res.Resources(base.getAssets(), base.getDisplayMetrics(), config) {
+            @Override public int getIdentifier(String name, String type, String pkg) {
+                return name.equals("mm_settings") ? 1 : name.equals("mm_settings_alt") ? 2 : 0;
+            }
+            @Override public Drawable getDrawable(int id, Theme theme) {
+                IconColors colors = id == 2 ? other : night ? dark : light;
+                Drawable icon = icon(colors.paper(), colors.ink());
+                icon.setChangingConfigurations(android.content.pm.ActivityInfo.CONFIG_UI_MODE);
+                return icon;
+            }
+        };
+    }
+
+    /** Lines without a ground, and icons that have nothing in common. */
+    @Test public void aPackWithoutAPairOfItsOwnGetsThatOfMaterialYou() throws Exception {
+        IconTarget home = IconTarget.HOME;
+        prefs.edit().putBoolean(home.missingKey, true).apply();
+        IconThemesTest.installPack(c, PACK, () -> new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[] {Color.RED, Color.GREEN, Color.BLUE}));
+        for (IconVariant style : new IconVariant[] {IconVariant.STANDARD, IconVariant.LIGHT, IconVariant.DARK}) {
+            home.select(prefs, PACK, style);
+            assertColors(style.name(), style == IconVariant.STANDARD ? IconColors.defaults(c)
+                    : IconColors.defaults(c, style == IconVariant.DARK), shown(OTHER, home));
+        }
+
+        IconThemesTest.installPack(c, PACK, () -> icon(Color.TRANSPARENT, Color.WHITE));
+        home.select(prefs, PACK, false);
+        assertColors("white lines", new IconColors(Color.WHITE, IconThemes.shade(c, false)), shown(OTHER, home));
+        IconThemesTest.installPack(c, PACK, () -> icon(Color.TRANSPARENT, Color.BLACK));
+        assertColors("black lines", new IconColors(Color.BLACK, IconThemes.shade(c, true)), shown(OTHER, home));
     }
 
     @Test public void theChosenColorsOfThePackAreTheFirstOfferAndEveryChangeIsAnotherSignature() {
@@ -245,7 +330,7 @@ public class MissingIconsTest {
         prefs.edit().putBoolean(IconTarget.HOME.missingKey, true).putString(IconTarget.HOME.shapeKey, "Round").apply();
         ComponentName settings = new ComponentName(c, com.android.launcher66.settings.SettingsActivity.class);
         Bitmap drawn = IconThemesTest.drawIcon(shown(settings, IconTarget.HOME));
-        assertEquals(IconColors.defaults(c).ink(), drawn.getPixel(60, 10));
-        assertEquals(IconColors.defaults(c).paper(), drawn.getPixel(32, 37));
+        assertEquals(PACKS.ink(), drawn.getPixel(60, 10));
+        assertEquals(PACKS.paper(), drawn.getPixel(32, 37));
     }
 }

@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">ऊर्ध्वाधर बार</string>
     <string name="badges_number_color">संख्या और रूपरेखा का रंग</string>
     <string name="missing_icons">उन ऐप्लिकेशन के आइकॉन जो पैक में नहीं हैं</string>
-    <string name="missing_icons_summary">ऐप्लिकेशन के अपने आइकॉन से Material You के रंगों में बनाए गए</string>
+    <string name="missing_icons_style">ऐप्लिकेशन के अपने आइकॉन से चुनी गई शैली के रंगों में बनाए गए</string>
     <string name="missing_icons_apps">चुने गए ऐप्लिकेशन के लिए अपने रंग</string>
     <string name="missing_icons_none">आइकॉन पैक में हर ऐप्लिकेशन का आइकॉन है</string>
     <string name="material_without_pack">आइकन पैक के बिना Material You</string>

@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Vertikalt fält</string>
     <string name="badges_number_color">Siffrans och konturens färg</string>
     <string name="missing_icons">Ikoner för appar som saknas i paketet</string>
-    <string name="missing_icons_summary">Skapas av appens egen ikon i färgerna från Material You</string>
+    <string name="missing_icons_style">Skapas av appens egen ikon i färgerna från den valda stilen</string>
     <string name="missing_icons_apps">Egna färger för valda appar</string>
     <string name="missing_icons_none">Ikonpaketet har en ikon för varje app</string>
     <string name="material_without_pack">Material You utan ikonpaket</string>

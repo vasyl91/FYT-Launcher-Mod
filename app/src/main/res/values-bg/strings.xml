@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Вертикална лента</string>
     <string name="badges_number_color">Цвят на числото и контура</string>
     <string name="missing_icons">Икони за приложения, които липсват в пакета</string>
-    <string name="missing_icons_summary">Създават се от иконата на самото приложение в цветовете на Material You</string>
+    <string name="missing_icons_style">Създават се от иконата на самото приложение в цветовете на избрания стил</string>
     <string name="missing_icons_apps">Собствени цветове за избрани приложения</string>
     <string name="missing_icons_none">Пакетът с икони има икона за всяко приложение</string>
     <string name="material_without_pack">Material You без пакет с икони</string>

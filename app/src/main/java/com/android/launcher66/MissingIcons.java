@@ -18,8 +18,11 @@ import android.os.Build;
  * <ul>
  *   <li>Off until the user turns it on, for the home screen and for the drawer apart (IconTarget). While it is off, an icon
  *       is found and drawn as it was before.</li>
- *   <li>The colours are those of Material You, or, for the apps chosen from the list, a pair of the user's own. One icon
- *       can have a pair of its own from "Edit shortcut", with the switch off too.</li>
+ *   <li><b>The colours are those the pack's own icons have in the chosen style</b> (the owner, 2026-12-26): "Custom colors"
+ *       gives its pair, and in every other style the pair is read from a few icons of the pack as they are shown in it
+ *       ({@link #pairOf}). A pack whose icons have no two colours in common gets those of Material You, for "Light" and
+ *       "Dark" the light and the dark ones. The apps chosen from the list have a pair of the user's own, and one icon can
+ *       have its own from "Edit shortcut", with the switch off too.</li>
  *   <li>The app's own monochrome layer is the sign where it has one (Android 13) that is not empty. Otherwise it is found
  *       in the picture ({@link IconGlyph}), on every version of Android.</li>
  *   <li>The launcher's own "Settings" draws itself ({@link SettingsIcon}).</li>
@@ -48,17 +51,8 @@ final class MissingIcons {
         Bitmap layer = null;
         try {
             layer = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(layer);
-            boolean free = false;
-            if (own instanceof AdaptiveIconDrawable adaptive) {
-                AdaptiveIconContrast.drawLayer(adaptive.getBackground(), canvas, side);
-                AdaptiveIconContrast.drawLayer(adaptive.getForeground(), canvas, side);
-            } else {
-                free = place(own, canvas, side);
-            }
-            int[] pixels = new int[side * side];
-            layer.getPixels(pixels, 0, side, 0, 0, side, side);
-            int[] sign = IconGlyph.of(pixels, side, free);
+            boolean free = draw(own, layer);
+            int[] sign = IconGlyph.of(pixels(layer), side, free);
             if (sign == null) return null;
             for (int i = 0; i < sign.length; i++) sign[i] = sign[i] << 24 | 0xFFFFFF;
             layer.setPixels(sign, 0, side, 0, 0, side, side);
@@ -73,6 +67,38 @@ final class MissingIcons {
         } finally {
             if (layer != null) layer.recycle();
         }
+    }
+
+    /** The two colours of an icon of a pack as it is shown, {@link IconGlyph#pair}. Not on the main thread. */
+    static int[] pairOf(Drawable icon) {
+        if (icon == null || IconStyle.ticking(icon)) return null;
+        Bitmap layer = null;
+        try {
+            layer = Bitmap.createBitmap(LEAST_SIDE, LEAST_SIDE, Bitmap.Config.ARGB_8888);
+            boolean free = draw(icon, layer);
+            return IconGlyph.pair(pixels(layer), LEAST_SIDE, free);
+        } catch (RuntimeException | OutOfMemoryError unsupported) {
+            return null;
+        } finally {
+            if (layer != null) layer.recycle();
+        }
+    }
+
+    /** Draws an icon so that it fills the layer of an adaptive icon. @return whether it is a logo without a ground */
+    private static boolean draw(Drawable own, Bitmap layer) {
+        Canvas canvas = new Canvas(layer);
+        int side = layer.getWidth();
+        if (!(own instanceof AdaptiveIconDrawable adaptive)) return place(own, canvas, side);
+        AdaptiveIconContrast.drawLayer(adaptive.getBackground(), canvas, side);
+        AdaptiveIconContrast.drawLayer(adaptive.getForeground(), canvas, side);
+        return false;
+    }
+
+    private static int[] pixels(Bitmap layer) {
+        int side = layer.getWidth();
+        int[] pixels = new int[side * side];
+        layer.getPixels(pixels, 0, side, 0, 0, side, side);
+        return pixels;
     }
 
     /**

@@ -816,7 +816,7 @@
     <string name="badges_place_vertical">ແຖບແນວຕັ້ງ</string>
     <string name="badges_number_color">ສີຕົວເລກ ແລະ ເສັ້ນຂອບ</string>
     <string name="missing_icons">ໄອຄອນສຳລັບແອັບທີ່ບໍ່ມີໃນຊຸດ</string>
-    <string name="missing_icons_summary">ສ້າງຈາກໄອຄອນຂອງແອັບເອງ ໃນສີຂອງ Material You</string>
+    <string name="missing_icons_style">ສ້າງຈາກໄອຄອນຂອງແອັບເອງ ໃນສີຂອງຮູບແບບທີ່ເລືອກ</string>
     <string name="missing_icons_apps">ສີກຳນົດເອງສຳລັບແອັບທີ່ເລືອກ</string>
     <string name="missing_icons_none">ຊຸດໄອຄອນມີໄອຄອນສຳລັບທຸກແອັບ</string>
     <string name="material_without_pack">Material You ໂດຍບໍ່ມີຊຸດໄອຄອນ</string>

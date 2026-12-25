@@ -822,7 +822,7 @@
     <string name="badges_place_vertical">Navpična vrstica</string>
     <string name="badges_number_color">Barva številke in obrisa</string>
     <string name="missing_icons">Ikone za aplikacije, ki jih ni v paketu</string>
-    <string name="missing_icons_summary">Narejene iz lastne ikone aplikacije v barvah Material You</string>
+    <string name="missing_icons_style">Narejene iz lastne ikone aplikacije v barvah izbranega sloga</string>
     <string name="missing_icons_apps">Lastne barve za izbrane aplikacije</string>
     <string name="missing_icons_none">Paket ikon ima ikono za vsako aplikacijo</string>
     <string name="material_without_pack">Material You brez paketa ikon</string>

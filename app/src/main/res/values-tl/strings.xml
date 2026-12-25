@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Patayong bar</string>
     <string name="badges_number_color">Kulay ng numero at outline</string>
     <string name="missing_icons">Mga icon para sa mga app na wala sa pack</string>
-    <string name="missing_icons_summary">Ginawa mula sa sariling icon ng app, sa mga kulay ng Material You</string>
+    <string name="missing_icons_style">Ginawa mula sa sariling icon ng app, sa mga kulay ng napiling istilo</string>
     <string name="missing_icons_apps">Sariling kulay para sa mga piling app</string>
     <string name="missing_icons_none">May icon ang icon pack para sa bawat app</string>
     <string name="material_without_pack">Material You nang walang icon pack</string>

@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Lodret bjælke</string>
     <string name="badges_number_color">Farve på tal og kontur</string>
     <string name="missing_icons">Ikoner til apps, der mangler i pakken</string>
-    <string name="missing_icons_summary">Lavet af appens eget ikon i farverne fra Material You</string>
+    <string name="missing_icons_style">Lavet af appens eget ikon i farverne fra den valgte stil</string>
     <string name="missing_icons_apps">Egne farver til valgte apps</string>
     <string name="missing_icons_none">Ikonpakken har et ikon til alle apps</string>
     <string name="material_without_pack">Material You uden ikonpakke</string>

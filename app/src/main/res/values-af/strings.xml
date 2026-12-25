@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Vertikale balk</string>
     <string name="badges_number_color">Kleur van getal en buitelyn</string>
     <string name="missing_icons">Ikone vir programme wat nie in die pakket is nie</string>
-    <string name="missing_icons_summary">Gemaak van die program se eie ikoon, in die kleure van Material You</string>
+    <string name="missing_icons_style">Gemaak van die program se eie ikoon, in die kleure van die gekose styl</string>
     <string name="missing_icons_apps">Eie kleure vir gekose programme</string>
     <string name="missing_icons_none">Die ikoonpakket het \'n ikoon vir elke program</string>
     <string name="material_without_pack">Material You sonder \'n ikoonpakket</string>

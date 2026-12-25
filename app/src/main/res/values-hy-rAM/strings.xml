@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Ուղղահայաց գոտի</string>
     <string name="badges_number_color">Թվի և եզրագծի գույն</string>
     <string name="missing_icons">Պատկերակներ փաթեթում բացակայող հավելվածների համար</string>
-    <string name="missing_icons_summary">Ստեղծվում են հավելվածի սեփական պատկերակից՝ Material You-ի գույներով</string>
+    <string name="missing_icons_style">Ստեղծվում են հավելվածի սեփական պատկերակից՝ ընտրված ոճի գույներով</string>
     <string name="missing_icons_apps">Սեփական գույներ ընտրված հավելվածների համար</string>
     <string name="missing_icons_none">Պատկերակների փաթեթն ունի պատկերակ յուրաքանչյուր հավելվածի համար</string>
     <string name="material_without_pack">Material You առանց պատկերակների փաթեթի</string>

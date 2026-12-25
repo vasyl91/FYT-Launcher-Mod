@@ -222,21 +222,24 @@ public class MissingIconsSettingsViewTest {
 
     @Test public void theListHasTheAppsThePackLacksEachAsItWillLook() throws Exception {
         for (IconTarget target : IconTarget.values()) {
-            target.select(prefs, PACK, false);
+            IconColors custom = new IconColors(0xff00ffff, 0xff000040);
+            if (target == IconTarget.HOME) target.select(prefs, PACK, false);
+            else target.selectColors(prefs, PACK, custom);
             prefs.edit().putBoolean(target.missingKey, true).commit();
             target.selectMissingColors(prefs, PAIR);
             LayoutSettings page = page(target == IconTarget.HOME ? "home_missing_icons" : "drawer_missing_icons");
             assertNull("the pack has it", page.findPreference(app(target, KNOWN)));
-            IconColors you = IconColors.defaults(c);
-            assertSample(you, page, app(target, OTHER));
-            assertSample(you, page, app(target, THIRD));
+            // Those of the style: read from the pack's own icons, or the ones chosen for it
+            IconColors styles = target == IconTarget.HOME ? new IconColors(Color.YELLOW, Color.RED) : custom;
+            assertSample(styles, page, app(target, OTHER));
+            assertSample(styles, page, app(target, THIRD));
             page.findPreference(app(target, OTHER)).performClick();
             assertEquals(Set.of(OTHER.flattenToShortString()), target.ownColorApps(prefs));
             assertSample(PAIR, page, app(target, OTHER));
-            assertSample(you, page, app(target, THIRD));
+            assertSample(styles, page, app(target, THIRD));
             page.findPreference(app(target, OTHER)).performClick();
             assertEquals(Set.of(), target.ownColorApps(prefs));
-            assertSample(you, page, app(target, OTHER));
+            assertSample(styles, page, app(target, OTHER));
         }
     }
 

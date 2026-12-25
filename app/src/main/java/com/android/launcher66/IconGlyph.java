@@ -3,7 +3,8 @@ package com.android.launcher66;
 /**
  * Makes the one-coloured sign of an icon in two colours out of an app's own picture, for an app that the icon pack does
  * not have (the owner, 2026-12-25; MissingIcons). It reads ARGB pixels and gives the opacity of the sign at each of them,
- * so it is plain Java and the two colours are not its business: the sign is drawn in one of them over the other.
+ * so it is plain Java and the two colours are not its business: the sign is drawn in one of them over the other. Which two
+ * these are can be read from the icons of the pack in the same way ({@link #pair}, {@link #common}).
  *
  * <p>The rules:
  * <ul>
@@ -18,6 +19,8 @@ package com.android.launcher66;
  *   <li><b>A picture without such a ground</b>, a photo or a pattern, keeps its shades from the lightest to the darkest,
  *       turned over where its rim is dark, so that here too the ground is the rim.</li>
  *   <li>A picture that is one plain colour has no sign: null, and the app keeps its icon.</li>
+ *   <li><b>A pack has two colours of its own when more than half of its icons that were looked at are in the same two</b>,
+ *       the ground and the strongest colour of the sign. In a pack whose icons have all kinds of colours no two agree.</li>
  * </ul>
  */
 final class IconGlyph {
@@ -54,6 +57,82 @@ final class IconGlyph {
             if (share < LEAST) return null;
         }
         return shades(argb, side);
+    }
+
+    /** Colours that differ by no more than this in every channel are one: a pack may shade its lines a little. */
+    private static final int SAME = 28;
+
+    /**
+     * The colours of an icon that is a sign in one colour: that of the sign and that of the ground, only the first when
+     * there is no ground, or null when it is a picture of another kind.
+     */
+    static int[] pair(int[] argb, int side, boolean free) {
+        Ground ground = free ? null : Ground.of(argb, side);
+        if (ground == null && !(free |= bare(argb, side))) return null;
+        int[] away = new int[argb.length];
+        int count = 0, middle = side / 2;
+        int[] distances = new int[256];
+        for (int i = 0; i < argb.length; i++) {
+            if ((argb[i] >>> 24) < 200) continue;
+            // A logo without a ground has nothing to stand out from: all of it counts
+            away[i] = free ? 255 : distance(argb[i], ground.at(i % side, i / side));
+            if (away[i] < CLEAR) continue;
+            distances[away[i]]++;
+            count++;
+        }
+        if (count < argb.length * LEAST / 4) return null;
+        // The edges of thin lines are mixed with the ground: only what stands out the most is the colour itself
+        int most = 255;
+        for (int left = count / 20; most > CLEAR && left >= distances[most]; most--) left -= distances[most];
+        int least = Math.max(CLEAR, most * 85 / 100), strong = 0, best = -1;
+        java.util.HashMap<Integer, Integer> bins = new java.util.HashMap<>();
+        for (int i = 0; i < argb.length; i++) {
+            if (away[i] < least) continue;
+            strong++;
+            int bin = argb[i] >> 3 & 0x1F1F1F;
+            if (bins.merge(bin, 1, Integer::sum) > (best < 0 ? 0 : bins.get(best))) best = bin;
+        }
+        int near = best << 3 | 0x040404, like = 0, red = 0, green = 0, blue = 0;
+        for (int i = 0; i < argb.length; i++) {
+            if (away[i] < least || distance(argb[i], near) > SAME / 2) continue;
+            like++;
+            red += (argb[i] >> 16) & 0xFF;
+            green += (argb[i] >> 8) & 0xFF;
+            blue += argb[i] & 0xFF;
+        }
+        if (like * 5 < strong * 3) return null;
+        int ink = 0xFF << 24 | (red + like / 2) / like << 16 | (green + like / 2) / like << 8 | (blue + like / 2) / like;
+        return free ? new int[] {ink} : new int[] {ink, ground.at(middle, middle)};
+    }
+
+    /** Whether there is nothing round the rim of what is seen: the ground of an adaptive icon can be transparent. */
+    private static boolean bare(int[] argb, int side) {
+        int empty = 0;
+        for (int i = 0; i < RIM_SAMPLES; i++) {
+            double angle = 2 * Math.PI * i / RIM_SAMPLES;
+            int x = (int) (side * (0.5 + RIM * Math.cos(angle))), y = (int) (side * (0.5 + RIM * Math.sin(angle)));
+            if ((argb[y * side + x] >>> 24) < 16) empty++;
+        }
+        return empty >= RIM_AGREE;
+    }
+
+    /** The pair that more than half of these have, null for an icon without one; else null. The first of them wins a tie. */
+    static int[] common(java.util.List<int[]> pairs) {
+        int[] best = null;
+        int most = pairs.size() / 2;
+        for (int[] pair : pairs) {
+            if (pair == null) continue;
+            int like = 0;
+            for (int[] other : pairs) {
+                if (other != null && other.length == pair.length && distance(pair[0], other[0]) <= SAME
+                        && (pair.length == 1 || distance(pair[1], other[1]) <= SAME)) like++;
+            }
+            if (like > most) {
+                most = like;
+                best = pair;
+            }
+        }
+        return best;
     }
 
     /** What differs from the ground. */

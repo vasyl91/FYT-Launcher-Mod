@@ -818,7 +818,7 @@
     <string name="badges_place_vertical">Bara verticala</string>
     <string name="badges_number_color">Colur dal dumber e da la contura</string>
     <string name="missing_icons">Icunas per apps che mancan en il pachet</string>
-    <string name="missing_icons_summary">Fatgas da l\'atgna icuna da l\'app, en las colurs da Material You</string>
+    <string name="missing_icons_style">Fatgas da l\'atgna icuna da l\'app, en las colurs dal stil tschernì</string>
     <string name="missing_icons_apps">Atgnas colurs per apps tschernidas</string>
     <string name="missing_icons_none">Il pachet d\'icunas ha ina icuna per mintga app</string>
     <string name="material_without_pack">Material You senza pachet dad icunas</string>

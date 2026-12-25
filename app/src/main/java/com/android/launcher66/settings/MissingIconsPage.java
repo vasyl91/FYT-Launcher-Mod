@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * The apps that the chosen icon pack does not have, for "Custom colors for selected apps" (the owner, 2026-12-25; the
  * icons are those of MissingIcons). Each row shows the icon as it will look: a checked app has the user's own pair of
- * colours, the others those of Material You. A tap stores the choice at once.
+ * colours, the others those of the chosen style. A tap stores the choice at once.
  *
  * <p>The apps are asked for and their icons made on the settings' worker, in the order of their names. The rows come in a
  * few at a time, so a phone full of apps does not keep the page empty, and leaving the page ends the work.
@@ -44,6 +44,8 @@ final class MissingIconsPage {
     private final Runnable loaded;
     private final List<App> apps = new ArrayList<>();
     private volatile boolean closed;
+    /** The colours of the chosen style; there before the first row is. */
+    private volatile IconColors style;
 
     /** @param loaded runs on the main thread once there are icons the colours can be tried on */
     MissingIconsPage(Context context, IconTarget target, SharedPreferences prefs, PreferenceCategory list, Runnable loaded) {
@@ -58,6 +60,7 @@ final class MissingIconsPage {
         Context app = context.getApplicationContext();
         Handler main = new Handler(Looper.getMainLooper());
         LayoutSettings.catalogs.execute(() -> {
+            style = IconThemes.missingStyle(app, target);
             PackageManager pm = app.getPackageManager();
             List<ResolveInfo> all = pm.queryIntentActivities(
                     new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
@@ -120,7 +123,7 @@ final class MissingIconsPage {
     private void show(App app) {
         // The launcher's own context, as where the icons are shown
         Context home = context.getApplicationContext();
-        IconColors colors = chosen(app.id) ? target.missingColors(home, prefs) : IconColors.defaults(home);
+        IconColors colors = chosen(app.id) ? target.missingColors(home, prefs) : style;
         List<Drawable> copy = colors.samples(List.of(app.sample));
         List<Drawable> shown = new ArrayList<>(1);
         for (Drawable icon : copy) shown.add(IconStyle.liveSample(icon, target.shape(prefs)));

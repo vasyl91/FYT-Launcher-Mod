@@ -328,7 +328,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         withoutPackChoice.setKey(target.themedKey + ":without_pack");
         themes.addPreference(withoutPackChoice);
         makeMissing = toggle(themes, target.missingKey, R.string.missing_icons, false);
-        makeMissing.setSummary(R.string.missing_icons_summary);
+        makeMissing.setSummary(R.string.missing_icons_style);
         missingApps = action(themes, getString(R.string.missing_icons_apps),
                 () -> open(this, drawer ? DRAWER_MISSING_ICONS : HOME_MISSING_ICONS));
         missingApps.setKey(target.missingAppsKey);
