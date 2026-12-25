@@ -28,7 +28,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Icons that were made once and are restored after a reboot (the owner, 2026-12-26: "a set of icons, once made, is to be
+ * Icons that were made once and are restored after a reboot (the owner, 2026-12-25: "a set of icons, once made, is to be
  * saved in a cache in the form that is restored the fastest"). The files are {@link IconSetFile}'s.
  *
  * <p>There are two sets. {@link #HOME} has all that is made for the apps an icon pack does not have (MissingIcons): their

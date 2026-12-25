@@ -21,7 +21,7 @@ import java.nio.IntBuffer;
  * <ul>
  *   <li>Off until the user turns it on, for the home screen and for the drawer apart (IconTarget). While it is off, an icon
  *       is found and drawn as it was before.</li>
- *   <li><b>The colours are those the pack's own icons have in the chosen style</b> (the owner, 2026-12-26): "Custom colors"
+ *   <li><b>The colours are those the pack's own icons have in the chosen style</b> (the owner, 2026-12-25): "Custom colors"
  *       gives its pair, and in every other style the pair is read from a few icons of the pack as they are shown in it
  *       ({@link #pairOf}). A pack whose icons have no two colours in common gets those of Material You, for "Light" and
  *       "Dark" the light and the dark ones. The apps chosen from the list have a pair of the user's own, and one icon can

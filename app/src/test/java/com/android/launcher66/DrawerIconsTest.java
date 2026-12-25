@@ -317,7 +317,7 @@ public class DrawerIconsTest {
         return ReflectionHelpers.getField(instance(), "mAllKept");
     }
 
-    /** The owner, 2026-12-26: a set of icons that was made once is restored after a reboot. */
+    /** The owner, 2026-12-25: a set of icons that was made once is restored after a reboot. */
     @Test public void afterARebootThePicturesAreRestoredAndOnlyWhatChangedIsMade() throws Exception {
         try {
             IconSetTest.installed(app, app.getPackageName(), 3);

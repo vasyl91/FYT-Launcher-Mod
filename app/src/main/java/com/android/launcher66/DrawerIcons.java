@@ -69,7 +69,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>A picture is made again when what it was made from is another one: the app's icon, "Edit shortcut", the pack, the
  *       colours, the shape, the night mode, the density, the languages, a larger size, and for a pack the day (its
  *       calendars). Until then the last one is shown, not an empty place.</li>
- *   <li>The pictures outlive the launcher ({@link IconSet#DRAWER}; the owner, 2026-12-26): after a reboot they are read from
+ *   <li>The pictures outlive the launcher ({@link IconSet#DRAWER}; the owner, 2026-12-25): after a reboot they are read from
  *       one file instead of being made, as long as they are from the same app, pack and look. A calendar, which has another
  *       picture every day, is made each time.</li>
  *   <li>The clock of a pack ticks, so it is never kept: every view has its own, and only that it is one is known.</li>

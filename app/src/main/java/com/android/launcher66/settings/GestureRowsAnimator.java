@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Opens and closes the shortcuts under an app's name on the page "Shortcuts" as one movement (the owner, 2026-12-26: they
+ * Opens and closes the shortcuts under an app's name on the page "Shortcuts" as one movement (the owner, 2026-12-25: they
  * came up behind the names of the next apps, which made room for them only a moment later).
  *
  * <p>The rules:

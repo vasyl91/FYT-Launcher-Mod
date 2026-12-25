@@ -256,7 +256,7 @@ public class GestureShortcutsViewTest {
         return pictures.size();
     }
 
-    /** The owner, 2026-12-26: the shortcuts came up behind the next apps, and only then those made room. */
+    /** The owner, 2026-12-25: the shortcuts came up behind the next apps, and only then those made room. */
     @Test public void theShortcutsAreUncoveredAsTheRowsBelowMakeRoom() {
         for (int i = 0; i < 3; i++) ShadowPublishedShortcuts.publish("p.maps", "place" + i, "Place " + i);
         open(GestureInput.DOUBLE_TAP);

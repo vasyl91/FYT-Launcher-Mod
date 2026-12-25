@@ -150,7 +150,7 @@ public class MissingIconsTest {
         assertEquals(Set.of(), home.ownColorApps(prefs));
     }
 
-    /** The owner, 2026-12-26: the colours go with the chosen style. */
+    /** The owner, 2026-12-25: the colours go with the chosen style. */
     @Test public void everyStyleGivesTheMissingAppsItsOwnColors() throws Exception {
         IconColors light = new IconColors(0xff203040, 0xfff0f0e0), dark = new IconColors(0xffc0d0ff, 0xff181820),
                 other = new IconColors(0xff004020, 0xffa0e0b0);

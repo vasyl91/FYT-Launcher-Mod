@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.zip.CRC32;
 
 /**
- * The file in which a set of finished icons outlives the launcher (the owner, 2026-12-26: the form that is restored the
+ * The file in which a set of finished icons outlives the launcher (the owner, 2026-12-25: the form that is restored the
  * fastest after a reboot; IconSet).
  *
  * <p>The rules:

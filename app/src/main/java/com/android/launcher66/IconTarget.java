@@ -135,7 +135,7 @@ public enum IconTarget {
                 : missingStyle(context, prefs);
     }
 
-    /** The colours that go with the chosen style (the owner, 2026-12-26). */
+    /** The colours that go with the chosen style (the owner, 2026-12-25). */
     Missing missingStyle(Context context, SharedPreferences prefs) {
         String pack = pack(prefs);
         return switch (variant(prefs)) {
