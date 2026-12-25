@@ -819,4 +819,8 @@
     <string name="badges_place_horizontal">Vodoravna traka</string>
     <string name="badges_place_vertical">Okomita traka</string>
     <string name="badges_number_color">Boja broja i obruba</string>
+    <string name="missing_icons">Ikone za aplikacije kojih nema u paketu</string>
+    <string name="missing_icons_summary">Izrađene od vlastite ikone aplikacije u bojama Material You</string>
+    <string name="missing_icons_apps">Vlastite boje za odabrane aplikacije</string>
+    <string name="missing_icons_none">Paket ikona ima ikonu za svaku aplikaciju</string>
 </resources>

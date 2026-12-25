@@ -381,9 +381,11 @@ final class DrawerIcons {
             boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
             mShaped = !LegacyIcons.NONE.equals(drawer.shape(prefs));
             mLate = external || variant == IconVariant.MATERIAL || mShaped;
+            // Both pairs: the apps a pack does not have can be in Material You beside a pack in the user's colours
             IconColors colors = variant == IconVariant.CUSTOM ? drawer.colors(app, prefs, pack) : IconColors.defaults(app);
             Configuration config = app.getResources().getConfiguration();
-            mCommon = "|" + drawer.signature(prefs) + "|" + colors.packed() + "|" + config.densityDpi + "|"
+            mCommon = "|" + drawer.signature(prefs) + "|" + colors.packed() + "|"
+                    + IconColors.defaults(app).packed() + "|" + config.densityDpi + "|"
                     + (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) + "|" + config.getLocales().toLanguageTags() + "|"
                     + (external ? LocalDate.now().toEpochDay() : 0);
         }
@@ -392,7 +394,8 @@ final class DrawerIcons {
         @Nullable
         String of(ComponentName app) {
             String mode = mPrefs.getString(ShortcutEditor.key(app) + "mode", "");
-            boolean late = mode.startsWith("icon-") || ("original".equals(mode) ? mShaped : mLate);
+            boolean late = mode.startsWith("icon-") || IconColors.ofMode(mode) != null
+                    || ("original".equals(mode) ? mShaped : mLate);
             return late ? mode + mCommon : null;
         }
     }

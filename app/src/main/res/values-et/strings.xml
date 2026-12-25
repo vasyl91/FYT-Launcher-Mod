@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Horisontaalne riba</string>
     <string name="badges_place_vertical">Vertikaalne riba</string>
     <string name="badges_number_color">Numbri ja kontuuri värv</string>
+    <string name="missing_icons">Ikoonid rakendustele, mida paketis pole</string>
+    <string name="missing_icons_summary">Tehtud rakenduse enda ikoonist Material You värvides</string>
+    <string name="missing_icons_apps">Kohandatud värvid valitud rakendustele</string>
+    <string name="missing_icons_none">Ikoonipaketis on ikoon iga rakenduse jaoks</string>
 </resources>

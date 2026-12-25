@@ -821,4 +821,8 @@
     <string name="badges_place_horizontal">Pasek poziomy</string>
     <string name="badges_place_vertical">Pasek pionowy</string>
     <string name="badges_number_color">Kolor liczby i obrysu</string>
+    <string name="missing_icons">Ikony aplikacji, których nie ma w paczce</string>
+    <string name="missing_icons_summary">Tworzone z własnej ikony aplikacji, w kolorach Material You</string>
+    <string name="missing_icons_apps">Własne kolory wybranych aplikacji</string>
+    <string name="missing_icons_none">Paczka ikon ma ikonę dla każdej aplikacji</string>
 </resources>

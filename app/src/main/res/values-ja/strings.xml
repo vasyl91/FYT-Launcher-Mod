@@ -815,4 +815,8 @@
     <string name="badges_place_horizontal">横バー</string>
     <string name="badges_place_vertical">縦バー</string>
     <string name="badges_number_color">数字とアウトラインの色</string>
+    <string name="missing_icons">パックにないアプリのアイコン</string>
+    <string name="missing_icons_summary">アプリ自体のアイコンから Material You の色で作成します</string>
+    <string name="missing_icons_apps">選択したアプリのカスタムカラー</string>
+    <string name="missing_icons_none">アイコンパックにはすべてのアプリのアイコンがあります</string>
 </resources>

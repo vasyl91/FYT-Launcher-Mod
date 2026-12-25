@@ -815,4 +815,8 @@
     <string name="badges_place_horizontal">แถบแนวนอน</string>
     <string name="badges_place_vertical">แถบแนวตั้ง</string>
     <string name="badges_number_color">สีของตัวเลขและเส้นขอบ</string>
+    <string name="missing_icons">ไอคอนสำหรับแอปที่ไม่มีในชุด</string>
+    <string name="missing_icons_summary">สร้างจากไอคอนของแอปเองในสีของ Material You</string>
+    <string name="missing_icons_apps">สีที่กำหนดเองสำหรับแอปที่เลือก</string>
+    <string name="missing_icons_none">ชุดไอคอนมีไอคอนสำหรับทุกแอป</string>
 </resources>

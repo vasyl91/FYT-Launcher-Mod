@@ -14,8 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.launcher66.AccentPainter;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * The adapter of the settings' lists: the rows of androidx.preference, each drawn dimmed while it is off
@@ -31,8 +31,8 @@ public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
     /** Whether the rows' titles and summaries wrap without a limit ("Settings text size" above 100). */
     private final boolean mWrapAll;
     private final SharedPreferences mPrefs;
-    /** The colours the bound rows show, null for none, by the rows' keys (ColorMark). */
-    private final Map<String, Integer> mMarks = new HashMap<>();
+    /** The colours the bound rows show, by the rows' keys (ColorMark). */
+    private final Map<String, List<Integer>> mMarks = new HashMap<>();
     private final SharedPreferences.OnSharedPreferenceChangeListener mColors = (prefs, key) -> followColors();
 
     public DimmingPreferenceAdapter(@NonNull PreferenceGroup group) {
@@ -55,9 +55,9 @@ public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
         }
         if (ColorMark.sets(preference.getKey())
                 && holder.findViewById(android.R.id.title) instanceof android.widget.TextView title) {
-            Integer color = ColorMark.of(title.getContext(), mPrefs, preference.getKey());
-            mMarks.put(preference.getKey(), color);
-            ColorMark.show(title, color);
+            List<Integer> colors = ColorMark.all(title.getContext(), mPrefs, preference.getKey());
+            mMarks.put(preference.getKey(), colors);
+            for (Integer color : colors) ColorMark.show(title, color);
         }
         SettingsRowDim.apply(holder.itemView, SettingsRowDim.looksOn(preference));
         if (mWrapAll) {
@@ -82,10 +82,10 @@ public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
     }
 
     private void followColors() {
-        for (Map.Entry<String, Integer> mark : mMarks.entrySet()) {
+        for (Map.Entry<String, List<Integer>> mark : mMarks.entrySet()) {
             int row = getPreferenceAdapterPosition(mark.getKey());
-            if (row != RecyclerView.NO_POSITION && !Objects.equals(mark.getValue(),
-                    ColorMark.of(getItem(row).getContext(), mPrefs, mark.getKey()))) {
+            if (row != RecyclerView.NO_POSITION && !mark.getValue().equals(
+                    ColorMark.all(getItem(row).getContext(), mPrefs, mark.getKey()))) {
                 notifyItemChanged(row);
             }
         }

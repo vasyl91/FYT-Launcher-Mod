@@ -815,4 +815,8 @@
     <string name="badges_place_horizontal">가로 바</string>
     <string name="badges_place_vertical">세로 바</string>
     <string name="badges_number_color">숫자 및 윤곽선 색상</string>
+    <string name="missing_icons">팩에 없는 앱의 아이콘</string>
+    <string name="missing_icons_summary">앱 자체 아이콘을 Material You 색상으로 만듭니다</string>
+    <string name="missing_icons_apps">선택한 앱의 맞춤 색상</string>
+    <string name="missing_icons_none">아이콘 팩에 모든 앱의 아이콘이 있습니다</string>
 </resources>

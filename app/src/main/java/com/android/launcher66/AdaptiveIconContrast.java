@@ -61,7 +61,7 @@ final class AdaptiveIconContrast {
         }
     }
 
-    private static void drawLayer(Drawable layer, Canvas canvas, int side) {
+    static void drawLayer(Drawable layer, Canvas canvas, int side) {
         if (layer == null) return;
         Rect old = layer.copyBounds();
         try {

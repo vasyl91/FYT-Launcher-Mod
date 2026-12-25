@@ -32,12 +32,14 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * context at the reference phone's proportions on FYT units too, and came out half again as large as the rest on the
  * 7862 (the owner, 2026-12-14).
  */
-public class LayoutSettings extends PreferenceFragmentCompat {
+public class LayoutSettings extends PreferenceFragmentCompat implements IconColorPicker.Page {
     private static final String MARSHMALLOW = "builtin:marshmallow";
     /** The page "Folders" and the key of the row that opens it. */
     static final String HOME_FOLDERS = "home_folders";
     /** The page "Gestures and input" and the key of the row that opens it. */
     static final String GESTURES = "gestures_and_input";
+    /** The apps an icon pack does not have, for the icons of one place. */
+    static final String HOME_MISSING_ICONS = "home_missing_icons", DRAWER_MISSING_ICONS = "drawer_missing_icons";
     static final String OPEN_HOME_FOLDER = "com.android.launcher66.OPEN_HOME_FOLDER";
     static final java.util.concurrent.ExecutorService catalogs=java.util.concurrent.Executors.newSingleThreadExecutor();
     private int catalogGeneration;
@@ -63,6 +65,9 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
                     .RequestMultiplePermissions(), result -> showFolderBackground());
     private boolean iconsChanged;
+    private SwitchPreferenceCompat makeMissing;
+    private Preference missingApps;
+    private MissingIconsPage missingIcons;
     private boolean awaitingAccessibility;
     private LayoutPreview preview;
     private PopupPreviewView popupSample;
@@ -164,6 +169,8 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "home_grid": case "drawer_grid": grid(page.equals("drawer_grid")); break;
             case "home_icons": appearance(IconTarget.HOME); break;
             case "drawer_icons": appearance(IconTarget.DRAWER); break;
+            case HOME_MISSING_ICONS: missingIcons(IconTarget.HOME); break;
+            case DRAWER_MISSING_ICONS: missingIcons(IconTarget.DRAWER); break;
             case "system_bars": systemBars(); break;
             case "screen_lock_method": lockMethod(); break;
             case "double_tap_wake_grant": wakeGrant(); break;
@@ -308,6 +315,16 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         systemChoice = builtInChoice("", getString(R.string.system_icons));
         marshmallowChoice = builtInChoice(MARSHMALLOW, "Marshmallow");
         themes.addPreference(materialChoice);
+        makeMissing = toggle(themes, target.missingKey, R.string.missing_icons, false);
+        makeMissing.setSummary(R.string.missing_icons_summary);
+        missingApps = action(themes, getString(R.string.missing_icons_apps),
+                () -> open(this, drawer ? DRAWER_MISSING_ICONS : HOME_MISSING_ICONS));
+        missingApps.setKey(target.missingAppsKey);
+        makeMissing.setOnPreferenceChangeListener((p, value) -> {
+            missingApps.setEnabled(Boolean.TRUE.equals(value));
+            return true;
+        });
+        showMissing();
         PreferenceCategory shapeSection = category(R.string.shape_editor);
         shapes = new ShapeChoices(requireContext(), prefs, target);
         shapeSection.addPreference(shapes);
@@ -336,11 +353,38 @@ public class LayoutSettings extends PreferenceFragmentCompat {
         });
     }
 
+    /** Only an installed icon pack can miss an app: without one these rows have nothing to act on. */
+    private void showMissing() {
+        boolean pack = installedPacks.containsKey(target.pack(prefs));
+        makeMissing.setEnabled(pack);
+        missingApps.setEnabled(pack && makeMissing.isChecked());
+        int chosen = target.ownColorApps(prefs).size();
+        missingApps.setSummary(chosen == 0 ? null : String.valueOf(chosen));
+    }
+
+    /** "Custom colors for selected apps": the pair of colours, and the apps the pack does not have (MissingIconsPage). */
+    private void missingIcons(IconTarget target) {
+        this.target = target;
+        action(getString(R.string.icon_style_custom_colors), () -> IconColorPicker.create(target.missingColorsKey,
+                target.missingColors(requireContext(), prefs)).show(getChildFragmentManager(), IconColorPicker.TAG))
+                .setKey(target.missingColorsKey);
+        missingIcons = new MissingIconsPage(requireContext(), target, prefs, category(R.string.select_apps),
+                this::bindRestoredPicker);
+        missingIcons.load();
+    }
+
+    /** A picker that came back with the page can be on the screen before the worker has its icons again. */
+    private void bindRestoredPicker() {
+        if (isAdded() && ColorPickerTargets.find(getChildFragmentManager(), IconColorPicker.TAG)
+                instanceof IconColorPicker picker && picker.getView() != null) bindIconSamples(picker);
+    }
+
     /** "Restore defaults" of "Home icons" and "Drawer icons": every row of the page, and nothing of the other one's. */
     private void resetIcons() {
         boolean drawer = target == IconTarget.DRAWER;
         target.restoreDefaults(prefs);
         setChecked(target.reshapeKey, LegacyIcons.RESHAPE_BY_DEFAULT);
+        setChecked(target.missingKey, false);
         if (!drawer) {
             setChecked(Keys.ICON_SHAPE_HORIZONTAL_BAR, false);
             setChecked(Keys.ICON_SHAPE_VERTICAL_BAR, false);
@@ -711,9 +755,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
                 materialChoice.setEnabled(true);
                 updateMaterialRow();
                 materialChoice.refresh();
-                // A restored picker can be visible before the worker has loaded the pack again.
-                if (ColorPickerTargets.find(getChildFragmentManager(), IconColorPicker.TAG)
-                        instanceof IconColorPicker picker && picker.getView() != null) bindIconSamples(picker);
+                bindRestoredPicker();
             });
         });
     }
@@ -741,6 +783,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
 
     private void updateMaterialRow() {
+        showMissing();
         String pack = target.pack(prefs);
         if (!installedPacks.containsKey(pack)) {
             materialChoice.setSummary(installedPacks.isEmpty() ? R.string.more_packs : R.string.themed_icons_source);
@@ -760,12 +803,21 @@ public class LayoutSettings extends PreferenceFragmentCompat {
 
     private record StyleRow(String pack, IconVariant variant, List<Drawable> pictures) {}
 
-    void bindIconSamples(IconColorPicker picker) {
+    @Override public void bindIconSamples(IconColorPicker picker) {
+        if (missingIcons != null) {
+            picker.showSamples(missingIcons.samples(), target.shape(prefs));
+            return;
+        }
         var choices = packSamples.get(picker.storeKey());
         if (choices != null) picker.showSamples(choices.get(IconVariant.STANDARD), target.shape(prefs));
     }
 
-    void saveIconColors(String id, IconColors colors) {
+    @Override public void saveIconColors(String id, IconColors colors) {
+        if (missingIcons != null) {
+            target.selectMissingColors(prefs, colors);
+            missingIcons.recolor();
+            return;
+        }
         target.selectColors(prefs, id, colors);
         updateMaterialRow();
     }
@@ -1121,6 +1173,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
             case "launcher_management":return R.string.launcher_management;
             case "drawer_icons":return R.string.drawer_icons;
             case "home_icons":return R.string.home_icons;
+            case HOME_MISSING_ICONS: case DRAWER_MISSING_ICONS:return R.string.missing_icons_apps;
             case HOME_FOLDERS:return R.string.home_folders;
             case Keys.DRAWER_FOLDERS:return R.string.drawer_folders;
             case GESTURES:return R.string.gestures_and_input;
@@ -1184,6 +1237,7 @@ public class LayoutSettings extends PreferenceFragmentCompat {
     }
     @Override public void onDestroyView() {
         ++catalogGeneration;
+        if (missingIcons != null) missingIcons.close();
         if (shapes != null) shapes.dismiss();
         if (materialDialog != null) materialDialog.dismiss();
         materialDialog = null;

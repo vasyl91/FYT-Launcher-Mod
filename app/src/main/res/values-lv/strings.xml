@@ -819,4 +819,8 @@
     <string name="badges_place_horizontal">Horizontālā josla</string>
     <string name="badges_place_vertical">Vertikālā josla</string>
     <string name="badges_number_color">Skaitļa un kontūras krāsa</string>
+    <string name="missing_icons">Ikonas lietotnēm, kuru nav pakotnē</string>
+    <string name="missing_icons_summary">Veidotas no pašas lietotnes ikonas Material You krāsās</string>
+    <string name="missing_icons_apps">Pielāgotas krāsas atlasītajām lietotnēm</string>
+    <string name="missing_icons_none">Ikonu pakotnē ir ikona katrai lietotnei</string>
 </resources>

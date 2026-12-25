@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Horisontalt felt</string>
     <string name="badges_place_vertical">Vertikalt felt</string>
     <string name="badges_number_color">Farge på tall og omriss</string>
+    <string name="missing_icons">Ikoner for apper som mangler i pakken</string>
+    <string name="missing_icons_summary">Laget av appens eget ikon i fargene til Material You</string>
+    <string name="missing_icons_apps">Egne farger for valgte apper</string>
+    <string name="missing_icons_none">Ikonpakken har et ikon for alle apper</string>
 </resources>

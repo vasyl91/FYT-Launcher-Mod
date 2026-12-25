@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Хэвтээ самбар</string>
     <string name="badges_place_vertical">Босоо самбар</string>
     <string name="badges_number_color">Тоо ба ирмэгийн өнгө</string>
+    <string name="missing_icons">Багцад байхгүй аппуудын дүрс</string>
+    <string name="missing_icons_summary">Аппын өөрийн дүрснээс Material You-ийн өнгөөр хийнэ</string>
+    <string name="missing_icons_apps">Сонгосон аппуудын өөрийн өнгө</string>
+    <string name="missing_icons_none">Дүрсний багцад бүх аппын дүрс байна</string>
 </resources>

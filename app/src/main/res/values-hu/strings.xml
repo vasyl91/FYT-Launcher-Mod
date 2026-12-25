@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Vízszintes sáv</string>
     <string name="badges_place_vertical">Függőleges sáv</string>
     <string name="badges_number_color">A szám és a körvonal színe</string>
+    <string name="missing_icons">Ikonok a csomagból hiányzó alkalmazásokhoz</string>
+    <string name="missing_icons_summary">Az alkalmazás saját ikonjából készülnek, a Material You színeivel</string>
+    <string name="missing_icons_apps">Egyéni színek a kiválasztott alkalmazásokhoz</string>
+    <string name="missing_icons_none">Az ikoncsomagban minden alkalmazáshoz van ikon</string>
 </resources>

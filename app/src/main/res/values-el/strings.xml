@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Οριζόντια γραμμή</string>
     <string name="badges_place_vertical">Κάθετη γραμμή</string>
     <string name="badges_number_color">Χρώμα αριθμού και περιγράμματος</string>
+    <string name="missing_icons">Εικονίδια για εφαρμογές που λείπουν από το πακέτο</string>
+    <string name="missing_icons_summary">Από το εικονίδιο της ίδιας της εφαρμογής, στα χρώματα του Material You</string>
+    <string name="missing_icons_apps">Προσαρμοσμένα χρώματα για επιλεγμένες εφαρμογές</string>
+    <string name="missing_icons_none">Το πακέτο εικονιδίων έχει εικονίδιο για κάθε εφαρμογή</string>
 </resources>

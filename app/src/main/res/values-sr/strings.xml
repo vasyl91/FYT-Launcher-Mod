@@ -819,4 +819,8 @@
     <string name="badges_place_horizontal">Хоризонтална трака</string>
     <string name="badges_place_vertical">Вертикална трака</string>
     <string name="badges_number_color">Боја броја и контуре</string>
+    <string name="missing_icons">Иконе за апликације којих нема у пакету</string>
+    <string name="missing_icons_summary">Прављене од сопствене иконе апликације у бојама Material You</string>
+    <string name="missing_icons_apps">Сопствене боје за изабране апликације</string>
+    <string name="missing_icons_none">Пакет икона има икону за сваку апликацију</string>
 </resources>

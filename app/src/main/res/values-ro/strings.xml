@@ -819,4 +819,8 @@
     <string name="badges_place_horizontal">Bară orizontală</string>
     <string name="badges_place_vertical">Bară verticală</string>
     <string name="badges_number_color">Culoarea cifrei și a conturului</string>
+    <string name="missing_icons">Pictograme pentru aplicațiile care lipsesc din pachet</string>
+    <string name="missing_icons_summary">Create din pictograma aplicației, în culorile Material You</string>
+    <string name="missing_icons_apps">Culori proprii pentru aplicațiile selectate</string>
+    <string name="missing_icons_none">Pachetul de pictograme are câte o pictogramă pentru fiecare aplicație</string>
 </resources>

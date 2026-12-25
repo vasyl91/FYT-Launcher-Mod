@@ -110,8 +110,10 @@ public final class IconThemes {
     }
 
     // The unshaped picture can be shared when both targets use the same pack and palette.
+    // "missing" has the colours for an app that the pack does not have (MissingIcons), null while it keeps its icon.
+    // "chosen" is one icon's own pair from "Edit shortcut": then the pack's picture has to take it as well.
     private record PictureKey(ComponentName component, String pack, IconVariant variant, boolean original,
-                              boolean absent, int configuration, int ink, int paper) {
+                              boolean absent, int configuration, int ink, int paper, IconColors missing, boolean chosen) {
         boolean themed() { return variant == IconVariant.MATERIAL; }
     }
 
@@ -274,7 +276,7 @@ public final class IconThemes {
         return recovered != null ? new Replacement(recovered) : mapLuminance(c, adaptive);
     }
 
-    private static boolean hasMaskDetail(Drawable mask) {
+    static boolean hasMaskDetail(Drawable mask) {
         // Sample the visible centre at the same 1.5x scale as an adaptive icon.
         // Transparent padding outside the crop is not part of the logo.
         Rect old = mask.copyBounds();
@@ -455,23 +457,30 @@ public final class IconThemes {
     /** PackageManager may open another app's files even for the original icon. Each bind owns its
      * wrapper so a delayed result cannot overwrite a recycled row or reset a size set by the grid. */
     static Drawable forView(Context c, ComponentName component, Drawable source, IconTarget target, boolean original) {
+        return forView(c, component, source, target, original, null);
+    }
+
+    /** @param chosen the pair of colours this one icon has from "Edit shortcut", else null */
+    static Drawable forView(Context c, ComponentName component, Drawable source, IconTarget target, boolean original,
+                            IconColors chosen) {
         Context app = c.getApplicationContext();
         SharedPreferences prefs = HomePrefs.of(app);
-        String pack = original ? "" : target.pack(prefs);
-        IconVariant variant = original ? IconVariant.STANDARD : target.variant(prefs);
+        String pack = original ? "" : packFor(target.pack(prefs), chosen);
+        IconVariant variant = original ? IconVariant.STANDARD : chosen != null ? IconVariant.CUSTOM : target.variant(prefs);
         boolean themed = variant == IconVariant.MATERIAL;
         boolean absent = missing(source);
-        boolean local = component == null || (!original && !themed && (pack.isEmpty() || MarshmallowIcons.PACK.equals(pack)));
+        boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
+        boolean local = component == null || (!original && !themed && !external && chosen == null);
         if ((!absent && local) || android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            return resolve(c, component, source, target, pack, variant, original, prefs);
+            return resolve(c, component, source, target, pack, variant, original, prefs, chosen);
         }
 
-        boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
-        IconColors palette = variant == IconVariant.CUSTOM ? target.colors(app, prefs, pack)
+        IconColors palette = chosen != null ? chosen : variant == IconVariant.CUSTOM ? target.colors(app, prefs, pack)
                 : themed || (external && Build.VERSION.SDK_INT >= 31) ? IconColors.defaults(app) : null;
         PictureKey key = new PictureKey(component, pack, variant, original, absent,
                 app.getResources().getConfiguration().hashCode(), palette == null ? 0 : palette.ink(),
-                palette == null ? 0 : palette.paper());
+                palette == null ? 0 : palette.paper(), missingColors(app, prefs, target, pack, variant, original, component,
+                chosen), chosen != null);
         android.graphics.Rect bounds = iconBounds(c, source, absent);
         Picture ready = cached(key);
         if (ready != null) {
@@ -514,6 +523,21 @@ public final class IconThemes {
         return pending;
     }
 
+    /** The pack one icon's own pair is put on: the built-in one has its own colours, so the app's icon is taken. */
+    private static String packFor(String pack, IconColors chosen) {
+        return chosen != null && MarshmallowIcons.PACK.equals(pack) ? "" : pack;
+    }
+
+    /** The colours for an app that the pack does not have, or null: one look at a switch while that is off. */
+    private static IconColors missingColors(Context c, SharedPreferences prefs, IconTarget target, String pack,
+                                            IconVariant variant, boolean original, ComponentName component,
+                                            IconColors chosen) {
+        if (chosen != null) return chosen;
+        boolean external = !pack.isEmpty() && !MarshmallowIcons.PACK.equals(pack);
+        return original || component == null || !external && variant != IconVariant.MATERIAL ? null
+                : target.missing(c, prefs, component);
+    }
+
     /** The launcher's own "Settings" as it is now in "Original icon": in the shape, with its gear whole. */
     static Drawable settingsIcon(Context c, ComponentName component, Drawable source, IconTarget target) {
         return styleReplacement(c, new Replacement(new SettingsIcon(null)), source, component, target);
@@ -549,6 +573,38 @@ public final class IconThemes {
         return shaped(c, picture == null ? source : picture, legacy, target, replacement.frame);
     }
 
+    /**
+     * One app's icon in a pair of its own, not in a shape yet: the picture the pack has for it, else its own made in two
+     * colours (MissingIcons); null when it cannot take them. Not on the main thread.
+     */
+    static Drawable colored(Context c, ComponentName component, IconTarget target, IconColors colors) {
+        String pack = packFor(target.pack(HomePrefs.of(c.getApplicationContext())), colors);
+        Drawable icon = replacement(c, new PictureKey(component, pack, IconVariant.CUSTOM, false, false, 0, colors.ink(),
+                colors.paper(), colors, true), null).icon;
+        return icon instanceof AdaptiveIconDrawable && !IconStyle.ticking(icon) || icon instanceof SettingsIcon ? icon : null;
+    }
+
+    private static Drawable ownIcon(Context c, ComponentName component) {
+        return SettingsIcon.is(component) ? new SettingsIcon(null) : appIcon(c, component, false);
+    }
+
+    /**
+     * The icon as it is made for an app that the pack does not have, in the colours of Material You, for the list of these
+     * apps; null when the pack has one, or when none can be made. Not on the main thread.
+     */
+    public static Drawable missingSample(Context c, ComponentName component, IconTarget target) {
+        String pkg = target.pack(HomePrefs.of(c.getApplicationContext()));
+        if (pkg.isEmpty() || MarshmallowIcons.PACK.equals(pkg)) return null;
+        try {
+            Pack pack = pack(c, pkg);
+            String name = pack.find(pkg, component).name();
+            if (name != null && pack.resources.getIdentifier(name, "drawable", pkg) != 0) return null;
+        } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
+            return null;
+        }
+        return MissingIcons.make(c, ownIcon(c, component), IconColors.defaults(c));
+    }
+
     private static Drawable appIcon(Context c, ComponentName component, boolean useDefault) {
         PackageManager pm = c.getPackageManager();
         if (component != null) try { return pm.getActivityIcon(component); }
@@ -558,6 +614,7 @@ public final class IconThemes {
 
     private static Replacement replacement(Context c, PictureKey key, IconTarget target) {
         ComponentName component = key.component;
+        IconColors missing = key.missing;
         if (key.original) return new Replacement(SettingsIcon.is(component) ? new SettingsIcon(null)
                 : appIcon(c, component, key.absent));
         if (MarshmallowIcons.PACK.equals(key.pack) && component != null) {
@@ -565,10 +622,20 @@ public final class IconThemes {
             if (icon != null) return key.themed() ? themedPackIcon(c, icon) : new Replacement(icon);
         } else if (!key.pack.isEmpty() && component != null) try {
             Replacement packIcon = pack(c, key.pack).loadIcon(c, key, target);
+            // A pair for this one icon reaches a pack's finished picture too, which IconColors leaves as it is
+            Drawable made = key.chosen && packIcon.icon != null && !(packIcon.icon instanceof AdaptiveIconDrawable)
+                    ? MissingIcons.make(c, packIcon.icon, key.missing) : null;
+            if (made != null) return new Replacement(made);
             if (packIcon.icon != null) return packIcon;
         } catch (Exception e) {
             // A removed package or a picture that cannot be read uses the app icon; the log says which (once)
             miss(key.pack, component, IconPackMisses.Reason.FAILED, e.toString());
+            // Without its pack this place shows the apps' own icons, so there is no style to follow
+            if (e instanceof PackageManager.NameNotFoundException && !key.chosen) missing = null;
+        }
+        if (missing != null && component != null) {
+            Drawable made = MissingIcons.make(c, ownIcon(c, component), missing);
+            if (made != null) return new Replacement(made);
         }
         if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {
             Drawable own = appIcon(c, component, key.absent);
@@ -608,18 +675,25 @@ public final class IconThemes {
 
     /** Synchronous preview. Resolve external packs on a worker, use forView for a UI bind. */
     public static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target) {
+        return resolve(c, component, source, target, null);
+    }
+
+    static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target, IconColors chosen) {
         SharedPreferences p = HomePrefs.of(c);
-        return resolve(c, component, source, target, target.pack(p), target.variant(p), false, p);
+        return resolve(c, component, source, target, packFor(target.pack(p), chosen),
+                chosen != null ? IconVariant.CUSTOM : target.variant(p), false, p, chosen);
     }
 
     private static Drawable resolve(Context c, ComponentName component, Drawable source, IconTarget target,
-                                    String pack, IconVariant variant, boolean original, SharedPreferences prefs) {
+                                    String pack, IconVariant variant, boolean original, SharedPreferences prefs,
+                                    IconColors chosen) {
         boolean absent = missing(source);
         android.graphics.Rect bounds = iconBounds(c, source, absent);
         // A synchronous preview needs the live drawable only. Its size may differ from the actual grid.
-        IconColors custom = variant == IconVariant.CUSTOM ? target.colors(c, prefs, pack) : null;
+        IconColors custom = chosen != null ? chosen : variant == IconVariant.CUSTOM ? target.colors(c, prefs, pack) : null;
         PictureKey request = new PictureKey(component, pack, variant, original, absent, 0,
-                custom == null ? 0 : custom.ink(), custom == null ? 0 : custom.paper());
+                custom == null ? 0 : custom.ink(), custom == null ? 0 : custom.paper(),
+                missingColors(c, prefs, target, pack, variant, original, component, chosen), chosen != null);
         Drawable out = styleReplacement(c, replacement(c, request, null), source, component, target);
         out.setBounds(bounds);
         return out;

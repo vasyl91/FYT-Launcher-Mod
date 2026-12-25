@@ -250,4 +250,8 @@
     <string name="badges_place_horizontal">Horizontal bar</string>
     <string name="badges_place_vertical">Vertical bar</string>
     <string name="badges_number_color">Number and outline color</string>
+    <string name="missing_icons">Icons for apps missing from the pack</string>
+    <string name="missing_icons_summary">Made from the app\'s own icon, in the colors of Material You</string>
+    <string name="missing_icons_apps">Custom colors for selected apps</string>
+    <string name="missing_icons_none">The icon pack has an icon for every app</string>
 </resources>

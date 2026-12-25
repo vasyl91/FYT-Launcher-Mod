@@ -1,9 +1,14 @@
 package com.android.launcher66;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.android.launcher66.settings.Keys;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 /** A shortcut on a launcher page (including folders and opted-in bars), or an app in the drawer.
  * The old shared settings are read-only defaults. Neither editor ever writes the other's defaults. */
@@ -11,6 +16,10 @@ public enum IconTarget {
     HOME("home_"), DRAWER("drawer_");
 
     public final String packKey, themedKey, variantKey, shapeKey, reshapeKey;
+    /** Whether the apps that the pack does not have get an icon in its style (MissingIcons); off until it is chosen. */
+    public final String missingKey;
+    /** The apps among them that take the user's own pair of colours, and that pair. */
+    public final String missingAppsKey, missingColorsKey;
     private final String colorsPrefix;
 
     IconTarget(String prefix) {
@@ -20,11 +29,15 @@ public enum IconTarget {
         colorsPrefix = prefix + "icon_colors:";
         shapeKey = prefix + "icon_shape";
         reshapeKey = prefix + Keys.ICON_RESHAPE_LEGACY;
+        missingKey = prefix + "icon_missing";
+        missingAppsKey = missingKey + "_own_colors";
+        missingColorsKey = missingKey + "_colors";
     }
 
     public boolean owns(String key) {
         return packKey.equals(key) || themedKey.equals(key) || variantKey.equals(key)
-                || shapeKey.equals(key) || reshapeKey.equals(key) || (key != null && key.startsWith(colorsPrefix));
+                || shapeKey.equals(key) || reshapeKey.equals(key)
+                || (key != null && (key.startsWith(colorsPrefix) || key.startsWith(missingKey)));
     }
 
     public String pack(SharedPreferences prefs) {
@@ -76,6 +89,39 @@ public enum IconTarget {
         selection(prefs, pack, IconVariant.CUSTOM).putLong(colorsPrefix + pack, colors.packed()).apply();
     }
 
+    public boolean makesMissing(SharedPreferences prefs) {
+        return prefs.getBoolean(missingKey, false);
+    }
+
+    /** The colours of the icon of an app that the pack does not have; null while it keeps its own icon. */
+    IconColors missing(Context context, SharedPreferences prefs, ComponentName app) {
+        if (!makesMissing(prefs)) return null;
+        return ownColorApps(prefs).contains(app.flattenToShortString()) ? missingColors(context, prefs)
+                : IconColors.defaults(context);
+    }
+
+    /** The apps that take {@link #missingColors} instead of Material You, by their activities; not to be changed. */
+    public Set<String> ownColorApps(SharedPreferences prefs) {
+        return prefs.getStringSet(missingAppsKey, Collections.emptySet());
+    }
+
+    public void ownColors(SharedPreferences prefs, ComponentName app, boolean own) {
+        Set<String> apps = new HashSet<>(ownColorApps(prefs));
+        if (own ? apps.add(app.flattenToShortString()) : apps.remove(app.flattenToShortString())) {
+            prefs.edit().putStringSet(missingAppsKey, apps).apply();
+        }
+    }
+
+    /** The user's own pair for them; until one is chosen it is the one of the pack, and without that Material You's. */
+    public IconColors missingColors(Context context, SharedPreferences prefs) {
+        long stored = prefs.getLong(missingColorsKey, 0L);
+        return stored == 0L ? colors(context, prefs, pack(prefs)) : IconColors.unpack(stored);
+    }
+
+    public void selectMissingColors(SharedPreferences prefs, IconColors colors) {
+        prefs.edit().putLong(missingColorsKey, colors.packed()).apply();
+    }
+
     /**
      * "Restore defaults" of this place's icons, from the settings only: the system's icons in their own shape, and every
      * colour chosen for a pack forgotten. A value of the old shared settings would show through once the one of this
@@ -96,6 +142,8 @@ public enum IconTarget {
         IconVariant variant = variant(prefs);
         String colors = variant == IconVariant.CUSTOM ? ":" + prefs.getLong(colorsPrefix + pack, 0L) : "";
         return pack + ":" + variant + colors + ":" + shape(prefs) + ":" + reshape(prefs)
-                + ":" + (pack.isEmpty() ? 0 : IconThemes.packRevision(pack));
+                + ":" + (pack.isEmpty() ? 0 : IconThemes.packRevision(pack))
+                + (makesMissing(prefs) ? ":" + ownColorApps(prefs).hashCode() + ":" + prefs.getLong(missingColorsKey, 0L)
+                + ":" + prefs.getLong(colorsPrefix + pack, 0L) : "");
     }
 }

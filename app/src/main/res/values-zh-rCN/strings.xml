@@ -815,4 +815,8 @@
     <string name="badges_place_horizontal">横栏</string>
     <string name="badges_place_vertical">纵栏</string>
     <string name="badges_number_color">数字和轮廓颜色</string>
+    <string name="missing_icons">图标包中没有的应用的图标</string>
+    <string name="missing_icons_summary">用应用自身的图标以 Material You 配色制作</string>
+    <string name="missing_icons_apps">为所选应用自定义颜色</string>
+    <string name="missing_icons_none">图标包中已有所有应用的图标</string>
 </resources>

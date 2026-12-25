@@ -26,6 +26,18 @@ public record IconColors(int ink, int paper) {
 
     static IconColors unpack(long value) { return new IconColors((int) (value >>> 32), (int) value); }
 
+    private static final String MODE = "colors-";
+
+    /** How "Edit shortcut" stores this pair for one icon (ShortcutEditor). */
+    String mode() { return MODE + Long.toHexString(packed()); }
+
+    /** The pair of an icon that has one of its own; null for any other mode. */
+    static IconColors ofMode(String mode) {
+        if (mode == null || !mode.startsWith(MODE)) return null;
+        try { return unpack(Long.parseUnsignedLong(mode.substring(MODE.length()), 16)); }
+        catch (NumberFormatException damaged) { return null; }
+    }
+
     private static Drawable mask(Drawable source) {
         if (!(source instanceof AdaptiveIconDrawable adaptive)) return null;
         if (Build.VERSION.SDK_INT >= 33 && adaptive.getMonochrome() != null) return adaptive.getMonochrome();
@@ -38,7 +50,8 @@ public record IconColors(int ink, int paper) {
         return glyph == null ? source : tinted(glyph);
     }
 
-    private AdaptiveIconDrawable tinted(Drawable glyph) {
+    /** The sign in the first colour on a ground in the second. */
+    AdaptiveIconDrawable tinted(Drawable glyph) {
         glyph = glyph.mutate();
         glyph.setTintMode(PorterDuff.Mode.SRC_IN);
         glyph.setTint(ink);
@@ -46,9 +59,13 @@ public record IconColors(int ink, int paper) {
     }
 
     /** Each preview owns a copy, so the standard row never takes on the draft colours. */
-    public List<AdaptiveIconDrawable> samples(List<Drawable> originals) {
-        List<AdaptiveIconDrawable> result = new ArrayList<>(originals.size());
+    public List<Drawable> samples(List<Drawable> originals) {
+        List<Drawable> result = new ArrayList<>(originals.size());
         for (Drawable source : originals) {
+            if (source instanceof SettingsIcon) {
+                result.add(new SettingsIcon(this));
+                continue;
+            }
             Drawable.ConstantState state = source.getConstantState();
             if (state == null || !(source instanceof AdaptiveIconDrawable)) continue;
             Drawable glyph = mask(state.newDrawable().mutate());
@@ -58,10 +75,14 @@ public record IconColors(int ink, int paper) {
     }
 
     /** Retint only the private copies returned by samples(). Android batches invalidations per frame. */
-    public void updateSamples(List<AdaptiveIconDrawable> samples) {
-        for (AdaptiveIconDrawable sample : samples) {
-            sample.getForeground().setTint(ink);
-            ((ColorDrawable) sample.getBackground()).setColor(paper);
+    public void updateSamples(List<Drawable> samples) {
+        for (Drawable sample : samples) {
+            if (sample instanceof SettingsIcon settings) {
+                settings.recolor(this);
+            } else if (sample instanceof AdaptiveIconDrawable adaptive) {
+                adaptive.getForeground().setTint(ink);
+                ((ColorDrawable) adaptive.getBackground()).setColor(paper);
+            }
         }
     }
 }

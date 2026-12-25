@@ -821,4 +821,8 @@
     <string name="badges_place_horizontal">Гарызантальная панэль</string>
     <string name="badges_place_vertical">Вертыкальная панэль</string>
     <string name="badges_number_color">Колер лічбы і контуру</string>
+    <string name="missing_icons">Значкі праграм, якіх няма ў пакеце</string>
+    <string name="missing_icons_summary">Ствараюцца са значка самой праграмы ў колерах Material You</string>
+    <string name="missing_icons_apps">Уласныя колеры для выбраных праграм</string>
+    <string name="missing_icons_none">У пакеце значкоў ёсць значок для кожнай праграмы</string>
 </resources>

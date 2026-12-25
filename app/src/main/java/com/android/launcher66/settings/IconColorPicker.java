@@ -6,7 +6,6 @@ import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -26,15 +25,28 @@ import com.android.launcher66.colorpicker.ColorPicker;
 import java.util.Collections;
 import java.util.List;
 
-/** One settings picker, two layers. Only Select commits the pair to the current page. */
+/**
+ * One picker, two layers. Only Select commits the pair to the page that opened it: a pack's own colours, those of the apps
+ * a pack does not have (LayoutSettings), or those of one icon (ShortcutEditor).
+ */
 public final class IconColorPicker extends ColorPicker {
-    static final String TAG = "IconColorPicker";
+    public static final String TAG = "IconColorPicker";
+
+    /** The fragment the picker stands on, also after a turn of the screen. */
+    public interface Page {
+        /** Calls {@link #showSamples} with the icons to try the colours on, now or once they are loaded. */
+        void bindIconSamples(IconColorPicker picker);
+
+        void saveIconColors(String id, IconColors colors);
+    }
+
     private IconColors colors;
     private boolean background;
     private LinearLayout samples;
-    private List<AdaptiveIconDrawable> pictures = Collections.emptyList();
+    private List<Drawable> pictures = Collections.emptyList();
 
-    static IconColorPicker create(String pack, IconColors initial) {
+    /** @param id which colours these are, for the page: {@link #storeKey} gives it back */
+    public static IconColorPicker create(String pack, IconColors initial) {
         IconColorPicker picker = new IconColorPicker();
         picker.storesUnder(pack, null);
         picker.requireArguments().putInt("ink", initial.ink());
@@ -88,7 +100,7 @@ public final class IconColorPicker extends ColorPicker {
         AccentPainter.paint(layers);
         panel.addView(layers);
 
-        LayoutSettings page = (LayoutSettings) requireParentFragment();
+        Page page = (Page) requireParentFragment();
         enablePreview(color -> {
             colors = background ? new IconColors(colors.ink(), color) : new IconColors(color, colors.paper());
             colors.updateSamples(pictures);
@@ -118,10 +130,10 @@ public final class IconColorPicker extends ColorPicker {
         return button;
     }
 
-    void showSamples(List<Drawable> originals, String shape) {
+    public void showSamples(List<Drawable> originals, String shape) {
         pictures = colors.samples(originals);
         samples.removeAllViews();
-        for (AdaptiveIconDrawable picture : pictures) {
+        for (Drawable picture : pictures) {
             ImageView icon = new ImageView(samples.getContext());
             icon.setPadding(dp(4), dp(4), dp(4), dp(4));
             InlineChoice.showSample(icon, IconStyle.liveSample(picture, shape));

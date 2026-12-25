@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Ibha evundlile</string>
     <string name="badges_place_vertical">Ibha eqondile</string>
     <string name="badges_number_color">Umbala wenombolo nowomugqa wangaphandle</string>
+    <string name="missing_icons">Izithonjana zezinhlelo zokusebenza ezingekho ephaketheni</string>
+    <string name="missing_icons_summary">Zenziwe ngesithonjana sohlelo lokusebenza uqobo, ngemibala ye-Material You</string>
+    <string name="missing_icons_apps">Imibala yakho yezinhlelo zokusebenza ezikhethiwe</string>
+    <string name="missing_icons_none">Iphakethe lezithonjana linesithonjana sazo zonke izinhlelo zokusebenza</string>
 </resources>

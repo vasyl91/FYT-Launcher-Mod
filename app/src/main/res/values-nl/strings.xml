@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">Horizontale balk</string>
     <string name="badges_place_vertical">Verticale balk</string>
     <string name="badges_number_color">Kleur van getal en omtrek</string>
+    <string name="missing_icons">Pictogrammen voor apps die niet in het pakket zitten</string>
+    <string name="missing_icons_summary">Gemaakt van het eigen pictogram van de app, in de kleuren van Material You</string>
+    <string name="missing_icons_apps">Eigen kleuren voor geselecteerde apps</string>
+    <string name="missing_icons_none">Het pictogrampakket heeft voor elke app een pictogram</string>
 </resources>

@@ -113,7 +113,7 @@ public final class ShortcutEditor extends AppCompatActivity {
             chosen(c, IconTarget.DRAWER, "the drawer's " + info.componentName.flattenToShortString(), mode);
             return savedIcon(c, mode, info.componentName, fallback, IconTarget.DRAWER);
         }
-        if(result==null) return IconThemes.forView(c,info.componentName,fallback,IconTarget.DRAWER);
+        if(result==null) return IconThemes.forView(c,info.componentName,fallback,IconTarget.DRAWER,false,IconColors.ofMode(mode));
         return inShape(c,result,legacy,fallback,IconTarget.DRAWER);
     }
     /**
@@ -146,7 +146,7 @@ public final class ShortcutEditor extends AppCompatActivity {
             IconThemes.missForItem(c, IconTarget.HOME, item, IconPackMisses.Reason.NO_COMPONENT, info.intent == null
                     ? "no intent" : "action " + info.intent.getAction() + ", package " + info.intent.getPackage());
         }
-        return IconThemes.forView(c, component, fallback, IconTarget.HOME);
+        return IconThemes.forView(c, component, fallback, IconTarget.HOME, false, IconColors.ofMode(mode));
     }
 
     /** Logs once that the user chose this item's picture, so no pack picture is shown (IconPackMisses). */
@@ -365,7 +365,7 @@ public final class ShortcutEditor extends AppCompatActivity {
             runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()) {pendingImport=null;selectBitmap(resultBitmap,false);}});
         });
     }
-    public static final class Page extends PreferenceFragmentCompat {
+    public static final class Page extends PreferenceFragmentCompat implements IconColorPicker.Page {
         private ShortcutEditor host;
         private String page,pack;
         private Preference icon;
@@ -418,6 +418,7 @@ public final class ShortcutEditor extends AppCompatActivity {
                         host.runOnUiThread(()->{if(live(token)) original.setIcon(loaded);});
                     });
                     row(R.string.inherit_icon,()->host.select(""));
+                    ownColors();
                     row(R.string.builtin_icons,()->host.navigate("builtin",null));
                     row(R.string.gallery_apps,()->host.navigate("gallery",null));
                     row(R.string.installed_packs,()->host.navigate("packs",null));
@@ -427,6 +428,53 @@ public final class ShortcutEditor extends AppCompatActivity {
                 case "builtin": case "packs": case "pack": break;
                 case "mono": mono();break;
             }
+        }
+        private IconTarget target() {
+            return host.getIntent().getBooleanExtra("app",false) ? IconTarget.DRAWER : IconTarget.HOME;
+        }
+        /**
+         * "Custom colors" (the owner, 2026-12-25): this one icon in a pair of its own, whatever the icon theme is. The pair
+         * is saved and not a picture, so the icon follows the icon shape and the pack as before. Off for an icon that
+         * cannot be made in two colours, such as a clock that ticks.
+         */
+        private void ownColors() {
+            Preference row=row(R.string.icon_style_custom_colors,()->{
+                if (getChildFragmentManager().findFragmentByTag(IconColorPicker.TAG)==null)
+                    IconColorPicker.create(host.component.flattenToShortString(),pair())
+                            .show(getChildFragmentManager(),IconColorPicker.TAG);
+            });
+            row.setKey("own_colors");
+            row.setEnabled(false);
+            withColors(pair(),picture->{
+                row.setEnabled(picture!=null);
+                if(picture!=null) row.setIcon(IconStyle.liveSample(picture,target().shape(HomePrefs.of(host.getApplicationContext()))));
+            });
+        }
+        /** The pair this icon has, or the one to begin with. */
+        private IconColors pair() {
+            IconColors own=IconColors.ofMode(host.mode);
+            Context app=host.getApplicationContext();
+            return own!=null ? own : target().missingColors(app,HomePrefs.of(app));
+        }
+        /** This icon in two colours, made on {@link #io}; null when it cannot be. */
+        private void withColors(IconColors colors,java.util.function.Consumer<Drawable> then) {
+            Context c=host;ComponentName app=host.component;IconTarget target=target();
+            io.execute(()->{
+                Drawable picture=IconThemes.colored(c,app,target,colors);
+                host.runOnUiThread(()->{if(isAdded()) then.accept(picture);});
+            });
+        }
+        @Override public void bindIconSamples(IconColorPicker picker) {
+            withColors(pair(),picture->{
+                if(picture!=null&&picker.getView()!=null)
+                    picker.showSamples(List.of(picture),target().shape(HomePrefs.of(host.getApplicationContext())));
+            });
+        }
+        @Override public void saveIconColors(String id,IconColors colors) {
+            // After the picker has closed: the way back takes this page away, and the picker with it
+            new android.os.Handler(Looper.getMainLooper()).post(()->{
+                if(isAdded()&&!host.getSupportFragmentManager().isStateSaved()) host.select(colors.mode());
+            });
         }
         /** The themed (monochrome) icon, made from the app's icon on {@link #io}. */
         private void mono(){
@@ -446,12 +494,13 @@ public final class ShortcutEditor extends AppCompatActivity {
             if(icon==null)return;
             int token=++generation;
             Context c=host;String mode=host.mode;ComponentName app=host.component;
-            IconTarget target = host.getIntent().getBooleanExtra("app",false) ? IconTarget.DRAWER : IconTarget.HOME;
+            IconTarget target = target();
+            IconColors own = IconColors.ofMode(mode);
             io.execute(()->{
                 boolean saved=mode!=null && mode.startsWith("icon-");
                 Drawable d=saved?image(c,mode):ShortcutEditor.original(c,app);
                 // The draft as the home screen will show it: in the icon shape too
-                if("".equals(mode))d=IconThemes.resolve(c,app,d,target);
+                if("".equals(mode)||own!=null)d=IconThemes.resolve(c,app,d,target,own);
                 else if(SettingsIcon.is(app)&&!saved)d=IconThemes.settingsIcon(c,app,d,target);
                 else if(d!=null)d=IconThemes.shaped(c,d,saved?LegacyIcons.savedLegacy(mode):!(d instanceof AdaptiveIconDrawable),target);
                 Drawable shown=d;

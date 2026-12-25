@@ -163,6 +163,7 @@ public final class CreatorKeys {
         if (key == null) return false;
         if (key.startsWith("home_music_") || key.startsWith("home_radio_")) return true;
         if (key.startsWith("home_icon_colors:") || key.startsWith("drawer_icon_colors:")) return true;
+        if (key.startsWith("home_icon_missing") || key.startsWith("drawer_icon_missing")) return true;
         if (XML_KEYS.contains(key) || STORED_ELSEWHERE.contains(key) || FIRST_SCREEN.contains(key)) return true;
         for (String prefix : ITEM_STYLE_PREFIXES) {
             if (key.startsWith(prefix)) return true;

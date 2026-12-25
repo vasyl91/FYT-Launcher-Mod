@@ -815,4 +815,8 @@
     <string name="badges_place_horizontal">Bilah horizontal</string>
     <string name="badges_place_vertical">Bilah vertikal</string>
     <string name="badges_number_color">Warna angka dan garis tepi</string>
+    <string name="missing_icons">Ikon untuk aplikasi yang tidak ada dalam paket</string>
+    <string name="missing_icons_summary">Dibuat dari ikon aplikasi itu sendiri dengan warna Material You</string>
+    <string name="missing_icons_apps">Warna khusus untuk aplikasi yang dipilih</string>
+    <string name="missing_icons_none">Paket ikon memiliki ikon untuk setiap aplikasi</string>
 </resources>

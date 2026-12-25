@@ -821,4 +821,8 @@
     <string name="badges_place_horizontal">Horizontalioji juosta</string>
     <string name="badges_place_vertical">Vertikalioji juosta</string>
     <string name="badges_number_color">Skaičiaus ir kontūro spalva</string>
+    <string name="missing_icons">Piktogramos programoms, kurių nėra pakete</string>
+    <string name="missing_icons_summary">Sukuriamos iš pačios programos piktogramos „Material You“ spalvomis</string>
+    <string name="missing_icons_apps">Savos spalvos pasirinktoms programoms</string>
+    <string name="missing_icons_none">Piktogramų pakete yra kiekvienos programos piktograma</string>
 </resources>

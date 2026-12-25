@@ -294,4 +294,54 @@ public class ShortcutEditorTest {
             controller.pause().stop().destroy();
         }
     }
+
+    /** "Custom colors" (the owner, 2026-12-25): the pair chosen in the picker is this item's look, saved by "Done". */
+    @Test @Config(qualifiers = "w1080dp-h2340dp-port-mdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void customColorsAreChosenInThePickerAndSavedAsThePair() throws Exception {
+        Context app = RuntimeEnvironment.getApplication();
+        creatorOn(app);
+        ComponentName other = new ComponentName("other.app", "other.app.Main");
+        shadowOf(app.getPackageManager()).addActivityIcon(other, new android.graphics.drawable.AdaptiveIconDrawable(
+                new android.graphics.drawable.ColorDrawable(0xff206040), new android.graphics.drawable.InsetDrawable(
+                new android.graphics.drawable.ColorDrawable(0xffffffff), .36f)));
+        Intent edit = new Intent(app, ShortcutEditor.class).putExtra("app", true).putExtra("component", other)
+                .putExtra("title", "Other");
+        ActivityController<ShortcutEditor> controller = Robolectric.buildActivity(ShortcutEditor.class, edit).setup();
+        try {
+            ShortcutEditor host = controller.get();
+            org.robolectric.util.ReflectionHelpers.callInstanceMethod(host, "navigate",
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "sources"),
+                    org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, null));
+            shadowOf(Looper.getMainLooper()).idle();
+            IconThemesTest.drainIconLoader();
+            ShortcutEditor.Page page = (ShortcutEditor.Page) host.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            androidx.preference.Preference row = page.findPreference("own_colors");
+            assertTrue(row.isEnabled());
+            assertNotNull(row.getIcon());
+            row.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            IconThemesTest.drainIconLoader();
+            com.android.launcher66.settings.IconColorPicker picker = (com.android.launcher66.settings.IconColorPicker)
+                    page.getChildFragmentManager().findFragmentByTag(com.android.launcher66.settings.IconColorPicker.TAG);
+            android.widget.LinearLayout samples = picker.requireView().findViewById(R.id.icon_pack_samples);
+            assertEquals(1, samples.getChildCount());
+
+            IconColors pair = new IconColors(0xff102030, 0xffe0d0c0);
+            page.saveIconColors(picker.storeKey(), pair);
+            picker.dismiss();
+            shadowOf(Looper.getMainLooper()).idle();
+            IconThemesTest.drainIconLoader();
+            ShortcutEditor.Page first = (ShortcutEditor.Page) host.getSupportFragmentManager()
+                    .findFragmentById(android.R.id.content);
+            assertNotSame("back on the first page", page, first);
+            String key = ShortcutEditor.key(other) + "mode";
+            assertFalse("nothing before Done", HomePrefs.of(app).contains(key));
+            org.robolectric.util.ReflectionHelpers.callInstanceMethod(host, "save");
+            assertEquals(pair.mode(), HomePrefs.of(app).getString(key, ""));
+        } finally {
+            controller.pause().stop().destroy();
+        }
+    }
 }

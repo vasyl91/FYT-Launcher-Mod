@@ -817,4 +817,8 @@
     <string name="badges_place_horizontal">نوار افقی</string>
     <string name="badges_place_vertical">نوار عمودی</string>
     <string name="badges_number_color">رنگ عدد و دورخط</string>
+    <string name="missing_icons">نماد برای برنامه‌هایی که در بسته نیستند</string>
+    <string name="missing_icons_summary">از نماد خود برنامه و با رنگ‌های Material You ساخته می‌شود</string>
+    <string name="missing_icons_apps">رنگ‌های سفارشی برای برنامه‌های انتخاب‌شده</string>
+    <string name="missing_icons_none">بستهٔ نماد برای همهٔ برنامه‌ها نماد دارد</string>
 </resources>

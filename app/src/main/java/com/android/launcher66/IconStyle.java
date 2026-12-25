@@ -50,7 +50,8 @@ public final class IconStyle {
     }
 
     /** The colour picker updates both adaptive layers in place. Never freeze them into a bitmap. */
-    public static Drawable liveSample(AdaptiveIconDrawable source, String shape) {
+    public static Drawable liveSample(Drawable source, String shape) {
+        if (source instanceof SettingsIcon settings) return settings.reshape(shape);
         return LegacyIcons.NONE.equals(shape) ? source : new Shaped(source, shape, null, true);
     }
 
