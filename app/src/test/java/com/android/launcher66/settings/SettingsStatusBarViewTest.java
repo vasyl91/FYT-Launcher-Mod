@@ -28,13 +28,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.launcher66.StatusBarPeek;
 import com.android.launcher66.TestLauncherApplication;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * "Show notification bar" off counts in the settings too (the owner, 2026-12-14, D-144): the bar is hidden there, the
@@ -56,10 +61,20 @@ public class SettingsStatusBarViewTest {
         return PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
     }
 
-    private static SettingsActivity open() {
-        SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+    private final List<ActivityController<SettingsActivity>> opened = new ArrayList<>();
+
+    private SettingsActivity open() {
+        ActivityController<SettingsActivity> activity = Robolectric.buildActivity(SettingsActivity.class).setup();
+        opened.add(activity);
         idle();
-        return activity;
+        return activity.get();
+    }
+
+    /** One left open can be laid out during the next test, and reads its preferences from this one's folder, which is gone. */
+    @After
+    public void close() {
+        for (ActivityController<SettingsActivity> activity : opened) activity.pause().stop().destroy();
+        idle();
     }
 
     @Test
