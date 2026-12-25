@@ -72,9 +72,30 @@ class IconSetFileTest {
         return set;
     }
 
+    /** As the set is written: the picture used last comes first. */
+    private void write(Map<String, IconSetFile.Packed> set) throws IOException {
+        List<String> keys = new java.util.ArrayList<>(set.keySet());
+        java.util.Collections.reverse(keys);
+        try (IconSetFile.Writer writer = new IconSetFile.Writer(file, "launcher 1")) {
+            for (String key : keys) writer.add(key, set.get(key));
+            assertEquals(set.size(), writer.size());
+            writer.finish();
+        }
+    }
+
+    @Test
+    void aFileThatIsNotFinishedLeavesTheOldOne() throws IOException {
+        write(three());
+        try (IconSetFile.Writer writer = new IconSetFile.Writer(file, "launcher 1")) {
+            writer.add("d", IconSetFile.pack("four", new int[] {1}));
+        }
+        assertEquals(three().keySet(), IconSetFile.read(file, "launcher 1").keySet());
+        assertEquals(1, dir.list().length);
+    }
+
     @Test
     void theSetIsReadBackInItsOrderAndCanBeWrittenFromTheFileItself() throws IOException {
-        IconSetFile.write(file, "launcher 1", three());
+        write(three());
         Map<String, IconSetFile.Packed> read = IconSetFile.read(file, "launcher 1");
         assertEquals(List.of("ząb", "b", "c"), List.copyOf(read.keySet()));
         assertEquals("three", read.get("c").stamp());
@@ -84,7 +105,7 @@ class IconSetFileTest {
         // Written again from what is mapped from the file that is replaced
         read.remove("b");
         read.put("d", IconSetFile.pack("four", new int[] {1, 2, 3}));
-        IconSetFile.write(file, "launcher 1", read);
+        write(read);
         Map<String, IconSetFile.Packed> again = IconSetFile.read(file, "launcher 1");
         assertEquals(List.of("ząb", "c", "d"), List.copyOf(again.keySet()));
         assertArrayEquals(icon(144, 0xff00ff00, 0xff000003), IconSetFile.unpack(again.get("c")));
@@ -96,14 +117,14 @@ class IconSetFileTest {
     @Test
     void anotherLaunchersSetAndNoFileAreEmpty() throws IOException {
         assertTrue(IconSetFile.read(file, "").isEmpty());
-        IconSetFile.write(file, "launcher 1", three());
+        write(three());
         assertTrue(IconSetFile.read(file, "launcher 2").isEmpty());
     }
 
     /** The power goes away in a car: whatever is on the flash then, no icon with a hole in it is shown. */
     @Test
     void whatIsDamagedIsNotThere() throws IOException {
-        IconSetFile.write(file, "launcher 1", three());
+        write(three());
         byte[] whole = Files.readAllBytes(file.toPath());
         Map<String, int[]> right = new LinkedHashMap<>();
         three().forEach((key, picture) -> right.put(key, IconSetFile.unpack(picture)));

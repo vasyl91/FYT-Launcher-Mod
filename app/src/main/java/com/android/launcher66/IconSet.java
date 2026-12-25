@@ -256,16 +256,17 @@ final class IconSet {
         }
         long start = SystemClock.uptimeMillis(), room = budget;
         List<Map.Entry<String, Object>> newestLast = new ArrayList<>(all.entrySet());
-        Packed[] packed = new Packed[newestLast.size()];
-        for (int i = packed.length - 1; i >= 0 && room > 0; i--) {
-            Packed picture = pack(newestLast.get(i).getValue());
-            if (picture != null && (room -= picture.data().remaining()) >= 0) packed[i] = picture;
-        }
-        Map<String, Packed> set = new LinkedHashMap<>();
-        for (int i = 0; i < packed.length; i++) if (packed[i] != null) set.put(newestLast.get(i).getKey(), packed[i]);
-        try {
-            IconSetFile.write(file, stamp, set);
-        } catch (IOException | RuntimeException unavailable) {
+        int count;
+        try (IconSetFile.Writer writer = new IconSetFile.Writer(file, stamp)) {
+            for (int i = newestLast.size() - 1; i >= 0; i--) {
+                Packed picture = pack(newestLast.get(i).getValue());
+                if (picture == null) continue;
+                if ((room -= picture.data().remaining()) < 0) break;
+                writer.add(newestLast.get(i).getKey(), picture);
+            }
+            count = writer.size();
+            writer.finish();
+        } catch (IOException | RuntimeException | OutOfMemoryError unavailable) {
             // The next change tries again; until then the old file is there
             Log.w(TAG, name + " was not written: " + unavailable);
             return;
@@ -279,7 +280,7 @@ final class IconSet {
                 if (now == null) items.remove(entry.getKey());
                 else items.put(entry.getKey(), now);
             }
-            Log.d(TAG, name + ": " + set.size() + " pictures, " + file.length() / 1024 + " KB written in "
+            Log.d(TAG, name + ": " + count + " pictures, " + file.length() / 1024 + " KB written in "
                     + (SystemClock.uptimeMillis() - start) + " ms; until now " + restored + " were restored and " + made + " made");
         }
     }
