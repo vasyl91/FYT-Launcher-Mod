@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Egyéni színek a kiválasztott alkalmazásokhoz</string>
     <string name="missing_icons_none">Az ikoncsomagban minden alkalmazáshoz van ikon</string>
     <string name="material_without_pack">Material You ikoncsomag nélkül</string>
+    <string name="backup_save">Beállítások és elrendezés mentése</string>
+    <string name="backup_save_summary">Fájlba kerül. A bejelentkezések, a kulcsok és az Ön helye kimaradnak</string>
+    <string name="backup_restore">Visszaállítás biztonsági mentésből</string>
+    <string name="backup_saved">Mentés elkészült: %1$s</string>
+    <string name="backup_save_failed">A mentés nem sikerült</string>
+    <string name="backup_not_valid">Ez a fájl nem az indító biztonsági mentése, vagy sérült</string>
+    <string name="backup_too_new">Ez a mentés az indító újabb verziójából származik. Előbb frissítse az indítót</string>
+    <string name="backup_question">A jelenlegi beállítások és elrendezés lecserélődnek, és az indító újraindul.</string>
+    <string name="backup_other_screen">A mentés más méretű képernyőn készült, ezért az elrendezés egyes részeit igazítani kellhet.</string>
+    <string name="backup_widgets">Az Android engedélyt kérhet a widgetek hozzáadásához. Az engedély nélküliek és azok, amelyek alkalmazása nincs telepítve, kimaradnak.</string>
+    <string name="backup_restore_failed">A mentést nem sikerült visszaállítani</string>
 </resources>

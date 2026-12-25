@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Собствени цветове за избрани приложения</string>
     <string name="missing_icons_none">Пакетът с икони има икона за всяко приложение</string>
     <string name="material_without_pack">Material You без пакет с икони</string>
+    <string name="backup_save">Архивиране на настройките и оформлението</string>
+    <string name="backup_save_summary">Записва се във файл. Входовете в профили, ключовете и местоположението ви не се включват</string>
+    <string name="backup_restore">Възстановяване от резервно копие</string>
+    <string name="backup_saved">Копието е запазено: %1$s</string>
+    <string name="backup_save_failed">Копието не можа да бъде запазено</string>
+    <string name="backup_not_valid">Този файл не е резервно копие на стартовия панел или е повреден</string>
+    <string name="backup_too_new">Това копие е от по-нова версия на стартовия панел. Първо го актуализирайте</string>
+    <string name="backup_question">Текущите настройки и оформление ще бъдат заменени и стартовият панел ще се рестартира.</string>
+    <string name="backup_other_screen">Копието е направено на екран с друг размер, затова части от оформлението може да се нуждаят от корекция.</string>
+    <string name="backup_widgets">Android може да поиска разрешение за добавяне на приспособления. Приспособленията без него и тези, чието приложение не е инсталирано, ще бъдат пропуснати.</string>
+    <string name="backup_restore_failed">Копието не можа да бъде възстановено</string>
 </resources>

@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Egne farver til valgte apps</string>
     <string name="missing_icons_none">Ikonpakken har et ikon til alle apps</string>
     <string name="material_without_pack">Material You uden ikonpakke</string>
+    <string name="backup_save">Sikkerhedskopiér indstillinger og layout</string>
+    <string name="backup_save_summary">Gemmes i en fil. Logins, nøgler og din placering udelades</string>
+    <string name="backup_restore">Gendan fra en sikkerhedskopi</string>
+    <string name="backup_saved">Sikkerhedskopi gemt: %1$s</string>
+    <string name="backup_save_failed">Sikkerhedskopien kunne ikke gemmes</string>
+    <string name="backup_not_valid">Filen er ikke en sikkerhedskopi af launcheren, eller den er beskadiget</string>
+    <string name="backup_too_new">Sikkerhedskopien er fra en nyere version af launcheren. Opdater først launcheren</string>
+    <string name="backup_question">Dine nuværende indstillinger og dit layout erstattes, og launcheren genstarter.</string>
+    <string name="backup_other_screen">Sikkerhedskopien blev lavet på en skærm med en anden størrelse, så dele af layoutet skal måske justeres.</string>
+    <string name="backup_widgets">Android kan bede om tilladelse til at tilføje widgets. Widgets uden tilladelse og widgets, hvis app ikke er installeret, udelades.</string>
+    <string name="backup_restore_failed">Sikkerhedskopien kunne ikke gendannes</string>
 </resources>

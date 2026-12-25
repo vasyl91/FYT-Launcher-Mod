@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">为所选应用自定义颜色</string>
     <string name="missing_icons_none">图标包中已有所有应用的图标</string>
     <string name="material_without_pack">无需图标包的 Material You</string>
+    <string name="backup_save">备份设置和布局</string>
+    <string name="backup_save_summary">保存到文件，不包含登录信息、密钥和您的位置</string>
+    <string name="backup_restore">从备份恢复</string>
+    <string name="backup_saved">备份已保存：%1$s</string>
+    <string name="backup_save_failed">无法保存备份</string>
+    <string name="backup_not_valid">此文件不是启动器的备份，或已损坏</string>
+    <string name="backup_too_new">此备份来自更新版本的启动器。请先更新启动器</string>
+    <string name="backup_question">当前的设置和布局将被替换，启动器将重新启动。</string>
+    <string name="backup_other_screen">此备份是在不同尺寸的屏幕上创建的，布局的某些部分可能需要调整。</string>
+    <string name="backup_widgets">Android 可能会请求添加小部件的权限。没有权限或未安装对应应用的小部件将被略过。</string>
+    <string name="backup_restore_failed">无法恢复备份</string>
 </resources>

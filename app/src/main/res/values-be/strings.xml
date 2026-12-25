@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Уласныя колеры для выбраных праграм</string>
     <string name="missing_icons_none">У пакеце значкоў ёсць значок для кожнай праграмы</string>
     <string name="material_without_pack">Material You без пакета значкоў</string>
+    <string name="backup_save">Рэзервовая копія налад і макета</string>
+    <string name="backup_save_summary">Захоўваецца ў файл. Уваходы, ключы і ваша месцазнаходжанне не ўключаюцца</string>
+    <string name="backup_restore">Аднавіць з рэзервовай копіі</string>
+    <string name="backup_saved">Копія захавана: %1$s</string>
+    <string name="backup_save_failed">Не ўдалося захаваць копію</string>
+    <string name="backup_not_valid">Гэты файл не з\'яўляецца копіяй лаўнчара або пашкоджаны</string>
+    <string name="backup_too_new">Гэта копія з навейшай версіі лаўнчара. Спачатку абнавіце лаўнчар</string>
+    <string name="backup_question">Бягучыя налады і макет будуць заменены, а лаўнчар перазапусціцца.</string>
+    <string name="backup_other_screen">Копія зроблена на экране іншага памеру, таму часткі макета могуць патрабаваць папраўкі.</string>
+    <string name="backup_widgets">Android можа папрасіць дазвол на дадаванне віджэтаў. Віджэты без дазволу і тыя, чыя праграма не ўсталявана, будуць прапушчаны.</string>
+    <string name="backup_restore_failed">Не ўдалося аднавіць копію</string>
 </resources>

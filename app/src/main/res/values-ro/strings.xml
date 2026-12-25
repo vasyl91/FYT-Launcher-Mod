@@ -824,4 +824,15 @@
     <string name="missing_icons_apps">Culori proprii pentru aplicațiile selectate</string>
     <string name="missing_icons_none">Pachetul de pictograme are câte o pictogramă pentru fiecare aplicație</string>
     <string name="material_without_pack">Material You fără pachet de pictograme</string>
+    <string name="backup_save">Copie de rezervă pentru setări și aspect</string>
+    <string name="backup_save_summary">Se salvează într-un fișier. Conectările, cheile și locația dvs. nu sunt incluse</string>
+    <string name="backup_restore">Restabiliți dintr-o copie de rezervă</string>
+    <string name="backup_saved">Copie salvată: %1$s</string>
+    <string name="backup_save_failed">Copia nu a putut fi salvată</string>
+    <string name="backup_not_valid">Acest fișier nu este o copie de rezervă a lansatorului sau este deteriorat</string>
+    <string name="backup_too_new">Această copie provine dintr-o versiune mai nouă a lansatorului. Actualizați mai întâi lansatorul</string>
+    <string name="backup_question">Setările și aspectul actuale vor fi înlocuite, iar lansatorul va reporni.</string>
+    <string name="backup_other_screen">Copia a fost făcută pe un ecran de altă dimensiune, așa că unele părți ale aspectului pot necesita ajustări.</string>
+    <string name="backup_widgets">Android poate cere permisiunea de a adăuga widgeturi. Cele fără permisiune și cele a căror aplicație nu este instalată vor fi omise.</string>
+    <string name="backup_restore_failed">Copia nu a putut fi restabilită</string>
 </resources>

@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Rangi maalum kwa programu ulizochagua</string>
     <string name="missing_icons_none">Pakiti ya aikoni ina aikoni ya kila programu</string>
     <string name="material_without_pack">Material You bila kifurushi cha aikoni</string>
+    <string name="backup_save">Hifadhi nakala ya mipangilio na mpangilio wa skrini</string>
+    <string name="backup_save_summary">Huhifadhiwa kwenye faili. Kuingia katika akaunti, funguo na mahali ulipo havijumuishwi</string>
+    <string name="backup_restore">Rejesha kutoka kwenye nakala</string>
+    <string name="backup_saved">Nakala imehifadhiwa: %1$s</string>
+    <string name="backup_save_failed">Nakala haikuweza kuhifadhiwa</string>
+    <string name="backup_not_valid">Faili hii si nakala ya kizindua, au imeharibika</string>
+    <string name="backup_too_new">Nakala hii inatoka kwenye toleo jipya zaidi la kizindua. Sasisha kizindua kwanza</string>
+    <string name="backup_question">Mipangilio na mpangilio wako wa sasa utabadilishwa, na kizindua kitaanza upya.</string>
+    <string name="backup_other_screen">Nakala ilitengenezwa kwenye skrini ya ukubwa tofauti, kwa hivyo huenda sehemu za mpangilio zikahitaji kurekebishwa.</string>
+    <string name="backup_widgets">Android inaweza kuomba ruhusa ya kuongeza wijeti. Wijeti zisizo na ruhusa na zile ambazo programu yake haijasakinishwa zitaachwa.</string>
+    <string name="backup_restore_failed">Nakala haikuweza kurejeshwa</string>
 </resources>

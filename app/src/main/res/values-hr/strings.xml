@@ -824,4 +824,15 @@
     <string name="missing_icons_apps">Vlastite boje za odabrane aplikacije</string>
     <string name="missing_icons_none">Paket ikona ima ikonu za svaku aplikaciju</string>
     <string name="material_without_pack">Material You bez paketa ikona</string>
+    <string name="backup_save">Sigurnosno kopiraj postavke i raspored</string>
+    <string name="backup_save_summary">Sprema se u datoteku. Prijave, ključevi i vaša lokacija nisu uključeni</string>
+    <string name="backup_restore">Vrati iz sigurnosne kopije</string>
+    <string name="backup_saved">Kopija spremljena: %1$s</string>
+    <string name="backup_save_failed">Kopija se nije mogla spremiti</string>
+    <string name="backup_not_valid">Ova datoteka nije sigurnosna kopija pokretača ili je oštećena</string>
+    <string name="backup_too_new">Ova je kopija iz novije verzije pokretača. Najprije ažurirajte pokretač</string>
+    <string name="backup_question">Trenutačne postavke i raspored bit će zamijenjeni, a pokretač će se ponovno pokrenuti.</string>
+    <string name="backup_other_screen">Kopija je napravljena na zaslonu druge veličine pa će dijelove rasporeda možda trebati prilagoditi.</string>
+    <string name="backup_widgets">Android može zatražiti dopuštenje za dodavanje widgeta. Widgeti bez njega i oni čija aplikacija nije instalirana bit će izostavljeni.</string>
+    <string name="backup_restore_failed">Kopija se nije mogla vratiti</string>
 </resources>

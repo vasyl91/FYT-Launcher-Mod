@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Сонгосон аппуудын өөрийн өнгө</string>
     <string name="missing_icons_none">Дүрсний багцад бүх аппын дүрс байна</string>
     <string name="material_without_pack">Дүрсний багцгүй Material You</string>
+    <string name="backup_save">Тохиргоо ба байршлыг нөөцлөх</string>
+    <string name="backup_save_summary">Файлд хадгална. Нэвтрэлт, түлхүүр, таны байршил орохгүй</string>
+    <string name="backup_restore">Нөөцөөс сэргээх</string>
+    <string name="backup_saved">Нөөц хадгалагдлаа: %1$s</string>
+    <string name="backup_save_failed">Нөөцийг хадгалж чадсангүй</string>
+    <string name="backup_not_valid">Энэ файл эхлүүлэгчийн нөөц биш эсвэл гэмтсэн байна</string>
+    <string name="backup_too_new">Энэ нөөц эхлүүлэгчийн илүү шинэ хувилбарынх. Эхлээд эхлүүлэгчийг шинэчилнэ үү</string>
+    <string name="backup_question">Одоогийн тохиргоо, байршлыг солиод эхлүүлэгч дахин эхэлнэ.</string>
+    <string name="backup_other_screen">Нөөцийг өөр хэмжээтэй дэлгэц дээр хийсэн тул байршлын зарим хэсгийг тохируулах шаардлагатай байж магадгүй.</string>
+    <string name="backup_widgets">Android виджет нэмэх зөвшөөрөл хүсэж болно. Зөвшөөрөлгүй болон апп нь суугаагүй виджетүүдийг алгасна.</string>
+    <string name="backup_restore_failed">Нөөцийг сэргээж чадсангүй</string>
 </resources>

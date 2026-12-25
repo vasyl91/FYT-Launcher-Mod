@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Eie kleure vir gekose programme</string>
     <string name="missing_icons_none">Die ikoonpakket het \'n ikoon vir elke program</string>
     <string name="material_without_pack">Material You sonder \'n ikoonpakket</string>
+    <string name="backup_save">Rugsteun instellings en uitleg</string>
+    <string name="backup_save_summary">Word in \'n lêer gestoor. Aanmeldings, sleutels en jou ligging word uitgelaat</string>
+    <string name="backup_restore">Herstel vanaf \'n rugsteun</string>
+    <string name="backup_saved">Rugsteun gestoor: %1$s</string>
+    <string name="backup_save_failed">Die rugsteun kon nie gestoor word nie</string>
+    <string name="backup_not_valid">Hierdie lêer is nie \'n rugsteun van die lanseerder nie, of dit is beskadig</string>
+    <string name="backup_too_new">Hierdie rugsteun kom van \'n nuwer weergawe van die lanseerder. Dateer eers die lanseerder op</string>
+    <string name="backup_question">Jou huidige instellings en uitleg sal vervang word, en die lanseerder sal herbegin.</string>
+    <string name="backup_other_screen">Die rugsteun is op \'n skerm van \'n ander grootte gemaak, dus moet dele van die uitleg dalk aangepas word.</string>
+    <string name="backup_widgets">Android kan toestemming vra om legstukke by te voeg. Legstukke daarsonder, en dié waarvan die program nie geïnstalleer is nie, word uitgelaat.</string>
+    <string name="backup_restore_failed">Die rugsteun kon nie herstel word nie</string>
 </resources>

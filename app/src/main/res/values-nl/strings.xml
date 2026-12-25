@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Eigen kleuren voor geselecteerde apps</string>
     <string name="missing_icons_none">Het pictogrampakket heeft voor elke app een pictogram</string>
     <string name="material_without_pack">Material You zonder pictogrampakket</string>
+    <string name="backup_save">Back-up van instellingen en indeling</string>
+    <string name="backup_save_summary">Opgeslagen in een bestand. Aanmeldingen, sleutels en je locatie worden weggelaten</string>
+    <string name="backup_restore">Herstellen vanaf een back-up</string>
+    <string name="backup_saved">Back-up opgeslagen: %1$s</string>
+    <string name="backup_save_failed">De back-up kon niet worden opgeslagen</string>
+    <string name="backup_not_valid">Dit bestand is geen back-up van de launcher of het is beschadigd</string>
+    <string name="backup_too_new">Deze back-up komt van een nieuwere versie van de launcher. Werk de launcher eerst bij</string>
+    <string name="backup_question">Je huidige instellingen en indeling worden vervangen en de launcher start opnieuw.</string>
+    <string name="backup_other_screen">De back-up is gemaakt op een scherm met een ander formaat, dus delen van de indeling moeten misschien worden aangepast.</string>
+    <string name="backup_widgets">Android kan toestemming vragen om widgets toe te voegen. Widgets zonder toestemming en widgets waarvan de app niet is geïnstalleerd, worden weggelaten.</string>
+    <string name="backup_restore_failed">De back-up kon niet worden hersteld</string>
 </resources>

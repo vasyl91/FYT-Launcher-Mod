@@ -18,7 +18,7 @@ final class WidgetFit {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private static String key(int appWidgetId) {
+    static String key(int appWidgetId) {
         return "fit_" + appWidgetId;
     }
 

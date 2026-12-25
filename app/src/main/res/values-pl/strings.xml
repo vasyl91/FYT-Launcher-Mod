@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Własne kolory wybranych aplikacji</string>
     <string name="missing_icons_none">Paczka ikon ma ikonę dla każdej aplikacji</string>
     <string name="material_without_pack">Material You bez paczki ikon</string>
+    <string name="backup_save">Kopia zapasowa ustawień i układu</string>
+    <string name="backup_save_summary">Zapis do pliku. Bez danych logowania, kluczy i lokalizacji</string>
+    <string name="backup_restore">Przywróć z kopii zapasowej</string>
+    <string name="backup_saved">Zapisano kopię: %1$s</string>
+    <string name="backup_save_failed">Nie udało się zapisać kopii</string>
+    <string name="backup_not_valid">Ten plik nie jest kopią zapasową launchera albo jest uszkodzony</string>
+    <string name="backup_too_new">Ta kopia pochodzi z nowszej wersji launchera. Najpierw zaktualizuj launcher</string>
+    <string name="backup_question">Obecne ustawienia i układ zostaną zastąpione, a launcher uruchomi się ponownie.</string>
+    <string name="backup_other_screen">Kopię zrobiono na ekranie o innym rozmiarze, więc części układu mogą wymagać poprawek.</string>
+    <string name="backup_widgets">Android może poprosić o zgodę na dodanie widgetów. Widgety bez zgody oraz te, których aplikacji nie ma, zostaną pominięte.</string>
+    <string name="backup_restore_failed">Nie udało się przywrócić kopii</string>
 </resources>

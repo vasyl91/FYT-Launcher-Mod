@@ -824,4 +824,15 @@
     <string name="missing_icons_apps">Couleurs personnalisées pour les applications choisies</string>
     <string name="missing_icons_none">Le pack d\'icônes contient une icône pour chaque application</string>
     <string name="material_without_pack">Material You sans pack d\'icônes</string>
+    <string name="backup_save">Sauvegarder les réglages et la disposition</string>
+    <string name="backup_save_summary">Enregistrés dans un fichier. Connexions, clés et position ne sont pas incluses</string>
+    <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="backup_saved">Sauvegarde enregistrée : %1$s</string>
+    <string name="backup_save_failed">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="backup_not_valid">Ce fichier n\'est pas une sauvegarde du lanceur ou il est endommagé</string>
+    <string name="backup_too_new">Cette sauvegarde vient d\'une version plus récente du lanceur. Mettez d\'abord le lanceur à jour</string>
+    <string name="backup_question">Vos réglages et votre disposition actuels seront remplacés, et le lanceur redémarrera.</string>
+    <string name="backup_other_screen">La sauvegarde a été faite sur un écran d\'une autre taille : des parties de la disposition devront peut-être être ajustées.</string>
+    <string name="backup_widgets">Android peut demander l\'autorisation d\'ajouter des widgets. Ceux qui ne l\'ont pas et ceux dont l\'application n\'est pas installée seront ignorés.</string>
+    <string name="backup_restore_failed">Impossible de restaurer la sauvegarde</string>
 </resources>

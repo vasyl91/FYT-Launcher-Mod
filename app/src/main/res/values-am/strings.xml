@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">ለተመረጡ መተግበሪያዎች ብጁ ቀለሞች</string>
     <string name="missing_icons_none">የአዶ ጥቅሉ ለሁሉም መተግበሪያዎች አዶ አለው</string>
     <string name="material_without_pack">Material You ያለ አዶ ጥቅል</string>
+    <string name="backup_save">የቅንብሮች እና የአቀማመጥ ምትኬ አስቀምጥ</string>
+    <string name="backup_save_summary">ወደ ፋይል ይቀመጣል። መግቢያዎች፣ ቁልፎች እና አካባቢዎ አይካተቱም</string>
+    <string name="backup_restore">ከምትኬ ወደነበረበት መልስ</string>
+    <string name="backup_saved">ምትኬ ተቀምጧል፦ %1$s</string>
+    <string name="backup_save_failed">ምትኬውን ማስቀመጥ አልተቻለም</string>
+    <string name="backup_not_valid">ይህ ፋይል የማስጀመሪያው ምትኬ አይደለም፣ ወይም ተበላሽቷል</string>
+    <string name="backup_too_new">ይህ ምትኬ ከአዲስ የማስጀመሪያው ስሪት ነው። መጀመሪያ ማስጀመሪያውን ያዘምኑ</string>
+    <string name="backup_question">የአሁኑ ቅንብሮችዎ እና አቀማመጥዎ ይተካሉ፣ ማስጀመሪያውም ዳግም ይጀምራል።</string>
+    <string name="backup_other_screen">ምትኬው የተሠራው የተለየ መጠን ባለው ማያ ገጽ ላይ ስለሆነ የአቀማመጡ ክፍሎች ማስተካከል ሊያስፈልጋቸው ይችላል።</string>
+    <string name="backup_widgets">Android ምግብሮችን ለማከል ፈቃድ ሊጠይቅ ይችላል። ፈቃድ የሌላቸው እና መተግበሪያቸው ያልተጫነ ምግብሮች አይካተቱም።</string>
+    <string name="backup_restore_failed">ምትኬውን ወደነበረበት መመለስ አልተቻለም</string>
 </resources>

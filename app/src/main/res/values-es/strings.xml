@@ -824,4 +824,15 @@
     <string name="missing_icons_apps">Colores personalizados para aplicaciones seleccionadas</string>
     <string name="missing_icons_none">El paquete de iconos tiene un icono para cada aplicación</string>
     <string name="material_without_pack">Material You sin paquete de iconos</string>
+    <string name="backup_save">Hacer copia de los ajustes y el diseño</string>
+    <string name="backup_save_summary">Se guarda en un archivo. No incluye inicios de sesión, claves ni tu ubicación</string>
+    <string name="backup_restore">Restaurar desde una copia</string>
+    <string name="backup_saved">Copia guardada: %1$s</string>
+    <string name="backup_save_failed">No se pudo guardar la copia</string>
+    <string name="backup_not_valid">Este archivo no es una copia del launcher o está dañado</string>
+    <string name="backup_too_new">Esta copia es de una versión más reciente del launcher. Actualízalo primero</string>
+    <string name="backup_question">Se reemplazarán los ajustes y el diseño actuales, y el launcher se reiniciará.</string>
+    <string name="backup_other_screen">La copia se hizo en una pantalla de otro tamaño, así que quizá haya que ajustar partes del diseño.</string>
+    <string name="backup_widgets">Android puede pedir permiso para añadir widgets. Se omitirán los que no lo tengan y los de aplicaciones no instaladas.</string>
+    <string name="backup_restore_failed">No se pudo restaurar la copia</string>
 </resources>

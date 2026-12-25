@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Egna färger för valda appar</string>
     <string name="missing_icons_none">Ikonpaketet har en ikon för varje app</string>
     <string name="material_without_pack">Material You utan ikonpaket</string>
+    <string name="backup_save">Säkerhetskopiera inställningar och layout</string>
+    <string name="backup_save_summary">Sparas i en fil. Inloggningar, nycklar och din plats utelämnas</string>
+    <string name="backup_restore">Återställ från en säkerhetskopia</string>
+    <string name="backup_saved">Säkerhetskopia sparad: %1$s</string>
+    <string name="backup_save_failed">Säkerhetskopian kunde inte sparas</string>
+    <string name="backup_not_valid">Filen är inte en säkerhetskopia av launchern eller så är den skadad</string>
+    <string name="backup_too_new">Säkerhetskopian kommer från en nyare version av launchern. Uppdatera launchern först</string>
+    <string name="backup_question">Dina nuvarande inställningar och din layout ersätts och launchern startas om.</string>
+    <string name="backup_other_screen">Säkerhetskopian gjordes på en skärm av annan storlek, så delar av layouten kan behöva justeras.</string>
+    <string name="backup_widgets">Android kan be om tillåtelse att lägga till widgetar. Widgetar utan tillåtelse och de vars app inte är installerad utelämnas.</string>
+    <string name="backup_restore_failed">Säkerhetskopian kunde inte återställas</string>
 </resources>

@@ -258,4 +258,15 @@
     <string name="missing_icons_apps">Kohandatud värvid valitud rakendustele</string>
     <string name="missing_icons_none">Ikoonipaketis on ikoon iga rakenduse jaoks</string>
     <string name="material_without_pack">Material You ilma ikoonipaketita</string>
+    <string name="backup_save">Varunda seaded ja paigutus</string>
+    <string name="backup_save_summary">Salvestatakse faili. Sisselogimised, võtmed ja sinu asukoht jäetakse välja</string>
+    <string name="backup_restore">Taasta varukoopiast</string>
+    <string name="backup_saved">Varukoopia salvestatud: %1$s</string>
+    <string name="backup_save_failed">Varukoopiat ei saanud salvestada</string>
+    <string name="backup_not_valid">See fail ei ole käivitaja varukoopia või on kahjustatud</string>
+    <string name="backup_too_new">See varukoopia pärineb käivitaja uuemast versioonist. Uuenda kõigepealt käivitajat</string>
+    <string name="backup_question">Praegused seaded ja paigutus asendatakse ning käivitaja taaskäivitub.</string>
+    <string name="backup_other_screen">Varukoopia tehti teise suurusega ekraanil, seega võib paigutuse osi olla vaja kohandada.</string>
+    <string name="backup_widgets">Android võib küsida luba vidinate lisamiseks. Loata vidinad ja need, mille rakendust pole installitud, jäetakse välja.</string>
+    <string name="backup_restore_failed">Varukoopiat ei saanud taastada</string>
 </resources>

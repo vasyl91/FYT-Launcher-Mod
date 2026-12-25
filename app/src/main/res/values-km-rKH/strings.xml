@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">ពណ៌ផ្ទាល់ខ្លួនសម្រាប់កម្មវិធីដែលបានជ្រើស</string>
     <string name="missing_icons_none">កញ្ចប់រូបតំណាងមានរូបតំណាងសម្រាប់កម្មវិធីទាំងអស់</string>
     <string name="material_without_pack">Material You ដោយគ្មានកញ្ចប់រូបតំណាង</string>
+    <string name="backup_save">បម្រុងទុកការកំណត់ និងប្លង់</string>
+    <string name="backup_save_summary">រក្សាទុកក្នុងឯកសារ។ មិនរួមបញ្ចូលការចូលគណនី សោ និងទីតាំងរបស់អ្នកទេ</string>
+    <string name="backup_restore">ស្តារពីការបម្រុងទុក</string>
+    <string name="backup_saved">បានរក្សាទុកការបម្រុងទុក៖ %1$s</string>
+    <string name="backup_save_failed">មិនអាចរក្សាទុកការបម្រុងទុកបានទេ</string>
+    <string name="backup_not_valid">ឯកសារនេះមិនមែនជាការបម្រុងទុករបស់កម្មវិធីចាប់ផ្តើមទេ ឬវាខូច</string>
+    <string name="backup_too_new">ការបម្រុងទុកនេះមកពីកំណែថ្មីជាងនៃកម្មវិធីចាប់ផ្តើម។ សូមធ្វើបច្ចុប្បន្នភាពកម្មវិធីចាប់ផ្តើមជាមុនសិន</string>
+    <string name="backup_question">ការកំណត់ និងប្លង់បច្ចុប្បន្នរបស់អ្នកនឹងត្រូវជំនួស ហើយកម្មវិធីចាប់ផ្តើមនឹងចាប់ផ្តើមឡើងវិញ។</string>
+    <string name="backup_other_screen">ការបម្រុងទុកនេះធ្វើនៅលើអេក្រង់ទំហំផ្សេង ដូច្នេះផ្នែកខ្លះនៃប្លង់អាចត្រូវកែសម្រួល។</string>
+    <string name="backup_widgets">Android អាចសុំការអនុញ្ញាតបន្ថែមធាតុក្រាហ្វិក។ ធាតុក្រាហ្វិកដែលគ្មានការអនុញ្ញាត និងដែលកម្មវិធីមិនបានដំឡើងនឹងត្រូវរំលង។</string>
+    <string name="backup_restore_failed">មិនអាចស្តារការបម្រុងទុកបានទេ</string>
 </resources>

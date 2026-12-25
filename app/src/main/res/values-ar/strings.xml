@@ -830,4 +830,15 @@
     <string name="missing_icons_apps">ألوان مخصّصة لتطبيقات محدّدة</string>
     <string name="missing_icons_none">تحتوي حزمة الأيقونات على أيقونة لكل تطبيق</string>
     <string name="material_without_pack">Material You بدون حزمة أيقونات</string>
+    <string name="backup_save">نسخ الإعدادات والتخطيط احتياطيًا</string>
+    <string name="backup_save_summary">تُحفظ في ملف. لا يشمل ذلك عمليات تسجيل الدخول والمفاتيح وموقعك</string>
+    <string name="backup_restore">الاستعادة من نسخة احتياطية</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية: %1$s</string>
+    <string name="backup_save_failed">تعذّر حفظ النسخة الاحتياطية</string>
+    <string name="backup_not_valid">هذا الملف ليس نسخة احتياطية من المشغّل، أو أنه تالف</string>
+    <string name="backup_too_new">هذه النسخة الاحتياطية من إصدار أحدث للمشغّل. حدّث المشغّل أولًا</string>
+    <string name="backup_question">سيتم استبدال الإعدادات والتخطيط الحاليين، وسيُعاد تشغيل المشغّل.</string>
+    <string name="backup_other_screen">أُنشئت النسخة الاحتياطية على شاشة بحجم مختلف، لذلك قد تحتاج أجزاء من التخطيط إلى تعديل.</string>
+    <string name="backup_widgets">قد يطلب Android إذنًا لإضافة الأدوات. ستُترك الأدوات التي لا إذن لها والأدوات التي لم يُثبَّت تطبيقها.</string>
+    <string name="backup_restore_failed">تعذّرت استعادة النسخة الاحتياطية</string>
 </resources>

@@ -189,6 +189,10 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
                 SwitchPreferenceCompat back = toggle(Keys.SETTINGS_HOME_RETURN, R.string.drawer_home_return, true);
                 back.setSummaryOn(R.string.settings_home_return_on);
                 back.setSummaryOff(R.string.drawer_home_return_off);
+                Preference save = action(R.string.backup_save, () -> BackupWork.of(this).save());
+                save.setKey("backup_save");
+                save.setSummary(R.string.backup_save_summary);
+                action(R.string.backup_restore, () -> BackupWork.of(this).choose()).setKey("backup_restore");
                 action(R.string.restart_launcher_setting, this::confirmRestart);
                 break;
 

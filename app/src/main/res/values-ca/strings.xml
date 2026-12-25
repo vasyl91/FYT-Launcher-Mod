@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Colors personalitzats per a aplicacions seleccionades</string>
     <string name="missing_icons_none">El paquet d\'icones té una icona per a cada aplicació</string>
     <string name="material_without_pack">Material You sense paquet d\'icones</string>
+    <string name="backup_save">Fes una còpia de la configuració i la disposició</string>
+    <string name="backup_save_summary">Es desa en un fitxer. No inclou els inicis de sessió, les claus ni la teva ubicació</string>
+    <string name="backup_restore">Restaura des d\'una còpia</string>
+    <string name="backup_saved">Còpia desada: %1$s</string>
+    <string name="backup_save_failed">No s\'ha pogut desar la còpia</string>
+    <string name="backup_not_valid">Aquest fitxer no és una còpia del llançador o està malmès</string>
+    <string name="backup_too_new">Aquesta còpia és d\'una versió més nova del llançador. Primer actualitza\'l</string>
+    <string name="backup_question">La configuració i la disposició actuals se substituiran i el llançador es reiniciarà.</string>
+    <string name="backup_other_screen">La còpia es va fer en una pantalla d\'una altra mida, de manera que potser caldrà ajustar parts de la disposició.</string>
+    <string name="backup_widgets">Android pot demanar permís per afegir widgets. S\'ometran els widgets sense permís i els de les aplicacions no instal·lades.</string>
+    <string name="backup_restore_failed">No s\'ha pogut restaurar la còpia</string>
 </resources>

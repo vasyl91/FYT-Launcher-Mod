@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">สีที่กำหนดเองสำหรับแอปที่เลือก</string>
     <string name="missing_icons_none">ชุดไอคอนมีไอคอนสำหรับทุกแอป</string>
     <string name="material_without_pack">Material You โดยไม่ใช้ชุดไอคอน</string>
+    <string name="backup_save">สำรองการตั้งค่าและเลย์เอาต์</string>
+    <string name="backup_save_summary">บันทึกลงไฟล์ โดยไม่รวมการลงชื่อเข้าใช้ คีย์ และตำแหน่งของคุณ</string>
+    <string name="backup_restore">กู้คืนจากข้อมูลสำรอง</string>
+    <string name="backup_saved">บันทึกข้อมูลสำรองแล้ว: %1$s</string>
+    <string name="backup_save_failed">บันทึกข้อมูลสำรองไม่ได้</string>
+    <string name="backup_not_valid">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของตัวเรียกใช้งาน หรือไฟล์เสียหาย</string>
+    <string name="backup_too_new">ข้อมูลสำรองนี้มาจากตัวเรียกใช้งานเวอร์ชันใหม่กว่า โปรดอัปเดตตัวเรียกใช้งานก่อน</string>
+    <string name="backup_question">การตั้งค่าและเลย์เอาต์ปัจจุบันจะถูกแทนที่ และตัวเรียกใช้งานจะเริ่มใหม่</string>
+    <string name="backup_other_screen">ข้อมูลสำรองนี้สร้างบนหน้าจอขนาดอื่น จึงอาจต้องปรับบางส่วนของเลย์เอาต์</string>
+    <string name="backup_widgets">Android อาจขอสิทธิ์เพิ่มวิดเจ็ต วิดเจ็ตที่ไม่ได้รับสิทธิ์และวิดเจ็ตที่ไม่ได้ติดตั้งแอปจะถูกข้าม</string>
+    <string name="backup_restore_failed">กู้คืนข้อมูลสำรองไม่ได้</string>
 </resources>

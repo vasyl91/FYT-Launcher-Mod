@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Omat värit valituille sovelluksille</string>
     <string name="missing_icons_none">Kuvakepaketissa on kuvake jokaiselle sovellukselle</string>
     <string name="material_without_pack">Material You ilman kuvakepakettia</string>
+    <string name="backup_save">Varmuuskopioi asetukset ja asettelu</string>
+    <string name="backup_save_summary">Tallennetaan tiedostoon. Kirjautumiset, avaimet ja sijaintisi jätetään pois</string>
+    <string name="backup_restore">Palauta varmuuskopiosta</string>
+    <string name="backup_saved">Varmuuskopio tallennettu: %1$s</string>
+    <string name="backup_save_failed">Varmuuskopiota ei voitu tallentaa</string>
+    <string name="backup_not_valid">Tämä tiedosto ei ole käynnistimen varmuuskopio tai se on vioittunut</string>
+    <string name="backup_too_new">Tämä varmuuskopio on käynnistimen uudemmasta versiosta. Päivitä käynnistin ensin</string>
+    <string name="backup_question">Nykyiset asetukset ja asettelu korvataan, ja käynnistin käynnistyy uudelleen.</string>
+    <string name="backup_other_screen">Varmuuskopio tehtiin erikokoisella näytöllä, joten asettelun osia voi joutua säätämään.</string>
+    <string name="backup_widgets">Android voi pyytää lupaa lisätä widgetejä. Widgetit, joilla ei ole lupaa tai joiden sovellusta ei ole asennettu, jätetään pois.</string>
+    <string name="backup_restore_failed">Varmuuskopiota ei voitu palauttaa</string>
 </resources>

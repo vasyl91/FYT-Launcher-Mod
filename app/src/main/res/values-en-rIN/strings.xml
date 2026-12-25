@@ -255,4 +255,15 @@
     <string name="missing_icons_apps">Custom colors for selected apps</string>
     <string name="missing_icons_none">The icon pack has an icon for every app</string>
     <string name="material_without_pack">Material You without an icon pack</string>
+    <string name="backup_save">Back up settings and layout</string>
+    <string name="backup_save_summary">Saved to a file. Sign-ins, keys and your location are left out</string>
+    <string name="backup_restore">Restore from a backup</string>
+    <string name="backup_saved">Backup saved: %1$s</string>
+    <string name="backup_save_failed">The backup could not be saved</string>
+    <string name="backup_not_valid">This file is not a backup of the launcher, or it is damaged</string>
+    <string name="backup_too_new">This backup comes from a newer version of the launcher. Update the launcher first</string>
+    <string name="backup_question">Your current settings and layout will be replaced, and the launcher will restart.</string>
+    <string name="backup_other_screen">The backup was made on a screen of a different size, so parts of the layout may need adjusting.</string>
+    <string name="backup_widgets">Android may ask for permission to add widgets. Widgets without it, and those whose app is not installed, will be left out.</string>
+    <string name="backup_restore_failed">The backup could not be restored</string>
 </resources>

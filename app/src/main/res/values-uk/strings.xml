@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Власні кольори для вибраних програм</string>
     <string name="missing_icons_none">У наборі є значок для кожної програми</string>
     <string name="material_without_pack">Material You без набору значків</string>
+    <string name="backup_save">Резервна копія налаштувань і макета</string>
+    <string name="backup_save_summary">Зберігається у файл. Входи в облікові записи, ключі та ваше місцезнаходження не включаються</string>
+    <string name="backup_restore">Відновити з копії</string>
+    <string name="backup_saved">Копію збережено: %1$s</string>
+    <string name="backup_save_failed">Не вдалося зберегти копію</string>
+    <string name="backup_not_valid">Цей файл не є копією лаунчера або пошкоджений</string>
+    <string name="backup_too_new">Ця копія з новішої версії лаунчера. Спочатку оновіть лаунчер</string>
+    <string name="backup_question">Поточні налаштування та макет буде замінено, а лаунчер перезапуститься.</string>
+    <string name="backup_other_screen">Копію зроблено на екрані іншого розміру, тож частини макета, можливо, доведеться підправити.</string>
+    <string name="backup_widgets">Android може попросити дозвіл на додавання віджетів. Віджети без дозволу й ті, чий застосунок не встановлено, буде пропущено.</string>
+    <string name="backup_restore_failed">Не вдалося відновити копію</string>
 </resources>

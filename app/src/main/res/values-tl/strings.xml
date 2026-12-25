@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Sariling kulay para sa mga piling app</string>
     <string name="missing_icons_none">May icon ang icon pack para sa bawat app</string>
     <string name="material_without_pack">Material You nang walang icon pack</string>
+    <string name="backup_save">I-back up ang mga setting at layout</string>
+    <string name="backup_save_summary">Sine-save sa file. Hindi kasama ang mga sign-in, key at lokasyon mo</string>
+    <string name="backup_restore">I-restore mula sa backup</string>
+    <string name="backup_saved">Na-save ang backup: %1$s</string>
+    <string name="backup_save_failed">Hindi ma-save ang backup</string>
+    <string name="backup_not_valid">Hindi backup ng launcher ang file na ito, o sira ito</string>
+    <string name="backup_too_new">Mula sa mas bagong bersyon ng launcher ang backup na ito. I-update muna ang launcher</string>
+    <string name="backup_question">Papalitan ang kasalukuyan mong mga setting at layout, at magre-restart ang launcher.</string>
+    <string name="backup_other_screen">Ginawa ang backup sa screen na iba ang laki, kaya maaaring kailangang ayusin ang ilang bahagi ng layout.</string>
+    <string name="backup_widgets">Maaaring humingi ang Android ng pahintulot na magdagdag ng mga widget. Lalaktawan ang mga walang pahintulot at ang mga hindi naka-install ang app.</string>
+    <string name="backup_restore_failed">Hindi ma-restore ang backup</string>
 </resources>

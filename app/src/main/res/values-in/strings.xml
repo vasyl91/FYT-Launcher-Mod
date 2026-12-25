@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">Warna khusus untuk aplikasi yang dipilih</string>
     <string name="missing_icons_none">Paket ikon memiliki ikon untuk setiap aplikasi</string>
     <string name="material_without_pack">Material You tanpa paket ikon</string>
+    <string name="backup_save">Cadangkan setelan dan tata letak</string>
+    <string name="backup_save_summary">Disimpan ke file. Login, kunci, dan lokasi Anda tidak disertakan</string>
+    <string name="backup_restore">Pulihkan dari cadangan</string>
+    <string name="backup_saved">Cadangan disimpan: %1$s</string>
+    <string name="backup_save_failed">Cadangan tidak dapat disimpan</string>
+    <string name="backup_not_valid">File ini bukan cadangan peluncur, atau rusak</string>
+    <string name="backup_too_new">Cadangan ini berasal dari versi peluncur yang lebih baru. Perbarui peluncur dahulu</string>
+    <string name="backup_question">Setelan dan tata letak Anda saat ini akan diganti, dan peluncur akan dimulai ulang.</string>
+    <string name="backup_other_screen">Cadangan dibuat di layar dengan ukuran berbeda, jadi beberapa bagian tata letak mungkin perlu disesuaikan.</string>
+    <string name="backup_widgets">Android mungkin meminta izin untuk menambahkan widget. Widget tanpa izin dan yang aplikasinya tidak terpasang akan dilewati.</string>
+    <string name="backup_restore_failed">Cadangan tidak dapat dipulihkan</string>
 </resources>

@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Eigene Farben für ausgewählte Apps</string>
     <string name="missing_icons_none">Das Symbolpaket hat für jede App ein Symbol</string>
     <string name="material_without_pack">Material You ohne Symbolpaket</string>
+    <string name="backup_save">Einstellungen und Layout sichern</string>
+    <string name="backup_save_summary">Wird in einer Datei gespeichert. Anmeldungen, Schlüssel und dein Standort sind nicht enthalten</string>
+    <string name="backup_restore">Aus einer Sicherung wiederherstellen</string>
+    <string name="backup_saved">Sicherung gespeichert: %1$s</string>
+    <string name="backup_save_failed">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_not_valid">Diese Datei ist keine Sicherung des Launchers oder sie ist beschädigt</string>
+    <string name="backup_too_new">Diese Sicherung stammt aus einer neueren Version des Launchers. Aktualisiere zuerst den Launcher</string>
+    <string name="backup_question">Deine aktuellen Einstellungen und dein Layout werden ersetzt, und der Launcher startet neu.</string>
+    <string name="backup_other_screen">Die Sicherung wurde auf einem Bildschirm anderer Größe erstellt, daher müssen Teile des Layouts eventuell angepasst werden.</string>
+    <string name="backup_widgets">Android fragt eventuell nach der Erlaubnis, Widgets hinzuzufügen. Widgets ohne Erlaubnis und solche, deren App nicht installiert ist, werden ausgelassen.</string>
+    <string name="backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
 </resources>

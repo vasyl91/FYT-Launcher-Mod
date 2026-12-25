@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Savos spalvos pasirinktoms programoms</string>
     <string name="missing_icons_none">Piktogramų pakete yra kiekvienos programos piktograma</string>
     <string name="material_without_pack">Material You be piktogramų paketo</string>
+    <string name="backup_save">Kurti nustatymų ir išdėstymo atsarginę kopiją</string>
+    <string name="backup_save_summary">Išsaugoma faile. Prisijungimai, raktai ir jūsų vieta neįtraukiami</string>
+    <string name="backup_restore">Atkurti iš atsarginės kopijos</string>
+    <string name="backup_saved">Kopija išsaugota: %1$s</string>
+    <string name="backup_save_failed">Kopijos išsaugoti nepavyko</string>
+    <string name="backup_not_valid">Šis failas nėra paleidimo priemonės kopija arba yra sugadintas</string>
+    <string name="backup_too_new">Ši kopija yra iš naujesnės paleidimo priemonės versijos. Pirmiausia ją atnaujinkite</string>
+    <string name="backup_question">Dabartiniai nustatymai ir išdėstymas bus pakeisti, o paleidimo priemonė paleista iš naujo.</string>
+    <string name="backup_other_screen">Kopija sukurta kito dydžio ekrane, todėl išdėstymo dalis gali reikėti pakoreguoti.</string>
+    <string name="backup_widgets">Android gali paprašyti leidimo pridėti valdiklius. Valdikliai be leidimo ir tie, kurių programa neįdiegta, bus praleisti.</string>
+    <string name="backup_restore_failed">Kopijos atkurti nepavyko</string>
 </resources>

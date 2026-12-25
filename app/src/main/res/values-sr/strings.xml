@@ -824,4 +824,15 @@
     <string name="missing_icons_apps">Сопствене боје за изабране апликације</string>
     <string name="missing_icons_none">Пакет икона има икону за сваку апликацију</string>
     <string name="material_without_pack">Material You без пакета икона</string>
+    <string name="backup_save">Резервна копија подешавања и распореда</string>
+    <string name="backup_save_summary">Чува се у датотеци. Пријаве, кључеви и ваша локација нису укључени</string>
+    <string name="backup_restore">Врати из резервне копије</string>
+    <string name="backup_saved">Копија је сачувана: %1$s</string>
+    <string name="backup_save_failed">Копија није могла да се сачува</string>
+    <string name="backup_not_valid">Ова датотека није резервна копија покретача или је оштећена</string>
+    <string name="backup_too_new">Ова копија је из новије верзије покретача. Прво ажурирајте покретач</string>
+    <string name="backup_question">Тренутна подешавања и распоред биће замењени, а покретач ће се поново покренути.</string>
+    <string name="backup_other_screen">Копија је направљена на екрану друге величине, па ће делове распореда можда требати прилагодити.</string>
+    <string name="backup_widgets">Android може да затражи дозволу за додавање виџета. Виџети без дозволе и они чија апликација није инсталирана биће изостављени.</string>
+    <string name="backup_restore_failed">Копија није могла да се врати</string>
 </resources>

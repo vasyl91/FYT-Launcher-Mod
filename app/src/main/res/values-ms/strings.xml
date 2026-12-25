@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">Warna tersuai untuk apl yang dipilih</string>
     <string name="missing_icons_none">Pek ikon mempunyai ikon untuk setiap apl</string>
     <string name="material_without_pack">Material You tanpa pek ikon</string>
+    <string name="backup_save">Sandarkan tetapan dan reka letak</string>
+    <string name="backup_save_summary">Disimpan ke fail. Log masuk, kunci dan lokasi anda tidak disertakan</string>
+    <string name="backup_restore">Pulihkan daripada sandaran</string>
+    <string name="backup_saved">Sandaran disimpan: %1$s</string>
+    <string name="backup_save_failed">Sandaran tidak dapat disimpan</string>
+    <string name="backup_not_valid">Fail ini bukan sandaran pelancar, atau rosak</string>
+    <string name="backup_too_new">Sandaran ini daripada versi pelancar yang lebih baharu. Kemas kini pelancar dahulu</string>
+    <string name="backup_question">Tetapan dan reka letak semasa anda akan diganti, dan pelancar akan dimulakan semula.</string>
+    <string name="backup_other_screen">Sandaran dibuat pada skrin bersaiz lain, jadi bahagian reka letak mungkin perlu dilaraskan.</string>
+    <string name="backup_widgets">Android mungkin meminta kebenaran untuk menambah widget. Widget tanpa kebenaran dan yang aplikasinya tidak dipasang akan ditinggalkan.</string>
+    <string name="backup_restore_failed">Sandaran tidak dapat dipulihkan</string>
 </resources>

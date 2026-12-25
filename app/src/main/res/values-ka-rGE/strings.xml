@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">საკუთარი ფერები არჩეული აპებისთვის</string>
     <string name="missing_icons_none">ხატულების ნაკრებს ყველა აპისთვის აქვს ხატულა</string>
     <string name="material_without_pack">Material You ხატულების პაკეტის გარეშე</string>
+    <string name="backup_save">პარამეტრებისა და განლაგების სარეზერვო ასლი</string>
+    <string name="backup_save_summary">ინახება ფაილში. ანგარიშები, გასაღებები და თქვენი მდებარეობა არ შედის</string>
+    <string name="backup_restore">აღდგენა სარეზერვო ასლიდან</string>
+    <string name="backup_saved">ასლი შენახულია: %1$s</string>
+    <string name="backup_save_failed">ასლის შენახვა ვერ მოხერხდა</string>
+    <string name="backup_not_valid">ეს ფაილი არ არის გამშვების სარეზერვო ასლი ან დაზიანებულია</string>
+    <string name="backup_too_new">ეს ასლი გამშვების უფრო ახალი ვერსიიდანაა. ჯერ განაახლეთ გამშვები</string>
+    <string name="backup_question">მიმდინარე პარამეტრები და განლაგება ჩანაცვლდება და გამშვები გადაიტვირთება.</string>
+    <string name="backup_other_screen">ასლი სხვა ზომის ეკრანზე შეიქმნა, ამიტომ განლაგების ნაწილები შეიძლება შესასწორებელი იყოს.</string>
+    <string name="backup_widgets">Android-მა შეიძლება ვიჯეტების დამატების ნებართვა მოითხოვოს. ვიჯეტები ნებართვის გარეშე და ისინი, რომელთა აპი დაყენებული არ არის, გამოტოვდება.</string>
+    <string name="backup_restore_failed">ასლის აღდგენა ვერ მოხერხდა</string>
 </resources>

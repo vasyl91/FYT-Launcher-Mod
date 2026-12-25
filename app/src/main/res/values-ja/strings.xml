@@ -820,4 +820,15 @@
     <string name="missing_icons_apps">選択したアプリのカスタムカラー</string>
     <string name="missing_icons_none">アイコンパックにはすべてのアプリのアイコンがあります</string>
     <string name="material_without_pack">アイコンパックなしの Material You</string>
+    <string name="backup_save">設定とレイアウトをバックアップ</string>
+    <string name="backup_save_summary">ファイルに保存します。ログイン情報、キー、位置情報は含まれません</string>
+    <string name="backup_restore">バックアップから復元</string>
+    <string name="backup_saved">バックアップを保存しました: %1$s</string>
+    <string name="backup_save_failed">バックアップを保存できませんでした</string>
+    <string name="backup_not_valid">このファイルはランチャーのバックアップではないか、破損しています</string>
+    <string name="backup_too_new">このバックアップは新しいバージョンのランチャーのものです。先にランチャーを更新してください</string>
+    <string name="backup_question">現在の設定とレイアウトは置き換えられ、ランチャーが再起動します。</string>
+    <string name="backup_other_screen">このバックアップは異なるサイズの画面で作成されたため、レイアウトの一部を調整する必要があるかもしれません。</string>
+    <string name="backup_widgets">Android がウィジェット追加の許可を求めることがあります。許可のないウィジェットと、アプリがインストールされていないウィジェットは除外されます。</string>
+    <string name="backup_restore_failed">バックアップを復元できませんでした</string>
 </resources>

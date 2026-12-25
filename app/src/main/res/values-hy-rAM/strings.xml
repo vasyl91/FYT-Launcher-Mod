@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Սեփական գույներ ընտրված հավելվածների համար</string>
     <string name="missing_icons_none">Պատկերակների փաթեթն ունի պատկերակ յուրաքանչյուր հավելվածի համար</string>
     <string name="material_without_pack">Material You առանց պատկերակների փաթեթի</string>
+    <string name="backup_save">Պահուստավորել կարգավորումներն ու դասավորությունը</string>
+    <string name="backup_save_summary">Պահվում է ֆայլում։ Մուտքերը, բանալիներն ու ձեր տեղադրությունը չեն ներառվում</string>
+    <string name="backup_restore">Վերականգնել պահուստային պատճենից</string>
+    <string name="backup_saved">Պատճենը պահված է՝ %1$s</string>
+    <string name="backup_save_failed">Չհաջողվեց պահել պատճենը</string>
+    <string name="backup_not_valid">Այս ֆայլը գործարկիչի պահուստային պատճեն չէ կամ վնասված է</string>
+    <string name="backup_too_new">Այս պատճենը գործարկիչի ավելի նոր տարբերակից է։ Նախ թարմացրեք գործարկիչը</string>
+    <string name="backup_question">Ձեր ընթացիկ կարգավորումներն ու դասավորությունը կփոխարինվեն, և գործարկիչը կվերագործարկվի։</string>
+    <string name="backup_other_screen">Պատճենն արվել է այլ չափի էկրանի վրա, ուստի դասավորության մասերը կարող են շտկում պահանջել։</string>
+    <string name="backup_widgets">Android-ը կարող է վիջեթներ ավելացնելու թույլտվություն խնդրել։ Առանց թույլտվության վիջեթները և նրանք, որոնց հավելվածը տեղադրված չէ, բաց կթողնվեն։</string>
+    <string name="backup_restore_failed">Չհաջողվեց վերականգնել պատճենը</string>
 </resources>

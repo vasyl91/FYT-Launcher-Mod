@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">चुने गए ऐप्लिकेशन के लिए अपने रंग</string>
     <string name="missing_icons_none">आइकॉन पैक में हर ऐप्लिकेशन का आइकॉन है</string>
     <string name="material_without_pack">आइकन पैक के बिना Material You</string>
+    <string name="backup_save">सेटिंग और लेआउट का बैकअप लें</string>
+    <string name="backup_save_summary">फ़ाइल में सहेजा जाता है। साइन-इन, कुंजियाँ और आपकी जगह शामिल नहीं होतीं</string>
+    <string name="backup_restore">बैकअप से वापस लाएँ</string>
+    <string name="backup_saved">बैकअप सहेजा गया: %1$s</string>
+    <string name="backup_save_failed">बैकअप सहेजा नहीं जा सका</string>
+    <string name="backup_not_valid">यह फ़ाइल लॉन्चर का बैकअप नहीं है या खराब है</string>
+    <string name="backup_too_new">यह बैकअप लॉन्चर के नए संस्करण का है। पहले लॉन्चर अपडेट करें</string>
+    <string name="backup_question">आपकी मौजूदा सेटिंग और लेआउट बदल दिए जाएँगे और लॉन्चर फिर से शुरू होगा।</string>
+    <string name="backup_other_screen">बैकअप अलग आकार की स्क्रीन पर बनाया गया था, इसलिए लेआउट के कुछ हिस्सों को ठीक करना पड़ सकता है।</string>
+    <string name="backup_widgets">Android विजेट जोड़ने की अनुमति माँग सकता है। जिन विजेट को अनुमति नहीं मिली या जिनका ऐप इंस्टॉल नहीं है, वे छोड़ दिए जाएँगे।</string>
+    <string name="backup_restore_failed">बैकअप वापस नहीं लाया जा सका</string>
 </resources>

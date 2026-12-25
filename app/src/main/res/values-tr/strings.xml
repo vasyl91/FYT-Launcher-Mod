@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Seçili uygulamalar için özel renkler</string>
     <string name="missing_icons_none">Simge paketinde her uygulama için bir simge var</string>
     <string name="material_without_pack">Simge paketi olmadan Material You</string>
+    <string name="backup_save">Ayarları ve düzeni yedekle</string>
+    <string name="backup_save_summary">Bir dosyaya kaydedilir. Oturumlar, anahtarlar ve konumunuz dahil edilmez</string>
+    <string name="backup_restore">Yedekten geri yükle</string>
+    <string name="backup_saved">Yedek kaydedildi: %1$s</string>
+    <string name="backup_save_failed">Yedek kaydedilemedi</string>
+    <string name="backup_not_valid">Bu dosya başlatıcının yedeği değil veya hasarlı</string>
+    <string name="backup_too_new">Bu yedek başlatıcının daha yeni bir sürümünden. Önce başlatıcıyı güncelleyin</string>
+    <string name="backup_question">Geçerli ayarlarınız ve düzeniniz değiştirilecek ve başlatıcı yeniden başlayacak.</string>
+    <string name="backup_other_screen">Yedek farklı boyutta bir ekranda alındığı için düzenin bazı bölümlerini ayarlamanız gerekebilir.</string>
+    <string name="backup_widgets">Android, widget eklemek için izin isteyebilir. İzni olmayanlar ve uygulaması yüklü olmayanlar atlanır.</string>
+    <string name="backup_restore_failed">Yedek geri yüklenemedi</string>
 </resources>

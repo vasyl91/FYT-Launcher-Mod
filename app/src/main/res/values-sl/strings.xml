@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Lastne barve za izbrane aplikacije</string>
     <string name="missing_icons_none">Paket ikon ima ikono za vsako aplikacijo</string>
     <string name="material_without_pack">Material You brez paketa ikon</string>
+    <string name="backup_save">Varnostno kopiraj nastavitve in postavitev</string>
+    <string name="backup_save_summary">Shrani se v datoteko. Prijave, ključi in vaša lokacija niso vključeni</string>
+    <string name="backup_restore">Obnovi iz varnostne kopije</string>
+    <string name="backup_saved">Kopija shranjena: %1$s</string>
+    <string name="backup_save_failed">Kopije ni bilo mogoče shraniti</string>
+    <string name="backup_not_valid">Ta datoteka ni varnostna kopija zaganjalnika ali pa je poškodovana</string>
+    <string name="backup_too_new">Ta kopija je iz novejše različice zaganjalnika. Najprej posodobite zaganjalnik</string>
+    <string name="backup_question">Trenutne nastavitve in postavitev bodo zamenjane, zaganjalnik pa se bo znova zagnal.</string>
+    <string name="backup_other_screen">Kopija je bila narejena na zaslonu druge velikosti, zato bo dele postavitve morda treba prilagoditi.</string>
+    <string name="backup_widgets">Android lahko zahteva dovoljenje za dodajanje gradnikov. Gradniki brez dovoljenja in tisti, katerih aplikacija ni nameščena, bodo izpuščeni.</string>
+    <string name="backup_restore_failed">Kopije ni bilo mogoče obnoviti</string>
 </resources>

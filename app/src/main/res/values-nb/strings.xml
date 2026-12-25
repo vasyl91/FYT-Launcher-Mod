@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">Egne farger for valgte apper</string>
     <string name="missing_icons_none">Ikonpakken har et ikon for alle apper</string>
     <string name="material_without_pack">Material You uten ikonpakke</string>
+    <string name="backup_save">Sikkerhetskopier innstillinger og oppsett</string>
+    <string name="backup_save_summary">Lagres i en fil. Pålogginger, nøkler og posisjonen din utelates</string>
+    <string name="backup_restore">Gjenopprett fra en sikkerhetskopi</string>
+    <string name="backup_saved">Sikkerhetskopi lagret: %1$s</string>
+    <string name="backup_save_failed">Sikkerhetskopien kunne ikke lagres</string>
+    <string name="backup_not_valid">Denne filen er ikke en sikkerhetskopi av launcheren, eller den er skadet</string>
+    <string name="backup_too_new">Denne sikkerhetskopien er fra en nyere versjon av launcheren. Oppdater launcheren først</string>
+    <string name="backup_question">De nåværende innstillingene og oppsettet erstattes, og launcheren starter på nytt.</string>
+    <string name="backup_other_screen">Sikkerhetskopien ble laget på en skjerm med en annen størrelse, så deler av oppsettet må kanskje justeres.</string>
+    <string name="backup_widgets">Android kan be om tillatelse til å legge til widgeter. Widgeter uten tillatelse og de som mangler appen sin, utelates.</string>
+    <string name="backup_restore_failed">Sikkerhetskopien kunne ikke gjenopprettes</string>
 </resources>

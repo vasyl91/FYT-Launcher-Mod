@@ -822,4 +822,15 @@
     <string name="missing_icons_apps">رنگ‌های سفارشی برای برنامه‌های انتخاب‌شده</string>
     <string name="missing_icons_none">بستهٔ نماد برای همهٔ برنامه‌ها نماد دارد</string>
     <string name="material_without_pack">Material You بدون بسته آیکون</string>
+    <string name="backup_save">پشتیبان‌گیری از تنظیمات و چیدمان</string>
+    <string name="backup_save_summary">در یک فایل ذخیره می‌شود. ورودها، کلیدها و موقعیت شما در آن نیست</string>
+    <string name="backup_restore">بازیابی از پشتیبان</string>
+    <string name="backup_saved">پشتیبان ذخیره شد: %1$s</string>
+    <string name="backup_save_failed">پشتیبان ذخیره نشد</string>
+    <string name="backup_not_valid">این فایل پشتیبان لانچر نیست یا خراب است</string>
+    <string name="backup_too_new">این پشتیبان از نسخه جدیدتر لانچر است. ابتدا لانچر را به‌روزرسانی کنید</string>
+    <string name="backup_question">تنظیمات و چیدمان کنونی شما جایگزین می‌شود و لانچر دوباره راه‌اندازی می‌شود.</string>
+    <string name="backup_other_screen">این پشتیبان روی صفحه‌ای با اندازه دیگر ساخته شده است، پس شاید لازم باشد بخش‌هایی از چیدمان را تنظیم کنید.</string>
+    <string name="backup_widgets">ممکن است Android برای افزودن ابزارک‌ها اجازه بخواهد. ابزارک‌های بدون اجازه و آن‌هایی که برنامه‌شان نصب نیست کنار گذاشته می‌شوند.</string>
+    <string name="backup_restore_failed">پشتیبان بازیابی نشد</string>
 </resources>

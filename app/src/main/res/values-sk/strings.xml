@@ -826,4 +826,15 @@
     <string name="missing_icons_apps">Vlastné farby pre vybrané aplikácie</string>
     <string name="missing_icons_none">Balík ikon má ikonu pre každú aplikáciu</string>
     <string name="material_without_pack">Material You bez balíka ikon</string>
+    <string name="backup_save">Zálohovať nastavenia a rozloženie</string>
+    <string name="backup_save_summary">Uloží sa do súboru. Prihlásenia, kľúče a vaša poloha sa vynechajú</string>
+    <string name="backup_restore">Obnoviť zo zálohy</string>
+    <string name="backup_saved">Záloha uložená: %1$s</string>
+    <string name="backup_save_failed">Zálohu sa nepodarilo uložiť</string>
+    <string name="backup_not_valid">Tento súbor nie je záloha spúšťača alebo je poškodený</string>
+    <string name="backup_too_new">Táto záloha pochádza z novšej verzie spúšťača. Najprv spúšťač aktualizujte</string>
+    <string name="backup_question">Súčasné nastavenia a rozloženie sa nahradia a spúšťač sa reštartuje.</string>
+    <string name="backup_other_screen">Záloha vznikla na obrazovke inej veľkosti, takže časti rozloženia môže byť potrebné upraviť.</string>
+    <string name="backup_widgets">Android môže požiadať o povolenie pridať widgety. Widgety bez povolenia a widgety nenainštalovaných aplikácií sa vynechajú.</string>
+    <string name="backup_restore_failed">Zálohu sa nepodarilo obnoviť</string>
 </resources>
