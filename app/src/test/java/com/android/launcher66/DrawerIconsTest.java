@@ -290,6 +290,58 @@ public class DrawerIconsTest {
         assertEquals(255, Color.alpha(draw(picture(next)).getPixel(3, 3)));
     }
 
+    /** What a reboot leaves of the launcher: the settings, the apps and the file of the pictures. */
+    private void reboot() throws Exception {
+        IconSetTest.write();
+        IconSetTest.restart();
+        ReflectionHelpers.setStaticField(DrawerIcons.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(DrawerIcons.class, "sStartOver", false);
+        for (AppInfo info : apps) {
+            // As it is after it was saved as a picture and read again
+            info.iconBitmap = info.iconBitmap.copy(Bitmap.Config.ARGB_8888, true);
+        }
+    }
+
+    /** All pictures after the start. @return how many of them were kept from before */
+    private int after() throws Exception {
+        bind();
+        startIsOver();
+        await("a picture for every app", () -> made() == APPS
+                && ((java.util.Map<?, ?>) ReflectionHelpers.getField(instance(), "mJobs")).isEmpty());
+        for (AppInfo info : apps) {
+            PagedViewIcon icon = new PagedViewIcon(home);
+            icon.applyFromApplicationInfo(info, true, null);
+            assertTrue(complete(picture(icon)));
+            assertEquals(info.iconBitmap.getPixel(50, 50), draw(picture(icon)).getPixel(50, 50));
+        }
+        return ReflectionHelpers.getField(instance(), "mAllKept");
+    }
+
+    /** The owner, 2026-12-26: a set of icons that was made once is restored after a reboot. */
+    @Test public void afterARebootThePicturesAreRestoredAndOnlyWhatChangedIsMade() throws Exception {
+        try {
+            IconSetTest.installed(app, app.getPackageName(), 3);
+            for (AppInfo info : apps) IconSetTest.installed(app, info.componentName.getPackageName(), 4);
+            assertEquals(0, after());
+            reboot();
+            assertEquals("all of them", APPS, after());
+
+            reboot();
+            apps.get(2).iconBitmap.eraseColor(Color.GRAY);
+            IconSetTest.installed(app, "test.app5", 6);
+            assertEquals("but another icon and an updated app", APPS - 2, after());
+            reboot();
+            assertEquals(APPS, after());
+
+            reboot();
+            prefs.edit().putString(IconTarget.DRAWER.shapeKey, "Square").apply();
+            assertEquals("another shape", 0, after());
+        } finally {
+            IconSetTest.restart();
+            for (java.io.File file : IconSetTest.files(app)) file.delete();
+        }
+    }
+
     @Test public void theIconsInAFolderHaveThemToo() throws Exception {
         DrawerFolders folders = new DrawerFolders();
         DrawerFolders.Entry entry = folders.add();

@@ -1,5 +1,6 @@
 package com.android.launcher66;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -9,6 +10,8 @@ import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+
+import java.nio.IntBuffer;
 
 /**
  * The icons of the apps that an icon pack does not have, in the style of the pack (the owner, 2026-12-25): a sign in one
@@ -28,45 +31,112 @@ import android.os.Build;
  *   <li>The launcher's own "Settings" draws itself ({@link SettingsIcon}).</li>
  *   <li>An icon that cannot be made so, a plain colour or a clock that ticks, stays the app's own.</li>
  * </ul>
- * Made on the thread of the icons, once for each icon and pair (IconThemes keeps it), never while drawing.
+ * Made on the thread of the icons, once for each icon and pair (IconThemes keeps it), never while drawing. The sign of an app
+ * and its finished pictures are kept for the next start (IconSet), which then neither opens the app nor looks for the sign.
  */
 final class MissingIcons {
     /** The larger side of a free-standing logo, in parts of what is seen of the icon. */
     private static final float LOGO = 0.60f;
     private static final int LEAST_SIDE = 144, MOST_SIDE = 288;
+    /** A sign is kept as large as it is shown: that of the app itself is not made from a picture and is sharp at any size. */
+    private static final int MOST_KEPT = 432;
 
     private MissingIcons() {
+    }
+
+    /**
+     * The icon of an app in these colours, or null when it has no sign: with the sign that was found the last time, as long
+     * as the app is the same. Not on the main thread.
+     */
+    static Drawable of(Context c, ComponentName app, IconColors colors) {
+        if (SettingsIcon.is(app)) return new SettingsIcon(colors);
+        String key = "sign:" + Utilities.sIconTextureWidth + ":" + IconSet.night(c) + app.flattenToShortString();
+        String stamp = IconSet.stamp(c, app.getPackageName());
+        try {
+            int[] kept = IconSet.HOME.get(c, key, stamp);
+            if (kept != null) return kept.length == 0 ? null : colors.tinted(unpack(c, kept));
+            Drawable own = IconThemes.ownIcon(c, app);
+            if (own == null || IconStyle.ticking(own)) return null;
+            Drawable sign = sign(c, own);
+            if (stamp != null) IconSet.HOME.put(key, stamp, sign == null ? new int[0] : pack(sign));
+            return sign == null ? null : colors.tinted(sign);
+        } catch (RuntimeException | OutOfMemoryError unsupported) {
+            // A picture that only the hardware can draw, or one of an app that is broken
+            return null;
+        }
+    }
+
+    /** Where the finished pictures of such an icon are kept; null when it needs none. Not on the main thread. */
+    static IconFrame frame(Context c, ComponentName app, Drawable made, IconColors colors, String shape) {
+        // Without a shape the system draws the two layers as they are, and the launcher's own icon draws itself
+        if (!(made instanceof AdaptiveIconDrawable) || LegacyIcons.NONE.equals(shape)) return null;
+        return IconSet.HOME.frame(c, Long.toHexString(colors.packed()) + ":" + IconSet.night(c) + app.flattenToShortString(),
+                shape, IconSet.stamp(c, app.getPackageName()));
+    }
+
+    /** The opacity of the sign, four pixels in each number. */
+    private static int[] pack(Drawable sign) {
+        int side = side(MOST_KEPT);
+        Bitmap layer = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        try {
+            AdaptiveIconContrast.drawLayer(sign, new Canvas(layer), side);
+            int[] pixels = pixels(layer), four = new int[pixels.length / 4];
+            for (int i = 0; i < pixels.length; i++) four[i / 4] |= (pixels[i] >>> 24) << 8 * (i % 4);
+            return four;
+        } finally {
+            layer.recycle();
+        }
+    }
+
+    private static Drawable unpack(Context c, int[] four) {
+        int side = (int) Math.round(Math.sqrt(4.0 * four.length));
+        Bitmap mask = Bitmap.createBitmap(side, side, Bitmap.Config.ALPHA_8);
+        mask.copyPixelsFromBuffer(IntBuffer.wrap(four));
+        return drawable(c, mask);
+    }
+
+    /** As large as the layer of an icon of the grid, in whole groups of four pixels. */
+    private static int side(int most) {
+        return Math.max(LEAST_SIDE, Math.min(most, Math.round(Utilities.sIconTextureWidth / IconGlyph.SEEN) + 3 & ~3));
     }
 
     /** The icon in these colours, or null when it has no sign. Not on the main thread. */
     static Drawable make(Context c, Drawable own, IconColors colors) {
         if (own == null || IconStyle.ticking(own)) return null;
         if (own instanceof SettingsIcon) return new SettingsIcon(colors);
+        try {
+            Drawable sign = sign(c, own);
+            return sign == null ? null : colors.tinted(sign);
+        } catch (RuntimeException | OutOfMemoryError unsupported) {
+            return null;
+        }
+    }
+
+    private static Drawable sign(Context c, Drawable own) {
         if (Build.VERSION.SDK_INT >= 33 && own instanceof AdaptiveIconDrawable adaptive) {
             Drawable mono = adaptive.getMonochrome();
-            if (mono != null && IconThemes.hasMaskDetail(mono)) return colors.tinted(mono);
+            if (mono != null && IconThemes.hasMaskDetail(mono)) return mono;
         }
-        // As large as the layer of an icon of the grid; the sign has no use for more
-        int side = Math.max(LEAST_SIDE, Math.min(MOST_SIDE, Math.round(Utilities.sIconTextureWidth / IconGlyph.SEEN)));
-        Bitmap layer = null;
+        // The sign has no use for more
+        int side = side(MOST_SIDE);
+        Bitmap layer = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
         try {
-            layer = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
             boolean free = draw(own, layer);
             int[] sign = IconGlyph.of(pixels(layer), side, free);
             if (sign == null) return null;
             for (int i = 0; i < sign.length; i++) sign[i] = sign[i] << 24 | 0xFFFFFF;
             layer.setPixels(sign, 0, side, 0, 0, side, side);
             // Only its opacity is kept, a quarter of the memory of a picture. Not every Android has setPixels() for it
-            Bitmap mask = layer.extractAlpha();
-            BitmapDrawable foreground = new BitmapDrawable(c.getResources(), mask);
-            foreground.setFilterBitmap(true);
-            return colors.tinted(foreground);
-        } catch (RuntimeException | OutOfMemoryError unsupported) {
-            // A picture that only the hardware can draw, or one of an app that is broken
-            return null;
+            return drawable(c, layer.extractAlpha());
         } finally {
-            if (layer != null) layer.recycle();
+            layer.recycle();
         }
+    }
+
+    private static Drawable drawable(Context c, Bitmap mask) {
+        BitmapDrawable sign = new BitmapDrawable(c.getResources(), mask);
+        sign.setFilterBitmap(true);
+        return sign;
     }
 
     /** The two colours of an icon of a pack as it is shown, {@link IconGlyph#pair}. Not on the main thread. */

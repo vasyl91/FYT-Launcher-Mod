@@ -69,6 +69,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>A picture is made again when what it was made from is another one: the app's icon, "Edit shortcut", the pack, the
  *       colours, the shape, the night mode, the density, the languages, a larger size, and for a pack the day (its
  *       calendars). Until then the last one is shown, not an empty place.</li>
+ *   <li>The pictures outlive the launcher ({@link IconSet#DRAWER}; the owner, 2026-12-26): after a reboot they are read from
+ *       one file instead of being made, as long as they are from the same app, pack and look. A calendar, which has another
+ *       picture every day, is made each time.</li>
  *   <li>The clock of a pack ticks, so it is never kept: every view has its own, and only that it is one is known.</li>
  *   <li>An icon that is shown at once without all this (no pack, no shape, not edited) has no part in it.</li>
  *   <li>Nothing here touches what the home screen's icons keep: each picture is made from a copy of the app's icon.</li>
@@ -128,6 +131,9 @@ final class DrawerIcons {
     /** The opening whose pictures are still coming, for the log; 0 for none. */
     private long mOpened;
     private int mOpenedWaiting;
+    /** When the pictures of all apps were ordered, for the log; 0 for none, and how many of them were kept from before. */
+    private long mAllOrdered;
+    private int mAllKept;
 
     private DrawerIcons(Context context) {
         mApp = context.getApplicationContext();
@@ -208,6 +214,7 @@ final class DrawerIcons {
                         sStartOver = true;
                         begin(launcher, launcher.isAppsCustomizeVisibleOrOpening());
                         sInstance.makeAll();
+                        IconSet.startIsOver();
                     } else if (mFront != null) {
                         mHandler.postDelayed(mAsk, BUSY_MS);
                     }
@@ -357,7 +364,10 @@ final class DrawerIcons {
             order(app, look, side, false, false);
             ordered++;
         }
-        if (ordered > 0) Log.d(TAG, "The pictures of " + ordered + " apps are made ahead at " + side + " px");
+        if (ordered == 0) return;
+        mAllOrdered = SystemClock.uptimeMillis();
+        mAllKept = 0;
+        Log.d(TAG, "The pictures of " + ordered + " apps are made ahead at " + side + " px");
     }
 
     private int side(int shown) {
@@ -372,6 +382,8 @@ final class DrawerIcons {
         private final boolean mLate;
         private final boolean mShaped;
         private final String mCommon;
+        /** What follows is of this process and this day only. */
+        private static final String NOW = "|~";
 
         Look(Context app, SharedPreferences prefs) {
             mPrefs = prefs;
@@ -384,10 +396,15 @@ final class DrawerIcons {
             // Both pairs: the apps a pack does not have can be in Material You beside a pack in the user's colours
             IconColors colors = variant == IconVariant.CUSTOM ? drawer.colors(app, prefs, pack) : IconColors.defaults(app);
             Configuration config = app.getResources().getConfiguration();
-            mCommon = "|" + drawer.signature(prefs) + "|" + colors.packed() + "|"
+            mCommon = "|" + drawer.signature(prefs, 0) + "|" + colors.packed() + "|"
                     + IconColors.defaults(app).packed() + "|" + config.densityDpi + "|"
-                    + (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) + "|" + config.getLocales().toLanguageTags() + "|"
-                    + (external ? LocalDate.now().toEpochDay() : 0);
+                    + (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) + "|" + config.getLocales().toLanguageTags()
+                    + NOW + (external ? IconThemes.packRevision(pack) + ":" + LocalDate.now().toEpochDay() : "");
+        }
+
+        /** The part of a look that is the same after a reboot and on the next day. */
+        static String lasting(String look) {
+            return look.substring(0, look.lastIndexOf(NOW));
         }
 
         /** Null for an icon that is there at once as it is. */
@@ -411,6 +428,8 @@ final class DrawerIcons {
         final AtomicBoolean taken = new AtomicBoolean();
         final List<WeakReference<Picture>> waiting = new ArrayList<>();
         boolean soon;
+        /** It was there from the last time. */
+        volatile boolean kept;
 
         Job(AppInfo app, String look, int side) {
             this.app = app;
@@ -422,6 +441,15 @@ final class DrawerIcons {
         @Override
         public void run() {
             if (!taken.compareAndSet(false, true)) return;
+            String key = IconSet.night(mApp) + app.componentName.flattenToShortString(), from = madeFrom();
+            Bitmap ready = IconSet.DRAWER.bitmap(mApp, key, from);
+            if (ready != null && ready.getWidth() >= side) {
+                kept = true;
+                ready.prepareToDraw();
+                Made made = new Made(look, source, ready.getWidth(), ready);
+                mMain.post(() -> arrived(this, made, null));
+                return;
+            }
             Drawable live = null;
             Bitmap bitmap = null;
             try {
@@ -433,6 +461,11 @@ final class DrawerIcons {
                     icon.setBounds(0, 0, side, side);
                     icon.draw(new Canvas(bitmap));
                     bitmap.prepareToDraw();
+                    // Not one that the settings changed under the hand, nor one of this day only
+                    if (from != null && look.equals(new Look(mApp, mPrefs).of(app.componentName))
+                            && !IconThemes.daily(mApp, app.componentName, IconTarget.DRAWER)) {
+                        IconSet.DRAWER.put(key, from, bitmap);
+                    }
                 }
             } catch (RuntimeException | OutOfMemoryError e) {
                 Log.w(TAG, "The app's own icon is shown for " + app.componentName + ": " + e);
@@ -442,6 +475,17 @@ final class DrawerIcons {
             Drawable clock = live;
             Made made = new Made(look, source, side, bitmap);
             mMain.post(() -> arrived(this, made, clock));
+        }
+
+        /** All that the picture is made from, for the next start; null when a part of it is not known. */
+        @Nullable
+        private String madeFrom() {
+            String pack = IconTarget.DRAWER.pack(mPrefs);
+            String own = IconSet.stamp(mApp, app.componentName.getPackageName());
+            String packs = pack.isEmpty() || MarshmallowIcons.PACK.equals(pack) ? "" : IconSet.stamp(mApp, pack);
+            String icon = own == null || packs == null ? null : IconSet.checksum(source);
+            return icon == null ? null : Look.lasting(look) + "|" + own + "|" + packs + "|" + icon + "|"
+                    + IconThemes.cachedLegacy(app.componentName);
         }
     }
 
@@ -476,6 +520,12 @@ final class DrawerIcons {
         if (newest) mJobs.remove(job.app.componentName);
         // A clock has no place in the map of the orders after the first
         if (newest || clock != null) mMade.put(job.app.componentName, made);
+        if (job.kept) mAllKept++;
+        if (mAllOrdered != 0 && mJobs.isEmpty()) {
+            Log.d(TAG, "The pictures of all apps are there after " + (SystemClock.uptimeMillis() - mAllOrdered) + " ms, "
+                    + mAllKept + " of them from the last time");
+            mAllOrdered = 0;
+        }
         Drawable free = clock;
         for (WeakReference<Picture> reference : job.waiting) {
             Picture picture = reference.get();

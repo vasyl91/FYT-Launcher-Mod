@@ -44,7 +44,7 @@ public final class IconStyle {
         return mask(source, shape, null);
     }
 
-    static Drawable mask(Drawable source, String shape, IconPackDiskCache.Frame frame) {
+    static Drawable mask(Drawable source, String shape, IconFrame frame) {
         if (source == null || "Default".equals(shape)) return source;
         return new Shaped(source, shape, frame, ticking(source));
     }
@@ -245,7 +245,7 @@ public final class IconStyle {
 
     private static final class Shaped extends DrawableWrapper {
         private final String shape;
-        private final IconPackDiskCache.Frame frame;
+        private final IconFrame frame;
         private final boolean live;
         private final Path path = new Path();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -256,7 +256,7 @@ public final class IconStyle {
         private Bitmap prepared;
         private int alpha = 255;
 
-        Shaped(Drawable source, String shape, IconPackDiskCache.Frame frame, boolean live) {
+        Shaped(Drawable source, String shape, IconFrame frame, boolean live) {
             super(source);
             this.shape = shape;
             this.frame = frame;

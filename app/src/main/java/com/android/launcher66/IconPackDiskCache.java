@@ -148,7 +148,7 @@ final class IconPackDiskCache {
     }
 
     /** The first displayed size is only known at draw time. Never scale it for another grid or bar. */
-    static final class Frame {
+    static final class Frame implements IconFrame {
         private static final LruCache<ObjectKey, Bitmap> ready = new LruCache<>(4 * 1024 * 1024) {
             @Override protected int sizeOf(ObjectKey key, Bitmap value) { return value.getAllocationByteCount(); }
         };
@@ -161,13 +161,13 @@ final class IconPackDiskCache {
             this.shape = shape;
         }
 
-        Bitmap get(String shape, int size) {
+        @Override public Bitmap get(String shape, int size) {
             if (!this.shape.equals(shape)) return null;
             Bitmap bitmap = ready.get(key);
             return bitmap != null && !bitmap.isRecycled() && bitmap.getWidth() == size ? bitmap : null;
         }
 
-        synchronized void remember(String shape, Bitmap bitmap) {
+        @Override public synchronized void remember(String shape, Bitmap bitmap) {
             if (saved || !this.shape.equals(shape)) return;
             saved = true;
             ready.put(key, bitmap);

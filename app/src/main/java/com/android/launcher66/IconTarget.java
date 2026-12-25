@@ -185,10 +185,16 @@ public enum IconTarget {
 
     public String signature(SharedPreferences prefs) {
         String pack = pack(prefs);
+        return signature(prefs, pack.isEmpty() ? 0 : IconThemes.packRevision(pack));
+    }
+
+    /** @param revision of the pack in this process; 0 for what is to be compared after the next start as well */
+    String signature(SharedPreferences prefs, int revision) {
+        String pack = pack(prefs);
         IconVariant variant = variant(prefs);
         String colors = variant == IconVariant.CUSTOM ? ":" + prefs.getLong(colorsPrefix + pack, 0L) : "";
         return pack + ":" + variant + colors + ":" + shape(prefs) + ":" + reshape(prefs)
-                + ":" + (pack.isEmpty() ? 0 : IconThemes.packRevision(pack))
+                + ":" + revision
                 + (makesMissing(prefs) ? ":" + ownColorApps(prefs).hashCode() + ":" + prefs.getLong(missingColorsKey, 0L)
                 + ":" + prefs.getLong(colorsPrefix + pack, 0L) : "");
     }

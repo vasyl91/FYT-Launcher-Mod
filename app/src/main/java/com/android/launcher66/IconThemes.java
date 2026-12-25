@@ -71,6 +71,14 @@ public final class IconThemes {
             return mapping;
         }
 
+        synchronized boolean daily(String pkg, ComponentName component) {
+            // After this the index of the pack or its appfilter has the answer
+            find(pkg, component);
+            Mapping saved = disk == null ? null : disk.get(component.flattenToString());
+            String name = saved != null ? saved.name() : mappings == null ? null : rawName(mappings, component);
+            return name != null && name.startsWith("@day:");
+        }
+
         private synchronized Resources resources(Context app, String pkg, IconVariant style) {
             return styles.computeIfAbsent(style, variant -> variant.resources(app, pkg, resources));
         }
@@ -84,7 +92,16 @@ public final class IconThemes {
         IconColors missingStyle(Context app, String pkg, IconVariant style, IconColors other) {
             int[] pair;
             synchronized (this) {
-                pair = pairs.computeIfAbsent(style, variant -> pair(app, pkg, variant));
+                pair = pairs.computeIfAbsent(style, variant -> {
+                    // The pack may draw with the system's colours, which go with the wallpaper
+                    String key = "pair:" + pkg + ":" + style + ":" + IconSet.night(app), install = IconSet.stamp(app, pkg);
+                    String stamp = install == null ? null : install + "|" + IconColors.defaults(app).packed();
+                    int[] kept = IconSet.HOME.get(app, key, stamp);
+                    if (kept != null && kept.length <= 2) return kept;
+                    int[] read = pair(app, pkg, variant);
+                    IconSet.HOME.put(key, stamp, read);
+                    return read;
+                });
             }
             if (pair.length == 0) return other;
             if (pair.length == 2) return new IconColors(pair[0], pair[1]);
@@ -170,7 +187,7 @@ public final class IconThemes {
 
     // AdaptiveIconDrawable forwards setColorFilter to its layers but getColorFilter returns null.
     // Keep the filter we applied so copies look the same as the first bind.
-    private record Replacement(Drawable icon, ColorFilter filter, IconPackDiskCache.Frame frame) {
+    private record Replacement(Drawable icon, ColorFilter filter, IconFrame frame) {
         static final Replacement NONE = new Replacement(null);
 
         Replacement(Drawable icon) {
@@ -178,7 +195,7 @@ public final class IconThemes {
         }
     }
 
-    private record Picture(Drawable.ConstantState state, ColorFilter filter, IconPackDiskCache.Frame frame, long expires) {
+    private record Picture(Drawable.ConstantState state, ColorFilter filter, IconFrame frame, long expires) {
         Replacement copy() {
             if (state == null) return Replacement.NONE; // confirmed unmapped, use this bind's own source
             Drawable copy = state.newDrawable().mutate();
@@ -219,16 +236,18 @@ public final class IconThemes {
     static void preload(Context context, IconTarget target) {
         Context app = context.getApplicationContext();
         String pkg = target.pack(HomePrefs.of(app));
-        if (pkg.isEmpty() || MarshmallowIcons.PACK.equals(pkg)) return;
-        ShortcutEditor.later(() -> {
+        if (!pkg.isEmpty() && !MarshmallowIcons.PACK.equals(pkg)) ShortcutEditor.later(() -> {
             try { pack(app, pkg); }
             catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
                 // A missing pack is retried when the first icon is bound.
             }
         });
+        // The icons made for the apps it does not have, from the last time (IconSet). Behind the pack, as they need it
+        if (target.makesMissing(HomePrefs.of(app))) ShortcutEditor.later(() -> IconSet.HOME.load(app));
     }
 
     static synchronized void invalidate(String pkg) {
+        IconSet.packageChanged(pkg);
         boolean packChanged = false;
         for (PackKey key : packCache.snapshot().keySet()) {
             if (pkg.equals(key.pkg)) {
@@ -493,7 +512,7 @@ public final class IconThemes {
     }
 
     private static Drawable shaped(Context c, Drawable picture, boolean legacy, IconTarget target,
-                                   IconPackDiskCache.Frame frame) {
+                                   IconFrame frame) {
         if (picture == null) return null;
         android.graphics.Rect bounds = picture.copyBounds();
         Drawable out = IconStyle.mask(picture, shape(HomePrefs.of(c.getApplicationContext()), legacy, target), frame);
@@ -639,7 +658,7 @@ public final class IconThemes {
         return icon instanceof AdaptiveIconDrawable && !IconStyle.ticking(icon) || icon instanceof SettingsIcon ? icon : null;
     }
 
-    private static Drawable ownIcon(Context c, ComponentName component) {
+    static Drawable ownIcon(Context c, ComponentName component) {
         return SettingsIcon.is(component) ? new SettingsIcon(null) : appIcon(c, component, false);
     }
 
@@ -671,7 +690,18 @@ public final class IconThemes {
         } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return null;
         }
-        return MissingIcons.make(c, ownIcon(c, component), IconColors.defaults(c));
+        return MissingIcons.of(c, component, IconColors.defaults(c));
+    }
+
+    /** Whether the pack has another picture for this activity every day. Not on the main thread. */
+    static boolean daily(Context c, ComponentName component, IconTarget target) {
+        String pkg = target.pack(HomePrefs.of(c.getApplicationContext()));
+        if (pkg.isEmpty() || MarshmallowIcons.PACK.equals(pkg)) return false;
+        try {
+            return pack(c, pkg).daily(pkg, component);
+        } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
+            return true;
+        }
     }
 
     /** Three apps of the system in Material You without an icon pack, for the settings. Not on the main thread. */
@@ -717,8 +747,9 @@ public final class IconThemes {
             if (e instanceof PackageManager.NameNotFoundException && !key.chosen) missing = null;
         }
         if (missing != null && component != null) {
-            Drawable made = MissingIcons.make(c, ownIcon(c, component), missing.colors());
-            if (made != null) return new Replacement(made);
+            Drawable made = MissingIcons.of(c, component, missing.colors());
+            if (made != null) return new Replacement(made, null, target == null ? null
+                    : MissingIcons.frame(c, component, made, missing.colors(), shape(HomePrefs.of(c), false, target)));
         }
         if (key.themed() && Build.VERSION.SDK_INT >= 33 && component != null) {
             Drawable own = appIcon(c, component, key.absent);
