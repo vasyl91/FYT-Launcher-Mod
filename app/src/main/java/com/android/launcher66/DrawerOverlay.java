@@ -191,6 +191,11 @@ final class DrawerOverlay {
         mFrame.invalidate();
     }
 
+    /** Something in the drawer looks different now. Its views tell their own window only, which leaves the drawing to this one. */
+    void refresh() {
+        if (mFrame != null) mFrame.content.invalidate();
+    }
+
     /** Ensure the last movement has been submitted before taking down the panes underneath. */
     void whenCovered(Runnable action) {
         if (!onScreen()) {

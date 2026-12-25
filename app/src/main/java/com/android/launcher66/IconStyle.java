@@ -237,6 +237,11 @@ public final class IconStyle {
                 || d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() instanceof ClockIcon;
     }
 
+    /** Whether an icon that is ready to be shown is such a clock, in its shape or without one (DrawerIcons). */
+    static boolean live(Drawable d) {
+        return d instanceof Shaped shaped ? shaped.live : ticking(d);
+    }
+
     private static final class Shaped extends DrawableWrapper {
         private final String shape;
         private final IconPackDiskCache.Frame frame;

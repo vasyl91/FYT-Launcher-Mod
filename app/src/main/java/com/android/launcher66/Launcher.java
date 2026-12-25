@@ -8752,6 +8752,21 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mDrawerOverlay != null && mDrawerOverlay.active();
     }
 
+    /** Pictures of the drawer's icons came, maybe while it slides in as a picture above the panes (DrawerIcons). */
+    void drawerPicturesArrived() {
+        if (mDrawerOverlay != null) mDrawerOverlay.refresh();
+    }
+
+    /** Every app of the drawer, not to be changed; none until the list came and the icons in view were bound. */
+    List<AppInfo> drawerApps() {
+        return mAppsCustomizeContent == null ? java.util.Collections.emptyList() : mAppsCustomizeContent.boundApps();
+    }
+
+    /** Whether the launcher is not in front yet, as in onResume() while it gives the drawer back that was open before. */
+    boolean comingToFront() {
+        return mPaused;
+    }
+
     private void removePanesForDrawer() {
         // Retire the stats window before handing the overlay off to the in-activity drawer.
         CanbusService.hideStatsForDrawer(false);

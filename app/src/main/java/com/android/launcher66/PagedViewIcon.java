@@ -68,14 +68,20 @@ public class PagedViewIcon extends androidx.appcompat.widget.AppCompatTextView {
             setLabel(info.title);
             setContentDescription(getContext().getString(R.string.folder_name_format, info.title));
         } else {
-            setCompoundDrawables(null, ShortcutEditor.drawable(getContext(), info, Utilities.createIconDrawable(mIcon)),
-                    null, null);
+            setCompoundDrawables(null, DrawerIcons.of(getContext(), info), null, null);
             setLabel(ShortcutEditor.label(getContext(), info));
         }
         setTag(info);
         // White, or the colour of "App drawer: Icon text color" (a creator setting: not with the stock layout)
         setTextColor(IconTextColor.drawer(HomePrefs.of(getContext()),
                 0xffffffff));
+    }
+
+    /** Another picture of the same app or folder, as large as the one that is there (DrawerIcons). */
+    void swapPicture(Drawable picture) {
+        Drawable shown = getCompoundDrawables()[1];
+        if (shown != null && !shown.getBounds().isEmpty()) picture.setBounds(shown.getBounds());
+        setCompoundDrawables(null, picture, null, null);
     }
 
     /** The name and picture saved in "Edit shortcut", on this view only (ShortcutRestyle). */

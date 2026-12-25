@@ -21,6 +21,9 @@ public class TestLauncherApplication extends LauncherApplication {
         // capture can outlive it and unregister its clock receiver in the next test.
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
                 .putBoolean(com.android.launcher66.settings.Keys.LOGCAT_SERVICE, false).apply();
+        // As of a new process: its pictures and its preferences are those of the test before
+        ReflectionHelpers.setStaticField(DrawerIcons.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(DrawerIcons.class, "sStartOver", false);
         super.onCreate();
     }
 

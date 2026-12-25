@@ -1200,5 +1200,7 @@ public class LauncherApplication extends Application {
         HomeWidgetCorners.start(this);
         // And only where the drawer's folders have a look of their own ("Folders" of "App drawer")
         DrawerFolderStyles.start(this);
+        // The finished pictures of the drawer's icons, made once the start is over
+        DrawerIcons.start(this);
     }
 }

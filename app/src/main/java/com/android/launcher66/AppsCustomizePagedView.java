@@ -2248,6 +2248,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             // opens on
             syncTabs(true);
             syncVertical();
+            if (mContentType == ContentType.Applications) DrawerIcons.opening(l);
         }
     }
 
@@ -3055,6 +3056,11 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
         if (mDrawerLayoutPending && visibility == VISIBLE && isShown()) finishDrawerLayout();
+    }
+
+    /** Every app, whatever the tab, the folders or the search show; none before the views were made for the first time. */
+    List<AppInfo> boundApps() {
+        return mDrawerLayoutPending ? java.util.Collections.emptyList() : mAllApps;
     }
 
     void finishDrawerLayout() {

@@ -29,7 +29,8 @@ import com.syu.util.WindowUtil;
  * HomeWidgetCorners: the drawer's icons are bound while the launcher starts, and that code is as it was. While nothing
  * was chosen, which is the default, nothing is made. With a choice, it is made in the work LauncherApplication puts off
  * until the start is over, or by the settings, and follows the activities from there by itself. The look comes once the
- * home is bound and its panes are up, so until then the folders are seen as they usually are.
+ * home is bound and its panes are up, or as soon as the user begins to open the drawer ({@link #opening}), so nobody sees
+ * the folders without it.
  *
  * <p>From then on every folder gets the look right after its usual bind and before it is measured, whatever binds it: a
  * change of the tabs, of the apps or of the folders. In the vertical list that is the list's own binder
@@ -102,6 +103,21 @@ public final class DrawerFolderStyles implements Application.ActivityLifecycleCa
         if (CrashLoopGuard.isSafeMode()) return;
         // As it is stored: with "Stock layout" the folders are the usual ones, until the user's layout is back
         if (DrawerFolderLook.stored(HomePrefs.of(app).getAll())) make(app, true);
+    }
+
+    /** The user begins to open the drawer: the folders have the look at once, also while the launcher still starts. */
+    static void opening(Launcher launcher) {
+        if (sInstance == null) {
+            if (!DrawerFolderLook.stored(HomePrefs.of(launcher).getAll())) return;
+            make((Application) launcher.getApplicationContext(), true);
+        }
+        if (sInstance.mHost != launcher) sInstance.begin(launcher);
+    }
+
+    /** The picture a folder of the drawer has now: with the look once it was put on, else the usual one. */
+    static Drawable picture(Context context, DrawerFolderItem folder) {
+        if (sInstance == null || sInstance.mHost == null) return folder.preview(context);
+        return DrawerFolderLook.picture(DrawerFolderLook.of(sInstance.mPrefs), folder).draw(context);
     }
 
     /** The look was changed in the settings; it is stored already. */

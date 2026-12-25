@@ -90,7 +90,7 @@ final class DrawerFolderItem extends AppInfo {
         List<Drawable> layers = new ArrayList<>();
         layers.add(context.getDrawable(R.drawable.portal_ring_inner_holo));
         for (AppInfo app : shown) {
-            layers.add(ShortcutEditor.drawable(context, app, Utilities.createIconDrawable(app.iconBitmap)));
+            layers.add(DrawerIcons.of(context, app));
         }
         Drawable icon = new LayerDrawable(layers.toArray(new Drawable[0])) {
             @Override protected void onBoundsChange(Rect bounds) {

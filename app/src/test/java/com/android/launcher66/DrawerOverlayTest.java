@@ -105,6 +105,25 @@ public class DrawerOverlayTest {
         idle(0);
     }
 
+    /** The drawer's own window draws nothing meanwhile, so what changes in it has to be asked for here (DrawerIcons). */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void aPictureThatComesWhileTheDrawerSlidesInIsDrawn() {
+        DrawerOverlay overlay = new DrawerOverlay((Activity) mDrawer.getContext());
+        overlay.refresh();
+        int[] draws = {0};
+        assertTrue(overlay.show(mDrawer, canvas -> draws[0]++, null, () -> {}, () -> {}));
+        idle(50);
+        View content = ((ViewGroup) ((ViewGroup) overlay.rootForTest()).getChildAt(0)).getChildAt(0);
+        content.draw(new Canvas(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888)));
+        assertFalse(content.isDirty());
+        overlay.follow(100, 1, .5f);
+        assertFalse("moving it draws nothing anew", content.isDirty());
+        overlay.refresh();
+        assertTrue(content.isDirty());
+        overlay.releaseNow();
+        overlay.refresh();
+    }
+
     @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void closingTheDrawerLeavesTheFixedThemeStripInPlaceAndClearFromTheFirstFrame() {
         Activity activity = (Activity) mDrawer.getContext();

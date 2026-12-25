@@ -112,7 +112,7 @@ public final class DrawerFolderLook {
             // The first app lies in front, so it is drawn last
             for (int i = places.length - 1; i >= 0; i--) {
                 AppInfo app = members.get(i);
-                layers.add(ShortcutEditor.drawable(context, app, Utilities.createIconDrawable(app.iconBitmap)));
+                layers.add(DrawerIcons.of(context, app));
             }
             float inset = inset(look);
             Drawable icon = new LayerDrawable(layers.toArray(new Drawable[0])) {
