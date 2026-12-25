@@ -9,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Point;
 import android.os.SystemClock;
@@ -457,5 +459,31 @@ public class PageIndicatorSettingsViewTest {
         idle();
         assertEquals(controller.get().getString(R.string.creator_hidden_bar_hint),
                 CreatorHiddenBarHint.text(controller.get()));
+    }
+
+    /** The grey screens of the rectangles (CreatorHint): the page, the double tap and the hidden bar stand apart. */
+    @Test public void theTextsOfTheGreyScreensStandApart() {
+        prefs.edit().putBoolean("show_status_bar", false).apply();
+        idle();
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(24f);
+        paint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        Bitmap drawn = Bitmap.createBitmap(1600, 400, Bitmap.Config.ARGB_8888);
+        // Letters without parts below the line or of another height, so that a blank row is one between two lines
+        new CreatorHint(controller.get()).draw(new Canvas(drawn), paint, "HHH \nHHH \nHHH", 150f, 1600);
+        java.util.List<Integer> blanks = new java.util.ArrayList<>();
+        int last = -1;
+        for (int y = 0; y < 400; y++) {
+            boolean inked = false;
+            for (int x = 0; x < 1600 && !inked; x++) inked = Color.alpha(drawn.getPixel(x, y)) > 128;
+            if (!inked) continue;
+            if (last >= 0 && y - last > 1) blanks.add(y - last - 1);
+            last = y;
+        }
+        assertTrue("three lines and what is said about the bar: " + blanks, blanks.size() >= 3);
+        int inside = blanks.get(1);
+        assertTrue("page to sentence: " + blanks, blanks.get(0) >= inside + 0.7f * 24);
+        assertTrue("sentence to status bar: " + blanks, blanks.get(2) >= inside + 0.7f * 24);
     }
 }

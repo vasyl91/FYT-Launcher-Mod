@@ -57,7 +57,7 @@ public class DrawViewAppStats extends View implements View.OnClickListener {
     private GestureDetector gestureDetector;
     private TextView rectangleName;
     private AlertDialog alertDialog;
-    private final CreatorHiddenBarHint hiddenBarHint = new CreatorHiddenBarHint(getContext());
+    private final CreatorHint hintTexts = new CreatorHint(getContext());
 
     // Sizing / prefs
     private final int margin;
@@ -268,17 +268,8 @@ public class DrawViewAppStats extends View implements View.OnClickListener {
         hint.setTextSize(nameTextSize * 1.2f);
         hint.setTextAlign(Paint.Align.CENTER);
         hint.setShadowLayer(2, 1, 1, Color.WHITE);
-        float centerX = getWidth() / 2f;
-        float centerY = SettingsActivity.screenHeight / 2f;
-        float lineHeight = hint.getTextSize() * 1.2f; 
-        String centerText = getSafeContext().getString(R.string.double_tap,
-                getSafeContext().getString(R.string.stats_in_app_page));
-        String[] lines = centerText.split("\\n");
-        float startY = centerY - ((lines.length - 1) * lineHeight / 2f);
-        for (int i = 0; i < lines.length; i++) {
-            canvas.drawText(lines[i], centerX, startY + (i * lineHeight), hint);
-        }
-        hiddenBarHint.draw(canvas, hint, startY + (lines.length - 1) * lineHeight, getWidth());
+        hintTexts.draw(canvas, hint, getSafeContext().getString(R.string.double_tap,
+                getSafeContext().getString(R.string.stats_in_app_page)), SettingsActivity.screenHeight / 2f, getWidth());
 
         // Draw rectangles (and glare if both opted-in and overlapping)
         for (RectangleConfig config : rectangleConfigs) {

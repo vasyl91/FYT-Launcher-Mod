@@ -35,7 +35,7 @@ final class CreatorHiddenBarHint {
     }
 
     /**
-     * Draws it, centred, below the last line of the hint.
+     * Draws it, centred, below the last line of the hint and as far from it as the pieces of CreatorHint are apart.
      *
      * @param hint     the paint of the hint
      * @param baseline the baseline of its last line
@@ -52,7 +52,8 @@ final class CreatorHiddenBarHint {
                     .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.1f).build();
         }
         canvas.save();
-        canvas.translate((room - lines.getWidth()) / 2f, baseline + hint.getTextSize() * 0.6f);
+        canvas.translate((room - lines.getWidth()) / 2f, baseline
+                + (CreatorHint.LINE + CreatorHint.GAP) * hint.getTextSize() - lines.getLineBaseline(0));
         lines.draw(canvas);
         canvas.restore();
     }
