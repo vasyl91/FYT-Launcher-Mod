@@ -20,8 +20,6 @@ public enum IconTarget {
     public final String missingKey;
     /** The apps among them that take the user's own pair of colours, and that pair. */
     public final String missingAppsKey, missingColorsKey;
-    /** What {@link #missingKey} was before {@link #selectWithoutPack}, for the next pack. */
-    private final String missingWithPackKey;
     private final String colorsPrefix;
 
     IconTarget(String prefix) {
@@ -34,7 +32,6 @@ public enum IconTarget {
         missingKey = prefix + "icon_missing";
         missingAppsKey = missingKey + "_own_colors";
         missingColorsKey = missingKey + "_colors";
-        missingWithPackKey = missingKey + "_with_pack";
     }
 
     public boolean owns(String key) {
@@ -80,7 +77,7 @@ public enum IconTarget {
         if (variant == IconVariant.STANDARD || variant == IconVariant.MATERIAL) edit.remove(variantKey);
         else edit.putString(variantKey, variant.name());
         if (withoutPack(prefs)) {
-            edit.putBoolean(missingKey, prefs.getBoolean(missingWithPackKey, false)).remove(missingWithPackKey);
+            edit.putBoolean(missingKey, prefs.getBoolean(missingWithPackKey(), false)).remove(missingWithPackKey());
         }
         return edit;
     }
@@ -97,10 +94,15 @@ public enum IconTarget {
         return pack(prefs).isEmpty() && themed(prefs) && makesMissing(prefs);
     }
 
+    /** What {@link #missingKey} was before {@link #selectWithoutPack}, for the next pack. Only the settings ask for it. */
+    private String missingWithPackKey() {
+        return missingKey + "_with_pack";
+    }
+
     /** Any other choice of icons ends it, and gives the switch for a pack's missing apps back as it was. */
     public void selectWithoutPack(SharedPreferences prefs) {
         if (withoutPack(prefs)) return;
-        selection(prefs, "", IconVariant.MATERIAL).putBoolean(missingWithPackKey, makesMissing(prefs))
+        selection(prefs, "", IconVariant.MATERIAL).putBoolean(missingWithPackKey(), makesMissing(prefs))
                 .putBoolean(missingKey, true).apply();
     }
 
