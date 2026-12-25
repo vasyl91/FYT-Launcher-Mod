@@ -833,4 +833,5 @@
     <string name="backup_other_screen">La còpia es va fer en una pantalla d\'una altra mida, de manera que potser caldrà ajustar parts de la disposició.</string>
     <string name="backup_widgets">Android pot demanar permís per afegir widgets. S\'ometran els widgets sense permís i els de les aplicacions no instal·lades.</string>
     <string name="backup_restore_failed">No s\'ha pogut restaurar la còpia</string>
+    <string name="badges_preview_hint">Toca la icona per veure els colors de la insígnia al lloc següent</string>
 </resources>

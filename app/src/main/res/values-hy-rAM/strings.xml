@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Պատճենն արվել է այլ չափի էկրանի վրա, ուստի դասավորության մասերը կարող են շտկում պահանջել։</string>
     <string name="backup_widgets">Android-ը կարող է վիջեթներ ավելացնելու թույլտվություն խնդրել։ Առանց թույլտվության վիջեթները և նրանք, որոնց հավելվածը տեղադրված չէ, բաց կթողնվեն։</string>
     <string name="backup_restore_failed">Չհաջողվեց վերականգնել պատճենը</string>
+    <string name="badges_preview_hint">Հպեք պատկերակին՝ հաջորդ տեղում նշանի գույները տեսնելու համար</string>
 </resources>

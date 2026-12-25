@@ -831,4 +831,5 @@
     <string name="backup_other_screen">Bản sao lưu được tạo trên màn hình có kích thước khác nên có thể cần chỉnh lại một số phần của bố cục.</string>
     <string name="backup_widgets">Android có thể xin quyền thêm tiện ích. Các tiện ích không có quyền hoặc có ứng dụng chưa được cài đặt sẽ bị bỏ qua.</string>
     <string name="backup_restore_failed">Không thể khôi phục bản sao lưu</string>
+    <string name="badges_preview_hint">Chạm vào biểu tượng để xem màu huy hiệu ở vị trí tiếp theo</string>
 </resources>

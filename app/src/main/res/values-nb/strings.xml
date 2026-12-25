@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Sikkerhetskopien ble laget på en skjerm med en annen størrelse, så deler av oppsettet må kanskje justeres.</string>
     <string name="backup_widgets">Android kan be om tillatelse til å legge til widgeter. Widgeter uten tillatelse og de som mangler appen sin, utelates.</string>
     <string name="backup_restore_failed">Sikkerhetskopien kunne ikke gjenopprettes</string>
+    <string name="badges_preview_hint">Trykk på ikonet for å se merkefargene på neste sted</string>
 </resources>

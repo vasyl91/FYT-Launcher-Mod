@@ -831,4 +831,5 @@
     <string name="backup_other_screen">ការបម្រុងទុកនេះធ្វើនៅលើអេក្រង់ទំហំផ្សេង ដូច្នេះផ្នែកខ្លះនៃប្លង់អាចត្រូវកែសម្រួល។</string>
     <string name="backup_widgets">Android អាចសុំការអនុញ្ញាតបន្ថែមធាតុក្រាហ្វិក។ ធាតុក្រាហ្វិកដែលគ្មានការអនុញ្ញាត និងដែលកម្មវិធីមិនបានដំឡើងនឹងត្រូវរំលង។</string>
     <string name="backup_restore_failed">មិនអាចស្តារការបម្រុងទុកបានទេ</string>
+    <string name="badges_preview_hint">ចុចរូបតំណាង ដើម្បីមើលពណ៌ស្លាកនៅកន្លែងបន្ទាប់</string>
 </resources>

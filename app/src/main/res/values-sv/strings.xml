@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Säkerhetskopian gjordes på en skärm av annan storlek, så delar av layouten kan behöva justeras.</string>
     <string name="backup_widgets">Android kan be om tillåtelse att lägga till widgetar. Widgetar utan tillåtelse och de vars app inte är installerad utelämnas.</string>
     <string name="backup_restore_failed">Säkerhetskopian kunde inte återställas</string>
+    <string name="badges_preview_hint">Tryck på ikonen för att se märkets färger på nästa plats</string>
 </resources>

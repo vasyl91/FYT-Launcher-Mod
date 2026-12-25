@@ -835,4 +835,5 @@
     <string name="backup_other_screen">Копија је направљена на екрану друге величине, па ће делове распореда можда требати прилагодити.</string>
     <string name="backup_widgets">Android може да затражи дозволу за додавање виџета. Виџети без дозволе и они чија апликација није инсталирана биће изостављени.</string>
     <string name="backup_restore_failed">Копија није могла да се врати</string>
+    <string name="badges_preview_hint">Додирните икону да бисте видели боје значке на следећем месту</string>
 </resources>

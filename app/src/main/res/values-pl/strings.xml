@@ -837,4 +837,5 @@
     <string name="backup_other_screen">Kopię zrobiono na ekranie o innym rozmiarze, więc części układu mogą wymagać poprawek.</string>
     <string name="backup_widgets">Android może poprosić o zgodę na dodanie widgetów. Widgety bez zgody oraz te, których aplikacji nie ma, zostaną pominięte.</string>
     <string name="backup_restore_failed">Nie udało się przywrócić kopii</string>
+    <string name="badges_preview_hint">Dotknij ikony, aby zobaczyć kolory plakietki w kolejnym miejscu</string>
 </resources>

@@ -266,4 +266,5 @@
     <string name="backup_other_screen">The backup was made on a screen of a different size, so parts of the layout may need adjusting.</string>
     <string name="backup_widgets">Android may ask for permission to add widgets. Widgets without it, and those whose app is not installed, will be left out.</string>
     <string name="backup_restore_failed">The backup could not be restored</string>
+    <string name="badges_preview_hint">Tap the icon to preview the badge colors in the next place</string>
 </resources>

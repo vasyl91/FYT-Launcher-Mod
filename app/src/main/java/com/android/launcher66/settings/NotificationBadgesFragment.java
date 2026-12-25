@@ -24,8 +24,8 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * The screen "Notification badges" (H2): the number of notifications on the icons (BadgeModel, BadgeDrawable).
  *
  * <p>In this order: "Enable notification badges"; a preview, the settings' sample icon a fifth smaller than the icons of
- * the home screen for every place that shows badges, with a badge of "4" made from the settings below it (each change
- * shows at once); the corner; the size (a slider, 15 to 35 per cent of the seen icon); the corner radius (a slider, 0 a
+ * the home screen, with a badge of "4" made from the settings below it (each change shows at once), for one place at a
+ * time: a tap on the icon goes to the next one (BadgePreviewPreference); the corner; the size (a slider, 15 to 35 per cent of the seen icon); the corner radius (a slider, 0 a
  * square, 100 a circle); the offset; the outline; the notifications in the popup menu. Then a category for each place
  * (BadgePlace) with the colour of the badge and the common colour of its number and outline; in that of a bar they stand
  * below the switch of its badges, and are dimmed while it is off.

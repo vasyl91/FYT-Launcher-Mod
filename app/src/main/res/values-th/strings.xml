@@ -831,4 +831,5 @@
     <string name="backup_other_screen">ข้อมูลสำรองนี้สร้างบนหน้าจอขนาดอื่น จึงอาจต้องปรับบางส่วนของเลย์เอาต์</string>
     <string name="backup_widgets">Android อาจขอสิทธิ์เพิ่มวิดเจ็ต วิดเจ็ตที่ไม่ได้รับสิทธิ์และวิดเจ็ตที่ไม่ได้ติดตั้งแอปจะถูกข้าม</string>
     <string name="backup_restore_failed">กู้คืนข้อมูลสำรองไม่ได้</string>
+    <string name="badges_preview_hint">แตะไอคอนเพื่อดูสีป้ายในตำแหน่งถัดไป</string>
 </resources>

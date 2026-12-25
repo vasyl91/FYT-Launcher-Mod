@@ -837,4 +837,5 @@
     <string name="backup_other_screen">Kopija je bila narejena na zaslonu druge velikosti, zato bo dele postavitve morda treba prilagoditi.</string>
     <string name="backup_widgets">Android lahko zahteva dovoljenje za dodajanje gradnikov. Gradniki brez dovoljenja in tisti, katerih aplikacija ni nameščena, bodo izpuščeni.</string>
     <string name="backup_restore_failed">Kopije ni bilo mogoče obnoviti</string>
+    <string name="badges_preview_hint">Dotaknite se ikone, da vidite barve značke na naslednjem mestu</string>
 </resources>

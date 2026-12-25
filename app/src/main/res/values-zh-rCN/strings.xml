@@ -831,4 +831,5 @@
     <string name="backup_other_screen">此备份是在不同尺寸的屏幕上创建的，布局的某些部分可能需要调整。</string>
     <string name="backup_widgets">Android 可能会请求添加小部件的权限。没有权限或未安装对应应用的小部件将被略过。</string>
     <string name="backup_restore_failed">无法恢复备份</string>
+    <string name="badges_preview_hint">点按图标可查看下一个位置的角标颜色</string>
 </resources>

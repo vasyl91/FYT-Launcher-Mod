@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Ginawa ang backup sa screen na iba ang laki, kaya maaaring kailangang ayusin ang ilang bahagi ng layout.</string>
     <string name="backup_widgets">Maaaring humingi ang Android ng pahintulot na magdagdag ng mga widget. Lalaktawan ang mga walang pahintulot at ang mga hindi naka-install ang app.</string>
     <string name="backup_restore_failed">Hindi ma-restore ang backup</string>
+    <string name="badges_preview_hint">I-tap ang icon para makita ang mga kulay ng badge sa susunod na lugar</string>
 </resources>

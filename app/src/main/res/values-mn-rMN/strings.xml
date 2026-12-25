@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Нөөцийг өөр хэмжээтэй дэлгэц дээр хийсэн тул байршлын зарим хэсгийг тохируулах шаардлагатай байж магадгүй.</string>
     <string name="backup_widgets">Android виджет нэмэх зөвшөөрөл хүсэж болно. Зөвшөөрөлгүй болон апп нь суугаагүй виджетүүдийг алгасна.</string>
     <string name="backup_restore_failed">Нөөцийг сэргээж чадсангүй</string>
+    <string name="badges_preview_hint">Дараагийн байршил дахь тэмдгийн өнгийг харахын тулд дүрс дээр товшино уу</string>
 </resources>

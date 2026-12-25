@@ -835,4 +835,5 @@
     <string name="backup_other_screen">O backup foi feito em uma tela de outro tamanho, então partes do layout podem precisar de ajustes.</string>
     <string name="backup_widgets">O Android pode pedir permissão para adicionar widgets. Os que não a tiverem e os de apps não instalados serão omitidos.</string>
     <string name="backup_restore_failed">Não foi possível restaurar o backup</string>
+    <string name="badges_preview_hint">Toque no ícone para ver as cores do emblema no lugar seguinte</string>
 </resources>

@@ -105,7 +105,7 @@ public class NotificationBadgesFragmentTest {
 
     /** The colours of a bar's badges have nothing to act on while its icons show none (the owner, 2026-12-25). */
     @Test
-    public void theColoursOfABarFollowItsSwitchAndThePreviewShowsThePlacesWithBadges() {
+    public void theColoursOfABarFollowItsSwitch() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putInt(Keys.BADGES_COLOR, 0xff00ff00).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
@@ -114,14 +114,12 @@ public class NotificationBadgesFragmentTest {
         assertTrue(screen.findPreference(BadgePlace.HOME.fillKey).isEnabled());
         assertTrue(screen.findPreference(BadgePlace.DRAWER.numberKey).isEnabled());
         assertFalse(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
-        assertEquals("[VISIBLE, VISIBLE, GONE, GONE]", places(screen));
 
         screen.findPreference(Keys.DISPLAY_BADGES_HORIZONTAL).performClick();
         layOut(screen);
         assertTrue(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
         assertTrue(screen.findPreference(BadgePlace.HORIZONTAL_BAR.numberKey).isEnabled());
         assertFalse(screen.findPreference(BadgePlace.VERTICAL_BAR.fillKey).isEnabled());
-        assertEquals("[VISIBLE, VISIBLE, VISIBLE, GONE]", places(screen));
 
         screen.findPreference(Keys.BADGES_ENABLED).performClick();
         assertFalse(screen.findPreference(BadgePlace.HORIZONTAL_BAR.fillKey).isEnabled());
@@ -129,14 +127,83 @@ public class NotificationBadgesFragmentTest {
         controller.pause().stop().destroy();
     }
 
-    private static String places(NotificationBadgesFragment screen) {
-        android.view.ViewGroup preview = (android.view.ViewGroup) screen.requireView().findViewById(R.id.badge_preview_icon)
-                .getParent().getParent();
-        java.util.List<String> seen = new java.util.ArrayList<>();
-        for (int i = 0; i < preview.getChildCount(); i++) {
-            seen.add(preview.getChildAt(i).getVisibility() == android.view.View.VISIBLE ? "VISIBLE" : "GONE");
+    /** One preview with the name of its place; a tap on the icon goes through the places with badges (the owner, 2026-12-25). */
+    @Test
+    public void aTapOnTheIconOfThePreviewGoesToTheNextPlaceWithBadges() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        String home = screen.getString(R.string.badges_place_home);
+        String drawer = screen.getString(R.string.all_apps_category);
+        String horizontal = screen.getString(R.string.badges_place_horizontal);
+        assertEquals(home, place(screen));
+        // The plain small text of the theme is black, on the dark page of the settings
+        android.view.ViewGroup preview = (android.view.ViewGroup) screen.requireView()
+                .findViewById(R.id.badge_preview_icon).getParent();
+        for (int i = 1; i < preview.getChildCount(); i++) {
+            android.widget.TextView text = (android.widget.TextView) preview.getChildAt(i);
+            assertTrue(text.getText() + " can be read",
+                    androidx.core.graphics.ColorUtils.calculateLuminance(text.getCurrentTextColor()) > 0.3);
         }
-        return seen.toString();
+        assertEquals(drawer, tap(screen));
+        assertEquals("a bar without badges is passed over", home, tap(screen));
+
+        // A place that is changed comes into the preview, so the change is seen
+        screen.findPreference(Keys.DISPLAY_BADGES_HORIZONTAL).performClick();
+        assertEquals(horizontal, place(screen));
+        assertEquals(home, tap(screen));
+        prefs().edit().putInt(BadgePlace.DRAWER.numberKey, 0xff00ff00).commit();
+        assertEquals(drawer, place(screen));
+        prefs().edit().putInt(BadgePlace.VERTICAL_BAR.fillKey, 0xff00ff00).commit();
+        assertEquals("a bar without badges does not", drawer, place(screen));
+
+        assertEquals(horizontal, tap(screen));
+        screen.findPreference(Keys.DISPLAY_BADGES_HORIZONTAL).performClick();
+        assertEquals("a bar that has no badges any more gives way", home, place(screen));
+        controller.pause().stop().destroy();
+    }
+
+    /** With the badges off the preview is dimmed as the rows below, and a tap does nothing. */
+    @Test
+    public void thePreviewDoesNotRespondWhileTheBadgesAreOff() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.BADGES_ENABLED, false).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        layOut(screen);
+        assertFalse(screen.requireView().findViewById(R.id.badge_preview_icon).isEnabled());
+        screen.findPreference(Keys.BADGES_ENABLED).performClick();
+        layOut(screen);
+        assertTrue(screen.requireView().findViewById(R.id.badge_preview_icon).isEnabled());
+        controller.pause().stop().destroy();
+    }
+
+    /** The place outlives a turn of the screen. */
+    @Test
+    public void thePlaceOfThePreviewIsKeptWhenTheScreenIsMadeAgain() {
+        prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        NotificationBadgesFragment screen = open(controller);
+        String drawer = tap(screen);
+        android.os.Bundle state = new android.os.Bundle();
+        screen.getPreferenceScreen().saveHierarchyState(state);
+        NotificationBadgesFragment again = open(controller);
+        assertEquals(again.getString(R.string.badges_place_home), place(again));
+        again.getPreferenceScreen().restoreHierarchyState(state);
+        ((BadgePreviewPreference) again.findPreference(Keys.BADGES_PREVIEW)).setVisible(false);
+        again.findPreference(Keys.BADGES_PREVIEW).setVisible(true);
+        assertEquals(drawer, place(again));
+        controller.pause().stop().destroy();
+    }
+
+    private static String place(NotificationBadgesFragment screen) {
+        layOut(screen);
+        return ((android.widget.TextView) screen.requireView().findViewById(R.id.badge_preview_name)).getText().toString();
+    }
+
+    private static String tap(NotificationBadgesFragment screen) {
+        layOut(screen);
+        screen.requireView().findViewById(R.id.badge_preview_icon).performClick();
+        return place(screen);
     }
 
     private static void layOut(NotificationBadgesFragment screen) {

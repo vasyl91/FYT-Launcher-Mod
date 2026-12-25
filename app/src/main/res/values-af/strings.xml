@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Die rugsteun is op \'n skerm van \'n ander grootte gemaak, dus moet dele van die uitleg dalk aangepas word.</string>
     <string name="backup_widgets">Android kan toestemming vra om legstukke by te voeg. Legstukke daarsonder, en dié waarvan die program nie geïnstalleer is nie, word uitgelaat.</string>
     <string name="backup_restore_failed">Die rugsteun kon nie herstel word nie</string>
+    <string name="badges_preview_hint">Tik op die ikoon om die kentekenkleure op die volgende plek te sien</string>
 </resources>

@@ -266,4 +266,5 @@
     <string name="backup_other_screen">Sandaran dibuat pada skrin bersaiz lain, jadi bahagian reka letak mungkin perlu dilaraskan.</string>
     <string name="backup_widgets">Android mungkin meminta kebenaran untuk menambah widget. Widget tanpa kebenaran dan yang aplikasinya tidak dipasang akan ditinggalkan.</string>
     <string name="backup_restore_failed">Sandaran tidak dapat dipulihkan</string>
+    <string name="badges_preview_hint">Ketik ikon untuk melihat warna lencana di tempat seterusnya</string>
 </resources>

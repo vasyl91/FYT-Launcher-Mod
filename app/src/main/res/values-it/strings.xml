@@ -835,4 +835,5 @@
     <string name="backup_other_screen">Il backup è stato creato su uno schermo di dimensioni diverse, quindi alcune parti del layout potrebbero richiedere modifiche.</string>
     <string name="backup_widgets">Android può chiedere il permesso di aggiungere widget. Quelli senza permesso e quelli la cui app non è installata verranno omessi.</string>
     <string name="backup_restore_failed">Impossibile ripristinare il backup</string>
+    <string name="badges_preview_hint">Tocca l\'icona per vedere i colori del badge nella posizione successiva</string>
 </resources>

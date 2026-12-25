@@ -831,4 +831,5 @@
     <string name="backup_other_screen">Cadangan dibuat di layar dengan ukuran berbeda, jadi beberapa bagian tata letak mungkin perlu disesuaikan.</string>
     <string name="backup_widgets">Android mungkin meminta izin untuk menambahkan widget. Widget tanpa izin dan yang aplikasinya tidak terpasang akan dilewati.</string>
     <string name="backup_restore_failed">Cadangan tidak dapat dipulihkan</string>
+    <string name="badges_preview_hint">Ketuk ikon untuk melihat warna lencana di tempat berikutnya</string>
 </resources>

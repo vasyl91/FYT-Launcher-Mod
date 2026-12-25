@@ -833,4 +833,5 @@
     <string name="backup_other_screen">बैकअप अलग आकार की स्क्रीन पर बनाया गया था, इसलिए लेआउट के कुछ हिस्सों को ठीक करना पड़ सकता है।</string>
     <string name="backup_widgets">Android विजेट जोड़ने की अनुमति माँग सकता है। जिन विजेट को अनुमति नहीं मिली या जिनका ऐप इंस्टॉल नहीं है, वे छोड़ दिए जाएँगे।</string>
     <string name="backup_restore_failed">बैकअप वापस नहीं लाया जा सका</string>
+    <string name="badges_preview_hint">अगली जगह पर बैज के रंग देखने के लिए आइकॉन पर टैप करें</string>
 </resources>

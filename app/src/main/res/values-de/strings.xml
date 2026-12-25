@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Die Sicherung wurde auf einem Bildschirm anderer Größe erstellt, daher müssen Teile des Layouts eventuell angepasst werden.</string>
     <string name="backup_widgets">Android fragt eventuell nach der Erlaubnis, Widgets hinzuzufügen. Widgets ohne Erlaubnis und solche, deren App nicht installiert ist, werden ausgelassen.</string>
     <string name="backup_restore_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
+    <string name="badges_preview_hint">Tippe auf das Symbol, um die Badge-Farben am nächsten Ort zu sehen</string>
 </resources>

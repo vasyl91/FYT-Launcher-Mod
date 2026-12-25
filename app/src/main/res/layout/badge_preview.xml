@@ -1,12 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The preview of the notification badges (BadgePreviewPreference): the sample icon once for each place that shows badges,
-     each with the place's name, a fifth smaller than the icons of the home screen; the badges are put over them in code
-     (BadgePreview) -->
+<!-- The preview of the notification badges (BadgePreviewPreference): the sample icon, a fifth smaller than the icons of the
+     home screen, with the badge of one place put over it in code (BadgePreview), the place's name, and what a tap does -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:baselineAligned="false"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
     android:paddingTop="12dp"
-    android:paddingBottom="12dp" />
+    android:paddingBottom="12dp">
+
+    <ImageView
+        android:id="@+id/badge_preview_icon"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:src="@drawable/settings_sample_icon" />
+
+    <TextView
+        android:id="@+id/badge_preview_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="?android:attr/textColorPrimary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/badges_preview_hint"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="?android:attr/textColorSecondary" />
+</LinearLayout>

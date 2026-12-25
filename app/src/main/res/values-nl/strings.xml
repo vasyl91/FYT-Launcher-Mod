@@ -833,4 +833,5 @@
     <string name="backup_other_screen">De back-up is gemaakt op een scherm met een ander formaat, dus delen van de indeling moeten misschien worden aangepast.</string>
     <string name="backup_widgets">Android kan toestemming vragen om widgets toe te voegen. Widgets zonder toestemming en widgets waarvan de app niet is geïnstalleerd, worden weggelaten.</string>
     <string name="backup_restore_failed">De back-up kon niet worden hersteld</string>
+    <string name="badges_preview_hint">Tik op het pictogram om de badgekleuren op de volgende plek te zien</string>
 </resources>

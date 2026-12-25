@@ -833,4 +833,5 @@
     <string name="backup_other_screen">Ikhophi yenziwe esikrinini sosayizi ohlukile, ngakho izingxenye zesakhiwo zingase zidinge ukulungiswa.</string>
     <string name="backup_widgets">I-Android ingase icele imvume yokungeza amawijethi. Amawijethi angenayo nalawo uhlelo lwawo lungafakiwe azoshiywa.</string>
     <string name="backup_restore_failed">Ikhophi ayikwazanga ukubuyiselwa</string>
+    <string name="badges_preview_hint">Thepha isithonjana ukuze ubone imibala yebheji endaweni elandelayo</string>
 </resources>

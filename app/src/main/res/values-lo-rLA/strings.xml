@@ -831,4 +831,5 @@
     <string name="backup_other_screen">ຂໍ້ມູນສຳຮອງຖືກສ້າງໃນໜ້າຈໍຂະໜາດອື່ນ, ດັ່ງນັ້ນອາດຕ້ອງປັບບາງສ່ວນຂອງໂຄງຮ່າງ.</string>
     <string name="backup_widgets">Android ອາດຂໍອະນຸຍາດເພີ່ມວິດເຈັດ. ວິດເຈັດທີ່ບໍ່ໄດ້ຮັບອະນຸຍາດ ແລະ ທີ່ແອັບບໍ່ໄດ້ຕິດຕັ້ງຈະຖືກຂ້າມ.</string>
     <string name="backup_restore_failed">ບໍ່ສາມາດກູ້ຄືນຂໍ້ມູນສຳຮອງໄດ້</string>
+    <string name="badges_preview_hint">ແຕະໄອຄອນເພື່ອເບິ່ງສີປ້າຍໃນບ່ອນຕໍ່ໄປ</string>
 </resources>

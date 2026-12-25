@@ -835,4 +835,5 @@
     <string name="backup_other_screen">La sauvegarde a été faite sur un écran d\'une autre taille : des parties de la disposition devront peut-être être ajustées.</string>
     <string name="backup_widgets">Android peut demander l\'autorisation d\'ajouter des widgets. Ceux qui ne l\'ont pas et ceux dont l\'application n\'est pas installée seront ignorés.</string>
     <string name="backup_restore_failed">Impossible de restaurer la sauvegarde</string>
+    <string name="badges_preview_hint">Appuyez sur l\'icône pour voir les couleurs de la pastille à l\'emplacement suivant</string>
 </resources>

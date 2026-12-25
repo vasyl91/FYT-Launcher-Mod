@@ -837,4 +837,5 @@
     <string name="backup_other_screen">Záloha vznikla na obrazovce jiné velikosti, takže části rozvržení může být potřeba upravit.</string>
     <string name="backup_widgets">Android může požádat o povolení přidat widgety. Widgety bez povolení a widgety nenainstalovaných aplikací se vynechají.</string>
     <string name="backup_restore_failed">Zálohu se nepodařilo obnovit</string>
+    <string name="badges_preview_hint">Klepnutím na ikonu zobrazíte barvy odznaku na dalším místě</string>
 </resources>

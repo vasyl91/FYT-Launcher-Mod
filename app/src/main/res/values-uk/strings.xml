@@ -837,4 +837,5 @@
     <string name="backup_other_screen">Копію зроблено на екрані іншого розміру, тож частини макета, можливо, доведеться підправити.</string>
     <string name="backup_widgets">Android може попросити дозвіл на додавання віджетів. Віджети без дозволу й ті, чий застосунок не встановлено, буде пропущено.</string>
     <string name="backup_restore_failed">Не вдалося відновити копію</string>
+    <string name="badges_preview_hint">Торкніться піктограми, щоб побачити кольори значка в наступному місці</string>
 </resources>

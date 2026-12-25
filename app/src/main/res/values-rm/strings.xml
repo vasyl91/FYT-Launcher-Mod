@@ -833,4 +833,5 @@
     <string name="backup_other_screen">La copia è vegnida fatga sin in visur d\'autra grondezza, perquai ston parts dal layout forsa vegnir adattadas.</string>
     <string name="backup_widgets">Android po dumandar la permissiun d\'agiuntar widgets. Widgets senza permissiun e quels da las apps betg installadas vegnan laschads davent.</string>
     <string name="backup_restore_failed">Betg pussaivel da restaurar la copia</string>
+    <string name="badges_preview_hint">Tutgai l\'icona per vesair las colurs da la badge en il proxim lieu</string>
 </resources>
