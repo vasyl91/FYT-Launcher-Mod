@@ -1753,3 +1753,25 @@ has run them. To check:
 - **"Margins"** in the layout creator: the slider, and the layout after it.
 - **A reboot** with everything at the defaults has to give the times it gave before: one look at the preferences in memory more
   in the work after the start.
+
+### KI-90 The owner's list of 2026-12-25 on a device
+
+D-206 to D-209 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+
+- **The drawer's icons** (D-209), with a pack, with a shape and with both, on the 7862, the 7870 and the A55:
+  - Opened for the first time well after the start: "DrawerIcons: The drawer opens with N icons, 0 pictures are still to come".
+  - Opened as early as possible after a restart: the same line with a number, then "The pictures in view are there X ms after the
+    opening". The start has to end as always: "bind finished", the widgets, the panes.
+  - "The pictures of N apps are made ahead" comes once after "bind finished". A quick scroll, the tabs, the search, a folder.
+  - After a change of the pack, the shape, a colour, "Edit shortcut", night mode, an update of an app and past midnight (a pack's
+    calendar) the drawer has the new icon; the clock of a pack still ticks.
+  - The memory in the "Health:" line, with several hundred apps [U].
+- **A reboot** has to give the times it gave before, with the drawer left closed.
+- **The badges** (D-207): the old common colour in all four places after the update, then each colour alone; the number on a light
+  inside; "Restore defaults".
+- **The marks** (D-208) with a large "Settings text size", with titles of two lines, and in a language written from the right.
+- **The "+"** on a black, a white and a grey tile, and the previews of both pages "Folders" by day and by night (D-206).
+- **Material You packs (told to the owner, nothing changed) [V]:** an app the pack does not have shows its own monochrome layer
+  with the variant "Material You" from Android 13, else its usual icon. So on Android 10 and with other variants the icons are
+  mixed. "Icons" in the log names the apps that were not found. What to do about it is the owner's to decide, as the
+  home screen's icons are loaded by the same code during the start.

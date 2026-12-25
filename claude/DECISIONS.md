@@ -2984,8 +2984,8 @@ None of these has been tried on a device yet (KI-85).
   chosen look of the page indicator has a very faint glow over the whole width of the dialog. In "Choose background for..." the
   chosen tile stands first and has a wider frame, and the "+" of the own colour is always seen. "Home icons" and "Drawer
   icons" have a category "Label" with "Display label".
-- **Corrected by the owner the same day:** the "+" is a shade of the tile's colour with a contrast of 3:1 and keeps its
-  outline, instead of black or white. The sample icon of "Icon position" and "Notification badges" is the launcher's own
+- **Corrected by the owner the same day:** the "+" is a shade of the tile's colour and keeps its outline, instead of black or
+  white. (How it is worked out since 2026-12-25: D-206.) The sample icon of "Icon position" and "Notification badges" is the launcher's own
   icon, drawn as shapes so that it is sharp, a little larger and with a rim; a filled house on a dark disc was another icon.
   "Default" in the picker of the indicator's colour forgets the own colour, and every look then has the global colour of
   the theme and follows it (dots, diamonds and squares were white).
@@ -3213,6 +3213,68 @@ None of these has been tried on a device yet (KI-85).
   `LauncherApplication.runDeferredStartupWork` (as D-188 and D-194) or by the settings. It waits until the home has been bound
   for 2 s and the main thread is idle, and then binds the folders again. **What it costs:** after a start of the launcher
   the folders have their usual look until then. Giving them the chosen one at the first bind would open the start, which is
-  the owner's to decide.
+  the owner's to decide. (Since 2026-12-25 it also comes as soon as the user begins to open the drawer: D-209.)
 - **Where:** `L/DrawerFolderLook`, `L/DrawerFolderStyles`, `AppsVerticalView.setFolderStyle`, `PagedViewIcon.applyFolderLook`,
   `S/DrawerFoldersFragment`, `S/LayoutSettings.folders`, `94975db4`, `08a7843e`.
+
+### D-206 The owner's points of 2026-12-25 on screens that were there
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25.
+- **Decision (the owner's):**
+  - The "+" of the own colour in "Select background for..." has the chosen colour inside, a little darker or lighter, and keeps its
+    outline. It was seen as black.
+  - "Order of the bar's elements" stands above "Date and time widget".
+  - The closed folder in the preview of both pages "Folders" has the body it has on the home screen and in the drawer. It was
+    black.
+  - The texts on a grey ground in the layout creator (`DrawView*`) have a gap between them.
+- **Decision (the assistant's):** the "+" is 28 steps of the lightness L* darker than the colour, or lighter on a dark one, with
+  a white outline on every colour, which is seen on a wallpaper too. The former contrast of 3:1 made it nearly black on every
+  colour of a middle brightness. Before a colour is chosen it is a light grey.
+- **Where:** `S/ColorTileDrawable`, `S/FolderSample`, `S/CreatorHint`; `f19bf3bd`, `6b4ba776`, `e184c421`, `a72ca14a`. The leak of
+  the page indicator's dialog, from the owner's report of LeakCanary: `b7c5bc7c`.
+
+### D-207 Every place has its own two badge colours
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25: the home screen, the drawer and each of the
+  two bars have one colour for the inside of the badge and one for its number and outline together.
+- **Decision (the assistant's):**
+  - The keys are `badges_color_<place>` and `badges_number_color_<place>`. Without a choice both are what they were.
+  - The colour that was chosen for all badges (`badges_color`) still counts in every place without one of its own. The page
+    gives it to each place once, when it is opened, and then the common key is gone.
+  - The two rows of a bar are dimmed while the badges of that bar are off. The preview has one icon for each place with badges.
+- **The start (D-173):** `BadgeStyle.load` runs at the first look at a badge, which can be during the start. It reads a few
+  more preferences that are in memory; when it runs and what follows it is unchanged.
+- **Where:** `L/BadgePlace`, `L/BadgeStyle`, `S/NotificationBadgesFragment`, `S/BadgePreviewPreference`, `eb96210e`.
+
+### D-208 The chosen colour at the end of the title
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25: every preference that sets a colour shows the
+  chosen one at the end of its title.
+- **Decision (the assistant's):**
+  - A filled circle with a thin ring, joined to the last word so that it never stands alone on a line. It is the colour in
+    use, so without a choice it is the default one, and it follows a change at once.
+  - No mark where there is no single colour: a tint that was not chosen, a picture as the background, no background.
+  - Two rows have none: "PiP splash color" chooses a rule and not a colour, and the pair of colours of an icon pack is seen
+    on its samples.
+- **Where:** `S/ColorMark`, `S/DimmingPreferenceAdapter`, `S/PageIndicatorDialog` ("Position and color"), `3b565858`.
+
+### D-209 The drawer's icons are ready before it is pulled out
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25: the icons and folders of the drawer load right
+  after the start, or first of all when the user begins to pull the drawer out, even if the start is not over, which then
+  has to end properly in the background. The start itself is not touched.
+- **Why they were late [V]:** the icons in view are bound at the end of the start, but an icon of a pack or in a shape was
+  finished only when it was first drawn, as the drawer opened, and all of them one after another on the one thread of
+  `ShortcutEditor.later`. Those that came while the drawer slid in were not seen until it stood, as its picture above the panes
+  (`L/DrawerOverlay`) was not drawn again.
+- **Decision (the assistant's):**
+  - `L/DrawerIcons` keeps the finished picture of every app at the size of the drawer, in at most 32 MiB or an eighth of the
+    heap. Only icons of a pack, in a shape, in Material You or edited take part; the others are there at once anyway.
+  - After the start (home bound, panes up, list bound, main thread idle) all are made on one thread of the lowest priority.
+    An icon in view has up to three threads of its own.
+  - A drawer opened before that: only the icons in view are made, and the chosen look of the folders (D-205) is put on at
+    once. The work of the start keeps its order. A drawer that comes back with the launcher was opened by nobody and is
+    a part of the start.
+  - A picture is made again when the icon, "Edit shortcut", the pack, the colours, the shape, night mode, density, language or,
+    for a pack, the day changes. The last one is shown until then. A live clock is never kept.
+- **The start stays (D-173):** until `DrawerIcons` begins, a bind is the call it was, after one look at a field. It is started by one
+  line at the end of `LauncherApplication.runDeferredStartupWork`. **What it costs:** in a drawer pulled out during the
+  start, up to three threads work beside it, only then and only for the icons in view.
+- **Where:** `L/DrawerIcons`, `L/DrawerFolderStyles.opening`, `AppsCustomizePagedView.onLauncherTransitionPrepare`,
+  `DrawerOverlay.refresh`, `455ee62a`.

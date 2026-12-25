@@ -415,7 +415,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   room it can draw in (`BadgeDrawable.setRoom`) and `BadgeGeometry.within` moves the badge inside it, so it is never
   cut off: icon views give their own bounds, a bar's tile (`item_app_list`, `item_left_app_list`, with
   `clipChildren="false"`) gives the tile (`BadgeViews.roomOf`), and the settings' preview is larger than its icon by
-  `BadgePreview.marginPx`.
+  `BadgePreview.marginPx`. Since 2026-12-25 the colours belong to a place (D-207): `L/BadgePlace` (home, drawer and the two
+  bars) has the keys of the inside and of the number with the outline, and `BadgeStyle` a pair for each.
 - **"Stock layout"** (D-85): `L/CreatorKeys` (every key of the creator's XML, checked by a test) and `L/CreatorPrefs`
   (the read-only wrapper through which the launcher reads them) give the defaults while the creator is off. Since round
   36 the home screen takes its preferences only from `L/HomePrefs` (a `SharedPreferences` that puts every read through
@@ -1165,6 +1166,7 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - Since round 29: a row that is off is drawn at 38 % (`S/SettingsRowDim`), applied on every bind by
     `S/DimmingPreferenceAdapter`, the adapter of the three preference screens (`S/CustomPreferenceColorAdapter` of
     the first screen extends it). The theme's text colours have no disabled state, so nothing else dims a row.
+    The same adapter puts the chosen colour at the end of the title of a colour's row (`S/ColorMark`, D-208).
   - Since round 29 "Settings text size" (`S/SettingsTextScale`, plain Java; the slider `S/SettingsTextScaleSeekBarPreference`,
     the first row of "Layout"): `SettingsActivity.attachBaseContext` multiplies the activity's font scale by it (on FYT
     units only the font scale is overridden), `SettingsActivity.withoutTextScale` gives the creator's screens their
@@ -1218,7 +1220,15 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   drawer do not know of it: `L/DrawerFolderStyles` puts it on after them, in the vertical list by a binder round the usual
   one (`AppsVerticalView.setFolderStyle`), on the horizontal pages by listeners of the views added. It is made in
   `LauncherApplication.runDeferredStartupWork` only when a look is stored, or by the settings, starts once the home is bound
-  and idle, and undoes everything when the look goes. `L/ShortcutRestyle` redraws an edited icon's folders in it.
+  and idle or the user begins to open the drawer, and undoes everything when the look goes. `L/ShortcutRestyle` redraws an
+  edited icon's folders in it.
+- **The drawer's finished icons (D-209):** `PagedViewIcon`, `DrawerFolderItem` and `DrawerFolderLook` take an app's picture from
+  `DrawerIcons.of`. Until `L/DrawerIcons` has begun, and for icons that are there at once, that is
+  `ShortcutEditor.drawable` as before. Then it is a `DrawerIcons.Picture`, which draws the finished bitmap or, until that comes,
+  the last one. It begins after the start (`AfterStart`, made in `LauncherApplication.runDeferredStartupWork`) or in
+  `AppsCustomizePagedView.onLauncherTransitionPrepare`, and gives the views that are bound their pictures in place. The pictures
+  are made by the same code as before, on its own threads and from a copy of the app's icon, so what the home screen
+  keeps (`IconStyle`) stays. `DrawerOverlay.refresh` draws the sliding drawer again when some arrive.
 - **"Restore defaults" (D-204):** the button is in `layout_settings_screen` and in the badges' page; `S/RestoreDefaults` shows it and
   asks, and `S/LayoutSettings.onCreateView` says for each page what is asked and reset.
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),

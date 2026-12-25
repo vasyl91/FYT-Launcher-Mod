@@ -35,7 +35,7 @@ come after the start and only where a radius was chosen. What to test is in KI-8
 **2026-12-23 · The owner's corrections to that list are in the code (D-195, D-196, and D-189 and D-192 as changed), not yet on
 a device.** The bar's music widget has the home widget's editor, and its cover no margin in front of it; the corner radius
 reaches corners an app painted itself, without system, root or Shizuku rights, which would not help; a switch for each bar
-that replaces a grid margin; "Default" for the indicator's colour; the "+" in a shade of its tile; the launcher's own icon
+that replaces a grid margin; "Default" for the indicator's colour; the "+" in a shade of its tile (changed on 2026-12-25); the launcher's own icon
 as the sample. The owner opened the start for the inside of the bar's music widget only: without a stored arrangement it is
 built as before. What to test is in KI-88 too.
 
@@ -57,6 +57,12 @@ an action that way asks for one value in memory more, and nothing of it runs whi
 folders for those of the drawer, in place of "Miscellaneous"; a slider for the margins of the layout creator. The start was
 left as it was: the chosen look of the drawer's folders comes after it, so for a moment they are the usual ones. What to test
 is in KI-89.
+
+**2026-12-25 · The owner's second list is in the code (D-206 to D-209), not yet on a device.** The drawer's icons and folders
+are finished right after the start, or first of all when the drawer is pulled out; two badge colours for each of the four
+places; the chosen colour at the end of the title of every colour preference; the "+", the folders' preview, the gaps in the
+layout creator, a leak. The start was left as it was. Open: what the owner wants for apps an icon pack does not have.
+What to test is in KI-90.
 
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.

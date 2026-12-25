@@ -29,7 +29,7 @@ Features:
 - Live fuel stats (requires Accessibility Service permission), with the option to display them on the main screen and in chosen apps, at a screen position specified by the user.
 - Night Mode that determines sunrise and sunset based on location (also allows the user to manually adjust sunrise/sunset times, and set the wallpaper and brightness for day/night mode). 
 - App drawer that scrolls vertically by default, with a letter bar and bubble, an optional search bar, a grid of your own (rows and columns), its own text size and color, and tabs you make yourself (the apps of a tab, apps hidden everywhere, tabs above or below the apps, a swipe between tabs).
-- Notification badges with the number of notifications on the icons of the home screen and the drawer (requires Notification Listener permission): corner, size (15-35 % of the icon), corner radius, color and outline of your own.
+- Notification badges with the number of notifications on the icons of the home screen and the drawer (requires Notification Listener permission): corner, size (15-35 % of the icon), corner radius, outline and colors of your own, separate for the home screen, the drawer and the bars.
 - A menu at a long press on an icon, a shortcut, a widget or a folder of the home screen: remove it, open the app's widgets or its app info, and see the app's newest notifications; a tap on one shows all of them, to open or swipe away.
 - Gestures on the home screen: swipe up opens the app drawer, swipe down opens the notifications (quick settings on an FYT unit), and a double tap on an empty place does nothing, locks the screen or turns it off.
 - Widgets that you place and size freely, independent of the grid, and may let lie over icons and other widgets; the drawer's widgets as a list of apps with a search; folders with a background of their own and, if you choose, the home screen's grid, icons and names inside.
@@ -329,7 +329,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 
   A gear beside a row opens what its action can be set to, such as haptic feedback. Where "Recent apps" or the quick settings need the launcher's accessibility service, it says so when you choose them. "Swipe left" and "Swipe right" count only while the home screen has a single page. What you had set before still works; the new gestures start as "None". While nothing else opens the app drawer, "Swipe up" does.
 - **Home button** (on the same page, under "Input"): the same choice for Home pressed on the home screen. With "Start page comes first" (on by default) Home takes you to the start page first, and pressed there it does what you chose; with it off it does so on every page. Home pressed in an app, or with the app drawer, a folder, a menu or the notifications open, works as before. For the first 45 seconds after a restart, and on a head unit for 20 seconds after it wakes up, Home only goes to the start page: a head unit presses it by itself then.
-- **Small changes in the settings:** the chosen background comes first in "Choose background for..." and has a wider frame, and the "+" of your own color is always visible, in a shade of that color; "Default" in the picker of the page indicator's color gives it the global color; "Home icons" and "Drawer icons" have a "Label" category; the sample icon is easier to see; Back works at once in "Position and color"; while the status bar hides by itself, the screens with movable rectangles tell you to touch and hold one at the top to move it.
+- **Small changes in the settings:** the chosen background comes first in "Choose background for..." and has a wider frame, and the "+" of your own color is always visible; "Default" in the picker of the page indicator's color gives it the global color; "Home icons" and "Drawer icons" have a "Label" category; the sample icon is easier to see; Back works at once in "Position and color"; while the status bar hides by itself, the screens with movable rectangles tell you to touch and hold one at the top to move it.
 
 **2026-12-24**
 
@@ -337,6 +337,13 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
   "Restore defaults" there changes only the settings below the preview. The folders you created stay as they are, and the question says so.
 - **"Restore defaults"** is also on "Home icons", "Drawer icons" and "Notification badges" (there it turns the badges on, which is the default). On "App widgets" it is a button at the bottom like on the other pages; it still resets only the corner radius.
 - **Margins between the elements of the layout creator**: a slider "Margins" from 0 to 25 in steps of 1 with its value beside it, in place of the field "Margins (max. 25)". The default is still 5.
+
+**2026-12-25**
+
+- **App drawer:** its icons and folders are prepared right after the launcher has started, so they are there when you pull the drawer out. If you open it earlier, the icons you see are loaded first, while the start goes on in the background. A folder with a look of your own has it from the first moment.
+- **Notification badges:** separate colors for the home screen, the app drawer, the horizontal and the vertical bar, for each place one for the inside of the badge and one for its number and outline. The color you had chosen before is kept in all four.
+- **Colors in the settings:** every setting of a color shows the current one as a dot at the end of its title.
+- **Small changes in the settings:** the "+" of your own color in "Select background for..." is a slightly darker or lighter shade of that color with a light outline; "Order of the bar's elements" is above "Date and time widget"; the preview of a closed folder on both "Folders" pages has the background it has on the screen instead of a black one; the texts of the layout creator no longer touch each other.
 
 ---
 
