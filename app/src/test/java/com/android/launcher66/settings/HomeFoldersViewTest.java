@@ -253,4 +253,31 @@ public class HomeFoldersViewTest {
         assertTrue(found[0] >= 0 && found[1] >= 0);
         return found[1] - found[0];
     }
+
+    /**
+     * The owner, 2026-12-25: the closed folder of the preview had the dark body of the tablets on a phone, whose settings
+     * count as a wide screen (ScreenScale). It is the launcher's, on the drawer's page too.
+     */
+    @Test public void theClosedFolderOfThePreviewHasTheLaunchersBody() {
+        android.content.Context app = activity.getApplicationContext();
+        assertNotEquals("the settings of this phone have the resources of a wide screen",
+                app.getColor(R.color.folder_shape_body), activity.getColor(R.color.folder_shape_body));
+        List<Drawable> icons = new ArrayList<>();
+        for (int i = 0; i < FolderSample.ICONS; i++) icons.add(new ColorDrawable(Color.TRANSPARENT));
+        for (boolean drawer : new boolean[] {false, true}) {
+            for (String shape : new String[] {FolderLook.DEFAULT_SHAPE, "Squircle"}) {
+                prefs.edit().putString(drawer ? DrawerFolderLook.SHAPE : FolderLook.SHAPE, shape).apply();
+                Bitmap drawn = Bitmap.createBitmap(400, 160, Bitmap.Config.ARGB_8888);
+                new FolderSample(activity, prefs, drawer).draw(new Canvas(drawn), 400, 160, icons, new ArrayList<>());
+                FolderLook look = drawer ? DrawerFolderLook.of(prefs) : FolderLook.of(prefs);
+                assertEquals(!shape.equals(FolderLook.DEFAULT_SHAPE), look.shaped());
+                Drawable body = look.shaped() ? look.body(app) : app.getDrawable(R.drawable.portal_ring_inner_holo);
+                Bitmap launcher = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888);
+                body.setBounds(0, 0, 100, 100);
+                body.draw(new Canvas(launcher));
+                assertEquals((drawer ? "drawer " : "home ") + shape, Integer.toHexString(launcher.getPixel(50, 50)),
+                        Integer.toHexString(drawn.getPixel(72, 70)));
+            }
+        }
+    }
 }

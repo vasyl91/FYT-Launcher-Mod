@@ -91,7 +91,10 @@ final class FolderSample {
     private void closed(Canvas canvas, Context context, FolderLook look, float x, float y, float side, List<Drawable> icons) {
         if (!look.shape.equals(bodyOf)) {
             bodyOf = look.shape;
-            body = look.shaped() ? look.body(context) : context.getDrawable(R.drawable.portal_ring_inner_holo);
+            // As the launcher draws it. The settings have a density of their own (ScreenScale), with which a phone counts as
+            // a screen of 600 dp and gets the dark ring and the dark body of the tablets
+            Context launcher = context.getApplicationContext();
+            body = look.shaped() ? look.body(launcher) : launcher.getDrawable(R.drawable.portal_ring_inner_holo);
         }
         body.setBounds(Math.round(x), Math.round(y), Math.round(x + side), Math.round(y + side));
         body.draw(canvas);
