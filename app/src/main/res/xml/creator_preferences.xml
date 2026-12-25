@@ -170,11 +170,6 @@
             android:key="display_horizontal_bar"
             android:defaultValue="true"
             android:title="@string/display_horizontal_bar" />
-        <!-- Opens the fragment of the order of the bar's elements (BarOrderFragment); stored per orientation -->
-        <Preference
-            android:key="horizontal_bar_order"
-            android:persistent="false"
-            android:title="@string/horizontal_bar_order" />
         <com.android.launcher66.settings.CustomNoSwitchPreference
             android:key="horizontal_bar_top"
             android:defaultValue="false"
@@ -231,6 +226,11 @@
             android:key="choose_bar_tint"
             android:persistent="false"
             android:title="@string/black_bar"/>
+        <!-- Opens the fragment of the order of the bar's elements (BarOrderFragment); stored per orientation -->
+        <Preference
+            android:key="horizontal_bar_order"
+            android:persistent="false"
+            android:title="@string/horizontal_bar_order" />
         <Preference
             android:key="bar_date_widget"
             android:persistent="false"
