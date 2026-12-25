@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">สร้างจากไอคอนของแอปเองในสีของ Material You</string>
     <string name="missing_icons_apps">สีที่กำหนดเองสำหรับแอปที่เลือก</string>
     <string name="missing_icons_none">ชุดไอคอนมีไอคอนสำหรับทุกแอป</string>
+    <string name="material_without_pack">Material You โดยไม่ใช้ชุดไอคอน</string>
 </resources>

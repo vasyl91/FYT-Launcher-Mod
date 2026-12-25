@@ -825,4 +825,5 @@
     <string name="missing_icons_summary">Створюються з власного значка програми в кольорах Material You</string>
     <string name="missing_icons_apps">Власні кольори для вибраних програм</string>
     <string name="missing_icons_none">У наборі є значок для кожної програми</string>
+    <string name="material_without_pack">Material You без набору значків</string>
 </resources>

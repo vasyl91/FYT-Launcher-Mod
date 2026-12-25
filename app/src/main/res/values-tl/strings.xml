@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Ginawa mula sa sariling icon ng app, sa mga kulay ng Material You</string>
     <string name="missing_icons_apps">Sariling kulay para sa mga piling app</string>
     <string name="missing_icons_none">May icon ang icon pack para sa bawat app</string>
+    <string name="material_without_pack">Material You nang walang icon pack</string>
 </resources>

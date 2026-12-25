@@ -825,4 +825,5 @@
     <string name="missing_icons_summary">Narejene iz lastne ikone aplikacije v barvah Material You</string>
     <string name="missing_icons_apps">Lastne barve za izbrane aplikacije</string>
     <string name="missing_icons_none">Paket ikon ima ikono za vsako aplikacijo</string>
+    <string name="material_without_pack">Material You brez paketa ikon</string>
 </resources>

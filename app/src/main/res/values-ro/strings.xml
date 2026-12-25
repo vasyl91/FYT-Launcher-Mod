@@ -823,4 +823,5 @@
     <string name="missing_icons_summary">Create din pictograma aplicației, în culorile Material You</string>
     <string name="missing_icons_apps">Culori proprii pentru aplicațiile selectate</string>
     <string name="missing_icons_none">Pachetul de pictograme are câte o pictogramă pentru fiecare aplicație</string>
+    <string name="material_without_pack">Material You fără pachet de pictograme</string>
 </resources>

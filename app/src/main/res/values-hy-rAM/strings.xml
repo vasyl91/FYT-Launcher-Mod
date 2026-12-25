@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Ստեղծվում են հավելվածի սեփական պատկերակից՝ Material You-ի գույներով</string>
     <string name="missing_icons_apps">Սեփական գույներ ընտրված հավելվածների համար</string>
     <string name="missing_icons_none">Պատկերակների փաթեթն ունի պատկերակ յուրաքանչյուր հավելվածի համար</string>
+    <string name="material_without_pack">Material You առանց պատկերակների փաթեթի</string>
 </resources>

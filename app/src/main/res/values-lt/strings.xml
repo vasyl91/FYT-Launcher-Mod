@@ -825,4 +825,5 @@
     <string name="missing_icons_summary">Sukuriamos iš pačios programos piktogramos „Material You“ spalvomis</string>
     <string name="missing_icons_apps">Savos spalvos pasirinktoms programoms</string>
     <string name="missing_icons_none">Piktogramų pakete yra kiekvienos programos piktograma</string>
+    <string name="material_without_pack">Material You be piktogramų paketo</string>
 </resources>

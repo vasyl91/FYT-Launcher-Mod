@@ -825,4 +825,5 @@
     <string name="missing_icons_summary">Vytvorené z vlastnej ikony aplikácie vo farbách Material You</string>
     <string name="missing_icons_apps">Vlastné farby pre vybrané aplikácie</string>
     <string name="missing_icons_none">Balík ikon má ikonu pre každú aplikáciu</string>
+    <string name="material_without_pack">Material You bez balíka ikon</string>
 </resources>

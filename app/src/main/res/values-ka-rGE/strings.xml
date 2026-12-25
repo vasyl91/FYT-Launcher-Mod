@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">იქმნება აპის საკუთარი ხატულიდან Material You-ს ფერებში</string>
     <string name="missing_icons_apps">საკუთარი ფერები არჩეული აპებისთვის</string>
     <string name="missing_icons_none">ხატულების ნაკრებს ყველა აპისთვის აქვს ხატულა</string>
+    <string name="material_without_pack">Material You ხატულების პაკეტის გარეშე</string>
 </resources>

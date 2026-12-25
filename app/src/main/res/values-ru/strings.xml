@@ -825,4 +825,5 @@
     <string name="missing_icons_summary">Создаются из собственного значка приложения в цветах Material You</string>
     <string name="missing_icons_apps">Свои цвета для выбранных приложений</string>
     <string name="missing_icons_none">В наборе есть значок для каждого приложения</string>
+    <string name="material_without_pack">Material You без набора значков</string>
 </resources>

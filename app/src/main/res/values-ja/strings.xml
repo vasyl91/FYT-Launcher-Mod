@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">アプリ自体のアイコンから Material You の色で作成します</string>
     <string name="missing_icons_apps">選択したアプリのカスタムカラー</string>
     <string name="missing_icons_none">アイコンパックにはすべてのアプリのアイコンがあります</string>
+    <string name="material_without_pack">アイコンパックなしの Material You</string>
 </resources>

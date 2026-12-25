@@ -254,4 +254,5 @@
     <string name="missing_icons_summary">Dibuat daripada ikon apl itu sendiri dalam warna Material You</string>
     <string name="missing_icons_apps">Warna tersuai untuk apl yang dipilih</string>
     <string name="missing_icons_none">Pek ikon mempunyai ikon untuk setiap apl</string>
+    <string name="material_without_pack">Material You tanpa pek ikon</string>
 </resources>

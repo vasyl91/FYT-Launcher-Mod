@@ -254,4 +254,5 @@
     <string name="missing_icons_summary">Made from the app\'s own icon, in the colors of Material You</string>
     <string name="missing_icons_apps">Custom colors for selected apps</string>
     <string name="missing_icons_none">The icon pack has an icon for every app</string>
+    <string name="material_without_pack">Material You without an icon pack</string>
 </resources>

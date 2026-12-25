@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">用应用自身的图标以 Material You 配色制作</string>
     <string name="missing_icons_apps">为所选应用自定义颜色</string>
     <string name="missing_icons_none">图标包中已有所有应用的图标</string>
+    <string name="material_without_pack">无需图标包的 Material You</string>
 </resources>

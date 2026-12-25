@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Създават се от иконата на самото приложение в цветовете на Material You</string>
     <string name="missing_icons_apps">Собствени цветове за избрани приложения</string>
     <string name="missing_icons_none">Пакетът с икони има икона за всяко приложение</string>
+    <string name="material_without_pack">Material You без пакет с икони</string>
 </resources>

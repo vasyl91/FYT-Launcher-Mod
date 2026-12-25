@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">ສ້າງຈາກໄອຄອນຂອງແອັບເອງ ໃນສີຂອງ Material You</string>
     <string name="missing_icons_apps">ສີກຳນົດເອງສຳລັບແອັບທີ່ເລືອກ</string>
     <string name="missing_icons_none">ຊຸດໄອຄອນມີໄອຄອນສຳລັບທຸກແອັບ</string>
+    <string name="material_without_pack">Material You ໂດຍບໍ່ມີຊຸດໄອຄອນ</string>
 </resources>

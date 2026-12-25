@@ -823,4 +823,5 @@
     <string name="missing_icons_summary">Create dall\'icona dell\'app stessa, nei colori di Material You</string>
     <string name="missing_icons_apps">Colori personalizzati per le app selezionate</string>
     <string name="missing_icons_none">Il pacchetto di icone ha un\'icona per ogni app</string>
+    <string name="material_without_pack">Material You senza pacchetto di icone</string>
 </resources>

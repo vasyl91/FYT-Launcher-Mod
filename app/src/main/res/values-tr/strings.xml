@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Uygulamanın kendi simgesinden, Material You renklerinde yapılır</string>
     <string name="missing_icons_apps">Seçili uygulamalar için özel renkler</string>
     <string name="missing_icons_none">Simge paketinde her uygulama için bir simge var</string>
+    <string name="material_without_pack">Simge paketi olmadan Material You</string>
 </resources>

@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Gemaak van die program se eie ikoon, in die kleure van Material You</string>
     <string name="missing_icons_apps">Eie kleure vir gekose programme</string>
     <string name="missing_icons_none">Die ikoonpakket het \'n ikoon vir elke program</string>
+    <string name="material_without_pack">Material You sonder \'n ikoonpakket</string>
 </resources>

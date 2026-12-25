@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">ከመተግበሪያው የራሱ አዶ በ Material You ቀለሞች የተሠሩ</string>
     <string name="missing_icons_apps">ለተመረጡ መተግበሪያዎች ብጁ ቀለሞች</string>
     <string name="missing_icons_none">የአዶ ጥቅሉ ለሁሉም መተግበሪያዎች አዶ አለው</string>
+    <string name="material_without_pack">Material You ያለ አዶ ጥቅል</string>
 </resources>

@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Gemaakt van het eigen pictogram van de app, in de kleuren van Material You</string>
     <string name="missing_icons_apps">Eigen kleuren voor geselecteerde apps</string>
     <string name="missing_icons_none">Het pictogrampakket heeft voor elke app een pictogram</string>
+    <string name="material_without_pack">Material You zonder pictogrampakket</string>
 </resources>

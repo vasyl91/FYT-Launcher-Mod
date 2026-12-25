@@ -291,13 +291,14 @@ public class PopupSettingsViewTest {
         assertSame(system, page.findPreference(prefix + "_icon_pack:"));
         assertSame(marshmallow, page.findPreference(prefix + "_icon_pack:builtin:marshmallow"));
         androidx.preference.PreferenceGroup group = material.getParent();
-        // The three choices, and what is done for the apps a pack does not have (MissingIconsSettingsViewTest)
-        assertEquals(5, group.getPreferenceCount());
+        // The four choices, and what is done for the apps a pack does not have (MissingIconsSettingsViewTest)
+        assertEquals(6, group.getPreferenceCount());
         assertEquals(activity.getString(R.string.system_icons), group.getPreference(0).getTitle());
         assertEquals("Marshmallow", group.getPreference(1).getTitle());
         assertSame(material, group.getPreference(2));
-        assertEquals(prefix + "_icon_missing", group.getPreference(3).getKey());
-        assertEquals(prefix + "_icon_missing_own_colors", group.getPreference(4).getKey());
+        assertEquals(prefix + "_themed_icons:without_pack", group.getPreference(3).getKey());
+        assertEquals(prefix + "_icon_missing", group.getPreference(4).getKey());
+        assertEquals(prefix + "_icon_missing_own_colors", group.getPreference(5).getKey());
         return material;
     }
 

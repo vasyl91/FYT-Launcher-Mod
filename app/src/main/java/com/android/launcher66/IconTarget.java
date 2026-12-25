@@ -20,6 +20,8 @@ public enum IconTarget {
     public final String missingKey;
     /** The apps among them that take the user's own pair of colours, and that pair. */
     public final String missingAppsKey, missingColorsKey;
+    /** What {@link #missingKey} was before {@link #selectWithoutPack}, for the next pack. */
+    private final String missingWithPackKey;
     private final String colorsPrefix;
 
     IconTarget(String prefix) {
@@ -32,6 +34,7 @@ public enum IconTarget {
         missingKey = prefix + "icon_missing";
         missingAppsKey = missingKey + "_own_colors";
         missingColorsKey = missingKey + "_colors";
+        missingWithPackKey = missingKey + "_with_pack";
     }
 
     public boolean owns(String key) {
@@ -76,7 +79,29 @@ public enum IconTarget {
                 .putBoolean(themedKey, variant == IconVariant.MATERIAL);
         if (variant == IconVariant.STANDARD || variant == IconVariant.MATERIAL) edit.remove(variantKey);
         else edit.putString(variantKey, variant.name());
+        if (withoutPack(prefs)) {
+            edit.putBoolean(missingKey, prefs.getBoolean(missingWithPackKey, false)).remove(missingWithPackKey);
+        }
         return edit;
+    }
+
+    /**
+     * "Material You without an icon pack" (the owner, 2026-12-25): the themed icons of an empty pack, which has no app, with
+     * the icons for the apps a pack does not have. So every icon is made from the app's own one (MissingIcons), and an icon
+     * is found, kept and drawn by the same code as before, with nothing more to ask for while the launcher starts.
+     *
+     * <p>The themed icons of the old shared settings without a pack are not it: there only the apps with a monochrome layer
+     * of their own changed, and they stay as they are.
+     */
+    public boolean withoutPack(SharedPreferences prefs) {
+        return pack(prefs).isEmpty() && themed(prefs) && makesMissing(prefs);
+    }
+
+    /** Any other choice of icons ends it, and gives the switch for a pack's missing apps back as it was. */
+    public void selectWithoutPack(SharedPreferences prefs) {
+        if (withoutPack(prefs)) return;
+        selection(prefs, "", IconVariant.MATERIAL).putBoolean(missingWithPackKey, makesMissing(prefs))
+                .putBoolean(missingKey, true).apply();
     }
 
     public IconColors colors(Context context, SharedPreferences prefs, String pack) {

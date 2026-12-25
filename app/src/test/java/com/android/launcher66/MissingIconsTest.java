@@ -1,6 +1,7 @@
 package com.android.launcher66;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -90,6 +91,44 @@ public class MissingIconsTest {
             assertEquals(before, target.signature(prefs));
             assertSame(source, unwrap(shown(OTHER, target)));
         }
+    }
+
+    @Test public void withoutAPackEveryIconIsMadeAndTheNextChoiceGivesTheSwitchBack() throws Exception {
+        shadowOf(c.getPackageManager()).addActivityIcon(KNOWN, icon(0xff303030, Color.CYAN));
+        for (IconTarget target : IconTarget.values()) {
+            boolean before = target == IconTarget.HOME;
+            prefs.edit().putBoolean(target.missingKey, before).apply();
+            target.selectWithoutPack(prefs);
+            assertTrue(target.withoutPack(prefs));
+            assertEquals("", target.pack(prefs));
+            assertColors("Material You", IconColors.defaults(c), shown(OTHER, target));
+            assertColors("also an app of the pack chosen before", IconColors.defaults(c), shown(KNOWN, target));
+            assertColors("synchronous", IconColors.defaults(c), IconThemes.resolve(c, THIRD, source, target));
+            assertNotNull(IconThemes.missingSample(c, KNOWN, target));
+            target.ownColors(prefs, THIRD, true);
+            target.selectMissingColors(prefs, PAIR);
+            assertColors("the user's own", PAIR, shown(THIRD, target));
+            // Chosen once more it does not take its own switch for the user's
+            target.selectWithoutPack(prefs);
+
+            target.select(prefs, PACK, false);
+            assertFalse(target.withoutPack(prefs));
+            assertEquals(before, target.makesMissing(prefs));
+            assertColors("the pack's", new IconColors(Color.YELLOW, Color.RED), shown(KNOWN, target));
+            for (String key : prefs.getAll().keySet()) assertFalse(key, key.endsWith("_with_pack"));
+        }
+    }
+
+    @Test public void theOldThemedIconsWithoutAPackAreNotIt() throws Exception {
+        IconTarget home = IconTarget.HOME;
+        home.select(prefs, "", true);
+        assertFalse(home.withoutPack(prefs));
+        assertNull(IconThemes.missingSample(c, OTHER, home));
+        home.selectWithoutPack(prefs);
+        home.restoreDefaults(prefs);
+        assertFalse(home.withoutPack(prefs));
+        assertFalse(home.makesMissing(prefs));
+        for (String key : prefs.getAll().keySet()) assertFalse(key, key.startsWith(home.missingKey));
     }
 
     @Test public void onlyTheAppsThePackDoesNotHaveAreMadeAndTheChosenOnesInTheUsersColors() throws Exception {

@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Zenziwe ngesithonjana sohlelo lokusebenza uqobo, ngemibala ye-Material You</string>
     <string name="missing_icons_apps">Imibala yakho yezinhlelo zokusebenza ezikhethiwe</string>
     <string name="missing_icons_none">Iphakethe lezithonjana linesithonjana sazo zonke izinhlelo zokusebenza</string>
+    <string name="material_without_pack">I-Material You ngaphandle kwephakethe lezithonjana</string>
 </resources>

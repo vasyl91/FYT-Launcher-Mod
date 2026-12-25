@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Tehtud rakenduse enda ikoonist Material You värvides</string>
     <string name="missing_icons_apps">Kohandatud värvid valitud rakendustele</string>
     <string name="missing_icons_none">Ikoonipaketis on ikoon iga rakenduse jaoks</string>
+    <string name="material_without_pack">Material You ilma ikoonipaketita</string>
 </resources>

@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Es fan a partir de la icona de l\'aplicació, amb els colors de Material You</string>
     <string name="missing_icons_apps">Colors personalitzats per a aplicacions seleccionades</string>
     <string name="missing_icons_none">El paquet d\'icones té una icona per a cada aplicació</string>
+    <string name="material_without_pack">Material You sense paquet d\'icones</string>
 </resources>

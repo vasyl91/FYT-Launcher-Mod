@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">បង្កើតពីរូបតំណាងរបស់កម្មវិធីផ្ទាល់ ជាពណ៌ Material You</string>
     <string name="missing_icons_apps">ពណ៌ផ្ទាល់ខ្លួនសម្រាប់កម្មវិធីដែលបានជ្រើស</string>
     <string name="missing_icons_none">កញ្ចប់រូបតំណាងមានរូបតំណាងសម្រាប់កម្មវិធីទាំងអស់</string>
+    <string name="material_without_pack">Material You ដោយគ្មានកញ្ចប់រូបតំណាង</string>
 </resources>

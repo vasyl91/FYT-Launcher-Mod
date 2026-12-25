@@ -47,7 +47,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
     private String page;
     private SharedPreferences prefs;
     private PreferenceCategory themes;
-    private InlineChoice systemChoice, marshmallowChoice, materialChoice;
+    private InlineChoice systemChoice, marshmallowChoice, materialChoice, withoutPackChoice;
     private final Map<String, CharSequence> installedPacks = new LinkedHashMap<>();
     private final Map<String, Map<IconVariant, List<Drawable>>> packSamples = new LinkedHashMap<>();
     private List<Drawable> systemSamples = java.util.Collections.emptyList();
@@ -315,6 +315,14 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         systemChoice = builtInChoice("", getString(R.string.system_icons));
         marshmallowChoice = builtInChoice(MARSHMALLOW, "Marshmallow");
         themes.addPreference(materialChoice);
+        withoutPackChoice = new InlineChoice(requireContext(), getString(R.string.material_without_pack),
+                () -> target.withoutPack(prefs), () -> {
+            target.selectWithoutPack(prefs);
+            updateMaterialRow();
+        });
+        withoutPackChoice.reserveSamples();
+        withoutPackChoice.setKey(target.themedKey + ":without_pack");
+        themes.addPreference(withoutPackChoice);
         makeMissing = toggle(themes, target.missingKey, R.string.missing_icons, false);
         makeMissing.setSummary(R.string.missing_icons_summary);
         missingApps = action(themes, getString(R.string.missing_icons_apps),
@@ -353,11 +361,16 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         });
     }
 
-    /** Only an installed icon pack can miss an app: without one these rows have nothing to act on. */
+    /**
+     * Only an installed icon pack can miss an app: without one these rows have nothing to act on. In Material You without a
+     * pack every icon is made, so there is no switch, and the list has all apps.
+     */
     private void showMissing() {
-        boolean pack = installedPacks.containsKey(target.pack(prefs));
+        boolean pack = installedPacks.containsKey(target.pack(prefs)), every = target.withoutPack(prefs);
+        makeMissing.setChecked(target.makesMissing(prefs));
+        makeMissing.setVisible(!every);
         makeMissing.setEnabled(pack);
-        missingApps.setEnabled(pack && makeMissing.isChecked());
+        missingApps.setEnabled(every || pack && makeMissing.isChecked());
         int chosen = target.ownColorApps(prefs).size();
         missingApps.setSummary(chosen == 0 ? null : String.valueOf(chosen));
     }
@@ -743,6 +756,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
             List<Drawable> fallback = IconThemes.themedSamples(c, "");
             List<Drawable> system = IconThemes.samples(c, "");
             List<Drawable> marshmallow = IconThemes.samples(c, MARSHMALLOW);
+            List<Drawable> withoutPack = IconThemes.samplesWithoutPack(c);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 if (!isAdded() || getView() == null || generation != catalogGeneration) return;
                 installedPacks.clear();
@@ -752,6 +766,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
                 systemSamples = fallback;
                 systemChoice.samples(system);
                 marshmallowChoice.samples(marshmallow);
+                withoutPackChoice.samples(withoutPack);
                 materialChoice.setEnabled(true);
                 updateMaterialRow();
                 materialChoice.refresh();
@@ -764,7 +779,8 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         InlineChoice row = new InlineChoice(requireContext(), title, () -> {
             String selected = target.pack(prefs);
             // An uninstalled pack falls back to system icons without erasing the saved choice.
-            return id.isEmpty() ? !MARSHMALLOW.equals(selected) && !installedPacks.containsKey(selected) : id.equals(selected);
+            return id.isEmpty() ? !MARSHMALLOW.equals(selected) && !installedPacks.containsKey(selected)
+                    && !target.withoutPack(prefs) : id.equals(selected);
         }, () -> {
             target.select(prefs, id, false);
             updateMaterialRow();

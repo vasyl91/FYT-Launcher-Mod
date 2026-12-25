@@ -125,6 +125,10 @@ public class MissingIconsSettingsViewTest {
         return holder;
     }
 
+    private static boolean chosen(LayoutSettings page, String key) {
+        return ((android.widget.CheckBox) row(page, key).findViewById(R.id.choice_check)).isChecked();
+    }
+
     private static String app(IconTarget target, ComponentName app) {
         return target.missingAppsKey + ":" + app.flattenToShortString();
     }
@@ -164,6 +168,42 @@ public class MissingIconsSettingsViewTest {
         assertEquals(c.getString(R.string.missing_icons_apps),
                 ((TextView) shown().requireView().findViewById(R.id.layout_settings_title)).getText().toString());
         assertNotNull(shown().findPreference(app(home, OTHER)));
+    }
+
+    @Test public void withoutAPackIsAChoiceOfItsOwnAndListsEveryApp() throws Exception {
+        IconTarget home = IconTarget.HOME;
+        LayoutSettings page = page("home_icons");
+        String system = home.packKey + ":", without = home.themedKey + ":without_pack";
+        Preference make = page.findPreference(home.missingKey), list = page.findPreference(home.missingAppsKey);
+        assertEquals(c.getString(R.string.material_without_pack), page.findPreference(without).getTitle());
+        assertTrue(chosen(page, system));
+        assertFalse(chosen(page, without));
+
+        page.findPreference(without).performClick();
+        assertTrue(home.withoutPack(prefs));
+        assertFalse("the drawer has its own", IconTarget.DRAWER.withoutPack(prefs));
+        assertTrue(chosen(page, without));
+        assertFalse(chosen(page, system));
+        assertFalse("every icon is made: nothing to switch", make.isVisible());
+        assertTrue(list.isEnabled());
+
+        page = page("home_icons");
+        assertTrue(chosen(page, without));
+        assertFalse(page.findPreference(home.missingKey).isVisible());
+        page.findPreference(home.missingAppsKey).performClick();
+        settle();
+        for (ComponentName app : new ComponentName[] {KNOWN, OTHER, THIRD}) {
+            assertNotNull(app.toString(), shown().findPreference(app(home, app)));
+        }
+
+        page = page("home_icons");
+        page.findPreference(system).performClick();
+        assertFalse(home.withoutPack(prefs));
+        assertFalse(home.makesMissing(prefs));
+        make = page.findPreference(home.missingKey);
+        assertTrue(make.isVisible());
+        assertFalse(make.isEnabled());
+        assertFalse(page.findPreference(home.missingAppsKey).isEnabled());
     }
 
     @Test public void restoreDefaultsTurnsItOffAndForgetsTheAppsAndTheColors() throws Exception {

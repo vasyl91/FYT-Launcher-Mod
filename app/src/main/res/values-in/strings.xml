@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">Dibuat dari ikon aplikasi itu sendiri dengan warna Material You</string>
     <string name="missing_icons_apps">Warna khusus untuk aplikasi yang dipilih</string>
     <string name="missing_icons_none">Paket ikon memiliki ikon untuk setiap aplikasi</string>
+    <string name="material_without_pack">Material You tanpa paket ikon</string>
 </resources>

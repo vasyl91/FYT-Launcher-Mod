@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">앱 자체 아이콘을 Material You 색상으로 만듭니다</string>
     <string name="missing_icons_apps">선택한 앱의 맞춤 색상</string>
     <string name="missing_icons_none">아이콘 팩에 모든 앱의 아이콘이 있습니다</string>
+    <string name="material_without_pack">아이콘 팩 없는 Material You</string>
 </resources>

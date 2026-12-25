@@ -821,4 +821,5 @@
     <string name="missing_icons_summary">Аппын өөрийн дүрснээс Material You-ийн өнгөөр хийнэ</string>
     <string name="missing_icons_apps">Сонгосон аппуудын өөрийн өнгө</string>
     <string name="missing_icons_none">Дүрсний багцад бүх аппын дүрс байна</string>
+    <string name="material_without_pack">Дүрсний багцгүй Material You</string>
 </resources>

@@ -590,12 +590,13 @@ public final class IconThemes {
 
     /**
      * The icon as it is made for an app that the pack does not have, in the colours of Material You, for the list of these
-     * apps; null when the pack has one, or when none can be made. Not on the main thread.
+     * apps; null when the pack has one, or when none can be made. Without a pack that is every app. Not on the main thread.
      */
     public static Drawable missingSample(Context c, ComponentName component, IconTarget target) {
-        String pkg = target.pack(HomePrefs.of(c.getApplicationContext()));
-        if (pkg.isEmpty() || MarshmallowIcons.PACK.equals(pkg)) return null;
-        try {
+        SharedPreferences prefs = HomePrefs.of(c.getApplicationContext());
+        String pkg = target.pack(prefs);
+        if (pkg.isEmpty() && !target.withoutPack(prefs) || MarshmallowIcons.PACK.equals(pkg)) return null;
+        if (!pkg.isEmpty()) try {
             Pack pack = pack(c, pkg);
             String name = pack.find(pkg, component).name();
             if (name != null && pack.resources.getIdentifier(name, "drawable", pkg) != 0) return null;
@@ -603,6 +604,16 @@ public final class IconThemes {
             return null;
         }
         return MissingIcons.make(c, ownIcon(c, component), IconColors.defaults(c));
+    }
+
+    /** Three apps of the system in Material You without an icon pack, for the settings. Not on the main thread. */
+    public static List<Drawable> samplesWithoutPack(Context c) {
+        List<Drawable> result = new ArrayList<>(3);
+        for (Drawable icon : samples(c, "")) {
+            Drawable made = MissingIcons.make(c, icon, IconColors.defaults(c));
+            if (made != null) result.add(made);
+        }
+        return result;
     }
 
     private static Drawable appIcon(Context c, ComponentName component, boolean useDefault) {

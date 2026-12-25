@@ -819,4 +819,5 @@
     <string name="missing_icons_summary">Tạo từ biểu tượng của chính ứng dụng, theo màu của Material You</string>
     <string name="missing_icons_apps">Màu tùy chỉnh cho ứng dụng đã chọn</string>
     <string name="missing_icons_none">Gói biểu tượng có biểu tượng cho mọi ứng dụng</string>
+    <string name="material_without_pack">Material You không cần gói biểu tượng</string>
 </resources>
