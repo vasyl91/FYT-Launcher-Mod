@@ -3299,6 +3299,7 @@ None of these has been tried on a device yet (KI-85).
     (`L/IconGlyph`): what differs from the colour at the rim, or the logo itself where it stands free. So it works on every
     version, also on the 7862. The ground always has the second colour. A picture of one plain colour and a ticking clock
     keep their own icon.
+  - The apps that are not on the list are in the colours of the chosen style (since D-215; before that always Material You).
   - The pair of the list begins as the pair chosen for the pack, else as Material You.
   - "Custom colors" of "Edit shortcut" stores the pair (`colors-<hex>`) and no picture, so the icon still follows the shape
     and the pack: an app the pack has keeps the pack's sign. It works with the switch off and without a pack.
@@ -3331,7 +3332,8 @@ None of these has been tried on a device yet (KI-85).
   - Themed icons without a pack from the shared settings before 2026-12-16 are not this: the switch is off there, and they
     stay as they are.
 - **What it costs [V in the JVM]:** off, nothing. On, the thread of the icons makes one picture for every icon, about 5 ms each,
-  also during the start, which is what the owner allowed for these icons (D-210). The pictures are not kept on disk.
+  also during the start, which is what the owner allowed for these icons (D-210). Since D-216 only once: the next start has them
+  from the disk.
 - **Where:** `L/IconTarget`, `L/IconThemes.missingSample` and `samplesWithoutPack` (both only for the settings),
   `S/LayoutSettings.appearance`, `62e483c`.
 
@@ -3357,3 +3359,42 @@ None of these has been tried on a device yet (KI-85).
     update. Another screen gets a line in the question, no conversion.
 - **Rejected:** Android's own backup (`allowBackup`): a change of the manifest, no file for the user, and not there on the units.
 - **Where:** `L/BackupFile`, `L/BackupScope`, `L/LauncherBackup`, `S/BackupWork`, `S/LauncherRestart`.
+
+### D-215 The icons for apps missing from a pack are in the colours of the chosen style
+- **Status:** ACTIVE (not tried on a device, KI-92). **By:** the owner, 2026-12-25: their colours are to go with the style by
+  themselves (Standard, Light, Dark, Custom colors). Changes D-210.
+- **Decision (the assistant's):**
+  - "Custom colors" gives the pair that was chosen for the pack. In every other style, "Alternative" and "Material You" too, the
+    pair is read from up to 12 icons of the pack as they are shown in it, first of all those of the user's own apps: the colour
+    of the ground and the strongest one of the sign (`IconGlyph.pair`).
+  - A pack has a pair when more than half of these icons have the same two colours. One whose icons are of all colours has none
+    and gets Material You: by day for "Light", by night for "Dark", else as the system is now. Under lines without a ground
+    comes the shade of Material You they are seen on.
+  - The user's own colours (the list, "Edit shortcut") come before the style, and Material You without a pack stays as it is.
+- **The start:** nothing new with the switch off. With it on, the thread of the icons reads the pair once for a style of a pack; it is
+  kept with the icons (D-216).
+- **Where:** `L/IconGlyph`, `L/MissingIcons.pairOf`, `L/IconTarget.missingStyle`, `L/IconThemes` (`Pack.missingStyle`), `ca914b36`.
+
+### D-216 Icons that were made once are restored after a reboot
+- **Status:** ACTIVE (not tried on a device, KI-92). **By:** the owner, 2026-12-25: a set of icons, once made, is to be saved in a
+  cache in the form that is restored the fastest at a reboot.
+- **The start was opened for this, by that request,** for reading the icons that `MissingIcons` makes, and for nothing else: with
+  "Icons for apps missing from the pack" and "Material You without an icon pack" off it is one more look at a preference in memory.
+  On, the thread of the icons opens one file behind the pack and has the icons from it, where it opened every app before.
+  Nothing is written until the start is over and no icon was added for 3 seconds. The rest stays frozen (D-173).
+- **Decision (the assistant's):**
+  - Two sets (`L/IconSet`), each one file in the cache of the app. `icons-made`: the signs of the apps, which are the same in every
+    colour and shape, the finished pictures on the home screen, in folders and on the bars, and the pairs of D-215, up to 16 MB.
+    `icons-drawer`: the finished pictures of all apps of the drawer (D-209), not only the made ones, up to 32 MB. They are
+    read after the start, or when the drawer is opened.
+  - The form (`L/IconSetFile`): the file is mapped into memory, only its table is read at once, and it has the pixels as a bitmap has
+    them, runs of the same pixel written once. [V in the JVM, 192 px] per icon about 0.1 ms, 0.4 ms from a PNG; 60 icons with their
+    signs and shapes in 68 ms, 550 ms when they were made, without the opening of the apps that a device needs on top.
+    About 40 KB each, a PNG has 8.
+  - An icon is used only while everything it was made from is the same: the app and the pack by the time of their last update, the
+    launcher's own build, Android's build, languages, density, look; in the drawer the pixels of the app's icon too. Day and
+    night are kept beside each other. A calendar of a pack is made anew, a clock is never kept.
+  - A damaged file is noticed by its checksums, and the icons are made again. The files are in no backup (D-214).
+- **Rejected:** the PNG cache of the packs (`IconPackDiskCache`): slower, a file for each picture, and its limits are protected.
+- **Where:** `L/IconSet`, `L/IconSetFile`, `L/IconFrame`, `L/MissingIcons.of` and `frame`, `L/IconThemes.preload`, `L/DrawerIcons`,
+  `f4afb2fc`.

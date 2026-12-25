@@ -346,7 +346,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   **Its page "Gestures and input"** is a page of `S/LayoutSettings`: `S/GestureRows` keeps the rows (`GesturePreference`,
   layout `gesture_row`), a row opens `S/GestureChoiceFragment` with its pages side by side under `GestureTabs`: the
   actions (`GestureActionList`), the apps (`GestureAppList`, in the order of `DrawerAppsFragment.sortedApps`) and the
-  shortcuts (`GestureShortcutsPage`: `ShortcutCatalog` reads them on a worker, `ShortcutTree`, plain Java, has the rows).
+  shortcuts (`GestureShortcutsPage`: `ShortcutCatalog` reads them on a worker, `ShortcutTree`, plain Java, has the rows, and
+  `GestureRowsAnimator` uncovers the shortcuts of an app as the rows below make room for them).
   `L/GestureShortcuts` pins and starts the shortcuts apps publish, which Android allows the default launcher only, and
   starts the intent of one an app made only where that app could start it itself: on FYT the launcher runs as the system.
   `S/GestureSetup` asks what an action needs first (the warning of "Screen lock", the page of "Jump to page", the
@@ -842,13 +843,19 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   a picture that failed to load, an item without an activity, or a picture chosen in Edit shortcut. The two switches in Home icons
   let `com/android/recycler/BarIconImage.bind` apply the home theme and shape independently to each bar.
 - **Apps a pack does not have** (D-210): while `IconTarget.missingKey` is on, `IconThemes.replacement` asks `L/MissingIcons` for
-  an icon in two colours, those of `IconTarget.missing`: Material You, or the user's pair for the apps in `missingAppsKey`. The
-  colours are a part of `PictureKey`, so the pictures are kept as those of a pack. `L/IconGlyph` (plain Java) finds the sign in
-  the app's own picture. `S/MissingIconsPage` is the list with the pair, on the pages `home_missing_icons` and
+  an icon in two colours, those of `IconTarget.missing`: the user's pair for the apps in `missingAppsKey`, else those of the
+  chosen style (D-215), which `IconThemes.Pack.missingStyle` reads from the pack's own icons on the worker. They are a part of
+  `PictureKey`, so the pictures are kept as those of a pack. `L/IconGlyph` (plain Java) finds the sign in the app's own picture
+  and the two colours in one of the pack. `S/MissingIconsPage` is the list with the pair, on the pages `home_missing_icons` and
   `drawer_missing_icons` of `LayoutSettings`; `S/IconColorPicker` talks to its page over `IconColorPicker.Page`, which the
   editor of a shortcut implements too (its mode `colors-<hex>`, `IconColors.ofMode`). `L/SettingsIcon` draws the launcher's
   own "Settings" where it has a shape or two colours (D-211). "Material You without an icon pack" (D-213) is the same with an
   empty pack: `IconTarget.withoutPack` says so to the settings, and the code of the icons has no case for it.
+- **Icons that outlive the process (D-216):** `L/IconSet.HOME` keeps what `MissingIcons` made (signs, pairs, finished pictures by an
+  `L/IconFrame`, as `IconPackDiskCache.Frame` does for the pictures of a pack), `L/IconSet.DRAWER` the pictures of `DrawerIcons`.
+  `L/IconSetFile` (plain Java) is the file: a table and runs of pixels, mapped into memory. Every entry has a stamp of what it
+  was made from. `IconThemes.preload` opens the first set, `DrawerIcons` the second and says when the start is over
+  (`IconSet.startIsOver`): only from then on are they written. `IconThemes.invalidate` tells it of an updated package.
   `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.
@@ -1242,7 +1249,7 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   the last one. It begins after the start (`AfterStart`, made in `LauncherApplication.runDeferredStartupWork`) or in
   `AppsCustomizePagedView.onLauncherTransitionPrepare`, and gives the views that are bound their pictures in place. The pictures
   are made by the same code as before, on its own threads and from a copy of the app's icon, so what the home screen
-  keeps (`IconStyle`) stays. `DrawerOverlay.refresh` draws the sliding drawer again when some arrive.
+  keeps (`IconStyle`) stays; those of the last time come from `IconSet.DRAWER` (D-216). `DrawerOverlay.refresh` draws the sliding drawer again when some arrive.
 - **"Restore defaults" (D-204):** the button is in `layout_settings_screen` and in the badges' page; `S/RestoreDefaults` shows it and
   asks, and `S/LayoutSettings.onCreateView` says for each page what is asked and reset.
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),

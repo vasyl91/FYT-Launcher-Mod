@@ -70,6 +70,11 @@ icon pack" in "Home icons" and "Drawer icons"; "Back up settings and layout" and
 management", without sign-ins, keys and the user's place. The start was left as it was: the icons use what D-210 made, and a
 restore ends the process like "Restart launcher". What to test is in KI-91.
 
+**2026-12-25 · The owner's third list is in the code (D-215, D-216), not yet on a device.** The icons for apps missing from a pack
+are in the colours of the chosen style; the icons that were made, and the finished pictures of the drawer, are kept on disk and
+restored after a reboot; the shortcuts on "Shortcuts" of "Gestures and input" open as one movement. The owner's request opened
+the start for reading the made icons, with those switches on; the rest of it is as it was. What to test is in KI-92.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

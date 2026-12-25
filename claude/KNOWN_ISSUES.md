@@ -1798,3 +1798,23 @@ D-213 and D-214 are covered by JVM and Robolectric tests [V]. No device has run 
   - The time from the confirmation to the restarted home screen [U].
 - **Material You without a pack:** the home screen, the drawer, both bars with their switches, folders, "Settings" in a shape; day and
   night. A reboot with it on and off: off it has to give the times it gave before.
+
+### KI-92 The colours of the style, the kept icons and the shortcuts' list on a device
+
+D-215 and D-216 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+
+- **The colours** (D-215), with Lawnicons and a second pack, on both places: Standard, Light, Dark, Custom colors, Alternative and
+  Material You, each beside the pack's own icons; after a new wallpaper (Android 12 and later) and a change of day and night. A
+  pack with icons of all colours gets Material You. Whether a pair is read wrongly from some pack [U].
+- **The kept icons** (D-216), first with "Icons for apps missing from the pack" on:
+  - Wait about ten seconds after the start or the last change. The log has "IconSet: icons-made: N pictures, X KB written in Y ms"
+    and the same for icons-drawer. Then reboot.
+  - After the reboot: "icons-made: N pictures are there, known after X ms", and "DrawerIcons: The pictures of all apps are there after
+    X ms, N of them from the last time". Compare "bind finished" and the first icons with a reboot after "Clear cache" in the
+    system's app settings.
+  - With the switch off a reboot has to give the times it gave before, and only icons-drawer is there.
+  - After an update of an app or of the pack, another shape, colour, size of the icons, language, and on the next day (a pack's
+    calendar) no icon is an old one.
+  - The power cut a moment after a change, as in a car: the icons are whole at the next start.
+- **"Shortcuts"** of "Gestures and input": open and close an app at the top, in the middle and at the end of the list, two after each
+  other, quickly, and one with more shortcuts than the screen has room for; also with the animations of the system off.
