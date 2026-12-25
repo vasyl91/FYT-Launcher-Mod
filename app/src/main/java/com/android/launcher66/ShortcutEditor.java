@@ -103,6 +103,11 @@ public final class ShortcutEditor extends AppCompatActivity {
             if (IconThemes.missing(fallback)) return IconThemes.forView(c, info.componentName, fallback, IconTarget.DRAWER, true);
             result = fallback;
             legacy = IconThemes.cachedLegacy(info.componentName);
+            if (SettingsIcon.is(info.componentName)) {
+                result = IconThemes.settingsIcon(c, info.componentName, fallback, IconTarget.DRAWER);
+                result.setBounds(IconThemes.iconBounds(c, fallback, false));
+                return result;
+            }
         }
         else if (mode.startsWith("icon-")) {
             chosen(c, IconTarget.DRAWER, "the drawer's " + info.componentName.flattenToShortString(), mode);
@@ -447,6 +452,7 @@ public final class ShortcutEditor extends AppCompatActivity {
                 Drawable d=saved?image(c,mode):ShortcutEditor.original(c,app);
                 // The draft as the home screen will show it: in the icon shape too
                 if("".equals(mode))d=IconThemes.resolve(c,app,d,target);
+                else if(SettingsIcon.is(app)&&!saved)d=IconThemes.settingsIcon(c,app,d,target);
                 else if(d!=null)d=IconThemes.shaped(c,d,saved?LegacyIcons.savedLegacy(mode):!(d instanceof AdaptiveIconDrawable),target);
                 Drawable shown=d;
                 host.runOnUiThread(()->{if(live(token)&&icon!=null) icon.setIcon(shown);});

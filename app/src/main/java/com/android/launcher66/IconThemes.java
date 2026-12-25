@@ -514,6 +514,16 @@ public final class IconThemes {
         return pending;
     }
 
+    /** The launcher's own "Settings" as it is now in "Original icon": in the shape, with its gear whole. */
+    static Drawable settingsIcon(Context c, ComponentName component, Drawable source, IconTarget target) {
+        return styleReplacement(c, new Replacement(new SettingsIcon(null)), source, component, target);
+    }
+
+    /** The launcher's own "Settings" in this shape for a bar without a pack; null for every other app. */
+    public static Drawable ownSettings(String pkg, String activity, String shape) {
+        return SettingsIcon.ACTIVITY.equals(activity) && pkg != null ? new SettingsIcon(null).in(shape) : null;
+    }
+
     private static Picture cached(PictureKey key) {
         Picture entry = pictures.get(key);
         return entry != null && System.currentTimeMillis() < entry.expires ? entry : null;
@@ -528,6 +538,13 @@ public final class IconThemes {
     private static Drawable styleReplacement(Context c, Replacement replacement, Drawable source,
                                              ComponentName component, IconTarget target) {
         Drawable picture = replacement.icon;
+        if (picture instanceof SettingsIcon || picture == null && SettingsIcon.is(component)) {
+            SettingsIcon own = picture == null ? new SettingsIcon(null) : (SettingsIcon) picture;
+            String shape = shape(HomePrefs.of(c.getApplicationContext()), !own.themed(), target);
+            // Without a shape the app's own picture is the icon
+            if (own.themed() || !LegacyIcons.NONE.equals(shape) || missing(source)) return own.in(shape);
+            picture = null;
+        }
         boolean legacy = picture != null ? !(picture instanceof AdaptiveIconDrawable) : cachedLegacy(component);
         return shaped(c, picture == null ? source : picture, legacy, target, replacement.frame);
     }
@@ -541,7 +558,8 @@ public final class IconThemes {
 
     private static Replacement replacement(Context c, PictureKey key, IconTarget target) {
         ComponentName component = key.component;
-        if (key.original) return new Replacement(appIcon(c, component, key.absent));
+        if (key.original) return new Replacement(SettingsIcon.is(component) ? new SettingsIcon(null)
+                : appIcon(c, component, key.absent));
         if (MarshmallowIcons.PACK.equals(key.pack) && component != null) {
             Drawable icon = MarshmallowIcons.mapped(c, component);
             if (icon != null) return key.themed() ? themedPackIcon(c, icon) : new Replacement(icon);

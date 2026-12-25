@@ -63,7 +63,11 @@ final class BarIconImage {
             if (hasBase) base.setBounds(0, 0, icon.getWidth(), icon.getHeight());
             view.setImageDrawable(new BarDrawable(IconThemes.forView(view.getContext(), name, base, IconTarget.HOME)));
         } else {
-            show(view, icon, shapeOf(prefs, shape(prefs, horizontal), app.packageName, app.className));
+            String shape = shapeOf(prefs, shape(prefs, horizontal), app.packageName, app.className);
+            Drawable settings = shape == null || !hasBase ? null
+                    : IconThemes.ownSettings(app.packageName, app.className, shape);
+            if (settings != null) view.setImageDrawable(settings);
+            else show(view, icon, shape);
         }
     }
 
