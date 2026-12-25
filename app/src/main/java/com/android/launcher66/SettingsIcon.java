@@ -42,8 +42,12 @@ final class SettingsIcon extends Drawable {
     private static final float GEAR_X = 143.7f, GEAR_Y = 51;
     private static final int BLUE = 0xFF0087FF;
 
-    private static final Path HOUSE = house();
-    private static final Path GEAR = gear();
+    /** Made when the icon is first drawn: {@link #is} is asked for every icon while the launcher starts. */
+    private static final class Lines {
+        static final Path HOUSE = house();
+        static final Path GEAR = gear();
+    }
+
     @Nullable
     private static Path sSystem;
 
@@ -162,23 +166,23 @@ final class SettingsIcon extends Drawable {
         fill(paper);
         canvas.drawPath(mGround, mPaint);
         line(colors == null ? BLUE : colors.ink(), 12.5f);
-        canvas.drawPath(HOUSE, mPaint);
+        canvas.drawPath(Lines.HOUSE, mPaint);
         canvas.translate(GEAR_X, GEAR_Y);
         if (colors == null) {
             // A soft shadow, and the edge that sets the light gear off from the white ground
             line(0x14000000, 5);
-            canvas.drawPath(GEAR, mPaint);
+            canvas.drawPath(Lines.GEAR, mPaint);
             line(0x59606060, 1.6f);
-            canvas.drawPath(GEAR, mPaint);
+            canvas.drawPath(Lines.GEAR, mPaint);
             fill(Color.WHITE);
             mPaint.setShader(new LinearGradient(0, -48, 0, 48, 0xFFC6C6C6, 0xFF9B9B9B, Shader.TileMode.CLAMP));
-            canvas.drawPath(GEAR, mPaint);
+            canvas.drawPath(Lines.GEAR, mPaint);
             mPaint.setShader(null);
         } else {
             line(paper, 7);
-            canvas.drawPath(GEAR, mPaint);
+            canvas.drawPath(Lines.GEAR, mPaint);
             fill(colors.ink());
-            canvas.drawPath(GEAR, mPaint);
+            canvas.drawPath(Lines.GEAR, mPaint);
         }
         line(paper, 6.3f);
         canvas.drawCircle(0, 0, 24.7f, mPaint);
