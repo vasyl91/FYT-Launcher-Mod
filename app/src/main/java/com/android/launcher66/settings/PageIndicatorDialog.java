@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowMetrics;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
@@ -102,7 +103,10 @@ public final class PageIndicatorDialog extends DialogFragment {
             choices.addView(row);
         }
         bindSize(view.findViewById(R.id.page_indicator_size), view.findViewById(R.id.page_indicator_size_value));
-        view.findViewById(R.id.page_indicator_position).setOnClickListener(button -> place());
+        Button position = view.findViewById(R.id.page_indicator_position);
+        // The colour is chosen on that screen, and the way back from it makes this view again
+        ColorMark.show(position, PageIndicatorLook.of(view.getContext(), prefs).color);
+        position.setOnClickListener(button -> place());
         view.findViewById(R.id.page_indicator_ok).setOnClickListener(button -> dismiss());
         refresh();
     }

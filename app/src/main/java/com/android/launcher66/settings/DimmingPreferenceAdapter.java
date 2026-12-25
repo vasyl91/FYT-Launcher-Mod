@@ -1,6 +1,7 @@
 package com.android.launcher66.settings;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -8,26 +9,37 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceViewHolder;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher66.AccentPainter;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * The adapter of the settings' lists: the rows of androidx.preference, each drawn dimmed while it is off
  * ({@link SettingsRowDim}). A row that goes off or on is rebound by androidx.preference ({@code notifyChanged}), so
  * the look follows every change. With "Settings text size" above 100 every title and summary wraps without a limit
- * (SettingsTextScale): a larger text is never cut.
+ * (SettingsTextScale): a larger text is never cut. A row that sets a colour has the mark of it at the end of its title
+ * ({@link ColorMark}); the adapter hears the preferences while a list shows it, and binds the row again when its colour
+ * became another one.
  */
 @SuppressLint("RestrictedApi")
 public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
 
     /** Whether the rows' titles and summaries wrap without a limit ("Settings text size" above 100). */
     private final boolean mWrapAll;
+    private final SharedPreferences mPrefs;
+    /** The colours the bound rows show, null for none, by the rows' keys (ColorMark). */
+    private final Map<String, Integer> mMarks = new HashMap<>();
+    private final SharedPreferences.OnSharedPreferenceChangeListener mColors = (prefs, key) -> followColors();
 
     public DimmingPreferenceAdapter(@NonNull PreferenceGroup group) {
         super(group);
-        mWrapAll = SettingsTextScale.factor(androidx.preference.PreferenceManager
-                .getDefaultSharedPreferences(group.getContext().getApplicationContext())
-                .getInt(SettingsTextScale.KEY, SettingsTextScale.DEFAULT)) > 1f;
+        mPrefs = androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(group.getContext().getApplicationContext());
+        mWrapAll = SettingsTextScale.factor(mPrefs.getInt(SettingsTextScale.KEY, SettingsTextScale.DEFAULT)) > 1f;
     }
 
     @Override
@@ -41,11 +53,41 @@ public class DimmingPreferenceAdapter extends PreferenceGroupAdapter {
             // A rebind of a visible row does not necessarily trigger another child attach.
             AccentPainter.paint(holder.itemView);
         }
+        if (ColorMark.sets(preference.getKey())
+                && holder.findViewById(android.R.id.title) instanceof android.widget.TextView title) {
+            Integer color = ColorMark.of(title.getContext(), mPrefs, preference.getKey());
+            mMarks.put(preference.getKey(), color);
+            ColorMark.show(title, color);
+        }
         SettingsRowDim.apply(holder.itemView, SettingsRowDim.looksOn(preference));
         if (mWrapAll) {
             // With a larger text no title or summary is cut: it wraps (SettingsTextScale)
             wrap(holder.findViewById(android.R.id.title));
             wrap(holder.findViewById(android.R.id.summary));
+        }
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView list) {
+        super.onAttachedToRecyclerView(list);
+        mPrefs.registerOnSharedPreferenceChangeListener(mColors);
+        // What changed while no list showed the rows
+        followColors();
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView list) {
+        mPrefs.unregisterOnSharedPreferenceChangeListener(mColors);
+        super.onDetachedFromRecyclerView(list);
+    }
+
+    private void followColors() {
+        for (Map.Entry<String, Integer> mark : mMarks.entrySet()) {
+            int row = getPreferenceAdapterPosition(mark.getKey());
+            if (row != RecyclerView.NO_POSITION && !Objects.equals(mark.getValue(),
+                    ColorMark.of(getItem(row).getContext(), mPrefs, mark.getKey()))) {
+                notifyItemChanged(row);
+            }
         }
     }
 

@@ -151,11 +151,13 @@ public class NotificationBadgesFragmentTest {
 
     /** The picker stores the colour of its own row, also when a turn of the screen made it again. */
     @Test
-    public void aPickedColourIsThatOfItsPlace() {
+    public void aPickedColourIsThatOfItsPlaceAndItsMarkFollows() {
         prefs().edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
         ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         NotificationBadgesFragment screen = open(controller);
         layOut(screen);
+        int accent = com.android.launcher66.ThemeAccent.color(screen.requireContext());
+        assertEquals(Integer.valueOf(accent), mark(screen, BadgePlace.DRAWER.fillKey));
         screen.findPreference(BadgePlace.DRAWER.fillKey).performClick();
         ShadowLooper.idleMainLooper();
         com.android.launcher66.colorpicker.ColorPicker picker =
@@ -165,7 +167,13 @@ public class NotificationBadgesFragmentTest {
         picker.requireView().findViewById(R.id.okColorButton).performClick();
         prefs().edit().putInt(BadgePlace.DRAWER.fillKey, 0xff123456).commit();
         layOut(screen);
+        assertEquals(Integer.valueOf(0xff123456), mark(screen, BadgePlace.DRAWER.fillKey));
+        assertEquals(Integer.valueOf(accent), mark(screen, BadgePlace.HOME.fillKey));
         controller.pause().stop().destroy();
+    }
+
+    private static Integer mark(NotificationBadgesFragment screen, String key) {
+        return ColorMarkViewTest.mark(screen, key);
     }
 
     /** "Restore defaults" (the owner, 2026-12-24): asks first, then every row of the page is as on a new launcher. */
