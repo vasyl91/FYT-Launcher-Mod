@@ -273,7 +273,7 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 **2026-12-16**
 
 - **Home icons** is the last option in **Home screen layout**. **Drawer icons** is the last option in **App drawer**. Each has its own icon pack, shape, legacy icon setting, label size and label color. Both start with your previous settings.
-- In **Icon theme**, choose **System icons**, **Marshmallow** or **Themed icons / Material You**. The last option lets you preview and choose an installed pack. If you have none installed, it opens Google Play. Apps without a matching icon use their own monochrome layer when available, or their usual icon.
+- In **Icon theme**, choose **System icons**, **Marshmallow** or **Themed icons / Material You**. The last option lets you preview and choose an installed pack. If you have none installed, it opens Google Play. Apps without a matching icon use their own monochrome layer when available, or their usual icon, unless you turn on **Icons for apps missing from the pack** (2026-12-25).
 - In **Home icons**, enable **Apply for horizontal bar** or **Apply for vertical bar** to use the home theme and shape on that bar.
 
 **2026-12-19**
@@ -343,6 +343,9 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **App drawer:** its icons and folders are prepared right after the launcher has started, so they are there when you pull the drawer out. If you open it earlier, the icons you see are loaded first, while the start goes on in the background. A folder with a look of your own has it from the first moment.
 - **Notification badges:** separate colors for the home screen, the app drawer, the horizontal and the vertical bar, for each place one for the inside of the badge and one for its number and outline. The color you had chosen before is kept in all four.
 - **Colors in the settings:** every setting of a color shows the current one as a dot at the end of its title.
+- **Icons for apps missing from the pack** (**Home icons** and **Drawer icons**, off by default): apps your icon pack does not have get an icon in the style of the pack, made from their own icon in the colors of Material You, on every Android version. Under it, **Custom colors for selected apps** gives the apps you check a pair of colors of your own; every row shows the icon as it will look.
+- **Edit shortcut > Select theme > Custom colors:** one icon in a pair of colors of your own, with or without an icon pack.
+- **Icon shape** no longer cuts the gear of the launcher's "Settings" icon.
 - **Small changes in the settings:** the "+" of your own color in "Select background for..." is a slightly darker or lighter shade of that color with a light outline; "Order of the bar's elements" is above "Date and time widget"; the preview of a closed folder on both "Folders" pages has the background it has on the screen instead of a black one; the texts of the layout creator no longer touch each other.
 
 ---

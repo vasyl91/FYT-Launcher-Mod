@@ -3278,3 +3278,39 @@ None of these has been tried on a device yet (KI-85).
   start, up to three threads work beside it, only then and only for the icons in view.
 - **Where:** `L/DrawerIcons`, `L/DrawerFolderStyles.opening`, `AppsCustomizePagedView.onLauncherTransitionPrepare`,
   `DrawerOverlay.refresh`, `455ee62a`.
+
+### D-210 Apps an icon pack does not have: Material You, or the user's own colours for chosen apps
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25: of the two ways offered, A (an icon in
+  Material You style) with a switch to B (a pair of the user's own colours) for apps chosen from a list, and B for a single
+  icon from "Edit shortcut" too.
+- **The start was opened for this, by the owner's answer of the same day** to the question when these icons get their look:
+  "already during the start". The answer is for `L/IconThemes` and for this only: off by default, off means one more look at a
+  preference in memory for an icon of a place with a pack; on, the thread of the icons has one more picture to make for every
+  app the pack does not have. Everything else of the start stays frozen (D-173).
+- **Decision (the assistant's, within that):**
+  - "Home icons" and "Drawer icons" have the switch "Icons for apps missing from the pack" and the page "Custom colors for
+    selected apps", each place for itself, only with an installed icon pack. "Restore defaults" covers both.
+  - The sign is the app's own monochrome layer (Android 13) where it has one with detail, else it is found in the picture
+    (`L/IconGlyph`): what differs from the colour at the rim, or the logo itself where it stands free. So it works on every
+    version, also on the 7862. The ground always has the second colour. A picture of one plain colour and a ticking clock
+    keep their own icon.
+  - The pair of the list begins as the pair chosen for the pack, else as Material You.
+  - "Custom colors" of "Edit shortcut" stores the pair (`colors-<hex>`) and no picture, so the icon still follows the shape
+    and the pack: an app the pack has keeps the pack's sign. It works with the switch off and without a pack.
+  - Without its pack (uninstalled) a place shows the system's icons, as before, and makes none.
+- **Where:** `L/MissingIcons`, `L/IconGlyph`, `L/IconThemes.replacement`, `L/IconTarget`, `S/MissingIconsPage`,
+  `L/ShortcutEditor.Page.ownColors`.
+
+### D-211 "Icon shape" does not cut the gear of the launcher's "Settings"
+- **Status:** ACTIVE (not tried on a device, KI-90). **By:** the owner, 2026-12-25, for the usual icon and for the one in Material
+  You (D-210).
+- **Decision:** in a shape or in two colours the icon draws itself (`L/SettingsIcon`): the shape is that of the ground under the
+  house, and the gear stands over its edge. Without either, and with "Reshape legacy icons" off, it is the picture of the app
+  as before. This is the one app the icon code knows by name, as it is the launcher itself.
+- **Where:** `L/SettingsIcon`, `L/IconThemes.styleReplacement`, `L/ShortcutEditor.drawable`, `com/android/recycler/BarIconImage`,
+  `560edcf3`.
+
+### D-212 No switches for bold text
+- **Status:** REJECTED. **By:** the owner, 2026-12-25: asked for a switch under every "Text color", then took it back when
+  asked whether the names under the icons and the texts of the widgets and the bar, which the start makes, could have it
+  during the start.

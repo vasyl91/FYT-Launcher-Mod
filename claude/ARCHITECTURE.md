@@ -841,6 +841,13 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   per pack and app or item saying why: not in the appfilter (or the saved index says so), a drawable the pack lacks,
   a picture that failed to load, an item without an activity, or a picture chosen in Edit shortcut. The two switches in Home icons
   let `com/android/recycler/BarIconImage.bind` apply the home theme and shape independently to each bar.
+- **Apps a pack does not have** (D-210): while `IconTarget.missingKey` is on, `IconThemes.replacement` asks `L/MissingIcons` for
+  an icon in two colours, those of `IconTarget.missing`: Material You, or the user's pair for the apps in `missingAppsKey`. The
+  colours are a part of `PictureKey`, so the pictures are kept as those of a pack. `L/IconGlyph` (plain Java) finds the sign in
+  the app's own picture. `S/MissingIconsPage` is the list with the pair, on the pages `home_missing_icons` and
+  `drawer_missing_icons` of `LayoutSettings`; `S/IconColorPicker` talks to its page over `IconColorPicker.Page`, which the
+  editor of a shortcut implements too (its mode `colors-<hex>`, `IconColors.ofMode`). `L/SettingsIcon` draws the launcher's
+  own "Settings" where it has a shape or two colours (D-211).
   `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.

@@ -1756,7 +1756,7 @@ has run them. To check:
 
 ### KI-90 The owner's list of 2026-12-25 on a device
 
-D-206 to D-209 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+D-206 to D-211 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
 
 - **The drawer's icons** (D-209), with a pack, with a shape and with both, on the 7862, the 7870 and the A55:
   - Opened for the first time well after the start: "DrawerIcons: The drawer opens with N icons, 0 pictures are still to come".
@@ -1771,7 +1771,12 @@ D-206 to D-209 are covered by JVM and Robolectric tests [V]. No device has run t
   inside; "Restore defaults".
 - **The marks** (D-208) with a large "Settings text size", with titles of two lines, and in a language written from the right.
 - **The "+"** on a black, a white and a grey tile, and the previews of both pages "Folders" by day and by night (D-206).
-- **Material You packs (told to the owner, nothing changed) [V]:** an app the pack does not have shows its own monochrome layer
-  with the variant "Material You" from Android 13, else its usual icon. So on Android 10 and with other variants the icons are
-  mixed. "Icons" in the log names the apps that were not found. What to do about it is the owner's to decide, as the
-  home screen's icons are loaded by the same code during the start.
+- **Apps an icon pack does not have** (D-210), with Lawnicons on the A55 and on Android 10:
+  - Off, everything is as before: such an app shows its usual icon, and its own monochrome layer only with the variant
+    "Material You" from Android 13. "Icons" in the log names the apps that were not found.
+  - On: which icons come out badly (a photo, a pattern, a sign close to its ground) [U]. The list and "Edit shortcut" with
+    the same app, on both places, in a folder, on a bar with "Apply for horizontal bar", by day and by night.
+  - A reboot with the switch off has to give the times it gave before; with it on, "bind finished" and the first icons
+    beside those times.
+- **"Settings"** (D-211) in several shapes on the home screen, in the drawer, in a folder and on both bars; its gear also with
+  Lawnicons and the switch on. A pack that has an icon of its own for it, and one edited by hand, are cut as any icon.

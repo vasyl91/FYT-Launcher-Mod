@@ -58,11 +58,12 @@ folders for those of the drawer, in place of "Miscellaneous"; a slider for the m
 left as it was: the chosen look of the drawer's folders comes after it, so for a moment they are the usual ones. What to test
 is in KI-89.
 
-**2026-12-25 · The owner's second list is in the code (D-206 to D-209), not yet on a device.** The drawer's icons and folders
+**2026-12-25 · The owner's second list is in the code (D-206 to D-211), not yet on a device.** The drawer's icons and folders
 are finished right after the start, or first of all when the drawer is pulled out; two badge colours for each of the four
 places; the chosen colour at the end of the title of every colour preference; the "+", the folders' preview, the gaps in the
-layout creator, a leak. The start was left as it was. Open: what the owner wants for apps an icon pack does not have.
-What to test is in KI-90.
+layout creator, a leak. An app an icon pack does not have can get an icon in Material You, or in
+the user's own colours (D-210, off by default), and "Icon shape" leaves the gear of "Settings" whole. The start was left as it
+was but for these icons, which the owner allowed there. What to test is in KI-90.
 
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
