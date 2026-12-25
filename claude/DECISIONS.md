@@ -3314,3 +3314,41 @@ None of these has been tried on a device yet (KI-85).
 - **Status:** REJECTED. **By:** the owner, 2026-12-25: asked for a switch under every "Text color", then took it back when
   asked whether the names under the icons and the texts of the widgets and the bar, which the start makes, could have it
   during the start.
+
+### D-213 Material You without an icon pack
+- **Status:** ACTIVE (not tried on a device, KI-91). **By:** the owner, 2026-12-25, chosen from the features offered.
+- **Decision (the assistant's):**
+  - A fourth choice under "Icon theme" of "Home icons" and "Drawer icons". Every icon is made from the app's own one, as those of
+    the apps a pack does not have (D-210), and "Custom colors for selected apps" lists all apps.
+  - It is stored as what the code of the icons knew already: no pack, themed, `missingKey` on (`IconTarget.withoutPack`). So
+    nothing that finds or draws an icon was changed, also not for the start (D-173). The user's own value of the switch
+    waits in `<missingKey>_with_pack` and comes back with any other choice.
+  - Themed icons without a pack from the shared settings before 2026-12-16 are not this: the switch is off there, and they
+    stay as they are.
+- **What it costs [V in the JVM]:** off, nothing. On, the thread of the icons makes one picture for every icon, about 5 ms each,
+  also during the start, which is what the owner allowed for these icons (D-210). The pictures are not kept on disk.
+- **Where:** `L/IconTarget`, `L/IconThemes.missingSample` and `samplesWithoutPack` (both only for the settings),
+  `S/LayoutSettings.appearance`, `62e483c`.
+
+### D-214 A backup of the settings and the layout in one file
+- **Status:** ACTIVE (not tried on a device, KI-91). **By:** the owner, 2026-12-25, chosen from the features offered: today a new
+  installation loses everything.
+- **Decision (the assistant's):**
+  - Two rows in "Launcher management". The file is a zip that the user puts where they like; without an app for files it goes to
+    `Download/Launcher66_Backup`, and the restore offers what lies there.
+  - **In it:** the default preferences but for the list below, the four other files the user fills (`BackupScope.LISTS`), the
+    tables `favorites` and `workspaceScreens`, the fit and the free frame of every widget, the pictures of "Edit shortcut", the
+    day and night wallpapers and the imported CAN bus library.
+  - **Not in it, and kept on the device by a restore:** the sign-in of Spotify, the OpenWeather key and any key named like a secret,
+    also one added later; where the user is; what is true of one device (chipset, system settings the launcher changed); the
+    state of now; the capture of logs. The file may lie where other apps read it. The client id of Spotify is in it: it is
+    no secret. `BackupScope` is the one place that says this; a new key is in the backup unless it is named there.
+  - **A restore ends the process** the way "Restart launcher" does (D-138), so the start reads a layout as it always does and was
+    not changed (D-173). What is replaced is replaced after the settings have closed, on the thread of the model, the tables
+    first and in one transaction: if that fails, nothing has changed.
+  - **Widgets:** one the launcher still owns keeps its id. For any other the system is asked before anything is replaced; one the
+    user refuses, or whose app is missing, is left out. The launcher cannot carry over what a widget's own app stores.
+  - A file of a newer format is refused, a damaged one too. A backup of an older launcher goes through the same migrations as an
+    update. Another screen gets a line in the question, no conversion.
+- **Rejected:** Android's own backup (`allowBackup`): a change of the manifest, no file for the user, and not there on the units.
+- **Where:** `L/BackupFile`, `L/BackupScope`, `L/LauncherBackup`, `S/BackupWork`, `S/LauncherRestart`.

@@ -65,6 +65,11 @@ layout creator, a leak. An app an icon pack does not have can get an icon in Mat
 the user's own colours (D-210, off by default), and "Icon shape" leaves the gear of "Settings" whole. The start was left as it
 was but for these icons, which the owner allowed there. What to test is in KI-90.
 
+**2026-12-25 · The two features the owner chose are in the code (D-213, D-214), not yet on a device.** "Material You without an
+icon pack" in "Home icons" and "Drawer icons"; "Back up settings and layout" and "Restore from a backup" in "Launcher
+management", without sign-ins, keys and the user's place. The start was left as it was: the icons use what D-210 made, and a
+restore ends the process like "Restart launcher". What to test is in KI-91.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

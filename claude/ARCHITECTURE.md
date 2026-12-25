@@ -847,7 +847,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   the app's own picture. `S/MissingIconsPage` is the list with the pair, on the pages `home_missing_icons` and
   `drawer_missing_icons` of `LayoutSettings`; `S/IconColorPicker` talks to its page over `IconColorPicker.Page`, which the
   editor of a shortcut implements too (its mode `colors-<hex>`, `IconColors.ofMode`). `L/SettingsIcon` draws the launcher's
-  own "Settings" where it has a shape or two colours (D-211).
+  own "Settings" where it has a shape or two colours (D-211). "Material You without an icon pack" (D-213) is the same with an
+  empty pack: `IconTarget.withoutPack` says so to the settings, and the code of the icons has no case for it.
   `L/LauncherAppBars.refreshIconShapes` checks the adapters' signatures when the settings change.
 - **Auto-hide and the edge handle:**
   - `L/HorizontalBarEdgeHandle` is the window, on the left or right edge.
@@ -1205,6 +1206,12 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
     in the creator's "Bars" since 2026-12-23, which the stock layout does not show either). "Restart launcher" asks in a
     dialog, then `S/LauncherRestart` brings the launcher to the front, closes the settings and, from
     `SettingsActivity.onDestroy`, commits the preference files on a thread and ends the process (D-138).
+  - **The backup (2026-12-25, D-214)**, also in "Launcher management": `S/BackupWork`, a fragment without a view, asks for the
+    file, the user and the system (`ACTION_APPWIDGET_BIND`) and keeps the step over a turn of the screen. `L/LauncherBackup`
+    collects and replaces: the tables through `LauncherProvider`, without a notification and in one `applyBatch` on the
+    model's thread, then files, widgets' looks and preferences. It is handed to `LauncherRestart.request`, which runs it
+    between the end of the settings and the end of the process. `L/BackupScope` (pure) says what belongs in a backup,
+    `L/BackupFile` (pure) is the zip: a header with the format and the number of parts, typed values as `.properties`, files.
     `S/GridSampleView` (the grid preview) takes the drawer's apps (`AllAppsList.snapshot()`, by name, at most 64) and
     themes their icons on its loader thread. `S/LayoutSettings` draws in the settings' own context, so its pages are
     the size of the other screens: the scaled density away from FYT units, the unit's own on them (D-141; until

@@ -1780,3 +1780,20 @@ D-206 to D-211 are covered by JVM and Robolectric tests [V]. No device has run t
     beside those times.
 - **"Settings"** (D-211) in several shapes on the home screen, in the drawer, in a folder and on both bars; its gear also with
   Lawnicons and the switch on. A pack that has an icon of its own for it, and one edited by hand, are cut as any icon.
+
+### KI-91 The backup and Material You without a pack on a device
+
+D-213 and D-214 are covered by JVM and Robolectric tests [V]. No device has run them. To check:
+
+- **The backup, first on a device where a loss does not matter:**
+  - Save and restore on the same launcher: "Restored the tables", "Restored N files and the settings: true", then the restart. The
+    layout, the folders, the edited icons, the bars and the panes as they were; the widgets go on without a question.
+  - After an uninstall and a new installation: the system's question for each widget, also "always allow"; refuse one of them.
+    Which widgets have to be set up again [U].
+  - The app for files on the 7862 (Android 10) and the 7870. Without one: `Download/Launcher66_Backup` and the list of the
+    backups there.
+  - A turn of the A55 while the question is open. Cancel, Back and a photo in place of a backup change nothing.
+  - A backup of the 7862 on the A55 and back: what of a layout in pixels needs correcting [U].
+  - The time from the confirmation to the restarted home screen [U].
+- **Material You without a pack:** the home screen, the drawer, both bars with their switches, folders, "Settings" in a shape; day and
+  night. A reboot with it on and off: off it has to give the times it gave before.
