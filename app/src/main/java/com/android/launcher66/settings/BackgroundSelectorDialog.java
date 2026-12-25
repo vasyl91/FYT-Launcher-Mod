@@ -542,7 +542,7 @@ public class BackgroundSelectorDialog extends DialogFragment {
 
         ImageView imageView = new ImageView(requireContext());
         imageView.setImageDrawable(new ColorTileDrawable(hasColor ? color : NO_COLOR_YET, cornerRadiusPx, dpToPx(1),
-                ColorTileDrawable.Mark.PLUS));
+                hasColor ? ColorTileDrawable.Mark.PLUS : ColorTileDrawable.Mark.PLUS_NOT_CHOSEN));
         imageView.setScaleType(ImageView.ScaleType.FIT_XY);
         cardView.addView(imageView, new FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));

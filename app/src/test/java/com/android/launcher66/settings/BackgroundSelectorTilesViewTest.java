@@ -119,26 +119,49 @@ public class BackgroundSelectorTilesViewTest {
                 double rim = luminance(drawn.getPixel(120, 91));
                 double ground = luminance(drawn.getPixel(150, 60));
                 String name = String.format("%08X on %08X", colour, wallpaper);
-                assertTrue(name + ": the sign on its rim", contrast(sign, rim) >= 2);
+                assertTrue(name + ": the sign on its rim", contrast(sign, rim) >= 1.25);
                 assertTrue(name + ": the sign or its rim on the tile",
-                        Math.max(contrast(sign, ground), contrast(rim, ground)) >= 3);
+                        Math.max(contrast(sign, ground), contrast(rim, ground)) >= 2);
             }
         }
     }
 
-    @Test public void theSignIsAShadeOfItsTile() {
-        for (int colour : new int[] {0xFF336699, 0xFF4285F4, 0xFFFFEB3B, 0xFFB71C1C, 0xFFA5D6A7, 0xFF1B5E20}) {
+    /** The owner, 2026-12-25: near the chosen colour, and not black, also where the colour is of a middle brightness. */
+    @Test public void theSignIsTheChosenColourALittleDarkerOrLighter() {
+        for (int colour : new int[] {0xFF336699, 0xFF4285F4, 0xFFFFEB3B, 0xFFB71C1C, 0xFFA5D6A7, 0xFF1B5E20, 0xFF0000FF,
+                0xFFFF0000, 0xFF808080, 0x80FF9800, Color.WHITE, Color.BLACK}) {
             int sign = ColorTileDrawable.plusColor(colour);
             String name = String.format("%08X on %08X", sign, colour);
-            assertTrue(name, contrast(luminance(sign), luminance(colour)) >= ColorTileDrawable.SIGN_CONTRAST);
-            assertTrue(name + ": near its colour", contrast(luminance(sign), luminance(colour)) < 3.4);
+            assertEquals(name + ": opaque", 255, Color.alpha(sign));
+            double from = lab(colour)[0], to = lab(sign)[0];
+            assertEquals(name + ": darker from the middle up, else lighter", from >= 49.5 ? -1 : 1, Math.signum(to - from), 0);
+            assertEquals(name + ": the same step", ColorTileDrawable.SIGN_STEP, Math.abs(to - from), 2.5);
             float[] tile = new float[3], plus = new float[3];
-            androidx.core.graphics.ColorUtils.colorToHSL(colour, tile);
+            androidx.core.graphics.ColorUtils.colorToHSL(colour | 0xFF000000, tile);
             androidx.core.graphics.ColorUtils.colorToHSL(sign, plus);
             assertEquals(name + ": the same hue", tile[0], plus[0], 4f);
         }
-        assertTrue("a grey on white and on black", contrast(luminance(ColorTileDrawable.plusColor(Color.WHITE)), 1) >= 3
-                && contrast(luminance(ColorTileDrawable.plusColor(Color.BLACK)), 0) >= 3);
+    }
+
+    /** Without a colour there is none to match: a light sign, and not the black of the tile's darkened ground. */
+    @Test public void theSignIsLightBeforeAColourIsChosen() {
+        prefs.edit().remove(BackgroundChoice.colorKey(Keys.WIDGETS_SELECTED_BACKGROUND)).apply();
+        GridLayout tiles = tiles("widgets", R.id.widgets_background_grid);
+        int own = ownColour(tiles, 0) ? 0 : 1;
+        assertTrue(ownColour(tiles, own));
+        android.graphics.drawable.Drawable tile =
+                ((ImageView) ((ViewGroup) tiles.getChildAt(own)).getChildAt(0)).getDrawable();
+        Bitmap drawn = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888);
+        tile.setBounds(0, 0, 200, 200);
+        tile.draw(new Canvas(drawn));
+        assertEquals(ColorTileDrawable.plusColor(Color.WHITE), drawn.getPixel(100, 100));
+        assertTrue(lab(drawn.getPixel(100, 100))[0] > 65);
+    }
+
+    private static double[] lab(int colour) {
+        double[] lab = new double[3];
+        androidx.core.graphics.ColorUtils.colorToLAB(colour | 0xFF000000, lab);
+        return lab;
     }
 
     private static double luminance(int pixel) {

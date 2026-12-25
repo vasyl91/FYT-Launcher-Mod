@@ -26,16 +26,22 @@ import com.android.launcher66.ThemeAccent;
  * Rounded like the other tiles.
  *
  * <p>The tile of the user's colour has a "+" in its middle, with a colour and without one: it is the only tile that can
- * be changed (the owner, 2026-12-23). The sign is a lighter or a darker shade of the tile's own colour, with enough
- * contrast to be seen on it ({@link #SIGN_CONTRAST}). It lies on a wider one, white around a dark sign and black around a
- * light one, so that one of the two contrasts also with a wallpaper that shows through.
+ * be changed (the owner, 2026-12-23). The sign has the chosen colour itself, a little darker, or a little lighter on a
+ * dark one ({@link #SIGN_STEP}; the owner, 2026-12-25: the shade with a contrast of 3:1 that it had looked black on every
+ * colour of a middle brightness). It lies on a wider white one, its outline, on every colour: that makes it stand out on a
+ * dark colour and on a wallpaper that shows through, and on a light one the darker sign does. Before a colour was chosen
+ * there is none to match: the sign is a light grey then.
  */
 final class ColorTileDrawable extends Drawable {
 
     private static final int OUTER_LINE = 0xB3FFFFFF;
     private static final int INNER_LINE = 0x66000000;
-    /** The contrast of the "+" with the tile: what WCAG asks of a graphical object. */
-    static final double SIGN_CONTRAST = 3;
+    private static final int PLUS_OUTLINE = 0xCCFFFFFF;
+    /**
+     * How much darker or lighter than the chosen colour the "+" is, of the 100 steps of the lightness L* of CIELAB. They
+     * look equally large on every colour, which a step of a ratio of contrast does not.
+     */
+    static final double SIGN_STEP = 28;
     /** Half of the "+" as a share of the tile's side. */
     private static final float PLUS_ARM = 0.18f;
 
@@ -47,8 +53,11 @@ final class ColorTileDrawable extends Drawable {
     private final float lineWidth;
     private final Mark mark;
 
-    /** What the tile has over its colour: a line from corner to corner, for no background, or the "+" of the own colour. */
-    enum Mark { CROSSED, PLUS }
+    /**
+     * What the tile has over its colour: a line from corner to corner, for no background, or the "+" of the own colour,
+     * chosen or not chosen yet.
+     */
+    enum Mark { CROSSED, PLUS, PLUS_NOT_CHOSEN }
 
     /**
      * @param color       the colour with its alpha
@@ -75,11 +84,11 @@ final class ColorTileDrawable extends Drawable {
         canvas.drawRoundRect(rect, radius, radius, colour);
         outline(canvas, lineWidth / 2f, OUTER_LINE);
         outline(canvas, lineWidth * 1.5f, INNER_LINE);
-        if (mark == Mark.PLUS) {
+        if (mark != Mark.CROSSED) {
             float arm = Math.min(rect.width(), rect.height()) * PLUS_ARM;
-            int sign = plusColor(colour.getColor());
-            plus(canvas, arm, arm * 0.5f, lighterSign(ground(colour.getColor())) ? 0xCC000000 : 0xCCFFFFFF);
-            plus(canvas, arm, arm * 0.26f, sign);
+            int chosen = mark == Mark.PLUS ? colour.getColor() : Color.WHITE;
+            plus(canvas, arm, arm * 0.5f, PLUS_OUTLINE);
+            plus(canvas, arm, arm * 0.26f, plusColor(chosen));
         } else {
             float inset = radius * 0.3f + lineWidth * 2f;
             line.setColor(INNER_LINE);
@@ -104,29 +113,28 @@ final class ColorTileDrawable extends Drawable {
         canvas.drawPath(sign, line);
     }
 
-    /** The tile's colour over a middle grey, for the wallpaper behind it. */
-    private static int ground(int tile) {
-        return ColorUtils.compositeColors(tile, 0xFF808080);
-    }
-
-    /** Towards the end of the scale that is further away, where the contrast can always be reached. */
-    private static boolean lighterSign(int ground) {
-        return ThemeAccent.onColor(ground) == Color.WHITE;
-    }
-
-    /** The shade of the tile's colour nearest to it that has {@link #SIGN_CONTRAST} with it: the same hue, lighter or darker. */
-    static int plusColor(int tile) {
-        int ground = ground(tile);
-        float step = lighterSign(ground) ? 0.01f : -0.01f;
+    /**
+     * The chosen colour, opaque, in the same hue and {@link #SIGN_STEP} darker, or lighter where it is a dark one: there
+     * is always room for the step on that side.
+     */
+    static int plusColor(int chosen) {
+        int opaque = chosen | 0xFF000000;
+        float step = ThemeAccent.onColor(opaque) == Color.WHITE ? 0.01f : -0.01f;
         float[] hsl = new float[3];
-        ColorUtils.colorToHSL(ground, hsl);
-        int sign = ground;
-        while (ColorUtils.calculateContrast(sign, ground) < SIGN_CONTRAST && hsl[2] > 0f && hsl[2] < 1f
-                || sign == ground) {
+        ColorUtils.colorToHSL(opaque, hsl);
+        double from = lightness(opaque);
+        int sign = opaque;
+        while (Math.abs(lightness(sign) - from) < SIGN_STEP && (step < 0 ? hsl[2] > 0f : hsl[2] < 1f)) {
             hsl[2] = Math.max(0f, Math.min(1f, hsl[2] + step));
             sign = ColorUtils.HSLToColor(hsl);
         }
         return sign;
+    }
+
+    private static double lightness(int color) {
+        double[] lab = new double[3];
+        ColorUtils.colorToLAB(color, lab);
+        return lab[0];
     }
 
     private void outline(Canvas canvas, float inset, int color) {
