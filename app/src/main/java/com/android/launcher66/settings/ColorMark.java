@@ -34,8 +34,9 @@ import java.util.List;
  * <p>The rules:
  * <ul>
  *   <li>The mark has the colour in use, also the default one while none was chosen: a row says what is on the screen.</li>
- *   <li>A row has no mark while there is no one colour to show: a tint that was not chosen, with which every view keeps
- *       its own colours, and a background that is a picture or none at all.</li>
+ *   <li>The texts and buttons of the widgets and of the horizontal bar are white while no colour was chosen for them, so
+ *       their rows have a white mark then (the owner, later that day: the bar's row had none).</li>
+ *   <li>A row has no mark while there is no one colour to show: a background that is a picture or none at all.</li>
  *   <li>The mark is a part of the title, joined to its last word: it goes to the next line with it, and is dimmed with
  *       the row. A thin ring in the colour of the title is round it, so that a colour like the background's is seen
  *       too.</li>
@@ -106,8 +107,8 @@ final class ColorMark extends ReplacementSpan {
         }
         return switch (row) {
             case ThemeAccent.KEY -> ThemeAccent.color(context);
-            case Keys.WIDGETS_TINT -> chosen(prefs, Keys.WIDGETS_TINT_COLOR);
-            case Keys.BAR_TINT -> chosen(prefs, Keys.BAR_TINT_COLOR);
+            case Keys.WIDGETS_TINT -> prefs.getInt(Keys.WIDGETS_TINT_COLOR, Color.WHITE);
+            case Keys.BAR_TINT -> prefs.getInt(Keys.BAR_TINT_COLOR, Color.WHITE);
             case FolderLook.TEXT_COLOR -> FolderLook.textColor(prefs, context);
             case DrawerFolderLook.TEXT_COLOR -> DrawerFolderLook.textColor(prefs);
             case Keys.COLOR_PICKER -> StatsBackgroundMigration.parse(prefs.getString("stats_color", "#FFFFFFFF"));
@@ -115,10 +116,6 @@ final class ColorMark extends ReplacementSpan {
             case PopupAppearance.TEXT_COLOR -> PopupAppearance.textColor(prefs);
             default -> prefs.getInt(row, Color.WHITE);
         };
-    }
-
-    private static Integer chosen(SharedPreferences prefs, String key) {
-        return prefs.contains(key) ? Integer.valueOf(prefs.getInt(key, 0)) : null;
     }
 
     /** Where the choice of the background of this row is stored; null for a row that chooses none. */

@@ -130,7 +130,9 @@ public class ColorMarkViewTest {
             assertEquals(backgrounds[i][0], Integer.valueOf(0x80445566 + i), mark(creator, backgrounds[i][0]));
         }
         assertEquals("the default one", Integer.valueOf(ThemeAccent.DEFAULT), mark(creator, ThemeAccent.KEY));
-        assertNull("every widget keeps its own", mark(creator, Keys.WIDGETS_TINT));
+        assertEquals("the widgets' own", Integer.valueOf(Color.WHITE), mark(creator, Keys.WIDGETS_TINT));
+        prefs.edit().remove(Keys.BAR_TINT_COLOR).commit();
+        assertEquals("the bar's own", Integer.valueOf(Color.WHITE), mark(creator, Keys.BAR_TINT));
         prefs.edit().putString(Keys.WIDGETS_SELECTED_BACKGROUND, "bg_custom_2")
                 .putString(Keys.STATS_SELECTED_BACKGROUND, BackgroundChoice.NONE).commit();
         assertNull("a picture is no colour", mark(creator, Keys.WIDGETS_BACKGROUND));
