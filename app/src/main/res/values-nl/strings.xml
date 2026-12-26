@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Schermvergrendeling</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptische feedback</string>
+    <string name="gesture_haptic_note">Trilt alleen als feedback bij aanraking aanstaat in de geluids- en trilinstellingen van Android. Ook energiebesparing kan dit blokkeren.</string>
     <string name="gesture_screen_off_hint">Dubbeltik op het scherm om het weer in te schakelen</string>
     <string name="gesture_needs_off">Alleen als ‘%1$s’ uit staat</string>
     <string name="gesture_needs_on">Alleen als ‘%1$s’ aan staat</string>

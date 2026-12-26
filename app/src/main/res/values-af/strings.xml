@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Skermslot</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptiese terugvoer</string>
+    <string name="gesture_haptic_note">Vibreer slegs terwyl raakterugvoer in Android se klank- en vibrasie-instellings aan is. Kragbesparing kan dit ook blokkeer.</string>
     <string name="gesture_screen_off_hint">Dubbeltik op die skerm om dit weer aan te skakel</string>
     <string name="gesture_needs_off">Slegs terwyl “%1$s” af is</string>
     <string name="gesture_needs_on">Slegs terwyl “%1$s” aan is</string>

@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">ეკრანის დაბლოკვა</string>
     <string name="gesture_assistant">ასისტენტი</string>
     <string name="gesture_haptic">შეხებაზე ვიბრაცია</string>
+    <string name="gesture_haptic_note">ვიბრირებს მხოლოდ მაშინ, როცა Android-ის ხმისა და ვიბრაციის პარამეტრებში შეხებაზე გამოხმაურება ჩართულია. მისი დაბლოკვა ენერგიის დაზოგვასაც შეუძლია.</string>
     <string name="gesture_screen_off_hint">ეკრანის ხელახლა ჩასართავად ორჯერ შეეხეთ მას</string>
     <string name="gesture_needs_off">მხოლოდ მაშინ, როცა „%1$s“ გამორთულია</string>
     <string name="gesture_needs_on">მხოლოდ მაშინ, როცა „%1$s“ ჩართულია</string>

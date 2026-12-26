@@ -3146,6 +3146,14 @@ None of these has been tried on a device yet (KI-85).
   - A shortcut an app made is started only where that app could start it itself, as the launcher of a FYT unit runs as the
     system. The shortcuts apps publish are open to the default launcher only; Android sets that.
   - "Double tap to wake" stays on "Screen lock method". The gear in the list of the actions leads there with any choice.
+  - (2026-12-26, after the owner's report) The list of the actions has the gear of every action with settings, not of "Screen lock"
+    only: "Jump to page", "Expand notifications" and "Expand quick settings" too. The dialog of a gear, once confirmed, makes its
+    action the choice.
+  - (2026-12-26, after the owner's report that it does nothing) "Haptic feedback" stays touch feedback for Android. The system
+    drops it without telling the app while touch feedback or all vibration is off, and in power saving (verified in the
+    vibrator service of Android 14 [V]; other versions and Samsung's own service [A]). The launcher does not get around the
+    user's setting (D-29): the box vibrates once when it is ticked, and its dialog says what it depends on and opens the
+    system's sound settings.
 - **The start stays (D-173):** the choices are read at the first touch, the lists when the settings show them.
 - **Where:** `L/GestureInput`, `L/GestureChoice`, `L/GestureSettings` (pure), `L/GestureActions`, `L/TwoFingerGesture` (pure),
   `L/GestureShortcuts`, `S/GestureRows`, `S/GestureSetup`, `S/GestureChoiceFragment`, `36083cdb` to `9fe5c4a7`.

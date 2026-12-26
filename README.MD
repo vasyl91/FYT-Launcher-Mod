@@ -355,6 +355,12 @@ Everything here that belongs to the layout creator is off with "Stock layout" (a
 - **Icon shape** no longer cuts the gear of the launcher's "Settings" icon.
 - **Small changes in the settings:** the "+" of your own color in "Select background for..." is a slightly darker or lighter shade of that color with a light outline; "Order of the bar's elements" is above "Date and time widget"; the preview of a closed folder on both "Folders" pages has the background it has on the screen instead of a black one; the texts of the layout creator no longer touch each other.
 
+**2026-12-26**
+
+- **Gestures and input:** new, slimmer icons of the gestures.
+- **Gestures and input > Actions:** "Jump to page", "Expand notifications" and "Expand quick settings" have their gear in the list of the actions too, not only beside the gesture. What you confirm there also makes the action the choice.
+- **Haptic feedback** of a gesture: the box vibrates once when you tick it, so you know at once whether it works. Android blocks this vibration while touch feedback is off in its settings, and may do so in power saving; the dialog says so and opens those settings.
+
 ---
 
 **Night mode:**

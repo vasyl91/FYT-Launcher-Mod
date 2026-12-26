@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Ekran kilidi</string>
     <string name="gesture_assistant">Asistan</string>
     <string name="gesture_haptic">Dokunsal geri bildirim</string>
+    <string name="gesture_haptic_note">Yalnızca Android’in ses ve titreşim ayarlarında dokunma geri bildirimi açıkken titreşir. Güç tasarrufu da bunu engelleyebilir.</string>
     <string name="gesture_screen_off_hint">Ekranı yeniden açmak için üzerine çift dokunun</string>
     <string name="gesture_needs_off">Yalnızca “%1$s” kapalıyken</string>
     <string name="gesture_needs_on">Yalnızca “%1$s” açıkken</string>

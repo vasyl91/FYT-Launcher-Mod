@@ -783,6 +783,7 @@
     <string name="gesture_screen_lock">Blocarea ecranului</string>
     <string name="gesture_assistant">Asistent</string>
     <string name="gesture_haptic">Feedback tactil</string>
+    <string name="gesture_haptic_note">Vibrează numai cât timp feedbackul la atingere este activat în setările de sunet și vibrații din Android. Și economisirea energiei îl poate bloca.</string>
     <string name="gesture_screen_off_hint">Atingeți de două ori ecranul pentru a-l reporni</string>
     <string name="gesture_needs_off">Numai cât timp „%1$s” este dezactivat</string>
     <string name="gesture_needs_on">Numai cât timp „%1$s” este activat</string>

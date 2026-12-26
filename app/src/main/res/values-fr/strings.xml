@@ -783,6 +783,7 @@
     <string name="gesture_screen_lock">Verrouillage de l\'écran</string>
     <string name="gesture_assistant">Assistant</string>
     <string name="gesture_haptic">Retour haptique</string>
+    <string name="gesture_haptic_note">Ne vibre que si le retour tactile est activé dans les paramètres de son et de vibration d’Android. L’économie d’énergie peut aussi le bloquer.</string>
     <string name="gesture_screen_off_hint">Appuyez deux fois sur l\'écran pour le rallumer</string>
     <string name="gesture_needs_off">Uniquement si « %1$s » est désactivé</string>
     <string name="gesture_needs_on">Uniquement si « %1$s » est activé</string>

@@ -21,13 +21,15 @@ import com.android.launcher66.R;
 import com.android.launcher66.ThemeAccent;
 
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * "Actions": the launcher's own actions for a gesture or the Home button, in the order of {@link GestureAction}.
  *
  * <p>The rules: the current choice has a faint glow of the accent behind it and its name in the accent, as in the dialog of
- * the page indicator. An action that cannot work now is grey, says why and cannot be chosen. "Screen lock" has its gear
- * here too, so that "Screen lock method", with "Double tap to wake", can be reached while nothing locks the screen.
+ * the page indicator. An action that cannot work now is grey, says why and cannot be chosen. Every other action with settings
+ * of its own has its gear here too ({@link GestureSetup#hasOptions}), the same one as the row of the gesture, whether it is
+ * the current choice or not: "Screen lock method", with "Double tap to wake", can be reached while nothing locks the screen.
  */
 final class GestureActionList extends RecyclerView.Adapter<GestureActionList.Row> {
 
@@ -36,13 +38,16 @@ final class GestureActionList extends RecyclerView.Adapter<GestureActionList.Row
     private final SharedPreferences prefs;
     private final GestureChoice current;
     private final Consumer<GestureAction> chosen;
-    private final Runnable lockMethod;
+    private final Predicate<GestureAction> hasOptions;
+    private final Consumer<GestureAction> options;
 
-    GestureActionList(SharedPreferences prefs, GestureChoice current, Consumer<GestureAction> chosen, Runnable lockMethod) {
+    GestureActionList(SharedPreferences prefs, GestureChoice current, Consumer<GestureAction> chosen,
+                      Predicate<GestureAction> hasOptions, Consumer<GestureAction> options) {
         this.prefs = prefs;
         this.current = current;
         this.chosen = chosen;
-        this.lockMethod = lockMethod;
+        this.hasOptions = hasOptions;
+        this.options = options;
     }
 
     /** Where the current choice stands, -1 when it is no action. */
@@ -75,7 +80,7 @@ final class GestureActionList extends RecyclerView.Adapter<GestureActionList.Row
                 ? ColorStateList.valueOf(ContextCompat.getColor(context, R.color.white)) : null);
         mark(row.itemView, row.title, current.is(action));
         GesturePreference.bindGear(row.itemView, row.title.getText(),
-                action == GestureAction.SCREEN_LOCK && reason == null ? lockMethod : null);
+                reason == null && hasOptions.test(action) ? () -> options.accept(action) : null);
         SettingsRowDim.apply(row.itemView, reason == null);
         row.itemView.setEnabled(reason == null);
         row.itemView.setOnClickListener(reason != null ? null : view -> chosen.accept(action));

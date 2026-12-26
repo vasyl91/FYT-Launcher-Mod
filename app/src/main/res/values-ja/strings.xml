@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">画面ロック</string>
     <string name="gesture_assistant">アシスタント</string>
     <string name="gesture_haptic">触覚フィードバック</string>
+    <string name="gesture_haptic_note">Android の音とバイブレーションの設定でタッチ操作のフィードバックがオンのときだけ振動します。省電力モードでも振動しないことがあります。</string>
     <string name="gesture_screen_off_hint">画面をダブルタップすると、画面がオンに戻ります</string>
     <string name="gesture_needs_off">「%1$s」がオフのときのみ</string>
     <string name="gesture_needs_on">「%1$s」がオンのときのみ</string>

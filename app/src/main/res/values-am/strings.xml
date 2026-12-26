@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">የማያ ገጽ ቁልፍ</string>
     <string name="gesture_assistant">ረዳት</string>
     <string name="gesture_haptic">የንዝረት ግብረመልስ</string>
+    <string name="gesture_haptic_note">የሚንቀጠቀጠው በAndroid የድምፅ እና ንዝረት ቅንብሮች ውስጥ የንክኪ ግብረመልስ ሲበራ ብቻ ነው። ኃይል ቆጣቢም ሊያግደው ይችላል።</string>
     <string name="gesture_screen_off_hint">ማያ ገጹን መልሶ ለማብራት ሁለቴ መታ ያድርጉት</string>
     <string name="gesture_needs_off">“%1$s” ሲጠፋ ብቻ</string>
     <string name="gesture_needs_on">“%1$s” ሲበራ ብቻ</string>

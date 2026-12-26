@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">Khóa màn hình</string>
     <string name="gesture_assistant">Trợ lý</string>
     <string name="gesture_haptic">Phản hồi xúc giác</string>
+    <string name="gesture_haptic_note">Chỉ rung khi phản hồi khi chạm đang bật trong cài đặt âm thanh và rung của Android. Chế độ tiết kiệm pin cũng có thể chặn.</string>
     <string name="gesture_screen_off_hint">Nhấn đúp vào màn hình để bật lại</string>
     <string name="gesture_needs_off">Chỉ khi tắt “%1$s”</string>
     <string name="gesture_needs_on">Chỉ khi bật “%1$s”</string>

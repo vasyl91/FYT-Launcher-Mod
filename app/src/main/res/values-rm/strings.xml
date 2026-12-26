@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Bloccada dal visur</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Resun haptic</string>
+    <string name="gesture_haptic_note">Vibrescha mo sche la resuna tar in tutg è activada en ils parameters da tun e vibraziun dad Android. Er il spargn d’energia po bloccar ella.</string>
     <string name="gesture_screen_off_hint">Tutga duas giadas il visur per l\'envidar puspè</string>
     <string name="gesture_needs_off">Mo sche «%1$s» è deactivà</string>
     <string name="gesture_needs_on">Mo sche «%1$s» è activà</string>

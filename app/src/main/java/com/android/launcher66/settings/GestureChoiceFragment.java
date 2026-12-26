@@ -39,8 +39,8 @@ import com.android.launcher66.R;
  * Its pages are "Actions", "Apps" and "Shortcuts", with their names above them ({@link GestureTabs}).
  *
  * <p>The rules: the screen opens on the page of the current choice, scrolled to it. A tap on an entry stores it and goes
- * back, after what the entry asks for first ({@link GestureSetup}, or the app that makes a shortcut). Back leaves the choice
- * as it is.
+ * back, after what the entry asks for first ({@link GestureSetup}, or the app that makes a shortcut). So does the dialog of a
+ * gear, once it is confirmed: its settings are those of the choice. Back leaves the choice as it is.
  */
 public final class GestureChoiceFragment extends Fragment {
 
@@ -97,7 +97,8 @@ public final class GestureChoiceFragment extends Fragment {
         ((TextView) view.findViewById(R.id.layout_settings_title)).setText(GestureLooks.name(input));
 
         GestureActionList actions = new GestureActionList(prefs, current,
-                action -> setup.choose(input, action, this::done), setup::openLockMethod);
+                action -> setup.choose(input, action, this::done), setup::hasOptions,
+                action -> setup.options(input, action, this::done));
         show(view.findViewById(R.id.gesture_actions), actions, state == null ? actions.position() : -1);
 
         GestureAppList apps = new GestureAppList(current, choice -> setup.store(input, choice, this::done));

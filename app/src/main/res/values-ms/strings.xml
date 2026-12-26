@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">Kunci skrin</string>
     <string name="gesture_assistant">Pembantu</string>
     <string name="gesture_haptic">Maklum balas haptik</string>
+    <string name="gesture_haptic_note">Hanya bergetar semasa maklum balas sentuhan dihidupkan dalam tetapan bunyi dan getaran Android. Penjimatan kuasa juga boleh menyekatnya.</string>
     <string name="gesture_screen_off_hint">Ketik dua kali skrin untuk menghidupkannya semula</string>
     <string name="gesture_needs_off">Hanya apabila “%1$s” dimatikan</string>
     <string name="gesture_needs_on">Hanya apabila “%1$s” dihidupkan</string>

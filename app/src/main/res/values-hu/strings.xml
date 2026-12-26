@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Képernyőzár</string>
     <string name="gesture_assistant">Asszisztens</string>
     <string name="gesture_haptic">Rezgő visszajelzés</string>
+    <string name="gesture_haptic_note">Csak akkor rezeg, ha az érintési visszajelzés be van kapcsolva az Android hang- és rezgésbeállításaiban. Az energiatakarékos mód is letilthatja.</string>
     <string name="gesture_screen_off_hint">Koppintson duplán a képernyőre a visszakapcsoláshoz</string>
     <string name="gesture_needs_off">Csak ha a(z) „%1$s” ki van kapcsolva</string>
     <string name="gesture_needs_on">Csak ha a(z) „%1$s” be van kapcsolva</string>

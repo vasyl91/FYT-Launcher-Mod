@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Zaklepanje zaslona</string>
     <string name="gesture_assistant">Pomočnik</string>
     <string name="gesture_haptic">Povratni tresljaj</string>
+    <string name="gesture_haptic_note">Vibrira le, ko je v nastavitvah zvoka in vibriranja v Androidu vklopljen odziv na dotik. Onemogoči ga lahko tudi varčevanje z energijo.</string>
     <string name="gesture_screen_off_hint">Dvakrat se dotaknite zaslona, da ga znova vklopite</string>
     <string name="gesture_needs_off">Samo, ko je »%1$s« izklopljeno</string>
     <string name="gesture_needs_on">Samo, ko je »%1$s« vklopljeno</string>

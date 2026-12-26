@@ -14,8 +14,11 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Looper;
+import android.provider.Settings;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckedTextView;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -56,6 +59,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -297,7 +301,6 @@ public class GesturesAndInputViewTest {
 
     @Test public void theGearOfScreenLockOpensItsPage() {
         open(GestureInput.DOUBLE_TAP);
-        assertEquals("only this action has a page here", View.GONE, gear(action(GestureAction.NOTIFICATIONS)).getVisibility());
         gear(action(GestureAction.SCREEN_LOCK)).performClick();
         idle();
         assertEquals("Screen lock method", title());
@@ -360,6 +363,112 @@ public class GesturesAndInputViewTest {
         // The same action chosen again keeps it
         choose(GestureInput.SWIPE_DOWN, GestureAction.NOTIFICATIONS);
         assertTrue(stored(GestureInput.SWIPE_DOWN).haptic);
+    }
+
+    /** The list had the gear of "Screen lock" only (the owner, 2026-12-26). */
+    @Test public void theListHasTheGearsTheRowsOfTheGesturesHave() {
+        for (GestureAction action : GestureAction.values()) {
+            prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true)
+                    .putString(GestureInput.DOUBLE_TAP.key, GestureChoice.action(action).store()).commit();
+            controller.pause().resume();
+            idle();
+            int onTheRow = gear(drawn(GestureInput.DOUBLE_TAP)).getVisibility();
+            open(GestureInput.DOUBLE_TAP);
+            assertEquals(action + ", chosen", onTheRow, gear(action(action)).getVisibility());
+            activity.getOnBackPressedDispatcher().onBackPressed();
+            idle();
+            open(GestureInput.PINCH_IN);
+            assertEquals(action + ", not chosen", onTheRow, gear(action(action)).getVisibility());
+            activity.getOnBackPressedDispatcher().onBackPressed();
+            idle();
+        }
+        open(GestureInput.PINCH_IN);
+        for (GestureAction action : List.of(GestureAction.SCREEN_LOCK, GestureAction.JUMP_TO_PAGE,
+                GestureAction.NOTIFICATIONS, GestureAction.QUICK_SETTINGS)) {
+            assertEquals(action.id, View.VISIBLE, gear(action(action)).getVisibility());
+        }
+        assertEquals(View.GONE, gear(action(GestureAction.ASSISTANT)).getVisibility());
+    }
+
+    @Test public void withoutAVibratorNoGearOffersHapticFeedback() {
+        shadowOf(RuntimeEnvironment.getApplication().getSystemService(android.os.Vibrator.class)).setHasVibrator(false);
+        open(GestureInput.SWIPE_DOWN);
+        assertEquals(View.GONE, gear(action(GestureAction.NOTIFICATIONS)).getVisibility());
+        assertEquals(View.GONE, gear(action(GestureAction.QUICK_SETTINGS)).getVisibility());
+        assertEquals(View.VISIBLE, gear(action(GestureAction.JUMP_TO_PAGE)).getVisibility());
+    }
+
+    @Test public void aGearInTheListStoresItsActionOnceItIsConfirmed() {
+        open(GestureInput.SWIPE_DOWN);
+        gear(action(GestureAction.NOTIFICATIONS)).performClick();
+        idle();
+        pick(0);
+        press(DialogInterface.BUTTON_NEGATIVE);
+        assertTrue("a cancelled dialog changes nothing", stored(GestureInput.SWIPE_DOWN).none());
+        assertTrue("the list stays", shown() instanceof GestureChoiceFragment);
+        gear(action(GestureAction.NOTIFICATIONS)).performClick();
+        idle();
+        pick(0);
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertEquals("action:notifications:haptic", prefs.getString(GestureInput.SWIPE_DOWN.key, null));
+        assertEquals("Expand notifications", row(GestureInput.SWIPE_DOWN).getSummary().toString());
+
+        // The gear of the choice shows what it is set to
+        open(GestureInput.SWIPE_DOWN);
+        gear(action(GestureAction.NOTIFICATIONS)).performClick();
+        idle();
+        assertTrue(dialog().getListView().isItemChecked(0));
+        assertTrue(((CheckedTextView) dialog().getListView().getChildAt(0)).isChecked());
+        pick(0);
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertEquals("action:notifications", prefs.getString(GestureInput.SWIPE_DOWN.key, null));
+
+        open(GestureInput.SWIPE_DOWN);
+        gear(action(GestureAction.JUMP_TO_PAGE)).performClick();
+        idle();
+        pick(0);
+        idle();
+        assertEquals("Jump to page: 1", row(GestureInput.SWIPE_DOWN).getSummary().toString());
+    }
+
+    /** What the window of this view asks the system to vibrate for from now on; Robolectric keeps only the calls without flags. */
+    private static List<Object> vibrations(View view) throws ClassNotFoundException {
+        List<Object> asked = new ArrayList<>();
+        Class<?> window = Class.forName("android.view.View$AttachInfo$Callbacks");
+        ReflectionHelpers.setField((Object) ReflectionHelpers.getField(view, "mAttachInfo"), "mRootCallbacks",
+                Proxy.newProxyInstance(window.getClassLoader(), new Class<?>[] {window}, (proxy, method, args) -> {
+                    if (!method.getName().equals("performHapticFeedback")) return null;
+                    assertEquals("the setting of the system stands", false, args[1]);
+                    return asked.add(args[0]);
+                }));
+        return asked;
+    }
+
+    @Test public void theBoxVibratesOnceWhenItIsTickedAndSaysWhatItDependsOn() throws ClassNotFoundException {
+        choose(GestureInput.SWIPE_DOWN, GestureAction.NOTIFICATIONS);
+        gear(drawn(GestureInput.SWIPE_DOWN)).performClick();
+        idle();
+        ListView list = dialog().getListView();
+        assertEquals(1, list.getFooterViewsCount());
+        View note = list.getAdapter().getView(1, null, list);
+        assertEquals(activity.getString(R.string.gesture_haptic_note), ((TextView) note).getText().toString());
+        assertFalse("the note is no entry", list.getAdapter().isEnabled(1));
+        List<Object> vibrations = vibrations(list);
+        pick(0);
+        assertEquals(List.of(HapticFeedbackConstants.LONG_PRESS), vibrations);
+        assertTrue("the box is drawn ticked", ((CheckedTextView) list.getChildAt(0)).isChecked());
+
+        // The settings of the system open over the dialog, which waits with what was ticked
+        press(DialogInterface.BUTTON_NEUTRAL);
+        assertEquals(Settings.ACTION_SOUND_SETTINGS, shadowOf(activity).getNextStartedActivity().getAction());
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(stored(GestureInput.SWIPE_DOWN).haptic);
+
+        gear(drawn(GestureInput.SWIPE_DOWN)).performClick();
+        idle();
+        vibrations = vibrations(dialog().getListView());
+        pick(0);
+        assertEquals("no vibration for a box that is cleared", List.of(), vibrations);
     }
 
     @Test public void theRecentAppsAreStoredOnlyWithAWayToTheirService() {

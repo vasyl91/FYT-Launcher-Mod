@@ -55,7 +55,8 @@ final class GestureRows {
             int off = whyOff(input);
             row.setEnabled(off == 0);
             row.show(off == 0 ? text : text + "\n" + page.getString(off),
-                    off == 0 && setup.hasOptions(choice) ? () -> setup.options(input, this::refresh) : null);
+                    off == 0 && setup.hasOptions(choice.action)
+                            ? () -> setup.options(input, choice.action, this::refresh) : null);
         });
         Preference startPage = page.findPreference(Keys.HOME_START_PAGE_FIRST);
         if (startPage != null) startPage.setEnabled(!GestureSettings.chosen(prefs, GestureInput.HOME_BUTTON).none());

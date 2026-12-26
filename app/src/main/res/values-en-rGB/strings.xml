@@ -213,6 +213,7 @@
     <string name="gesture_screen_lock">Screen lock</string>
     <string name="gesture_assistant">Assistant</string>
     <string name="gesture_haptic">Haptic feedback</string>
+    <string name="gesture_haptic_note">Vibrates only while touch feedback is on in Android’s sound and vibration settings. Power saving can block it too.</string>
     <string name="gesture_screen_off_hint">Double-tap the screen to turn it back on</string>
     <string name="gesture_needs_off">Only while “%1$s” is off</string>
     <string name="gesture_needs_on">Only while “%1$s” is on</string>

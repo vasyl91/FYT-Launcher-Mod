@@ -789,6 +789,7 @@
     <string name="gesture_screen_lock">قفل الشاشة</string>
     <string name="gesture_assistant">المساعد</string>
     <string name="gesture_haptic">الاهتزاز عند اللمس</string>
+    <string name="gesture_haptic_note">لا يهتز إلا عندما تكون ملاحظات اللمس مفعّلة في إعدادات الصوت والاهتزاز في Android. وقد يمنعه وضع توفير الطاقة أيضًا.</string>
     <string name="gesture_screen_off_hint">انقر على الشاشة نقرًا مزدوجًا لتشغيلها مجددًا</string>
     <string name="gesture_needs_off">فقط عندما يكون الخيار «%1$s» معطّلاً</string>
     <string name="gesture_needs_on">فقط عندما يكون الخيار «%1$s» مفعّلاً</string>

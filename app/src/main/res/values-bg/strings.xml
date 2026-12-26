@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Заключване на екрана</string>
     <string name="gesture_assistant">Асистент</string>
     <string name="gesture_haptic">Вибрация при докосване</string>
+    <string name="gesture_haptic_note">Вибрира само докато обратната връзка при докосване е включена в настройките за звук и вибрация на Android. Пестенето на енергия също може да я блокира.</string>
     <string name="gesture_screen_off_hint">Докоснете екрана два пъти, за да го включите отново</string>
     <string name="gesture_needs_off">Само когато „%1$s“ е изключено</string>
     <string name="gesture_needs_on">Само когато „%1$s“ е включено</string>

@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Bildschirmsperre</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptisches Feedback</string>
+    <string name="gesture_haptic_note">Vibriert nur, solange das Touch-Feedback in den Ton- und Vibrationseinstellungen von Android eingeschaltet ist. Auch der Energiesparmodus kann es blockieren.</string>
     <string name="gesture_screen_off_hint">Tippen Sie doppelt auf den Bildschirm, um ihn wieder einzuschalten</string>
     <string name="gesture_needs_off">Nur wenn „%1$s“ aus ist</string>
     <string name="gesture_needs_on">Nur wenn „%1$s“ an ist</string>

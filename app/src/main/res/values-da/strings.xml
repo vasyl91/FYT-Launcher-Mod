@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Skærmlås</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptisk feedback</string>
+    <string name="gesture_haptic_note">Vibrerer kun, mens berøringsfeedback er slået til i Androids indstillinger for lyd og vibration. Strømsparing kan også blokere det.</string>
     <string name="gesture_screen_off_hint">Dobbelttryk på skærmen for at tænde den igen</string>
     <string name="gesture_needs_off">Kun når “%1$s” er slået fra</string>
     <string name="gesture_needs_on">Kun når “%1$s” er slået til</string>

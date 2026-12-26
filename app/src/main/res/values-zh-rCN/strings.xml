@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">锁定屏幕</string>
     <string name="gesture_assistant">助理</string>
     <string name="gesture_haptic">触感反馈</string>
+    <string name="gesture_haptic_note">仅当 Android 的声音和振动设置中已开启触摸反馈时才会振动。省电模式也可能会阻止振动。</string>
     <string name="gesture_screen_off_hint">双击屏幕即可重新开启</string>
     <string name="gesture_needs_off">仅当“%1$s”关闭时</string>
     <string name="gesture_needs_on">仅当“%1$s”开启时</string>

@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Skärmlås</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptisk återkoppling</string>
+    <string name="gesture_haptic_note">Vibrerar bara när beröringsfeedback är på i Androids inställningar för ljud och vibration. Strömsparläget kan också blockera den.</string>
     <string name="gesture_screen_off_hint">Dubbeltryck på skärmen för att slå på den igen</string>
     <string name="gesture_needs_off">Endast när ”%1$s” är av</string>
     <string name="gesture_needs_on">Endast när ”%1$s” är på</string>

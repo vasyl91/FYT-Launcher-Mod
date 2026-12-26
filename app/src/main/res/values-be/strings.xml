@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Блакіроўка экрана</string>
     <string name="gesture_assistant">Памочнік</string>
     <string name="gesture_haptic">Вібраводгук</string>
+    <string name="gesture_haptic_note">Вібруе, толькі калі ў наладах гуку і вібрацыі Android уключаны водгук на дотык. Рэжым эканоміі энергіі таксама можа яго блакіраваць.</string>
     <string name="gesture_screen_off_hint">Двойчы дакраніцеся да экрана, каб зноў уключыць яго</string>
     <string name="gesture_needs_off">Толькі калі параметр «%1$s» выключаны</string>
     <string name="gesture_needs_on">Толькі калі параметр «%1$s» уключаны</string>

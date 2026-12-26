@@ -783,6 +783,7 @@
     <string name="gesture_screen_lock">Blocco schermo</string>
     <string name="gesture_assistant">Assistente</string>
     <string name="gesture_haptic">Feedback aptico</string>
+    <string name="gesture_haptic_note">Vibra solo se il feedback al tocco è attivo nelle impostazioni di suono e vibrazione di Android. Anche il risparmio energetico può bloccarlo.</string>
     <string name="gesture_screen_off_hint">Tocca due volte lo schermo per riaccenderlo</string>
     <string name="gesture_needs_off">Solo con «%1$s» disattivato</string>
     <string name="gesture_needs_on">Solo con «%1$s» attivato</string>

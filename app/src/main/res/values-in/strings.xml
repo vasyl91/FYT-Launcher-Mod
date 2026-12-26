@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">Kunci layar</string>
     <string name="gesture_assistant">Asisten</string>
     <string name="gesture_haptic">Respons haptik</string>
+    <string name="gesture_haptic_note">Hanya bergetar saat respons sentuhan aktif di setelan suara dan getaran Android. Penghemat daya juga dapat memblokirnya.</string>
     <string name="gesture_screen_off_hint">Ketuk dua kali layar untuk menyalakannya kembali</string>
     <string name="gesture_needs_off">Hanya saat “%1$s” nonaktif</string>
     <string name="gesture_needs_on">Hanya saat “%1$s” aktif</string>

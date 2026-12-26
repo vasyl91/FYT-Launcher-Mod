@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Дэлгэцийн түгжээ</string>
     <string name="gesture_assistant">Туслах</string>
     <string name="gesture_haptic">Чичиргээний хариу</string>
+    <string name="gesture_haptic_note">Android-ын дуу, чичиргээний тохиргоонд хүрэлтийн хариу асаалттай үед л чичирнэ. Цахилгаан хэмнэгч ч үүнийг хааж болно.</string>
     <string name="gesture_screen_off_hint">Дэлгэцийг дахин асаахын тулд хоёр товшино уу</string>
     <string name="gesture_needs_off">Зөвхөн “%1$s” унтраалттай үед</string>
     <string name="gesture_needs_on">Зөвхөн “%1$s” асаалттай үед</string>

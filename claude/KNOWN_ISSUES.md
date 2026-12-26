@@ -1718,6 +1718,10 @@ the widgets' corners was drawn once by the hardware renderer. No device has run 
   - Whether the touch screens of the 7862 and the 7870 report two fingers at all [U]; a map in a pane still zooms with two
     fingers; the drawer still follows one finger at once.
   - The swipes to the side with one page left. Android's own gesture navigation takes those that begin at the edge.
+  - "Haptic feedback" (the owner, 2026-12-26: it did nothing). The launcher asks for the vibration [V]; which setting of the
+    phone drops it is not known [U]. Tick the box behind the gear: it vibrates at once, or Android blocks it. With touch
+    feedback on and power saving off it has to vibrate, there and with the gesture. If it does not, the end of
+    `adb shell dumpsys vibrator_manager` names the reason right after the try (`IGNORED_FOR_SETTINGS`, `IGNORED_FOR_POWER`).
   - "Recent apps", "Assistant" and "Expand quick settings" on the units [U] (the FYT system has a panel of its own); "Toggle dock"
     and "Toggle notification bar"; "Screen lock" and its gear.
   - An app, a shortcut an app publishes (only while the launcher is the default one) and one it makes, and each again after

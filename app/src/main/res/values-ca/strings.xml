@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Bloqueig de pantalla</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Resposta hàptica</string>
+    <string name="gesture_haptic_note">Només vibra mentre la resposta tàctil està activada a la configuració de so i vibració d’Android. L’estalvi d’energia també la pot bloquejar.</string>
     <string name="gesture_screen_off_hint">Toca dues vegades la pantalla per tornar-la a encendre</string>
     <string name="gesture_needs_off">Només mentre «%1$s» està desactivat</string>
     <string name="gesture_needs_on">Només mentre «%1$s» està activat</string>

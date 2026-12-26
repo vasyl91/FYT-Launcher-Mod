@@ -8,6 +8,7 @@ import android.os.Process;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.View;
 import android.widget.Toast;
 
 import com.android.launcher66.settings.SettingsActivity;
@@ -82,10 +83,16 @@ public final class GestureActions {
 
     /** "Haptic feedback" of the choice, when the gesture is recognized. */
     static void haptic(Launcher launcher, GestureChoice choice) {
-        if (choice.haptic) {
-            launcher.getWorkspace().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
-                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        }
+        if (choice.haptic) haptic(launcher.getWorkspace());
+    }
+
+    /**
+     * The vibration of "Haptic feedback", also as the sample its dialog gives. For Android it is touch feedback: the system
+     * drops it without a word while the user has that, or every vibration, turned off, and in power saving. Since Android 13
+     * no app may pass that setting over, and the launcher does not try to on an older one.
+     */
+    public static void haptic(View view) {
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
     }
 
     private static void jumpToPage(Launcher launcher, int page) {

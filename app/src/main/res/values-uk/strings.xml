@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Блокування екрана</string>
     <string name="gesture_assistant">Асистент</string>
     <string name="gesture_haptic">Вібровідгук</string>
+    <string name="gesture_haptic_note">Вібрує, лише коли в налаштуваннях звуку й вібрації Android увімкнено відгук на дотик. Режим енергозбереження теж може його блокувати.</string>
     <string name="gesture_screen_off_hint">Торкніться екрана двічі, щоб знову ввімкнути його</string>
     <string name="gesture_needs_off">Лише коли параметр «%1$s» вимкнено</string>
     <string name="gesture_needs_on">Лише коли параметр «%1$s» увімкнено</string>

@@ -351,7 +351,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   `L/GestureShortcuts` pins and starts the shortcuts apps publish, which Android allows the default launcher only, and
   starts the intent of one an app made only where that app could start it itself: on FYT the launcher runs as the system.
   `S/GestureSetup` asks what an action needs first (the warning of "Screen lock", the page of "Jump to page", the
-  accessibility service), stores the choice and opens the settings behind a gear; `S/GestureLooks` has the names, the
+  accessibility service), stores the choice and opens the settings behind a gear, which the row of a gesture and the list of
+  the actions show for the same actions (`hasOptions`); `S/GestureLooks` has the names, the
   icons (`ic_gesture_*`, `ic_action_*`) and why an action cannot work now.
   `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`

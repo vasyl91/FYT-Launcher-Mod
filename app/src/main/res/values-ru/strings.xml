@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Блокировка экрана</string>
     <string name="gesture_assistant">Ассистент</string>
     <string name="gesture_haptic">Виброотклик</string>
+    <string name="gesture_haptic_note">Вибрирует, только если в настройках звука и вибрации Android включён отклик на касание. Режим энергосбережения тоже может его блокировать.</string>
     <string name="gesture_screen_off_hint">Коснитесь экрана дважды, чтобы снова включить его</string>
     <string name="gesture_needs_off">Только если параметр «%1$s» выключен</string>
     <string name="gesture_needs_on">Только если параметр «%1$s» включён</string>

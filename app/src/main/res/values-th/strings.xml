@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">ล็อกหน้าจอ</string>
     <string name="gesture_assistant">ผู้ช่วย</string>
     <string name="gesture_haptic">การสั่นตอบสนอง</string>
+    <string name="gesture_haptic_note">สั่นเฉพาะเมื่อเปิดการตอบสนองต่อการสัมผัสไว้ในการตั้งค่าเสียงและการสั่นของ Android โหมดประหยัดพลังงานก็อาจบล็อกการสั่นได้</string>
     <string name="gesture_screen_off_hint">แตะหน้าจอสองครั้งเพื่อเปิดหน้าจออีกครั้ง</string>
     <string name="gesture_needs_off">เฉพาะเมื่อปิด “%1$s” อยู่</string>
     <string name="gesture_needs_on">เฉพาะเมื่อเปิด “%1$s” อยู่</string>

@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Lock ng screen</string>
     <string name="gesture_assistant">Assistant</string>
     <string name="gesture_haptic">Haptic feedback</string>
+    <string name="gesture_haptic_note">Nagva-vibrate lang habang naka-on ang touch feedback sa mga setting ng tunog at pag-vibrate ng Android. Puwede rin itong i-block ng pagtitipid ng baterya.</string>
     <string name="gesture_screen_off_hint">I-double-tap ang screen para i-on ito ulit</string>
     <string name="gesture_needs_off">Kapag naka-off lang ang “%1$s”</string>
     <string name="gesture_needs_on">Kapag naka-on lang ang “%1$s”</string>

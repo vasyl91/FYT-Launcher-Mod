@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">ການລັອກໜ້າຈໍ</string>
     <string name="gesture_assistant">ຜູ້ຊ່ວຍ</string>
     <string name="gesture_haptic">ການສັ່ນຕອບສະໜອງ</string>
+    <string name="gesture_haptic_note">ສັ່ນສະເພາະເມື່ອການຕອບສະໜອງການສຳຜັດເປີດຢູ່ໃນການຕັ້ງຄ່າສຽງ ແລະ ການສັ່ນຂອງ Android. ການປະຢັດພະລັງງານກໍອາດບລັອກມັນໄດ້.</string>
     <string name="gesture_screen_off_hint">ແຕະໜ້າຈໍສອງເທື່ອເພື່ອເປີດມັນຄືນ</string>
     <string name="gesture_needs_off">ສະເພາະເມື່ອ “%1$s” ປິດຢູ່</string>
     <string name="gesture_needs_on">ສະເພາະເມື່ອ “%1$s” ເປີດຢູ່</string>

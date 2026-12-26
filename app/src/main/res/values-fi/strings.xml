@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Näytön lukitus</string>
     <string name="gesture_assistant">Avustaja</string>
     <string name="gesture_haptic">Haptinen palaute</string>
+    <string name="gesture_haptic_note">Värisee vain, kun kosketuspalaute on käytössä Androidin ääni- ja värinäasetuksissa. Myös virransäästö voi estää sen.</string>
     <string name="gesture_screen_off_hint">Kytke näyttö takaisin päälle kaksoisnapauttamalla sitä</string>
     <string name="gesture_needs_off">Vain kun ”%1$s” on pois päältä</string>
     <string name="gesture_needs_on">Vain kun ”%1$s” on päällä</string>

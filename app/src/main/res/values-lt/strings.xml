@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Ekrano užraktas</string>
     <string name="gesture_assistant">Asistentas</string>
     <string name="gesture_haptic">Vibracinis atsakas</string>
+    <string name="gesture_haptic_note">Vibruoja tik tada, kai „Android“ garso ir vibracijos nustatymuose įjungtas atsakas į lietimą. Jį gali blokuoti ir energijos taupymas.</string>
     <string name="gesture_screen_off_hint">Dukart palieskite ekraną, kad jį vėl įjungtumėte</string>
     <string name="gesture_needs_off">Tik kai „%1$s“ išjungta</string>
     <string name="gesture_needs_on">Tik kai „%1$s“ įjungta</string>

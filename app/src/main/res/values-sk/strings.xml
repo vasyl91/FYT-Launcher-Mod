@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Zámka obrazovky</string>
     <string name="gesture_assistant">Asistent</string>
     <string name="gesture_haptic">Hmatová odozva</string>
+    <string name="gesture_haptic_note">Vibruje, len keď je v nastaveniach zvuku a vibrácií Androidu zapnutá odozva na dotyk. Zablokovať ju môže aj úspora energie.</string>
     <string name="gesture_screen_off_hint">Dvojitým klepnutím obrazovku znova zapnete</string>
     <string name="gesture_needs_off">Iba keď je vypnuté „%1$s“</string>
     <string name="gesture_needs_on">Iba keď je zapnuté „%1$s“</string>

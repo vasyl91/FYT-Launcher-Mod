@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">قفل صفحه</string>
     <string name="gesture_assistant">دستیار</string>
     <string name="gesture_haptic">بازخورد لمسی</string>
+    <string name="gesture_haptic_note">فقط وقتی می‌لرزد که بازخورد لمسی در تنظیمات صدا و لرزش Android روشن باشد. صرفه‌جویی در مصرف انرژی هم ممکن است مانع آن شود.</string>
     <string name="gesture_screen_off_hint">برای روشن کردن دوباره صفحه، دو بار روی آن ضربه بزنید</string>
     <string name="gesture_needs_off">فقط وقتی «%1$s» خاموش است</string>
     <string name="gesture_needs_on">فقط وقتی «%1$s» روشن است</string>

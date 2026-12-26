@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Kufunga skrini</string>
     <string name="gesture_assistant">Msaidizi</string>
     <string name="gesture_haptic">Mtetemo wa mguso</string>
+    <string name="gesture_haptic_note">Hutetema tu wakati mwitikio wa mguso umewashwa katika mipangilio ya sauti na mtetemo ya Android. Kuokoa nishati kunaweza pia kuuzuia.</string>
     <string name="gesture_screen_off_hint">Gusa skrini mara mbili ili kuiwasha tena</string>
     <string name="gesture_needs_off">Wakati “%1$s” imezimwa pekee</string>
     <string name="gesture_needs_on">Wakati “%1$s” imewashwa pekee</string>

@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">स्क्रीन लॉक</string>
     <string name="gesture_assistant">असिस्टेंट</string>
     <string name="gesture_haptic">हैप्टिक फ़ीडबैक</string>
+    <string name="gesture_haptic_note">यह तभी कंपन करता है जब Android की ध्वनि और कंपन सेटिंग में टच फ़ीडबैक चालू हो। बैटरी सेवर भी इसे रोक सकता है।</string>
     <string name="gesture_screen_off_hint">स्क्रीन को फिर से चालू करने के लिए उस पर डबल-टैप करें</string>
     <string name="gesture_needs_off">केवल जब “%1$s” बंद हो</string>
     <string name="gesture_needs_on">केवल जब “%1$s” चालू हो</string>

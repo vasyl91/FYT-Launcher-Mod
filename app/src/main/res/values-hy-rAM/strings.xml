@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Էկրանի կողպում</string>
     <string name="gesture_assistant">Օգնական</string>
     <string name="gesture_haptic">Թրթռոցային արձագանք</string>
+    <string name="gesture_haptic_note">Թրթռում է միայն, երբ Android-ի ձայնի և թրթռոցի կարգավորումներում միացված է հպման արձագանքը։ Էներգախնայումը նույնպես կարող է արգելափակել այն։</string>
     <string name="gesture_screen_off_hint">Երկու անգամ հպեք էկրանին՝ այն կրկին միացնելու համար</string>
     <string name="gesture_needs_off">Միայն երբ «%1$s»-ն անջատված է</string>
     <string name="gesture_needs_on">Միայն երբ «%1$s»-ն միացված է</string>

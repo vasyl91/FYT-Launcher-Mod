@@ -785,6 +785,7 @@
     <string name="gesture_screen_lock">Blokada ekranu</string>
     <string name="gesture_assistant">Asystent</string>
     <string name="gesture_haptic">Wibracja</string>
+    <string name="gesture_haptic_note">Wibruje tylko wtedy, gdy w ustawieniach dźwięku i wibracji Androida jest włączona reakcja na dotyk. Może ją też blokować oszczędzanie energii.</string>
     <string name="gesture_screen_off_hint">Dotknij ekranu dwukrotnie, aby go ponownie włączyć</string>
     <string name="gesture_needs_off">Tylko gdy opcja „%1$s” jest wyłączona</string>
     <string name="gesture_needs_on">Tylko gdy opcja „%1$s” jest włączona</string>

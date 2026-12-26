@@ -783,6 +783,7 @@
     <string name="gesture_screen_lock">Bloqueio de tela</string>
     <string name="gesture_assistant">Assistente</string>
     <string name="gesture_haptic">Retorno tátil</string>
+    <string name="gesture_haptic_note">Só vibra enquanto o retorno ao toque está ativado nas configurações de som e vibração do Android. A economia de energia também pode bloqueá-lo.</string>
     <string name="gesture_screen_off_hint">Toque duas vezes na tela para ligá-la de novo</string>
     <string name="gesture_needs_off">Somente com “%1$s” desativado</string>
     <string name="gesture_needs_on">Somente com “%1$s” ativado</string>

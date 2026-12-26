@@ -783,6 +783,7 @@
     <string name="gesture_screen_lock">Ekrāna bloķēšana</string>
     <string name="gesture_assistant">Asistents</string>
     <string name="gesture_haptic">Vibrācijas reakcija</string>
+    <string name="gesture_haptic_note">Vibrē tikai tad, kad Android skaņas un vibrācijas iestatījumos ir ieslēgta pieskārienu reakcija. To var bloķēt arī enerģijas taupīšana.</string>
     <string name="gesture_screen_off_hint">Divreiz pieskarieties ekrānam, lai to atkal ieslēgtu</string>
     <string name="gesture_needs_off">Tikai, kad “%1$s” ir izslēgts</string>
     <string name="gesture_needs_on">Tikai, kad “%1$s” ir ieslēgts</string>

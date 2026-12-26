@@ -241,6 +241,7 @@
     <string name="gesture_screen_lock">Bloqueo de pantalla</string>
     <string name="gesture_assistant">Asistente</string>
     <string name="gesture_haptic">Respuesta háptica</string>
+    <string name="gesture_haptic_note">Solo vibra mientras la respuesta táctil está activada en la configuración de sonido y vibración de Android. El ahorro de energía también puede bloquearla.</string>
     <string name="gesture_screen_off_hint">Toca dos veces la pantalla para volver a encenderla</string>
     <string name="gesture_needs_off">Solo con «%1$s» desactivado</string>
     <string name="gesture_needs_on">Solo con «%1$s» activado</string>

@@ -216,6 +216,7 @@
     <string name="gesture_screen_lock">Ekraanilukk</string>
     <string name="gesture_assistant">Assistent</string>
     <string name="gesture_haptic">Haptiline tagasiside</string>
+    <string name="gesture_haptic_note">Vibreerib ainult siis, kui puutetagasiside on Androidi heli- ja vibratsiooniseadetes sees. Ka energiasääst võib selle blokeerida.</string>
     <string name="gesture_screen_off_hint">Topeltpuudutage ekraani, et see uuesti sisse lülitada</string>
     <string name="gesture_needs_off">Ainult siis, kui „%1$s“ on väljas</string>
     <string name="gesture_needs_on">Ainult siis, kui „%1$s“ on sees</string>

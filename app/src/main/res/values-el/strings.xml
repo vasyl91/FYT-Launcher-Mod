@@ -781,6 +781,7 @@
     <string name="gesture_screen_lock">Κλείδωμα οθόνης</string>
     <string name="gesture_assistant">Βοηθός</string>
     <string name="gesture_haptic">Απτική απόκριση</string>
+    <string name="gesture_haptic_note">Δονείται μόνο όσο η απόκριση αφής είναι ενεργή στις ρυθμίσεις ήχου και δόνησης του Android. Μπορεί να την εμποδίσει και η εξοικονόμηση ενέργειας.</string>
     <string name="gesture_screen_off_hint">Πατήστε δύο φορές την οθόνη για να ενεργοποιηθεί ξανά</string>
     <string name="gesture_needs_off">Μόνο όταν το «%1$s» είναι ανενεργό</string>
     <string name="gesture_needs_on">Μόνο όταν το «%1$s» είναι ενεργό</string>

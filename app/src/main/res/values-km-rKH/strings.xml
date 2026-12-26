@@ -779,6 +779,7 @@
     <string name="gesture_screen_lock">ការចាក់សោអេក្រង់</string>
     <string name="gesture_assistant">ជំនួយការ</string>
     <string name="gesture_haptic">ការឆ្លើយតបដោយញ័រ</string>
+    <string name="gesture_haptic_note">ញ័រតែនៅពេលដែលការឆ្លើយតបពេលប៉ះត្រូវបានបើកនៅក្នុងការកំណត់សំឡេង និងការញ័ររបស់ Android។ ការសន្សំថាមពលក៏អាចទប់ស្កាត់វាបានដែរ។</string>
     <string name="gesture_screen_off_hint">ចុចអេក្រង់ពីរដងដើម្បីបើកវាឡើងវិញ</string>
     <string name="gesture_needs_off">តែនៅពេល “%1$s” បិទប៉ុណ្ណោះ</string>
     <string name="gesture_needs_on">តែនៅពេល “%1$s” បើកប៉ុណ្ណោះ</string>

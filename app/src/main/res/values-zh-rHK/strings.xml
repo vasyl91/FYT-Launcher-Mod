@@ -227,6 +227,7 @@
     <string name="gesture_screen_lock">螢幕鎖定</string>
     <string name="gesture_assistant">助理</string>
     <string name="gesture_haptic">觸覺回饋</string>
+    <string name="gesture_haptic_note">只有在 Android 的音效和震動設定中開啟觸控回饋時才會震動。省電模式亦可能會阻止震動。</string>
     <string name="gesture_screen_off_hint">輕觸螢幕兩下即可重新開啟</string>
     <string name="gesture_needs_off">僅在「%1$s」關閉時</string>
     <string name="gesture_needs_on">僅在「%1$s」開啟時</string>

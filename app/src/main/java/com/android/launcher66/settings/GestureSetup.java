@@ -1,9 +1,14 @@
 package com.android.launcher66.settings;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -30,7 +35,11 @@ import com.android.launcher66.WorkspaceScreenPlan;
  *   <li>"Jump to page" asks for the page first; its gear asks again.</li>
  *   <li>An action that needs the accessibility service while it is off says so and offers its page. Without a way to
  *       work it is not stored.</li>
- *   <li>"Haptic feedback" is asked for only where the device can vibrate.</li>
+ *   <li>"Haptic feedback" is asked for only where the device can vibrate. Its box vibrates once when it is ticked, as the
+ *       gesture will. Android drops the vibration while its own touch feedback is off and tells no app, so the dialog says
+ *       what it depends on and opens those settings; the launcher leaves them as they are.</li>
+ *   <li>The gear of an action that is not the choice yet makes it the choice once its dialog is confirmed, after the same
+ *       questions as a tap on the action.</li>
  * </ul>
  * One dialog at a time; the screen dismisses it with its view.
  */
@@ -50,8 +59,7 @@ final class GestureSetup {
 
     /** An action was tapped in the list; {@code stored} runs once it is the choice. */
     void choose(GestureInput input, GestureAction action, Runnable stored) {
-        GestureChoice before = GestureSettings.stored(prefs, input);
-        GestureChoice choice = before.is(action) ? before : GestureChoice.action(action);
+        GestureChoice choice = choice(input, action);
         switch (action) {
             case JUMP_TO_PAGE -> askForPage(input, choice, stored);
             case SCREEN_LOCK -> {
@@ -62,11 +70,19 @@ final class GestureSetup {
                 store(input, choice, stored);
                 Toast.makeText(context().getApplicationContext(), R.string.gesture_screen_off_hint, Toast.LENGTH_LONG).show();
             }
-            default -> {
-                if (GestureActions.needsAccessibility(action)) askForAccessibility(input, choice, stored);
-                else store(input, choice, stored);
-            }
+            default -> storeWithService(input, choice, stored);
         }
+    }
+
+    /** This action for the input: with the settings it has there, or the default ones while it is not the choice. */
+    private GestureChoice choice(GestureInput input, GestureAction action) {
+        GestureChoice before = GestureSettings.stored(prefs, input);
+        return before.is(action) ? before : GestureChoice.action(action);
+    }
+
+    private void storeWithService(GestureInput input, GestureChoice choice, Runnable stored) {
+        if (GestureActions.needsAccessibility(choice.action)) askForAccessibility(input, choice, stored);
+        else store(input, choice, stored);
     }
 
     /** Stores a choice as it is. The shortcuts an app publishes are kept for as long as one of the inputs has them. */
@@ -85,22 +101,20 @@ final class GestureSetup {
         LayoutSettings.catalogs.execute(() -> GestureShortcuts.keepChosen(app, prefs, changed.owner));
     }
 
-    /** Whether the choice has settings of its own, behind a gear. */
-    boolean hasOptions(GestureChoice choice) {
-        return choice.is(GestureAction.SCREEN_LOCK) || choice.is(GestureAction.JUMP_TO_PAGE)
-                || choice.action.hasHaptic() && vibrates();
+    /** Whether the action has settings of its own, behind a gear: on the row of an input and in the list of the actions. */
+    boolean hasOptions(GestureAction action) {
+        return action == GestureAction.SCREEN_LOCK || action == GestureAction.JUMP_TO_PAGE || action.hasHaptic() && vibrates();
     }
 
-    /** The gear of an input's row; {@code changed} runs once something was stored. */
-    void options(GestureInput input, Runnable changed) {
-        GestureChoice choice = GestureSettings.chosen(prefs, input);
-        if (choice.is(GestureAction.SCREEN_LOCK)) openLockMethod();
-        else if (choice.is(GestureAction.JUMP_TO_PAGE)) askForPage(input, choice, changed);
-        else if (choice.action.hasHaptic()) askForHaptic(input, choice, changed);
+    /** The gear of an action; {@code stored} runs once something was stored. */
+    void options(GestureInput input, GestureAction action, Runnable stored) {
+        if (action == GestureAction.SCREEN_LOCK) openLockMethod();
+        else if (action == GestureAction.JUMP_TO_PAGE) askForPage(input, choice(input, action), stored);
+        else if (action.hasHaptic()) askForHaptic(input, choice(input, action), stored);
     }
 
     /** "Screen lock method": how the screen locks, whether it may, and "Double tap to wake". */
-    void openLockMethod() {
+    private void openLockMethod() {
         LayoutSettings.open(screen, "screen_lock_method");
     }
 
@@ -136,14 +150,36 @@ final class GestureSetup {
                 .setNegativeButton(android.R.string.cancel, null));
     }
 
-    private void askForHaptic(GestureInput input, GestureChoice choice, Runnable changed) {
+    private void askForHaptic(GestureInput input, GestureChoice choice, Runnable stored) {
         boolean[] on = {choice.haptic};
-        show(SettingsDialogs.builder(context())
+        AlertDialog.Builder builder = SettingsDialogs.builder(context());
+        show(builder
                 .setTitle(GestureLooks.name(choice.action))
                 .setMultiChoiceItems(new CharSequence[] {context().getString(R.string.gesture_haptic)}, on,
-                        (asked, which, checked) -> on[0] = checked)
+                        (asked, which, checked) -> {
+                            on[0] = checked;
+                            if (checked) GestureActions.haptic(((AlertDialog) asked).getListView());
+                        })
+                .setNeutralButton(R.string.settings_button_text, null)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (asked, which) -> store(input, choice.withHaptic(on[0]), changed)));
+                .setPositiveButton(android.R.string.ok, (asked, which) -> {
+                    GestureChoice changed = choice.withHaptic(on[0]);
+                    if (GestureSettings.stored(prefs, input).is(choice.action)) store(input, changed, stored);
+                    else storeWithService(input, changed, stored);
+                }));
+        ListView list = dialog.getListView();
+        list.addFooterView(LayoutInflater.from(builder.getContext()).inflate(R.layout.gesture_haptic_note, list, false), null, false);
+        // Set here and not by the builder, whose buttons close the dialog: the box can be tried again at the return
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> openVibrationSettings());
+    }
+
+    /** "Sound and vibration" of the system, where touch feedback has its switch. */
+    private void openVibrationSettings() {
+        try {
+            context().startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            context().startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
     }
 
     private void askForLock(GestureInput input, Runnable stored) {
