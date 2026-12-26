@@ -1,26 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two fingers that meet: "Pinch in" (GestureLooks) -->
+<!-- Two touches with arrows that meet: "Pinch in" (GestureLooks) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M18.73,10.27A3.7,3.7 0,1 1,13.73 5.27L20.91,1.46A1.2,1.2 0,0 1,22.54 3.09Z" />
-    <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M14.11,8.54a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+        android:pathData="M15.4,6.2A3.97,3.97 0,1 1,17.8,8.6L18.93,7.47A2.62,2.62 0,1 0,16.53,5.07Z
+                          M8.6,17.8A3.97,3.97 0,1 1,6.2,15.4L5.07,16.53A2.62,2.62 0,1 0,7.47,18.93Z" />
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="1.35"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M5.27,13.73A3.7,3.7 0,1 1,10.27 18.73L3.09,22.54A1.2,1.2 0,0 1,1.46 20.91Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7.19,15.46a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+        android:pathData="M19.14,4.86L13.27,10.73M13.27,7.13L13.27,10.73L16.87,10.73
+                          M4.86,19.14L10.73,13.27M10.73,16.87L10.73,13.27L7.13,13.27" />
 </vector>

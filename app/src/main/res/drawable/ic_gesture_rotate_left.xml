@@ -1,26 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two fingers that turn: "Two finger rotation (counterclockwise)" (GestureLooks) -->
+<!-- Two touches that turn: "Two finger rotation (counterclockwise)" (GestureLooks) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M11.11,8.89A3.7,3.7 0,1 1,16.09 3.91L19.67,10.85A1.2,1.2 0,0 1,18.05 12.47Z" />
-    <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M11.45,5.6a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+        android:pathData="M2.25,11.08A3.88,3.88 0,1 1,5.52,12.01L5.97,10.46A2.53,2.53 0,1 0,2.7,9.52Z
+                          M21.75,12.92A3.88,3.88 0,1 1,18.48,11.99L18.03,13.54A2.53,2.53 0,1 0,21.3,14.48Z" />
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="1.35"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M12.89,15.11A3.7,3.7 0,1 1,7.91 20.09L4.33,13.15A1.2,1.2 0,0 1,5.95 11.53Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M9.85,18.4a1.35,1.35 0,1 1,2.7 0a1.35,1.35 0,1 1,-2.7 0Z" />
+        android:pathData="M4.85,8.2A8.1,8.1 0,0 0,11.15,20.06M7.95,21.69L11.15,20.06L9.52,16.85
+                          M19.15,15.8A8.1,8.1 0,0 0,12.85,3.94M16.05,2.31L12.85,3.94L14.48,7.15" />
 </vector>

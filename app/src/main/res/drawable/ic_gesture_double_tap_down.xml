@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A double tap with an arc below it: "Double tap + swipe down" (GestureLooks) -->
+<!-- A double tap with an arrow down: "Double tap + swipe down" (GestureLooks) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,18 +7,12 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M8.2,12a3.8,3.8 0,1 1,7.6 0a3.8,3.8 0,1 1,-7.6 0Z" />
+        android:pathData="M10.2,14.84A6.88,6.88 0,1 1,13.8,14.84L13.8,13.42A5.53,5.53 0,1 0,10.2,13.42Z
+                          M10.2,11.74A3.97,3.97 0,1 1,13.8,11.74L13.8,10.11A2.62,2.62 0,1 0,10.2,10.11Z" />
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="1.35"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M18.16,5.16A9.2,9.2 0,0 1,18.16 18.84
-                          M5.84,18.84A9.2,9.2 0,0 1,5.84 5.16" />
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.8"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M16.42,16.9A6.6,6.6 0,0 1,7.58 16.9" />
+        android:pathData="M12,8.2L12,22.2M8.75,18.95L12,22.2L15.25,18.95" />
 </vector>
