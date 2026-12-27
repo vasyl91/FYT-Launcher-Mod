@@ -3431,3 +3431,11 @@ None of these has been tried on a device yet (KI-85).
   To replace the PNGs: a damaged or cleared file would then cost the opening of every app.
 - **Where:** `L/IconSet.READY`, `decode`, `encoded`, `shaped`; `L/IconSetFile.show`; one line each in `L/AppIconDiskCache` (its decoder and
   `saveNow`); `L/IconPackDiskCache.restore` and `Frame.remember`; `da9114c9`.
+
+### D-218 `README.MD` is edited only with the owner's explicit consent
+- **Status:** ACTIVE. **By:** the owner, 2026-12-27.
+- **Decision:** no session changes `README.MD` on its own. A new feature, an older brief or an outdated sentence is no consent; the
+  session names it in its report. It holds no descriptions of rounds and no lists of changes by date.
+- **Reasoning:** the owner never asked for the long descriptions from "App drawer, badges, gestures and widgets (round 28)" to
+  "2026-12-26" and had them removed, and the section of the music widget cut to what a user cannot see for themselves.
+- **Where:** `claude/CLAUDE.md`. The removed text is in git, before this decision's commit.

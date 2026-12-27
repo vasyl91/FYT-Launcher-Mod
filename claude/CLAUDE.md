@@ -35,6 +35,11 @@ User-facing documentation stays outside this folder: [`README.MD`](../README.MD)
 [`vdhost/README.md`](../vdhost/README.md), [`baselineProfile/README.md`](../baselineProfile/README.md),
 [`canbus_library/README.md`](../canbus_library/README.md).
 
+**Never edit [`README.MD`](../README.MD) on your own** (the owner, 2026-12-27, D-218). It changes only with the owner's explicit
+consent, given for that change. A new feature or setting, an older brief that lists a `Docs: README for …` commit, or a
+statement in it that is out of date is no consent: name it in the report and leave the file as it is. It never gets
+descriptions of rounds or lists of changes by date.
+
 Status tags used in all of these files: **[V]** verified in code or git · **[H]** historical, stated by the
 owner, a brief or a chat report · **[P]** planned, not built · **[A]** assumed · **[U]** unknown. Never
 present [A] as [V]. A report that says something was implemented is [H] until a commit or the code shows it.
@@ -173,6 +178,6 @@ Both roles:
 ## After significant changes
 
 Update the docs in `claude/` that the change makes wrong, in the same commit or as the last `Docs:` commit
-of the round. Update `README.MD` when a user-visible feature or setting changes; the briefs have done this
-with `Docs: README for …` commits. When a conversation ends, its report can be added to `chat_archive/`
+of the round. `README.MD` is not one of them: it is edited only with the owner's explicit consent (D-218), so a brief plans
+no commit for it either. When a conversation ends, its report can be added to `chat_archive/`
 with the template there; update the index in the same commit.
