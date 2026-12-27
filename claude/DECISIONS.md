@@ -3439,3 +3439,18 @@ None of these has been tried on a device yet (KI-85).
 - **Reasoning:** the owner never asked for the long descriptions from "App drawer, badges, gestures and widgets (round 28)" to
   "2026-12-26" and had them removed, and the section of the music widget cut to what a user cannot see for themselves.
 - **Where:** `claude/CLAUDE.md`. The removed text is in git, before this decision's commit.
+
+### D-219 The search field never makes its window move
+- **Status:** ACTIVE (not tried on a device, KI-94). **By:** the owner, 2026-12-27 (the fault: with the keyboard a narrow strip came at
+  the top and the page went down a little) / Assistant (the fix).
+- **The cause [V in AOSP's code, and in a test on the framework's own `ViewRootImpl`]:** when the keyboard opens,
+  `ViewRootImpl.scrollToRectOrFocus` moves the window until the focused field is between its visible insets. From Android 15 QPR2
+  `InsetsState.calculateVisibleInsets` counts the camera cutout too, also while the status bar is hidden. The page then lies
+  under the cutout, so a field near the top counted as covered.
+- **Decision:** the field of `L/AppSearchBar` reports an empty focused rectangle and asks for no place on the screen, so there is
+  nothing to move for. It is always in view above the keyboard. One class serves the drawer, the widgets and the lists of apps
+  and shortcuts.
+- **Not on Android 10 and older:** there the system brings the status bar itself with the keyboard, over the field, and the move
+  is what keeps the field in view (KI-94).
+- **The start:** the drawer's field is made there as before, only as a subclass of the same `EditText`; no step was added.
+- **Rejected:** `adjustNothing` for the window: the cutout counts with it too.

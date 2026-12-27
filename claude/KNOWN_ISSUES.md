@@ -1838,3 +1838,15 @@ the FYT 7862:
 - No icon is an old one or in a wrong colour after an update of an app, another language, shape, size of the icons and skin, and an
   icon with clear parts has clean edges.
 - Space: up to 32 MB in the app's cache for each of icons-made, icons-drawer and icons-ready.
+
+### KI-94 The search field and the keyboard on a device
+
+D-219 is covered by a test on Android 14's `ViewRootImpl` with the insets of Android 16 [V]. No device has run it. To check:
+
+- **The A55**, "Show notification bar" off: a tap on the search field of the drawer, the widgets, the lists of apps and of the
+  shortcuts, in both orientations. No strip at the top, and the page stays; also while typing and after the keyboard closes. Then
+  the same with the bar shown.
+- **Android 8 to 10 (the 7862) is not changed, and may have a strip of another kind [A, read in AOSP 10]:** while the keyboard is
+  there the system takes away the flag that hides the status bar (`DisplayPolicy.mForcingShowNavBar`), so the bar itself
+  comes, and the window goes down by what it covers of the field. A fix would go through `StatusBarPeek`, which the start
+  uses too, so it waits for the owner's word.

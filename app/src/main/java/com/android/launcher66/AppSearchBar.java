@@ -2,7 +2,9 @@ package com.android.launcher66;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -75,7 +77,7 @@ public final class AppSearchBar extends FrameLayout {
         glassParams.setMarginStart(top.px(14f));
         box.addView(glass, glassParams);
 
-        mField = new EditText(context);
+        mField = new Field(context);
         mField.setBackground(null);
         mField.setSingleLine(true);
         mField.setHint(R.string.search_apps_hint);
@@ -122,6 +124,48 @@ public final class AppSearchBar extends FrameLayout {
         fieldParams.setMarginStart(top.px(46f));
         fieldParams.setMarginEnd(top.px(14f));
         box.addView(mField, fieldParams);
+    }
+
+    /**
+     * Whether the window keeps its place for the field: from Android 11. Up to Android 10 the system brings the status bar the
+     * user hides with the keyboard, over the field, and the window goes on making room for it.
+     */
+    static boolean staysPut(int sdk) {
+        return sdk >= Build.VERSION_CODES.R;
+    }
+
+    /**
+     * The field, which never makes its window move (the owner, 2026-12-27: with the keyboard a narrow strip came at the top and
+     * the page went down a little). When the keyboard opens, ViewRootImpl.scrollToRectOrFocus moves the whole window until
+     * the focused view, or the place it asks to be shown, is between the window's visible insets. From Android 15 QPR2 these
+     * have the camera cutout at the top, even while the status bar is hidden and the page lies under the cutout: a field
+     * near the top counted as covered. This one is always in view above the keyboard, so there is nothing to move for: it
+     * reports an empty focused rectangle, for which the system leaves the window where it is, and asks for no place.
+     */
+    private static final class Field extends EditText {
+        Field(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void getFocusedRect(Rect r) {
+            if (staysPut(Build.VERSION.SDK_INT)) {
+                r.setEmpty();
+            } else {
+                super.getFocusedRect(r);
+            }
+        }
+
+        @Override
+        public boolean requestRectangleOnScreen(Rect rectangle, boolean immediate) {
+            return !staysPut(Build.VERSION.SDK_INT) && super.requestRectangleOnScreen(rectangle, immediate);
+        }
+
+        /** What Android 16 QPR2 and later call for the cursor; no older one has it. */
+        @Override
+        public boolean requestRectangleOnScreen(Rect rectangle, boolean immediate, int source) {
+            return false;
+        }
     }
 
     /** The app selection screen uses the settings' cursor and text selection colours. */

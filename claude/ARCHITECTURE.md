@@ -614,7 +614,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
 
 - `L/AppsCustomizePagedView` still holds the apps (`mAllApps` sorted, `mApps` what shows of them) and now also the
   widgets' pages. `applyFilter()` narrows `mAllApps` first by the tab (`DrawerTabs.appsOf`) and then by the search field
-  (`L/AppSearch`, `L/AppSearchBar`); every change of the list goes through it.
+  (`L/AppSearch`, `L/AppSearchBar`); every change of the list goes through it. From Android 11 its field asks for no place on
+  the screen, so the keyboard does not move the window (D-219).
   The pager can show apps before the widget picker has loaded. A later widget result updates the
   picker page count and leaves the current app pages in place.
 - **Vertical by default:** `L/AppsVerticalView` (a `RecyclerView` in a `FrameLayout`, with the swipe that changes the
