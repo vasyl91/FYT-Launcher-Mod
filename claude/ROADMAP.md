@@ -45,7 +45,7 @@ round 29 waited for its review (KI-55), and the owner's results for rounds 27 an
 | # | Item | Source | Depends on / blocked by |
 |---|---|---|---|
 | P-1 | ~~Owner's device review of round 12~~ **Done 2026-11-12:** "It works as intended." | the owner | — |
-| P-2 | **Release 1.2.2.** README, the updater and `release-assets.yml` already use the 1.2.2 file names | `README.MD` [V]; release date [U] | P-3; `versionName` bump; merge to `main` |
+| P-2 | **Release 1.2.2.** README, the updater and `release-assets.yml` already use the 1.2.2 file names | `README.MD` [V]; release date [U] | P-3; `versionName` bump; merge to `main`. The files and how CI would make them: [plan of 2026-12-27](prompts/active/plan-2026-12-27-release.md) (in Polish), waits for the owner |
 | P-3 | **Regenerate the Baseline Profile** before a release | Cling brief and CHAT_07: "właściciel wygeneruje profile na nowo"; `baselineProfile/README.md` §10 [H] | a test device on ADB |
 | P-4 | Owner actions when moving to the new names: publish the new Magisk module (protocol 3; the old one still hosts panes), and update the file names inside `installer.zip` (outside the repository) | brief 2026-11-05 media §6 [H] | — |
 | P-5 | **Test Android 8–10 through the VD host** (module and Shizuku) | `vdhost/README.md` checklist [H] | one device each of 8.0, 8.1/9, 10 |

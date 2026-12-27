@@ -79,6 +79,11 @@ the start for reading the made icons, with those switches on; the rest of it is 
 ones as finished pixels and decodes their PNGs only when they are not there; the owner's request opened the start for that and
 nothing else. The first start after the installation fills the file, the second one shows the gain. What to test is in KI-93.
 
+**2026-12-27 · The search field no longer moves the page when the keyboard opens (D-219), not yet on a device.** What to test, and
+what Android 10 may still do, is in KI-94. `README.MD` lost its descriptions of the rounds and is edited only with the owner's
+explicit consent (D-218). The release with `installer.zip`, `installer-debug.zip` and `uninstaller.zip` made by CI is a plan
+([in Polish](prompts/active/plan-2026-12-27-release.md)); nothing of it is built.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

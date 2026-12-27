@@ -7,7 +7,7 @@ catalogue is in English.
 
 | Folder | Holds |
 |---|---|
-| `active/` | The brief being implemented or waiting for its device review, and the analyses it uses. Now: the plan of "Gestures and input" (2026-12-23), implemented, which waits for the owner's device review. |
+| `active/` | The brief being implemented or waiting for its device review, and the analyses it uses. Now: the plan of "Gestures and input" (2026-12-23), implemented, which waits for the owner's device review; the plan of the release (2026-12-27), which waits for the owner's answers. |
 | `archive/` | Finished briefs. **Read-only history: never edit them.** |
 | `archive/analysis/` | Log analyses and comparisons written as input for a brief. |
 
@@ -88,6 +88,7 @@ section "Device results on record" below.
 | 32 | 11-08 | `sonnet-prompt-2026-11-08-vertical-window-side-one-creator-stats.md` | Vertical bar window on the right, one creator for every page, stats window moved by the bars | `fc5cac17` `76c1c110` `f791b67e` | ✅ confirmed by the owner on a device (see below) |
 | 33 | 11-08 | `sonnet-prompt-2026-11-08-workspace-load-widget-style-creator-overlap.md` | G1–G3 with rules R1–R3: workspace load watchdog, widget colors as view tints, one overlap rule | `e3136f45` `b1fe254c` `3dd71894` | ✅ confirmed by the owner on a device, 2026-11-12 (see below) |
 | – | 12-23 | `active/plan-2026-12-23-gestures-and-input.md` | Plan of the page "Gestures and input": gestures, the Home button, the choice of an action, an app or a shortcut | `36083cdb` `44e0f20e` `2ffab352` `8b98beff` `f94b588d` `9fe5c4a7` `3bf4c7cd` | accepted by the owner the same day, with answers to its five questions (D-201, D-202); implemented, waits for the owner's device review (KI-88) |
+| – | 12-27 | `active/plan-2026-12-27-release.md` | Plan of the release: its files and names, and what the repository needs so that CI makes `installer.zip`, `installer-debug.zip` and `uninstaller.zip` | – | proposal, waits for the owner's answers to its four questions; nothing is built |
 
 Note: commit `0ea8f2eb` (fYT Rating, C6 of #29) carries a lower-case subject (`fYT Rating: …`), which the
 verbatim match missed; it was matched by hand.
