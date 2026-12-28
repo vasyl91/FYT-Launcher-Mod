@@ -341,6 +341,29 @@ public class PageIndicatorSettingsViewTest {
         assertFalse(prefs.contains(Keys.PAGE_INDICATOR_ALIGN));
     }
 
+    @Test public void theStripIsAsHighAsTheResizableBar() {
+        prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 0.3f).putFloat(Keys.HORIZONTAL_BAR_HEIGHT_LAND, 0.2f).apply();
+        PageIndicatorEditor editor = openEditor();
+        int xml = editor.requireView().findViewById(R.id.creator_bar).getHeight();
+        assertEquals("off, the layout keeps its height", Math.round(720 * 0.1638f), xml, 1);
+        controller.get().getOnBackPressedDispatcher().onBackPressed();
+        idle();
+        dialog().dismissNow();
+
+        for (float share : new float[] {0.08f, 0.2f}) {
+            prefs.edit().putBoolean(Keys.RESIZABLE_HORIZONTAL_BAR, true)
+                    .putFloat(Keys.HORIZONTAL_BAR_HEIGHT_LAND, share).apply();
+            editor = openEditor();
+            View strip = editor.requireView().findViewById(R.id.creator_bar);
+            assertEquals(HorizontalBarDimensions.boxBarHeight(controller.get(), prefs), strip.getHeight());
+            assertEquals("the canvas has the rest", strip.getTop(), canvas(editor).getHeight());
+            assertEquals("at the bottom", editor.requireView().getHeight(), strip.getBottom());
+            controller.get().getOnBackPressedDispatcher().onBackPressed();
+            idle();
+            dialog().dismissNow();
+        }
+    }
+
     @Test public void theControlsMakeWayForAContainerUnderThem() {
         prefs.edit().putFloat(Keys.PAGE_INDICATOR_PLACE, 1f).apply();
         PageIndicatorEditor editor = openEditor();

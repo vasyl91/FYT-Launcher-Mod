@@ -29,7 +29,9 @@ import com.android.launcher66.colorpicker.ColorPicker;
  * for the rectangle.
  *
  * <p>What differs: the indicator is as wide as the screen, so the arrows to the left and right are not there, and the
- * button of the colour stands in the place of "Selected". Back leaves by the back stack: the list comes back with the
+ * button of the colour stands in the place of "Selected". The strip of the controls is as high as the home screen's
+ * horizontal bar while "Resizable horizontal bar" is on, as in the screen creator (the owner, 2026-12-28); with it off the
+ * layout keeps its height. It stays at the bottom, also for a bar at the top. Back leaves by the back stack: the list comes back with the
  * dialog that opened this screen (PageIndicatorDialog).
  *
  * <p>The rule of that way back: nothing of the list is shown before Back is done. The back stack on its own makes the
@@ -70,6 +72,10 @@ public final class PageIndicatorEditor extends Fragment {
         LayoutInflater own = inflater.cloneInContext(context);
         View root = own.inflate(R.layout.creator_screen, container, false);
         ConstraintLayout screen = root.findViewById(R.id.creator_screen);
+        if (HorizontalBarDimensions.isResizable(prefs)) {
+            HorizontalBarDimensions.applyExactHeight(root.findViewById(R.id.creator_bar),
+                    HorizontalBarDimensions.boxBarHeight(context, prefs));
+        }
         canvas = new PageIndicatorCanvas(context, prefs, root);
         SettingsActivity.bindCreatorControls(root, canvas);
         StatsArrows.show(root, true);
