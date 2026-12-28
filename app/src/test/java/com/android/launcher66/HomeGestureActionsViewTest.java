@@ -10,7 +10,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.util.ReflectionHelpers.getStaticField;
 import static org.robolectric.util.ReflectionHelpers.setField;
+import static org.robolectric.util.ReflectionHelpers.setStaticField;
 
 import android.content.ComponentName;
 import android.content.Intent;
@@ -25,6 +27,7 @@ import android.view.ViewConfiguration;
 
 import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.SettingsActivity;
+import com.syu.car.CarStates;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -365,6 +368,37 @@ public class HomeGestureActionsViewTest {
         tap(10000);
         swipe(10200, 1);
         assertEquals(List.of("settings"), done);
+    }
+
+    /** Two taps on a black screen, of which the first turned it on; what the unit reports comes in between. */
+    private List<String> twoTapsOnABlackScreen(FytPlatform.Chipset chipset) {
+        done.clear();
+        choose(GestureInput.DOUBLE_TAP, GestureChoice.action(GestureAction.LAUNCHER_SETTINGS));
+        Object before = getStaticField(DeviceIdentity.class, "sChipset");
+        setStaticField(DeviceIdentity.class, "sChipset", chipset);
+        CarStates.mBlackScreen = 1;
+        try {
+            tap(1000);
+            CarStates.mBlackScreen = 0;
+            tap(1150);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            List<String> twice = new ArrayList<>(done);
+            tap(1300);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            if (twice.isEmpty()) assertEquals("the next two are a double tap", List.of("settings"), done);
+            return twice;
+        } finally {
+            CarStates.mBlackScreen = 0;
+            setStaticField(DeviceIdentity.class, "sChipset", before);
+        }
+    }
+
+    @Test public void theTouchThatTurnsTheScreenOnIsNoTap() {
+        assertEquals(List.of(), twoTapsOnABlackScreen(FytPlatform.Chipset.FYT_7862));
+    }
+
+    @Test public void otherUnitsCountEveryTap() {
+        assertEquals(List.of("settings"), twoTapsOnABlackScreen(FytPlatform.Chipset.FYT_7870));
     }
 
     @Test public void aTapASwipeAndATapAreNoDoubleTap() {

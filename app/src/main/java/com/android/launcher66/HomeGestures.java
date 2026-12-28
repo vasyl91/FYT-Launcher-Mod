@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 
 import com.android.launcher66.HomeSwipe.Step;
+import com.syu.car.CarStates;
 
 /**
  * One observer per launcher window. A child gets the original touch until a gesture wins,
@@ -20,6 +21,7 @@ import com.android.launcher66.HomeSwipe.Step;
  * opens the drawer and a swipe down that opens the notifications move them with the finger, every other action comes
  * once, when the swipe is long enough (GestureActions).
  * A swipe right after a tap on empty space has a choice of its own; without one it is a plain swipe.
+ * A touch that only turned the black screen of the FYT 7862 on is no tap ({@link #wakesScreen}).
  * A swipe to the side turns the pages. Only while the home screen has a single one it can have an action (the owner,
  * 2026-12-23).
  * Two fingers make a gesture on the pages only ({@link TwoFingerGesture}), not on a bar or a pane, and only while one of
@@ -44,6 +46,8 @@ final class HomeGestures {
     private final int mSlop;
     private final DoubleTap mDoubleTap = new DoubleTap();
     private long mLastTapEvent = -1L;
+    /** The touch went down on a black screen, which it turned on ({@link #wakesScreen}). */
+    private boolean mWoke;
     private final HomeSwipe mSwipe;
     private final HomeSwipeTarget mTarget = new HomeSwipeTarget();
     /** Made with the first touch that needs it: this object comes with the pages, at the launcher's start. */
@@ -120,6 +124,16 @@ final class HomeGestures {
         return ViewConfiguration.get(mRoot.getContext()).getScaledDoubleTapSlop();
     }
 
+    /**
+     * Whether a touch that comes down now does so on the black screen of the FYT 7862. com.syu.ms turns that screen on with
+     * the first touch anywhere, but it only watches the touches: the same one reaches the launcher too. As the first of two
+     * taps it let "Turn off screen" on the double tap make the screen black again at once. The unit reports the screen as on
+     * after the touch, by way of its MCU. The others are left as they were: what their com.syu.ms does is not known.
+     */
+    private static boolean wakesScreen() {
+        return DeviceIdentity.chipset() == FytPlatform.Chipset.FYT_7862 && CarStates.mBlackScreen != 0;
+    }
+
     private void down(MotionEvent ev) {
         cancel();
         Launcher launcher = mWorkspace.homeLauncher();
@@ -160,6 +174,7 @@ final class HomeGestures {
         if (action == MotionEvent.ACTION_DOWN) {
             mTouchTimeBefore = mTouchTime;
             mTouchTime = ev.getEventTime();
+            mWoke = wakesScreen();
             Launcher launcher = mWorkspace.homeLauncher();
             if (mRoot == mWorkspace && launcher != null && launcher.getDragLayer() != null
                     && mWorkspace.getOpenFolder() != null) {
@@ -394,6 +409,10 @@ final class HomeGestures {
         Launcher launcher = mWorkspace.homeLauncher();
         if (mWorkspace.homePrefs() == null || launcher == null || launcher.mState != Launcher.State.WORKSPACE
                 || mWorkspace.isInOverviewMode() || mWorkspace.isSmall()) {
+            return;
+        }
+        if (mWoke) {
+            mDoubleTap.reset();
             return;
         }
         GestureChoice choice = choice(GestureInput.DOUBLE_TAP);
