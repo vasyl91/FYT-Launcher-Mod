@@ -26,6 +26,7 @@ import androidx.preference.TwoStatePreference;
 import com.android.launcher66.DoubleTapActions;
 import com.android.launcher66.FytPlatform;
 import com.android.launcher66.GestureAction;
+import com.android.launcher66.LauncherStrictMode;
 import com.android.launcher66.R;
 import com.android.launcher66.TestLauncherApplication;
 import com.syu.ipc.IRemoteModule;
@@ -33,6 +34,7 @@ import com.syu.module.main.DataMain;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -47,8 +49,10 @@ import org.robolectric.util.ReflectionHelpers;
 
 /** "Screen lock method" and what the choice of a gesture says on the FYT 7862 (the owner, 2026-12-28). */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
 public class Fyt7862LockViewTest {
+
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private ActivityController<SettingsActivity> controller;
     private SettingsActivity activity;
@@ -63,7 +67,7 @@ public class Fyt7862LockViewTest {
         uid = Process.myUid();
         unit(FytPlatform.Chipset.FYT_7862);
         prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
-        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).apply();
         controller = Robolectric.buildActivity(SettingsActivity.class).setup();
         activity = controller.get();
         idle();
@@ -220,7 +224,7 @@ public class Fyt7862LockViewTest {
 
     @Test public void anEarlierChoiceStays() {
         asSystem();
-        prefs.edit().putString("screen_lock_method", "admin").commit();
+        prefs.edit().putString("screen_lock_method", "admin").apply();
         lockMethods().findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED).performClick();
         idle();
         assertSleepWarning();
@@ -228,14 +232,14 @@ public class Fyt7862LockViewTest {
         assertEquals("admin", DoubleTapActions.chosenLock(prefs));
 
         // An install that locked before the choice existed: nothing is written for it, it locks as it did
-        prefs.edit().remove("screen_lock_method").commit();
+        prefs.edit().remove("screen_lock_method").apply();
         choose(GestureAction.SCREEN_LOCK);
         assertEquals("accessibility", DoubleTapActions.chosenLock(prefs));
         assertFalse(prefs.contains("screen_lock_method"));
     }
 
     @Test public void aChoiceFromAnotherUnitFallsBack() throws Exception {
-        prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).commit();
+        prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).apply();
         assertEquals("accessibility", DoubleTapActions.chosenLock(prefs));
         asSystem();
         assertEquals(DoubleTapActions.UNIT_LOCK, DoubleTapActions.chosenLock(prefs));

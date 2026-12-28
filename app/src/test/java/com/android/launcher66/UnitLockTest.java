@@ -9,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 import android.content.SharedPreferences;
 import android.os.Process;
 
+import androidx.preference.PreferenceManager;
+
 import com.android.launcher66.settings.Keys;
 import com.syu.ipc.IRemoteModule;
 import com.syu.ipc.data.FinalMain;
@@ -16,6 +18,7 @@ import com.syu.module.main.DataMain;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -31,8 +34,10 @@ import java.util.concurrent.TimeUnit;
 
 /** The lock without a sleep: where it is there, what it tells the unit, and that nothing asks for a service it does not need. */
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TestLauncherApplication.class)
+@Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class UnitLockTest {
+
+    @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
     private final BlockingQueue<Object[]> commands = new LinkedBlockingQueue<>();
     private Object chipset;
@@ -79,11 +84,11 @@ public class UnitLockTest {
     }
 
     @Test public void theAccessibilityServiceIsNotAskedForIt() {
-        SharedPreferences prefs = RuntimeEnvironment.getApplication().getSharedPreferences("unit_lock", 0);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true)
-                .putString(Keys.GESTURE_DOUBLE_TAP, "action:screen_lock").commit();
+                .putString(Keys.GESTURE_DOUBLE_TAP, "action:screen_lock").apply();
         assertTrue("an install without a choice is asked as before", DoubleTapActions.needsAccessibility(HomePrefs.wrap(prefs)));
-        prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).commit();
+        prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).apply();
         assertFalse(DoubleTapActions.needsAccessibility(HomePrefs.wrap(prefs)));
         ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset", FytPlatform.Chipset.FYT_7870);
         assertTrue("a restored choice that is not there", DoubleTapActions.needsAccessibility(HomePrefs.wrap(prefs)));
