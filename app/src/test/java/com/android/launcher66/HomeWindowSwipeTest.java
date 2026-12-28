@@ -214,9 +214,113 @@ public class HomeWindowSwipeTest {
     @org.robolectric.annotation.Implements(value = com.syu.util.WindowUtil.class, isInAndroidSdk = false)
     public static class Panes {
         static int starts;
+        static int intents, icons;
+        static java.util.function.BooleanSupplier valid;
+        @org.robolectric.annotation.Implementation protected static Runnable prewarmConfiguredPipPackages(
+                android.content.Context ctx, boolean defer) {
+            assertTrue(defer);
+            intents++;
+            return () -> icons++;
+        }
+        @org.robolectric.annotation.Implementation protected static boolean isPipRebuildInProgress() { return false; }
+        @org.robolectric.annotation.Implementation protected static void startColdPip(
+                Launcher owner, boolean show, int drawer, java.util.function.BooleanSupplier current, Runnable done) {
+            valid = current;
+            starts++;
+        }
         @org.robolectric.annotation.Implementation protected static void startMapPip(boolean force) {
             assertFalse(force);
             starts++;
+        }
+    }
+
+    @org.robolectric.annotation.Implements(value = com.syu.util.WindowHostVdClient.class, isInAndroidSdk = false)
+    public static class Host {
+        static boolean ready;
+        @org.robolectric.annotation.Implementation protected static boolean startupHostReady() { return ready; }
+    }
+
+    private PipStartupCoordinator coldHome() {
+        waitingPanes();
+        home.helpers.setDisplayStateBoolean(true);
+        home.helpers.setFirstPreferenceWindow(false);
+        home.helpers.setWallpaperWindow(false);
+        home.mWorkspace = new Workspace(home, null) {
+            @Override public boolean isAttachedToWindow() { return true; }
+            @Override public boolean isLaidOut() { return true; }
+            @Override public int getWindowVisibility() { return VISIBLE; }
+        };
+        home.mWorkspace.setRight(800);
+        home.mWorkspace.setBottom(1200);
+        Panes.starts = Panes.intents = Panes.icons = 0;
+        return home.mColdPip = new PipStartupCoordinator(home);
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void attachedHostWaitsForWidgetsAndFrameAndCannotOutliveHome() {
+        Host.ready = true;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            cold.onHostChanged(true);
+            assertEquals(0, Panes.intents);
+            cold.firstFrame();
+            cold.pageFrame();
+            home.onVdHostStarting();
+            assertEquals(1, Panes.intents);
+            assertEquals(0, Panes.icons);
+            cold.shortcutsBound();
+            assertEquals(1, Panes.icons);
+            cold.drawerBound();
+            home.mWorkspaceLoading = false;
+            cold.workspaceBound();
+            assertEquals(0, Panes.starts);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(70));
+            cold.onHostChanged(true);
+            assertEquals(1, Panes.starts);
+            assertTrue(Panes.valid.getAsBoolean());
+            home.finishColdPipStart();
+            assertFalse(Panes.valid.getAsBoolean());
+            cold.onHostChanged(true);
+            assertEquals(1, Panes.starts);
+        } finally {
+            home.mPipStarter.cancelPipWatchdog();
+            home.finishColdPipStart();
+            Launcher.mLauncher = null;
+        }
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void delayedAccessDoesNotUseTheWatchdogBudgetOrOpenBehindDrawer() {
+        Host.ready = false;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            home.mWorkspaceLoading = false;
+            cold.workspaceBound();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(400));
+            home.mPipStarter.runPipWatchdog("test");
+            home.onVdHostStarting();
+            assertEquals(0, home.mPipStarter.mPipWatchdogRetries);
+            assertEquals(0, Panes.starts);
+            DrawerPipGate.opening();
+            cold.cancel();
+            Host.ready = true;
+            cold.onHostChanged(true);
+            assertEquals(0, Panes.starts);
+            DrawerPipGate.closedSince(DrawerPipGate.generation());
+            cold.request("drawer closed", false);
+            assertEquals(1, Panes.starts);
+            Host.ready = false;
+            cold.onHostChanged(false);
+            assertFalse(home.coldPanesReady());
+            cold.cancel();
+            assertFalse(Panes.valid.getAsBoolean());
+        } finally {
+            DrawerPipGate.closedSince(DrawerPipGate.generation());
+            home.mPipStarter.cancelPipWatchdog();
+            home.finishColdPipStart();
+            Launcher.mLauncher = null;
         }
     }
 

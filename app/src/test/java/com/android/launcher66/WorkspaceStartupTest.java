@@ -141,7 +141,8 @@ public class WorkspaceStartupTest {
                 : List.of("startBinding", "bindScreens", "bindFolders", "next turn");
         assertEquals(beforeFrame, events);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(64));
-        assertEquals(List.of("page 17", "finishBindingItems"), events.subList(beforeFrame.size(), events.size()));
+        assertEquals(List.of("startupPageDrawn", "page 17", "finishBindingItems"),
+                events.subList(beforeFrame.size(), events.size()));
     }
 
     @Test public void lateDrawerDeliveryRunsBetweenCustomPagesOnceBeforeTheBarRefresh() {
@@ -176,6 +177,25 @@ public class WorkspaceStartupTest {
         assertFalse(page.canReuseGridMeasure(width, height));
     }
 
+    @Test public void gridGeometryFollowsResizingAndAChangeToMarginsAtTheSameWidth() {
+        int height = View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY);
+        int width = View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY);
+        page.useWorkspaceGrid(false);
+        page.measure(width, height);
+        page.layout(0, 0, 800, 480);
+        int first = ReflectionHelpers.getField(page, "mPeerCellWidth");
+        page.measure(View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY), height);
+        page.layout(0, 0, 1200, 480);
+        int wide = ReflectionHelpers.getField(page, "mPeerCellWidth");
+        assertTrue(wide > first);
+        home.mPrefs.edit().putInt("home_margin_x", 8).apply();
+        page.useWorkspaceGrid(false);
+        page.requestLayout();
+        page.measure(View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY), height);
+        int reduced = ReflectionHelpers.getField(page, "mPeerCellWidth");
+        assertTrue(reduced < wide);
+    }
+
     @Test public void partialHiddenBatchSharesLayoutButVisiblePageAndFinalBatchNeverWait() {
         Workspace workspace = home.mWorkspace;
         home.mDragLayer.addView(workspace);
@@ -207,6 +227,16 @@ public class WorkspaceStartupTest {
             workspace.requestLayout();
             assertFalse((boolean) ReflectionHelpers.getField(workspace, "mShortcutLayoutPending"));
             assertTrue(workspace.isLayoutRequested());
+            // A traversal requested by a parent after a hidden batch also
+            // covers those new children. Do not schedule another pass 64 ms later.
+            workspace.beginHiddenBatch();
+            workspace.requestLayout();
+            workspace.endHiddenBatch();
+            workspace.forceLayout();
+            workspace.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY));
+            workspace.layout(0, 0, 800, 480);
+            assertFalse((boolean) ReflectionHelpers.getField(workspace, "mShortcutLayoutPending"));
             workspace.beginHiddenBatch();
             workspace.endHiddenBatch();
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));

@@ -126,6 +126,8 @@ final class AppIconDiskCache {
     private long mWarmRemaining;
     private boolean mPreparingGroup;
     private boolean mAssistStarted;
+    private volatile DrawerTail mTail;
+    private long mUnlockBudget;
     private int mWarmReaders;
     private volatile boolean mWarmingDrawer;
     private volatile boolean mReadingWorkspace;
@@ -311,6 +313,7 @@ final class AppIconDiskCache {
             if (mPreloadStopped || mWarmQueue != null) return 0;
             ensureLoadedLocked();
             mWarmQueue = new ArrayDeque<>(mEntries.values());
+            mUnlockBudget = budget;
             mWarmRemaining = budget;
             mWarmReaders = 1;
             mPreparingGroup = mAssistStarted = false;
@@ -454,6 +457,12 @@ final class AppIconDiskCache {
         if (--mWarmReaders == 0) {
             mWarmQueue = null;
             mWarmingDrawer = false;
+            // The helper may have taken the last PNG while the original worker
+            // was draining. Release the tail exactly once when both are done.
+            if (mTail != null && mTail.waitingForPngs) {
+                mTail.waitingForPngs = false;
+                mSaver.execute(mTail);
+            }
         }
     }
 
@@ -519,6 +528,105 @@ final class AppIconDiskCache {
         mAssistStarted = true;
         ArrayDeque<Entry> run = mWarmQueue;
         return () -> assistDrawer(run);
+    }
+
+    // On a short unlock the PNGs can be ready but the final square renders still
+    // missing. Run after the original PNG reader on its own executor. The loader
+    // owns the front of the list and never joins this job or waits for a bitmap.
+    final class DrawerTail implements Runnable {
+        private final List<ResolveInfo> order;
+        private volatile int front;
+        private int prepared;
+        private boolean waitingForPngs;
+
+        DrawerTail(List<ResolveInfo> order) {
+            this.order = new ArrayList<>(order);
+        }
+
+        void advance(int index) {
+            front = index;
+        }
+
+        @Override public void run() {
+            try {
+                draw();
+            } catch (RuntimeException | OutOfMemoryError unavailable) {
+                Log.w(TAG, "Leaving remaining drawer icons to the model", unavailable);
+            } finally {
+                if (BuildConfig.DEBUG) Log.d(TAG, "Drawer tail prepared=" + prepared + " front=" + front);
+            }
+        }
+
+        private void draw() {
+            long spare;
+            synchronized (AppIconDiskCache.this) {
+                if (mTail != this || mReadingWorkspace) return;
+                if (mWarmReaders != 0) {
+                    waitingForPngs = true;
+                    return;
+                }
+                spare = mUnlockBudget;
+                for (Entry entry : mEntries.values()) {
+                    if (entry.icon != null && !entry.icon.isRecycled()) spare -= entry.icon.getAllocationByteCount();
+                    else if (entry.png != null) spare -= 4L * entry.iconWidth * entry.iconHeight;
+                }
+                for (Prepared ready : mPrepared.values()) spare -= ready.output.getAllocationByteCount();
+            }
+            if (spare <= 0) return;
+            var resources = mContext.getResources();
+            var offsets = Utilities.IconOffsets.read(resources);
+            int targetDensity = resources.getDisplayMetrics().densityDpi;
+            var canvas = Utilities.iconCanvas();
+            // Stay well clear of the forward reader, even when it hits many cached entries.
+            for (int i = order.size() - 1; i >= front + 16 && prepared < 48 && mTail == this; i--) {
+                ResolveInfo item = order.get(i);
+                if (item == null || item.activityInfo == null || item.activityInfo.name == null
+                        || item.activityInfo.packageName == null) continue;
+                String key = new ComponentName(item.activityInfo.packageName, item.activityInfo.name).flattenToString();
+                Bitmap source;
+                Entry entry;
+                synchronized (AppIconDiskCache.this) {
+                    entry = mEntries.get(key);
+                    if (entry == null || !matchesSize(entry) || mHomeKeys.contains(key)) continue;
+                    source = entry.icon;
+                    if (source == null || source.isRecycled() || mPrepared.containsKey(source)
+                            || source.getWidth() != source.getHeight() || source.getDensity() == 0
+                            || !Utilities.usesFullSquare(source.getWidth())) continue;
+                    if (source.getWidth() > spare / 4 / source.getHeight()) return;
+                }
+                int generation = source.getGenerationId(), density = source.getDensity();
+                if (i < front + 16 || mTail != this) break;
+                Bitmap output = Utilities.prepareSquareIcon(canvas, resources, source, offsets);
+                spare -= output.getAllocationByteCount();
+                synchronized (AppIconDiskCache.this) {
+                    if (mTail != this || spare < 0 || i <= front) return;
+                    if (mEntries.get(key) != entry || entry.icon != source || !matchesSize(entry)
+                            || source.isRecycled() || source.getGenerationId() != generation) continue;
+                    mPrepared.put(source, new Prepared(output, generation, density, targetDensity, offsets));
+                }
+                prepared++;
+            }
+        }
+    }
+
+    synchronized DrawerTail drawerTail(List<ResolveInfo> sorted, boolean frameSeen, int processors) {
+        if (!frameSeen || processors < 4 || mTail != null || mPreloadStopped || mUnlockBudget <= 0
+                || mReadingWorkspace || mIconWidth <= 0 || mIconWidth != mIconHeight
+                || sorted.size() < LauncherModel.BULK_INSTALL_MIN_ACTIVITIES
+                || mPrepared.size() >= sorted.size() / 2) return null;
+        return mTail = new DrawerTail(sorted);
+    }
+
+    synchronized DrawerTail scheduleDrawerTail(List<ResolveInfo> sorted, boolean frameSeen) {
+        DrawerTail tail = drawerTail(sorted, frameSeen, Runtime.getRuntime().availableProcessors());
+        if (tail != null) {
+            tail.waitingForPngs = mWarmReaders != 0;
+            if (!tail.waitingForPngs) mSaver.execute(tail);
+            if (BuildConfig.DEBUG) Log.d(TAG, "Drawer icons pendingPngs="
+                    + (mWarmQueue == null ? 0 : mWarmQueue.size()) + " prepared=" + mPrepared.size()
+                    + " readers=" + mWarmReaders);
+        }
+        return tail;
     }
 
     // =========================================================================================
@@ -692,6 +800,7 @@ final class AppIconDiskCache {
      * forbids it): the entries are dropped once the file is read.
      */
     synchronized void clear() {
+        mTail = null;
         mHomeKeys.clear();
         mDrawerOrder = Collections.emptySet();
         mLabelKeys = null;
@@ -832,6 +941,7 @@ final class AppIconDiskCache {
     }
 
     synchronized void stopPreloadingIcons() {
+        mTail = null;
         mPreloadStopped = true;
         mLabelKeys = null;
         mPrepared.clear();
@@ -855,8 +965,13 @@ final class AppIconDiskCache {
         return installed;
     }
 
-    /** Apply only after a fresh launcher query. New packages and replacement paths miss as usual. */
+    /** Apply only after validating the launcher query. Replacement paths miss as usual. */
     void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed) {
+        primeInstallStamps(apps, installed, -1);
+    }
+
+    void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed, int iconGeneration) {
+        int shared = 0;
         try {
             for (ResolveInfo app : apps) {
                 if (app == null || app.activityInfo == null) continue;
@@ -865,11 +980,13 @@ final class AppIconDiskCache {
                 if (pi == null || !noteInstall(ai, pi)) continue;
                 // AppInfo would ask again for every missing time, including each launcher alias.
                 if (app.activityInfo.name == null || !ai.packageName.equals(app.activityInfo.packageName)) continue;
+                if (iconGeneration >= 0 && IconSet.primeInstall(pi, iconGeneration)) shared++;
                 ComponentName cn = new ComponentName(ai.packageName, app.activityInfo.name);
                 if (getFirstInstallTime(cn, ai) < 0 && pi.firstInstallTime >= 0) {
                     putFirstInstallTime(cn, ai, pi.firstInstallTime);
                 }
             }
+            if (BuildConfig.DEBUG && shared > 0) Log.d(TAG, "Shared drawer install stamps: " + shared);
         } catch (RuntimeException e) {
             Log.w(TAG, "Cannot apply install stamps, checking packages individually", e);
         }

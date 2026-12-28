@@ -71,6 +71,8 @@ The times and thresholds below document current safeguards. Do not retune them.
 - `DeferredHandler.yieldToFrame` preserves queue order through a frame and resumes after traversal,
   with a 250 ms fallback. Keep the separate loader wait bound of 2500 ms, the idle path and
   warm synchronous bind. Neither the main thread nor the queue lock may wait for a worker.
+  Keep the first off-screen shortcut batch on its own queue turn after the start page signal.
+  The signal releases the drawer worker before informing Home about the page frame.
   Callbacks run outside the queue lock and must still belong to the current loader and activity.
 - `ITEMS_CHUNK` stays at six. Cold non-FYT off-screen batches can take at most one extra queued
   batch, only if it is next, from the same load, plain desktop shortcuts only, no frame pending,
@@ -82,6 +84,8 @@ The times and thresholds below document current safeguards. Do not retune them.
   unchanged grid. Both exact specs and dimensions must match. A dirty grid or child container,
   current page, first layout, scroll or state change keeps normal measurement. No blanket layout
   suppression. Preserve grid geometry, bar insets, orientation and hotseat placement.
+  Cancel the redundant 64 ms timer only after a measure and layout cover the pending batch
+  and every page and shortcut container is clean. A new hidden batch resets this evidence.
 
 ### 3. App drawer, package state, icons and folders
 
@@ -92,6 +96,9 @@ The times and thresholds below document current safeguards. Do not retune them.
   the same APK path. Preserve per-package locks, exact activity and alias matching, install stamps,
   original ordering, locale-specific sort keys and the component tie-break. Only the loader may
   join the install metadata helper after the page wait and activity validation.
+  A change limited to MCC/MNC permits reuse of activity descriptors only with matching assets,
+  display metrics and remaining qualifiers. Check again after the package service returns.
+  Retain the normal resource, title, install path, icon and locale validation.
 - `LauncherModel.DrawerDelivery` belongs to one loader. A ready list can be consumed once without
   waiting, around off-screen batches, before off-screen widgets, around final binding or between
   custom pages. A hidden drawer may skip the pre-check on the last of multiple batches. A visible
@@ -103,6 +110,10 @@ The times and thresholds below document current safeguards. Do not retune them.
   invalidation for install, component, locale, skin, edit, source generation, density, offsets and
   dimensions as applicable. Preserve live clock rendering, custom images, missing pack entries,
   `AdaptiveIconContrast` and `IconShapeFit`. Do not hard-code individual apps or cache a live clock.
+- Keep Home first in the unlock decoder and retain the early group of up to 48 icons.
+  `AppIconDiskCache.DrawerTail` runs on the existing worker after PNG decoding, only on eligible
+  large lists after the page frame. The forward loader never waits for the tail. Preserve the
+  16-entry separation, 48-render cap, remaining memory budget, validation and cancellation.
 - For eligible square sRGB ARGB_8888 bitmaps up to 512 px, the worker keys shaped images by
   actual pixel content, size, density and shape. Preserve shared 16 MiB disk and 4 MiB memory
   budgets for shaped images, checks on decode and fallback rendering. No hashing or PNG I/O on UI.
@@ -122,11 +133,10 @@ The times and thresholds below document current safeguards. Do not retune them.
   flash icons, or publish redundant layout changes between batches. Keep the bounded 250 ms
   publication delay. `holdStyleUntilStable` keeps status bar colour and icon tint stable until
   Home has bound its widgets, with a 15 s fallback. Do not recolour at the first page frame.
-- `StartupShortcuts` coordinates stats and panes during cold off-screen binding. Keep the latest
-  pending request, immediate release on host availability, end-of-batch release, 2500 ms fallback
-  from first blockage and cancellation on teardown. PiP intent lookup stays early. Only eligible
-  splash artwork waits, with its own 4000 ms fallback. Preserve service, capture clock, receiver
-  and worker lifetimes. Never add a startup job by posting it with an arbitrary delay.
+- `StartupShortcuts` coordinates stats and the legacy pane path during off-screen binding. Preserve
+  its bounded waits, end-of-batch release and cancellation on teardown. Neither the legacy timeout
+  nor host availability can bypass the cold Home gates below. Preserve service, capture clock,
+  receiver and worker lifetimes. Never add a startup job by posting it with an arbitrary delay.
 
 ### 5. Device selection, PiP and Shizuku
 
@@ -139,6 +149,21 @@ The times and thresholds below document current safeguards. Do not retune them.
   and the host interfaces in `vdhost/`. Preserve pending, cancelled and delayed starts, drawer
   visibility and generation checks, pause and destruction checks, host arrival, latest geometry,
   watchdog and the distinction between ordinary, forced and pinned PiP.
+- `PipStartupCoordinator` belongs to the first non-FYT Home with a custom layout and enabled PiP.
+  Keep listening for host changes from CP0. Start intent preparation after the first frame (CP1),
+  record the start page after traversal (CP2) and submit visible-first artwork after shortcuts
+  (CP3). CP4 follows widget binding and another frame. Its 300 ms fallback rechecks the layout,
+  activity and visibility. CP5 rechecks pending work after the drawer update. A slow drawer must
+  never hold the first pane. CP7 can arrive at any time. A permission or a binding attempt alone
+  cannot substitute for an attached provider or the launcher's own system privileges.
+- Route automatic cold requests through the same gate before claiming a rebuild. Recheck before
+  constructing windows, including after a boot wait. Keep Dual as one group and choose the
+  current page again before each opening. At CP6 preserve the frame monitor, the 150 ms smooth
+  interval and the 2 s safety limit. Pause the queue across provider loss and discard obsolete
+  continuations on teardown. Keep the system, module and Shizuku priority and binding rules.
+- Cold launch covers share one background icon and plate-colour read per package. A miss shows
+  the configured background immediately. Only fill the original live child for the same package.
+  Keep transparent covers free of icon queries and preserve package invalidation.
 - For a cold hosted pane on non-FYT, `WindowHostSplash.dismissColdWhenReady` distinguishes surface
   creation, app launch, task visibility and a readable buffer. Keep the asynchronous 1×1 PixelCopy
   status check, stable task checks, protected-surface fallback, no-data retry, generation and
@@ -155,7 +180,8 @@ The times and thresholds below document current safeguards. Do not retune them.
   `StorageAtClassLoadTest`, `LockedHandOffTest`, `DirectBootPlanTest`, `WorkspaceStartupTest`,
   `WorkspacePackagesTest`, `DeferredHandlerTest`, `StartupShortcutsTest`, `LoadTimesTest`,
   `AppIconDiskCacheTest`, `IconPackDiskCacheTest`, `DrawerFolderCopyTest`, `WidgetBootRefreshTest`,
-  `InitialBarCapacityTest`, `FytPlatformTest`, `ColdPaneCoverTest` and `DrawerSurfaceTest`.
+  `InitialBarCapacityTest`, `FytPlatformTest`, `ColdPaneCoverTest`, `DrawerSurfaceTest`,
+  `PipStartupCoordinatorTest`, `HomeWindowSwipeTest`, `PaneLaunchSequenceTest` and `WindowHostSplashTest`.
   A green build cannot demonstrate unchanged physical reboot times.
 - Report the isolated scope, checks performed and any excluded work. Keep the owner's measurements
   comparable. Use the same loader and uptime origin at wallpaper handoff. Distinguish first frame,

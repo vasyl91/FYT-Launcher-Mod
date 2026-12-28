@@ -21,7 +21,6 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     private final int[] mTmpCellXY;
     private final WallpaperManager mWallpaperManager;
     private int mWidthGap;
-    private Launcher mLauncher;
     private Context mContext;
     private final float widgetScaleFactor = ScreenScale.widgetScale();
 
@@ -44,6 +43,14 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
         if (px != mFitIconPx) {
             mFitIconPx = px;
             requestLayout();
+        }
+    }
+
+    /** CellLayout is about to measure us. Do not schedule another pass over the whole window. */
+    void setFitIconPxWhileMeasuring(int px) {
+        if (px != mFitIconPx) {
+            mFitIconPx = px;
+            forceLayout();
         }
     }
 
@@ -133,7 +140,6 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     public ShortcutAndWidgetContainer(Context context) {
         super(context);
         mContext = context;
-        mLauncher = (Launcher) context;
         this.mTmpCellXY = new int[2];
         this.mInvertIfRtl = false;
         this.mWallpaperManager = WallpaperManager.getInstance(context);
@@ -371,8 +377,6 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
         
         // Normal measurement for other views
         if (!lp.isFullscreen) {
-            final DeviceProfile profile = mLauncher.getDeviceProfile();
-
             if (LauncherAppWidgetHostView.isScaled(child)) {
                 // Widgets have their own scale
                 lp.rowPadding = mRowPadding;
@@ -398,7 +402,8 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
                     int gap = folder.itemGap();
                     child.setPadding(gap / 2, 0, gap - gap / 2, 0);
                 } else if (!(child instanceof PagedViewIcon) || ((PagedViewIcon) child).usesFolderStyle()) {
-                    int cHeight = getCellContentHeight();
+                    int cHeight = Math.min(getMeasuredHeight(),
+                            mIsHotseatLayout ? grid.hotseatCellHeightPx : grid.cellHeightPx);
                     int cellPaddingY = placesIcons() ? 0 : (int) Math.max(0.0f, (lp.height - cHeight) / 2.0f);
                     int cellPaddingX = (int) (grid.edgeMarginPx / 2.0f);
                     child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);

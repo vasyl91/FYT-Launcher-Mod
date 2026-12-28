@@ -59,6 +59,34 @@ public class IconSetTest {
     /** How often the app's own icon was drawn. */
     private int opened;
 
+    @Test public void installSnapshotDoesNotSurviveAnUpdateDuringTheQuery() {
+        PackageInfo info = new PackageInfo();
+        info.packageName = "a.drawer.app";
+        info.lastUpdateTime = 5000;
+        int generation = IconSet.generation();
+        assertTrue(IconSet.primeInstall(info, generation));
+        // The main thread can only read a primed answer.
+        assertTrue(IconSet.stamp(c, info.packageName).startsWith("5000:"));
+        IconSet.packageChanged(info.packageName);
+        assertFalse(IconSet.primeInstall(info, generation));
+        assertNull(IconSet.stamp(c, info.packageName));
+        info.lastUpdateTime = 6000;
+        assertTrue(IconSet.primeInstall(info, IconSet.generation()));
+        assertTrue(IconSet.stamp(c, info.packageName).startsWith("6000:"));
+    }
+
+    @Test public void checksumReusesOnlyUnchangedPixels() {
+        Bitmap icon = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        icon.eraseColor(Color.BLUE);
+        String old = IconSet.checksum(icon);
+        assertNotNull(old);
+        org.junit.Assert.assertSame(old, IconSet.checksum(icon));
+        icon.setPixel(4, 17, Color.RED);
+        assertNotEquals(old, IconSet.checksum(icon));
+        icon.recycle();
+        assertNull(IconSet.checksum(icon));
+    }
+
     /** The packages as they are after an update at this time. */
     static void installed(Context c, String pkg, long update) {
         if (!c.getPackageName().equals(pkg)) {

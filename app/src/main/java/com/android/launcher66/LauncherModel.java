@@ -253,6 +253,7 @@ public class LauncherModel extends BroadcastReceiver {
         public void startBinding();
         default void startupBarPackages(WorkspacePackages.Enabled packages) {}
         default void startupShortcuts(boolean pending) {}
+        default void startupPageDrawn() {}
         default boolean isAppsCustomizeVisibleOrOpening() { return true; }
         public void bindItems(ArrayList<ItemInfo> shortcuts, int start, int end,
                               boolean forceAnimateIcons);
@@ -1647,6 +1648,7 @@ public class LauncherModel extends BroadcastReceiver {
         private long mIdleWaitMs = -1L;
         private int mWorkspaceLauncherCount;
         private WorkspacePackages.DrawerActivities mDrawerActivities;
+        private String mDrawerQueryReason;
         private WorkspacePackages.Enabled mBarPackages;
         private long mInstallQueryMs;
         private FutureTask<WorkspacePackages.DrawerInstalls> mEarlyInstalls;
@@ -2310,8 +2312,13 @@ public class LauncherModel extends BroadcastReceiver {
                 int sequence = !mAllAppsLoaded && !AppsCustomizePagedView.DISABLE_ALL_APPS
                         ? LauncherApplication.sApp.unlockPackageSequence() : -1;
                 Configuration config = sequence >= 0 ? new Configuration(context.getResources().getConfiguration()) : null;
+                WidgetConfig environment = sequence >= 0 ? widgetConfiguration(context) : null;
                 mWorkspaceLauncherCount = packages.preloadLaunchers();
-                mDrawerActivities = packages.drawerActivities(generation, sequence, config);
+                mDrawerActivities = packages.drawerActivities(generation, sequence, config, environment);
+                if (BuildConfig.DEBUG && mDrawerActivities == null) {
+                    mDrawerQueryReason = sequence < 0 ? "sequence unavailable"
+                            : mWorkspaceLauncherCount < BULK_INSTALL_MIN_ACTIVITIES ? "small list" : "incomplete list";
+                }
                 mBarPackages = packages.enabledPackages(generation);
                 times.mark("launchers");
             }
@@ -3176,6 +3183,8 @@ public class LauncherModel extends BroadcastReceiver {
                 mWaitingForStartFrame = true;
                 mHandler.post(() -> {
                     allowAppListLoad();
+                    Callbacks home = tryGetCallbacks(oldCallbacks);
+                    if (home != null && mStartFrameSeen) home.startupPageDrawn();
                     if (BuildConfig.DEBUG) Log.d(TAG, "Loader " + mId
                             + " start page frame wait ended (uptime " + SystemClock.uptimeMillis() + ")");
                 }, MAIN_THREAD_BINDING_RUNNABLE);
@@ -3299,13 +3308,28 @@ public class LauncherModel extends BroadcastReceiver {
             final long qiaTime = DEBUG_LOADERS ? SystemClock.uptimeMillis() : 0;
             WorkspacePackages.DrawerActivities previous = mDrawerActivities;
             mDrawerActivities = null;
-            List<ResolveInfo> apps = previous == null ? null : previous.current(packageManager,
-                    mPackageChanges.get(), mContext.getResources().getConfiguration());
-            if (previous == null || apps == null || mPackageChanges.get() != previous.generation()
-                    || !previous.config().equals(mContext.getResources().getConfiguration())) {
+            Configuration checked = previous == null ? null
+                    : new Configuration(mContext.getResources().getConfiguration());
+            String miss = previous == null ? mDrawerQueryReason : previous.miss(packageManager,
+                    mPackageChanges.get(), checked, widgetConfiguration(mContext));
+            // A broadcast or configuration change can arrive during the binder call.
+            if (previous != null && miss == null) {
+                if (mPackageChanges.get() != previous.generation()) miss = "broadcast during check";
+                else if (!checked.equals(mContext.getResources().getConfiguration())
+                        || previous.environment() == null || !previous.environment().equals(widgetConfiguration(mContext))) {
+                    miss = "configuration during check";
+                }
+            }
+            List<ResolveInfo> apps;
+            if (previous == null || miss != null) {
+                if (BuildConfig.DEBUG && miss != null) Log.d(TAG, "Drawer activity query: " + miss);
                 apps = packageManager.queryIntentActivities(mainIntent, 0);
-            } else if (BuildConfig.DEBUG) {
-                times.put("activitiesReused", apps.size());
+            } else {
+                apps = previous.apps();
+                if (BuildConfig.DEBUG) times.put("activitiesReused", apps.size());
+                if (BuildConfig.DEBUG && !previous.config().equals(checked)) {
+                    Log.d(TAG, "Drawer activities reused after network change");
+                }
             }
             times.mark("query");
             if (DEBUG_LOADERS) {
@@ -3323,14 +3347,16 @@ public class LauncherModel extends BroadcastReceiver {
                     && apps.size() >= BULK_INSTALL_MIN_ACTIVITIES;
             if (largeColdList) {
                 Map<String, PackageInfo> installs = null;
+                int iconGeneration = IconSet.generation();
                 if (mEarlyInstalls != null) {
-                    // Only the loader may wait, after the visible page and fresh activity query.
+                    // Only the loader may wait, after the visible page and activity validation.
                     // packagesQuery is the full duration, packagesWait only the unhidden tail.
                     try {
                         WorkspacePackages.DrawerInstalls snapshot = mEarlyInstalls.get();
                         if (snapshot != null) {
                             times.put("packagesQuery", snapshot.durationMs());
                             installs = snapshot.current(mPackageChanges.get());
+                            if (installs != null) iconGeneration = snapshot.iconGeneration();
                         }
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
@@ -3342,7 +3368,7 @@ public class LauncherModel extends BroadcastReceiver {
                 }
                 if (mStopped) return;
                 if (installs == null) installs = AppIconDiskCache.readInstalls(packageManager);
-                mIconCache.primeInstallStamps(apps, installs);
+                mIconCache.primeInstallStamps(apps, installs, iconGeneration);
                 installs.clear();
                 times.mark("packages");
             }
@@ -3367,7 +3393,8 @@ public class LauncherModel extends BroadcastReceiver {
             // Keep the existing worker on the tail while the loader binds the front.
             // A frame callback precedes traversal. The following handler turn
             // must also have run, even if the worker's own wait timed out.
-            if (largeColdList) mIconCache.warmDrawerFromEnd(apps,
+            AppIconDiskCache.DrawerTail tail = null;
+            if (largeColdList) tail = mIconCache.warmDrawerFromEnd(apps,
                     mLoadAndBindStepFinished && mStartFrameSeen && !mStopped);
             else mIconCache.stopPreloadingIcons();
             // The list was just cleared. Avoid scanning every preceding component
@@ -3379,7 +3406,9 @@ public class LauncherModel extends BroadcastReceiver {
                         && mWorkspaceIcons.matches(mPackageChanges.get(), pass.offsets)) {
                     pass.shortcuts = mWorkspaceIcons;
                 }
+                int index = 0;
                 for (ResolveInfo app : apps) {
+                    if (tail != null) tail.advance(index++);
                     AppInfo info = new AppInfo(packageManager, app, mIconCache, mLabelCache, pass);
                     mBgAllAppsList.add(info, inserted);
                     if (pass != null) pass.insert += pass.elapsed();

@@ -204,6 +204,7 @@ final class LauncherMusicWidget {
     public IUiRefresher refreshMusic = new IUiRefresher() {
         @Override
         public void onRefresh(int[] ints, long[] lngs, float[] flts, String[] strs, byte[] byts, String source) {
+            invalidateStartupPlayback();
             mLastRefresh = new Object[] { ints, lngs, flts, strs, byts, source };
             mAudioManager = (AudioManager) mLauncher.getSystemService(Context.AUDIO_SERVICE);
             mediaSource = source; 
@@ -511,15 +512,20 @@ final class LauncherMusicWidget {
      * a pause.
      */
     boolean isMediaPlayingNow() {
-        if ("mediaController".equals(mediaSource)) {
+        return isMediaPlayingNow(mediaSource, activeController, "true".equals(mLauncher.state));
+    }
+
+    private boolean isMediaPlayingNow(String source, String controllerPackage, boolean lastState) {
+        if ("mediaController".equals(source)) {
             // The session itself first: the snapshot is only as fresh as the last callback the
             // listener got, and after a long sleep (listener reconnected, PAUSED missed) a play
             // could leave it saying paused while the music played.
-            Boolean live = isSessionPlaying(activeController);
+            List<MediaController> sessions = activeSessions();
+            Boolean live = isSessionPlaying(findSession(sessions, controllerPackage));
             if (live != null) {
                 return live;
             }
-            if (activeSessions() != null) {
+            if (sessions != null) {
                 // The sessions could be read and none is its own (after a restart, say): the
                 // snapshot and the saved state still say what played before.
                 return false;
@@ -528,7 +534,7 @@ final class LauncherMusicWidget {
             if (snapshot != null) {
                 return snapshot.playing;
             }
-            return "true".equals(mLauncher.state);
+            return lastState;
         }
         if (!LauncherApplication.isFytDevice()) {
             // No stock player: the source a restart starts with. Whatever else makes a sound
@@ -582,8 +588,7 @@ final class LauncherMusicWidget {
     }
 
     /** The state of that player's session right now; null if it has none or it cannot be read. */
-    private Boolean isSessionPlaying(String packageName) {
-        MediaController controller = findSession(packageName);
+    private Boolean isSessionPlaying(MediaController controller) {
         if (controller == null) {
             return null;
         }
@@ -597,7 +602,10 @@ final class LauncherMusicWidget {
 
     /** That player's active session; null if it has none or the sessions cannot be read. */
     private MediaController findSession(String packageName) {
-        List<MediaController> controllers = activeSessions();
+        return findSession(activeSessions(), packageName);
+    }
+
+    private MediaController findSession(List<MediaController> controllers, String packageName) {
         if (controllers == null || packageName == null || packageName.isEmpty()) {
             return null;
         }
@@ -631,9 +639,50 @@ final class LauncherMusicWidget {
 
     private int mIconLogState = -1;
     private String mIconLogWhy = "";
+    private StartupPlayback mStartupPlayback;
+    private boolean mColdBindingEnded;
 
+    void beginColdBinding() {
+        mColdBindingEnded = false;
+        mStartupPlayback = new StartupPlayback();
+    }
+
+    void invalidateStartupPlayback() {
+        if (mStartupPlayback != null) mStartupPlayback.invalidate();
+    }
+
+    // Both the page and its persistent window are inflated during binding. Reading the
+    // session service from their pre-draw callback used to stall traversal on phones.
     public void setPlayPauseIcon() {
-        boolean playing = isMediaPlayingNow();
+        if (mStartupPlayback == null || mColdBindingEnded || !mLauncher.mWorkspaceLoading || mLauncher.mPaused) {
+            invalidateStartupPlayback();
+            showPlayback(isMediaPlayingNow());
+            return;
+        }
+        String source = mediaSource;
+        String controller = activeController;
+        boolean last = "true".equals(mLauncher.state);
+        if (!mStartupPlayback.hasAnswer()) drawPlayPauseSymbol(mIconLogState >= 0 ? mIconLogState == 1 : last);
+        mStartupPlayback.request(ID3_READER, mLauncher.mHandler::post, () -> {
+            try {
+                return isMediaPlayingNow(source, controller, last);
+            } catch (RuntimeException unavailable) {
+                Log.w(TAG_ICON, "Initial playback state unavailable", unavailable);
+                return last;
+            }
+        }, playing -> {
+            if (mLauncher != Launcher.getLauncher() || mLauncher.mPaused
+                    || mLauncher.isDestroyed() || mLauncher.isFinishing()) return;
+            showPlayback(playing);
+        });
+    }
+
+    void endColdBinding() {
+        // A pending read can still populate the controls unless a newer event supersedes it.
+        mColdBindingEnded = true;
+    }
+
+    private void showPlayback(boolean playing) {
         // The state the tap is measured by: the stock player's own for the stock player (as at the tap)
         boolean player = "fyt".equals(mediaSource) && LauncherApplication.isFytDevice() ? stockPlayingForIcon() : playing;
         playing = mPlayPauseRequest.waiting(SystemClock.elapsedRealtime(), player) ? !player : playing;
@@ -1809,6 +1858,9 @@ final class LauncherMusicWidget {
     }
 
     public void onPlayPauseButtonClicked(boolean barView) {
+        // From the first tap use live responses, including the optimistic tap symbol.
+        endColdBinding();
+        invalidateStartupPlayback();
         if (barView) {
             mLauncher.mWorkspace.scheduleAutoHide();
         }

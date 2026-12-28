@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -73,6 +74,8 @@ final class IconSet {
     /** Of each package that was asked for: when it was installed. */
     private static final Map<String, String> installs = new ConcurrentHashMap<>();
     private static volatile int packageChanges;
+    private record Checksum(int generation, String value) {}
+    private static final Map<Bitmap, Checksum> checksums = new WeakHashMap<>();
     private static volatile boolean startIsOver;
 
     /** A picture that was made in this process: packed only when the set is written. */
@@ -137,12 +140,31 @@ final class IconSet {
         try {
             PackageInfo info = c.getPackageManager().getPackageInfo(pkg, 0);
             if (info.lastUpdateTime <= 0) return null;
-            known = info.lastUpdateTime + ":" + (Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode);
+            known = installKey(info);
         } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return null;
         }
-        if (changes == packageChanges) installs.put(pkg, known);
+        synchronized (installs) {
+            if (changes == packageChanges) installs.put(pkg, known);
+        }
         return known;
+    }
+
+    static int generation() {
+        return packageChanges;
+    }
+
+    private static String installKey(PackageInfo info) {
+        return info.lastUpdateTime + ":" + (Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode);
+    }
+
+    /** The caller already checked the activity, package and APK path. Never repopulate an invalidated entry. */
+    static boolean primeInstall(PackageInfo info, int generation) {
+        if (info.lastUpdateTime <= 0 || info.packageName == null || generation != packageChanges) return false;
+        String key = installKey(info);
+        synchronized (installs) {
+            return generation == packageChanges && installs.putIfAbsent(info.packageName, key) == null;
+        }
     }
 
     /**
@@ -151,6 +173,11 @@ final class IconSet {
      */
     static String checksum(Bitmap icon) {
         if (icon.isRecycled() || icon.getConfig() != Bitmap.Config.ARGB_8888 || icon.getRowBytes() != 4 * icon.getWidth()) return null;
+        int generation = icon.getGenerationId();
+        synchronized (checksums) {
+            Checksum known = checksums.get(icon);
+            if (known != null && known.generation == generation) return known.value;
+        }
         int[] pixels = new int[icon.getWidth() * icon.getHeight()];
         try {
             icon.copyPixelsToBuffer(IntBuffer.wrap(pixels));
@@ -159,13 +186,20 @@ final class IconSet {
         }
         long sum = icon.getWidth();
         for (int pixel : pixels) sum = sum * 0x100000001b3L + (pixel >>> 24 == 255 ? pixel : pixel >>> 24);
-        return Long.toHexString(sum);
+        if (icon.isRecycled() || icon.getGenerationId() != generation) return null;
+        String value = Long.toHexString(sum);
+        synchronized (checksums) {
+            checksums.put(icon, new Checksum(generation, value));
+        }
+        return value;
     }
 
     /** A package was updated or removed. */
     static void packageChanged(String pkg) {
-        packageChanges++;
-        installs.remove(pkg);
+        synchronized (installs) {
+            packageChanges++;
+            installs.remove(pkg);
+        }
     }
 
     // ---------------------------------------------------------------- reading

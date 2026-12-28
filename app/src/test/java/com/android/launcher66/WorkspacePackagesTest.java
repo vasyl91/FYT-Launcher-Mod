@@ -97,10 +97,28 @@ public class WorkspacePackagesTest {
         List<ResolveInfo> expected = manager.queryIntentActivities(intent, 0);
         for (int i = 0; i < count; i++) assertEquals(expected.get(i).activityInfo.name, list.get(i).activityInfo.name);
         assertNull(snapshot.current(manager, 8, config));
+        assertEquals("broadcast", snapshot.miss(manager, 8, config));
         var changed = new android.content.res.Configuration(config);
         changed.mcc = 260;
+        assertEquals("configuration", snapshot.miss(manager, 7, changed));
         assertNull(snapshot.current(manager, 7, changed));
+        var env = LauncherModel.widgetConfiguration(RuntimeEnvironment.getApplication());
+        var measured = load.drawerActivities(7, sequence, config, env);
+        changed.mnc = 2;
+        assertNull(measured.miss(manager, 7, changed, env));
+        assertEquals(260, changed.mcc);
+        assertNull(measured.miss(manager, 7, config, env));
+        assertNotNull(measured.miss(manager, 8, changed, env));
+        assertNotNull(measured.miss(manager, 7, changed, null));
+        var night = new android.content.res.Configuration(changed);
+        night.uiMode ^= android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        assertNotNull(measured.miss(manager, 7, night, env));
+        night = new android.content.res.Configuration(changed);
+        night.setLocale(java.util.Locale.JAPAN);
+        assertNotNull(measured.miss(manager, 7, night, env));
         shadowOf(manager).addChangedPackage(sequence, PKG);
+        assertEquals("system packages changed", measured.miss(manager, 7, changed, env));
+        assertEquals("system packages changed", snapshot.miss(manager, 7, config));
         assertNull(snapshot.current(manager, 7, config));
     }
 

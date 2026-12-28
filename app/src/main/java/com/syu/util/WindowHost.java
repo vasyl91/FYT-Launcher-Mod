@@ -38,17 +38,21 @@ public class WindowHost {
     private final WindowHostDualPane dual;
 
     public WindowHost(Activity activity) {
+        this(activity, false);
+    }
+
+    WindowHost(Activity activity, boolean cold) {
         this.activity = activity;
         this.wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
         View decor = activity.getWindow().getDecorView();
         this.appToken = decor.getWindowToken();
         if (appToken == null) throw new IllegalStateException("Call after onResume() so window token exists.");
         WindowHostActivityView.ensureLoaded();
-        this.first  = new WindowHostSinglePane("First");
-        this.second = new WindowHostSinglePane("Second");
-        this.third  = new WindowHostSinglePane("Third");
-        this.fourth = new WindowHostSinglePane("Fourth");
-        this.dual   = new WindowHostDualPane();
+        this.first  = new WindowHostSinglePane("First", cold);
+        this.second = new WindowHostSinglePane("Second", cold);
+        this.third  = new WindowHostSinglePane("Third", cold);
+        this.fourth = new WindowHostSinglePane("Fourth", cold);
+        this.dual   = new WindowHostDualPane(cold);
     }
 
     // ===== API: Dual =====

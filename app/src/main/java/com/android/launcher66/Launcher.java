@@ -168,7 +168,6 @@ import com.syu.util.WeatherUtils;
 import com.syu.util.WindowHost;
 import com.syu.util.WindowHostActivityView;
 import com.syu.util.WindowHostAvReaper;
-import com.syu.util.WindowHostVdClient;
 import com.syu.util.WindowUtil;
 import com.syu.utils.W3Utils;
 import com.syu.weather.WeatherDescription;
@@ -238,6 +237,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** Starts the PiP panes from the launcher's side; see that class. */
     final LauncherPipStarter mPipStarter = new LauncherPipStarter(this);
+    volatile PipStartupCoordinator mColdPip;
 
     /** What the launcher does when the device wakes; see that class. */
     final LauncherWake mDeviceWake = new LauncherWake(this);
@@ -548,6 +548,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * once that frame is out.
      */
     private StartupSteps mStartupSteps;
+    StartupTiming.Layout startupLayout;
     public boolean onResumePip = false;
     public boolean allowPip = false;
     private volatile WindowHost mWindowHost;
@@ -603,9 +604,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
      * Later notifications share a short wait. OnePending keeps queries from overlapping.
      */
     private void startWidgetSort(String reason) {
-        if (isDestroyed() || isFinishing() || mAppsCustomizeContent == null || !mWidgetList.start()) {
-            return;
+        if (isDestroyed() || isFinishing() || mAppsCustomizeContent == null) return;
+        if ("scheduled".equals(reason)) {
+            long delay = mWidgetList.scheduledDelay(SystemClock.uptimeMillis(), DrawerIcons.preparingFirstPictures());
+            if (delay > 0) {
+                mHandler.removeCallbacks(mStartWidgetSortRunnable);
+                mHandler.postDelayed(mStartWidgetSortRunnable, delay);
+                return;
+            }
         }
+        if (!mWidgetList.start()) return;
         mHandler.removeCallbacks(mStartWidgetSortRunnable);
         Thread widgetSort = new Thread(() -> {
             long start = SystemClock.uptimeMillis();
@@ -625,6 +633,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     @Override
     public void onWidgetListChanged() {
         if (mModel != null) mModel.widgetProvidersChanged();
+        mWidgetList.changedAt(SystemClock.uptimeMillis());
         if (!isDestroyed() && !isFinishing() && mWidgetList.request()) {
             mHandler.postDelayed(mStartWidgetSortRunnable, WIDGET_CHANGE_BATCH_MS);
         }
@@ -1518,6 +1527,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.d(TAG, "Workspace loading begins (" + reason + ")");
         }
         mWorkspaceLoading = true;
+        if (mColdPip != null) mColdPip.loading();
         armWorkspaceLoadingWatchdog();
     }
 
@@ -1526,10 +1536,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.d(TAG, "Workspace loading ends (" + reason + ")");
         }
         mWorkspaceLoading = false;
+        mMusicWidget.endColdBinding();
+        if (startupLayout != null) {
+            startupLayout.finish();
+            startupLayout = null;
+        }
         mAppBars.startupPackages = null;
         mStartupShortcuts.pending(false);
         mStartupShortcuts.releaseSplash();
         mAppBars.shortcutsPending(false);
+        if (mColdPip != null) mColdPip.workspaceBound();
         mHandler.removeCallbacks(mWorkspaceLoadingWatchdog);
     }
 
@@ -1748,7 +1764,40 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     @Override public void startupShortcuts(boolean pending) {
         if (!pending && mPaused && waitUntilResume(() -> startupShortcuts(false))) return;
+        boolean finished = !pending && mStartupShortcuts.binding();
         mStartupShortcuts.pending(pending);
+        if (finished && mColdPip != null) mColdPip.shortcutsBound();
+    }
+
+    @Override public void startupPageDrawn() {
+        if (mColdPip != null) mColdPip.pageFrame();
+    }
+
+    /** Also called by host attach and recovery workers, before taking any rebuild claim. */
+    public boolean deferColdPip(String source, boolean force) {
+        return deferColdPip(source, force, 0);
+    }
+
+    public boolean deferColdPip(String source, boolean force, int delayMs) {
+        PipStartupCoordinator cold = mColdPip;
+        if (cold == null) return false;
+        if (delayMs <= 0 && Looper.myLooper() == mHandler.getLooper()) {
+            cold.request(source, force);
+        } else {
+            cold.postRequest(source, force, delayMs);
+        }
+        return true;
+    }
+
+    public boolean coldPanesReady() {
+        return mColdPip == null || mColdPip.canBuild();
+    }
+
+    public boolean finishColdPipStart() {
+        if (mColdPip == null) return false;
+        mColdPip.stop();
+        mColdPip = null;
+        return true;
     }
 
     public boolean deferStartupPanes(Runnable start) {
@@ -2117,6 +2166,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mUiNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         long appCreated = LauncherApplication.takeOnCreateEnd();
         if (appCreated > 0) {
+            if (BuildConfig.DEBUG) startupLayout = new StartupTiming.Layout();
             mStartupSteps = new StartupSteps(appCreated);
             // Class loading and the constructor (field initialisers, Helpers).
             markStartup("instantiate");
@@ -2139,10 +2189,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mPrefs.registerOnSharedPreferenceChangeListener(mWidgetStyleListener);
         markStartup("prefs");
 
-        // Keep launch intents early. Only defer icon reads while a phone is waiting for its host.
-        if (mStartupSteps != null && savedInstanceState == null && !LauncherApplication.isFytDevice()
-                && WindowHostVdClient.panesAwaitHost()) {
-            mStartupShortcuts.scheduleSplash(WindowUtil.prewarmConfiguredPipPackages(this, true));
+        if (mStartupSteps != null && savedInstanceState == null && !LauncherApplication.isFytDevice()) {
+            if (mPrefs.getBoolean(Keys.USER_LAYOUT, false) && mPrefs.getBoolean(Keys.DISPLAY_PIP, true)) {
+                mColdPip = new PipStartupCoordinator(this);
+            }
         } else {
             WindowUtil.prewarmConfiguredPipPackages(this);
         }
@@ -2173,10 +2223,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
         mSavedState = savedInstanceState;
         long startedAt = StartupTiming.begin("Home.initVariable");
+        long variableCpu = StartupTiming.cpuMillis();
         try {
             initVariable();
         } finally {
-            StartupTiming.end("Home.initVariable", startedAt);
+            StartupTiming.end("Home.initVariable", startedAt, variableCpu);
         }
         markStartup("variables");
 
@@ -2206,6 +2257,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // The widget list is sorted after the start (see startWidgetSort()), not here: at boot the
         // sort held the Parcel creator lock, which main, RenderThread and the loader then waited on.
         // A backstop starts it even if the app list is never bound; the picker starts it at once.
+        if (mStartupSteps != null && savedInstanceState == null && !LauncherApplication.isFytDevice()) {
+            mWidgetList.coldStart(SystemClock.uptimeMillis() + WIDGET_SORT_BACKSTOP_MS);
+            mMusicWidget.beginColdBinding();
+        }
         mHandler.postDelayed(mStartWidgetSortRunnable, WIDGET_SORT_BACKSTOP_MS);
 
         if (!mRestoring) {
@@ -2291,6 +2346,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         mStartupSteps = null;
         final View decor = getWindow().getDecorView();
+        final StartupTiming.Layout profile = startupLayout;
         final Runnable report = () -> {
             steps.mark("draw");
             // The start's watch ends a little after this frame (StartupWatchPlan)
@@ -2302,9 +2358,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             Log.d(TAG, "first frame: " + (SystemClock.elapsedRealtime()
                     - android.os.Process.getStartElapsedRealtime())
                     + "ms after the process start" + steps + " (uptime " + SystemClock.uptimeMillis() + ")");
+            if (profile != null) profile.reportFrame();
+            if (mColdPip != null) mColdPip.firstFrame();
         };
+        if (profile != null) {
+            profile.beforeDraw = SystemClock.uptimeMillis();
+            profile.beforeCpu = StartupTiming.cpuMillis();
+        }
         OneShotPreDrawListener.add(decor, () -> {
             steps.mark("untilDraw");
+            if (profile != null) profile.frame();
             // A window the system does not show yet (the keyguard going away after the PIN) is laid out but not drawn:
             // the time from here to its first real draw is "hidden", so that "draw" is the drawing alone. On the A55
             // "draw 2205" was such a wait (2026-12-19). StartupSteps reports it only when it is 20 ms or more.
@@ -2800,8 +2863,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mViewModel.setFirstUse(mModel.mFirstUse.forActivity());
         markStartup("model");
         
+        long inflateAt = startupLayout == null ? 0 : SystemClock.uptimeMillis();
+        long inflateCpu = StartupTiming.cpuMillis();
         setContentView(R.layout.launcher);
         markStartup("inflate");
+        if (startupLayout != null) {
+            long total = SystemClock.uptimeMillis() - inflateAt;
+            Log.d("Launcher.Startup", "Home.inflate elapsed=" + total
+                    + " cpuMs=" + (StartupTiming.cpuMillis() - inflateCpu)
+                    + " workspaceCtorMs=" + startupLayout.workspaceInflated
+                    + " drawerCtorMs=" + startupLayout.drawerInflated);
+        }
         
         setupViews();
         markStartup("setupViews");
@@ -3038,6 +3110,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mOnResumeState = State.NONE;
         setWorkspaceBackground(mState == State.WORKSPACE);
         mPaused = false;
+        if (mColdPip != null) mColdPip.request("resume", false);
         sPausedFromUserAction = false;
         if (mDeviceWake.mWidgetBarWakeRefreshPending) {
             mDeviceWake.scheduleWidgetBarWakeRefresh("onResume");
@@ -3768,6 +3841,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     + (front != null ? front : "unknown"));
         }
         allowPip = false;
+        if (mColdPip != null) mColdPip.cancel();
         mPipStarter.cancelHostPreparation();
         // The bar on every page keeps its window and its views through a pause (BarViews)
         cleanWidgetBar();
@@ -3794,6 +3868,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }, 100);        
         InstallShortcutReceiver.enableInstallQueue();
         mPaused = true;
+        mMusicWidget.invalidateStartupPlayback();
         mDragController.cancelDrag();
         mDragController.resetLastGestureUpTime();
         unregisterNotifyRefreshers();
@@ -3892,6 +3967,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         stopHomeReceivers();
         mStartupShortcuts.stop();
+        finishColdPipStart();
+        mMusicWidget.invalidateStartupPlayback();
         mPipStarter.cancelHostPreparation();
         closeItemMenu();
         closeNotificationsDialog();
@@ -5170,6 +5247,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (hasFocus) {
             com.syu.util.WindowHostVdView.noteLauncherInteraction();
             mHomeRecovery.check("focus", false);
+            if (mColdPip != null) mColdPip.request("focus", false);
         }
     }
 
@@ -5549,6 +5627,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mOverviewPanel.setAlpha(0f);
 
         // Setup the workspace
+        long setupAt = startupLayout == null ? 0 : SystemClock.uptimeMillis();
         mWorkspace.setHapticFeedbackEnabled(false);
         mWorkspace.setOnLongClickListener(this);
         mWorkspace.setup(dragController);
@@ -5558,10 +5637,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mSearchDropTargetBar = (SearchDropTargetBar) mDragLayer.findViewById(R.id.qqsb_bar);
 
         // Setup AppsCustomize
+        long drawerAt = startupLayout == null ? 0 : SystemClock.uptimeMillis();
         mAppsCustomizeTabHost = (AppsCustomizeTabHost) findViewById(R.id.apps_customize_pane);
         mAppsCustomizeTabHost.setDrawerWallpaper(mDrawerWallpaper);
         mAppsCustomizeContent = (AppsCustomizePagedView) mAppsCustomizeTabHost.findViewById(R.id.apps_customize_pane_content);
         mAppsCustomizeContent.setup(this, dragController);
+        long controllersAt = startupLayout == null ? 0 : SystemClock.uptimeMillis();
 
         // Setup the drag controller (drop targets have to be added in reverse order in priority)
         dragController.setDragScoller(mWorkspace);
@@ -5571,6 +5652,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         if (mSearchDropTargetBar != null) {
             mSearchDropTargetBar.setup(this, dragController);
         }
+        if (startupLayout != null) Log.d("Launcher.Startup", "Home.setup workspaceMs="
+                + (drawerAt - setupAt) + " drawerMs=" + (controllersAt - drawerAt)
+                + " controllersMs=" + (SystemClock.uptimeMillis() - controllersAt));
 
         if (getResources().getBoolean(R.bool.debug_memory_enabled)) {
             Log.v(TAG, "adding WeightWatcher");
@@ -5850,6 +5934,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
         long started = StartupTiming.duringShortcuts(this);
+        if (startupLayout != null) startupLayout.source = StartupTiming.Layout.CONFIG;
         super.onConfigurationChanged(newConfig);
         // Declared in the manifest (uiMode): the 7870's ROM flips the night mode with the car's
         // lights, and the Activity was destroyed and rebuilt 72 ms after "Lights on" each time.
@@ -5872,6 +5957,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mAppBars.refreshRecyclerViewDecorations();
         mHomeRecovery.check("configuration", !isAllAppsVisible());
         StartupTiming.reportDuringShortcuts("Home.configuration", started);
+        if (startupLayout != null) startupLayout.source = StartupTiming.Layout.OTHER;
     }
 
 
@@ -9275,6 +9361,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     /** Main thread, after the VD service was requested on its worker. */
     public void onVdHostStarting() {
+        if (mColdPip != null) {
+            mColdPip.hostStarting();
+            return;
+        }
         mStartupShortcuts.releaseSplash();
         if (!LauncherApplication.isFytDevice()) mPipStarter.onVdHostStarting();
     }
@@ -9518,6 +9608,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                 helpers.setInAllApps(false);
                 // The start the close asked for itself (onWorkspaceShown) would find them up
                 mPipStarter.cancelPendingInit();
+                if (mColdPip != null) mColdPip.request("drawer closed", false);
                 mPipStarter.schedulePipWatchdog(PipStartRule.START_AFTER_DRAWER);
             }
             return;
@@ -10336,6 +10427,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             long newShortcutsScreenId = -1;
             for (int i = start; i < end; i++) {
                 ItemInfo item = shortcuts.get(i);
+                if (startupLayout != null) startupLayout.source = item instanceof FolderInfo
+                        ? StartupTiming.Layout.FOLDER : StartupTiming.Layout.SHORTCUT;
                 if ((item.container != -101 || getResources().getBoolean(R.bool.hotseat_load_defualt_workspace)) && (item.container != -101 || mHotseat != null)) {
                     switch (item.itemType) {
                         case 0:
@@ -10423,6 +10516,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             }
             if (!groupLayout) workspace.requestLayout();
         } finally {
+            if (startupLayout != null) startupLayout.source = StartupTiming.Layout.OTHER;
             if (groupLayout) workspace.endHiddenBatch();
         }
         if (mWorkspaceLoading && !LauncherApplication.isFytDevice()) {
@@ -10580,6 +10674,15 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
 
+        if (startupLayout != null) startupLayout.source = StartupTiming.Layout.WIDGET;
+        try {
+            bindWidgetNow(item, initial);
+        } finally {
+            if (startupLayout != null) startupLayout.source = StartupTiming.Layout.OTHER;
+        }
+    }
+
+    private void bindWidgetNow(LauncherAppWidgetInfo item, LauncherModel.InitialProvider initial) {
         final long start = DEBUG_WIDGETS ? SystemClock.uptimeMillis() : 0;
         if (DEBUG_WIDGETS) {
             Log.d(TAG, "bindAppWidget: " + item);
@@ -10839,6 +10942,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // A hidden drawer keeps its normal place in the queue for view inflation.
         // An earlier open has already populated the views.
         if (mAppsCustomizeContent != null) mAppsCustomizeContent.finishDrawerLayout();
+        if (mColdPip != null) mColdPip.drawerBound();
         mHandler.postDelayed(mStartWidgetSortRunnable, Math.max(WIDGET_SORT_DELAY_MS, bootStallDelayMs()));
         if (mAppBars.mAwaitingAllAppsBind) {
             mAppBars.mAwaitingAllAppsBind = false;

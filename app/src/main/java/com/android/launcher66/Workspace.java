@@ -537,6 +537,7 @@ public class Workspace extends SmoothPagedView
      */
     public Workspace(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        long created = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
         mContentIsRefreshable = false;
 
         mOutlineHelper = HolographicOutlineHelper.obtain(context);
@@ -583,6 +584,9 @@ public class Workspace extends SmoothPagedView
         setMotionEventSplittingEnabled(true);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         isDebug = BuildConfig.DEBUG;
+        if (mLauncher.startupLayout != null) {
+            mLauncher.startupLayout.workspaceInflated += SystemClock.uptimeMillis() - created;
+        }
     }
 
     @Override
@@ -669,6 +673,9 @@ public class Workspace extends SmoothPagedView
         mLauncher.onInteractionEnd();
 
         mReorderAlarm.setOnAlarmListener(null);
+        if (mLauncher.mColdPip != null) post(() -> {
+            if (mLauncher != null && mLauncher.mColdPip != null) mLauncher.mColdPip.request("drag end", false);
+        });
     }
 
     /**
@@ -4754,6 +4761,7 @@ public class Workspace extends SmoothPagedView
     // can defer a workspace traversal. Other layout requests always go through.
     private boolean mInHiddenBatch;
     private boolean mShortcutLayoutPending;
+    private boolean mMeasuredPendingShortcuts;
     private final Runnable mShortcutLayout = this::requestLayout;
 
     boolean canGroupShortcuts(ArrayList<ItemInfo> items, int start, int end) {
@@ -4778,6 +4786,7 @@ public class Workspace extends SmoothPagedView
 
     void endHiddenBatch() {
         mInHiddenBatch = false;
+        mMeasuredPendingShortcuts = false;
         // The last batch requests layout normally. A slow or cancelled load
         // must still lay out inserted children. Never extend an existing timer.
         if (!mShortcutLayoutPending) {
@@ -4787,6 +4796,11 @@ public class Workspace extends SmoothPagedView
     }
 
     @Override public void requestLayout() {
+        StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
+        if (profile != null) {
+            profile.requests[profile.source]++;
+            if (mInHiddenBatch) profile.grouped++;
+        }
         if (mInHiddenBatch) return;
         if (mShortcutLayoutPending) {
             mShortcutLayoutPending = false;
@@ -5463,6 +5477,7 @@ public class Workspace extends SmoothPagedView
     protected void onPageEndMoving() {
         super.onPageEndMoving(); 
         if (ownsPaneScroll()) WindowUtil.onPagesSettled();
+        if (mLauncher != null && mLauncher.mColdPip != null) mLauncher.mColdPip.request("page settled", false);
         /*Log.d(TAG, "onPageEndMoving: " + "isInOverviewMode() = " + String.valueOf(helpers.isInOverviewMode())
                                        + "; openedFromOverviewBoolean() = " + String.valueOf(helpers.openedFromOverviewBoolean())
                                        + "; getChildCount() = " + String.valueOf(getChildCount())
@@ -6102,6 +6117,9 @@ public class Workspace extends SmoothPagedView
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         long started = StartupTiming.duringShortcuts(mLauncher);
+        StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
+        long begin = profile == null ? 0 : SystemClock.uptimeMillis();
+        mMeasuredPendingShortcuts = mShortcutLayoutPending;
         reuseHiddenMeasures = mLauncher != null && mLauncher.bindingStartupShortcuts()
                 && !mFirstLayout && isAttachedToWindow() && isLaidOut()
                 && mTouchState == TOUCH_STATE_REST && !isPageMoving() && !isSmall()
@@ -6113,17 +6131,44 @@ public class Workspace extends SmoothPagedView
             reuseHiddenMeasures = false;
         }
         if (started >= 0) StartupTiming.reportDuringShortcuts("Home.measure", started, reusedMeasures);
+        if (profile != null) {
+            profile.measures++;
+            profile.measureMs += SystemClock.uptimeMillis() - begin;
+        }
     }
 
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         long started = StartupTiming.duringShortcuts(mLauncher);
+        StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
+        long begin = profile == null ? 0 : SystemClock.uptimeMillis();
         if (mFirstLayout && mCurrentPage >= 0 && mCurrentPage < getChildCount()) {
             mWallpaperOffset.syncWithScroll();
             mWallpaperOffset.jumpToFinal();
         }
         super.onLayout(changed, left, top, right, bottom);
+        // A parent (e.g. the bar) may have already measured AND laid out this
+        // batch. Cancel only its redundant timer, never a child's layout request.
+        if (mShortcutLayoutPending && mMeasuredPendingShortcuts && !mInHiddenBatch
+                && !isPageMoving() && !mIsSwitchingState && !isSmall() && allPagesLaidOut()) {
+            mShortcutLayoutPending = false;
+            removeCallbacks(mShortcutLayout);
+            if (profile != null) profile.absorbed++;
+        }
+        if (profile != null) {
+            profile.layouts++;
+            profile.layoutMs += SystemClock.uptimeMillis() - begin;
+        }
         StartupTiming.reportDuringShortcuts("Home.layout", started);
+    }
+
+    private boolean allPagesLaidOut() {
+        for (int i = 0; i < getChildCount(); i++) {
+            View page = getChildAt(i);
+            if (!page.isLaidOut() || page.isLayoutRequested()) return false;
+            if (page instanceof CellLayout grid && grid.getShortcutsAndWidgets().isLayoutRequested()) return false;
+        }
+        return true;
     }
 
     @Override

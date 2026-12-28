@@ -225,6 +225,8 @@ public class WindowHostVdView extends ViewGroup {
         try {
             int res = vd.startActivity(i, options);
             if (res >= 0) {
+                if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "VD start " + pkg + " display="
+                        + vd.getDisplayId() + " (uptime " + android.os.SystemClock.uptimeMillis() + ")");
                 vd.setPackage(pkg);
                 return true;
             }
@@ -499,7 +501,8 @@ public class WindowHostVdView extends ViewGroup {
             mVirtualDisplay = new WindowHostVdDisplay(getContext(), host, id, w, h, dpi);
             WindowHostVdClient.noteDisplay(id, true);
             scheduleSurfaceAttach();
-            Log.i(TAG, "display " + id + " created " + w + "x" + h + "@" + dpi);
+            Log.i(TAG, "display " + id + " created " + w + "x" + h + "@" + dpi
+                    + " pkg=" + mExpectedPkg + " (uptime " + android.os.SystemClock.uptimeMillis() + ")");
         } catch (Throwable t) {
             Log.w(TAG, "createDisplay failed", t);
             return;

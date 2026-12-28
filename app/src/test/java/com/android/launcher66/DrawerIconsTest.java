@@ -34,6 +34,8 @@ import org.robolectric.util.ReflectionHelpers;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -143,7 +145,7 @@ public class DrawerIconsTest {
         while (!there.getAsBoolean()) {
             assertTrue(what, System.nanoTime() < end);
             Thread.sleep(5);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            idle(16); // Include a bounded delivery of background results.
         }
     }
 
@@ -241,6 +243,27 @@ public class DrawerIconsTest {
         bind();
         assertTrue(picture(views().get(0)) instanceof DrawerIcons.Picture);
         await("the pictures in view", () -> views().stream().allMatch(icon -> complete(picture(icon))));
+    }
+
+    @Test public void openingPromotesACompletedHiddenPictureBeforeTheBatchTimer() throws Exception {
+        bind();
+        startIsOver();
+        await("initial pictures", () -> made() == APPS);
+        PagedViewIcon view = views().get(0);
+        AppInfo fresh = info(APPS + 1);
+        view.applyFromApplicationInfo(fresh, true, null);
+        // Let the single hidden worker finish, keeping the UI clock still.
+        ExecutorService later = ReflectionHelpers.getField(instance(), "mLater");
+        later.submit(() -> {}).get(10, TimeUnit.SECONDS);
+        assertFalse(complete(picture(view)));
+        DrawerIcons.opening(home);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(complete(picture(view)));
+        assertRound(fresh, picture(view));
+        idle(30);
+        assertEquals(APPS + 1, made());
+        int waiting = ReflectionHelpers.getField(instance(), "mOpenedWaiting");
+        assertEquals(0, waiting);
     }
 
     @Test public void untilThePictureComesTheOneThatWasThereIsSeen() {

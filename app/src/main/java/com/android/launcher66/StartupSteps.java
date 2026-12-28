@@ -10,16 +10,27 @@ final class StartupSteps {
     private static final long REPORTED_MS = 20;
     private final StringBuilder slow = new StringBuilder();
     private long last;
+    private long lastCpu = -1;
 
     StartupSteps(long start) {
         last = start;
     }
 
+    StartupSteps(long start, long cpuStart) {
+        this(start);
+        lastCpu = cpuStart;
+    }
+
     void mark(String step) {
         long now = SystemClock.elapsedRealtime();
-        if (now - last >= REPORTED_MS) {
+        if (lastCpu >= 0 || now - last >= REPORTED_MS) {
             slow.append(slow.length() == 0 ? " (" : ", ").append(step).append(' ')
                     .append(now - last);
+            if (lastCpu >= 0) {
+                long cpu = StartupTiming.cpuMillis();
+                slow.append(" cpuMs=").append(cpu - lastCpu);
+                lastCpu = cpu;
+            }
         }
         last = now;
     }

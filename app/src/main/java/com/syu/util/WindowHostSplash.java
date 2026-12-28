@@ -81,7 +81,7 @@ public final class WindowHostSplash {
     private static RevealGroup sGroup;
     private static long snapshotAtMs = 0L;
     private static java.util.HashSet<Integer> snapshot = null;
-    private static final Map<String, Integer> colorCache = new HashMap<>();
+    private static final Map<String, Integer> colorCache = new ConcurrentHashMap<>();
 
     /**
      * Icon cache.
@@ -125,28 +125,103 @@ public final class WindowHostSplash {
      */
     public static void prewarm(final Context ctx, final Collection<String> packages) {
         if (ctx == null || packages == null || packages.isEmpty()) return;
-        final Context app = ctx.getApplicationContext();
-        final java.util.ArrayList<String> todo = new java.util.ArrayList<>();
+        Context app = ctx.getApplicationContext();
+        if (Keys.COVER_SPLASH_TRANSPARENT.equals(coverSplashMode(prefs(app)))) return;
         for (String pkg : packages) {
-            if (pkg == null || pkg.isEmpty()) continue;
-            if (iconStateCache.containsKey(pkg) || iconMisses.contains(pkg)) continue;
-            todo.add(pkg);
+            if (pkg != null && !pkg.isEmpty()) prepare(app, pkg, null);
         }
-        if (todo.isEmpty()) return;
+    }
 
-        PREWARM_EXEC.execute(() -> {
-            for (String pkg : todo) {
-                Drawable icon = loadIconUncached(app, pkg);
-                if (icon == null) continue;
-                // Compute the plate colour here too -- it rasterises the icon, which is cheap but
-                // not free, and doing it now keeps repaint() to pure view work.
-                synchronized (colorCache) {
-                    if (!colorCache.containsKey(pkg)) {
-                        colorCache.put(pkg, backgroundFor(pkg, icon));
-                    }
-                }
+    private static final class IconRead {
+        final java.util.ArrayList<java.lang.ref.WeakReference<ImageView>> targets = new java.util.ArrayList<>();
+    }
+
+    // Only the identity and publication of a read are guarded. Never hold this lock across
+    // PackageManager, rendering, creating a Drawable or touching a view.
+    private static final Map<String, IconRead> reads = new HashMap<>();
+
+    private static void prepare(Context app, String pkg, ImageView target) {
+        IconRead read;
+        synchronized (reads) {
+            if (iconMisses.contains(pkg)) return;
+            if (iconStateCache.containsKey(pkg) && colorCache.containsKey(pkg)) {
+                if (target == null) return;
+                read = null;
+            } else {
+                IconRead pending = reads.get(pkg);
+                read = pending != null ? pending : new IconRead();
+                if (target != null) read.targets.add(new java.lang.ref.WeakReference<>(target));
+                if (pending != null) return;
+                reads.put(pkg, read);
             }
+        }
+        if (read == null) {
+            // Publication raced the initial cache check. attach() may still be adding the view.
+            MAIN.post(() -> fill(target, pkg));
+        } else {
+            PREWARM_EXEC.execute(() -> readIcon(app, pkg, read));
+        }
+    }
+
+    private static Drawable cachedIcon(Context ctx, String pkg) {
+        Drawable.ConstantState state = iconStateCache.get(pkg);
+        if (state == null) return null;
+        try { return state.newDrawable(ctx.getResources()); } catch (Throwable ignored) { return null; }
+    }
+
+    private static void readIcon(Context app, String pkg, IconRead read) {
+        synchronized (reads) {
+            if (reads.get(pkg) != read) return;
+        }
+        long start = SystemClock.uptimeMillis();
+        Drawable.ConstantState state = null;
+        Integer plate = colorCache.get(pkg);
+        try {
+            Drawable icon = cachedIcon(app, pkg);
+            if (icon == null) icon = app.getPackageManager().getApplicationIcon(pkg);
+            if (icon != null) {
+                state = icon.getConstantState();
+                if (state == null) {
+                    int size = Math.min(256, Math.max(72,
+                            Math.round(app.getResources().getDisplayMetrics().density * 72)));
+                    icon = new BitmapDrawable(app.getResources(), rasterize(icon, null, size));
+                    state = icon.getConstantState();
+                }
+                // Do not publish even a colour from a package invalidated while reading.
+                if (plate == null) plate = backgroundFor(null, icon);
+            }
+        } catch (Throwable ignored) {
+            state = null;
+        }
+        synchronized (reads) {
+            if (reads.get(pkg) != read) return;
+            reads.remove(pkg);
+            if (state == null) {
+                iconMisses.add(pkg);
+            } else {
+                colorCache.put(pkg, plate);
+                iconStateCache.put(pkg, state);
+            }
+        }
+        if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "splash read " + pkg
+                + " ready=" + (state != null) + " ms=" + (SystemClock.uptimeMillis() - start)
+                + " waiting=" + read.targets.size());
+        if (state != null && !read.targets.isEmpty()) MAIN.post(() -> {
+            for (java.lang.ref.WeakReference<ImageView> ref : read.targets) fill(ref.get(), pkg);
         });
+    }
+
+    private static void fill(ImageView target, String pkg) {
+        // Every repaint replaces the child, even if the package changes away and back.
+        if (target == null || !(target.getParent() instanceof FrameLayout cover)
+                || cover.getParent() == null || !pkg.equals(coverPackage.get(cover))) return;
+        Drawable icon = cachedIcon(cover.getContext(), pkg);
+        if (icon == null) return;
+        if (Keys.COVER_SPLASH_ICON.equals(coverSplashMode(prefs(cover.getContext())))) {
+            Integer color = colorCache.get(pkg);
+            if (color != null) cover.setBackgroundColor(color);
+        }
+        target.setImageDrawable(icon);
     }
 
     /** Cached icon for a package, loading it synchronously only if the prewarm has not run. */
@@ -172,7 +247,7 @@ public final class WindowHostSplash {
         return loaded;
     }
 
-    /** The one place that talks to PackageManager; stores the result in the cache. */
+    /** Legacy synchronous path for FYT and non-launch covers. */
     private static Drawable loadIconUncached(Context ctx, String pkg) {
         try {
             Drawable icon = ctx.getPackageManager().getApplicationIcon(pkg);
@@ -189,9 +264,12 @@ public final class WindowHostSplash {
     /** Drops the cached icon for a package, e.g. after it was updated or uninstalled. */
     public static void invalidateIcon(String pkg) {
         if (pkg == null) return;
-        iconStateCache.remove(pkg);
-        iconMisses.remove(pkg);
-        synchronized (colorCache) { colorCache.remove(pkg); }
+        synchronized (reads) {
+            reads.remove(pkg);
+            iconStateCache.remove(pkg);
+            iconMisses.remove(pkg);
+            colorCache.remove(pkg);
+        }
     }
 
     private static SharedPreferences prefs(Context ctx) {
@@ -312,6 +390,10 @@ public final class WindowHostSplash {
         return attach(paneHost, TAG_KEY, pkg, null);
     }
 
+    static View attachLaunch(ViewGroup paneHost, String pkg) {
+        return attach(paneHost, TAG_KEY, pkg, null, false, !LauncherApplication.isFytDevice());
+    }
+
     /**
      * Adds (or refreshes) a cover inside container, identified by key.
      * If a cover for this key already exists it is REUSED and, when the package changed, its icon
@@ -329,6 +411,11 @@ public final class WindowHostSplash {
      */
     public static View attach(ViewGroup container, String key, String pkg,
                               ViewGroup.LayoutParams lp, boolean keepExistingIcon) {
+        return attach(container, key, pkg, lp, keepExistingIcon, false);
+    }
+
+    private static View attach(ViewGroup container, String key, String pkg,
+                               ViewGroup.LayoutParams lp, boolean keepExistingIcon, boolean async) {
         if (container == null) return null;
         try {
             View existing = container.findViewWithTag(key);
@@ -340,7 +427,7 @@ public final class WindowHostSplash {
                 String shown = coverPackage.get(existing);
                 if (!keepExistingIcon && pkg != null && !pkg.equals(shown)
                         && existing instanceof FrameLayout) {
-                    repaint((FrameLayout) existing, pkg);
+                    repaint((FrameLayout) existing, pkg, async);
                 }
                 if (lp != null) existing.setLayoutParams(lp);
                 existing.bringToFront();
@@ -348,7 +435,7 @@ public final class WindowHostSplash {
                 return existing;
             }
 
-            View cover = build(container.getContext(), pkg);
+            View cover = build(container.getContext(), pkg, async);
             cover.setTag(key);
             bumpGeneration(cover);
             Log.d(TAG, "cover up: " + key + " " + pkg);
@@ -415,7 +502,7 @@ public final class WindowHostSplash {
                     }
                     case REVEAL, TIMEOUT -> {
                         Log.d(TAG, "Cold cover " + state.reason() + " after " + (now - start)
-                                + " ms (uptime " + now + ")");
+                                + " ms (uptime " + now + ") display=" + display + " pkg=" + coverPackage.get(cover));
                         fadeOut(host, cover, generation, done);
                     }
                 }
@@ -532,19 +619,19 @@ public final class WindowHostSplash {
     // Internals
     // =====================================================================================
 
-    private static View build(Context ctx, String pkg) {
+    private static View build(Context ctx, String pkg, boolean async) {
         FrameLayout cover = new FrameLayout(ctx);
         cover.setTag(TAG_KEY);
         cover.setClickable(false);
         cover.setFocusable(false);
         cover.setFocusableInTouchMode(false);
         cover.setAlpha(1f);
-        repaint(cover, pkg);
+        repaint(cover, pkg, async);
         return cover;
     }
 
     /** Replaces the icon + background of a live cover without removing it from the hierarchy. */
-    private static void repaint(FrameLayout cover, String pkg) {
+    private static void repaint(FrameLayout cover, String pkg, boolean async) {
         Context ctx = cover.getContext();
         cover.removeAllViews();
         coverPackage.put(cover, pkg);
@@ -557,9 +644,12 @@ public final class WindowHostSplash {
             return;
         }
 
-        // Cached: see iconStateCache. This used to be a getApplicationIcon() binder call on the
-        // main thread, once per pane, in the middle of the launch sequence.
-        Drawable icon = iconFor(ctx, pkg);
+        boolean valid = pkg != null && !pkg.isEmpty();
+        Drawable icon = !valid ? null : async ? cachedIcon(ctx, pkg) : iconFor(ctx, pkg);
+        boolean waiting = async && valid && !iconMisses.contains(pkg)
+                && (icon == null || !colorCache.containsKey(pkg));
+        if (async && com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "splash " + pkg
+                + (waiting ? " pending" : icon == null ? " unavailable" : " hit"));
 
         switch (mode) {
             case Keys.COVER_SPLASH_BLACK:
@@ -570,11 +660,13 @@ public final class WindowHostSplash {
                 cover.setBackgroundColor(helpers().isDay() ? Color.rgb(247, 247, 247) : Color.BLACK);
                 break;
             default:
-                cover.setBackgroundColor(backgroundFor(pkg, icon));
+                cover.setBackgroundColor(async
+                        ? valid ? colorCache.getOrDefault(pkg, Color.rgb(32, 33, 36)) : Color.rgb(32, 33, 36)
+                        : backgroundFor(pkg, icon));
                 break;
         }
 
-        if (icon != null) {
+        if (icon != null || waiting) {
             ImageView iv = new ImageView(ctx);
             iv.setImageDrawable(icon);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -583,6 +675,7 @@ public final class WindowHostSplash {
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size);
             lp.gravity = Gravity.CENTER;
             cover.addView(iv, lp);
+            if (waiting) prepare(ctx.getApplicationContext(), pkg, iv);
         }
     }
 
@@ -751,11 +844,8 @@ public final class WindowHostSplash {
         if (icon == null) return fallback;
 
         if (pkg != null) {
-            // Synchronised: prewarm() fills this from a background thread.
-            synchronized (colorCache) {
-                Integer cached = colorCache.get(pkg);
-                if (cached != null) return cached;
-            }
+            Integer cached = colorCache.get(pkg);
+            if (cached != null) return cached;
         }
 
         int color = fallback;
@@ -783,7 +873,7 @@ public final class WindowHostSplash {
         }
 
         if (pkg != null) {
-            synchronized (colorCache) { colorCache.put(pkg, color); }
+            colorCache.put(pkg, color);
         }
         return color;
     }

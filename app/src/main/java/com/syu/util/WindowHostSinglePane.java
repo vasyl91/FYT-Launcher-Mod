@@ -154,7 +154,14 @@ public class WindowHostSinglePane {
     // 2. Construction & state queries
     // =====================================================================================
 
-    WindowHostSinglePane(String name) { this.name = name; }
+    private final boolean cold;
+
+    WindowHostSinglePane(String name) { this(name, false); }
+
+    WindowHostSinglePane(String name, boolean cold) {
+        this.name = name;
+        this.cold = cold;
+    }
 
     boolean isVisible() { return visible.get(); }
 
@@ -266,7 +273,8 @@ public class WindowHostSinglePane {
             // Cover the pane with the app's icon splash and take it down only once the app is
             // really on screen. Removing the splash un-obscures the ActivityView, so the
             // tap-exclude region has to be recomputed afterwards.
-            WindowHostSplash.attach(host, pkg);
+            if (cold && myGen == 1) WindowHostSplash.attachLaunch(host, pkg);
+            else WindowHostSplash.attach(host, pkg);
             WindowHostSplash.dismissColdWhenReady(host, av, appStarted::get,
                     COLD_SPLASH_MIN_MS, COLD_SPLASH_MAX_MS, () -> {
                 if (gen != myGen) return;

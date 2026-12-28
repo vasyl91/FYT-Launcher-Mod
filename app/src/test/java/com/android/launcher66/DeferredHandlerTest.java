@@ -167,6 +167,31 @@ public class DeferredHandlerTest {
         assertEquals(List.of("home", "apps", "bars"), events);
     }
 
+    @Test public void firstBatchUsesItsOwnMessageAfterFrameRelease() {
+        for (String mode : List.of("ready", "replacement", "widget", "cancel")) {
+            DeferredHandler queue = new DeferredHandler();
+            List<String> events = new ArrayList<>();
+            Object load = new Object();
+            queue.post(() -> {
+                events.add("release");
+                new android.os.Handler(Looper.getMainLooper()).post(() -> events.add("other work"));
+                if (mode.equals("cancel")) queue.cancelAllRunnablesOfType(2);
+            });
+            if (mode.equals("widget")) queue.post(() -> events.add("widget"));
+            queue.post(new DeferredHandler.ShortcutBatch(mode.equals("replacement") ? new Object() : load,
+                    false, () -> events.add("first")), 2);
+            queue.post(new DeferredHandler.ShortcutBatch(load, true, () -> events.add("second")), 2);
+            queue.post(() -> events.add("finish"));
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(mode, switch (mode) {
+                case "ready" -> List.of("release", "other work", "first", "second", "finish");
+                case "widget" -> List.of("release", "other work", "widget", "first", "second", "finish");
+                case "cancel" -> List.of("release", "other work", "finish");
+                default -> List.of("release", "other work", "first", "second", "finish");
+            }, events);
+        }
+    }
+
     @Test public void visiblePageGetsAFrameBeforeOtherPagesAndFinishRunsLast() {
         ShadowChoreographer.setPaused(true);
         DeferredHandler queue = new DeferredHandler();

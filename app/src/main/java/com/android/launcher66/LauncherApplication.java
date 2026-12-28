@@ -304,7 +304,10 @@ public class LauncherApplication extends Application {
         // preferences are being read since attachBaseContext(), so this adds no disk read.
         DeviceIdentity.init(PreferenceManager.getDefaultSharedPreferences(this));
         steps.mark("device");
-        initData();
+        long initCpu = StartupTiming.cpuMillis();
+        StartupSteps init = BuildConfig.DEBUG ? new StartupSteps(SystemClock.elapsedRealtime(), initCpu) : null;
+        initData(init);
+        if (BuildConfig.DEBUG) initCpu = StartupTiming.cpuMillis() - initCpu;
         steps.mark("initData");
         // Android 11+ PiP panes: start listening for Shizuku (the lowest-priority pane host).
         com.syu.util.WindowHostVdClient.init(this);
@@ -431,7 +434,8 @@ public class LauncherApplication extends Application {
                 LeakCanaryPlan.installDelayMs(coldStart != null && coldStart.isColdBoot()));
         handler.postDelayed(this::runDeferredStartupWork,
                 Math.max(DEFERRED_STARTUP_WORK_MS, ColdStart.bootStallDelayMs()));
-        Log.d(TAG, "onCreate(): " + (SystemClock.elapsedRealtime() - start) + "ms" + steps);
+        Log.d(TAG, "onCreate(): " + (SystemClock.elapsedRealtime() - start) + "ms" + steps
+                + (BuildConfig.DEBUG ? " initDataCpu=" + initCpu + init : ""));
         sOnCreateEnd = SystemClock.elapsedRealtime();
     }
 
@@ -534,7 +538,7 @@ public class LauncherApplication extends Application {
     final BarLayoutPrefs barLayoutPrefs = new BarLayoutPrefs();
     private boolean mClassesRequested;
 
-    // Sampled on the unlock worker only. A slow package manager never holds up Home.
+    // Sampled just before workspace loading, on the screen reader. Never wait for it.
     private volatile int unlockPackageSequence = -1;
 
     int unlockPackageSequence() {
@@ -562,8 +566,6 @@ public class LauncherApplication extends Application {
                         == FytPlatform.Chipset.NOT_FYT) {
                     Class.forName("com.android.launcher66.DragLayer", false, getClassLoader());
                     if (!mFullStartDone) Class.forName("com.android.launcher66.Workspace", false, getClassLoader());
-                    if (!mFullStartDone) unlockPackageSequence =
-                            WorkspacePackages.changeSequence(getPackageManager());
                 }
                 Log.d(TAG, "Class warm-up (layout, loader, widgets, boot id, wallpaper): " + (SystemClock.uptimeMillis() - start) + " ms");
             } catch (ClassNotFoundException | RuntimeException e) {
@@ -577,6 +579,14 @@ public class LauncherApplication extends Application {
         Thread reader = new Thread(() -> {
             try {
                 WorkspaceScreensPreload.preload(this);
+                // Package changes while the lock screen is still up needlessly invalidated
+                // the later query. Finish the time-sensitive screen read before asking.
+                if (!isFytDevice()) {
+                    long at = StartupTiming.begin("Home.packageSequence");
+                    long cpu = StartupTiming.cpuMillis();
+                    unlockPackageSequence = WorkspacePackages.changeSequence(getPackageManager());
+                    StartupTiming.end("Home.packageSequence", at, cpu);
+                }
             } catch (Throwable t) {
                 Log.w(TAG, "start-up screens read: " + t);
             }
@@ -624,19 +634,26 @@ public class LauncherApplication extends Application {
         }, "StartupWarmUp").start();
     }
 
-    private void initData() {
+    private void initData(StartupSteps detail) {
         sApp = this;
         SkinManager.init(this);
+        if (detail != null) detail.mark("skin");
         CustomIcons.loadIcons(this, R.xml.custom_icons);
+        if (detail != null) detail.mark("customIcons");
         W3Utils.initialize(this);
+        if (detail != null) detail.mark("w3");
         if (isFytDevice()) CarStates.getCar(this);
         this.apkPath = new File(getFilesDir(), APK_NAME).getAbsolutePath();
+        if (detail != null) detail.mark("deviceFiles");
         // Copied once, 3 s after the start as before, but off the main thread: the file is large,
         // and at a cold boot this falls into the boot-time stall.
         handler.postDelayed(() -> new Thread(this::copyApkIfMissing, "ApkCopy").start(), 3000);
         initGaoDeCoverView();
+        if (detail != null) detail.mark("coverView");
         new ObjApp(getApplicationContext());
+        if (detail != null) detail.mark("appObject");
         initStaticFields();
+        if (detail != null) detail.mark("statics");
     }
 
 

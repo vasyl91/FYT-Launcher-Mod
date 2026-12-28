@@ -569,6 +569,34 @@ public class AppIconDiskCacheTest {
     }
 
     @Test
+    public void drawerPicturesShareOnlyAnUnchangedInstallWithAMatchingPath() throws Exception {
+        AppIconDiskCache cache = new AppIconDiskCache(context);
+        String pkg = APP.getPackageName();
+        IconSet.packageChanged(pkg);
+        WorkspacePackages.DrawerInstalls before = offMain(() ->
+                WorkspacePackages.DrawerInstalls.read(context.getPackageManager(), 1));
+        ApplicationInfo moved = new ApplicationInfo(info);
+        moved.sourceDir = "/data/app/replaced/base.apk";
+        offMain(() -> {
+            cache.primeInstallStamps(List.of(activity(APP, moved)), before.packages(), before.iconGeneration());
+            return null;
+        });
+        // On main a miss never falls back to querying the system.
+        assertNull(IconSet.stamp(context, pkg));
+        offMain(() -> {
+            cache.primeInstallStamps(List.of(activity(APP, info)), before.packages(), before.iconGeneration());
+            return null;
+        });
+        assertNotNull(IconSet.stamp(context, pkg));
+        IconSet.packageChanged(pkg);
+        offMain(() -> {
+            cache.primeInstallStamps(List.of(activity(APP, info)), before.packages(), before.iconGeneration());
+            return null;
+        });
+        assertNull(IconSet.stamp(context, pkg));
+    }
+
+    @Test
     public void aPackageReplacedDuringBindingUsesTheNewPathAndInstallTime() throws Exception {
         AppIconDiskCache cache = new AppIconDiskCache(context);
         Map<String, PackageInfo> before = offMain(() -> AppIconDiskCache.readInstalls(context.getPackageManager()));
@@ -731,6 +759,53 @@ public class AppIconDiskCacheTest {
                 disk.stopPreloadingIcons();
                 assertNull(disk.takePrepared(APP, info, source, pass.offsets));
                 assertEquals(0, disk.prepareIcons(budget, () -> true));
+                return null;
+            });
+        } finally {
+            ReflectionHelpers.setStaticField(Utilities.class, "sIconSize", previous);
+            ReflectionHelpers.setStaticField(Utilities.class, "sIconWidth", width);
+            ReflectionHelpers.setStaticField(Utilities.class, "sIconHeight", height);
+            Utilities.sIconTextureWidth = width;
+            Utilities.sIconTextureHeight = height;
+        }
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void shortUnlockOnlyPreparesTheUnclaimedTailWithinTheRemainingBudget() throws Exception {
+        int width = Utilities.sIconTextureWidth, height = Utilities.sIconTextureHeight;
+        int previous = Utilities.minifyIconSize();
+        try {
+            Utilities.setIconSize(48);
+            ReflectionHelpers.setStaticField(Utilities.class, "sIconSize", 26);
+            offMain(() -> {
+                var list = new ArrayList<ResolveInfo>();
+                var disk = new AppIconDiskCache(context);
+                disk.setIconSize(48, 48);
+                for (int i = 0; i < 100; i++) {
+                    Bitmap icon = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+                    icon.setDensity(160);
+                    disk.putTitleAndIcon(alias(i), info, "Icon " + i, icon, false);
+                    list.add(activity(alias(i), info));
+                }
+                disk.warmIcons(102L * 48 * 48 * 4);
+                assertNull(disk.drawerTail(list, false, 8));
+                assertNull(disk.drawerTail(list, true, 2));
+                disk.readingWorkspace(true);
+                assertNull(disk.drawerTail(list, true, 8));
+                disk.readingWorkspace(false);
+                var job = disk.drawerTail(list, true, 8);
+                assertNotNull(job);
+                assertNull(disk.drawerTail(list, true, 8));
+                job.advance(60);
+                job.run();
+                Map<Bitmap, ?> prepared = ReflectionHelpers.getField(disk, "mPrepared");
+                assertEquals(2, prepared.size());
+                assertTrue(prepared.containsKey(disk.getIcon(alias(99), info)));
+                assertFalse(prepared.containsKey(disk.getIcon(alias(0), info)));
+                disk.stopPreloadingIcons();
+                job.run();
+                assertTrue(prepared.isEmpty());
                 return null;
             });
         } finally {

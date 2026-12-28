@@ -58,6 +58,11 @@ import java.util.function.BooleanSupplier;
  *            resyncGeometryAfterSurfaceSwap, flushPendingResizes
  */
 public class WindowHostDualPane {
+    private final boolean cold;
+
+    public WindowHostDualPane() { this(false); }
+
+    WindowHostDualPane(boolean cold) { this.cold = cold; }
 
     // =====================================================================================
     // 1. Constants & fields
@@ -1044,7 +1049,10 @@ public class WindowHostDualPane {
 
         // Launch cover: the app's icon on its own colour instead of an empty (black) surface.
         String pkg = pkgOf(side);
-        if (pkg != null) WindowHostSplash.attach(paneHost, pkg);
+        if (pkg != null) {
+            if (cold && gen == 1) WindowHostSplash.attachLaunch(paneHost, pkg);
+            else WindowHostSplash.attach(paneHost, pkg);
+        }
 
         applyPaneGeometry(side);
     }

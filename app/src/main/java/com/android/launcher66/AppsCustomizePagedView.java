@@ -263,6 +263,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
     public AppsCustomizePagedView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        StartupTiming.Layout profile = context instanceof Launcher home ? home.startupLayout : null;
+        long start = profile == null ? 0 : android.os.SystemClock.uptimeMillis();
         mLayoutInflater = LayoutInflater.from(context);
         mPackageManager = context.getPackageManager();
         mApps = new ArrayList<AppInfo>();
@@ -289,6 +291,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (getImportantForAccessibility() == View.IMPORTANT_FOR_ACCESSIBILITY_AUTO) {
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         }
+        if (profile != null) profile.drawerInflated += android.os.SystemClock.uptimeMillis() - start;
     }
 
     @Override

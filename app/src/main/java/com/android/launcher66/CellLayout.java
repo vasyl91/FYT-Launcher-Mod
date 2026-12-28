@@ -448,6 +448,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                 && WorkspaceGrids.shortCells(p) == WorkspaceGrid.DEFAULT_SHORT;
         mIconLabelPx = iconLabelHeight(p);
         mBarInsets = insets;
+        mGridGeometryValid = false;
         mMargins = GridMargins.sides(p, GridMargins.HOME);
         mIconScale = p.getInt("home_icon_scale", 100);
         int place = IconPlace.chosen(p, false);
@@ -472,6 +473,25 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
     private int mIconScale;
     private boolean mDefaultGrid = true;
     private int mIconLabelPx;
+    private boolean mGridGeometryValid;
+    private int mGridPageWidth, mGridPageHeight, mPeerCellWidth, mPeerCellHeight;
+
+    // Both sets of margins and the peer grid are fixed by useWorkspaceGrid. Adding
+    // shortcuts changes which children need measuring, not those dimensions.
+    private void updateGridGeometry(int width, int height) {
+        if (mGridGeometryValid && mGridPageWidth == width && mGridPageHeight == height) return;
+        int[] edges = GridMargins.edges(width, height, mBarInsets, mMargins);
+        mGridInsetLeft = edges[0];
+        mGridInsetTop = edges[1];
+        mGridInsetRight = edges[2];
+        mGridInsetBottom = edges[3];
+        int[] other = GridMargins.edges(width, height, mOtherInsets, mMargins);
+        mPeerCellWidth = WorkspaceGrid.cellSize(width, other[0], other[2], mOtherCells.countX);
+        mPeerCellHeight = WorkspaceGrid.cellSize(height, other[1], other[3], mOtherCells.countY);
+        mGridPageWidth = width;
+        mGridPageHeight = height;
+        mGridGeometryValid = true;
+    }
 
     /**
      * The height the label below an icon takes: one line of the text size the user set for the home screen, or of the
@@ -498,16 +518,13 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
      * The size of the icons on this page: the standard one, or smaller where the cells of a denser grid
      * cannot hold it with its label, and the same on every page (IconFit).
      */
-    private int fitIconPx(int pageWidth, int pageHeight) {
+    private int fitIconPx() {
         int standard = Utilities.sIconTextureWidth;
         if (mFirstPage == null || mOtherCells == null || standard <= 0) {
             return 0;
         }
-        int[] other = GridMargins.edges(pageWidth, pageHeight, mOtherInsets, mMargins);
-        int width = Math.min(mCellWidth,
-                WorkspaceGrid.cellSize(pageWidth, other[0], other[2], mOtherCells.countX));
-        int height = Math.min(mCellHeight,
-                WorkspaceGrid.cellSize(pageHeight, other[1], other[3], mOtherCells.countY));
+        int width = Math.min(mCellWidth, mPeerCellWidth);
+        int height = Math.min(mCellHeight, mPeerCellHeight);
         int px = GridMargins.homeIconSize(standard, width, height, mIconLabelPx, mIconScale,
                 mMargins.none(), mDefaultGrid);
         return px == standard ? 0 : px;
@@ -1255,11 +1272,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
         int childWidthSize = widthSize - (getPaddingLeft() + getPaddingRight());
         int childHeightSize = heightSize - (getPaddingTop() + getPaddingBottom());
         if (mBarInsets != null) {
-            int[] edges = GridMargins.edges(childWidthSize, childHeightSize, mBarInsets, mMargins);
-            mGridInsetLeft = edges[0];
-            mGridInsetTop = edges[1];
-            mGridInsetRight = edges[2];
-            mGridInsetBottom = edges[3];
+            updateGridGeometry(childWidthSize, childHeightSize);
         }
         if (mFixedCellWidth < 0 || mFixedCellHeight < 0) {
             // The cells share what the bars leave of the page; the children below keep the whole page
@@ -1274,7 +1287,7 @@ public class CellLayout extends ViewGroup implements View.OnLongClickListener {
                         mHeightGap, mCountX, mCountY);
             }
             if (mFirstPage != null) {
-                mShortcutsAndWidgets.setFitIconPx(fitIconPx(childWidthSize, childHeightSize));
+                mShortcutsAndWidgets.setFitIconPxWhileMeasuring(fitIconPx());
             }
         }
 

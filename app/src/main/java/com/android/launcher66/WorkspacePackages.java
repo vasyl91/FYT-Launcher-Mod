@@ -40,11 +40,12 @@ final class WorkspacePackages {
     }
 
     /** A broadcast can invalidate a result even when a replacement keeps its APK path. */
-    record DrawerInstalls(int generation, Map<String, PackageInfo> packages, long durationMs) {
+    record DrawerInstalls(int generation, Map<String, PackageInfo> packages, long durationMs, int iconGeneration) {
         static DrawerInstalls read(PackageManager manager, int generation) {
             long start = SystemClock.uptimeMillis();
+            int iconGeneration = IconSet.generation();
             Map<String, PackageInfo> packages = AppIconDiskCache.readInstalls(manager);
-            return new DrawerInstalls(generation, packages, SystemClock.uptimeMillis() - start);
+            return new DrawerInstalls(generation, packages, SystemClock.uptimeMillis() - start, iconGeneration);
         }
 
         Map<String, PackageInfo> current(int generation) {
@@ -89,22 +90,49 @@ final class WorkspacePackages {
         }
     }
 
-    record DrawerActivities(int generation, int sequence, Configuration config, List<ResolveInfo> apps) {
+    // Keep only the ordered activity descriptors across a SIM update. Names,
+    // resources and sort keys are still resolved by the normal drawer pass.
+    record DrawerActivities(int generation, int sequence, Configuration config, List<ResolveInfo> apps,
+                            LauncherModel.WidgetConfig environment) {
         // Check the system sequence too. A package broadcast can still be queued
         // on main while the loader is already asking for the drawer.
         List<ResolveInfo> current(PackageManager manager, int version, Configuration now) {
-            if (version != generation || sequence < 0 || !config.equals(now)) return null;
+            return miss(manager, version, now) == null ? apps : null;
+        }
+
+        String miss(PackageManager manager, int version, Configuration now) {
+            return miss(manager, version, now, null);
+        }
+
+        String miss(PackageManager manager, int version, Configuration now,
+                    LauncherModel.WidgetConfig current) {
+            if (version != generation) return "broadcast";
+            if (sequence < 0) return "sequence unavailable";
+            if (!config.equals(now)) {
+                if (environment == null) return "configuration";
+                Configuration check = new Configuration(now);
+                check.mcc = config.mcc;
+                check.mnc = config.mnc;
+                if (!config.equals(check)) return "configuration " + ConfigChanges.describe(ConfigChanges.diff(config, now));
+            }
+            if (environment != null && !environment.equals(current)) return "resources or display changed";
             try {
-                return manager.getChangedPackages(sequence) == null ? apps : null;
+                return manager.getChangedPackages(sequence) == null ? null : "system packages changed";
             } catch (RuntimeException unavailable) {
-                return null;
+                return "package service unavailable";
             }
         }
     }
 
     DrawerActivities drawerActivities(int generation, int sequence, Configuration config) {
+        return drawerActivities(generation, sequence, config, null);
+    }
+
+    DrawerActivities drawerActivities(int generation, int sequence, Configuration config,
+                                      LauncherModel.WidgetConfig environment) {
         if (sequence < 0 || ordered == null) return null;
-        return new DrawerActivities(generation, sequence, config, new ArrayList<>(ordered));
+        return new DrawerActivities(generation, sequence, new Configuration(config),
+                new ArrayList<>(ordered), environment);
     }
 
     int preloadLaunchers() {

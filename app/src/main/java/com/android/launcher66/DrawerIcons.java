@@ -37,6 +37,7 @@ import com.syu.util.WindowUtil;
 
 import java.lang.ref.WeakReference;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -76,7 +77,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>An icon that is shown at once without all this (no pack, no shape, not edited) has no part in it.</li>
  *   <li>Nothing here touches what the home screen's icons keep: each picture is made from a copy of the app's icon.</li>
  * </ul>
- * Everything but {@link #render} is on the main thread.
+ * The workers read and render icons. Only the main thread touches views and the order list.
  */
 final class DrawerIcons {
 
@@ -93,6 +94,11 @@ final class DrawerIcons {
     private static DrawerIcons sInstance;
     /** The start of the process is over; until then only what the user sees is made. */
     private static boolean sStartOver;
+
+    /** Main thread. The widget picker can yield while the first set of pictures is still pending. */
+    static boolean preparingFirstPictures() {
+        return !sStartOver || (sInstance != null && sInstance.mAllOrdered != 0);
+    }
 
     /** A finished picture and what it was made from; no bitmap for a live clock. */
     private record Made(String look, Bitmap source, int side, @Nullable Bitmap bitmap) {
@@ -427,7 +433,9 @@ final class DrawerIcons {
         final int side;
         final AtomicBoolean taken = new AtomicBoolean();
         final List<WeakReference<Picture>> waiting = new ArrayList<>();
-        boolean soon;
+        volatile boolean soon;
+        /** Completed while hidden, guarded by mCompleted until handed to the main thread. */
+        Runnable delivery;
         /** It was there from the last time. */
         volatile boolean kept;
 
@@ -447,7 +455,7 @@ final class DrawerIcons {
                 kept = true;
                 ready.prepareToDraw();
                 Made made = new Made(look, source, ready.getWidth(), ready);
-                mMain.post(() -> arrived(this, made, null));
+                deliver(this, made, null);
                 return;
             }
             Drawable live = null;
@@ -472,9 +480,8 @@ final class DrawerIcons {
                 live = null;
                 bitmap = source;
             }
-            Drawable clock = live;
             Made made = new Made(look, source, side, bitmap);
-            mMain.post(() -> arrived(this, made, clock));
+            deliver(this, made, live);
         }
 
         /** All that the picture is made from, for the next start; null when a part of it is not known. */
@@ -510,9 +517,61 @@ final class DrawerIcons {
             (soon ? mSoon : mLater).execute(job);
         } else if (soon && !job.soon) {
             job.soon = true;
-            mSoon.execute(job);
+            // It can already be rendered and waiting for the hidden batch. Promote the
+            // result too, so opening the drawer does not wait behind unrelated icons.
+            synchronized (mCompleted) {
+                if (job.delivery != null) {
+                    mCompleted.remove(job);
+                    mMain.post(job.delivery);
+                    job.delivery = null;
+                } else if (!job.taken.get()) {
+                    mSoon.execute(job);
+                }
+            }
         }
         return job;
+    }
+
+    // Keep an open drawer responsive even if a large hidden grid is finishing at once.
+    // The background worker never inspects the main thread's view or job lists.
+    private final ArrayDeque<Job> mCompleted = new ArrayDeque<>();
+    private boolean mBatchScheduled;
+    private static final int MAX_DELIVERIES = 12;
+
+    private void deliver(Job job, Made made, @Nullable Drawable clock) {
+        Runnable deliver = () -> arrived(job, made, clock);
+        synchronized (mCompleted) {
+            if (job.soon) {
+                mMain.post(deliver);
+                return;
+            }
+            job.delivery = deliver;
+            mCompleted.addLast(job);
+            if (!mBatchScheduled) {
+                mBatchScheduled = true;
+                mMain.postDelayed(this::deliverBatch, 12);
+            }
+        }
+    }
+
+    private void deliverBatch() {
+        for (int i = 0; i < MAX_DELIVERIES; i++) {
+            Runnable next;
+            synchronized (mCompleted) {
+                Job job = mCompleted.pollFirst();
+                if (job == null) {
+                    mBatchScheduled = false;
+                    return;
+                }
+                next = job.delivery;
+                job.delivery = null;
+            }
+            next.run();
+        }
+        synchronized (mCompleted) {
+            mBatchScheduled = !mCompleted.isEmpty();
+            if (mBatchScheduled) mMain.post(this::deliverBatch);
+        }
     }
 
     private void arrived(Job job, Made made, @Nullable Drawable clock) {

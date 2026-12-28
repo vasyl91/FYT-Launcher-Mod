@@ -468,10 +468,10 @@ public class IconCache {
         mDiskCache.readingWorkspace(reading);
     }
 
-    void warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen) {
+    AppIconDiskCache.DrawerTail warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen) {
         Runnable assist = mDiskCache.warmDrawerFromEnd(sorted, frameSeen,
                 Runtime.getRuntime().availableProcessors());
-        if (assist == null) return;
+        if (assist == null) return mDiskCache.scheduleDrawerTail(sorted, frameSeen);
         try {
             Thread worker = new Thread(assist, "DrawerPngDecode");
             worker.setPriority(Thread.NORM_PRIORITY - 1);
@@ -479,6 +479,7 @@ public class IconCache {
         } catch (RuntimeException unavailable) {
             android.util.Log.w(TAG, "Continuing with the existing icon decoder", unavailable);
         }
+        return mDiskCache.scheduleDrawerTail(sorted, frameSeen);
     }
 
     DrawerLabelKeys takeLabelKeys() {
@@ -489,8 +490,8 @@ public class IconCache {
         mDiskCache.stopPreloadingIcons();
     }
 
-    void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed) {
-        mDiskCache.primeInstallStamps(apps, installed);
+    void primeInstallStamps(List<ResolveInfo> apps, Map<String, PackageInfo> installed, int iconGeneration) {
+        mDiskCache.primeInstallStamps(apps, installed, iconGeneration);
     }
 
     /** Forgets disk entries of activities that are no longer in the app list. */

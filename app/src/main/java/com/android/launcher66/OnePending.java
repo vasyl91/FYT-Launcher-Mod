@@ -8,6 +8,23 @@ final class OnePending {
     private boolean waiting = true;
     private boolean running;
     private boolean retry;
+    private long startupDeadline;
+    private long quietUntil;
+
+    void coldStart(long deadline) {
+        startupDeadline = deadline;
+    }
+
+    /** Package and provider notifications arrive in bursts after unlock. Only the timer waits. */
+    void changedAt(long now) {
+        if (now < startupDeadline) quietUntil = now + 2000L;
+    }
+
+    long scheduledDelay(long now, boolean preparingPictures) {
+        if (running || !waiting || now >= startupDeadline) return 0;
+        long delay = Math.max(quietUntil - now, preparingPictures ? 1000L : 0L);
+        return Math.min(delay, startupDeadline - now);
+    }
 
     /** True if a new timer is needed. A running query schedules its own follow-up. */
     boolean request() {

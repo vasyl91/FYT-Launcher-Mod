@@ -1,6 +1,7 @@
 package com.android.launcher66;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -11,6 +12,37 @@ import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 
 class OnePendingTest {
+
+    @Test
+    void coldTimerYieldsToPicturesAndTheLastChangeButNeverExtendsItsDeadline() {
+        OnePending pending = new OnePending();
+        assertEquals(0, pending.scheduledDelay(10, true));
+        pending.coldStart(30_000);
+        assertEquals(1000, pending.scheduledDelay(5000, true));
+        pending.changedAt(5400);
+        pending.changedAt(6600);
+        assertEquals(1600, pending.scheduledDelay(7000, false));
+        assertEquals(0, pending.scheduledDelay(8600, false));
+        pending.changedAt(29_900);
+        assertEquals(100, pending.scheduledDelay(29_900, true));
+        assertEquals(0, pending.scheduledDelay(30_000, true));
+    }
+
+    @Test
+    void openingThePickerBypassesColdDelayAndRetainsChangesDuringItsQuery() {
+        OnePending pending = new OnePending();
+        pending.coldStart(30_000);
+        assertTrue(pending.scheduledDelay(5000, true) > 0);
+        assertTrue(pending.start());
+        pending.changedAt(5100);
+        assertFalse(pending.request());
+        assertEquals(0, pending.scheduledDelay(5200, true));
+        assertTrue(pending.finish(true));
+        assertEquals(1800, pending.scheduledDelay(5300, false));
+        assertTrue(pending.start());
+        assertFalse(pending.finish(true));
+        assertEquals(0, pending.scheduledDelay(5500, true));
+    }
 
     @Test
     void startupCoversThePackageAndProviderBurstUntilTheTimerOrPickerStartsIt() {

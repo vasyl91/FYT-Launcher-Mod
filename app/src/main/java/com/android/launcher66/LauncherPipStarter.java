@@ -80,6 +80,11 @@ final class LauncherPipStarter {
         if (mLauncher.helpers.isInOverviewMode() || mLauncher.helpers.isInAllApps() || mLauncher.helpers.isInWidgets()) return;
         if (mLauncher.mDragController != null && mLauncher.mDragController.isDragging()) return;
 
+        if (mLauncher.mColdPip != null && (!mLauncher.mColdPip.canBuild()
+                || WindowUtil.isPipRebuildInProgress())) {
+            mLauncher.mColdPip.request("watchdog", false);
+            return;
+        }
         if (WindowUtil.isPipOnScreen()) {
             mPipWatchdogRetries = 0;
             return;
@@ -157,6 +162,7 @@ final class LauncherPipStarter {
 
     /** Takes back a start that waits for its delay (the drawer opens, or its close starts the panes itself). */
     void cancelPendingInit() {
+        if (mLauncher.mColdPip != null) mLauncher.mColdPip.cancel();
         prepareAfterBind = false;
         hostInitPending = false;
         if (mPipInitRunnable != null) {
@@ -209,7 +215,7 @@ final class LauncherPipStarter {
             if (shouldStartPip) {
                 Log.d(whereInitiated, "startMapPip");
                 mLastPipInitMs = SystemClock.uptimeMillis();
-                WindowUtil.startMapPip(forceOpen);
+                if (!mLauncher.deferColdPip(whereInitiated, forceOpen)) WindowUtil.startMapPip(forceOpen);
             } else {
                 Log.w(whereInitiated, "startMapPip SKIPPED"
                         + " display=" + mLauncher.helpers.displayStateBoolean()

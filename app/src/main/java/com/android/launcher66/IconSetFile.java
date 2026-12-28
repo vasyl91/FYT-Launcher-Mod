@@ -155,7 +155,7 @@ final class IconSetFile {
     static Map<String, Packed> read(File file, String stamp) {
         Map<String, Packed> pictures = new LinkedHashMap<>();
         try (FileChannel channel = FileChannel.open(file.toPath(), StandardOpenOption.READ)) {
-            ByteBuffer all = channel.map(FileChannel.MapMode.READ_ONLY, 0, channel.size()).order(ByteOrder.LITTLE_ENDIAN);
+            ByteBuffer all = contents(channel).order(ByteOrder.LITTLE_ENDIAN);
             if (all.getInt(0) != FORMAT) return pictures;
             byte[] table = new byte[Math.min(all.getInt(8), all.capacity())];
             part(all, all.getInt(4), table.length).get(table);
@@ -175,6 +175,20 @@ final class IconSetFile {
             pictures.clear();
         }
         return pictures;
+    }
+
+    private static ByteBuffer contents(FileChannel channel) throws IOException {
+        long length = channel.size();
+        if (File.separatorChar != '\\') return channel.map(FileChannel.MapMode.READ_ONLY, 0, length);
+        // Windows keeps a mapped file locked even after close. Desktop readers must
+        // release the file before a later save replaces it. Allow room for the index.
+        if (length > 64L * 1024 * 1024) throw new IOException("Oversized icon set");
+        ByteBuffer copy = ByteBuffer.allocate((int) length);
+        while (copy.hasRemaining()) {
+            if (channel.read(copy) < 0) throw new IOException("Truncated icon set");
+        }
+        copy.flip();
+        return copy;
     }
 
     /** As a Buffer: the methods that give back a ByteBuffer are missing in Android 8. */

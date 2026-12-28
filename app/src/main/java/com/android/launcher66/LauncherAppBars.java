@@ -240,14 +240,17 @@ final class LauncherAppBars {
 
     void refreshRecyclerDecorationsAfterLayout(RecyclerView recyclerView) {
         if (recyclerView == null) return;
+        if (mLauncher.startupLayout != null) mLauncher.startupLayout.horizontal++;
         recyclerView.invalidateItemDecorations();
-        recyclerView.requestLayout();
+        if (!recyclerView.isLayoutRequested()) recyclerView.requestLayout();
         // A measured cold-start bar already refreshes now and after layout.
         // Another post can land in the middle of binding the first page.
         if (!mLauncher.isWorkspaceLoading() || LauncherApplication.isFytDevice() || !recyclerView.isLaidOut()) {
             recyclerView.post(() -> {
+                if (startupPackages != null && recyclerView == mRecyclerView
+                        && canKeepBarLayout(recyclerView) && bottomOffsetsMatch(recyclerView)) return;
                 recyclerView.invalidateItemDecorations();
-                recyclerView.requestLayout();
+                if (!recyclerView.isLayoutRequested()) recyclerView.requestLayout();
             });
         }
         // The first pass may already have used the exact icon widths. Avoid
@@ -849,6 +852,7 @@ final class LauncherAppBars {
         }
 
         if (previous != mLeftAppListData || !canKeepBarLayout(mLeftRecyclerView)) {
+            if (mLauncher.startupLayout != null) mLauncher.startupLayout.vertical++;
             mLeftRecyclerView.requestLayout();
         }
         if (BuildConfig.DEBUG && firstList) {

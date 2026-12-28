@@ -117,6 +117,14 @@ public final class WindowHostVdClient {
         }
     }
 
+    /** Pure snapshot. No probing Shizuku, claiming a local host or checking module files on UI. */
+    public static boolean startupHostReady() {
+        if (isSystemUid()) return true; // Local VD, or the legacy framework ActivityView.
+        synchronized (sLock) {
+            return sHost != null;
+        }
+    }
+
     /** The host, or null while none has attached yet. */
     static VdHostProtocol.Proxy get(Context ctx) {
         synchronized (sLock) {
