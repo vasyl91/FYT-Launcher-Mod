@@ -198,6 +198,19 @@ class PageIndicatorGeometryTest {
     }
 
     @Test
+    void theLineGrowsFasterAboveItsOrdinarySize() {
+        assertEquals(1f, PageIndicatorGeometry.lineDp(50), 0.001f);
+        assertEquals(2f, PageIndicatorGeometry.lineDp(100), 0.001f);
+        assertEquals(7f, PageIndicatorGeometry.lineDp(200), 0.001f);
+        assertEquals(12f, PageIndicatorGeometry.lineDp(300), 0.001f);
+        assertEquals(12f, PageIndicatorGeometry.lineDp(900), 0.001f, "a size out of the range is held to it");
+        for (int size = PageIndicatorGeometry.MIN_SIZE; size < PageIndicatorGeometry.MAX_SIZE; size += PageIndicatorGeometry.SIZE_STEP) {
+            assertTrue(PageIndicatorGeometry.lineDp(size + PageIndicatorGeometry.SIZE_STEP) > PageIndicatorGeometry.lineDp(size),
+                    "each step of the slider shows, at " + size);
+        }
+    }
+
+    @Test
     void theContainerIsThreeLargerElementsHigh() {
         assertEquals(54, PageIndicatorGeometry.containerHeight(BAR, 100));
         assertEquals(108, PageIndicatorGeometry.containerHeight(BAR, 200));

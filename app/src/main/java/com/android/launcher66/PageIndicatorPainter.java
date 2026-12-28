@@ -13,9 +13,6 @@ import com.android.launcher66.PageIndicatorGeometry.Align;
  */
 public final class PageIndicatorPainter {
 
-    /** The height of the bar under the drawer's open tab (DrawerTabStrip), which the line has at 100 per cent. */
-    private static final float LINE_DP = 2f;
-
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path diamond = new Path();
     private final float density;
@@ -28,9 +25,9 @@ public final class PageIndicatorPainter {
         density = context.getApplicationContext().getResources().getDisplayMetrics().density;
     }
 
-    /** The thickness of the line at this size. */
+    /** The thickness of the line at this size, px. */
     private float thickness(int size) {
-        return Math.max(1f, LINE_DP * density * size / 100f);
+        return Math.max(1f, PageIndicatorGeometry.lineDp(size) * density);
     }
 
     /**

@@ -16,6 +16,9 @@ package com.android.launcher66;
  *       pages did. Elements that enter and leave at the ends grow and shrink, so the row stays where it is.</li>
  *   <li>The larger element is a fifth of the standard bar's width at 100 per cent, the smaller one
  *       {@link #SMALLER} of it. "Size" changes the elements and the thickness of the line, not the room between them.</li>
+ *   <li>The line is thin to begin with, so that growing by the same share as the elements it hardly changed to the eye:
+ *       above 100 per cent it grows faster, up to {@link #LINE_MAX_DP} at {@link #MAX_SIZE} (the owner, 2026-12-28). Up to
+ *       100 per cent it keeps to the share. The container goes by the elements alone.</li>
  * </ul>
  *
  * <p>Pages are counted by their place from left to right, as they lie on the screen, so that a right-to-left layout needs
@@ -35,6 +38,10 @@ public final class PageIndicatorGeometry {
     static final float SMALLER = 0.6f;
     /** The container's height, in larger elements. */
     static final int CONTAINER = 3;
+    /** The height of the bar under the drawer's open tab (DrawerTabStrip), which the line has at 100 per cent, dp. */
+    static final float LINE_DP = 2f;
+    /** The thickness of the line at the largest size, dp. */
+    static final float LINE_MAX_DP = 12f;
 
     /** Where the indicator is in its container; a double tap goes on to the next one. */
     public enum Align {
@@ -99,6 +106,13 @@ public final class PageIndicatorGeometry {
     /** The larger element at this size, for this standard width of the vertical bar. */
     public static float larger(int standardBar, int sizePercent) {
         return Math.max(1f, Math.max(0, standardBar) * UNIT * size(sizePercent) / 100f);
+    }
+
+    /** The thickness of the line at this size, dp. */
+    public static float lineDp(int sizePercent) {
+        int size = size(sizePercent);
+        if (size <= DEFAULT_SIZE) return LINE_DP * size / 100f;
+        return LINE_DP + (LINE_MAX_DP - LINE_DP) * (size - DEFAULT_SIZE) / (MAX_SIZE - DEFAULT_SIZE);
     }
 
     /** The height of the container at this size. */
