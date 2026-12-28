@@ -687,6 +687,8 @@
     <string name="lock_sleep_warning">Tento zámek zařízení uspí: GPS a Bluetooth se vypnou, USB se přepne a dotyk obrazovky zařízení nemusí probudit. Probudí ho vypínač. Přesto povolit?</string>
     <string name="double_tap_lock_allow">Povolit</string>
     <string name="lock_permission_category">Oprávnění k zamknutí</string>
+    <string name="lock_without_sleep">Zamknout bez uspání</string>
+    <string name="lock_without_sleep_summary">Zobrazí obrazovku uzamčení, pokud je nastavená, a vypne obrazovku. GPS a Bluetooth fungují dál a dotyk obrazovku zapne.</string>
     <string name="double_tap_wake">Probudit dvojitým klepnutím</string>
     <string name="double_tap_wake_summary">Dvojité klepnutí zapne vypnutou obrazovku. PIN nebo otisk prstu se bude i nadále vyžadovat</string>
     <string name="double_tap_wake_unsupported">Toto zařízení nepodporuje probuzení obrazovky dvojitým klepnutím</string>

@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">ეს დაბლოკვა მოწყობილობას ძილის რეჟიმში გადაიყვანს: GPS და Bluetooth გამოირთვება, USB გადაირთვება და ეკრანზე შეხებამ შეიძლება მოწყობილობა ვერ გააღვიძოს. მას ჩართვის ღილაკი აღვიძებს. მაინც დაუშვებთ?</string>
     <string name="double_tap_lock_allow">დაშვება</string>
     <string name="lock_permission_category">ჩაკეტვის ნებართვა</string>
+    <string name="lock_without_sleep">დაბლოკვა ძილის რეჟიმის გარეშე</string>
+    <string name="lock_without_sleep_summary">აჩვენებს დაბლოკილ ეკრანს, თუ ის დაყენებულია, და გამორთავს ეკრანს. GPS და Bluetooth მუშაობას აგრძელებს, შეხება კი ეკრანს ჩართავს.</string>
     <string name="double_tap_wake">ორჯერ შეხებით გაღვიძება</string>
     <string name="double_tap_wake_summary">ორმაგი შეხება რთავს გამორთულ ეკრანს. PIN-კოდი ან თითის ანაბეჭდი კვლავ მოითხოვება</string>
     <string name="double_tap_wake_unsupported">ეს მოწყობილობა არ უჭერს მხარს ეკრანის ორმაგი შეხებით გაღვიძებას</string>

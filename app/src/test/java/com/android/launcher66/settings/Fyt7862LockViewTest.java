@@ -11,12 +11,16 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Looper;
+import android.os.Process;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceManager;
+import androidx.preference.PreferenceViewHolder;
 import androidx.preference.TwoStatePreference;
 
 import com.android.launcher66.DoubleTapActions;
@@ -37,6 +41,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowProcess;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -50,10 +55,12 @@ public class Fyt7862LockViewTest {
     private SharedPreferences prefs;
     private Object chipset;
     private IRemoteModule module;
+    private int uid;
 
     @Before public void open() throws Exception {
         chipset = ReflectionHelpers.getStaticField(identity(), "sChipset");
         module = DataMain.PROXY.getRemoteModule();
+        uid = Process.myUid();
         unit(FytPlatform.Chipset.FYT_7862);
         prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
         prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
@@ -63,6 +70,7 @@ public class Fyt7862LockViewTest {
     }
 
     @After public void close() throws Exception {
+        ShadowProcess.setUid(uid);
         controller.pause().stop().destroy();
         ReflectionHelpers.setStaticField(identity(), "sChipset", chipset);
         DataMain.PROXY.setRemoteModule(module);
@@ -151,5 +159,87 @@ public class Fyt7862LockViewTest {
         press(DialogInterface.BUTTON_POSITIVE);
         assertTrue(allow.isChecked());
         assertTrue(DoubleTapActions.lockAllowed(prefs));
+    }
+
+    // ---------------------------------------------------------------- the lock without a sleep: the system's uid only
+
+    private void asSystem() {
+        ShadowProcess.setUid(Process.SYSTEM_UID);
+    }
+
+    private static boolean checked(LayoutSettings page, String method) {
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) page.getListView().getAdapter();
+        int position = adapter.getPreferenceAdapterPosition("lock_method_" + method);
+        PreferenceViewHolder holder = adapter.onCreateViewHolder(page.getListView(), adapter.getItemViewType(position));
+        adapter.onBindViewHolder(holder, position);
+        return ((CheckBox) holder.itemView.findViewById(R.id.choice_check)).isChecked();
+    }
+
+    @Test public void itIsOfferedOnlyWhereTheLockScreenCanBeShown() throws Exception {
+        assertNull(lockMethods().findPreference("lock_method_without_sleep"));
+        asSystem();
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        assertNotNull(lockMethods().findPreference("lock_method_without_sleep"));
+        unit(FytPlatform.Chipset.FYT_7870);
+        activity.getSupportFragmentManager().popBackStackImmediate();
+        assertNull(lockMethods().findPreference("lock_method_without_sleep"));
+    }
+
+    @Test public void allowingTheLockTakesItWithoutAQuestion() {
+        asSystem();
+        LayoutSettings methods = lockMethods();
+        TwoStatePreference allow = methods.findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED);
+        allow.performClick();
+        idle();
+        assertNull(dialog());
+        assertTrue(allow.isChecked());
+        assertTrue(DoubleTapActions.lockAllowed(prefs));
+        assertTrue(checked(methods, "without_sleep"));
+        assertFalse(checked(methods, "accessibility"));
+
+        // One of Android's ways then: the question comes with it
+        methods.findPreference("lock_method_accessibility").performClick();
+        idle();
+        assertSleepWarning();
+        press(DialogInterface.BUTTON_NEGATIVE);
+        assertEquals(DoubleTapActions.UNIT_LOCK, DoubleTapActions.chosenLock(prefs));
+        assertSame(methods, shown());
+        methods.findPreference("lock_method_accessibility").performClick();
+        idle();
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue("the service is off: its page", shown() instanceof SettingsFragmentFirst);
+    }
+
+    @Test public void aGestureTakesItWithoutAQuestion() {
+        asSystem();
+        choose(GestureAction.SCREEN_LOCK);
+        assertNull(dialog());
+        assertTrue(DoubleTapActions.lockAllowed(prefs));
+        assertEquals(DoubleTapActions.UNIT_LOCK, prefs.getString("screen_lock_method", null));
+    }
+
+    @Test public void anEarlierChoiceStays() {
+        asSystem();
+        prefs.edit().putString("screen_lock_method", "admin").commit();
+        lockMethods().findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED).performClick();
+        idle();
+        assertSleepWarning();
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertEquals("admin", DoubleTapActions.chosenLock(prefs));
+
+        // An install that locked before the choice existed: nothing is written for it, it locks as it did
+        prefs.edit().remove("screen_lock_method").commit();
+        choose(GestureAction.SCREEN_LOCK);
+        assertEquals("accessibility", DoubleTapActions.chosenLock(prefs));
+        assertFalse(prefs.contains("screen_lock_method"));
+    }
+
+    @Test public void aChoiceFromAnotherUnitFallsBack() throws Exception {
+        prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).commit();
+        assertEquals("accessibility", DoubleTapActions.chosenLock(prefs));
+        asSystem();
+        assertEquals(DoubleTapActions.UNIT_LOCK, DoubleTapActions.chosenLock(prefs));
+        unit(FytPlatform.Chipset.FYT_7870);
+        assertEquals("accessibility", DoubleTapActions.chosenLock(prefs));
     }
 }

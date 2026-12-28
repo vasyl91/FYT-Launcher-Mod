@@ -183,12 +183,14 @@ final class GestureSetup {
     }
 
     private void askForLock(GestureInput input, Runnable stored) {
-        show(lockWarning(context(), () -> storeLock(input, stored)));
+        if (DoubleTapActions.unitLockFirst(prefs)) storeLock(input, stored);
+        else show(lockWarning(context(), () -> storeLock(input, stored)));
     }
 
     /**
      * The question every time locking gets allowed, here and by "Allow screen lock". On the FYT 7862 it says what the sleep
-     * that comes with the lock does there (its framework's LsecPower.sleep): that unit has a power button.
+     * that comes with the lock does there (its framework's LsecPower.sleep): that unit has a power button. The lock without
+     * a sleep ({@link com.android.launcher66.UnitLock}) needs no question.
      */
     static AlertDialog.Builder lockWarning(Context context, Runnable allow) {
         return SettingsDialogs.builder(context)
@@ -202,7 +204,7 @@ final class GestureSetup {
         // Written down also where the lock of an older version stands for it (DoubleTapActions.lockAllowed)
         prefs.edit().putBoolean(Keys.DOUBLE_TAP_LOCK_ALLOWED, true).apply();
         store(input, GestureChoice.action(GestureAction.SCREEN_LOCK), stored);
-        if ("accessibility".equals(DoubleTapActions.lockMethod(prefs)) && !StateAccessibilityService.isRunning()) {
+        if ("accessibility".equals(DoubleTapActions.chosenLock(prefs)) && !StateAccessibilityService.isRunning()) {
             DoubleTapActions.lockChosen();
         }
     }

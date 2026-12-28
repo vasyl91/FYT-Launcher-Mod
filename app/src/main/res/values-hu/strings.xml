@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Ez a zárolás alvó módba helyezi az eszközt: a GPS és a Bluetooth kikapcsol, az USB átvált, és a képernyő megérintése nem biztos, hogy felébreszti az eszközt. A bekapcsológomb felébreszti. Mégis engedélyezi?</string>
     <string name="double_tap_lock_allow">Engedélyezés</string>
     <string name="lock_permission_category">Lezárási engedély</string>
+    <string name="lock_without_sleep">Zárolás alvó mód nélkül</string>
+    <string name="lock_without_sleep_summary">Megjeleníti a lezárási képernyőt, ha be van állítva, majd kikapcsolja a képernyőt. A GPS és a Bluetooth tovább működik, és egy érintés bekapcsolja a képernyőt.</string>
     <string name="double_tap_wake">Koppintson duplán az ébresztéshez</string>
     <string name="double_tap_wake_summary">A dupla koppintás bekapcsolja a kikapcsolt képernyőt. A PIN-kódot vagy az ujjlenyomatot továbbra is kéri</string>
     <string name="double_tap_wake_unsupported">Ez az eszköz nem támogatja a képernyő dupla koppintással történő ébresztését</string>

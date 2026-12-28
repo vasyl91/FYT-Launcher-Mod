@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Denne lås sætter enheden på dvale: GPS og Bluetooth slås fra, USB skifter tilstand, og et tryk på skærmen vækker måske ikke enheden. Det gør afbryderknappen. Vil du tillade det alligevel?</string>
     <string name="double_tap_lock_allow">Tillad</string>
     <string name="lock_permission_category">Tilladelse til låsning</string>
+    <string name="lock_without_sleep">Lås uden dvale</string>
+    <string name="lock_without_sleep_summary">Viser låseskærmen, hvis der er en, og slukker skærmen. GPS og Bluetooth virker fortsat, og et tryk tænder skærmen.</string>
     <string name="double_tap_wake">Dobbelttryk for at vække</string>
     <string name="double_tap_wake_summary">Et dobbelttryk tænder skærmen, når den er slukket. Der spørges stadig om pinkode eller fingeraftryk</string>
     <string name="double_tap_wake_unsupported">Denne enhed understøtter ikke at vække skærmen med et dobbelttryk</string>

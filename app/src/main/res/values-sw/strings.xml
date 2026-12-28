@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Ufungaji huu hulaza kifaa: GPS na Bluetooth huzimwa, USB hubadilishwa hali, na huenda kugusa skrini kusiamshe kifaa. Kitufe cha kuwasha hukiamsha. Ungependa kuruhusu hata hivyo?</string>
     <string name="double_tap_lock_allow">Ruhusu</string>
     <string name="lock_permission_category">Ruhusa ya kufunga</string>
+    <string name="lock_without_sleep">Funga bila kulaza</string>
+    <string name="lock_without_sleep_summary">Huonyesha skrini iliyofungwa, ikiwa imewekwa, na kuzima skrini. GPS na Bluetooth huendelea kufanya kazi, na mguso huwasha skrini.</string>
     <string name="double_tap_wake">Gusa mara mbili ili kuamsha</string>
     <string name="double_tap_wake_summary">Kugusa mara mbili huwasha skrini ikiwa imezimwa. PIN au alama ya kidole bado itaombwa</string>
     <string name="double_tap_wake_unsupported">Kifaa hiki hakitumii kuamsha skrini kwa kugusa mara mbili</string>

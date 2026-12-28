@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Hierdie slot laat die toestel slaap: GPS en Bluetooth skakel af, USB skakel oor, en \'n aanraking van die skerm maak die toestel dalk nie wakker nie. Die kragknoppie doen dit wel. Laat dit steeds toe?</string>
     <string name="double_tap_lock_allow">Laat toe</string>
     <string name="lock_permission_category">Sluittoestemming</string>
+    <string name="lock_without_sleep">Sluit sonder slaap</string>
+    <string name="lock_without_sleep_summary">Wys die sluitskerm, as een gestel is, en skakel die skerm af. GPS en Bluetooth bly werk, en \'n aanraking skakel die skerm aan.</string>
     <string name="double_tap_wake">Dubbeltik om wakker te maak</string>
     <string name="double_tap_wake_summary">\'n Dubbeltik skakel die skerm aan terwyl dit af is. \'n PIN of vingerafdruk word steeds gevra</string>
     <string name="double_tap_wake_unsupported">Hierdie toestel ondersteun nie om die skerm met \'n dubbeltik wakker te maak nie</string>

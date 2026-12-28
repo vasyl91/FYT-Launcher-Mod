@@ -681,6 +681,8 @@
     <string name="lock_sleep_warning">このロックはデバイスをスリープ状態にします。GPS と Bluetooth がオフになり、USB が切り替わり、画面をタッチしてもデバイスが復帰しないことがあります。電源ボタンで復帰します。それでも許可しますか?</string>
     <string name="double_tap_lock_allow">許可</string>
     <string name="lock_permission_category">ロックの権限</string>
+    <string name="lock_without_sleep">スリープせずにロック</string>
+    <string name="lock_without_sleep_summary">ロック画面が設定されている場合は表示し、画面をオフにします。GPS と Bluetooth は動作を続け、タッチすると画面がオンになります。</string>
     <string name="double_tap_wake">ダブルタップで画面をオン</string>
     <string name="double_tap_wake_summary">画面がオフのときにダブルタップすると画面がオンになります。PIN や指紋の入力は引き続き必要です</string>
     <string name="double_tap_wake_unsupported">このデバイスはダブルタップによる画面のオンに対応していません</string>

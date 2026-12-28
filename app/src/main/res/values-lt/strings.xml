@@ -687,6 +687,8 @@
     <string name="lock_sleep_warning">Šis užraktas užmigdo įrenginį: GPS ir „Bluetooth“ išsijungia, USB persijungia, o ekrano palietimas gali nepažadinti įrenginio. Jį pažadina maitinimo mygtukas. Vis tiek leisti?</string>
     <string name="double_tap_lock_allow">Leisti</string>
     <string name="lock_permission_category">Užrakinimo leidimas</string>
+    <string name="lock_without_sleep">Užrakinti neužmigdant</string>
+    <string name="lock_without_sleep_summary">Parodo užrakinimo ekraną, jei jis nustatytas, ir išjungia ekraną. GPS ir „Bluetooth“ veikia toliau, o palietus ekranas įsijungia.</string>
     <string name="double_tap_wake">Dukart palieskite, kad pažadintumėte</string>
     <string name="double_tap_wake_summary">Dukart palietus išjungtas ekranas įjungiamas. PIN kodo ar piršto atspaudo vis tiek bus prašoma</string>
     <string name="double_tap_wake_unsupported">Šis įrenginys nepalaiko ekrano pažadinimo dukart palietus</string>

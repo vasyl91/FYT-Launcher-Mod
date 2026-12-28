@@ -115,6 +115,8 @@
     <string name="lock_sleep_warning">See lukustus viib seadme unerežiimi: GPS ja Bluetooth lülituvad välja, USB lülitub ümber ja ekraani puudutamine ei pruugi seadet äratada. Toitenupp äratab. Kas lubada siiski?</string>
     <string name="double_tap_lock_allow">Luba</string>
     <string name="lock_permission_category">Lukustamise luba</string>
+    <string name="lock_without_sleep">Lukusta ilma unerežiimita</string>
+    <string name="lock_without_sleep_summary">Kuvab lukustuskuva, kui see on seadistatud, ja lülitab ekraani välja. GPS ja Bluetooth töötavad edasi ning puudutus lülitab ekraani sisse.</string>
     <string name="double_tap_wake">Äratamiseks topeltpuudutus</string>
     <string name="double_tap_wake_summary">Topeltpuudutus lülitab väljalülitatud ekraani sisse. PIN-koodi või sõrmejälge küsitakse endiselt</string>
     <string name="double_tap_wake_unsupported">See seade ei toeta ekraani äratamist topeltpuudutusega</string>

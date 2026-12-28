@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Lokhu kukhiya kulalisa idivayisi: i-GPS ne-Bluetooth kuyavaleka, i-USB ishintsha imodi, futhi ukuthinta isikrini kungase kungayivusi idivayisi. Inkinobho yamandla iyayivusa. Uvumele noma kunjalo?</string>
     <string name="double_tap_lock_allow">Vumela</string>
     <string name="lock_permission_category">Imvume yokukhiya</string>
+    <string name="lock_without_sleep">Khiya ngaphandle kokulala</string>
+    <string name="lock_without_sleep_summary">Ibonisa isikrini sokukhiya, uma sisethiwe, bese ivala isikrini. I-GPS ne-Bluetooth kuyaqhubeka nokusebenza, futhi ukuthinta kuvula isikrini.</string>
     <string name="double_tap_wake">Thepha kabili ukuze uvuse</string>
     <string name="double_tap_wake_summary">Ukuthepha kabili kuvula isikrini uma sivaliwe. I-PIN noma isigxivizo somunwe kusazocelwa</string>
     <string name="double_tap_wake_unsupported">Le divayisi ayisekeli ukuvusa isikrini ngokuthepha kabili</string>

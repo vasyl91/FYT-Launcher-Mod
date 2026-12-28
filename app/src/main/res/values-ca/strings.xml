@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Aquest bloqueig posa el dispositiu en repòs: el GPS i el Bluetooth s\'apaguen, l\'USB canvia de mode i pot ser que tocar la pantalla no activi el dispositiu. El botó d\'engegada sí que l\'activa. Vols permetre-ho igualment?</string>
     <string name="double_tap_lock_allow">Permet</string>
     <string name="lock_permission_category">Permís de bloqueig</string>
+    <string name="lock_without_sleep">Bloqueja sense repòs</string>
+    <string name="lock_without_sleep_summary">Mostra la pantalla de bloqueig, si n\'hi ha cap de configurada, i apaga la pantalla. El GPS i el Bluetooth continuen funcionant, i un toc encén la pantalla.</string>
     <string name="double_tap_wake">Doble toc per activar</string>
     <string name="double_tap_wake_summary">Un doble toc encén la pantalla quan està apagada. Encara es demana el PIN o l\'empremta digital</string>
     <string name="double_tap_wake_unsupported">Aquest dispositiu no admet activar la pantalla amb un doble toc</string>

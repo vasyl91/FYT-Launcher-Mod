@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Այս կողպումը սարքը դնում է քնի ռեժիմի՝ GPS-ը և Bluetooth-ը անջատվում են, USB-ն փոխարկվում է, և էկրանին հպվելը կարող է չարթնացնել սարքը։ Այն արթնացնում է սնուցման կոճակը։ Այնուամենայնիվ թույլատրե՞լ։</string>
     <string name="double_tap_lock_allow">Թույլատրել</string>
     <string name="lock_permission_category">Կողպելու թույլտվություն</string>
+    <string name="lock_without_sleep">Կողպել առանց քնի ռեժիմի</string>
+    <string name="lock_without_sleep_summary">Ցույց է տալիս կողպէկրանը, եթե այն կարգավորված է, և անջատում է էկրանը։ GPS-ը և Bluetooth-ը շարունակում են աշխատել, իսկ հպումը միացնում է էկրանը։</string>
     <string name="double_tap_wake">Կրկնակի հպում՝ արթնացնելու համար</string>
     <string name="double_tap_wake_summary">Կրկնակի հպումը միացնում է անջատված էկրանը։ PIN կոդը կամ մատնահետքը դեռ կպահանջվի</string>
     <string name="double_tap_wake_unsupported">Այս սարքը չի աջակցում էկրանի արթնացումը կրկնակի հպումով</string>

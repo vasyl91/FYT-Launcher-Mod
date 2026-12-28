@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">ይህ መቆለፊያ መሣሪያውን ያስተኛዋል፦ GPS እና ብሉቱዝ ይጠፋሉ፣ USB ሁነታውን ይቀይራል፣ ማያ ገጹን መንካትም መሣሪያውን ላያነቃው ይችላል። የኃይል አዝራሩ ያነቃዋል። ይሁንና ይፈቀድ?</string>
     <string name="double_tap_lock_allow">ፍቀድ</string>
     <string name="lock_permission_category">የመቆለፍ ፈቃድ</string>
+    <string name="lock_without_sleep">ሳያስተኙ መቆለፍ</string>
+    <string name="lock_without_sleep_summary">የመቆለፊያ ማያ ገጽ ከተቀናበረ ያሳየዋል፣ ከዚያም ማያ ገጹን ያጠፋል። GPS እና ብሉቱዝ መሥራታቸውን ይቀጥላሉ፣ አንድ ንክኪም ማያ ገጹን ያበራል።</string>
     <string name="double_tap_wake">ለማንቃት ሁለቴ መታ ያድርጉ</string>
     <string name="double_tap_wake_summary">ማያ ገጹ ሲጠፋ ሁለቴ መታ ማድረግ ያበራዋል። ፒን ወይም የጣት አሻራ አሁንም ይጠየቃል</string>
     <string name="double_tap_wake_unsupported">ይህ መሣሪያ ማያ ገጹን በሁለቴ መታ ማድረግ ማንቃትን አይደግፍም</string>

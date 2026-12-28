@@ -687,6 +687,8 @@
     <string name="lock_sleep_warning">To zaklepanje napravo preklopi v spanje: GPS in Bluetooth se izklopita, USB se preklopi, dotik zaslona pa naprave morda ne bo zbudil. Zbudi jo gumb za vklop. Želite vseeno dovoliti?</string>
     <string name="double_tap_lock_allow">Dovoli</string>
     <string name="lock_permission_category">Dovoljenje za zaklepanje</string>
+    <string name="lock_without_sleep">Zakleni brez spanja</string>
+    <string name="lock_without_sleep_summary">Pokaže zaklenjen zaslon, če je nastavljen, in izklopi zaslon. GPS in Bluetooth delujeta naprej, dotik pa vklopi zaslon.</string>
     <string name="double_tap_wake">Dvakratni dotik za prebujanje</string>
     <string name="double_tap_wake_summary">Dvakratni dotik vklopi izklopljen zaslon. PIN ali prstni odtis se še vedno zahteva</string>
     <string name="double_tap_wake_unsupported">Ta naprava ne podpira prebujanja zaslona z dvakratnim dotikom</string>

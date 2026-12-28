@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Tämä lukitus siirtää laitteen lepotilaan: GPS ja Bluetooth sammuvat, USB vaihtaa tilaa, eikä näytön koskettaminen välttämättä herätä laitetta. Virtapainike herättää sen. Sallitaanko silti?</string>
     <string name="double_tap_lock_allow">Salli</string>
     <string name="lock_permission_category">Lukitsemisen lupa</string>
+    <string name="lock_without_sleep">Lukitse ilman lepotilaa</string>
+    <string name="lock_without_sleep_summary">Näyttää lukitusnäytön, jos sellainen on asetettu, ja sammuttaa näytön. GPS ja Bluetooth toimivat edelleen, ja kosketus kytkee näytön päälle.</string>
     <string name="double_tap_wake">Herätä kaksoisnapautuksella</string>
     <string name="double_tap_wake_summary">Kaksoisnapautus käynnistää sammutetun näytön. PIN-koodia tai sormenjälkeä kysytään edelleen</string>
     <string name="double_tap_wake_unsupported">Tämä laite ei tue näytön herättämistä kaksoisnapautuksella</string>

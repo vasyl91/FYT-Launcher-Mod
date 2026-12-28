@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Det här låset försätter enheten i viloläge: GPS och Bluetooth stängs av, USB byter läge och ett tryck på skärmen kanske inte väcker enheten. Det gör av/på-knappen. Vill du tillåta det ändå?</string>
     <string name="double_tap_lock_allow">Tillåt</string>
     <string name="lock_permission_category">Behörighet att låsa</string>
+    <string name="lock_without_sleep">Lås utan viloläge</string>
+    <string name="lock_without_sleep_summary">Visar låsskärmen, om en är inställd, och stänger av skärmen. GPS och Bluetooth fortsätter att fungera och ett tryck slår på skärmen.</string>
     <string name="double_tap_wake">Dubbeltryck för att väcka</string>
     <string name="double_tap_wake_summary">Ett dubbeltryck tänder skärmen när den är avstängd. PIN-kod eller fingeravtryck krävs fortfarande</string>
     <string name="double_tap_wake_unsupported">Den här enheten stöder inte att väcka skärmen med ett dubbeltryck</string>

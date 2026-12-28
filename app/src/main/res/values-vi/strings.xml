@@ -681,6 +681,8 @@
     <string name="lock_sleep_warning">Kiểu khóa này đưa thiết bị vào chế độ ngủ: GPS và Bluetooth tắt, USB chuyển chế độ và việc chạm vào màn hình có thể không đánh thức thiết bị. Nút nguồn sẽ đánh thức thiết bị. Vẫn cho phép?</string>
     <string name="double_tap_lock_allow">Cho phép</string>
     <string name="lock_permission_category">Quyền khóa</string>
+    <string name="lock_without_sleep">Khóa mà không ngủ</string>
+    <string name="lock_without_sleep_summary">Hiện màn hình khóa nếu đã đặt, rồi tắt màn hình. GPS và Bluetooth vẫn hoạt động, và một lần chạm sẽ bật màn hình.</string>
     <string name="double_tap_wake">Nhấn đúp để đánh thức</string>
     <string name="double_tap_wake_summary">Nhấn đúp sẽ bật màn hình khi đang tắt. Vẫn cần nhập mã PIN hoặc vân tay</string>
     <string name="double_tap_wake_unsupported">Thiết bị này không hỗ trợ đánh thức màn hình bằng cách nhấn đúp</string>

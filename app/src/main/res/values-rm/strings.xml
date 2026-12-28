@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Questa bloccada metta l\'apparat en il modus da durmir: GPS e Bluetooth vegnan deactivads, USB mida modus, e tutgar il visur na dasda eventualmain betg l\'apparat. Il buttun da curent al dasda. Permetter tuttina?</string>
     <string name="double_tap_lock_allow">Permetter</string>
     <string name="lock_permission_category">Permissiun da bloccar</string>
+    <string name="lock_without_sleep">Bloccar senza durmir</string>
+    <string name="lock_without_sleep_summary">Mussa il visur da bloccada, sche tal è configurà, e stizza il visur. GPS e Bluetooth funcziunan vinavant, ed in tutg envida il visur.</string>
     <string name="double_tap_wake">Tutgar dus giadas per activar</string>
     <string name="double_tap_wake_summary">In tip dubel enconda il visur cur ch\'el è stizzà. Il PIN u l\'impronta dal det vegnan anc adina dumandads</string>
     <string name="double_tap_wake_unsupported">Quest apparat na sustegna betg l\'activaziun dal visur cun in tip dubel</string>

@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Bu kilit cihazı uyku moduna alır: GPS ve Bluetooth kapanır, USB modu değişir ve ekrana dokunmak cihazı uyandırmayabilir. Güç düğmesi uyandırır. Yine de izin verilsin mi?</string>
     <string name="double_tap_lock_allow">İzin ver</string>
     <string name="lock_permission_category">Kilitleme izni</string>
+    <string name="lock_without_sleep">Uyku moduna almadan kilitle</string>
+    <string name="lock_without_sleep_summary">Ayarlanmışsa kilit ekranını gösterir ve ekranı kapatır. GPS ve Bluetooth çalışmaya devam eder, bir dokunuş ekranı açar.</string>
     <string name="double_tap_wake">Uyandırmak için iki kez dokunun</string>
     <string name="double_tap_wake_summary">İki kez dokunmak kapalı ekranı açar. PIN veya parmak izi yine de istenir</string>
     <string name="double_tap_wake_unsupported">Bu cihaz ekranı iki kez dokunarak uyandırmayı desteklemiyor</string>

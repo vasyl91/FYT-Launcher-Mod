@@ -681,6 +681,8 @@
     <string name="lock_sleep_warning">Kunci ini membuat perangkat tidur: GPS dan Bluetooth mati, mode USB berganti, dan sentuhan pada layar mungkin tidak membangunkan perangkat. Tombol daya membangunkannya. Tetap izinkan?</string>
     <string name="double_tap_lock_allow">Izinkan</string>
     <string name="lock_permission_category">Izin mengunci</string>
+    <string name="lock_without_sleep">Kunci tanpa mode tidur</string>
+    <string name="lock_without_sleep_summary">Menampilkan layar kunci, jika disetel, lalu mematikan layar. GPS dan Bluetooth tetap berfungsi, dan satu sentuhan menyalakan layar.</string>
     <string name="double_tap_wake">Ketuk dua kali untuk membangunkan</string>
     <string name="double_tap_wake_summary">Ketuk dua kali menyalakan layar saat mati. PIN atau sidik jari tetap diminta</string>
     <string name="double_tap_wake_unsupported">Perangkat ini tidak mendukung membangunkan layar dengan ketuk dua kali</string>

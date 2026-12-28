@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Ce verrouillage met l\'appareil en veille : le GPS et le Bluetooth s\'éteignent, l\'USB change de mode et toucher l\'écran peut ne pas réveiller l\'appareil. Le bouton Marche/Arrêt le réveille. Autoriser quand même ?</string>
     <string name="double_tap_lock_allow">Autoriser</string>
     <string name="lock_permission_category">Autorisation de verrouillage</string>
+    <string name="lock_without_sleep">Verrouiller sans mise en veille</string>
+    <string name="lock_without_sleep_summary">Affiche l\'écran de verrouillage, s\'il est configuré, et éteint l\'écran. Le GPS et le Bluetooth restent actifs, et un appui rallume l\'écran.</string>
     <string name="double_tap_wake">Appuyer deux fois pour activer</string>
     <string name="double_tap_wake_summary">Appuyer deux fois allume l\'écran lorsqu\'il est éteint. Le code PIN ou l\'empreinte digitale reste demandé</string>
     <string name="double_tap_wake_unsupported">Cet appareil ne permet pas d\'activer l\'écran en appuyant deux fois</string>

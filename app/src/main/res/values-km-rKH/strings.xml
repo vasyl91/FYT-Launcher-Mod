@@ -681,6 +681,8 @@
     <string name="lock_sleep_warning">ការចាក់សោនេះធ្វើឱ្យឧបករណ៍ដេក៖ GPS និងប៊្លូធូសបិទ USB ប្ដូរមុខងារ ហើយការប៉ះអេក្រង់អាចមិនដាស់ឧបករណ៍ទេ។ ប៊ូតុងថាមពលអាចដាស់វាបាន។ នៅតែអនុញ្ញាតឬ?</string>
     <string name="double_tap_lock_allow">អនុញ្ញាត</string>
     <string name="lock_permission_category">ការអនុញ្ញាតចាក់សោ</string>
+    <string name="lock_without_sleep">ចាក់សោដោយមិនដេក</string>
+    <string name="lock_without_sleep_summary">បង្ហាញអេក្រង់ចាក់សោ ប្រសិនបើបានកំណត់ រួចបិទអេក្រង់។ GPS និងប៊្លូធូសនៅតែដំណើរការ ហើយការប៉ះម្ដងបើកអេក្រង់។</string>
     <string name="double_tap_wake">ចុចពីរដងដើម្បីដាស់</string>
     <string name="double_tap_wake_summary">ការចុចពីរដងបើកអេក្រង់នៅពេលវាបិទ។ PIN ឬស្នាមម្រាមដៃនៅតែត្រូវបានស្នើ</string>
     <string name="double_tap_wake_unsupported">ឧបករណ៍នេះមិនគាំទ្រការដាស់អេក្រង់ដោយចុចពីរដងទេ</string>

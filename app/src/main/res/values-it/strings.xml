@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Questo blocco mette il dispositivo in standby: GPS e Bluetooth si spengono, l\'USB cambia modalità e toccare lo schermo potrebbe non riattivare il dispositivo. Il tasto di accensione lo riattiva. Consentirlo comunque?</string>
     <string name="double_tap_lock_allow">Consenti</string>
     <string name="lock_permission_category">Autorizzazione al blocco</string>
+    <string name="lock_without_sleep">Blocca senza standby</string>
+    <string name="lock_without_sleep_summary">Mostra la schermata di blocco, se impostata, e spegne lo schermo. GPS e Bluetooth continuano a funzionare e un tocco accende lo schermo.</string>
     <string name="double_tap_wake">Tocca due volte per riattivare</string>
     <string name="double_tap_wake_summary">Un doppio tocco accende lo schermo quando è spento. Il PIN o l\'impronta digitale vengono comunque richiesti</string>
     <string name="double_tap_wake_unsupported">Questo dispositivo non supporta la riattivazione dello schermo con un doppio tocco</string>

@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Această blocare trece dispozitivul în repaus: GPS-ul și Bluetooth-ul se opresc, USB-ul își schimbă modul, iar atingerea ecranului poate să nu activeze dispozitivul. Butonul de pornire îl activează. Permiteți totuși?</string>
     <string name="double_tap_lock_allow">Permite</string>
     <string name="lock_permission_category">Permisiune de blocare</string>
+    <string name="lock_without_sleep">Blocare fără repaus</string>
+    <string name="lock_without_sleep_summary">Afișează ecranul de blocare, dacă este setat, și oprește ecranul. GPS-ul și Bluetooth-ul funcționează în continuare, iar o atingere pornește ecranul.</string>
     <string name="double_tap_wake">Atingeți de două ori pentru activare</string>
     <string name="double_tap_wake_summary">O atingere dublă pornește ecranul când este oprit. Codul PIN sau amprenta sunt solicitate în continuare</string>
     <string name="double_tap_wake_unsupported">Acest dispozitiv nu acceptă activarea ecranului prin atingere dublă</string>

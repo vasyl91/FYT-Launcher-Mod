@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">این قفل دستگاه را به حالت خواب می‌برد: GPS و بلوتوث خاموش می‌شوند، حالت USB تغییر می‌کند و شاید لمس صفحه دستگاه را بیدار نکند. دکمه روشن/خاموش آن را بیدار می‌کند. با این حال اجازه داده شود؟</string>
     <string name="double_tap_lock_allow">اجازه</string>
     <string name="lock_permission_category">مجوز قفل کردن</string>
+    <string name="lock_without_sleep">قفل بدون حالت خواب</string>
+    <string name="lock_without_sleep_summary">صفحه قفل را، اگر تنظیم شده باشد، نشان می‌دهد و صفحه را خاموش می‌کند. GPS و بلوتوث به کار ادامه می‌دهند و یک لمس صفحه را روشن می‌کند.</string>
     <string name="double_tap_wake">دو ضربه برای بیدار کردن</string>
     <string name="double_tap_wake_summary">دو ضربه صفحه خاموش را روشن می‌کند. همچنان پین یا اثر انگشت خواسته می‌شود</string>
     <string name="double_tap_wake_unsupported">این دستگاه از بیدار کردن صفحه با دو ضربه پشتیبانی نمی‌کند</string>

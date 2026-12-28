@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Това заключване поставя устройството в спящ режим: GPS и Bluetooth се изключват, USB се превключва, а докосването на екрана може да не събуди устройството. Бутонът за захранване го събужда. Да се разреши ли въпреки това?</string>
     <string name="double_tap_lock_allow">Разрешаване</string>
     <string name="lock_permission_category">Разрешение за заключване</string>
+    <string name="lock_without_sleep">Заключване без спящ режим</string>
+    <string name="lock_without_sleep_summary">Показва заключения екран, ако е зададен, и изключва екрана. GPS и Bluetooth продължават да работят, а докосване включва екрана.</string>
     <string name="double_tap_wake">Двойно докосване за събуждане</string>
     <string name="double_tap_wake_summary">Двойното докосване включва екрана, когато е изключен. ПИН кодът или пръстовият отпечатък все още се изискват</string>
     <string name="double_tap_wake_unsupported">Това устройство не поддържа събуждане на екрана с двойно докосване</string>

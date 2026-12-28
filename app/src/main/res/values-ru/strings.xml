@@ -687,6 +687,8 @@
     <string name="lock_sleep_warning">Эта блокировка переводит устройство в спящий режим: GPS и Bluetooth выключаются, USB переключается, а касание экрана может не разбудить устройство. Его будит кнопка питания. Всё равно разрешить?</string>
     <string name="double_tap_lock_allow">Разрешить</string>
     <string name="lock_permission_category">Разрешение на блокировку</string>
+    <string name="lock_without_sleep">Блокировка без спящего режима</string>
+    <string name="lock_without_sleep_summary">Показывает экран блокировки, если он настроен, и выключает экран. GPS и Bluetooth продолжают работать, а касание включает экран.</string>
     <string name="double_tap_wake">Пробуждение двойным касанием</string>
     <string name="double_tap_wake_summary">Двойное касание включает выключенный экран. PIN-код или отпечаток пальца по-прежнему запрашиваются</string>
     <string name="double_tap_wake_unsupported">Это устройство не поддерживает пробуждение экрана двойным касанием</string>

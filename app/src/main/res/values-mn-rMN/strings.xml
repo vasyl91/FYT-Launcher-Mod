@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Энэ түгжээ төхөөрөмжийг унтаа горимд оруулна: GPS болон Bluetooth унтарч, USB шилжих ба дэлгэцэд хүрэхэд төхөөрөмж сэрэхгүй байж болно. Асаах товч түүнийг сэрээнэ. Ямар ч байсан зөвшөөрөх үү?</string>
     <string name="double_tap_lock_allow">Зөвшөөрөх</string>
     <string name="lock_permission_category">Түгжих зөвшөөрөл</string>
+    <string name="lock_without_sleep">Унтуулахгүйгээр түгжих</string>
+    <string name="lock_without_sleep_summary">Түгжээтэй дэлгэц тохируулсан бол түүнийг харуулж, дэлгэцийг унтраана. GPS болон Bluetooth үргэлжлүүлэн ажиллах ба хүрэхэд дэлгэц асна.</string>
     <string name="double_tap_wake">Сэрээхийн тулд хоёр товших</string>
     <string name="double_tap_wake_summary">Унтраалттай дэлгэцийг хоёр товшилт асаана. ПИН эсвэл хурууны хээ хэвээр асуугдана</string>
     <string name="double_tap_wake_unsupported">Энэ төхөөрөмж дэлгэцийг хоёр товшилтоор сэрээхийг дэмждэггүй</string>

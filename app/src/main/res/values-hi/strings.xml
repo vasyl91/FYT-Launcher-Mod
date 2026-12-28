@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">यह लॉक डिवाइस को स्लीप मोड में डाल देता है: GPS और ब्लूटूथ बंद हो जाते हैं, USB का मोड बदल जाता है और हो सकता है कि स्क्रीन छूने से डिवाइस चालू न हो। पावर बटन से वह चालू हो जाता है। फिर भी अनुमति दें?</string>
     <string name="double_tap_lock_allow">अनुमति दें</string>
     <string name="lock_permission_category">लॉक करने की अनुमति</string>
+    <string name="lock_without_sleep">स्लीप मोड के बिना लॉक करें</string>
+    <string name="lock_without_sleep_summary">अगर लॉक स्क्रीन सेट है, तो उसे दिखाता है और स्क्रीन बंद कर देता है। GPS और ब्लूटूथ चलते रहते हैं और छूने पर स्क्रीन चालू हो जाती है।</string>
     <string name="double_tap_wake">जगाने के लिए दो बार टैप करें</string>
     <string name="double_tap_wake_summary">स्क्रीन बंद होने पर दो बार टैप करने से वह चालू हो जाती है। पिन या फ़िंगरप्रिंट अब भी मांगा जाता है</string>
     <string name="double_tap_wake_unsupported">यह डिवाइस दो बार टैप करके स्क्रीन जगाने की सुविधा नहीं देता</string>

@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Šī bloķēšana ieslēdz ierīces miega režīmu: GPS un Bluetooth izslēdzas, USB pārslēdzas, un pieskaršanās ekrānam var ierīci nepamodināt. To pamodina barošanas poga. Vai tomēr atļaut?</string>
     <string name="double_tap_lock_allow">Atļaut</string>
     <string name="lock_permission_category">Bloķēšanas atļauja</string>
+    <string name="lock_without_sleep">Bloķēt bez miega režīma</string>
+    <string name="lock_without_sleep_summary">Parāda bloķēšanas ekrānu, ja tas ir iestatīts, un izslēdz ekrānu. GPS un Bluetooth turpina darboties, un pieskāriens ieslēdz ekrānu.</string>
     <string name="double_tap_wake">Dubultskāriens, lai pamodinātu</string>
     <string name="double_tap_wake_summary">Dubultskāriens ieslēdz izslēgtu ekrānu. PIN vai pirksta nospiedums joprojām tiek pieprasīts</string>
     <string name="double_tap_wake_unsupported">Šī ierīce neatbalsta ekrāna modināšanu ar dubultskārienu</string>

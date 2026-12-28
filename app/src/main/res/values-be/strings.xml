@@ -687,6 +687,8 @@
     <string name="lock_sleep_warning">Гэта блакіроўка пераводзіць прыладу ў рэжым сну: GPS і Bluetooth выключаюцца, USB пераключаецца, а дотык да экрана можа не абудзіць прыладу. Яе абуджае кнопка сілкавання. Усё роўна дазволіць?</string>
     <string name="double_tap_lock_allow">Дазволіць</string>
     <string name="lock_permission_category">Дазвол на блакіроўку</string>
+    <string name="lock_without_sleep">Блакіроўка без сну</string>
+    <string name="lock_without_sleep_summary">Паказвае экран блакіроўкі, калі ён наладжаны, і выключае экран. GPS і Bluetooth працуюць далей, а дотык уключае экран.</string>
     <string name="double_tap_wake">Падвойны дотык для абуджэння</string>
     <string name="double_tap_wake_summary">Падвойны дотык уключае экран, калі ён выключаны. PIN-код або адбітак пальца па-ранейшаму запытваюцца</string>
     <string name="double_tap_wake_unsupported">Гэта прылада не падтрымлівае абуджэнне экрана падвойным дотыкам</string>

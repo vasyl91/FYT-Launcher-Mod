@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Deze vergrendeling zet het apparaat in de slaapstand: gps en bluetooth gaan uit, usb schakelt om en het apparaat wordt misschien niet wakker als je het scherm aanraakt. Met de aan/uit-knop wel. Toch toestaan?</string>
     <string name="double_tap_lock_allow">Toestaan</string>
     <string name="lock_permission_category">Toestemming voor vergrendelen</string>
+    <string name="lock_without_sleep">Vergrendelen zonder slaapstand</string>
+    <string name="lock_without_sleep_summary">Toont het vergrendelscherm, als dat is ingesteld, en zet het scherm uit. Gps en bluetooth blijven werken en een aanraking zet het scherm aan.</string>
     <string name="double_tap_wake">Dubbeltikken om te activeren</string>
     <string name="double_tap_wake_summary">Dubbeltikken zet het scherm aan als het uit is. Er wordt nog steeds om de pincode of vingerafdruk gevraagd</string>
     <string name="double_tap_wake_unsupported">Dit apparaat ondersteunt het activeren van het scherm door dubbeltikken niet</string>

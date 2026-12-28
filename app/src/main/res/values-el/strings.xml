@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Αυτό το κλείδωμα θέτει τη συσκευή σε αναστολή λειτουργίας: το GPS και το Bluetooth απενεργοποιούνται, το USB αλλάζει λειτουργία και το άγγιγμα της οθόνης ίσως να μην αφυπνίσει τη συσκευή. Την αφυπνίζει το κουμπί λειτουργίας. Να επιτραπεί παρ\' όλα αυτά;</string>
     <string name="double_tap_lock_allow">Να επιτρέπεται</string>
     <string name="lock_permission_category">Άδεια κλειδώματος</string>
+    <string name="lock_without_sleep">Κλείδωμα χωρίς αναστολή</string>
+    <string name="lock_without_sleep_summary">Εμφανίζει την οθόνη κλειδώματος, αν έχει οριστεί, και σβήνει την οθόνη. Το GPS και το Bluetooth συνεχίζουν να λειτουργούν και ένα άγγιγμα ανάβει την οθόνη.</string>
     <string name="double_tap_wake">Διπλό πάτημα για αφύπνιση</string>
     <string name="double_tap_wake_summary">Ένα διπλό πάτημα ανάβει την οθόνη όταν είναι σβηστή. Το PIN ή το δακτυλικό αποτύπωμα ζητείται ακόμα</string>
     <string name="double_tap_wake_unsupported">Αυτή η συσκευή δεν υποστηρίζει αφύπνιση της οθόνης με διπλό πάτημα</string>

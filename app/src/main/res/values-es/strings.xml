@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Este bloqueo pone el dispositivo en reposo: se apagan el GPS y el Bluetooth, el USB cambia de modo y puede que al tocar la pantalla el dispositivo no se active. El botón de encendido sí lo activa. ¿Permitirlo de todos modos?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permiso de bloqueo</string>
+    <string name="lock_without_sleep">Bloquear sin reposo</string>
+    <string name="lock_without_sleep_summary">Muestra la pantalla de bloqueo, si hay una configurada, y apaga la pantalla. El GPS y el Bluetooth siguen funcionando, y un toque enciende la pantalla.</string>
     <string name="double_tap_wake">Doble toque para activar</string>
     <string name="double_tap_wake_summary">Un doble toque enciende la pantalla cuando está apagada. Se seguirá pidiendo el PIN o la huella digital</string>
     <string name="double_tap_wake_unsupported">Este dispositivo no admite activar la pantalla con un doble toque</string>

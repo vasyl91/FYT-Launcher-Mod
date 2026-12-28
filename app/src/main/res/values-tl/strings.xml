@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Pinapa-sleep ng lock na ito ang device: nag-o-off ang GPS at Bluetooth, lumilipat ang USB, at posibleng hindi magising ang device sa pagpindot sa screen. Ginigising ito ng power button. Payagan pa rin?</string>
     <string name="double_tap_lock_allow">Payagan</string>
     <string name="lock_permission_category">Pahintulot sa pag-lock</string>
+    <string name="lock_without_sleep">I-lock nang walang sleep</string>
+    <string name="lock_without_sleep_summary">Ipinapakita ang lock screen, kung may nakatakda, at ino-off ang screen. Patuloy na gumagana ang GPS at Bluetooth, at ino-on ng isang pindot ang screen.</string>
     <string name="double_tap_wake">I-double tap para gisingin</string>
     <string name="double_tap_wake_summary">Binubuksan ng double tap ang screen kapag nakapatay ito. Hihingin pa rin ang PIN o fingerprint</string>
     <string name="double_tap_wake_unsupported">Hindi sinusuportahan ng device na ito ang paggising sa screen sa pamamagitan ng double tap</string>

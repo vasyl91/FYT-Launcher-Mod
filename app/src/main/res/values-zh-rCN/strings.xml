@@ -681,6 +681,8 @@
     <string name="lock_sleep_warning">此锁定方式会让设备进入休眠状态：GPS 和蓝牙会关闭，USB 会切换模式，触摸屏幕可能无法唤醒设备，按电源按钮则可以。仍要允许吗？</string>
     <string name="double_tap_lock_allow">允许</string>
     <string name="lock_permission_category">锁定权限</string>
+    <string name="lock_without_sleep">锁定但不休眠</string>
+    <string name="lock_without_sleep_summary">显示锁定屏幕（如果已设置）并关闭屏幕。GPS 和蓝牙会继续工作，触摸即可开启屏幕。</string>
     <string name="double_tap_wake">点按两次唤醒</string>
     <string name="double_tap_wake_summary">屏幕关闭时点按两次即可将其开启。仍需输入 PIN 码或验证指纹</string>
     <string name="double_tap_wake_unsupported">此设备不支持点按两次唤醒屏幕</string>

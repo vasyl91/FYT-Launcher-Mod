@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Diese Sperre versetzt das Gerät in den Ruhezustand: GPS und Bluetooth gehen aus, USB wird umgeschaltet, und eine Berührung des Bildschirms weckt das Gerät eventuell nicht. Die Ein-/Aus-Taste weckt es. Trotzdem erlauben?</string>
     <string name="double_tap_lock_allow">Erlauben</string>
     <string name="lock_permission_category">Berechtigung zum Sperren</string>
+    <string name="lock_without_sleep">Sperren ohne Ruhezustand</string>
+    <string name="lock_without_sleep_summary">Zeigt den Sperrbildschirm, falls einer eingerichtet ist, und schaltet den Bildschirm aus. GPS und Bluetooth laufen weiter, und eine Berührung schaltet den Bildschirm ein.</string>
     <string name="double_tap_wake">Zum Aktivieren doppeltippen</string>
     <string name="double_tap_wake_summary">Doppeltippen schaltet den ausgeschalteten Bildschirm ein. PIN oder Fingerabdruck werden weiterhin abgefragt</string>
     <string name="double_tap_wake_unsupported">Dieses Gerät unterstützt das Aktivieren des Bildschirms durch Doppeltippen nicht</string>

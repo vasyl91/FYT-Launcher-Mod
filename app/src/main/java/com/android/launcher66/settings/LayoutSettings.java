@@ -894,7 +894,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
 
     private InlineChoice lockChoice(PreferenceGroup group, int label, String method, Runnable click) {
         InlineChoice row = new InlineChoice(requireContext(), getString(label),
-                () -> method.equals(DoubleTapActions.lockMethod(prefs)), click);
+                () -> method.equals(DoubleTapActions.chosenLock(prefs)), click);
         row.setKey("lock_method_" + method);
         group.addPreference(row);
         return row;
@@ -902,7 +902,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
 
     /**
      * "Screen lock method", opened by the gear of "Screen lock": "Allow screen lock" on top (GestureSettings), then the
-     * two ways to lock in their own category, greyed while locking is not allowed. Where the FYT 7862 cannot wake on
+     * ways to lock in their own category, greyed while locking is not allowed. Where the FYT 7862 cannot wake on
      * a double tap, the row for it gives way to one that says what turns that unit's screen on.
      */
     private void lockMethod() {
@@ -915,11 +915,11 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         allow.setSummary(R.string.screen_lock_allowed_summary);
         allow.setChecked(DoubleTapActions.lockAllowed(prefs));
         allow.setOnPreferenceChangeListener((p, value) -> {
-            if (Boolean.TRUE.equals(value)) {
+            if (Boolean.TRUE.equals(value) && !DoubleTapActions.unitLockFirst(prefs)) {
                 confirmLockAllowed(allow);
                 return false;
             }
-            setLockAllowed(false);
+            setLockAllowed(Boolean.TRUE.equals(value));
             return true;
         });
         lockWake.addPreference(allow);
@@ -937,7 +937,12 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
             refreshWake();
         }
         lockMethods = category(R.string.lock_permission_category);
-        lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> {
+        if (UnitLock.available()) {
+            lockChoice(lockMethods, R.string.lock_without_sleep, DoubleTapActions.UNIT_LOCK,
+                    () -> prefs.edit().putString("screen_lock_method", DoubleTapActions.UNIT_LOCK).apply())
+                    .setSummary(R.string.lock_without_sleep_summary);
+        }
+        lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> warnOfSleep(() -> {
             if (android.os.Build.VERSION.SDK_INT < 28) { unavailable(); return; }
             if (StateAccessibilityService.isRunning()) selectAccessibility();
             else {
@@ -949,8 +954,8 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
                 getParentFragmentManager().beginTransaction().replace(android.R.id.content,main)
                         .addToBackStack(Keys.ACCESSIBILITY_SETTINGS).commit();
             }
-        }).setEnabled(DoubleTapActions.lockAvailable());
-        Preference admin = lockChoice(lockMethods, R.string.lock_admin,"admin", () -> {
+        })).setEnabled(DoubleTapActions.lockAvailable());
+        Preference admin = lockChoice(lockMethods, R.string.lock_admin,"admin", () -> warnOfSleep(() -> {
             ComponentName receiver = new ComponentName(requireContext(),LauncherAdmin.class);
             DevicePolicyManager manager = requireContext().getSystemService(DevicePolicyManager.class);
             if (manager != null && manager.isAdminActive(receiver)) {
@@ -962,7 +967,7 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
                 try { startActivityForResult(request, 67); }
                 catch (RuntimeException e) { unavailable(); }
             }
-        });
+        }));
         admin.setSummary(R.string.lock_warning);
         admin.setEnabled(DoubleTapActions.adminAvailable(requireContext()));
         lockMethods.setEnabled(allow.isChecked());
@@ -1041,6 +1046,14 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         if (clipboard == null) return;
         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("adb", command));
         Toast.makeText(requireContext(), R.string.double_tap_wake_command_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    /** From the lock without a sleep to one that has it: the switch was turned on without the question about that. */
+    private void warnOfSleep(Runnable choose) {
+        if (!DoubleTapActions.unitLock(prefs)) choose.run();
+        else if (lockDialog == null || !lockDialog.isShowing()) {
+            lockDialog = GestureSetup.lockWarning(requireContext(), choose).show();
+        }
     }
 
     /** Every time locking is allowed: a unit without buttons may not turn its screen on again after a lock. */

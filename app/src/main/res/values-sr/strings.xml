@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Ово закључавање ставља уређај у режим спавања: GPS и Bluetooth се искључују, USB се пребацује, а додир екрана можда неће пробудити уређај. Буди га дугме за укључивање. Желите ли ипак да дозволите?</string>
     <string name="double_tap_lock_allow">Дозволи</string>
     <string name="lock_permission_category">Дозвола за закључавање</string>
+    <string name="lock_without_sleep">Закључај без спавања</string>
+    <string name="lock_without_sleep_summary">Приказује закључани екран, ако је подешен, и искључује екран. GPS и Bluetooth раде и даље, а додир укључује екран.</string>
     <string name="double_tap_wake">Двоструки додир за буђење</string>
     <string name="double_tap_wake_summary">Двоструки додир укључује искључен екран. PIN или отисак прста се и даље траже</string>
     <string name="double_tap_wake_unsupported">Овај уређај не подржава буђење екрана двоструким додиром</string>

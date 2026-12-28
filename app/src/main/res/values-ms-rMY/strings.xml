@@ -112,6 +112,8 @@
     <string name="lock_sleep_warning">Kunci ini menidurkan peranti: GPS dan Bluetooth dimatikan, USB ditukar mod dan sentuhan pada skrin mungkin tidak membangunkan peranti. Butang kuasa akan membangunkannya. Benarkan juga?</string>
     <string name="double_tap_lock_allow">Benarkan</string>
     <string name="lock_permission_category">Kebenaran mengunci</string>
+    <string name="lock_without_sleep">Kunci tanpa tidur</string>
+    <string name="lock_without_sleep_summary">Memaparkan skrin kunci, jika ditetapkan, dan mematikan skrin. GPS dan Bluetooth terus berfungsi, dan satu sentuhan menghidupkan skrin.</string>
     <string name="double_tap_wake">Ketik dua kali untuk bangunkan</string>
     <string name="double_tap_wake_summary">Ketik dua kali menghidupkan skrin semasa ia mati. PIN atau cap jari masih diminta</string>
     <string name="double_tap_wake_unsupported">Peranti ini tidak menyokong membangunkan skrin dengan ketik dua kali</string>

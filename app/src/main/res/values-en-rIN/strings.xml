@@ -112,6 +112,8 @@
     <string name="lock_sleep_warning">This lock puts the device to sleep: GPS and Bluetooth turn off, USB is switched over, and touching the screen may not wake the device. The power button does. Allow it anyway?</string>
     <string name="double_tap_lock_allow">Allow</string>
     <string name="lock_permission_category">Lock permission</string>
+    <string name="lock_without_sleep">Lock without sleep</string>
+    <string name="lock_without_sleep_summary">Shows the lock screen, if one is set, and turns the screen off. GPS and Bluetooth keep working, and a touch turns the screen on.</string>
     <string name="double_tap_wake">Double tap to wake</string>
     <string name="double_tap_wake_summary">A double tap turns the screen on while it is off. A PIN or fingerprint is still asked for</string>
     <string name="double_tap_wake_unsupported">This device does not support waking the screen with a double tap</string>

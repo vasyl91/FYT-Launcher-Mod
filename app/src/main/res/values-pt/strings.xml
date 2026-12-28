@@ -685,6 +685,8 @@
     <string name="lock_sleep_warning">Este bloqueio coloca o dispositivo em suspensão: o GPS e o Bluetooth são desligados, o USB muda de modo e tocar na tela pode não ativar o dispositivo. O botão liga/desliga ativa. Permitir mesmo assim?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permissão de bloqueio</string>
+    <string name="lock_without_sleep">Bloquear sem suspensão</string>
+    <string name="lock_without_sleep_summary">Mostra a tela de bloqueio, se houver uma configurada, e desliga a tela. O GPS e o Bluetooth continuam funcionando, e um toque liga a tela.</string>
     <string name="double_tap_wake">Tocar duas vezes para ativar</string>
     <string name="double_tap_wake_summary">Tocar duas vezes liga a tela quando ela está desligada. O PIN ou a impressão digital continuam sendo pedidos</string>
     <string name="double_tap_wake_unsupported">Este dispositivo não permite ativar a tela tocando duas vezes</string>

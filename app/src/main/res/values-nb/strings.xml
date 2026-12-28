@@ -683,6 +683,8 @@
     <string name="lock_sleep_warning">Denne låsen setter enheten i hvilemodus: GPS og Bluetooth slås av, USB bytter modus, og det er ikke sikkert at et trykk på skjermen vekker enheten. Det gjør av/på-knappen. Vil du tillate det likevel?</string>
     <string name="double_tap_lock_allow">Tillat</string>
     <string name="lock_permission_category">Tillatelse til låsing</string>
+    <string name="lock_without_sleep">Lås uten hvilemodus</string>
+    <string name="lock_without_sleep_summary">Viser låseskjermen, hvis den er konfigurert, og slår av skjermen. GPS og Bluetooth fortsetter å virke, og et trykk slår på skjermen.</string>
     <string name="double_tap_wake">Dobbelttrykk for å vekke</string>
     <string name="double_tap_wake_summary">Et dobbelttrykk slår på skjermen når den er av. PIN-kode eller fingeravtrykk kreves fortsatt</string>
     <string name="double_tap_wake_unsupported">Denne enheten støtter ikke vekking av skjermen med dobbelttrykk</string>

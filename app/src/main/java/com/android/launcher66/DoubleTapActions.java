@@ -15,8 +15,9 @@ import com.syu.module.main.DataMain;
 
 /**
  * "Screen lock" and "Turn off screen", the two actions the double tap had before every gesture could have one
- * ({@link GestureActions}). Locking uses the selected accessibility service or device administrator and must be allowed
- * ({@link #lockAllowed}). Turning off follows {@link ScreenOffPlan}. Main thread.
+ * ({@link GestureActions}). Locking uses the selected accessibility service or device administrator, or on the FYT 7862
+ * the lock without a sleep ({@link UnitLock}), and must be allowed ({@link #lockAllowed}). Turning off follows
+ * {@link ScreenOffPlan}. Main thread.
  */
 public final class DoubleTapActions {
 
@@ -26,6 +27,10 @@ public final class DoubleTapActions {
     public static final String NONE = "none";
     public static final String LOCK = "lock";
     public static final String SCREEN_OFF = "screen_off";
+
+    private static final String LOCK_METHOD = "screen_lock_method";
+    /** The lock without a sleep of the FYT 7862 as {@link #LOCK_METHOD}, next to "accessibility" and "admin". */
+    public static final String UNIT_LOCK = "without_sleep";
 
     private DoubleTapActions() {
     }
@@ -40,7 +45,30 @@ public final class DoubleTapActions {
                 && LOCK.equals(prefs.getString(Keys.DOUBLE_TAP_ACTION, NONE)));
     }
 
-    /** A restored choice must still be usable on the current Android version. */
+    /** Whether the lock without a sleep is the choice, and this unit has it: a restored choice may come from another one. */
+    public static boolean unitLock(SharedPreferences prefs) {
+        return UNIT_LOCK.equals(prefs.getString(LOCK_METHOD, null)) && UnitLock.available();
+    }
+
+    /** What "Screen lock method" shows and a gesture does: {@link #UNIT_LOCK}, "accessibility" or "admin". */
+    public static String chosenLock(SharedPreferences prefs) {
+        return unitLock(prefs) ? UNIT_LOCK : lockMethod(prefs);
+    }
+
+    /**
+     * Locking is about to be allowed. Where the lock without a sleep is there and no method was ever chosen, it becomes the
+     * choice; an earlier choice stays. An install that already locks is not asked here and keeps its way.
+     *
+     * @return whether that lock is the choice now, which needs no warning
+     */
+    public static boolean unitLockFirst(SharedPreferences prefs) {
+        if (UnitLock.available() && !prefs.contains(LOCK_METHOD)) {
+            prefs.edit().putString(LOCK_METHOD, UNIT_LOCK).apply();
+        }
+        return unitLock(prefs);
+    }
+
+    /** The lock that puts the device to sleep. A restored choice must still be usable on the current Android version. */
     public static String lockMethod(SharedPreferences prefs) {
         return lockAvailable() && !"admin".equals(prefs.getString("screen_lock_method", "accessibility"))
                 ? "accessibility" : "admin";
@@ -48,11 +76,12 @@ public final class DoubleTapActions {
 
     /**
      * Whether a gesture locks the screen through a service that is off. The permission flow asks soon after a start, so the
-     * switch comes before the choices: while locking is not allowed, as by default, none is looked at.
+     * switch comes before the choices: while locking is not allowed, as by default, none is looked at. The lock without a
+     * sleep needs no service (the owner opened this path for that one condition, 2026-12-28).
      */
     static boolean needsAccessibility(SharedPreferences prefs) {
         return lockAvailable() && !"admin".equals(lockMethod(prefs)) && !StateAccessibilityService.isRunning()
-                && lockAllowed(prefs) && GestureSettings.locks(prefs);
+                && lockAllowed(prefs) && GestureSettings.locks(prefs) && !unitLock(prefs);
     }
 
     /** "Lock screen" was chosen in the settings: the permission flow asks for the service at the next return to the home screen. */
@@ -82,6 +111,10 @@ public final class DoubleTapActions {
     }
 
     static void lock(Launcher launcher) {
+        if (unitLock(HomePrefs.of(launcher))) {
+            UnitLock.lock();
+            return;
+        }
         if ("admin".equals(lockMethod(HomePrefs.of(launcher)))) {
             android.app.admin.DevicePolicyManager policy = launcher.getSystemService(android.app.admin.DevicePolicyManager.class);
             try {

@@ -691,6 +691,8 @@
     <string name="lock_sleep_warning">يضع هذا القفل الجهاز في وضع السكون: يتوقف GPS والبلوتوث، ويتغيّر وضع USB، وقد لا يؤدي لمس الشاشة إلى تنشيط الجهاز. زر التشغيل ينشّطه. هل تريد السماح به على أي حال؟</string>
     <string name="double_tap_lock_allow">سماح</string>
     <string name="lock_permission_category">إذن القفل</string>
+    <string name="lock_without_sleep">القفل بدون سكون</string>
+    <string name="lock_without_sleep_summary">يعرض شاشة القفل، إذا كانت معدّة، ثم يوقف الشاشة. يستمر GPS والبلوتوث في العمل، ولمسة واحدة تشغّل الشاشة.</string>
     <string name="double_tap_wake">النقر مرتين للتنبيه</string>
     <string name="double_tap_wake_summary">النقر مرتين يشغّل الشاشة عندما تكون مطفأة. سيظل رقم التعريف الشخصي أو بصمة الإصبع مطلوبًا</string>
     <string name="double_tap_wake_unsupported">لا يدعم هذا الجهاز تنبيه الشاشة بالنقر مرتين</string>
