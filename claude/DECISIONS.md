@@ -1256,8 +1256,8 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   least 1000 dp/s. A touch that begins on a widget, an element of the user's layout, the music slider, in the overview, the
   drawer, an open folder or during a drag does not start one. "Double-tap action": none (the default), lock the screen
   (the accessibility service, and a step of the permission flow) or turn off the screen: on an FYT unit with the stock
-  service the tile's own command `C_BLACKSCREEN`, which the system undoes with its own double tap; elsewhere a black window of
-  the launcher, undone by a double tap on it.
+  service the tile's own command `C_BLACKSCREEN`, which the system undoes by itself (**corrected 2026-12-28, D-220:** on the
+  7862 with one touch, not a double tap); elsewhere a black window of the launcher, undone by a double tap on it.
 - **Where:** `HomeGesture`, `HomeGestures`, `StatusBarPanel`, `DoubleTap`, `ScreenOffPlan`, `0f52026d`, `c23e3e01`.
 
 ### D-92 Free widgets and overlap
@@ -1996,7 +1996,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
     only where the framework's `config_supportDoubleTapWake` is set. Whether the units' HAL does it is [U].
   - **Not the launcher's to change:** a touch screen that wakes on every touch (`touch.wake` of its input device
     configuration, `interceptMotionBeforeQueueingNonInteractive`); the gestures the 7862 forwards to `com.syu.ms`
-    while asleep (`sendToSyuServiceAudioInformation(7, …)`, handled in code that is not in the archive);
+    while asleep (`sendToSyuServiceAudioInformation(7, …)`, handled in `com.syu.ms`, see D-220);
     `wake_gesture_enabled` (a sensor's wake gesture, not a double tap). The FYT black screen ("Turn off screen") ends
     with a touch anyway.
 - **Decision:**
@@ -2022,7 +2022,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `double_tap_to_wake` only where `config_supportDoubleTapWake` is true, and on this unit it is not, so writing the
   setting would change nothing. A Samsung phone has the config off too and wakes on a double tap by its own switch
   ("Double tap to turn on screen", [A] Settings.System `double_tab_to_wake_up`), which the launcher does not write. The
-  7862's own wake gestures go to `com.syu.ms`, whose code is not in the archive [U]. Nothing changed but the log, which
+  7862's own wake gestures go to `com.syu.ms` (its code came into the archive later: D-220). Nothing changed but the log, which
   now says whether the config is absent or false and what Samsung's switch holds (`DoubleTapWake`, `3233066`). Whether to
   open Samsung's own page from the greyed row, or write its switch through Shizuku, waits for the owner.
 - **Where:** `DoubleTapWakePlan` (plain Java), `DoubleTapWake`, `settings/DoubleTapWakePreference`,
@@ -3454,3 +3454,43 @@ None of these has been tried on a device yet (KI-85).
   is what keeps the field in view (KI-94).
 - **The start:** the drawer's field is made there as before, only as a subclass of the same `EditText`; no step was added.
 - **Rejected:** `adjustNothing` for the window: the cutout counts with it too.
+
+### D-220 "Screen lock" on the FYT 7862: what turns its screen on, and a lock without a sleep
+- **Status:** ACTIVE (not tried on a device, KI-95). **By:** the owner, 2026-12-28 (work out from the decompiled `com.syu.ms` how the
+  7862 unlocks its screen and turns it on with gestures, and bring "Screen lock" up to date for it; the plan with the lock screen
+  was accepted) / Assistant (the way).
+- **What the unit does [V in `archive/decompiled/7862`, not seen on a unit]:**
+  - **The black screen is no sleep.** `C_BLACKSCREEN` (0 on, 1 off, 2 the other one) makes `com.syu.ms` tell the MCU; Android stays
+    awake. The power button does the same while Android is awake (`PhoneWindowManager.interceptPowerKeyDown`, key 321).
+  - **The first touch anywhere ends it.** The framework's `MGesture` watches all touches and tells `com.syu.ms` of each that comes
+    down, which tells the MCU to turn the screen on. There is no gesture for it. The watcher takes nothing away: the same touch
+    reaches the launcher.
+  - **Both ways to lock put the device to sleep** (the accessibility service's action and `DevicePolicyManager.lockNow`), and
+    `LsecPower.sleep` turns GPS and Bluetooth off and switches USB over. The power button wakes it. A touch does only if the touch
+    screen's driver says so [U]; `com.syu.ms` has no call that wakes the device for a gesture.
+- **Decision, on the FYT 7862 only:**
+  - The toast of "Turn off screen" promises a touch while `com.syu.ms` is connected. In place of the greyed "Double tap to wake" the
+    page says what turns the screen on. The warning of the two older ways says what their sleep does.
+  - A touch that comes down on a black screen is not the first of two taps: with "Turn off screen" on the double tap, two taps
+    turned the screen on and off again. Only the taps are left out, a swipe still counts.
+  - **"Lock without sleep"** (`UnitLock`, stored as `without_sleep` in `screen_lock_method`): the lock screen through
+    `IWindowManager.lockNow`, then the black screen. It needs the system's uid, so the system flavor alone has it. It is the first
+    choice when locking gets allowed and no method was ever chosen; a stored choice and an install that already locks stay as
+    they are.
+- **The start was opened for one condition,** by the owner's word (2026-12-28): `DoubleTapActions.needsAccessibility`, which the
+  permission flow asks soon after a start, says no for a gesture that locks without a sleep. The rest is as it was; the setting
+  `double_tap_to_wake` is still written at the start (D-143), though it does nothing there.
+- **Not done:** the gestures of two to five fingers that `com.syu.ms` binds itself (its module 18). A map from the factory can
+  have one that turns the screen black or on; which one a unit has is [U], and it is the user's setting (D-29).
+- **Other units:** the archive has no `com.syu.ms` of the 7870, so nothing changed there [U].
+- **Where:** `L/UnitLock`, `L/DoubleTapActions`, `L/ScreenOffPlan.endsWithATouch`, `L/HomeGestures.wakesScreen`, `S/GestureSetup`,
+  `S/LayoutSettings.lockMethod`, `5e921809`, `35a69b8c`, `270e3d17`.
+
+### D-221 The page indicator: the strip of its screen, and a line that shows its size
+- **Status:** ACTIVE (not tried on a device, KI-95). **By:** the owner, 2026-12-28 / Assistant (the numbers, in the accepted plan).
+- **Decision:** the strip of the controls in the screen of the indicator's place is as high as the horizontal bar while "Resizable
+  horizontal bar" is on, as in the screen creator; off, the layout's height stays. It is at the bottom also for a bar at the top.
+  "Size" makes the line thicker than its share above 100 %: 1 dp at 50 %, 2 dp at 100 % as before, 7 dp at 200 % and 12 dp at 300 %
+  (it was 4 and 6). The container goes by the elements, as before.
+- **The start:** only the number the line is drawn with changed.
+- **Where:** `S/PageIndicatorEditor`, `L/PageIndicatorGeometry.lineDp`, `L/PageIndicatorPainter`, `421aef06`, `e85e47af`.

@@ -84,6 +84,11 @@ what Android 10 may still do, is in KI-94. `README.MD` lost its descriptions of 
 explicit consent (D-218). The release with `installer.zip`, `installer-debug.zip` and `uninstaller.zip` made by CI is a plan
 ([in Polish](prompts/active/plan-2026-12-27-release.md)); nothing of it is built.
 
+**2026-12-28 · "Screen lock" of the FYT 7862 and the page indicator (D-220, D-221) are in the code, not yet on a device.** On the 7862 one
+touch ends the black screen, and the settings say so; a lock without a sleep, which keeps GPS and Bluetooth on; the touch
+that turns the screen on is no tap. The strip in the indicator's screen follows "Resizable horizontal bar", and "Size" shows on the
+line. The owner opened the start for one condition of the accessibility question. What to test is in KI-95.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

@@ -354,7 +354,8 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   accessibility service), stores the choice and opens the settings behind a gear, which the row of a gesture and the list of
   the actions show for the same actions (`hasOptions`); `S/GestureLooks` has the names, the
   icons (`ic_gesture_*`, `ic_action_*`) and why an action cannot work now.
-  `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit;
+  `L/DoubleTap` and `L/ScreenOffPlan` (plain Java) decide the double tap and what "Turn off screen" does on this unit; on the
+  FYT 7862 the touch that ends its black screen is no tap (`HomeGestures.wakesScreen`, D-220);
   the accessibility service (`S/StateAccessibilityService.sInstance`) locks the screen, and `LauncherPermissionFlow`
   has a step `ACCESSIBILITY`.
 - **"Screen lock method" (2026-12-14, D-142, D-143):** the page behind the gear of the action "Screen lock", with
@@ -363,7 +364,9 @@ imported; they were removed on 2026-11-12 (`KNOWN_ISSUES.md` KI-03). KSP remains
   row's state); `L/DoubleTapWake` brings `Settings.Secure double_tap_to_wake` to the switch on its own thread (at the
   start from `StartupWarmUp`, on a host attached, from the settings) and grants `WRITE_SECURE_SETTINGS` through a
   host or `su`. `S/DoubleTapWakePreference` is the row; `S/LayoutSettings` builds the page (`lockMethod`) and the
-  grant page (`double_tap_wake_grant`).
+  grant page (`double_tap_wake_grant`). On the FYT 7862 (D-220) a row that says what turns the screen on takes the place of
+  "Double tap to wake", and `L/UnitLock` is a third way to lock, the first one: the lock screen and the black screen without a
+  sleep, for the system's uid only (`DoubleTapActions.chosenLock`, `unitLockFirst`).
 - **Settings on the touch path (round 29):** `L/TouchSettings` keeps the gestures' switches, the bars' sides and the
   auto-hide bar's corner cell (`L/KeptReading`, plain Java) until any default preference changes; `L/HomeGestures` and
   `CellLayout`'s search for a cell (`findNearestArea`, the reorder) ask it instead of the preferences.
@@ -1265,7 +1268,8 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   `S/PageIndicatorDialog` the looks and the size, in the list's child FragmentManager so that it is there again on the
   way back from `S/PageIndicatorEditor` with `S/PageIndicatorCanvas`, the screen of the place and the colour.
   `L/PageIndicatorGeometry` (pure) says where the elements are at any point of a swipe, `L/PageIndicatorLook` reads the
-  settings, `L/PageIndicatorPainter` draws all of them. On the home screen `L/HomePageIndicator` has the window: made in
+  settings, `L/PageIndicatorPainter` draws all of them. The strip of the place's screen follows "Resizable horizontal bar"
+  (`HorizontalBarDimensions.boxBarHeight`, D-221). On the home screen `L/HomePageIndicator` has the window: made in
   `LauncherApplication.runDeferredStartupWork` only when the switch is on, or by the switch; it follows the activities'
   callbacks, adds a strip that takes no touch once the home is bound and the main thread idle, reads
   `PagedView.scrollXForThisFrame` in each frame while the pages move, and adds itself again above a bar that came later

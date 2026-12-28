@@ -1850,3 +1850,20 @@ D-219 is covered by a test on Android 14's `ViewRootImpl` with the insets of And
   there the system takes away the flag that hides the status bar (`DisplayPolicy.mForcingShowNavBar`), so the bar itself
   comes, and the window goes down by what it covers of the field. A fix would go through `StatusBarPeek`, which the start
   uses too, so it waits for the owner's word.
+
+### KI-95 The lock of the FYT 7862 and the page indicator's size on a device
+
+D-220 and D-221 are covered by JVM and Robolectric tests [V]. How the 7862 behaves was read in its decompiled code; no device has run
+the change. To check on the FYT 7862:
+
+- **"Turn off screen":** one touch turns the screen on. With it on "Double tap", two taps on the black screen leave it on, and two
+  more make it black. The rule counts on the unit reporting "on" only after the launcher got the touch [A]: if the screen goes
+  black again, look in the log for "Black screen off (not a sleep)" (`WakeSignals`) before "Home double tap".
+- **"Allow screen lock"** on an installation without a chosen method: no question, "Lock without sleep" is checked. The log of a lock:
+  "UnitLock: Lock without sleep: lock screen asked for, black screen asked for". After a touch the lock screen is there (with
+  a lock set in Android), GPS and Bluetooth go on, and the unit does not fall asleep behind the lock screen after a minute [A].
+- After a restart with this lock on a gesture the launcher does not ask for the accessibility service.
+- **"Accessibility"** or "Device administrator" chosen there: the question names the sleep. What the sleep does to GPS and Bluetooth, and
+  whether a touch ends it, is worth a look once [U].
+- **"Page indicator":** the strip in the screen of the place is as high as the bar with "Resizable horizontal bar" at its least and its
+  most, and its buttons are usable at the least. The line at 100, 200 and 300 %, on the home screen and in the dialog.
