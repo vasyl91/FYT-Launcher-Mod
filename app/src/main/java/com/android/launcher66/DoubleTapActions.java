@@ -70,6 +70,17 @@ public final class DoubleTapActions {
                 android.content.pm.PackageManager.FEATURE_DEVICE_ADMIN);
     }
 
+    /** Whether this is an FYT 7862, whose screen goes off and on in ways of its own (ScreenOffPlan, LayoutSettings). */
+    public static boolean onFyt7862() {
+        return DeviceIdentity.chipset() == FytPlatform.Chipset.FYT_7862;
+    }
+
+    /** What turns the screen on after "Turn off screen", for the toast that comes with the choice. */
+    public static int screenOffHint() {
+        return ScreenOffPlan.endsWithATouch(onFyt7862(), DataMain.PROXY.getRemoteModule() != null)
+                ? R.string.gesture_screen_off_touch_hint : R.string.gesture_screen_off_hint;
+    }
+
     static void lock(Launcher launcher) {
         if ("admin".equals(lockMethod(HomePrefs.of(launcher)))) {
             android.app.admin.DevicePolicyManager policy = launcher.getSystemService(android.app.admin.DevicePolicyManager.class);
@@ -106,8 +117,8 @@ public final class DoubleTapActions {
                 Settings.canDrawOverlays(launcher));
         switch (route) {
             case SYSTEM_COMMAND:
-                // The stock tile's own command; the system turns the screen back on with its double tap. Asynchronous: a
-                // call into another process, not for the main thread
+                // The stock tile's own command; the system turns the screen back on (ScreenOffPlan). Asynchronous: a call
+                // into another process, not for the main thread
                 DataMain.PROXY.cmdAsync(FinalMain.C_BLACKSCREEN, new int[] {2}, null, null);
                 Log.i(TAG, "Black screen through com.syu.ms");
                 break;

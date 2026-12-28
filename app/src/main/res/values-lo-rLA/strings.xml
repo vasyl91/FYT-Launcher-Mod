@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">ປັບຮູບຮ່າງ ຫຼື ເພີ່ມພື້ນຫຼັງ ເພື່ອໃຫ້ໄອຄອນທັງໝົດເຂົ້າກັນ</string>
     <string name="double_tap_lock_allowed">ອະນຸຍາດການລັອກໜ້າຈໍ</string>
     <string name="double_tap_lock_warning">ໃນອຸປະກອນທີ່ບໍ່ມີປຸ່ມກົດ ເຊັ່ນ: ອຸປະກອນໃນລົດຫຼາຍລຸ້ນ ໜ້າຈໍອາດບໍ່ເປີດຄືນຫຼັງຈາກລັອກ ແລະ ອາດປິດຢູ່ຈົນກວ່າຈະເປີດອຸປະກອນຄືນໃໝ່. ອະນຸຍາດບໍ່?</string>
+    <string name="lock_sleep_warning">ການລັອກນີ້ເຮັດໃຫ້ອຸປະກອນເຂົ້າໂໝດນອນ: GPS ແລະ Bluetooth ຈະປິດ, USB ຈະປ່ຽນໂໝດ ແລະ ການແຕະໜ້າຈໍອາດບໍ່ປຸກອຸປະກອນ. ປຸ່ມເປີດປິດຈະປຸກມັນ. ຍັງຈະອະນຸຍາດບໍ?</string>
     <string name="double_tap_lock_allow">ອະນຸຍາດ</string>
     <string name="lock_permission_category">ການອະນຸຍາດລັອກ</string>
     <string name="double_tap_wake">ແຕະສອງເທື່ອເພື່ອປຸກ</string>
     <string name="double_tap_wake_summary">ການແຕະສອງເທື່ອຈະເປີດໜ້າຈໍເມື່ອມັນປິດຢູ່. ຍັງຕ້ອງໃສ່ PIN ຫຼື ລາຍນິ້ວມືຄືເກົ່າ</string>
     <string name="double_tap_wake_unsupported">ອຸປະກອນນີ້ບໍ່ຮອງຮັບການປຸກໜ້າຈໍດ້ວຍການແຕະສອງເທື່ອ</string>
+    <string name="screen_on_info">ການເປີດໜ້າຈໍ</string>
+    <string name="screen_on_info_summary">ຖ້າປິດແຕ່ໜ້າຈໍ, ໃຫ້ແຕະມັນ. ຖ້າອຸປະກອນຢູ່ໃນໂໝດນອນ, ໃຫ້ກົດປຸ່ມເປີດປິດ.</string>
     <string name="double_tap_wake_no_permission">ບໍ່ມີສິດປ່ຽນການຕັ້ງຄ່າລະບົບນີ້. ແຕະເພື່ອໃຫ້ສິດ</string>
     <string name="double_tap_wake_shizuku">Shizuku ອາດຢຸດ ເຊັ່ນ ຫຼັງຈາກເປີດເຄື່ອງໃໝ່. ແຕະເພື່ອໃຫ້ສິດຖາວອນ</string>
     <string name="double_tap_wake_grant_title">ສິດແຕະສອງເທື່ອເພື່ອປຸກ</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">ການສັ່ນຕອບສະໜອງ</string>
     <string name="gesture_haptic_note">ສັ່ນສະເພາະເມື່ອການຕອບສະໜອງການສຳຜັດເປີດຢູ່ໃນການຕັ້ງຄ່າສຽງ ແລະ ການສັ່ນຂອງ Android. ການປະຢັດພະລັງງານກໍອາດບລັອກມັນໄດ້.</string>
     <string name="gesture_screen_off_hint">ແຕະໜ້າຈໍສອງເທື່ອເພື່ອເປີດມັນຄືນ</string>
+    <string name="gesture_screen_off_touch_hint">ແຕະໜ້າຈໍເພື່ອເປີດມັນຄືນ</string>
     <string name="gesture_needs_off">ສະເພາະເມື່ອ “%1$s” ປິດຢູ່</string>
     <string name="gesture_needs_on">ສະເພາະເມື່ອ “%1$s” ເປີດຢູ່</string>
     <string name="gesture_needs_accessibility">ຄຳສັ່ງນີ້ຕ້ອງການບໍລິການການຊ່ວຍເຂົ້າເຖິງຂອງ launcher. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ.</string>

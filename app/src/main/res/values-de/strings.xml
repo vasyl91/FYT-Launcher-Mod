@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Form ändern oder Hintergrund hinzufügen, damit alle Symbole zusammenpassen</string>
     <string name="double_tap_lock_allowed">Bildschirmsperre erlauben</string>
     <string name="double_tap_lock_warning">Auf Geräten ohne physische Tasten, etwa vielen Autoradios, schaltet sich der Bildschirm nach dem Sperren eventuell nicht wieder ein und bleibt bis zum Neustart des Geräts aus. Trotzdem erlauben?</string>
+    <string name="lock_sleep_warning">Diese Sperre versetzt das Gerät in den Ruhezustand: GPS und Bluetooth gehen aus, USB wird umgeschaltet, und eine Berührung des Bildschirms weckt das Gerät eventuell nicht. Die Ein-/Aus-Taste weckt es. Trotzdem erlauben?</string>
     <string name="double_tap_lock_allow">Erlauben</string>
     <string name="lock_permission_category">Berechtigung zum Sperren</string>
     <string name="double_tap_wake">Zum Aktivieren doppeltippen</string>
     <string name="double_tap_wake_summary">Doppeltippen schaltet den ausgeschalteten Bildschirm ein. PIN oder Fingerabdruck werden weiterhin abgefragt</string>
     <string name="double_tap_wake_unsupported">Dieses Gerät unterstützt das Aktivieren des Bildschirms durch Doppeltippen nicht</string>
+    <string name="screen_on_info">Bildschirm einschalten</string>
+    <string name="screen_on_info_summary">Ist nur der Bildschirm aus, tippen Sie darauf. Ist das Gerät im Ruhezustand, drücken Sie die Ein-/Aus-Taste.</string>
     <string name="double_tap_wake_no_permission">Keine Berechtigung zum Ändern dieser Systemeinstellung. Zum Erteilen tippen</string>
     <string name="double_tap_wake_shizuku">Shizuku kann anhalten, etwa nach einem Neustart. Tippen, um die Berechtigung dauerhaft zu erteilen</string>
     <string name="double_tap_wake_grant_title">Berechtigung für Doppeltippen zum Aktivieren</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Haptisches Feedback</string>
     <string name="gesture_haptic_note">Vibriert nur, solange das Touch-Feedback in den Ton- und Vibrationseinstellungen von Android eingeschaltet ist. Auch der Energiesparmodus kann es blockieren.</string>
     <string name="gesture_screen_off_hint">Tippen Sie doppelt auf den Bildschirm, um ihn wieder einzuschalten</string>
+    <string name="gesture_screen_off_touch_hint">Tippen Sie auf den Bildschirm, um ihn wieder einzuschalten</string>
     <string name="gesture_needs_off">Nur wenn „%1$s“ aus ist</string>
     <string name="gesture_needs_on">Nur wenn „%1$s“ an ist</string>
     <string name="gesture_needs_accessibility">Diese Aktion benötigt den Bedienungshilfendienst des Launchers. Aktivieren Sie ihn in den Systemeinstellungen.</string>

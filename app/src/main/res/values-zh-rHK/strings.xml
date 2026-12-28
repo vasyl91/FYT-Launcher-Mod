@@ -122,11 +122,14 @@
     <string name="icon_reshape_legacy_summary">調整形狀或加入背景，令所有圖示保持一致</string>
     <string name="double_tap_lock_allowed">允許鎖定螢幕</string>
     <string name="double_tap_lock_warning">在沒有實體按鍵的裝置上(例如許多車機),螢幕鎖定後可能無法再次亮起,並可能一直熄滅直至裝置重新啟動。仍要允許嗎?</string>
+    <string name="lock_sleep_warning">此鎖定方式會令裝置進入休眠狀態：GPS 和藍牙會關閉，USB 會切換模式，輕觸螢幕未必能喚醒裝置，按電源按鈕則可以。仍要允許嗎？</string>
     <string name="double_tap_lock_allow">允許</string>
     <string name="lock_permission_category">鎖定權限</string>
     <string name="double_tap_wake">輕按兩下喚醒</string>
     <string name="double_tap_wake_summary">螢幕關閉時輕按兩下即可開啟。仍需輸入 PIN 或驗證指紋</string>
     <string name="double_tap_wake_unsupported">此裝置不支援輕按兩下喚醒螢幕</string>
+    <string name="screen_on_info">開啟螢幕</string>
+    <string name="screen_on_info_summary">如果只是螢幕已關閉，請輕觸螢幕。如果裝置正在休眠，請按電源按鈕。</string>
     <string name="double_tap_wake_no_permission">沒有變更此系統設定的權限。輕按即可授予</string>
     <string name="double_tap_wake_shizuku">Shizuku 可能會停止運作，例如在重新啟動後。輕按即可永久授予權限</string>
     <string name="double_tap_wake_grant_title">輕按兩下喚醒的權限</string>
@@ -229,6 +232,7 @@
     <string name="gesture_haptic">觸覺回饋</string>
     <string name="gesture_haptic_note">只有在 Android 的音效和震動設定中開啟觸控回饋時才會震動。省電模式亦可能會阻止震動。</string>
     <string name="gesture_screen_off_hint">輕觸螢幕兩下即可重新開啟</string>
+    <string name="gesture_screen_off_touch_hint">輕觸螢幕即可重新開啟</string>
     <string name="gesture_needs_off">僅在「%1$s」關閉時</string>
     <string name="gesture_needs_on">僅在「%1$s」開啟時</string>
     <string name="gesture_needs_accessibility">此動作需要啟動器的無障礙服務。請在系統設定中開啟。</string>

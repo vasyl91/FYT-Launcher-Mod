@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">Định hình lại hoặc thêm nền để mọi biểu tượng đồng bộ</string>
     <string name="double_tap_lock_allowed">Cho phép khóa màn hình</string>
     <string name="double_tap_lock_warning">Trên thiết bị không có nút vật lý, như nhiều đầu xe hơi, màn hình có thể không bật lại sau khi khóa và có thể tắt cho đến khi khởi động lại thiết bị. Vẫn cho phép?</string>
+    <string name="lock_sleep_warning">Kiểu khóa này đưa thiết bị vào chế độ ngủ: GPS và Bluetooth tắt, USB chuyển chế độ và việc chạm vào màn hình có thể không đánh thức thiết bị. Nút nguồn sẽ đánh thức thiết bị. Vẫn cho phép?</string>
     <string name="double_tap_lock_allow">Cho phép</string>
     <string name="lock_permission_category">Quyền khóa</string>
     <string name="double_tap_wake">Nhấn đúp để đánh thức</string>
     <string name="double_tap_wake_summary">Nhấn đúp sẽ bật màn hình khi đang tắt. Vẫn cần nhập mã PIN hoặc vân tay</string>
     <string name="double_tap_wake_unsupported">Thiết bị này không hỗ trợ đánh thức màn hình bằng cách nhấn đúp</string>
+    <string name="screen_on_info">Bật màn hình</string>
+    <string name="screen_on_info_summary">Nếu chỉ màn hình đang tắt, hãy chạm vào màn hình. Nếu thiết bị đang ngủ, hãy nhấn nút nguồn.</string>
     <string name="double_tap_wake_no_permission">Không có quyền thay đổi cài đặt hệ thống này. Nhấn để cấp quyền</string>
     <string name="double_tap_wake_shizuku">Shizuku có thể dừng, ví dụ sau khi khởi động lại. Nhấn để cấp quyền vĩnh viễn</string>
     <string name="double_tap_wake_grant_title">Quyền nhấn đúp để đánh thức</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">Phản hồi xúc giác</string>
     <string name="gesture_haptic_note">Chỉ rung khi phản hồi khi chạm đang bật trong cài đặt âm thanh và rung của Android. Chế độ tiết kiệm pin cũng có thể chặn.</string>
     <string name="gesture_screen_off_hint">Nhấn đúp vào màn hình để bật lại</string>
+    <string name="gesture_screen_off_touch_hint">Chạm vào màn hình để bật lại</string>
     <string name="gesture_needs_off">Chỉ khi tắt “%1$s”</string>
     <string name="gesture_needs_on">Chỉ khi bật “%1$s”</string>
     <string name="gesture_needs_accessibility">Thao tác này cần dịch vụ hỗ trợ tiếp cận của trình khởi chạy. Hãy bật dịch vụ trong cài đặt hệ thống.</string>

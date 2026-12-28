@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Cambia la forma o añade un fondo para que todos los iconos combinen</string>
     <string name="double_tap_lock_allowed">Permitir bloqueo de pantalla</string>
     <string name="double_tap_lock_warning">En dispositivos sin botones físicos, como muchas radios de coche, es posible que la pantalla no vuelva a encenderse después de bloquearla y quede apagada hasta que se reinicie el dispositivo. ¿Permitirlo de todos modos?</string>
+    <string name="lock_sleep_warning">Este bloqueo pone el dispositivo en reposo: se apagan el GPS y el Bluetooth, el USB cambia de modo y puede que al tocar la pantalla el dispositivo no se active. El botón de encendido sí lo activa. ¿Permitirlo de todos modos?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permiso de bloqueo</string>
     <string name="double_tap_wake">Doble toque para activar</string>
     <string name="double_tap_wake_summary">Un doble toque enciende la pantalla cuando está apagada. Se seguirá pidiendo el PIN o la huella digital</string>
     <string name="double_tap_wake_unsupported">Este dispositivo no admite activar la pantalla con un doble toque</string>
+    <string name="screen_on_info">Encender la pantalla</string>
+    <string name="screen_on_info_summary">Si solo está apagada la pantalla, tócala. Si el dispositivo está en reposo, pulsa el botón de encendido.</string>
     <string name="double_tap_wake_no_permission">No hay permiso para cambiar este ajuste del sistema. Toca para concederlo</string>
     <string name="double_tap_wake_shizuku">Shizuku puede detenerse, por ejemplo, tras un reinicio. Toca para conceder el permiso de forma permanente</string>
     <string name="double_tap_wake_grant_title">Permiso para doble toque para activar</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Respuesta háptica</string>
     <string name="gesture_haptic_note">Solo vibra mientras la respuesta táctil está activada en los ajustes de sonido y vibración de Android. El ahorro de energía también puede bloquearla.</string>
     <string name="gesture_screen_off_hint">Toca dos veces la pantalla para volver a encenderla</string>
+    <string name="gesture_screen_off_touch_hint">Toca la pantalla para volver a encenderla</string>
     <string name="gesture_needs_off">Solo con «%1$s» desactivado</string>
     <string name="gesture_needs_on">Solo con «%1$s» activado</string>
     <string name="gesture_needs_accessibility">Esta acción necesita el servicio de accesibilidad del launcher. Actívalo en los ajustes del sistema.</string>

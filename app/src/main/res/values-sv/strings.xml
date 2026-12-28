@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Omforma eller lägg till en bakgrund så att alla ikoner passar ihop</string>
     <string name="double_tap_lock_allowed">Tillåt skärmlås</string>
     <string name="double_tap_lock_warning">På enheter utan fysiska knappar, som många bilenheter, kanske skärmen inte slås på igen efter att den låsts och kan förbli avstängd tills enheten startas om. Tillåta ändå?</string>
+    <string name="lock_sleep_warning">Det här låset försätter enheten i viloläge: GPS och Bluetooth stängs av, USB byter läge och ett tryck på skärmen kanske inte väcker enheten. Det gör av/på-knappen. Vill du tillåta det ändå?</string>
     <string name="double_tap_lock_allow">Tillåt</string>
     <string name="lock_permission_category">Behörighet att låsa</string>
     <string name="double_tap_wake">Dubbeltryck för att väcka</string>
     <string name="double_tap_wake_summary">Ett dubbeltryck tänder skärmen när den är avstängd. PIN-kod eller fingeravtryck krävs fortfarande</string>
     <string name="double_tap_wake_unsupported">Den här enheten stöder inte att väcka skärmen med ett dubbeltryck</string>
+    <string name="screen_on_info">Slå på skärmen</string>
+    <string name="screen_on_info_summary">Om bara skärmen är av trycker du på den. Om enheten är i viloläge trycker du på av/på-knappen.</string>
     <string name="double_tap_wake_no_permission">Inget tillstånd att ändra den här systeminställningen. Tryck för att ge det</string>
     <string name="double_tap_wake_shizuku">Shizuku kan stoppa, till exempel efter en omstart. Tryck för att ge tillståndet permanent</string>
     <string name="double_tap_wake_grant_title">Tillstånd för dubbeltryck för att väcka</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Haptisk återkoppling</string>
     <string name="gesture_haptic_note">Vibrerar bara när beröringsfeedback är på i Androids inställningar för ljud och vibration. Strömsparläget kan också blockera den.</string>
     <string name="gesture_screen_off_hint">Dubbeltryck på skärmen för att slå på den igen</string>
+    <string name="gesture_screen_off_touch_hint">Tryck på skärmen för att slå på den igen</string>
     <string name="gesture_needs_off">Endast när ”%1$s” är av</string>
     <string name="gesture_needs_on">Endast när ”%1$s” är på</string>
     <string name="gesture_needs_accessibility">Åtgärden behöver startskärmens tillgänglighetstjänst. Aktivera den i systeminställningarna.</string>

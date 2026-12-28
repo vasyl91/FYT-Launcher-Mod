@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Rimodella o aggiungi uno sfondo per uniformare tutte le icone</string>
     <string name="double_tap_lock_allowed">Consenti il blocco schermo</string>
     <string name="double_tap_lock_warning">Sui dispositivi senza tasti fisici, come molte autoradio, lo schermo potrebbe non riaccendersi dopo il blocco e restare spento fino al riavvio del dispositivo. Consentire comunque?</string>
+    <string name="lock_sleep_warning">Questo blocco mette il dispositivo in standby: GPS e Bluetooth si spengono, l\'USB cambia modalità e toccare lo schermo potrebbe non riattivare il dispositivo. Il tasto di accensione lo riattiva. Consentirlo comunque?</string>
     <string name="double_tap_lock_allow">Consenti</string>
     <string name="lock_permission_category">Autorizzazione al blocco</string>
     <string name="double_tap_wake">Tocca due volte per riattivare</string>
     <string name="double_tap_wake_summary">Un doppio tocco accende lo schermo quando è spento. Il PIN o l\'impronta digitale vengono comunque richiesti</string>
     <string name="double_tap_wake_unsupported">Questo dispositivo non supporta la riattivazione dello schermo con un doppio tocco</string>
+    <string name="screen_on_info">Accensione dello schermo</string>
+    <string name="screen_on_info_summary">Se è spento solo lo schermo, toccalo. Se il dispositivo è in standby, premi il tasto di accensione.</string>
     <string name="double_tap_wake_no_permission">Nessuna autorizzazione a modificare questa impostazione di sistema. Tocca per concederla</string>
     <string name="double_tap_wake_shizuku">Shizuku può arrestarsi, ad esempio dopo un riavvio. Tocca per concedere l\'autorizzazione in modo permanente</string>
     <string name="double_tap_wake_grant_title">Autorizzazione per il doppio tocco per riattivare</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Feedback aptico</string>
     <string name="gesture_haptic_note">Vibra solo se il feedback al tocco è attivo nelle impostazioni di suono e vibrazione di Android. Anche il risparmio energetico può bloccarlo.</string>
     <string name="gesture_screen_off_hint">Tocca due volte lo schermo per riaccenderlo</string>
+    <string name="gesture_screen_off_touch_hint">Tocca lo schermo per riaccenderlo</string>
     <string name="gesture_needs_off">Solo con «%1$s» disattivato</string>
     <string name="gesture_needs_on">Solo con «%1$s» attivato</string>
     <string name="gesture_needs_accessibility">Questa azione richiede il servizio di accessibilità del launcher. Attivalo nelle impostazioni di sistema.</string>

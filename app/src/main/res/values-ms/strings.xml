@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">Bentuk semula atau tambah latar belakang supaya semua ikon sepadan</string>
     <string name="double_tap_lock_allowed">Benarkan kunci skrin</string>
     <string name="double_tap_lock_warning">Pada peranti tanpa butang fizikal, seperti banyak unit kereta, skrin mungkin tidak hidup semula selepas dikunci dan boleh kekal mati sehingga peranti dimulakan semula. Benarkan juga?</string>
+    <string name="lock_sleep_warning">Kunci ini menidurkan peranti: GPS dan Bluetooth dimatikan, USB ditukar mod dan sentuhan pada skrin mungkin tidak membangunkan peranti. Butang kuasa akan membangunkannya. Benarkan juga?</string>
     <string name="double_tap_lock_allow">Benarkan</string>
     <string name="lock_permission_category">Kebenaran mengunci</string>
     <string name="double_tap_wake">Ketik dua kali untuk bangunkan</string>
     <string name="double_tap_wake_summary">Ketik dua kali menghidupkan skrin semasa ia mati. PIN atau cap jari masih diminta</string>
     <string name="double_tap_wake_unsupported">Peranti ini tidak menyokong membangunkan skrin dengan ketik dua kali</string>
+    <string name="screen_on_info">Menghidupkan skrin</string>
+    <string name="screen_on_info_summary">Jika hanya skrin dimatikan, sentuh skrin. Jika peranti sedang tidur, tekan butang kuasa.</string>
     <string name="double_tap_wake_no_permission">Tiada kebenaran untuk menukar tetapan sistem ini. Ketik untuk memberikannya</string>
     <string name="double_tap_wake_shizuku">Shizuku mungkin berhenti, contohnya selepas dimulakan semula. Ketik untuk memberikan kebenaran secara kekal</string>
     <string name="double_tap_wake_grant_title">Kebenaran ketik dua kali untuk bangunkan</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">Maklum balas haptik</string>
     <string name="gesture_haptic_note">Hanya bergetar semasa maklum balas sentuhan dihidupkan dalam tetapan bunyi dan getaran Android. Penjimatan kuasa juga boleh menyekatnya.</string>
     <string name="gesture_screen_off_hint">Ketik dua kali skrin untuk menghidupkannya semula</string>
+    <string name="gesture_screen_off_touch_hint">Sentuh skrin untuk menghidupkannya semula</string>
     <string name="gesture_needs_off">Hanya apabila “%1$s” dimatikan</string>
     <string name="gesture_needs_on">Hanya apabila “%1$s” dihidupkan</string>
     <string name="gesture_needs_accessibility">Tindakan ini memerlukan perkhidmatan kebolehcapaian pelancar. Hidupkannya dalam tetapan sistem.</string>

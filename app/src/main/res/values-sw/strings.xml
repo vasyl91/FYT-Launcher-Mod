@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Badilisha umbo au ongeza mandharinyuma ili aikoni zote zilingane</string>
     <string name="double_tap_lock_allowed">Ruhusu kufunga skrini</string>
     <string name="double_tap_lock_warning">Kwenye vifaa visivyo na vitufe halisi, kama vifaa vingi vya magari, huenda skrini isiwake tena baada ya kufungwa na ikabaki imezimwa hadi kifaa kianzishwe upya. Ruhusu hata hivyo?</string>
+    <string name="lock_sleep_warning">Ufungaji huu hulaza kifaa: GPS na Bluetooth huzimwa, USB hubadilishwa hali, na huenda kugusa skrini kusiamshe kifaa. Kitufe cha kuwasha hukiamsha. Ungependa kuruhusu hata hivyo?</string>
     <string name="double_tap_lock_allow">Ruhusu</string>
     <string name="lock_permission_category">Ruhusa ya kufunga</string>
     <string name="double_tap_wake">Gusa mara mbili ili kuamsha</string>
     <string name="double_tap_wake_summary">Kugusa mara mbili huwasha skrini ikiwa imezimwa. PIN au alama ya kidole bado itaombwa</string>
     <string name="double_tap_wake_unsupported">Kifaa hiki hakitumii kuamsha skrini kwa kugusa mara mbili</string>
+    <string name="screen_on_info">Kuwasha skrini</string>
+    <string name="screen_on_info_summary">Ikiwa ni skrini pekee imezimwa, iguse. Ikiwa kifaa kimelala, bonyeza kitufe cha kuwasha.</string>
     <string name="double_tap_wake_no_permission">Hakuna ruhusa ya kubadilisha mipangilio hii ya mfumo. Gusa ili kuitoa</string>
     <string name="double_tap_wake_shizuku">Shizuku inaweza kusimama, kwa mfano baada ya kuwasha upya. Gusa ili kutoa ruhusa kwa kudumu</string>
     <string name="double_tap_wake_grant_title">Ruhusa ya kugusa mara mbili ili kuamsha</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Mtetemo wa mguso</string>
     <string name="gesture_haptic_note">Hutetema tu wakati mwitikio wa mguso umewashwa katika mipangilio ya sauti na mtetemo ya Android. Kuokoa nishati kunaweza pia kuuzuia.</string>
     <string name="gesture_screen_off_hint">Gusa skrini mara mbili ili kuiwasha tena</string>
+    <string name="gesture_screen_off_touch_hint">Gusa skrini ili kuiwasha tena</string>
     <string name="gesture_needs_off">Wakati “%1$s” imezimwa pekee</string>
     <string name="gesture_needs_on">Wakati “%1$s” imewashwa pekee</string>
     <string name="gesture_needs_accessibility">Kitendo hiki kinahitaji huduma ya ufikivu ya kizindua. Iwashe katika mipangilio ya mfumo.</string>

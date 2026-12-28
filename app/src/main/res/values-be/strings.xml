@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Змяніць форму або дадаць фон, каб усе значкі пасавалі адзін да аднаго</string>
     <string name="double_tap_lock_allowed">Дазволіць блакіроўку экрана</string>
     <string name="double_tap_lock_warning">На прыладах без фізічных кнопак, як шмат якія аўтамабільныя магнітолы, экран пасля блакіроўкі можа не ўключыцца і застацца выключаным да перазапуску прылады. Усё роўна дазволіць?</string>
+    <string name="lock_sleep_warning">Гэта блакіроўка пераводзіць прыладу ў рэжым сну: GPS і Bluetooth выключаюцца, USB пераключаецца, а дотык да экрана можа не абудзіць прыладу. Яе абуджае кнопка сілкавання. Усё роўна дазволіць?</string>
     <string name="double_tap_lock_allow">Дазволіць</string>
     <string name="lock_permission_category">Дазвол на блакіроўку</string>
     <string name="double_tap_wake">Падвойны дотык для абуджэння</string>
     <string name="double_tap_wake_summary">Падвойны дотык уключае экран, калі ён выключаны. PIN-код або адбітак пальца па-ранейшаму запытваюцца</string>
     <string name="double_tap_wake_unsupported">Гэта прылада не падтрымлівае абуджэнне экрана падвойным дотыкам</string>
+    <string name="screen_on_info">Уключэнне экрана</string>
+    <string name="screen_on_info_summary">Калі выключаны толькі экран, дакраніцеся да яго. Калі прылада спіць, націсніце кнопку сілкавання.</string>
     <string name="double_tap_wake_no_permission">Няма дазволу на змяненне гэтага сістэмнага параметра. Дакраніцеся, каб даць яго</string>
     <string name="double_tap_wake_shizuku">Shizuku можа спыніцца, напрыклад пасля перазапуску. Дакраніцеся, каб даць дазвол назаўсёды</string>
     <string name="double_tap_wake_grant_title">Дазвол на абуджэнне падвойным дотыкам</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Вібраводгук</string>
     <string name="gesture_haptic_note">Вібруе, толькі калі ў наладах гуку і вібрацыі Android уключаны водгук на дотык. Рэжым эканоміі энергіі таксама можа яго блакіраваць.</string>
     <string name="gesture_screen_off_hint">Двойчы дакраніцеся да экрана, каб зноў уключыць яго</string>
+    <string name="gesture_screen_off_touch_hint">Дакраніцеся да экрана, каб зноў уключыць яго</string>
     <string name="gesture_needs_off">Толькі калі параметр «%1$s» выключаны</string>
     <string name="gesture_needs_on">Толькі калі параметр «%1$s» уключаны</string>
     <string name="gesture_needs_accessibility">Для гэтага дзеяння патрэбна служба спецыяльных магчымасцей лаўнчара. Уключыце яе ў наладах сістэмы.</string>

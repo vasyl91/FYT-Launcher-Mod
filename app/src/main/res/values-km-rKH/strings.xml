@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">កែរាង ឬបន្ថែមផ្ទៃខាងក្រោយ ដើម្បីឱ្យរូបតំណាងទាំងអស់ត្រូវគ្នា</string>
     <string name="double_tap_lock_allowed">អនុញ្ញាតការចាក់សោអេក្រង់</string>
     <string name="double_tap_lock_warning">នៅលើឧបករណ៍ដែលគ្មានប៊ូតុងរូបវន្ត ដូចជាឧបករណ៍ក្នុងរថយន្តជាច្រើន អេក្រង់អាចនឹងមិនបើកឡើងវិញបន្ទាប់ពីចាក់សោ ហើយអាចនៅបិទរហូតដល់ឧបករណ៍ចាប់ផ្ដើមឡើងវិញ។ អនុញ្ញាតដដែលឬ?</string>
+    <string name="lock_sleep_warning">ការចាក់សោនេះធ្វើឱ្យឧបករណ៍ដេក៖ GPS និងប៊្លូធូសបិទ USB ប្ដូរមុខងារ ហើយការប៉ះអេក្រង់អាចមិនដាស់ឧបករណ៍ទេ។ ប៊ូតុងថាមពលអាចដាស់វាបាន។ នៅតែអនុញ្ញាតឬ?</string>
     <string name="double_tap_lock_allow">អនុញ្ញាត</string>
     <string name="lock_permission_category">ការអនុញ្ញាតចាក់សោ</string>
     <string name="double_tap_wake">ចុចពីរដងដើម្បីដាស់</string>
     <string name="double_tap_wake_summary">ការចុចពីរដងបើកអេក្រង់នៅពេលវាបិទ។ PIN ឬស្នាមម្រាមដៃនៅតែត្រូវបានស្នើ</string>
     <string name="double_tap_wake_unsupported">ឧបករណ៍នេះមិនគាំទ្រការដាស់អេក្រង់ដោយចុចពីរដងទេ</string>
+    <string name="screen_on_info">ការបើកអេក្រង់</string>
+    <string name="screen_on_info_summary">ប្រសិនបើបិទតែអេក្រង់ សូមប៉ះវា។ ប្រសិនបើឧបករណ៍កំពុងដេក សូមចុចប៊ូតុងថាមពល។</string>
     <string name="double_tap_wake_no_permission">គ្មានការអនុញ្ញាតដើម្បីប្ដូរការកំណត់ប្រព័ន្ធនេះទេ។ ចុចដើម្បីផ្ដល់វា</string>
     <string name="double_tap_wake_shizuku">Shizuku អាចឈប់ ឧទាហរណ៍ក្រោយពេលចាប់ផ្ដើមឡើងវិញ។ ចុចដើម្បីផ្ដល់ការអនុញ្ញាតជាអចិន្ត្រៃយ៍</string>
     <string name="double_tap_wake_grant_title">ការអនុញ្ញាតចុចពីរដងដើម្បីដាស់</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">ការឆ្លើយតបដោយញ័រ</string>
     <string name="gesture_haptic_note">ញ័រតែនៅពេលដែលការឆ្លើយតបពេលប៉ះត្រូវបានបើកនៅក្នុងការកំណត់សំឡេង និងការញ័ររបស់ Android។ ការសន្សំថាមពលក៏អាចទប់ស្កាត់វាបានដែរ។</string>
     <string name="gesture_screen_off_hint">ចុចអេក្រង់ពីរដងដើម្បីបើកវាឡើងវិញ</string>
+    <string name="gesture_screen_off_touch_hint">ប៉ះអេក្រង់ដើម្បីបើកវាឡើងវិញ</string>
     <string name="gesture_needs_off">តែនៅពេល “%1$s” បិទប៉ុណ្ណោះ</string>
     <string name="gesture_needs_on">តែនៅពេល “%1$s” បើកប៉ុណ្ណោះ</string>
     <string name="gesture_needs_accessibility">សកម្មភាពនេះត្រូវការសេវាកម្មភាពងាយស្រួលរបស់ឡុនឆឺ។ សូមបើកវានៅក្នុងការកំណត់ប្រព័ន្ធ។</string>

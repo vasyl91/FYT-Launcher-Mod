@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Remodelează sau adaugă un fundal pentru ca toate pictogramele să se potrivească</string>
     <string name="double_tap_lock_allowed">Permite blocarea ecranului</string>
     <string name="double_tap_lock_warning">Pe dispozitivele fără butoane fizice, cum sunt multe unități auto, ecranul s-ar putea să nu se mai aprindă după blocare și să rămână stins până la repornirea dispozitivului. Permiteți totuși?</string>
+    <string name="lock_sleep_warning">Această blocare trece dispozitivul în repaus: GPS-ul și Bluetooth-ul se opresc, USB-ul își schimbă modul, iar atingerea ecranului poate să nu activeze dispozitivul. Butonul de pornire îl activează. Permiteți totuși?</string>
     <string name="double_tap_lock_allow">Permite</string>
     <string name="lock_permission_category">Permisiune de blocare</string>
     <string name="double_tap_wake">Atingeți de două ori pentru activare</string>
     <string name="double_tap_wake_summary">O atingere dublă pornește ecranul când este oprit. Codul PIN sau amprenta sunt solicitate în continuare</string>
     <string name="double_tap_wake_unsupported">Acest dispozitiv nu acceptă activarea ecranului prin atingere dublă</string>
+    <string name="screen_on_info">Pornirea ecranului</string>
+    <string name="screen_on_info_summary">Dacă doar ecranul este oprit, atingeți-l. Dacă dispozitivul este în repaus, apăsați butonul de pornire.</string>
     <string name="double_tap_wake_no_permission">Nu există permisiunea de a modifica această setare de sistem. Atingeți pentru a o acorda</string>
     <string name="double_tap_wake_shizuku">Shizuku se poate opri, de exemplu după o repornire. Atingeți pentru a acorda permanent permisiunea</string>
     <string name="double_tap_wake_grant_title">Permisiune pentru activare prin atingere dublă</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Feedback tactil</string>
     <string name="gesture_haptic_note">Vibrează numai cât timp feedbackul la atingere este activat în setările de sunet și vibrații din Android. Și economisirea energiei îl poate bloca.</string>
     <string name="gesture_screen_off_hint">Atingeți de două ori ecranul pentru a-l reporni</string>
+    <string name="gesture_screen_off_touch_hint">Atingeți ecranul pentru a-l reporni</string>
     <string name="gesture_needs_off">Numai cât timp „%1$s” este dezactivat</string>
     <string name="gesture_needs_on">Numai cât timp „%1$s” este activat</string>
     <string name="gesture_needs_accessibility">Această acțiune are nevoie de serviciul de accesibilitate al launcherului. Activați-l în setările sistemului.</string>

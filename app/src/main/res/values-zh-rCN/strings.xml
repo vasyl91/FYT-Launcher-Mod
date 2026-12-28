@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">调整形状或添加背景，使所有图标保持一致</string>
     <string name="double_tap_lock_allowed">允许锁定屏幕</string>
     <string name="double_tap_lock_warning">在没有实体按键的设备上(例如许多车机),屏幕锁定后可能无法再次点亮,并可能一直熄灭直到设备重启。仍要允许吗?</string>
+    <string name="lock_sleep_warning">此锁定方式会让设备进入休眠状态：GPS 和蓝牙会关闭，USB 会切换模式，触摸屏幕可能无法唤醒设备，按电源按钮则可以。仍要允许吗？</string>
     <string name="double_tap_lock_allow">允许</string>
     <string name="lock_permission_category">锁定权限</string>
     <string name="double_tap_wake">点按两次唤醒</string>
     <string name="double_tap_wake_summary">屏幕关闭时点按两次即可将其开启。仍需输入 PIN 码或验证指纹</string>
     <string name="double_tap_wake_unsupported">此设备不支持点按两次唤醒屏幕</string>
+    <string name="screen_on_info">开启屏幕</string>
+    <string name="screen_on_info_summary">如果只是屏幕已关闭，请触摸屏幕。如果设备处于休眠状态，请按电源按钮。</string>
     <string name="double_tap_wake_no_permission">没有更改此系统设置的权限。点按即可授予</string>
     <string name="double_tap_wake_shizuku">Shizuku 可能会停止运行，例如在重启后。点按即可永久授予权限</string>
     <string name="double_tap_wake_grant_title">点按两次唤醒的权限</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">触感反馈</string>
     <string name="gesture_haptic_note">仅当 Android 的声音和振动设置中已开启触摸反馈时才会振动。省电模式也可能会阻止振动。</string>
     <string name="gesture_screen_off_hint">双击屏幕即可重新开启</string>
+    <string name="gesture_screen_off_touch_hint">触摸屏幕即可重新开启</string>
     <string name="gesture_needs_off">仅当“%1$s”关闭时</string>
     <string name="gesture_needs_on">仅当“%1$s”开启时</string>
     <string name="gesture_needs_accessibility">此操作需要启动器的无障碍服务。请在系统设置中开启。</string>

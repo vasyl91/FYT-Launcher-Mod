@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Shintsha ukwakheka noma wengeze ingemuva ukuze zonke izithonjana zifane</string>
     <string name="double_tap_lock_allowed">Vumela ukukhiya isikrini</string>
     <string name="double_tap_lock_warning">Kumadivayisi angenazo izinkinobho ezibonakalayo, njengamayunithi amaningi ezimoto, isikrini singase singavuli futhi ngemuva kokukhiywa futhi sihlale sicishiwe kuze kuqalwe kabusha idivayisi. Vumela noma kunjalo?</string>
+    <string name="lock_sleep_warning">Lokhu kukhiya kulalisa idivayisi: i-GPS ne-Bluetooth kuyavaleka, i-USB ishintsha imodi, futhi ukuthinta isikrini kungase kungayivusi idivayisi. Inkinobho yamandla iyayivusa. Uvumele noma kunjalo?</string>
     <string name="double_tap_lock_allow">Vumela</string>
     <string name="lock_permission_category">Imvume yokukhiya</string>
     <string name="double_tap_wake">Thepha kabili ukuze uvuse</string>
     <string name="double_tap_wake_summary">Ukuthepha kabili kuvula isikrini uma sivaliwe. I-PIN noma isigxivizo somunwe kusazocelwa</string>
     <string name="double_tap_wake_unsupported">Le divayisi ayisekeli ukuvusa isikrini ngokuthepha kabili</string>
+    <string name="screen_on_info">Ukuvula isikrini</string>
+    <string name="screen_on_info_summary">Uma kuvalwe isikrini kuphela, sithinte. Uma idivayisi ilele, cindezela inkinobho yamandla.</string>
     <string name="double_tap_wake_no_permission">Ayikho imvume yokushintsha lesi silungiselelo sesistimu. Thepha ukuze uyinikeze</string>
     <string name="double_tap_wake_shizuku">I-Shizuku ingama, isibonelo ngemva kokuqala kabusha. Thepha ukuze unikeze imvume unomphela</string>
     <string name="double_tap_wake_grant_title">Imvume yokuthepha kabili ukuze uvuse</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Impendulo yokuthinta</string>
     <string name="gesture_haptic_note">Idlidliza kuphela uma impendulo yokuthinta ivuliwe kuzilungiselelo zomsindo nokudlidliza ze-Android. Ukonga amandla nakho kungakuvimba.</string>
     <string name="gesture_screen_off_hint">Thepha kabili isikrini ukuze usivule kabusha</string>
+    <string name="gesture_screen_off_touch_hint">Thinta isikrini ukuze usivule kabusha</string>
     <string name="gesture_needs_off">Kuphela uma i-“%1$s” ivaliwe</string>
     <string name="gesture_needs_on">Kuphela uma i-“%1$s” ivuliwe</string>
     <string name="gesture_needs_accessibility">Lesi senzo sidinga isevisi yokufinyeleleka ye-launcher. Yivule kuzilungiselelo zesistimu.</string>

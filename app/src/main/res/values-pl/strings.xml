@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Zmień kształt lub dodaj tło, aby wszystkie ikony do siebie pasowały</string>
     <string name="double_tap_lock_allowed">Zezwól na blokadę ekranu</string>
     <string name="double_tap_lock_warning">Na urządzeniach bez fizycznych przycisków, takich jak wiele radioodtwarzaczy samochodowych, zablokowany ekran może się już nie włączyć i pozostać wyłączony do ponownego uruchomienia urządzenia. Zezwolić mimo to?</string>
+    <string name="lock_sleep_warning">Ta blokada usypia urządzenie: GPS i Bluetooth wyłączają się, USB się przełącza, a dotknięcie ekranu może nie wybudzić urządzenia. Wybudza je przycisk zasilania. Zezwolić mimo to?</string>
     <string name="double_tap_lock_allow">Zezwól</string>
     <string name="lock_permission_category">Uprawnienie do blokowania</string>
     <string name="double_tap_wake">Wybudzanie podwójnym dotknięciem</string>
     <string name="double_tap_wake_summary">Podwójne dotknięcie włącza wyłączony ekran. PIN lub odcisk palca nadal będą wymagane</string>
     <string name="double_tap_wake_unsupported">To urządzenie nie obsługuje wybudzania ekranu podwójnym dotknięciem</string>
+    <string name="screen_on_info">Włączanie ekranu</string>
+    <string name="screen_on_info_summary">Gdy zgaszony jest tylko ekran, dotknij go. Gdy urządzenie jest uśpione, naciśnij przycisk zasilania.</string>
     <string name="double_tap_wake_no_permission">Brak uprawnienia do zmiany tego ustawienia systemu. Dotknij, aby je nadać</string>
     <string name="double_tap_wake_shizuku">Shizuku może przestać działać, np. po ponownym uruchomieniu. Dotknij, aby nadać uprawnienie na stałe</string>
     <string name="double_tap_wake_grant_title">Uprawnienie do wybudzania podwójnym dotknięciem</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Wibracja</string>
     <string name="gesture_haptic_note">Wibruje tylko wtedy, gdy w ustawieniach dźwięku i wibracji Androida jest włączona reakcja na dotyk. Może ją też blokować oszczędzanie energii.</string>
     <string name="gesture_screen_off_hint">Dotknij ekranu dwukrotnie, aby go ponownie włączyć</string>
+    <string name="gesture_screen_off_touch_hint">Dotknij ekranu, aby go ponownie włączyć</string>
     <string name="gesture_needs_off">Tylko gdy opcja „%1$s” jest wyłączona</string>
     <string name="gesture_needs_on">Tylko gdy opcja „%1$s” jest włączona</string>
     <string name="gesture_needs_accessibility">Ta akcja wymaga usługi ułatwień dostępu launchera. Włącz ją w ustawieniach systemu.</string>

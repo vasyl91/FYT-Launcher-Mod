@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Преобликуј или додај позадину да би се све иконе уклопиле</string>
     <string name="double_tap_lock_allowed">Дозволи закључавање екрана</string>
     <string name="double_tap_lock_warning">На уређајима без физичких тастера, као што су многе ауто-јединице, екран се после закључавања можда неће поново упалити и може остати искључен до поновног покретања уређаја. Ипак дозволити?</string>
+    <string name="lock_sleep_warning">Ово закључавање ставља уређај у режим спавања: GPS и Bluetooth се искључују, USB се пребацује, а додир екрана можда неће пробудити уређај. Буди га дугме за укључивање. Желите ли ипак да дозволите?</string>
     <string name="double_tap_lock_allow">Дозволи</string>
     <string name="lock_permission_category">Дозвола за закључавање</string>
     <string name="double_tap_wake">Двоструки додир за буђење</string>
     <string name="double_tap_wake_summary">Двоструки додир укључује искључен екран. PIN или отисак прста се и даље траже</string>
     <string name="double_tap_wake_unsupported">Овај уређај не подржава буђење екрана двоструким додиром</string>
+    <string name="screen_on_info">Укључивање екрана</string>
+    <string name="screen_on_info_summary">Ако је искључен само екран, додирните га. Ако је уређај у режиму спавања, притисните дугме за укључивање.</string>
     <string name="double_tap_wake_no_permission">Нема дозволе за промену овог системског подешавања. Додирните да бисте је дали</string>
     <string name="double_tap_wake_shizuku">Shizuku може да се заустави, на пример после поновног покретања. Додирните да бисте трајно дали дозволу</string>
     <string name="double_tap_wake_grant_title">Дозвола за буђење двоструким додиром</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Повратна вибрација</string>
     <string name="gesture_haptic_note">Вибрира само док је повратна информација на додир укључена у Android подешавањима звука и вибрације. Може да је блокира и уштеда енергије.</string>
     <string name="gesture_screen_off_hint">Двапут додирните екран да бисте га поново укључили</string>
+    <string name="gesture_screen_off_touch_hint">Додирните екран да бисте га поново укључили</string>
     <string name="gesture_needs_off">Само док је „%1$s“ искључено</string>
     <string name="gesture_needs_on">Само док је „%1$s“ укључено</string>
     <string name="gesture_needs_accessibility">За ову радњу је потребна услуга приступачности покретача. Укључите је у подешавањима система.</string>

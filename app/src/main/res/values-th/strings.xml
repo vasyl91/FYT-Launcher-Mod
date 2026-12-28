@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">ปรับรูปทรงหรือเพิ่มพื้นหลังเพื่อให้ไอคอนทั้งหมดเข้ากัน</string>
     <string name="double_tap_lock_allowed">อนุญาตการล็อกหน้าจอ</string>
     <string name="double_tap_lock_warning">บนอุปกรณ์ที่ไม่มีปุ่มจริง เช่น เครื่องเสียงรถยนต์หลายรุ่น หน้าจออาจไม่เปิดขึ้นอีกหลังจากล็อก และอาจดับอยู่จนกว่าจะรีสตาร์ทอุปกรณ์ อนุญาตต่อไปหรือไม่</string>
+    <string name="lock_sleep_warning">การล็อกนี้ทำให้อุปกรณ์เข้าสู่โหมดสลีป GPS และบลูทูธจะปิด USB จะสลับโหมด และการแตะหน้าจออาจไม่ปลุกอุปกรณ์ แต่ปุ่มเปิด/ปิดจะปลุกได้ ยังต้องการอนุญาตไหม</string>
     <string name="double_tap_lock_allow">อนุญาต</string>
     <string name="lock_permission_category">สิทธิ์การล็อก</string>
     <string name="double_tap_wake">แตะสองครั้งเพื่อปลุก</string>
     <string name="double_tap_wake_summary">แตะสองครั้งเพื่อเปิดหน้าจอเมื่อปิดอยู่ ยังคงต้องใช้ PIN หรือลายนิ้วมือ</string>
     <string name="double_tap_wake_unsupported">อุปกรณ์นี้ไม่รองรับการปลุกหน้าจอด้วยการแตะสองครั้ง</string>
+    <string name="screen_on_info">การเปิดหน้าจอ</string>
+    <string name="screen_on_info_summary">หากปิดเฉพาะหน้าจอ ให้แตะหน้าจอ หากอุปกรณ์อยู่ในโหมดสลีป ให้กดปุ่มเปิด/ปิด</string>
     <string name="double_tap_wake_no_permission">ไม่มีสิทธิ์เปลี่ยนการตั้งค่าระบบนี้ แตะเพื่อให้สิทธิ์</string>
     <string name="double_tap_wake_shizuku">Shizuku อาจหยุดทำงาน เช่น หลังรีสตาร์ท แตะเพื่อให้สิทธิ์อย่างถาวร</string>
     <string name="double_tap_wake_grant_title">สิทธิ์แตะสองครั้งเพื่อปลุก</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">การสั่นตอบสนอง</string>
     <string name="gesture_haptic_note">สั่นเฉพาะเมื่อเปิดการตอบสนองต่อการสัมผัสไว้ในการตั้งค่าเสียงและการสั่นของ Android โหมดประหยัดพลังงานก็อาจบล็อกการสั่นได้</string>
     <string name="gesture_screen_off_hint">แตะหน้าจอสองครั้งเพื่อเปิดหน้าจออีกครั้ง</string>
+    <string name="gesture_screen_off_touch_hint">แตะหน้าจอเพื่อเปิดหน้าจออีกครั้ง</string>
     <string name="gesture_needs_off">เฉพาะเมื่อปิด “%1$s” อยู่</string>
     <string name="gesture_needs_on">เฉพาะเมื่อเปิด “%1$s” อยู่</string>
     <string name="gesture_needs_accessibility">การทำงานนี้ต้องใช้บริการการเข้าถึงของแลนเชอร์ เปิดบริการนี้ในการตั้งค่าระบบ</string>

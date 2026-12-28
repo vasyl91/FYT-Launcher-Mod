@@ -1,0 +1,155 @@
+package com.android.launcher66.settings;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.DialogInterface;
+import android.content.SharedPreferences;
+import android.os.Looper;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
+import androidx.preference.TwoStatePreference;
+
+import com.android.launcher66.DoubleTapActions;
+import com.android.launcher66.FytPlatform;
+import com.android.launcher66.GestureAction;
+import com.android.launcher66.R;
+import com.android.launcher66.TestLauncherApplication;
+import com.syu.ipc.IRemoteModule;
+import com.syu.module.main.DataMain;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowToast;
+import org.robolectric.util.ReflectionHelpers;
+
+/** "Screen lock method" and what the choice of a gesture says on the FYT 7862 (the owner, 2026-12-28). */
+@RunWith(RobolectricTestRunner.class)
+@Config(application = TestLauncherApplication.class, qualifiers = "w1080dp-h2340dp-port-mdpi")
+public class Fyt7862LockViewTest {
+
+    private ActivityController<SettingsActivity> controller;
+    private SettingsActivity activity;
+    private SharedPreferences prefs;
+    private Object chipset;
+    private IRemoteModule module;
+
+    @Before public void open() throws Exception {
+        chipset = ReflectionHelpers.getStaticField(identity(), "sChipset");
+        module = DataMain.PROXY.getRemoteModule();
+        unit(FytPlatform.Chipset.FYT_7862);
+        prefs = PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication());
+        prefs.edit().clear().putBoolean(Keys.USER_LAYOUT, true).commit();
+        controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        activity = controller.get();
+        idle();
+    }
+
+    @After public void close() throws Exception {
+        controller.pause().stop().destroy();
+        ReflectionHelpers.setStaticField(identity(), "sChipset", chipset);
+        DataMain.PROXY.setRemoteModule(module);
+    }
+
+    private static Class<?> identity() throws ClassNotFoundException {
+        return Class.forName("com.android.launcher66.DeviceIdentity");
+    }
+
+    private static void unit(FytPlatform.Chipset chipset) throws Exception {
+        ReflectionHelpers.setStaticField(identity(), "sChipset", chipset);
+    }
+
+    private static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private Fragment shown() {
+        return activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+    }
+
+    private LayoutSettings lockMethods() {
+        LayoutSettings.open(shown(), "screen_lock_method");
+        idle();
+        return (LayoutSettings) shown();
+    }
+
+    private static AlertDialog dialog() {
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        return dialog != null && dialog.isShowing() ? dialog : null;
+    }
+
+    private void assertSleepWarning() {
+        assertNotNull(dialog());
+        assertEquals(activity.getString(R.string.lock_sleep_warning),
+                ((TextView) dialog().findViewById(android.R.id.message)).getText().toString());
+    }
+
+    private static void press(int button) {
+        dialog().getButton(button).performClick();
+        idle();
+    }
+
+    private void choose(GestureAction action) {
+        new GestureSetup(shown(), prefs).choose(com.android.launcher66.GestureInput.DOUBLE_TAP, action, () -> { });
+        idle();
+    }
+
+    @Test public void thePageSaysWhatTurnsTheScreenOn() {
+        LayoutSettings methods = lockMethods();
+        assertNull("the setting does nothing there", methods.findPreference(Keys.DOUBLE_TAP_WAKE));
+        Preference ways = methods.findPreference("screen_on_info");
+        assertSame(ways, methods.getPreferenceScreen().getPreference(0) instanceof androidx.preference.PreferenceGroup group
+                ? group.getPreference(1) : null);
+        assertFalse(ways.isSelectable());
+        assertEquals("Turning the screen on", ways.getTitle().toString());
+        assertFalse(prefs.contains("screen_on_info"));
+        controller.pause().resume();
+        idle();
+    }
+
+    @Test public void anotherUnitKeepsItsRow() throws Exception {
+        unit(FytPlatform.Chipset.FYT_7870);
+        LayoutSettings methods = lockMethods();
+        assertNotNull(methods.findPreference(Keys.DOUBLE_TAP_WAKE));
+        assertNull(methods.findPreference("screen_on_info"));
+    }
+
+    @Test public void turnOffScreenPromisesATouchOnlyThroughTheUnitsOwnModule() throws Exception {
+        choose(GestureAction.SCREEN_OFF);
+        assertEquals(activity.getString(R.string.gesture_screen_off_hint), ShadowToast.getTextOfLatestToast());
+        DataMain.PROXY.setRemoteModule(ReflectionHelpers.createNullProxy(IRemoteModule.class));
+        choose(GestureAction.SCREEN_OFF);
+        assertEquals("Touch the screen to turn it back on", ShadowToast.getTextOfLatestToast());
+        unit(FytPlatform.Chipset.FYT_7870);
+        choose(GestureAction.SCREEN_OFF);
+        assertEquals(activity.getString(R.string.gesture_screen_off_hint), ShadowToast.getTextOfLatestToast());
+    }
+
+    /** The standard version there: it may not show the lock screen, so Android's ways are all it has. */
+    @Test public void theWarningSaysWhatTheSleepDoes() {
+        TwoStatePreference allow = lockMethods().findPreference(Keys.DOUBLE_TAP_LOCK_ALLOWED);
+        allow.performClick();
+        idle();
+        assertSleepWarning();
+        press(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(allow.isChecked());
+        assertTrue(DoubleTapActions.lockAllowed(prefs));
+    }
+}

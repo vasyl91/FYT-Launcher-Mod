@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Omform eller legg til en bakgrunn slik at alle ikonene passer sammen</string>
     <string name="double_tap_lock_allowed">Tillat skjermlås</string>
     <string name="double_tap_lock_warning">På enheter uten fysiske knapper, som mange bilenheter, slår skjermen seg kanskje ikke på igjen etter at den er låst, og den kan forbli av til enheten startes på nytt. Vil du tillate det likevel?</string>
+    <string name="lock_sleep_warning">Denne låsen setter enheten i hvilemodus: GPS og Bluetooth slås av, USB bytter modus, og det er ikke sikkert at et trykk på skjermen vekker enheten. Det gjør av/på-knappen. Vil du tillate det likevel?</string>
     <string name="double_tap_lock_allow">Tillat</string>
     <string name="lock_permission_category">Tillatelse til låsing</string>
     <string name="double_tap_wake">Dobbelttrykk for å vekke</string>
     <string name="double_tap_wake_summary">Et dobbelttrykk slår på skjermen når den er av. PIN-kode eller fingeravtrykk kreves fortsatt</string>
     <string name="double_tap_wake_unsupported">Denne enheten støtter ikke vekking av skjermen med dobbelttrykk</string>
+    <string name="screen_on_info">Slå på skjermen</string>
+    <string name="screen_on_info_summary">Hvis bare skjermen er av, trykker du på den. Hvis enheten er i hvilemodus, trykker du på av/på-knappen.</string>
     <string name="double_tap_wake_no_permission">Ingen tillatelse til å endre denne systeminnstillingen. Trykk for å gi den</string>
     <string name="double_tap_wake_shizuku">Shizuku kan stoppe, for eksempel etter en omstart. Trykk for å gi tillatelsen permanent</string>
     <string name="double_tap_wake_grant_title">Tillatelse for dobbelttrykk for å vekke</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Haptisk respons</string>
     <string name="gesture_haptic_note">Vibrerer bare når berøringsrespons er på i Androids innstillinger for lyd og vibrasjon. Strømsparing kan også blokkere det.</string>
     <string name="gesture_screen_off_hint">Dobbelttrykk på skjermen for å slå den på igjen</string>
+    <string name="gesture_screen_off_touch_hint">Trykk på skjermen for å slå den på igjen</string>
     <string name="gesture_needs_off">Bare når «%1$s» er av</string>
     <string name="gesture_needs_on">Bare når «%1$s» er på</string>
     <string name="gesture_needs_accessibility">Denne handlingen trenger tilgjengelighetstjenesten til launcheren. Slå den på i systeminnstillingene.</string>

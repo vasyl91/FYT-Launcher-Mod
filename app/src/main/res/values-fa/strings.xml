@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">تغییر شکل یا افزودن پس‌زمینه تا همه نمادها هماهنگ شوند</string>
     <string name="double_tap_lock_allowed">اجازه قفل صفحه</string>
     <string name="double_tap_lock_warning">در دستگاه‌های بدون دکمه فیزیکی، مانند بسیاری از واحدهای خودرو، ممکن است صفحه پس از قفل شدن دوباره روشن نشود و تا راه‌اندازی مجدد دستگاه خاموش بماند. با این حال اجازه داده شود؟</string>
+    <string name="lock_sleep_warning">این قفل دستگاه را به حالت خواب می‌برد: GPS و بلوتوث خاموش می‌شوند، حالت USB تغییر می‌کند و شاید لمس صفحه دستگاه را بیدار نکند. دکمه روشن/خاموش آن را بیدار می‌کند. با این حال اجازه داده شود؟</string>
     <string name="double_tap_lock_allow">اجازه</string>
     <string name="lock_permission_category">مجوز قفل کردن</string>
     <string name="double_tap_wake">دو ضربه برای بیدار کردن</string>
     <string name="double_tap_wake_summary">دو ضربه صفحه خاموش را روشن می‌کند. همچنان پین یا اثر انگشت خواسته می‌شود</string>
     <string name="double_tap_wake_unsupported">این دستگاه از بیدار کردن صفحه با دو ضربه پشتیبانی نمی‌کند</string>
+    <string name="screen_on_info">روشن کردن صفحه</string>
+    <string name="screen_on_info_summary">اگر فقط صفحه خاموش است، آن را لمس کنید. اگر دستگاه در حالت خواب است، دکمه روشن/خاموش را فشار دهید.</string>
     <string name="double_tap_wake_no_permission">اجازه تغییر این تنظیم سیستم وجود ندارد. برای اعطای آن ضربه بزنید</string>
     <string name="double_tap_wake_shizuku">ممکن است Shizuku متوقف شود، مثلاً پس از راه‌اندازی مجدد. برای اعطای دائمی اجازه ضربه بزنید</string>
     <string name="double_tap_wake_grant_title">اجازه بیدار کردن با دو ضربه</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">بازخورد لمسی</string>
     <string name="gesture_haptic_note">فقط وقتی می‌لرزد که بازخورد لمسی در تنظیمات صدا و لرزش Android روشن باشد. صرفه‌جویی در مصرف انرژی هم ممکن است مانع آن شود.</string>
     <string name="gesture_screen_off_hint">برای روشن کردن دوباره صفحه، دو بار روی آن ضربه بزنید</string>
+    <string name="gesture_screen_off_touch_hint">برای روشن کردن دوباره صفحه، آن را لمس کنید</string>
     <string name="gesture_needs_off">فقط وقتی «%1$s» خاموش است</string>
     <string name="gesture_needs_on">فقط وقتی «%1$s» روشن است</string>
     <string name="gesture_needs_accessibility">این کنش به سرویس دسترسی‌پذیری لانچر نیاز دارد. آن را در تنظیمات سیستم روشن کنید.</string>

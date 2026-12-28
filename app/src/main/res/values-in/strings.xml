@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">Bentuk ulang atau tambahkan latar agar semua ikon serasi</string>
     <string name="double_tap_lock_allowed">Izinkan kunci layar</string>
     <string name="double_tap_lock_warning">Pada perangkat tanpa tombol fisik, seperti banyak head unit mobil, layar mungkin tidak menyala lagi setelah dikunci dan dapat tetap mati hingga perangkat dimulai ulang. Tetap izinkan?</string>
+    <string name="lock_sleep_warning">Kunci ini membuat perangkat tidur: GPS dan Bluetooth mati, mode USB berganti, dan sentuhan pada layar mungkin tidak membangunkan perangkat. Tombol daya membangunkannya. Tetap izinkan?</string>
     <string name="double_tap_lock_allow">Izinkan</string>
     <string name="lock_permission_category">Izin mengunci</string>
     <string name="double_tap_wake">Ketuk dua kali untuk membangunkan</string>
     <string name="double_tap_wake_summary">Ketuk dua kali menyalakan layar saat mati. PIN atau sidik jari tetap diminta</string>
     <string name="double_tap_wake_unsupported">Perangkat ini tidak mendukung membangunkan layar dengan ketuk dua kali</string>
+    <string name="screen_on_info">Menyalakan layar</string>
+    <string name="screen_on_info_summary">Jika hanya layar yang mati, sentuh layar. Jika perangkat sedang tidur, tekan tombol daya.</string>
     <string name="double_tap_wake_no_permission">Tidak ada izin untuk mengubah setelan sistem ini. Ketuk untuk memberikannya</string>
     <string name="double_tap_wake_shizuku">Shizuku dapat berhenti, misalnya setelah dimulai ulang. Ketuk untuk memberikan izin secara permanen</string>
     <string name="double_tap_wake_grant_title">Izin ketuk dua kali untuk membangunkan</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">Respons haptik</string>
     <string name="gesture_haptic_note">Hanya bergetar saat respons sentuhan aktif di setelan suara dan getaran Android. Penghemat daya juga dapat memblokirnya.</string>
     <string name="gesture_screen_off_hint">Ketuk dua kali layar untuk menyalakannya kembali</string>
+    <string name="gesture_screen_off_touch_hint">Sentuh layar untuk menyalakannya kembali</string>
     <string name="gesture_needs_off">Hanya saat “%1$s” nonaktif</string>
     <string name="gesture_needs_on">Hanya saat “%1$s” aktif</string>
     <string name="gesture_needs_accessibility">Tindakan ini memerlukan layanan aksesibilitas launcher. Aktifkan di setelan sistem.</string>

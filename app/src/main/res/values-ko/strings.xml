@@ -678,11 +678,14 @@
     <string name="icon_reshape_legacy_summary">모든 아이콘이 어울리도록 모양을 바꾸거나 배경을 추가합니다</string>
     <string name="double_tap_lock_allowed">화면 잠금 허용</string>
     <string name="double_tap_lock_warning">물리 버튼이 없는 기기(많은 차량용 헤드 유닛 등)에서는 화면을 잠근 후 다시 켜지지 않고 기기를 다시 시작할 때까지 꺼진 상태로 있을 수 있습니다. 그래도 허용하시겠습니까?</string>
+    <string name="lock_sleep_warning">이 잠금은 기기를 절전 상태로 전환합니다. GPS와 블루투스가 꺼지고 USB가 전환되며, 화면을 터치해도 기기가 켜지지 않을 수 있습니다. 전원 버튼을 누르면 켜집니다. 그래도 허용하시겠습니까?</string>
     <string name="double_tap_lock_allow">허용</string>
     <string name="lock_permission_category">잠금 권한</string>
     <string name="double_tap_wake">두 번 탭하여 화면 켜기</string>
     <string name="double_tap_wake_summary">화면이 꺼져 있을 때 두 번 탭하면 화면이 켜집니다. PIN이나 지문은 계속 요구됩니다</string>
     <string name="double_tap_wake_unsupported">이 기기는 두 번 탭하여 화면 켜기를 지원하지 않습니다</string>
+    <string name="screen_on_info">화면 켜기</string>
+    <string name="screen_on_info_summary">화면만 꺼져 있으면 화면을 터치하세요. 기기가 절전 상태이면 전원 버튼을 누르세요.</string>
     <string name="double_tap_wake_no_permission">이 시스템 설정을 변경할 권한이 없습니다. 탭하여 권한을 부여하세요</string>
     <string name="double_tap_wake_shizuku">Shizuku는 재시작 후 등에 중지될 수 있습니다. 탭하여 권한을 영구적으로 부여하세요</string>
     <string name="double_tap_wake_grant_title">두 번 탭하여 화면 켜기 권한</string>
@@ -781,6 +784,7 @@
     <string name="gesture_haptic">햅틱 피드백</string>
     <string name="gesture_haptic_note">Android의 소리 및 진동 설정에서 터치 피드백이 켜져 있을 때만 진동합니다. 절전 모드에서도 차단될 수 있습니다.</string>
     <string name="gesture_screen_off_hint">화면을 두 번 탭하면 다시 켜집니다</string>
+    <string name="gesture_screen_off_touch_hint">화면을 터치하면 다시 켜집니다</string>
     <string name="gesture_needs_off">‘%1$s’이(가) 꺼져 있을 때만</string>
     <string name="gesture_needs_on">‘%1$s’이(가) 켜져 있을 때만</string>
     <string name="gesture_needs_accessibility">이 작업에는 런처의 접근성 서비스가 필요합니다. 시스템 설정에서 켜세요.</string>

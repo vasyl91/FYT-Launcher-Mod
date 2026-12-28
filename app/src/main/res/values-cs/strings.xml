@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Změnit tvar nebo přidat pozadí, aby všechny ikony ladily</string>
     <string name="double_tap_lock_allowed">Povolit zámek obrazovky</string>
     <string name="double_tap_lock_warning">Na zařízeních bez fyzických tlačítek, jako je mnoho autorádií, se obrazovka po zamknutí nemusí znovu zapnout a může zůstat vypnutá až do restartu zařízení. Přesto povolit?</string>
+    <string name="lock_sleep_warning">Tento zámek zařízení uspí: GPS a Bluetooth se vypnou, USB se přepne a dotyk obrazovky zařízení nemusí probudit. Probudí ho vypínač. Přesto povolit?</string>
     <string name="double_tap_lock_allow">Povolit</string>
     <string name="lock_permission_category">Oprávnění k zamknutí</string>
     <string name="double_tap_wake">Probudit dvojitým klepnutím</string>
     <string name="double_tap_wake_summary">Dvojité klepnutí zapne vypnutou obrazovku. PIN nebo otisk prstu se bude i nadále vyžadovat</string>
     <string name="double_tap_wake_unsupported">Toto zařízení nepodporuje probuzení obrazovky dvojitým klepnutím</string>
+    <string name="screen_on_info">Zapnutí obrazovky</string>
+    <string name="screen_on_info_summary">Když je vypnutá jen obrazovka, klepněte na ni. Když zařízení spí, stiskněte vypínač.</string>
     <string name="double_tap_wake_no_permission">Chybí oprávnění ke změně tohoto systémového nastavení. Klepnutím ho udělíte</string>
     <string name="double_tap_wake_shizuku">Shizuku se může zastavit, například po restartu. Klepnutím udělíte oprávnění natrvalo</string>
     <string name="double_tap_wake_grant_title">Oprávnění pro probuzení dvojitým klepnutím</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Hmatová odezva</string>
     <string name="gesture_haptic_note">Vibruje, jen když je v nastavení zvuku a vibrací Androidu zapnutá odezva na dotyk. Zablokovat ji může i úspora energie.</string>
     <string name="gesture_screen_off_hint">Dvojitým klepnutím obrazovku znovu zapnete</string>
+    <string name="gesture_screen_off_touch_hint">Klepnutím obrazovku znovu zapnete</string>
     <string name="gesture_needs_off">Jen když je vypnuto „%1$s“</string>
     <string name="gesture_needs_on">Jen když je zapnuto „%1$s“</string>
     <string name="gesture_needs_accessibility">Tato akce potřebuje službu usnadnění přístupu launcheru. Zapněte ji v nastavení systému.</string>

@@ -68,7 +68,7 @@ final class GestureSetup {
             }
             case SCREEN_OFF -> {
                 store(input, choice, stored);
-                Toast.makeText(context().getApplicationContext(), R.string.gesture_screen_off_hint, Toast.LENGTH_LONG).show();
+                Toast.makeText(context().getApplicationContext(), DoubleTapActions.screenOffHint(), Toast.LENGTH_LONG).show();
             }
             default -> storeWithService(input, choice, stored);
         }
@@ -186,11 +186,14 @@ final class GestureSetup {
         show(lockWarning(context(), () -> storeLock(input, stored)));
     }
 
-    /** The question every time locking gets allowed, here and by "Allow screen lock". */
+    /**
+     * The question every time locking gets allowed, here and by "Allow screen lock". On the FYT 7862 it says what the sleep
+     * that comes with the lock does there (its framework's LsecPower.sleep): that unit has a power button.
+     */
     static AlertDialog.Builder lockWarning(Context context, Runnable allow) {
         return SettingsDialogs.builder(context)
                 .setTitle(R.string.double_tap_lock_allowed)
-                .setMessage(R.string.double_tap_lock_warning)
+                .setMessage(DoubleTapActions.onFyt7862() ? R.string.lock_sleep_warning : R.string.double_tap_lock_warning)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.double_tap_lock_allow, (asked, which) -> allow.run());
     }

@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Изменить форму или добавить фон, чтобы все значки были в одном стиле</string>
     <string name="double_tap_lock_allowed">Разрешить блокировку экрана</string>
     <string name="double_tap_lock_warning">На устройствах без физических кнопок, как многие автомагнитолы, экран после блокировки может не включиться и остаться выключенным до перезапуска устройства. Всё равно разрешить?</string>
+    <string name="lock_sleep_warning">Эта блокировка переводит устройство в спящий режим: GPS и Bluetooth выключаются, USB переключается, а касание экрана может не разбудить устройство. Его будит кнопка питания. Всё равно разрешить?</string>
     <string name="double_tap_lock_allow">Разрешить</string>
     <string name="lock_permission_category">Разрешение на блокировку</string>
     <string name="double_tap_wake">Пробуждение двойным касанием</string>
     <string name="double_tap_wake_summary">Двойное касание включает выключенный экран. PIN-код или отпечаток пальца по-прежнему запрашиваются</string>
     <string name="double_tap_wake_unsupported">Это устройство не поддерживает пробуждение экрана двойным касанием</string>
+    <string name="screen_on_info">Включение экрана</string>
+    <string name="screen_on_info_summary">Если выключен только экран, коснитесь его. Если устройство в спящем режиме, нажмите кнопку питания.</string>
     <string name="double_tap_wake_no_permission">Нет разрешения на изменение этой системной настройки. Нажмите, чтобы предоставить его</string>
     <string name="double_tap_wake_shizuku">Shizuku может остановиться, например после перезапуска. Нажмите, чтобы предоставить разрешение навсегда</string>
     <string name="double_tap_wake_grant_title">Разрешение для пробуждения двойным касанием</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Виброотклик</string>
     <string name="gesture_haptic_note">Вибрирует, только если в настройках звука и вибрации Android включён отклик на касание. Режим энергосбережения тоже может его блокировать.</string>
     <string name="gesture_screen_off_hint">Коснитесь экрана дважды, чтобы снова включить его</string>
+    <string name="gesture_screen_off_touch_hint">Коснитесь экрана, чтобы снова включить его</string>
     <string name="gesture_needs_off">Только если параметр «%1$s» выключен</string>
     <string name="gesture_needs_on">Только если параметр «%1$s» включён</string>
     <string name="gesture_needs_accessibility">Для этого действия нужна служба специальных возможностей лаунчера. Включите её в настройках системы.</string>

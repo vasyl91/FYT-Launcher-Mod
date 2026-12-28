@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Бүх дүрс зохицохын тулд хэлбэрийг өөрчлөх эсвэл дэвсгэр нэмэх</string>
     <string name="double_tap_lock_allowed">Дэлгэц түгжихийг зөвшөөрөх</string>
     <string name="double_tap_lock_warning">Физик товчгүй төхөөрөмжүүд дээр, жишээ нь олон машины төхөөрөмж, дэлгэц түгжигдсэний дараа дахин асахгүй байж, төхөөрөмжийг дахин эхлүүлэх хүртэл унтраастай үлдэж болно. Гэсэн ч зөвшөөрөх үү?</string>
+    <string name="lock_sleep_warning">Энэ түгжээ төхөөрөмжийг унтаа горимд оруулна: GPS болон Bluetooth унтарч, USB шилжих ба дэлгэцэд хүрэхэд төхөөрөмж сэрэхгүй байж болно. Асаах товч түүнийг сэрээнэ. Ямар ч байсан зөвшөөрөх үү?</string>
     <string name="double_tap_lock_allow">Зөвшөөрөх</string>
     <string name="lock_permission_category">Түгжих зөвшөөрөл</string>
     <string name="double_tap_wake">Сэрээхийн тулд хоёр товших</string>
     <string name="double_tap_wake_summary">Унтраалттай дэлгэцийг хоёр товшилт асаана. ПИН эсвэл хурууны хээ хэвээр асуугдана</string>
     <string name="double_tap_wake_unsupported">Энэ төхөөрөмж дэлгэцийг хоёр товшилтоор сэрээхийг дэмждэггүй</string>
+    <string name="screen_on_info">Дэлгэцийг асаах</string>
+    <string name="screen_on_info_summary">Зөвхөн дэлгэц унтарсан бол түүнд хүрнэ үү. Төхөөрөмж унтаа горимд байвал асаах товчийг дарна уу.</string>
     <string name="double_tap_wake_no_permission">Энэ системийн тохиргоог өөрчлөх зөвшөөрөл алга. Зөвшөөрөл олгохын тулд товшино уу</string>
     <string name="double_tap_wake_shizuku">Shizuku зогсож болзошгүй, жишээ нь дахин асаасны дараа. Зөвшөөрлийг байнга олгохын тулд товшино уу</string>
     <string name="double_tap_wake_grant_title">Хоёр товшиж сэрээх зөвшөөрөл</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Чичиргээний хариу</string>
     <string name="gesture_haptic_note">Android-ын дуу, чичиргээний тохиргоонд хүрэлтийн хариу асаалттай үед л чичирнэ. Цахилгаан хэмнэгч ч үүнийг хааж болно.</string>
     <string name="gesture_screen_off_hint">Дэлгэцийг дахин асаахын тулд хоёр товшино уу</string>
+    <string name="gesture_screen_off_touch_hint">Дэлгэцийг дахин асаахын тулд хүрнэ үү</string>
     <string name="gesture_needs_off">Зөвхөн “%1$s” унтраалттай үед</string>
     <string name="gesture_needs_on">Зөвхөн “%1$s” асаалттай үед</string>
     <string name="gesture_needs_accessibility">Энэ үйлдэлд лаунчерын хандалтын үйлчилгээ хэрэгтэй. Үүнийг системийн тохиргооноос асаана уу.</string>

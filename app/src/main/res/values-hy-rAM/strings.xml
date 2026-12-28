@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Փոխել ձևը կամ ավելացնել ֆոն, որպեսզի բոլոր պատկերակները համապատասխանեն</string>
     <string name="double_tap_lock_allowed">Թույլատրել էկրանի կողպումը</string>
     <string name="double_tap_lock_warning">Առանց ֆիզիկական կոճակների սարքերում, ինչպես շատ ավտոմեքենայի սարքեր, էկրանը կողպվելուց հետո կարող է այլևս չմիանալ և անջատված մնալ մինչև սարքի վերագործարկումը։ Միևնույն է թույլատրե՞լ։</string>
+    <string name="lock_sleep_warning">Այս կողպումը սարքը դնում է քնի ռեժիմի՝ GPS-ը և Bluetooth-ը անջատվում են, USB-ն փոխարկվում է, և էկրանին հպվելը կարող է չարթնացնել սարքը։ Այն արթնացնում է սնուցման կոճակը։ Այնուամենայնիվ թույլատրե՞լ։</string>
     <string name="double_tap_lock_allow">Թույլատրել</string>
     <string name="lock_permission_category">Կողպելու թույլտվություն</string>
     <string name="double_tap_wake">Կրկնակի հպում՝ արթնացնելու համար</string>
     <string name="double_tap_wake_summary">Կրկնակի հպումը միացնում է անջատված էկրանը։ PIN կոդը կամ մատնահետքը դեռ կպահանջվի</string>
     <string name="double_tap_wake_unsupported">Այս սարքը չի աջակցում էկրանի արթնացումը կրկնակի հպումով</string>
+    <string name="screen_on_info">Էկրանի միացում</string>
+    <string name="screen_on_info_summary">Եթե անջատված է միայն էկրանը, հպեք դրան։ Եթե սարքը քնի ռեժիմում է, սեղմեք սնուցման կոճակը։</string>
     <string name="double_tap_wake_no_permission">Այս համակարգային կարգավորումը փոխելու թույլտվություն չկա։ Հպեք՝ այն տալու համար</string>
     <string name="double_tap_wake_shizuku">Shizuku-ն կարող է կանգ առնել, օրինակ՝ վերագործարկումից հետո։ Հպեք՝ թույլտվությունը մշտապես տալու համար</string>
     <string name="double_tap_wake_grant_title">Կրկնակի հպումով արթնացնելու թույլտվություն</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Թրթռոցային արձագանք</string>
     <string name="gesture_haptic_note">Թրթռում է միայն, երբ Android-ի ձայնի և թրթռոցի կարգավորումներում միացված է հպման արձագանքը։ Էներգախնայումը նույնպես կարող է արգելափակել այն։</string>
     <string name="gesture_screen_off_hint">Երկու անգամ հպեք էկրանին՝ այն կրկին միացնելու համար</string>
+    <string name="gesture_screen_off_touch_hint">Հպեք էկրանին՝ այն կրկին միացնելու համար</string>
     <string name="gesture_needs_off">Միայն երբ «%1$s»-ն անջատված է</string>
     <string name="gesture_needs_on">Միայն երբ «%1$s»-ն միացված է</string>
     <string name="gesture_needs_accessibility">Այս գործողության համար անհրաժեշտ է լաունչերի հասանելիության ծառայությունը։ Միացրեք այն համակարգի կարգավորումներում։</string>

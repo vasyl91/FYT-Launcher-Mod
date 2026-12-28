@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">ሁሉም አዶዎች እንዲጣጣሙ ቅርጻቸውን ቀይር ወይም ዳራ አክል</string>
     <string name="double_tap_lock_allowed">የማያ ገጽ ቁልፍን ፍቀድ</string>
     <string name="double_tap_lock_warning">አካላዊ አዝራሮች በሌላቸው መሣሪያዎች ላይ፣ እንደ ብዙ የመኪና መሣሪያዎች፣ ማያ ገጹ ከተቆለፈ በኋላ ተመልሶ ላይበራ እና መሣሪያው እንደገና እስኪጀምር ድረስ ጠፍቶ ሊቆይ ይችላል። ለማንኛውም ይፈቀድ?</string>
+    <string name="lock_sleep_warning">ይህ መቆለፊያ መሣሪያውን ያስተኛዋል፦ GPS እና ብሉቱዝ ይጠፋሉ፣ USB ሁነታውን ይቀይራል፣ ማያ ገጹን መንካትም መሣሪያውን ላያነቃው ይችላል። የኃይል አዝራሩ ያነቃዋል። ይሁንና ይፈቀድ?</string>
     <string name="double_tap_lock_allow">ፍቀድ</string>
     <string name="lock_permission_category">የመቆለፍ ፈቃድ</string>
     <string name="double_tap_wake">ለማንቃት ሁለቴ መታ ያድርጉ</string>
     <string name="double_tap_wake_summary">ማያ ገጹ ሲጠፋ ሁለቴ መታ ማድረግ ያበራዋል። ፒን ወይም የጣት አሻራ አሁንም ይጠየቃል</string>
     <string name="double_tap_wake_unsupported">ይህ መሣሪያ ማያ ገጹን በሁለቴ መታ ማድረግ ማንቃትን አይደግፍም</string>
+    <string name="screen_on_info">ማያ ገጹን ማብራት</string>
+    <string name="screen_on_info_summary">ማያ ገጹ ብቻ ከጠፋ ይንኩት። መሣሪያው ከተኛ የኃይል አዝራሩን ይጫኑ።</string>
     <string name="double_tap_wake_no_permission">ይህን የስርዓት ቅንብር ለመቀየር ፈቃድ የለም። ለመስጠት መታ ያድርጉ</string>
     <string name="double_tap_wake_shizuku">Shizuku ሊቆም ይችላል፣ ለምሳሌ ዳግም ከተጀመረ በኋላ። ፈቃዱን በቋሚነት ለመስጠት መታ ያድርጉ</string>
     <string name="double_tap_wake_grant_title">ለማንቃት ሁለቴ መታ የማድረግ ፈቃድ</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">የንዝረት ግብረመልስ</string>
     <string name="gesture_haptic_note">የሚንቀጠቀጠው በAndroid የድምፅ እና ንዝረት ቅንብሮች ውስጥ የንክኪ ግብረመልስ ሲበራ ብቻ ነው። ኃይል ቆጣቢም ሊያግደው ይችላል።</string>
     <string name="gesture_screen_off_hint">ማያ ገጹን መልሶ ለማብራት ሁለቴ መታ ያድርጉት</string>
+    <string name="gesture_screen_off_touch_hint">ማያ ገጹን መልሶ ለማብራት ይንኩት</string>
     <string name="gesture_needs_off">“%1$s” ሲጠፋ ብቻ</string>
     <string name="gesture_needs_on">“%1$s” ሲበራ ብቻ</string>
     <string name="gesture_needs_accessibility">ይህ እርምጃ የማስጀመሪያውን የተደራሽነት አገልግሎት ይፈልጋል። በስርዓት ቅንብሮች ውስጥ ያብሩት።</string>

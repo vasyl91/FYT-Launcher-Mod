@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Remodelar ou adicionar um plano de fundo para que todos os ícones combinem</string>
     <string name="double_tap_lock_allowed">Permitir bloqueio de tela</string>
     <string name="double_tap_lock_warning">Em dispositivos sem botões físicos, como muitas centrais multimídia de carro, a tela pode não ligar de novo depois de bloqueada e ficar desligada até o dispositivo reiniciar. Permitir mesmo assim?</string>
+    <string name="lock_sleep_warning">Este bloqueio coloca o dispositivo em suspensão: o GPS e o Bluetooth são desligados, o USB muda de modo e tocar na tela pode não ativar o dispositivo. O botão liga/desliga ativa. Permitir mesmo assim?</string>
     <string name="double_tap_lock_allow">Permitir</string>
     <string name="lock_permission_category">Permissão de bloqueio</string>
     <string name="double_tap_wake">Tocar duas vezes para ativar</string>
     <string name="double_tap_wake_summary">Tocar duas vezes liga a tela quando ela está desligada. O PIN ou a impressão digital continuam sendo pedidos</string>
     <string name="double_tap_wake_unsupported">Este dispositivo não permite ativar a tela tocando duas vezes</string>
+    <string name="screen_on_info">Ligar a tela</string>
+    <string name="screen_on_info_summary">Se só a tela estiver desligada, toque nela. Se o dispositivo estiver em suspensão, pressione o botão liga/desliga.</string>
     <string name="double_tap_wake_no_permission">Sem permissão para alterar esta configuração do sistema. Toque para concedê-la</string>
     <string name="double_tap_wake_shizuku">O Shizuku pode parar, por exemplo após reiniciar. Toque para conceder a permissão de forma permanente</string>
     <string name="double_tap_wake_grant_title">Permissão para tocar duas vezes para ativar</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Retorno tátil</string>
     <string name="gesture_haptic_note">Só vibra enquanto o retorno ao toque está ativado nas configurações de som e vibração do Android. A economia de energia também pode bloqueá-lo.</string>
     <string name="gesture_screen_off_hint">Toque duas vezes na tela para ligá-la de novo</string>
+    <string name="gesture_screen_off_touch_hint">Toque na tela para ligá-la de novo</string>
     <string name="gesture_needs_off">Somente com “%1$s” desativado</string>
     <string name="gesture_needs_on">Somente com “%1$s” ativado</string>
     <string name="gesture_needs_accessibility">Esta ação precisa do serviço de acessibilidade do launcher. Ative-o nas configurações do sistema.</string>

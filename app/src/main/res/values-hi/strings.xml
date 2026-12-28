@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">सभी आइकन एक जैसे दिखें, इसके लिए आकार बदलें या बैकग्राउंड जोड़ें</string>
     <string name="double_tap_lock_allowed">स्क्रीन लॉक की अनुमति दें</string>
     <string name="double_tap_lock_warning">भौतिक बटन के बिना उपकरणों पर, जैसे कई कार यूनिट, लॉक होने के बाद स्क्रीन फिर से चालू नहीं हो सकती और डिवाइस के रीस्टार्ट होने तक बंद रह सकती है। फिर भी अनुमति दें?</string>
+    <string name="lock_sleep_warning">यह लॉक डिवाइस को स्लीप मोड में डाल देता है: GPS और ब्लूटूथ बंद हो जाते हैं, USB का मोड बदल जाता है और हो सकता है कि स्क्रीन छूने से डिवाइस चालू न हो। पावर बटन से वह चालू हो जाता है। फिर भी अनुमति दें?</string>
     <string name="double_tap_lock_allow">अनुमति दें</string>
     <string name="lock_permission_category">लॉक करने की अनुमति</string>
     <string name="double_tap_wake">जगाने के लिए दो बार टैप करें</string>
     <string name="double_tap_wake_summary">स्क्रीन बंद होने पर दो बार टैप करने से वह चालू हो जाती है। पिन या फ़िंगरप्रिंट अब भी मांगा जाता है</string>
     <string name="double_tap_wake_unsupported">यह डिवाइस दो बार टैप करके स्क्रीन जगाने की सुविधा नहीं देता</string>
+    <string name="screen_on_info">स्क्रीन चालू करना</string>
+    <string name="screen_on_info_summary">अगर सिर्फ़ स्क्रीन बंद है, तो उसे छुएं। अगर डिवाइस स्लीप मोड में है, तो पावर बटन दबाएं।</string>
     <string name="double_tap_wake_no_permission">इस सिस्टम सेटिंग को बदलने की अनुमति नहीं है। अनुमति देने के लिए टैप करें</string>
     <string name="double_tap_wake_shizuku">Shizuku रुक सकता है, जैसे रीस्टार्ट के बाद। अनुमति स्थायी रूप से देने के लिए टैप करें</string>
     <string name="double_tap_wake_grant_title">जगाने के लिए दो बार टैप करने की अनुमति</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">हैप्टिक फ़ीडबैक</string>
     <string name="gesture_haptic_note">यह तभी कंपन करता है जब Android की ध्वनि और कंपन सेटिंग में टच फ़ीडबैक चालू हो। बैटरी सेवर भी इसे रोक सकता है।</string>
     <string name="gesture_screen_off_hint">स्क्रीन को फिर से चालू करने के लिए उस पर डबल-टैप करें</string>
+    <string name="gesture_screen_off_touch_hint">स्क्रीन को फिर से चालू करने के लिए उसे छुएं</string>
     <string name="gesture_needs_off">केवल जब “%1$s” बंद हो</string>
     <string name="gesture_needs_on">केवल जब “%1$s” चालू हो</string>
     <string name="gesture_needs_accessibility">इस कार्रवाई के लिए लॉन्चर की सुलभता सेवा चाहिए। इसे सिस्टम सेटिंग में चालू करें।</string>

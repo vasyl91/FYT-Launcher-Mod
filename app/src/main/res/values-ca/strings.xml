@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Canvia la forma o afegeix un fons perquè totes les icones coincideixin</string>
     <string name="double_tap_lock_allowed">Permet el bloqueig de pantalla</string>
     <string name="double_tap_lock_warning">En dispositius sense botons físics, com molts equips de cotxe, és possible que la pantalla no es torni a encendre després de bloquejar-la i quedi apagada fins que es reiniciï el dispositiu. Ho vols permetre igualment?</string>
+    <string name="lock_sleep_warning">Aquest bloqueig posa el dispositiu en repòs: el GPS i el Bluetooth s\'apaguen, l\'USB canvia de mode i pot ser que tocar la pantalla no activi el dispositiu. El botó d\'engegada sí que l\'activa. Vols permetre-ho igualment?</string>
     <string name="double_tap_lock_allow">Permet</string>
     <string name="lock_permission_category">Permís de bloqueig</string>
     <string name="double_tap_wake">Doble toc per activar</string>
     <string name="double_tap_wake_summary">Un doble toc encén la pantalla quan està apagada. Encara es demana el PIN o l\'empremta digital</string>
     <string name="double_tap_wake_unsupported">Aquest dispositiu no admet activar la pantalla amb un doble toc</string>
+    <string name="screen_on_info">Encendre la pantalla</string>
+    <string name="screen_on_info_summary">Si només està apagada la pantalla, toca-la. Si el dispositiu està en repòs, prem el botó d\'engegada.</string>
     <string name="double_tap_wake_no_permission">No hi ha permís per canviar aquesta configuració del sistema. Toca per concedir-lo</string>
     <string name="double_tap_wake_shizuku">Shizuku es pot aturar, per exemple després de reiniciar. Toca per concedir el permís de manera permanent</string>
     <string name="double_tap_wake_grant_title">Permís per a doble toc per activar</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Resposta hàptica</string>
     <string name="gesture_haptic_note">Només vibra mentre la resposta tàctil està activada a la configuració de so i vibració d’Android. L’estalvi d’energia també la pot bloquejar.</string>
     <string name="gesture_screen_off_hint">Toca dues vegades la pantalla per tornar-la a encendre</string>
+    <string name="gesture_screen_off_touch_hint">Toca la pantalla per tornar-la a encendre</string>
     <string name="gesture_needs_off">Només mentre «%1$s» està desactivat</string>
     <string name="gesture_needs_on">Només mentre «%1$s» està activat</string>
     <string name="gesture_needs_accessibility">Aquesta acció necessita el servei d\'accessibilitat del llançador. Activa\'l a la configuració del sistema.</string>

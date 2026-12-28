@@ -1,6 +1,8 @@
 package com.android.launcher66;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,5 +27,13 @@ class ScreenOffPlanTest {
     void withoutThePermissionToDrawOverOtherAppsNothingIsDoneAndItIsAsked() {
         assertEquals(ScreenOffPlan.Route.NEEDS_OVERLAY_PERMISSION, ScreenOffPlan.route(false, false, false));
         assertEquals(ScreenOffPlan.Route.NEEDS_OVERLAY_PERMISSION, ScreenOffPlan.route(true, false, false));
+    }
+
+    @Test
+    void aTouchIsPromisedOnlyWhereItIsKnownToTurnTheScreenOn() {
+        assertTrue(ScreenOffPlan.endsWithATouch(true, true));
+        // the black window of the launcher, which a double tap closes
+        assertFalse(ScreenOffPlan.endsWithATouch(true, false));
+        assertFalse(ScreenOffPlan.endsWithATouch(false, true));
     }
 }

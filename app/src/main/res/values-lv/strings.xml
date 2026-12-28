@@ -682,11 +682,14 @@
     <string name="icon_reshape_legacy_summary">Pārveidot formu vai pievienot fonu, lai visas ikonas saskanētu</string>
     <string name="double_tap_lock_allowed">Atļaut ekrāna bloķēšanu</string>
     <string name="double_tap_lock_warning">Ierīcēs bez fiziskām pogām, piemēram, daudzās auto galvas ierīcēs, ekrāns pēc bloķēšanas var vairs neieslēgties un palikt izslēgts līdz ierīces restartēšanai. Tomēr atļaut?</string>
+    <string name="lock_sleep_warning">Šī bloķēšana ieslēdz ierīces miega režīmu: GPS un Bluetooth izslēdzas, USB pārslēdzas, un pieskaršanās ekrānam var ierīci nepamodināt. To pamodina barošanas poga. Vai tomēr atļaut?</string>
     <string name="double_tap_lock_allow">Atļaut</string>
     <string name="lock_permission_category">Bloķēšanas atļauja</string>
     <string name="double_tap_wake">Dubultskāriens, lai pamodinātu</string>
     <string name="double_tap_wake_summary">Dubultskāriens ieslēdz izslēgtu ekrānu. PIN vai pirksta nospiedums joprojām tiek pieprasīts</string>
     <string name="double_tap_wake_unsupported">Šī ierīce neatbalsta ekrāna modināšanu ar dubultskārienu</string>
+    <string name="screen_on_info">Ekrāna ieslēgšana</string>
+    <string name="screen_on_info_summary">Ja ir izslēgts tikai ekrāns, pieskarieties tam. Ja ierīce ir miega režīmā, nospiediet barošanas pogu.</string>
     <string name="double_tap_wake_no_permission">Nav atļaujas mainīt šo sistēmas iestatījumu. Pieskarieties, lai to piešķirtu</string>
     <string name="double_tap_wake_shizuku">Shizuku var apstāties, piemēram, pēc restartēšanas. Pieskarieties, lai piešķirtu atļauju pastāvīgi</string>
     <string name="double_tap_wake_grant_title">Atļauja modināšanai ar dubultskārienu</string>
@@ -785,6 +788,7 @@
     <string name="gesture_haptic">Vibrācijas reakcija</string>
     <string name="gesture_haptic_note">Vibrē tikai tad, kad Android skaņas un vibrācijas iestatījumos ir ieslēgta pieskārienu reakcija. To var bloķēt arī enerģijas taupīšana.</string>
     <string name="gesture_screen_off_hint">Divreiz pieskarieties ekrānam, lai to atkal ieslēgtu</string>
+    <string name="gesture_screen_off_touch_hint">Pieskarieties ekrānam, lai to atkal ieslēgtu</string>
     <string name="gesture_needs_off">Tikai, kad “%1$s” ir izslēgts</string>
     <string name="gesture_needs_on">Tikai, kad “%1$s” ir ieslēgts</string>
     <string name="gesture_needs_accessibility">Šai darbībai nepieciešams palaidēja pieejamības pakalpojums. Ieslēdziet to sistēmas iestatījumos.</string>

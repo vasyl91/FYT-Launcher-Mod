@@ -692,11 +692,14 @@
     <string name="icon_reshape_legacy_summary">Reshape or add a background to make all icons match</string>
     <string name="double_tap_lock_allowed">Allow screen lock</string>
     <string name="double_tap_lock_warning">On devices without physical buttons, such as many car head units, the screen may not turn back on after it is locked and can stay off until the device restarts. Allow it anyway?</string>
+    <string name="lock_sleep_warning">This lock puts the device to sleep: GPS and Bluetooth turn off, USB is switched over, and touching the screen may not wake the device. The power button does. Allow it anyway?</string>
     <string name="double_tap_lock_allow">Allow</string>
     <string name="lock_permission_category">Lock permission</string>
     <string name="double_tap_wake">Double tap to wake</string>
     <string name="double_tap_wake_summary">A double tap turns the screen on while it is off. A PIN or fingerprint is still asked for</string>
     <string name="double_tap_wake_unsupported">This device does not support waking the screen with a double tap</string>
+    <string name="screen_on_info">Turning the screen on</string>
+    <string name="screen_on_info_summary">When only the screen is off, touch it. When the device is asleep, press the power button.</string>
     <string name="double_tap_wake_no_permission">No permission to change this system setting. Tap to grant it</string>
     <string name="double_tap_wake_shizuku">Shizuku may stop, for example after a restart. Tap to grant the permission for good</string>
     <string name="double_tap_wake_grant_title">Double tap to wake permission</string>
@@ -795,6 +798,7 @@
     <string name="gesture_haptic">Haptic feedback</string>
     <string name="gesture_haptic_note">Vibrates only while touch feedback is on in Android’s sound and vibration settings. Power saving can block it too.</string>
     <string name="gesture_screen_off_hint">Double-tap the screen to turn it back on</string>
+    <string name="gesture_screen_off_touch_hint">Touch the screen to turn it back on</string>
     <string name="gesture_needs_off">Only while “%1$s” is off</string>
     <string name="gesture_needs_on">Only while “%1$s” is on</string>
     <string name="gesture_needs_accessibility">This action needs the launcher\'s accessibility service. Turn it on in the system settings.</string>

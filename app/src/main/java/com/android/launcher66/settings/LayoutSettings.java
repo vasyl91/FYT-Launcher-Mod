@@ -902,7 +902,8 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
 
     /**
      * "Screen lock method", opened by the gear of "Screen lock": "Allow screen lock" on top (GestureSettings), then the
-     * two ways to lock in their own category, greyed while locking is not allowed.
+     * two ways to lock in their own category, greyed while locking is not allowed. Where the FYT 7862 cannot wake on
+     * a double tap, the row for it gives way to one that says what turns that unit's screen on.
      */
     private void lockMethod() {
         PreferenceCategory lockWake = category(R.string.lock_wake_category);
@@ -922,18 +923,19 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
             return true;
         });
         lockWake.addPreference(allow);
-        wake = new DoubleTapWakePreference(requireContext());
-        wake.setKey(Keys.DOUBLE_TAP_WAKE);
-        wake.setTitle(R.string.double_tap_wake);
-        wake.setOnPreferenceChangeListener((p, value) -> {
-            boolean on = Boolean.TRUE.equals(value);
-            prefs.edit().putBoolean(Keys.DOUBLE_TAP_WAKE, on).apply();
-            android.util.Log.i("LayoutSettings", "Double tap to wake: " + on + " (row " + wake.row() + ")");
-            DoubleTapWake.sync(requireContext(), "switch");
-            return true;
-        });
-        lockWake.addPreference(wake);
-        refreshWake();
+        if (DoubleTapActions.onFyt7862() && !DoubleTapWake.supported(requireContext())) {
+            // The setting does nothing on the FYT 7862: its screen has other ways to come on, and the row says which
+            Preference ways = new Preference(requireContext());
+            ways.setKey("screen_on_info");
+            ways.setPersistent(false);
+            ways.setSelectable(false);
+            ways.setTitle(R.string.screen_on_info);
+            ways.setSummary(R.string.screen_on_info_summary);
+            lockWake.addPreference(ways);
+        } else {
+            lockWake.addPreference(wakeRow());
+            refreshWake();
+        }
         lockMethods = category(R.string.lock_permission_category);
         lockChoice(lockMethods, R.string.lock_access,"accessibility", () -> {
             if (android.os.Build.VERSION.SDK_INT < 28) { unavailable(); return; }
@@ -964,6 +966,20 @@ public class LayoutSettings extends PreferenceFragmentCompat implements IconColo
         admin.setSummary(R.string.lock_warning);
         admin.setEnabled(DoubleTapActions.adminAvailable(requireContext()));
         lockMethods.setEnabled(allow.isChecked());
+    }
+
+    private DoubleTapWakePreference wakeRow() {
+        wake = new DoubleTapWakePreference(requireContext());
+        wake.setKey(Keys.DOUBLE_TAP_WAKE);
+        wake.setTitle(R.string.double_tap_wake);
+        wake.setOnPreferenceChangeListener((p, value) -> {
+            boolean on = Boolean.TRUE.equals(value);
+            prefs.edit().putBoolean(Keys.DOUBLE_TAP_WAKE, on).apply();
+            android.util.Log.i("LayoutSettings", "Double tap to wake: " + on + " (row " + wake.row() + ")");
+            DoubleTapWake.sync(requireContext(), "switch");
+            return true;
+        });
+        return wake;
     }
 
     /**

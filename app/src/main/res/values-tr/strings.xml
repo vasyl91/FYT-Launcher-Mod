@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Tüm simgelerin uyumlu olması için şeklini değiştir veya arka plan ekle</string>
     <string name="double_tap_lock_allowed">Ekran kilidine izin ver</string>
     <string name="double_tap_lock_warning">Fiziksel düğmesi olmayan cihazlarda, örneğin birçok araç multimedya ünitesinde, ekran kilitlendikten sonra yeniden açılmayabilir ve cihaz yeniden başlatılana kadar kapalı kalabilir. Yine de izin verilsin mi?</string>
+    <string name="lock_sleep_warning">Bu kilit cihazı uyku moduna alır: GPS ve Bluetooth kapanır, USB modu değişir ve ekrana dokunmak cihazı uyandırmayabilir. Güç düğmesi uyandırır. Yine de izin verilsin mi?</string>
     <string name="double_tap_lock_allow">İzin ver</string>
     <string name="lock_permission_category">Kilitleme izni</string>
     <string name="double_tap_wake">Uyandırmak için iki kez dokunun</string>
     <string name="double_tap_wake_summary">İki kez dokunmak kapalı ekranı açar. PIN veya parmak izi yine de istenir</string>
     <string name="double_tap_wake_unsupported">Bu cihaz ekranı iki kez dokunarak uyandırmayı desteklemiyor</string>
+    <string name="screen_on_info">Ekranı açma</string>
+    <string name="screen_on_info_summary">Yalnızca ekran kapalıysa ekrana dokunun. Cihaz uyku modundaysa güç düğmesine basın.</string>
     <string name="double_tap_wake_no_permission">Bu sistem ayarını değiştirme izni yok. Vermek için dokunun</string>
     <string name="double_tap_wake_shizuku">Shizuku durabilir, örneğin yeniden başlatmadan sonra. İzni kalıcı olarak vermek için dokunun</string>
     <string name="double_tap_wake_grant_title">İki kez dokunarak uyandırma izni</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Dokunsal geri bildirim</string>
     <string name="gesture_haptic_note">Yalnızca Android’in ses ve titreşim ayarlarında dokunma geri bildirimi açıkken titreşir. Güç tasarrufu da bunu engelleyebilir.</string>
     <string name="gesture_screen_off_hint">Ekranı yeniden açmak için üzerine çift dokunun</string>
+    <string name="gesture_screen_off_touch_hint">Ekranı yeniden açmak için ekrana dokunun</string>
     <string name="gesture_needs_off">Yalnızca “%1$s” kapalıyken</string>
     <string name="gesture_needs_on">Yalnızca “%1$s” açıkken</string>
     <string name="gesture_needs_accessibility">Bu işlem için başlatıcının erişilebilirlik hizmeti gerekir. Sistem ayarlarından açın.</string>

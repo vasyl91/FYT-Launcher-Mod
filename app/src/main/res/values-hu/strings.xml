@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Átformálás vagy háttér hozzáadása, hogy minden ikon illeszkedjen</string>
     <string name="double_tap_lock_allowed">Képernyőzár engedélyezése</string>
     <string name="double_tap_lock_warning">Fizikai gombok nélküli eszközökön, például sok autós fejegységen, a képernyő lezárás után nem biztos, hogy újra bekapcsol, és az eszköz újraindításáig kikapcsolva maradhat. Mégis engedélyezed?</string>
+    <string name="lock_sleep_warning">Ez a zárolás alvó módba helyezi az eszközt: a GPS és a Bluetooth kikapcsol, az USB átvált, és a képernyő megérintése nem biztos, hogy felébreszti az eszközt. A bekapcsológomb felébreszti. Mégis engedélyezi?</string>
     <string name="double_tap_lock_allow">Engedélyezés</string>
     <string name="lock_permission_category">Lezárási engedély</string>
     <string name="double_tap_wake">Koppintson duplán az ébresztéshez</string>
     <string name="double_tap_wake_summary">A dupla koppintás bekapcsolja a kikapcsolt képernyőt. A PIN-kódot vagy az ujjlenyomatot továbbra is kéri</string>
     <string name="double_tap_wake_unsupported">Ez az eszköz nem támogatja a képernyő dupla koppintással történő ébresztését</string>
+    <string name="screen_on_info">A képernyő bekapcsolása</string>
+    <string name="screen_on_info_summary">Ha csak a képernyő van kikapcsolva, érintse meg. Ha az eszköz alvó módban van, nyomja meg a bekapcsológombot.</string>
     <string name="double_tap_wake_no_permission">Nincs engedély a rendszerbeállítás módosítására. Koppintson a megadásához</string>
     <string name="double_tap_wake_shizuku">A Shizuku leállhat, például újraindítás után. Koppintson az engedély végleges megadásához</string>
     <string name="double_tap_wake_grant_title">Engedély a dupla koppintásos ébresztéshez</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Rezgő visszajelzés</string>
     <string name="gesture_haptic_note">Csak akkor rezeg, ha az érintési visszajelzés be van kapcsolva az Android hang- és rezgésbeállításaiban. Az energiatakarékos mód is letilthatja.</string>
     <string name="gesture_screen_off_hint">Koppintson duplán a képernyőre a visszakapcsoláshoz</string>
+    <string name="gesture_screen_off_touch_hint">Érintse meg a képernyőt a visszakapcsoláshoz</string>
     <string name="gesture_needs_off">Csak ha a(z) „%1$s” ki van kapcsolva</string>
     <string name="gesture_needs_on">Csak ha a(z) „%1$s” be van kapcsolva</string>
     <string name="gesture_needs_accessibility">Ehhez a művelethez a launcher kisegítő szolgáltatása szükséges. Kapcsolja be a rendszer beállításaiban.</string>

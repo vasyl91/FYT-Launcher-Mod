@@ -112,11 +112,14 @@
     <string name="icon_reshape_legacy_summary">Muuda kuju või lisa taust, et kõik ikoonid sobiksid</string>
     <string name="double_tap_lock_allowed">Luba ekraanilukk</string>
     <string name="double_tap_lock_warning">Füüsiliste nuppudeta seadmetes, nagu paljud autoseadmed, ei pruugi ekraan pärast lukustamist uuesti sisse lülituda ja võib jääda välja kuni seadme taaskäivitamiseni. Kas lubada siiski?</string>
+    <string name="lock_sleep_warning">See lukustus viib seadme unerežiimi: GPS ja Bluetooth lülituvad välja, USB lülitub ümber ja ekraani puudutamine ei pruugi seadet äratada. Toitenupp äratab. Kas lubada siiski?</string>
     <string name="double_tap_lock_allow">Luba</string>
     <string name="lock_permission_category">Lukustamise luba</string>
     <string name="double_tap_wake">Äratamiseks topeltpuudutus</string>
     <string name="double_tap_wake_summary">Topeltpuudutus lülitab väljalülitatud ekraani sisse. PIN-koodi või sõrmejälge küsitakse endiselt</string>
     <string name="double_tap_wake_unsupported">See seade ei toeta ekraani äratamist topeltpuudutusega</string>
+    <string name="screen_on_info">Ekraani sisselülitamine</string>
+    <string name="screen_on_info_summary">Kui ainult ekraan on välja lülitatud, puudutage seda. Kui seade on unerežiimis, vajutage toitenuppu.</string>
     <string name="double_tap_wake_no_permission">Selle süsteemiseade muutmiseks pole luba. Puudutage selle andmiseks</string>
     <string name="double_tap_wake_shizuku">Shizuku võib peatuda, näiteks pärast taaskäivitust. Puudutage, et anda luba jäädavalt</string>
     <string name="double_tap_wake_grant_title">Topeltpuudutusega äratamise luba</string>
@@ -218,6 +221,7 @@
     <string name="gesture_haptic">Haptiline tagasiside</string>
     <string name="gesture_haptic_note">Vibreerib ainult siis, kui puutetagasiside on Androidi heli- ja vibratsiooniseadetes sees. Ka energiasääst võib selle blokeerida.</string>
     <string name="gesture_screen_off_hint">Topeltpuudutage ekraani, et see uuesti sisse lülitada</string>
+    <string name="gesture_screen_off_touch_hint">Puudutage ekraani, et see uuesti sisse lülitada</string>
     <string name="gesture_needs_off">Ainult siis, kui „%1$s“ on väljas</string>
     <string name="gesture_needs_on">Ainult siis, kui „%1$s“ on sees</string>
     <string name="gesture_needs_accessibility">See toiming vajab käivitaja juurdepääsetavusteenust. Lülitage see süsteemi seadetes sisse.</string>

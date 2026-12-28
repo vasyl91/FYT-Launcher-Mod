@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">ფორმის შეცვლა ან ფონის დამატება, რომ ყველა ხატულა ერთმანეთს შეესაბამებოდეს</string>
     <string name="double_tap_lock_allowed">ეკრანის ჩაკეტვის დაშვება</string>
     <string name="double_tap_lock_warning">ფიზიკური ღილაკების გარეშე მოწყობილობებზე, როგორიცაა მრავალი მანქანის მოწყობილობა, ეკრანი ჩაკეტვის შემდეგ შეიძლება აღარ ჩაირთოს და მოწყობილობის გადატვირთვამდე გამორთული დარჩეს. მაინც დაიშვას?</string>
+    <string name="lock_sleep_warning">ეს დაბლოკვა მოწყობილობას ძილის რეჟიმში გადაიყვანს: GPS და Bluetooth გამოირთვება, USB გადაირთვება და ეკრანზე შეხებამ შეიძლება მოწყობილობა ვერ გააღვიძოს. მას ჩართვის ღილაკი აღვიძებს. მაინც დაუშვებთ?</string>
     <string name="double_tap_lock_allow">დაშვება</string>
     <string name="lock_permission_category">ჩაკეტვის ნებართვა</string>
     <string name="double_tap_wake">ორჯერ შეხებით გაღვიძება</string>
     <string name="double_tap_wake_summary">ორმაგი შეხება რთავს გამორთულ ეკრანს. PIN-კოდი ან თითის ანაბეჭდი კვლავ მოითხოვება</string>
     <string name="double_tap_wake_unsupported">ეს მოწყობილობა არ უჭერს მხარს ეკრანის ორმაგი შეხებით გაღვიძებას</string>
+    <string name="screen_on_info">ეკრანის ჩართვა</string>
+    <string name="screen_on_info_summary">თუ მხოლოდ ეკრანია გამორთული, შეეხეთ მას. თუ მოწყობილობა ძილის რეჟიმშია, დააჭირეთ ჩართვის ღილაკს.</string>
     <string name="double_tap_wake_no_permission">ამ სისტემური პარამეტრის შეცვლის ნებართვა არ არის. შეეხეთ მის მისაცემად</string>
     <string name="double_tap_wake_shizuku">Shizuku შეიძლება გაჩერდეს, მაგალითად, გადატვირთვის შემდეგ. შეეხეთ ნებართვის სამუდამოდ მისაცემად</string>
     <string name="double_tap_wake_grant_title">ორმაგი შეხებით გაღვიძების ნებართვა</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">შეხებაზე ვიბრაცია</string>
     <string name="gesture_haptic_note">ვიბრირებს მხოლოდ მაშინ, როცა Android-ის ხმისა და ვიბრაციის პარამეტრებში შეხებაზე გამოხმაურება ჩართულია. მისი დაბლოკვა ენერგიის დაზოგვასაც შეუძლია.</string>
     <string name="gesture_screen_off_hint">ეკრანის ხელახლა ჩასართავად ორჯერ შეეხეთ მას</string>
+    <string name="gesture_screen_off_touch_hint">ეკრანის ხელახლა ჩასართავად შეეხეთ მას</string>
     <string name="gesture_needs_off">მხოლოდ მაშინ, როცა „%1$s“ გამორთულია</string>
     <string name="gesture_needs_on">მხოლოდ მაშინ, როცა „%1$s“ ჩართულია</string>
     <string name="gesture_needs_accessibility">ამ მოქმედებას სჭირდება ლაუნჩერის მისაწვდომობის სერვისი. ჩართეთ ის სისტემის პარამეტრებში.</string>

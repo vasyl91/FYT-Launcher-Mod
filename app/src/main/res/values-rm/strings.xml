@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Midar la furma u agiuntar in fund per che tut ils icons sa cunvegnian</string>
     <string name="double_tap_lock_allowed">Permetter da bloccar il visur</string>
     <string name="double_tap_lock_warning">Sin apparats senza buttuns fisics, sco bleras unitads d\'auto, na s\'enclegia il visur forsa betg pli suenter il bloccar e po restar stizzà fin ch\'il apparat vegn reaviaà. Tuttina permetter?</string>
+    <string name="lock_sleep_warning">Questa bloccada metta l\'apparat en il modus da durmir: GPS e Bluetooth vegnan deactivads, USB mida modus, e tutgar il visur na dasda eventualmain betg l\'apparat. Il buttun da curent al dasda. Permetter tuttina?</string>
     <string name="double_tap_lock_allow">Permetter</string>
     <string name="lock_permission_category">Permissiun da bloccar</string>
     <string name="double_tap_wake">Tutgar dus giadas per activar</string>
     <string name="double_tap_wake_summary">In tip dubel enconda il visur cur ch\'el è stizzà. Il PIN u l\'impronta dal det vegnan anc adina dumandads</string>
     <string name="double_tap_wake_unsupported">Quest apparat na sustegna betg l\'activaziun dal visur cun in tip dubel</string>
+    <string name="screen_on_info">Envidar il visur</string>
+    <string name="screen_on_info_summary">Sche mo il visur è stizzà, al tutgai. Sche l\'apparat dorma, smatgai il buttun da curent.</string>
     <string name="double_tap_wake_no_permission">Nagina permissiun da midar quest parameter dal sistem. Tutgar per la conceder</string>
     <string name="double_tap_wake_shizuku">Shizuku po sa fermar, per exempel suenter in reaviar. Tutgar per conceder la permissiun per adina</string>
     <string name="double_tap_wake_grant_title">Permissiun per tutgar dus giadas per activar</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Resun haptic</string>
     <string name="gesture_haptic_note">Vibrescha mo sche la resuna tar in tutg è activada en ils parameters da tun e vibraziun dad Android. Er il spargn d’energia po bloccar ella.</string>
     <string name="gesture_screen_off_hint">Tutga duas giadas il visur per l\'envidar puspè</string>
+    <string name="gesture_screen_off_touch_hint">Tutgai il visur per l\'envidar puspè</string>
     <string name="gesture_needs_off">Mo sche «%1$s» è deactivà</string>
     <string name="gesture_needs_on">Mo sche «%1$s» è activà</string>
     <string name="gesture_needs_accessibility">Questa acziun dovra il servetsch d\'accessibilitad dal launcher. Activescha el en ils parameters dal sistem.</string>

@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Preoblikuj ali dodaj ozadje, da se vse ikone ujemajo</string>
     <string name="double_tap_lock_allowed">Dovoli zaklepanje zaslona</string>
     <string name="double_tap_lock_warning">Na napravah brez fizičnih gumbov, kot je veliko avtoradiev, se zaslon po zaklepanju morda ne bo več vklopil in lahko ostane izklopljen do ponovnega zagona naprave. Vseeno dovolim?</string>
+    <string name="lock_sleep_warning">To zaklepanje napravo preklopi v spanje: GPS in Bluetooth se izklopita, USB se preklopi, dotik zaslona pa naprave morda ne bo zbudil. Zbudi jo gumb za vklop. Želite vseeno dovoliti?</string>
     <string name="double_tap_lock_allow">Dovoli</string>
     <string name="lock_permission_category">Dovoljenje za zaklepanje</string>
     <string name="double_tap_wake">Dvakratni dotik za prebujanje</string>
     <string name="double_tap_wake_summary">Dvakratni dotik vklopi izklopljen zaslon. PIN ali prstni odtis se še vedno zahteva</string>
     <string name="double_tap_wake_unsupported">Ta naprava ne podpira prebujanja zaslona z dvakratnim dotikom</string>
+    <string name="screen_on_info">Vklop zaslona</string>
+    <string name="screen_on_info_summary">Če je izklopljen samo zaslon, se ga dotaknite. Če naprava spi, pritisnite gumb za vklop.</string>
     <string name="double_tap_wake_no_permission">Ni dovoljenja za spreminjanje te sistemske nastavitve. Dotaknite se, da ga podelite</string>
     <string name="double_tap_wake_shizuku">Shizuku se lahko ustavi, na primer po vnovičnem zagonu. Dotaknite se, da trajno podelite dovoljenje</string>
     <string name="double_tap_wake_grant_title">Dovoljenje za prebujanje z dvakratnim dotikom</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Povratni tresljaj</string>
     <string name="gesture_haptic_note">Vibrira le, ko je v nastavitvah zvoka in vibriranja v Androidu vklopljen odziv na dotik. Onemogoči ga lahko tudi varčevanje z energijo.</string>
     <string name="gesture_screen_off_hint">Dvakrat se dotaknite zaslona, da ga znova vklopite</string>
+    <string name="gesture_screen_off_touch_hint">Dotaknite se zaslona, da ga znova vklopite</string>
     <string name="gesture_needs_off">Samo, ko je »%1$s« izklopljeno</string>
     <string name="gesture_needs_on">Samo, ko je »%1$s« vklopljeno</string>
     <string name="gesture_needs_accessibility">To dejanje potrebuje storitev za dostopnost zaganjalnika. Vklopite jo v nastavitvah sistema.</string>

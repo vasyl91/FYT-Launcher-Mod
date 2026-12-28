@@ -684,11 +684,14 @@
     <string name="icon_reshape_legacy_summary">Pakeisti formą arba pridėti foną, kad visos piktogramos derėtų</string>
     <string name="double_tap_lock_allowed">Leisti ekrano užraktą</string>
     <string name="double_tap_lock_warning">Įrenginiuose be fizinių mygtukų, kaip daugelis automobilių magnetolų, užrakintas ekranas gali nebeįsijungti ir likti išjungtas, kol įrenginys bus paleistas iš naujo. Vis tiek leisti?</string>
+    <string name="lock_sleep_warning">Šis užraktas užmigdo įrenginį: GPS ir „Bluetooth“ išsijungia, USB persijungia, o ekrano palietimas gali nepažadinti įrenginio. Jį pažadina maitinimo mygtukas. Vis tiek leisti?</string>
     <string name="double_tap_lock_allow">Leisti</string>
     <string name="lock_permission_category">Užrakinimo leidimas</string>
     <string name="double_tap_wake">Dukart palieskite, kad pažadintumėte</string>
     <string name="double_tap_wake_summary">Dukart palietus išjungtas ekranas įjungiamas. PIN kodo ar piršto atspaudo vis tiek bus prašoma</string>
     <string name="double_tap_wake_unsupported">Šis įrenginys nepalaiko ekrano pažadinimo dukart palietus</string>
+    <string name="screen_on_info">Ekrano įjungimas</string>
+    <string name="screen_on_info_summary">Jei išjungtas tik ekranas, palieskite jį. Jei įrenginys užmigdytas, paspauskite maitinimo mygtuką.</string>
     <string name="double_tap_wake_no_permission">Nėra leidimo keisti šį sistemos nustatymą. Palieskite, kad suteiktumėte</string>
     <string name="double_tap_wake_shizuku">Shizuku gali sustoti, pavyzdžiui, po paleidimo iš naujo. Palieskite, kad suteiktumėte leidimą visam laikui</string>
     <string name="double_tap_wake_grant_title">Leidimas pažadinti dukart palietus</string>
@@ -787,6 +790,7 @@
     <string name="gesture_haptic">Vibracinis atsakas</string>
     <string name="gesture_haptic_note">Vibruoja tik tada, kai „Android“ garso ir vibracijos nustatymuose įjungtas atsakas į lietimą. Jį gali blokuoti ir energijos taupymas.</string>
     <string name="gesture_screen_off_hint">Dukart palieskite ekraną, kad jį vėl įjungtumėte</string>
+    <string name="gesture_screen_off_touch_hint">Palieskite ekraną, kad jį vėl įjungtumėte</string>
     <string name="gesture_needs_off">Tik kai „%1$s“ išjungta</string>
     <string name="gesture_needs_on">Tik kai „%1$s“ įjungta</string>
     <string name="gesture_needs_accessibility">Šiam veiksmui reikia paleidimo priemonės pritaikymo neįgaliesiems paslaugos. Įjunkite ją sistemos nustatymuose.</string>

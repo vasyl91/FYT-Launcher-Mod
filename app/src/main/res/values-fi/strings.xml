@@ -680,11 +680,14 @@
     <string name="icon_reshape_legacy_summary">Muuta muotoa tai lisää tausta, jotta kaikki kuvakkeet sopivat yhteen</string>
     <string name="double_tap_lock_allowed">Salli näytön lukitus</string>
     <string name="double_tap_lock_warning">Laitteissa, joissa ei ole fyysisiä painikkeita, kuten monissa autosoittimissa, näyttö ei ehkä käynnisty uudelleen lukitsemisen jälkeen vaan voi pysyä pimeänä laitteen uudelleenkäynnistykseen asti. Sallitaanko silti?</string>
+    <string name="lock_sleep_warning">Tämä lukitus siirtää laitteen lepotilaan: GPS ja Bluetooth sammuvat, USB vaihtaa tilaa, eikä näytön koskettaminen välttämättä herätä laitetta. Virtapainike herättää sen. Sallitaanko silti?</string>
     <string name="double_tap_lock_allow">Salli</string>
     <string name="lock_permission_category">Lukitsemisen lupa</string>
     <string name="double_tap_wake">Herätä kaksoisnapautuksella</string>
     <string name="double_tap_wake_summary">Kaksoisnapautus käynnistää sammutetun näytön. PIN-koodia tai sormenjälkeä kysytään edelleen</string>
     <string name="double_tap_wake_unsupported">Tämä laite ei tue näytön herättämistä kaksoisnapautuksella</string>
+    <string name="screen_on_info">Näytön kytkeminen päälle</string>
+    <string name="screen_on_info_summary">Jos vain näyttö on sammutettu, kosketa sitä. Jos laite on lepotilassa, paina virtapainiketta.</string>
     <string name="double_tap_wake_no_permission">Ei lupaa muuttaa tätä järjestelmäasetusta. Myönnä lupa napauttamalla</string>
     <string name="double_tap_wake_shizuku">Shizuku voi pysähtyä, esimerkiksi uudelleenkäynnistyksen jälkeen. Myönnä lupa pysyvästi napauttamalla</string>
     <string name="double_tap_wake_grant_title">Kaksoisnapautuksella herättämisen lupa</string>
@@ -783,6 +786,7 @@
     <string name="gesture_haptic">Haptinen palaute</string>
     <string name="gesture_haptic_note">Värisee vain, kun kosketuspalaute on käytössä Androidin ääni- ja värinäasetuksissa. Myös virransäästö voi estää sen.</string>
     <string name="gesture_screen_off_hint">Kytke näyttö takaisin päälle kaksoisnapauttamalla sitä</string>
+    <string name="gesture_screen_off_touch_hint">Kytke näyttö takaisin päälle koskettamalla sitä</string>
     <string name="gesture_needs_off">Vain kun ”%1$s” on pois päältä</string>
     <string name="gesture_needs_on">Vain kun ”%1$s” on päällä</string>
     <string name="gesture_needs_accessibility">Tämä toiminto tarvitsee käynnistysnäkymän esteettömyyspalvelun. Ota se käyttöön järjestelmän asetuksissa.</string>
