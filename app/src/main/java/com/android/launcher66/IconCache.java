@@ -303,17 +303,18 @@ public class IconCache {
                 CacheEntry entry = cacheLocked(component, resolveInfo, labelCache, pass, trace);
                 int resource = CustomIcons.getIcon(resolveInfo.activityInfo);
                 long reuseStart = trace == null ? 0 : System.nanoTime();
-                bitmap = pass == null ? null : preparedIcon(component, resolveInfo.activityInfo, entry.icon,
-                        resource, pass.offsets);
+                Utilities.IconOffsets offsets = pass == null ? null : pass.currentOffsets();
+                bitmap = offsets == null ? null : preparedIcon(component, resolveInfo.activityInfo, entry.icon,
+                        resource, offsets);
                 if (trace != null) trace.reuse += System.nanoTime() - reuseStart;
                 if (pass != null) {
                     if (bitmap != null) pass.prepared++;
                     pass.mark("shortcutLookup");
                 }
                 long cpu = trace == null ? -1 : StartupTiming.cpuMillis();
-                if (bitmap == null) bitmap = renderIcon(entry.icon, resource, pass == null ? null : pass.offsets);
+                if (bitmap == null) bitmap = renderIcon(entry.icon, resource, offsets);
                 if (pass != null) {
-                    pass.remember(component, entry.icon, bitmap, resource);
+                    if (offsets != null) pass.remember(component, entry.icon, bitmap, resource);
                     if (trace != null) trace.shortcutRenderCpu += StartupTiming.cpuMillis() - cpu;
                     pass.mark("shortcutRender");
                 }

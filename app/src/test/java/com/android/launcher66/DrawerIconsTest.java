@@ -17,6 +17,7 @@ import android.view.View;
 import android.widget.TabWidget;
 
 import com.android.launcher66.settings.Keys;
+import com.android.launcher66.settings.LogcatWorker;
 
 import org.junit.After;
 import org.junit.Before;
@@ -29,11 +30,13 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
@@ -245,6 +248,98 @@ public class DrawerIconsTest {
         await("the pictures in view", () -> views().stream().allMatch(icon -> complete(picture(icon))));
     }
 
+    private static long messages(String prefix) {
+        return ShadowLog.getLogsForTag("DrawerIcons").stream()
+                .filter(item -> item.msg.startsWith(prefix)).count();
+    }
+
+    @Test public void activeBootCaptureGetsAnIndependentCompletionEvenWithoutLogcatOutput() throws Exception {
+        LogcatWorker worker = LogcatWorker.get();
+        java.util.Queue<String> notes = ReflectionHelpers.getField(worker, "pendingNotes");
+        ReflectionHelpers.setField(worker, "trigger", LogcatWorker.Trigger.COLD_START);
+        LogcatWorker.noteDrawerRound("ordered", "idle");
+        assertTrue(notes.isEmpty());
+        ReflectionHelpers.setField(worker, "running", true);
+        try {
+            bind();
+            startIsOver();
+            await("all pictures", () -> made() == APPS);
+            assertTrue(notes.stream().anyMatch(line -> line.startsWith("===== Drawer round ordered round=")));
+            assertEquals(1, notes.stream().filter(line -> line.startsWith("===== Drawer round completed ")
+                    && line.contains("delivered=" + APPS + " ") && line.contains("readCrcMs=")
+                    && line.contains("(uptime ")).count());
+            notes.clear();
+            ReflectionHelpers.setField(worker, "draining", true);
+            LogcatWorker.noteDrawerRound("completed", "past the cutoff");
+            LogcatWorker.noteStartup("Workspace bind", "past the cutoff");
+            ReflectionHelpers.setField(worker, "draining", false);
+            ReflectionHelpers.setField(worker, "trigger", LogcatWorker.Trigger.MANUAL);
+            LogcatWorker.noteDrawerRound("completed", "manual");
+            LogcatWorker.noteStartup("Workspace bind", "manual");
+            assertTrue(notes.isEmpty());
+            ReflectionHelpers.setField(worker, "trigger", LogcatWorker.Trigger.PROCESS_START);
+            var profile = new StartupTiming.Layout();
+            profile.startBatch(0);
+            profile.hiddenBatchFinished(false);
+            profile.measures++;
+            profile.layouts++;
+            profile.measureMs = 47;
+            profile.layoutMs = 140;
+            profile.traversalCpu = 80;
+            profile.startBatch(6);
+            profile.finish();
+            assertEquals(1, notes.size());
+            assertTrue(notes.element().startsWith("===== Workspace layout start/passes/layouts/ms/cpu=[0/1/1/187/80]"));
+            assertTrue(notes.element().contains("totalMs=187"));
+        } finally {
+            ReflectionHelpers.setField(worker, "running", false);
+            ReflectionHelpers.setField(worker, "draining", false);
+            ReflectionHelpers.setField(worker, "trigger", LogcatWorker.Trigger.PROCESS_START);
+            notes.clear();
+        }
+    }
+
+    @Test public void slowReplacedAndCancelledOrdersHaveDistinctReportsAndNoStaleTimers() throws Exception {
+        bind();
+        startIsOver();
+        await("initial pictures", () -> made() == APPS);
+        DrawerIcons drawer = instance();
+        assertFalse(DrawerIcons.preparingFirstPictures());
+        android.util.LruCache<ComponentName, Object> cache = ReflectionHelpers.getField(drawer, "mMade");
+        ComponentName key = apps.get(APPS - 1).componentName;
+        Object saved = cache.remove(key);
+        assertNotNull(saved);
+        ExecutorService later = ReflectionHelpers.getField(drawer, "mLater");
+        CountDownLatch gate = new CountDownLatch(1);
+        later.submit(() -> gate.await(30, TimeUnit.SECONDS));
+        long finished = messages("Drawer jobs ");
+        long pending = messages("Drawer progress pending");
+        try {
+            ReflectionHelpers.callInstanceMethod(drawer, "makeAll");
+            idle(10_001);
+            assertTrue(DrawerIcons.preparingFirstPictures());
+            assertEquals(pending + 1, messages("Drawer progress pending"));
+            assertTrue(ShadowLog.getLogsForTag("DrawerIcons").stream()
+                    .anyMatch(item -> item.msg.contains("queued=1 running=0 awaitingDelivery=0")));
+            ReflectionHelpers.callInstanceMethod(drawer, "makeAll");
+            assertEquals(1, messages("Drawer progress superseded"));
+            cache.put(key, saved);
+            ReflectionHelpers.callInstanceMethod(drawer, "makeAll");
+            assertEquals(1, messages("Drawer progress cancelled"));
+            assertFalse(DrawerIcons.preparingFirstPictures());
+            assertEquals(finished, messages("Drawer jobs "));
+            cache.remove(key);
+            ReflectionHelpers.callInstanceMethod(drawer, "makeAll");
+        } finally {
+            gate.countDown();
+        }
+        await("the replacement completes", () -> !DrawerIcons.preparingFirstPictures());
+        assertEquals(finished + 1, messages("Drawer jobs "));
+        idle(26_000);
+        assertEquals(pending + 1, messages("Drawer progress pending"));
+        assertEquals(APPS, made());
+    }
+
     @Test public void openingPromotesACompletedHiddenPictureBeforeTheBatchTimer() throws Exception {
         bind();
         startIsOver();
@@ -316,6 +411,12 @@ public class DrawerIconsTest {
     /** What a reboot leaves of the launcher: the settings, the apps and the file of the pictures. */
     private void reboot() throws Exception {
         IconSetTest.write();
+        // The JVM survives this simulated reboot. Old drawers must not see the
+        // next preferences edit and populate the new process's icon cache.
+        DrawerIcons previous = instance();
+        prefs.unregisterOnSharedPreferenceChangeListener(ReflectionHelpers.getField(previous, "mChanges"));
+        android.os.Handler main = ReflectionHelpers.getField(previous, "mMain");
+        main.removeCallbacksAndMessages(null);
         IconSetTest.restart();
         ReflectionHelpers.setStaticField(DrawerIcons.class, "sInstance", null);
         ReflectionHelpers.setStaticField(DrawerIcons.class, "sStartOver", false);
@@ -335,7 +436,10 @@ public class DrawerIconsTest {
             PagedViewIcon icon = new PagedViewIcon(home);
             icon.applyFromApplicationInfo(info, true, null);
             assertTrue(complete(picture(icon)));
-            assertEquals(info.iconBitmap.getPixel(50, 50), draw(picture(icon)).getPixel(50, 50));
+            Bitmap rendered = draw(picture(icon));
+            assertEquals(info.iconBitmap.getPixel(50, 50), rendered.getPixel(50, 50));
+            int corner = "Square".equals(prefs.getString(IconTarget.DRAWER.shapeKey, "")) ? 255 : 0;
+            assertEquals("shape of " + info.title, corner, Color.alpha(rendered.getPixel(3, 3)));
         }
         return ReflectionHelpers.getField(instance(), "mAllKept");
     }

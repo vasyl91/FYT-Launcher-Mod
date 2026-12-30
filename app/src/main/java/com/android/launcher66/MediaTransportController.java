@@ -57,7 +57,7 @@ public final class MediaTransportController {
             return true;
         }
 
-        if (dispatchToStockMusic(context, action)) {
+        if (dispatchToStockPlayer(context, action)) {
             return true;
         }
 
@@ -430,6 +430,8 @@ public final class MediaTransportController {
     }
 
     static Intent getStockMusicIntent(Context context) {
+        if (!LauncherApplication.isFytDevice()) return null;
+        if (StockSources.isSyuMediaUnit()) return StockSources.mediaPage(MusicService.MUSIC_PKG);
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(STOCK_MUSIC_PACKAGE);
         if (intent == null) {
             intent = new Intent(APP_WIDGET_START);

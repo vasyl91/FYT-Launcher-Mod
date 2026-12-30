@@ -41,6 +41,7 @@ import android.util.Pair;
 
 import com.android.launcher66.InstallWidgetReceiver.WidgetMimeTypeHandlerData;
 import com.android.launcher66.settings.Keys;
+import com.android.launcher66.settings.LogcatWorker;
 import com.android.launcher66.settings.WorkspaceGrids;
 
 import java.lang.ref.WeakReference;
@@ -251,7 +252,7 @@ public class LauncherModel extends BroadcastReceiver {
         public boolean setLoadOnResume();
         public int getCurrentWorkspaceScreen();
         public void startBinding();
-        default void startupBarPackages(WorkspacePackages.Enabled packages) {}
+        default void startupBarPackages(WorkspacePackages.Enabled packages, boolean hiddenBatches) {}
         default void startupShortcuts(boolean pending) {}
         default void startupPageDrawn() {}
         default boolean isAppsCustomizeVisibleOrOpening() { return true; }
@@ -1658,6 +1659,12 @@ public class LauncherModel extends BroadcastReceiver {
         private long mLongestItemGapMs;
         private int mBatchesBeforeLongestGap;
         private int mItemBatches;
+        // A boot-time burst can overwrite logcat before the recorder gets CPU.
+        // Keep bounded per-gap detail. The sums above include every batch.
+        private final long[] mFirstGaps = BuildConfig.DEBUG ? new long[3] : null;
+        private final long[] mFirstBatchCpu = BuildConfig.DEBUG ? new long[4] : null;
+        private long mFirstBatchAt;
+        private long mBatchCpuMs;
         private final String mStartReason;
         private long mStartedMs;
         private volatile long mBindStartedMs;
@@ -1716,9 +1723,15 @@ public class LauncherModel extends BroadcastReceiver {
                     items = sBgWorkspaceItems.size();
                 }
                 LoadTimes steps = mWorkspaceTimes;
+                long loaded = SystemClock.uptimeMillis();
+                String summary = steps == null ? "" : " (" + steps.summary() + ")";
                 Log.i(TAG, "Loader " + mId + " workspace loaded: " + items + " items, " + widgets
-                        + " widgets in " + (SystemClock.uptimeMillis() - loadStart) + " ms"
-                        + (steps != null ? " (" + steps.summary() + ")" : ""));
+                        + " widgets in " + (loaded - loadStart) + " ms" + summary);
+                if (BuildConfig.DEBUG && mIsLaunching) {
+                    LogcatWorker.noteStartup("Workspace data", "loader=" + mId + " loadedAt=" + loaded
+                            + " readMs=" + (loaded - loadStart) + " items=" + items + " widgets=" + widgets
+                            + summary);
+                }
             }
 
             // Bind the workspace
@@ -1869,6 +1882,10 @@ public class LauncherModel extends BroadcastReceiver {
                 if (mStopped) break keep_running;
                 // second step
                 if (DEBUG_LOADERS) Log.d(TAG, "step 2: loading all apps");
+                if (LauncherApplication.isFytDevice()) {
+                    FytStartupConfig.awaitFilters();
+                    if (mStopped) break keep_running;
+                }
                 loadAndBindAllApps();
 
                 // Restore the default thread priority after we are done loading items
@@ -2335,6 +2352,7 @@ public class LauncherModel extends BroadcastReceiver {
                 if (BuildConfig.DEBUG) times.add("queryResolver", resolverStart);
                 times.mark("query");
 
+                long rowsCpu = preloadPackages ? StartupTiming.cpuMillis() : -1;
                 // +1 for the hotseat (it can be larger than the workspace)
                 // Load workspace in reverse order to ensure that latest items are loaded first (and
                 // before any earlier duplicates)
@@ -2666,6 +2684,7 @@ public class LauncherModel extends BroadcastReceiver {
                     }
                 }
                 times.mark("rows");
+                if (rowsCpu >= 0) times.put("rowsCpu", StartupTiming.cpuMillis() - rowsCpu);
                 if (mWorkspaceIcons != null && mWorkspaceIcons.lookupTimes != null) {
                     mWorkspaceIcons.lookupTimes.report(times, "shortcut");
                 }
@@ -2919,7 +2938,7 @@ public class LauncherModel extends BroadcastReceiver {
         }
 
         private void bindWorkspaceScreens(Callbacks oldCallbacks, WorkspaceScreenPlan.Result plan,
-                ArrayList<Long> orderedScreens, boolean pendingShortcuts,
+                ArrayList<Long> orderedScreens, boolean pendingShortcuts, boolean hiddenBatches,
                 HashMap<Long, FolderInfo> initialFolders, Runnable emptyPageReady) {
             // Removing the old pages requests layout. Rebuild the screen containers in the same
             // main-loop turn so Android cannot lay out an empty workspace between these steps.
@@ -2932,7 +2951,7 @@ public class LauncherModel extends BroadcastReceiver {
                 mAfterHomeDrawer = null;
                 Log.i(TAG, "Loader " + mId + " bind started");
                 callbacks.startBinding();
-                if (mBarPackages != null) callbacks.startupBarPackages(mBarPackages);
+                if (mBarPackages != null) callbacks.startupBarPackages(mBarPackages, hiddenBatches);
                 callbacks.startupShortcuts(pendingShortcuts);
                 long cleared = SystemClock.uptimeMillis();
                 if (plan != null) {
@@ -2987,12 +3006,16 @@ public class LauncherModel extends BroadcastReceiver {
                             if (mLastItemEnd != 0L) {
                                 long gap = before - mLastItemEnd;
                                 mItemGapMs += gap;
+                                if (mFirstGaps != null && mItemBatches > 0 && mItemBatches <= mFirstGaps.length) {
+                                    mFirstGaps[mItemBatches - 1] = gap;
+                                }
                                 if (gap > mLongestItemGapMs) {
                                     mLongestItemGapMs = gap;
                                     mBatchesBeforeLongestGap = mItemBatches;
                                 }
                             }
                             mItemBatches++;
+                            long batchCpu = StartupTiming.cpuMillis();
                             if (BuildConfig.DEBUG) android.os.Trace.beginSection("Home.bindItems");
                             try {
                                 callbacks.bindItems(workspaceItems, start, start + chunkSize, false);
@@ -3001,9 +3024,16 @@ public class LauncherModel extends BroadcastReceiver {
                             }
                             mLastItemEnd = SystemClock.uptimeMillis();
                             if (BuildConfig.DEBUG) {
+                                long cpuMs = StartupTiming.cpuMillis() - batchCpu;
+                                mBatchCpuMs += cpuMs;
+                                if (mItemBatches == 1) mFirstBatchAt = before;
+                                if (mItemBatches <= mFirstBatchCpu.length) {
+                                    mFirstBatchCpu[mItemBatches - 1] = cpuMs;
+                                }
                                 Log.d(TAG, "Shortcut batch " + mItemBatches + " (" + chunkSize
                                         + " items) " + (mLastItemEnd - before) + " ms (uptime " + mLastItemEnd + ")"
-                                        + (timing == null ? "" : timing.summary(previousEnd, before)));
+                                        + (timing == null ? "" : timing.summary(previousEnd, before))
+                                        + " cpuMs=" + cpuMs);
                             }
                             mItemBindMs += mLastItemEnd - before;
                             if (offScreen) {
@@ -3155,6 +3185,8 @@ public class LauncherModel extends BroadcastReceiver {
             boolean emptyStart = yieldAfterPage && currentWorkspaceItems.isEmpty()
                     && currentAppWidgets.isEmpty() && !LauncherApplication.isFytDevice();
             bindWorkspaceScreens(oldCallbacks, screenPlan, orderedScreenIds, pendingShortcuts,
+                    emptyStart && currentScreen == WorkspaceScreenPlan.USER_PAGE_ID
+                            && otherWorkspaceItems.size() > ITEMS_CHUNK,
                     folders, emptyStart ? pageReady : null);
 
             // Register all folders exactly once. Their views still follow the owning page.
@@ -3208,6 +3240,17 @@ public class LauncherModel extends BroadcastReceiver {
                                 + " ms, between item batches " + mItemGapMs + " ms"
                                 + (mLongestItemGapMs == 0 ? "" : ", longest " + mLongestItemGapMs
                                         + " ms after batch " + mBatchesBeforeLongestGap));
+                        if (BuildConfig.DEBUG && mWaitingForStartFrame) {
+                            LogcatWorker.noteStartup("Workspace bind", "loader=" + mId + " finishedAt=" + finished
+                                    + " batches=" + mItemBatches + " lastBatchAt=" + mLastItemEnd
+                                    + " workMs=" + mItemBindMs + " workCpuMs=" + mBatchCpuMs
+                                    + " firstBatchAt=" + mFirstBatchAt + " firstBatchCpuMs="
+                                    + java.util.Arrays.toString(java.util.Arrays.copyOf(mFirstBatchCpu,
+                                            Math.min(mFirstBatchCpu.length, mItemBatches)))
+                                    + " gapsMs=" + mItemGapMs + " firstGapsMs="
+                                    + java.util.Arrays.toString(java.util.Arrays.copyOf(mFirstGaps,
+                                            Math.min(mFirstGaps.length, Math.max(0, mItemBatches - 1)))));
+                        }
                     } else {
                         logDropped();
                     }
@@ -3262,6 +3305,10 @@ public class LauncherModel extends BroadcastReceiver {
                 final Callbacks callbacks = tryGetCallbacks(oldCallbacks);
                 if (callbacks != null) {
                     callbacks.bindAllApplications(list, false);
+                    if (BuildConfig.DEBUG && mIsLaunching) {
+                        LogcatWorker.noteStartup("Drawer bind", "loader=" + mId + " cached=true apps=" + list.size()
+                                + " startAt=" + t + " boundAt=" + SystemClock.uptimeMillis());
+                    }
                     callbacks.finishBindingApplications();
                 }
                 if (DEBUG_LOADERS) {
@@ -3400,6 +3447,7 @@ public class LauncherModel extends BroadcastReceiver {
             // The list was just cleared. Avoid scanning every preceding component
             // for each insert. No index survives a reload or a package change.
             Set<ComponentName> inserted = largeColdList ? new HashSet<>(apps.size() * 2) : null;
+            int prepared = 0, reused = 0;
             try {
                 IconCache.DrawerPass pass = largeColdList ? new IconCache.DrawerPass() : null;
                 if (pass != null && mWorkspaceIcons != null
@@ -3415,6 +3463,8 @@ public class LauncherModel extends BroadcastReceiver {
                 }
                 if (pass != null) {
                     pass.report(times);
+                    prepared = pass.prepared;
+                    reused = pass.reused;
                     Log.d(TAG, "Drawer reused " + pass.reused + " rendered shortcut icons, "
                             + "pre-rendered hits on Home " + (mWorkspaceIcons == null ? 0 : mWorkspaceIcons.prepared)
                             + ", in drawer " + pass.prepared);
@@ -3439,8 +3489,22 @@ public class LauncherModel extends BroadcastReceiver {
                 times.mark("drawerOrder");
             }
             final long ready = SystemClock.uptimeMillis();
+            final long loadMs = mInstallQueryMs + ready - listStart;
+            String summary = times.summary();
             Log.i(TAG, "Loader " + mId + " app list loaded: " + apps.size() + " apps in "
-                    + (mInstallQueryMs + SystemClock.uptimeMillis() - listStart) + " ms (" + times.summary() + ")");
+                    + loadMs + " ms (" + summary + ")");
+            if (BuildConfig.DEBUG && mIsLaunching) {
+                // packagesAhead can overlap the page wait. Preserve both the historical
+                // loadMs and the actual uptime of the list pass, without summing substeps.
+                LogcatWorker.noteStartup("Drawer list", "loader=" + mId + " startAt=" + listStart
+                        + " readyAt=" + ready + " loadMs=" + loadMs + " activities=" + apps.size()
+                        + " apps=" + added.size() + " early=" + early
+                        + " querySource=" + (previous != null && miss == null ? "workspace" : "system")
+                        + (miss == null ? "" : " reason=[" + miss + "]")
+                        + (largeColdList ? " prepared=" + prepared + " reused=" + reused
+                                + " homePrepared=" + (mWorkspaceIcons == null ? 0 : mWorkspaceIcons.prepared) : "")
+                        + " (" + summary + ")");
+            }
             // Why icons were rendered and saved again (AppIconDiskCache): about 20 after every A55 start
             String cacheNotes = mIconCache.takeDiskCacheNotes();
             if (!cacheNotes.isEmpty()) {
@@ -3452,8 +3516,14 @@ public class LauncherModel extends BroadcastReceiver {
                 if (callbacks == null) return;
                 long start = SystemClock.uptimeMillis();
                 callbacks.bindAllApplications(added, early);
+                long bound = SystemClock.uptimeMillis();
                 Log.i(TAG, "Loader " + mId + " drawer wait " + (start - ready)
-                        + " ms, bind " + (SystemClock.uptimeMillis() - start) + " ms");
+                        + " ms, bind " + (bound - start) + " ms");
+                if (BuildConfig.DEBUG && mIsLaunching) {
+                    LogcatWorker.noteStartup("Drawer bind", "loader=" + mId + " cached=false readyAt=" + ready
+                            + " startAt=" + start + " boundAt=" + bound + " waitMs=" + (start - ready)
+                            + " bindMs=" + (bound - start));
+                }
             };
             Runnable finish = () -> {
                 if (mAfterHomeDrawer == mDrawer) mAfterHomeDrawer = null;

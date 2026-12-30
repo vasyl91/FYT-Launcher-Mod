@@ -413,6 +413,11 @@ public class WindowHostDualPane {
                 && leftAppStarted.get() && rightAppStarted.get();
     }
 
+    boolean waitingForFirstImage(long now) {
+        return visible.get() && ((leftAV instanceof WindowHostVdView left && left.waitingForFirstImage(now))
+                || (rightAV instanceof WindowHostVdView right && right.waitingForFirstImage(now)));
+    }
+
     /** Last-resort launch when the releasing bounds update never arrives. */
     private void armDeferredStartWatchdog(final Side side, final String pkg, final int expectedGen) {
         postMainDelayed(() -> {

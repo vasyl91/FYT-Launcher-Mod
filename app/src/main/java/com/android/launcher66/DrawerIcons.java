@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle;
 
 import com.android.launcher66.settings.CrashLoopGuard;
 import com.android.launcher66.settings.Keys;
+import com.android.launcher66.settings.LogcatWorker;
 import com.syu.util.WindowUtil;
 
 import java.lang.ref.WeakReference;
@@ -136,10 +137,16 @@ final class DrawerIcons {
     private int mSide;
     /** The opening whose pictures are still coming, for the log; 0 for none. */
     private long mOpened;
+    private long mFirstDrawRequested;
     private int mOpenedWaiting;
     /** When the pictures of all apps were ordered, for the log; 0 for none, and how many of them were kept from before. */
     private long mAllOrdered;
     private int mAllKept;
+    private long mLookupMs, mChecksumMs, mDecodeMs, mMaxDeliveryMs, mMaxQueueMs, mWorkerCpuMs;
+    private IconSetFile.DecodeTimes mDecodeTimes;
+    private long mDecodeCpuMs;
+    private int mRound, mInitialJobs, mDelivered;
+    private final Runnable mCheckProgress = BuildConfig.DEBUG ? this::reportPending : null;
 
     private DrawerIcons(Context context) {
         mApp = context.getApplicationContext();
@@ -303,6 +310,7 @@ final class DrawerIcons {
     }
 
     private void open(Launcher launcher) {
+        if (BuildConfig.DEBUG) mFirstDrawRequested = SystemClock.uptimeMillis();
         List<PagedViewIcon> views = views(launcher);
         measure(views);
         mOpenedWaiting = 0;
@@ -351,6 +359,37 @@ final class DrawerIcons {
         mMain.postDelayed(mAll, delayMs);
     }
 
+    // Two snapshots only for slow rounds. Never take the delivery lock or
+    // change the scheduling of a worker in order to diagnose a missing end.
+    private void reportPending() {
+        if (mAllOrdered == 0) return;
+        int queued = 0, running = 0, ready = 0;
+        for (Job job : mJobs.values()) {
+            if (!job.taken.get()) queued++;
+            else if (job.finished == 0) running++;
+            else ready++;
+        }
+        String summary = roundSummary()
+                + " queued=" + queued + " running=" + running + " awaitingDelivery=" + ready
+                + " readCrcMs=" + mDecodeTimes.readNs / 1_000_000L;
+        Log.d(TAG, "Drawer progress pending" + summary);
+        LogcatWorker.noteDrawerRound("pending", summary);
+    }
+
+    private String roundSummary() {
+        return " round=" + mRound + " elapsedMs=" + (SystemClock.uptimeMillis() - mAllOrdered)
+                + " initial=" + mInitialJobs + " delivered=" + mDelivered + " kept=" + mAllKept;
+    }
+
+    private void endDiagnostics(String reason) {
+        mMain.removeCallbacks(mCheckProgress);
+        if (reason != null) {
+            String summary = roundSummary();
+            Log.d(TAG, "Drawer progress " + reason + summary);
+            LogcatWorker.noteDrawerRound(reason, summary);
+        }
+    }
+
     /** Orders the pictures of all apps that have none, or one made from something else. */
     private void makeAll() {
         Launcher launcher = Launcher.getLauncher();
@@ -370,10 +409,30 @@ final class DrawerIcons {
             order(app, look, side, false, false);
             ordered++;
         }
-        if (ordered == 0) return;
+        if (ordered == 0) {
+            if (mJobs.isEmpty() && mAllOrdered != 0) {
+                if (BuildConfig.DEBUG) endDiagnostics("cancelled");
+                mAllOrdered = 0;
+            }
+            return;
+        }
+        if (BuildConfig.DEBUG && mAllOrdered != 0) endDiagnostics("superseded");
         mAllOrdered = SystemClock.uptimeMillis();
         mAllKept = 0;
-        Log.d(TAG, "The pictures of " + ordered + " apps are made ahead at " + side + " px");
+        mLookupMs = mChecksumMs = mDecodeMs = mMaxDeliveryMs = mMaxQueueMs = mWorkerCpuMs = 0;
+        if (BuildConfig.DEBUG) {
+            mDecodeTimes = new IconSetFile.DecodeTimes();
+            mDecodeCpuMs = 0;
+            mRound++;
+            mInitialJobs = mJobs.size();
+            mDelivered = 0;
+            LogcatWorker.noteDrawerRound("ordered", "round=" + mRound + " initial=" + mInitialJobs
+                    + " (uptime " + mAllOrdered + ")");
+            mMain.postDelayed(mCheckProgress, 10_000);
+            mMain.postDelayed(mCheckProgress, 25_000);
+        }
+        Log.d(TAG, "The pictures of " + ordered + " apps are made ahead at " + side + " px"
+                + (BuildConfig.DEBUG ? " round=" + mRound : ""));
     }
 
     private int side(int shown) {
@@ -434,6 +493,11 @@ final class DrawerIcons {
         final AtomicBoolean taken = new AtomicBoolean();
         final List<WeakReference<Picture>> waiting = new ArrayList<>();
         volatile boolean soon;
+        final long queuedAt = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
+        long began, lookup, checksum, decode, cpu;
+        volatile long finished;
+        IconSetFile.DecodeTimes decodeTimes;
+        long decodeCpu;
         /** Completed while hidden, guarded by mCompleted until handed to the main thread. */
         Runnable delivery;
         /** It was there from the last time. */
@@ -449,18 +513,29 @@ final class DrawerIcons {
         @Override
         public void run() {
             if (!taken.compareAndSet(false, true)) return;
-            String key = IconSet.night(mApp) + app.componentName.flattenToShortString(), from = madeFrom();
-            Bitmap ready = IconSet.DRAWER.bitmap(mApp, key, from);
-            if (ready != null && ready.getWidth() >= side) {
-                kept = true;
-                ready.prepareToDraw();
-                Made made = new Made(look, source, ready.getWidth(), ready);
-                deliver(this, made, null);
-                return;
+            if (BuildConfig.DEBUG) {
+                began = SystemClock.uptimeMillis();
+                cpu = SystemClock.currentThreadTimeMillis();
             }
             Drawable live = null;
             Bitmap bitmap = null;
             try {
+                String key = IconSet.night(mApp) + app.componentName.flattenToShortString(), from = madeFrom();
+                if (BuildConfig.DEBUG) lookup = SystemClock.uptimeMillis() - began;
+                if (BuildConfig.DEBUG) decodeTimes = new IconSetFile.DecodeTimes(android.os.Debug::threadCpuTimeNanos);
+                long decodeCpuStart = StartupTiming.cpuMillis();
+                Bitmap ready = IconSet.DRAWER.bitmap(mApp, key, from, decodeTimes);
+                if (BuildConfig.DEBUG) {
+                    decode = SystemClock.uptimeMillis() - began - lookup;
+                    decodeCpu = StartupTiming.cpuMillis() - decodeCpuStart;
+                }
+                if (ready != null && ready.getWidth() >= side) {
+                    // Avoid queuing GPU uploads for the entire hidden grid alongside PiP.
+                    if (soon) ready.prepareToDraw();
+                    kept = true;
+                    deliver(this, new Made(look, source, ready.getWidth(), ready), null);
+                    return;
+                }
                 Drawable icon = render(mApp, app, source);
                 if (IconStyle.live(icon)) {
                     live = icon;
@@ -468,7 +543,7 @@ final class DrawerIcons {
                     bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
                     icon.setBounds(0, 0, side, side);
                     icon.draw(new Canvas(bitmap));
-                    bitmap.prepareToDraw();
+                    if (soon) bitmap.prepareToDraw();
                     // Not one that the settings changed under the hand, nor one of this day only
                     if (from != null && look.equals(new Look(mApp, mPrefs).of(app.componentName))
                             && !IconThemes.daily(mApp, app.componentName, IconTarget.DRAWER)) {
@@ -490,7 +565,10 @@ final class DrawerIcons {
             String pack = IconTarget.DRAWER.pack(mPrefs);
             String own = IconSet.stamp(mApp, app.componentName.getPackageName());
             String packs = pack.isEmpty() || MarshmallowIcons.PACK.equals(pack) ? "" : IconSet.stamp(mApp, pack);
-            String icon = own == null || packs == null ? null : IconSet.checksum(source);
+            if (own == null || packs == null) return null;
+            long start = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
+            String icon = IconSet.checksum(source);
+            if (BuildConfig.DEBUG) checksum = SystemClock.uptimeMillis() - start;
             return icon == null ? null : Look.lasting(look) + "|" + own + "|" + packs + "|" + icon + "|"
                     + IconThemes.cachedLegacy(app.componentName);
         }
@@ -537,8 +615,14 @@ final class DrawerIcons {
     private final ArrayDeque<Job> mCompleted = new ArrayDeque<>();
     private boolean mBatchScheduled;
     private static final int MAX_DELIVERIES = 12;
+    private final Runnable mBatch = this::deliverBatch;
+    private boolean mBatchDelayed;
 
     private void deliver(Job job, Made made, @Nullable Drawable clock) {
+        if (BuildConfig.DEBUG) {
+            job.finished = SystemClock.uptimeMillis();
+            job.cpu = SystemClock.currentThreadTimeMillis() - job.cpu;
+        }
         Runnable deliver = () -> arrived(job, made, clock);
         synchronized (mCompleted) {
             if (job.soon) {
@@ -549,12 +633,23 @@ final class DrawerIcons {
             mCompleted.addLast(job);
             if (!mBatchScheduled) {
                 mBatchScheduled = true;
-                mMain.postDelayed(this::deliverBatch, 12);
+                mBatchDelayed = true;
+                mMain.postDelayed(mBatch, 12);
+            } else if (mBatchDelayed && mCompleted.size() >= MAX_DELIVERIES) {
+                mBatchDelayed = false;
+                mMain.removeCallbacks(mBatch);
+                mMain.post(mBatch);
             }
         }
     }
 
     private void deliverBatch() {
+        long start = SystemClock.uptimeMillis();
+        synchronized (mCompleted) {
+            // A worker can promote the timer while its callback is being dispatched.
+            mMain.removeCallbacks(mBatch);
+            mBatchDelayed = false;
+        }
         for (int i = 0; i < MAX_DELIVERIES; i++) {
             Runnable next;
             synchronized (mCompleted) {
@@ -567,10 +662,11 @@ final class DrawerIcons {
                 job.delivery = null;
             }
             next.run();
+            if (SystemClock.uptimeMillis() - start >= 2) break;
         }
         synchronized (mCompleted) {
             mBatchScheduled = !mCompleted.isEmpty();
-            if (mBatchScheduled) mMain.post(this::deliverBatch);
+            if (mBatchScheduled) mMain.post(mBatch);
         }
     }
 
@@ -579,8 +675,40 @@ final class DrawerIcons {
         if (newest) mJobs.remove(job.app.componentName);
         // A clock has no place in the map of the orders after the first
         if (newest || clock != null) mMade.put(job.app.componentName, made);
-        if (job.kept) mAllKept++;
+        if (newest && job.kept) mAllKept++;
+        if (BuildConfig.DEBUG && newest && mAllOrdered != 0) {
+            mLookupMs += job.lookup;
+            mChecksumMs += job.checksum;
+            mDecodeMs += job.decode;
+            if (job.decodeTimes != null) mDecodeTimes.add(job.decodeTimes);
+            mDecodeCpuMs += job.decodeCpu;
+            mWorkerCpuMs += job.cpu;
+            mMaxDeliveryMs = Math.max(mMaxDeliveryMs, SystemClock.uptimeMillis() - job.finished);
+            mMaxQueueMs = Math.max(mMaxQueueMs, job.began - job.queuedAt);
+            mDelivered++;
+        }
         if (mAllOrdered != 0 && mJobs.isEmpty()) {
+            if (BuildConfig.DEBUG) {
+                endDiagnostics(null);
+                String metrics = "lookupMs=" + mLookupMs
+                    + " decodeMs=" + mDecodeMs + " cpuMs=" + mWorkerCpuMs + " maxQueueMs=" + mMaxQueueMs
+                    + " maxDeliveryMs=" + mMaxDeliveryMs + " checksumMs=" + mChecksumMs
+                    + " indexMs=" + mDecodeTimes.indexNs / 1_000_000L
+                    + " allocateMs=" + mDecodeTimes.allocateNs / 1_000_000L
+                    + " readCrcMs=" + mDecodeTimes.readNs / 1_000_000L
+                    + " verifyMs=" + mDecodeTimes.verifyNs / 1_000_000L
+                    + " wordsMs=" + (mDecodeTimes.readNs - mDecodeTimes.verifyNs) / 1_000_000L
+                    + " readCpuMs=" + mDecodeTimes.readCpuNs / 1_000_000L
+                    + " maxReadMs=" + mDecodeTimes.maxReadNs / 1_000_000L
+                    + " packedBytes=" + mDecodeTimes.packedBytes
+                    + " directReads=" + mDecodeTimes.directReads + " failedCrc=" + mDecodeTimes.failedCrc
+                    + " unpackMs=" + mDecodeTimes.unpackNs / 1_000_000L
+                    + " copyMs=" + mDecodeTimes.copyNs / 1_000_000L
+                    + " decodeCpuMs=" + mDecodeCpuMs
+                    + " (uptime " + SystemClock.uptimeMillis() + ")" + roundSummary();
+                LogcatWorker.noteDrawerRound("completed", metrics);
+                Log.d(TAG, "Drawer jobs " + metrics);
+            }
             Log.d(TAG, "The pictures of all apps are there after " + (SystemClock.uptimeMillis() - mAllOrdered) + " ms, "
                     + mAllKept + " of them from the last time");
             mAllOrdered = 0;
@@ -588,7 +716,7 @@ final class DrawerIcons {
         Drawable free = clock;
         for (WeakReference<Picture> reference : job.waiting) {
             Picture picture = reference.get();
-            if (picture == null) continue;
+            if (picture == null || picture.mJob != job) continue;
             if (picture.mCounted) mOpenedWaiting--;
             picture.mCounted = false;
             picture.show(made, free);
@@ -694,6 +822,12 @@ final class DrawerIcons {
             // Of an app in the picture of a folder
             if (!bitmap.hasMipMap() && bounds.width() * 5 < bitmap.getWidth() * 3) bitmap.setHasMipMap(true);
             canvas.drawBitmap(bitmap, null, bounds, mPaint);
+            if (BuildConfig.DEBUG && mFirstDrawRequested != 0) {
+                long now = SystemClock.uptimeMillis();
+                Log.d(TAG, "Drawer first picture drawn after " + (now - mFirstDrawRequested)
+                        + " ms (uptime " + now + ")");
+                mFirstDrawRequested = 0;
+            }
         }
 
         @Override

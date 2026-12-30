@@ -354,6 +354,10 @@ public class WindowHostSinglePane {
     public boolean hasRenderedContent() {
         return !visible.get() || (firstFrame.get() && appStarted.get() && !startDeferredForBounds);
     }
+
+    boolean waitingForFirstImage(long now) {
+        return visible.get() && av instanceof WindowHostVdView view && view.waitingForFirstImage(now);
+    }
     
     /**
      * Last-resort launch: if the bounds update that should release a deferred start never comes,

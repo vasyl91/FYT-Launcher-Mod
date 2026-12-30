@@ -122,6 +122,20 @@ public class WindowHostVdView extends ViewGroup {
     // Sampled on main by the cold launch cover. A new surface invalidates
     // a pending frame check even if the display was kept through a swap.
     int surfaceGeneration() { return mAttachGen; }
+    private int readySurface = -1;
+    private int readyDisplay = -1;
+    private long startedAt;
+
+    void coverReady(int display, int surface) {
+        readyDisplay = display;
+        readySurface = surface;
+    }
+
+    // Same PixelCopy result as the cover. No extra task queries or capture requests.
+    boolean waitingForFirstImage(long now) {
+        return startedAt > 0 && now - startedAt < WindowUtil.VISIBLE_START_HEADROOM_MS
+                && (readySurface != mAttachGen || readyDisplay != getVirtualDisplayId());
+    }
     Surface launchSurface() { return mSurfaceView.getHolder().getSurface(); }
 
     public void release() {
@@ -222,11 +236,15 @@ public class WindowHostVdView extends ViewGroup {
         Bundle options = ActivityOptions.makeBasic().setLaunchDisplayId(vd.getDisplayId()).toBundle();
 
         mLastIntent = new Intent(intent);
+        long startCall = SystemClock.uptimeMillis();
+        readyDisplay = -1;
+        startedAt = 0;
         try {
             int res = vd.startActivity(i, options);
             if (res >= 0) {
+                startedAt = SystemClock.uptimeMillis();
                 if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "VD start " + pkg + " display="
-                        + vd.getDisplayId() + " (uptime " + android.os.SystemClock.uptimeMillis() + ")");
+                        + vd.getDisplayId() + " callMs=" + (startedAt - startCall) + " (uptime " + startedAt + ")");
                 vd.setPackage(pkg);
                 return true;
             }

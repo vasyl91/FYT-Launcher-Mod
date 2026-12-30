@@ -15,19 +15,12 @@ public class ShareHandler {
         if (!LauncherApplication.isFytDevice()) {
             return valueIfNotFound;
         }
-        Cursor cursor;
-        int result = valueIfNotFound;
-        if (resolver != null && (cursor = resolver.query(URI, null, Integer.toString(key), null, null)) != null) {
-            try {
-                if (cursor.moveToFirst()) {
-                    result = cursor.getInt(0);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            cursor.close();
-            return result;
+        if (resolver == null) return valueIfNotFound;
+        try (Cursor cursor = resolver.query(URI, null, Integer.toString(key), null, null)) {
+            if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getInt(0);
+        } catch (RuntimeException unavailable) {
+            android.util.Log.w("FytConfig", "Provider unavailable for key " + key, unavailable);
         }
-        return result;
+        return valueIfNotFound;
     }
 }

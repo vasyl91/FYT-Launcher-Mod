@@ -486,6 +486,8 @@ public final class WindowHostSplash {
         long start = SystemClock.uptimeMillis();
         ColdPaneCover state = new ColdPaneCover(start, minMs, maxMs);
         MAIN.postDelayed(new Runnable() {
+            long firstVisible = -1, firstProbe = -1;
+            int probes;
             @Override public void run() {
                 if (generationOf(cover) != generation || cover.getParent() != host) return;
                 int display = pane.getVirtualDisplayId();
@@ -494,13 +496,19 @@ public final class WindowHostSplash {
                 boolean launched = started.getAsBoolean();
                 Boolean visible = display >= 0 && launched && state.needsTaskCheck(display, surface)
                         ? hasVisibleTask(display) : null;
-                switch (state.next(now, display, surface, launched, visible)) {
+                if (firstVisible < 0 && Boolean.TRUE.equals(visible)) firstVisible = now - start;
+                ColdPaneCover.Action action = state.next(now, display, surface, launched, visible);
+                switch (action) {
                     case WAIT -> MAIN.postDelayed(this, state.pollDelay(now));
                     case CHECK_BUFFER -> {
+                        if (probes++ == 0) firstProbe = now - start;
                         checkBuffer(pane.launchSurface(), state);
                         MAIN.postDelayed(this, POLL_MS);
                     }
                     case REVEAL, TIMEOUT -> {
+                        if (action == ColdPaneCover.Action.REVEAL) pane.coverReady(display, surface);
+                        if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "Cover checks display=" + display
+                                + " visibleMs=" + firstVisible + " firstProbeMs=" + firstProbe + " probes=" + probes);
                         Log.d(TAG, "Cold cover " + state.reason() + " after " + (now - start)
                                 + " ms (uptime " + now + ") display=" + display + " pkg=" + coverPackage.get(cover));
                         fadeOut(host, cover, generation, done);
@@ -704,6 +712,8 @@ public final class WindowHostSplash {
                             return;
                         }
                         try { paneHost.removeView(cover); } catch (Throwable ignore) { }
+                        if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "Cover removed pkg="
+                                + coverPackage.get(cover) + " (uptime " + SystemClock.uptimeMillis() + ")");
                         Log.d(TAG, "cover down: " + cover.getTag() + " " + coverPackage.get(cover));
                         runQuietly(onDone);
                     })

@@ -43,7 +43,6 @@ import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.VersionChecker;
 import com.android.launcher66.settings.WakeDetection;
 import com.android.launcher66.settings.WakeDetectionService;
-import com.fyt.car.MusicService;
 import com.fyt.car.StockSources;
 import com.fyt.skin.SkinManager;
 import com.fyt.skin.util.FileUtil;
@@ -303,6 +302,7 @@ public class LauncherApplication extends Application {
         // Which device this is, before anything asks (isFytDevice() has 60+ callers). The default
         // preferences are being read since attachBaseContext(), so this adds no disk read.
         DeviceIdentity.init(PreferenceManager.getDefaultSharedPreferences(this));
+        if (isFytDevice()) FytStartupConfig.start(getContentResolver());
         steps.mark("device");
         long initCpu = StartupTiming.cpuMillis();
         StartupSteps init = BuildConfig.DEBUG ? new StartupSteps(SystemClock.elapsedRealtime(), initCpu) : null;
@@ -409,15 +409,8 @@ public class LauncherApplication extends Application {
             steps.mark("connectService");
             DataPack.init(this);
             steps.mark("dataPack");
-        }
-        // The 7870's player (com.syu.media) reports nothing to MusicService by itself: follow it
-        // over its binder, on FYT units only. Binds on its own thread; where com.syu.media is
-        // missing (7862, 8581: com.syu.music) the bind just fails.
-        if (isFytDevice()) {
-            // Which stock source the music widget shows, from the MCU's channel; learns on its own
-            // thread whether this is a 7870. Before the players below report into it.
+            // Select the player before opening any media service connections.
             StockSources.init(this);
-            MusicService.startSyuMedia(this);
         }
         enableStrictMode();
         // Keeps the process up for WakeDetection, see there. Two binder calls (resolveService,
@@ -568,7 +561,7 @@ public class LauncherApplication extends Application {
                     if (!mFullStartDone) Class.forName("com.android.launcher66.Workspace", false, getClassLoader());
                 }
                 Log.d(TAG, "Class warm-up (layout, loader, widgets, boot id, wallpaper): " + (SystemClock.uptimeMillis() - start) + " ms");
-            } catch (ClassNotFoundException | RuntimeException e) {
+            } catch (ClassNotFoundException | RuntimeException | LinkageError e) {
                 Log.w(TAG, "Class warm-up failed: " + e);
             }
         }, "ClassWarmUp").start();

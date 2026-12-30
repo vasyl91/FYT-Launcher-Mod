@@ -29,6 +29,7 @@ class IconShapeFitTest {
     @Test void aDiscWithALogoIsFilledAndTheShapeTakesTheDiscsBoxInItsColour() {
         IconShapeFit fit = IconShapeFit.of(disc(BLUE, 44), SIZE, SIZE);
         assertTrue(fit.filled);
+        assertFalse(fit.needsRimBlending());
         assertEquals(BLUE, fit.background);
         assertEquals(88f, fit.side, 1f);
         assertEquals(6f, fit.boxLeft, 1f);
@@ -58,6 +59,7 @@ class IconShapeFitTest {
         }
         IconShapeFit fit = IconShapeFit.of(argb, SIZE, SIZE);
         assertTrue(fit.filled);
+        assertTrue(fit.needsRimBlending());
         int[] backdrop = fit.backdrop(argb, SIZE, SIZE);
         int top = (backdrop[5 * SIZE + 50] >> 16) & 0xFF, bottom = (backdrop[94 * SIZE + 50] >> 16) & 0xFF;
         assertTrue(top < 40 && bottom > 215, top + " at the top, " + bottom + " at the bottom");
@@ -88,6 +90,16 @@ class IconShapeFitTest {
         for (int y = 20; y < 80; y++) for (int x = 45; x < 55; x++) argb[y * SIZE + x] = color;
         for (int y = 45; y < 55; y++) for (int x = 20; x < 80; x++) argb[y * SIZE + x] = color;
         return argb;
+    }
+
+    @Test void allChannelValuesKeepTheirExactLuminance() {
+        for (int v = 0; v <= 255; v++) {
+            float c = v / 255f;
+            double linear = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            assertEquals(0.2126 * linear, IconShapeFit.luminance(0xff000000 | v << 16));
+            assertEquals(0.7152 * linear, IconShapeFit.luminance(0xff000000 | v << 8));
+            assertEquals(0.0722 * linear, IconShapeFit.luminance(0xff000000 | v));
+        }
     }
 
     @Test void aWhiteOrAYellowLogoGetsADarkBackground() {

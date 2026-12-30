@@ -9,6 +9,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+/logs
 
 # --- Build ---
 app/build/

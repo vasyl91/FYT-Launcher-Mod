@@ -855,6 +855,20 @@ public class CanbusService extends Service implements PropertyChangeListener {
         uiHandler.postDelayed(this::showHomeStatsIfReady, 200);
     }
 
+    private Launcher pendingStatsHome;
+
+    /** Keep CAN data collection live. Only the Home overlay waits for widgets to draw. */
+    public static void workspaceBound(Launcher owner) {
+        CanbusService service = sInstance;
+        if (service == null || service.pendingStatsHome != owner) return;
+        service.pendingStatsHome = null;
+        android.view.Choreographer.getInstance().postFrameCallback(frame -> service.uiHandler.post(() -> {
+            if (owner == Launcher.getLauncher() && !owner.isDestroyed() && !owner.isFinishing()) {
+                service.showHomeStatsIfReady();
+            }
+        }));
+    }
+
     private void showHomeStatsIfReady() {
         if (sInstance != this || CrashLoopGuard.isSafeMode() || DrawerPipGate.blocks()) return;
         Launcher launcher = Launcher.getLauncher();
@@ -865,6 +879,10 @@ public class CanbusService extends Service implements PropertyChangeListener {
                 && prefs.getBoolean(Keys.USER_LAYOUT, false)
                 && prefs.getBoolean("main_screen_stats", true)
                 && helpers.hasPipStarted()) {
+            if (LauncherApplication.isFytDevice() && launcher.isWorkspaceLoading()) {
+                pendingStatsHome = launcher;
+                return;
+            }
             addStatsView(false);
         }
     }
@@ -1209,6 +1227,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
     // launcher can already own the current stats when the previous one is destroyed.
     public static void onLauncherDestroyed(Launcher owner) {
         CanbusService service = sInstance;
+        if (service != null && service.pendingStatsHome == owner) service.pendingStatsHome = null;
         if (service != null && service.statsOwner != null && service.statsOwner.get() == owner) {
             service.removeView(true);
         }

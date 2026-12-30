@@ -31,6 +31,26 @@ import java.util.List;
 public class ImeAnchorViewTest {
     @org.junit.Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
 
+    @Test public void twoBarsShareOneRaiseAndDestroyCancelsOnlyItsOwnPost() {
+        ImeAnchor.sSdk = 29;
+        Context app = RuntimeEnvironment.getApplication();
+        Recorder first = new Recorder(), next = new Recorder();
+        ImeAnchor.queueRaise(first, app, null);
+        ImeAnchor.queueRaise(first, app, null);
+        assertTrue(first.windows.isEmpty());
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(1, first.additions);
+        ImeAnchor.queueRaise(next, app, null);
+        ImeAnchor.releaseFor(first);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(1, next.additions);
+        ImeAnchor.queueRaise(next, app, null);
+        ImeAnchor.releaseFor(next);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(ImeAnchor.isUp());
+        assertEquals(1, next.additions);
+    }
+
     @Test public void aLateDetachOrDestroyCannotRemoveAnotherLaunchersAnchor() {
         ImeAnchor.sSdk = 29;
         Context app = RuntimeEnvironment.getApplication();
@@ -57,11 +77,13 @@ public class ImeAnchorViewTest {
 
     /** A window manager that keeps the order of its windows, as within one layer the system does. */
     private static final class Recorder implements WindowManager {
+        int additions;
         final List<View> windows = new ArrayList<>();
         final List<LayoutParams> params = new ArrayList<>();
 
         @Override
         public void addView(View view, ViewGroup.LayoutParams p) {
+            additions++;
             windows.add(view);
             params.add((LayoutParams) p);
         }

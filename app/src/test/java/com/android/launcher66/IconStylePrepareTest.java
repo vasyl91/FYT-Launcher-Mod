@@ -6,11 +6,15 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
@@ -54,6 +58,38 @@ public class IconStylePrepareTest {
 
         @Override public int getOpacity() {
             return PixelFormat.OPAQUE;
+        }
+    }
+
+    @Test
+    public void solidRimMatchesTheBitmapBackdropPixelForPixel() {
+        Bitmap source = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(source);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(19, 47, 205));
+        canvas.drawCircle(32, 32, 27, paint);
+        paint.setColor(Color.WHITE);
+        canvas.drawCircle(32, 32, 9, paint);
+        int[] pixels = new int[64 * 64];
+        source.getPixels(pixels, 0, 64, 0, 0, 64, 64);
+        IconShapeFit fit = IconShapeFit.of(pixels, 64, 64);
+        assertTrue(fit.filled);
+        assertFalse(fit.needsRimBlending());
+        int[] solid = new int[64 * 64];
+        java.util.Arrays.fill(solid, Color.rgb(19, 47, 205));
+        Bitmap backdrop = Bitmap.createBitmap(solid, 64, 64, Bitmap.Config.ARGB_8888);
+        for (String shape : new String[] {"Teardrop", "Round", "Square"}) {
+            Path outline = new Path();
+            IconStyle.outline(outline, shape, 32, 32, fit.side / 2f);
+            Bitmap expected = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+            Canvas target = new Canvas(expected);
+            Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fill.setShader(new BitmapShader(backdrop, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            target.drawPath(outline, fill);
+            Paint picture = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            picture.setShader(new BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            target.drawPath(outline, picture);
+            assertTrue(shape, expected.sameAs(IconStyle.reshape(source, shape)));
         }
     }
 

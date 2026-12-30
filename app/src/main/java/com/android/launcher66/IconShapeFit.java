@@ -128,7 +128,7 @@ final class IconShapeFit {
             if ((c >>> 24) < OPAQUE) continue;
             opaque++;
             float r = ((c >> 16) & 0xFF) / 255f, g = ((c >> 8) & 0xFF) / 255f, b = (c & 0xFF) / 255f;
-            luminance += luminance(r, g, b);
+            luminance += luminance(c);
             float max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
             float lightness = (max + min) / 2, chroma = max - min;
             float saturation = chroma == 0 ? 0 : chroma / (1 - Math.abs(2 * lightness - 1));
@@ -206,15 +206,28 @@ final class IconShapeFit {
 
     /** The relative luminance (WCAG) of an opaque colour. */
     static double luminance(int color) {
-        return luminance(((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f);
+        double[] linear = Channels.LINEAR;
+        return 0.2126 * linear[(color >> 16) & 0xFF] + 0.7152 * linear[(color >> 8) & 0xFF]
+                + 0.0722 * linear[color & 0xFF];
     }
 
-    private static double luminance(float r, float g, float b) {
-        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    // Only logos need luminance. Preserve the float division used for each
+    // 8-bit channel, but do the power calculation once per value, not per pixel.
+    private static final class Channels {
+        static final double[] LINEAR = new double[256];
+        static {
+            for (int i = 0; i < LINEAR.length; i++) {
+                float c = i / 255f;
+                LINEAR[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            }
+        }
     }
 
-    private static double linear(float c) {
-        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    boolean needsRimBlending() {
+        if (rims != null) {
+            for (int rim : rims) if (rim != background) return true;
+        }
+        return false;
     }
 
     /** The contrast ratio (WCAG) of two luminances. */
@@ -231,7 +244,9 @@ final class IconShapeFit {
     int[] backdrop(int[] argb, int width, int height) {
         int[] out = new int[width * height];
         Arrays.fill(out, background);
-        if (rims == null) return out;
+        // Keep the same bitmap shader and edge antialiasing. A uniform rim
+        // needs no per-pixel angles or interpolation after filling the array.
+        if (!needsRimBlending()) return out;
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if ((argb[y * width + x] >>> 24) == 0xFF) continue;

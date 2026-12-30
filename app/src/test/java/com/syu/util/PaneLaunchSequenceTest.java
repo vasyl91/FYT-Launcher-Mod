@@ -50,6 +50,16 @@ public class PaneLaunchSequenceTest {
         assertEquals(List.of(third), panes);
     }
 
+    @Test public void firstImagePriorityOnlyDelaysHiddenPanesWithinTheOriginalBudget() {
+        var third = new WindowUtil.PaneLaunch("third", () -> {}, true, 1);
+        var another = new WindowUtil.PaneLaunch("second", () -> {}, false, 0);
+        assertTrue(WindowUtil.prioritizeVisible(true, 0, 0, List.of(third), 500));
+        assertFalse(WindowUtil.prioritizeVisible(false, 0, 0, List.of(third), 500));
+        assertFalse(WindowUtil.prioritizeVisible(true, 0, 1, List.of(third), 500));
+        assertFalse(WindowUtil.prioritizeVisible(true, 0, 0, List.of(third, another), 500));
+        assertFalse(WindowUtil.prioritizeVisible(true, 0, 0, List.of(third), 2000));
+    }
+
     @Test public void timeWithoutDisplayProviderDoesNotSpendTheNextPanelBudget() {
         // Otherwise idle() dispatches successive vsyncs and advances the test clock
         // until the entire smooth-frame window has elapsed.

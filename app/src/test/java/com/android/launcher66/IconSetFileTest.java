@@ -33,6 +33,51 @@ class IconSetFileTest {
         file = new File(dir, "icons");
     }
 
+    @Test
+    void measuredReadOfDirectBuffersPreservesPixelsOpacityAndCorruptionChecks() {
+        IconSetFile.DecodeTimes total = new IconSetFile.DecodeTimes();
+        for (boolean opaque : List.of(true, false)) {
+            int[] pixels = icon(96, opaque ? 0xffabcdef : 0x00000000, 0xff000001);
+            IconSetFile.Packed packed = IconSetFile.pack("stamp", pixels, opaque);
+            java.nio.ByteBuffer direct = java.nio.ByteBuffer.allocateDirect(4 + packed.data().remaining());
+            direct.putInt(123).put(packed.data().duplicate()).flip();
+            direct.position(4);
+            var data = direct.asReadOnlyBuffer();
+            var mapped = new IconSetFile.Packed("stamp", pixels.length, packed.crc(), data);
+            java.util.concurrent.atomic.AtomicLong cpu = new java.util.concurrent.atomic.AtomicLong();
+            IconSetFile.DecodeTimes times = new IconSetFile.DecodeTimes(() -> cpu.addAndGet(53));
+            assertTrue(IconSetFile.show(mapped, (words, full) -> {
+                assertEquals(opaque, full);
+                int[] actual = new int[words.remaining()];
+                words.get(actual);
+                assertArrayEquals(pixels, actual);
+            }, times));
+            assertEquals(4, data.position());
+            assertEquals(1, times.directReads);
+            assertEquals(53, times.readCpuNs);
+            assertEquals(packed.data().remaining(), times.packedBytes);
+            assertEquals(0, times.failedCrc);
+            assertTrue(times.verifyNs <= times.readNs);
+            assertEquals(times.readNs, times.maxReadNs);
+            long peak = total.maxReadNs;
+            long previous = total.unpackNs;
+            total.add(times);
+            assertEquals(Math.max(peak, times.readNs), total.maxReadNs);
+            assertEquals(previous + times.unpackNs, total.unpackNs);
+            direct.put(4, (byte) (direct.get(4) ^ 1));
+            long copied = times.copyNs;
+            assertFalse(IconSetFile.show(mapped, (words, full) -> fail("damaged"), times));
+            assertEquals(copied, times.copyNs);
+            assertEquals(1, times.failedCrc);
+            assertEquals(4, data.position());
+            assertEquals(106, times.readCpuNs);
+            direct.put(4, (byte) (direct.get(4) ^ 1));
+            assertTrue(IconSetFile.show(mapped, (words, full) -> assertEquals(opaque, full)));
+        }
+        assertEquals(2, total.directReads);
+        assertEquals(106, total.readCpuNs);
+    }
+
     /** A disc with soft edges in two colours, as the icons made for a pack are. */
     static int[] icon(int side, int ink, int paper) {
         int[] pixels = new int[side * side];

@@ -293,6 +293,20 @@ public final class LogcatWorker {
      */
     private final java.util.concurrent.ConcurrentLinkedQueue<String> pendingNotes =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    // Keep an independent record when logd drops a burst of messages. Never
+    // start a capture, touch the file, or wait for the writer on the UI thread.
+    public static void noteDrawerRound(String state, String metrics) {
+        noteStartup("Drawer round " + state, metrics);
+    }
+
+    public static void noteStartup(String section, String metrics) {
+        LogcatWorker worker = sInstance;
+        if (!com.android.launcher66.BuildConfig.DEBUG || worker == null || !worker.running || worker.draining
+                || (worker.trigger != Trigger.COLD_START && worker.trigger != Trigger.PROCESS_START)) return;
+        worker.pendingNotes.add("===== " + section + " " + metrics + " =====");
+    }
+
     /** The clock as the log lines show it, minus uptime (see clockDisplayOffsetMs()), when last looked at. */
     private volatile long clockDisplayOffsetMs;
 

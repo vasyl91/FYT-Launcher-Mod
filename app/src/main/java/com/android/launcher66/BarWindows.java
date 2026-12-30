@@ -112,7 +112,7 @@ public final class BarWindows {
                                 String what) {
         addAbovePanes(windowManager, root, params, what);
         StatusBarStyle.raiseAbove(windowManager, params);
-        ImeAnchor.raise(windowManager, root.getContext(), params.token);
+        ImeAnchor.afterBar(windowManager, root.getContext(), params.token);
     }
 
     // The status bar background also needs the layer fallback, including in settings

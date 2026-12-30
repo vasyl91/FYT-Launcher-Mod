@@ -77,7 +77,7 @@ public class MusicService extends Service {
         String action = intent.getAction();
         Bundle bundle = intent.getExtras();
         // Without extras there is nothing to read (this used to be a NullPointerException).
-        if (MUSICSERVICE.equals(action) && bundle != null) {
+        if (MUSICSERVICE.equals(action) && bundle != null && !StockSources.isSyuMediaUnit()) {
             TOTALMINUTES = bundle.getLong(PLAY_TOTALMINUTES);
             CURMINUTES = bundle.getLong(PLAY_CURMINUTES);
             // Missing strings become "", as the album already did: a missing title used to crash
@@ -158,8 +158,7 @@ public class MusicService extends Service {
      * com.syu.ms only. Its two playback services (local / USB music, internet radio) are exported
      * without a permission and speak AIDL com.syu.media.IPlayer, so SyuMediaClient binds to them
      * and this class fills the same fields as onStartCommand() does for com.syu.music, whichever
-     * of them is the source shown (StockSources). On a unit without com.syu.media the bind fails
-     * and nothing else happens.
+     * of them is the source shown (StockSources). Only the media player path starts these clients.
      *
      * Its favorites live in its own library, the "favorite" column of content://com.syu.media/song
      * (internet radio: /radio), a provider exported without a permission. com.syu.media writes it
@@ -170,7 +169,7 @@ public class MusicService extends Service {
     public static final String MEDIA_PKG = "com.syu.media";
 
     /** Starts following com.syu.media, once per process. Any thread. */
-    public static void startSyuMedia(Context context) {
+    static void startSyuMedia(Context context) {
         SyuMediaClient.start(context.getApplicationContext());
     }
 

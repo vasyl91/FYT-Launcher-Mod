@@ -1108,8 +1108,11 @@ public class WindowHostActivityView {
     private static boolean tryInvokeWithError(Object av, String name, Class<?>[] sig, Object[] args) {
         try {
             Method m = sActivityView.getMethod(name, sig);
+            long start = android.os.SystemClock.uptimeMillis();
             m.invoke(av, args);
-            Log.i(TAG, "startActivity using " + name + Arrays.toString(sig));
+            long now = android.os.SystemClock.uptimeMillis();
+            Log.i(TAG, "startActivity using " + name + Arrays.toString(sig) + " callMs="
+                    + (now - start) + " (uptime " + now + ")");
             return true;
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getCause();

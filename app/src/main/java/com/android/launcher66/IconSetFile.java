@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.LongSupplier;
 import java.util.zip.CRC32;
 
 /**
@@ -55,6 +56,40 @@ final class IconSetFile {
 
     /** A picture as it is in the file, and what it was made from. */
     record Packed(String stamp, int pixels, int crc, ByteBuffer data) {}
+
+    // Optional per-job diagnostics. Keep sub-millisecond intervals until the
+    // whole drawer is complete. No logging or shared counters on the readers.
+    static final class DecodeTimes {
+        long indexNs, allocateNs, readNs, unpackNs, copyNs;
+        long verifyNs, readCpuNs, maxReadNs, packedBytes;
+        int directReads, failedCrc;
+        private final LongSupplier threadCpu;
+
+        DecodeTimes() { this(null); }
+        DecodeTimes(LongSupplier threadCpu) { this.threadCpu = threadCpu; }
+
+        private long endRead(long start, long cpu) {
+            long now = System.nanoTime(), elapsed = now - start;
+            readNs += elapsed;
+            maxReadNs = Math.max(maxReadNs, elapsed);
+            if (threadCpu != null) readCpuNs += threadCpu.getAsLong() - cpu;
+            return now;
+        }
+
+        void add(DecodeTimes other) {
+            indexNs += other.indexNs;
+            allocateNs += other.allocateNs;
+            readNs += other.readNs;
+            verifyNs += other.verifyNs;
+            readCpuNs += other.readCpuNs;
+            maxReadNs = Math.max(maxReadNs, other.maxReadNs);
+            packedBytes += other.packedBytes;
+            directReads += other.directReads;
+            failedCrc += other.failedCrc;
+            unpackNs += other.unpackNs;
+            copyNs += other.copyNs;
+        }
+    }
 
     private IconSetFile() {
     }
@@ -98,7 +133,7 @@ final class IconSetFile {
     /** What was given to {@link #pack}, or null when the file is damaged there. */
     static int[] unpack(Packed picture) {
         int[] all = new int[picture.pixels + picture.data.remaining() / 4];
-        return unpack(picture, all) ? Arrays.copyOf(all, picture.pixels) : null;
+        return unpack(picture, all, null) ? Arrays.copyOf(all, picture.pixels) : null;
     }
 
     interface Show {
@@ -107,13 +142,21 @@ final class IconSetFile {
 
     /** Hands the pixels over for this call only. False, and nothing is shown, when the file is damaged there. */
     static boolean show(Packed picture, Show show) {
+        return show(picture, show, null);
+    }
+
+    static boolean show(Packed picture, Show show, DecodeTimes times) {
         int length = picture.pixels + picture.data.remaining() / 4;
         int[] all = room.getAndSet(null);
         if (all == null || all.length < length) all = new int[length];
         try {
-            if (!unpack(picture, all)) return false;
+            if (!unpack(picture, all, times)) return false;
+            // The first encoded word is already behind the expanded pixels.
+            // Avoid another view and read of the mapped file for the opacity flag.
+            long start = times == null ? 0 : System.nanoTime();
             show.pixels(IntBuffer.wrap(all, 0, picture.pixels),
-                    picture.pixels > 0 && picture.data.duplicate().order(ByteOrder.LITTLE_ENDIAN).getInt(0) == OPAQUE);
+                    picture.pixels > 0 && all[picture.pixels] == OPAQUE);
+            if (times != null) times.copyNs += System.nanoTime() - start;
             return true;
         } finally {
             room.set(all);
@@ -121,12 +164,25 @@ final class IconSetFile {
     }
 
     /** Behind the room for the pixels is the one for the runs. */
-    private static boolean unpack(Packed picture, int[] all) {
+    private static boolean unpack(Packed picture, int[] all, DecodeTimes times) {
         try {
-            if (crc(picture.data) != picture.crc) return false;
+            long cpu = times == null || times.threadCpu == null ? 0 : times.threadCpu.getAsLong();
+            long start = times == null ? 0 : System.nanoTime();
+            boolean valid = crc(picture.data) == picture.crc;
+            if (times != null) {
+                times.verifyNs += System.nanoTime() - start;
+                times.packedBytes += picture.data.remaining();
+                if (picture.data.isDirect()) times.directReads++;
+                if (!valid) times.failedCrc++;
+            }
+            if (!valid) {
+                if (times != null) times.endRead(start, cpu);
+                return false;
+            }
             IntBuffer words = picture.data.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
             int at = 0, i = picture.pixels, end = i + words.remaining();
             words.get(all, i, words.remaining());
+            if (times != null) start = times.endRead(start, cpu);
             if (i < end && all[i] == OPAQUE) i++;
             while (i < end) {
                 int count = all[i++], next = at + Math.abs(count);
@@ -139,6 +195,7 @@ final class IconSetFile {
                 }
                 at = next;
             }
+            if (times != null) times.unpackNs += System.nanoTime() - start;
             return at == picture.pixels && i == end;
         } catch (RuntimeException damaged) {
             return false;

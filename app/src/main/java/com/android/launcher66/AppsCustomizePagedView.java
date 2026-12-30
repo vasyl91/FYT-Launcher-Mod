@@ -291,7 +291,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (getImportantForAccessibility() == View.IMPORTANT_FOR_ACCESSIBILITY_AUTO) {
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         }
-        if (profile != null) profile.drawerInflated += android.os.SystemClock.uptimeMillis() - start;
+        if (profile != null) {
+            long now = android.os.SystemClock.uptimeMillis();
+            profile.drawerInflated += now - start;
+            profile.throughDrawer = now - profile.inflateAt;
+            profile.throughDrawerCpu = StartupTiming.cpuMillis() - profile.inflateCpu;
+        }
     }
 
     @Override
@@ -531,6 +536,12 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     public void onPackagesUpdated(ArrayList<Object> widgetsAndShortcuts) {
+        if (LauncherApplication.isFytDevice() && FytStartupConfig.deferPicker(() -> {
+            if (mLauncher != null && mLauncher == Launcher.getLauncher() && !mLauncher.isDestroyed()
+                    && !mLauncher.isFinishing() && mLauncher.findViewById(R.id.apps_customize_pane_content) == this) {
+                onPackagesUpdated(widgetsAndShortcuts);
+            }
+        })) return;
         LauncherAppState app = LauncherAppState.getInstance();
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
 
@@ -3072,6 +3083,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         updatePageCountsAndInvalidateData();
         long end = android.os.SystemClock.uptimeMillis();
         Log.d(TAG, "Drawer views updated in " + (end - start) + " ms (uptime " + end + ")");
+        if (BuildConfig.DEBUG) {
+            com.android.launcher66.settings.LogcatWorker.noteStartup("Drawer views",
+                    "deferred=true updatedAt=" + end + " updateMs=" + (end - start));
+        }
     }
 
     /** What shows of the apps: all of them, or those whose name matches the search field ({@link AppSearch}). */

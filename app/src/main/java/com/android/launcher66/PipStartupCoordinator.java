@@ -8,10 +8,11 @@ import android.view.View;
 import com.android.launcher66.settings.Keys;
 import com.android.launcher66.settings.WakeDetection;
 import com.syu.util.WindowHostVdClient;
+import com.syu.util.WindowHost;
 import com.syu.util.WindowUtil;
 
 /**
- * One cold non-FYT home, until its first windowed pane set. The host connects independently.
+ * One cold Home until its first pane set. System 7862 only shares the post-widget gate.
  * Decisions run on main. The worker only reads the ticket before committing a request.
  */
 final class PipStartupCoordinator implements WindowHostVdClient.Listener {
@@ -24,6 +25,10 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
     private Runnable splash;
     private long requestedAt;
     private volatile int ticket;
+    final boolean system7862;
+    private WindowHost prepared;
+    private int preparedPage = -1;
+    private boolean preparationPosted;
 
     /** Keep access and layout independent. Only a fresh request may cross a drawer opening. */
     static final class Gate {
@@ -49,16 +54,30 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
         }
     }
 
+    static boolean systemPath(FytPlatform.Chipset chipset, int sdk, boolean systemUid) {
+        return chipset == FytPlatform.Chipset.FYT_7862 && sdk == 29 && systemUid;
+    }
+
     PipStartupCoordinator(Launcher home) {
+        this(home, false);
+    }
+
+    PipStartupCoordinator(Launcher home, boolean system7862) {
         this.home = home;
-        WindowHostVdClient.addListener(this);
-        trace("CP0", "host=" + WindowHostVdClient.hostSourceName());
+        this.system7862 = system7862;
+        if (!system7862) WindowHostVdClient.addListener(this);
+        trace("CP0", "host=" + hostName());
+    }
+
+    private String hostName() {
+        return system7862 ? "7862-ActivityView" : WindowHostVdClient.hostSourceName();
     }
 
     void firstFrame() {
         if (stopped || first) return;
         first = true;
         trace("CP1", "first frame");
+        if (system7862) return; // Keeps the existing FYT package warm-up and pinned support.
         splash = WindowUtil.prewarmConfiguredPipPackages(home, true);
         prepareIcons();
     }
@@ -91,6 +110,7 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
     }
 
     void loading() {
+        prepared = null;
         gate.bound = false;
         gate.submitted = false;
         ticket++;
@@ -191,7 +211,8 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
             trace("defer", "workspace");
             return;
         }
-        if (!WindowHostVdClient.startupHostReady()) {
+        if (!system7862 && !WindowHostVdClient.startupHostReady()) {
+            prepareWhileWaiting();
             trace("defer", bindingHost ? "binding" : "access");
             return;
         }
@@ -202,20 +223,44 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
         }
         int id = ++ticket;
         trace("dispatch", "waitMs=" + (SystemClock.uptimeMillis() - requestedAt)
-                + " host=" + WindowHostVdClient.hostSourceName());
+                + " host=" + hostName());
         WindowUtil.startColdPip(home, gate.force, drawer, () -> ticket == id, () -> {
             if (ticket == id) gate.submitted = false;
         });
         if (home.mPipStarter.mPipWatchdogRetries == 0) home.mPipStarter.schedulePipWatchdog("coldPip");
     }
 
+    // Let queued drawer binds go first. Never create a window, Surface or display in this phase.
+    private void prepareWhileWaiting() {
+        if (preparationPosted || prepared != null || android.os.Build.VERSION.SDK_INT < 31) return;
+        preparationPosted = true;
+        int id = ticket;
+        home.mHandler.post(() -> {
+            preparationPosted = false;
+            if (id != ticket || !gate.pending || !gate.bound || gate.submitted || stopped
+                    || !DrawerPipGate.stillWanted(gate.generation) || !safe()
+                    || WindowHostVdClient.startupHostReady() || home.getWindowHost() != null) return;
+            preparedPage = home.mWorkspace.getCurrentPage();
+            prepared = WindowUtil.prepareColdPanes(home, preparedPage);
+            trace("prepared", "page=" + preparedPage + " ready=" + (prepared != null));
+        });
+    }
+
+    WindowHost takePrepared() {
+        WindowHost result = prepared;
+        prepared = null;
+        return result != null && preparedPage == home.mWorkspace.getCurrentPage()
+                && result.matchesWindow(home) ? result : null;
+    }
+
     /** Last check on main, after the worker and any wait for sys.boot_completed. */
     boolean canBuild() {
         return gate.bound && gate.pending && DrawerPipGate.stillWanted(gate.generation)
-                && safe() && WindowHostVdClient.startupHostReady();
+                && safe() && (system7862 || WindowHostVdClient.startupHostReady());
     }
 
     void cancel() {
+        prepared = null;
         ticket++;
         gate.cancel();
         cancelFrame();
@@ -225,7 +270,7 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
         stopped = true;
         cancel();
         splash = null;
-        WindowHostVdClient.removeListener(this);
+        if (!system7862) WindowHostVdClient.removeListener(this);
     }
 
     private void trace(String stage, String detail) {
@@ -233,6 +278,12 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
             long now = SystemClock.uptimeMillis();
             Log.d("Launcher.PipStartup", stage + " " + detail + " after=" + (now - since)
                     + "ms (uptime " + now + ")");
+            // Keep the exact same timestamp and detail (including CP4's fallback)
+            // when the system log loses a burst. Requests and retries stay in logcat.
+            if (stage.startsWith("CP")) {
+                com.android.launcher66.settings.LogcatWorker.noteStartup("Workspace checkpoint",
+                        "stage=" + stage + " at=" + now + " " + detail);
+            }
         }
     }
 }

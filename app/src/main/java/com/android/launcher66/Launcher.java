@@ -214,7 +214,6 @@ import cn.kuwo.autosdk.api.PlayerStatus;
 import cn.kuwo.autosdk.bean.Music;
 import share.Config;
 import share.ResValue;
-import share.ShareHandler;
 
 public class Launcher extends AppCompatActivity implements View.OnClickListener, View.OnLongClickListener, LauncherModel.Callbacks, View.OnTouchListener, PropertyChangeListener, LauncherAppWidgetHost.OnWidgetClickListener {
     /** Opening the wallpaper picker; see that class. */
@@ -1542,10 +1541,12 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             startupLayout = null;
         }
         mAppBars.startupPackages = null;
+        mAppBars.firstSetup.release();
         mStartupShortcuts.pending(false);
         mStartupShortcuts.releaseSplash();
         mAppBars.shortcutsPending(false);
         if (mColdPip != null) mColdPip.workspaceBound();
+        if (LauncherApplication.isFytDevice()) CanbusService.workspaceBound(this);
         mHandler.removeCallbacks(mWorkspaceLoadingWatchdog);
     }
 
@@ -1758,8 +1759,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
     }
 
-    @Override public void startupBarPackages(WorkspacePackages.Enabled packages) {
+    @Override public void startupBarPackages(WorkspacePackages.Enabled packages, boolean hiddenBatches) {
         mAppBars.startupPackages = packages;
+        mAppBars.firstSetup.begin(hiddenBatches);
     }
 
     @Override public void startupShortcuts(boolean pending) {
@@ -1767,6 +1769,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         boolean finished = !pending && mStartupShortcuts.binding();
         mStartupShortcuts.pending(pending);
         if (finished && mColdPip != null) mColdPip.shortcutsBound();
+        if (finished && startupLayout != null) startupLayout.awaitWidget();
+        if (finished) mAppBars.firstSetup.joinLayout(true);
     }
 
     @Override public void startupPageDrawn() {
@@ -1793,11 +1797,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mColdPip == null || mColdPip.canBuild();
     }
 
+    public WindowHost takePreparedWindowHost() {
+        return mColdPip == null ? null : mColdPip.takePrepared();
+    }
+
     public boolean finishColdPipStart() {
         if (mColdPip == null) return false;
+        boolean hosted = !mColdPip.system7862;
         mColdPip.stop();
         mColdPip = null;
-        return true;
+        return hosted;
     }
 
     public boolean deferStartupPanes(Runnable start) {
@@ -2068,6 +2077,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         unregisterPresentReceiver();
         long handOffAt = SystemClock.uptimeMillis();
         long sinceUnlock = handOffAt - mUnlockSeenAt;
+        if (BuildConfig.DEBUG) {
+            StartupTiming.rememberHandOff(handOffAt, mUnlockSeenAt, mPresentSeenAt,
+                    mLockedHomeView == null ? -1 : mLockedHomeView.shownAt(), why);
+        }
         if (replaceWithNextHome(mLockedHomeView != null && mLockedHomeView.isWindowShown())) {
             Log.i("Launcher", "Launcher: unlocked, the wallpaper-only home hands off " + sinceUnlock
                     + " ms after the unlock (" + why + "); the next home replaces it once it has drawn"
@@ -2166,7 +2179,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mUiNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         long appCreated = LauncherApplication.takeOnCreateEnd();
         if (appCreated > 0) {
-            if (BuildConfig.DEBUG) startupLayout = new StartupTiming.Layout();
+            if (BuildConfig.DEBUG) {
+                StartupTiming.reportHandOff();
+                startupLayout = new StartupTiming.Layout();
+            }
             mStartupSteps = new StartupSteps(appCreated);
             // Class loading and the constructor (field initialisers, Helpers).
             markStartup("instantiate");
@@ -2189,12 +2205,18 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mPrefs.registerOnSharedPreferenceChangeListener(mWidgetStyleListener);
         markStartup("prefs");
 
-        if (mStartupSteps != null && savedInstanceState == null && !LauncherApplication.isFytDevice()) {
+        boolean firstHome = mStartupSteps != null && savedInstanceState == null;
+        if (firstHome && !LauncherApplication.isFytDevice()) {
             if (mPrefs.getBoolean(Keys.USER_LAYOUT, false) && mPrefs.getBoolean(Keys.DISPLAY_PIP, true)) {
                 mColdPip = new PipStartupCoordinator(this);
             }
         } else {
             WindowUtil.prewarmConfiguredPipPackages(this);
+            if (firstHome && PipStartupCoordinator.systemPath(DeviceIdentity.chipset(),
+                    Build.VERSION.SDK_INT, android.os.Process.myUid() == android.os.Process.SYSTEM_UID)
+                    && mPrefs.getBoolean(Keys.USER_LAYOUT, false) && mPrefs.getBoolean(Keys.DISPLAY_PIP, true)) {
+                mColdPip = new PipStartupCoordinator(this, true);
+            }
         }
 
         calculateLayoutDimensions();       
@@ -2827,14 +2849,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         LauncherAppState app = LauncherAppState.getInstance();
         markStartup("appState");
 
-        if (LauncherApplication.isFytDevice()) {
-            ContentResolver resolver = getApplicationContext().getContentResolver();
-            Config.PLATFORM_ID = ShareHandler.getInt(resolver, 10, 0);
-            Config.CUSTOMER_ID = ShareHandler.getInt(resolver, 9, 0);
-            Config.USER_UIID = ShareHandler.getInt(resolver, 11, 0);
-            Config.CHIP_UIID = ShareHandler.getInt(resolver, 13, 0);
-            markStartup("shareHandler");
-        }
         
         // Determine the dynamic grid properties
         Point smallestSize = new Point();
@@ -2863,14 +2877,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mViewModel.setFirstUse(mModel.mFirstUse.forActivity());
         markStartup("model");
         
-        long inflateAt = startupLayout == null ? 0 : SystemClock.uptimeMillis();
-        long inflateCpu = StartupTiming.cpuMillis();
+        if (startupLayout != null) {
+            startupLayout.inflateAt = SystemClock.uptimeMillis();
+            startupLayout.inflateCpu = StartupTiming.cpuMillis();
+        }
         setContentView(R.layout.launcher);
         markStartup("inflate");
         if (startupLayout != null) {
-            long total = SystemClock.uptimeMillis() - inflateAt;
+            long total = SystemClock.uptimeMillis() - startupLayout.inflateAt;
             Log.d("Launcher.Startup", "Home.inflate elapsed=" + total
-                    + " cpuMs=" + (StartupTiming.cpuMillis() - inflateCpu)
+                    + " cpuMs=" + (StartupTiming.cpuMillis() - startupLayout.inflateCpu)
                     + " workspaceCtorMs=" + startupLayout.workspaceInflated
                     + " drawerCtorMs=" + startupLayout.drawerInflated);
         }
@@ -3045,8 +3061,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mWallpaperPicker.hideWallpaperPickerIndicator();
         if (LauncherApplication.isFytDevice()) {
             // A like changed in the stock player's own screen: read before the hearts are drawn
-            SyuMusicLibrary.onLauncherResumed(this);
-            MusicService.requestSyuMediaRefresh();
+            if (StockSources.isSyuMediaUnit()) MusicService.requestSyuMediaRefresh();
+            else SyuMusicLibrary.onLauncherResumed(this);
             StockSources.onLauncherResumed();
         }
         // The starter wakes the activity of fYT Rating only through a resumed launcher
@@ -3099,8 +3115,6 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         markStartup("resumeStart");
         handleView();
         markStartup("handleView");
-        if (Config.CHIP_UIID == 6 && !LauncherApplication.isHaveDvd) {
-        }
         if (mOnResumeState == State.WORKSPACE) {
             LogPreview.show("mOnResumeState == State.WORKSPACE");
             showWorkspace(true);
@@ -3967,6 +3981,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         }
         stopHomeReceivers();
         mStartupShortcuts.stop();
+        mAppBars.firstSetup.cancel();
         finishColdPipStart();
         mMusicWidget.invalidateStartupPlayback();
         mPipStarter.cancelHostPreparation();
@@ -6502,7 +6517,10 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
 
     View createShortcut(int layoutResId, ViewGroup parent, ShortcutInfo info) {
         BubbleTextView favorite = (BubbleTextView) mInflater.inflate(layoutResId, parent, false);
-        favorite.applyFromShortcutInfo(info, mIconCache);
+        StartupTiming.Layout profile = BuildConfig.DEBUG && startupLayout != null
+                && startupLayout.source == StartupTiming.Layout.SHORTCUT ? startupLayout : null;
+        if (profile != null) profile.viewInflated();
+        favorite.applyFromShortcutInfo(info, mIconCache, profile);
         favorite.setOnClickListener(this);
         return favorite;
     }
@@ -10291,6 +10309,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         // relies on it open, while pages with not yet bound icons looked empty. Upstream Launcher3
         // does the same here (setWorkspaceLoading(true)). finishBindingItems() clears it.
         mAppBars.shortcutsPending(false);
+        mAppBars.firstSetup.release();
         beginWorkspaceLoading("startBinding");
         mBindOnResumeCallbacks.clear();
         mWorkspace.clearDropTargets();
@@ -10420,6 +10439,8 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         Workspace workspace = mWorkspace;
         boolean groupLayout = !forceAnimateIcons && mWorkspaceLoading && mStartupShortcuts.binding()
                 && workspace.canGroupShortcuts(shortcuts, start, end);
+        StartupTiming.Layout profile = startupLayout;
+        if (profile != null) profile.startBatch(start);
         if (groupLayout) workspace.beginHiddenBatch();
         try {
             boolean animateIcons = forceAnimateIcons && canRunNewAppsAnimation();
@@ -10435,7 +10456,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                         case 1:
                             try {
                                 ShortcutInfo info = (ShortcutInfo) item;
+                                if (profile != null) profile.startView();
                                 View shortcut = createShortcut(info);
+                                if (profile != null) profile.endView(false);
                                 if (item.container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
                                     cl = mWorkspace.getScreenWithId(item.screenId);
                                     if (cl == null) {
@@ -10454,6 +10477,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                                     }
                                 }
                                 workspace.addInScreenFromBind(shortcut, item.container, item.screenId, item.cellX, item.cellY, 1, 1);
+                                if (profile != null && shortcut.getParent() != null) profile.placed(false);
                                 if (animateIcons) {
                                     shortcut.setAlpha(0.0f);
                                     shortcut.setScaleX(0.0f);
@@ -10470,7 +10494,9 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                             }
                         case 2:
                             try {
+                                if (profile != null) profile.startView();
                                 FolderIcon newFolder = FolderIcon.fromXml(R.layout.folder_icon, this, (ViewGroup) workspace.getChildAt(workspace.getCurrentPage()), (FolderInfo) item, mIconCache);
+                                if (profile != null) profile.endView(true);
                                 if (item.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
                                         && mWorkspace.getScreenWithId(item.screenId) == null) {
                                     Log.w(TAG, "bindItems: screen " + item.screenId
@@ -10478,6 +10504,7 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                                             + describeItemForLog(item, newFolder));
                                 }
                                 workspace.addInScreenFromBind(newFolder, item.container, item.screenId, item.cellX, item.cellY, 1, 1);
+                                if (profile != null && newFolder.getParent() != null) profile.placed(true);
                                 break;
                             } catch (RuntimeException e) {
                                 Log.e(TAG, "Invalid Item Type in bindItems, FolderIcon: " + e);
@@ -10514,12 +10541,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
                     mWorkspace.postDelayed(startBounceAnimRunnable, NEW_APPS_ANIMATION_DELAY);
                 }
             }
-            if (!groupLayout) workspace.requestLayout();
+            if (!groupLayout) {
+                if (profile != null && end == shortcuts.size()) profile.source = StartupTiming.Layout.FINAL_BATCH;
+                workspace.requestLayout();
+            }
         } finally {
             if (startupLayout != null) startupLayout.source = StartupTiming.Layout.OTHER;
             if (groupLayout) workspace.endHiddenBatch();
         }
         if (mWorkspaceLoading && !LauncherApplication.isFytDevice()) {
+            if (profile != null && groupLayout) profile.hiddenBatchFinished(workspace.isLayoutRequested());
+            mAppBars.firstSetup.batchFinished(start, end, shortcuts.size(), groupLayout);
             mAppBars.shortcutsPending(end < shortcuts.size());
         }
     }
@@ -10674,11 +10706,17 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
             return;
         }
 
-        if (startupLayout != null) startupLayout.source = StartupTiming.Layout.WIDGET;
+        if (startupLayout != null) {
+            startupLayout.startWidget();
+            startupLayout.source = StartupTiming.Layout.WIDGET;
+        }
         try {
             bindWidgetNow(item, initial);
         } finally {
-            if (startupLayout != null) startupLayout.source = StartupTiming.Layout.OTHER;
+            if (startupLayout != null) {
+                startupLayout.source = StartupTiming.Layout.OTHER;
+                startupLayout.awaitWidget();
+            }
         }
     }
 
@@ -10694,8 +10732,16 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         mAppWidgetHost.startListeningIfNeeded();
         // A paused bind and every retry use the single-argument method and query the system again.
         AppWidgetProviderInfo checked = mModel == null ? null : mModel.initialProvider(initial, item, this);
+        StartupTiming.Layout profile = BuildConfig.DEBUG && mWorkspaceLoading && checked == null
+                ? startupLayout : null;
+        long readStart = profile == null ? 0 : SystemClock.uptimeMillis();
+        long readCpu = profile == null ? 0 : StartupTiming.cpuMillis();
         final AppWidgetProviderInfo appWidgetInfo = checked != null ? checked
                 : mAppWidgetManager.getAppWidgetInfo(appWidgetId);
+        if (profile != null) {
+            profile.providerReadMs += SystemClock.uptimeMillis() - readStart;
+            profile.providerReadCpuMs += StartupTiming.cpuMillis() - readCpu;
+        }
         if (BuildConfig.DEBUG && mWorkspaceLoading) {
             if (initial == null) Log.d(TAG, "Widget provider refresh " + appWidgetId + ": no initial binding");
             mWidgetProviderReads++;
@@ -10924,6 +10970,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
     @Override
     public void bindAllApplications(ArrayList<AppInfo> apps, boolean ordered) {
         Log.d(TAG, "bindAllApplications (uptime " + SystemClock.uptimeMillis() + ")");
+        if (startupLayout == null) bindDrawerList(apps, ordered);
+        else startupLayout.during(StartupTiming.Layout.DRAWER, () -> bindDrawerList(apps, ordered));
+    }
+
+    private void bindDrawerList(ArrayList<AppInfo> apps, boolean ordered) {
         if (AppsCustomizePagedView.DISABLE_ALL_APPS) {
             mIntentsOnWorkspaceFromUpgradePath = null;
         } else if (mAppsCustomizeContent != null) {

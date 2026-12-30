@@ -676,7 +676,7 @@ public class WindowUtil {
                         && helpers.allAppsVisibility(tabHost.getVisibility());
                 Log.i(TAG, "openPip(): " +  "show: "+ show
                     + " helpers.pipsAdded(): " + helpers.pipsAdded()
-                    + " Utils.topApp(): " + Utils.topApp()
+                    + " Utils.topApp(): " + (current == null ? Utils.topApp() : "cold")
                     + " AppPackageName.isEmpty() " + AppPackageName.isEmpty()
                     + " helpers.isInWidgets() " + helpers.isInWidgets()
                     + " helpers.isInAllApps() " + helpers.isInAllApps()
@@ -771,6 +771,10 @@ public class WindowUtil {
                         boolean userMap = prefs.getBoolean(Keys.DISPLAY_PIP, true);
                         if (userMap) {
                             launcher.pipOverview();
+                            // No old host to dismiss on the first non-FYT launch. Keep explicit
+                            // delays, pinned starts, FYT and warm rebuilds on their original path.
+                            boolean fresh = current != null && !LauncherApplication.isFytDevice()
+                                    && launcher.getWindowHost() == null;
                             launcher.handler.postDelayed(() -> {     
                                 if (DrawerPipGate.stillWanted(drawerGeneration) && checkIfPinned()) {
                                     openPinnedPip();
@@ -784,8 +788,8 @@ public class WindowUtil {
                                         openMultiplePips();
                                     }
                                 }
-                            }, delayMillis + 100);
-                            launcher.handler.postDelayed(() -> {
+                            }, delayMillis + (fresh ? 0 : 100));
+                            if (!fresh) launcher.handler.postDelayed(() -> {
                                 if (DrawerPipGate.stillWanted(drawerGeneration)) launcher.showOverlayFab();
                             }, delayMillis + 150);
                         } else {
@@ -974,6 +978,8 @@ public class WindowUtil {
     private static final long PANE_LAUNCH_QUIET_STAGGER_MS = 90L;
     /** Longest wait for the previous pane to come up (and the frames to calm down) before the next. */
     private static final long PANE_LAUNCH_MAX_WAIT_MS = 2000L;
+    // Part of the existing two-second CP6 budget. Never keep another visible pane waiting.
+    static final long VISIBLE_START_HEADROOM_MS = 600L;
     private static final long PANE_LAUNCH_POLL_MS = 50L;
     /** A launcher frame longer than this counts as jank (two 60 Hz frames). */
     private static final long PANE_LAUNCH_JANK_FRAME_NS = 34_000_000L;
@@ -1162,6 +1168,11 @@ public class WindowUtil {
         return (l.page == page ? 0 : 2) + (l.stealer ? 0 : 1);
     }
 
+    static boolean prioritizeVisible(boolean cold, int previousPage, int page, List<PaneLaunch> queue, long waited) {
+        return cold && page >= 0 && previousPage == page && !queue.isEmpty()
+                && waited < PANE_LAUNCH_MAX_WAIT_MS && queue.get(nextPaneIndex(queue, page)).page != page;
+    }
+
     /**
      * Opens the panes one after another. Each one starts once the previous one is up (its first
      * frame, WindowHost.isPaneRendering()) and the launcher's frames are smooth again, but not
@@ -1246,7 +1257,11 @@ public class WindowUtil {
             // back. Ask again now that the last pane is launched; a no-op when they are up.
             Launcher fabLauncher = Launcher.getLauncher();
             if (fabLauncher != null) {
-                fabLauncher.handler.postDelayed(fabLauncher::showOverlayFab, FAB_AFTER_PANES_MS);
+                int drawer = DrawerPipGate.generation();
+                fabLauncher.handler.postDelayed(() -> {
+                    if (generation == paneLaunchGeneration && fabLauncher == Launcher.getLauncher()
+                            && DrawerPipGate.stillWanted(drawer)) fabLauncher.showOverlayFab();
+                }, FAB_AFTER_PANES_MS);
             }
             return;
         }
@@ -1282,7 +1297,23 @@ public class WindowUtil {
             up = true;
         }
         boolean smooth = PaneFrameMonitor.isSmooth();
+        PaneFrameMonitor monitor = PaneFrameMonitor.sCurrent;
+        if (up && smooth && monitor != null && monitor.cold && monitor.generation == generation
+                && prioritizeVisible(true, pageOf(previous), visiblePage(), queue, waited)) {
+            WindowHost live = host();
+            if (live != null && live.waitingForFirstImage(previous, SystemClock.uptimeMillis())) {
+                if (monitor.imageWait == 0) monitor.imageWait = SystemClock.uptimeMillis();
+                Launcher.getLauncher().handler.postDelayed(
+                        () -> awaitPaneUp(queue, generation, previous, launchedAt), PANE_LAUNCH_POLL_MS);
+                return;
+            }
+        }
         if ((up && smooth) || waited >= PANE_LAUNCH_MAX_WAIT_MS) {
+            if (monitor != null && monitor.imageWait != 0) {
+                if (BuildConfig.DEBUG) Log.d(TAG, "visible pane priority " + previous
+                        + " ms=" + (SystemClock.uptimeMillis() - monitor.imageWait));
+                monitor.imageWait = 0;
+            }
             if (BuildConfig.DEBUG) Log.d(TAG, "CP6 after=" + previous + " up=" + up
                     + " smooth=" + smooth + " waitMs=" + waited + " (uptime " + SystemClock.uptimeMillis() + ")");
             if (!(up && smooth)) {
@@ -1309,6 +1340,7 @@ public class WindowUtil {
         private final int generation;
         private final boolean cold;
         private long reattached;
+        private long imageWait;
         private Runnable resume;
         private long lastFrameNs;
         private long lastJankNs;
@@ -1581,8 +1613,7 @@ public class WindowUtil {
             if (wanted.isEmpty()) return null;
             if (!deferIcons) WindowHostSplash.prewarm(ctx, wanted);
             WindowHostActivityView.prewarmLaunchIntents(ctx, wanted);
-            // A cold worker has already cleared the home and access gates. Resolve
-            // installation here before buildPanes would ask PackageManager on main.
+            // Resolve installation before buildPanes would ask PackageManager on main.
             if (coldWorker) for (String pkg : wanted) isPipPackageInstalled(pkg);
             if (deferIcons) {
                 Context app = ctx.getApplicationContext();
@@ -1603,6 +1634,39 @@ public class WindowUtil {
             Log.w(TAG, "prewarmConfiguredPipPackages failed", t);
         }
         return null;
+    }
+
+    /** CP4: pane controllers are inert until show(). Warm only visible placeholder data.
+     * The opening still asks the live grid for final bounds and revalidates every package. */
+    public static WindowHost prepareColdPanes(Launcher owner, int page) {
+        if (LauncherApplication.isFytDevice() || prefs == null || owner != Launcher.getLauncher()) return null;
+        try {
+            WindowHost prepared = new WindowHost(owner, true);
+            Workspace grid = owner.getWorkspace();
+            lastSavedBasePos.clear();
+            if (page >= 0 && grid.getChildAt(page) instanceof CellLayout cells) {
+                String[] labels = prefs.getBoolean(Keys.PIP_DUAL, false)
+                        ? new String[]{"dual", "third", "fourth"} : new String[]{"first", "second", "third", "fourth"};
+                for (String label : labels) {
+                    if (pageOf(label) == page) {
+                        savePlaceholderPosition(label, page, cells.getPipPlaceholderPosition(label),
+                                grid.getViewportWidth());
+                    }
+                }
+            }
+            // CP1/CP3 already submitted intents and icons. Only the installation check
+            // is left. The dispatch worker rechecks against package broadcasts.
+            ThreadManager.getLongPool().execute(() -> {
+                for (String key : new String[]{Keys.PIP_FIRST_PACKAGE, Keys.PIP_SECOND_PACKAGE,
+                        Keys.PIP_THIRD_PACKAGE, Keys.PIP_FOURTH_PACKAGE}) {
+                    if (prefs != null) isPipPackageInstalled(prefs.getString(key, ""));
+                }
+            });
+            return prepared;
+        } catch (RuntimeException unavailable) {
+            Log.w(TAG, "Preparing panes at host attachment instead", unavailable);
+            return null;
+        }
     }
 
     private static void abandonColdStart(Launcher owner) {
@@ -1667,11 +1731,12 @@ public class WindowUtil {
 
     private static void openMultiplePipsNow() {
         Launcher owner = Launcher.getLauncher();
-        if (owner != null && !LauncherApplication.isFytDevice()) {
-            if (!owner.coldPanesReady()) {
-                abandonColdStart(owner);
-                return;
-            }
+        if (owner == null) return;
+        if (!owner.coldPanesReady()) {
+            abandonColdStart(owner);
+            return;
+        }
+        if (!LauncherApplication.isFytDevice()) {
             int generation = paneLaunchGeneration;
             int drawer = DrawerPipGate.generation();
             if (owner.deferStartupPanes(() -> {
@@ -1709,7 +1774,6 @@ public class WindowUtil {
         }
         // Fresh panes: force the next scroll update through even if the offset has not moved.
         lastScrollOffset = lastRequestedScrollOffset = Integer.MIN_VALUE;
-        lastSavedBasePos.clear();
 
         final Launcher launcher = Launcher.getLauncher();
         if (launcher == null) return;
@@ -1717,6 +1781,8 @@ public class WindowUtil {
         Workspace workspace = workspace();
         if (workspace == null) return;
 
+        WindowHost prepared = launcher.takePreparedWindowHost();
+        if (prepared == null) lastSavedBasePos.clear();
         // The previous launcher may have stopped mid-snap without a final traversal.
         if (!workspace.isPageMoving()) pagesMoving = false;
         suppressMediaSourceSwitch();
@@ -1736,7 +1802,9 @@ public class WindowUtil {
         fourthPip = prefs.getBoolean(Keys.PIP_FOURTH, false);
 
         boolean cold = launcher.finishColdPipStart();
-        final WindowHost host = new WindowHost(launcher, cold);
+        final WindowHost host = prepared != null ? prepared : new WindowHost(launcher, cold);
+        if (BuildConfig.DEBUG) Log.d(TAG, "pane controllers reused=" + (prepared != null)
+                + " (uptime " + SystemClock.uptimeMillis() + ")");
         setHost(host);
         forcePipBoundsUpdate = true;
 

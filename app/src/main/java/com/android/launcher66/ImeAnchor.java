@@ -39,6 +39,9 @@ public final class ImeAnchor {
 
     private static View sView;
     private static WindowManager sWindowManager;
+    private static WindowManager pendingOwner;
+    private static Runnable pending;
+    private static android.os.Handler main;
     /** The Android version the rule is asked for: this device's (a test sets another). */
     static int sSdk = Build.VERSION.SDK_INT;
 
@@ -48,6 +51,35 @@ public final class ImeAnchor {
     /** Whether the anchor is used on this Android version. */
     static boolean wanted(int sdk) {
         return sdk <= Build.VERSION_CODES.Q;
+    }
+
+    // Both FYT bars can be added during one traversal. Reinsert the anchor once, above
+    // the last bar, and let a newer immediate raise (drawer, stats) supersede the post.
+    static void afterBar(WindowManager owner, Context context, IBinder token) {
+        if (!wanted(sSdk)) return;
+        if (!LauncherApplication.isFytDevice()) {
+            raise(owner, context, token);
+            return;
+        }
+        queueRaise(owner, context, token);
+    }
+
+    static void queueRaise(WindowManager owner, Context context, IBinder token) {
+        cancelPending();
+        if (main == null) main = new android.os.Handler(android.os.Looper.getMainLooper());
+        pendingOwner = owner;
+        pending = () -> {
+            pending = null;
+            pendingOwner = null;
+            raise(owner, context, token);
+        };
+        main.post(pending);
+    }
+
+    private static void cancelPending() {
+        if (pending != null) main.removeCallbacks(pending);
+        pending = null;
+        pendingOwner = null;
     }
 
     /**
@@ -95,11 +127,17 @@ public final class ImeAnchor {
     }
 
     static void releaseFor(WindowManager owner) {
-        if (sWindowManager == owner) remove();
+        if (pendingOwner == owner) cancelPending();
+        if (sWindowManager == owner) removeAttached();
     }
 
     /** The anchor goes (it is added again above the next window). */
     static void remove() {
+        cancelPending();
+        removeAttached();
+    }
+
+    private static void removeAttached() {
         View view = sView;
         WindowManager windowManager = sWindowManager;
         sView = null;

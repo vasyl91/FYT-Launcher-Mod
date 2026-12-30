@@ -13,6 +13,8 @@ import android.util.Log;
 
 
 import com.android.launcher66.LauncherApplication;
+import com.android.launcher66.DeviceIdentity;
+import com.android.launcher66.FytPlatform;
 import com.android.launcher66.MediaFavoriteController;
 import com.android.launcher66.MediaTransportController;
 import com.android.launcher66.NotificationListener;
@@ -96,8 +98,7 @@ public final class StockSources {
 
     /**
      * Starts the sources, once per process: main thread, FYT units only (CarStates is the link to
-     * com.syu.ms). Which unit this is is found out on a thread of its own; until then
-     * {@link #isSyuMediaUnit()} is false, i.e. everything is as it was before 7870 support.
+     * com.syu.ms). Known players are selected before the first MCU update.
      */
     public static void init(Context context) {
         if (sStarted || !LauncherApplication.isFytDevice()) {
@@ -109,7 +110,8 @@ public final class StockSources {
         sStarted = true;
         sApp = app;
         sTools = car.getTools();
-        sArbiter = new StockKindArbiter(false, CarStates.mAppID);
+        sSyuMediaUnit = DeviceIdentity.is7870();
+        sArbiter = new StockKindArbiter(sSyuMediaUnit, CarStates.mAppID);
         sShown = sArbiter.shown();
         sRadio = new StockRadioSource(sApp);
         sRadio.start(sTools);
@@ -119,7 +121,11 @@ public final class StockSources {
         if (sShown == Kind.RADIO) {
             // Started with the radio on: no channel change will say so
             sRadio.onActivated();
+        } else if (sShown == Kind.MEDIA_BT) {
+            // On a known 7870 the package probe no longer generates a source change.
+            sBt.onActivated();
         }
+        if (sSyuMediaUnit) MusicService.startSyuMedia(app);
         Thread probe = new Thread(() -> com.android.launcher66.settings.FytCompat.run("stocksources.probe", StockSources::probeDevice), "StockSourcesProbe");
         probe.setDaemon(true);
         probe.start();
@@ -128,11 +134,12 @@ public final class StockSources {
     /** Off the main thread: package lookups are binder calls. */
     private static void probeDevice() {
         PackageManager pm = sApp.getPackageManager();
-        boolean unit = false;
+        FytPlatform.Chipset chipset = DeviceIdentity.chipset();
+        boolean unit = chipset == FytPlatform.Chipset.FYT_7870;
         int uid = -1;
         try {
-            unit = pm.resolveService(new Intent("com.syu.media.music.MusicService")
-                    .setPackage(MusicService.MEDIA_PKG), 0) != null;
+            unit = FytPlatform.usesMediaPlayer(chipset, () -> pm.resolveService(
+                    new Intent("com.syu.media.music.MusicService").setPackage(MusicService.MEDIA_PKG), 0) != null);
             if (unit) {
                 uid = pm.getApplicationInfo(MusicService.MEDIA_PKG, 0).uid;
                 for (String page : new String[]{PAGE_MUSIC, PAGE_ONLINE, PAGE_BT, PAGE_RADIO}) {
@@ -159,11 +166,13 @@ public final class StockSources {
     }
 
     private static void onDeviceResolved(boolean unit) {
-        Log.d(TAG, "device: " + (unit ? "7870 (com.syu.media)" : "com.syu.music unit"));
+        Log.d(TAG, "device: " + DeviceIdentity.chipset() + " player=" +
+                (unit ? MusicService.MEDIA_PKG : MusicService.MUSIC_PKG));
         Kind before = sArbiter.shown();
         if (sArbiter.setSyuMediaUnit(unit)) {
             onShownChanged(before, sArbiter.shown(), "device resolved", false, false);
         }
+        if (unit && !DeviceIdentity.is7870()) MusicService.startSyuMedia(sApp);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -174,11 +183,7 @@ public final class StockSources {
         return LauncherApplication.isFytDevice();
     }
 
-    /**
-     * Whether the stock player is com.syu.media (a 7870 has it): what the music code asks, found
-     * by the package. False until the lookup at the start has answered. Questions about the
-     * device itself go to DeviceIdentity.
-     */
+    /** The 7870 is known immediately. Other unclassified firmware needs the service probe. */
     public static boolean isSyuMediaUnit() {
         return sSyuMediaUnit;
     }

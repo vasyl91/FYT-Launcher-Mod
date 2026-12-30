@@ -28,6 +28,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.Adler32;
 import java.util.zip.CRC32;
 
@@ -76,6 +77,8 @@ final class IconSet {
     private static volatile int packageChanges;
     private record Checksum(int generation, String value) {}
     private static final Map<Bitmap, Checksum> checksums = new WeakHashMap<>();
+    // At most one spare array (256 KiB). Concurrent visible jobs never wait for it.
+    private static final AtomicReference<int[]> pixelBuffer = new AtomicReference<>();
     private static volatile boolean startIsOver;
 
     /** A picture that was made in this process: packed only when the set is written. */
@@ -178,14 +181,21 @@ final class IconSet {
             Checksum known = checksums.get(icon);
             if (known != null && known.generation == generation) return known.value;
         }
-        int[] pixels = new int[icon.getWidth() * icon.getHeight()];
+        int count = icon.getWidth() * icon.getHeight();
+        int[] pixels = count <= 256 * 256 ? pixelBuffer.getAndSet(null) : null;
+        if (pixels == null || pixels.length < count) pixels = new int[count];
+        long sum = icon.getWidth();
         try {
-            icon.copyPixelsToBuffer(IntBuffer.wrap(pixels));
+            icon.copyPixelsToBuffer(IntBuffer.wrap(pixels, 0, count));
+            for (int i = 0; i < count; i++) {
+                int pixel = pixels[i];
+                sum = sum * 0x100000001b3L + (pixel >>> 24 == 255 ? pixel : pixel >>> 24);
+            }
         } catch (RuntimeException recycled) {
             return null;
+        } finally {
+            if (pixels.length <= 256 * 256) pixelBuffer.compareAndSet(null, pixels);
         }
-        long sum = icon.getWidth();
-        for (int pixel : pixels) sum = sum * 0x100000001b3L + (pixel >>> 24 == 255 ? pixel : pixel >>> 24);
         if (icon.isRecycled() || icon.getGenerationId() != generation) return null;
         String value = Long.toHexString(sum);
         synchronized (checksums) {
@@ -248,19 +258,32 @@ final class IconSet {
 
     /** Null when there is none made from this. Not on the main thread. */
     Bitmap bitmap(Context c, String key, String stamp) {
-        return bitmap(item(c, key, stamp));
+        return bitmap(c, key, stamp, null);
+    }
+
+    Bitmap bitmap(Context c, String key, String stamp, IconSetFile.DecodeTimes times) {
+        long start = times == null ? 0 : System.nanoTime();
+        Object saved = item(c, key, stamp);
+        if (times != null) times.indexNs += System.nanoTime() - start;
+        return bitmap(saved, times);
     }
 
     private static Bitmap bitmap(Object item) {
+        return bitmap(item, null);
+    }
+
+    private static Bitmap bitmap(Object item, IconSetFile.DecodeTimes times) {
         if (item instanceof Fresh fresh) return fresh.bitmap.isRecycled() ? null : fresh.bitmap;
         if (!(item instanceof Packed packed)) return null;
         int side = (int) Math.round(Math.sqrt(packed.pixels()));
         if (side == 0 || side * side != packed.pixels()) return null;
+        long start = times == null ? 0 : System.nanoTime();
         Bitmap bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        if (times != null) times.allocateNs += System.nanoTime() - start;
         return IconSetFile.show(packed, (pixels, opaque) -> {
             bitmap.copyPixelsFromBuffer(pixels);
             if (opaque) bitmap.setHasAlpha(false);
-        }) ? bitmap : null;
+        }, times) ? bitmap : null;
     }
 
     // ---------------------------------------------------------------- the PNGs, decoded

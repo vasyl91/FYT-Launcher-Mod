@@ -3,7 +3,9 @@ package com.android.launcher66;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -717,6 +719,8 @@ public class AppIconDiskCacheTest {
                 assertEquals(0, disk.prepareIcons(budget - 1, () -> true));
                 assertEquals(0, disk.prepareIcons(budget, () -> false));
                 assertEquals(1, disk.prepareIcons(budget, () -> true));
+                assertEquals(0, disk.warmDrawerChecksums(() -> false));
+                assertEquals(1, disk.warmDrawerChecksums(() -> true));
                 return null;
             });
             IconCache.DrawerPass pass = new IconCache.DrawerPass();
@@ -729,6 +733,10 @@ public class AppIconDiskCacheTest {
                 icons.getTitleAndIcon(app, resolved, labels, pass);
                 assertEquals(1, pass.prepared);
                 Bitmap warm = app.iconBitmap;
+                var checksums = (java.util.Map<?, ?>) ReflectionHelpers.getStaticField(IconSet.class, "checksums");
+                synchronized (checksums) {
+                    assertTrue(checksums.containsKey(warm));
+                }
                 icons.getTitleAndIcon(app, resolved, labels, pass);
                 assertEquals(1, pass.prepared);
                 assertTrue(warm != app.iconBitmap);
@@ -843,6 +851,49 @@ public class AppIconDiskCacheTest {
             assertTrue(source != rendered);
             assertTrue(times.summary().contains("shortcutRender"));
             assertTrue(times.summary().contains("shortcutLookup"));
+            Bitmap duplicate = offMain(() -> icons.getIcon(APP, resolved, labels, null, shortcuts));
+            // Home renders each occurrence independently. Only the drawer consumes
+            // the one-use picture from the latest validated row.
+            assertNotSame(rendered, duplicate);
+            assertEquals(0, shortcuts.prepared);
+            assertSame(duplicate, shortcuts.take(APP, info, source, 0, disk));
+            assertNull(shortcuts.take(APP, info, source, 0, disk));
+            // The Resources instance itself can survive a configuration change.
+            var configuration = LauncherApplication.sApp.getResources().getConfiguration();
+            int widthDp = configuration.screenWidthDp;
+            try {
+                configuration.screenWidthDp++;
+                assertNull(shortcuts.currentOffsets());
+                assertNotSame(rendered, offMain(() -> icons.getIcon(APP, resolved, labels, null, shortcuts)));
+                assertNull(shortcuts.take(APP, info, source, 0, disk));
+            } finally {
+                configuration.screenWidthDp = widthDp;
+            }
+            assertNotNull(shortcuts.currentOffsets());
+            int mcc = configuration.mcc, mnc = configuration.mnc;
+            try {
+                configuration.mcc = mcc == 260 ? 262 : 260;
+                configuration.mnc = 3;
+                assertNotNull(shortcuts.currentOffsets());
+                configuration.mnc = 0;
+                configuration.screenWidthDp++;
+                assertNull(shortcuts.currentOffsets());
+                configuration.screenWidthDp = widthDp;
+                assertNotNull(shortcuts.currentOffsets());
+            } finally {
+                configuration.mcc = mcc;
+                configuration.mnc = mnc;
+                configuration.screenWidthDp = widthDp;
+            }
+            assertNotNull(shortcuts.currentOffsets());
+            for (Bitmap changedBitmap : new Bitmap[]{source, rendered}) {
+                shortcuts.remember(APP, source, rendered, 0);
+                int density = changedBitmap.getDensity();
+                changedBitmap.setDensity(density + 1);
+                assertNull(shortcuts.take(APP, info, source, 0, disk));
+                changedBitmap.setDensity(density);
+            }
+            shortcuts.remember(APP, source, rendered, 0);
             IconCache.DrawerPass pass = new IconCache.DrawerPass();
             assertTrue(shortcuts.matches(4, pass.offsets));
             assertFalse(shortcuts.matches(5, pass.offsets));

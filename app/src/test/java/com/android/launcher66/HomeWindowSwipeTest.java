@@ -169,6 +169,112 @@ public class HomeWindowSwipeTest {
     }
 
     @Test @Config(shadows = Bars.class)
+    public void firstBarSetupWaitsForHiddenBatchesAndCancelsTheMissingLayoutRetry() {
+        org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
+                FytPlatform.Chipset.NOT_FYT);
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        home.mWorkspaceLoading = true;
+        home.mPaused = false;
+        home.mAppBars.initAppData();
+        mountBar();
+        workspace.getScreenOrder().set(0, WorkspaceScreenPlan.USER_PAGE_ID);
+        home.startupBarPackages(new WorkspacePackages.Enabled(0, java.util.Set.of()), true);
+        home.startupShortcuts(true);
+        home.mAppBars.initAppData();
+        Bars bars = org.robolectric.shadow.api.Shadow.extract(home.mAppBars);
+        home.mAppBars.firstSetup.batchFinished(0, 6, 23, true);
+        main.idleFor(java.time.Duration.ofMillis(60));
+        assertTrue(home.mAppBars.mAppDataPending);
+        assertEquals(0, bars.bottom);
+        home.mAppBars.firstSetup.batchFinished(6, 12, 23, true);
+        main.idle();
+        home.mAppBars.firstSetup.batchFinished(12, 18, 23, true);
+        main.idle();
+        home.mAppBars.firstSetup.batchFinished(18, 23, 23, false);
+        assertEquals(0, bars.bottom);
+        home.startupShortcuts(false);
+        assertEquals(1, bars.bottom);
+        main.idle();
+        assertEquals(1, bars.bottom);
+        assertEquals(1, bars.left);
+        main.idleFor(java.time.Duration.ofMillis(600));
+        assertEquals(1, bars.bottom);
+        assertFalse(home.mAppBars.mAppDataPending);
+    }
+
+    @Test public void initialBarSetupJoinsExistingFallbackOnlyAfterFirstPair() {
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        var gate = home.mAppBars.firstSetup;
+        List<String> calls = new ArrayList<>();
+        gate.begin(true);
+        assertTrue(gate.defer(() -> calls.add("fallback")));
+        gate.batchFinished(0, 6, 23, true);
+        gate.joinLayout(false);
+        assertTrue(calls.isEmpty());
+        gate.batchFinished(6, 12, 23, true);
+        gate.joinLayout(false);
+        assertEquals(List.of("fallback"), calls);
+        gate.joinLayout(true);
+        main.idleFor(java.time.Duration.ofMillis(300));
+        assertEquals(List.of("fallback"), calls);
+    }
+
+    @Test public void initialBarSetupReleasesEarlyForALongTailOrVisiblePage() {
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        var gate = home.mAppBars.firstSetup;
+        List<String> calls = new ArrayList<>();
+        gate.begin(true);
+        assertTrue(gate.defer(() -> calls.add("long")));
+        gate.batchFinished(0, 6, 25, true);
+        gate.batchFinished(6, 12, 25, true);
+        main.idle();
+        assertEquals(List.of("long"), calls);
+        gate.begin(true);
+        assertTrue(gate.defer(() -> calls.add("visible")));
+        gate.batchFinished(0, 6, 23, false);
+        main.idle();
+        assertEquals(List.of("long", "visible"), calls);
+    }
+
+    @Test public void initialSetupAndIconDeliveryShareOneDeadline() {
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        var bars = home.mAppBars;
+        List<String> calls = new ArrayList<>();
+        bars.firstSetup.begin(true);
+        bars.shortcutsPending(true);
+        assertTrue(bars.firstSetup.defer(() -> bars.publishBarIcons(() -> calls.add("icons"))));
+        main.idleFor(java.time.Duration.ofMillis(175));
+        bars.firstSetup.batchFinished(0, 6, 12, false);
+        main.idleFor(java.time.Duration.ofMillis(74));
+        assertTrue(calls.isEmpty());
+        main.idleFor(java.time.Duration.ofMillis(1));
+        assertEquals(List.of("icons"), calls);
+        bars.shortcutsPending(false);
+    }
+
+    @Test public void initialBarSetupNeverExtendsItsDeadlineAndTeardownCancelsDelivery() {
+        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+        LauncherAppBars.FirstBarSetup gate = home.mAppBars.firstSetup;
+        List<String> calls = new ArrayList<>();
+        gate.begin(false);
+        assertFalse(gate.defer(() -> calls.add("warm")));
+        gate.begin(true);
+        assertTrue(gate.defer(() -> calls.add("old")));
+        main.idleFor(java.time.Duration.ofMillis(249));
+        assertTrue(gate.defer(() -> calls.add("latest")));
+        assertTrue(calls.isEmpty());
+        main.idleFor(java.time.Duration.ofMillis(1));
+        assertEquals(List.of("latest"), calls);
+        assertFalse(gate.defer(() -> calls.add("late")));
+        gate.begin(true);
+        assertTrue(gate.defer(() -> calls.add("destroyed")));
+        gate.release();
+        gate.cancel();
+        main.idleFor(java.time.Duration.ofMillis(300));
+        assertEquals(List.of("latest"), calls);
+    }
+
+    @Test @Config(shadows = Bars.class)
     public void aRealBarSetupCancelsTheTimeoutBeforeItCanInterruptTheShortcuts() {
         org.robolectric.util.ReflectionHelpers.setStaticField(DeviceIdentity.class, "sChipset",
                 FytPlatform.Chipset.NOT_FYT);
@@ -213,6 +319,12 @@ public class HomeWindowSwipeTest {
 
     @org.robolectric.annotation.Implements(value = com.syu.util.WindowUtil.class, isInAndroidSdk = false)
     public static class Panes {
+        static int preparations;
+        @org.robolectric.annotation.Implementation protected static com.syu.util.WindowHost prepareColdPanes(
+                Launcher owner, int page) {
+            preparations++;
+            return null;
+        }
         static int starts;
         static int intents, icons;
         static java.util.function.BooleanSupplier valid;
@@ -252,8 +364,36 @@ public class HomeWindowSwipeTest {
         };
         home.mWorkspace.setRight(800);
         home.mWorkspace.setBottom(1200);
-        Panes.starts = Panes.intents = Panes.icons = 0;
+        Panes.preparations = Panes.starts = Panes.intents = Panes.icons = 0;
         return home.mColdPip = new PipStartupCoordinator(home);
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void system7862WaitsForWidgetsButNeedsNoRemoteHostOrDrawerList() {
+        Host.ready = false;
+        coldHome().stop();
+        PipStartupCoordinator system = home.mColdPip = new PipStartupCoordinator(home, true);
+        try {
+            home.mWorkspaceLoading = true;
+            home.mPipStarter.runPipWatchdog("7862");
+            system.request("resume", false);
+            assertEquals(0, Panes.starts);
+            assertEquals(0, home.mPipStarter.mPipWatchdogRetries);
+            home.mWorkspaceLoading = false;
+            system.workspaceBound();
+            assertEquals(0, Panes.starts);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(400));
+            assertEquals(1, Panes.starts);
+            assertEquals(0, Panes.preparations);
+            assertEquals(0, Panes.intents);
+            assertTrue(system.canBuild());
+            assertFalse(home.finishColdPipStart());
+            assertFalse(Panes.valid.getAsBoolean());
+        } finally {
+            home.finishColdPipStart();
+            Launcher.mLauncher = null;
+        }
     }
 
     @Test @Config(shadows = {Panes.class, Host.class})
@@ -301,6 +441,7 @@ public class HomeWindowSwipeTest {
                     .idleFor(java.time.Duration.ofMillis(400));
             home.mPipStarter.runPipWatchdog("test");
             home.onVdHostStarting();
+            if (android.os.Build.VERSION.SDK_INT >= 31) assertEquals(1, Panes.preparations);
             assertEquals(0, home.mPipStarter.mPipWatchdogRetries);
             assertEquals(0, Panes.starts);
             DrawerPipGate.opening();

@@ -55,6 +55,10 @@ public class WindowHost {
         this.dual   = new WindowHostDualPane(cold);
     }
 
+    public boolean matchesWindow(Activity owner) {
+        return owner == activity && owner.getWindow().getDecorView().getWindowToken() == appToken;
+    }
+
     // ===== API: Dual =====
     public void showDual(String leftPkg, String rightPkg, Rect bounds) { dual.show(activity, wm, appToken, leftPkg, rightPkg, bounds); }
     public void updateDualBounds(Rect bounds) { if (dual != null) dual.updateBounds(bounds); }
@@ -254,6 +258,17 @@ public class WindowHost {
         } catch (Throwable t) {
             return true;
         }
+    }
+
+    boolean waitingForFirstImage(String label, long now) {
+        return switch (label) {
+            case "dual" -> dual.waitingForFirstImage(now);
+            case "first" -> first.waitingForFirstImage(now);
+            case "second" -> second.waitingForFirstImage(now);
+            case "third" -> third.waitingForFirstImage(now);
+            case "fourth" -> fourth.waitingForFirstImage(now);
+            default -> false;
+        };
     }
 
     /** True once every visible pane has produced a frame. Plain field reads, no binder. */

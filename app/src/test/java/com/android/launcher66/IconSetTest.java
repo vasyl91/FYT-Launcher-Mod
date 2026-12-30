@@ -75,6 +75,17 @@ public class IconSetTest {
         assertTrue(IconSet.stamp(c, info.packageName).startsWith("6000:"));
     }
 
+    @Test public void checksumIgnoresUnusedTailOfLargerScratchBuffer() {
+        Bitmap small = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888);
+        small.eraseColor(Color.BLUE);
+        String expected = IconSet.checksum(small);
+        assertNotNull(expected);
+        Bitmap large = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
+        large.eraseColor(Color.RED);
+        assertNotNull(IconSet.checksum(large));
+        assertEquals(expected, IconSet.checksum(small.copy(Bitmap.Config.ARGB_8888, false)));
+    }
+
     @Test public void checksumReusesOnlyUnchangedPixels() {
         Bitmap icon = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
         icon.eraseColor(Color.BLUE);

@@ -32,6 +32,17 @@ import org.robolectric.annotation.Config;
 @Config(application = TestLauncherApplication.class)
 public class BadgeDrawableTest {
 
+    @Test public void workspaceBadgeColorTracksCreatorAndPreferenceChanges() {
+        Context app = RuntimeEnvironment.getApplication();
+        SharedPreferences prefs = HomePrefs.of(app);
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, true).putInt(Keys.WORKSPACE_TEXT_COLOR, 0x112233).apply();
+        assertEquals(0xff112233, BadgeModel.iconTextColor(app));
+        prefs.edit().putInt(Keys.WORKSPACE_TEXT_COLOR, 0x123456).apply();
+        assertEquals(0xff123456, BadgeModel.iconTextColor(app));
+        prefs.edit().putBoolean(Keys.USER_LAYOUT, false).apply();
+        assertEquals(IconTextColor.workspace(prefs, app), BadgeModel.iconTextColor(app));
+    }
+
     /** The badge's height on the 100 px icon of these tests, at the size of 25 per cent. */
     private static final float HEIGHT = 25f;
     /** How far it stands past the icon's edges. */

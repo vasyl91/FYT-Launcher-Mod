@@ -585,7 +585,11 @@ public class Workspace extends SmoothPagedView
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         isDebug = BuildConfig.DEBUG;
         if (mLauncher.startupLayout != null) {
-            mLauncher.startupLayout.workspaceInflated += SystemClock.uptimeMillis() - created;
+            StartupTiming.Layout profile = mLauncher.startupLayout;
+            long now = SystemClock.uptimeMillis();
+            profile.workspaceInflated += now - created;
+            profile.throughWorkspace = now - profile.inflateAt;
+            profile.throughWorkspaceCpu = StartupTiming.cpuMillis() - profile.inflateCpu;
         }
     }
 
@@ -4762,7 +4766,20 @@ public class Workspace extends SmoothPagedView
     private boolean mInHiddenBatch;
     private boolean mShortcutLayoutPending;
     private boolean mMeasuredPendingShortcuts;
-    private final Runnable mShortcutLayout = this::requestLayout;
+    private final Runnable mShortcutLayout = this::requestShortcutLayout;
+
+    private void requestShortcutLayout() {
+        StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
+        if (profile == null) requestLayout();
+        else {
+            if (profile.firstExpiry < 0) profile.firstExpiry = SystemClock.uptimeMillis();
+            profile.during(StartupTiming.Layout.FALLBACK, this::requestLayout);
+        }
+        if (mLauncher != null && mLauncher.mWorkspace == this && !mLauncher.mPaused
+                && mLauncher.bindingStartupShortcuts()) {
+            mLauncher.mAppBars.firstSetup.joinLayout(false);
+        }
+    }
 
     boolean canGroupShortcuts(ArrayList<ItemInfo> items, int start, int end) {
         if (end >= items.size() || !isAttachedToWindow() || !isLaidOut()
@@ -4795,12 +4812,16 @@ public class Workspace extends SmoothPagedView
         }
     }
 
+    // View configuration dispatch can take place outside the Activity callback.
+    @Override public void dispatchConfigurationChanged(Configuration configuration) {
+        StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
+        if (profile == null) super.dispatchConfigurationChanged(configuration);
+        else profile.during(StartupTiming.Layout.CONFIG, () -> super.dispatchConfigurationChanged(configuration));
+    }
+
     @Override public void requestLayout() {
         StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
-        if (profile != null) {
-            profile.requests[profile.source]++;
-            if (mInHiddenBatch) profile.grouped++;
-        }
+        if (profile != null) profile.request(mInHiddenBatch);
         if (mInHiddenBatch) return;
         if (mShortcutLayoutPending) {
             mShortcutLayoutPending = false;
@@ -6119,6 +6140,7 @@ public class Workspace extends SmoothPagedView
         long started = StartupTiming.duringShortcuts(mLauncher);
         StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
         long begin = profile == null ? 0 : SystemClock.uptimeMillis();
+        long cpu = profile == null ? 0 : StartupTiming.cpuMillis();
         mMeasuredPendingShortcuts = mShortcutLayoutPending;
         reuseHiddenMeasures = mLauncher != null && mLauncher.bindingStartupShortcuts()
                 && !mFirstLayout && isAttachedToWindow() && isLaidOut()
@@ -6132,8 +6154,12 @@ public class Workspace extends SmoothPagedView
         }
         if (started >= 0) StartupTiming.reportDuringShortcuts("Home.measure", started, reusedMeasures);
         if (profile != null) {
+            if (profile.firstExpiry >= 0 && profile.expiryToMeasureMs < 0) {
+                profile.expiryToMeasureMs = begin - profile.firstExpiry;
+            }
             profile.measures++;
             profile.measureMs += SystemClock.uptimeMillis() - begin;
+            profile.traversalCpu += StartupTiming.cpuMillis() - cpu;
         }
     }
 
@@ -6142,6 +6168,7 @@ public class Workspace extends SmoothPagedView
         long started = StartupTiming.duringShortcuts(mLauncher);
         StartupTiming.Layout profile = mLauncher == null ? null : mLauncher.startupLayout;
         long begin = profile == null ? 0 : SystemClock.uptimeMillis();
+        long cpu = profile == null ? 0 : StartupTiming.cpuMillis();
         if (mFirstLayout && mCurrentPage >= 0 && mCurrentPage < getChildCount()) {
             mWallpaperOffset.syncWithScroll();
             mWallpaperOffset.jumpToFinal();
@@ -6158,6 +6185,7 @@ public class Workspace extends SmoothPagedView
         if (profile != null) {
             profile.layouts++;
             profile.layoutMs += SystemClock.uptimeMillis() - begin;
+            profile.traversalCpu += StartupTiming.cpuMillis() - cpu;
         }
         StartupTiming.reportDuringShortcuts("Home.layout", started);
     }

@@ -7,6 +7,15 @@ import org.junit.Test;
 public class PipStartupCoordinatorTest {
     private final PipStartupCoordinator.Gate gate = new PipStartupCoordinator.Gate();
 
+    @Test public void onlySystem7862OnAndroidTenUsesTheLegacyFrameGate() {
+        for (FytPlatform.Chipset chipset : FytPlatform.Chipset.values()) {
+            assertEquals(chipset == FytPlatform.Chipset.FYT_7862,
+                    PipStartupCoordinator.systemPath(chipset, 29, true));
+            assertFalse(PipStartupCoordinator.systemPath(chipset, 29, false));
+            assertFalse(PipStartupCoordinator.systemPath(chipset, 30, true));
+        }
+    }
+
     @Test public void earlyAttachAndWatchdogNeverOvertakeThePostWidgetFrame() {
         gate.request(0, false);
         assertFalse(gate.take(0, true, true));

@@ -184,6 +184,7 @@ final class AppIconDiskCache {
                     worker.setPriority(savePriority);
                     int prepared = prepareIcons(budget, beforeHome);
                     if (prepared > 0) Log.d(TAG, "Pre-rendered " + prepared + " base icons before Home");
+                    if (beforeHome.getAsBoolean()) warmDrawerChecksums(beforeHome);
                 }
             } catch (RuntimeException e) {
                 Log.w(TAG, "Could not finish drawer preload, loading on demand", e);
@@ -191,6 +192,23 @@ final class AppIconDiskCache {
                 worker.setPriority(savePriority);
             }
         });
+    }
+
+    // Only the final base bitmap will be used by DrawerIcons. Keep the existing
+    // weak, generation-checked result and never hold the disk cache during pixel IO.
+    int warmDrawerChecksums(BooleanSupplier beforeHome) {
+        ArrayList<Bitmap> outputs = new ArrayList<>();
+        synchronized (this) {
+            if (mPreloadStopped || !beforeHome.getAsBoolean()) return 0;
+            for (Prepared prepared : mPrepared.values()) outputs.add(prepared.output);
+        }
+        int ready = 0;
+        for (Bitmap output : outputs) {
+            if (mPreloadStopped || !beforeHome.getAsBoolean()) break;
+            if (IconSet.checksum(output) != null) ready++;
+        }
+        if (BuildConfig.DEBUG) Log.d(TAG, "Drawer checksums before Home: " + ready);
+        return ready;
     }
 
     // Spend only the unused part of the PNG budget on the worker. Never

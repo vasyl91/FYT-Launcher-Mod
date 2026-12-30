@@ -126,6 +126,94 @@ final class LauncherAppBars {
 
     Handler appDataHandler = new Handler(Looper.getMainLooper());
 
+    // Both adapters request a workspace traversal. On a cold, empty custom page
+    // let them share the final shortcut layout or the existing 64 ms fallback.
+    // The persistent windows, their geometry and the model's frame signal never wait.
+    static final class FirstBarSetup {
+        private final Handler main;
+        private boolean waitingForLayout;
+        private boolean pastPair;
+        private long deadline;
+        private Runnable pending;
+        private final Runnable due = () -> run(waitingForLayout ? "timeout" : "released");
+
+        FirstBarSetup(Handler main) {
+            this.main = main;
+        }
+
+        void begin(boolean hiddenBatches) {
+            if (pending != null) {
+                release();
+                return;
+            }
+            deadline = 0;
+            pastPair = false;
+            waitingForLayout = hiddenBatches;
+        }
+
+        boolean defer(Runnable setup) {
+            if (!waitingForLayout) return false;
+            if (pending == null) {
+                deadline = SystemClock.uptimeMillis() + BAR_REFRESH_LIMIT_MS;
+                main.postAtTime(due, deadline);
+            }
+            pending = setup;
+            return true;
+        }
+
+        void batchFinished(int start, int end, int size, boolean grouped) {
+            if (!waitingForLayout) return;
+            // The final batch requests layout normally. Its completion callback
+            // runs after binding and drawer delivery, still before traversal.
+            if (end == size && start > 0) return;
+            // Moving/visible pages and a long tail keep the old early release.
+            if (!grouped || (start > 0 && size - end > 2 * (end - start))) {
+                release();
+                return;
+            }
+            pastPair = start > 0;
+        }
+
+        void joinLayout(boolean last) {
+            if (!waitingForLayout || (!last && !pastPair)) return;
+            run(last ? "finalLayout" : "fallbackLayout");
+        }
+
+        // Initial setup and delivery of its icons share a single wait budget.
+        long remainingDelay() {
+            return deadline == 0 ? BAR_REFRESH_LIMIT_MS : Math.max(0, deadline - SystemClock.uptimeMillis());
+        }
+
+        void release() {
+            if (!waitingForLayout) return;
+            waitingForLayout = false;
+            if (pending == null) return;
+            if (SystemClock.uptimeMillis() >= deadline) return; // already due in the main queue
+            main.removeCallbacks(due);
+            main.post(due);
+        }
+
+        private void run(String reason) {
+            Runnable setup = pending;
+            if (BuildConfig.DEBUG && setup != null) {
+                long now = SystemClock.uptimeMillis();
+                Log.d(Launcher.TAG, "First bar setup " + reason + " after "
+                        + (now - deadline + BAR_REFRESH_LIMIT_MS) + " ms (uptime " + now + ")");
+            }
+            cancel();
+            if (setup != null) setup.run();
+        }
+
+        void cancel() {
+            waitingForLayout = false;
+            pastPair = false;
+            if (pending != null) main.removeCallbacks(due);
+            pending = null;
+        }
+    }
+
+    final FirstBarSetup firstSetup = new FirstBarSetup(appDataHandler);
+
     Runnable pendingAction;
 
     static final long APP_DATA_DELAY = 1500;
@@ -241,25 +329,34 @@ final class LauncherAppBars {
     void refreshRecyclerDecorationsAfterLayout(RecyclerView recyclerView) {
         if (recyclerView == null) return;
         if (mLauncher.startupLayout != null) mLauncher.startupLayout.horizontal++;
-        recyclerView.invalidateItemDecorations();
-        if (!recyclerView.isLayoutRequested()) recyclerView.requestLayout();
+        refreshBottomOffsets(recyclerView, true);
         // A measured cold-start bar already refreshes now and after layout.
         // Another post can land in the middle of binding the first page.
         if (!mLauncher.isWorkspaceLoading() || LauncherApplication.isFytDevice() || !recyclerView.isLaidOut()) {
             recyclerView.post(() -> {
                 if (startupPackages != null && recyclerView == mRecyclerView
                         && canKeepBarLayout(recyclerView) && bottomOffsetsMatch(recyclerView)) return;
-                recyclerView.invalidateItemDecorations();
-                if (!recyclerView.isLayoutRequested()) recyclerView.requestLayout();
+                refreshBottomOffsets(recyclerView, true);
             });
         }
         // The first pass may already have used the exact icon widths. Avoid
         // another whole-window traversal for unchanged horizontal offsets.
         NextViewPass.layout(recyclerView, () -> {
             if (startupPackages == null || recyclerView != mRecyclerView || !bottomOffsetsMatch(recyclerView)) {
-                recyclerView.invalidateItemDecorations();
+                refreshBottomOffsets(recyclerView, false);
             }
         });
+    }
+
+    private void refreshBottomOffsets(RecyclerView recycler, boolean ensureLayout) {
+        StartupTiming.Layout profile = mLauncher.startupLayout;
+        if (profile == null) invalidateOffsets(recycler, ensureLayout);
+        else profile.during(StartupTiming.Layout.BOTTOM_BAR, () -> invalidateOffsets(recycler, ensureLayout));
+    }
+
+    private static void invalidateOffsets(RecyclerView recycler, boolean ensureLayout) {
+        recycler.invalidateItemDecorations();
+        if (ensureLayout && !recycler.isLayoutRequested()) recycler.requestLayout();
     }
 
     static int bottomInset(int available, int width, int count) {
@@ -528,6 +625,18 @@ final class LauncherAppBars {
     };
 
     public void initAppData() {
+        if (firstSetup.waitingForLayout && startupPackages != null && mLauncher.bindingStartupShortcuts()
+                && mLauncher.isWorkspaceLoading() && !mLauncher.mPaused
+                && !LauncherApplication.isFytDevice() && !atomicInitAppData.get()
+                && mLauncher.mWorkspace != null && !mLauncher.mWorkspace.isPageMoving()
+                && mLauncher.mWorkspace.getScreenIdForPageIndex(mLauncher.mWorkspace.getCurrentPage())
+                        == WorkspaceScreenPlan.USER_PAGE_ID
+                && mLauncher.mWorkspace.findViewById(R.id.recycler_view) != null
+                && firstSetup.defer(this::startAfterShortcuts)) {
+            cancelMissingBarRetry();
+            mAppDataPending = true;
+            return;
+        }
         mAppDataPending = false;
         // Prevent re-entrant calls — but schedule a deferred retry so the refresh is not lost
         if (mIsInitializingAppData) {
@@ -617,6 +726,8 @@ final class LauncherAppBars {
         }
         
         Log.d(Launcher.TAG, "All dependencies ready, proceeding with setup");
+        // A regular setup can overtake a posted release.
+        firstSetup.cancel();
         cancelMissingBarRetry();
         setupRecyclerView(mRecyclerView);
         // Share the layout already requested by the bottom adapter. If the
@@ -686,6 +797,11 @@ final class LauncherAppBars {
 
     private final Runnable mMissingBarFallback = this::setupDefaultBars;
 
+    private void startAfterShortcuts() {
+        if (mLauncher.isDestroyed() || mLauncher.isFinishing()) return;
+        initAppData();
+    }
+
     private void cancelMissingBarRetry() {
         mLauncher.mHandler.removeCallbacks(mMissingBarFallback);
         if (bottomLayout != null) {
@@ -722,7 +838,14 @@ final class LauncherAppBars {
     }
 
     void setupRecyclerView(RecyclerView recyclerView) {
-        long started = StartupTiming.duringShortcuts(mLauncher);
+        StartupTiming.Layout profile = mLauncher.startupLayout;
+        if (profile == null) setupBottomBar(recyclerView);
+        else profile.during(StartupTiming.Layout.BOTTOM_BAR, () -> setupBottomBar(recyclerView));
+    }
+
+    private void setupBottomBar(RecyclerView recyclerView) {
+        long started = mLauncher.startupLayout != null ? SystemClock.uptimeMillis()
+                : StartupTiming.duringShortcuts(mLauncher);
         Log.d(Launcher.TAG, "setupRecyclerView started");
 
         // Force visibility (a list the widget bar hides stays hidden: WidgetBarLayout)
@@ -788,6 +911,12 @@ final class LauncherAppBars {
     }
 
     void setupLeftRecyclerView() {
+        StartupTiming.Layout profile = mLauncher.startupLayout;
+        if (profile == null) setupLeftBar();
+        else profile.during(StartupTiming.Layout.LEFT_BAR, this::setupLeftBar);
+    }
+
+    private void setupLeftBar() {
         mLauncher.userLayout = mLauncher.mPrefs.getBoolean(Keys.USER_LAYOUT, false);
         mLauncher.verticalBar = mLauncher.mPrefs.getBoolean(Keys.VERTICAL_BAR, false);
 
@@ -2447,6 +2576,7 @@ final class LauncherAppBars {
 
     void shortcutsPending(boolean pending) {
         betweenShortcutBatches = pending;
+        if (!pending && firstSetup.pending == null) firstSetup.deadline = 0;
         if (!pending && pendingBarUpdate != null) {
             mLauncher.mHandler.removeCallbacks(releaseBarUpdate);
             mLauncher.mHandler.post(releaseBarUpdate);
@@ -2461,7 +2591,7 @@ final class LauncherAppBars {
         // Only one batch can be in flight until finish() consumes it. A package
         // change in this interval is still seen by finish() and reloads the icons.
         pendingBarUpdate = update;
-        mLauncher.mHandler.postDelayed(releaseBarUpdate, BAR_REFRESH_LIMIT_MS);
+        mLauncher.mHandler.postDelayed(releaseBarUpdate, firstSetup.remainingDelay());
     }
 
     private void flushFallbackIcons(Map<BarIconBatch.Icon, Bitmap> loaded) {

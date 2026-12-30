@@ -20,6 +20,15 @@ public final class FytPlatform {
 
     private FytPlatform() {}
 
+    /** Do not bind the 7870 player on a 7862 even if a stray copy of the package exists. */
+    public static boolean usesMediaPlayer(Chipset chipset, java.util.function.BooleanSupplier servicePresent) {
+        return switch (chipset) {
+            case FYT_7870 -> true;
+            case FYT_7862, FYT_8581, NOT_FYT -> false;
+            default -> servicePresent.getAsBoolean();
+        };
+    }
+
     /** Bump it when the rules change: the results saved under the older ones are made again. */
     static final int RULES_VERSION = 1;
 

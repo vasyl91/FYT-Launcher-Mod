@@ -156,7 +156,12 @@ public class BubbleTextView extends androidx.appcompat.widget.AppCompatTextView 
     }
 
     public void applyFromShortcutInfo(ShortcutInfo info, IconCache iconCache) {
+        applyFromShortcutInfo(info, iconCache, null);
+    }
+
+    void applyFromShortcutInfo(ShortcutInfo info, IconCache iconCache, StartupTiming.Layout profile) {
         bindHomeIcon(info, info.getIcon(iconCache), null);
+        if (profile != null) profile.iconApplied();
         LauncherAppState app = LauncherAppState.getInstance();
         DeviceProfile grid = app.getDynamicGrid().getDeviceProfile();
         setCompoundDrawablePadding((int) ((grid.folderIconSizePx - grid.iconSizePx) / 2f));

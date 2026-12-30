@@ -180,6 +180,8 @@ public final class SyuMusicLibrary {
 
     /** The access found; UNKNOWN (and the probe started) until the database has been opened. */
     private static int accessMode(Context context) {
+        if (!com.android.launcher66.LauncherApplication.isFytDevice()
+                || com.fyt.car.StockSources.isSyuMediaUnit()) return ACCESS_NONE;
         int a = sAccess;
         if (a != ACCESS_UNKNOWN) {
             return a;

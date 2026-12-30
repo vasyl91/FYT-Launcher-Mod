@@ -283,10 +283,10 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
 
     public void setupLp(CellLayout.LayoutParams lp, View child) {
         CellLayout parent = (CellLayout) getParent();
-        applyFreeform(parent, child, lp);
+        FreeformLayout free = applyFreeform(parent, child, lp);
 
-        // Check if this is a user widget - preserve exact positioning
-        if (parent != null && parent.isPixelPlaced(child)) {
+        // applyFreeform already read the frame. Use that result for this operation only.
+        if (parent != null && (free != null || parent.isUserWidget(child))) {
             // For user widgets, preserve the exact position and size
             int[] position = parent.getUserWidgetPosition(child);
             if (position != null) {
@@ -364,10 +364,10 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     public void measureChild(View child) {
         CellLayout.LayoutParams lp = (CellLayout.LayoutParams) child.getLayoutParams();
         CellLayout parent = (CellLayout) getParent();
-        applyFreeform(parent, child, lp);
+        FreeformLayout free = applyFreeform(parent, child, lp);
 
         // Check if this is a user widget (or one placed freely) - preserve exact sizing
-        if (parent != null && parent.isPixelPlaced(child)) {
+        if (parent != null && (free != null || parent.isUserWidget(child))) {
             // Use the exact width and height already set
             int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY);
             int childheightMeasureSpec = MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY);
@@ -436,7 +436,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
                     widget.setScaleToFit(free.scale);
                     widget.setTranslationForCentering(free.translationX, free.translationY);
                 }
-                if (parent != null && parent.isPixelPlaced(child)) {
+                if (parent != null && (free != null || parent.isUserWidget(child))) {
                     // Use the exact stored position
                     int childLeft = lp.x;
                     int childTop = lp.y;

@@ -122,6 +122,10 @@ public class FolderIcon extends LinearLayout implements FolderListener {
         }
 
         FolderIcon icon = (FolderIcon) LayoutInflater.from(launcher).inflate(resId, group, false);
+        if (BuildConfig.DEBUG && launcher.startupLayout != null
+                && launcher.startupLayout.source == StartupTiming.Layout.FOLDER) {
+            launcher.startupLayout.viewInflated();
+        }
         icon.setClipToPadding(false);
         icon.mFolderName = (BubbleTextView) icon.findViewById(R.id.folder_icon_name);
         android.content.SharedPreferences prefs = HomePrefs.of(launcher);
@@ -329,6 +333,7 @@ public class FolderIcon extends LinearLayout implements FolderListener {
 
     private void buildClosedPreview() {
         long startedAt = StartupTiming.begin("Home.folderPreview");
+        long cpu = StartupTiming.cpuMillis();
         try {
             ArrayList<ShortcutInfo> ordered = new ArrayList<>(mInfo.contents);
             ordered.sort(java.util.Comparator.comparingInt((ShortcutInfo i) -> i.cellY)
@@ -342,7 +347,11 @@ public class FolderIcon extends LinearLayout implements FolderListener {
                 icon.setCallback(this);
             }
         } finally {
-            StartupTiming.end("Home.folderPreview", startedAt);
+            long previewCpu = StartupTiming.end("Home.folderPreview", startedAt, cpu);
+            if (BuildConfig.DEBUG && mLauncher.startupLayout != null
+                    && mLauncher.startupLayout.source == StartupTiming.Layout.FOLDER && mClosedPreview != null) {
+                mLauncher.startupLayout.closedPreview(mClosedPreview.length, previewCpu);
+            }
         }
     }
 

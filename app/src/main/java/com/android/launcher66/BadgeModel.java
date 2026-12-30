@@ -48,6 +48,7 @@ final class BadgeModel {
     /** Told on the main thread of every new snapshot of the notifications. */
     private final List<Runnable> mListeners = new CopyOnWriteArrayList<>();
     private BadgeStyle mStyle;
+    private Integer workspaceTextColor;
     private WeakReference<NotificationListenerService> mService;
     private SharedPreferences.OnSharedPreferenceChangeListener mPrefListener;
 
@@ -72,6 +73,7 @@ final class BadgeModel {
     /** Tests: the look is read again from the settings at its next use (a test's settings differ from the last's). */
     void forgetStyleForTest() {
         mStyle = null;
+        workspaceTextColor = null;
     }
 
     /** The notifications of every app now, for the item menu and the dialog; empty unless both switches are on. */
@@ -107,8 +109,13 @@ final class BadgeModel {
     private void listenToSettings(Context app) {
         if (mPrefListener == null) {
             mPrefListener = (prefs, key) -> {
-                if (BadgeStyle.isBadgeSetting(key)) {
+                if (key == null || Keys.USER_LAYOUT.equals(key) || Keys.WORKSPACE_TEXT_COLOR.equals(key)) {
+                    workspaceTextColor = null;
+                }
+                if (key == null || BadgeStyle.isBadgeSetting(key)) {
                     onSettingsChanged(app);
+                } else if (Keys.WORKSPACE_TEXT_COLOR.equals(key)) {
+                    BadgeViews.refreshAll(null);
                 } else if (Keys.BADGES_POPUP_NOTIFICATIONS.equals(key)) {
                     NotificationListenerService service = mService == null ? null : mService.get();
                     if (service != null) {
@@ -147,7 +154,13 @@ final class BadgeModel {
 
     /** The colour of the numbers on the icons of the home screen, the folders and the bars (D1: the icon text colour). */
     static int iconTextColor(Context context) {
-        return IconTextColor.workspace(HomePrefs.of(context), context);
+        BadgeModel model = get();
+        if (model.workspaceTextColor == null) {
+            Context app = context.getApplicationContext();
+            model.listenToSettings(app);
+            model.workspaceTextColor = IconTextColor.workspace(HomePrefs.of(app), app);
+        }
+        return model.workspaceTextColor;
     }
 
     /** NotificationListener connected, or a notification was posted or removed: the numbers are read again. */
