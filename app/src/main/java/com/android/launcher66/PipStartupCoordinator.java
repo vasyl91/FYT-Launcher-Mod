@@ -157,8 +157,13 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
     }
 
     void hostStarting() {
+        if (stopped) return;
         bindingHost = true;
         trace("host", "binding");
+        // CP4 may have run while the home was busy. Retry inert preparation
+        // during the bind, with the same page, visibility and drawer guards.
+        if (!system7862 && !LauncherApplication.isFytDevice()
+                && gate.bound && gate.pending && !gate.submitted) prepareWhileWaiting();
     }
 
     @Override public void onHostChanged(boolean available) {
@@ -241,8 +246,10 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
                     || !DrawerPipGate.stillWanted(gate.generation) || !safe()
                     || WindowHostVdClient.startupHostReady() || home.getWindowHost() != null) return;
             preparedPage = home.mWorkspace.getCurrentPage();
+            long before = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
             prepared = WindowUtil.prepareColdPanes(home, preparedPage);
-            trace("prepared", "page=" + preparedPage + " ready=" + (prepared != null));
+            if (BuildConfig.DEBUG) trace("prepared", "page=" + preparedPage + " ready=" + (prepared != null)
+                    + " prepareMs=" + (SystemClock.uptimeMillis() - before));
         });
     }
 
@@ -280,7 +287,7 @@ final class PipStartupCoordinator implements WindowHostVdClient.Listener {
                     + "ms (uptime " + now + ")");
             // Keep the exact same timestamp and detail (including CP4's fallback)
             // when the system log loses a burst. Requests and retries stay in logcat.
-            if (stage.startsWith("CP")) {
+            if (stage.startsWith("CP") || stage.equals("prepared") || stage.equals("dispatch")) {
                 com.android.launcher66.settings.LogcatWorker.noteStartup("Workspace checkpoint",
                         "stage=" + stage + " at=" + now + " " + detail);
             }

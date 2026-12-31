@@ -263,6 +263,38 @@ public class AppIconDiskCacheTest {
         });
     }
 
+    @Test public void automaticUnlockUsesOneHelperBeforeSortWithinTheOriginalBudget() throws Exception {
+        saveIcons(100);
+        offMain(() -> {
+            AtomicInteger decoded = new AtomicInteger();
+            AppIconDiskCache disk = new AppIconDiskCache(context, png -> {
+                decoded.incrementAndGet();
+                return BitmapFactory.decodeByteArray(png, 0, png.length);
+            });
+            disk.setIconSize(10, 10);
+            var sorted = new ArrayList<ResolveInfo>();
+            for (int i = 0; i < 100; i++) sorted.add(activity(alias(i), info));
+            int primary = disk.warmIcons(400L * 33, png -> {
+                assertNull(disk.assistBeforeSort(false, 8));
+                assertNull(disk.assistBeforeSort(true, 2));
+                disk.readingWorkspace(true);
+                assertNull(disk.assistBeforeSort(true, 8));
+                disk.readingWorkspace(false);
+                Runnable helper = disk.assistBeforeSort(true, 8);
+                assertNotNull(helper);
+                assertNull(disk.assistBeforeSort(true, 8));
+                helper.run();
+                assertEquals(32, decoded.get());
+                assertNotNull(disk.getCachedIcon(alias(98), info, null));
+                assertNull(disk.warmDrawerFromEnd(sorted, true, 8));
+                return BitmapFactory.decodeByteArray(png, 0, png.length);
+            });
+            assertEquals(1, primary);
+            assertNull(disk.assistBeforeSort(true, 8));
+            return null;
+        });
+    }
+
     @Test public void drawerHelpNeedsTheFrameEnoughCoresAndALargeTailAndSharesTheBudget() throws Exception {
         saveIcons(100);
         offMain(() -> {
@@ -344,6 +376,67 @@ public class AppIconDiskCacheTest {
                 }
                 return BitmapFactory.decodeByteArray(png, 0, png.length);
             });
+            return null;
+        });
+    }
+
+    @Test public void liveWorkspaceReadsTheFirstIconWhilePreloadDecodesTheLastDistinctOne() throws Exception {
+        saveIcons(8); // The saved list starts with alias 7, before the live cursor arrives.
+        AppIconDiskCache disk = new AppIconDiskCache(context);
+        disk.setIconSize(10, 10);
+        disk.readingWorkspace(true);
+        CountDownLatch secondPng = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        AtomicInteger calls = new AtomicInteger();
+        FutureTask<Integer> preload = new FutureTask<>(() -> disk.warmIcons(800, png -> {
+            if (calls.incrementAndGet() == 1) {
+                // Row order is 0, 2, 3, 4, 0. The repeated app must not send
+                // the worker back to the same entry as the forward loader.
+                disk.preferWorkspaceIcons(List.of(alias(0), alias(4), alias(3), alias(2), alias(0)));
+            } else {
+                secondPng.countDown();
+                try {
+                    assertTrue(release.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new AssertionError(interrupted);
+                }
+            }
+            return BitmapFactory.decodeByteArray(png, 0, png.length);
+        }));
+        new Thread(preload).start();
+        FutureTask<Bitmap> front = new FutureTask<>(() -> disk.getIcon(alias(0), info));
+        try {
+            assertTrue(secondPng.await(5, TimeUnit.SECONDS));
+            new Thread(front).start();
+            assertNotNull(front.get(5, TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+        }
+        assertEquals(2, (int) preload.get(5, TimeUnit.SECONDS));
+        offMain(() -> {
+            IconLookupTimes trace = new IconLookupTimes();
+            assertNotNull(disk.getCachedIcon(alias(4), info, trace));
+            assertEquals(0, trace.decoded);
+            assertNotNull(disk.getCachedIcon(alias(3), info, trace));
+            assertEquals(1, trace.decoded);
+            return null;
+        });
+    }
+
+    @Test public void latePreloadUsesTheLiveTailOnlyWhileTheModelIsReadingHome() throws Exception {
+        saveIcons(8);
+        offMain(() -> {
+            for (boolean active : new boolean[]{true, false}) {
+                AppIconDiskCache disk = new AppIconDiskCache(context);
+                disk.setIconSize(10, 10);
+                disk.readingWorkspace(true);
+                disk.preferWorkspaceIcons(List.of(alias(4), alias(3), alias(2), alias(0)));
+                if (!active) disk.readingWorkspace(false);
+                assertEquals(1, disk.warmIcons(400));
+                IconLookupTimes trace = new IconLookupTimes();
+                assertNotNull(disk.getCachedIcon(alias(active ? 4 : 7), info, trace));
+                assertEquals(0, trace.decoded);
+            }
             return null;
         });
     }

@@ -331,6 +331,8 @@ final class AppIconDiskCache {
             if (mPreloadStopped || mWarmQueue != null) return 0;
             ensureLoadedLocked();
             mWarmQueue = new ArrayDeque<>(mEntries.values());
+            // The live cursor can arrive before this worker gets its first turn.
+            if (mReadingWorkspace && !mHomeKeys.isEmpty()) preferWorkspaceTailLocked();
             mUnlockBudget = budget;
             mWarmRemaining = budget;
             mWarmReaders = 1;
@@ -497,7 +499,9 @@ final class AppIconDiskCache {
                 synchronized (this) {
                     // Leave the short tail to the original decoder and the forward loader.
                     if (mPreloadStopped || mWarmQueue != run || run.size() <= 8 || mWarmRemaining <= 0) break;
-                    entry = run.removeFirst();
+                    // Before sorting, the saved queue is Home first and drawer in
+                    // forward order. The sorted replacement is already reversed.
+                    entry = mWarmingDrawer ? run.removeFirst() : run.removeLast();
                     png = entry.png;
                 }
                 if (warmEntry(entry, png, mDecoder, run)) decoded++;
@@ -510,14 +514,29 @@ final class AppIconDiskCache {
         }
     }
 
-    /** The workspace helper reads from the last row back, so the first rows go to the front. */
+    /** The helper supplies rows backwards. Keep the saved order in first-use order. */
     synchronized void preferWorkspaceIcons(List<ComponentName> reversed) {
         mHomeKeys.clear();
         for (int i = reversed.size() - 1; i >= 0; i--) mHomeKeys.add(reversed.get(i).flattenToString());
         if (mWarmQueue == null || mPreloadStopped || mWarmingDrawer) return;
+        if (mReadingWorkspace) {
+            preferWorkspaceTailLocked();
+            return;
+        }
         for (ComponentName name : reversed) {
             Entry e = mEntries.get(name.flattenToString());
             // The original queue slot is cheap to skip after this icon is decoded.
+            if (e != null && e.icon == null && e.png != null) mWarmQueue.addFirst(e);
+        }
+    }
+
+    // Only the non-FYT cold loader sets mReadingWorkspace. It reads the first
+    // rows itself. Decode the other end of the same Home list so the two readers
+    // don't repeatedly wait for the same entry lock on a short unlock. addFirst
+    // reverses the distinct keys, even when the last row repeats the first app.
+    private void preferWorkspaceTailLocked() {
+        for (String key : mHomeKeys) {
+            Entry e = mEntries.get(key);
             if (e != null && e.icon == null && e.png != null) mWarmQueue.addFirst(e);
         }
     }
@@ -540,6 +559,19 @@ final class AppIconDiskCache {
                 mWarmQueue.addFirst(e);
             }
         }
+        return claimDrawerReader(frameSeen, processors);
+    }
+
+    // On automatic unlock, use the time spent checking package stamps and
+    // sorting. Decode only existing PNGs. Fresh stamps are still checked by
+    // the model before any cached image can be used.
+    synchronized Runnable assistBeforeSort(boolean frameSeen, int processors) {
+        if (mWarmQueue == null || mPreloadStopped || mWarmingDrawer
+                || mWarmQueue.size() < 2 * ASSIST_MIN_PNGS) return null;
+        return claimDrawerReader(frameSeen, processors);
+    }
+
+    private Runnable claimDrawerReader(boolean frameSeen, int processors) {
         if (!frameSeen || processors < 4 || mReadingWorkspace || mPreparingGroup || mAssistStarted
                 || mWarmQueue.size() < ASSIST_MIN_PNGS || mIconWidth <= 0 || mIconHeight <= 0
                 || mIconWidth > mWarmRemaining / 4 / mIconHeight / ASSIST_MIN_PNGS) return null;

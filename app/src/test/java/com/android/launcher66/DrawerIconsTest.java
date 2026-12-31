@@ -50,6 +50,13 @@ import java.util.function.BooleanSupplier;
         qualifiers = "w1280dp-h720dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class DrawerIconsTest {
+    @Test public void speculativePicturesOnlyYieldWhileTheHostStartsAndNobodyOpenedTheDrawer() {
+        assertTrue(DrawerIcons.yieldPictures(false, true, 0));
+        assertTrue(DrawerIcons.yieldPictures(false, true, 1999));
+        assertFalse(DrawerIcons.yieldPictures(false, true, 2000));
+        assertFalse(DrawerIcons.yieldPictures(true, true, 0));
+        assertFalse(DrawerIcons.yieldPictures(false, false, 0));
+    }
     private static final int WIDTH = 1280, HEIGHT = 720, SIDE = 100, APPS = 60;
     @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
     private Application app;

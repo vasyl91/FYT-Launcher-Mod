@@ -414,8 +414,14 @@ public class WindowHostDualPane {
     }
 
     boolean waitingForFirstImage(long now) {
-        return visible.get() && ((leftAV instanceof WindowHostVdView left && left.waitingForFirstImage(now))
-                || (rightAV instanceof WindowHostVdView right && right.waitingForFirstImage(now)));
+        // Two launched activities share the initial CPU burst. Give them two
+        // more buffer checks before starting an off-screen app. CP6 still
+        // limits the whole wait and rechecks the visible page at every poll.
+        long budget = WindowUtil.VISIBLE_START_HEADROOM_MS;
+        if (leftAppStarted.get() && rightAppStarted.get()
+                && !com.android.launcher66.LauncherApplication.isFytDevice()) budget += 400L;
+        return visible.get() && ((leftAV instanceof WindowHostVdView left && left.waitingForFirstImage(now, budget))
+                || (rightAV instanceof WindowHostVdView right && right.waitingForFirstImage(now, budget)));
     }
 
     /** Last-resort launch when the releasing bounds update never arrives. */

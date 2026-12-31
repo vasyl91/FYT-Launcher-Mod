@@ -469,10 +469,15 @@ public class IconCache {
         mDiskCache.readingWorkspace(reading);
     }
 
-    AppIconDiskCache.DrawerTail warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen) {
-        Runnable assist = mDiskCache.warmDrawerFromEnd(sorted, frameSeen,
-                Runtime.getRuntime().availableProcessors());
-        if (assist == null) return mDiskCache.scheduleDrawerTail(sorted, frameSeen);
+    void startDrawerReaderBeforeSort() {
+        Runnable assist = mDiskCache.assistBeforeSort(true, Runtime.getRuntime().availableProcessors());
+        if (assist != null) {
+            startDrawerReader(assist);
+            if (com.android.launcher66.BuildConfig.DEBUG) android.util.Log.d(TAG, "Drawer PNG helper before sort");
+        }
+    }
+
+    private static void startDrawerReader(Runnable assist) {
         try {
             Thread worker = new Thread(assist, "DrawerPngDecode");
             worker.setPriority(Thread.NORM_PRIORITY - 1);
@@ -480,6 +485,12 @@ public class IconCache {
         } catch (RuntimeException unavailable) {
             android.util.Log.w(TAG, "Continuing with the existing icon decoder", unavailable);
         }
+    }
+
+    AppIconDiskCache.DrawerTail warmDrawerFromEnd(List<ResolveInfo> sorted, boolean frameSeen) {
+        Runnable assist = mDiskCache.warmDrawerFromEnd(sorted, frameSeen,
+                Runtime.getRuntime().availableProcessors());
+        if (assist != null) startDrawerReader(assist);
         return mDiskCache.scheduleDrawerTail(sorted, frameSeen);
     }
 

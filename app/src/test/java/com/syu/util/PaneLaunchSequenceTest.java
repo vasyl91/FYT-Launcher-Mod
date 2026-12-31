@@ -40,6 +40,43 @@ public class PaneLaunchSequenceTest {
         }
     }
 
+    public static class BootHome extends Launcher {
+        int checks;
+        @Override public boolean coldPanesReady() {
+            checks++;
+            return false; // The host disappeared or Home is no longer visible.
+        }
+    }
+
+    @Test public void earlyHostWaitsForBootThenRechecksHomeOnceEvenForTwoRequests() {
+        BootHome home = Robolectric.buildActivity(BootHome.class).get();
+        Launcher.mLauncher = home;
+        String old = android.SystemProperties.get("sys.boot_completed", "");
+        var main = shadowOf(Looper.getMainLooper());
+        try {
+            android.SystemProperties.set("sys.boot_completed", "0");
+            for (int i = 0; i < 2; i++) {
+                boolean waiting = org.robolectric.util.ReflectionHelpers.callStaticMethod(
+                        WindowUtil.class, "waitForBootBeforeOpening");
+                assertTrue(waiting);
+            }
+            main.idleFor(Duration.ofMillis(350));
+            assertEquals(0, home.checks);
+            android.SystemProperties.set("sys.boot_completed", "1");
+            main.idleFor(Duration.ofMillis(100));
+            assertEquals(1, home.checks);
+            boolean waiting = org.robolectric.util.ReflectionHelpers.callStaticMethod(
+                    WindowUtil.class, "waitForBootBeforeOpening");
+            assertFalse(waiting);
+            main.idleFor(Duration.ofSeconds(1));
+            assertEquals(1, home.checks);
+        } finally {
+            android.SystemProperties.set("sys.boot_completed", old);
+            WindowUtil.onLauncherReplaced();
+            Launcher.mLauncher = null;
+        }
+    }
+
     @Test public void visiblePageWinsOverAudioPriorityAndIsRecheckedForEachPane() {
         var dual = new WindowUtil.PaneLaunch("dual", () -> {}, false, 0);
         var third = new WindowUtil.PaneLaunch("third", () -> {}, true, 1);

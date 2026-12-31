@@ -1309,13 +1309,20 @@ public class WindowUtil {
             }
         }
         if ((up && smooth) || waited >= PANE_LAUNCH_MAX_WAIT_MS) {
+            long priorityMs = 0;
             if (monitor != null && monitor.imageWait != 0) {
-                if (BuildConfig.DEBUG) Log.d(TAG, "visible pane priority " + previous
-                        + " ms=" + (SystemClock.uptimeMillis() - monitor.imageWait));
+                if (BuildConfig.DEBUG) {
+                    priorityMs = SystemClock.uptimeMillis() - monitor.imageWait;
+                    Log.d(TAG, "visible pane priority " + previous + " ms=" + priorityMs);
+                }
                 monitor.imageWait = 0;
             }
-            if (BuildConfig.DEBUG) Log.d(TAG, "CP6 after=" + previous + " up=" + up
-                    + " smooth=" + smooth + " waitMs=" + waited + " (uptime " + SystemClock.uptimeMillis() + ")");
+            if (BuildConfig.DEBUG) {
+                String detail = "CP6 after=" + previous + " up=" + up + " smooth=" + smooth
+                        + " waitMs=" + waited + " (uptime " + SystemClock.uptimeMillis() + ") priorityMs=" + priorityMs;
+                Log.d(TAG, detail);
+                if (monitor != null && monitor.cold) com.android.launcher66.settings.LogcatWorker.noteStartup("PiP queue", detail);
+            }
             if (!(up && smooth)) {
                 Log.i(TAG, "pane launch: " + previous + " not settled after " + waited
                         + " ms (up=" + up + ", smooth=" + smooth + "), going on");
@@ -1781,7 +1788,9 @@ public class WindowUtil {
         Workspace workspace = workspace();
         if (workspace == null) return;
 
+        long takeAt = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
         WindowHost prepared = launcher.takePreparedWindowHost();
+        long takeMs = BuildConfig.DEBUG ? SystemClock.uptimeMillis() - takeAt : 0;
         if (prepared == null) lastSavedBasePos.clear();
         // The previous launcher may have stopped mid-snap without a final traversal.
         if (!workspace.isPageMoving()) pagesMoving = false;
@@ -1802,9 +1811,15 @@ public class WindowUtil {
         fourthPip = prefs.getBoolean(Keys.PIP_FOURTH, false);
 
         boolean cold = launcher.finishColdPipStart();
+        long buildAt = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
         final WindowHost host = prepared != null ? prepared : new WindowHost(launcher, cold);
-        if (BuildConfig.DEBUG) Log.d(TAG, "pane controllers reused=" + (prepared != null)
-                + " (uptime " + SystemClock.uptimeMillis() + ")");
+        if (BuildConfig.DEBUG) {
+            long now = SystemClock.uptimeMillis();
+            String detail = "pane controllers reused=" + (prepared != null) + " (uptime " + now + ")"
+                    + " takeMs=" + takeMs + " buildMs=" + (now - buildAt);
+            Log.d(TAG, detail);
+            if (cold) com.android.launcher66.settings.LogcatWorker.noteStartup("PiP controllers", detail);
+        }
         setHost(host);
         forcePipBoundsUpdate = true;
 

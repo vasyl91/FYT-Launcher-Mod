@@ -2334,7 +2334,7 @@ public class CanbusService extends Service implements PropertyChangeListener {
         if (width <= 0 || height <= 0) return;
         float px = consumptionValue.getTextSize();
         if (px <= 0f) return;
-        float scale = StatsWindowSize.fitScaleOfWindow(context, selector, px, width, height);
+        float scale = StatsWindowSize.fitScaleOfWindow(context, selector, consumptionValue.getPaint(), width, height);
         if (scale >= 1f) return;
         for (TextView view : new TextView[]{ consumptionLabel, consumptionValue, mileageLabel, mileageValue }) {
             view.setTextSize(TypedValue.COMPLEX_UNIT_PX, px * scale);

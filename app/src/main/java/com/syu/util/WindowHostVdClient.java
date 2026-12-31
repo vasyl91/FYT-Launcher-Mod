@@ -168,6 +168,10 @@ public final class WindowHostVdClient {
         return WindowHostVdShizuku.isRunning();
     }
 
+    public static boolean startingShizukuHost(long uptime) {
+        return WindowHostVdShizuku.starting(uptime);
+    }
+
     /** Whether a su binary can be seen; the files do not change while the process runs. */
     private static volatile Boolean sSuBinary;
 

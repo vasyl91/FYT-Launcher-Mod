@@ -201,12 +201,17 @@ final class DrawerIcons {
         sInstance.adopt(launcher, seen);
     }
 
+    static boolean yieldPictures(boolean opening, boolean binding, long waited) {
+        return !opening && binding && waited < 2_000L;
+    }
+
     /** Waits, while the launcher is in front, for the end of its start as STARTUP_PROTECTION.md has it. */
     private static final class AfterStart implements Application.ActivityLifecycleCallbacks {
         private final Application mApp;
         private final Handler mHandler = new Handler(Looper.getMainLooper());
         private final Runnable mAsk = this::ask;
         private Launcher mFront;
+        private long deferredAt = -1;
 
         AfterStart(Application app) {
             mApp = app;
@@ -223,6 +228,19 @@ final class DrawerIcons {
                     && !launcher.drawerApps().isEmpty()) {
                 Looper.myQueue().addIdleHandler(() -> {
                     if (mFront == launcher && Launcher.homeBound()) {
+                        // The list and base icons are already bound. Yield only
+                        // the speculative, full-size pictures to the host process.
+                        long now = SystemClock.uptimeMillis();
+                        boolean opening = sInstance != null || launcher.isAppsCustomizeVisibleOrOpening();
+                        if (yieldPictures(opening, launcher.startingColdHost(now),
+                                deferredAt < 0 ? 0 : now - deferredAt)) {
+                            if (deferredAt < 0) deferredAt = now;
+                            mHandler.postDelayed(mAsk, BUSY_MS);
+                            return false;
+                        }
+                        if (BuildConfig.DEBUG && deferredAt >= 0) {
+                            LogcatWorker.noteDrawerRound("deferred", "hostWaitMs=" + (now - deferredAt));
+                        }
                         end();
                         sStartOver = true;
                         begin(launcher, launcher.isAppsCustomizeVisibleOrOpening());

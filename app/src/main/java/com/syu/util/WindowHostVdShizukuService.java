@@ -4,8 +4,10 @@ import android.content.Context;
 import android.os.Parcel;
 import android.os.Process;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.util.Log;
 
+import com.android.launcher66.BuildConfig;
 import com.syu.vdhost.VdHostCore;
 import com.syu.vdhost.VdHostStub;
 
@@ -24,7 +26,14 @@ public class WindowHostVdShizukuService extends VdHostStub {
 
     /** Shizuku 13+ passes the launcher's package Context. */
     public WindowHostVdShizukuService(Context context) {
+        this(context, BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0L);
+    }
+
+    private WindowHostVdShizukuService(Context context, long entered) {
         super(new VdHostCore(context, packageForUid(Process.myUid())), callerPolicy(context));
+        if (BuildConfig.DEBUG) {
+            Log.i(TAG, "UserService enteredAt=" + entered + " constructedAt=" + SystemClock.uptimeMillis());
+        }
         Log.i(TAG, "Shizuku VD host started: uid=" + Process.myUid() + " pid=" + Process.myPid());
     }
 

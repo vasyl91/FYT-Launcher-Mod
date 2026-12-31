@@ -34,6 +34,29 @@ final class WorkspacePackages {
     private final ConcurrentHashMap<ComponentName, Activity> activities = new ConcurrentHashMap<>();
     private volatile boolean finished;
     private int prefetched; // Written and logged only by the single read-ahead worker.
+    private IntentRow[] intentRows;
+
+    // The helper publishes once, after its last use of the mutable Intent. Only
+    // the loader consumes it. Identical shortcuts still own separate instances.
+    private static final class IntentRow {
+        final String uri;
+        volatile Intent ready;
+
+        IntentRow(String uri) {
+            this.uri = uri;
+        }
+    }
+
+    Intent takeIntent(int position, String trimmedUri) {
+        IntentRow[] rows = intentRows;
+        if (rows == null || position < 0 || position >= rows.length || finished) return null;
+        IntentRow row = rows[position];
+        if (row == null) return null;
+        Intent intent = row.ready;
+        if (intent == null || !trimmedUri.equals(row.uri.trim())) return null;
+        row.ready = null;
+        return intent;
+    }
 
     WorkspacePackages(PackageManager manager) {
         this.manager = manager;
@@ -168,28 +191,38 @@ final class WorkspacePackages {
     void preloadInstalls(CursorWindow window, int typeIndex, int intentIndex, Executor worker,
                          Consumer<List<ComponentName>> preferIcons) {
         if (window == null || launchers.isEmpty() || window.getStartPosition() != 0) return;
-        ArrayList<String> intents = new ArrayList<>();
         int limit = Math.min(64, window.getNumRows());
+        IntentRow[] rows = new IntentRow[limit];
+        int count = 0, first = -1;
         for (int i = 0; i < limit; i++) {
             if (window.getLong(i, typeIndex) != LauncherSettings.Favorites.ITEM_TYPE_APPLICATION) continue;
             String value = window.getString(i, intentIndex);
-            if (value != null) intents.add(value);
+            if (value == null) continue;
+            if (count == 0) first = i;
+            count++;
+            rows[i] = new IntentRow(value);
         }
-        if (intents.size() < 4) return;
+        if (count < 4) return;
+        intentRows = rows;
+        final int firstApp = first;
         worker.execute(() -> {
             List<ComponentName> icons = new ArrayList<>();
             LinkedHashSet<ComponentName> ahead = new LinkedHashSet<>();
             // Tell the decoder about the whole page before any slow package queries.
-            for (int i = intents.size() - 1; i >= 0 && !finished; i--) {
+            for (int i = rows.length - 1; i >= firstApp && !finished; i--) {
+                IntentRow row = rows[i];
+                if (row == null) continue;
                 try {
-                    ComponentName name = Intent.parseUri(intents.get(i).trim(), 0).getComponent();
+                    Intent parsed = Intent.parseUri(row.uri.trim(), 0);
+                    ComponentName name = parsed.getComponent();
                     if (name == null) continue;
                     String pkg = name.getPackageName();
                     List<ResolveInfo> known = launchers.get(pkg);
                     // Leave missing and renamed activities to the normal validation and repair path.
                     if (known == null || find(known, name) == null) continue;
                     icons.add(name);
-                    if (i > 0) ahead.add(name); // the loader already checks the first row
+                    if (i > firstApp) ahead.add(name); // the loader already checks the first row
+                    row.ready = parsed;
                 } catch (URISyntaxException | RuntimeException ignored) {
                     // The loader handles bad rows and retries unavailable packages as usual.
                 }
@@ -214,6 +247,7 @@ final class WorkspacePackages {
 
     void finishReadAhead() {
         finished = true;
+        intentRows = null;
     }
 
     // Never call PackageManager from a ConcurrentHashMap mapping function. Its bin lock

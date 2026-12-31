@@ -23,6 +23,7 @@ import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
+import com.android.launcher66.BuildConfig;
 import com.syu.vdhost.VdHostProtocol;
 
 import java.util.Collections;
@@ -54,7 +55,7 @@ public class WindowHostVdView extends ViewGroup {
     private final IBinder mClientToken = new Binder();
     private final WindowHostVdClient.Listener mHostListener = this::onHostChanged;
 
-    private WindowHostVdDisplay mVirtualDisplay;
+    private volatile WindowHostVdDisplay mVirtualDisplay;
     private WindowHostActivityView.Callback mListener;
     private boolean mOpened = true;
     private boolean mReadyReported;
@@ -68,7 +69,7 @@ public class WindowHostVdView extends ViewGroup {
     /** The app the pane is about to show, if it said so (expectPackage()). */
     private String mExpectedPkg;
     /** Bumped by every surface change: drops a pending scheduleSurfaceAttach(). */
-    private int mAttachGen;
+    private volatile int mAttachGen;
     /** Set while the SurfaceView swaps its surface for a new one after a hand-over. */
     private boolean mRenewingSurface;
     /** What this pane last started, to start again on a fresh display after the host died. */
@@ -126,6 +127,24 @@ public class WindowHostVdView extends ViewGroup {
     private int readyDisplay = -1;
     private long startedAt;
 
+    // Debug only, owned by the current display. Never used to decide readiness.
+    private static final class DisplayTiming {
+        int generation = -1;
+        long createdAt = -1, createCallMs = -1, attachedAt, surfaceWaitMs, surfaceCallMs, stateCallMs;
+        long launchAt = -1, launchCallMs = -1;
+        boolean direct;
+    }
+    private DisplayTiming timing;
+
+    String coldTiming() {
+        DisplayTiming t = timing;
+        if (t == null || mVirtualDisplay == null) return "";
+        return " createdAt=" + t.createdAt + " createCallMs=" + t.createCallMs
+                + (t.generation == mAttachGen ? " attachedAt=" + t.attachedAt + " surfaceWaitMs=" + t.surfaceWaitMs
+                + " surfaceCallMs=" + t.surfaceCallMs + " stateCallMs=" + t.stateCallMs : " attachedAt=-1")
+                + " launchAt=" + t.launchAt + " launchCallMs=" + t.launchCallMs + " direct=" + t.direct;
+    }
+
     void coverReady(int display, int surface) {
         readyDisplay = display;
         readySurface = surface;
@@ -133,10 +152,18 @@ public class WindowHostVdView extends ViewGroup {
 
     // Same PixelCopy result as the cover. No extra task queries or capture requests.
     boolean waitingForFirstImage(long now) {
-        return startedAt > 0 && now - startedAt < WindowUtil.VISIBLE_START_HEADROOM_MS
+        return waitingForFirstImage(now, WindowUtil.VISIBLE_START_HEADROOM_MS);
+    }
+
+    boolean waitingForFirstImage(long now, long headroomMs) {
+        return startedAt > 0 && now - startedAt < headroomMs
                 && (readySurface != mAttachGen || readyDisplay != getVirtualDisplayId());
     }
     Surface launchSurface() { return mSurfaceView.getHolder().getSurface(); }
+    boolean validLaunchSurface() {
+        Surface surface = launchSurface();
+        return surface != null && surface.isValid();
+    }
 
     public void release() {
         performRelease();
@@ -237,12 +264,20 @@ public class WindowHostVdView extends ViewGroup {
 
         mLastIntent = new Intent(intent);
         long startCall = SystemClock.uptimeMillis();
+        if (BuildConfig.DEBUG && timing != null) {
+            timing.launchAt = timing.launchCallMs = -1;
+            timing.direct = false;
+        }
         readyDisplay = -1;
         startedAt = 0;
         try {
             int res = vd.startActivity(i, options);
             if (res >= 0) {
                 startedAt = SystemClock.uptimeMillis();
+                if (BuildConfig.DEBUG && timing != null) {
+                    timing.launchAt = startedAt;
+                    timing.launchCallMs = startedAt - startCall;
+                }
                 if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "VD start " + pkg + " display="
                         + vd.getDisplayId() + " callMs=" + (startedAt - startCall) + " (uptime " + startedAt + ")");
                 vd.setPackage(pkg);
@@ -255,6 +290,11 @@ public class WindowHostVdView extends ViewGroup {
 
         try {
             getContext().startActivity(i, options);
+            if (BuildConfig.DEBUG && timing != null) {
+                timing.direct = true;
+                timing.launchAt = SystemClock.uptimeMillis();
+                timing.launchCallMs = timing.launchAt - startCall;
+            }
             vd.setPackage(pkg);
             return true;
         } catch (Throwable t) {
@@ -357,6 +397,7 @@ public class WindowHostVdView extends ViewGroup {
         if (donor == null) return;
 
         mVirtualDisplay = donor;
+        if (BuildConfig.DEBUG) timing = new DisplayTiming();
         WindowHostVdClient.noteDisplay(donor.getDisplayId(), true);
         mine.release();
         // The fresh display had this view's surface, and SurfaceFlinger lets go of a released
@@ -505,6 +546,7 @@ public class WindowHostVdView extends ViewGroup {
         WindowHostVdDisplay donor = takeDonorDisplay(mExpectedPkg);
         if (donor != null) {
             mVirtualDisplay = donor;
+            if (BuildConfig.DEBUG) timing = new DisplayTiming();
             WindowHostVdClient.noteDisplay(donor.getDisplayId(), true);
             donor.resize(w, h, dpi);
             donor.setDisplayState(true);
@@ -514,8 +556,15 @@ public class WindowHostVdView extends ViewGroup {
             return;
         }
         try {
+            long before = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
             int id = host.createDisplay(mClientToken, "WindowHostVd@" + System.identityHashCode(this),
                     w, h, dpi, VdHostProtocol.DEFAULT_FLAGS, null);
+            if (BuildConfig.DEBUG) {
+                long created = SystemClock.uptimeMillis();
+                timing = new DisplayTiming();
+                timing.createdAt = created;
+                timing.createCallMs = created - before;
+            }
             mVirtualDisplay = new WindowHostVdDisplay(getContext(), host, id, w, h, dpi);
             WindowHostVdClient.noteDisplay(id, true);
             scheduleSurfaceAttach();
@@ -599,7 +648,7 @@ public class WindowHostVdView extends ViewGroup {
                 scheduleSurfaceAttach();
             }
         });
-        return display.drawerDetach();
+        return display.deferredDetach();
     }
 
     /** Longest wait for the window's frame before the surface is handed over regardless. */
@@ -617,6 +666,7 @@ public class WindowHostVdView extends ViewGroup {
      */
     private void scheduleSurfaceAttach() {
         final int gen = ++mAttachGen;
+        final long scheduled = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
         final boolean[] done = new boolean[1];
         final Runnable attach = () -> {
             if (done[0] || gen != mAttachGen) return;
@@ -624,9 +674,18 @@ public class WindowHostVdView extends ViewGroup {
             WindowHostVdDisplay vd = mVirtualDisplay;
             Surface surface = mSurfaceView.getHolder().getSurface();
             if (vd == null || !mOpened || surface == null || !surface.isValid()) return;
+            long before = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
             vd.setSurface(surface);
+            long attached = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
             vd.setDisplayState(true);
-            postDelayed(() -> recomposeDisplay(gen), SURFACE_RECOMPOSE_DELAY_MS);
+            if (BuildConfig.DEBUG && timing != null && vd == mVirtualDisplay) {
+                timing.generation = gen;
+                timing.attachedAt = attached;
+                timing.surfaceWaitMs = before - scheduled;
+                timing.surfaceCallMs = attached - before;
+                timing.stateCallMs = SystemClock.uptimeMillis() - attached;
+            }
+            postDelayed(() -> refreshAfterAnimation(gen), SURFACE_RECOMPOSE_DELAY_MS);
         };
         ViewTreeObserver vto = isAttachedToWindow() ? getViewTreeObserver() : null;
         if (Build.VERSION.SDK_INT < 29) {
@@ -644,6 +703,45 @@ public class WindowHostVdView extends ViewGroup {
     /** How long the display stays without the surface for that. */
     private static final long SURFACE_RECOMPOSE_GAP_MS = 150;
 
+    // Only the non-FYT cold cover registers a probe. There is no dim frame
+    // to fix while the surface is empty. Detaching then also waits for the
+    // compositor on the UI thread, holding back the other panes' callbacks.
+    private int probingSurface = -1;
+    private int coldSurface = -1;
+    private int pendingRefresh = -1;
+
+    void coldProbeStarted(int gen) {
+        if (gen == mAttachGen) coldSurface = probingSurface = gen;
+    }
+
+    void coldProbeFinished(int gen) {
+        if (gen != mAttachGen || probingSurface != gen) return;
+        probingSurface = -1;
+        if (pendingRefresh == gen) {
+            // Let the cover fade first. The backstop and this callback share one claim.
+            postDelayed(() -> finishPendingRefresh(gen), 300L);
+        }
+    }
+
+    private void refreshAfterAnimation(int gen) {
+        if (gen != mAttachGen || !mOpened) return;
+        if (probingSurface != gen) {
+            recomposeDisplay(gen);
+            return;
+        }
+        pendingRefresh = gen;
+        if (BuildConfig.DEBUG) Log.d(TAG, "cold refresh deferred display=" + getVirtualDisplayId()
+                + " surface=" + gen + " (uptime " + SystemClock.uptimeMillis() + ")");
+        // Keep a recovery path even if the cover was replaced or the producer stalls.
+        postDelayed(() -> finishPendingRefresh(gen), 4000L);
+    }
+
+    private void finishPendingRefresh(int gen) {
+        if (pendingRefresh != gen) return;
+        pendingRefresh = -1;
+        recomposeDisplay(gen);
+    }
+
     /**
      * SurfaceFlinger composites a display only when something on it changes. Coming back on
      * screen the app's task animates in (display switched on, task brought to front); an app that
@@ -659,13 +757,31 @@ public class WindowHostVdView extends ViewGroup {
         final WindowHostVdDisplay vd = mVirtualDisplay;
         Surface surface = mSurfaceView.getHolder().getSurface();
         if (vd == null || !mOpened || surface == null || !surface.isValid()) return;
-        vd.setSurface(null);
-        postDelayed(() -> {
+        Runnable restore = () -> {
+            if (gen != mAttachGen || mVirtualDisplay != vd || !mOpened) return;
             Surface s = mSurfaceView.getHolder().getSurface();
-            // A new surface meanwhile has its own attach on the way.
-            if (gen != mAttachGen || mVirtualDisplay != vd || !mOpened || s == null || !s.isValid()) return;
-            vd.setSurface(s);
-        }, SURFACE_RECOMPOSE_GAP_MS);
+            if (s != null && s.isValid()) vd.setSurface(s);
+        };
+        if (gen != coldSurface) {
+            vd.setSurface(null);
+            postDelayed(restore, SURFACE_RECOMPOSE_GAP_MS);
+            return;
+        }
+        // The host waits for a traversal and a buffer drain. Never put that
+        // wait between two cold covers' callbacks. The worker touches no Views.
+        android.os.Handler main = getHandler();
+        if (main == null) return;
+        Runnable drain = vd.deferredDetach();
+        String pkg = vd.getPackage();
+        com.fyt.thread.ThreadManager.getLongPool().execute(() -> {
+            if (gen != mAttachGen || mVirtualDisplay != vd || !java.util.Objects.equals(pkg, vd.getPackage())) return;
+            long before = BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
+            drain.run();
+            main.postDelayed(restore, SURFACE_RECOMPOSE_GAP_MS);
+            if (BuildConfig.DEBUG) Log.d(TAG, "refresh drain display=" + vd.getDisplayId()
+                    + " ms=" + (SystemClock.uptimeMillis() - before) + " (uptime " + SystemClock.uptimeMillis()
+                    + ") worker=true");
+        });
     }
 
     private class SurfaceCallback implements SurfaceHolder.Callback {

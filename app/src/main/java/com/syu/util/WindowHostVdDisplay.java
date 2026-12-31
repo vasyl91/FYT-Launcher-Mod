@@ -32,7 +32,7 @@ public final class WindowHostVdDisplay {
     private volatile int mDensityDpi;
     private volatile boolean mReleased;
     private volatile int mSurfaceVersion;
-    private boolean mDetachedForDrawer;
+    private boolean mSurfaceDrained;
     /** The app last started on this display; it travels with the display (see WindowHostVdView). */
     private volatile String mPackage;
 
@@ -119,15 +119,16 @@ public final class WindowHostVdDisplay {
 
     /**
      * The VD host waits for SurfaceFlinger to drain the old buffer queue. Do that work while the
-     * drawer covers the still-attached SurfaceView. A newer attach or destruction invalidates a
-     * queued detach, including when another pane has already adopted this display.
+     * drawer or the last composited image covers the still-attached SurfaceView.
+     * A newer attach or destruction invalidates a queued detach, including when
+     * another pane has already adopted this display.
      */
-    Runnable drawerDetach() {
+    Runnable deferredDetach() {
         int version = mSurfaceVersion;
         return () -> {
             synchronized (this) {
-                if (!mReleased && version == mSurfaceVersion && !mDetachedForDrawer) {
-                    mDetachedForDrawer = changeSurface(null);
+                if (!mReleased && version == mSurfaceVersion && !mSurfaceDrained) {
+                    mSurfaceDrained = changeSurface(null);
                 }
             }
         };
@@ -136,8 +137,8 @@ public final class WindowHostVdDisplay {
     public synchronized void setSurface(Surface surface) {
         if (mReleased) return;
         mSurfaceVersion++;
-        boolean alreadyDetached = mDetachedForDrawer;
-        mDetachedForDrawer = false;
+        boolean alreadyDetached = mSurfaceDrained;
+        mSurfaceDrained = false;
         if (surface != null || !alreadyDetached) changeSurface(surface);
     }
 

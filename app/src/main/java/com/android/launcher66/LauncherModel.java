@@ -1730,7 +1730,7 @@ public class LauncherModel extends BroadcastReceiver {
                 if (BuildConfig.DEBUG && mIsLaunching) {
                     LogcatWorker.noteStartup("Workspace data", "loader=" + mId + " loadedAt=" + loaded
                             + " readMs=" + (loaded - loadStart) + " items=" + items + " widgets=" + widgets
-                            + summary);
+                            + summary + (coldHome ? " iconPlan=workspace-tail-v1" : ""));
                 }
             }
 
@@ -2353,6 +2353,8 @@ public class LauncherModel extends BroadcastReceiver {
                 times.mark("query");
 
                 long rowsCpu = preloadPackages ? StartupTiming.cpuMillis() : -1;
+                int reusedIntents = 0, parsedIntents = 0;
+                long parseMs = 0;
                 // +1 for the hotseat (it can be larger than the workspace)
                 // Load workspace in reverse order to ensure that latest items are loaded first (and
                 // before any earlier duplicates)
@@ -2439,7 +2441,20 @@ public class LauncherModel extends BroadcastReceiver {
                                 intentDescription = trimmedIntent;
 
                                 try {
-                                    intent = Intent.parseUri(trimmedIntent, 0);
+                                    // The helper may already have parsed this exact application row.
+                                    // Always validate the activity and repair renamed targets below.
+                                    intent = preloadPackages && itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
+                                            ? packages.takeIntent(c.getPosition(), trimmedIntent) : null;
+                                    if (intent == null) {
+                                        long parseStart = BuildConfig.DEBUG && preloadPackages ? times.now() : 0;
+                                        intent = Intent.parseUri(trimmedIntent, 0);
+                                        if (BuildConfig.DEBUG && preloadPackages) {
+                                            parsedIntents++;
+                                            parseMs += times.now() - parseStart;
+                                        }
+                                    } else if (BuildConfig.DEBUG) {
+                                        reusedIntents++;
+                                    }
                                     ComponentName cn = intent.getComponent();
                                     final long verdictStart = times.now();
                                     WorkspacePackages.Activity activity = cn == null ? null : packages.lookup(cn);
@@ -2685,6 +2700,11 @@ public class LauncherModel extends BroadcastReceiver {
                 }
                 times.mark("rows");
                 if (rowsCpu >= 0) times.put("rowsCpu", StartupTiming.cpuMillis() - rowsCpu);
+                if (BuildConfig.DEBUG && preloadPackages) {
+                    times.put("rowIntentsReused", reusedIntents);
+                    times.put("rowIntentsParsed", parsedIntents);
+                    times.put("rowIntentParseMs", parseMs);
+                }
                 if (mWorkspaceIcons != null && mWorkspaceIcons.lookupTimes != null) {
                     mWorkspaceIcons.lookupTimes.report(times, "shortcut");
                 }
@@ -3393,6 +3413,9 @@ public class LauncherModel extends BroadcastReceiver {
             boolean largeColdList = mIsLaunching && !LauncherApplication.isFytDevice()
                     && apps.size() >= BULK_INSTALL_MIN_ACTIVITIES;
             if (largeColdList) {
+                if (mLoadAndBindStepFinished && mStartFrameSeen && !mStopped) {
+                    mIconCache.startDrawerReaderBeforeSort();
+                }
                 Map<String, PackageInfo> installs = null;
                 int iconGeneration = IconSet.generation();
                 if (mEarlyInstalls != null) {

@@ -8,6 +8,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
+import android.view.PixelCopy;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
@@ -33,6 +34,43 @@ import java.util.concurrent.TimeUnit;
 @Config(application = TestLauncherApplication.class, shadows = LauncherStrictMode.Screens.class)
 public class WindowHostSplashTest {
     @Rule public final LauncherStrictMode strictMode = new LauncherStrictMode();
+
+    @Test public void readableBufferReplacesPendingPollExactlyOnce() {
+        ColdPaneCover state = new ColdPaneCover(0, 250, 3500);
+        state.next(50, 3, 1, true, true);
+        state.next(100, 3, 1, true, true);
+        int[] calls = {0};
+        Runnable poll = () -> calls[0]++;
+        var wake = new java.lang.ref.WeakReference<>(poll);
+        android.os.Handler main = getStaticField(WindowHostSplash.class, "MAIN");
+        main.postDelayed(poll, 50);
+        int token = state.token();
+        WindowHostSplash.onColdBuffer(state, token - 1, PixelCopy.SUCCESS, wake);
+        assertEquals(0, calls[0]);
+        WindowHostSplash.onColdBuffer(state, token, PixelCopy.SUCCESS, wake);
+        assertEquals(1, calls[0]);
+        WindowHostSplash.onColdBuffer(state, token, PixelCopy.SUCCESS, wake);
+        shadowOf(Looper.getMainLooper()).idleFor(60, TimeUnit.MILLISECONDS);
+        assertEquals(1, calls[0]);
+    }
+
+    @Test public void missingBufferKeepsPendingPollAndProbeBackoff() {
+        ColdPaneCover state = new ColdPaneCover(0, 250, 3500);
+        state.next(50, 3, 1, true, true);
+        state.next(100, 3, 1, true, true);
+        int[] calls = {0};
+        Runnable poll = () -> calls[0]++;
+        android.os.Handler main = getStaticField(WindowHostSplash.class, "MAIN");
+        main.postDelayed(poll, 50);
+        WindowHostSplash.onColdBuffer(state, state.token(), PixelCopy.ERROR_SOURCE_NO_DATA,
+                new java.lang.ref.WeakReference<>(poll));
+        assertEquals(0, calls[0]);
+        shadowOf(Looper.getMainLooper()).idleFor(60, TimeUnit.MILLISECONDS);
+        assertEquals(1, calls[0]);
+        assertEquals(150L, state.pollDelay(150));
+        assertEquals(ColdPaneCover.Action.WAIT, state.next(299, 3, 1, true, null));
+        assertEquals(ColdPaneCover.Action.CHECK_BUFFER, state.next(300, 3, 1, true, null));
+    }
 
     @org.junit.Before @org.junit.After public void resetProcessPreferences() {
         // Each Robolectric method gets a new Application in the same class loader.

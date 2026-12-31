@@ -1797,6 +1797,11 @@ public class Launcher extends AppCompatActivity implements View.OnClickListener,
         return mColdPip == null || mColdPip.canBuild();
     }
 
+    boolean startingColdHost(long now) {
+        return mColdPip != null && !LauncherApplication.isFytDevice()
+                && com.syu.util.WindowHostVdClient.startingShizukuHost(now);
+    }
+
     public WindowHost takePreparedWindowHost() {
         return mColdPip == null ? null : mColdPip.takePrepared();
     }

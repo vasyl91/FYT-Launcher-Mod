@@ -349,6 +349,17 @@ public class HomeWindowSwipeTest {
     @org.robolectric.annotation.Implements(value = com.syu.util.WindowHostVdClient.class, isInAndroidSdk = false)
     public static class Host {
         static boolean ready;
+        static com.syu.util.WindowHostVdClient.Listener listener;
+        @org.robolectric.annotation.Implementation protected static void addListener(
+                com.syu.util.WindowHostVdClient.Listener target) { listener = target; }
+        @org.robolectric.annotation.Implementation protected static void removeListener(
+                com.syu.util.WindowHostVdClient.Listener target) {
+            if (listener == target) listener = null;
+        }
+        static void publish(boolean available) {
+            ready = available;
+            listener.onHostChanged(available);
+        }
         @org.robolectric.annotation.Implementation protected static boolean startupHostReady() { return ready; }
     }
 
@@ -366,6 +377,108 @@ public class HomeWindowSwipeTest {
         home.mWorkspace.setBottom(1200);
         Panes.preparations = Panes.starts = Panes.intents = Panes.icons = 0;
         return home.mColdPip = new PipStartupCoordinator(home);
+    }
+
+    private void postWidgetFrame(PipStartupCoordinator cold) {
+        home.mWorkspaceLoading = false;
+        cold.workspaceBound();
+        assertEquals(0, Panes.starts);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(70));
+    }
+
+    private void finishTestPanes() {
+        home.mPipStarter.cancelPipWatchdog();
+        home.finishColdPipStart();
+        Launcher.mLauncher = null;
+        Host.ready = false;
+        assertNull(Host.listener);
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void hostAlreadyPresentBeforeRegistrationNeedsNeitherCallbackNorDrawer() {
+        Host.ready = true;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            assertSame(cold, Host.listener);
+            cold.request("resume", false);
+            postWidgetFrame(cold);
+            assertEquals(1, Panes.starts);
+            assertEquals(0, Panes.preparations);
+            assertTrue(cold.canBuild());
+            cold.drawerBound();
+            Host.publish(true);
+            assertEquals(1, Panes.starts);
+        } finally { finishTestPanes(); }
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void hostBetweenFramesAndShortcutsWaitsOnlyForTheWidgetFrame() {
+        Host.ready = false;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            cold.firstFrame();
+            cold.pageFrame();
+            Host.publish(true);
+            cold.shortcutsBound();
+            assertEquals(1, Panes.icons);
+            assertEquals(0, Panes.starts);
+            postWidgetFrame(cold);
+            assertEquals(1, Panes.starts);
+            assertEquals(0, Panes.preparations);
+        } finally { finishTestPanes(); }
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void hostAtWidgetHandoffIsRecheckedBeforeDispatchEvenIfItDisconnects() {
+        Host.ready = false;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            home.mWorkspaceLoading = false;
+            cold.workspaceBound();
+            Host.publish(true);
+            Host.publish(false);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(70));
+            assertEquals(0, Panes.starts);
+            assertFalse(cold.canBuild());
+            Host.publish(true);
+            assertEquals(1, Panes.starts);
+            assertTrue(cold.canBuild());
+            cold.drawerBound();
+            assertEquals(1, Panes.starts);
+        } finally { finishTestPanes(); }
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void hostDuringDrawerBindingStartsImmediatelyWithoutWaitingForCP5() {
+        Host.ready = false;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            postWidgetFrame(cold);
+            assertEquals(0, Panes.starts);
+            Host.publish(true);
+            assertEquals(1, Panes.starts);
+            cold.drawerBound();
+            assertEquals(1, Panes.starts);
+        } finally { finishTestPanes(); }
+    }
+
+    @Test @Config(shadows = {Panes.class, Host.class})
+    public void busyWorkspaceRetriesAtPageSettleWithoutUsingWatchdogBudget() {
+        Host.ready = false;
+        PipStartupCoordinator cold = coldHome();
+        try {
+            postWidgetFrame(cold);
+            home.mWorkspace.mIsPageMoving = true;
+            Host.publish(true);
+            cold.drawerBound();
+            assertEquals(0, Panes.starts);
+            home.mWorkspace.mIsPageMoving = false;
+            cold.request("page settled", false);
+            assertEquals(1, Panes.starts);
+            assertEquals(0, home.mPipStarter.mPipWatchdogRetries);
+        } finally { finishTestPanes(); }
     }
 
     @Test @Config(shadows = {Panes.class, Host.class})

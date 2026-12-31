@@ -228,9 +228,8 @@ public final class StatsWindowSize {
      * The widths (px) of the two lines of the large (0) or the medium (1) window at a text size (px): {consumption, range},
      * each with its label, the room for the value and its longest unit. The window and the saved widths measure the same way.
      */
-    static float[] lineWidths(Context context, int selector, float fontPx) {
+    private static float[] lineWidths(Context context, int selector, TextPaint paint) {
         Resources res = context.getResources();
-        TextPaint paint = measuringPaint(context, fontPx);
         float space = paint.measureText("\u0020");
         float digits = paint.measureText("888");
         float consumptionUnit = Math.max(
@@ -245,19 +244,20 @@ public final class StatsWindowSize {
     }
 
     /**
-     * The scale that makes the text of a window at the text size {@code fontPx} fit it, 1 if it fits: the safety of the
+     * The scale that makes the text of a window at its current size fit it, 1 if it fits: the safety of the
      * window, for a width cut to the screen or a margin changed since the widths were saved. The same rules as the saved
      * widths come from (the small window keeps its margin from the background).
      */
-    static float fitScaleOfWindow(Context context, int selector, float fontPx, int width, int height) {
-        TextPaint paint = measuringPaint(context, fontPx);
+    static float fitScaleOfWindow(Context context, int selector, TextPaint paint, int width, int height) {
+        // Read the value field's paint in place. Never mutate or retain it, and
+        // never inflate another stats window while Home is binding widgets.
         Paint.FontMetrics fm = paint.getFontMetrics();
         float lineHeight = fm.bottom - fm.top;
         int padding = backgroundPadding(context);
         if (selector == 2) {
             return fitScale(smallTextWidth(context, paint), ROW_FILL, width, padding, lineHeight, height);
         }
-        float[] lines = lineWidths(context, selector, fontPx);
+        float[] lines = lineWidths(context, selector, paint);
         return fitScale(Math.max(lines[0], lines[1]), 1.0, width, padding, lineHeight, height);
     }
 
@@ -296,8 +296,9 @@ public final class StatsWindowSize {
         TextPaint paint = measuringPaint(app, basePx);
         Paint.FontMetrics fm = paint.getFontMetrics();
         float fontPx = basePx * fontScale(smallTextWidth(app, paint), fm.bottom - fm.top, smallWidth(full), padding, height);
-        float[] large = lineWidths(app, 0, fontPx);
-        float[] medium = lineWidths(app, 1, fontPx);
+        paint.setTextSize(fontPx);
+        float[] large = lineWidths(app, 0, paint);
+        float[] medium = lineWidths(app, 1, paint);
         int largeWidth = textWidth(large[0], large[1], padding);
         int mediumWidth = textWidth(medium[0], medium[1], padding);
         prefs.edit()

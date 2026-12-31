@@ -304,13 +304,17 @@ public class LauncherApplication extends Application {
         DeviceIdentity.init(PreferenceManager.getDefaultSharedPreferences(this));
         if (isFytDevice()) FytStartupConfig.start(getContentResolver());
         steps.mark("device");
+        // Full start only. A phone can receive Shizuku during icon and skin setup.
+        // Leave the FYT module grace period and the debug comparison arm unchanged.
+        boolean earlyHost = !isFytDevice() && !(BuildConfig.DEBUG && BuildConfig.SHIZUKU_CONTROL);
+        if (earlyHost) com.syu.util.WindowHostVdClient.init(this);
         long initCpu = StartupTiming.cpuMillis();
         StartupSteps init = BuildConfig.DEBUG ? new StartupSteps(SystemClock.elapsedRealtime(), initCpu) : null;
         initData(init);
         if (BuildConfig.DEBUG) initCpu = StartupTiming.cpuMillis() - initCpu;
         steps.mark("initData");
         // Android 11+ PiP panes: start listening for Shizuku (the lowest-priority pane host).
-        com.syu.util.WindowHostVdClient.init(this);
+        if (!earlyHost) com.syu.util.WindowHostVdClient.init(this);
         // Tells the sound channel logic a tapped app from one that came up by itself.
         com.syu.util.UserTouches.start();
         // And the buttons FYT's framework reports (HomeFrontGuard); calls into system_server.

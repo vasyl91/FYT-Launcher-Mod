@@ -41,6 +41,9 @@ android {
             }.standardOutput.asText.get().trim()
         }.getOrDefault("").ifEmpty { "unknown" }
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
+        // Opt-in comparison of Shizuku callbacks on debug phones only.
+        buildConfigField("boolean", "SHIZUKU_CONTROL",
+            providers.gradleProperty("shizukuControl").orNull.toBoolean().toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -486,7 +486,10 @@ public final class WindowHostSplash {
         long start = SystemClock.uptimeMillis();
         ColdPaneCover state = new ColdPaneCover(start, minMs, maxMs);
         MAIN.postDelayed(new Runnable() {
+            // Only the scheduled poll owns the views. A hung readback must not retain them.
+            final java.lang.ref.WeakReference<Runnable> wake = new java.lang.ref.WeakReference<>(this);
             long firstVisible = -1, firstProbe = -1;
+            long taskCheckMs;
             int probes;
             @Override public void run() {
                 if (generationOf(cover) != generation || cover.getParent() != host) return;
@@ -494,24 +497,45 @@ public final class WindowHostSplash {
                 int surface = pane.surfaceGeneration();
                 long now = SystemClock.uptimeMillis();
                 boolean launched = started.getAsBoolean();
-                Boolean visible = display >= 0 && launched && state.needsTaskCheck(display, surface)
-                        ? hasVisibleTask(display) : null;
+                Boolean visible = null;
+                if (display >= 0 && launched && (state.needsTaskCheck(display, surface)
+                        || (state.canRecheck(now) && pane.validLaunchSurface()))) {
+                    long before = com.android.launcher66.BuildConfig.DEBUG ? SystemClock.uptimeMillis() : 0;
+                    visible = hasVisibleTask(display);
+                    if (com.android.launcher66.BuildConfig.DEBUG) taskCheckMs += SystemClock.uptimeMillis() - before;
+                }
                 if (firstVisible < 0 && Boolean.TRUE.equals(visible)) firstVisible = now - start;
                 ColdPaneCover.Action action = state.next(now, display, surface, launched, visible);
                 switch (action) {
                     case WAIT -> MAIN.postDelayed(this, state.pollDelay(now));
                     case CHECK_BUFFER -> {
                         if (probes++ == 0) firstProbe = now - start;
-                        checkBuffer(pane.launchSurface(), state);
+                        pane.coldProbeStarted(surface);
+                        checkBuffer(pane.launchSurface(), state, wake);
                         MAIN.postDelayed(this, POLL_MS);
                     }
                     case REVEAL, TIMEOUT -> {
+                        pane.coldProbeFinished(surface);
                         if (action == ColdPaneCover.Action.REVEAL) pane.coverReady(display, surface);
                         if (com.android.launcher66.BuildConfig.DEBUG) Log.d(TAG, "Cover checks display=" + display
                                 + " visibleMs=" + firstVisible + " firstProbeMs=" + firstProbe + " probes=" + probes);
                         Log.d(TAG, "Cold cover " + state.reason() + " after " + (now - start)
                                 + " ms (uptime " + now + ") display=" + display + " pkg=" + coverPackage.get(cover));
-                        fadeOut(host, cover, generation, done);
+                        Runnable completion = done;
+                        if (com.android.launcher66.BuildConfig.DEBUG) {
+                            String detail = "pkg=" + coverPackage.get(cover) + " display=" + display
+                                    + " surface=" + surface + pane.coldTiming()
+                                    + " coverAt=" + start + " visibleMs=" + firstVisible + " taskCheckMs=" + taskCheckMs
+                                    + " firstProbeMs=" + firstProbe + " probes=" + probes + " bufferAt=" + state.bufferAt
+                                    + " grace=" + state.usedGrace() + " reason=" + state.reason()
+                                    + " fadeAt=" + SystemClock.uptimeMillis();
+                            completion = () -> {
+                                com.android.launcher66.settings.LogcatWorker.noteStartup("PiP pane",
+                                        detail + " removedAt=" + SystemClock.uptimeMillis());
+                                runQuietly(done);
+                            };
+                        }
+                        fadeOut(host, cover, generation, completion);
                     }
                 }
             }
@@ -520,7 +544,7 @@ public final class WindowHostSplash {
 
     // A SurfaceHolder callback only means a surface exists. Probe a single
     // pixel off main and keep only the status. Black is a valid first frame.
-    private static void checkBuffer(Surface surface, ColdPaneCover state) {
+    private static void checkBuffer(Surface surface, ColdPaneCover state, java.lang.ref.WeakReference<Runnable> wake) {
         int token = state.token();
         if (surface == null || !surface.isValid()) {
             state.result(token, PixelCopy.ERROR_SOURCE_NO_DATA);
@@ -530,11 +554,23 @@ public final class WindowHostSplash {
             try {
                 Bitmap sample = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
                 PixelCopy.request(surface, new android.graphics.Rect(0, 0, 1, 1), sample,
-                        status -> state.result(token, status), MAIN);
+                        status -> onColdBuffer(state, token, status, wake), MAIN);
             } catch (RuntimeException unavailable) {
                 MAIN.post(() -> state.result(token, PixelCopy.ERROR_SOURCE_INVALID));
             }
         });
+    }
+
+    // Main only. A successful read replaces one pending poll. Recheck the cover,
+    // display, surface and settle deadline through the normal path before fading.
+    static void onColdBuffer(ColdPaneCover state, int token, int status, java.lang.ref.WeakReference<Runnable> wake) {
+        if (!state.result(token, status)) return;
+        if (com.android.launcher66.BuildConfig.DEBUG) state.bufferAt = SystemClock.uptimeMillis();
+        Runnable poll = wake.get();
+        if (poll != null) {
+            MAIN.removeCallbacks(poll);
+            poll.run();
+        }
     }
 
     private static void dismissKeyed(final ViewGroup paneHost, final String key,

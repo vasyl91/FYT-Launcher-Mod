@@ -314,6 +314,52 @@ public class WorkspacePackagesTest {
         assertEquals(replacement.lastUpdateTime, new WorkspacePackages(manager).lookup(MAIN).info.lastUpdateTime);
     }
 
+    @Test public void onlyReadyExactRowsCanHandOffAnIntentAndDuplicatesRemainIndependent() throws Exception {
+        install(MAIN);
+        WorkspacePackages load = new WorkspacePackages(manager);
+        load.preloadLaunchers();
+        Runnable task = prepareReadAhead(load);
+        String uri = Intent.makeMainActivity(MAIN).toUri(0);
+        assertNull(load.takeIntent(2, uri)); // The loader cannot wait for the worker.
+        FutureTask<Void> job = new FutureTask<>(task, null);
+        new Thread(job).start();
+        job.get();
+        assertNull(load.takeIntent(0, Intent.makeMainActivity(OTHER).toUri(0)));
+        assertNull(load.takeIntent(1, "#Intent;bad"));
+        assertNull(load.takeIntent(2, Intent.makeMainActivity(MAIN).putExtra("id", 1).toUri(0)));
+        assertNull(load.takeIntent(4, uri));
+        Intent first = load.takeIntent(2, uri);
+        assertNotNull(first);
+        assertNull(load.takeIntent(2, uri));
+        first.setComponent(OTHER);
+        Intent second = load.takeIntent(3, uri);
+        assertNotNull(second);
+        assertNotSame(first, second);
+        assertEquals(MAIN, second.getComponent());
+    }
+
+    @Test public void copiedRowsKeepCursorPositionsAndExtrasOnlyForTheCurrentLoad() {
+        install(MAIN);
+        WorkspacePackages load = new WorkspacePackages(manager);
+        load.preloadLaunchers();
+        String uri = Intent.makeMainActivity(MAIN).putExtra("page", 42).toUri(0);
+        try (CursorWindow window = new CursorWindow("favorites")) {
+            window.setNumColumns(2);
+            for (int i = 0; i < 6; i++) {
+                window.allocRow();
+                window.putLong(i == 0 || i == 2 ? LauncherSettings.Favorites.ITEM_TYPE_SHORTCUT
+                        : LauncherSettings.Favorites.ITEM_TYPE_APPLICATION, i, 0);
+                window.putString(" " + uri + " ", i, 1);
+            }
+            load.preloadInstalls(window, 0, 1, Runnable::run, preferred::addAll);
+        }
+        assertNull(load.takeIntent(0, uri));
+        assertNull(load.takeIntent(2, uri));
+        assertEquals(42, load.takeIntent(5, uri).getIntExtra("page", -1));
+        load.finishReadAhead();
+        assertNull(load.takeIntent(3, uri));
+    }
+
     @Test public void aStoppedReadAheadDoesNotCachePackageAnswers() {
         install(MAIN);
         WorkspacePackages load = new WorkspacePackages(manager);

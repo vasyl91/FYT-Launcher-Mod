@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -24,7 +25,7 @@ import rikka.shizuku.Shizuku;
  * attach -- at boot the daemon starts later than the launcher. If the daemon shows up after all,
  * WindowHostVdClient switches to it and unbinds this one.
  *
- * Everything here runs on the main thread.
+ * Bind decisions are serialized off main. ServiceConnection and UI stay on main.
  */
 final class WindowHostVdShizuku {
     private static final String TAG = "WindowHostVdShizuku";
@@ -33,26 +34,18 @@ final class WindowHostVdShizuku {
     private static final int PERMISSION_REQUEST_CODE = 0x7d;
 
     private static final Handler sMain = new Handler(Looper.getMainLooper());
+    private static volatile long sListenerUptime;
+    private static volatile long sReceivedUptime;
+    private static volatile long sWorkerUptime;
+    private static volatile long sRequestUptime;
+    private static volatile long sBindUptime;
+    private static volatile long sBindReturned;
     private static Context sApp;
-    private static boolean sInitialized;
+    private static volatile boolean sInitialized;
     private static volatile boolean sPermissionAsked;
     private static volatile boolean sBound;
-    /** A bind is being decided on the worker below; a second request meanwhile is not needed. */
-    private static volatile boolean sBinding;
-    /**
-     * The calls to Shizuku's server (is it there, may this app use it, bind the host) are calls into
-     * another process that wait for its answer, and that process reads files while it answers. They
-     * ran on the main thread, from Shizuku's "binder received" callback, and StrictMode reported the
-     * server's disk read there (14 ms at a process start, in a capture of 9 November 2026). They run
-     * here; what they change is read by the main thread through volatile fields.
-     */
-    private static final java.util.concurrent.Executor sWorker =
-            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
-                Thread thread = new Thread(r, "ShizukuVdHostBind");
-                thread.setDaemon(true);
-                return thread;
-            });
-    private static long sGraceStart;
+    private static final VdBindQueue sRequests = new VdBindQueue(WindowHostVdShizuku::bindOffMain);
+    private static volatile long sGraceStart;
     /** When the host was last asked for (elapsedRealtime), for the time its process takes to start; 0 before. */
     private static volatile long sBindAt;
     private static Shizuku.UserServiceArgs sArgs;
@@ -60,10 +53,21 @@ final class WindowHostVdShizuku {
     private static final ServiceConnection sConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
+            long connected = SystemClock.uptimeMillis();
             long bound = sBindAt;
             Log.i(TAG, "Shizuku VD host connected"
                     + (bound > 0L ? " " + (SystemClock.elapsedRealtime() - bound) + " ms after the bind" : ""));
-            if (!WindowHostVdClient.onShizukuAttached(binder)) unbind();
+            if (!WindowHostVdClient.onShizukuAttached(binder)) {
+                unbind();
+            } else if (BuildConfig.DEBUG) {
+                long returned = sBindReturned;
+                com.android.launcher66.settings.LogcatWorker.noteStartup("PiP provider",
+                        "requestAt=" + sRequestUptime + " bindAt=" + sBindUptime
+                                + " returnedAt=" + returned + " connectedAt=" + connected
+                                + " attachedAt=" + SystemClock.uptimeMillis()
+                                + " listenerAt=" + sListenerUptime + " receivedAt=" + sReceivedUptime
+                                + " workerAt=" + sWorkerUptime + " control=" + BuildConfig.SHIZUKU_CONTROL);
+            }
         }
 
         @Override
@@ -77,17 +81,50 @@ final class WindowHostVdShizuku {
 
     static void init(Context app) {
         if (sInitialized || WindowHostVdClient.isSystemUid()) return;
-        sInitialized = true;
         sApp = app;
         sGraceStart = SystemClock.elapsedRealtime();
+        sInitialized = true;
+        if (!com.android.launcher66.LauncherApplication.isFytDevice()
+                && !(BuildConfig.DEBUG && BuildConfig.SHIZUKU_CONTROL)) {
+            // Never call getLooper() on main. A sticky delivery covers a binder
+            // already present while this thread or the application was starting.
+            HandlerThread thread = new HandlerThread("ShizukuVdHostBind") {
+                @Override protected void onLooperPrepared() {
+                    Handler worker = new Handler(Looper.myLooper());
+                    register(worker, worker::post);
+                }
+            };
+            thread.setDaemon(true);
+            thread.start();
+        } else {
+            register(sMain, java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread thread = new Thread(r, "ShizukuVdHostBind");
+                thread.setDaemon(true);
+                return thread;
+            }));
+        }
+    }
+
+    private static void register(Handler received, java.util.concurrent.Executor worker) {
         try {
-            Shizuku.addBinderReceivedListenerSticky(WindowHostVdShizuku::maybeBind, sMain);
-            Shizuku.addBinderDeadListener(() -> sBound = false, sMain);
+            // Keep death and the next delivery ordered on the same queue.
+            Shizuku.addBinderDeadListener(() -> sBound = false, received);
             Shizuku.addRequestPermissionResultListener((requestCode, result) -> {
                 if (requestCode != PERMISSION_REQUEST_CODE) return;
                 Log.i(TAG, "Shizuku permission " + (result == PackageManager.PERMISSION_GRANTED ? "granted" : "denied"));
                 maybeBind();
             }, sMain);
+            sRequests.start(worker);
+            if (BuildConfig.DEBUG) sListenerUptime = SystemClock.uptimeMillis();
+            Shizuku.addBinderReceivedListenerSticky(() -> {
+                if (BuildConfig.DEBUG) sReceivedUptime = SystemClock.uptimeMillis();
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    maybeBind();
+                } else {
+                    if (BuildConfig.DEBUG) sRequestUptime = sReceivedUptime;
+                    bindOffMain();
+                }
+            }, received);
         } catch (Throwable t) {
             // The Shizuku API is part of the APK; this only guards against a broken install.
             Log.w(TAG, "Shizuku API unavailable", t);
@@ -137,24 +174,18 @@ final class WindowHostVdShizuku {
     static void onHostLost() {
         if (!sInitialized) return;
         sGraceStart = SystemClock.elapsedRealtime();
-        sMain.post(WindowHostVdShizuku::maybeBind);
+        maybeBind();
     }
 
     /** Decides whether to bind the Shizuku host, and binds it; the calls to Shizuku run off the main thread. */
-    static void maybeBind() {
-        if (!sInitialized || sBound || sBinding) return;
-        if (WindowHostVdClient.current() != null) return;           // a host is already there
-        sBinding = true;
-        sWorker.execute(() -> {
-            try {
-                bindOffMain();
-            } finally {
-                sBinding = false;
-            }
-        });
+    private static void maybeBind() {
+        if (!sInitialized || sBound) return;
+        if (BuildConfig.DEBUG) sRequestUptime = SystemClock.uptimeMillis();
+        sRequests.request();
     }
 
     private static void bindOffMain() {
+        if (BuildConfig.DEBUG) sWorkerUptime = SystemClock.uptimeMillis();
         if (sBound || WindowHostVdClient.current() != null) return;  // decided meanwhile
         try {
             if (!Shizuku.pingBinder()) return;                        // Shizuku not running
@@ -181,10 +212,16 @@ final class WindowHostVdShizuku {
                 return;
             }
 
+            // The module can attach during the permission or property lookups.
+            if (sBound || WindowHostVdClient.current() != null) return;
+            Shizuku.UserServiceArgs service = args();
+            sBindReturned = 0;
+            sBindUptime = SystemClock.uptimeMillis();
             sBound = true;
             sBindAt = SystemClock.elapsedRealtime();
-            Shizuku.bindUserService(args(), sConnection);
-            Log.i(TAG, "binding the Shizuku VD host (Shizuku uid " + Shizuku.getUid() + ")");
+            Shizuku.bindUserService(service, sConnection);
+            sBindReturned = SystemClock.uptimeMillis();
+            Log.i(TAG, "binding the Shizuku VD host");
             // Permission and the service request succeeded. The home can now prepare its
             // panes while the service starts. Attachment remains the fallback as before.
             sMain.post(() -> {
@@ -196,6 +233,11 @@ final class WindowHostVdShizuku {
             sBound = false;
             Log.w(TAG, "binding the Shizuku VD host failed", t);
         }
+    }
+
+    // Pure snapshot for speculative work. Never start, query or rebind a service here.
+    static boolean starting(long now) {
+        return sBound && now - sBindUptime < 8_000L && WindowHostVdClient.current() == null;
     }
 
     /** A better host took over, or this one was refused. */
