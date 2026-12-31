@@ -67,4 +67,14 @@ class StockTitlesTest {
         assertNull(StockTitles.fileBaseName("http://a/b.mp3"));
         assertNull(StockTitles.fileBaseName(null));
     }
+
+    @Test
+    void aPlaceholderInTheTagIsNoTitle() {
+        assertEquals("Tag", StockTitles.titleOrFileName("Tag", "file.mp3"));
+        assertEquals("file.mp3", StockTitles.titleOrFileName("unknown", "file.mp3"));
+        assertEquals("file.mp3", StockTitles.titleOrFileName("", "file.mp3"));
+        assertEquals("file.mp3", StockTitles.titleOrFileName(null, "file.mp3"));
+        assertEquals("unknown", StockTitles.titleOrFileName("unknown", ""));
+        assertNull(StockTitles.titleOrFileName(null, null));
+    }
 }

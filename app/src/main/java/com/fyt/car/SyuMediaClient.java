@@ -55,7 +55,11 @@ import java.util.Objects;
  * it resumes the last track by itself). The connection comes as soon as the service runs, and
  * again after each restart. The online service lives only while a page of com.syu.media binds it,
  * so it comes and goes: a service that is destroyed gives onServiceDisconnected and
- * onBindingDied, and the binding is made again.
+ * onBindingDied, and the binding is made again after REBIND_MS (while the package cannot be bound, as in
+ * the middle of its update, every REBIND_RETRY_MS a few times).
+ *
+ * A call that failed says nothing about the player: a play state that could not be read is no "not
+ * playing". The state shown stays then, the next second's read follows, and no command is chosen from it.
  *
  * Binder calls go out on "SyuMediaClient", never the main thread; the fields of MusicService are
  * written on the main thread, like onStartCommand() writes them.
@@ -82,7 +86,14 @@ final class SyuMediaClient implements ServiceConnection {
 
     /** com.syu.music sent an update every second while playing; this keeps that pace. */
     private static final long TICK_MS = 1000;
-    private static final long REBIND_MS = 5000;
+    /**
+     * Until the binding that ended is made again. A service destroyed with its last page may be back with the
+     * next one within a second, and its first track waits for this; a binding costs nothing while it is away.
+     */
+    private static final long REBIND_MS = 500;
+    /** A package that is just being replaced cannot be bound: asked again after this, this many times. */
+    private static final long REBIND_RETRY_MS = 5000;
+    private static final int REBIND_TRIES = 12;
     /** requestRefresh() comes with every heart drawn: one lookup per second is enough. */
     private static final long REQUESTED_REFRESH_MIN_MS = 1000;
     /** The library is asked for the flag on a new track, after a write, on a request, and this often. */
@@ -138,6 +149,8 @@ final class SyuMediaClient implements ServiceConnection {
     private IBinder player;
     private State last;
     private int ticks;
+    /** The play state of the last read since the player connected; null before the first one. */
+    private Boolean lastReadPlaying;
 
     /** Whether player is set, for control() on another thread. */
     private volatile boolean connected;
@@ -173,6 +186,27 @@ final class SyuMediaClient implements ServiceConnection {
     // ---------------------------------------------------------------------------------------------
 
     private void bind() {
+        if (tryBind()) {
+            return;
+        }
+        // Not a 7870 (no com.syu.media): nothing to follow.
+        synchronized (SyuMediaClient.class) {
+            if (!sMissingLogged) {
+                sMissingLogged = true;
+                Log.d(TAG, MusicService.MEDIA_PKG + " not available");
+            }
+        }
+    }
+
+    /** Binds again after a binding that ended; the package was there, so it is asked for a while. */
+    private void rebind(int triesLeft) {
+        if (!tryBind() && triesLeft > 0) {
+            worker.postDelayed(() -> rebind(triesLeft - 1), REBIND_RETRY_MS);
+        }
+    }
+
+    /** Worker thread. */
+    private boolean tryBind() {
         Intent intent = new Intent(action).setPackage(MusicService.MEDIA_PKG);
         boolean bound;
         try {
@@ -183,20 +217,14 @@ final class SyuMediaClient implements ServiceConnection {
             bound = false;
         }
         if (!bound) {
-            // Not a 7870 (no com.syu.media): nothing to follow.
-            synchronized (SyuMediaClient.class) {
-                if (!sMissingLogged) {
-                    sMissingLogged = true;
-                    Log.d(TAG, MusicService.MEDIA_PKG + " not available");
-                }
-            }
             try {
                 app.unbindService(this);
             } catch (RuntimeException ignored) {
             }
-            return;
+            return false;
         }
         Log.d(TAG, kind + " bind " + action);
+        return true;
     }
 
     @Override
@@ -210,6 +238,7 @@ final class SyuMediaClient implements ServiceConnection {
                 reply.recycle();
             }
             last = null;
+            lastReadPlaying = null;
             refresh(true);
         });
     }
@@ -233,7 +262,7 @@ final class SyuMediaClient implements ServiceConnection {
                 app.unbindService(this);
             } catch (RuntimeException ignored) {
             }
-            worker.postDelayed(this::bind, REBIND_MS);
+            worker.postDelayed(() -> rebind(REBIND_TRIES), REBIND_MS);
         });
     }
 
@@ -245,6 +274,7 @@ final class SyuMediaClient implements ServiceConnection {
         }
         player = null;
         connected = false;
+        lastReadPlaying = null;
         if (last != null && last.playing) {
             // Keep the track, only the play state changes.
             publish(last.withPlaying(false));
@@ -308,18 +338,28 @@ final class SyuMediaClient implements ServiceConnection {
                 reply.recycle();
             }
         }
-        boolean playing = readInt(TX_IS_PLAYING, 0) != 0;
+        Boolean playState = readPlaying();
         long progress = readInt(TX_GET_PROGRESS, 0);
         if (player == null) {
             return; // died during the calls
         }
+        if (playState == null) {
+            // No answer is not "not playing": what is shown stays, and a player that played is read again
+            if (Boolean.TRUE.equals(lastReadPlaying)) {
+                worker.postDelayed(tick, TICK_MS);
+            }
+            return;
+        }
+        boolean playing = playState;
+        boolean started = playing && Boolean.FALSE.equals(lastReadPlaying);
+        lastReadPlaying = playing;
         if (playing) {
             lastPlayingAtMs = sampledAt;
         }
         if (song == null || song.isPlaceholder()) {
             // No track: the one before stays, only its play state can have changed.
             if (last != null && (playing != last.playing)) {
-                publish(last.withPlaying(playing, progress, sampledAt));
+                publish(last.withPlaying(playing, started, progress, sampledAt));
             }
         } else {
             boolean sameTrack = last != null && last.isSameTrack(song);
@@ -327,7 +367,7 @@ final class SyuMediaClient implements ServiceConnection {
             if (!sameTrack || forceFavorite) {
                 favorite = readFavorite(song);
             }
-            State s = new State(kind, playing, progress, song, favorite, sampledAt);
+            State s = new State(kind, playing, started, progress, song, favorite, sampledAt);
             // While playing every second, like com.syu.music; otherwise only what changed.
             if (playing || !s.sameAs(last)) {
                 publish(s);
@@ -355,6 +395,11 @@ final class SyuMediaClient implements ServiceConnection {
         worker.post(() -> {
             int code;
             String what;
+            Boolean playState = command == MusicService.SYU_MEDIA_PLAY_PAUSE ? readPlaying() : Boolean.FALSE;
+            if (playState == null) {
+                Log.d(TAG, "control " + kind + " play/pause ignored: the player does not say whether it plays");
+                return;
+            }
             if (command == MusicService.SYU_MEDIA_NEXT) {
                 code = TX_PLAY_NEXT;
                 what = "next";
@@ -364,7 +409,7 @@ final class SyuMediaClient implements ServiceConnection {
             } else {
                 // No toggle in IPlayer, and TX_PLAY on a track that plays starts it again: the
                 // state decides, read in this very task.
-                boolean playing = readInt(TX_IS_PLAYING, 0) != 0;
+                boolean playing = playState;
                 code = playing ? TX_PAUSE : TX_PLAY;
                 what = playing ? "pause" : "play";
                 if (playing) {
@@ -425,8 +470,10 @@ final class SyuMediaClient implements ServiceConnection {
                 Log.d(TAG, "resume " + kind + " skipped: not connected");
                 return;
             }
-            if (readInt(TX_IS_PLAYING, 0) != 0) {
-                Log.d(TAG, "resume " + kind + " not needed: it plays");
+            Boolean playing = readPlaying();
+            if (playing == null || playing) {
+                // TX_PLAY on a track that plays starts it again: not sent without knowing
+                Log.d(TAG, "resume " + kind + (playing == null ? " skipped: no answer" : " not needed: it plays"));
                 return;
             }
             Log.d(TAG, "resume " + kind + " after channel restore " + channel);
@@ -488,7 +535,7 @@ final class SyuMediaClient implements ServiceConnection {
         if (song == null || song.path.isEmpty()) {
             return null;
         }
-        State track = new State(kind, false, 0, song, null, 0);
+        State track = new State(kind, false, false, 0, song, null, 0);
         try (Cursor c = app.getContentResolver().query(library,
                 new String[]{COLUMN_FAVORITE}, trackSelection(track),
                 trackSelectionArgs(track), null)) {
@@ -510,6 +557,19 @@ final class SyuMediaClient implements ServiceConnection {
         return track.id >= 0
                 ? new String[]{String.valueOf(track.id), track.path}
                 : new String[]{track.path};
+    }
+
+    /** Whether the player plays; null when it did not answer. Worker thread. */
+    private Boolean readPlaying() {
+        Parcel reply = callPlayer(TX_IS_PLAYING, null);
+        if (reply == null) {
+            return null;
+        }
+        try {
+            return reply.readInt() != 0;
+        } finally {
+            reply.recycle();
+        }
     }
 
     private int readInt(int code, int fallback) {
@@ -614,8 +674,9 @@ final class SyuMediaClient implements ServiceConnection {
             s.id = p.readInt();
             String title = p.readString();
             String displayName = p.readString();
-            // Untagged files: the file name, as com.syu.media shows them.
-            s.title = nonNull(title != null && !title.isEmpty() ? title : displayName);
+            // Untagged files: the file name, as com.syu.media shows them. "unknown" is no tag either (TitleTag):
+            // taken as one, the track had no title and never reached the widget.
+            s.title = nonNull(StockTitles.titleOrFileName(title, displayName));
             s.artist = nonNull(p.readString());
             s.album = nonNull(p.readString());
             s.path = nonNull(p.readString());
@@ -650,6 +711,8 @@ final class SyuMediaClient implements ServiceConnection {
     static final class State {
         final Kind kind;
         final boolean playing;
+        /** The read before this one, of the same connection, said "not playing" (StockKindArbiter). */
+        final boolean started;
         final long progress;
         final long duration;
         final int id;
@@ -664,10 +727,11 @@ final class SyuMediaClient implements ServiceConnection {
         /** When the player was read (SystemClock.elapsedRealtime()). */
         final long sampledAtMs;
 
-        State(Kind kind, boolean playing, long progress, Song song, Boolean favorite,
+        State(Kind kind, boolean playing, boolean started, long progress, Song song, Boolean favorite,
                 long sampledAtMs) {
             this.kind = kind;
             this.playing = playing;
+            this.started = started;
             this.progress = Math.max(progress, 0);
             this.duration = Math.max(song.duration, 0);
             this.id = song.id;
@@ -681,9 +745,11 @@ final class SyuMediaClient implements ServiceConnection {
             this.sampledAtMs = sampledAtMs;
         }
 
-        private State(State o, boolean playing, long progress, Boolean favorite, long sampledAtMs) {
+        private State(State o, boolean playing, boolean started, long progress, Boolean favorite,
+                long sampledAtMs) {
             this.kind = o.kind;
             this.playing = playing;
+            this.started = started;
             this.progress = Math.max(progress, 0);
             this.duration = o.duration;
             this.id = o.id;
@@ -697,15 +763,15 @@ final class SyuMediaClient implements ServiceConnection {
         }
 
         State withPlaying(boolean playing) {
-            return new State(this, playing, progress, favorite, sampledAtMs);
+            return new State(this, playing, false, progress, favorite, sampledAtMs);
         }
 
-        State withPlaying(boolean playing, long progress, long sampledAtMs) {
-            return new State(this, playing, progress, favorite, sampledAtMs);
+        State withPlaying(boolean playing, boolean started, long progress, long sampledAtMs) {
+            return new State(this, playing, started, progress, favorite, sampledAtMs);
         }
 
         State withFavorite(Boolean favorite) {
-            return new State(this, playing, progress, favorite, sampledAtMs);
+            return new State(this, playing, started, progress, favorite, sampledAtMs);
         }
 
         boolean isSameTrack(Song song) {

@@ -34,6 +34,11 @@ import java.util.concurrent.Executors;
  * previous song's, after 3 and 6 s (StockBtCover). A file older than the change of the song is not taken; the
  * first song after a start, and a title that comes back after a moment without one, are no change (StockBtCover).
  * Nothing in strs means the field was cleared (BluetoothObserver posts an empty text then).
+ *
+ * The song's texts and its length come one after another, and a title is cleared for a moment between two songs:
+ * a change of them is published BURST_MS after the first one, so that the new title is not shown with the old
+ * artist. Before anything was published nothing waits, and whatever comes during a burst (the position, the play
+ * state, the cover) goes out with the song.
  * Launcher.refreshBtInfo reads the same codes for the BT page of the home screen and is left as
  * it is.
  *
@@ -43,10 +48,15 @@ final class StockBtSource {
 
     private static final String TAG = "StockSources";
 
+    /** The texts of a song arrive in separate updates; one publication follows a burst of them. */
+    private static final long BURST_MS = 300L;
+
     private final Context app;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable burst = this::publishBurst;
 
     // main thread
+    private boolean burstPending;
     private String title = "";
     private String artist = "";
     private String album = "";
@@ -97,6 +107,8 @@ final class StockBtSource {
 
     /** BT just became the source shown: read what is there and publish it. */
     void onActivated() {
+        main.removeCallbacks(burst);
+        burstPending = false;
         lastPublished = null; // published again whatever it was: another source had the widget
         RemoteTools tools = StockSources.tools();
         if (tools != null) {
@@ -109,15 +121,17 @@ final class StockBtSource {
     /** The sound channel moved: BT plays only while it is the channel. */
     void onChannelChanged() {
         if (StockSources.isBtShown()) {
-            publishNow();
+            publishUnlessBurst();
         }
     }
 
     private void onBtUpdate(int code, int[] ints, float[] flts, String[] strs) {
+        boolean songChanged = false;
         switch (code) {
             case 0:
                 String newTitle = firstString(strs);
                 onTitle(newTitle);
+                songChanged = !newTitle.equals(title);
                 title = newTitle;
                 break;
             case 51:
@@ -126,12 +140,15 @@ final class StockBtSource {
                 }
                 return;
             case 1:
+                songChanged = !firstString(strs).equals(artist);
                 artist = firstString(strs);
                 break;
             case 26:
+                songChanged = !firstString(strs).equals(album);
                 album = firstString(strs);
                 break;
             case 2:
+                songChanged = firstInt(ints) != totalMs;
                 totalMs = firstInt(ints);
                 break;
             case 28:
@@ -150,8 +167,30 @@ final class StockBtSource {
         if (btPlaying && CarStates.mAppID == Kind.MEDIA_BT.channel) {
             lastPlayingAtMs = SystemClock.elapsedRealtime();
         }
-        if (StockSources.isBtShown()) {
+        if (!StockSources.isBtShown()) {
+            return;
+        }
+        if (songChanged && lastPublished != null) {
+            // Not restarted by every code: a phone that keeps changing its texts is still shown
+            if (!burstPending) {
+                burstPending = true;
+                main.postDelayed(burst, BURST_MS);
+            }
+        } else {
             // The position arrives every second: the widget follows it
+            publishUnlessBurst();
+        }
+    }
+
+    private void publishUnlessBurst() {
+        if (!burstPending) {
+            publishNow();
+        }
+    }
+
+    private void publishBurst() {
+        burstPending = false;
+        if (StockSources.isBtShown()) {
             publishNow();
         }
     }
@@ -245,7 +284,7 @@ final class StockBtSource {
                 cover = png;
                 coverHash = hash;
                 if (StockSources.isBtShown()) {
-                    publishNow();
+                    publishUnlessBurst();
                 }
             });
         });

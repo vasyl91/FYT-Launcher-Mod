@@ -71,7 +71,7 @@ class StockKindArbiterTest {
     @Test
     void aSyuMusicUnitIgnoresAPlayerThatReportsPlaying() {
         StockKindArbiter a = new StockKindArbiter(false, 1);
-        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC));
+        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC, false));
         assertEquals(RADIO, a.shown());
     }
 
@@ -123,7 +123,7 @@ class StockKindArbiterTest {
     @Test
     void aPlayerThatReportsPlayingTakesTheWidgetBeforeTheChannelMoves() {
         StockKindArbiter a = new StockKindArbiter(true, 8);
-        assertTrue(a.onPlayerPlaying(MEDIA_ONLINE));
+        assertTrue(a.onPlayerPlaying(MEDIA_ONLINE, false));
         assertEquals(MEDIA_ONLINE, a.shown());
         // The MCU follows a moment later and finds it as it is
         assertFalse(a.onChannel(7));
@@ -135,10 +135,10 @@ class StockKindArbiterTest {
         StockKindArbiter a = new StockKindArbiter(true, 8);
         a.onChannel(1);
         // Read as playing just before it paused for the radio
-        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC));
+        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC, false));
         assertEquals(RADIO, a.shown());
         a.onChannel(3);
-        assertFalse(a.onPlayerPlaying(MEDIA_ONLINE));
+        assertFalse(a.onPlayerPlaying(MEDIA_ONLINE, false));
         assertEquals(MEDIA_BT, a.shown());
     }
 
@@ -147,22 +147,50 @@ class StockKindArbiterTest {
         StockKindArbiter a = new StockKindArbiter(true, 8);
         a.onChannel(1);
         a.onChannel(0); // paused from the widget
-        assertTrue(a.onPlayerPlaying(MEDIA_MUSIC));
+        assertTrue(a.onPlayerPlaying(MEDIA_MUSIC, false));
         assertEquals(MEDIA_MUSIC, a.shown());
     }
 
     @Test
     void thePlayerAlreadyShownTakesNothingOver() {
         StockKindArbiter a = new StockKindArbiter(true, 8);
-        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC));
+        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC, false));
+    }
+
+    @Test
+    void aStoppedPlayerStillReadAsPlayingDoesNotComeBack() {
+        StockKindArbiter a = new StockKindArbiter(true, 8);
+        a.onPlayerRead(MEDIA_MUSIC, true);
+        a.onPlayerRead(MEDIA_ONLINE, true);
+        assertTrue(a.onPlayerPlaying(MEDIA_ONLINE, true), "the online player was started");
+        // The music player's last read before its pause
+        a.onPlayerRead(MEDIA_MUSIC, true);
+        assertFalse(a.onPlayerPlaying(MEDIA_MUSIC, false));
+        assertEquals(MEDIA_ONLINE, a.shown());
+        // Started again, it is the one that is heard
+        a.onPlayerRead(MEDIA_MUSIC, false);
+        a.onPlayerRead(MEDIA_MUSIC, true);
+        assertTrue(a.onPlayerPlaying(MEDIA_MUSIC, true));
+        assertEquals(MEDIA_MUSIC, a.shown());
+    }
+
+    @Test
+    void aPlayerThatPlaysTakesOverOnceTheOneShownStopped() {
+        StockKindArbiter a = new StockKindArbiter(true, 8);
+        a.onPlayerRead(MEDIA_MUSIC, true);
+        a.onPlayerRead(MEDIA_ONLINE, true);
+        assertFalse(a.onPlayerPlaying(MEDIA_ONLINE, false), "it was not seen to start");
+        a.onPlayerRead(MEDIA_MUSIC, false);
+        assertTrue(a.onPlayerPlaying(MEDIA_ONLINE, false));
+        assertEquals(MEDIA_ONLINE, a.shown());
     }
 
     @Test
     void onlyAPlayerCanTakeOver() {
         StockKindArbiter a = new StockKindArbiter(true, 8);
-        assertFalse(a.onPlayerPlaying(RADIO));
-        assertFalse(a.onPlayerPlaying(MEDIA_BT));
-        assertFalse(a.onPlayerPlaying(null));
+        assertFalse(a.onPlayerPlaying(RADIO, false));
+        assertFalse(a.onPlayerPlaying(MEDIA_BT, false));
+        assertFalse(a.onPlayerPlaying(null, false));
         assertEquals(MEDIA_MUSIC, a.shown());
     }
 

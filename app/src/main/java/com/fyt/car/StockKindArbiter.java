@@ -63,6 +63,9 @@ public final class StockKindArbiter {
     /** The last channel that stood for a source; the one {@link #shown} follows. */
     private int lastKindChannel = -1;
     private Kind shown;
+    /** Whether the last read of each com.syu.media player that came here said "playing". */
+    private boolean musicPlaying;
+    private boolean onlinePlaying;
 
     public StockKindArbiter(boolean syuMediaUnit, int currentChannel) {
         this.syuMediaUnit = syuMediaUnit;
@@ -106,19 +109,38 @@ public final class StockKindArbiter {
      * the channel (the MCU follows a moment later). Not from the radio or BT while the MCU is
      * still on their channel: what is heard is theirs, and the player's report is one read before
      * its own pause, which nothing would undo (an overlay never reports "playing" to take the
-     * widget back).
+     * widget back). And not from the other player while that one plays too, unless this is a start:
+     * right after a player took over, the one it stopped is still read as playing once, and that read
+     * put the old track back for a second.
      *
+     * @param started the read before this one, of the same connection, said "not playing"
      * @return whether the source shown is another one now
      */
-    public boolean onPlayerPlaying(Kind kind) {
+    public boolean onPlayerPlaying(Kind kind, boolean started) {
         if (!syuMediaUnit || kind == null || !kind.isMediaPlayer()) {
             return false;
         }
         if (shown.overlay && lastChannel == shown.channel) {
             return false;
         }
+        if (shown.isMediaPlayer() && shown != kind && isPlaying(shown) && !started) {
+            return false;
+        }
         lastKindChannel = kind.channel;
         return moveTo(kind);
+    }
+
+    /** A com.syu.media player was read, whether or not it is the source shown. */
+    public void onPlayerRead(Kind kind, boolean playing) {
+        if (kind == Kind.MEDIA_MUSIC) {
+            musicPlaying = playing;
+        } else if (kind == Kind.MEDIA_ONLINE) {
+            onlinePlaying = playing;
+        }
+    }
+
+    private boolean isPlaying(Kind player) {
+        return player == Kind.MEDIA_MUSIC ? musicPlaying : onlinePlaying;
     }
 
     /**

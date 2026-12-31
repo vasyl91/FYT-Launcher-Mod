@@ -251,7 +251,7 @@ public class MusicService extends Service {
      * what the widget shows.
      */
     static void onSyuMediaState(Context app, SyuMediaClient.State s) {
-        if (!StockSources.acceptSyuMedia(s.kind, s.playing, s.sampledAtMs)) {
+        if (!StockSources.acceptSyuMedia(s.kind, s.playing, s.started, s.sampledAtMs)) {
             return;
         }
         applySyuMedia(app, s);
@@ -325,8 +325,8 @@ public class MusicService extends Service {
     /** The icon of the station shown was loaded: the widget gets the state again, with the cover. Main thread. */
     private static void reapplySyuMedia(Context app, String icon) {
         SyuMediaClient.State shown = sSyuMediaShown;
-        if (shown != null && icon.equals(shown.icon) && StockSources.acceptSyuMedia(shown.kind, shown.playing,
-                shown.sampledAtMs)) {
+        // Not a read of the player: it must not make its player the source shown
+        if (shown != null && icon.equals(shown.icon) && StockSources.shownKind() == shown.kind) {
             applySyuMedia(app, shown);
         }
     }

@@ -308,18 +308,20 @@ public final class StockSources {
      * Whether the state of a com.syu.media player is for the source shown. A player that reports
      * it plays takes the source over at once, without waiting for the channel: but not on a read
      * taken before the channel moved off it or just after (a player paused by the channel was
-     * read as playing a moment earlier; it flickered back onto the widget for a second).
+     * read as playing a moment earlier; it flickered back onto the widget for a second), and not
+     * from the other player while that one plays unless it has just started (StockKindArbiter).
      */
-    static boolean acceptSyuMedia(Kind kind, boolean playing, long sampledAtMs) {
+    static boolean acceptSyuMedia(Kind kind, boolean playing, boolean started, long sampledAtMs) {
         if (!sStarted) {
             return kind == Kind.MEDIA_MUSIC;
         }
+        sArbiter.onPlayerRead(kind, playing);
         Kind before = sArbiter.shown();
         if (kind == before) {
             return true;
         }
         if (playing && sampledAtMs >= sChannelChangeAtMs + PLAYER_SETTLE_MS
-                && sArbiter.onPlayerPlaying(kind)) {
+                && sArbiter.onPlayerPlaying(kind, started)) {
             onShownChanged(before, kind, "player " + kind + " plays", false, true);
             return true;
         }

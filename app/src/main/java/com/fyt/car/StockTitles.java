@@ -1,5 +1,7 @@
 package com.fyt.car;
 
+import com.android.launcher66.TitleTag;
+
 /**
  * Titles of tracks that are not all files of this device. The widgets took the title from the
  * file name with {@code substring(0, lastIndexOf("."))}, which throws for a name without a dot
@@ -41,5 +43,16 @@ public final class StockTitles {
     /** The file name without its extension, null if the path is no local file. */
     public static String fileBaseName(String path) {
         return isLocalFile(path) ? displayTitle(true, path, null) : null;
+    }
+
+    /**
+     * The title of a com.syu.media track: its tag, else the name of its file. A placeholder ("unknown", TitleTag) is
+     * no tag; with no file name either it is given back as it is, for the callers that check it.
+     */
+    static String titleOrFileName(String title, String displayName) {
+        if (TitleTag.isValue(title)) {
+            return title;
+        }
+        return TitleTag.isValue(displayName) ? displayName : title;
     }
 }
