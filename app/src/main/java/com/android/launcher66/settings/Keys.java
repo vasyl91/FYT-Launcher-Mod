@@ -49,6 +49,9 @@ public final class Keys {
     public static final String MUSIC_ONLY_KNOWN_TEXT = "music_only_known_text";
     /** The radio's RDS programme type before its RDS text on the music widget's second line (RadioLines). */
     public static final String MUSIC_RADIO_PTY = "music_radio_pty";
+    /** The radio's station beside its RDS text on the music widget's first line, and where (RadioLines.StationPlace). */
+    public static final String MUSIC_RADIO_STATION = "music_radio_station";
+    public static final String MUSIC_RADIO_STATION_PLACE = "music_radio_station_place";
 
     public static final String DEVICE_SETTINGS = "device_settings";
     public static final String NOTIFICATION_SETTINGS = "notification_settings";

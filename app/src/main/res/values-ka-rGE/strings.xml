@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">გამოტოვებული სათაური ან შემსრულებელი არ ჩანს, ხოლო ერთადერთი ტექსტი ჩანს ერთ ცენტრირებულ ხაზზე.</string>
     <string name="music_radio_pty">რადიოს გადაცემის ტიპი</string>
     <string name="music_radio_pty_summary">სადგურის RDS გადაცემის ტიპი (News, Rock M …) მის RDS ტექსტამდე მეორე ხაზზე.</string>
+    <string name="music_radio_station">სადგურის სახელი სიმღერის გვერდით</string>
+    <string name="music_radio_station_summary">რადიოში პირველი სტრიქონი აჩვენებს სიმღერას და სადგურს: მის სახელს, ხოლო სახელის გარეშე სიხშირეს.</string>
+    <string name="music_radio_station_track">სიმღერის მონაცემები</string>
+    <string name="music_radio_station_name">სადგურის სახელი</string>
     <string name="stats_screen_summary">აირჩიეთ ეკრანი, რომელიც სტატისტიკას აჩვენებს</string>
     <string name="date_widget">თარიღისა და დროის ვიჯეტი</string>
     <string name="music_widget">მუსიკის ვიჯეტი</string>

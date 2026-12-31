@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Manjkajoči naslov ali izvajalec se izpusti, edino besedilo pa je prikazano v eni sredinski vrstici.</string>
     <string name="music_radio_pty">Vrsta programa radia</string>
     <string name="music_radio_pty_summary">Vrsta programa RDS postaje (News, Rock M …) pred njenim besedilom RDS v drugi vrstici.</string>
+    <string name="music_radio_station">Ime postaje ob skladbi</string>
+    <string name="music_radio_station_summary">Pri radiu prva vrstica prikazuje skladbo in postajo: njeno ime ali, brez imena, frekvenco.</string>
+    <string name="music_radio_station_track">Podatki o skladbi</string>
+    <string name="music_radio_station_name">Ime postaje</string>
     <string name="stats_screen_summary">Nastavite zaslon, ki bo prikazoval statistiko</string>
     <string name="date_widget">Gradnik datuma in časa</string>
     <string name="music_widget">Gradnik glasbe</string>

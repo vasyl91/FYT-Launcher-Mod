@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">ชื่อเพลงหรือศิลปินที่ไม่มีจะถูกละไว้ และข้อความเดียวจะแสดงในบรรทัดเดียวกึ่งกลาง</string>
     <string name="music_radio_pty">ประเภทรายการของวิทยุ</string>
     <string name="music_radio_pty_summary">ประเภทรายการ RDS ของสถานี (News, Rock M …) หน้าข้อความ RDS ในบรรทัดที่สอง</string>
+    <string name="music_radio_station">ชื่อสถานีข้างเพลง</string>
+    <string name="music_radio_station_summary">สำหรับวิทยุ บรรทัดแรกแสดงเพลงและสถานี: ชื่อสถานี หรือความถี่หากไม่มีชื่อ</string>
+    <string name="music_radio_station_track">ข้อมูลเพลง</string>
+    <string name="music_radio_station_name">ชื่อสถานี</string>
     <string name="stats_screen_summary">ตั้งค่าหน้าจอที่จะแสดงสถิติ</string>
     <string name="date_widget">วิดเจ็ตวันที่และเวลา</string>
     <string name="music_widget">วิดเจ็ตเพลง</string>

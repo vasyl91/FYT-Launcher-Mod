@@ -13,7 +13,24 @@ import org.junit.jupiter.api.Test;
 class RadioStationStateTest {
 
     private static RadioStationState.Row row(int favorite, String cover, String title) {
-        return new RadioStationState.Row(favorite, cover, title);
+        return row(favorite, cover, title, "Berlin");
+    }
+
+    private static RadioStationState.Row row(int favorite, String cover, String title, String city) {
+        return new RadioStationState.Row(favorite, cover, title, city);
+    }
+
+    @Test
+    void aNameTypedWithoutACityCountsBeforeAFavoritesOfSomeCity() {
+        assertEquals("RMF", RadioStationState.of(Arrays.asList(
+                row(1, null, "Other", "Berlin"), row(0, null, " RMF ", "DEF"))).title);
+        assertEquals("Other", RadioStationState.of(Arrays.asList(
+                row(0, null, "Not chosen", "Rome"), row(1, null, "Other", "Berlin"))).title);
+    }
+
+    @Test
+    void theNameOfAnotherCitysStationIsNotTaken() {
+        assertNull(RadioStationState.of(Arrays.asList(row(0, null, "A", "Rome"), row(0, null, "B", null))).title);
     }
 
     @Test
@@ -45,7 +62,7 @@ class RadioStationStateTest {
 
     @Test
     void anEmptyCoverPathIsNoCover() {
-        RadioStationState s = RadioStationState.of(Arrays.asList(row(1, "  ", null), row(0, "/x/y.png", "T")));
+        RadioStationState s = RadioStationState.of(Arrays.asList(row(1, "  ", null), row(0, "/x/y.png", "T", "DEF")));
         assertEquals("/x/y.png", s.coverPath);
         assertEquals("T", s.title);
     }

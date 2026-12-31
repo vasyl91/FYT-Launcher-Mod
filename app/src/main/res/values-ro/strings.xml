@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Titlul sau artistul lipsă este omis, iar un singur text apare pe un rând centrat.</string>
     <string name="music_radio_pty">Tipul de program al radioului</string>
     <string name="music_radio_pty_summary">Tipul de program RDS al postului (News, Rock M …) înaintea textului său RDS pe al doilea rând.</string>
+    <string name="music_radio_station">Numele postului lângă piesă</string>
+    <string name="music_radio_station_summary">La radio, primul rând arată piesa și postul: numele lui sau, fără nume, frecvența.</string>
+    <string name="music_radio_station_track">Datele piesei</string>
+    <string name="music_radio_station_name">Numele postului</string>
     <string name="stats_screen_summary">Setați ecranul care va afișa statisticile</string>
     <string name="date_widget">Widget dată și oră</string>
     <string name="music_widget">Widget muzică</string>

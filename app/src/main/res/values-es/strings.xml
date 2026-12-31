@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Se omite el título o el artista que falte, y un solo texto se muestra en una línea centrada.</string>
     <string name="music_radio_pty">Tipo de programa de la radio</string>
     <string name="music_radio_pty_summary">El tipo de programa RDS de la emisora (News, Rock M …) delante de su texto RDS en la segunda línea.</string>
+    <string name="music_radio_station">Nombre de la emisora junto a la pista</string>
+    <string name="music_radio_station_summary">En la radio, la primera línea muestra la pista y la emisora: su nombre o, si no tiene, su frecuencia.</string>
+    <string name="music_radio_station_track">Datos de la pista</string>
+    <string name="music_radio_station_name">Nombre de la emisora</string>
     <string name="stats_screen_summary">Establece la pantalla que mostrará las estadísticas</string>
     <string name="date_widget">Widget de fecha y hora</string>
     <string name="music_widget">Widget de música</string>

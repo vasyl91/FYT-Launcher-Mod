@@ -222,6 +222,13 @@ public final class StockSources {
         }
     }
 
+    /** A setting of the radio's lines was changed by the user, in the settings. Main thread. */
+    public static void onRadioSettingsChanged() {
+        if (sRadio != null) {
+            sRadio.onSettingsChanged();
+        }
+    }
+
     /** The radio is the shown source: the one thing a 7862 has on top of com.syu.music. */
     public static boolean radioShown() {
         return sShown == Kind.RADIO;

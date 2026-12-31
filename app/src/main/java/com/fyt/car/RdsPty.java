@@ -17,7 +17,23 @@ final class RdsPty {
             "Religion", "Phone In", "Travel", "Leisure", "Jazz", "Country", "Nation M", "Oldies", "Folk M",
             "Document", "Test", "Alarm"};
 
+    /** What the app's table goes on with after the types: states of the radio, never a station's text. */
+    private static final String[] STATES = {
+            "No Pty", "PTY Seek", "TA ON", "TA OFF", "TA Seek", "AF ON", "AF OFF", "AF Seek"};
+
     private RdsPty() {
+    }
+
+    /** Whether the text is only one of the names of the app's table, in any case. */
+    static boolean isLabel(String text) {
+        for (String[] table : new String[][]{NAMES, STATES}) {
+            for (String name : table) {
+                if (name != null && name.equalsIgnoreCase(text)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The type's name, or null for none. */

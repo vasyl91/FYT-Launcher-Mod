@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">የጎደለ ርዕስ ወይም አርቲስት ይቀራል፣ አንድ ጽሑፍ ብቻ ሲኖር በአንድ መሃል ላይ ባለ መስመር ይታያል።</string>
     <string name="music_radio_pty">የሬዲዮው የፕሮግራም አይነት</string>
     <string name="music_radio_pty_summary">የጣቢያው RDS የፕሮግራም አይነት (News, Rock M …) በሁለተኛው መስመር ላይ ከRDS ጽሑፉ በፊት።</string>
+    <string name="music_radio_station">የጣቢያ ስም ከትራኩ ጎን</string>
+    <string name="music_radio_station_summary">በሬዲዮ የመጀመሪያው መስመር ትራኩን እና ጣቢያውን ያሳያል፦ ስሙን፣ ከሌለው ድግግሞሹን።</string>
+    <string name="music_radio_station_track">የትራክ ዝርዝሮች</string>
+    <string name="music_radio_station_name">የጣቢያ ስም</string>
     <string name="stats_screen_summary">ስታቲስቲክሱን የሚያሳየውን ማያ ገጽ ያቀናብሩ</string>
     <string name="date_widget">የቀን እና ሰዓት ምግብር</string>
     <string name="music_widget">የሙዚቃ ምግብር</string>

@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">缺少的标题或艺人会被省略，只有一项文字时居中显示在一行中。</string>
     <string name="music_radio_pty">收音机节目类型</string>
     <string name="music_radio_pty_summary">在第二行的 RDS 文本前显示电台的 RDS 节目类型（News、Rock M …）。</string>
+    <string name="music_radio_station">在曲目旁显示电台名称</string>
+    <string name="music_radio_station_summary">收听收音机时，第一行显示曲目和电台：电台名称，没有名称时显示频率。</string>
+    <string name="music_radio_station_track">曲目信息</string>
+    <string name="music_radio_station_name">电台名称</string>
     <string name="stats_screen_summary">设置显示统计信息的屏幕</string>
     <string name="date_widget">时间日期小部件</string>
     <string name="music_widget">音乐小部件</string>

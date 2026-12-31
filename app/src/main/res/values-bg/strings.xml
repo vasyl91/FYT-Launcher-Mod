@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Липсващо заглавие или изпълнител се пропуска, а единственият текст се показва на един центриран ред.</string>
     <string name="music_radio_pty">Тип програма на радиото</string>
     <string name="music_radio_pty_summary">RDS типът програма на станцията (News, Rock M …) преди RDS текста ѝ на втория ред.</string>
+    <string name="music_radio_station">Име на станцията до песента</string>
+    <string name="music_radio_station_summary">При радиото първият ред показва песента и станцията: името ѝ, а без име – честотата.</string>
+    <string name="music_radio_station_track">Данни за песента</string>
+    <string name="music_radio_station_name">Име на станцията</string>
     <string name="stats_screen_summary">Задайте екрана, който ще показва статистиката</string>
     <string name="date_widget">Приспособление за дата и час</string>
     <string name="music_widget">Приспособление за музика</string>

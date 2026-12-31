@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">A hiányzó cím vagy előadó kimarad, az egyetlen szöveg egy középre igazított sorban jelenik meg.</string>
     <string name="music_radio_pty">A rádió műsortípusa</string>
     <string name="music_radio_pty_summary">Az állomás RDS műsortípusa (News, Rock M …) az RDS szövege előtt a második sorban.</string>
+    <string name="music_radio_station">Az adó neve a szám mellett</string>
+    <string name="music_radio_station_summary">Rádiónál az első sor a számot és az adót mutatja: a nevét, név nélkül a frekvenciáját.</string>
+    <string name="music_radio_station_track">A szám adatai</string>
+    <string name="music_radio_station_name">Az adó neve</string>
     <string name="stats_screen_summary">Állítsa be a statisztikát megjelenítő képernyőt</string>
     <string name="date_widget">Dátum- és időwidget</string>
     <string name="music_widget">Zenewidget</string>

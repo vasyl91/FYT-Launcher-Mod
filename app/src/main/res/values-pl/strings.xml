@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Brakujący tytuł lub wykonawca jest pomijany, a pojedynczy tekst jest wyświetlany w jednej wyśrodkowanej linii.</string>
     <string name="music_radio_pty">Typ programu radia</string>
     <string name="music_radio_pty_summary">Typ programu RDS stacji (News, Rock M …) przed jej tekstem RDS w drugiej linii.</string>
+    <string name="music_radio_station">Nazwa stacji obok utworu</string>
+    <string name="music_radio_station_summary">W radiu pierwsza linia pokazuje utwór i stację: jej nazwę, a w razie braku nazwy częstotliwość.</string>
+    <string name="music_radio_station_track">Metadane utworu</string>
+    <string name="music_radio_station_name">Nazwa stacji</string>
     <string name="stats_screen_summary">Wybierz ekran, na którym zostanie wyświetlony widget statystyk</string>
     <string name="date_widget">Widget daty i czasu</string>
     <string name="music_widget">Widget muzyczny</string>

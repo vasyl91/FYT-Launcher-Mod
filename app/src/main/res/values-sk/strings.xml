@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Chýbajúci názov alebo interpret sa vynechá a jediný text sa zobrazí na jednom vycentrovanom riadku.</string>
     <string name="music_radio_pty">Typ programu rádia</string>
     <string name="music_radio_pty_summary">Typ programu RDS stanice (News, Rock M …) pred jej textom RDS na druhom riadku.</string>
+    <string name="music_radio_station">Názov stanice vedľa skladby</string>
+    <string name="music_radio_station_summary">Pri rádiu prvý riadok zobrazuje skladbu a stanicu: jej názov, alebo bez neho frekvenciu.</string>
+    <string name="music_radio_station_track">Údaje o skladbe</string>
+    <string name="music_radio_station_name">Názov stanice</string>
     <string name="stats_screen_summary">Nastavte obrazovku, na ktorej sa zobrazia štatistiky</string>
     <string name="date_widget">Widget dátumu a času</string>
     <string name="music_widget">Widget hudby</string>

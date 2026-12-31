@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">عنوان یا هنرمند ناموجود حذف می‌شود و یک متن تنها در یک خط وسط‌چین نمایش داده می‌شود.</string>
     <string name="music_radio_pty">نوع برنامه رادیو</string>
     <string name="music_radio_pty_summary">نوع برنامه RDS ایستگاه (News، Rock M …) پیش از متن RDS آن در خط دوم.</string>
+    <string name="music_radio_station">نام ایستگاه کنار آهنگ</string>
+    <string name="music_radio_station_summary">در رادیو، سطر اول آهنگ و ایستگاه را نشان می‌دهد: نام آن، یا بدون نام فرکانس آن.</string>
+    <string name="music_radio_station_track">اطلاعات آهنگ</string>
+    <string name="music_radio_station_name">نام ایستگاه</string>
     <string name="stats_screen_summary">صفحه‌ای را که آمار را نمایش می‌دهد تنظیم کنید</string>
     <string name="date_widget">ویجت تاریخ و ساعت</string>
     <string name="music_widget">ویجت موسیقی</string>

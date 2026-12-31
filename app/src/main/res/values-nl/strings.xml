@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Een ontbrekende titel of artiest wordt weggelaten en één tekst staat op één gecentreerde regel.</string>
     <string name="music_radio_pty">Programmatype van de radio</string>
     <string name="music_radio_pty_summary">Het RDS-programmatype van de zender (News, Rock M …) vóór de RDS-tekst op de tweede regel.</string>
+    <string name="music_radio_station">Zendernaam naast het nummer</string>
+    <string name="music_radio_station_summary">Bij de radio toont de eerste regel het nummer en de zender: de naam, of zonder naam de frequentie.</string>
+    <string name="music_radio_station_track">Nummergegevens</string>
+    <string name="music_radio_station_name">Zendernaam</string>
     <string name="stats_screen_summary">Stel het scherm in waarop de statistieken worden getoond</string>
     <string name="date_widget">Datum- en tijdwidget</string>
     <string name="music_widget">Muziekwidget</string>

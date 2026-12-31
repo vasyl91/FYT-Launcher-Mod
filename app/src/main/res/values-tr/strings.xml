@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Eksik başlık veya sanatçı gösterilmez, tek metin ortalanmış tek bir satırda gösterilir.</string>
     <string name="music_radio_pty">Radyonun program türü</string>
     <string name="music_radio_pty_summary">İstasyonun RDS program türü (News, Rock M …) ikinci satırda RDS metninden önce.</string>
+    <string name="music_radio_station">Parçanın yanında istasyon adı</string>
+    <string name="music_radio_station_summary">Radyoda ilk satır parçayı ve istasyonu gösterir: adını, adı yoksa frekansını.</string>
+    <string name="music_radio_station_track">Parça bilgileri</string>
+    <string name="music_radio_station_name">İstasyon adı</string>
     <string name="stats_screen_summary">İstatistiklerin görüntüleneceği ekranı ayarlayın</string>
     <string name="date_widget">Tarih ve saat widget\'ı</string>
     <string name="music_widget">Müzik widget\'ı</string>

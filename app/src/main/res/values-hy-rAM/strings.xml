@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Բացակայող վերնագիրը կամ կատարողը բաց է թողնվում, իսկ միակ տեքստը ցուցադրվում է մեկ կենտրոնացված տողում։</string>
     <string name="music_radio_pty">Ռադիոյի հաղորդման տեսակը</string>
     <string name="music_radio_pty_summary">Կայանի RDS հաղորդման տեսակը (News, Rock M …) նրա RDS տեքստից առաջ՝ երկրորդ տողում։</string>
+    <string name="music_radio_station">Կայանի անունը երգի կողքին</string>
+    <string name="music_radio_station_summary">Ռադիոյի դեպքում առաջին տողը ցույց է տալիս երգը և կայանը՝ դրա անունը, իսկ առանց անվան՝ հաճախականությունը։</string>
+    <string name="music_radio_station_track">Երգի տվյալները</string>
+    <string name="music_radio_station_name">Կայանի անունը</string>
     <string name="stats_screen_summary">Սահմանեք էկրանը, որը կցուցադրի վիճակագրությունը</string>
     <string name="date_widget">Ամսաթվի և ժամի վիջեթ</string>
     <string name="music_widget">Երաժշտության վիջեթ</string>

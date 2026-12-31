@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Puuttuva nimi tai esittäjä jätetään pois, ja ainoa teksti näytetään yhdellä keskitetyllä rivillä.</string>
     <string name="music_radio_pty">Radion ohjelmatyyppi</string>
     <string name="music_radio_pty_summary">Aseman RDS-ohjelmatyyppi (News, Rock M …) ennen sen RDS-tekstiä toisella rivillä.</string>
+    <string name="music_radio_station">Aseman nimi kappaleen vieressä</string>
+    <string name="music_radio_station_summary">Radiossa ensimmäinen rivi näyttää kappaleen ja aseman: sen nimen tai ilman nimeä taajuuden.</string>
+    <string name="music_radio_station_track">Kappaleen tiedot</string>
+    <string name="music_radio_station_name">Aseman nimi</string>
     <string name="stats_screen_summary">Aseta näyttö, jolla tilastot näytetään</string>
     <string name="date_widget">Päivämäärä- ja aika-widget</string>
     <string name="music_widget">Musiikki-widget</string>

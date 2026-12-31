@@ -69,9 +69,15 @@ final class SyuMediaRadioFavorites {
         return s == null ? null : s.coverPath;
     }
 
+    /** The name the user gave the station in the app, null if none. */
+    String titleOf(int freq) {
+        RadioStationState s = states.get(freq);
+        return s == null ? null : s.title;
+    }
+
     /**
-     * Reads the station again; {@code onChanged} runs on the main thread when its favorite state or
-     * cover changed. Main thread.
+     * Reads the station again; {@code onChanged} runs on the main thread when its favorite state,
+     * cover or name changed. Main thread.
      */
     void refresh(int freq, Runnable onChanged) {
         if (freq <= 0) {
@@ -88,14 +94,14 @@ final class SyuMediaRadioFavorites {
     private void read(int freq, Runnable onChanged) {
         RadioStationState now;
         try (Cursor c = app.getContentResolver().query(CITY_STATION,
-                new String[]{"favorite", "cover_path", "title"}, "freq=?",
+                new String[]{"favorite", "cover_path", "title", "city"}, "freq=?",
                 new String[]{String.valueOf(freq)}, null)) {
             if (c == null) {
                 throw new IllegalStateException("city_station gave no cursor");
             }
             List<RadioStationState.Row> rows = new ArrayList<>();
             while (c.moveToNext()) {
-                rows.add(new RadioStationState.Row(c.getInt(0), c.getString(1), c.getString(2)));
+                rows.add(new RadioStationState.Row(c.getInt(0), c.getString(1), c.getString(2), c.getString(3)));
             }
             now = RadioStationState.of(rows);
             failedAtMs = 0L;
@@ -109,7 +115,8 @@ final class SyuMediaRadioFavorites {
         }
         RadioStationState before = states.put(freq, now);
         if (before == null || !Objects.equals(before.favorite, now.favorite)
-                || !Objects.equals(before.coverPath, now.coverPath)) {
+                || !Objects.equals(before.coverPath, now.coverPath)
+                || !Objects.equals(before.title, now.title)) {
             if (before == null || !Objects.equals(before.favorite, now.favorite)) {
                 Log.d(TAG, "FM " + freq + " favorite=" + now.favorite);
             }

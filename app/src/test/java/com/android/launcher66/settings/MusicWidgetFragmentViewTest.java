@@ -139,7 +139,7 @@ public class MusicWidgetFragmentViewTest {
             assertEquals(music.getPreferenceScreen().getPreference(0).getLayoutResource(), group.getLayoutResource());
             assertEquals(players.getLayoutResource(), group.getLayoutResource());
         }
-        for (String key : new String[]{Keys.FYT_DATA, Keys.MUSIC_RADIO_PTY}) {
+        for (String key : new String[]{Keys.FYT_DATA, Keys.MUSIC_RADIO_PTY, Keys.MUSIC_RADIO_STATION}) {
             assertEquals(LauncherApplication.showsFytOptions(), music.findPreference(key).isVisible());
         }
         music.findPreference(Keys.SPOTIFY_INSTRUCTION).performClick();
@@ -431,5 +431,32 @@ public class MusicWidgetFragmentViewTest {
         assertTrue(shown() instanceof SettingsFragmentSecond);
         assertTrue(prefs.contains(Keys.HOME_MUSIC_LAYOUT));
         assertTrue(new HomeMusicLayout(prefs.getString(Keys.HOME_MUSIC_LAYOUT, null)).valid(0, 0, 0));
+    }
+
+    @Test public void theStationRowTurnsOnFirstAndThenOpensTheOrder() {
+        MusicWidgetFragment music = open();
+        HomePrefs home = HomePrefs.of(controller.get());
+        SwitchDialogPreference row = music.findPreference(Keys.MUSIC_RADIO_STATION);
+        assertFalse("off until it is asked for", row.isChecked());
+        assertEquals(music.getString(R.string.music_radio_station_summary), row.getSummary());
+        row.performClick();
+        idleMainLooper();
+        assertTrue(home.getBoolean(Keys.MUSIC_RADIO_STATION, false));
+        assertNull("the first tap only turns it on", music.dialog);
+        assertEquals("Track details - Station name", row.getSummaryOn());
+
+        row.performClick();
+        idleMainLooper();
+        assertTrue(row.isChecked());
+        AlertDialog order = music.dialog;
+        assertTrue(order.isShowing());
+        assertEquals(3, order.getListView().getCount());
+        assertEquals("Station name - Track details", order.getListView().getItemAtPosition(1));
+        assertEquals(0, order.getListView().getCheckedItemPosition());
+        order.getListView().performItemClick(null, 2, 2);
+        idleMainLooper();
+        assertFalse(order.isShowing());
+        assertEquals("brackets", home.getString(Keys.MUSIC_RADIO_STATION_PLACE, null));
+        assertEquals("Track details (Station name)", row.getSummaryOn());
     }
 }

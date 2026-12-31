@@ -274,4 +274,8 @@
     <string name="backup_widgets">Android mungkin meminta kebenaran untuk menambah widget. Widget tanpa kebenaran dan yang aplikasinya tidak dipasang akan ditinggalkan.</string>
     <string name="backup_restore_failed">Sandaran tidak dapat dipulihkan</string>
     <string name="badges_preview_hint">Ketik ikon untuk melihat warna lencana di tempat seterusnya</string>
+    <string name="music_radio_station">Nama stesen di sebelah lagu</string>
+    <string name="music_radio_station_summary">Pada radio, baris pertama memaparkan lagu dan stesen: namanya, atau frekuensinya jika tiada nama.</string>
+    <string name="music_radio_station_track">Butiran lagu</string>
+    <string name="music_radio_station_name">Nama stesen</string>
 </resources>

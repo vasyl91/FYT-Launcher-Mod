@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">없는 제목이나 아티스트는 생략되고, 하나뿐인 텍스트는 가운데 정렬된 한 줄로 표시됩니다.</string>
     <string name="music_radio_pty">라디오 프로그램 유형</string>
     <string name="music_radio_pty_summary">방송국의 RDS 프로그램 유형(News, Rock M …)을 둘째 줄의 RDS 텍스트 앞에 표시합니다.</string>
+    <string name="music_radio_station">곡 옆에 방송국 이름</string>
+    <string name="music_radio_station_summary">라디오에서는 첫 줄에 곡과 방송국을 표시합니다. 이름이 없으면 주파수를 표시합니다.</string>
+    <string name="music_radio_station_track">곡 정보</string>
+    <string name="music_radio_station_name">방송국 이름</string>
     <string name="stats_screen_summary">통계를 표시할 화면 설정</string>
     <string name="date_widget">날짜 및 시간 위젯</string>
     <string name="music_widget">음악 위젯</string>

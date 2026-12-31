@@ -274,4 +274,8 @@
     <string name="backup_widgets">Android may ask for permission to add widgets. Widgets without it, and those whose app is not installed, will be left out.</string>
     <string name="backup_restore_failed">The backup could not be restored</string>
     <string name="badges_preview_hint">Tap the icon to preview the badge colors in the next place</string>
+    <string name="music_radio_station">Station name next to the track</string>
+    <string name="music_radio_station_summary">On the radio, the first line shows the track and the station: its name, or its frequency without one.</string>
+    <string name="music_radio_station_track">Track details</string>
+    <string name="music_radio_station_name">Station name</string>
 </resources>

@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">ຊື່ເພງ ຫຼື ສິລະປິນທີ່ຂາດຈະຖືກຂ້າມ, ແລະ ຂໍ້ຄວາມດຽວຈະສະແດງໃນແຖວດຽວຢູ່ກາງ.</string>
     <string name="music_radio_pty">ປະເພດລາຍການວິທະຍຸ</string>
     <string name="music_radio_pty_summary">ປະເພດລາຍການ RDS ຂອງສະຖານີ (News, Rock M …) ກ່ອນຂໍ້ຄວາມ RDS ຂອງມັນໃນແຖວທີສອງ.</string>
+    <string name="music_radio_station">ຊື່ສະຖານີຢູ່ຂ້າງເພງ</string>
+    <string name="music_radio_station_summary">ສຳລັບວິທະຍຸ, ແຖວທຳອິດສະແດງເພງ ແລະ ສະຖານີ: ຊື່ ຫຼື ຄວາມຖີ່ ຖ້າບໍ່ມີຊື່.</string>
+    <string name="music_radio_station_track">ລາຍລະອຽດເພງ</string>
+    <string name="music_radio_station_name">ຊື່ສະຖານີ</string>
     <string name="stats_screen_summary">ຕັ້ງໜ້າຈໍທີ່ຈະສະແດງສະຖິຕິ</string>
     <string name="date_widget">ວິດເຈັດວັນທີ ແລະ ເວລາ</string>
     <string name="music_widget">ວິດເຈັດເພງ</string>

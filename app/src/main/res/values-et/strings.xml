@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Puuduv pealkiri või esitaja jäetakse välja ja ainus tekst kuvatakse ühel keskjoondatud real.</string>
     <string name="music_radio_pty">Raadio saatetüüp</string>
     <string name="music_radio_pty_summary">Jaama RDS-saatetüüp (News, Rock M …) enne selle RDS-teksti teisel real.</string>
+    <string name="music_radio_station">Jaama nimi loo kõrval</string>
+    <string name="music_radio_station_summary">Raadio puhul näitab esimene rida lugu ja jaama: selle nime või nime puudumisel sagedust.</string>
+    <string name="music_radio_station_track">Loo andmed</string>
+    <string name="music_radio_station_name">Jaama nimi</string>
     <string name="stats_screen_summary">Määrake ekraan, kus statistikat kuvatakse</string>
     <string name="date_widget">Kuupäeva ja kellaaja vidin</string>
     <string name="music_widget">Muusika vidin</string>

@@ -118,6 +118,10 @@
     <string name="music_only_known_text_summary">A missing title or artist is left out, and a single text is shown on one centred line.</string>
     <string name="music_radio_pty">Programme type of the radio</string>
     <string name="music_radio_pty_summary">The station\'s RDS programme type (News, Rock M …) before its RDS text on the second line.</string>
+    <string name="music_radio_station">Station name next to the track</string>
+    <string name="music_radio_station_summary">On the radio, the first line shows the track and the station: its name, or its frequency without one.</string>
+    <string name="music_radio_station_track">Track details</string>
+    <string name="music_radio_station_name">Station name</string>
     <string name="stats_screen_summary">Set the screen that will display the stats</string>   
     <string name="date_widget">Date and time widget</string> 
     <string name="music_widget">Music widget</string> 

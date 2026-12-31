@@ -281,4 +281,8 @@
     <string name="backup_widgets">Android peut demander l\'autorisation d\'ajouter des widgets. Ceux qui ne l\'ont pas et ceux dont l\'application n\'est pas installée seront ignorés.</string>
     <string name="backup_restore_failed">Impossible de restaurer la sauvegarde</string>
     <string name="badges_preview_hint">Appuyez sur l\'icône pour voir les couleurs de la pastille à l\'emplacement suivant</string>
+    <string name="music_radio_station">Nom de la station à côté du titre</string>
+    <string name="music_radio_station_summary">À la radio, la première ligne affiche le titre et la station : son nom ou, à défaut, sa fréquence.</string>
+    <string name="music_radio_station_track">Infos du titre</string>
+    <string name="music_radio_station_name">Nom de la station</string>
 </resources>

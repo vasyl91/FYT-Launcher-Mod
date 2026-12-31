@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Trūkstamas pavadinimas ar atlikėjas praleidžiamas, o vienintelis tekstas rodomas vienoje centruotoje eilutėje.</string>
     <string name="music_radio_pty">Radijo programos tipas</string>
     <string name="music_radio_pty_summary">Stoties RDS programos tipas (News, Rock M …) prieš jos RDS tekstą antroje eilutėje.</string>
+    <string name="music_radio_station">Stoties pavadinimas šalia kūrinio</string>
+    <string name="music_radio_station_summary">Radijuje pirmoje eilutėje rodomas kūrinys ir stotis: jos pavadinimas, o be jo – dažnis.</string>
+    <string name="music_radio_station_track">Kūrinio duomenys</string>
+    <string name="music_radio_station_name">Stoties pavadinimas</string>
     <string name="stats_screen_summary">Nustatykite ekraną, kuriame bus rodoma statistika</string>
     <string name="date_widget">Datos ir laiko valdiklis</string>
     <string name="music_widget">Muzikos valdiklis</string>

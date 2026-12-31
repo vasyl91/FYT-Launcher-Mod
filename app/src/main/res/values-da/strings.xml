@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">En manglende titel eller kunstner udelades, og en enkelt tekst vises på én centreret linje.</string>
     <string name="music_radio_pty">Radioens programtype</string>
     <string name="music_radio_pty_summary">Stationens RDS-programtype (News, Rock M …) foran dens RDS-tekst på anden linje.</string>
+    <string name="music_radio_station">Stationens navn ved siden af nummeret</string>
+    <string name="music_radio_station_summary">I radioen viser første linje nummeret og stationen: dens navn, eller frekvensen uden et navn.</string>
+    <string name="music_radio_station_track">Nummerets oplysninger</string>
+    <string name="music_radio_station_name">Stationens navn</string>
     <string name="stats_screen_summary">Indstil den skærm, der skal vise statistikken</string>
     <string name="date_widget">Dato- og tidswidget</string>
     <string name="music_widget">Musikwidget</string>

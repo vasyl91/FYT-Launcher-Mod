@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Отсутствующие название или исполнитель пропускаются, а единственный текст показывается в одной строке по центру.</string>
     <string name="music_radio_pty">Тип программы радио</string>
     <string name="music_radio_pty_summary">Тип программы RDS станции (News, Rock M …) перед её текстом RDS во второй строке.</string>
+    <string name="music_radio_station">Название станции рядом с треком</string>
+    <string name="music_radio_station_summary">У радио первая строка показывает трек и станцию: её название, а без названия — частоту.</string>
+    <string name="music_radio_station_track">Данные трека</string>
+    <string name="music_radio_station_name">Название станции</string>
     <string name="stats_screen_summary">Выберите экран, на котором будет отображаться статистика</string>
     <string name="date_widget">Виджет даты и времени</string>
     <string name="music_widget">Виджет музыки</string>

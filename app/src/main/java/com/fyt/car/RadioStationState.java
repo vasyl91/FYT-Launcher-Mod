@@ -16,13 +16,19 @@ final class RadioStationState {
         final int favorite;
         final String coverPath;
         final String title;
+        /** "DEF" for a station kept without a city; null when it could not be read. */
+        final String city;
 
-        Row(int favorite, String coverPath, String title) {
+        Row(int favorite, String coverPath, String title, String city) {
             this.favorite = favorite;
             this.coverPath = coverPath;
             this.title = title;
+            this.city = city;
         }
     }
+
+    /** com.syu.media's "no city" (Radio.DEF_STR): its rows count whichever city is chosen there. */
+    private static final String NO_CITY = "DEF";
 
     /** The state could not be read (another firmware, the app not running ...): the heart stays grey. */
     static final RadioStationState UNKNOWN = new RadioStationState(null, null, null);
@@ -31,6 +37,10 @@ final class RadioStationState {
     final Boolean favorite;
     /** The cover_path of a row of the station (a favorite's first), null if none has one. */
     final String coverPath;
+    /**
+     * The name the user gave the station in the app, null for none. The same frequency is another station in another
+     * city, and the city chosen is not known here: a name counts from a row without a city, else from a favorite's.
+     */
     final String title;
 
     private RadioStationState(Boolean favorite, String coverPath, String title) {
@@ -47,6 +57,7 @@ final class RadioStationState {
         boolean favorite = false;
         String cover = null;
         String title = null;
+        String favoriteTitle = null;
         for (Row row : rows) {
             boolean isFavorite = row.favorite == 1;
             favorite |= isFavorite;
@@ -55,10 +66,13 @@ final class RadioStationState {
                 cover = row.coverPath.trim();
             }
             boolean hasTitle = row.title != null && !row.title.trim().isEmpty();
-            if (hasTitle && (title == null || isFavorite)) {
+            if (hasTitle && NO_CITY.equals(row.city) && title == null) {
                 title = row.title.trim();
             }
+            if (hasTitle && isFavorite && favoriteTitle == null) {
+                favoriteTitle = row.title.trim();
+            }
         }
-        return new RadioStationState(favorite, cover, title);
+        return new RadioStationState(favorite, cover, title != null ? title : favoriteTitle);
     }
 }

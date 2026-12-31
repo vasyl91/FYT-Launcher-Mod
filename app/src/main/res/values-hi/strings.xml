@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">अनुपलब्ध शीर्षक या कलाकार छोड़ दिया जाता है, और अकेला पाठ एक केंद्रित पंक्ति में दिखता है।</string>
     <string name="music_radio_pty">रेडियो का कार्यक्रम प्रकार</string>
     <string name="music_radio_pty_summary">स्टेशन का RDS कार्यक्रम प्रकार (News, Rock M …) दूसरी पंक्ति में उसके RDS पाठ से पहले।</string>
+    <string name="music_radio_station">ट्रैक के साथ स्टेशन का नाम</string>
+    <string name="music_radio_station_summary">रेडियो पर पहली पंक्ति ट्रैक और स्टेशन दिखाती है: उसका नाम, या नाम न होने पर फ़्रीक्वेंसी।</string>
+    <string name="music_radio_station_track">ट्रैक की जानकारी</string>
+    <string name="music_radio_station_name">स्टेशन का नाम</string>
     <string name="stats_screen_summary">वह स्क्रीन सेट करें जो आँकड़े दिखाएगी</string>
     <string name="date_widget">दिनांक और समय विजेट</string>
     <string name="music_widget">संगीत विजेट</string>

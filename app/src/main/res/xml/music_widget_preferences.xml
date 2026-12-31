@@ -96,6 +96,13 @@
                 app:singleLineTitle="false"
                 android:title="@string/music_radio_pty"
                 android:summary="@string/music_radio_pty_summary" />
+            <!-- On, the row opens the dialog of the order, and the switch at its end turns it off (SwitchDialogPreference) -->
+            <com.android.launcher66.settings.SwitchDialogPreference
+                android:key="music_radio_station"
+                android:defaultValue="false"
+                app:singleLineTitle="false"
+                android:title="@string/music_radio_station"
+                android:summary="@string/music_radio_station_summary" />
 
         </PreferenceCategory>
 

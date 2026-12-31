@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">In titel u in artist che manca vegn laschà davent, ed in sulet text cumpara sin ina lingia centrada.</string>
     <string name="music_radio_pty">Tip da program dal radio</string>
     <string name="music_radio_pty_summary">Il tip da program RDS da la staziun (News, Rock M …) avant ses text RDS sin la segunda lingia.</string>
+    <string name="music_radio_station">Num da la staziun sper il toc</string>
+    <string name="music_radio_station_summary">Tar il radio mussa l\'emprima lingia il toc e la staziun: ses num u, senza num, la frequenza.</string>
+    <string name="music_radio_station_track">Datas dal toc</string>
+    <string name="music_radio_station_name">Num da la staziun</string>
     <string name="stats_screen_summary">Fixescha l\'visur che duai mussar las statisticas</string>
     <string name="date_widget">Widget da data ed ura</string>
     <string name="music_widget">Widget da musica</string>

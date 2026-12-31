@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Ο τίτλος ή ο καλλιτέχνης που λείπει παραλείπεται και ένα μόνο κείμενο εμφανίζεται σε μία κεντραρισμένη γραμμή.</string>
     <string name="music_radio_pty">Τύπος προγράμματος του ραδιοφώνου</string>
     <string name="music_radio_pty_summary">Ο τύπος προγράμματος RDS του σταθμού (News, Rock M …) πριν από το κείμενο RDS στη δεύτερη γραμμή.</string>
+    <string name="music_radio_station">Όνομα σταθμού δίπλα στο κομμάτι</string>
+    <string name="music_radio_station_summary">Στο ραδιόφωνο, η πρώτη γραμμή δείχνει το κομμάτι και τον σταθμό: το όνομά του ή, χωρίς όνομα, τη συχνότητα.</string>
+    <string name="music_radio_station_track">Στοιχεία κομματιού</string>
+    <string name="music_radio_station_name">Όνομα σταθμού</string>
     <string name="stats_screen_summary">Ορίστε την οθόνη που θα εμφανίζει τα στατιστικά</string>
     <string name="date_widget">Γραφικό στοιχείο ημερομηνίας και ώρας</string>
     <string name="music_widget">Γραφικό στοιχείο μουσικής</string>

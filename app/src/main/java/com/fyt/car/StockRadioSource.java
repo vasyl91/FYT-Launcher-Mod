@@ -2,6 +2,7 @@ package com.fyt.car;
 
 import com.android.launcher66.HomePrefs;
 import com.android.launcher66.settings.FytCompat;
+import android.SystemProperties;
 import android.content.Context;
 import android.content.pm.ProviderInfo;
 import android.database.ContentObserver;
@@ -42,12 +43,19 @@ import java.util.concurrent.Executors;
  *   code 1  frequency       code 26 name, RDS PS (strs)
  *   code 2  region
  * </pre>
- * The widget's two lines are the station's name and its RDS text (RadioLines). The name of a station, in this order:
- * its RDS PS; on the 7862 a name the user keeps for it in
- * the files of com.syu.radio (/sdcard/radio_logo, /sdcard/fmbd); the frequency. The lists of
- * stations by city (content://com.syu.radio/city_station, radio_freqs.json) hold the stations of
- * Chinese cities, not what is tuned in here, and are not used. The names the user edited in
- * com.syu.radio are in its private database (radio.db), out of reach without root.
+ * The widget's two lines are the station's name and its RDS text (RadioLines, RdsText). The name of a station, in
+ * this order: its RDS PS; on the 7862 a name the user keeps for it in the files of com.syu.radio
+ * (/sdcard/radio_logo, /sdcard/fmbd), on the 7870 the name the user typed for it in com.syu.media, else its
+ * logo's (that app's own order); the frequency. Of the 7870's list of stations by city
+ * (content://com.syu.radio/city_station) only the names the user gave count (RadioStationState); radio_freqs.json
+ * holds the stations of Chinese cities and is not used. The names the user edited in the 7862's com.syu.radio are in
+ * its private database (radio.db), out of reach without root.
+ *
+ * PS and RT reach com.syu.ms only from a tuner that it runs itself. The 7862 has two kinds of units
+ * (sys.fyt.radio_type, set by com.syu.ms): with 1, or 4 and its NativeRadio, both codes come once RDS is switched on in
+ * the radio app (persist.fyt.fm.rdsstate) and the tuner can do it (bit 4 of persist.fyt.fm.surport); with 3, or 4
+ * without NativeRadio, com.syu.radio drives the tuner and keeps the texts on its own screen, so that only the
+ * frequency and the kept names are known here. {@link #dump} says which one a unit is.
  *
  * On the 7870 the radio is part of com.syu.media, and its station logos are read as that app reads them:
  * from content://com.syu.radio/local_assert (the list its RadioIconCache loaded from /sdcard/radio_logo,
@@ -118,7 +126,7 @@ final class StockRadioSource {
         }
     }
 
-    /** The state or the cover path of the station changed in the app's list. Main thread. */
+    /** The state, the cover path or the name of the station changed in the app's list. Main thread. */
     private void onFavoritesChanged() {
         Lookup shown = lookupCache.get(freq);
         if (shown != null && !shown.realLogo && favorites.coverPathOf(freq) != null) {
@@ -177,10 +185,10 @@ final class StockRadioSource {
                 }
                 break;
             case 26:
-                ps = firstString(strs);
+                ps = RdsText.name(firstString(strs));
                 break;
             case 13:
-                rds = firstString(strs);
+                rds = RdsText.text(firstString(strs));
                 break;
             case 5:
                 pty = ints != null && ints.length > 0 ? ints[0] : 0;
@@ -232,18 +240,33 @@ final class StockRadioSource {
                 .getBoolean(com.android.launcher66.settings.Keys.MUSIC_RADIO_PTY, false);
     }
 
+    /** "Station name next to the track": where the station stands beside the RDS text, null while it is off. */
+    private RadioLines.StationPlace stationPlace() {
+        HomePrefs prefs = HomePrefs.of(app);
+        if (!prefs.getBoolean(com.android.launcher66.settings.Keys.MUSIC_RADIO_STATION, false)) {
+            return null;
+        }
+        return RadioLines.StationPlace.of(prefs.getString(
+                com.android.launcher66.settings.Keys.MUSIC_RADIO_STATION_PLACE, null));
+    }
+
+    /** A setting of the radio's lines changed (the settings are open): the widget gets them again. Main thread. */
+    void onSettingsChanged() {
+        scheduleBurst();
+    }
+
     /** The widget's view of the station as it is now. */
     private StockTrack buildTrack() {
         boolean playing = CarStates.mAppID == Kind.RADIO.channel;
         Lookup lookup = lookupCache.get(freq);
-        // The station's RDS name above, its RDS text below (RadioLines)
-        String keptName = lookup != null ? lookup.name : null;
-        boolean named = RadioLines.named(freq, ps, keptName);
-        String title = RadioLines.first(freq, ps, keptName, app.getString(R.string.car_radio));
-        String artist = RadioLines.second(freq, named, rds, showsPty() ? RdsPty.name(pty) : null);
+        // The station's RDS name above, its RDS text below, or both above (RadioLines)
+        String typedName = StockSources.isSyuMediaUnit() ? favorites.titleOf(freq) : null;
+        String keptName = typedName != null ? typedName : lookup != null ? lookup.name : null;
+        String[] lines = RadioLines.lines(freq, ps, keptName, app.getString(R.string.car_radio), rds,
+                showsPty() ? RdsPty.name(pty) : null, stationPlace());
         // The heart of FM on the 7870 shows what com.syu.media's app has; elsewhere the radio has none
         Boolean favorite = StockSources.isSyuMediaUnit() ? favorites.favoriteOf(freq) : null;
-        return new StockTrack(Kind.RADIO, "stock-radio:/" + freq, title, artist, "",
+        return new StockTrack(Kind.RADIO, "stock-radio:/" + freq, lines[0], lines[1], "",
                 0, 0, playing, false, lookup != null ? lookup.logo : null, favorite);
     }
 
@@ -527,6 +550,9 @@ final class StockRadioSource {
     String dump() {
         StockTrack t = current;
         return "RADIO: freq=" + freq + " ps='" + ps + "' rds='" + rds + "' " + (t != null ? t : "no track")
-                + " lookups=" + lookupCache.size();
+                + " lookups=" + lookupCache.size()
+                + " tuner type=" + SystemProperties.get("sys.fyt.radio_type")
+                + " functions=" + SystemProperties.get("persist.fyt.fm.surport")
+                + " rds=" + SystemProperties.get("persist.fyt.fm.rdsstate");
     }
 }

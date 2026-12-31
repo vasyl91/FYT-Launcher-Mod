@@ -400,4 +400,8 @@
     <string name="backup_widgets">O Android pode pedir autorização para adicionar widgets. Os que não a tiverem e os de aplicações não instaladas serão omitidos.</string>
     <string name="backup_restore_failed">Não foi possível restaurar a cópia</string>
     <string name="badges_preview_hint">Toque no ícone para ver as cores do emblema no local seguinte</string>
+    <string name="music_radio_station">Nome da estação ao lado da faixa</string>
+    <string name="music_radio_station_summary">No rádio, a primeira linha mostra a faixa e a estação: o nome ou, sem nome, a frequência.</string>
+    <string name="music_radio_station_track">Dados da faixa</string>
+    <string name="music_radio_station_name">Nome da estação</string>
 </resources>

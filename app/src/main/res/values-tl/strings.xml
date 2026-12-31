@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Inaalis ang kulang na pamagat o artist, at ang iisang teksto ay ipinapakita sa isang nakagitnang linya.</string>
     <string name="music_radio_pty">Uri ng programa ng radyo</string>
     <string name="music_radio_pty_summary">Ang uri ng programang RDS ng istasyon (News, Rock M …) bago ang RDS text nito sa ikalawang linya.</string>
+    <string name="music_radio_station">Pangalan ng istasyon sa tabi ng kanta</string>
+    <string name="music_radio_station_summary">Sa radyo, ipinapakita ng unang linya ang kanta at ang istasyon: ang pangalan nito, o ang frequency kung walang pangalan.</string>
+    <string name="music_radio_station_track">Detalye ng kanta</string>
+    <string name="music_radio_station_name">Pangalan ng istasyon</string>
     <string name="stats_screen_summary">Itakda ang screen na magpapakita ng mga istatistika</string>
     <string name="date_widget">Widget ng petsa at oras</string>
     <string name="music_widget">Widget ng musika</string>

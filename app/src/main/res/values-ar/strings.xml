@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">يُحذف العنوان أو الفنان المفقود، ويظهر النص الوحيد في سطر واحد في المنتصف.</string>
     <string name="music_radio_pty">نوع برنامج الراديو</string>
     <string name="music_radio_pty_summary">نوع برنامج RDS للمحطة (News، Rock M …) قبل نص RDS في السطر الثاني.</string>
+    <string name="music_radio_station">اسم المحطة بجانب المقطع</string>
+    <string name="music_radio_station_summary">في الراديو، يعرض السطر الأول المقطع والمحطة: اسمها، أو ترددها إن لم يكن لها اسم.</string>
+    <string name="music_radio_station_track">تفاصيل المقطع</string>
+    <string name="music_radio_station_name">اسم المحطة</string>
     <string name="stats_screen_summary">اضبط الشاشة التي ستعرض الإحصاءات</string>
     <string name="date_widget">عنصر واجهة التاريخ والوقت</string>
     <string name="music_widget">عنصر واجهة الموسيقى</string>

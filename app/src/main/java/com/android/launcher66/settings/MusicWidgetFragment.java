@@ -30,6 +30,8 @@ import com.android.launcher66.MediaFavoriteController;
 import com.android.launcher66.R;
 import com.android.launcher66.WidgetBarLines;
 import com.android.launcher66.WidgetGestures;
+import com.fyt.car.RadioLines;
+import com.fyt.car.StockSources;
 
 /** Home-only layout settings followed by the shared playback preferences. */
 public class MusicWidgetFragment extends HomeWidgetFragment<Part> {
@@ -40,6 +42,10 @@ public class MusicWidgetFragment extends HomeWidgetFragment<Part> {
             syncSpotify();
         } else if (Keys.HOME_MUSIC_LINE_MODE.equals(key)) {
             syncFitRows();
+        } else if (Keys.MUSIC_RADIO_PTY.equals(key) || Keys.MUSIC_RADIO_STATION.equals(key)
+                || Keys.MUSIC_RADIO_STATION_PLACE.equals(key)) {
+            syncStation();
+            StockSources.onRadioSettingsChanged();
         }
     };
 
@@ -97,7 +103,39 @@ public class MusicWidgetFragment extends HomeWidgetFragment<Part> {
         if (!LauncherApplication.showsFytOptions()) {
             findPreference(Keys.FYT_DATA).setVisible(false);
             findPreference(Keys.MUSIC_RADIO_PTY).setVisible(false);
+            findPreference(Keys.MUSIC_RADIO_STATION).setVisible(false);
         }
+        SwitchDialogPreference station = findPreference(Keys.MUSIC_RADIO_STATION);
+        station.opens(this::chooseStationPlace);
+        syncStation();
+    }
+
+    /** While it is on, the row says how the two are put together, in the words of the dialog. */
+    private void syncStation() {
+        SwitchDialogPreference station = findPreference(Keys.MUSIC_RADIO_STATION);
+        station.setSummaryOn(placeName(stationPlace()));
+    }
+
+    private RadioLines.StationPlace stationPlace() {
+        return RadioLines.StationPlace.of(prefs.getString(Keys.MUSIC_RADIO_STATION_PLACE, null));
+    }
+
+    private String placeName(RadioLines.StationPlace place) {
+        return place.join(getString(R.string.music_radio_station_track), getString(R.string.music_radio_station_name));
+    }
+
+    private void chooseStationPlace() {
+        if (dialog != null && dialog.isShowing()) return;
+        RadioLines.StationPlace[] places = RadioLines.StationPlace.values();
+        String[] names = new String[places.length];
+        for (int i = 0; i < places.length; i++) names[i] = placeName(places[i]);
+        dialog = SettingsDialogs.builder(requireContext()).setTitle(R.string.music_radio_station)
+                .setSingleChoiceItems(names, stationPlace().ordinal(), (window, index) -> {
+                    prefs.edit().putString(Keys.MUSIC_RADIO_STATION_PLACE, places[index].value).apply();
+                    window.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {

@@ -113,6 +113,10 @@
     <string name="music_only_known_text_summary">Байхгүй нэр эсвэл уран бүтээлчийг алгасаж, ганц бичвэрийг голлуулсан нэг мөрөнд харуулна.</string>
     <string name="music_radio_pty">Радиогийн нэвтрүүлгийн төрөл</string>
     <string name="music_radio_pty_summary">Станцын RDS нэвтрүүлгийн төрөл (News, Rock M …) хоёр дахь мөрөнд RDS бичвэрийн өмнө.</string>
+    <string name="music_radio_station">Дууны хажууд станцын нэр</string>
+    <string name="music_radio_station_summary">Радиогийн үед эхний мөрөнд дуу болон станцыг харуулна: нэрийг нь, нэргүй бол давтамжийг нь.</string>
+    <string name="music_radio_station_track">Дууны мэдээлэл</string>
+    <string name="music_radio_station_name">Станцын нэр</string>
     <string name="stats_screen_summary">Статистикийг харуулах дэлгэцийг тохируулах</string>
     <string name="date_widget">Огноо, цагийн виджет</string>
     <string name="music_widget">Хөгжмийн виджет</string>
