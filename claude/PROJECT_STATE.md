@@ -89,6 +89,10 @@ touch ends the black screen, and the settings say so; a lock without a sleep, wh
 that turns the screen on is no tap. The strip in the indicator's screen follows "Resizable horizontal bar", and "Size" shows on the
 line. The owner opened the start for one condition of the accessibility question. What to test is in KI-95.
 
+**2026-12-31 · The radio's station beside its track, and the reading of `com.syu.media` (D-222, D-223) are in the code, not yet on a
+device.** "Station name next to the track" is off by default and opens the dialog of the order when tapped. Whether an FYT 7862 can say
+more than the frequency depends on its tuner and on RDS being on in the radio app. What to test is in KI-96.
+
 The last A55 reboot captures before the latest changes were standard debug, 23 workspace items
 and five widgets. Both reported Git base `87c35ad7` with local edits. Times below are in ms.
 

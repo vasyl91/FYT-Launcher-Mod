@@ -1867,3 +1867,17 @@ the change. To check on the FYT 7862:
   whether a touch ends it, is worth a look once [U].
 - **"Page indicator":** the strip in the screen of the place is as high as the bar with "Resizable horizontal bar" at its least and its
   most, and its buttons are usable at the least. The line at 100, 200 and 300 %, on the home screen and in the dialog.
+
+### KI-96 The radio's station beside the track, and the players of com.syu.media, on a device
+
+D-222 and D-223 are covered by JVM and Robolectric tests [V]; what the units send was read in their decompiled apps, and no unit has run
+the change. To check:
+
+- **FYT 7862, only the frequency in the widget:** switch RDS on in the radio app, tune in a station whose name the app itself shows, and
+  look at the line "RADIO: freq=…" of the log's dump: "tuner type" 1 or 4 with a name in `ps` is a unit that can say it. Type 3, or 4 with
+  an empty `ps`, is one where `com.syu.radio` keeps the texts to itself [A]; a file `/sdcard/radio_logo/Name_98.8.png` gives the name there.
+- **Both units, "Station name next to the track":** the three orders with a station that sends a text (often the song); the frequency in
+  place of the name for a station without one; the change of the setting reaches the widget without another station being tuned in.
+- **FYT 7870:** the name typed for a station in the app; an online station and music started one after the other, both ways: the widget
+  shows the one started last and does not go back; the BT title and artist change together; a page of online radio closed and opened
+  again shows its station within about a second.

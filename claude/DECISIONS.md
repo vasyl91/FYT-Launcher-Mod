@@ -1492,7 +1492,7 @@ The round had no brief; its result is in `reports/implementation_report_2026-11-
   `76f9346af`.
 
 ### D-112 The radio's RDS in the music widget: PS above, RT below, PTY with a switch
-- **Status:** ACTIVE (not tried on a device). **By:** the owner, 2026-11-28 ("Wybieram trzecią opcję, ale PYT dodaj jako
+- **Status:** ACTIVE (not tried on a device); a switch puts both on the first line since 2026-12-31 (D-222). **By:** the owner, 2026-11-28 ("Wybieram trzecią opcję, ale PYT dodaj jako
   opcję że switchem w "Music Widget"/"Other"").
 - **Decision:** on the 7862 and the 7870 the first line is the station's name (its RDS PS, else the name the unit keeps,
   else the frequency), the second its RDS text (RT) whenever there is one, else the frequency with its unit for a named
@@ -3494,3 +3494,39 @@ None of these has been tried on a device yet (KI-85).
   (it was 4 and 6). The container goes by the elements, as before.
 - **The start:** only the number the line is drawn with changed.
 - **Where:** `S/PageIndicatorEditor`, `L/PageIndicatorGeometry.lineDp`, `L/PageIndicatorPainter`, `421aef06`, `e85e47af`.
+
+### D-222 The radio's station beside its track, and what the FYT 7862 can say about a station
+- **Status:** ACTIVE (not tried on a device, KI-96). **By:** the owner, 2026-12-31 (the switch, the dialog with the three orders, on
+  both units) / Assistant (off by default, what the second line holds then, its place under "Programme type of the radio").
+- **Decision:** "Station name next to the track" in "Music Widget", under "Programme type of the radio" and hidden where that one is. Off
+  by default: the two lines stay those of D-112. On, a tap on the row opens the order: "track - station", "station - track"
+  or "track (station)". While the station sends a text (RT), the first line holds the text and the station, by its name or else by
+  its frequency; the second has the programme type (with its switch) and the frequency of a named station, or the band. Without a
+  text nothing changes, and a text that only repeats the name is not joined to it.
+- **What `com.syu.ms` passes on (read in the decompiled code):** PS is code 26 and RT code 13 of module 1 on both units. On the 7862
+  they come only from a tuner that `com.syu.ms` runs itself: `sys.fyt.radio_type` 1, or 4 with its NativeRadio, with RDS in the
+  tuner (bit 4 of `persist.fyt.fm.surport`) and switched on in the radio app (`persist.fyt.fm.rdsstate`). With type 3, or 4
+  without NativeRadio, `com.syu.radio` drives the tuner and passes on the frequency alone: the name is then the one in
+  `/sdcard/radio_logo` or `/sdcard/fmbd/fmbd.txt`, and there is no text. `StockRadioSource.dump` prints the three properties.
+- **The texts are cleaned (`RdsText`):** "PS:" in front of a name goes, a text ends at its first null character, and a text of dashes, a
+  programme type or a state of the app ("Searching") is none.
+- **On the 7870** the name typed for a station in `com.syu.media` comes before the name of its logo, from a row without a city or
+  from a favorite: another city's row has another station on the same frequency.
+- **Where:** `RadioLines.StationPlace`, `RdsText`, `RdsPty.isLabel`, `RadioStationState` (pure, tested), `StockRadioSource`,
+  `S/SwitchDialogPreference` (the row of D-188, shared now), `S/MusicWidgetFragment`, keys `music_radio_station` and
+  `music_radio_station_place`.
+
+### D-223 Reading com.syu.media: no answer is no pause, and one player does not push the other out
+- **Status:** ACTIVE (not tried on a device, KI-96). **By:** the owner, 2026-12-31 (the seven corrections, from the assistant's list).
+- **Decision:**
+  - A play state that could not be read is unknown, not "paused": the widget keeps what it shows, the next second reads
+    again, and neither play/pause nor the resume after a restored channel is sent from it.
+  - Music and online radio of `com.syu.media` can both say that they play. A player takes the widget over when it starts (its
+    last read said "not playing") or when the one shown does not play; a player that merely goes on playing does not.
+  - BT sends title, artist, album and length one after another: a change is shown once, 300 ms after the first of them.
+  - The tag "unknown" is no title: the file's name is shown.
+  - The connection to a player whose service went is made again after 500 ms (it was 5 s), and then every 5 s for a minute while
+    the package cannot be bound.
+- **The start:** nothing new is made, registered or awaited there. The first binding of the players, its order and its time are
+  as they were; the first song of BT and the first read of a player are shown without a wait.
+- **Where:** `SyuMediaClient`, `StockKindArbiter` (pure, tested), `StockBtSource`, `StockTitles.titleOrFileName`.

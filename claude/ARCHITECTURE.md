@@ -1008,6 +1008,11 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
   - The radio's lines (round 31): `C/StockRadioSource` reads com.syu.ms module 1 (codes 1, 26 PS, 13 RT, 5 PTY);
     `C/RadioLines` (plain Java) makes the widget's two lines (PS above, RT below) and `C/RdsPty` names the programme
     type, put first on the second line with "Programme type of the radio".
+    Since 2026-12-31 (D-222) `C/RdsText` cleans PS and RT, and with "Station name next to the track" `RadioLines.StationPlace`
+    puts the text and the station on the first line. `C/RadioStationState` also gives the name typed in `com.syu.media`.
+  - Which player is shown (D-223): `C/SyuMediaClient` reads each player of `com.syu.media` once a second while it plays; a
+    failed read is no play state. `C/StockKindArbiter` lets a player take over when it starts, or when the one shown does not
+    play. `C/StockBtSource` shows a change of song once, 300 ms after its first text.
   - The 7870's covers and position (2026-11-21): `C/StockBtCover` says when BT's cover file is this song's (the
     first song after a start takes any file, a cleared title is the same song, the change kept on the elapsed
     clock); `L/FileCover` reads a file's picture with `MediaMetadataRetriever` and `L/FileCoverRetry` reads once more
@@ -1264,7 +1269,7 @@ timeouts bound the wait. FYT, swaps and divider drags retain their existing hand
 - **Notices of the home screen (D-185):** `L/StartNoticePlan` (pure: cycles, openings, which of the two is due),
   `L/StartNotices` (made in `LauncherApplication.runDeferredStartupWork`, follows the activities' callbacks; the wakes come
   from `S/WakeDetection.onWake`), `S/UpdateNotice` (the dialog with the update), `S/HomeAppPrompt` (Android's question).
-- **Page indicator (D-188):** `S/PageIndicatorPreference` is the row (off, a tap turns it on; on, it opens the dialog),
+- **Page indicator (D-188):** `S/PageIndicatorPreference` is the row (off, a tap turns it on; on, it opens the dialog: `S/SwitchDialogPreference`),
   `S/PageIndicatorDialog` the looks and the size, in the list's child FragmentManager so that it is there again on the
   way back from `S/PageIndicatorEditor` with `S/PageIndicatorCanvas`, the screen of the place and the colour.
   `L/PageIndicatorGeometry` (pure) says where the elements are at any point of a swipe, `L/PageIndicatorLook` reads the
